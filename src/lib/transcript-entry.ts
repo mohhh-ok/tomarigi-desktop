@@ -6,7 +6,9 @@ export interface TranscriptEntry {
   // The session the line was written in. A transcript started as a fork begins with its parent's lines copied with the
   // parent's id (see isForeignLine)
   sessionId?: unknown;
-  subtype?: unknown; // On a `system` line (e.g. away_summary, see isIdleLine)
+  subtype?: unknown; // On a `system` line (e.g. away_summary, see isOutsideTurnLine)
+  // Claude Code sets it on a queued line it writes to the transcript only, without starting a turn (see isOutsideTurnLine)
+  queueTranscriptOnly?: unknown;
   isMeta?: boolean;
   isSidechain?: boolean;
   turnOrigin?: unknown; // Who started the turn of a prompt ("human", "sdk", "host_synthetic", "peer", ...)
@@ -77,6 +79,20 @@ export function toolResultText(block: Block): string {
   return messageText((block as { content?: unknown }).content);
 }
 
+
+/**
+ * A line Claude Code writes while the session sits idle that neither starts nor belongs to a turn: the recap written
+ * while the user is away (system / away_summary), and a queued line written to the transcript only (queueTranscriptOnly,
+ * e.g. the task-notification of a background agent whose report was already taken, written right after the turn's
+ * turn_duration). It doesn't move lastEventAt, the turn's end, the state or the turn starts: it made a finished session
+ * look working. Measured on the local transcripts: 3,692 of 3,942 away_summary lines came more than 6 seconds after the
+ * last user / assistant line and were not followed by one within 30 seconds; none of 5,038 queueTranscriptOnly user
+ * lines was followed by an assistant line or an API request within 30 seconds, and 2,290 of them came right after
+ * turn_duration (docs/design/bird-states.md "Bird states")
+ */
+export function isOutsideTurnLine(entry: TranscriptEntry): boolean {
+  return (entry.type === "system" && entry.subtype === "away_summary") || entry.queueTranscriptOnly === true;
+}
 
 export const TASK_NOTIFICATION_TAG = "<task-notification>";
 const TASK_STATUS_TAG = "<status>";
