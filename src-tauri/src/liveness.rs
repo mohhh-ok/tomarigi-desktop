@@ -327,10 +327,12 @@ fn typed_midwork(entry: &serde_json::Value) -> bool {
 /// origin.kind). Messages from other sessions are "peer" (Peer, with the sender its origin names), task notifications
 /// "task_notification", and the desktop app's own turns "sdk" / "host_synthetic" (Other). What arrives while it works is
 /// an attachment (queued_command) and doesn't start a turn: a prompt the user typed then is typed_midwork, messages from
-/// other sessions are queued_peer
+/// other sessions are queued_peer. A queued line Claude Code writes to the transcript only (queueTranscriptOnly, e.g. a
+/// background agent's task-notification after the turn ended) starts no turn (isOutsideTurnLine in lib/transcript-entry.ts)
 fn turn_starter(entry: &serde_json::Value) -> Option<TurnStarter> {
     if is_sidechain(entry)
         || entry.get("type").and_then(|t| t.as_str()) != Some("user")
+        || entry.get("queueTranscriptOnly").and_then(|v| v.as_bool()) == Some(true)
     {
         return None;
     }
@@ -1293,6 +1295,8 @@ mod tests {
         const HOST_SYNTHETIC: &str = r#"{"type":"user","timestamp":"T2","turnOrigin":"host_synthetic","message":{"content":"x"}}"#;
         const TASK_TURN: &str = r#"{"type":"user","timestamp":"T2","turnOrigin":"task_notification","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>x"}}"#;
         const TASK_MIDWORK: &str = r#"{"type":"attachment","timestamp":"T2","attachment":{"type":"queued_command","commandMode":"task-notification","origin":{"kind":"task-notification"},"prompt":"x"}}"#;
+        const TURN_END: &str = r#"{"type":"system","subtype":"turn_duration","timestamp":"T3"}"#;
+        const TASK_TRANSCRIPT_ONLY: &str = r#"{"type":"user","timestamp":"T4","origin":{"kind":"task-notification"},"promptSource":"system","queueTranscriptOnly":true,"message":{"role":"user","content":"<task-notification>x"}}"#;
         const TYPED_MIDWORK: &str = r#"{"type":"attachment","timestamp":"T2","attachment":{"type":"queued_command","commandMode":"prompt","origin":{"kind":"human"},"humanTurn":true,"prompt":"x"}}"#;
         const PEER_MIDWORK: &str = r#"{"type":"attachment","timestamp":"T2","attachment":{"type":"queued_command","origin":{"kind":"peer","name":"p"},"prompt":"x"}}"#;
         const TOOL_RESULT: &str = r#"{"type":"user","timestamp":"T2","turnOrigin":"human","message":{"content":[{"type":"tool_result","tool_use_id":"t","content":"x"}]}}"#;
@@ -1308,6 +1312,7 @@ mod tests {
             ("desktop: a turn the app starts (host_synthetic)", vec![DESKTOP_FIRST, TYPED, REPLY, HOST_SYNTHETIC], Some(false), (3, Some(false))),
             ("desktop: a task notification starts the turn", vec![DESKTOP_FIRST, TYPED, REPLY, TASK_TURN, REPLY], Some(false), (3, Some(false))),
             ("desktop: a task notification arrives while it works on a typed turn", vec![DESKTOP_FIRST, TYPED, TOOL_RESULT, TASK_MIDWORK, REPLY], Some(true), (1, Some(true))),
+            ("ghostty: a notification written to the transcript only after the turn ended starts no turn", vec![NAME, SESSION_START, GHOSTTY_FIRST, REPLY, TYPED, REPLY, TURN_END, TASK_TRANSCRIPT_ONLY], Some(true), (6, None)),
             ("desktop: a later read sees only the notification while it works", vec![DESKTOP_FIRST, TYPED, TASK_MIDWORK, REPLY], Some(true), (2, None)),
             ("desktop: its parent's message arrives while it works on a typed turn", vec![DESKTOP_FIRST, TYPED, PEER_MIDWORK, REPLY], Some(true), (2, None)),
             ("desktop: tool results, meta lines and a subagent's lines don't start a turn", vec![DESKTOP_FIRST, PEER, TOOL_RESULT, META, SIDECHAIN], Some(false), (2, None)),

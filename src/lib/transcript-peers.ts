@@ -1,4 +1,4 @@
-import { asBlocks, messageText, toolResultText, type TranscriptEntry } from "./transcript-entry";
+import { asBlocks, isOutsideTurnLine, messageText, toolResultText, type TranscriptEntry } from "./transcript-entry";
 // The sessions a session exchanged messages with, and where its turns start, from its transcript lines (TailInfo.peerNames,
 // turnSends; docs/design/watching.md "Watching")
 
@@ -106,11 +106,12 @@ export function sentPeerNamesOf(entry: TranscriptEntry): string[] {
 
 /**
  * Whether a line is a prompt that starts a turn, as turn_starter in src-tauri reads it: a user line, not a subagent's
- * or a tool result, and not meta unless it is a message from another session; a line that says nothing of where it came
- * from (no turnOrigin, no origin.kind) isn't counted. What arrives while it works is an attachment and doesn't start one
+ * or a tool result, not a line outside any turn (isOutsideTurnLine), and not meta unless it is a message from another
+ * session; a line that says nothing of where it came from (no turnOrigin, no origin.kind) isn't counted. What arrives
+ * while it works is an attachment and doesn't start one
  */
 export function startsTurn(entry: TranscriptEntry): boolean {
-  if (entry.type !== "user" || entry.isSidechain) return false;
+  if (entry.type !== "user" || entry.isSidechain || isOutsideTurnLine(entry)) return false;
   const turnOrigin = typeof entry.turnOrigin === "string" ? entry.turnOrigin : undefined;
   const originKind = typeof entry.origin?.kind === "string" ? entry.origin.kind : undefined;
   if (entry.isMeta && turnOrigin !== "peer" && originKind !== "peer") return false;
