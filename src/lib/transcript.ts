@@ -27,8 +27,8 @@ export interface TailInfo {
   events: TailEvent[];
   cwd?: string; // Last cwd found in the tail window (primary source for the display name; falls back to projectLabels if absent)
   // Max epoch ms over lines in the tail window whose timestamp parses (independent of classify()'s result;
-  // includes line types not used for state, such as last-prompt and queue-operation, except the idle lines of
-  // isOutsideTurnLine such as away_summary). undefined if there are none. It does not move for lines without a timestamp (last-prompt etc.) or for after-the-fact
+  // includes line types not used for state, such as last-prompt and queue-operation, except the lines outside any turn
+  // of isOutsideTurnLine: away_summary and queueTranscriptOnly lines). undefined if there are none. It does not move for lines without a timestamp (last-prompt etc.) or for after-the-fact
   // appends that only bump the file mtime (a known behavior where the harness touches a dead transcript
   // hours later). State decisions (sinceMs) always use this as the time basis, never mtime — with mtime,
   // ended sessions actually reappeared as "working birds" after every such append, and this prevents that
@@ -83,7 +83,7 @@ export interface TailInfo {
   // misses a long turn's start, so lib/session-store.ts keeps a ledger across scans (turnSendsCache, lib/turn-sends.ts).
   // Absent for agents whose sessions don't message each other
   turnSends?: TurnSendsRead;
-  // The last line with a time (the away recap aside) is the one Claude Code writes when a turn is over (`system` /
+  // The last line with a time (lines outside any turn aside, isOutsideTurnLine: away_summary and queueTranscriptOnly) is the one Claude Code writes when a turn is over (`system` /
   // `turn_duration`): the session is done at once rather than working for WRITING_MS after its last write (deriveState
   // in lib/bird-state.ts). Any later line with a time clears it (a queued message, another session's message, the next
   // prompt may start the next turn). Absent for agents that write no such line, which keep the WRITING_MS rule
@@ -229,20 +229,48 @@ export async function readEventsInRange(
   const events: TailEvent[] = [];
   const startSessionCalls = new Set<string>();
   for (const line of text.split("\n")) {
-    if (!line.trim()) continue;
-    let entry: TranscriptEntry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    if (isForeignLine(entry, opts?.ownSessionId)) continue;
-    const at = parseTimestamp(entry.timestamp);
-    const next = classify(entry, false, startSessionCalls);
-    if (!next || at === null) continue;
-    events.push({ at, kind: next.kind, toolName: next.toolName, text: next.text, machine: next.machine, ...(next.ask && { ask: next.ask }) });
+    const entry = ownLineOf(line, opts?.ownSessionId);
+    if (!entry) continue;
+    const next = classifyTurnLine(entry, false, startSessionCalls);
+    const event = next && eventOf(parseTimestamp(entry.timestamp), next);
+    if (event) events.push(event);
   }
   return events;
+}
+
+// The three steps below are shared by readWindow and readEventsInRange so that both skip the same lines: the skip rules
+// were once kept in each loop and one of them missed a rule
+
+/** The line as an entry of the session's own, or null for a blank or unparseable line or a copied line of another
+ * session's (isForeignLine), which gives nothing at all */
+function ownLineOf(line: string, ownSessionId: string | undefined): TranscriptEntry | null {
+  if (!line.trim()) return null;
+  let entry: TranscriptEntry;
+  try {
+    entry = JSON.parse(line);
+  } catch {
+    return null;
+  }
+  return isForeignLine(entry, ownSessionId) ? null : entry;
+}
+
+/** What the line gives the state and the events: none for a line outside any turn (isOutsideTurnLine) */
+function classifyTurnLine(entry: TranscriptEntry, includeSidechain: boolean, startSessionCalls: Set<string>): Classified | null {
+  return isOutsideTurnLine(entry) ? null : classify(entry, includeSidechain, startSessionCalls);
+}
+
+/** The event of a classified line, if it has a time */
+function eventOf(at: number | null, next: Classified): TailEvent | undefined {
+  if (at === null) return undefined;
+  return {
+    at,
+    kind: next.kind,
+    toolName: next.toolName,
+    text: next.text,
+    machine: next.machine,
+    ...(next.ask && { ask: next.ask }),
+    ...(next.proposal && { proposal: next.proposal }),
+  };
 }
 
 /**
@@ -280,15 +308,9 @@ async function readWindow(
   const openTools = new Set<string>();
   let handBackId: string | undefined;
   for (const line of lines) {
-    if (!line.trim()) continue;
-    let entry: TranscriptEntry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
     // A copied line of the parent's is not the session's: no state, event, time, peer or first prompt comes from it
-    if (isForeignLine(entry, ownSessionId)) continue;
+    const entry = ownLineOf(line, ownSessionId);
+    if (!entry) continue;
     if (lookingForFirst && isFirstPromptCandidate(entry)) {
       lookingForFirst = false;
       const starter = firstPromptStarterOf(entry);
@@ -340,25 +362,15 @@ async function readWindow(
     // turn; a line outside any turn doesn't count, as for lastEventAt
     if (at !== null && !isOutsideTurnLine(entry) && !(entry.isSidechain && !includeSidechain)) turnEnded = isTurnEndLine(entry);
     // A line outside any turn gives no state or event (its chick signal and peer name were taken above)
-    if (isOutsideTurnLine(entry)) continue;
-    const next = classify(entry, includeSidechain, startSessionCalls);
+    const next = classifyTurnLine(entry, includeSidechain, startSessionCalls);
     if (!next) continue;
     trackTools(entry, openTools);
     handBackId = handBackOf(entry, next.kind, handBackId);
     continuedIn = undefined;
     kind = next.kind;
     toolName = next.toolName;
-    if (at !== null) {
-      events.push({
-        at,
-        kind: next.kind,
-        toolName: next.toolName,
-        text: next.text,
-        machine: next.machine,
-        ...(next.ask && { ask: next.ask }),
-        ...(next.proposal && { proposal: next.proposal }),
-      });
-    }
+    const event = eventOf(at, next);
+    if (event) events.push(event);
   }
   return {
     kind,

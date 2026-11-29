@@ -8,7 +8,7 @@ import { deriveState } from "../src/lib/bird-state.ts";
 import { conciergeStateOf, conciergeTriggerClasses } from "../src/lib/concierge.ts";
 import type { NativeFile } from "../src/lib/native-fs.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
-import { readTail } from "../src/lib/transcript.ts";
+import { readEventsInRange, readTail } from "../src/lib/transcript.ts";
 import { startsTurn } from "../src/lib/transcript-peers.ts";
 import { waitsOnDeveloper, withTurnVerdict } from "../src/lib/turn-verdict.ts";
 
@@ -99,6 +99,13 @@ describe("a notification written to the transcript only after the turn ended", (
     expect(tail.lastEventAt).toBe(BASE + 6);
     expect(tail.events.at(-1)?.kind).toBe("assistant_text");
     expect(tail.events.some((e) => e.at === BASE + 12)).toBe(false);
+  });
+
+  test("gives no event when read as bytes outside the tail window either", async () => {
+    const file = fileOf(lines);
+    const events = await readEventsInRange(file, 0, file.size);
+    expect(events.at(-1)?.kind).toBe("assistant_text");
+    expect(events.some((e) => e.at === BASE + 12 || e.at === BASE + 13)).toBe(false);
   });
 
   test("still gives the agent's completion signal", async () => {
