@@ -4846,7 +4846,7 @@ dependencies = [
 
 [[package]]
 name = "tomarigi-desktop"
-version = "0.19.4"
+version = "0.19.5"
 dependencies = [
  "keyring",
  "objc2",
