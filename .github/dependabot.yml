@@ -40,6 +40,10 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # vsce package refuses @types/vscode newer than engines.vscode; both are raised by hand together (docs/release.md)
+      - dependency-name: "@types/vscode"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   # tauri-build and the tauri-* crates below are held to the minors tauri resolves to (src-tauri/Cargo.toml)
   - package-ecosystem: cargo

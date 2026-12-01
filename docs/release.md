@@ -95,6 +95,8 @@ Notarization requires the hardened runtime (Tauri enables it by default). The ha
 
 The `vsix` job in the same workflow runs the extension's tests (unit tests, then the integration test inside a downloaded VS Code under `xvfb-run`), builds `tomarigi-v<version>.vsix`, and attaches it to the same draft release. To build it locally: `cd vscode-extension && bun install && bun run package` (writes `vscode-extension/tomarigi.vsix`). `bun run test:integration` opens a VS Code window, so run it on a machine where that is fine.
 
+`@types/vscode` in `vscode-extension/package.json` stays on the minor of `engines.vscode` (`~1.90.0` with `^1.90.0`): `vsce package` refuses types newer than the engine, and raising the engine stops the extension from installing on older VS Code and on forks such as Cursor that lag behind. Dependabot ignores its minor and major updates (`.github/dependabot.yml`), so the two are raised by hand together, and CI runs `bun run package` so a mismatch fails on the pull request.
+
 Not published to a marketplace yet; both need the user's own accounts. The extension ID is `publisher` + `name` in `vscode-extension/package.json` (`mohtech.tomarigi`); it is the authority of the URI Tomarigi opens, and the publisher on each marketplace must be the same string.
 
 VS Code Marketplace (VS Code) — https://code.visualstudio.com/api/working-with-extensions/publishing-extension
