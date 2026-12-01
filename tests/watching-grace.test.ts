@@ -8,14 +8,14 @@ import { lastPeerStates, peerLastActiveAt } from "../src/lib/session-store.ts";
 import { peerMotion, rememberPeerStates, type WatchLinks } from "../src/lib/session-watch.ts";
 import { lastWrittenAt, readTail } from "../src/lib/transcript.ts";
 import { sessionContinuing } from "../src/lib/turn-verdict.ts";
-import { WATCH_GRACE_MS, watchingCount } from "../src/lib/watching.ts";
+import { WATCH_GRACE_MS, watchingCount, type PeerMotion } from "../src/lib/watching.ts";
 
 const SEC = 1000;
 const MIN = 60 * SEC;
 
 describe("watchingCount: the grace period and the session's own turn", () => {
   const now = 1_000 * MIN;
-  type Peer = { active: boolean; lastActiveAt?: number; lastWriteAt?: number };
+  type Peer = PeerMotion;
   // A stopped child: it counts as working for 6 seconds after its last write, so the app last saw it moving then
   const stopped = (lastWriteAt: number): Peer => ({ active: false, lastActiveAt: lastWriteAt + 6 * SEC, lastWriteAt });
   const rows: [name: string, ownState: BirdState, peers: Peer[], ownTurnEndedAt: number | undefined, want: number | undefined][] = [
