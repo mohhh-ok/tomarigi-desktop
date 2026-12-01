@@ -5,7 +5,7 @@
 // the child's turn; the links stay.
 // Each scene reads the links as a scan does (takenOverWorld over a stand-in for resolveWatchLinks, with the latest
 // turns rememberLatestTurn keeps from scan_peer_names' reads) and calls what buildViews in lib/sessions.ts calls:
-// peersWatchedBy, watchingCount, sessionContinuing, peerHoldChicks and deriveSessionEvents
+// watchedWithChains, watchingCount, sessionContinuing, peerHoldChicks and deriveSessionEvents
 import { describe, expect, test } from "bun:test";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
 import type { LiveSession, PeerLink } from "../src/lib/session-types.ts";
@@ -16,9 +16,9 @@ import {
   isChildSession,
   peerHoldChicks,
   peerLookup,
-  peersWatchedBy,
   startedBySession,
   takenOverWorld,
+  watchedWithChains,
   watchingCount,
   type FirstPrompt,
 } from "../src/lib/watching.ts";
@@ -92,7 +92,7 @@ const tail = {
 function viewOf(scene: Scene, id: string) {
   const world = takenOverWorld(watchOf(scene));
   const peers = peersOf(scene, id);
-  const watched = peersWatchedBy(id, peers, world);
+  const watched = watchedWithChains(id, (sessionId) => peersOf(scene, sessionId), world);
   const watching = watchingCount("done", watched, NOW, NOW - 1_000);
   const chicks = peerHoldChicks(watched, () => undefined, NOW);
   const done = deriveSessionEvents(tail, viewId(id), id, chicks, new Map(), undefined, NOW).some((e) => e.type === "done");

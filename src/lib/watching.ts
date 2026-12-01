@@ -30,7 +30,7 @@ export function isPeerActive(status: string | undefined, lastState: BirdState | 
  */
 export function watchingCount(
   ownState: BirdState,
-  peers: { active: boolean; lastActiveAt?: number; lastWriteAt?: number }[],
+  peers: readonly PeerMotion[],
   now: number,
   ownTurnEndedAt?: number,
 ): number | undefined {
@@ -73,6 +73,20 @@ export function chainedMotion<P extends PeerMotion & Pick<PeerLink, "sessionId">
     else if (lastWriteAt !== undefined) lastWriteAt = Math.max(lastWriteAt, m.lastWriteAt);
   }
   return { active, lastActiveAt, lastWriteAt: writeKnown ? lastWriteAt : undefined };
+}
+
+/**
+ * The linked sessions it watches (peersWatchedBy), each with its motion read down its own chain (chainedMotion): what
+ * watchingCount and peerHoldChicks take. Each watched session gets its own visited set, so one's chain doesn't hide
+ * another's
+ */
+export function watchedWithChains<P extends PeerMotion & Pick<PeerLink, "sessionId">>(
+  sessionId: string,
+  peerLinksOf: (sessionId: string) => readonly P[],
+  world: LinkWorld,
+): P[] {
+  const watchedLinksOf = (id: string) => peersWatchedBy(id, peerLinksOf(id), world);
+  return watchedLinksOf(sessionId).map((p) => ({ ...p, ...chainedMotion(p, watchedLinksOf, new Set([sessionId])) }));
 }
 
 /** The transcript's first prompt as scan_peer_names (src-tauri) reads it */

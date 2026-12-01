@@ -1,6 +1,6 @@
 // Watching links between sessions (docs/design/watching.md "Watching")
 import { invoke } from "@tauri-apps/api/core";
-import { isChildSession, isPeerActive, peerLookup, startedBySession, type FirstPrompt } from "./watching";
+import { isChildSession, isPeerActive, peerLookup, startedBySession, type FirstPrompt, type PeerMotion } from "./watching";
 import { rememberLatestTurn, type LatestTurn, type TurnRead } from "./watching-turns";
 import type { FoundEntry, LiveSession, PeerLink, SessionView } from "./session-types";
 import {
@@ -128,7 +128,7 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
  * and its last transcript write, from what the previous scan remembered (rememberPeerStates). status is its status in
  * sessions/<pid>.json
  */
-export function peerMotion(sessionId: string, status: string | undefined): Pick<PeerLink, "active" | "lastActiveAt" | "lastWriteAt"> {
+export function peerMotion(sessionId: string, status: string | undefined): PeerMotion {
   const last = lastPeerStates.get(sessionId);
   return {
     active: isPeerActive(status, last?.state),

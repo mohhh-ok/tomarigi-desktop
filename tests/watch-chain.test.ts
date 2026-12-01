@@ -1,19 +1,19 @@
 // Watching reaches down a chain of sessions (docs/design/watching.md "Watching reaches down a chain of sessions"): a session
 // is watching while any session down the chain it watches moves, however deep, without the grace periods stacking per level.
 // Each scene reads the links as a scan does (takenOverWorld over a stand-in for resolveWatchLinks) and calls what buildViews
-// in lib/sessions.ts calls: peersWatchedBy, chainedMotion, watchingCount, sessionContinuing and peerHoldChicks
+// in lib/sessions.ts calls: watchedWithChains, watchingCount, sessionContinuing and peerHoldChicks
 import { describe, expect, test } from "bun:test";
 import type { LiveSession, PeerLink } from "../src/lib/session-types.ts";
 import type { WatchLinks } from "../src/lib/session-watch.ts";
 import { sessionContinuing } from "../src/lib/turn-verdict.ts";
 import {
-  chainedMotion,
   isChildSession,
   peerHoldChicks,
   peersWatchedBy,
   startedBySession,
   takenOverWorld,
   WATCH_GRACE_MS,
+  watchedWithChains,
   watchingCount,
   type FirstPrompt,
 } from "../src/lib/watching.ts";
@@ -75,8 +75,7 @@ function peersOf(scene: Scene, id: string): PeerLink[] {
 /** What buildViews makes of a done session whose turn ended at ownTurnEndedAt, at the time now */
 function viewOf(scene: Scene, id: string, ownTurnEndedAt: number, now = NOW) {
   const world = takenOverWorld(watchOf(scene));
-  const watchedLinksOf = (sessionId: string) => peersWatchedBy(sessionId, peersOf(scene, sessionId), world);
-  const watched = watchedLinksOf(id).map((p) => ({ ...p, ...chainedMotion(p, watchedLinksOf, new Set([id])) }));
+  const watched = watchedWithChains(id, (sessionId) => peersOf(scene, sessionId), world);
   const watching = watchingCount("done", watched, now, ownTurnEndedAt);
   return {
     watching,
