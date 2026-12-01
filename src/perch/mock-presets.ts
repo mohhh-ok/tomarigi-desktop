@@ -986,6 +986,37 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
+    // The Concierge tab's state lines with a session that is watching (docs/design/concierge.md "Concierge", the watching word):
+    // tomarigi stopped and waits on the child it handed work to, whose own child still works; it says 見守り中 with the working
+    // white dot, in the working group, beside one needing a reply, one done and one working
+    id: "concierge-watching",
+    label: "Concierge: watching",
+    build: () => ({
+      sessions: [
+        {
+          id: "mock/watch/app-x",
+          project: "app-x",
+          slug: "app-x",
+          state: "waiting",
+          sinceMs: 4 * 60_000,
+          question: tr("Deploy to staging now?", "staging に出してよいですか？"),
+        },
+        { id: "mock/watch/app-y", project: "app-y", slug: "app-y", state: "done", ...finished(3 * 60_000, "Uploaded the files.", "ファイルを上げました") },
+        {
+          id: "mock/watch/tomarigi",
+          project: "tomarigi",
+          slug: "tomarigi",
+          state: "done",
+          watching: 1,
+          ...finished(10 * 60_000, "Handed the fix to a child and waits for its report.", "直しを子に渡して、報告を待っています"),
+        },
+        { id: "mock/watch/fix-chain", project: "fix-chain", child: true, slug: "fix-chain", state: "done", watching: 1, ...finished(8 * 60_000, "Started a check and waits for it.", "確かめ役を立てて待っています") },
+        { id: "mock/watch/ui-check", project: "ui-check", child: true, slug: "ui-check", state: "working", sinceMs: 3_000, toolName: "Read" },
+      ],
+      events: [],
+    }),
+  },
+  {
     // With ?conciergeSuggestions=none, one state line only (docs/design/concierge.md "Concierge", the bubble's own padding)
     id: "concierge-one",
     label: "Concierge: one session",
