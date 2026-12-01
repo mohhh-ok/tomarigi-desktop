@@ -11,6 +11,7 @@ import {
   suggestionsOutdated,
 } from "../src/lib/concierge-status.ts";
 import type { SessionView } from "../src/lib/sessions.ts";
+import { watchingCount } from "../src/lib/watching.ts";
 
 const view = (id: string, patch: Partial<SessionView> = {}): SessionView => ({
   id,
@@ -130,6 +131,36 @@ describe("the state lines", () => {
       parent: false,
       alone: false,
     });
+  });
+
+  test("a watching session is a working line with watching, in the working group; one asking keeps needs reply", () => {
+    const { lines } = conciergeStatusLines(
+      [
+        // continuing as withTurnVerdict (lib/turn-verdict.ts) sets it for a watching session
+        view("watching", { state: "done", sinceMs: 60_000, summary: "Handed work over", watching: 1, continuing: true }),
+        view("grace", { state: "done", sinceMs: 60_000, summary: "Handed work over", watching: 0, continuing: true }),
+        view("done", { state: "done", sinceMs: 30_000, summary: "ok" }),
+        view("continuing", { state: "done", sinceMs: 30_000, summary: "goes on", continuing: true }),
+        view("working", { toolName: "Edit" }),
+        view("asking", { state: "done", sinceMs: 30_000, ask: { status: "asking" }, watching: 1, continuing: true }),
+      ],
+      bubbleOf,
+    );
+    expect(lines.map((l) => [l.sessionId, l.status, l.watching === true])).toEqual([
+      ["asking", "reply", false],
+      ["done", "done", false],
+      ["watching", "working", true],
+      ["grace", "working", true],
+      ["continuing", "working", false],
+      ["working", "working", false],
+    ]);
+  });
+
+  test("a session working itself, while the session it watches works too, has no watching: it says the working word", () => {
+    const watching = watchingCount("working", [{ active: true, lastActiveAt: 1000, lastWriteAt: 1000 }], 1000, 900);
+    const [line] = conciergeStatusLines([view("self-working", { toolName: "Edit", watching })], bubbleOf).lines;
+    expect(line).toMatchObject({ status: "working", text: "Edit" });
+    expect(line?.watching).toBeUndefined();
   });
 
   test("line breaks in a text become spaces, and the display name is the one on screen", () => {

@@ -45,6 +45,36 @@ export function watchingCount(
   return 0;
 }
 
+/** How a linked session moves, as watchingCount reads it */
+export type PeerMotion = Pick<PeerLink, "active" | "lastActiveAt" | "lastWriteAt">;
+
+/**
+ * A watched linked session's motion with the sessions it watches in turn, however deep (docs/design/watching.md "Watching
+ * reaches down a chain of sessions"): active when it or any session down its chain moves now. One in its own grace period
+ * isn't active, so the grace periods don't stack per level; the session above counts its own grace period from the latest
+ * move on the chain (lastActiveAt), and ends it early against the latest write there (lastWriteAt, unknown when any is).
+ * watchedLinksOf gives the links a session watches (peersWatchedBy), so WATCHES holds at every level. visited holds the
+ * watching session and every session entered, so a loop of links ends
+ */
+export function chainedMotion<P extends PeerMotion & Pick<PeerLink, "sessionId">>(
+  peer: P,
+  watchedLinksOf: (sessionId: string) => readonly P[],
+  visited: Set<string>,
+): PeerMotion {
+  visited.add(peer.sessionId);
+  let { active, lastActiveAt, lastWriteAt } = peer;
+  let writeKnown = lastWriteAt !== undefined;
+  for (const next of watchedLinksOf(peer.sessionId)) {
+    if (visited.has(next.sessionId)) continue;
+    const m = chainedMotion(next, watchedLinksOf, visited);
+    active ||= m.active;
+    if (m.lastActiveAt !== undefined) lastActiveAt = Math.max(lastActiveAt ?? -Infinity, m.lastActiveAt);
+    if (m.lastWriteAt === undefined) writeKnown = false;
+    else if (lastWriteAt !== undefined) lastWriteAt = Math.max(lastWriteAt, m.lastWriteAt);
+  }
+  return { active, lastActiveAt, lastWriteAt: writeKnown ? lastWriteAt : undefined };
+}
+
 /** The transcript's first prompt as scan_peer_names (src-tauri) reads it */
 export interface FirstPrompt {
   /** turnOrigin of the first prompt ("human", "sdk", "host_synthetic", ...), when written */

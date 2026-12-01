@@ -29,6 +29,8 @@ export interface StatusLine {
   sinceMs?: number;
   /** A child session (SessionView.child): its dot is ◎ (docs/design/concierge.md "Concierge") */
   child?: true;
+  /** A working line of a watching session (SessionView.watching, the grace period too): it says the bird's watching word */
+  watching?: true;
 }
 
 /**
@@ -57,6 +59,7 @@ export function conciergeStatusLines(
       status,
       ...(status === "done" && { sinceMs: v.sinceMs }),
       ...(v.child && { child: true as const }),
+      ...(status === "working" && v.watching !== undefined && { watching: true as const }),
     };
     return { line, at: place(v, status) };
   });

@@ -136,10 +136,11 @@ export function ConciergeStatusReport({
     );
   // The state with, for a finished line, the time since it finished, as the bird's status line shows it. One nowrap
   // part, so a line too wide wraps before it and the time is never cut off on its own
-  const state = (status: ConciergeStatus, sinceMs?: number) => (
+  // A watching session is working but says the bird's watching word (docs/design/concierge.md "Concierge")
+  const state = (status: ConciergeStatus, sinceMs?: number, watching?: true) => (
     <span className="concierge-status-state" data-status={status}>
       {" "}
-      {t(STATE_LABEL[status])}
+      {t(watching ? "birdWatchingLabel" : STATE_LABEL[status])}
       {sinceMs !== undefined && sinceAfterState(sinceMs)}
     </span>
   );
@@ -183,7 +184,7 @@ export function ConciergeStatusReport({
             {/* The state is always the same part, so it looks the same with a text or without; a session the app has no
                 text for says only its state, once */}
             {l.text === undefined ? ":" : <StateLineText text={l.text} />}
-            {state(l.status, l.sinceMs)}
+            {state(l.status, l.sinceMs, l.watching)}
           </span>
         ))}
         {more > 0 && <span className="concierge-status-more">{t("conciergeSummaryMore", [String(more)])}</span>}

@@ -1,7 +1,7 @@
 // Scans the watched folders for sessions (birds), their chicks, and their transition events. The steps live in
 // the session-*.ts modules; the state kept across scans is in lib/session-store.ts
 import type { RootEntry } from "./settings-store";
-import { askSentToParent, peerHoldChicks, peersWatchedBy, silentForParent, takenOverByParent, takenOverWorld, watchingCount } from "./watching";
+import { askSentToParent, chainedMotion, peerHoldChicks, peersWatchedBy, silentForParent, takenOverByParent, takenOverWorld, watchingCount } from "./watching";
 import { basename } from "./paths";
 import { lastWrittenAt, projectLabels } from "./transcript";
 import { pendingProposalsOf } from "./transcript-desktop";
@@ -162,6 +162,7 @@ function buildViews(
   const views: SessionView[] = [];
   // Which sessions a parent takes over (docs/design/watching.md "Watching", "Sessions started by another session")
   const linkWorld = takenOverWorld(watch);
+  const watchedLinksOf = (sessionId: string) => peersWatchedBy(sessionId, watch.peerLinksOf(sessionId), linkWorld);
   // Where a child started by another session isn't linked to anyone yet (docs/design/turn-verdicts.md "Turn verdicts")
   const freshChildRoots = rootsWithFreshUnlinkedChild(
     withTail
@@ -205,7 +206,12 @@ function buildViews(
     if (snippet) snippetCache.set(id, snippet);
     // Its own turn ended at its last write (the basis of sinceMs), so the grace period ends once it finished a turn after the
     // linked sessions last wrote (docs/design/watching.md "Watching")
-    const watched = peersWatchedBy(sessionIdOfViewId(id), peers, linkWorld);
+    // Each watched session counts as moving while a session down its own chain moves (docs/design/watching.md "Watching
+    // reaches down a chain of sessions")
+    const watched = peersWatchedBy(sessionIdOfViewId(id), peers, linkWorld).map((p) => ({
+      ...p,
+      ...chainedMotion(p, watchedLinksOf, new Set([sessionIdOfViewId(id)])),
+    }));
     const watching = watchingCount(displayState, watched, now, writtenAt);
     const takenOver = takenOverByParent(sessionIdOfViewId(id), linkWorld);
     // The sends of the turn its reply (its last event) belongs to: a prompt after the reply starts a new turn that hasn't
