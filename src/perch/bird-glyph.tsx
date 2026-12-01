@@ -4,10 +4,6 @@ import type { BirdState } from "@/lib/sessions";
 import type { IconSetId } from "@/lib/icon-set-store";
 import { DEFAULT_ICON_SET, ICON_SETS } from "./icon-sets";
 
-// glyph is kept as an alternative for AX text readout and as a fallback if image loading ever fails.
-// The actual display uses img (WebP sprites generated with gpt-image-2). img takes ICON_SETS.birds as its
-// source (with the introduction of icon sets, the source of truth for the images was consolidated in
-// icon-sets.ts. birds is the default set, so referencing it here still works as before)
 const LABEL_KEY: Record<BirdState, MessageName> = {
   working: "birdWorkingLabel",
   waiting: "birdWaitingLabel",
@@ -16,6 +12,10 @@ const LABEL_KEY: Record<BirdState, MessageName> = {
   dozing: "birdDozingLabel",
 };
 
+// glyph is kept as an alternative for AX text readout and as a fallback if image loading ever fails.
+// The actual display uses img (WebP sprites generated with gpt-image-2). img takes ICON_SETS.birds as its
+// source (with the introduction of icon sets, the source of truth for the images was consolidated in
+// icon-sets.ts. birds is the default set, so referencing it here still works as before)
 export const BIRD: Record<BirdState, { glyph: string; label: string; img: string }> = {
   working: {
     glyph: "🐦",
