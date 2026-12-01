@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@types/node": "^26",
-    "@types/vscode": "~1.146.0",
+    "@types/vscode": "~1.90.0",
     "@types/mocha": "^10",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
