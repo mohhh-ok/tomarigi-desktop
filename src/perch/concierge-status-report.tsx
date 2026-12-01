@@ -12,17 +12,16 @@ import {
   type ShownSuggestion,
   type StatusLine,
 } from "@/lib/concierge-status";
-import type { SessionView } from "@/lib/sessions";
+import type { BirdState, SessionView } from "@/lib/sessions";
+import { stateLabel } from "./bird-glyph";
 import { sinceAfterState } from "./format-time";
 
-// The birds' own state words (docs/design/bird-states.md "Bird states"), so a state reads the same here as at the bird
-const STATE_LABEL = {
-  reply: "birdWaitingLabel",
-  done: "eventDoneLabel",
-  working: "birdWorkingLabel",
-} as const;
+// The birds' own state words (docs/design/bird-states.md "Bird states"), so a state reads the same here as at the bird.
+// From the concierge's status, not the view's state: a done session that is continuing is working here
+const BIRD_STATE_OF: Record<ConciergeStatus, BirdState> = { reply: "waiting", done: "done", working: "working" };
+const conciergeStateLabel = (status: ConciergeStatus, watching?: true) => stateLabel(BIRD_STATE_OF[status], false, watching);
 const nowLabel = (now: ConciergeStatus | "gone") =>
-  now === "gone" ? t("conciergeSummaryGone") : t("conciergeSummaryNow", [t(STATE_LABEL[now])]);
+  now === "gone" ? t("conciergeSummaryGone") : t("conciergeSummaryNow", [conciergeStateLabel(now)]);
 
 /** `text` after `prefix` (「: 」, a space) as drawn in the bubble: a Japanese or Chinese text with U+200B between its
     phrases and U+00A0 for a space inside one next to a kana or kanji, so a line breaks only between phrases in WebKit too
@@ -140,7 +139,7 @@ export function ConciergeStatusReport({
   const state = (status: ConciergeStatus, sinceMs?: number, watching?: true) => (
     <span className="concierge-status-state" data-status={status}>
       {" "}
-      {t(watching ? "birdWatchingLabel" : STATE_LABEL[status])}
+      {conciergeStateLabel(status, watching)}
       {sinceMs !== undefined && sinceAfterState(sinceMs)}
     </span>
   );

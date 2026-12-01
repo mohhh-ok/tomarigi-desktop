@@ -1,18 +1,6 @@
-import { t } from "@/lib/i18n";
-import type { BirdState, SessionView } from "@/lib/sessions";
-import { BIRD } from "./bird-glyph";
+import type { SessionView } from "@/lib/sessions";
+import { stateLabel } from "./bird-glyph";
 import { formatSince, sinceAfterState } from "./format-time";
-
-/**
- * State label. If this session needs a reply (asking), use the needs-reply word even when done or dozing
- * (the word matches the badge). If watching (the peer is working), use the watching word. Even if the peer
- * is asking, a watching bird stays watching
- */
-function birdLabel(state: BirdState, asking: boolean, watching = false): string {
-  if (asking) return BIRD.waiting.label;
-  if (watching) return t("birdWatchingLabel");
-  return BIRD[state].label;
-}
 
 /** Pulsing dots shown only while working. Makes "rows that are moving" recognizable at a glance.
  * Exported for the chick rows on the Perch (perch-list.tsx) */
@@ -53,7 +41,7 @@ export function StatusParts({
   if (toolOnOwnLine) {
     const label = (
       <span className="status bird-row-label">
-        {birdLabel(session.state, asking, session.watching !== undefined)}
+        {stateLabel(session.state, asking, session.watching !== undefined)}
       </span>
     );
     const since = formatSince(session.sinceMs);
@@ -80,7 +68,7 @@ export function StatusParts({
       <span className="status bird-row-label">
         {/* During the grace period (within 5 minutes after the peer stopped; watching is 0) it still shows "watching"
             (lib/watching.ts) */}
-        {birdLabel(session.state, asking, session.watching !== undefined)}
+        {stateLabel(session.state, asking, session.watching !== undefined)}
       </span>
       <span className="status bird-row-since">
         {sinceAfterState(session.sinceMs)}

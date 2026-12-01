@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { t } from "@/lib/i18n";
+import { t, type MessageName } from "@/lib/i18n";
 import type { BirdState } from "@/lib/sessions";
 import type { IconSetId } from "@/lib/icon-set-store";
 import { DEFAULT_ICON_SET, ICON_SETS } from "./icon-sets";
@@ -8,29 +8,47 @@ import { DEFAULT_ICON_SET, ICON_SETS } from "./icon-sets";
 // The actual display uses img (WebP sprites generated with gpt-image-2). img takes ICON_SETS.birds as its
 // source (with the introduction of icon sets, the source of truth for the images was consolidated in
 // icon-sets.ts. birds is the default set, so referencing it here still works as before)
+const LABEL_KEY: Record<BirdState, MessageName> = {
+  working: "birdWorkingLabel",
+  waiting: "birdWaitingLabel",
+  // The name for the state after a turn ends is the same word across the bird state, events, and the sound setting buttons (docs/design/bird-states.md "Bird states")
+  done: "eventDoneLabel",
+  dozing: "birdDozingLabel",
+};
+
 export const BIRD: Record<BirdState, { glyph: string; label: string; img: string }> = {
   working: {
     glyph: "🐦",
-    label: t("birdWorkingLabel"),
+    label: t(LABEL_KEY.working),
     img: ICON_SETS.birds.working,
   },
   waiting: {
     glyph: "🕊️",
-    label: t("birdWaitingLabel"),
+    label: t(LABEL_KEY.waiting),
     img: ICON_SETS.birds.waiting,
   },
   done: {
     glyph: "🕊️",
-    // The name for the state after a turn ends is the same word across the bird state, events, and the sound setting buttons (docs/design/bird-states.md "Bird states")
-    label: t("eventDoneLabel"),
+    label: t(LABEL_KEY.done),
     img: ICON_SETS.birds.done,
   },
   dozing: {
     glyph: "💤",
-    label: t("birdDozingLabel"),
+    label: t(LABEL_KEY.dozing),
     img: ICON_SETS.birds.dozing,
   },
 };
+
+/**
+ * The state word a bird's status line and the concierge's state lines say. Needing a reply (asking) says the needs-reply
+ * word even when done or dozing (the word matches the badge); watching (the peer is working) says the watching word, even
+ * if the peer is asking. The caller decides asking from what it reads (a bird's needsAnswer, the concierge's reply)
+ */
+export function stateLabel(state: BirdState, asking: boolean, watching = false): string {
+  if (asking) return t(LABEL_KEY.waiting);
+  if (watching) return t("birdWatchingLabel");
+  return t(LABEL_KEY[state]);
+}
 
 /** Shared component that shows a BirdState as a WebP sprite instead of an emoji.
  * alt is empty — callers always put the state label text next to it, so it can be treated as decorative.

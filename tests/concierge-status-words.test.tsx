@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { initI18n } from "../src/lib/i18n.ts";
 import type { ShownSuggestion, StatusLine } from "../src/lib/concierge-status.ts";
 import type { SessionView } from "../src/lib/sessions.ts";
+import { stateLabel } from "../src/perch/bird-glyph.tsx";
 import { ConciergeStatusReport } from "../src/perch/concierge-status-report.tsx";
 
 const KEY_DICT = new Proxy(
@@ -74,5 +75,27 @@ describe("the state words", () => {
     expect(render([], [suggestion("reply")], [view("blog", "done")])).toContain("conciergeSummaryNow[eventDoneLabel[]]");
     expect(render([], [suggestion("reply")], [view("blog", "working")])).toContain("conciergeSummaryNow[birdWorkingLabel[]]");
     expect(render([], [suggestion("reply")], [])).toContain("conciergeSummaryGone[]");
+  });
+});
+
+describe("one word picker for the bird and the concierge", () => {
+  test("every status with and without watching says the word it said before", () => {
+    const want = { reply: "birdWaitingLabel[]", done: "eventDoneLabel[]", working: "birdWorkingLabel[]" } as const;
+    for (const status of ["reply", "done", "working"] as const) {
+      for (const watching of [undefined, true] as const) {
+        const html = render([{ sessionId: "s", name: "s", status, ...(watching && { watching }) }]);
+        expect(html).toContain(`data-status="${status}"> ${watching ? "birdWatchingLabel[]" : want[status]}</span>`);
+      }
+    }
+  });
+
+  test("a bird: asking says the needs-reply word over watching, watching over its state", () => {
+    const want = { working: "birdWorkingLabel[]", waiting: "birdWaitingLabel[]", done: "eventDoneLabel[]", dozing: "birdDozingLabel[]" } as const;
+    for (const state of ["working", "waiting", "done", "dozing"] as const) {
+      expect(stateLabel(state, true, true)).toBe("birdWaitingLabel[]");
+      expect(stateLabel(state, true)).toBe("birdWaitingLabel[]");
+      expect(stateLabel(state, false, true)).toBe("birdWatchingLabel[]");
+      expect(stateLabel(state, false)).toBe(want[state]);
+    }
   });
 });
