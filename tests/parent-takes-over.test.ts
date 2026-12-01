@@ -26,13 +26,12 @@ import {
   takenOverWorld,
   type FirstPrompt,
 } from "../src/lib/watching.ts";
-import type { LiveSession, PeerLink } from "../src/lib/session-types.ts";
 import { deriveState, replyWaitOf } from "../src/lib/bird-state.ts";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
 import type { TailEvent } from "../src/lib/transcript.ts";
-import type { WatchLinks } from "../src/lib/session-watch.ts";
 import { rememberLatestTurn, type LatestTurn, type TurnStarter } from "../src/lib/watching-turns.ts";
 import { conciergeTabCounts } from "../src/perch/concierge-tab.ts";
+import { viewId, watchScene, type Scene as WatchScene } from "./helpers/watch-scene.ts";
 
 const prompt = (turnOrigin: string | null | undefined, namedAtLaunch = false): FirstPrompt => ({
   turnOrigin,
@@ -98,38 +97,22 @@ interface Scene {
   sessions: Record<string, { startedAt: number; first: FirstPrompt; reads?: (boolean | null)[]; onScreen?: boolean }>;
   links: [string, string][];
 }
-function watchOf(
-  scene: Scene,
-): Pick<WatchLinks, "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf"> {
-  const entries = Object.entries(scene.sessions);
-  const viewId = (id: string) => `root/${id}.jsonl`;
-  // Each read of a session's transcript recorded as a scan records it
+// No session here moves, so the time is never read
+const { watchOf } = watchScene(0);
+
+/** The scene with each session's latest turn as the reads of its transcript recorded it, as a scan records them */
+function withTurns(scene: Scene): WatchScene {
   const turns = new Map<string, LatestTurn>();
   const starterOf = (read: boolean | null): TurnStarter | null =>
     read === null ? null : read ? { kind: "typed" } : { kind: "other" };
-  for (const [id, s] of entries) {
-    (s.reads ?? []).forEach((read, i) => rememberLatestTurn(turns, viewId(id), { start: i, lastTurnStarter: starterOf(read), turnPeers: [] }));
-  }
-  return {
-    liveBySessionId: new Map(entries.map(([id, s], i) => [id, { pid: i + 1, sessionId: id, startedAt: s.startedAt } as LiveSession])),
-    viewIdBySessionId: new Map(entries.filter(([, s]) => s.onScreen !== false).map(([id]) => [id, viewId(id)])),
-    peerLinksOf: (id) =>
-      scene.links
-        .flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []))
-        .map((p) => ({ sessionId: p, name: p, startedAt: scene.sessions[p]?.startedAt, active: false }) as PeerLink),
-    startedBySessionOf: (v) => {
-      const s = entries.find(([id]) => viewId(id) === v)?.[1];
-      return s !== undefined && startedBySession(s.first, turns.get(v)?.starter?.kind === "typed");
-    },
-    childOf: (v) => {
-      const s = entries.find(([id]) => viewId(id) === v)?.[1];
-      return s !== undefined && isChildSession(s.first);
-    },
-    latestTurnOf: (v) => turns.get(v),
-  };
+  const sessions = Object.entries(scene.sessions).map(([id, { reads, ...s }]) => {
+    reads?.forEach((read, i) => rememberLatestTurn(turns, viewId(id), { start: i, lastTurnStarter: starterOf(read), turnPeers: [] }));
+    return [id, { ...s, turn: turns.get(viewId(id)) }] as const;
+  });
+  return { sessions: Object.fromEntries(sessions), links: scene.links };
 }
 function takenOver(scene: Scene): Record<string, boolean> {
-  const world = takenOverWorld(watchOf(scene));
+  const world = takenOverWorld(watchOf(withTurns(scene)));
   return Object.fromEntries(Object.keys(scene.sessions).map((id) => [id, takenOverByParent(id, world)]));
 }
 

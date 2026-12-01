@@ -6,14 +6,10 @@
 // peerHoldChicks and deriveSessionEvents
 import { describe, expect, test } from "bun:test";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
-import type { LiveSession, PeerLink } from "../src/lib/session-types.ts";
-import type { WatchLinks } from "../src/lib/session-watch.ts";
 import type { TailEvent } from "../src/lib/transcript.ts";
 import { sessionContinuing } from "../src/lib/turn-verdict.ts";
 import {
-  isChildSession,
   peerHoldChicks,
-  startedBySession,
   startersOf,
   takenOverByParent,
   takenOverWorld,
@@ -21,6 +17,7 @@ import {
   watchingCount,
   type FirstPrompt,
 } from "../src/lib/watching.ts";
+import { viewId, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
 const AT = "2026-01-01T00:00:00.000Z";
 const DESKTOP_CHILD: FirstPrompt = { turnOrigin: "sdk", namedAtLaunch: false, at: AT };
@@ -28,45 +25,7 @@ const DESKTOP_USER: FirstPrompt = { turnOrigin: "human", namedAtLaunch: false, a
 
 const NOW = 10_000_000;
 
-interface Session {
-  startedAt: number;
-  first: FirstPrompt;
-  typed?: boolean;
-  active?: boolean;
-}
-type Scene = { sessions: Record<string, Session>; links: [string, string][] };
-
-const viewId = (id: string) => `root/${id}.jsonl`;
-
-function watchOf(
-  scene: Scene,
-): Pick<WatchLinks, "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf"> {
-  const entries = Object.entries(scene.sessions);
-  const byView = (v: string) => entries.find(([id]) => viewId(id) === v)?.[1];
-  return {
-    liveBySessionId: new Map(entries.map(([id, s], i) => [id, { pid: i + 1, sessionId: id, startedAt: s.startedAt } as LiveSession])),
-    viewIdBySessionId: new Map(entries.map(([id]) => [id, viewId(id)])),
-    peerLinksOf: (id) => peersOf(scene, id),
-    startedBySessionOf: (v) => {
-      const s = byView(v);
-      return s !== undefined && startedBySession(s.first, s.typed ?? false);
-    },
-    childOf: (v) => {
-      const s = byView(v);
-      return s !== undefined && isChildSession(s.first);
-    },
-    latestTurnOf: (v) => (byView(v)?.typed ? { starter: { kind: "typed" }, peers: [] } : undefined),
-  };
-}
-
-function peersOf(scene: Scene, id: string): PeerLink[] {
-  return scene.links
-    .flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []))
-    .map((p) => {
-      const active = scene.sessions[p].active ?? false;
-      return { sessionId: p, name: p, startedAt: scene.sessions[p].startedAt, active, lastActiveAt: active ? NOW : undefined };
-    });
-}
+const { watchOf, peersOf } = watchScene(NOW);
 
 /** What buildViews makes of a done / dozing session: its watching and its continuing for a reply verdict */
 function watchOfSession(scene: Scene, id: string, verdict: boolean | undefined) {

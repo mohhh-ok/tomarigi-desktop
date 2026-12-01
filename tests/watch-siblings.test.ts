@@ -8,15 +8,12 @@
 // watchedWithChains, watchingCount, sessionContinuing, peerHoldChicks and deriveSessionEvents
 import { describe, expect, test } from "bun:test";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
-import type { LiveSession, PeerLink } from "../src/lib/session-types.ts";
-import type { WatchLinks } from "../src/lib/session-watch.ts";
+import type { LiveSession } from "../src/lib/session-types.ts";
 import type { TailEvent } from "../src/lib/transcript.ts";
 import { sessionContinuing } from "../src/lib/turn-verdict.ts";
 import {
-  isChildSession,
   peerHoldChicks,
   peerLookup,
-  startedBySession,
   takenOverWorld,
   watchedWithChains,
   watchingCount,
@@ -30,6 +27,7 @@ import {
   type PeerRef,
   type TurnStarter,
 } from "../src/lib/watching-turns.ts";
+import { viewId, watchScene, type Scene, type SceneSession } from "./helpers/watch-scene.ts";
 
 const AT = "2026-01-01T00:00:00.400Z";
 const TERMINAL_USER: FirstPrompt = { turnOrigin: "human", namedAtLaunch: false, sessionStartAt: "2026-01-01T00:00:00.000Z", at: AT };
@@ -37,48 +35,13 @@ const TERMINAL_CHILD: FirstPrompt = { turnOrigin: "human", namedAtLaunch: true, 
 
 const NOW = 10_000_000;
 
-interface Session {
-  pid: number;
-  name: string;
-  startedAt: number;
-  first: FirstPrompt;
-  turn?: LatestTurn;
-  active?: boolean;
-}
-type Scene = { sessions: Record<string, Session>; links: [string, string][] };
+type Session = SceneSession & { pid: number; name: string };
 
-const viewId = (id: string) => `root/${id}.jsonl`;
 const from = (s: Session): PeerRef => ({ name: s.name, pid: s.pid, from: `uds:/tmp/cc-socks/${s.pid}.sock` });
 const byPeer = (s: Session): TurnStarter => ({ kind: "peer", ...from(s) });
 const TYPED: TurnStarter = { kind: "typed" };
 
-function watchOf(scene: Scene): Pick<WatchLinks, "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf"> {
-  const entries = Object.entries(scene.sessions);
-  const byView = (v: string) => entries.find(([id]) => viewId(id) === v)?.[1];
-  return {
-    liveBySessionId: new Map(entries.map(([id, s]) => [id, { pid: s.pid, sessionId: id, name: s.name, startedAt: s.startedAt } as LiveSession])),
-    viewIdBySessionId: new Map(entries.map(([id]) => [id, viewId(id)])),
-    peerLinksOf: (id) => peersOf(scene, id),
-    startedBySessionOf: (v) => {
-      const s = byView(v);
-      return s !== undefined && startedBySession(s.first, s.turn?.starter?.kind === "typed");
-    },
-    childOf: (v) => {
-      const s = byView(v);
-      return s !== undefined && isChildSession(s.first);
-    },
-    latestTurnOf: (v) => byView(v)?.turn,
-  };
-}
-
-function peersOf(scene: Scene, id: string): PeerLink[] {
-  return scene.links
-    .flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []))
-    .map((p) => {
-      const active = scene.sessions[p].active ?? false;
-      return { sessionId: p, name: scene.sessions[p].name, startedAt: scene.sessions[p].startedAt, active, lastActiveAt: active ? NOW : undefined };
-    });
-}
+const { watchOf, peersOf } = watchScene(NOW);
 
 const t = (kind: TailEvent["kind"], at: number, patch: Partial<TailEvent> = {}): TailEvent => ({ kind, at, ...patch });
 const tail = {
