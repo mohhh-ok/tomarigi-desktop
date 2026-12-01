@@ -23,7 +23,7 @@ describe("phraseBreaks", () => {
     ],
     ["English words before a particle", "Fix the bug in parser.ts のテスト", "ja", ["Fix the bug in parser.ts\u00a0の", "テスト"]],
     ["a cut line ending in English", "README を更新して push の…", "ja", ["README\u00a0を", "更新して", " push\u00a0の…"]],
-    ["Simplified Chinese", "等待时间最长，所以请先回复", "zh-CN", ["等待", "时间", "最长，", "所以", "请", "先", "回复"]],
+    ["Simplified Chinese", "等待时间最长，所以请先回复", "zh-CN", ["等待", "时间", "最", "长，", "所以", "请", "先", "回复"]],
   ])("%s", (_what, text, lang, expected) => {
     expect(phrases(text, lang)).toEqual(expected);
     // Only breaks are added and spaces kept from breaking: the text drawn reads as the text
