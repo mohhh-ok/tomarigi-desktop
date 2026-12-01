@@ -52,3 +52,8 @@ jobs:
       # VS Code needs a display
       - working-directory: vscode-extension
         run: xvfb-run -a bun run test:integration
+
+      # The same build as release.yml's vsix job, so checks that only vsce makes (engines.vscode against @types/vscode)
+      # fail on the pull request instead of at the tag
+      - working-directory: vscode-extension
+        run: bun run package
