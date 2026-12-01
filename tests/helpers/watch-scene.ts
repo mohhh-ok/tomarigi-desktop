@@ -22,6 +22,17 @@ export interface SceneSession {
   /** Has a view id (default yes); one off screen is in another watched folder */
   onScreen?: boolean;
 }
+/** A first prompt without a SessionStart hook line, as the desktop app writes it: its time isn't compared with anything */
+export const desktopPrompt = (turnOrigin: string | null | undefined, namedAtLaunch = false): FirstPrompt => ({
+  turnOrigin,
+  namedAtLaunch,
+  at: "2026-01-01T00:00:00.000Z",
+});
+/** Started by another session with the desktop app's start_session */
+export const DESKTOP_CHILD = desktopPrompt("sdk");
+/** Started by the user in the desktop app */
+export const DESKTOP_USER = desktopPrompt("human");
+
 export type Scene = { sessions: Record<string, SceneSession>; links: [string, string][] };
 
 export type SceneWatchLinks = Pick<

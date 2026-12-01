@@ -11,16 +11,12 @@ import {
   WATCH_GRACE_MS,
   watchedWithChains,
   watchingCount,
-  type FirstPrompt,
 } from "../src/lib/watching.ts";
-import { watchScene, type Scene } from "./helpers/watch-scene.ts";
+import { DESKTOP_CHILD, DESKTOP_USER, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
 const SEC = 1000;
 const MIN = 60 * SEC;
 const NOW = 1_000 * MIN;
-const AT = "2026-01-01T00:00:00.000Z";
-const DESKTOP_CHILD: FirstPrompt = { turnOrigin: "sdk", namedAtLaunch: false, at: AT };
-const DESKTOP_USER: FirstPrompt = { turnOrigin: "human", namedAtLaunch: false, at: AT };
 
 const { watchOf, peersOf } = watchScene(NOW, { withWrites: true });
 

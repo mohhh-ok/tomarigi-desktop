@@ -31,21 +31,15 @@ import { deriveSessionEvents } from "../src/lib/session-events.ts";
 import type { TailEvent } from "../src/lib/transcript.ts";
 import { rememberLatestTurn, type LatestTurn, type TurnStarter } from "../src/lib/watching-turns.ts";
 import { conciergeTabCounts } from "../src/perch/concierge-tab.ts";
-import { viewId, watchScene, type Scene as WatchScene } from "./helpers/watch-scene.ts";
-
-const prompt = (turnOrigin: string | null | undefined, namedAtLaunch = false): FirstPrompt => ({
-  turnOrigin,
-  namedAtLaunch,
-  at: "2026-11-11T03:29:26.475Z",
-});
+import { DESKTOP_CHILD, DESKTOP_USER, desktopPrompt, viewId, watchScene, type Scene as WatchScene } from "./helpers/watch-scene.ts";
 
 describe("started by another session, from the first prompt", () => {
   const scenes: [string, FirstPrompt | undefined, boolean][] = [
-    ["a desktop app session started by start_session (sdk)", prompt("sdk"), true],
-    ["a desktop app session started by start_session (host_synthetic)", prompt("host_synthetic"), true],
-    ["a session the user started in the desktop app", prompt("human"), false],
-    ["a terminal session with a name but no SessionStart hook line: not told apart", prompt("human", true), false],
-    ["an older transcript without turnOrigin", prompt(undefined), false],
+    ["a desktop app session started by start_session (sdk)", desktopPrompt("sdk"), true],
+    ["a desktop app session started by start_session (host_synthetic)", desktopPrompt("host_synthetic"), true],
+    ["a session the user started in the desktop app", desktopPrompt("human"), false],
+    ["a terminal session with a name but no SessionStart hook line: not told apart", desktopPrompt("human", true), false],
+    ["an older transcript without turnOrigin", desktopPrompt(undefined), false],
     ["no first prompt yet", undefined, false],
   ];
   for (const [scene, first, want] of scenes) test(scene, () => expect(startedBySession(first)).toBe(want));
@@ -53,9 +47,9 @@ describe("started by another session, from the first prompt", () => {
 
 describe("the user started its latest turn", () => {
   const scenes: [string, FirstPrompt | undefined, boolean, boolean][] = [
-    ["started by start_session, only its parent's messages since", prompt("sdk"), false, true],
-    ["started by start_session, the user typed in its pane in the latest turn", prompt("sdk"), true, false],
-    ["started by the user, the user typed again", prompt("human"), true, false],
+    ["started by start_session, only its parent's messages since", desktopPrompt("sdk"), false, true],
+    ["started by start_session, the user typed in its pane in the latest turn", desktopPrompt("sdk"), true, false],
+    ["started by the user, the user typed again", desktopPrompt("human"), true, false],
   ];
   for (const [scene, first, typed, want] of scenes) {
     test(scene, () => expect(startedBySession(first, typed)).toBe(want));
@@ -73,8 +67,6 @@ const launched = (afterMs: number, named: boolean, turnOrigin = "human"): FirstP
 });
 const TYPED = launched(20_000, false); // the user started it and typed its first prompt
 const TERMINAL_CHILD = launched(20, true); // `claude --name <name> "<prompt>"` from another session
-const DESKTOP_CHILD = prompt("sdk"); // the desktop app's start_session
-const DESKTOP_USER = prompt("human"); // the user started it in the desktop app
 
 describe("started by another session, in a terminal", () => {
   const scenes: [string, FirstPrompt, boolean][] = [

@@ -15,13 +15,9 @@ import {
   takenOverWorld,
   watchedWithChains,
   watchingCount,
-  type FirstPrompt,
 } from "../src/lib/watching.ts";
-import { viewId, watchScene, type Scene } from "./helpers/watch-scene.ts";
+import { DESKTOP_CHILD, DESKTOP_USER, viewId, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
-const AT = "2026-01-01T00:00:00.000Z";
-const DESKTOP_CHILD: FirstPrompt = { turnOrigin: "sdk", namedAtLaunch: false, at: AT };
-const DESKTOP_USER: FirstPrompt = { turnOrigin: "human", namedAtLaunch: false, at: AT };
 
 const NOW = 10_000_000;
 
