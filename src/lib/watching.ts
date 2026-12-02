@@ -218,13 +218,10 @@ export function takenOverWorld(
   };
 }
 
-/** parentTakesOver for one session, with each linked session's own facts read from the links */
+/** parentTakesOver for one session, with each linked session's own facts read from the links: started by another
+ * session and with a parent (parentsOf, the one parent the messages to it are counted for too) */
 export function takenOverByParent(sessionId: string, world: LinkWorld): boolean {
-  return parentTakesOver(
-    world.startedBySession(sessionId),
-    world.startedAt(sessionId),
-    world.peers(sessionId).map((p) => candidateOf(p, sessionId, world)),
-  );
+  return world.startedBySession(sessionId) && parentsOf(sessionId, world).size > 0;
 }
 
 /**
@@ -235,11 +232,7 @@ export function takenOverByParent(sessionId: string, world: LinkWorld): boolean 
  */
 export function askSentToParent(sessionId: string, sentTo: readonly string[] | undefined, world: LinkWorld): boolean {
   if (!sentTo || sentTo.length === 0) return false;
-  const parents = parentsOf(sessionId, world);
-  return sentTo.some((trace) => {
-    const peer = world.sessionOf(trace);
-    return peer !== undefined && parents.has(peer);
-  });
+  return sentTo.some(namesParentOf(sessionId, world));
 }
 
 /**
@@ -253,11 +246,17 @@ export function messagesToParent(
   world: LinkWorld,
 ): string[] {
   if (messages.length === 0) return [];
+  const toParent = namesParentOf(sessionId, world);
+  return messages.filter((m) => toParent(m.to)).map((m) => m.text);
+}
+
+/** Whether a trace a send names (a name or a desktop app id) is the session's parent (parentsOf) */
+function namesParentOf(sessionId: string, world: LinkWorld): (trace: string) => boolean {
   const parents = parentsOf(sessionId, world);
-  return messages.filter((m) => {
-    const peer = world.sessionOf(m.to);
+  return (trace) => {
+    const peer = world.sessionOf(trace);
     return peer !== undefined && parents.has(peer);
-  }).map((m) => m.text);
+  };
 }
 
 /**
