@@ -8,6 +8,22 @@ Status: built (the tab, the typed rows, the request and its regression scenes). 
 
 The feature is on only in a local dev run (`bun run dev`, `bun run dev:web`), not in a released build (the user: 「あとこのきのうはlocaldevげんていにしてな」「しばらくじぶんでそだてたいから」). Revisit putting it in released builds when the user brings it up again. In a released build there is no Requests tab, no request is made to the provider for it, nothing is read or kept for it, and the settings window's AI section doesn't mention it; the app works as it did before the feature. How a run is told to be a dev one (e.g. Vite's `import.meta.env.DEV`, so a `vite build` drops it) is the detailed design's, with a test that the released build has none of it. The shorter German Perch word and the tighter tab padding at most 300px wide, made to fit a fifth tab, stay in every build (Claude's own decision: they fit with four tabs too, and undoing them would be a second change to the released UI)
 
+### Detailed design (local dev only)
+
+- One switch: `REQUESTS_ENABLED` in `src/lib/requests-enabled.ts`, set to Vite's `import.meta.env.DEV`. `vite` (`bun run dev:web`, and `bun run dev`, whose Tauri dev run serves the page with `vite`) makes it true; `vite build` (`bun run build`, the release build) makes it the literal `false`, so the bundler drops every branch behind it and every module only those branches use. Under `bun test` it is not true either; the functions that take the switch take it as an argument with it as the default, so the tests pass both values
+- Where it is checked (only the places that decide whether the feature is there; what the feature does is unchanged):
+  - The tab row: `tabsShown()` leaves out `requests` when off
+  - The tab chosen at launch: `tabOf()` reads `requests` as no tab when off, so `?tab=requests`, and a saved open tab of `requests` (left by a dev run, since the dev run and the released app share their settings), open the Garden, the default tab, as any unknown value does. The saved value is left as it is and is overwritten the next time a tab is chosen
+  - `App.tsx`: `useRequests` isn't run (no request to the provider, nothing loaded or saved under the `requests` key), and the Requests panel isn't rendered
+  - The settings window's AI section: the sentence that requests are read too (`aiRequestsNote`) isn't shown
+  - Reading transcripts (`session-tail.ts`): the messages the user typed are read only for the tab, so the 1 MiB read back of a session first seen and the typed messages of the tail aren't kept when off; sessions have no `typedMessages`
+  - The mock (`mock.tsx`): its Requests seed isn't made when off
+- Left in every build: the locale strings in `public/_locales` (copied as they are; nothing shows them), the tab's CSS in `perch.css` (no element has its classes), the German word and the padding above
+- Tests:
+  - Unit (`tests/concierge-tab.test.ts`): `tabsShown(false)` has the four tabs without `requests`, `tabsShown(true)` the five; `tabOf("requests", false)` is undefined, `tabOf("requests", true)` is `requests`
+  - The release build (`tests/requests-release-build.test.ts`): runs `vite build` into a temporary folder, the same command `bun run build` ends with, and checks the JS it wrote has none of the feature: the request's prompt (`REQUESTS_TASK`'s first line, taken from `requests-judge.ts` itself), the panel's id `tabpanel-requests`, and the kept key's log line `[requests]`. Slow (a full build), so it runs with the rest of `bun test tests/`
+  - The tab row is measured with `tools/tab-row-measure.mjs` on both builds: a release build (four tabs) and one built with `NODE_ENV=development` (Vite's `import.meta.env.DEV` follows `NODE_ENV`, so the tab is in it: five tabs), each at 260px and 340px in every locale
+
 ## Why not the agents' task lists
 
 Claude Code's task-tracking tools (TaskCreate / TaskUpdate, TodoWrite) write a task list per session under `<config>/tasks/session-<first 8 characters of the session id>/<n>.json` (`subject`, `status` pending / in_progress / completed), but they are no longer offered on Opus 4.8, Sonnet 5, Fable 5, Mythos 5 and newer models unless `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` is set (Claude Code's changelog). Most users' sessions have no such list, and the other agents differ (the user: 「taskcreateは非推奨だから一般的にはつかわれてない」). What every agent's transcript has is the messages the user typed, so requests are read from those.
