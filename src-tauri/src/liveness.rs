@@ -160,7 +160,7 @@ fn running_pids(pids: &[u32]) -> Option<(std::collections::HashSet<u32>, bool)> 
 
 #[cfg(windows)]
 fn running_pids(pids: &[u32]) -> Option<(std::collections::HashSet<u32>, bool)> {
-    let sys = win::snapshot(win::Detail::Bare);
+    let sys = win::snapshot(win::Detail::Bare)?;
     Some((pids.iter().copied().filter(|p| sys.process(sysinfo::Pid::from_u32(*p)).is_some()).collect(), true))
 }
 
@@ -178,16 +178,17 @@ pub(crate) mod win {
         Cwd,
     }
 
-    pub(crate) fn snapshot(detail: Detail) -> System {
+    /// None when sysinfo cannot make a System (sysinfo 0.40 made System::new fallible)
+    pub(crate) fn snapshot(detail: Detail) -> Option<System> {
         let kind = ProcessRefreshKind::nothing();
         let kind = match detail {
             Detail::Bare => kind,
             Detail::Command => kind.with_cmd(UpdateKind::Always).with_exe(UpdateKind::Always),
             Detail::Cwd => kind.with_cwd(UpdateKind::Always),
         };
-        let mut sys = System::new();
+        let mut sys = System::new().ok()?;
         sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
-        sys
+        Some(sys)
     }
 }
 
@@ -865,7 +866,9 @@ pub(crate) async fn tty_processes() -> ProcessScan {
 #[cfg(windows)]
 fn tty_processes_blocking() -> ProcessScan {
     // Windows has no ttys, so every process with a command line is listed (tty is left empty)
-    let sys = win::snapshot(win::Detail::Command);
+    let Some(sys) = win::snapshot(win::Detail::Command) else {
+        return ProcessScan { processes: Vec::new(), reliable: false };
+    };
     let processes = sys
         .processes()
         .iter()
@@ -981,7 +984,9 @@ fn process_cwds_blocking(pids: &[u32]) -> CwdScan {
     if pids.is_empty() {
         return CwdScan { cwds: Vec::new(), reliable: true };
     }
-    let sys = win::snapshot(win::Detail::Cwd);
+    let Some(sys) = win::snapshot(win::Detail::Cwd) else {
+        return CwdScan { cwds: Vec::new(), reliable: false };
+    };
     let cwds = pids
         .iter()
         .filter_map(|p| {
