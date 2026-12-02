@@ -81,6 +81,41 @@ export function addTypedRows(kept: RequestsKept, viewId: string, session: string
   return added.length === 0 ? kept : cutKept({ ...kept, rows: [...kept.rows, ...added] });
 }
 
+/** The time of the first message a row was made from: a typed row's own; an added one's `at` is that time plus its index
+ * in the answer (applyAnswer) */
+function madeFromAt(row: RequestRow): number | undefined {
+  if (row.id.startsWith("t:")) return row.at;
+  const index = /^r:.*:(\d+)$/.exec(row.id)?.[1];
+  return index === undefined ? undefined : row.at - Number(index);
+}
+
+/**
+ * The kept list without the session's rows made from its first prompt when another session started it (briefAt, the
+ * prompt's time): its typed row, and the rows the AI added in a turn whose messages started with it
+ * (docs/design/requests.md "Kept")
+ */
+export function dropChildBriefRows(kept: RequestsKept, viewId: string, briefAt: number): RequestsKept {
+  const rows = kept.rows.filter((r) => !(r.viewId === viewId && madeFromAt(r) === briefAt));
+  return rows.length === kept.rows.length ? kept : { ...kept, rows };
+}
+
+/** The transcript of each Claude Code session the kept rows name, from its view id (`<root id>/<project folder>/<file>`)
+ * and the watched folder's path, for reading its first prompt (dropChildBriefRows) */
+export function keptTranscripts(
+  kept: RequestsKept,
+  roots: readonly { id: string; kind: string; path: string }[],
+): { viewId: string; path: string }[] {
+  const out = new Map<string, string>();
+  for (const { viewId } of kept.rows) {
+    if (out.has(viewId)) continue;
+    const [rootId, folder, file, ...rest] = viewId.split("/");
+    const root = roots.find((r) => r.id === rootId);
+    if (root?.kind !== "claude" || !folder || !file?.endsWith(".jsonl") || rest.length > 0) continue;
+    out.set(viewId, `${root.path.replace(/\/+$/, "")}/${folder}/${file}`);
+  }
+  return [...out].map(([viewId, path]) => ({ viewId, path }));
+}
+
 /** What is sent with a turn's request, and how its short ids map back to rows and sessions */
 export interface TurnAsk {
   backlog: boolean;

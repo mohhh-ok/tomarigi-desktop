@@ -37,6 +37,18 @@ instead of Tauri's `fs_read`. Read only.
 bun tools/chick-scan-measure.ts ~/.claude/projects/<project>/<session id>.jsonl
 ```
 
+## child-brief-measure.ts
+
+Counts, over the transcripts in one project folder, the sessions another session started (`isChildSession`) whose first
+prompt the Requests tab read as a typed message, before and after `withoutChildBrief`, the user's later typed messages
+in them that stay rows, and the other sessions whose first prompt stays one. The first prompt is read by the app's own
+`read_first_prompt` through the ignored Rust test `print_first_prompts` (so `cargo` has to be on the PATH), the typed
+messages by `readTypedInRange`. Prints counts only. Read only.
+
+```sh
+bun tools/child-brief-measure.ts ~/.claude/projects/<project> --since 2026-12-02T00:00:00+09:00
+```
+
 ## concierge-tab-shot.mjs
 
 Shoots the mock's Concierge tab at given window widths (default 340px and 260px) for a UI check of its bubble: the

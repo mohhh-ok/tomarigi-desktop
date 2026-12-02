@@ -24,11 +24,11 @@ import type {
   ScanResult,
   SessionView,
 } from "./session-types";
-import { lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache, typedCache } from "./session-store";
+import { firstPromptCache, lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache, typedCache } from "./session-store";
 import { firstMessagesTo, rememberTurnSends, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
 import { feedTurnMessages, feedTyped, turnUserMessages } from "./session-tail";
-import { typedFromEvents } from "./typed-messages";
+import { childBriefAt, typedFromEvents, withoutChildBrief } from "./typed-messages";
 import { assignSdkChicks, chickListsOf, isSdkSession } from "./session-chicks";
 import { AGENTS, type AgentKind, type ScanListing } from "./agents";
 import { loadAgentProcesses, type AgentProcessScan } from "./agent-processes";
@@ -245,7 +245,10 @@ function buildViews(
     const userMessages = reply ? turnUserMessages(id, reply.at) : undefined;
     // Claude Code's are fed by its tail reads (readTailCached); the other agents' come from their user events
     if (agent !== "claude") feedTyped(id, typedFromEvents(tail.events));
-    const typedMessages = typedCache.get(id);
+    // Only Claude Code's sessions have a first prompt read (firstPromptCache)
+    const firstPrompt = firstPromptCache.get(id);
+    const briefAt = childBriefAt(firstPrompt);
+    const typedMessages = withoutChildBrief(typedCache.get(id) ?? [], firstPrompt);
     const linkFirstMessages = firstMessagesTo(peers, turnSendsCache.get(id));
     const backgroundTasks = updateBackgroundTasks(id, tail);
     const wakes = updateWakes(id, tail);
@@ -278,7 +281,8 @@ function buildViews(
       ...(waitingOn && { waitingOn }),
       ...(wrapUpAsk && { wrapUpAsk: true as const }),
       userMessages,
-      ...(typedMessages && typedMessages.length > 0 && { typedMessages }),
+      ...(typedMessages.length > 0 && { typedMessages }),
+      ...(briefAt !== undefined && { childBriefAt: briefAt }),
       ...(linkFirstMessages && { linkFirstMessages }),
       peers: peers.length > 0 ? peers : undefined,
       watching,

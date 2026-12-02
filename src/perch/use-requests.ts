@@ -7,7 +7,9 @@ import { kvGet, kvPut } from "@/lib/settings-store";
 import {
   addTypedRows,
   applyAnswer,
+  dropChildBriefRows,
   EMPTY_KEPT,
+  keptTranscripts,
   linkCandidatesOf,
   markDone,
   parseKeptRequests,
@@ -21,6 +23,9 @@ import {
 } from "@/lib/requests";
 import { readRequests, requestsPayload } from "@/lib/requests-judge";
 import type { SessionView } from "@/lib/session-types";
+import type { RootEntry } from "@/lib/settings-store";
+import { childBriefAt } from "@/lib/typed-messages";
+import type { FirstPrompt } from "@/lib/watching";
 import { turnKey } from "@/lib/turn-verdict-store";
 
 const KEY_REQUESTS = "requests";
@@ -32,7 +37,13 @@ const SAVE_EVERY_MS = 1_000;
  * after a reload), and the rows with their state now. sessions are the views with their turn verdicts attached.
  * scanned: a scan has finished, so a row whose session isn't on screen has ended
  */
-export function useRequests(sessions: SessionView[], summarySetUp: boolean, scanned: boolean, seed?: RequestsKept) {
+export function useRequests(
+  sessions: SessionView[],
+  summarySetUp: boolean,
+  scanned: boolean,
+  roots: readonly RootEntry[],
+  seed?: RequestsKept,
+) {
   const keptRef = useRef<RequestsKept | null>(seed ?? null);
   const [kept, setKept] = useState<RequestsKept>(seed ?? EMPTY_KEPT);
   const requestedRef = useRef(new Set<string>());
@@ -64,6 +75,23 @@ export function useRequests(sessions: SessionView[], summarySetUp: boolean, scan
   }, []);
   const loaded = keptRef.current !== null;
 
+  // Rows kept from a child's first prompt before it was left out (docs/design/requests.md "Kept"): each session the
+  // rows name is read once per run, also one that has ended
+  const briefCheckedRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (seed || !keptRef.current) return;
+    const targets = keptTranscripts(keptRef.current, roots).filter((t) => !briefCheckedRef.current.has(t.viewId));
+    for (const { viewId, path } of targets) {
+      briefCheckedRef.current.add(viewId);
+      void invoke<FirstPrompt | null>("read_first_prompt", { path })
+        .then((first) => {
+          const at = childBriefAt(first);
+          if (at !== undefined) update((k) => dropChildBriefRows(k, viewId, at));
+        })
+        .catch(() => {});
+    }
+  }, [roots, loaded, update]);
+
   useEffect(() => {
     if (!keptRef.current) return;
     const now = Date.now();
@@ -71,6 +99,9 @@ export function useRequests(sessions: SessionView[], summarySetUp: boolean, scan
       for (const p of view.peers ?? []) if (!firstSeenRef.current.has(p.sessionId)) firstSeenRef.current.set(p.sessionId, now);
     }
     update((k) => withSessionNames(k, new Map(sessions.map((s) => [s.id, s.project]))));
+    for (const view of sessions) {
+      if (view.childBriefAt !== undefined) update((k) => dropChildBriefRows(k, view.id, view.childBriefAt!));
+    }
     for (const view of sessions) {
       // A session its parent takes over adds no requests of its own: its turns are its parent's work
       if (view.parentTakesOver || !view.typedMessages) continue;
