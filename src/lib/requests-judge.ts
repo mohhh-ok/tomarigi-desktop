@@ -41,12 +41,24 @@ export type AddedState = "open" | "done" | "called_off" | "unknown";
 export type UpdatedState = "open" | "done" | "called_off";
 
 export interface RequestsAnswer {
-  added: { text: string; state: AddedState; reason: string }[];
-  updates: { id: string; state: UpdatedState; workedOn: boolean; text?: string; reason: string }[];
+  /** reply: what the agent's last reply said about it, one line (docs/design/requests.md "The latest reply on a request") */
+  added: { text: string; state: AddedState; reply: string }[];
+  updates: { id: string; state: UpdatedState; workedOn: boolean; text?: string; reply: string }[];
   links: { link: string; request: string }[];
+  /** How many added items named a listed request in follows and went into its update */
+  folded: number;
 }
 
 // What a request is, shared by the turn end's prompt and the one right after a message is sent so the two don't drift
+// What the line under a row is (docs/design/requests.md "The latest reply on a request"): named reply, not reason, so
+// it isn't left empty for an open request
+const REPLY_DEFINITION =
+  "reply (in added and updates): what assistant_text says about that request only, not the reply's other parts, one " +
+  "short line in the language given by `language` (about 40 characters in Japanese, 80 in English), in every state: " +
+  "what was done or found, how far it got, or what it is waiting for; for done, called_off, or not finished it says " +
+  "why (e.g. 'the fix is pushed', 'the tests still fail'). '' only for an update the agent didn't work on and " +
+  "assistant_text doesn't mention.\n";
+
 const REQUEST_DEFINITION =
   "A request is one piece of work the user asks the agent to do (build, fix, check, find out, write, run something), " +
   "with everything they add to it. Parts of the same work asked in one message are one request (e.g. 'show the stock " +
@@ -84,13 +96,15 @@ export const REQUESTS_TASK: JudgeTaskDefinition = {
     "called_off ones too, is an update of it, never added). text: what was asked, one short line in the user's " +
     "own terms and in the language given by `language` (not the agent's wording). state: done when assistant_text " +
     "says it was finished, called_off when the user dropped it, open otherwise; unknown only when backlog is true " +
-    "(the messages span earlier turns) and nothing tells whether it was finished. reason: one short line saying why it " +
-    "is in that state, from what assistant_text says (e.g. 'the fix is pushed', 'the tests still fail').\n" +
+    "(the messages span earlier turns) and nothing tells whether it was finished.\n" +
+    "follows: the id of the request on the list this one adds to or continues, else ''; with follows, text is that " +
+    "request's whole new line.\n" +
     "updates: one entry for each request on the list this stretch touched: a message added to, updated, answered or " +
     "dropped it, or the agent worked on it. Leave out requests nothing touched. state: done, called_off, or open. " +
     "worked_on: whether this stretch worked on it. text: the request's whole new line when a message added to or " +
     "changed what is asked, otherwise ''. A request with closed_by_user true was marked done by the user: still list " +
     "it when a message repeats or adds to it, so it is not added again.\n" +
+    REPLY_DEFINITION +
     "links: for each link, the request it serves: a listed request's id, or 'n' and the index of an added request " +
     "(n0 for the first). Leave a link out when it isn't clear.",
   outputFields: {
@@ -102,7 +116,8 @@ export const REQUESTS_TASK: JudgeTaskDefinition = {
         properties: {
           text: { type: "string", description: "What was asked, one short line in the user's terms." },
           state: { type: "string", description: "Where it stands.", enum: ["open", "done", "called_off", "unknown"] },
-          reason: { type: "string", description: "Why it is in that state, one short line." },
+          reply: { type: "string", description: "What assistant_text says about this request, one short line." },
+          follows: { type: "string", description: "The id of the listed request this continues, else ''." },
         },
       },
     },
@@ -116,7 +131,7 @@ export const REQUESTS_TASK: JudgeTaskDefinition = {
           state: { type: "string", description: "Where it stands now.", enum: ["open", "done", "called_off"] },
           worked_on: { type: "boolean", description: "Whether this stretch worked on it." },
           text: { type: "string", description: "The request's whole new line when a message added to or changed it, else ''." },
-          reason: { type: "string", description: "Why it is in that state, one short line." },
+          reply: { type: "string", description: "What assistant_text says about this request, one short line." },
         },
       },
     },
@@ -158,21 +173,68 @@ const UPDATED_STATES = new Set(["open", "done", "called_off"]);
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v.trim() : undefined);
 
-/** The answer, or undefined when it doesn't match the schema. unknown is dropped to open unless backlog allowed it */
-export function parseRequestsAnswer(verdict: unknown, backlog: boolean): RequestsAnswer | undefined {
+type RawAdded = RequestsAnswer["added"][number] & { follows: string };
+type Update = RequestsAnswer["updates"][number];
+
+/**
+ * The answer with each added item that names a sent id in follows turned into that id's update (docs/design/requests.md
+ * "One row for one piece of work"). With an update on the same id already: the update's text and reply first, open when
+ * either is open, worked on. A link under n<i> goes to the row the item went into, or to the item's new index
+ */
+export function foldFollows(
+  raw: { added: readonly RawAdded[]; updates: readonly Update[]; links: readonly { link: string; request: string }[] },
+  sentIds: ReadonlySet<string>,
+): RequestsAnswer {
+  const updates = [...raw.updates];
+  const added: RequestsAnswer["added"] = [];
+  const moved = new Map<number, string>();
+  raw.added.forEach(({ follows, ...a }, i) => {
+    if (!sentIds.has(follows)) {
+      moved.set(i, `n${added.length}`);
+      added.push(a);
+      return;
+    }
+    moved.set(i, follows);
+    const at = updates.findIndex((u) => u.id === follows);
+    const u = at >= 0 ? updates[at] : undefined;
+    const addedState: UpdatedState = a.state === "unknown" ? "open" : a.state;
+    const merged: Update = {
+      id: follows,
+      state: !u ? addedState : addedState === "open" ? "open" : u.state,
+      workedOn: true,
+      text: u?.text || a.text,
+      reply: u?.reply || a.reply,
+    };
+    if (at >= 0) updates[at] = merged;
+    else updates.push(merged);
+  });
+  const links = raw.links.map((l) => {
+    const m = /^n(\d+)$/.exec(l.request);
+    const to = m ? moved.get(Number(m[1])) : undefined;
+    return to ? { ...l, request: to } : l;
+  });
+  return { added, updates, links, folded: raw.added.length - added.length };
+}
+
+/**
+ * The answer, or undefined when it doesn't match the schema. unknown is dropped to open unless backlog allowed it. An
+ * added item following one of sentIds becomes its update (foldFollows)
+ */
+export function parseRequestsAnswer(verdict: unknown, backlog: boolean, sentIds: ReadonlySet<string>): RequestsAnswer | undefined {
   if (!isRecord(verdict)) return undefined;
   const { added, updates, links } = verdict;
   if (!Array.isArray(added) || !Array.isArray(updates) || !Array.isArray(links)) return undefined;
-  const answer: RequestsAnswer = { added: [], updates: [], links: [] };
+  const raw: { added: RawAdded[]; updates: Update[]; links: RequestsAnswer["links"] } = { added: [], updates: [], links: [] };
   for (const a of added) {
     if (!isRecord(a)) return undefined;
     const text = str(a.text);
     const state = str(a.state);
     if (!text || !state || !ADDED_STATES.has(state)) return undefined;
-    answer.added.push({
+    raw.added.push({
       text,
       state: state === "unknown" && !backlog ? "open" : (state as AddedState),
-      reason: str(a.reason) ?? "",
+      reply: str(a.reply) ?? "",
+      follows: str(a.follows) ?? "",
     });
   }
   for (const u of updates) {
@@ -181,15 +243,15 @@ export function parseRequestsAnswer(verdict: unknown, backlog: boolean): Request
     const state = str(u.state);
     if (!id || !state || !UPDATED_STATES.has(state) || typeof u.worked_on !== "boolean") return undefined;
     const text = str(u.text);
-    answer.updates.push({ id, state: state as UpdatedState, workedOn: u.worked_on, ...(text && { text }), reason: str(u.reason) ?? "" });
+    raw.updates.push({ id, state: state as UpdatedState, workedOn: u.worked_on, ...(text && { text }), reply: str(u.reply) ?? "" });
   }
   for (const l of links) {
     if (!isRecord(l)) return undefined;
     const link = str(l.link);
     const request = str(l.request);
-    if (link && request) answer.links.push({ link, request });
+    if (link && request) raw.links.push({ link, request });
   }
-  return answer;
+  return foldFollows(raw, sentIds);
 }
 
 export type RequestsResult = JudgeResult<RequestsAnswer>;
@@ -206,6 +268,8 @@ export type SentUpdatedState = "open" | "called_off";
 export interface SentRequestsAnswer {
   added: { text: string }[];
   updates: { id: string; state: SentUpdatedState; text?: string; reason: string }[];
+  /** How many added items named a listed request in follows and went into its update */
+  folded: number;
 }
 
 // A task of its own, not the turn end's with an empty reply: with no reply, a state, worked_on or link would rest on
@@ -221,7 +285,9 @@ export const SENT_REQUESTS_TASK: JudgeTaskDefinition = {
     "\n" +
     "added: requests in user_messages that no request on the list covers (a follow-up on a listed request, done and " +
     "called_off ones too, is an update of it, never added). text: what was asked, one short line in the " +
-    "user's own terms and in the language given by `language`, shorter than the message (not the message copied).\n" +
+    "user's own terms and in the language given by `language`, shorter than the message (not the message copied). " +
+    "follows: the id of the request on the list this one adds to or continues, else ''; with follows, text is that " +
+    "request's whole new line.\n" +
     "updates: one entry for each request on the list a message adds to, repeats, changes, answers or drops. Leave out " +
     "the others. state: called_off when a message drops it, otherwise open (a done or called_off one a message adds " +
     "to or asks for again is open again). text: the request's whole new line when a message added to or changed what " +
@@ -235,6 +301,7 @@ export const SENT_REQUESTS_TASK: JudgeTaskDefinition = {
         type: "object",
         properties: {
           text: { type: "string", description: "What was asked, one short line in the user's terms." },
+          follows: { type: "string", description: "The id of the listed request this continues, else ''." },
         },
       },
     },
@@ -269,18 +336,15 @@ export function sentRequestsPayload(input: {
 
 const SENT_UPDATED_STATES = new Set(["open", "called_off"]);
 
-/** The answer right after a message is sent, or undefined when it doesn't match the schema */
-export function parseSentRequestsAnswer(verdict: unknown): SentRequestsAnswer | undefined {
+/**
+ * The answer right after a message is sent, or undefined when it doesn't match the schema. An added item following one
+ * of sentIds becomes its update, open, with the update's text first (as foldFollows)
+ */
+export function parseSentRequestsAnswer(verdict: unknown, sentIds: ReadonlySet<string>): SentRequestsAnswer | undefined {
   if (!isRecord(verdict)) return undefined;
   const { added, updates } = verdict;
   if (!Array.isArray(added) || !Array.isArray(updates)) return undefined;
-  const answer: SentRequestsAnswer = { added: [], updates: [] };
-  for (const a of added) {
-    if (!isRecord(a)) return undefined;
-    const text = str(a.text);
-    if (!text) return undefined;
-    answer.added.push({ text });
-  }
+  const answer: SentRequestsAnswer = { added: [], updates: [], folded: 0 };
   for (const u of updates) {
     if (!isRecord(u)) return undefined;
     const id = str(u.id);
@@ -288,6 +352,21 @@ export function parseSentRequestsAnswer(verdict: unknown): SentRequestsAnswer | 
     if (!id || !state || !SENT_UPDATED_STATES.has(state)) return undefined;
     const text = str(u.text);
     answer.updates.push({ id, state: state as SentUpdatedState, ...(text && { text }), reason: str(u.reason) ?? "" });
+  }
+  for (const a of added) {
+    if (!isRecord(a)) return undefined;
+    const text = str(a.text);
+    if (!text) return undefined;
+    const follows = str(a.follows) ?? "";
+    if (!sentIds.has(follows)) {
+      answer.added.push({ text });
+      continue;
+    }
+    answer.folded++;
+    const at = answer.updates.findIndex((u) => u.id === follows);
+    const merged = { id: follows, state: "open" as const, text: answer.updates[at]?.text || text, reason: "" };
+    if (at >= 0) answer.updates[at] = merged;
+    else answer.updates.push(merged);
   }
   return answer;
 }
@@ -302,7 +381,7 @@ export async function readSentRequests(
 ): Promise<SentRequestsResult> {
   const result = await run<unknown>(SENT_REQUESTS_TASK, payload);
   if (!result.ok) return result;
-  const answer = parseSentRequestsAnswer(result.verdict);
+  const answer = parseSentRequestsAnswer(result.verdict, new Set(payload.requests.map((r) => r.id)));
   if (!answer) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };
   return { ok: true, verdict: answer, ...(result.usage && { usage: result.usage }) };
 }
@@ -315,7 +394,7 @@ export async function readRequests(
 ): Promise<RequestsResult> {
   const result = await run<unknown>(REQUESTS_TASK, payload);
   if (!result.ok) return result;
-  const answer = parseRequestsAnswer(result.verdict, payload.backlog);
+  const answer = parseRequestsAnswer(result.verdict, payload.backlog, new Set(payload.requests.map((r) => r.id)));
   if (!answer) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };
   return { ok: true, verdict: answer, ...(result.usage && { usage: result.usage }) };
 }

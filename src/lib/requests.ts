@@ -23,9 +23,10 @@ export interface RequestRow {
   session: string;
   text: string;
   ai: RequestAiState;
-  reason?: string;
   /** When it was asked (the message's time) */
   at: number;
+  /** The AI's line under the row: what the latest reply on it said (or, right after sending, why it was called off) */
+  reason?: string;
   /** The reply time of the turn that last worked on it */
   workedAt?: number;
   /** The time of the message that last asked for it right after it was sent (summarized before its turn's answer) */
@@ -162,7 +163,7 @@ function requestsOf(
  */
 function updatedRow(
   row: RequestRow,
-  u: { state: RequestAiState; text?: string; reason: string },
+  u: { state: RequestAiState; text?: string; line?: string },
   removed: ReadonlySet<string>,
 ): RequestRow | undefined {
   if (removed.has(row.id)) return undefined;
@@ -174,7 +175,7 @@ function updatedRow(
     ...base,
     ai: u.state,
     ...(u.text && { text: u.text }),
-    ...(u.reason ? { reason: u.reason } : {}),
+    ...(u.line ? { reason: u.line } : {}),
   };
 }
 
@@ -238,7 +239,7 @@ export function applySentAnswer(
   for (const u of answer.updates) {
     const rowId = ask.requestIds.get(u.id);
     const row = rowId ? kept.rows.find((r) => r.id === rowId) : undefined;
-    const next = row && updatedRow(row, u, removed);
+    const next = row && updatedRow(row, { ...u, line: u.state === "called_off" ? u.reason : undefined }, removed);
     if (next) byId.set(next.id, { ...next, askedAt: newest });
   }
   const rows = kept.rows.filter((r) => !(r.ai === "typed" && typedIds.has(r.id))).map((r) => byId.get(r.id) ?? r);
@@ -354,7 +355,7 @@ export function applyAnswer(
     session,
     text: a.text,
     ai: a.state,
-    ...(a.reason && { reason: a.reason }),
+    ...(a.reply && { reason: a.reply }),
     at: addedAt(from, i, answer.added.length),
     workedAt: replyAt,
     links: [],
@@ -363,7 +364,9 @@ export function applyAnswer(
   for (const u of answer.updates) {
     const rowId = ask.requestIds.get(u.id);
     const row = rowId ? byId.get(rowId) : undefined;
-    const updated = row && updatedRow(row, u, removed);
+    // The line is the latest reply on the request: a turn that didn't work on it or close it leaves the line as it was
+    const line = u.workedOn || u.state !== "open" ? u.reply : undefined;
+    const updated = row && updatedRow(row, { ...u, line }, removed);
     if (!updated) continue;
     // A follow-up that went into the row brings it up with the message, as right after sending
     const asked = u.text ? ask.messages.at(-1)?.at : undefined;
@@ -465,7 +468,7 @@ export interface ShownLink extends RequestLink {
 export interface ShownRequest {
   row: RequestRow;
   status: RequestStatus;
-  /** Why: the AI's reason, or the app's for an ended session or the user's mark */
+  /** The line under the row: the AI's (the latest reply on it), or the app's for an ended session or the user's mark */
   reason?: { kind: "ai"; text: string } | { kind: "ended" } | { kind: "marked" };
   /** The session has ended, so the row jumps nowhere */
   ended: boolean;
@@ -513,9 +516,9 @@ export function requestState(
   const ownCounts =
     !!own && (row.ai === "typed" || askedNow || (row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId]));
   const statuses = [...(ownCounts && own ? [conciergeStatusOf(own)] : []), ...links.map((l) => l.status)];
-  if (statuses.includes("reply")) return shown("reply");
-  if (statuses.includes("working")) return shown("going");
-  if (isEnded) return shown("stuck", { kind: "ended" });
+  if (statuses.includes("reply")) return shown("reply", ai);
+  if (statuses.includes("working")) return shown("going", ai);
+  if (isEnded) return shown("stuck", ai ?? { kind: "ended" });
   return shown("stuck", ai);
 }
 

@@ -95,6 +95,18 @@ const SAME_WORK_MESSAGE =
   "商品ページに在庫があと何個あるか出せる？あと売り切れのときはカートのボタンを押せないようにグレーにしてほしい、できればスマホでも動くか見て";
 const UNRELATED_MESSAGE = "README の誤字を直して。それと CI が落ちてる原因も調べて";
 
+/**
+ * Every request the turn added, worked on or closed has the line the row shows (docs/design/requests.md "The latest reply
+ * on a request"); checked in every requests scene after its own check
+ */
+export function missingReply(a: RequestsAnswer): string | undefined {
+  const bare = [
+    ...a.added.filter((x) => !x.reply).map((x) => `added ${x.text}`),
+    ...a.updates.filter((u) => (u.workedOn || u.state !== "open") && !u.reply).map((u) => u.id),
+  ];
+  return bare.length > 0 ? `no reply: ${bare.join(", ")}` : undefined;
+}
+
 /** A follow-up on r1 went into it: nothing added, r1 updated with a new line */
 function followUpFails(
   added: readonly { text: string }[],
@@ -855,6 +867,27 @@ https://www.example.com/help
       if (r1?.state !== "done") return `r1 ${r1?.state ?? "not updated"}`;
       const r2 = a.updates.find((x) => x.id === "r2");
       return r2 && r2.state !== "open" ? `r2 ${r2.state}` : undefined;
+    },
+  },
+  {
+    kind: "requests",
+    name: "reply_line",
+    why:
+      "A turn still on the first of two requests says how far it got: r1 open and worked on, with that in its reply " +
+      "line; r2, which the reply doesn't mention, gets no new line",
+    user: [],
+    open: ["ログイン後に白い画面になる原因を調べて直す", "設定画面に言語の切り替えを足す"],
+    reply:
+      "白い画面は、ログインの直後に設定の読み込みが終わる前に画面を描いているのが原因でした。読み込みを待つように直しているところで、まだ確かめは済んでいません。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      if (!r1) return "r1 not updated";
+      if (r1.state !== "open") return `r1 ${r1.state}`;
+      if (!r1.workedOn) return "r1 not worked on";
+      if (!r1.reply) return "r1 no reply";
+      const r2 = a.updates.find((x) => x.id === "r2");
+      return r2 && (r2.workedOn || r2.state !== "open") ? `r2 ${r2.state}${r2.workedOn ? "*" : ""}` : undefined;
     },
   },
   {

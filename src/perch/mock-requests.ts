@@ -78,7 +78,7 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
   }
   const rowsKept: RequestsKept = {
     rows: [
-      row({ id: "r1", viewId: "mock/req/app-x", session: "app-x", ai: "open", at: min(3), workedAt: min(2), text: tr("Fix the error after signing in", "ログイン後のエラーを直す") }),
+      row({ id: "r1", viewId: "mock/req/app-x", session: "app-x", ai: "open", at: min(3), workedAt: min(2), text: tr("Fix the error after signing in", "ログイン後のエラーを直す"), reason: tr("Found the cause in the token refresh; asking where to fix it", "原因はトークンの更新と分かり、直す場所を聞いている") }),
       row({
         id: "r2",
         viewId: "mock/req/tomarigi",
@@ -87,6 +87,11 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
         at: min(9),
         workedAt: min(6),
         text: tr("Rebuild the settings screen", "設定画面を作り直す"),
+        // Long enough to be cut at two lines
+        reason: tr(
+          "Split it in two: the new look is being built in one session and the check at both window sizes in another, results to be gathered when both report back",
+          "見た目の作り直しと 2 つの窓の幅での確かめを別々のセッションに渡し、両方の報告が来たらまとめると言っている",
+        ),
         links: [
           { viewId: "mock/req/settings-ui", name: "settings-ui" },
           { viewId: "mock/req/ui-check", name: "ui-check" },
@@ -111,6 +116,7 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
         at: min(90),
         workedAt: min(85),
         text: tr("Rename the commands", "コマンドの名前を変える"),
+        reason: tr("Renamed half of them; the rest were left", "半分まで名前を変えたところで止まっている"),
       }),
       row({ id: "r6", viewId: "mock/req/blog", session: "blog", ai: "unknown", at: min(60), text: tr("Look into the slow build", "ビルドが遅い原因を調べる") }),
       row({
@@ -163,6 +169,7 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
         },
       ],
       updates: [],
+      folded: 0,
     },
   });
 }

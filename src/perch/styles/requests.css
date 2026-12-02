@@ -160,6 +160,12 @@
 }
 
 .request-reason {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.4;

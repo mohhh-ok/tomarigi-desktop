@@ -23,6 +23,7 @@ import {
   type RequestsKept,
 } from "@/lib/requests";
 import {
+  foldFollows,
   parseRequestsAnswer,
   parseSentRequestsAnswer,
   requestsPayload,
@@ -50,7 +51,7 @@ const row = (over: Partial<RequestRow> & Pick<RequestRow, "id">): RequestRow => 
   ...over,
 });
 const kept = (rows: RequestRow[], seenUntil: Record<string, number> = {}): RequestsKept => ({ ...EMPTY_KEPT, rows, seenUntil });
-const answer = (over: Partial<RequestsAnswer> = {}): RequestsAnswer => ({ added: [], updates: [], links: [], ...over });
+const answer = (over: Partial<RequestsAnswer> = {}): RequestsAnswer => ({ added: [], updates: [], links: [], folded: 0, ...over });
 
 describe("typed rows", () => {
   test("first line with text, image marks dropped, whitespace collapsed", () => {
@@ -148,8 +149,8 @@ describe("applyAnswer", () => {
       ask: askOf(k),
       answer: answer({
         added: [
-          { text: "fix the footer", state: "open", reason: "" },
-          { text: "fix the header", state: "done", reason: "pushed" },
+          { text: "fix the footer", state: "open", reply: "" },
+          { text: "fix the header", state: "done", reply: "pushed" },
         ],
       }),
     });
@@ -178,8 +179,8 @@ describe("applyAnswer", () => {
       ask,
       answer: answer({
         updates: [
-          { id: openShort, state: "open", workedOn: true, text: "build the page in blue", reason: "" },
-          { id: mineShort, state: "open", workedOn: true, reason: "" },
+          { id: openShort, state: "open", workedOn: true, text: "build the page in blue", reply: "" },
+          { id: mineShort, state: "open", workedOn: true, reply: "" },
         ],
       }),
     });
@@ -197,7 +198,7 @@ describe("applyAnswer", () => {
       replyAt: 20,
       turnKey: "a:20",
       ask,
-      answer: answer({ updates: [{ id: "r1", state: "called_off", workedOn: false, reason: "not needed" }] }),
+      answer: answer({ updates: [{ id: "r1", state: "called_off", workedOn: false, reply: "not needed" }] }),
     });
     expect(after.rows.find((r) => r.id === "open1")).toMatchObject({ ai: "called_off", reason: "not needed" });
   });
@@ -215,8 +216,8 @@ describe("applyAnswer", () => {
       ask,
       answer: answer({
         added: [
-          { text: "footer", state: "open", reason: "" },
-          { text: "header", state: "open", reason: "" },
+          { text: "footer", state: "open", reply: "" },
+          { text: "header", state: "open", reply: "" },
         ],
         links: [{ link: "s1", request: "n0" }],
       }),
@@ -236,7 +237,7 @@ describe("applyAnswer", () => {
       replyAt: 20,
       turnKey: "a:20",
       ask,
-      answer: answer({ updates: [{ id: "r1", state: "open", workedOn: true, reason: "" }] }),
+      answer: answer({ updates: [{ id: "r1", state: "open", workedOn: true, reply: "" }] }),
     });
     expect(after.rows.some((r) => r.id === "open1")).toBe(false);
   });
@@ -368,15 +369,15 @@ test("link candidates: on screen, not the session's own starter, since the first
 describe("the answer", () => {
   test("matches the schema; unknown only with backlog", () => {
     const verdict = {
-      added: [{ text: "a", state: "unknown", reason: "" }],
-      updates: [{ id: "r1", state: "done", worked_on: true, text: "", reason: "pushed" }],
+      added: [{ text: "a", state: "unknown", reply: "" }],
+      updates: [{ id: "r1", state: "done", worked_on: true, text: "", reply: "pushed" }],
       links: [{ link: "s1", request: "n0" }],
     };
-    expect(parseRequestsAnswer(verdict, false)?.added[0].state).toBe("open");
-    expect(parseRequestsAnswer(verdict, true)?.added[0].state).toBe("unknown");
-    expect(parseRequestsAnswer(verdict, true)?.updates[0]).toEqual({ id: "r1", state: "done", workedOn: true, reason: "pushed" });
-    expect(parseRequestsAnswer({ added: [{ text: "a", state: "maybe" }], updates: [], links: [] }, false)).toBeUndefined();
-    expect(parseRequestsAnswer({}, false)).toBeUndefined();
+    expect(parseRequestsAnswer(verdict, false, new Set(["r1"]))?.added[0].state).toBe("open");
+    expect(parseRequestsAnswer(verdict, true, new Set(["r1"]))?.added[0].state).toBe("unknown");
+    expect(parseRequestsAnswer(verdict, true, new Set(["r1"]))?.updates[0]).toEqual({ id: "r1", state: "done", workedOn: true, reply: "pushed" });
+    expect(parseRequestsAnswer({ added: [{ text: "a", state: "maybe" }], updates: [], links: [] }, false, new Set(["r1"]))).toBeUndefined();
+    expect(parseRequestsAnswer({}, false, new Set(["r1"]))).toBeUndefined();
   });
   test("the payload keeps the newest 10 messages", () => {
     const p = requestsPayload({
@@ -394,7 +395,7 @@ describe("the answer", () => {
 
 describe("right after a message is sent", () => {
   const working = (over: Partial<SessionView> = {}) => view("a", { state: "working", ...over });
-  const sentAnswer = (over: Partial<SentRequestsAnswer> = {}): SentRequestsAnswer => ({ added: [], updates: [], ...over });
+  const sentAnswer = (over: Partial<SentRequestsAnswer> = {}): SentRequestsAnswer => ({ added: [], updates: [], folded: 0, ...over });
   const typedNow = [
     { at: 5, text: "an earlier turn's message" },
     { at: 10, text: "make the header sticky and fix the footer's links, then check it on a phone" },
@@ -512,7 +513,7 @@ describe("right after a message is sent", () => {
       replyAt: 9,
       turnKey: "a:9",
       ask,
-      answer: answer({ updates: [{ id: did.id, state: "open", workedOn: true, text: "build the tab, dev only", reason: "" }] }),
+      answer: answer({ updates: [{ id: did.id, state: "open", workedOn: true, text: "build the tab, dev only", reply: "" }] }),
     });
     expect(after.rows.find((r) => r.id === "d")).toMatchObject({ ai: "open", text: "build the tab, dev only", askedAt: 8, workedAt: 9 });
   });
@@ -543,7 +544,7 @@ describe("right after a message is sent", () => {
       replyAt: 30,
       turnKey: "a:30",
       ask,
-      answer: answer({ updates: [{ id: sticky, state: "done", workedOn: true, reason: "pushed" }] }),
+      answer: answer({ updates: [{ id: sticky, state: "done", workedOn: true, reply: "pushed" }] }),
     });
     expect(after.rows.map((r) => [r.text, r.ai, r.workedAt])).toEqual([
       ["Sticky header", "done", 30],
@@ -561,10 +562,10 @@ describe("right after a message is sent", () => {
 
   test("the answer: added text only; updates open or called off", () => {
     expect(
-      parseSentRequestsAnswer({ added: [{ text: " a " }], updates: [{ id: "r1", state: "called_off", text: "", reason: "no" }] }),
-    ).toEqual({ added: [{ text: "a" }], updates: [{ id: "r1", state: "called_off", reason: "no" }] });
-    expect(parseSentRequestsAnswer({ added: [], updates: [{ id: "r1", state: "done" }] })).toBeUndefined();
-    expect(parseSentRequestsAnswer({ added: [{ text: "" }], updates: [] })).toBeUndefined();
+      parseSentRequestsAnswer({ added: [{ text: " a " }], updates: [{ id: "r1", state: "called_off", text: "", reason: "no" }] }, new Set(["r1"])),
+    ).toEqual({ added: [{ text: "a" }], updates: [{ id: "r1", state: "called_off", reason: "no" }], folded: 0 });
+    expect(parseSentRequestsAnswer({ added: [], updates: [{ id: "r1", state: "done" }] }, new Set(["r1"]))).toBeUndefined();
+    expect(parseSentRequestsAnswer({ added: [{ text: "" }], updates: [] }, new Set(["r1"]))).toBeUndefined();
     expect(sentRequestsPayload({ language: "en", userMessages: ["m"], requests: [] })).toEqual({
       language: "en",
       user_messages: ["m"],
@@ -607,5 +608,183 @@ describe("right after a message is sent", () => {
     });
     expect(parsed.summarizedUntil).toEqual({ a: 7 });
     expect(parsed.rows[0].askedAt).toBe(7);
+  });
+});
+
+describe("follows: an added request that continues a listed one goes into it", () => {
+  const sent = new Set(["r1", "r2"]);
+  test("an id sent becomes that id's update with the added text; '' or an id not sent stays added", () => {
+    const a = parseRequestsAnswer(
+      {
+        added: [
+          { text: "build the tab and summarize", state: "open", reply: "summarizing now", follows: "r1" },
+          { text: "move the logs", state: "done", reply: "moved", follows: "" },
+          { text: "rename it", state: "open", reply: "", follows: "r9" },
+        ],
+        updates: [],
+        links: [],
+      },
+      false,
+      sent,
+    )!;
+    expect(a.added.map((x) => x.text)).toEqual(["move the logs", "rename it"]);
+    expect(a.updates).toEqual([{ id: "r1", state: "open", workedOn: true, text: "build the tab and summarize", reply: "summarizing now" }]);
+    expect(a.folded).toBe(1);
+  });
+  test("an update on the same row: the update's text and reply first, open when either is open, worked on", () => {
+    const a = foldFollows(
+      {
+        added: [{ text: "the added part", state: "open", reply: "on it", follows: "r1" }],
+        updates: [{ id: "r1", state: "done", workedOn: false, text: "the whole line", reply: "" }],
+        links: [],
+      },
+      sent,
+    );
+    expect(a.updates).toEqual([{ id: "r1", state: "open", workedOn: true, text: "the whole line", reply: "on it" }]);
+    const b = foldFollows(
+      {
+        added: [{ text: "the added part", state: "done", reply: "added it", follows: "r1" }],
+        updates: [{ id: "r1", state: "called_off", workedOn: false, reply: "dropped" }],
+        links: [],
+      },
+      sent,
+    );
+    expect(b.updates).toEqual([{ id: "r1", state: "called_off", workedOn: true, text: "the added part", reply: "dropped" }]);
+  });
+  test("two items on one row fold in order; links follow the item or its new index", () => {
+    const a = foldFollows(
+      {
+        added: [
+          { text: "new work", state: "open", reply: "", follows: "" },
+          { text: "first follow-up", state: "open", reply: "x", follows: "r2" },
+          { text: "second follow-up", state: "open", reply: "y", follows: "r2" },
+          { text: "more new work", state: "open", reply: "", follows: "" },
+        ],
+        updates: [],
+        links: [
+          { link: "s1", request: "n1" },
+          { link: "s2", request: "n3" },
+          { link: "s3", request: "r1" },
+        ],
+      },
+      sent,
+    );
+    expect(a.updates).toEqual([{ id: "r2", state: "open", workedOn: true, text: "first follow-up", reply: "x" }]);
+    expect(a.added.map((x) => x.text)).toEqual(["new work", "more new work"]);
+    expect(a.links).toEqual([
+      { link: "s1", request: "r2" },
+      { link: "s2", request: "n1" },
+      { link: "s3", request: "r1" },
+    ]);
+    expect(a.folded).toBe(2);
+  });
+  test("right after sending: an id sent becomes an open update, the update's text first", () => {
+    const a = parseSentRequestsAnswer(
+      {
+        added: [
+          { text: "the tab, summarized", follows: "r1" },
+          { text: "dev only", follows: "r2" },
+          { text: "new work", follows: "" },
+        ],
+        updates: [{ id: "r2", state: "called_off", text: "", reason: "no" }],
+      },
+      sent,
+    )!;
+    expect(a.added).toEqual([{ text: "new work" }]);
+    expect(a.updates).toEqual([
+      { id: "r2", state: "open", text: "dev only", reason: "" },
+      { id: "r1", state: "open", text: "the tab, summarized", reason: "" },
+    ]);
+    expect(a.folded).toBe(2);
+  });
+  test("a done row a follow-up went into opens again with the new text, at the turn end and right after sending", () => {
+    const k = kept([row({ id: "d", text: "build the tab", ai: "done", reason: "pushed", at: 1, workedAt: 5 })], { a: 5 });
+    const ask = turnAsk(k, "a", 20, [{ at: 10, text: "make it dev only" }], [{ at: 10, text: "x" }], [])!;
+    const parsed = parseRequestsAnswer(
+      { added: [{ text: "build the tab, dev only", state: "open", reply: "making it dev only", follows: "r1" }], updates: [], links: [] },
+      false,
+      new Set(ask.requests.map((r) => r.id)),
+    )!;
+    const after = applyAnswer(k, { viewId: "a", session: "a", replyAt: 20, turnKey: "a:20", ask, answer: parsed });
+    expect(after.rows).toHaveLength(1);
+    expect(after.rows[0]).toMatchObject({ id: "d", ai: "open", text: "build the tab, dev only", reason: "making it dev only", workedAt: 20 });
+
+    const typed = [{ at: 10, text: "make it dev only" }];
+    const withTyped = addTypedRows(k, "a", "a", typed);
+    const sAsk = sentAsk(withTyped, "a", typed, { turnFrom: 10 })!;
+    const sParsed = parseSentRequestsAnswer(
+      { added: [{ text: "build the tab, dev only", follows: "r1" }], updates: [] },
+      new Set(sAsk.requests.map((r) => r.id)),
+    )!;
+    const sAfter = applySentAnswer(withTyped, { viewId: "a", session: "a", ask: sAsk, answer: sParsed });
+    expect(sAfter.rows).toHaveLength(1);
+    expect(sAfter.rows[0]).toMatchObject({ id: "d", ai: "open", text: "build the tab, dev only", askedAt: 10 });
+    expect(sAfter.rows[0].reason).toBeUndefined();
+  });
+});
+
+describe("the latest reply on a request", () => {
+  const twoOpen = () =>
+    kept(
+      [
+        row({ id: "one", text: "fix the login", at: 1, workedAt: 5, reason: "looking into it" }),
+        row({ id: "two", text: "add a language switch", at: 2, workedAt: 5, reason: "added the menu" }),
+      ],
+      { a: 5 },
+    );
+  const turn = (k: RequestsKept, updates: RequestsAnswer["updates"]) => {
+    const ask = turnAsk(k, "a", 20, [], [], [])!;
+    const id = (rowId: string) => [...ask.requestIds].find(([, r]) => r === rowId)![0];
+    return applyAnswer(k, {
+      viewId: "a",
+      session: "a",
+      replyAt: 20,
+      turnKey: "a:20",
+      ask,
+      answer: answer({ updates: updates.map((u) => ({ ...u, id: id(u.id) })) }),
+    });
+  };
+  test("an added row has its reply", () => {
+    const k = addTypedRows(kept([], { a: 5 }), "a", "a", [{ at: 10, text: "fix the login" }]);
+    const ask = turnAsk(k, "a", 20, [{ at: 10, text: "fix the login" }], [{ at: 10, text: "x" }], [])!;
+    const after = applyAnswer(k, {
+      viewId: "a",
+      session: "a",
+      replyAt: 20,
+      turnKey: "a:20",
+      ask,
+      answer: answer({ added: [{ text: "fix the login", state: "open", reply: "found the cause" }] }),
+    });
+    expect(after.rows[0]).toMatchObject({ ai: "open", reason: "found the cause" });
+  });
+  test("a turn that worked on it, or closed it, replaces the line; one that didn't keeps it", () => {
+    const after = turn(twoOpen(), [
+      { id: "one", state: "open", workedOn: true, reply: "fixing the refresh" },
+      { id: "two", state: "open", workedOn: false, reply: "not this turn" },
+    ]);
+    expect(after.rows.find((r) => r.id === "one")!.reason).toBe("fixing the refresh");
+    expect(after.rows.find((r) => r.id === "two")!.reason).toBe("added the menu");
+    const closed = turn(twoOpen(), [{ id: "two", state: "done", workedOn: false, reply: "it was already there" }]);
+    expect(closed.rows.find((r) => r.id === "two")).toMatchObject({ ai: "done", reason: "it was already there" });
+  });
+  test("an empty reply keeps the line", () => {
+    const after = turn(twoOpen(), [{ id: "one", state: "open", workedOn: true, reply: "" }]);
+    expect(after.rows.find((r) => r.id === "one")!.reason).toBe("looking into it");
+  });
+  test("shown while going on and needs your reply, not only for stuck and done", () => {
+    const r = row({ id: "x", workedAt: 20, reason: "fixing the refresh" });
+    const v = (state: SessionView["state"]) => new Map([["a", view("a", { state })]]);
+    expect(requestState(r, v("working"), new Set(), { a: 20 })).toMatchObject({ status: "going", reason: { kind: "ai", text: "fixing the refresh" } });
+    expect(requestState(r, v("waiting"), new Set(), { a: 20 })).toMatchObject({ status: "reply", reason: { kind: "ai", text: "fixing the refresh" } });
+  });
+  test("a session that ended keeps the AI's line; unknown and marked keep the app's", () => {
+    const none = new Map<string, SessionView>();
+    expect(requestState(row({ id: "x", workedAt: 20, reason: "half done" }), none, new Set(["a"]), { a: 20 })).toMatchObject({
+      status: "stuck",
+      reason: { kind: "ai", text: "half done" },
+      ended: true,
+    });
+    expect(requestState(row({ id: "u", ai: "unknown", reason: "?" }), none, new Set(), {}).reason).toBeUndefined();
+    expect(requestState(row({ id: "m", marked: true, reason: "pushed" }), none, new Set(), {}).reason).toEqual({ kind: "marked" });
   });
 });

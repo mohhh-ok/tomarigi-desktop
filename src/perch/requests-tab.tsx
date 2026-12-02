@@ -38,7 +38,7 @@ function reasonText(r: ShownRequest): string | undefined {
   if (!r.reason) return undefined;
   if (r.reason.kind === "ended") return t("requestSessionEnded");
   if (r.reason.kind === "marked") return t("requestMarkedDone");
-  return r.status === "stuck" || r.status === "done" ? r.reason.text : undefined;
+  return r.reason.text;
 }
 
 /** Jumps on a click or Enter; a control inside stops the jump */
@@ -142,7 +142,7 @@ function RequestItem({
         </span>
       </div>
       {reason && (
-        <div className="request-reason">
+        <div className="request-reason" title={reason}>
           <Phrase text={reason} />
         </div>
       )}

@@ -139,7 +139,7 @@ export function useRequests(
             ? `error=${result.kind}`
             : stale
               ? "stale"
-              : `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length}`;
+              : `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} follows=${result.verdict.folded}`;
           void invoke("log", {
             line: `[requests] sent ${head} messages=${ask.messages.length} listed=${ask.requests.length} ${project}`,
           }).catch(() => {});
@@ -190,7 +190,7 @@ export function useRequests(
         });
         const result = await readRequests(provider, payload);
         const head = result.ok
-          ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length}`
+          ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length} follows=${result.verdict.folded}`
           : `error=${result.kind}`;
         void invoke("log", { line: `[requests] ${head} messages=${ask.messages.length} listed=${ask.requests.length} ${project}` }).catch(
           () => {},

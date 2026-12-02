@@ -34,7 +34,7 @@ import {
   SENT_REQUESTS_TASK,
   sentRequestsPayload,
 } from "../../src/lib/requests-judge.ts";
-import { CASES, CASE_NOW, type Case } from "./cases.ts";
+import { CASES, CASE_NOW, missingReply, type Case } from "./cases.ts";
 import { fetchTransport, localModels } from "./transport.ts";
 
 const { values: args } = parseArgs({
@@ -185,11 +185,12 @@ function runOf(c: Case): Run {
         if (!r.ok) return { fail: `error ${r.kind} ${r.status ?? ""} ${r.message ?? ""}`.trim(), line: "ERR" };
         const a = r.verdict;
         const line = [
-          `added=[${a.added.map((x) => `${x.state}:${x.text}`).join(" / ")}]`,
-          `updates=[${a.updates.map((u) => `${u.id}:${u.state}${u.workedOn ? "*" : ""}${u.text ? `:${u.text}` : ""}`).join(" / ")}]`,
+          `added=[${a.added.map((x) => `${x.state}:${x.text}「${x.reply}」`).join(" / ")}]`,
+          `updates=[${a.updates.map((u) => `${u.id}:${u.state}${u.workedOn ? "*" : ""}${u.text ? `:${u.text}` : ""}「${u.reply}」`).join(" / ")}]`,
           `links=[${a.links.map((l) => `${l.link}->${l.request}`).join(" ")}]`,
+          `follows=${a.folded}`,
         ].join(" ");
-        const fail = c.check(a);
+        const fail = c.check(a) ?? missingReply(a);
         return { ...(fail && { fail }), line, usage: r.usage };
       },
     };
@@ -212,6 +213,7 @@ function runOf(c: Case): Run {
         const line = [
           `added=[${a.added.map((x) => x.text).join(" / ")}]`,
           `updates=[${a.updates.map((u) => `${u.id}:${u.state}${u.text ? `:${u.text}` : ""}`).join(" / ")}]`,
+          `follows=${a.folded}`,
         ].join(" ");
         const fail = c.check(a);
         return { ...(fail && { fail }), line, usage: r.usage };
