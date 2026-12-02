@@ -1,12 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { uiLanguage } from "@/lib/i18n";
-import { nextAngry, summarizeTurn, turnOutcome, turnPayload, type TurnOutcome } from "@/lib/summarize";
+import {
+  asksParentPayload,
+  judgeAsksParent,
+  nextAngry,
+  summarizeTurn,
+  turnOutcome,
+  turnPayload,
+  type TurnOutcome,
+} from "@/lib/summarize";
 import { loadActiveAiProvider } from "@/lib/api-keys";
 import { appendConciergeLog } from "@/lib/concierge";
 import { recordTurnVerdict, type SessionView } from "@/lib/sessions";
-import { withTurnVerdict } from "@/lib/turn-verdict";
+import { needsAsksParent, withAsksParent, withTurnVerdict, type AsksParentAnswer } from "@/lib/turn-verdict";
 import {
+  keepAsksParent,
+  loadAsksParent,
+  saveAsksParent,
+  type KeptAsksParent,
   keepTurnVerdict,
   keptAnger,
   loadTurnVerdicts,
@@ -137,7 +149,7 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
 
   // Attach the results only to the bird of the same turn (if the turn changes, turnKey changes and they aren't
   // attached). mock holds summary / ask / angry directly, so they aren't overwritten
-  const displaySessions = useMemo(
+  const verdictSessions = useMemo(
     () =>
       sessions.map((s) => {
         // The anger mark only works while a summary provider is set up, so removing it clears the mark
@@ -148,6 +160,78 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
         return withTurnVerdict(s, turn);
       }),
     [sessions, turns, kept, anger, summarySetUp],
+  );
+
+  // The third request (judgeAsksParent): whether the messages a taken-over session's turn sent its parent put its
+  // question to the parent. Asked once per turn, only once the turn verdict says asking, and kept like the verdicts
+  // (docs/design/turn-verdicts.md "Whether a question is put to the parent")
+  const [asksParent, setAsksParent] = useState<Record<string, AsksParentAnswer>>({});
+  const asksRequestedRef = useRef(new Set<string>());
+  const keptAsksRef = useRef<KeptAsksParent | null>(null);
+  const [keptAsks, setKeptAsks] = useState<ReadonlyMap<string, boolean>>(new Map());
+  useEffect(() => {
+    void loadAsksParent()
+      .catch(() => [] as KeptAsksParent)
+      .then((list) => {
+        const merged = (keptAsksRef.current ?? []).reduce((all, [key, value]) => keepAsksParent(all, key, value), list);
+        keptAsksRef.current = merged;
+        setKeptAsks(new Map(merged));
+      });
+  }, []);
+  useEffect(() => {
+    const live = new Set<string>();
+    for (const view of verdictSessions) {
+      if (!needsAsksParent(view)) continue;
+      const { id, project, reply, parentMessages = [] } = view;
+      const key = turnKey(id, reply!.at);
+      live.add(key);
+      if (!shouldAskTurn(key, setUpRef.current, asksRequestedRef.current, keptAsksRef.current)) continue;
+      asksRequestedRef.current.add(key);
+      setAsksParent((current) => ({ ...current, [key]: { status: "pending" } }));
+      void (async () => {
+        const provider = await loadActiveAiProvider();
+        if (!provider) {
+          asksRequestedRef.current.delete(key);
+          setAsksParent((current) => {
+            const next = { ...current };
+            delete next[key];
+            return next;
+          });
+          return;
+        }
+        const result = await judgeAsksParent(provider, asksParentPayload(reply!.text, parentMessages));
+        const head = result.ok ? `ok asks_parent=${result.verdict}` : `error=${result.kind}`;
+        void invoke("log", { line: `[asks-parent] ${head} messages=${parentMessages.length} ${project}` });
+        appendConciergeLog({
+          at: Date.now(),
+          kind: "none",
+          source: "bubble",
+          text: `asks parent: ${result.ok ? String(result.verdict) : `error ${result.kind}`} ${project}`,
+        });
+        const answer: AsksParentAnswer = result.ok ? { status: "answered", asksParent: result.verdict } : { status: "error" };
+        if (result.ok) {
+          const next = keepAsksParent(keptAsksRef.current ?? [], key, result.verdict);
+          keptAsksRef.current = next;
+          setKeptAsks(new Map(next));
+          void saveAsksParent(next).catch((e) => console.warn("[tomarigi] failed to save asks-parent answers", e));
+        }
+        setAsksParent((current) => (asksRequestedRef.current.has(key) ? { ...current, [key]: answer } : current));
+      })();
+    }
+    for (const key of asksRequestedRef.current) {
+      if (!live.has(key)) asksRequestedRef.current.delete(key);
+    }
+  }, [verdictSessions]);
+
+  const displaySessions = useMemo(
+    () =>
+      verdictSessions.map((s) => {
+        if (!s.reply) return s;
+        const key = turnKey(s.id, s.reply.at);
+        const kept = keptAsks.get(key);
+        return withAsksParent(s, kept !== undefined ? { status: "answered", asksParent: kept } : asksParent[key]);
+      }),
+    [verdictSessions, asksParent, keptAsks],
   );
 
   return { requestJudgements, displaySessions };

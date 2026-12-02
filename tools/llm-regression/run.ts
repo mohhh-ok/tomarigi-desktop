@@ -18,7 +18,14 @@ import { DEFAULT_LOCAL_BASE_URL, type AiProvider } from "../../src/lib/api-keys.
 import { askConcierge, buildConciergePayload, CONCIERGE_TASK, CONCIERGE_TASK_WITH_SUGGESTIONS } from "../../src/lib/concierge.ts";
 import { anthropicJudgeBody, type JudgeTaskDefinition } from "../../src/lib/judge.ts";
 import { openAiJudgeBody } from "../../src/lib/openai-judge.ts";
-import { summarizeTurn, TURN_TASKS, turnPayload } from "../../src/lib/summarize.ts";
+import {
+  ASKS_PARENT_TASK,
+  asksParentPayload,
+  judgeAsksParent,
+  summarizeTurn,
+  TURN_TASKS,
+  turnPayload,
+} from "../../src/lib/summarize.ts";
 import { CASES, CASE_NOW, type Case } from "./cases.ts";
 import { fetchTransport, localModels } from "./transport.ts";
 
@@ -136,6 +143,18 @@ function runOf(c: Case): Run {
         const wrong = (Object.keys(c.want) as (keyof typeof c.want)[]).filter((k) => v[k] !== c.want[k]).map((k) => `${k}=${v[k]}`);
         if (c.lineMustNot?.test(v.line)) wrong.push("line");
         return { ...(wrong.length && { fail: wrong.join(" ") }), line, usage: r.usage };
+      },
+    };
+  }
+  if (c.kind === "asks_parent") {
+    const payload = asksParentPayload(c.reply, c.parentMessages);
+    return {
+      bodies: (p) => [bodyFor(p, ASKS_PARENT_TASK, payload)],
+      async once(runner, provider) {
+        const r = await judgeAsksParent(provider, payload, runner);
+        if (!r.ok) return { fail: `error ${r.kind} ${r.status ?? ""} ${r.message ?? ""}`.trim(), line: "ERR" };
+        const line = `asks_parent=${r.verdict}`;
+        return { ...(r.verdict !== c.want && { fail: line }), line, usage: r.usage };
       },
     };
   }

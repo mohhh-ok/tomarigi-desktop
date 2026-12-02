@@ -1,7 +1,17 @@
 // Scans the watched folders for sessions (birds), their chicks, and their transition events. The steps live in
 // the session-*.ts modules; the state kept across scans is in lib/session-store.ts
 import type { RootEntry } from "./settings-store";
-import { askSentToParent, peerHoldChicks, silentForParent, takenOverByParent, takenOverWorld, watchedWithChains, watchingCount, watchParentOf } from "./watching";
+import {
+  askSentToParent,
+  messagesToParent,
+  peerHoldChicks,
+  silentForParent,
+  takenOverByParent,
+  takenOverWorld,
+  watchedWithChains,
+  watchingCount,
+  watchParentOf,
+} from "./watching";
 import { basename } from "./paths";
 import { lastWrittenAt, projectLabels } from "./transcript";
 import { pendingProposalsOf } from "./transcript-desktop";
@@ -15,7 +25,7 @@ import type {
   SessionView,
 } from "./session-types";
 import { lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache } from "./session-store";
-import { rememberTurnSends, turnSentToAt } from "./turn-sends";
+import { rememberTurnSends, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
 import { feedTurnMessages, turnUserMessages } from "./session-tail";
 import { assignSdkChicks, chickListsOf, isSdkSession } from "./session-chicks";
@@ -217,6 +227,9 @@ function buildViews(
     if (tail.turnSends) rememberTurnSends(turnSendsCache, id, tail.turnSends);
     const replyTurnSentTo = turnSentToAt(turnSendsCache.get(id), tail.events.at(-1)?.at);
     const sentToParent = takenOver && askSentToParent(sessionIdOfViewId(id), replyTurnSentTo, linkWorld);
+    const parentMessages = sentToParent
+      ? messagesToParent(sessionIdOfViewId(id), turnMessagesAt(turnSendsCache.get(id), tail.events.at(-1)?.at), linkWorld)
+      : [];
     const last = tail.events[tail.events.length - 1];
     const reply =
       (displayState === "done" || displayState === "dozing") &&
@@ -264,6 +277,7 @@ function buildViews(
       watching,
       ...(takenOver && { parentTakesOver: true as const }),
       ...(sentToParent && { askSentToParent: true as const }),
+      ...(parentMessages.length > 0 && { parentMessages }),
       ...(watch.childOf(id) && { child: true as const }),
       ...(watchParent && { watchParent }),
       cwd: tail.cwd,

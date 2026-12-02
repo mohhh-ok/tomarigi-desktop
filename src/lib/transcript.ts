@@ -3,7 +3,7 @@ import { isAbsolutePath } from "./paths";
 import { asBlocks, isForeignLine, isOutsideTurnLine, parseTimestamp, TEXT_FIELD_LIMIT, type Block, type TranscriptEntry } from "./transcript-entry";
 import { collectChickSignals, handBackOf, trackTools } from "./transcript-chicks";
 import { collectWakes } from "./transcript-wakes";
-import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentPeerNamesOf, startsTurn } from "./transcript-peers";
+import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentMessagesOf, sentPeerNamesOf, startsTurn } from "./transcript-peers";
 import { desktopAskOf, proposalResultsOf, settledProposalOf, START_SESSION_TOOL } from "./transcript-desktop";
 import type { TurnSendsRead } from "./turn-sends";
 // Reads Claude Code transcripts (~/.claude/projects/<slug>/<sessionId>.jsonl).
@@ -354,6 +354,12 @@ async function readWindow(
     } else if (!(entry.isSidechain && !includeSidechain)) {
       const sent = sentPeerNamesOf(entry);
       if (sent.length > 0) (turnSends.turns.at(-1)?.sentTo ?? turnSends.sentBefore).push(...sent);
+      const messages = at === null ? [] : sentMessagesOf(entry).map((m) => ({ ...m, at }));
+      if (messages.length > 0) {
+        const turn = turnSends.turns.at(-1);
+        if (turn) (turn.messages ??= []).push(...messages);
+        else (turnSends.sentBeforeMessages ??= []).push(...messages);
+      }
     }
     if (entry.type === "continued-in" && typeof entry.continuedInSessionId === "string") {
       continuedIn = entry.continuedInSessionId;

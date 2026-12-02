@@ -108,6 +108,36 @@ export function withTurnVerdict(
   };
 }
 
+/** The third request's state for a turn (judgeAsksParent in lib/summarize.ts) */
+export type AsksParentAnswer = { status: "pending" } | { status: "error" } | { status: "answered"; asksParent: boolean };
+
+/**
+ * Whether a session needs the third request now: its parent takes it over, the reply's turn sent the parent a
+ * message whose text was read, and the turn verdict is asking (docs/design/watching.md "Sessions started by another session")
+ */
+export function needsAsksParent(s: Pick<SessionView, "parentTakesOver" | "askSentToParent" | "parentMessages" | "ask" | "reply">): boolean {
+  return (
+    s.parentTakesOver === true &&
+    s.askSentToParent === true &&
+    (s.parentMessages?.length ?? 0) > 0 &&
+    s.ask?.status === "asking" &&
+    s.reply !== undefined
+  );
+}
+
+/**
+ * The session with askSentToParent as the third request's answer leaves it: a message that doesn't put the question
+ * to the parent (asks_parent false) leaves the question to the user, and so does a failed request, so a question the
+ * user must answer isn't hidden. While the answer is pending, or when no text was read, it stays the parent's as
+ * before (Claude's own decisions, taken by the parent session; docs/design/watching.md "Sessions started by another session")
+ */
+export function withAsksParent(s: SessionView, answer: AsksParentAnswer | undefined): SessionView {
+  if (!needsAsksParent(s) || !answer || answer.status === "pending") return s;
+  if (answer.status === "answered" && answer.asksParent) return s;
+  const { askSentToParent: _dropped, ...rest } = s;
+  return rest;
+}
+
 /** Whether to put the anger mark on the bird */
 export function isAngry(s: SessionView): boolean {
   return s.angry === true;

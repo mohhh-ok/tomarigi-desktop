@@ -671,12 +671,14 @@ export function conciergeRetryLogLine(c: ConciergeLogContext, retry: ConciergeRe
  * form to grep. source: machine is a question tool, a permission prompt, a wrap_up's ask or a proposal card (waiting_on
  * says which, when known), verdict is the turn verdict asking; verdict is the turn verdict of a stopped turn (asking /
  * not_asking); continuing is the session's continuing (expired when the turn verdict said continuing but it expired,
- * docs/design/turn-verdicts.md "Turn verdicts"; the payload then says false)
+ * docs/design/turn-verdicts.md "Turn verdicts"; the payload then says false); asked_parent is whether its reply's question
+ * counts as put to its parent (askSentToParent after the third request, docs/design/watching.md "Sessions started by another session")
  */
 export function conciergeRequestLogLines(
   c: ConciergeLogContext,
   payload: ConciergePayload,
   continuingExpired: ReadonlySet<string> = new Set(),
+  askedParent: ReadonlySet<string> = new Set(),
 ): string[] {
   const head = `${logHead("request", c)} sessions=${payload.sessions.length} holds=${payload.holds.length} events=${payload.recent_events.length} chars=${JSON.stringify(payload).length}`;
   return [
@@ -695,6 +697,7 @@ export function conciergeRequestLogLines(
         `watch_parent=${s.watch_parent ?? "-"}`,
         `watch_children=${s.watch_children?.join(",") ?? "-"}`,
         `parent_takes_over=${s.parent_takes_over ?? false}`,
+        `asked_parent=${askedParent.has(s.id)}`,
         `chicks_working=${s.chicks_working ?? 0}`,
       ].join(" "),
     ),

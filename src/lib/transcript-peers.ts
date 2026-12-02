@@ -105,6 +105,31 @@ export function sentPeerNamesOf(entry: TranscriptEntry): string[] {
 }
 
 /**
+ * The messages an assistant line sends, as sentPeerNamesOf names their recipients, with their text: SendMessage's
+ * message when it is text (a structured protocol message such as shutdown_request has none to judge), the desktop app's
+ * send_message's message (or text). A send without text is left out
+ */
+export function sentMessagesOf(entry: TranscriptEntry): { to: string; text: string }[] {
+  if (entry.type !== "assistant") return [];
+  const sent: { to: string; text: string }[] = [];
+  for (const block of asBlocks(entry.message?.content)) {
+    if (block.type !== "tool_use") continue;
+    const input = block.input as { to?: unknown; session_id?: unknown; message?: unknown; text?: unknown } | undefined;
+    const to =
+      block.name === "SendMessage"
+        ? typeof input?.to === "string"
+          ? peerNameOf(input.to)
+          : undefined
+        : block.name?.endsWith("__send_message")
+          ? hostSessionIdOf(input?.session_id)
+          : undefined;
+    const text = typeof input?.message === "string" ? input.message : typeof input?.text === "string" ? input.text : "";
+    if (to && text.trim()) sent.push({ to, text });
+  }
+  return sent;
+}
+
+/**
  * Whether a line is a prompt that starts a turn, as turn_starter in src-tauri reads it: a user line, not a subagent's
  * or a tool result, not a line outside any turn (isOutsideTurnLine), and not meta unless it is a message from another
  * session; a line that says nothing of where it came from (no turnOrigin, no origin.kind) isn't counted. What arrives

@@ -243,6 +243,24 @@ export function askSentToParent(sessionId: string, sentTo: readonly string[] | u
 }
 
 /**
+ * The texts of the messages the reply's turn sent to its parent (the one askSentToParent looks at), oldest first. A
+ * separate request reads them to tell a question put to the parent from a report that the session asks the user
+ * (docs/design/watching.md "Sessions started by another session")
+ */
+export function messagesToParent(
+  sessionId: string,
+  messages: readonly { to: string; text: string }[],
+  world: LinkWorld,
+): string[] {
+  if (messages.length === 0) return [];
+  const parents = parentsOf(sessionId, world);
+  return messages.filter((m) => {
+    const peer = world.sessionOf(m.to);
+    return peer !== undefined && parents.has(peer);
+  }).map((m) => m.text);
+}
+
+/**
  * Its parent, whether or not it is a child: of the linked sessions that count as its parent (isParentOf), only one
  * (theParentAmong), for the takeover, the messages sent to the parent and the starter it doesn't watch alike
  * (docs/design/watching.md "Sessions started by another session"). Empty when none counts

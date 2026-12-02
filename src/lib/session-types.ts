@@ -150,6 +150,10 @@ export interface SessionView {
   // question its reply asks reached the parent, which takes it over. Without it, a reply that asks waits on the user
   // like any other session's (parentCanAnswer in lib/turn-verdict.ts; docs/design/watching.md "Sessions started by another session")
   askSentToParent?: true;
+  // With askSentToParent: the texts that turn sent the parent, oldest first (messagesToParent in lib/watching.ts), read
+  // by a separate request to tell a question put to the parent from a report that it asks the user (withAsksParent in
+  // lib/turn-verdict.ts). Absent when none were read (only the whole-file read saw the send)
+  parentMessages?: string[];
   // Started by another session, from its own first prompt (isChildSession in lib/watching.ts): its state line's dot in the
   // Concierge tab is ◎ (docs/design/concierge.md "Concierge"). Unlike parentTakesOver, typing in it or its parent closing doesn't clear it
   child?: true;

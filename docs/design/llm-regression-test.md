@@ -8,7 +8,9 @@ verdicts") was replaced by this test (Claude's own decision). Usage is in tools/
 
 - Scenes: a table in the repo (`tools/llm-regression/cases.ts`). Each turn scene stands for a reply that a verdict got
   wrong or that a fix was measured against, with the turn's user messages and the asking / continuing / abusive it
-  should get; each concierge scene is the facts the app sends (as SessionView) and a check on the answer. Inputs are
+  should get; each concierge scene is the facts the app sends (as SessionView) and a check on the answer; each
+  asks_parent scene is the texts a child's turn sent its parent and its reply that asks, with the `asks_parent` it
+  should get (the third request, see "Whether a question is put to the parent" in "Turn verdicts"). Inputs are
   fixed in the table, never read from a local transcript or log at run time (the user: 「ろーかるのtranscriptつかうんじゃないで。こていするんやで」)
   - A scene keeps only the shape of the real reply that decides the verdict (a report or a question, who answers
     where, whether something waits, whether work goes on); what the work was about (features, issue numbers, files,

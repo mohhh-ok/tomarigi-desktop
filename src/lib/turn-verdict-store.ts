@@ -78,6 +78,33 @@ export async function saveTurnVerdicts(list: KeptTurnVerdicts): Promise<void> {
   await kvPut(KEY_TURN_VERDICTS, list);
 }
 
+// The third request's answers (asks_parent), under a key of their own so the kept verdicts keep their shape
+const KEY_TURN_ASKS_PARENT = "turnAsksParent";
+
+/** Turn key (turnKey) and whether its messages put the question to the parent, oldest first */
+export type KeptAsksParent = [string, boolean][];
+
+/** The list with key's answer added last. A key already kept keeps its first answer */
+export function keepAsksParent(list: KeptAsksParent, key: string, asksParent: boolean): KeptAsksParent {
+  if (list.some(([k]) => k === key)) return list;
+  return [...list, [key, asksParent] as [string, boolean]].slice(-MAX_KEPT_TURN_VERDICTS);
+}
+
+export function parseKeptAsksParent(saved: unknown): KeptAsksParent {
+  if (!Array.isArray(saved)) return [];
+  return saved
+    .filter((e): e is [string, boolean] => Array.isArray(e) && typeof e[0] === "string" && typeof e[1] === "boolean")
+    .slice(-MAX_KEPT_TURN_VERDICTS);
+}
+
+export async function loadAsksParent(): Promise<KeptAsksParent> {
+  return parseKeptAsksParent(await kvGet(KEY_TURN_ASKS_PARENT));
+}
+
+export async function saveAsksParent(list: KeptAsksParent): Promise<void> {
+  await kvPut(KEY_TURN_ASKS_PARENT, list);
+}
+
 /**
  * Whether to ask about a turn now: a summary provider is set up, its request hasn't started, the kept answers are
  * loaded (kept null until then), and the turn has no kept answer
@@ -86,7 +113,7 @@ export function shouldAskTurn(
   key: string,
   setUp: boolean,
   requested: ReadonlySet<string>,
-  kept: KeptTurnVerdicts | null,
+  kept: readonly (readonly [string, unknown])[] | null,
 ): boolean {
   return setUp && !requested.has(key) && kept !== null && !kept.some(([k]) => k === key);
 }

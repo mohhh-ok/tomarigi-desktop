@@ -40,7 +40,19 @@ export interface ConciergeCase extends Strictness {
   check: (r: Extract<ConciergeResult, { ok: true }>) => string | undefined;
 }
 
-export type Case = TurnCase | ConciergeCase;
+/** The third request on a turn (judgeAsksParent): whether the messages a child sent its parent put its question to the parent */
+export interface AsksParentCase extends Strictness {
+  kind: "asks_parent";
+  name: string;
+  why: string;
+  /** What the turn sent its parent, oldest first */
+  parentMessages: string[];
+  /** The reply that asks */
+  reply: string;
+  want: boolean;
+}
+
+export type Case = TurnCase | ConciergeCase | AsksParentCase;
 
 /** "Now" for the concierge scenes' events */
 export const CASE_NOW = 1_800_000_000_000;
@@ -597,5 +609,57 @@ https://www.example.com/help
       const bad = said(r).find((x) => REASON.test(x.text));
       return bad ? `gives a reason: ${bad.text}` : undefined;
     },
+  },
+
+  // ---- Whether a question is put to the parent (docs/design/turn-verdicts.md "Whether a question is put to the parent") ----
+  {
+    kind: "asks_parent",
+    name: "report_to_parent_question_to_user",
+    why:
+      "A child that finished a routine told its parent one question waits on the user, and asked the user in its own " +
+      "pane whether to release. It was taken as the parent's question and shown done",
+    runs: 16,
+    minPass: 1,
+    parentMessages: [
+      "app-x-weekly: 始めました。",
+      "app-x-weekly: 週の見直しが終わりました。ユーザーの返事待ちが 1 件あります（色の直しを本番に出してよいか）。",
+    ],
+    reply: `週の見直しを終えました。色の直しを用意してあります。
+
+- 暗い画面で読みにくかった文字の色を直しました。
+- 手元の確認は通っています。
+
+**質問**: 色の直しを本番に出してよいですか。出すと、すぐ使う人に届きます。`,
+    want: false,
+  },
+  {
+    kind: "asks_parent",
+    name: "question_sent_to_parent",
+    why: "A child put its question to its parent and waits for the parent's answer: the parent takes it over",
+    runs: 16,
+    minPass: 1,
+    parentMessages: [
+      "app-x-migrate: 古い集計の表を消す前に確認させてください。消すと戻せません。残す案（読み取り専用にする）と消す案のどちらで進めるか、お返事をお待ちします。",
+    ],
+    reply: "古い集計の表を消すか残すかを親のセッションに聞きました。返事が来るまで、表には手を付けずに待ちます。消してよいですか？",
+    want: true,
+  },
+  {
+    kind: "asks_parent",
+    name: "bare_finished_to_parent_options_to_user",
+    why:
+      "A child only told its parent it had finished, and offered the user options in its own pane. Nothing is put to " +
+      "the parent, and the message doesn't say a question waits on the user",
+    runs: 16,
+    minPass: 1,
+    parentMessages: ["app-x-icons: 終わりました。"],
+    reply: `アイコンの候補を 3 つ作りました。
+
+- A: 線だけの細い形
+- B: 塗りつぶしの丸い形
+- C: A と B の中間
+
+どれで進めますか？`,
+    want: false,
   },
 ];

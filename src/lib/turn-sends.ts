@@ -9,14 +9,39 @@
 export interface TurnSends {
   startAt: number;
   sentTo: Set<string>;
+  /** The texts sent, oldest first; only from the tail window (scan_peer_names doesn't read bodies), so a send read
+   * only by the whole-file read has a name in sentTo and no text here */
+  messages: SentMessage[];
+}
+
+/** One message a turn sent: to as sentTo names it, the end of its text (SENT_MESSAGE_CHARS), and when it was sent */
+export interface SentMessage {
+  to: string;
+  text: string;
+  at: number;
 }
 
 /** What one read of a transcript says of its turns' sends, in the names the messages give (peerNames) */
 export interface TurnSendsRead {
   /** Each prompt that starts a turn in the part read, in order, with the sessions messaged after it in that part */
-  turns: { startAt: number; sentTo: string[] }[];
+  turns: { startAt: number; sentTo: string[]; messages?: SentMessage[] }[];
   /** The sessions messaged in the part read before its first turn start: they belong to the turn that ran then */
   sentBefore: string[];
+  sentBeforeMessages?: SentMessage[];
+}
+
+// The end of a message is kept: a report to the parent tends to end with what it waits on. Only the last few of a turn
+// are kept, so the ledger stays small (8 turns × 4 × 1000 characters a session, in memory only; Claude's own decision)
+export const SENT_MESSAGE_CHARS = 1000;
+export const SENT_MESSAGES_KEPT = 4;
+
+function addMessages(turn: TurnSends, messages: readonly SentMessage[] | undefined): void {
+  for (const m of messages ?? []) {
+    if (turn.messages.some((k) => k.to === m.to && k.at === m.at && k.text === m.text)) continue;
+    const i = turn.messages.findIndex((k) => k.at > m.at);
+    turn.messages.splice(i === -1 ? turn.messages.length : i, 0, { ...m, text: m.text.slice(-SENT_MESSAGE_CHARS) });
+  }
+  if (turn.messages.length > SENT_MESSAGES_KEPT) turn.messages.splice(0, turn.messages.length - SENT_MESSAGES_KEPT);
 }
 
 // A reply is the session's last event, and a prompt or two may come after it before the session writes again. Only the
@@ -33,24 +58,34 @@ export function rememberTurnSends(
   read: TurnSendsRead,
   opts?: { replace?: boolean },
 ): void {
-  const ledger = opts?.replace ? [] : (ledgers.get(viewId) ?? []);
+  const previous = ledgers.get(viewId) ?? [];
+  // A whole-file read has no texts (scan_peer_names), so the texts the tail window gave are carried over to its turns
+  const ledger: TurnSends[] = opts?.replace ? [] : previous;
+  if (opts?.replace) {
+    for (const turn of read.turns) {
+      const old = previous.find((t) => t.startAt === turn.startAt);
+      if (old && old.messages.length > 0) ledger.push({ startAt: turn.startAt, sentTo: new Set(), messages: [...old.messages] });
+    }
+  }
   if (read.sentBefore.length > 0) {
     const firstStart = read.turns[0]?.startAt ?? Infinity;
     let before = ledger.findLast((t) => t.startAt < firstStart);
     if (!before) {
-      before = { startAt: -Infinity, sentTo: new Set() };
+      before = { startAt: -Infinity, sentTo: new Set(), messages: [] };
       ledger.unshift(before);
     }
     for (const name of read.sentBefore) before.sentTo.add(name);
+    addMessages(before, read.sentBeforeMessages);
   }
   for (const turn of read.turns) {
     let known = ledger.find((t) => t.startAt === turn.startAt);
     if (!known) {
-      known = { startAt: turn.startAt, sentTo: new Set() };
+      known = { startAt: turn.startAt, sentTo: new Set(), messages: [] };
       const i = ledger.findIndex((t) => t.startAt > turn.startAt);
       ledger.splice(i === -1 ? ledger.length : i, 0, known);
     }
     for (const name of turn.sentTo) known.sentTo.add(name);
+    addMessages(known, turn.messages);
   }
   if (ledger.length > TURN_SENDS_KEPT) ledger.splice(0, ledger.length - TURN_SENDS_KEPT);
   if (ledger.length === 0) ledgers.delete(viewId);
@@ -63,6 +98,12 @@ export function turnSentToAt(ledger: readonly TurnSends[] | undefined, at: numbe
   if (!ledger || at === undefined) return undefined;
   const turn = ledger.findLast((t) => t.startAt <= at);
   return turn ? [...turn.sentTo] : undefined;
+}
+
+/** The texts sent in the turn that was running at `at`, as turnSentToAt picks the turn; empty when none were read */
+export function turnMessagesAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): SentMessage[] {
+  if (!ledger || at === undefined) return [];
+  return [...(ledger.findLast((t) => t.startAt <= at)?.messages ?? [])];
 }
 
 /** What scan_peer_names in src-tauri returns of the turns' sends: the times as the transcript writes them */
