@@ -69,7 +69,7 @@ sys-locale = "0.3"
 
 [target.'cfg(target_os = "windows")'.dependencies]
 # Processes without `ps` / `lsof` on Windows: liveness, parents, command lines, working directories (liveness.rs, focus/)
-sysinfo = { version = "0.39", default-features = false, features = ["system"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 # The same 0.62 that tauri 2.12 pulls in (tao, wry), so only one copy is built. Window lookup and focus (focus/win32.rs),
 # mouse buttons (fade.rs), and the Restart Manager for Codex's lock holders (liveness.rs)
 windows = { version = "0.62", features = [

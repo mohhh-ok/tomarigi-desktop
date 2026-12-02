@@ -14,16 +14,18 @@ use super::{ancestors, vscode, FocusLevel, FocusResult, Proc};
 use crate::liveness::win::{snapshot as sys_snapshot, Detail};
 
 /// Every process, with its parent. comm is the executable path; tty is empty (Windows has none)
-pub(super) fn snapshot() -> HashMap<u32, Proc> {
-    let sys = sys_snapshot(Detail::Command);
-    sys.processes()
-        .iter()
-        .map(|(pid, p)| {
-            let pid = pid.as_u32();
-            let comm = p.exe().map(|e| e.to_string_lossy().into_owned()).unwrap_or_else(|| p.name().to_string_lossy().into_owned());
-            (pid, Proc { pid, ppid: p.parent().map(|pp| pp.as_u32()).unwrap_or(0), tty: String::new(), comm })
-        })
-        .collect()
+pub(super) fn snapshot() -> Option<HashMap<u32, Proc>> {
+    let sys = sys_snapshot(Detail::Command)?;
+    Some(
+        sys.processes()
+            .iter()
+            .map(|(pid, p)| {
+                let pid = pid.as_u32();
+                let comm = p.exe().map(|e| e.to_string_lossy().into_owned()).unwrap_or_else(|| p.name().to_string_lossy().into_owned());
+                (pid, Proc { pid, ppid: p.parent().map(|pp| pp.as_u32()).unwrap_or(0), tty: String::new(), comm })
+            })
+            .collect(),
+    )
 }
 
 /// The nearest process in the chain that owns one of the windows. The walk stops at explorer.exe: its windows are
@@ -56,7 +58,7 @@ fn top_level_windows() -> Vec<(isize, u32)> {
 }
 
 pub(super) fn focus_pid_sync(pid: u32, fallback_to_app: bool) -> FocusResult {
-    let procs = snapshot();
+    let Some(procs) = snapshot() else { return FocusResult::none(format!("pid={pid} process list unavailable")) };
     let chain = ancestors(&procs, pid);
     if chain.is_empty() {
         return FocusResult::none(format!("pid={pid} not running"));
