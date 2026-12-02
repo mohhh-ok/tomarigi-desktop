@@ -168,7 +168,7 @@ The basic design's "When a typed message arrives" left four things to this: whet
   - `sent_reason_only`: an open request and a message that only gives its reason → no added, r1 not called off
 - Kind `requests`, a reason after a request: `reason_only` (an open request and a message that only gives its reason → no added, r1 not called off) and `reason_after_request` (a request and its reason as two messages of one turn → 1 added)
 - Kind `requests`, the turn end after the sent request: `done_after_sent`: no messages (both were summarized when sent), two open requests, and a reply that finished the first and is still on the second → r1 done, r2 not done
-- Measured when the sent request was added: every `requests_sent` scene and `done_after_sent` 8/8 on OpenAI and on Anthropic. The six `requests` scenes before were not run again: the turn end's prompt is the same string as before
+- Measured when the sent request was added: every `requests_sent` scene and `done_after_sent` 8/8 on OpenAI and on Anthropic (the turn end's prompt was then the same string as before). After the reason-only sentence went into the shared definition: all 15 `requests` and `requests_sent` scenes 8/8 on OpenAI and on Anthropic
 
 ### Where the requirement and basic design go
 
