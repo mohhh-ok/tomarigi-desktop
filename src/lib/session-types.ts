@@ -124,6 +124,9 @@ export interface SessionView {
   // The newest messages the user typed in the session, over turns, oldest first (typedCache in lib/session-store.ts).
   // The Requests tab's rows and its request's input (docs/design/requests.md). Untrusted input
   typedMessages?: { at: number; text: string }[];
+  // Started by another session: the time of its first prompt, the brief it was given, which is left out of typedMessages
+  // and whose kept rows are dropped (childBriefAt in lib/typed-messages.ts, docs/design/requests.md)
+  childBriefAt?: number;
   // Per linked session id: the end of the first message this session sent it, when the app read it (lib/turn-sends.ts).
   // Sent with the Requests tab's request to tell which request a linked session serves
   linkFirstMessages?: Record<string, { text: string; at: number }>;

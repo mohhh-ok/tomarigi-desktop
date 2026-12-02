@@ -42,7 +42,7 @@ import {
   type Tab,
 } from "./concierge-tab";
 import { ConciergeTabView } from "./concierge-tab-view";
-import { loadOpenTab, saveOpenTab } from "@/lib/settings-store";
+import { loadOpenTab, saveOpenTab, type RootEntry } from "@/lib/settings-store";
 import { recordJump } from "@/lib/concierge";
 
 const POLL_MS = 3_000;
@@ -561,6 +561,7 @@ export default function App({
               sessions={displaySessions}
               hasProvider={summarySetUp || source.requestsProvider === true}
               scanned={scannedWhole}
+              roots={roots}
               seed={source.requestsSeed}
               onOpenAiSettings={openAiSettings}
               onFocus={onFocusSession}
@@ -650,6 +651,7 @@ function RequestsPanel({
   sessions,
   hasProvider,
   scanned,
+  roots,
   seed,
   onOpenAiSettings,
   onFocus,
@@ -659,12 +661,13 @@ function RequestsPanel({
   sessions: SessionView[];
   hasProvider: boolean;
   scanned: boolean;
+  roots: RootEntry[];
   seed: PerchSource["requestsSeed"];
   onOpenAiSettings: () => void;
   onFocus: (id: string) => void;
   canFocus: (id: string) => boolean;
 }) {
-  const requestsApi = useRequests(sessions, hasProvider, scanned, seed);
+  const requestsApi = useRequests(sessions, hasProvider, scanned, roots, seed);
   return (
     <section role="tabpanel" id="tabpanel-requests" aria-labelledby="tab-btn-requests" hidden={hidden}>
       <div className="stage stage-requests">

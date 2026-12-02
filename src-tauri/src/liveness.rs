@@ -409,6 +409,62 @@ fn is_foreign_line(entry: &serde_json::Value, own: &str) -> bool {
     entry.get("sessionId").and_then(|v| v.as_str()).is_some_and(|id| id != own)
 }
 
+/// What came before the first prompt, read line by line from the top of a transcript (the session's own lines only)
+#[derive(Default)]
+struct FirstPromptRead {
+    named_at_launch: bool,
+    session_start_at: Option<String>,
+}
+
+impl FirstPromptRead {
+    /// The first prompt when this line is it: a user line, not meta, not a subagent's, with a timestamp
+    fn step(&mut self, entry: &serde_json::Value) -> Option<FirstPrompt> {
+        match entry.get("type").and_then(|t| t.as_str()) {
+            Some("agent-name") => self.named_at_launch = true,
+            Some("attachment")
+                if self.session_start_at.is_none()
+                    && entry.pointer("/attachment/hookEvent").and_then(|h| h.as_str()) == Some("SessionStart") =>
+            {
+                self.session_start_at = entry.get("timestamp").and_then(|t| t.as_str()).map(str::to_string);
+            }
+            Some("user") if entry.get("isMeta").and_then(|v| v.as_bool()) != Some(true) && !is_sidechain(entry) => {
+                let at = entry.get("timestamp").and_then(|t| t.as_str())?;
+                return Some(FirstPrompt {
+                    turn_origin: entry.get("turnOrigin").and_then(|t| t.as_str()).map(str::to_string),
+                    named_at_launch: self.named_at_launch,
+                    session_start_at: self.session_start_at.clone(),
+                    at: at.to_string(),
+                });
+            }
+            _ => {}
+        }
+        None
+    }
+}
+
+/// The transcript's first prompt, as scan_peer_names reads it, for a session that may have ended (the Requests tab drops
+/// rows kept from a child's first prompt, docs/design/requests.md "Kept"). Reads from the top and stops at the first
+/// prompt, so a long transcript isn't read whole
+#[tauri::command]
+pub(crate) fn read_first_prompt(path: &str) -> Result<Option<FirstPrompt>, String> {
+    use std::io::BufRead;
+    let p = expand(path);
+    let f = std::fs::File::open(&p).map_err(|e| io_err(&p, e))?;
+    let own = p.file_stem().and_then(|s| s.to_str()).unwrap_or_default().to_string();
+    let mut first_read = FirstPromptRead::default();
+    for line in std::io::BufReader::new(f).split(b'\n') {
+        let line = line.map_err(|e| io_err(&p, e))?;
+        let Ok(entry) = serde_json::from_slice::<serde_json::Value>(&line) else { continue };
+        if is_foreign_line(&entry, &own) {
+            continue;
+        }
+        if let Some(first) = first_read.step(&entry) {
+            return Ok(Some(first));
+        }
+    }
+    Ok(None)
+}
+
 /// Picks up, from [start, end of file) of the transcript, the names of peers exchanged with via cross-session
 /// messages (watching links; same rules as collectPeerNames in lib/transcript.ts). To also catch traces outside
 /// the tail window, the caller remembers end and reads only what was added. Does not read message bodies; returns
@@ -429,8 +485,7 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
     // Until the first prompt is found, every line at the top is looked at (start 0 only)
     let mut looking_for_first = start == 0;
     let mut first_prompt = None;
-    let mut named_at_launch = false;
-    let mut session_start_at: Option<String> = None;
+    let mut first_read = FirstPromptRead::default();
     let mut last_turn_starter: Option<TurnStarter> = None;
     let mut turn_peers: Vec<PeerRef> = Vec::new();
     let mut turn_started = false;
@@ -465,39 +520,18 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
                 if is_foreign_line(&entry, &own) {
                     continue;
                 }
-                match entry.get("type").and_then(|t| t.as_str()) {
-                    Some("agent-name") => named_at_launch = true,
-                    Some("attachment")
-                        if session_start_at.is_none()
-                            && entry.pointer("/attachment/hookEvent").and_then(|h| h.as_str()) == Some("SessionStart") =>
-                    {
-                        session_start_at = entry.get("timestamp").and_then(|t| t.as_str()).map(str::to_string);
-                    }
-                    Some("user")
-                        if entry.get("isMeta").and_then(|v| v.as_bool()) != Some(true)
-                            && !is_sidechain(&entry) =>
-                    {
-                        if let Some(at) = entry.get("timestamp").and_then(|t| t.as_str()) {
-                            // The first prompt of a session another session started (written by the app) names the
-                            // starter's shared notes folder: a link from the start. Only the first prompt: a later
-                            // notice may quote another session's folder
-                            let turn_origin = entry.get("turnOrigin").and_then(|t| t.as_str());
-                            if written_by_app(turn_origin) {
-                                if let Some(id) = notes_folder_host_id(&message_text(entry.pointer("/message/content"))) {
-                                    names.push((id, at.to_string()));
-                                }
-                            }
-                            first_prompt = Some(FirstPrompt {
-                                turn_origin: entry.get("turnOrigin").and_then(|t| t.as_str()).map(str::to_string),
-                                named_at_launch,
-                                session_start_at: session_start_at.clone(),
-                                at: at.to_string(),
-                            });
-                            turn_sends.push(TurnSends { start_at: at.to_string(), sent_to: Vec::new() });
-                            looking_for_first = false;
+                if let Some(first) = first_read.step(&entry) {
+                    // The first prompt of a session another session started (written by the app) names the
+                    // starter's shared notes folder: a link from the start. Only the first prompt: a later
+                    // notice may quote another session's folder
+                    if written_by_app(first.turn_origin.as_deref()) {
+                        if let Some(id) = notes_folder_host_id(&message_text(entry.pointer("/message/content"))) {
+                            names.push((id, first.at.clone()));
                         }
                     }
-                    _ => {}
+                    turn_sends.push(TurnSends { start_at: first.at.clone(), sent_to: Vec::new() });
+                    first_prompt = Some(first);
+                    looking_for_first = false;
                 }
             }
         }
@@ -1196,7 +1230,22 @@ mod tests {
         );
         // A scan that goes on from where the last one stopped doesn't read it again
         assert_eq!(scan_peer_names(p, 10).unwrap().first_prompt, None);
+        assert_eq!(read_first_prompt(p).unwrap(), scan.first_prompt);
+        std::fs::write(&path, lines[..3].join("\n") + "\n").unwrap();
+        assert_eq!(read_first_prompt(p).unwrap(), None);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Not a check: prints read_first_prompt of each path in TOMARIGI_FIRST_PROMPT_FILES (one per line) as
+    /// `FIRST_PROMPT\t<path>\t<json>`, for tools/child-brief-measure.ts
+    #[test]
+    #[ignore]
+    fn print_first_prompts() {
+        let paths = std::env::var("TOMARIGI_FIRST_PROMPT_FILES").unwrap_or_default();
+        for path in paths.lines().filter(|l| !l.is_empty()) {
+            let first = read_first_prompt(path).ok().flatten();
+            println!("FIRST_PROMPT\t{path}\t{}", serde_json::to_string(&first).unwrap());
+        }
     }
 
     /// A transcript started as a fork begins with its parent's lines, copied with the parent's sessionId; only the

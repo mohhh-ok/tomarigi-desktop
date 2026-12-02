@@ -4,6 +4,7 @@
 import type { TranscriptEntry } from "./transcript-entry";
 import type { TailEvent } from "./transcript";
 import { formatSnippet } from "./session-snippet";
+import { isChildSession, type FirstPrompt } from "./watching";
 
 export interface TypedMessage {
   at: number;
@@ -82,6 +83,20 @@ export function typedFromEvents(events: readonly TailEvent[]): TypedMessage[] {
   return events
     .filter((e): e is TailEvent & { text: string } => e.kind === "user" && !e.machine && !!e.text && formatSnippet(e.text) !== undefined)
     .map((e) => ({ at: e.at, text: e.text.slice(0, TYPED_MESSAGE_CHARS) }));
+}
+
+/** The time of a session's first prompt when another session started it (isChildSession), else undefined: that prompt
+ * is the brief its starter gave it, not a request (docs/design/requests.md "What a typed message is") */
+export function childBriefAt(first: FirstPrompt | undefined | null): number | undefined {
+  if (!first || !isChildSession(first)) return undefined;
+  const at = Date.parse(first.at);
+  return Number.isFinite(at) ? at : undefined;
+}
+
+/** The typed messages without a child's first prompt (childBriefAt); the child's later ones stay */
+export function withoutChildBrief(messages: readonly TypedMessage[], first: FirstPrompt | undefined | null): TypedMessage[] {
+  const at = childBriefAt(first);
+  return at === undefined ? [...messages] : messages.filter((m) => m.at !== at);
 }
 
 // A prompt typed while the agent works may be written twice, as the queued attachment and later as a user line; the
