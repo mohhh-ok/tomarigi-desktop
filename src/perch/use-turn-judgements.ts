@@ -30,8 +30,7 @@ import {
 
 export { turnKey };
 
-/** The answers kept in the settings store for one request. keptRef is null until loaded (nothing is asked before);
- * keep adds an answer, which keeps its first value, and saves the list */
+/** The answers kept in the settings store for one request. keptRef is null until loaded (nothing is asked before) */
 function useKeptTurnAnswers<T>(
   load: () => Promise<KeptTurnAnswers<T>>,
   save: (list: KeptTurnAnswers<T>) => Promise<void>,

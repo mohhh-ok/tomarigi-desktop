@@ -45,9 +45,7 @@ export interface AsksParentCase extends Strictness {
   kind: "asks_parent";
   name: string;
   why: string;
-  /** What the turn sent its parent, oldest first */
   parentMessages: string[];
-  /** The reply that asks */
   reply: string;
   want: boolean;
 }

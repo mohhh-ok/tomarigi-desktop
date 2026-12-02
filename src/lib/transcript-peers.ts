@@ -109,7 +109,6 @@ export function sendsOf(entry: TranscriptEntry): { to: string; text?: string }[]
   return sends;
 }
 
-/** The sessions an assistant line sends a message to, a send without text included (sendsOf) */
 export function sentPeerNamesOf(entry: TranscriptEntry): string[] {
   return sendsOf(entry).map((s) => s.to);
 }

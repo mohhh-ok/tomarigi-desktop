@@ -33,7 +33,6 @@ export const DESKTOP_CHILD = desktopPrompt("sdk");
 /** Started by the user in the desktop app */
 export const DESKTOP_USER = desktopPrompt("human");
 
-/** linkTimes: the time of the first trace of each link, by its place in links (unknown when absent) */
 export type Scene = { sessions: Record<string, SceneSession>; links: [string, string][]; linkTimes?: (number | undefined)[] };
 
 export type SceneWatchLinks = Pick<

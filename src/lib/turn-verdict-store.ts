@@ -44,7 +44,6 @@ export function newerAnger(a: Anger | undefined, b: Anger | undefined): Anger | 
 /** Turn key (turnKey) and the answer kept for it, oldest first */
 export type KeptTurnAnswers<T> = [string, T][];
 
-/** The list with key's answer added last. A key already kept keeps its first answer */
 export function keepTurnAnswer<T>(list: KeptTurnAnswers<T>, key: string, value: T): KeptTurnAnswers<T> {
   if (list.some(([k]) => k === key)) return list;
   return [...list, [key, value] as [string, T]].slice(-MAX_KEPT_TURN_ANSWERS);
