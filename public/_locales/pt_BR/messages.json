@@ -696,13 +696,13 @@
     "message": "Pedidos"
   },
   "requestStuck": {
-    "message": "Parado"
+    "message": "parado"
   },
   "requestUnknown": {
-    "message": "Desconhecido"
+    "message": "desconhecido"
   },
   "requestCalledOff": {
-    "message": "Cancelado"
+    "message": "cancelado"
   },
   "requestSessionEnded": {
     "message": "A sessão terminou"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " A aba Pedidos também os envia, com os pedidos ainda em aberto, para listar o que você pediu e como está cada um."
+  },
+  "requestEarlier": {
+    "message": "mensagem anterior"
+  },
+  "requestUnknownReason": {
+    "message": "Foi pedido antes de o app ver esta sessão, então não se sabe se foi concluído"
   }
 }

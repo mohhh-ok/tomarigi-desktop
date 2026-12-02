@@ -723,9 +723,15 @@
     "message": "まだお願いはありません。エージェントに打った内容がここに並びます。"
   },
   "requestsSetupNote": {
-    "message": "OpenAI か Anthropic の API キー、またはローカル AI があると、発言を頼みごとごとに分け、それぞれの状況を出します。それまでは、打った発言をそのまま並べます。"
+    "message": "OpenAI か Anthropic の API キー、またはローカル AI があると、発言を 1 件ずつの頼みごとに分け、それぞれの状況を出します。それまでは、打った発言をそのまま並べます。"
   },
   "aiRequestsNote": {
     "message": "「お願い」タブも、まだ済んでいない頼みごとと一緒にそれらを送り、頼んだことと進み具合を並べます。"
+  },
+  "requestEarlier": {
+    "message": "前の発言"
+  },
+  "requestUnknownReason": {
+    "message": "このアプリが見始める前の頼みごとなので、済んだかどうか分かりません"
   }
 }

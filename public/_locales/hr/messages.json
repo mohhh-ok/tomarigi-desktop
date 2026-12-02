@@ -696,13 +696,13 @@
     "message": "Zahtjevi"
   },
   "requestStuck": {
-    "message": "Stoji"
+    "message": "stoji"
   },
   "requestUnknown": {
-    "message": "Nepoznato"
+    "message": "nepoznato"
   },
   "requestCalledOff": {
-    "message": "Otkazano"
+    "message": "otkazano"
   },
   "requestSessionEnded": {
     "message": "Sesija je završila"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Kartica Zahtjevi također ih šalje, zajedno sa zahtjevima koji su još otvoreni, kako bi prikazala što ste tražili i dokle je svaki stigao."
+  },
+  "requestEarlier": {
+    "message": "ranija poruka"
+  },
+  "requestUnknownReason": {
+    "message": "Zatraženo prije nego što je aplikacija vidjela ovu sesiju, pa se ne zna je li gotovo"
   }
 }

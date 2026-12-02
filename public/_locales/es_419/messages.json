@@ -696,13 +696,13 @@
     "message": "Solicitudes"
   },
   "requestStuck": {
-    "message": "Detenida"
+    "message": "detenida"
   },
   "requestUnknown": {
-    "message": "Desconocido"
+    "message": "desconocido"
   },
   "requestCalledOff": {
-    "message": "Cancelada"
+    "message": "cancelada"
   },
   "requestSessionEnded": {
     "message": "La sesión terminó"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " La pestaña Solicitudes también los envía, con las solicitudes aún abiertas, para listar lo que pediste y cómo va cada cosa."
+  },
+  "requestEarlier": {
+    "message": "mensaje anterior"
+  },
+  "requestUnknownReason": {
+    "message": "Se pidió antes de que la app viera esta sesión, así que no se sabe si se terminó"
   }
 }

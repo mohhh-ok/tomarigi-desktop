@@ -696,13 +696,13 @@
     "message": "Prašymai"
   },
   "requestStuck": {
-    "message": "Sustojo"
+    "message": "sustojo"
   },
   "requestUnknown": {
-    "message": "Nežinoma"
+    "message": "nežinoma"
   },
   "requestCalledOff": {
-    "message": "Atšaukta"
+    "message": "atšaukta"
   },
   "requestSessionEnded": {
     "message": "Sesija baigėsi"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Skirtukas „Prašymai“ taip pat juos siunčia kartu su dar atvirais prašymais, kad parodytų, ko prašėte ir kiek pažengė kiekvienas."
+  },
+  "requestEarlier": {
+    "message": "ankstesnė žinutė"
+  },
+  "requestUnknownReason": {
+    "message": "Paprašyta, kol programa dar nematė šios sesijos, todėl nežinoma, ar baigta"
   }
 }

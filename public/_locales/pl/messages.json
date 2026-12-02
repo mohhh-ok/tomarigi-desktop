@@ -696,13 +696,13 @@
     "message": "Prośby"
   },
   "requestStuck": {
-    "message": "Stoi"
+    "message": "stoi"
   },
   "requestUnknown": {
-    "message": "Nieznany"
+    "message": "nieznany"
   },
   "requestCalledOff": {
-    "message": "Odwołana"
+    "message": "odwołana"
   },
   "requestSessionEnded": {
     "message": "Sesja się zakończyła"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Karta Prośby też je wysyła, razem z otwartymi prośbami, aby pokazać, o co prosisz i na jakim etapie jest każda z nich."
+  },
+  "requestEarlier": {
+    "message": "wcześniejsza wiadomość"
+  },
+  "requestUnknownReason": {
+    "message": "Poproszono, zanim aplikacja zobaczyła tę sesję, więc nie wiadomo, czy skończono"
   }
 }

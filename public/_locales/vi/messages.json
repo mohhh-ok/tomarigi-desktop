@@ -696,13 +696,13 @@
     "message": "Yêu cầu"
   },
   "requestStuck": {
-    "message": "Đang dừng"
+    "message": "đang dừng"
   },
   "requestUnknown": {
-    "message": "Không rõ"
+    "message": "không rõ"
   },
   "requestCalledOff": {
-    "message": "Đã hủy"
+    "message": "đã hủy"
   },
   "requestSessionEnded": {
     "message": "Phiên đã kết thúc"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Thẻ Yêu cầu cũng gửi chúng, cùng các yêu cầu còn mở, để liệt kê những gì bạn đã nhờ và tiến độ của từng việc."
+  },
+  "requestEarlier": {
+    "message": "tin nhắn trước"
+  },
+  "requestUnknownReason": {
+    "message": "Được nhờ trước khi ứng dụng thấy phiên này, nên không rõ đã xong chưa"
   }
 }

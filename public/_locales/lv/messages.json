@@ -696,13 +696,13 @@
     "message": "Lūgumi"
   },
   "requestStuck": {
-    "message": "Apstājies"
+    "message": "apstājies"
   },
   "requestUnknown": {
-    "message": "Nezināms"
+    "message": "nezināms"
   },
   "requestCalledOff": {
-    "message": "Atsaukts"
+    "message": "atsaukts"
   },
   "requestSessionEnded": {
     "message": "Sesija ir beigusies"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Arī cilne “Lūgumi” tos sūta kopā ar vēl atvērtajiem lūgumiem, lai parādītu, ko lūdzāt un cik tālu ir katrs."
+  },
+  "requestEarlier": {
+    "message": "agrāka ziņa"
+  },
+  "requestUnknownReason": {
+    "message": "Lūgts, pirms lietotne redzēja šo sesiju, tāpēc nav zināms, vai tas ir paveikts"
   }
 }

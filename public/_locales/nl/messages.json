@@ -696,13 +696,13 @@
     "message": "Verzoeken"
   },
   "requestStuck": {
-    "message": "Staat stil"
+    "message": "staat stil"
   },
   "requestUnknown": {
-    "message": "Onbekend"
+    "message": "onbekend"
   },
   "requestCalledOff": {
-    "message": "Ingetrokken"
+    "message": "ingetrokken"
   },
   "requestSessionEnded": {
     "message": "De sessie is beëindigd"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Het tabblad Verzoeken stuurt ze ook, met de verzoeken die nog openstaan, om te tonen wat je vroeg en hoe ver elk verzoek is."
+  },
+  "requestEarlier": {
+    "message": "eerder bericht"
+  },
+  "requestUnknownReason": {
+    "message": "Gevraagd voordat de app deze sessie zag, dus onbekend of het klaar is"
   }
 }

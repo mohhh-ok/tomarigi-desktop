@@ -696,13 +696,13 @@
     "message": "Önskemål"
   },
   "requestStuck": {
-    "message": "Står still"
+    "message": "står still"
   },
   "requestUnknown": {
-    "message": "Okänt"
+    "message": "okänt"
   },
   "requestCalledOff": {
-    "message": "Avbruten"
+    "message": "avbruten"
   },
   "requestSessionEnded": {
     "message": "Sessionen har avslutats"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Fliken Önskemål skickar dem också, tillsammans med önskemål som fortfarande är öppna, för att lista vad du bad om och hur långt varje har kommit."
+  },
+  "requestEarlier": {
+    "message": "tidigare meddelande"
+  },
+  "requestUnknownReason": {
+    "message": "Begärt innan appen såg den här sessionen, så det är okänt om det blev klart"
   }
 }

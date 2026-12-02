@@ -696,13 +696,13 @@
     "message": "Anmodninger"
   },
   "requestStuck": {
-    "message": "Står stille"
+    "message": "står stille"
   },
   "requestUnknown": {
-    "message": "Ukendt"
+    "message": "ukendt"
   },
   "requestCalledOff": {
-    "message": "Aflyst"
+    "message": "aflyst"
   },
   "requestSessionEnded": {
     "message": "Sessionen er afsluttet"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Fanen Anmodninger sender dem også, sammen med anmodninger der stadig er åbne, for at vise hvad du bad om, og hvor langt hver er kommet."
+  },
+  "requestEarlier": {
+    "message": "tidligere besked"
+  },
+  "requestUnknownReason": {
+    "message": "Bedt om, før appen så denne session, så det vides ikke, om det blev færdigt"
   }
 }

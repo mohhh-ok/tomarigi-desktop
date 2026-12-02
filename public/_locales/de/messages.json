@@ -696,13 +696,13 @@
     "message": "Anfragen"
   },
   "requestStuck": {
-    "message": "Steht still"
+    "message": "steht still"
   },
   "requestUnknown": {
-    "message": "Unbekannt"
+    "message": "unbekannt"
   },
   "requestCalledOff": {
-    "message": "Abgesagt"
+    "message": "abgesagt"
   },
   "requestSessionEnded": {
     "message": "Die Sitzung ist beendet"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Der Tab Anfragen sendet sie ebenfalls, zusammen mit den noch offenen Anfragen, um aufzulisten, worum du gebeten hast und wie weit es jeweils ist."
+  },
+  "requestEarlier": {
+    "message": "frühere Nachricht"
+  },
+  "requestUnknownReason": {
+    "message": "Gebeten, bevor die App diese Sitzung sah, daher ist unklar, ob es erledigt ist"
   }
 }

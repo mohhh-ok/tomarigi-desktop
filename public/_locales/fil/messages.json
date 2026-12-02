@@ -696,13 +696,13 @@
     "message": "Mga hiling"
   },
   "requestStuck": {
-    "message": "Nakahinto"
+    "message": "nakahinto"
   },
   "requestUnknown": {
-    "message": "Hindi alam"
+    "message": "hindi alam"
   },
   "requestCalledOff": {
-    "message": "Kinansela"
+    "message": "kinansela"
   },
   "requestSessionEnded": {
     "message": "Natapos na ang session"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Ipinapadala rin ito ng tab na Mga hiling, kasama ang mga hiling na bukas pa, para ilista ang hiniling mo at kung nasaan na ang bawat isa."
+  },
+  "requestEarlier": {
+    "message": "naunang mensahe"
+  },
+  "requestUnknownReason": {
+    "message": "Hiniling bago makita ng app ang session na ito, kaya hindi alam kung tapos na"
   }
 }

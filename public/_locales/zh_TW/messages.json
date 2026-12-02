@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": "「請求」分頁也會連同尚未完成的請求一起傳送這些內容，用來列出你請求的事情和各自的進展。"
+  },
+  "requestEarlier": {
+    "message": "較早的發言"
+  },
+  "requestUnknownReason": {
+    "message": "這是本應用程式開始查看此工作階段之前的請求，無法得知是否已完成"
   }
 }

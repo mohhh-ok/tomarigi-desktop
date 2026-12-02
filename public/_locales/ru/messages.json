@@ -696,13 +696,13 @@
     "message": "Просьбы"
   },
   "requestStuck": {
-    "message": "Стоит"
+    "message": "стоит"
   },
   "requestUnknown": {
-    "message": "Неизвестно"
+    "message": "неизвестно"
   },
   "requestCalledOff": {
-    "message": "Отменена"
+    "message": "отменена"
   },
   "requestSessionEnded": {
     "message": "Сессия завершилась"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Вкладка «Просьбы» тоже отправляет их вместе с ещё открытыми просьбами, чтобы показать, о чём вы просили и как продвигается каждая."
+  },
+  "requestEarlier": {
+    "message": "прежнее сообщение"
+  },
+  "requestUnknownReason": {
+    "message": "Попросили до того, как приложение увидело эту сессию, поэтому неизвестно, выполнено ли"
   }
 }

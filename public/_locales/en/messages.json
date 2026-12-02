@@ -696,13 +696,13 @@
     "message": "Requests"
   },
   "requestStuck": {
-    "message": "Stuck"
+    "message": "stuck"
   },
   "requestUnknown": {
-    "message": "Unknown"
+    "message": "unknown"
   },
   "requestCalledOff": {
-    "message": "Called off"
+    "message": "called off"
   },
   "requestSessionEnded": {
     "message": "The session has ended"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " The Requests tab sends them too, with the requests still open, to list what you asked and where each one stands."
+  },
+  "requestEarlier": {
+    "message": "earlier message"
+  },
+  "requestUnknownReason": {
+    "message": "Asked before the app saw this session, so whether it was finished isn't known"
   }
 }

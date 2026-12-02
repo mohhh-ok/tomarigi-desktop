@@ -260,6 +260,8 @@ export const KEYS = [
   "requestsEmpty",
   "requestsSetupNote",
   "aiRequestsNote",
+  "requestEarlier",
+  "requestUnknownReason",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).

@@ -696,13 +696,13 @@
     "message": "Αιτήματα"
   },
   "requestStuck": {
-    "message": "Σταματημένο"
+    "message": "σταματημένο"
   },
   "requestUnknown": {
-    "message": "Άγνωστο"
+    "message": "άγνωστο"
   },
   "requestCalledOff": {
-    "message": "Ακυρώθηκε"
+    "message": "ακυρώθηκε"
   },
   "requestSessionEnded": {
     "message": "Η συνεδρία έληξε"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Η καρτέλα Αιτήματα τα στέλνει επίσης, μαζί με τα αιτήματα που είναι ακόμα ανοιχτά, για να δείξει τι ζητήσατε και πού βρίσκεται το καθένα."
+  },
+  "requestEarlier": {
+    "message": "προηγούμενο μήνυμα"
+  },
+  "requestUnknownReason": {
+    "message": "Ζητήθηκε πριν η εφαρμογή δει αυτή τη συνεδρία, οπότε δεν είναι γνωστό αν ολοκληρώθηκε"
   }
 }

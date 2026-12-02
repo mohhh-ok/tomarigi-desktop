@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": "“请求”标签页也会连同尚未完成的请求一起发送这些内容，用来列出你请求的事情和各自的进展。"
+  },
+  "requestEarlier": {
+    "message": "较早的发言"
+  },
+  "requestUnknownReason": {
+    "message": "这是本应用开始查看此会话之前的请求，无法得知是否已完成"
   }
 }

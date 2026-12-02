@@ -696,13 +696,13 @@
     "message": "Forespørsler"
   },
   "requestStuck": {
-    "message": "Står stille"
+    "message": "står stille"
   },
   "requestUnknown": {
-    "message": "Ukjent"
+    "message": "ukjent"
   },
   "requestCalledOff": {
-    "message": "Avlyst"
+    "message": "avlyst"
   },
   "requestSessionEnded": {
     "message": "Økten er avsluttet"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Fanen Forespørsler sender dem også, sammen med forespørsler som fortsatt er åpne, for å vise hva du ba om og hvor langt hver har kommet."
+  },
+  "requestEarlier": {
+    "message": "tidligere melding"
+  },
+  "requestUnknownReason": {
+    "message": "Bedt om før appen så denne økten, så det er ukjent om det ble ferdig"
   }
 }

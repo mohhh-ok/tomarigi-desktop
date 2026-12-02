@@ -696,13 +696,13 @@
     "message": "Požiadavky"
   },
   "requestStuck": {
-    "message": "Stojí"
+    "message": "stojí"
   },
   "requestUnknown": {
-    "message": "Neznáme"
+    "message": "neznáme"
   },
   "requestCalledOff": {
-    "message": "Zrušené"
+    "message": "zrušené"
   },
   "requestSessionEnded": {
     "message": "Relácia sa skončila"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Karta Požiadavky ich odosiela tiež, spolu s ešte otvorenými požiadavkami, aby ukázala, o čo ste žiadali a ako je na tom každá."
+  },
+  "requestEarlier": {
+    "message": "skoršia správa"
+  },
+  "requestUnknownReason": {
+    "message": "Požiadané skôr, než aplikácia videla túto reláciu, takže nie je známe, či je hotovo"
   }
 }

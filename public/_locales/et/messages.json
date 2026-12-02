@@ -696,13 +696,13 @@
     "message": "Palved"
   },
   "requestStuck": {
-    "message": "Seisab"
+    "message": "seisab"
   },
   "requestUnknown": {
-    "message": "Teadmata"
+    "message": "teadmata"
   },
   "requestCalledOff": {
-    "message": "Tühistatud"
+    "message": "tühistatud"
   },
   "requestSessionEnded": {
     "message": "Seanss on lõppenud"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Ka vahekaart Palved saadab need koos veel avatud palvetega, et näidata, mida palusid ja kui kaugel iga palve on."
+  },
+  "requestEarlier": {
+    "message": "varasem sõnum"
+  },
+  "requestUnknownReason": {
+    "message": "Paluti enne, kui rakendus seda seanssi nägi, seega pole teada, kas see sai tehtud"
   }
 }

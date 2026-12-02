@@ -696,13 +696,13 @@
     "message": "Richieste"
   },
   "requestStuck": {
-    "message": "Ferma"
+    "message": "ferma"
   },
   "requestUnknown": {
-    "message": "Sconosciuto"
+    "message": "sconosciuto"
   },
   "requestCalledOff": {
-    "message": "Annullata"
+    "message": "annullata"
   },
   "requestSessionEnded": {
     "message": "La sessione è terminata"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Anche la scheda Richieste li invia, con le richieste ancora aperte, per elencare cosa hai chiesto e a che punto è ciascuna."
+  },
+  "requestEarlier": {
+    "message": "messaggio precedente"
+  },
+  "requestUnknownReason": {
+    "message": "Chiesta prima che l’app vedesse questa sessione, quindi non si sa se è finita"
   }
 }

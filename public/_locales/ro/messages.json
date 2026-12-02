@@ -696,13 +696,13 @@
     "message": "Cereri"
   },
   "requestStuck": {
-    "message": "Blocată"
+    "message": "blocată"
   },
   "requestUnknown": {
-    "message": "Necunoscut"
+    "message": "necunoscut"
   },
   "requestCalledOff": {
-    "message": "Anulată"
+    "message": "anulată"
   },
   "requestSessionEnded": {
     "message": "Sesiunea s-a încheiat"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Fila Cereri le trimite și ea, împreună cu cererile încă deschise, ca să arate ce ai cerut și unde a ajuns fiecare."
+  },
+  "requestEarlier": {
+    "message": "mesaj anterior"
+  },
+  "requestUnknownReason": {
+    "message": "Cerută înainte ca aplicația să vadă această sesiune, deci nu se știe dacă s-a terminat"
   }
 }

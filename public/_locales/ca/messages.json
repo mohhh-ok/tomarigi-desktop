@@ -696,13 +696,13 @@
     "message": "Peticions"
   },
   "requestStuck": {
-    "message": "Aturada"
+    "message": "aturada"
   },
   "requestUnknown": {
-    "message": "Desconegut"
+    "message": "desconegut"
   },
   "requestCalledOff": {
-    "message": "Cancel·lada"
+    "message": "cancel·lada"
   },
   "requestSessionEnded": {
     "message": "La sessió ha acabat"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " La pestanya Peticions també els envia, amb les peticions encara obertes, per llistar el que has demanat i com va cadascuna."
+  },
+  "requestEarlier": {
+    "message": "missatge anterior"
+  },
+  "requestUnknownReason": {
+    "message": "Es va demanar abans que l’app veiés aquesta sessió, així que no se sap si s’ha acabat"
   }
 }

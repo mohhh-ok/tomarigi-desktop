@@ -696,13 +696,13 @@
     "message": "İstekler"
   },
   "requestStuck": {
-    "message": "Durdu"
+    "message": "durdu"
   },
   "requestUnknown": {
-    "message": "Bilinmiyor"
+    "message": "bilinmiyor"
   },
   "requestCalledOff": {
-    "message": "İptal edildi"
+    "message": "iptal edildi"
   },
   "requestSessionEnded": {
     "message": "Oturum sona erdi"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " İstekler sekmesi de bunları henüz açık isteklerle birlikte gönderir; ne istediğini ve her birinin ne durumda olduğunu listeler."
+  },
+  "requestEarlier": {
+    "message": "önceki mesaj"
+  },
+  "requestUnknownReason": {
+    "message": "Uygulama bu oturumu görmeden önce istendi, bu yüzden bitip bitmediği bilinmiyor"
   }
 }

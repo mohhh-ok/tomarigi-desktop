@@ -696,13 +696,13 @@
     "message": "Prošnje"
   },
   "requestStuck": {
-    "message": "Stoji"
+    "message": "stoji"
   },
   "requestUnknown": {
-    "message": "Neznano"
+    "message": "neznano"
   },
   "requestCalledOff": {
-    "message": "Preklicano"
+    "message": "preklicano"
   },
   "requestSessionEnded": {
     "message": "Seja se je končala"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Zavihek Prošnje jih prav tako pošlje, skupaj s prošnjami, ki so še odprte, da prikaže, kaj ste prosili in kako daleč je vsaka."
+  },
+  "requestEarlier": {
+    "message": "prejšnje sporočilo"
+  },
+  "requestUnknownReason": {
+    "message": "Zaprošeno, preden je aplikacija videla to sejo, zato ni znano, ali je končano"
   }
 }

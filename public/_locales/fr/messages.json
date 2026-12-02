@@ -696,13 +696,13 @@
     "message": "Demandes"
   },
   "requestStuck": {
-    "message": "Bloquée"
+    "message": "bloquée"
   },
   "requestUnknown": {
-    "message": "Inconnu"
+    "message": "inconnu"
   },
   "requestCalledOff": {
-    "message": "Annulée"
+    "message": "annulée"
   },
   "requestSessionEnded": {
     "message": "La session est terminée"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " L’onglet Demandes les envoie aussi, avec les demandes encore ouvertes, pour lister ce que vous avez demandé et où en est chacune."
+  },
+  "requestEarlier": {
+    "message": "message précédent"
+  },
+  "requestUnknownReason": {
+    "message": "Demandé avant que l’app ne voie cette session : on ne sait pas si c’est terminé"
   }
 }

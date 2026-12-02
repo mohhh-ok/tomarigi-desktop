@@ -696,13 +696,13 @@
     "message": "Permintaan"
   },
   "requestStuck": {
-    "message": "Terhenti"
+    "message": "terhenti"
   },
   "requestUnknown": {
-    "message": "Tidak diketahui"
+    "message": "tidak diketahui"
   },
   "requestCalledOff": {
-    "message": "Dibatalkan"
+    "message": "dibatalkan"
   },
   "requestSessionEnded": {
     "message": "Sesi sudah berakhir"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Tab Permintaan juga mengirimnya, bersama permintaan yang masih terbuka, untuk mencantumkan apa yang kamu minta dan sejauh mana masing-masing."
+  },
+  "requestEarlier": {
+    "message": "pesan sebelumnya"
+  },
+  "requestUnknownReason": {
+    "message": "Diminta sebelum aplikasi melihat sesi ini, jadi tidak diketahui apakah sudah selesai"
   }
 }

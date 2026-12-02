@@ -696,13 +696,13 @@
     "message": "Молби"
   },
   "requestStuck": {
-    "message": "Спряла"
+    "message": "спряла"
   },
   "requestUnknown": {
-    "message": "Неизвестно"
+    "message": "неизвестно"
   },
   "requestCalledOff": {
-    "message": "Отменена"
+    "message": "отменена"
   },
   "requestSessionEnded": {
     "message": "Сесията приключи"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Разделът „Молби“ също ги изпраща, заедно с още отворените молби, за да покаже какво сте поискали и докъде е стигнала всяка."
+  },
+  "requestEarlier": {
+    "message": "по-ранно съобщение"
+  },
+  "requestUnknownReason": {
+    "message": "Поискано, преди приложението да види тази сесия, затова не се знае дали е свършено"
   }
 }

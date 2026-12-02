@@ -696,13 +696,13 @@
     "message": "Kérések"
   },
   "requestStuck": {
-    "message": "Megakadt"
+    "message": "megakadt"
   },
   "requestUnknown": {
-    "message": "Ismeretlen"
+    "message": "ismeretlen"
   },
   "requestCalledOff": {
-    "message": "Visszavonva"
+    "message": "visszavonva"
   },
   "requestSessionEnded": {
     "message": "A munkamenet véget ért"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " A Kérések lap is elküldi ezeket a még nyitott kérésekkel együtt, hogy felsorolja, mit kértél, és hol tart mindegyik."
+  },
+  "requestEarlier": {
+    "message": "korábbi üzenet"
+  },
+  "requestUnknownReason": {
+    "message": "Még azelőtt kérted, hogy az app látta volna ezt a munkamenetet, így nem tudni, elkészült-e"
   }
 }

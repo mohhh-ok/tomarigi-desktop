@@ -696,13 +696,13 @@
     "message": "Pyynnöt"
   },
   "requestStuck": {
-    "message": "Pysähtynyt"
+    "message": "pysähtynyt"
   },
   "requestUnknown": {
-    "message": "Tuntematon"
+    "message": "tuntematon"
   },
   "requestCalledOff": {
-    "message": "Peruttu"
+    "message": "peruttu"
   },
   "requestSessionEnded": {
     "message": "Istunto on päättynyt"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Myös Pyynnöt-välilehti lähettää ne yhdessä vielä avoimien pyyntöjen kanssa näyttääkseen, mitä pyysit ja missä vaiheessa kukin on."
+  },
+  "requestEarlier": {
+    "message": "aiempi viesti"
+  },
+  "requestUnknownReason": {
+    "message": "Pyydetty ennen kuin sovellus näki tämän istunnon, joten ei tiedetä, valmistuiko se"
   }
 }

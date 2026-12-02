@@ -696,13 +696,13 @@
     "message": "Прохання"
   },
   "requestStuck": {
-    "message": "Стоїть"
+    "message": "стоїть"
   },
   "requestUnknown": {
-    "message": "Невідомо"
+    "message": "невідомо"
   },
   "requestCalledOff": {
-    "message": "Скасовано"
+    "message": "скасовано"
   },
   "requestSessionEnded": {
     "message": "Сесія завершилася"
@@ -727,5 +727,11 @@
   },
   "aiRequestsNote": {
     "message": " Вкладка «Прохання» теж надсилає їх разом із ще відкритими проханнями, щоб показати, про що ви просили і як просувається кожне."
+  },
+  "requestEarlier": {
+    "message": "попереднє повідомлення"
+  },
+  "requestUnknownReason": {
+    "message": "Попросили до того, як застосунок побачив цю сесію, тож невідомо, чи виконано"
   }
 }
