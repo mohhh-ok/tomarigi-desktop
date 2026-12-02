@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "這是本應用程式開始查看此工作階段之前的請求，無法得知是否已完成"
+  },
+  "requestSessionState": {
+    "message": "工作階段：$STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "已回覆"
   }
 }

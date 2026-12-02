@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "앱이 이 세션을 보기 전에 한 요청이라 끝났는지 알 수 없습니다"
+  },
+  "requestSessionState": {
+    "message": "세션: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "답변을 마침"
   }
 }

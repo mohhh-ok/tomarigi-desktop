@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Uygulama bu oturumu görmeden önce istendi, bu yüzden bitip bitmediği bilinmiyor"
+  },
+  "requestSessionState": {
+    "message": "oturum: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "yanıtladı"
   }
 }

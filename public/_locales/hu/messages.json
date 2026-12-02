@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Még azelőtt kérted, hogy az app látta volna ezt a munkamenetet, így nem tudni, elkészült-e"
+  },
+  "requestSessionState": {
+    "message": "munkamenet: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "válaszolt"
   }
 }

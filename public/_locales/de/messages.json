@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Gebeten, bevor die App diese Sitzung sah, daher ist unklar, ob es erledigt ist"
+  },
+  "requestSessionState": {
+    "message": "Sitzung: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "hat geantwortet"
   }
 }

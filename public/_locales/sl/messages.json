@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Zaprošeno, preden je aplikacija videla to sejo, zato ni znano, ali je končano"
+  },
+  "requestSessionState": {
+    "message": "seja: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "je odgovorila"
   }
 }

@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Paluti enne, kui rakendus seda seanssi nägi, seega pole teada, kas see sai tehtud"
+  },
+  "requestSessionState": {
+    "message": "seanss: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "vastas"
   }
 }

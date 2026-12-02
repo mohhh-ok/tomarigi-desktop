@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Gevraagd voordat de app deze sessie zag, dus onbekend of het klaar is"
+  },
+  "requestSessionState": {
+    "message": "sessie: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "heeft geantwoord"
   }
 }

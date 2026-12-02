@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Поискано, преди приложението да види тази сесия, затова не се знае дали е свършено"
+  },
+  "requestSessionState": {
+    "message": "сесия: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "отговори"
   }
 }

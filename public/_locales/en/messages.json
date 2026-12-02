@@ -720,7 +720,7 @@
     "message": "Remove from the list"
   },
   "requestsEmpty": {
-    "message": "Nothing asked yet. What you type to an agent shows up here."
+    "message": "No requests yet. What you type to an agent shows up here."
   },
   "requestsSetupNote": {
     "message": "With an OpenAI or Anthropic API key, or Local AI, your messages are split into separate requests and each one gets its own state. Until then, each message is listed as you typed it."
@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Asked before the app saw this session, so whether it was finished isn't known"
+  },
+  "requestSessionState": {
+    "message": "session: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "replied"
   }
 }

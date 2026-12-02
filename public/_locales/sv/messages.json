@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Begärt innan appen såg den här sessionen, så det är okänt om det blev klart"
+  },
+  "requestSessionState": {
+    "message": "session: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "har svarat"
   }
 }

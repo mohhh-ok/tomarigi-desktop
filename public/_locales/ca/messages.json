@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Es va demanar abans que l’app veiés aquesta sessió, així que no se sap si s’ha acabat"
+  },
+  "requestSessionState": {
+    "message": "sessió: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "ha respost"
   }
 }

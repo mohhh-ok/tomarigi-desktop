@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Ζητήθηκε πριν η εφαρμογή δει αυτή τη συνεδρία, οπότε δεν είναι γνωστό αν ολοκληρώθηκε"
+  },
+  "requestSessionState": {
+    "message": "συνεδρία: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "απάντησε"
   }
 }

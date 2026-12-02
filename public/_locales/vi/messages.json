@@ -726,12 +726,23 @@
     "message": "Khi có khóa API của OpenAI hoặc Anthropic, hoặc AI cục bộ, tin nhắn của bạn được tách thành từng yêu cầu, mỗi yêu cầu có trạng thái riêng. Trước đó, mỗi tin nhắn được liệt kê đúng như bạn đã gõ."
   },
   "aiRequestsNote": {
-    "message": " Thẻ Yêu cầu cũng gửi chúng, cùng các yêu cầu còn mở, để liệt kê những gì bạn đã nhờ và tiến độ của từng việc."
+    "message": " Thẻ Yêu cầu cũng gửi chúng, cùng các yêu cầu còn mở, để liệt kê những gì bạn đã nhờ và tiến độ của từng yêu cầu."
   },
   "requestEarlier": {
     "message": "tin nhắn trước"
   },
   "requestUnknownReason": {
     "message": "Được nhờ trước khi ứng dụng thấy phiên này, nên không rõ đã xong chưa"
+  },
+  "requestSessionState": {
+    "message": "phiên: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "đã trả lời"
   }
 }

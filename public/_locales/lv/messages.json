@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Lūgts, pirms lietotne redzēja šo sesiju, tāpēc nav zināms, vai tas ir paveikts"
+  },
+  "requestSessionState": {
+    "message": "sesija: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "atbildēja"
   }
 }

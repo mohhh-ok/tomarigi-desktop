@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Cerută înainte ca aplicația să vadă această sesiune, deci nu se știe dacă s-a terminat"
+  },
+  "requestSessionState": {
+    "message": "sesiune: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "a răspuns"
   }
 }

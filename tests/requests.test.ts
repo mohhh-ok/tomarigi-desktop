@@ -280,6 +280,15 @@ test("without a provider: the latest row of each session has its state, the othe
   ]);
 });
 
+test("without a provider the state shown is the session's: a finished session is not a finished request", () => {
+  const k = kept([row({ id: "t1", ai: "typed" }), row({ id: "e1", viewId: "gone", ai: "typed" })]);
+  const shown = typedOnlyRows(k, new Map([["a", view("a", { state: "done" })]]), new Set(["gone"]));
+  expect(shown.map((s) => [s.row.id, s.sessionState])).toEqual([
+    ["e1", "ended"],
+    ["t1", "done"],
+  ]);
+});
+
 test("cut by count: the oldest done ones go first", () => {
   const rows = Array.from({ length: MAX_ROWS + 2 }, (_, i) => row({ id: `r${i}`, at: i, ai: i === 5 || i === 7 ? "done" : "open" }));
   const cut = cutKept(kept(rows));

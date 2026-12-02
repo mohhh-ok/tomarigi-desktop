@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Požiadané skôr, než aplikácia videla túto reláciu, takže nie je známe, či je hotovo"
+  },
+  "requestSessionState": {
+    "message": "relácia: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "odpovedala"
   }
 }

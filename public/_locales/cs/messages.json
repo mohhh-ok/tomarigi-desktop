@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Požádáno dřív, než aplikace tuto relaci viděla, takže není známo, zda je hotovo"
+  },
+  "requestSessionState": {
+    "message": "relace: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "odpověděla"
   }
 }

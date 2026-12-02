@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "ขอไว้ก่อนที่แอปจะเห็นเซสชันนี้ จึงไม่รู้ว่าเสร็จแล้วหรือยัง"
+  },
+  "requestSessionState": {
+    "message": "เซสชัน: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "ตอบแล้ว"
   }
 }

@@ -262,6 +262,8 @@ export const KEYS = [
   "aiRequestsNote",
   "requestEarlier",
   "requestUnknownReason",
+  "requestSessionState",
+  "requestSessionReplied",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -291,6 +293,7 @@ export const PLACEHOLDERS = {
   conciergeOnlyWaiting: { count: "$1" },
   conciergeSummaryMore: { count: "$1" },
   conciergeSummaryNow: { state: "$1" },
+  requestSessionState: { state: "$1" },
   settingsFileInstructions: { readme: "$1" },
   settingsFileRefusedLine: { setting: "$1", value: "$2", reason: "$3", previous: "$4" },
   settingsFileUnreadable: { line: "$1", column: "$2" },
@@ -321,6 +324,12 @@ function buildMessagesJson(locale) {
     const text = messages[key];
     if (typeof text !== "string") {
       throw new Error(`locale "${locale}" is missing key "${key}"`);
+    }
+    // A $NAME$ that PLACEHOLDERS doesn't declare is shown as is on screen, so stop here
+    for (const [, name] of text.matchAll(/\$([A-Za-z_]+)\$/g)) {
+      if (!PLACEHOLDERS[key] || !(name.toLowerCase() in PLACEHOLDERS[key])) {
+        throw new Error(`locale "${locale}" key "${key}" uses $${name}$, which PLACEHOLDERS doesn't declare`);
+      }
     }
     const entry = { message: text };
     if (PLACEHOLDERS[key]) {

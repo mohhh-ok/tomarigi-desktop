@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "অ্যাপ এই সেশন দেখার আগে চাওয়া হয়েছিল, তাই শেষ হয়েছে কি না জানা নেই"
+  },
+  "requestSessionState": {
+    "message": "সেশন: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "উত্তর দিয়েছে"
   }
 }

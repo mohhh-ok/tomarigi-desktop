@@ -229,7 +229,7 @@ describe("phrase breaks", () => {
         canJump={() => true}
       />,
     );
-    // keep-all only on the parts that hold phrases (styles/concierge.css [data-phrased])
+    // keep-all only on the parts that hold phrases (styles/phrase.css [data-phrased])
     expect(html).toContain(`<span class="concierge-status-text" data-phrased="">: いちばん長く${ZWSP}待っているので${ZWSP}先に${ZWSP}返事を</span>`);
     expect(html).toContain(`<span data-phrased="">: 先に${ZWSP}返事を${ZWSP}してください</span>`);
     expect(html).toContain(`<span data-phrased="">設計書の${ZWSP}更新</span>`);
@@ -239,13 +239,17 @@ describe("phrase breaks", () => {
     expect(render()).not.toContain(NBSP);
     expect(render()).not.toContain("data-phrased");
   });
-  test("keep-all is on the phrased parts only, not on the whole bubble", () => {
-    const css = readFileSync("src/perch/styles/concierge.css", "utf8");
-    expect(css).toMatch(/\.concierge-status \[data-phrased\] \{\s*word-break: keep-all;/);
+  test("keep-all is on the phrased parts only, in one rule: no other stylesheet sets it", () => {
+    const css = readFileSync("src/perch/styles/phrase.css", "utf8");
+    expect(css).toMatch(/^\[data-phrased\] \{\s*word-break: keep-all;/m);
     expect(css.match(/word-break:[^;]+;/g)).toEqual(["word-break: keep-all;"]);
+    const others = new Bun.Glob("src/perch/**/*.css")
+      .scanSync(".")
+      .filter((f) => !f.endsWith("styles/phrase.css") && /keep-all/.test(readFileSync(f, "utf8")));
+    expect([...others]).toEqual([]);
   });
-  test("only the bubble's report draws them: nothing else in the app imports lib/phrase-break", () => {
+  test("only the Phrase part draws them: nothing else in the app imports lib/phrase-break", () => {
     const users = new Bun.Glob("src/**/*.{ts,tsx}").scanSync(".").filter((f) => readFileSync(f, "utf8").includes("phrase-break"));
-    expect([...users].sort()).toEqual(["src/perch/concierge-status-report.tsx"]);
+    expect([...users].sort()).toEqual(["src/perch/phrase.tsx"]);
   });
 });

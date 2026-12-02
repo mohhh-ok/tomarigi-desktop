@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Demandé avant que l’app ne voie cette session : on ne sait pas si c’est terminé"
+  },
+  "requestSessionState": {
+    "message": "session : $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "a répondu"
   }
 }

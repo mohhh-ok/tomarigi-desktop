@@ -2,13 +2,24 @@
 // stands now, the session it was asked in and the sessions it was handed to. A row jumps to its session's pane
 import type { ReactNode } from "react";
 import { MdCheck, MdClose } from "react-icons/md";
-import { t, uiLanguage } from "@/lib/i18n";
-import { hasPhrases, phraseBreaks } from "@/lib/phrase-break";
+import { t } from "@/lib/i18n";
 import type { ShownLink, ShownRequest } from "@/lib/requests";
 import { stateLabel } from "./bird-glyph";
+import { Phrase } from "./phrase";
+
+/** A session's state in the birds' words */
+function sessionWord(status: ShownLink["status"]): string {
+  if (status === "ended") return t("requestSessionEndedShort");
+  return stateLabel(status === "reply" ? "waiting" : status === "working" ? "working" : "done", status === "reply");
+}
 
 function statusWord(r: ShownRequest): string {
   if (r.stateless) return t("requestEarlier");
+  // Without a provider the state is the session's: said so, and a session that finished its turn says it replied, so it
+  // doesn't read as a finished request
+  if (r.sessionState) {
+    return t("requestSessionState", [r.sessionState === "done" ? t("requestSessionReplied") : sessionWord(r.sessionState)]);
+  }
   if (r.status === "reply") return stateLabel("waiting", true);
   if (r.status === "going") return stateLabel("working", false);
   if (r.status === "stuck") return t("requestStuck");
@@ -16,9 +27,12 @@ function statusWord(r: ShownRequest): string {
   return r.row.ai === "called_off" && !r.row.marked ? t("requestCalledOff") : stateLabel("done", false);
 }
 
-function linkWord(l: ShownLink): string {
-  if (l.status === "ended") return t("requestSessionEndedShort");
-  return stateLabel(l.status === "reply" ? "waiting" : l.status === "working" ? "working" : "done", l.status === "reply");
+/** How a row is drawn: a session's state without a provider is never dimmed or colored as a request's, except a needs
+    reply, which wants the user either way */
+function rowLook(r: ShownRequest): string {
+  if (r.stateless) return "earlier";
+  if (r.sessionState) return r.sessionState === "reply" ? "reply" : "session";
+  return r.status;
 }
 
 function reasonText(r: ShownRequest): string | undefined {
@@ -27,11 +41,6 @@ function reasonText(r: ShownRequest): string | undefined {
   if (r.reason.kind === "ended") return t("requestSessionEnded");
   if (r.reason.kind === "marked") return t("requestMarkedDone");
   return r.status === "stuck" || r.status === "done" ? r.reason.text : undefined;
-}
-
-/** A sentence that breaks only between phrases in Japanese and Chinese, as the Concierge tab's bubble does */
-function Sentence({ text }: { text: string }) {
-  return <span data-phrased={hasPhrases(text) ? "" : undefined}>{phraseBreaks(text, uiLanguage())}</span>;
 }
 
 /** Jumps on a click or Enter; a control inside stops the jump */
@@ -100,21 +109,23 @@ function RequestItem({
 }) {
   const can = !r.ended && canFocus(r.row.viewId);
   const reason = reasonText(r);
-  const sessionName = r.ended && r.reason?.kind !== "ended" ? `${r.row.session} · ${t("requestSessionEndedShort")}` : r.row.session;
+  // An ended session is said once: by the reason line, or by the session's own state without a provider
+  const endedSaid = r.reason?.kind === "ended" || r.sessionState === "ended";
+  const sessionName = r.ended && !endedSaid ? `${r.row.session} · ${t("requestSessionEndedShort")}` : r.row.session;
   return (
     <li
       className={`request${can ? " focusable" : ""}`}
-      data-status={r.stateless ? "earlier" : r.status}
+      data-status={rowLook(r)}
       {...jumpProps(r.row.viewId, onFocus, can)}
     >
       <div className="request-text" title={r.row.text}>
-        {r.row.text}
+        <Phrase text={r.row.text} />
       </div>
       {/* The state and the session under the text, so the text keeps the row's whole width; the row's buttons sit at
           the end of this line, so they never cover the text */}
       <div className="request-meta">
         <StateAndSession
-          status={r.stateless ? "earlier" : r.status}
+          status={rowLook(r)}
           word={statusWord(r)}
           name={sessionName}
           dots={!r.stateless && r.status === "going"}
@@ -130,7 +141,11 @@ function RequestItem({
           </RowAction>
         </span>
       </div>
-      {reason && <div className="request-reason">{reason}</div>}
+      {reason && (
+        <div className="request-reason">
+          <Phrase text={reason} />
+        </div>
+      )}
       {r.links.length > 0 && (
         <ul className="request-links">
           {r.links.map((l) => {
@@ -146,7 +161,7 @@ function RequestItem({
                   if (linkCan) onFocus(l.viewId);
                 }}
               >
-                <StateAndSession status={l.status} word={linkWord(l)} name={l.name} dots={l.status === "working"} />
+                <StateAndSession status={l.status} word={sessionWord(l.status)} name={l.name} dots={l.status === "working"} />
               </li>
             );
           })}
@@ -179,7 +194,7 @@ export function RequestsTab({
       {!hasProvider && (
         <div className="requests-setup">
           <p>
-            <Sentence text={t("requestsSetupNote")} />
+            <Phrase text={t("requestsSetupNote")} />
           </p>
           <button type="button" className="small" onClick={onOpenAiSettings}>
             {t("conciergeSetupButton")}
@@ -188,7 +203,7 @@ export function RequestsTab({
       )}
       {requests.length === 0 ? (
         <p className="requests-empty">
-          <Sentence text={t("requestsEmpty")} />
+          <Phrase text={t("requestsEmpty")} />
         </p>
       ) : (
         <ul className="request-list">

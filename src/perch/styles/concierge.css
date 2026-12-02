@@ -124,15 +124,6 @@
   --group-gap: 12px;
 }
 
-/* A Japanese or Chinese text breaks only between phrases, in WebKit as in Chromium (docs/design/concierge.md "Concierge"): the
-   report puts U+200B between phrases (lib/phrase-break.ts, BudouX) and marks the part, and keep-all breaks kanji and kana
-   only there and at spaces. One mechanism in both engines, in place of auto-phrase (Chromium only). Only on those parts:
-   in WebKit keep-all also stops the break after a hyphen, so English names would wrap differently. A phrase wider than the
-   line still breaks, by the bubble's overflow-wrap: anywhere */
-.concierge-status [data-phrased] {
-  word-break: keep-all;
-}
-
 /* The suggestions at the top stand out from the state lines below them (docs/design/concierge.md "Concierge"): the heading in
    the bubble's accent color (the deep amber of its links under the cursor, since the window's #d9b06a is too light on
    the bubble), the suggestions bold and a step larger than a bird's bubble text (11px) */

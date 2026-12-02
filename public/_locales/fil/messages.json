@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Hiniling bago makita ng app ang session na ito, kaya hindi alam kung tapos na"
+  },
+  "requestSessionState": {
+    "message": "session: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "sumagot na"
   }
 }

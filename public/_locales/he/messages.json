@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "התבקש לפני שהאפליקציה ראתה את הסשן הזה, ולכן לא ידוע אם הסתיים"
+  },
+  "requestSessionState": {
+    "message": "סשן: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "השיב"
   }
 }

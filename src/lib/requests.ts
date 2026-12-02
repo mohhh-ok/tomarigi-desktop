@@ -281,6 +281,8 @@ export interface ShownRequest {
   ended: boolean;
   /** Without a provider: only the latest row of a session shows a state */
   stateless?: true;
+  /** Without a provider: the state shown is its session's, not the request's (status only orders the rows) */
+  sessionState?: ConciergeStatus | "ended";
   links: ShownLink[];
 }
 
@@ -330,7 +332,8 @@ export function orderRequests(rows: readonly ShownRequest[]): ShownRequest[] {
 
 /**
  * Without a provider (docs/design/requests.md): the typed rows, the latest of each session with its session's state
- * (needs reply, working, done as on the bird; stuck once ended), the others with no state after them
+ * (needs reply, working, done as on the bird; ended), ordered as a request in that state would be, the others with no
+ * state after them. The state is the session's (sessionState): nothing tells whether the request itself is done
  */
 export function typedOnlyRows(
   kept: RequestsKept,
@@ -353,7 +356,14 @@ export function typedOnlyRows(
     const view = views.get(row.viewId);
     const s = view ? conciergeStatusOf(view) : undefined;
     const status: RequestStatus = !s ? "stuck" : s === "reply" ? "reply" : s === "working" ? "going" : "done";
-    withState.push({ row, status, ...(isEnded && { reason: { kind: "ended" } as const }), ended: isEnded, links: [] });
+    withState.push({
+      row,
+      status,
+      // "ended" is said by the state itself, so no reason line repeats it
+      sessionState: isEnded || !s ? "ended" : s,
+      ended: isEnded,
+      links: [],
+    });
   }
   return [...orderRequests(withState), ...without.sort((a, b) => b.row.at - a.row.at)];
 }

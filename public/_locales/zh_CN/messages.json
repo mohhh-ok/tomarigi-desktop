@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "这是本应用开始查看此会话之前的请求，无法得知是否已完成"
+  },
+  "requestSessionState": {
+    "message": "会话：$STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "已回复"
   }
 }

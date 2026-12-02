@@ -15,22 +15,18 @@
   color: #c9c4b8;
 }
 
+/* Drawn through Phrase, so Japanese and Chinese break only between phrases (styles/phrase.css) */
 .requests-setup,
 .requests-empty {
   margin: 0 8px 10px;
   font-size: 12px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
   color: #a49f92;
 }
 
 .requests-setup p {
   margin: 0 0 6px;
-}
-
-/* Japanese and Chinese break only between phrases (phraseBreaks puts the breaks in), as in the Concierge tab */
-.requests [data-phrased] {
-  word-break: keep-all;
-  overflow-wrap: anywhere;
 }
 
 .request-list,
@@ -43,6 +39,10 @@
 .request {
   padding: 8px 8px 9px;
   border-bottom: 1px solid #2a2922;
+}
+
+.request:last-child {
+  border-bottom: none;
 }
 
 .request.focusable:hover,
@@ -73,9 +73,11 @@
 /* The state, then the session it was asked in, then the row's buttons at the end */
 .request-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  /* As tall as the buttons, so the row doesn't grow when they show */
+  column-gap: 8px;
+  /* As tall as the buttons, so the row doesn't grow when they show; a long state puts the session's name on a line of
+     its own rather than cutting it */
   min-height: 24px;
   margin-top: 1px;
   min-width: 0;
@@ -96,6 +98,18 @@
 
 .request-state[data-status="stuck"] {
   color: #e0896a;
+}
+
+/* Nothing is moving and nothing is known: as quiet as a session's own state */
+.request-state[data-status="unknown"] {
+  font-weight: 400;
+  color: #a49f92;
+}
+
+/* Without a provider: the session's state, plain, never read as the request's own */
+.request-state[data-status="session"] {
+  font-weight: 400;
+  color: #c9c4b8;
 }
 
 .request-state[data-status="earlier"] {

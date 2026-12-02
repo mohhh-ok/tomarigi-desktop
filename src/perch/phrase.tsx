@@ -1,0 +1,35 @@
+// The one part that draws a text broken only between phrases (docs/design/concierge.md "Concierge"): the Concierge tab's
+// bubble and the Requests tab draw their texts through it, so a text added later can't miss the attribute
+import type { Ref } from "react";
+import { uiLanguage } from "@/lib/i18n";
+import { hasPhrases, phraseBreaks } from "@/lib/phrase-break";
+
+/** `text` after `prefix` (「: 」, a space) as drawn: a Japanese or Chinese text with U+200B between its phrases and U+00A0
+    for a space inside one next to a kana or kanji, so a line breaks only between phrases in WebKit too
+    (lib/phrase-break.ts). Only what is drawn here gets them */
+export const drawn = (text: string, prefix = "") => `${prefix}${phraseBreaks(text, uiLanguage())}`;
+
+/**
+ * A text with phrases is in a part with `data-phrased`, which gives it `word-break: keep-all` (styles/phrase.css); other
+ * text gets none, so English wraps as before (in WebKit keep-all also stops the break after a hyphen). A part of its own
+ * only when it has phrases, or when `className` or `spanRef` asks for one
+ */
+export function Phrase({
+  text,
+  prefix,
+  className,
+  spanRef,
+}: {
+  text: string;
+  prefix?: string;
+  className?: string;
+  spanRef?: Ref<HTMLSpanElement>;
+}) {
+  const phrases = hasPhrases(text);
+  if (!phrases && !className && !spanRef) return drawn(text, prefix);
+  return (
+    <span ref={spanRef} className={className} data-phrased={phrases ? "" : undefined}>
+      {drawn(text, prefix)}
+    </span>
+  );
+}

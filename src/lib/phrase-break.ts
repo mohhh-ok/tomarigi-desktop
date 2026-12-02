@@ -1,6 +1,6 @@
 // Phrase breaks for the concierge's bubble (docs/design/concierge.md "Concierge", the detailed design under "a Japanese line in the
 // bubble ... doesn't break inside a phrase"): a text with no spaces between its words (Japanese, Chinese) gets U+200B
-// between its phrases, found by BudouX, and `word-break: keep-all` on the part that holds it (styles/concierge.css,
+// between its phrases, found by BudouX, and `word-break: keep-all` on the part that holds it (styles/phrase.css,
 // [data-phrased]) then breaks a line only there and at spaces, in WebKit as in Chromium. A space inside a phrase next to a
 // kana or kanji (「README を」, 「 3 回まで」) becomes U+00A0, so it doesn't break the phrase either; one between English words
 // stays a space, so an English run in a Japanese line still wraps between its words. keep-all is only on such parts, since

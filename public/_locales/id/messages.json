@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Diminta sebelum aplikasi melihat sesi ini, jadi tidak diketahui apakah sudah selesai"
+  },
+  "requestSessionState": {
+    "message": "sesi: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "sudah membalas"
   }
 }

@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Попросили до того, как приложение увидело эту сессию, поэтому неизвестно, выполнено ли"
+  },
+  "requestSessionState": {
+    "message": "сессия: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "ответила"
   }
 }

@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Попросили до того, як застосунок побачив цю сесію, тож невідомо, чи виконано"
+  },
+  "requestSessionState": {
+    "message": "сесія: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "відповіла"
   }
 }

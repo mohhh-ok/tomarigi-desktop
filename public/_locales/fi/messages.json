@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Pyydetty ennen kuin sovellus näki tämän istunnon, joten ei tiedetä, valmistuiko se"
+  },
+  "requestSessionState": {
+    "message": "istunto: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "vastasi"
   }
 }

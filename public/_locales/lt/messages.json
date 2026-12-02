@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Paprašyta, kol programa dar nematė šios sesijos, todėl nežinoma, ar baigta"
+  },
+  "requestSessionState": {
+    "message": "sesija: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "atsakė"
   }
 }

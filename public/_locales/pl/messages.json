@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Poproszono, zanim aplikacja zobaczyła tę sesję, więc nie wiadomo, czy skończono"
+  },
+  "requestSessionState": {
+    "message": "sesja: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "odpowiedziała"
   }
 }

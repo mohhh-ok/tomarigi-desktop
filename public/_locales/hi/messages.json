@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "ऐप के इस सत्र को देखने से पहले माँगा गया था, इसलिए पता नहीं कि पूरा हुआ या नहीं"
+  },
+  "requestSessionState": {
+    "message": "सत्र: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "जवाब दे दिया"
   }
 }

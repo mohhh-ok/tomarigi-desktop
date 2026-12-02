@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "پیش از آنکه برنامه این جلسه را ببیند خواسته شده، پس معلوم نیست تمام شده یا نه"
+  },
+  "requestSessionState": {
+    "message": "جلسه: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "پاسخ داد"
   }
 }

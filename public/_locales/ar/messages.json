@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "طُلب قبل أن يرى التطبيق هذه الجلسة، لذا لا يُعرف إن كان قد اكتمل"
+  },
+  "requestSessionState": {
+    "message": "الجلسة: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "ردّت"
   }
 }

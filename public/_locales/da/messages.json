@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Bedt om, før appen så denne session, så det vides ikke, om det blev færdigt"
+  },
+  "requestSessionState": {
+    "message": "session: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "har svaret"
   }
 }

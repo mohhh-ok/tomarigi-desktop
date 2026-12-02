@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Zatraženo prije nego što je aplikacija vidjela ovu sesiju, pa se ne zna je li gotovo"
+  },
+  "requestSessionState": {
+    "message": "sesija: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "odgovorila"
   }
 }

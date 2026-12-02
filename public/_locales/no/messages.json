@@ -733,5 +733,16 @@
   },
   "requestUnknownReason": {
     "message": "Bedt om før appen så denne økten, så det er ukjent om det ble ferdig"
+  },
+  "requestSessionState": {
+    "message": "økt: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "har svart"
   }
 }

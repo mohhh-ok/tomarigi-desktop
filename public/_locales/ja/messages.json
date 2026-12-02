@@ -699,7 +699,7 @@
     "message": "止まっている"
   },
   "requestUnknown": {
-    "message": "不明"
+    "message": "状況不明"
   },
   "requestCalledOff": {
     "message": "取り下げ"
@@ -723,15 +723,26 @@
     "message": "まだお願いはありません。エージェントに打った内容がここに並びます。"
   },
   "requestsSetupNote": {
-    "message": "OpenAI か Anthropic の API キー、またはローカル AI があると、発言を 1 件ずつの頼みごとに分け、それぞれの状況を出します。それまでは、打った発言をそのまま並べます。"
+    "message": "OpenAI か Anthropic の API キー、またはローカル AI があると、発言を 1 件ずつのお願いに分け、それぞれの状況を出します。それまでは、打った発言をそのまま並べます。"
   },
   "aiRequestsNote": {
-    "message": "「お願い」タブも、まだ済んでいない頼みごとと一緒にそれらを送り、頼んだことと進み具合を並べます。"
+    "message": "「お願い」タブも、まだ済んでいないお願いと一緒にそれらを送り、お願いしたことと進み具合を並べます。"
   },
   "requestEarlier": {
     "message": "前の発言"
   },
   "requestUnknownReason": {
-    "message": "このアプリが見始める前の頼みごとなので、済んだかどうか分かりません"
+    "message": "このアプリが見始める前のお願いなので、済んだかどうか分かりません"
+  },
+  "requestSessionState": {
+    "message": "セッション: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "requestSessionReplied": {
+    "message": "返事を終えた"
   }
 }

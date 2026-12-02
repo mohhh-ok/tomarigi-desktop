@@ -2,9 +2,8 @@
 // under their heading at the top, standing out, then a line per session, 「<name>: <text> <state>」, built here from the
 // app's facts (lib/concierge-status.ts) on every render, smaller and muted as the detail to read after. Each name links to its session by id; no name is searched for in text. A suggestion
 // whose session changed since it came is dimmed with its state now
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
-import { t, uiLanguage } from "@/lib/i18n";
-import { hasPhrases, phraseBreaks } from "@/lib/phrase-break";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { t } from "@/lib/i18n";
 import { clampText, linesIn } from "@/lib/clamp-text";
 import {
   suggestionNow,
@@ -15,6 +14,7 @@ import {
 import type { BirdState, SessionView } from "@/lib/sessions";
 import { stateLabel } from "./bird-glyph";
 import { sinceAfterState } from "./format-time";
+import { drawn, Phrase } from "./phrase";
 
 // The birds' own state words (docs/design/bird-states.md "Bird states"), so a state reads the same here as at the bird.
 // From the concierge's status, not the view's state: a done session that is continuing is working here
@@ -23,39 +23,8 @@ const conciergeStateLabel = (status: ConciergeStatus, watching?: true) => stateL
 const nowLabel = (now: ConciergeStatus | "gone") =>
   now === "gone" ? t("conciergeSummaryGone") : t("conciergeSummaryNow", [conciergeStateLabel(now)]);
 
-/** `text` after `prefix` (「: 」, a space) as drawn in the bubble: a Japanese or Chinese text with U+200B between its
-    phrases and U+00A0 for a space inside one next to a kana or kanji, so a line breaks only between phrases in WebKit too
-    (lib/phrase-break.ts). Only what is drawn here gets them */
-const drawn = (text: string, prefix = "") => `${prefix}${phraseBreaks(text, uiLanguage())}`;
-
 // What comes before a suggestion's or a state line's text, after the name
 const TEXT_PREFIX = ": ";
-
-/**
- * Every text the bubble draws goes through here, so none misses the attribute: a text with phrases is in a part with
- * `data-phrased`, which gives it `word-break: keep-all` (styles/concierge.css); other text gets none, so English wraps as
- * before (in WebKit keep-all also stops the break after a hyphen). A part of its own only when it has phrases, or when
- * `className` or `spanRef` asks for one
- */
-function Phrase({
-  text,
-  prefix,
-  className,
-  spanRef,
-}: {
-  text: string;
-  prefix?: string;
-  className?: string;
-  spanRef?: Ref<HTMLSpanElement>;
-}) {
-  const phrases = hasPhrases(text);
-  if (!phrases && !className && !spanRef) return drawn(text, prefix);
-  return (
-    <span ref={spanRef} className={className} data-phrased={phrases ? "" : undefined}>
-      {drawn(text, prefix)}
-    </span>
-  );
-}
 
 /** Something that jumps to a session's pane on a click or Enter, at rest too (fade-target); a span, so a long name wraps
     with the line */
