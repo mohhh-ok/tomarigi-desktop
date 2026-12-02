@@ -92,7 +92,7 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
           { viewId: "mock/req/ui-check", name: "ui-check" },
         ],
       }),
-      row({ id: "r3", viewId: "mock/req/tomarigi", session: "tomarigi", ai: "open", at: min(8), workedAt: min(6), text: tr("Check it on a phone too", "スマホでも確かめる") }),
+      row({ id: "r3", viewId: "mock/req/tomarigi", session: "tomarigi", ai: "open", at: min(8), workedAt: min(6), text: tr("Add a help page to the settings", "設定にヘルプのページを足す") }),
       row({
         id: "r4",
         viewId: "mock/req/blog",
