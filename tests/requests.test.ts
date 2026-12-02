@@ -644,12 +644,13 @@ describe("right after a message is sent", () => {
     ]);
   });
 
-  test("a follow-up opens a done row again with its new line; on a row marked done only a new line does", () => {
+  test("a follow-up opens a done or called-off row again with its new line; on a row marked done only a new line does", () => {
     const k = kept(
       [
         row({ id: "d", text: "build the tab", ai: "done", reason: "pushed", at: 1, links: [{ viewId: "kid", name: "kid" }] }),
         row({ id: "m", text: "fix the log", at: 2, marked: true }),
         row({ id: "m2", text: "rename it", at: 3, marked: true }),
+        row({ id: "c", text: "drop the cache", ai: "called_off", reason: "not needed", at: 4 }),
       ],
       { a: 5 },
     );
@@ -665,6 +666,7 @@ describe("right after a message is sent", () => {
           { id: id("build the tab"), state: "open", text: "build the tab and summarize them", reason: "" },
           { id: id("fix the log"), state: "open", text: "fix the log and keep a week", reason: "" },
           { id: id("rename it"), state: "open", reason: "" },
+          { id: id("drop the cache"), state: "open", reason: "" },
         ],
       }),
     });
@@ -674,10 +676,12 @@ describe("right after a message is sent", () => {
     expect(byId.get("m")).toMatchObject({ ai: "open", text: "fix the log and keep a week" });
     expect(byId.get("m")?.marked).toBeUndefined();
     expect(byId.get("m2")).toMatchObject({ marked: true, text: "rename it" });
+    expect(byId.get("c")).toMatchObject({ ai: "open", text: "drop the cache" });
+    expect(byId.get("c")?.reason).toBeUndefined();
     // The rows a follow-up went into come first among the going-on ones
     const views = new Map([["a", working()]]);
     const order = orderRequests(after.rows.map((r) => requestState(r, views, new Set(), after.seenUntil))).map((s) => s.row.id);
-    expect(order.slice(0, 2).sort()).toEqual(["d", "m"]);
+    expect(order.slice(0, 3).sort()).toEqual(["c", "d", "m"]);
   });
 
   test("the turn end: a follow-up's new line brings the row up (askedAt), a done one opens again", () => {

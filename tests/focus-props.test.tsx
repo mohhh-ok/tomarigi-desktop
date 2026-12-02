@@ -55,6 +55,16 @@ const load = async (dict: object) => {
   await initI18n();
 };
 
+type El = { type: unknown; props: Record<string, unknown> };
+// The tab's components use no hooks, so they can be called to see the handlers static markup leaves out
+function elements(node: unknown): El[] {
+  if (Array.isArray(node)) return node.flatMap(elements);
+  if (!node || typeof node !== "object" || !("props" in node)) return [];
+  const el = node as El;
+  if (typeof el.type === "function") return elements((el.type as (p: object) => unknown)(el.props));
+  return [el, ...elements(el.props.children)];
+}
+
 describe("the Requests tab's rows", () => {
   let html = "";
   beforeAll(async () => {
@@ -95,6 +105,25 @@ describe("the Requests tab's rows", () => {
     expect(html).toContain('<li class="request focusable" role="button" tabindex="0" data-status="going">');
     expect(html).toContain('<li class="request-link focusable" role="button" tabindex="0">');
     expect(html).toContain('<li class="request-link">');
+  });
+
+  test("a click on a handed-to session jumps to it only when it can be jumped to, never to the row's session", () => {
+    const jumped: string[] = [];
+    const tree = RequestsTab({
+      requests: [shown],
+      hasProvider: true,
+      onOpenAiSettings: () => {},
+      onFocus: (id) => jumped.push(id),
+      canFocus: (id) => id !== "v3",
+      onMarkDone: () => {},
+      onRemove: () => {},
+    });
+    const links = elements(tree).filter((el) => el.type === "li" && String(el.props.className).startsWith("request-link"));
+    expect(links.length).toBe(2);
+    let stopped = 0;
+    for (const li of links) (li.props.onClick as (e: object) => void)({ stopPropagation: () => stopped++ });
+    expect(stopped).toBe(2);
+    expect(jumped).toEqual(["v2"]);
   });
 
   test("the working dots are decoration", () => {

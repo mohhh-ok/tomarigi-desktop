@@ -146,7 +146,7 @@ function RequestItem({
                 // The row's own click would jump to the session it was asked in
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (linkCan) onFocus(l.viewId);
+                  jump.onClick?.();
                 }}
               >
                 <StateAndSession status={l.status} word={sessionWord(l.status)} name={l.name} dots={l.status === "working"} />

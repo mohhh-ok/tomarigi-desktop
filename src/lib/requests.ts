@@ -139,7 +139,9 @@ function addedAt(from: number, i: number, n: number): number {
 /** When a row was last asked for: a follow-up that went into it, else the message that made it */
 export const lastAskedAt = (r: RequestRow): number => Math.max(r.at, r.askedAt ?? r.at);
 
-const isClosed = (r: RequestRow) => r.marked === true || r.ai === "done" || r.ai === "called_off";
+const closedByAi = (r: RequestRow) => (r.ai === "done" || r.ai === "called_off" ? r.ai : undefined);
+
+const isClosed = (r: RequestRow) => r.marked === true || closedByAi(r) !== undefined;
 
 /**
  * The session's requests sent for matching, up to a time: the newest OPEN_REQUESTS_SENT open ones and the newest
@@ -159,7 +161,7 @@ function requestsOf(
   const requests = [...open, ...closed].sort(byAsked).map((r, i) => {
     const short = `r${i + 1}`;
     requestIds.set(short, r.id);
-    const state: SentRequest["state"] = r.ai === "done" || r.ai === "called_off" ? r.ai : r.marked ? "done" : "open";
+    const state: SentRequest["state"] = closedByAi(r) ?? (r.marked ? "done" : "open");
     return { id: short, text: r.text, state, closed_by_user: r.marked === true, reply: r.reason ?? "" };
   });
   return { requests, requestIds };
@@ -177,7 +179,7 @@ function updatedRow(
 ): RequestRow | undefined {
   if (removed.has(row.id)) return undefined;
   if (row.marked && !u.text) return undefined;
-  const reopened = (row.marked && !!u.text) || ((row.ai === "done" || row.ai === "called_off") && u.state === "open");
+  const reopened = (row.marked && !!u.text) || (closedByAi(row) !== undefined && u.state === "open");
   const { marked: _marked, reason: _reason, ...rest } = row;
   const base: RequestRow = reopened ? rest : row;
   return {
@@ -672,7 +674,7 @@ export function requestState(
   });
   const ai = row.reason ? ({ kind: "ai", text: row.reason } as const) : undefined;
   if (row.marked) return shown("done", { kind: "marked" });
-  if (row.ai === "done" || row.ai === "called_off") return shown("done", ai);
+  if (closedByAi(row)) return shown("done", ai);
   if (row.ai === "unknown") return shown("unknown");
   const own = views.get(row.viewId);
   const ownCounts = !!own && (isAskedInTurn(row, seenUntil) || (workedInLastTurn(row, seenUntil) && !askedInTurn.has(row.viewId)));
