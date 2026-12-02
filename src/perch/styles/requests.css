@@ -160,16 +160,18 @@
 }
 
 .request-reason {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
   overflow-wrap: anywhere;
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.4;
   color: #a49f92;
+}
+.request-reason.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
 /* The sessions it was handed to: the row's own state line, one step in and one step smaller */

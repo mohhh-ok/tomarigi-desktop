@@ -142,7 +142,11 @@ function RequestItem({
         </span>
       </div>
       {reason && (
-        <div className="request-reason" title={reason}>
+        // Only the AI's line is cut at two lines (full on hover); the app's own lines are short and say what to do
+        <div
+          className={`request-reason${r.status !== "unknown" && r.reason?.kind === "ai" ? " clamped" : ""}`}
+          title={reason}
+        >
           <Phrase text={reason} />
         </div>
       )}
