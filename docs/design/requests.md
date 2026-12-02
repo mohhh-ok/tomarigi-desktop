@@ -2,7 +2,7 @@
 
 A tab that lists what the user has asked the agents to do, one row per request, with where each one stands, so the user can see the progress of every piece of work they handed out without reading each session (the user: 「テーマごとに進捗を監視して表示することってできるかな」, then, of what a "theme" is: 「つまり、ユーザーがお願いしたこと」). A tab of its own for now (the user: 「とりあえず新しいタブだが、コンシェルジュがまとめ役だからそっちにも表示させたいけどuiがごちゃごちゃしそうではある」, then 「まぁコンシェルジュ統合はあとまわしで」「いったん新しいタブで」). Showing requests in the Concierge tab, or giving them to the concierge's advice request, is put off until the user brings it up again.
 
-Status: built (the tab, the typed rows, the request and its regression scenes). Summarizing a message right after it is sent (requirement "What was asked", basic design "When a typed message arrives") has its detailed design below ("Right after a message is sent") and is not built yet.
+Status: built (the tab, the typed rows, the request and its regression scenes, and summarizing a message right after it is sent: "Right after a message is sent").
 
 ## Why not the agents' task lists
 
@@ -145,6 +145,7 @@ The basic design's "When a typed message arrives" left four things to this: whet
   - `sent_calls_off`: two open requests and "stop that one" on the first → no added, r1 called_off, r2 untouched or open
   - `sent_approval_only`: an open request and "yes, go ahead" → no added, r1 not called off
 - Kind `requests`, the turn end after the sent request: `done_after_sent`: no messages (both were summarized when sent), two open requests, and a reply that finished the first and is still on the second → r1 done, r2 not done
+- Measured when the sent request was added: every `requests_sent` scene and `done_after_sent` 8/8 on OpenAI and on Anthropic. The six `requests` scenes before were not run again: the turn end's prompt is the same string as before
 
 ### Where the requirement and basic design go
 
