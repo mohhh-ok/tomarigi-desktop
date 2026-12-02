@@ -114,16 +114,14 @@ export function sentPeerNamesOf(entry: TranscriptEntry): string[] {
   return sendsOf(entry).map((s) => s.to);
 }
 
-/** The messages an assistant line sends that have text to judge (sendsOf); a send without text is left out */
-export function sentMessagesOf(entry: TranscriptEntry): { to: string; text: string }[] {
-  return textSends(sendsOf(entry));
-}
-
 function textSends(sends: readonly { to: string; text?: string }[]): { to: string; text: string }[] {
   return sends.flatMap((s) => (s.text?.trim() ? [{ to: s.to, text: s.text }] : []));
 }
 
-/** The names and the texts of one line's sends from a single read of it (sentPeerNamesOf and sentMessagesOf) */
+/**
+ * The names and the texts of one line's sends from a single read of it (sendsOf): every send's name, and the messages
+ * that have text to judge; a send without text is left out of those
+ */
 export function sentOf(entry: TranscriptEntry): { names: string[]; messages: { to: string; text: string }[] } {
   const sends = sendsOf(entry);
   return { names: sends.map((s) => s.to), messages: textSends(sends) };

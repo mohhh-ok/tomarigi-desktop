@@ -15,7 +15,7 @@ import {
   TURN_REPLY_CHARS,
 } from "../src/lib/summarize.ts";
 import { readTail, type TailInfo } from "../src/lib/transcript.ts";
-import { sentMessagesOf } from "../src/lib/transcript-peers.ts";
+import { sentOf } from "../src/lib/transcript-peers.ts";
 import {
   rememberTurnSends,
   SENT_MESSAGE_CHARS,
@@ -157,7 +157,7 @@ describe("the texts a turn sent", () => {
         ],
       },
     };
-    expect(sentMessagesOf(line as never)).toEqual([
+    expect(sentOf(line as never).messages).toEqual([
       { to: "hub-1", text: "終わりました" },
       { to: "local_ab12", text: "済みました" },
     ]);
