@@ -100,7 +100,6 @@
 
 .request-state[data-status="earlier"] {
   font-weight: 400;
-  font-style: italic;
   color: #8d887c;
 }
 
@@ -153,9 +152,10 @@
   color: #a49f92;
 }
 
-/* The sessions it was handed to: the row's own state line, one step in */
+/* The sessions it was handed to: the row's own state line, one step in and one step smaller */
 .request-links {
-  margin-top: 4px;
+  margin: 1px 0 0;
+  padding-left: 14px;
 }
 
 .request-link {
@@ -163,5 +163,21 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 2px 4px 2px 14px;
+  padding: 1px 4px 1px 0;
+}
+
+.request-link .request-state {
+  font-size: 11px;
+  font-weight: 500;
+  color: #b5b0a3;
+}
+
+.request-link .request-state[data-status="reply"] {
+  color: #f2b33d;
+  font-weight: 600;
+}
+
+.request-link .request-state[data-status="done"],
+.request-link .request-state[data-status="ended"] {
+  color: #7a766b;
 }
