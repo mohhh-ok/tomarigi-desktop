@@ -295,6 +295,37 @@ describe("requestState", () => {
     const shown = requestState(row({ id: "x", workedAt: 20 }), views(), new Set(["a"]), seen);
     expect(shown).toMatchObject({ status: "stuck", reason: { kind: "ended" }, ended: true });
   });
+  test("the rows an answer marks worked on are the ones its session decides after it (workedAt and seenUntil agree)", () => {
+    // One summarized right after it was sent in the turn, one the answer names as worked on, one it leaves alone, and
+    // one summarized after the reply (the next turn's)
+    let k = kept(
+      [
+        row({ id: "sent", at: 12, askedAt: 12 }),
+        row({ id: "named", at: 2 }),
+        row({ id: "left", at: 3 }),
+        row({ id: "next", at: 25, askedAt: 25 }),
+      ],
+      { a: 5 },
+    );
+    const ask = turnAsk(k, "a", 20, [], [{ at: 10, text: "x" }], [])!;
+    const short = (id: string) => [...ask.requestIds].find(([, rowId]) => rowId === id)![0];
+    k = applyAnswer(k, {
+      viewId: "a",
+      session: "a",
+      replyAt: 20,
+      turnKey: "a:20",
+      ask,
+      answer: answer({ updates: [{ id: short("named"), state: "open", workedOn: true, reply: "" }] }),
+    });
+    const waiting = new Map([["a", view("a", { state: "waiting" })]]);
+    const statusOf = (id: string) => requestState(k.rows.find((r) => r.id === id)!, waiting, new Set(), k.seenUntil, sessionsAskedInTurn(k)).status;
+    // The next turn's row is asked in the running turn, so only it takes the session's state then
+    expect(["sent", "named", "left", "next"].map(statusOf)).toEqual(["stuck", "stuck", "stuck", "reply"]);
+    const withoutNext = { ...k, rows: k.rows.filter((r) => r.id !== "next") };
+    const statusAfter = (id: string) =>
+      requestState(withoutNext.rows.find((r) => r.id === id)!, waiting, new Set(), withoutNext.seenUntil, sessionsAskedInTurn(withoutNext)).status;
+    expect(["sent", "named", "left"].map(statusAfter)).toEqual(["reply", "reply", "stuck"]);
+  });
   test("a typed row takes its session's state", () => {
     expect(requestState(row({ id: "t", ai: "typed" }), views(view("a", { state: "working" })), new Set(), {}).status).toBe("going");
   });

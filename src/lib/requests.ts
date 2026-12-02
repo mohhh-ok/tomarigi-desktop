@@ -397,9 +397,8 @@ export function applyAnswer(
   }
   // A row asked for during this turn (summarized right after it was sent) was worked on by it, as an added one is,
   // even when the answer names only the ones it finished
-  const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
   for (const r of rows) {
-    if (r.viewId !== viewId || r.askedAt === undefined || r.askedAt <= since || r.askedAt > replyAt) continue;
+    if (r.viewId !== viewId || !isAskedInTurn(r, kept.seenUntil, replyAt)) continue;
     const cur = byId.get(r.id) ?? r;
     if (cur.workedAt === replyAt) continue;
     const next = { ...cur, workedAt: replyAt };
@@ -591,14 +590,12 @@ export function withSessionNames(kept: RequestsKept, names: ReadonlyMap<string, 
   return changed ? { ...kept, rows } : kept;
 }
 
-const isDoneAi = (r: RequestRow) => r.marked === true || r.ai === "done" || r.ai === "called_off";
-
 /** At most MAX_ROWS rows: the oldest done ones go first, then the oldest others */
 export function cutKept(kept: RequestsKept): RequestsKept {
   if (kept.rows.length <= MAX_ROWS) return kept;
   const over = kept.rows.length - MAX_ROWS;
   const byAge = [...kept.rows].sort((a, b) => a.at - b.at);
-  const drop = new Set([...byAge.filter(isDoneAi), ...byAge.filter((r) => !isDoneAi(r))].slice(0, over).map((r) => r.id));
+  const drop = new Set([...byAge.filter(isClosed), ...byAge.filter((r) => !isClosed(r))].slice(0, over).map((r) => r.id));
   return { ...kept, rows: kept.rows.filter((r) => !drop.has(r.id)) };
 }
 
@@ -626,9 +623,20 @@ export interface ShownRequest {
   links: ShownLink[];
 }
 
-/** A typed row, or one summarized right after its message was sent in the running turn (askedAt after seenUntil) */
-function isAskedInTurn(row: RequestRow, seenUntil: Readonly<Record<string, number>>): boolean {
-  return row.ai === "typed" || (row.askedAt !== undefined && row.askedAt > (seenUntil[row.viewId] ?? Number.NEGATIVE_INFINITY));
+/**
+ * Whether a row was asked for in its session's running turn: a typed row, or one summarized right after its message was
+ * sent (askedAt), after the session's last answered turn (seenUntil). until: the reply that ends the turn, when the turn
+ * being answered is the one asked about
+ */
+function isAskedInTurn(row: RequestRow, seenUntil: Readonly<Record<string, number>>, until = Number.POSITIVE_INFINITY): boolean {
+  const asked = row.ai === "typed" ? row.at : row.askedAt;
+  return asked !== undefined && asked > (seenUntil[row.viewId] ?? Number.NEGATIVE_INFINITY) && asked <= until;
+}
+
+/** Whether the session's latest answered turn worked on the row: applyAnswer gives such rows workedAt = the reply, and
+ * moves seenUntil to it */
+function workedInLastTurn(row: RequestRow, seenUntil: Readonly<Record<string, number>>): boolean {
+  return row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId];
 }
 
 /** The sessions whose running turn was started by a message the user typed: they are on what it asked */
@@ -667,8 +675,7 @@ export function requestState(
   if (row.ai === "done" || row.ai === "called_off") return shown("done", ai);
   if (row.ai === "unknown") return shown("unknown");
   const own = views.get(row.viewId);
-  const workedLastTurn = row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId];
-  const ownCounts = !!own && (isAskedInTurn(row, seenUntil) || (workedLastTurn && !askedInTurn.has(row.viewId)));
+  const ownCounts = !!own && (isAskedInTurn(row, seenUntil) || (workedInLastTurn(row, seenUntil) && !askedInTurn.has(row.viewId)));
   const statuses = [...(ownCounts && own ? [conciergeStatusOf(own)] : []), ...links.map((l) => l.status)];
   if (statuses.includes("reply")) return shown("reply", ai);
   if (statuses.includes("working")) return shown("going", ai);
