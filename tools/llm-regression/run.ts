@@ -29,9 +29,9 @@ import {
 import {
   readRequests,
   readSentRequests,
-  REQUESTS_TASK,
+  requestsTaskFor,
   requestsPayload,
-  SENT_REQUESTS_TASK,
+  sentRequestsTaskFor,
   sentRequestsPayload,
 } from "../../src/lib/requests-judge.ts";
 import { CASES, CASE_NOW, missingReply, type Case } from "./cases.ts";
@@ -179,7 +179,7 @@ function runOf(c: Case): Run {
       links: (c.links ?? []).map((first_message, i) => ({ id: `s${i + 1}`, first_message })),
     });
     return {
-      bodies: (p) => [bodyFor(p, REQUESTS_TASK, payload)],
+      bodies: (p) => [bodyFor(p, requestsTaskFor(payload), payload)],
       async once(runner, provider) {
         const r = await readRequests(provider, payload, runner);
         if (!r.ok) return { fail: `error ${r.kind} ${r.status ?? ""} ${r.message ?? ""}`.trim(), line: "ERR" };
@@ -205,7 +205,7 @@ function runOf(c: Case): Run {
       ],
     });
     return {
-      bodies: (p) => [bodyFor(p, SENT_REQUESTS_TASK, payload)],
+      bodies: (p) => [bodyFor(p, sentRequestsTaskFor(payload), payload)],
       async once(runner, provider) {
         const r = await readSentRequests(provider, payload, runner);
         if (!r.ok) return { fail: `error ${r.kind} ${r.status ?? ""} ${r.message ?? ""}`.trim(), line: "ERR" };

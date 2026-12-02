@@ -50,7 +50,7 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
-/* Finished ones step back but their reason stays readable */
+/* Finished ones step back, each part keeping its order: what was asked, the state, the line, the session */
 .request[data-status="done"] .request-text,
 .request[data-status="done"] .request-state {
   color: #8d887c;
@@ -58,6 +58,12 @@
 /* Bold, the state word stood out over the dimmed text it belongs to (the UI check) */
 .request[data-status="done"] .request-state {
   font-weight: 400;
+}
+.request[data-status="done"] .request-reason {
+  color: #7d796e;
+}
+.request[data-status="done"] .request-session {
+  color: #625e55;
 }
 
 /* What was asked: the row's whole width, up to two lines */
@@ -87,13 +93,13 @@
   min-width: 0;
 }
 
-/* State, then reason, then the session's name: each a step quieter */
+/* What was asked, then the state, then the line under the row, then the session's name: each a step quieter */
 .request-state {
   flex: none;
   white-space: nowrap;
   font-size: 12px;
   font-weight: 600;
-  color: #d8d3c6;
+  color: #c9c4b8;
 }
 
 .request-state[data-status="reply"] {
@@ -128,7 +134,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11px;
-  color: #7a766b;
+  color: #6f6b61;
 }
 
 /* Shown while the row is hovered or has focus, so a row at rest shows only what was asked and where it stands */
@@ -168,7 +174,7 @@
   margin-top: 2px;
   font-size: 12px;
   line-height: 1.4;
-  color: #a49f92;
+  color: #b3aea0;
 }
 .request-reason.clamped {
   display: -webkit-box;

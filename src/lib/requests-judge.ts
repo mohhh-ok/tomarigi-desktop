@@ -59,6 +59,35 @@ const REPLY_DEFINITION =
   "why (e.g. 'the fix is pushed', 'the tests still fail'). '' only for an update the agent didn't work on and " +
   "assistant_text doesn't mention.\n";
 
+// Written first in each added item and chosen from the ids sent or "none", with no empty default: Anthropic left a
+// free-text follows empty on follow-ups (docs/design/requests.md "One row for one piece of work")
+const FOLLOWS_DEFINITION =
+  "follows (written first in each added item): the id of the request on the list this one adds to or continues, done " +
+  "and called_off ones too, or 'none' when it continues none. A short follow-up such as 'also …' ('あと〜も') " +
+  "continues the request it adds to. With an id, text is that request's whole new line.\n";
+
+const FOLLOWS_FIELD = {
+  type: "string",
+  description: "The id of the listed request this adds to or continues, or none.",
+  enum: ["none"],
+} as const;
+
+/** The task with follows chosen from the ids sent (the schema's enum), or none */
+function withFollowsIds(task: JudgeTaskDefinition, requests: readonly SentRequest[]): JudgeTaskDefinition {
+  const added = task.outputFields.added;
+  if (!("items" in added) || added.items.type !== "object") return task;
+  const follows = { ...FOLLOWS_FIELD, enum: [...requests.map((r) => r.id), "none"] };
+  return {
+    ...task,
+    outputFields: { ...task.outputFields, added: { ...added, items: { ...added.items, properties: { ...added.items.properties, follows } } } },
+  };
+}
+
+/** The turn end's task for this payload: follows names one of its requests */
+export const requestsTaskFor = (payload: RequestsPayload) => withFollowsIds(REQUESTS_TASK, payload.requests);
+/** The task right after sending for this payload */
+export const sentRequestsTaskFor = (payload: SentRequestsPayload) => withFollowsIds(SENT_REQUESTS_TASK, payload.requests);
+
 const REQUEST_DEFINITION =
   "A request is one piece of work the user asks the agent to do (build, fix, check, find out, write, run something), " +
   "with everything they add to it. Parts of the same work asked in one message are one request (e.g. 'show the stock " +
@@ -97,8 +126,7 @@ export const REQUESTS_TASK: JudgeTaskDefinition = {
     "own terms and in the language given by `language` (not the agent's wording). state: done when assistant_text " +
     "says it was finished, called_off when the user dropped it, open otherwise; unknown only when backlog is true " +
     "(the messages span earlier turns) and nothing tells whether it was finished.\n" +
-    "follows: the id of the request on the list this one adds to or continues, else ''; with follows, text is that " +
-    "request's whole new line.\n" +
+    FOLLOWS_DEFINITION +
     "updates: one entry for each request on the list this stretch touched: a message added to, updated, answered or " +
     "dropped it, or the agent worked on it. Leave out requests nothing touched. state: done, called_off, or open. " +
     "worked_on: whether this stretch worked on it. text: the request's whole new line when a message added to or " +
@@ -114,10 +142,10 @@ export const REQUESTS_TASK: JudgeTaskDefinition = {
       items: {
         type: "object",
         properties: {
+          follows: FOLLOWS_FIELD,
           text: { type: "string", description: "What was asked, one short line in the user's terms." },
           state: { type: "string", description: "Where it stands.", enum: ["open", "done", "called_off", "unknown"] },
           reply: { type: "string", description: "What assistant_text says about this request, one short line." },
-          follows: { type: "string", description: "The id of the listed request this continues, else ''." },
         },
       },
     },
@@ -285,9 +313,8 @@ export const SENT_REQUESTS_TASK: JudgeTaskDefinition = {
     "\n" +
     "added: requests in user_messages that no request on the list covers (a follow-up on a listed request, done and " +
     "called_off ones too, is an update of it, never added). text: what was asked, one short line in the " +
-    "user's own terms and in the language given by `language`, shorter than the message (not the message copied). " +
-    "follows: the id of the request on the list this one adds to or continues, else ''; with follows, text is that " +
-    "request's whole new line.\n" +
+    "user's own terms and in the language given by `language`, shorter than the message (not the message copied).\n" +
+    FOLLOWS_DEFINITION +
     "updates: one entry for each request on the list a message adds to, repeats, changes, answers or drops. Leave out " +
     "the others. state: called_off when a message drops it, otherwise open (a done or called_off one a message adds " +
     "to or asks for again is open again). text: the request's whole new line when a message added to or changed what " +
@@ -300,8 +327,8 @@ export const SENT_REQUESTS_TASK: JudgeTaskDefinition = {
       items: {
         type: "object",
         properties: {
+          follows: FOLLOWS_FIELD,
           text: { type: "string", description: "What was asked, one short line in the user's terms." },
-          follows: { type: "string", description: "The id of the listed request this continues, else ''." },
         },
       },
     },
@@ -379,7 +406,7 @@ export async function readSentRequests(
   payload: SentRequestsPayload,
   run: JudgeRunner = judgeRunnerFor(provider),
 ): Promise<SentRequestsResult> {
-  const result = await run<unknown>(SENT_REQUESTS_TASK, payload);
+  const result = await run<unknown>(sentRequestsTaskFor(payload), payload);
   if (!result.ok) return result;
   const answer = parseSentRequestsAnswer(result.verdict, new Set(payload.requests.map((r) => r.id)));
   if (!answer) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };
@@ -392,7 +419,7 @@ export async function readRequests(
   payload: RequestsPayload,
   run: JudgeRunner = judgeRunnerFor(provider),
 ): Promise<RequestsResult> {
-  const result = await run<unknown>(REQUESTS_TASK, payload);
+  const result = await run<unknown>(requestsTaskFor(payload), payload);
   if (!result.ok) return result;
   const answer = parseRequestsAnswer(result.verdict, payload.backlog, new Set(payload.requests.map((r) => r.id)));
   if (!answer) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };

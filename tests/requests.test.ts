@@ -27,7 +27,9 @@ import {
   parseRequestsAnswer,
   parseSentRequestsAnswer,
   requestsPayload,
+  requestsTaskFor,
   sentRequestsPayload,
+  sentRequestsTaskFor,
   type RequestsAnswer,
   type SentRequestsAnswer,
 } from "@/lib/requests-judge";
@@ -613,6 +615,24 @@ describe("right after a message is sent", () => {
 
 describe("follows: an added request that continues a listed one goes into it", () => {
   const sent = new Set(["r1", "r2"]);
+  test("the schema: follows is each added item's first field, one of the ids sent or none", () => {
+    const requests = [
+      { id: "r1", text: "a", state: "open" as const, closed_by_user: false },
+      { id: "r2", text: "b", state: "done" as const, closed_by_user: false },
+    ];
+    const itemsOf = (task: ReturnType<typeof requestsTaskFor>) => {
+      const added = task.outputFields.added;
+      if (!("items" in added) || added.items.type !== "object") throw new Error("added has no object items");
+      return added.items.properties;
+    };
+    const turn = itemsOf(requestsTaskFor(requestsPayload({ language: "en", backlog: false, userMessages: [], assistantText: "", requests, links: [] })));
+    expect(Object.keys(turn)[0]).toBe("follows");
+    expect(turn.follows).toMatchObject({ enum: ["r1", "r2", "none"] });
+    const justSent = itemsOf(sentRequestsTaskFor(sentRequestsPayload({ language: "en", userMessages: [], requests: [] })));
+    expect(Object.keys(justSent)[0]).toBe("follows");
+    expect(justSent.follows).toMatchObject({ enum: ["none"] });
+    expect(parseSentRequestsAnswer({ added: [{ follows: "none", text: "x" }], updates: [] }, new Set())?.added).toEqual([{ text: "x" }]);
+  });
   test("an id sent becomes that id's update with the added text; '' or an id not sent stays added", () => {
     const a = parseRequestsAnswer(
       {
