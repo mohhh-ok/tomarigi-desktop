@@ -4,7 +4,7 @@
 import { z } from "zod";
 import { conciergeStatusOf, type ConciergeStatus } from "./concierge-status";
 import type { RequestsAnswer, SentLink, SentRequest, SentRequestsAnswer } from "./requests-judge";
-import { OPEN_REQUESTS_SENT } from "./requests-judge";
+import { CLOSED_REQUESTS_SENT, OPEN_REQUESTS_SENT } from "./requests-judge";
 import type { SessionView } from "./session-types";
 import type { TypedMessage } from "./typed-messages";
 
@@ -93,29 +93,62 @@ function addedAt(from: number, i: number, n: number): number {
   return from + (n - 1 - i);
 }
 
-/** The session's newest open requests up to a time, with short ids (r1…) and how they map back to rows */
-function openRequestsOf(
+/** When a row was last asked for: a follow-up that went into it, else the message that made it */
+export const lastAskedAt = (r: RequestRow): number => Math.max(r.at, r.askedAt ?? r.at);
+
+const isClosed = (r: RequestRow) => r.marked === true || r.ai === "done" || r.ai === "called_off";
+
+/**
+ * The session's requests sent for matching, up to a time: the newest OPEN_REQUESTS_SENT open ones and the newest
+ * CLOSED_REQUESTS_SENT closed ones (so a follow-up on finished work goes into its row; docs/design/requests.md "One row
+ * for one piece of work"), oldest first, with short ids (r1…) and how they map back to rows
+ */
+function requestsOf(
   kept: RequestsKept,
   viewId: string,
   until: number,
-): { openRequests: SentRequest[]; requestIds: Map<string, string> } {
-  const open = kept.rows
-    .filter((r) => r.viewId === viewId && (r.ai === "open" || r.ai === "unknown") && r.at <= until)
-    .sort((a, b) => a.at - b.at)
-    .slice(-OPEN_REQUESTS_SENT);
+): { requests: SentRequest[]; requestIds: Map<string, string> } {
+  const own = kept.rows.filter((r) => r.viewId === viewId && r.ai !== "typed" && r.at <= until);
+  const byAsked = (a: RequestRow, b: RequestRow) => lastAskedAt(a) - lastAskedAt(b) || a.at - b.at;
+  const open = own.filter((r) => !isClosed(r)).sort(byAsked).slice(-OPEN_REQUESTS_SENT);
+  const closed = own.filter(isClosed).sort(byAsked).slice(-CLOSED_REQUESTS_SENT);
   const requestIds = new Map<string, string>();
-  const openRequests = open.map((r, i) => {
+  const requests = [...open, ...closed].sort(byAsked).map((r, i) => {
     const short = `r${i + 1}`;
     requestIds.set(short, r.id);
-    return { id: short, text: r.text, closed_by_user: r.marked === true };
+    const state: SentRequest["state"] = r.ai === "done" || r.ai === "called_off" ? r.ai : r.marked ? "done" : "open";
+    return { id: short, text: r.text, state, closed_by_user: r.marked === true };
   });
-  return { openRequests, requestIds };
+  return { requests, requestIds };
+}
+
+/**
+ * A row after an update from either answer, or undefined when it is left as it is: a removed row, or a row the user
+ * marked done that the update only asks for again (no new text). A new text on a marked row, or state open on a row the
+ * AI read as done or called off, opens it again: a follow-up on finished work is that work again
+ */
+function updatedRow(
+  row: RequestRow,
+  u: { state: RequestAiState; text?: string; reason: string },
+  removed: ReadonlySet<string>,
+): RequestRow | undefined {
+  if (removed.has(row.id)) return undefined;
+  if (row.marked && !u.text) return undefined;
+  const reopened = (row.marked && !!u.text) || ((row.ai === "done" || row.ai === "called_off") && u.state === "open");
+  const { marked: _marked, reason: _reason, ...rest } = row;
+  const base: RequestRow = reopened ? rest : row;
+  return {
+    ...base,
+    ai: u.state,
+    ...(u.text && { text: u.text }),
+    ...(u.reason ? { reason: u.reason } : {}),
+  };
 }
 
 /** What is sent right after messages are sent (docs/design/requests.md "Right after a message is sent") */
 export interface SentAsk {
   messages: TypedMessage[];
-  openRequests: SentRequest[];
+  requests: SentRequest[];
   /** r1… → row id */
   requestIds: Map<string, string>;
 }
@@ -139,13 +172,13 @@ export function sentAsk(
   );
   const messages = typed.filter((m) => m.at > from && typedRowText(m.text)).sort((a, b) => a.at - b.at);
   if (messages.length === 0) return undefined;
-  const { openRequests, requestIds } = openRequestsOf(kept, viewId, Number.POSITIVE_INFINITY);
-  return { messages, openRequests, requestIds };
+  const { requests, requestIds } = requestsOf(kept, viewId, Number.POSITIVE_INFINITY);
+  return { messages, requests, requestIds };
 }
 
 /**
  * The kept list after the answer right after messages were sent: their typed rows replaced by the added requests
- * (open, askedAt the newest message), the updates applied (not to a row the user marked or removed) and
+ * (open, askedAt the newest message), the updates applied (updatedRow: a done one a follow-up went into opens again) and
  * summarizedUntil moved to the newest message. Unchanged (stale) when the turn end already answered those messages
  */
 export function applySentAnswer(
@@ -172,14 +205,8 @@ export function applySentAnswer(
   for (const u of answer.updates) {
     const rowId = ask.requestIds.get(u.id);
     const row = rowId ? kept.rows.find((r) => r.id === rowId) : undefined;
-    if (!row || row.marked || removed.has(row.id)) continue;
-    byId.set(row.id, {
-      ...row,
-      ai: u.state,
-      ...(u.text && { text: u.text }),
-      ...(u.reason ? { reason: u.reason } : {}),
-      askedAt: newest,
-    });
+    const next = row && updatedRow(row, u, removed);
+    if (next) byId.set(next.id, { ...next, askedAt: newest });
   }
   const rows = kept.rows.filter((r) => !(r.ai === "typed" && typedIds.has(r.id))).map((r) => byId.get(r.id) ?? r);
   return cutKept({
@@ -208,7 +235,7 @@ export function sentRetryAt(failures: number, failedAt: number): number | undefi
 export interface TurnAsk {
   backlog: boolean;
   messages: TypedMessage[];
-  openRequests: SentRequest[];
+  requests: SentRequest[];
   links: SentLink[];
   /** r1… → row id */
   requestIds: Map<string, string>;
@@ -258,8 +285,9 @@ export function turnAsk(
   const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
   const unsent = Math.max(since, kept.summarizedUntil[viewId] ?? Number.NEGATIVE_INFINITY);
   const messages = typed.filter((m) => m.at > unsent && m.at <= replyAt).sort((a, b) => a.at - b.at);
-  const { openRequests, requestIds } = openRequestsOf(kept, viewId, replyAt);
-  if (messages.length === 0 && openRequests.length === 0) return undefined;
+  const { requests, requestIds } = requestsOf(kept, viewId, replyAt);
+  // Closed ones alone are no reason to ask: they are sent only to match a message to
+  if (messages.length === 0 && !requests.some((r) => r.state === "open")) return undefined;
   const firstOfTurn = turnMessages.length > 0 ? Math.min(...turnMessages.map((m) => m.at)) : undefined;
   const backlog = messages.length > 0 && (firstOfTurn === undefined || messages[0].at < firstOfTurn);
   const linkIds = new Map<string, RequestLink>();
@@ -270,12 +298,12 @@ export function turnAsk(
       linkIds.set(short, { viewId: l.viewId, name: l.name });
       return { id: short, first_message: l.firstMessage ?? "" };
     });
-  return { backlog, messages, openRequests, links: sentLinks, requestIds, linkIds };
+  return { backlog, messages, requests, links: sentLinks, requestIds, linkIds };
 }
 
 /**
  * The kept list after a turn's answer: the stretch's typed rows replaced by the added requests, the updates applied
- * (not to a row the user marked or removed), the links put under their requests (a link the answer leaves out goes
+ * (updatedRow: a done one a follow-up went into opens again), the links put under their requests (a link the answer leaves out goes
  * under the turn's newest added or worked-on request), seenUntil moved to the reply and the turn marked answered
  */
 export function applyAnswer(
@@ -302,15 +330,16 @@ export function applyAnswer(
   for (const u of answer.updates) {
     const rowId = ask.requestIds.get(u.id);
     const row = rowId ? byId.get(rowId) : undefined;
-    if (!row || row.marked || removed.has(row.id)) continue;
+    const updated = row && updatedRow(row, u, removed);
+    if (!updated) continue;
+    // A follow-up that went into the row brings it up with the message, as right after sending
+    const asked = u.text ? ask.messages.at(-1)?.at : undefined;
     const next: RequestRow = {
-      ...row,
-      ai: u.state,
-      ...(u.text && { text: u.text }),
-      ...(u.reason ? { reason: u.reason } : {}),
+      ...updated,
+      ...(asked !== undefined && { askedAt: Math.max(asked, updated.askedAt ?? asked) }),
       ...(u.workedOn && { workedAt: replyAt }),
     };
-    byId.set(row.id, next);
+    byId.set(next.id, next);
     if (u.workedOn) touched.push(next);
   }
   // A row asked for during this turn (summarized right after it was sent) was worked on by it, as an added one is,
@@ -461,7 +490,7 @@ const ORDER: Record<RequestStatus, number> = { reply: 0, stuck: 1, going: 2, unk
 
 /** needs your reply, stuck, going on, unknown, done; newest first within each */
 export function orderRequests(rows: readonly ShownRequest[]): ShownRequest[] {
-  return [...rows].sort((a, b) => ORDER[a.status] - ORDER[b.status] || b.row.at - a.row.at);
+  return [...rows].sort((a, b) => ORDER[a.status] - ORDER[b.status] || lastAskedAt(b.row) - lastAskedAt(a.row) || b.row.at - a.row.at);
 }
 
 /**

@@ -100,7 +100,7 @@ export function useRequests(sessions: SessionView[], summarySetUp: boolean, scan
           if (!provider) return;
           const result = await readSentRequests(
             provider,
-            sentRequestsPayload({ language: uiLanguage(), userMessages: ask.messages.map((m) => m.text), openRequests: ask.openRequests }),
+            sentRequestsPayload({ language: uiLanguage(), userMessages: ask.messages.map((m) => m.text), requests: ask.requests }),
           );
           const stale = result.ok && !!keptRef.current && isSentStale(keptRef.current, id, ask);
           const head = !result.ok
@@ -109,7 +109,7 @@ export function useRequests(sessions: SessionView[], summarySetUp: boolean, scan
               ? "stale"
               : `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length}`;
           void invoke("log", {
-            line: `[requests] sent ${head} messages=${ask.messages.length} open=${ask.openRequests.length} ${project}`,
+            line: `[requests] sent ${head} messages=${ask.messages.length} listed=${ask.requests.length} ${project}`,
           }).catch(() => {});
           appendConciergeLog({ at: Date.now(), kind: "none", source: "bubble", text: `requests sent: ${head} ${project}` });
           if (!result.ok) {
@@ -153,14 +153,14 @@ export function useRequests(sessions: SessionView[], summarySetUp: boolean, scan
           backlog: ask.backlog,
           userMessages: ask.messages.map((m) => m.text),
           assistantText: reply.text,
-          openRequests: ask.openRequests,
+          requests: ask.requests,
           links: ask.links,
         });
         const result = await readRequests(provider, payload);
         const head = result.ok
           ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length}`
           : `error=${result.kind}`;
-        void invoke("log", { line: `[requests] ${head} messages=${ask.messages.length} open=${ask.openRequests.length} ${project}` }).catch(
+        void invoke("log", { line: `[requests] ${head} messages=${ask.messages.length} listed=${ask.requests.length} ${project}` }).catch(
           () => {},
         );
         appendConciergeLog({ at: Date.now(), kind: "none", source: "bubble", text: `requests: ${head} ${project}` });

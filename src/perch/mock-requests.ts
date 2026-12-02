@@ -153,10 +153,14 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
     session: SENT_SESSION.project,
     ask,
     answer: {
+      // One piece of work, so one row whose line covers all of it: long enough to be cut at two lines
       added: [
-        { text: tr("Show stock on the product page", "商品ページに在庫数を出す") },
-        { text: tr("Grey out the cart button when sold out", "売り切れのときカートのボタンをグレーにする") },
-        { text: tr("Check the stock display on a phone", "在庫の表示をスマホでも確かめる") },
+        {
+          text: tr(
+            "Show the stock left on the product page, grey out and disable the cart button when it is sold out, and check it all works on a phone",
+            "商品ページに在庫の残り数を出し、売り切れならカートのボタンをグレーにして押せなくし、スマホでも全部動くか確かめる",
+          ),
+        },
       ],
       updates: [],
     },

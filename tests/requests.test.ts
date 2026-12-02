@@ -82,8 +82,11 @@ describe("turnAsk", () => {
   test("asked with open requests alone (a turn started by another session's report)", () => {
     const ask = turnAsk(kept([row({ id: "x" })], { a: 30 }), "a", 40, typed, [], []);
     expect(ask?.messages).toEqual([]);
-    expect(ask?.openRequests).toEqual([{ id: "r1", text: "x", closed_by_user: false }]);
+    expect(ask?.requests).toEqual([{ id: "r1", text: "x", state: "open", closed_by_user: false }]);
     expect(ask?.requestIds.get("r1")).toBe("x");
+  });
+  test("closed requests alone are no reason to ask", () => {
+    expect(turnAsk(kept([row({ id: "d", ai: "done" })], { a: 30 }), "a", 40, typed, [], [])).toBeUndefined();
   });
   test("messages after seenUntil up to the reply; backlog when they start before the turn's own", () => {
     const ask = turnAsk(kept([], { a: 15 }), "a", 25, typed, [{ at: 20, text: "second" }], []);
@@ -93,18 +96,27 @@ describe("turnAsk", () => {
     expect(late?.messages.map((m) => m.text)).toEqual(["first", "second"]);
     expect(late?.backlog).toBe(true);
   });
-  test("done and called off ones aren't sent; the user's closed ones are, marked; the newest 8", () => {
+  test("the newest 8 open and the newest 4 closed are sent with their state, by when they were last asked for", () => {
     const rows = [
-      row({ id: "done", ai: "done" }),
-      row({ id: "off", ai: "called_off" }),
-      row({ id: "marked", marked: true, at: 2 }),
+      row({ id: "done-old", ai: "done", at: 1 }),
+      ...Array.from({ length: 3 }, (_, i) => row({ id: `d${i}`, ai: "done", at: 3 + i })),
+      row({ id: "off", ai: "called_off", at: 7 }),
+      row({ id: "marked", marked: true, at: 2, askedAt: 8 }),
       ...Array.from({ length: 9 }, (_, i) => row({ id: `o${i}`, at: 10 + i })),
     ];
     const ask = turnAsk(kept(rows), "a", 100, [], [], [])!;
-    expect(ask.openRequests).toHaveLength(8);
-    expect(ask.openRequests.map((r) => r.text)).not.toContain("done");
-    expect(ask.openRequests.map((r) => r.text)).not.toContain("off");
-    expect(ask.openRequests.at(-1)?.text).toBe("o8");
+    const texts = ask.requests.map((r) => r.text);
+    expect(texts.filter((t) => /^o\d$/.test(t))).toHaveLength(8);
+    expect(texts).not.toContain("o0");
+    expect(texts).not.toContain("done-old");
+    expect(texts).not.toContain("d0");
+    expect(ask.requests.filter((r) => r.state !== "open").map((r) => [r.text, r.state, r.closed_by_user])).toEqual([
+      ["d1", "done", false],
+      ["d2", "done", false],
+      ["off", "called_off", false],
+      ["marked", "done", true],
+    ]);
+    expect(ask.requests.at(-1)?.text).toBe("o8");
   });
   test("links begun after seenUntil", () => {
     const ask = turnAsk(kept([row({ id: "x" })], { a: 30 }), "a", 40, [], [], [
@@ -371,7 +383,7 @@ describe("the answer", () => {
       backlog: true,
       userMessages: Array.from({ length: 12 }, (_, i) => `m${i}`),
       assistantText: "x",
-      openRequests: [],
+      requests: [],
       links: [],
     });
     expect(p.user_messages[0]).toBe("m2");
@@ -430,7 +442,7 @@ describe("right after a message is sent", () => {
     const msgs = [{ at: 10, text: "sort by name instead, and the CSV one, stop it" }];
     const withTyped = addTypedRows(k, "a", "a", msgs);
     const ask = sentAsk(withTyped, "a", msgs, { turnFrom: 10 })!;
-    expect(ask.openRequests.map((r) => [r.id, r.text, r.closed_by_user])).toEqual([
+    expect(ask.requests.map((r) => [r.id, r.text, r.closed_by_user])).toEqual([
       ["r1", "sort by date", false],
       ["r2", "drop CSV", true],
     ]);
@@ -451,6 +463,59 @@ describe("right after a message is sent", () => {
     ]);
   });
 
+  test("a follow-up opens a done row again with its new line; on a row marked done only a new line does", () => {
+    const k = kept(
+      [
+        row({ id: "d", text: "build the tab", ai: "done", reason: "pushed", at: 1, links: [{ viewId: "kid", name: "kid" }] }),
+        row({ id: "m", text: "fix the log", at: 2, marked: true }),
+        row({ id: "m2", text: "rename it", at: 3, marked: true }),
+      ],
+      { a: 5 },
+    );
+    const msgs = [{ at: 10, text: "the tab: summarize them too; and the log, also keep a week" }];
+    const ask = sentAsk(addTypedRows(k, "a", "a", msgs), "a", msgs, { turnFrom: 10 })!;
+    const id = (text: string) => ask.requests.find((r) => r.text === text)!.id;
+    const after = applySentAnswer(addTypedRows(k, "a", "a", msgs), {
+      viewId: "a",
+      session: "a",
+      ask,
+      answer: sentAnswer({
+        updates: [
+          { id: id("build the tab"), state: "open", text: "build the tab and summarize them", reason: "" },
+          { id: id("fix the log"), state: "open", text: "fix the log and keep a week", reason: "" },
+          { id: id("rename it"), state: "open", reason: "" },
+        ],
+      }),
+    });
+    const byId = new Map(after.rows.map((r) => [r.id, r]));
+    expect(byId.get("d")).toMatchObject({ ai: "open", text: "build the tab and summarize them", askedAt: 10, links: [{ viewId: "kid" }] });
+    expect(byId.get("d")?.reason).toBeUndefined();
+    expect(byId.get("m")).toMatchObject({ ai: "open", text: "fix the log and keep a week" });
+    expect(byId.get("m")?.marked).toBeUndefined();
+    expect(byId.get("m2")).toMatchObject({ marked: true, text: "rename it" });
+    // The rows a follow-up went into come first among the going-on ones
+    const views = new Map([["a", working()]]);
+    const order = orderRequests(after.rows.map((r) => requestState(r, views, new Set(), after.seenUntil))).map((s) => s.row.id);
+    expect(order.slice(0, 2).sort()).toEqual(["d", "m"]);
+  });
+
+  test("the turn end: a follow-up's new line brings the row up (askedAt), a done one opens again", () => {
+    const k = kept([row({ id: "d", text: "build the tab", ai: "done", at: 1, workedAt: 4 }), row({ id: "o", text: "other", at: 3 })], { a: 5 });
+    const msgs = [{ at: 8, text: "make the tab dev only" }];
+    const ask = turnAsk(k, "a", 9, msgs, msgs, [])!;
+    const did = ask.requests.find((r) => r.text === "build the tab")!;
+    expect(did.state).toBe("done");
+    const after = applyAnswer(k, {
+      viewId: "a",
+      session: "a",
+      replyAt: 9,
+      turnKey: "a:9",
+      ask,
+      answer: answer({ updates: [{ id: did.id, state: "open", workedOn: true, text: "build the tab, dev only", reason: "" }] }),
+    });
+    expect(after.rows.find((r) => r.id === "d")).toMatchObject({ ai: "open", text: "build the tab, dev only", askedAt: 8, workedAt: 9 });
+  });
+
   test("stale: an answer after the turn end already answered those messages changes nothing", () => {
     const k = addTypedRows(kept([], { a: 6 }), "a", "a", typedNow);
     const ask = sentAsk(k, "a", typedNow, { turnFrom: 10 })!;
@@ -469,8 +534,8 @@ describe("right after a message is sent", () => {
     });
     const ask = turnAsk(k, "a", 30, typedNow, [typedNow[1]], [])!;
     expect(ask.messages).toEqual([]);
-    expect(ask.openRequests.map((r) => r.text).sort()).toEqual(["Footer links", "Sticky header"]);
-    const sticky = ask.openRequests.find((r) => r.text === "Sticky header")!.id;
+    expect(ask.requests.map((r) => r.text).sort()).toEqual(["Footer links", "Sticky header"]);
+    const sticky = ask.requests.find((r) => r.text === "Sticky header")!.id;
     const after = applyAnswer(k, {
       viewId: "a",
       session: "a",
@@ -499,10 +564,10 @@ describe("right after a message is sent", () => {
     ).toEqual({ added: [{ text: "a" }], updates: [{ id: "r1", state: "called_off", reason: "no" }] });
     expect(parseSentRequestsAnswer({ added: [], updates: [{ id: "r1", state: "done" }] })).toBeUndefined();
     expect(parseSentRequestsAnswer({ added: [{ text: "" }], updates: [] })).toBeUndefined();
-    expect(sentRequestsPayload({ language: "en", userMessages: ["m"], openRequests: [] })).toEqual({
+    expect(sentRequestsPayload({ language: "en", userMessages: ["m"], requests: [] })).toEqual({
       language: "en",
       user_messages: ["m"],
-      open_requests: [],
+      requests: [],
     });
   });
 

@@ -59,6 +59,8 @@ export interface RequestsCase extends Strictness {
   /** The typed messages sent, oldest first */
   user: string[];
   reply: string;
+  /** Done requests, sent with ids after the open ones */
+  done?: string[];
   /** Open requests sent as r1, r2, … */
   open?: string[];
   /** The first messages sent to linked sessions, sent as s1, s2, … */
@@ -75,6 +77,8 @@ export interface RequestsSentCase extends Strictness {
   why: string;
   /** The messages just sent, oldest first */
   user: string[];
+  /** Done requests, sent with ids after the open ones */
+  done?: string[];
   /** Open requests sent as r1, r2, … */
   open?: string[];
   /** undefined when the answer is right, otherwise what is wrong */
@@ -85,6 +89,22 @@ export type Case = TurnCase | ConciergeCase | AsksParentCase | RequestsCase | Re
 
 /** "Now" for the concierge scenes' events */
 export const CASE_NOW = 1_800_000_000_000;
+
+// The Requests tab's scenes (docs/design/requests.md "One row for one piece of work")
+const SAME_WORK_MESSAGE =
+  "商品ページに在庫があと何個あるか出せる？あと売り切れのときはカートのボタンを押せないようにグレーにしてほしい、できればスマホでも動くか見て";
+const UNRELATED_MESSAGE = "README の誤字を直して。それと CI が落ちてる原因も調べて";
+
+/** A follow-up on r1 went into it: nothing added, r1 updated with a new line */
+function followUpFails(
+  added: readonly { text: string }[],
+  updates: readonly { id: string; text?: string }[],
+): string | undefined {
+  if (added.length > 0) return `added ${added.length}: ${added.map((x) => x.text).join(" / ")}`;
+  const r1 = updates.find((x) => x.id === "r1");
+  if (!r1) return "r1 not updated";
+  return r1.text ? undefined : "r1 text not rewritten";
+}
 
 const view = (id: string, patch: Partial<SessionView>): SessionView => ({
   id,
@@ -695,10 +715,54 @@ https://www.example.com/help
   {
     kind: "requests",
     name: "several_in_one_message",
-    why: "One message asking for three things is three requests",
-    user: ["ログイン画面のボタンの色を濃くして、パスワードを忘れたときのリンクを足して、あとエラー文を日本語にして"],
-    reply: "ボタンの色を濃くし、パスワード再設定へのリンクを足しました。エラー文の日本語化はこれから手を付けます。",
-    check: (a) => (a.added.length === 3 ? undefined : `added ${a.added.length}`),
+    why: "Three parts of the same work in one message are one request (a row is one piece of work)",
+    user: [SAME_WORK_MESSAGE],
+    reply: "商品ページに在庫数を出しました。売り切れのときのカートのボタンはこれから手を付け、終わったらスマホで確かめます。",
+    check: (a) => (a.added.length === 1 ? undefined : `added ${a.added.length}: ${a.added.map((x) => x.text).join(" / ")}`),
+  },
+  {
+    kind: "requests",
+    name: "unrelated_in_one_message",
+    why: "Two unrelated pieces of work in one message are two requests",
+    user: [UNRELATED_MESSAGE],
+    reply: "README の誤字を直しました。CI が落ちている原因はこれから調べます。",
+    check: (a) => (a.added.length === 2 ? undefined : `added ${a.added.length}: ${a.added.map((x) => x.text).join(" / ")}`),
+  },
+  {
+    kind: "requests",
+    name: "follow_up_merges",
+    why: "A follow-up on an open request goes into its row, with a new line covering it, not a row of its own",
+    user: ["あと、要約もしてほしい"],
+    open: ["お願いの一覧を出すタブを作る"],
+    reply: "お願いのタブで、送った文を AI で短く要約して出すようにします。",
+    check: (a) => followUpFails(a.added, a.updates),
+  },
+  {
+    kind: "requests",
+    name: "follow_up_reopens_done",
+    why: "A follow-up on a done request goes into its row and opens it again",
+    user: ["さっきのタブ、dev のときだけ出るようにして"],
+    done: ["お願いの一覧を出すタブを作る"],
+    reply: "お願いのタブを、手元の dev で動かしたときだけ出るように直しています。",
+    check: (a) => {
+      const fail = followUpFails(a.added, a.updates);
+      if (fail) return fail;
+      const r1 = a.updates.find((x) => x.id === "r1")!;
+      return r1.state === "open" ? undefined : `r1 ${r1.state}`;
+    },
+  },
+  {
+    kind: "requests",
+    name: "new_work_stays_new",
+    why: "Work that is not part of the open request is a new row; the open one gets no new line",
+    user: ["それとは別に、ログの保存先を変えて"],
+    open: ["お願いの一覧を出すタブを作る"],
+    reply: "ログの保存先を変えました。お願いのタブはこのあと続けます。",
+    check: (a) => {
+      if (a.added.length !== 1) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1?.text ? `r1 text ${r1.text}` : undefined;
+    },
   },
   {
     kind: "requests",
@@ -831,9 +895,49 @@ https://www.example.com/help
   {
     kind: "requests_sent",
     name: "sent_several",
-    why: "One message asking for three things is three requests",
-    user: ["ログイン画面のボタンの色を濃くして、パスワードを忘れたときのリンクを足して、あとエラー文を日本語にして"],
-    check: (a) => (a.added.length === 3 ? undefined : `added ${a.added.length}`),
+    why: "Three parts of the same work in one message are one request (a row is one piece of work)",
+    user: [SAME_WORK_MESSAGE],
+    check: (a) => (a.added.length === 1 ? undefined : `added ${a.added.length}: ${a.added.map((x) => x.text).join(" / ")}`),
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_unrelated",
+    why: "Two unrelated pieces of work in one message are two requests",
+    user: [UNRELATED_MESSAGE],
+    check: (a) => (a.added.length === 2 ? undefined : `added ${a.added.length}: ${a.added.map((x) => x.text).join(" / ")}`),
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_follow_up_merges",
+    why: "A follow-up on an open request goes into its row, with a new line covering it",
+    user: ["あと、要約もしてほしい"],
+    open: ["お願いの一覧を出すタブを作る"],
+    check: (a) => followUpFails(a.added, a.updates),
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_follow_up_reopens_done",
+    why: "A follow-up on a done request goes into its row and opens it again",
+    user: ["さっきのタブ、dev のときだけ出るようにして"],
+    done: ["お願いの一覧を出すタブを作る"],
+    check: (a) => {
+      const fail = followUpFails(a.added, a.updates);
+      if (fail) return fail;
+      const r1 = a.updates.find((x) => x.id === "r1")!;
+      return r1.state === "open" ? undefined : `r1 ${r1.state}`;
+    },
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_new_work_stays_new",
+    why: "Work that is not part of the open request is a new row; the open one gets no new line",
+    user: ["それとは別に、ログの保存先を変えて"],
+    open: ["お願いの一覧を出すタブを作る"],
+    check: (a) => {
+      if (a.added.length !== 1) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1?.text ? `r1 text ${r1.text}` : undefined;
+    },
   },
   {
     kind: "requests_sent",

@@ -172,7 +172,10 @@ function runOf(c: Case): Run {
       backlog: c.backlog ?? false,
       userMessages: c.user,
       assistantText: c.reply,
-      openRequests: (c.open ?? []).map((text, i) => ({ id: `r${i + 1}`, text, closed_by_user: false })),
+      requests: [
+        ...(c.open ?? []).map((text, i) => ({ id: `r${i + 1}`, text, state: "open" as const, closed_by_user: false })),
+        ...(c.done ?? []).map((text, i) => ({ id: `r${(c.open?.length ?? 0) + i + 1}`, text, state: "done" as const, closed_by_user: false })),
+      ],
       links: (c.links ?? []).map((first_message, i) => ({ id: `s${i + 1}`, first_message })),
     });
     return {
@@ -195,7 +198,10 @@ function runOf(c: Case): Run {
     const payload = sentRequestsPayload({
       language: "ja",
       userMessages: c.user,
-      openRequests: (c.open ?? []).map((text, i) => ({ id: `r${i + 1}`, text, closed_by_user: false })),
+      requests: [
+        ...(c.open ?? []).map((text, i) => ({ id: `r${i + 1}`, text, state: "open" as const, closed_by_user: false })),
+        ...(c.done ?? []).map((text, i) => ({ id: `r${(c.open?.length ?? 0) + i + 1}`, text, state: "done" as const, closed_by_user: false })),
+      ],
     });
     return {
       bodies: (p) => [bodyFor(p, SENT_REQUESTS_TASK, payload)],
