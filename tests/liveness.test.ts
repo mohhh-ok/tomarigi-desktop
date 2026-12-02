@@ -186,7 +186,7 @@ const { NativeDirectoryHandle } = await import("../src/lib/native-fs.ts");
 const { scanSessions, jumpPidOf } = await import("../src/lib/sessions.ts");
 const { focusTargetOf, focusSession } = await import("../src/lib/terminal-focus.ts");
 const { cursorProjectSlug } = await import("../src/lib/cursor-transcript.ts");
-const { startedCardCache, cardReadSince, pruneCaches } = await import("../src/lib/session-store.ts");
+const { startedCardCache, cardReadSince, pruneCaches, typedCache, tailCache } = await import("../src/lib/session-store.ts");
 const { cardKey } = await import("../src/lib/proposals.ts");
 type Roots = Parameters<typeof scanSessions>[0];
 
@@ -985,5 +985,69 @@ describe("agents matched by process and cwd", () => {
 
     await stop(proc);
     expect((await scanTwice(roots)).views).toEqual([]);
+  });
+});
+
+describe("a build without the Requests tab reads nothing for it", () => {
+  // bun test runs as a released build does: REQUESTS_ENABLED is false (lib/requests-enabled.ts). The scene has all that
+  // the tab reads: a typed prompt, a message sent to a linked session, and another agent's user event
+  test("no typed message is kept, and no view carries typed messages or the first messages sent", async () => {
+    const config = path.join(base, "requests-off");
+    const proj = path.join(config, "projects", "-tmp-requests-off");
+    fs.mkdirSync(proj, { recursive: true });
+    const hubId = "77777777-0000-4000-8000-000000000001";
+    const workerId = "77777777-0000-4000-8000-000000000002";
+    const at = (msAgo: number, o: object) => line({ timestamp: iso(msAgo), cwd: "/tmp/requests-off", ...o });
+    fs.writeFileSync(
+      path.join(proj, `${hubId}.jsonl`),
+      at(3 * MIN, { type: "user", sessionId: hubId, turnOrigin: "human", origin: { kind: "human" }, message: { role: "user", content: "build the page" } }) +
+        at(2 * MIN, {
+          type: "assistant",
+          sessionId: hubId,
+          message: { content: [{ type: "tool_use", id: "s1", name: "SendMessage", input: { to: "worker", message: "build it" } }] },
+        }) +
+        at(2 * MIN - 1000, { type: "user", sessionId: hubId, message: { content: [{ type: "tool_result", tool_use_id: "s1", content: "sent" }] } }) +
+        at(MIN, { type: "assistant", sessionId: hubId, message: { content: [{ type: "text", text: "Sent." }] } }),
+    );
+    fs.writeFileSync(
+      path.join(proj, `${workerId}.jsonl`),
+      at(2 * MIN, { type: "user", sessionId: workerId, turnOrigin: "peer", isMeta: true, message: { role: "user", content: "build it" } }) +
+        at(MIN, { type: "assistant", sessionId: workerId, message: { content: [{ type: "text", text: "Built." }] } }),
+    );
+    liveOverride.set(config, {
+      sessions: [
+        { pid: 1, sessionId: hubId, status: "idle", name: "hub", startedAt: Date.now() - 60 * MIN },
+        { pid: 2, sessionId: workerId, status: "idle", name: "worker", startedAt: Date.now() - 10 * MIN },
+      ],
+      reliable: true,
+    });
+    const qwenProjects = path.join(base, "requests-off-qwen", "projects");
+    const chats = path.join(qwenProjects, "-work-q", "chats");
+    fs.mkdirSync(chats, { recursive: true });
+    const qid = "0d6f3c1e-2222-4000-8000-000000000001";
+    fs.writeFileSync(
+      path.join(chats, `${qid}.jsonl`),
+      line({ uuid: "u1", parentUuid: null, sessionId: qid, timestamp: iso(MIN), type: "user", cwd: "/work/q", version: "0.15.0", message: { role: "user", parts: [{ text: "fix the login" }] } }) +
+        line({ uuid: "u2", parentUuid: "u1", sessionId: qid, timestamp: iso(MIN - 1000), type: "assistant", cwd: "/work/q", version: "0.15.0", message: { role: "model", parts: [{ text: "Fixed." }] } }),
+    );
+    const proc = startProcess();
+    fs.writeFileSync(
+      path.join(chats, `${qid}.runtime.json`),
+      JSON.stringify({ schema_version: 1, pid: proc.pid, session_id: qid, work_dir: "/work/q", hostname: "h", started_at: 1, qwen_version: "0.15.0" }),
+    );
+    const roots = [rootOf("requests-off", "claude", path.join(config, "projects")), rootOf("requests-off-qwen", "qwen", qwenProjects)];
+
+    const { views } = await scanSessions(roots);
+    const hub = views.find((v) => v.id.endsWith(`${hubId}.jsonl`));
+    // What makes the check mean something: the hub is linked to the worker, and the other agent's session is shown
+    expect(hub?.peers?.map((p) => p.sessionId)).toContain(workerId);
+    expect(views.some((v) => v.id.endsWith(`${qid}.jsonl`))).toBe(true);
+    for (const v of views) {
+      expect(v.typedMessages).toBeUndefined();
+      expect(v.linkFirstMessages).toBeUndefined();
+    }
+    expect([...typedCache.keys()]).toEqual([]);
+    for (const [id, { tail }] of tailCache) expect(tail.typed, id).toBeUndefined();
+    await stop(proc);
   });
 });

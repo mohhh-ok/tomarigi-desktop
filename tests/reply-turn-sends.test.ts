@@ -10,9 +10,10 @@ import { buildConciergePayload, dropReason } from "../src/lib/concierge.ts";
 import type { FoundEntry } from "../src/lib/session-types.ts";
 import { pruneCaches, turnSendsCache } from "../src/lib/session-store.ts";
 import { readTail, TAIL_BYTES, type TailInfo } from "../src/lib/transcript.ts";
-import { rememberTurnSends, turnSendsOfScan, turnSentToAt, TURN_SENDS_KEPT, type TurnSends } from "../src/lib/turn-sends.ts";
+import { firstMessagesTo, rememberTurnSends, turnSendsOfScan, turnSentToAt, TURN_SENDS_KEPT, type TurnSends } from "../src/lib/turn-sends.ts";
+import type { LiveSession } from "../src/lib/session-types.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
-import { askSentToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
+import { askSentToParent, peerLookup, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { fileOf } from "./helpers/native-file.ts";
 import { DESKTOP_CHILD, DESKTOP_USER, takenOverChildView, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
@@ -192,5 +193,31 @@ describe("the ledger of what each turn sent", () => {
     expect(turnSendsCache.has("root/gone.jsonl")).toBe(false);
     expect(turnSendsCache.has("root/here.jsonl")).toBe(true);
     turnSendsCache.clear();
+  });
+});
+
+describe("the first message sent to each linked session (the Requests tab's request)", () => {
+  // Read by the rule every other send is read with (peerLookup): a desktop app id first, then a name
+  const live = [
+    { pid: 1, sessionId: "w1", name: "worker", startedAt: 0 },
+    { pid: 2, sessionId: "w2", name: "other", hostSessionId: "local_w2", startedAt: 0 },
+    { pid: 3, sessionId: "w3", name: "local_w2", startedAt: 0 },
+  ] as LiveSession[];
+  const sessionOf = (trace: string) => peerLookup(live)(trace)?.sessionId;
+  const ledger: TurnSends[] = [
+    { startAt: 0, sentTo: new Set(), messages: [{ to: "local_w2", text: "second task", at: 20 }, { to: "worker", text: "later", at: 30 }] },
+    { startAt: -Infinity, sentTo: new Set(), messages: [{ to: "worker", text: "first task", at: 10 }] },
+  ];
+
+  test("each peer's earliest, its desktop app id winning over a name that equals it", () => {
+    expect(firstMessagesTo([{ sessionId: "w1" }, { sessionId: "w2" }, { sessionId: "w3" }], ledger, sessionOf)).toEqual({
+      w1: { text: "first task", at: 10 },
+      w2: { text: "second task", at: 20 },
+    });
+  });
+
+  test("a send to a session not linked, or to no live session, gives nothing", () => {
+    expect(firstMessagesTo([{ sessionId: "w3" }], ledger, sessionOf)).toBeUndefined();
+    expect(firstMessagesTo([{ sessionId: "w1" }], [{ startAt: 0, sentTo: new Set(), messages: [{ to: "gone", text: "x", at: 1 }] }], sessionOf)).toBeUndefined();
   });
 });

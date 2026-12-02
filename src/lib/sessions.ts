@@ -247,12 +247,12 @@ function buildViews(
     const turnFrom = REQUESTS_ENABLED && !reply ? turnStartOf(id) : undefined;
     const turnText = REQUESTS_ENABLED && !reply ? turnTextOf(id) : undefined;
     // Claude Code's are fed by its tail reads (readTailCached); the other agents' come from their user events
-    if (agent !== "claude") feedTyped(id, typedFromEvents(tail.events));
+    if (REQUESTS_ENABLED && agent !== "claude") feedTyped(id, typedFromEvents(tail.events));
     // Only Claude Code's sessions have a first prompt read (firstPromptCache)
     const firstPrompt = firstPromptCache.get(id);
     const briefAt = REQUESTS_ENABLED ? childBriefAt(firstPrompt) : undefined;
     const typedMessages = REQUESTS_ENABLED ? withoutChildBrief(typedCache.get(id) ?? [], firstPrompt) : [];
-    const linkFirstMessages = firstMessagesTo(peers, turnSendsCache.get(id));
+    const linkFirstMessages = REQUESTS_ENABLED ? firstMessagesTo(peers, turnSendsCache.get(id), linkWorld.sessionOf) : undefined;
     const backgroundTasks = updateBackgroundTasks(id, tail);
     const wakes = updateWakes(id, tail);
     // Only Claude Code's own sessions: a Codex session's wakes aren't read, and an SDK session is run by its caller

@@ -109,19 +109,23 @@ export function turnMessagesAt(ledger: readonly TurnSends[] | undefined, at: num
 }
 
 /**
- * Per linked session id: the first message the ledger read being sent to it (by its name or its desktop app id), for
- * the Requests tab's request (docs/design/requests.md "When it is asked"). undefined when none was read
+ * Per linked session id: the first message the ledger read being sent to it, for the Requests tab's request
+ * (docs/design/requests.md "When it is asked"). sessionOf names the session a send's `to` means, by the rule every other
+ * send is read with (LinkWorld.sessionOf, peerLookup). undefined when none was read
  */
 export function firstMessagesTo(
-  peers: readonly { sessionId: string; name: string; hostSessionId?: string }[],
+  peers: readonly { sessionId: string }[],
   ledger: readonly TurnSends[] | undefined,
+  sessionOf: (trace: string) => string | undefined,
 ): Record<string, { text: string; at: number }> | undefined {
   if (!ledger || peers.length === 0) return undefined;
+  const linked = new Set(peers.map((p) => p.sessionId));
   const sent = ledger.flatMap((t) => t.messages).sort((a, b) => a.at - b.at);
   const out: Record<string, { text: string; at: number }> = {};
-  for (const peer of peers) {
-    const first = sent.find((m) => m.to === peer.name || m.to === peer.sessionId || m.to === peer.hostSessionId);
-    if (first) out[peer.sessionId] = { text: first.text, at: first.at };
+  for (const m of sent) {
+    const sessionId = sessionOf(m.to);
+    if (sessionId === undefined || !linked.has(sessionId) || out[sessionId]) continue;
+    out[sessionId] = { text: m.text, at: m.at };
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }

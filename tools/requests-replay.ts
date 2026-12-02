@@ -185,7 +185,7 @@ for (const r of kept.rows.filter((r) => r.viewId === viewId)) {
 }
 
 const file = fileAt(transcript);
-const tail = await readTail(file);
+const tail = await readTail(file, { typed: true });
 const typed = mergeTyped(await readTypedInRange(file, Math.max(0, file.size - TYPED_BACK_READ_BYTES), file.size), tail.typed ?? []);
 feedTurnMessages(viewId, tail.events);
 const turnFrom = turnStartOf(viewId);

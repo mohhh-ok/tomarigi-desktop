@@ -194,6 +194,14 @@ export interface TranscriptReadOptions {
   ownSessionId?: string;
 }
 
+/** How readTail reads */
+export interface TailReadOptions extends TranscriptReadOptions {
+  includeSidechain?: boolean;
+  /** Collect the messages the user typed (TailInfo.typed). Only the Requests tab reads them, and a released build
+      reads nothing for it (docs/design/requests.md "Local dev only"), so the caller passes REQUESTS_ENABLED */
+  typed?: boolean;
+}
+
 /**
  * Reads only the end of the file and classifies "the last thing that happened".
  * includeSidechain: set to true when reading a subagent transcript (every line isSidechain: true).
@@ -204,15 +212,14 @@ export interface TranscriptReadOptions {
  */
 export async function readTail(
   file: NativeFile,
-  opts?: TranscriptReadOptions & { includeSidechain?: boolean },
+  opts?: TailReadOptions,
 ): Promise<TailInfo> {
-  const includeSidechain = opts?.includeSidechain ?? false;
   const cap = Math.min(MAX_TAIL_BYTES, file.size);
   let windowBytes = TAIL_BYTES;
-  let result = await readWindow(file, windowBytes, includeSidechain, opts?.ownSessionId);
+  let result = await readWindow(file, windowBytes, opts);
   while (result.lastEventAt === undefined && windowBytes < cap) {
     windowBytes = Math.min(windowBytes * 2, cap);
-    result = await readWindow(file, windowBytes, includeSidechain, opts?.ownSessionId);
+    result = await readWindow(file, windowBytes, opts);
   }
   return result;
 }
@@ -302,9 +309,11 @@ function eventOf(at: number | null, next: Classified): TailEvent | undefined {
 async function readWindow(
   file: NativeFile,
   windowBytes: number,
-  includeSidechain: boolean,
-  ownSessionId: string | undefined,
+  opts: TailReadOptions | undefined,
 ): Promise<TailInfo> {
+  const includeSidechain = opts?.includeSidechain ?? false;
+  const ownSessionId = opts?.ownSessionId;
+  const readTyped = opts?.typed === true && !includeSidechain;
   const truncated = file.size > windowBytes;
   const text = await file.slice(Math.max(0, file.size - windowBytes)).text();
   const lines = text.split("\n");
@@ -390,7 +399,7 @@ async function readWindow(
     // Any later line with a time (a queued message, another session's message, the next prompt) may start the next
     // turn; a line outside any turn doesn't count, as for lastEventAt
     if (at !== null && !isOutsideTurnLine(entry) && !(entry.isSidechain && !includeSidechain)) turnEnded = isTurnEndLine(entry);
-    const typedMessage = at !== null && !includeSidechain ? typedMessageOf(entry, at) : undefined;
+    const typedMessage = at !== null && readTyped ? typedMessageOf(entry, at) : undefined;
     if (typedMessage) typed.push(typedMessage);
     // A line outside any turn gives no state or event (its chick signal and peer name were taken above)
     const next = classifyTurnLine(entry, includeSidechain, startSessionCalls);

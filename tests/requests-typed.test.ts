@@ -62,8 +62,10 @@ describe("Claude Code", () => {
       { type: "assistant", sessionId: "own", timestamp: iso(2), message: { role: "assistant", content: [{ type: "text", text: "Done." }] } },
       { ...user("from a peer", { isMeta: true, turnOrigin: "peer" }), sessionId: "own", timestamp: iso(3) },
     ];
-    const tail = await readTail(fileOf(lines), { ownSessionId: "own" });
+    const tail = await readTail(fileOf(lines), { ownSessionId: "own", typed: true });
     expect(tail.typed).toEqual([{ at: T0 + 1000, text: "own request" }]);
+    // A released build reads without typed (lib/session-tail.ts passes REQUESTS_ENABLED): nothing is collected
+    expect((await readTail(fileOf(lines), { ownSessionId: "own" })).typed).toBeUndefined();
   });
 });
 

@@ -34,7 +34,7 @@ export async function readTailCached(
   if (cached && cached.size === file.size && cached.lastModified === file.lastModified) {
     return cached.tail;
   }
-  const tail = await readTail(file, opts);
+  const tail = await readTail(file, { ...opts, typed: REQUESTS_ENABLED });
   // Bytes appended since the last read that are already outside the tail window may hold user messages
   // (anger mark input). Scan only that gap. Main transcripts only (chicks have no user messages)
   if (cached && !opts?.includeSidechain && file.size - cached.size > TAIL_BYTES) {

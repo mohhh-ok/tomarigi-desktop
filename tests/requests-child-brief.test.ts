@@ -31,7 +31,7 @@ const first = (over: Partial<FirstPrompt>): FirstPrompt => ({ turnOrigin: "human
 
 /** The typed messages a session's transcript gives, as the app reads them, minus a child's first prompt */
 async function typedOf(lines: object[], firstPrompt: FirstPrompt): Promise<string[]> {
-  const tail = await readTail(fileOf(lines), { ownSessionId: "own" });
+  const tail = await readTail(fileOf(lines), { ownSessionId: "own", typed: true });
   return withoutChildBrief(tail.typed ?? [], firstPrompt).map((m) => m.text);
 }
 
@@ -61,7 +61,7 @@ describe("a child's first prompt is not a typed message", () => {
 
   test("the user's later message in a child becomes a row; the first prompt doesn't", async () => {
     const child = first({ namedAtLaunch: true, sessionStartAt: iso(-100) });
-    const tail = await readTail(fileOf(lines), { ownSessionId: "own" });
+    const tail = await readTail(fileOf(lines), { ownSessionId: "own", typed: true });
     const k = addTypedRows(EMPTY_KEPT, "root/app-x/child.jsonl", "child", withoutChildBrief(tail.typed ?? [], child));
     expect(k.rows.map((r) => r.text)).toEqual(["Also add a test"]);
   });
@@ -69,10 +69,10 @@ describe("a child's first prompt is not a typed message", () => {
   test("right after a message is sent, the child's first prompt isn't sent; the user's later one is", async () => {
     const child = first({ namedAtLaunch: true, sessionStartAt: iso(-100) });
     // The child's first turn is still running: no reply yet, the turn began at the first prompt
-    const running = await readTail(fileOf([prompt(0, "# Task: app-x", "human")]), { ownSessionId: "own" });
+    const running = await readTail(fileOf([prompt(0, "# Task: app-x", "human")]), { ownSessionId: "own", typed: true });
     expect(sentAsk(EMPTY_KEPT, "root/app-x/child.jsonl", withoutChildBrief(running.typed ?? [], child), { turnFrom: T0 })).toBeUndefined();
     // The user typed into the child while it works
-    const typing = await readTail(fileOf([...lines, prompt(240_000, "Stop and report", "human")]), { ownSessionId: "own" });
+    const typing = await readTail(fileOf([...lines, prompt(240_000, "Stop and report", "human")]), { ownSessionId: "own", typed: true });
     const ask = sentAsk(EMPTY_KEPT, "root/app-x/child.jsonl", withoutChildBrief(typing.typed ?? [], child), { turnFrom: T0 });
     expect(ask?.messages.map((m) => m.text)).toEqual(["Also add a test", "Stop and report"]);
   });
