@@ -4,6 +4,7 @@ import {
   applyAnswer,
   applySentAnswer,
   cutKept,
+  dropChildBriefRows,
   EMPTY_KEPT,
   isSentStale,
   linkCandidatesOf,
@@ -569,6 +570,31 @@ describe("right after a message is sent", () => {
       user_messages: ["m"],
       requests: [],
     });
+  });
+
+  test("a child's first prompt: the rows read from it right after sending, and after a follow-up went into them, are dropped; later ones stay", () => {
+    const brief = 1_000;
+    const msgs = [{ at: brief, text: "build the page, test it, and write the notes" }];
+    let k = addTypedRows(kept([], { a: 500 }), "a", "a", msgs);
+    k = applySentAnswer(k, {
+      viewId: "a",
+      session: "a",
+      ask: sentAsk(k, "a", msgs, { turnFrom: brief })!,
+      answer: sentAnswer({ added: [{ text: "build the page" }, { text: "write the notes" }] }),
+    });
+    const later = [{ at: brief + 5_000, text: "and the footer too" }];
+    k = addTypedRows(k, "a", "a", later);
+    const ask = sentAsk(k, "a", later, { turnFrom: brief + 5_000 })!;
+    k = applySentAnswer(k, {
+      viewId: "a",
+      session: "a",
+      ask,
+      answer: sentAnswer({
+        added: [{ text: "fix the footer" }],
+        updates: [{ id: ask.requests.find((r) => r.text === "build the page")!.id, state: "open", text: "build the page with its footer", reason: "" }],
+      }),
+    });
+    expect(dropChildBriefRows(k, "a", brief).rows.map((r) => r.text)).toEqual(["fix the footer"]);
   });
 
   test("kept: summarizedUntil and askedAt survive a reload", () => {
