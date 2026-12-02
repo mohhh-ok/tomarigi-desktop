@@ -3,11 +3,12 @@
 import { describe, expect, test } from "bun:test";
 import type { TurnOutcome } from "../src/lib/summarize.ts";
 import {
-  keepTurnVerdict,
+  isKeptTurnVerdict,
+  keepTurnAnswer,
   keptAnger,
-  MAX_KEPT_TURN_VERDICTS,
+  MAX_KEPT_TURN_ANSWERS,
   newerAnger,
-  parseKeptTurnVerdicts,
+  parseKeptTurnAnswers,
   shouldAskTurn,
   type KeptTurnVerdicts,
 } from "../src/lib/turn-verdict-store.ts";
@@ -18,34 +19,37 @@ const notAsking: TurnOutcome = { line: "許可を待っている", ask: { status
 describe("kept turn verdicts", () => {
   test("a turn keeps its first answer when it is answered again", () => {
     let list: KeptTurnVerdicts = [];
-    list = keepTurnVerdict(list, "s:1", asking);
-    list = keepTurnVerdict(list, "s:1", asking);
-    list = keepTurnVerdict(list, "s:1", notAsking);
+    list = keepTurnAnswer(list, "s:1", asking);
+    list = keepTurnAnswer(list, "s:1", asking);
+    list = keepTurnAnswer(list, "s:1", notAsking);
     expect(list).toEqual([["s:1", asking]]);
   });
 
   test("what was saved comes back after a reload as it was", () => {
-    const list = keepTurnVerdict(keepTurnVerdict([], "a:1", asking), "b:2", notAsking);
-    expect(parseKeptTurnVerdicts(JSON.parse(JSON.stringify(list)))).toEqual(list);
+    const list = keepTurnAnswer(keepTurnAnswer([], "a:1", asking), "b:2", notAsking);
+    expect(parseKeptTurnAnswers(JSON.parse(JSON.stringify(list)), isKeptTurnVerdict)).toEqual(list);
   });
 
   test("past the limit the oldest turns go first", () => {
     let list: KeptTurnVerdicts = [];
-    for (let i = 0; i < MAX_KEPT_TURN_VERDICTS + 5; i++) list = keepTurnVerdict(list, `s:${i}`, asking);
-    expect(list.length).toBe(MAX_KEPT_TURN_VERDICTS);
+    for (let i = 0; i < MAX_KEPT_TURN_ANSWERS + 5; i++) list = keepTurnAnswer(list, `s:${i}`, asking);
+    expect(list.length).toBe(MAX_KEPT_TURN_ANSWERS);
     expect(list[0][0]).toBe("s:5");
   });
 
   test("a saved value that isn't a list of answered verdicts is dropped", () => {
-    expect(parseKeptTurnVerdicts(undefined)).toEqual([]);
-    expect(parseKeptTurnVerdicts({ "s:1": asking })).toEqual([]);
+    expect(parseKeptTurnAnswers(undefined, isKeptTurnVerdict)).toEqual([]);
+    expect(parseKeptTurnAnswers({ "s:1": asking }, isKeptTurnVerdict)).toEqual([]);
     expect(
-      parseKeptTurnVerdicts([
-        ["s:1", { ask: { status: "pending" } }],
-        ["s:2", { ask: { status: "error" } }],
-        [3, asking],
-        ["s:4", asking],
-      ]),
+      parseKeptTurnAnswers(
+        [
+          ["s:1", { ask: { status: "pending" } }],
+          ["s:2", { ask: { status: "error" } }],
+          [3, asking],
+          ["s:4", asking],
+        ],
+        isKeptTurnVerdict,
+      ),
     ).toEqual([["s:4", asking]]);
   });
 

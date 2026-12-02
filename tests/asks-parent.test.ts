@@ -25,7 +25,7 @@ import {
   type TurnSends,
 } from "../src/lib/turn-sends.ts";
 import { needsAsksParent, waitsOnDeveloper, withAsksParent } from "../src/lib/turn-verdict.ts";
-import { keepAsksParent, parseKeptAsksParent, shouldAskTurn } from "../src/lib/turn-verdict-store.ts";
+import { isKeptAsksParent, keepTurnAnswer, parseKeptTurnAnswers, shouldAskTurn } from "../src/lib/turn-verdict-store.ts";
 import { askSentToParent, messagesToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 
 function fileOf(lines: object[]): NativeFile {
@@ -281,9 +281,9 @@ describe("the third request", () => {
   });
 
   test("answers are kept once per turn, and a kept turn isn't asked again", () => {
-    const list = keepAsksParent(keepAsksParent([], "child:1", false), "child:1", true);
+    const list = keepTurnAnswer(keepTurnAnswer<boolean>([], "child:1", false), "child:1", true);
     expect(list).toEqual([["child:1", false]]);
-    expect(parseKeptAsksParent([["child:1", false], ["bad", "x"], "y"])).toEqual([["child:1", false]]);
+    expect(parseKeptTurnAnswers([["child:1", false], ["bad", "x"], "y"], isKeptAsksParent)).toEqual([["child:1", false]]);
     expect(shouldAskTurn("child:1", true, new Set(), list)).toBe(false);
     expect(shouldAskTurn("child:2", true, new Set(), list)).toBe(true);
     expect(shouldAskTurn("child:2", true, new Set(), null)).toBe(false);
