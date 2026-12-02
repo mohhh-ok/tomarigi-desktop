@@ -28,6 +28,7 @@ import { useSettingsShortcut } from "./settings-app";
 import { turnKey, useTurnJudgements } from "./use-turn-judgements";
 import { useRequests } from "./use-requests";
 import { RequestsTab } from "./requests-tab";
+import { REQUESTS_ENABLED } from "@/lib/requests-enabled";
 import { useConcierge } from "./use-concierge";
 import { ConciergeGlyph, ConciergeLine } from "./concierge";
 import {
@@ -133,8 +134,6 @@ export default function App({
     conciergeLook,
   } = settingsApi;
   const { requestJudgements, displaySessions } = useTurnJudgements(sessions, summarySetUp);
-  const requestsSetUp = summarySetUp || source.requestsProvider === true;
-  const requestsApi = useRequests(displaySessions, requestsSetUp, scannedWhole, source.requestsSeed);
   // When opened directly with ?debug=1, the debug log starts open. After that the URL is never touched;
   // it is a screen opened and closed by this state alone
   const [showDebug, setShowDebug] = useState(
@@ -556,24 +555,18 @@ export default function App({
               />
             </div>
           </section>
-          <section
-            role="tabpanel"
-            id="tabpanel-requests"
-            aria-labelledby="tab-btn-requests"
-            hidden={showDebug || tab !== "requests"}
-          >
-            <div className="stage stage-requests">
-              <RequestsTab
-                requests={requestsApi.requests}
-                hasProvider={requestsSetUp}
-                onOpenAiSettings={openAiSettings}
-                onFocus={onFocusSession}
-                canFocus={canFocus}
-                onMarkDone={requestsApi.markRowDone}
-                onRemove={requestsApi.removeRequest}
-              />
-            </div>
-          </section>
+          {REQUESTS_ENABLED && (
+            <RequestsPanel
+              hidden={showDebug || tab !== "requests"}
+              sessions={displaySessions}
+              hasProvider={summarySetUp || source.requestsProvider === true}
+              scanned={scannedWhole}
+              seed={source.requestsSeed}
+              onOpenAiSettings={openAiSettings}
+              onFocus={onFocusSession}
+              canFocus={canFocus}
+            />
+          )}
           <section
             role="tabpanel"
             id="tabpanel-perch"
@@ -647,6 +640,45 @@ export default function App({
         />
       )}
     </main>
+  );
+}
+
+/** The Requests tab's panel with its list (useRequests). Rendered only when REQUESTS_ENABLED, so a released build
+    neither reads, keeps nor asks anything for it; it stays mounted while hidden, so the list isn't lost on a tab switch */
+function RequestsPanel({
+  hidden,
+  sessions,
+  hasProvider,
+  scanned,
+  seed,
+  onOpenAiSettings,
+  onFocus,
+  canFocus,
+}: {
+  hidden: boolean;
+  sessions: SessionView[];
+  hasProvider: boolean;
+  scanned: boolean;
+  seed: PerchSource["requestsSeed"];
+  onOpenAiSettings: () => void;
+  onFocus: (id: string) => void;
+  canFocus: (id: string) => boolean;
+}) {
+  const requestsApi = useRequests(sessions, hasProvider, scanned, seed);
+  return (
+    <section role="tabpanel" id="tabpanel-requests" aria-labelledby="tab-btn-requests" hidden={hidden}>
+      <div className="stage stage-requests">
+        <RequestsTab
+          requests={requestsApi.requests}
+          hasProvider={hasProvider}
+          onOpenAiSettings={onOpenAiSettings}
+          onFocus={onFocus}
+          canFocus={canFocus}
+          onMarkDone={requestsApi.markRowDone}
+          onRemove={requestsApi.removeRequest}
+        />
+      </div>
+    </section>
   );
 }
 

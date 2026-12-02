@@ -13,6 +13,7 @@ import {
 import { tailCache, turnMessageCache, typedCache } from "./session-store";
 import { mergeTyped, type TypedMessage } from "./typed-messages";
 import { isPersonMessage } from "./session-snippet";
+import { REQUESTS_ENABLED } from "./requests-enabled";
 
 // Upper limit of the bytes appended between two polls that are scanned outside the tail window for user messages
 const MAX_GAP_BYTES = 2 * 1024 * 1024;
@@ -42,9 +43,10 @@ export async function readTailCached(
     const start = Math.max(cached.size, end - MAX_GAP_BYTES);
     const events = await readEventsInRange(file, start, file.size, opts);
     feedTurnMessages(id, events);
-    feedTyped(id, await readTypedInRange(file, start, file.size, opts));
+    if (REQUESTS_ENABLED) feedTyped(id, await readTypedInRange(file, start, file.size, opts));
   }
-  if (!opts?.includeSidechain) {
+  // Typed messages are read only for the Requests tab (docs/design/requests.md "Local dev only")
+  if (REQUESTS_ENABLED && !opts?.includeSidechain) {
     // A session first seen: its earlier typed messages, read back once (docs/design/requests.md "When it is asked")
     if (!typedCache.has(id) && file.size > 0) {
       feedTyped(id, await readTypedInRange(file, Math.max(0, file.size - TYPED_BACK_READ_BYTES), file.size, opts));

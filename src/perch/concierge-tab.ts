@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
 import type { SessionView } from "@/lib/sessions";
 import { waitsOnDeveloper } from "@/lib/turn-verdict";
+import { REQUESTS_ENABLED } from "@/lib/requests-enabled";
 
 /** How many other birds there are, and how many of them need a reply (the same "needs reply" as their status lines) */
 export function conciergeTabCounts(sessions: SessionView[]): { others: number; waiting: number } {
@@ -33,8 +34,9 @@ export function conciergeTabLabel({ others, waiting }: { others: number; waiting
 export const TABS = ["concierge", "garden", "perch", "requests", "events"] as const;
 export type Tab = (typeof TABS)[number];
 
-export function tabsShown(): readonly Tab[] {
-  return TABS;
+/** requests: the Requests tab is on (a local dev run only, docs/design/requests.md "Local dev only") */
+export function tabsShown(requests = REQUESTS_ENABLED): readonly Tab[] {
+  return requests ? TABS : TABS.filter((tab) => tab !== "requests");
 }
 
 /**
@@ -59,9 +61,10 @@ export function conciergeWantsSuggestions({ tab, available }: { tab: Tab; availa
   return tab === "concierge" && available;
 }
 
-/** A saved tab, or undefined when what was saved isn't one */
-export function tabOf(value: unknown): Tab | undefined {
-  return TABS.find((tab) => tab === value);
+/** A saved tab, or undefined when what was saved isn't one of the tabs shown (a Requests tab saved by a dev run opens
+    the default tab in a released build) */
+export function tabOf(value: unknown, requests = REQUESTS_ENABLED): Tab | undefined {
+  return tabsShown(requests).find((tab) => tab === value);
 }
 
 /** What the window needs to be (CSS px): its room around the garden plus what the concierge and its bubble need, and

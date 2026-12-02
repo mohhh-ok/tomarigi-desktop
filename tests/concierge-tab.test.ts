@@ -22,8 +22,11 @@ const bird = (id: string, patch: Partial<SessionView> = {}): SessionView => ({
 });
 
 describe("the tab row", () => {
-  test("Concierge, Garden, Perch, Requests, Recent activity, in that order, with or without a provider", () => {
-    expect(tabsShown()).toEqual(["concierge", "garden", "perch", "requests", "events"]);
+  test("a dev run: Concierge, Garden, Perch, Requests, Recent activity, in that order, with or without a provider", () => {
+    expect(tabsShown(true)).toEqual(["concierge", "garden", "perch", "requests", "events"]);
+  });
+  test("a released build: no Requests tab", () => {
+    expect(tabsShown(false)).toEqual(["concierge", "garden", "perch", "events"]);
   });
 });
 
@@ -59,6 +62,10 @@ describe("the saved tab", () => {
     expect(tabOf(true)).toBeUndefined();
     expect(tabOf("settings")).toBeUndefined();
     expect(tabOf(undefined)).toBeUndefined();
+  });
+  test("the Requests tab saved by a dev run isn't a tab in a released build, so the default tab opens", () => {
+    expect(tabOf("requests", true)).toBe("requests");
+    expect(tabOf("requests", false)).toBeUndefined();
   });
 });
 
