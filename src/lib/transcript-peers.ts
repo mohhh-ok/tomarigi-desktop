@@ -83,35 +83,14 @@ export function collectPeerNames(entry: TranscriptEntry): string[] {
   return names;
 }
 
-/** The sessions an assistant line sends a message to: input.to of SendMessage, session_id of the desktop app's
- * send_message (collectPeerNames, TailInfo.turnSends) */
-export function sentPeerNamesOf(entry: TranscriptEntry): string[] {
-  if (entry.type !== "assistant") return [];
-  const names: string[] = [];
-  for (const block of asBlocks(entry.message?.content)) {
-    if (block.type !== "tool_use") continue;
-    const input = block.input as { to?: unknown; session_id?: unknown } | undefined;
-    const name =
-      block.name === "SendMessage"
-        ? typeof input?.to === "string"
-          ? peerNameOf(input.to)
-          : undefined
-        : block.name?.endsWith("__send_message")
-          ? hostSessionIdOf(input?.session_id)
-          : undefined;
-    if (name) names.push(name);
-  }
-  return names;
-}
-
 /**
- * The messages an assistant line sends, as sentPeerNamesOf names their recipients, with their text: SendMessage's
- * message when it is text (a structured protocol message such as shutdown_request has none to judge), the desktop app's
- * send_message's message (or text). A send without text is left out
+ * The messages an assistant line sends: to is input.to of SendMessage or session_id of the desktop app's send_message
+ * (collectPeerNames, TailInfo.turnSends); text is SendMessage's message when it is text (a structured protocol message
+ * such as shutdown_request has none to judge), or the desktop app's send_message's message (or text)
  */
-export function sentMessagesOf(entry: TranscriptEntry): { to: string; text: string }[] {
+export function sendsOf(entry: TranscriptEntry): { to: string; text?: string }[] {
   if (entry.type !== "assistant") return [];
-  const sent: { to: string; text: string }[] = [];
+  const sends: { to: string; text?: string }[] = [];
   for (const block of asBlocks(entry.message?.content)) {
     if (block.type !== "tool_use") continue;
     const input = block.input as { to?: unknown; session_id?: unknown; message?: unknown; text?: unknown } | undefined;
@@ -123,10 +102,31 @@ export function sentMessagesOf(entry: TranscriptEntry): { to: string; text: stri
         : block.name?.endsWith("__send_message")
           ? hostSessionIdOf(input?.session_id)
           : undefined;
-    const text = typeof input?.message === "string" ? input.message : typeof input?.text === "string" ? input.text : "";
-    if (to && text.trim()) sent.push({ to, text });
+    if (!to) continue;
+    const text = typeof input?.message === "string" ? input.message : typeof input?.text === "string" ? input.text : undefined;
+    sends.push(text === undefined ? { to } : { to, text });
   }
-  return sent;
+  return sends;
+}
+
+/** The sessions an assistant line sends a message to, a send without text included (sendsOf) */
+export function sentPeerNamesOf(entry: TranscriptEntry): string[] {
+  return sendsOf(entry).map((s) => s.to);
+}
+
+/** The messages an assistant line sends that have text to judge (sendsOf); a send without text is left out */
+export function sentMessagesOf(entry: TranscriptEntry): { to: string; text: string }[] {
+  return textSends(sendsOf(entry));
+}
+
+function textSends(sends: readonly { to: string; text?: string }[]): { to: string; text: string }[] {
+  return sends.flatMap((s) => (s.text?.trim() ? [{ to: s.to, text: s.text }] : []));
+}
+
+/** The names and the texts of one line's sends from a single read of it (sentPeerNamesOf and sentMessagesOf) */
+export function sentOf(entry: TranscriptEntry): { names: string[]; messages: { to: string; text: string }[] } {
+  const sends = sendsOf(entry);
+  return { names: sends.map((s) => s.to), messages: textSends(sends) };
 }
 
 /**
