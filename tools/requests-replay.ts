@@ -8,9 +8,8 @@
 // with its -wal and -shm first, so the running app's file isn't opened.
 // Usage: bun tools/requests-replay.ts <IndexedDB.sqlite3 copy> <transcript.jsonl> [--root <root id>]
 import { Database } from "bun:sqlite";
-import { closeSync, openSync, readSync, statSync } from "node:fs";
 import { basename, dirname } from "node:path";
-import type { NativeFile } from "../src/lib/native-fs.ts";
+import { fileAt } from "./native-file-at.ts";
 import {
   addTypedRows,
   answeredUntil,
@@ -25,27 +24,6 @@ import { feedTurnMessages, TYPED_BACK_READ_BYTES, turnStartOf } from "../src/lib
 import { readTail, readTypedInRange } from "../src/lib/transcript.ts";
 import { mergeTyped } from "../src/lib/typed-messages.ts";
 
-function fileAt(path: string): NativeFile {
-  const size = statSync(path).size;
-  const read = (start: number, end: number) => {
-    const fd = openSync(path, "r");
-    try {
-      const buf = Buffer.alloc(Math.max(0, end - start));
-      readSync(fd, buf, 0, buf.length, start);
-      return buf.toString("utf8");
-    } finally {
-      closeSync(fd);
-    }
-  };
-  return {
-    path,
-    name: basename(path),
-    size,
-    lastModified: statSync(path).mtimeMs,
-    slice: (start = 0, end = size) => ({ text: async () => read(start, Math.min(end, size)) }),
-    text: async () => read(0, size),
-  } as unknown as NativeFile;
-}
 
 /**
  * WebKit's SerializedScriptValue, the subset IndexedDB holds for plain JSON-like values (objects, arrays, strings,

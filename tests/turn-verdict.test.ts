@@ -309,6 +309,18 @@ test("the running turn's start: its first message, or the command line that bega
   expect(turnStartOf(late)).toBe(7);
 });
 
+test("a command line after a reply starts the turn and drops the last turn's messages; one inside a turn changes nothing", () => {
+  const command = (at: number) => ({ at, kind: "user" as const, text: "<command-name>/push</command-name>" });
+  const id = "root/c/command-turns.jsonl";
+  feedTurnMessages(id, [user(1, "old"), reply(2), command(5), toolUse(6), user(7, "and push it"), command(8), reply(9)]);
+  expect(turnStartOf(id)).toBe(5);
+  expect(turnUserMessages(id, 9)).toEqual([{ at: 7, text: "and push it" }]);
+  const first = "root/c/command-first.jsonl";
+  feedTurnMessages(first, [command(3), user(4, "then this"), reply(5)]);
+  expect(turnStartOf(first)).toBe(3);
+  expect(turnUserMessages(first, 5)).toEqual([{ at: 4, text: "then this" }]);
+});
+
 test("two messages of one turn are both sent, also one sent while the agent works", () => {
   const id = "root/c/two.jsonl";
   const events: TailEvent[] = [

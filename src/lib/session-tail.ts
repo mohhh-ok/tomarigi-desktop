@@ -103,18 +103,14 @@ export function feedTurnMessages(id: string, events: TailEvent[]): void {
       if (e.text) state.texts = [...(state.texts ?? []), { at: e.at, text: e.text }].slice(-MAX_KEPT_TURN_TEXTS);
     } else if (e.kind === "tool_use") {
       state.afterText = false;
-    } else if (isPersonMessage(e)) {
-      const message = { at: e.at, text: e.text };
+    } else if (e.kind === "user" && !e.machine) {
+      // A person's message or a command line they started; only the former is kept as a message
       if (state.afterText || state.startedAt === undefined) {
+        if (state.afterText) state.messages = [];
         state.startedAt = e.at;
         state.texts = [];
       }
-      state.messages = state.afterText ? [message] : [...state.messages, message].slice(-MAX_KEPT_USER_MESSAGES);
-      state.afterText = false;
-    } else if (e.kind === "user" && !e.machine && (state.afterText || state.startedAt === undefined)) {
-      if (state.afterText) state.messages = [];
-      state.startedAt = e.at;
-      state.texts = [];
+      if (isPersonMessage(e)) state.messages = [...state.messages, { at: e.at, text: e.text }].slice(-MAX_KEPT_USER_MESSAGES);
       state.afterText = false;
     }
   }

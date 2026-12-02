@@ -5,34 +5,13 @@
 // counts only, no text
 // Usage: bun tools/child-brief-measure.ts <project folder of transcripts> [--since <ISO time>]
 import { execFileSync } from "node:child_process";
-import { closeSync, openSync, readSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { basename, join } from "node:path";
-import type { NativeFile } from "../src/lib/native-fs.ts";
+import { fileAt } from "./native-file-at.ts";
 import { readTypedInRange } from "../src/lib/transcript.ts";
 import { childBriefAt, withoutChildBrief } from "../src/lib/typed-messages.ts";
 import type { FirstPrompt } from "../src/lib/watching.ts";
 
-function fileAt(path: string): NativeFile {
-  const size = statSync(path).size;
-  const read = (start: number, end: number) => {
-    const fd = openSync(path, "r");
-    try {
-      const buf = Buffer.alloc(Math.max(0, end - start));
-      readSync(fd, buf, 0, buf.length, start);
-      return buf.toString("utf8");
-    } finally {
-      closeSync(fd);
-    }
-  };
-  return {
-    path,
-    name: basename(path),
-    size,
-    lastModified: statSync(path).mtimeMs,
-    slice: (start = 0, end = size) => ({ text: async () => read(start, Math.min(end, size)) }),
-    text: async () => read(0, size),
-  } as unknown as NativeFile;
-}
 
 const [dir, ...rest] = process.argv.slice(2);
 if (!dir) {

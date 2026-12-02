@@ -7,40 +7,16 @@
 // (sessions/<pid>.json) and which proposal cards were started (the desktop app's records), so a parent waiting only on
 // those shows its tail's state. The transcript is read as it is now: for a past time, use a copy cut at that time
 // Usage: bun tools/chick-scan-measure.ts <path to the parent's .jsonl> [--at <ISO time>]
-import { closeSync, openSync, readSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import type { NativeDirectoryHandle, NativeFile } from "../src/lib/native-fs.ts";
+import { fileAt } from "./native-file-at.ts";
 import { chickListsOf, scanChicks } from "../src/lib/session-chicks.ts";
 import { readTailCached } from "../src/lib/session-tail.ts";
 import { lastWrittenAt } from "../src/lib/transcript.ts";
 import { birdStateOf } from "../src/lib/bird-state.ts";
 import { buildConciergePayload } from "../src/lib/concierge.ts";
 
-function fileAt(path: string): NativeFile {
-  const st = statSync(path);
-  const size = st.size;
-  const read = (start: number, end: number) => {
-    const fd = openSync(path, "r");
-    try {
-      const buf = Buffer.alloc(end - start);
-      readSync(fd, buf, 0, end - start, start);
-      return buf.toString("utf8");
-    } finally {
-      closeSync(fd);
-    }
-  };
-  const norm = (v: number) => Math.min(size, Math.max(0, v < 0 ? size + v : v));
-  return {
-    path,
-    name: basename(path),
-    size,
-    lastModified: st.mtimeMs,
-    slice: (start = 0, end = size) => ({
-      text: async () => (norm(end) <= norm(start) ? "" : read(norm(start), norm(end))),
-    }),
-    text: async () => readFileSync(path, "utf8"),
-  } as unknown as NativeFile;
-}
 
 function notFound(path: string) {
   return new DOMException(path, "NotFoundError");
