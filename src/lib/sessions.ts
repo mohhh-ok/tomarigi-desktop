@@ -28,6 +28,7 @@ import { lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache, t
 import { firstMessagesTo, rememberTurnSends, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
 import { feedTurnMessages, feedTyped, turnStartOf, turnUserMessages } from "./session-tail";
+import { REQUESTS_ENABLED } from "./requests-enabled";
 import { typedFromEvents } from "./typed-messages";
 import { assignSdkChicks, chickListsOf, isSdkSession } from "./session-chicks";
 import { AGENTS, type AgentKind, type ScanListing } from "./agents";
@@ -243,7 +244,7 @@ function buildViews(
     feedTurnMessages(id, tail.events);
     // The messages of the stopped turn go with its turn verdict (docs/design/turn-verdicts.md "Turn verdicts")
     const userMessages = reply ? turnUserMessages(id, reply.at) : undefined;
-    const turnFrom = reply ? undefined : turnStartOf(id);
+    const turnFrom = REQUESTS_ENABLED && !reply ? turnStartOf(id) : undefined;
     // Claude Code's are fed by its tail reads (readTailCached); the other agents' come from their user events
     if (agent !== "claude") feedTyped(id, typedFromEvents(tail.events));
     const typedMessages = typedCache.get(id);

@@ -6,6 +6,7 @@ import { NativeDirectoryHandle } from "@/lib/native-fs";
 import type { RootEntry } from "@/lib/settings-store";
 import { DEFAULT_PRESET, PRESETS, gallerySuggestionText } from "./mock-presets";
 import { requestsMockSeed } from "./mock-requests";
+import { REQUESTS_ENABLED } from "@/lib/requests-enabled";
 import { GARDEN_ARRANGE_EVENT } from "./garden-menu";
 import { needsAnswer } from "@/lib/turn-verdict";
 import type { ConciergeAdvice } from "@/lib/concierge";
@@ -146,7 +147,7 @@ export function createMockSource(): MockSource {
     // "[mock] focus <id>"
     focusLogOnly: new URLSearchParams(location.search).has("focusable"),
     // ?requests=rows|typed|empty|sent|summarized: the Requests tab's list; with ?concierge= a provider counts as set up, as for the concierge
-    requestsSeed: requestsMockSeed(new URLSearchParams(location.search).get("requests")),
+    requestsSeed: REQUESTS_ENABLED ? requestsMockSeed(new URLSearchParams(location.search).get("requests")) : undefined,
     requestsProvider: MOCK_CONCIERGE !== null,
     setData,
   };

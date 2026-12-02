@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "@/lib/i18n";
+import { REQUESTS_ENABLED } from "@/lib/requests-enabled";
 import {
   DEFAULT_LOCAL_BASE_URL,
   type AiProvider,
@@ -92,7 +93,7 @@ export function AiKeySettings({
       <p className="judge-description">
         {/* The second sentence carries its own leading space in the languages that put one between sentences */}
         {t("aiUserMessagesNote")}
-        {t("aiRequestsNote")}
+        {REQUESTS_ENABLED && t("aiRequestsNote")}
       </p>
       {/* Without a key store there is nothing to save keys into, so a note replaces the key rows. Local has no key and
           stays */}
