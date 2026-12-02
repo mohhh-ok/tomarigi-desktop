@@ -85,6 +85,14 @@ export function addTypedRows(kept: RequestsKept, viewId: string, session: string
   return added.length === 0 ? kept : cutKept({ ...kept, rows: [...kept.rows, ...added] });
 }
 
+/**
+ * The time of the i-th of n requests read from messages starting at `from`. The list shows newest first, so the first
+ * one asked gets the latest time and the rows read in the order the user asked them
+ */
+function addedAt(from: number, i: number, n: number): number {
+  return from + (n - 1 - i);
+}
+
 /** The session's newest open requests up to a time, with short ids (r1…) and how they map back to rows */
 function openRequestsOf(
   kept: RequestsKept,
@@ -156,7 +164,7 @@ export function applySentAnswer(
     session,
     text: a.text,
     ai: "open",
-    at: first + i,
+    at: addedAt(first, i, answer.added.length),
     askedAt: newest,
     links: [],
   }));
@@ -286,7 +294,7 @@ export function applyAnswer(
     text: a.text,
     ai: a.state,
     ...(a.reason && { reason: a.reason }),
-    at: from + i,
+    at: addedAt(from, i, answer.added.length),
     workedAt: replyAt,
     links: [],
   }));
@@ -324,7 +332,8 @@ export function applyAnswer(
     const rowId = ask.requestIds.get(ref);
     return rowId ? all.find((r) => r.id === rowId) : undefined;
   };
-  const newest = [...added, ...touched].sort((a, b) => b.at - a.at)[0];
+  // The last one asked: added ones come after the ones touched, and in the order asked (not by at, see addedAt)
+  const newest = added.at(-1) ?? [...touched].sort((a, b) => b.at - a.at)[0];
   const linksTo = new Map<string, RequestLink[]>();
   for (const [short, link] of ask.linkIds) {
     const named = answer.links.find((l) => l.link === short);

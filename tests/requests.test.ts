@@ -147,6 +147,9 @@ describe("applyAnswer", () => {
     ]);
     expect(after.seenUntil.a).toBe(20);
     expect(after.answered).toEqual(["a:20"]);
+    // Shown newest first, the first one asked in a message gets the later time
+    const at = (text: string) => after.rows.find((r) => r.text === text)!.at;
+    expect(at("fix the footer")).toBeGreaterThan(at("fix the header"));
   });
   test("an update changes the text and state and marks it worked on; a user-marked one isn't changed", () => {
     let k = base();
@@ -401,6 +404,12 @@ describe("right after a message is sent", () => {
       ["Check on a phone", "open"],
     ]);
     expect(after.summarizedUntil.a).toBe(10);
+    // Shown newest first, the rows of one message read in the order asked
+    expect(orderRequests(after.rows.map((r) => requestState(r, new Map(), new Set(), after.seenUntil))).map((s) => s.row.text)).toEqual([
+      "Sticky header",
+      "Footer links",
+      "Check on a phone",
+    ]);
     const views = new Map([["a", working()]]);
     expect(after.rows.map((r) => requestState(r, views, new Set(), after.seenUntil).status)).toEqual(["going", "going", "going"]);
   });
@@ -460,14 +469,15 @@ describe("right after a message is sent", () => {
     });
     const ask = turnAsk(k, "a", 30, typedNow, [typedNow[1]], [])!;
     expect(ask.messages).toEqual([]);
-    expect(ask.openRequests.map((r) => r.text)).toEqual(["Sticky header", "Footer links"]);
+    expect(ask.openRequests.map((r) => r.text).sort()).toEqual(["Footer links", "Sticky header"]);
+    const sticky = ask.openRequests.find((r) => r.text === "Sticky header")!.id;
     const after = applyAnswer(k, {
       viewId: "a",
       session: "a",
       replyAt: 30,
       turnKey: "a:30",
       ask,
-      answer: answer({ updates: [{ id: "r1", state: "done", workedOn: true, reason: "pushed" }] }),
+      answer: answer({ updates: [{ id: sticky, state: "done", workedOn: true, reason: "pushed" }] }),
     });
     expect(after.rows.map((r) => [r.text, r.ai, r.workedAt])).toEqual([
       ["Sticky header", "done", 30],
