@@ -220,7 +220,7 @@ function buildViews(
     const watched = watchedWithChains(sessionIdOfViewId(id), watch.peerLinksOf, linkWorld);
     const watching = watchingCount(displayState, watched, now, writtenAt);
     const takenOver = takenOverByParent(sessionIdOfViewId(id), linkWorld);
-    const watchParentSession = takenOver ? watchParentOf(sessionIdOfViewId(id), linkWorld) : undefined;
+    const watchParentSession = watchParentOf(sessionIdOfViewId(id), linkWorld);
     const watchParent = watchParentSession && watch.viewIdBySessionId.get(watchParentSession);
     // The sends of the turn its reply (its last event) belongs to: a prompt after the reply starts a new turn that hasn't
     // replied yet (docs/design/watching.md "Sessions started by another session")
