@@ -118,6 +118,9 @@ export interface SessionView {
   // The messages a person typed in the stopped turn, oldest first (turnUserMessages in lib/session-tail.ts). Input
   // for the abuse verdict (docs/design/anger-mark.md "Anger mark for abuse toward the AI"). Untrusted input; never shown
   userMessages?: { at: number; text: string }[];
+  // While the session hasn't stopped (no reply): the time of the first message a person typed in the turn running now
+  // (turnStartOf in lib/session-tail.ts). The Requests tab summarizes that turn's messages right after they are sent
+  turnFrom?: number;
   // The newest messages the user typed in the session, over turns, oldest first (typedCache in lib/session-store.ts).
   // The Requests tab's rows and its request's input (docs/design/requests.md). Untrusted input
   typedMessages?: { at: number; text: string }[];

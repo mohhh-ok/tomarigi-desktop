@@ -31,10 +31,10 @@ export const snippetCache = new Map<string, string>();
 // be appended and pushed out of the window between two polls (a large tool result right after it), keep the ones seen
 // so the turn verdict still gets every message of its turn. afterText: the last line that counts was an assistant
 // text line, so a person's message or command line next ends the turn. lastAt / lastKeys: where reading stopped (the window is re-read on
-// every poll)
+// every poll). startedAt: the line that began the current turn (a person's message or command line), when read
 export const turnMessageCache = new Map<
   string,
-  { messages: { at: number; text: string }[]; afterText: boolean; lastAt: number; lastKeys: Set<string> }
+  { messages: { at: number; text: string }[]; afterText: boolean; lastAt: number; lastKeys: Set<string>; startedAt?: number }
 >();
 // key: parent session id. Ledger of background tasks (run_in_background) (key: task-id).
 // Start lines (TailInfo.backgroundTaskStarts) scroll out of the tail window within tens of seconds (measured:

@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 import {
   addTypedRows,
   applyAnswer,
+  applySentAnswer,
   cutKept,
   EMPTY_KEPT,
+  isSentStale,
   linkCandidatesOf,
   markDone,
   MAX_ROWS,
@@ -11,13 +13,22 @@ import {
   parseKeptRequests,
   removeRow,
   requestState,
+  sentAsk,
+  sentRetryAt,
   turnAsk,
   typedOnlyRows,
   typedRowText,
   type RequestRow,
   type RequestsKept,
 } from "@/lib/requests";
-import { parseRequestsAnswer, requestsPayload, type RequestsAnswer } from "@/lib/requests-judge";
+import {
+  parseRequestsAnswer,
+  parseSentRequestsAnswer,
+  requestsPayload,
+  sentRequestsPayload,
+  type RequestsAnswer,
+  type SentRequestsAnswer,
+} from "@/lib/requests-judge";
 import type { SessionView } from "@/lib/session-types";
 
 const view = (id: string, over: Partial<SessionView> = {}): SessionView => ({
@@ -136,6 +147,9 @@ describe("applyAnswer", () => {
     ]);
     expect(after.seenUntil.a).toBe(20);
     expect(after.answered).toEqual(["a:20"]);
+    // Shown newest first, the first one asked in a message gets the later time
+    const at = (text: string) => after.rows.find((r) => r.text === text)!.at;
+    expect(at("fix the footer")).toBeGreaterThan(at("fix the header"));
   });
   test("an update changes the text and state and marks it worked on; a user-marked one isn't changed", () => {
     let k = base();
@@ -362,5 +376,145 @@ describe("the answer", () => {
     });
     expect(p.user_messages[0]).toBe("m2");
     expect(p.user_messages).toHaveLength(10);
+  });
+});
+
+describe("right after a message is sent", () => {
+  const working = (over: Partial<SessionView> = {}) => view("a", { state: "working", ...over });
+  const sentAnswer = (over: Partial<SentRequestsAnswer> = {}): SentRequestsAnswer => ({ added: [], updates: [], ...over });
+  const typedNow = [
+    { at: 5, text: "an earlier turn's message" },
+    { at: 10, text: "make the header sticky and fix the footer's links, then check it on a phone" },
+  ];
+
+  test("a working session's new message is summarized before its turn ends, and shows going on", () => {
+    let k = kept([], { a: 6 });
+    k = addTypedRows(k, "a", "a", typedNow);
+    const ask = sentAsk(k, "a", typedNow, { turnFrom: 10 })!;
+    expect(ask.messages.map((m) => m.at)).toEqual([10]);
+    const after = applySentAnswer(k, {
+      viewId: "a",
+      session: "a",
+      ask,
+      answer: sentAnswer({ added: [{ text: "Sticky header" }, { text: "Footer links" }, { text: "Check on a phone" }] }),
+    });
+    expect(after.rows.map((r) => [r.text, r.ai])).toEqual([
+      ["Sticky header", "open"],
+      ["Footer links", "open"],
+      ["Check on a phone", "open"],
+    ]);
+    expect(after.summarizedUntil.a).toBe(10);
+    // Shown newest first, the rows of one message read in the order asked
+    expect(orderRequests(after.rows.map((r) => requestState(r, new Map(), new Set(), after.seenUntil))).map((s) => s.row.text)).toEqual([
+      "Sticky header",
+      "Footer links",
+      "Check on a phone",
+    ]);
+    const views = new Map([["a", working()]]);
+    expect(after.rows.map((r) => requestState(r, views, new Set(), after.seenUntil).status)).toEqual(["going", "going", "going"]);
+  });
+
+  test("a session seen for the first time: its running turn's messages are sent, the earlier ones left to the turn end", () => {
+    const ask = sentAsk(EMPTY_KEPT, "a", typedNow, { turnFrom: 10 })!;
+    expect(ask.messages.map((m) => m.at)).toEqual([10]);
+  });
+
+  test("nothing is sent once the session stopped, without a running turn, or after summarizedUntil", () => {
+    expect(sentAsk(EMPTY_KEPT, "a", typedNow, { reply: { at: 12 }, turnFrom: 10 })).toBeUndefined();
+    expect(sentAsk(EMPTY_KEPT, "a", typedNow, {})).toBeUndefined();
+    expect(sentAsk({ ...EMPTY_KEPT, summarizedUntil: { a: 10 } }, "a", typedNow, { turnFrom: 10 })).toBeUndefined();
+  });
+
+  test("open requests go with ids; updates change text, call off; a marked one is untouched", () => {
+    const k = kept([row({ id: "x", text: "sort by date", at: 1 }), row({ id: "m", text: "drop CSV", at: 2, marked: true })], { a: 3 });
+    const msgs = [{ at: 10, text: "sort by name instead, and the CSV one, stop it" }];
+    const withTyped = addTypedRows(k, "a", "a", msgs);
+    const ask = sentAsk(withTyped, "a", msgs, { turnFrom: 10 })!;
+    expect(ask.openRequests.map((r) => [r.id, r.text, r.closed_by_user])).toEqual([
+      ["r1", "sort by date", false],
+      ["r2", "drop CSV", true],
+    ]);
+    const after = applySentAnswer(withTyped, {
+      viewId: "a",
+      session: "a",
+      ask,
+      answer: sentAnswer({
+        updates: [
+          { id: "r1", state: "open", text: "sort by name", reason: "" },
+          { id: "r2", state: "called_off", reason: "not needed" },
+        ],
+      }),
+    });
+    expect(after.rows.map((r) => [r.id, r.text, r.ai, r.askedAt])).toEqual([
+      ["x", "sort by name", "open", 10],
+      ["m", "drop CSV", "open", undefined],
+    ]);
+  });
+
+  test("stale: an answer after the turn end already answered those messages changes nothing", () => {
+    const k = addTypedRows(kept([], { a: 6 }), "a", "a", typedNow);
+    const ask = sentAsk(k, "a", typedNow, { turnFrom: 10 })!;
+    const answered = { ...k, seenUntil: { a: 20 } };
+    expect(isSentStale(answered, "a", ask)).toBe(true);
+    expect(applySentAnswer(answered, { viewId: "a", session: "a", ask, answer: sentAnswer({ added: [{ text: "x" }] }) })).toBe(answered);
+  });
+
+  test("the turn end after it: a summarized message isn't sent again; a row asked in the turn is worked on by it", () => {
+    let k = addTypedRows(kept([], { a: 6 }), "a", "a", typedNow);
+    k = applySentAnswer(k, {
+      viewId: "a",
+      session: "a",
+      ask: sentAsk(k, "a", typedNow, { turnFrom: 10 })!,
+      answer: sentAnswer({ added: [{ text: "Sticky header" }, { text: "Footer links" }] }),
+    });
+    const ask = turnAsk(k, "a", 30, typedNow, [typedNow[1]], [])!;
+    expect(ask.messages).toEqual([]);
+    expect(ask.openRequests.map((r) => r.text).sort()).toEqual(["Footer links", "Sticky header"]);
+    const sticky = ask.openRequests.find((r) => r.text === "Sticky header")!.id;
+    const after = applyAnswer(k, {
+      viewId: "a",
+      session: "a",
+      replyAt: 30,
+      turnKey: "a:30",
+      ask,
+      answer: answer({ updates: [{ id: sticky, state: "done", workedOn: true, reason: "pushed" }] }),
+    });
+    expect(after.rows.map((r) => [r.text, r.ai, r.workedAt])).toEqual([
+      ["Sticky header", "done", 30],
+      ["Footer links", "open", 30],
+    ]);
+    const views = new Map([["a", working()]]);
+    expect(requestState(after.rows[1], views, new Set(), after.seenUntil).status).toBe("going");
+  });
+
+  test("retries: 30 s and 2 min after the 1st and 2nd failure, then none", () => {
+    expect(sentRetryAt(1, 1_000)).toBe(31_000);
+    expect(sentRetryAt(2, 1_000)).toBe(121_000);
+    expect(sentRetryAt(3, 1_000)).toBeUndefined();
+  });
+
+  test("the answer: added text only; updates open or called off", () => {
+    expect(
+      parseSentRequestsAnswer({ added: [{ text: " a " }], updates: [{ id: "r1", state: "called_off", text: "", reason: "no" }] }),
+    ).toEqual({ added: [{ text: "a" }], updates: [{ id: "r1", state: "called_off", reason: "no" }] });
+    expect(parseSentRequestsAnswer({ added: [], updates: [{ id: "r1", state: "done" }] })).toBeUndefined();
+    expect(parseSentRequestsAnswer({ added: [{ text: "" }], updates: [] })).toBeUndefined();
+    expect(sentRequestsPayload({ language: "en", userMessages: ["m"], openRequests: [] })).toEqual({
+      language: "en",
+      user_messages: ["m"],
+      open_requests: [],
+    });
+  });
+
+  test("kept: summarizedUntil and askedAt survive a reload", () => {
+    const parsed = parseKeptRequests({
+      rows: [row({ id: "x", askedAt: 7 })],
+      removed: [],
+      seenUntil: {},
+      summarizedUntil: { a: 7, b: "x" },
+      answered: [],
+    });
+    expect(parsed.summarizedUntil).toEqual({ a: 7 });
+    expect(parsed.rows[0].askedAt).toBe(7);
   });
 });

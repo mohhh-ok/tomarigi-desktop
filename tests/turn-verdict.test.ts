@@ -19,7 +19,7 @@ import type { JudgeRunner } from "../src/lib/ai-judge.ts";
 import { needsAnswer, sessionContinuing, TEXT_CONTINUING_EXPIRES_MS } from "../src/lib/turn-verdict.ts";
 import { verdictSchema, type JudgeResult, type JudgeTaskDefinition } from "../src/lib/judge.ts";
 import { localChatBody, LOCAL_NO_MATCHING_JSON } from "../src/lib/local-judge.ts";
-import { feedTurnMessages, MAX_TURN_USER_MESSAGES, turnUserMessages } from "../src/lib/session-tail.ts";
+import { feedTurnMessages, MAX_TURN_USER_MESSAGES, turnStartOf, turnUserMessages } from "../src/lib/session-tail.ts";
 import type { TailEvent } from "../src/lib/transcript.ts";
 
 const PROVIDERS = ["openai", "anthropic", "local"] as const;
@@ -295,6 +295,18 @@ test("lines that aren't a person's message right after the previous turn don't p
     reply(8, "Pushed."),
   ]);
   expect(turnUserMessages(other, 8)).toEqual([{ at: 4, text: "and update the README" }]);
+});
+
+test("the running turn's start: its first message, or the command line that began it, also when first read mid-turn", () => {
+  const id = "root/c/start.jsonl";
+  feedTurnMessages(id, [user(1, "old"), reply(2), user(10, "build it"), toolUse(11), user(12, "and test it")]);
+  expect(turnStartOf(id)).toBe(10);
+  const cmd = "root/c/start-command.jsonl";
+  feedTurnMessages(cmd, [user(1, "old"), reply(2), { at: 5, kind: "user", text: "<command-name>/push</command-name>" }, toolUse(6)]);
+  expect(turnStartOf(cmd)).toBe(5);
+  const late = "root/c/start-late.jsonl";
+  feedTurnMessages(late, [toolResult(3), user(7, "first in the window"), toolUse(8)]);
+  expect(turnStartOf(late)).toBe(7);
 });
 
 test("two messages of one turn are both sent, also one sent while the agent works", () => {

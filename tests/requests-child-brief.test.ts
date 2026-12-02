@@ -3,7 +3,17 @@
 import { describe, expect, test } from "bun:test";
 import { readTail } from "../src/lib/transcript.ts";
 import { childBriefAt, withoutChildBrief } from "../src/lib/typed-messages.ts";
-import { addTypedRows, applyAnswer, dropChildBriefRows, EMPTY_KEPT, keptTranscripts, turnAsk, type RequestRow } from "../src/lib/requests.ts";
+import {
+  addTypedRows,
+  applyAnswer,
+  applySentAnswer,
+  dropChildBriefRows,
+  EMPTY_KEPT,
+  keptTranscripts,
+  sentAsk,
+  turnAsk,
+  type RequestRow,
+} from "../src/lib/requests.ts";
 import type { FirstPrompt } from "../src/lib/watching.ts";
 import { fileOf } from "./helpers/native-file.ts";
 
@@ -55,6 +65,17 @@ describe("a child's first prompt is not a typed message", () => {
     const k = addTypedRows(EMPTY_KEPT, "root/app-x/child.jsonl", "child", withoutChildBrief(tail.typed ?? [], child));
     expect(k.rows.map((r) => r.text)).toEqual(["Also add a test"]);
   });
+
+  test("right after a message is sent, the child's first prompt isn't sent; the user's later one is", async () => {
+    const child = first({ namedAtLaunch: true, sessionStartAt: iso(-100) });
+    // The child's first turn is still running: no reply yet, the turn began at the first prompt
+    const running = await readTail(fileOf([prompt(0, "# Task: app-x", "human")]), { ownSessionId: "own" });
+    expect(sentAsk(EMPTY_KEPT, "root/app-x/child.jsonl", withoutChildBrief(running.typed ?? [], child), { turnFrom: T0 })).toBeUndefined();
+    // The user typed into the child while it works
+    const typing = await readTail(fileOf([...lines, prompt(240_000, "Stop and report", "human")]), { ownSessionId: "own" });
+    const ask = sentAsk(EMPTY_KEPT, "root/app-x/child.jsonl", withoutChildBrief(typing.typed ?? [], child), { turnFrom: T0 });
+    expect(ask?.messages.map((m) => m.text)).toEqual(["Also add a test", "Stop and report"]);
+  });
 });
 
 describe("kept rows made from a child's first prompt are dropped", () => {
@@ -100,6 +121,18 @@ describe("kept rows made from a child's first prompt are dropped", () => {
     expect(after.rows.map((r) => r.text)).toEqual(["Add a test"]);
     expect(after.answered).toEqual(k.answered);
     expect(after.seenUntil).toEqual(k.seenUntil);
+  });
+
+  test("the rows added right after it was sent (kept before this fix) go; those from the user's later message stay", () => {
+    let k = addTypedRows(EMPTY_KEPT, CHILD, "child", [brief]);
+    const ask1 = sentAsk(k, CHILD, [brief], { turnFrom: T0 })!;
+    k = applySentAnswer(k, { viewId: CHILD, session: "child", ask: ask1, answer: { added: [{ text: "Task app-x" }, { text: "Report back" }], updates: [] } });
+    k = addTypedRows(k, CHILD, "child", [later]);
+    const ask2 = sentAsk(k, CHILD, [brief, later], { turnFrom: T0 })!;
+    expect(ask2.messages).toEqual([later]);
+    k = applySentAnswer(k, { viewId: CHILD, session: "child", ask: ask2, answer: { added: [{ text: "Add a test" }], updates: [] } });
+    expect(k.rows.map((r) => r.id.slice(0, 2))).toEqual(["s:", "s:", "s:"]);
+    expect(dropChildBriefRows(k, CHILD, T0).rows.map((r) => r.text)).toEqual(["Add a test"]);
   });
 
   test("the transcripts read: each Claude Code session the rows name, once, from its watched folder", () => {

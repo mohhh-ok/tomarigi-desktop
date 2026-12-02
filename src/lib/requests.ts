@@ -3,7 +3,7 @@
 // functions over the kept list and the current views; doesn't depend on UI components or Tauri
 import { z } from "zod";
 import { conciergeStatusOf, type ConciergeStatus } from "./concierge-status";
-import type { RequestsAnswer, SentLink, SentRequest } from "./requests-judge";
+import type { RequestsAnswer, SentLink, SentRequest, SentRequestsAnswer } from "./requests-judge";
 import { OPEN_REQUESTS_SENT } from "./requests-judge";
 import type { SessionView } from "./session-types";
 import type { TypedMessage } from "./typed-messages";
@@ -28,6 +28,8 @@ export interface RequestRow {
   at: number;
   /** The reply time of the turn that last worked on it */
   workedAt?: number;
+  /** The time of the message that last asked for it right after it was sent (summarized before its turn's answer) */
+  askedAt?: number;
   /** The user marked it done */
   marked?: true;
   links: RequestLink[];
@@ -39,11 +41,13 @@ export interface RequestsKept {
   removed: string[];
   /** Per session view id: the reply time of its last answered turn; typed messages after it are not answered yet */
   seenUntil: Record<string, number>;
+  /** Per session view id: the newest message summarized right after it was sent; the turn end doesn't send it again */
+  summarizedUntil: Record<string, number>;
   /** Turn keys answered, oldest first */
   answered: string[];
 }
 
-export const EMPTY_KEPT: RequestsKept = { rows: [], removed: [], seenUntil: {}, answered: [] };
+export const EMPTY_KEPT: RequestsKept = { rows: [], removed: [], seenUntil: {}, summarizedUntil: {}, answered: [] };
 
 /** Kept by count (docs/design/requests.md "Kept") */
 export const MAX_ROWS = 300;
@@ -81,21 +85,19 @@ export function addTypedRows(kept: RequestsKept, viewId: string, session: string
   return added.length === 0 ? kept : cutKept({ ...kept, rows: [...kept.rows, ...added] });
 }
 
-/** The time of the first message a row was made from: a typed row's own; an added one's `at` is that time plus its index
- * in the answer (applyAnswer) */
-function madeFromAt(row: RequestRow): number | undefined {
-  if (row.id.startsWith("t:")) return row.at;
-  const index = /^r:.*:(\d+)$/.exec(row.id)?.[1];
-  return index === undefined ? undefined : row.at - Number(index);
-}
+// An added row's time is the first message's plus less than the number of rows its answer added (addedAt), and answers
+// add far fewer than this many; a person's next message comes later than this after the one before
+const ADDED_AT_SPREAD_MS = 1_000;
 
 /**
  * The kept list without the session's rows made from its first prompt when another session started it (briefAt, the
- * prompt's time): its typed row, and the rows the AI added in a turn whose messages started with it
- * (docs/design/requests.md "Kept")
+ * prompt's time): its typed row, and the rows an answer added from messages that started with it, at the turn end
+ * (`r:`) or right after it was sent (`s:`) (docs/design/requests.md "Kept")
  */
 export function dropChildBriefRows(kept: RequestsKept, viewId: string, briefAt: number): RequestsKept {
-  const rows = kept.rows.filter((r) => !(r.viewId === viewId && madeFromAt(r) === briefAt));
+  const fromBrief = (r: RequestRow) =>
+    r.id.startsWith("t:") ? r.at === briefAt : r.at >= briefAt && r.at < briefAt + ADDED_AT_SPREAD_MS;
+  const rows = kept.rows.filter((r) => !(r.viewId === viewId && fromBrief(r)));
   return rows.length === kept.rows.length ? kept : { ...kept, rows };
 }
 
@@ -114,6 +116,125 @@ export function keptTranscripts(
     out.set(viewId, `${root.path.replace(/\/+$/, "")}/${folder}/${file}`);
   }
   return [...out].map(([viewId, path]) => ({ viewId, path }));
+}
+
+/**
+ * The time of the i-th of n requests read from messages starting at `from`. The list shows newest first, so the first
+ * one asked gets the latest time and the rows read in the order the user asked them
+ */
+function addedAt(from: number, i: number, n: number): number {
+  return from + (n - 1 - i);
+}
+
+/** The session's newest open requests up to a time, with short ids (r1…) and how they map back to rows */
+function openRequestsOf(
+  kept: RequestsKept,
+  viewId: string,
+  until: number,
+): { openRequests: SentRequest[]; requestIds: Map<string, string> } {
+  const open = kept.rows
+    .filter((r) => r.viewId === viewId && (r.ai === "open" || r.ai === "unknown") && r.at <= until)
+    .sort((a, b) => a.at - b.at)
+    .slice(-OPEN_REQUESTS_SENT);
+  const requestIds = new Map<string, string>();
+  const openRequests = open.map((r, i) => {
+    const short = `r${i + 1}`;
+    requestIds.set(short, r.id);
+    return { id: short, text: r.text, closed_by_user: r.marked === true };
+  });
+  return { openRequests, requestIds };
+}
+
+/** What is sent right after messages are sent (docs/design/requests.md "Right after a message is sent") */
+export interface SentAsk {
+  messages: TypedMessage[];
+  openRequests: SentRequest[];
+  /** r1… → row id */
+  requestIds: Map<string, string>;
+}
+
+/**
+ * The running turn's messages not summarized yet: after seenUntil and summarizedUntil, at or after turnFrom (the first
+ * message a person typed in the turn running now). undefined when the session has stopped (a reply: the turn end asks)
+ * or there is nothing new. Messages before the running turn are left to the turn end, which may say unknown for them
+ */
+export function sentAsk(
+  kept: RequestsKept,
+  viewId: string,
+  typed: readonly TypedMessage[],
+  turn: { reply?: { at: number }; turnFrom?: number },
+): SentAsk | undefined {
+  if (turn.reply || turn.turnFrom === undefined) return undefined;
+  const from = Math.max(
+    turn.turnFrom - 1,
+    kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY,
+    kept.summarizedUntil[viewId] ?? Number.NEGATIVE_INFINITY,
+  );
+  const messages = typed.filter((m) => m.at > from && typedRowText(m.text)).sort((a, b) => a.at - b.at);
+  if (messages.length === 0) return undefined;
+  const { openRequests, requestIds } = openRequestsOf(kept, viewId, Number.POSITIVE_INFINITY);
+  return { messages, openRequests, requestIds };
+}
+
+/**
+ * The kept list after the answer right after messages were sent: their typed rows replaced by the added requests
+ * (open, askedAt the newest message), the updates applied (not to a row the user marked or removed) and
+ * summarizedUntil moved to the newest message. Unchanged (stale) when the turn end already answered those messages
+ */
+export function applySentAnswer(
+  kept: RequestsKept,
+  input: { viewId: string; session: string; ask: SentAsk; answer: SentRequestsAnswer },
+): RequestsKept {
+  const { viewId, session, ask, answer } = input;
+  const newest = ask.messages[ask.messages.length - 1]?.at;
+  if (newest === undefined || isSentStale(kept, viewId, ask)) return kept;
+  const typedIds = new Set(ask.messages.map((m) => typedId(viewId, m.at)));
+  const removed = new Set(kept.removed);
+  const first = ask.messages[0].at;
+  const added: RequestRow[] = answer.added.map((a, i) => ({
+    id: `s:${viewId}:${newest}:${i}`,
+    viewId,
+    session,
+    text: a.text,
+    ai: "open",
+    at: addedAt(first, i, answer.added.length),
+    askedAt: newest,
+    links: [],
+  }));
+  const byId = new Map<string, RequestRow>();
+  for (const u of answer.updates) {
+    const rowId = ask.requestIds.get(u.id);
+    const row = rowId ? kept.rows.find((r) => r.id === rowId) : undefined;
+    if (!row || row.marked || removed.has(row.id)) continue;
+    byId.set(row.id, {
+      ...row,
+      ai: u.state,
+      ...(u.text && { text: u.text }),
+      ...(u.reason ? { reason: u.reason } : {}),
+      askedAt: newest,
+    });
+  }
+  const rows = kept.rows.filter((r) => !(r.ai === "typed" && typedIds.has(r.id))).map((r) => byId.get(r.id) ?? r);
+  return cutKept({
+    ...kept,
+    rows: [...rows, ...added],
+    summarizedUntil: { ...kept.summarizedUntil, [viewId]: Math.max(newest, kept.summarizedUntil[viewId] ?? newest) },
+  });
+}
+
+/** The turn end, or an earlier answer, already covered the messages sent */
+export function isSentStale(kept: RequestsKept, viewId: string, ask: SentAsk): boolean {
+  const newest = ask.messages[ask.messages.length - 1]?.at ?? Number.NEGATIVE_INFINITY;
+  return (kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY) >= newest || (kept.summarizedUntil[viewId] ?? Number.NEGATIVE_INFINITY) >= newest;
+}
+
+/** Waits before sending the same messages again after the 1st and 2nd failure; none after that */
+export const SENT_RETRY_DELAYS_MS = [30_000, 120_000] as const;
+
+/** When the same messages may be sent again after `failures` failures, the last at failedAt; undefined: not again */
+export function sentRetryAt(failures: number, failedAt: number): number | undefined {
+  const delay = SENT_RETRY_DELAYS_MS[failures - 1];
+  return delay === undefined ? undefined : failedAt + delay;
 }
 
 /** What is sent with a turn's request, and how its short ids map back to rows and sessions */
@@ -168,20 +289,12 @@ export function turnAsk(
   links: readonly LinkCandidate[],
 ): TurnAsk | undefined {
   const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
-  const messages = typed.filter((m) => m.at > since && m.at <= replyAt).sort((a, b) => a.at - b.at);
-  const open = kept.rows
-    .filter((r) => r.viewId === viewId && (r.ai === "open" || r.ai === "unknown") && r.at <= replyAt)
-    .sort((a, b) => a.at - b.at)
-    .slice(-OPEN_REQUESTS_SENT);
-  if (messages.length === 0 && open.length === 0) return undefined;
+  const unsent = Math.max(since, kept.summarizedUntil[viewId] ?? Number.NEGATIVE_INFINITY);
+  const messages = typed.filter((m) => m.at > unsent && m.at <= replyAt).sort((a, b) => a.at - b.at);
+  const { openRequests, requestIds } = openRequestsOf(kept, viewId, replyAt);
+  if (messages.length === 0 && openRequests.length === 0) return undefined;
   const firstOfTurn = turnMessages.length > 0 ? Math.min(...turnMessages.map((m) => m.at)) : undefined;
   const backlog = messages.length > 0 && (firstOfTurn === undefined || messages[0].at < firstOfTurn);
-  const requestIds = new Map<string, string>();
-  const openRequests: SentRequest[] = open.map((r, i) => {
-    const short = `r${i + 1}`;
-    requestIds.set(short, r.id);
-    return { id: short, text: r.text, closed_by_user: r.marked === true };
-  });
   const linkIds = new Map<string, RequestLink>();
   const sentLinks: SentLink[] = links
     .filter((l) => l.since > since && l.since <= replyAt)
@@ -214,7 +327,7 @@ export function applyAnswer(
     text: a.text,
     ai: a.state,
     ...(a.reason && { reason: a.reason }),
-    at: from + i,
+    at: addedAt(from, i, answer.added.length),
     workedAt: replyAt,
     links: [],
   }));
@@ -233,6 +346,17 @@ export function applyAnswer(
     byId.set(row.id, next);
     if (u.workedOn) touched.push(next);
   }
+  // A row asked for during this turn (summarized right after it was sent) was worked on by it, as an added one is,
+  // even when the answer names only the ones it finished
+  const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
+  for (const r of rows) {
+    if (r.viewId !== viewId || r.askedAt === undefined || r.askedAt <= since || r.askedAt > replyAt) continue;
+    const cur = byId.get(r.id) ?? r;
+    if (cur.workedAt === replyAt) continue;
+    const next = { ...cur, workedAt: replyAt };
+    byId.set(r.id, next);
+    touched.push(next);
+  }
   rows = rows.map((r) => byId.get(r.id) ?? r);
   const all = [...rows, ...added];
   const target = (ref: string): RequestRow | undefined => {
@@ -241,7 +365,8 @@ export function applyAnswer(
     const rowId = ask.requestIds.get(ref);
     return rowId ? all.find((r) => r.id === rowId) : undefined;
   };
-  const newest = [...added, ...touched].sort((a, b) => b.at - a.at)[0];
+  // The last one asked: added ones come after the ones touched, and in the order asked (not by at, see addedAt)
+  const newest = added.at(-1) ?? [...touched].sort((a, b) => b.at - a.at)[0];
   const linksTo = new Map<string, RequestLink[]>();
   for (const [short, link] of ask.linkIds) {
     const named = answer.links.find((l) => l.link === short);
@@ -252,6 +377,7 @@ export function applyAnswer(
     linksTo.set(row.id, list);
   }
   return cutKept({
+    ...kept,
     rows: all.map((r) => (linksTo.has(r.id) ? { ...r, links: linksTo.get(r.id)! } : r)),
     removed: kept.removed,
     seenUntil: { ...kept.seenUntil, [viewId]: Math.max(replyAt, kept.seenUntil[viewId] ?? replyAt) },
@@ -353,7 +479,10 @@ export function requestState(
   if (row.ai === "done" || row.ai === "called_off") return shown("done", ai);
   if (row.ai === "unknown") return shown("unknown");
   const own = views.get(row.viewId);
-  const ownCounts = !!own && (row.ai === "typed" || (row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId]));
+  const since = seenUntil[row.viewId] ?? Number.NEGATIVE_INFINITY;
+  const askedNow = row.askedAt !== undefined && row.askedAt > since;
+  const ownCounts =
+    !!own && (row.ai === "typed" || askedNow || (row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId]));
   const statuses = [...(ownCounts && own ? [conciergeStatusOf(own)] : []), ...links.map((l) => l.status)];
   if (statuses.includes("reply")) return shown("reply");
   if (statuses.includes("working")) return shown("going");
@@ -419,6 +548,7 @@ const rowSchema = z.object({
   reason: z.string().optional(),
   at: z.number(),
   workedAt: z.number().optional(),
+  askedAt: z.number().optional(),
   marked: z.literal(true).optional(),
   links: z.array(linkSchema),
 });
@@ -434,14 +564,18 @@ export function parseKeptRequests(saved: unknown): RequestsKept {
       })
     : [];
   const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : []);
-  const seenUntil: Record<string, number> = {};
-  if (o.seenUntil && typeof o.seenUntil === "object") {
-    for (const [k, v] of Object.entries(o.seenUntil)) if (typeof v === "number" && Number.isFinite(v)) seenUntil[k] = v;
-  }
+  const times = (v: unknown): Record<string, number> => {
+    const out: Record<string, number> = {};
+    if (v && typeof v === "object") {
+      for (const [k, t] of Object.entries(v)) if (typeof t === "number" && Number.isFinite(t)) out[k] = t;
+    }
+    return out;
+  };
   return cutKept({
     rows,
     removed: strings(o.removed).slice(-MAX_REMOVED),
-    seenUntil,
+    seenUntil: times(o.seenUntil),
+    summarizedUntil: times(o.summarizedUntil),
     answered: strings(o.answered).slice(-MAX_ANSWERED),
   });
 }

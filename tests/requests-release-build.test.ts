@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { REQUESTS_TASK } from "../src/lib/requests-judge.ts";
+import { REQUESTS_TASK, SENT_REQUESTS_TASK } from "../src/lib/requests-judge.ts";
 
 const ROOT = join(import.meta.dir, "..");
 const outDirs: string[] = [];
@@ -26,8 +26,15 @@ function buildJs(env: Record<string, string>): string {
     .join("\n");
 }
 
-// What only the feature's code carries: the request's prompt, the tab's panel, the request's log line
-const MARKS = [REQUESTS_TASK.systemPrompt.slice(0, 60), "tabpanel-requests", "[requests]"];
+// What only the feature's code carries: the turn end's prompt, the prompt right after a message is sent (from its own
+// part: both open with the same sentence), the tab's panel, the requests' log lines
+const MARKS = [
+  REQUESTS_TASK.systemPrompt.slice(0, 60),
+  SENT_REQUESTS_TASK.systemPrompt.slice(SENT_REQUESTS_TASK.systemPrompt.indexOf("The user has just sent")).slice(0, 40),
+  "tabpanel-requests",
+  "[requests]",
+  "[requests] sent",
+];
 
 afterAll(() => {
   for (const dir of outDirs) rmSync(dir, { recursive: true, force: true });
