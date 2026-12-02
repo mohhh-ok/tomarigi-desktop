@@ -148,6 +148,13 @@ console.log(`session ${viewId}`);
 console.log(`saved:  ${summary(saved)}`);
 let kept: RequestsKept = parseKeptRequests(saved);
 console.log(`loaded: ${summary(kept)}  answeredUntil=${answeredUntil(kept, viewId)}`);
+console.log(`seenUntil=${kept.seenUntil[viewId] ?? "-"} summarizedUntil=${kept.summarizedUntil[viewId] ?? "-"}`);
+for (const r of kept.rows.filter((r) => r.viewId === viewId)) {
+  console.log(
+    `  ${r.id.replace(viewId, "<view>")} ai=${r.ai} at=${r.at} askedAt=${r.askedAt ?? "-"} workedAt=${r.workedAt ?? "-"}` +
+      ` line=${r.reason ? "yes" : "no"} links=${r.links.length}${r.marked ? " marked" : ""}`,
+  );
+}
 
 const file = fileAt(transcript);
 const tail = await readTail(file);

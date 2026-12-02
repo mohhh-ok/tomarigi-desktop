@@ -499,17 +499,29 @@ export interface ShownRequest {
   links: ShownLink[];
 }
 
+/** A typed row, or one summarized right after its message was sent in the running turn (askedAt after seenUntil) */
+function isAskedInTurn(row: RequestRow, seenUntil: Readonly<Record<string, number>>): boolean {
+  return row.ai === "typed" || (row.askedAt !== undefined && row.askedAt > (seenUntil[row.viewId] ?? Number.NEGATIVE_INFINITY));
+}
+
+/** The sessions whose running turn was started by a message the user typed: they are on what it asked */
+export function sessionsAskedInTurn(kept: RequestsKept): Set<string> {
+  return new Set(kept.rows.filter((r) => isAskedInTurn(r, kept.seenUntil)).map((r) => r.viewId));
+}
+
 /**
- * A row's state now (docs/design/requests.md "The rows and their states"): done for the AI's done or called off or the
- * user's mark, unknown for the AI's unknown, otherwise from the sessions doing it now: its own session when this row
- * was worked on in that session's latest answered turn or is a typed row, and its handed-to sessions; needs your reply
- * when any waits on the user, else going on when any works, else stuck. A session that ended makes it stuck
+ * A row's state now (docs/design/requests.md "The rows and their states", "One session's requests told apart"): done
+ * for the AI's done or called off or the user's mark, unknown for the AI's unknown, otherwise from the sessions doing it
+ * now: its own session when this row was asked in the running turn, or was worked on in the latest answered turn and
+ * no row of the session was asked in the running turn (askedInTurn), and its handed-to sessions; needs your reply when
+ * any waits on the user, else going on when any works, else stuck. A session that ended makes it stuck
  */
 export function requestState(
   row: RequestRow,
   views: ReadonlyMap<string, SessionView>,
   ended: ReadonlySet<string>,
   seenUntil: Readonly<Record<string, number>>,
+  askedInTurn: ReadonlySet<string> = new Set(),
 ): ShownRequest {
   const isEnded = ended.has(row.viewId);
   const links: ShownLink[] = row.links.map((l) => {
@@ -528,10 +540,8 @@ export function requestState(
   if (row.ai === "done" || row.ai === "called_off") return shown("done", ai);
   if (row.ai === "unknown") return shown("unknown");
   const own = views.get(row.viewId);
-  const since = seenUntil[row.viewId] ?? Number.NEGATIVE_INFINITY;
-  const askedNow = row.askedAt !== undefined && row.askedAt > since;
-  const ownCounts =
-    !!own && (row.ai === "typed" || askedNow || (row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId]));
+  const workedLastTurn = row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId];
+  const ownCounts = !!own && (isAskedInTurn(row, seenUntil) || (workedLastTurn && !askedInTurn.has(row.viewId)));
   const statuses = [...(ownCounts && own ? [conciergeStatusOf(own)] : []), ...links.map((l) => l.status)];
   if (statuses.includes("reply")) return shown("reply", ai);
   if (statuses.includes("working")) return shown("going", ai);
@@ -584,7 +594,8 @@ export function shownRequests(
   views: ReadonlyMap<string, SessionView>,
   ended: ReadonlySet<string>,
 ): ShownRequest[] {
-  return orderRequests(kept.rows.map((r) => requestState(r, views, ended, kept.seenUntil)));
+  const askedInTurn = sessionsAskedInTurn(kept);
+  return orderRequests(kept.rows.map((r) => requestState(r, views, ended, kept.seenUntil, askedInTurn)));
 }
 
 const linkSchema = z.object({ viewId: z.string(), name: z.string() });

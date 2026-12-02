@@ -16,6 +16,8 @@ import {
   requestState,
   sentAsk,
   sentRetryAt,
+  sessionsAskedInTurn,
+  shownRequests,
   turnAsk,
   typedOnlyRows,
   typedRowText,
@@ -287,6 +289,41 @@ describe("requestState", () => {
   });
   test("a typed row takes its session's state", () => {
     expect(requestState(row({ id: "t", ai: "typed" }), views(view("a", { state: "working" })), new Set(), {}).status).toBe("going");
+  });
+});
+
+describe("one session's requests told apart", () => {
+  const views = (...vs: SessionView[]) => new Map(vs.map((v) => [v.id, v]));
+  const working = views(view("a", { state: "working" }), view("b", { state: "working" }));
+  const status = (k: RequestsKept, id: string) => shownRequests(k, working, new Set()).find((s) => s.row.id === id)?.status;
+  const previous = row({ id: "prev", workedAt: 20, reason: "checked" });
+
+  test("a row worked on in the previous turn doesn't take the session's state while the running turn is on another", () => {
+    const k = kept([previous, row({ id: "now", at: 5, askedAt: 30 })], { a: 20 });
+    expect(sessionsAskedInTurn(k)).toEqual(new Set(["a"]));
+    expect(status(k, "prev")).toBe("stuck");
+    expect(status(k, "now")).toBe("going");
+  });
+  test("a typed message not summarized yet already moves the session off the previous turn's row", () => {
+    const k = kept([previous, row({ id: "t:a:30", ai: "typed", at: 30 })], { a: 20 });
+    expect(status(k, "prev")).toBe("stuck");
+    expect(status(k, "t:a:30")).toBe("going");
+  });
+  test("with no row asked in the running turn (a child's report started it), the previous turn's row still does", () => {
+    const k = kept([previous, row({ id: "older", at: 5, askedAt: 15, workedAt: 10 })], { a: 20 });
+    expect(sessionsAskedInTurn(k).size).toBe(0);
+    expect(status(k, "prev")).toBe("going");
+    expect(status(k, "older")).toBe("stuck");
+  });
+  test("another session's asked row doesn't change this session's rows", () => {
+    const k = kept([previous, row({ id: "other", viewId: "b", askedAt: 30 })], { a: 20, b: 20 });
+    expect(status(k, "prev")).toBe("going");
+  });
+  test("the previous turn's row keeps its handed-to sessions' states", () => {
+    const withLink = { ...previous, links: [{ viewId: "k1", name: "k1" }] };
+    const k = kept([withLink, row({ id: "now", askedAt: 30 })], { a: 20 });
+    const vs = views(view("a", { state: "working" }), view("k1", { state: "working" }));
+    expect(shownRequests(k, vs, new Set()).find((s) => s.row.id === "prev")?.status).toBe("going");
   });
 });
 
