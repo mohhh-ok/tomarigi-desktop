@@ -100,16 +100,21 @@ export function feedTurnMessages(id: string, events: TailEvent[]): void {
     }
     if (e.kind === "assistant_text") {
       state.afterText = true;
+      if (e.text) state.texts = [...(state.texts ?? []), { at: e.at, text: e.text }].slice(-MAX_KEPT_TURN_TEXTS);
     } else if (e.kind === "tool_use") {
       state.afterText = false;
     } else if (isPersonMessage(e)) {
       const message = { at: e.at, text: e.text };
-      if (state.afterText || state.startedAt === undefined) state.startedAt = e.at;
+      if (state.afterText || state.startedAt === undefined) {
+        state.startedAt = e.at;
+        state.texts = [];
+      }
       state.messages = state.afterText ? [message] : [...state.messages, message].slice(-MAX_KEPT_USER_MESSAGES);
       state.afterText = false;
     } else if (e.kind === "user" && !e.machine && (state.afterText || state.startedAt === undefined)) {
       if (state.afterText) state.messages = [];
       state.startedAt = e.at;
+      state.texts = [];
       state.afterText = false;
     }
   }
@@ -127,6 +132,17 @@ export function turnUserMessages(id: string, replyAt: number): { at: number; tex
 /** When the current turn began (feedTurnMessages' reading: a person's message or command line), or undefined when none was read */
 export function turnStartOf(id: string): number | undefined {
   return turnMessageCache.get(id)?.startedAt;
+}
+
+/** Most assistant text lines of the current turn kept per session (the newest; the request sends its last characters) */
+const MAX_KEPT_TURN_TEXTS = 20;
+
+/** The assistant text of the current turn so far, its lines joined, with the newest line's time; undefined when none */
+export function turnTextOf(id: string): { at: number; text: string } | undefined {
+  const state = turnMessageCache.get(id);
+  const texts = state?.startedAt === undefined ? undefined : state.texts;
+  if (!texts || texts.length === 0) return undefined;
+  return { at: texts[texts.length - 1].at, text: texts.map((t) => t.text).join("\n\n") };
 }
 
 /** Tail read of the other agents' adapters (lib/agents.ts), cached the same way */

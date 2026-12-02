@@ -3,25 +3,33 @@ import { invoke } from "@tauri-apps/api/core";
 import { uiLanguage } from "@/lib/i18n";
 import { loadActiveAiProvider } from "@/lib/api-keys";
 import { appendConciergeLog } from "@/lib/concierge";
+import type { ConciergeStatus } from "@/lib/concierge-status";
 import { kvGet, kvPut } from "@/lib/settings-store";
 import {
   addTypedRows,
   applyAnswer,
+  applyProgress,
   applySentAnswer,
   dropChildBriefRows,
   EMPTY_KEPT,
+  finishProgressAsk,
   isSentStale,
   keptTranscripts,
   linkCandidatesOf,
+  linkFinishes,
+  markProgressEvent,
   markDone,
+  movedToAnother,
   parseKeptRequests,
   removeRow,
   sentAsk,
   sentRetryAt,
+  takeProgressAsk,
   shownRequests,
   turnAsk,
   typedOnlyRows,
   withSessionNames,
+  type ProgressState,
   type RequestsKept,
   type ShownRequest,
 } from "@/lib/requests";
@@ -59,6 +67,10 @@ export function useRequests(
   const turnOutRef = useRef(new Set<string>());
   /** Per session: the newest message of the last failed request right after sending, its failures, and when to try again */
   const sentFailedRef = useRef(new Map<string, { newest: number; failures: number; retryAt?: number }>());
+  /** Per session: the request in the middle of a turn (docs/design/requests.md "One session's requests told apart" (c)) */
+  const progressRef = useRef(new Map<string, ProgressState>());
+  /** The handed-to sessions' states on the last poll, by `<session>><linked session>` */
+  const linkStatusRef = useRef(new Map<string, ConciergeStatus | "ended">());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const update = useCallback((change: (k: RequestsKept) => RequestsKept) => {
@@ -162,7 +174,12 @@ export function useRequests(
             return;
           }
           sentFailedRef.current.delete(id);
+          const before = keptRef.current;
           update((k) => applySentAnswer(k, { viewId: id, session: project, ask, answer: result.verdict }));
+          if (before && keptRef.current && movedToAnother(before, keptRef.current, id)) {
+            markProgressEvent(progressRef.current, id);
+            void invoke("log", { line: `[requests] progress event=moved ${project}` }).catch(() => {});
+          }
         } finally {
           sentOutRef.current.delete(id);
         }
@@ -213,6 +230,40 @@ export function useRequests(
         update((k) => applyAnswer(k, { viewId: id, session: project, replyAt: reply.at, turnKey: key, ask, answer: result.verdict }));
       };
       void askTurn().finally(() => turnOutRef.current.delete(id));
+    }
+    const views = new Map(sessions.map((s) => [s.id, s]));
+    const finished = linkFinishes(keptRef.current, views, linkStatusRef.current);
+    linkStatusRef.current = finished.now;
+    for (const id of finished.sessions) {
+      markProgressEvent(progressRef.current, id);
+      void invoke("log", { line: `[requests] progress event=link ${views.get(id)?.project ?? ""}` }).catch(() => {});
+    }
+    for (const view of sessions) {
+      const state = progressRef.current.get(view.id);
+      // The turn end reads what is left
+      if (view.reply && state?.pending) progressRef.current.set(view.id, { ...state, pending: false });
+      if (view.parentTakesOver) continue;
+      const busy = sentOutRef.current.has(view.id) || turnOutRef.current.has(view.id);
+      const ask = takeProgressAsk(progressRef.current, keptRef.current, view, busy);
+      if (!ask) continue;
+      const { id, project } = view;
+      void (async () => {
+        try {
+          const provider = await loadActiveAiProvider();
+          if (!provider) return;
+          const result = await readRequests(
+            provider,
+            requestsPayload({ language: uiLanguage(), backlog: false, userMessages: [], assistantText: ask.text, requests: ask.requests, links: [] }),
+          );
+          const closed = result.ok ? result.verdict.updates.filter((u) => u.state !== "open").length : 0;
+          const head = result.ok ? `ok closed=${closed}` : `error=${result.kind}`;
+          void invoke("log", { line: `[requests] progress ${head} listed=${ask.requests.length} ${project}` }).catch(() => {});
+          appendConciergeLog({ at: Date.now(), kind: "none", source: "bubble", text: `requests progress: ${head} ${project}` });
+          if (result.ok) update((k) => applyProgress(k, { viewId: id, ask, answer: result.verdict }));
+        } finally {
+          finishProgressAsk(progressRef.current, id);
+        }
+      })();
     }
   }, [sessions, summarySetUp, loaded, update]);
 

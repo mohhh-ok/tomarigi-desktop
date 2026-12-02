@@ -115,6 +115,14 @@ const REQUEST_DEFINITION =
   "Japanese, about 80 in English. When an update adds to or changes what is asked, its text is the request's whole " +
   "new line covering everything added to it (it replaces the old line). ";
 
+// The turn end left a check reported finished open because the reply said it wasn't pushed yet, and the row then
+// looked unfinished (docs/design/requests.md "One session's requests told apart")
+const DONE_DEFINITION =
+  "done (in added and updates): what the user asked for is reported finished. Steps the user didn't ask for that the " +
+  "reply says are left (pushing, committing, merging, other work it found or suggests, something it will do if told) " +
+  "don't keep a request open. Only when the user asked for that step (e.g. 'commit and push it') and the reply says it " +
+  "isn't done yet does the request stay open.\n";
+
 export const REQUESTS_TASK: JudgeTaskDefinition = {
   name: "read_requests",
   systemPrompt:
@@ -133,6 +141,7 @@ export const REQUESTS_TASK: JudgeTaskDefinition = {
     "own terms and in the language given by `language` (not the agent's wording). state: done when assistant_text " +
     "says it was finished, called_off when the user dropped it, open otherwise; unknown only when backlog is true " +
     "(the messages span earlier turns) and nothing tells whether it was finished.\n" +
+    DONE_DEFINITION +
     FOLLOWS_DEFINITION +
     "updates: one entry for each request on the list this stretch touched: a message added to, updated, answered or " +
     "dropped it, or the agent worked on it. Leave out requests nothing touched. state: done, called_off, or open. " +

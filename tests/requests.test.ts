@@ -15,6 +15,14 @@ import {
   removeRow,
   requestState,
   sentAsk,
+  applyProgress,
+  finishProgressAsk,
+  linkFinishes,
+  markProgressEvent,
+  movedToAnother,
+  progressAsk,
+  takeProgressAsk,
+  type ProgressState,
   sentRetryAt,
   sessionsAskedInTurn,
   shownRequests,
@@ -318,6 +326,29 @@ describe("one session's requests told apart", () => {
   test("another session's asked row doesn't change this session's rows", () => {
     const k = kept([previous, row({ id: "other", viewId: "b", askedAt: 30 })], { a: 20, b: 20 });
     expect(status(k, "prev")).toBe("going");
+  });
+  test("one turn on two requests in turn: the first finished mid-turn is done at once, the second stays going on", () => {
+    // Both summarized right after sending in the running turn; the turn's text so far finished the first
+    let k = kept([row({ id: "first", at: 21, askedAt: 21 }), row({ id: "second", at: 25, askedAt: 25 })], { a: 20 });
+    const vs = views(view("a", { state: "working", turnText: { at: 40, text: "first is done; on the second now" } }));
+    const states = new Map<string, ProgressState>();
+    markProgressEvent(states, "a");
+    const ask = takeProgressAsk(states, k, vs.get("a")!, false)!;
+    expect(ask.requests.map((r) => r.text)).toEqual(["first", "second"]);
+    k = applyProgress(k, {
+      viewId: "a",
+      ask,
+      answer: answer({
+        updates: [
+          { id: "r1", state: "done", workedOn: true, reply: "first is done" },
+          { id: "r2", state: "open", workedOn: true, reply: "on it" },
+        ],
+      }),
+    });
+    const shown = shownRequests(k, vs, new Set());
+    expect(shown.find((s) => s.row.id === "first")).toMatchObject({ status: "done", reason: { kind: "ai", text: "first is done" } });
+    expect(shown.find((s) => s.row.id === "second")?.status).toBe("going");
+    expect(k.seenUntil).toEqual({ a: 20 });
   });
   test("the previous turn's row keeps its handed-to sessions' states", () => {
     const withLink = { ...previous, links: [{ viewId: "k1", name: "k1" }] };
@@ -940,4 +971,116 @@ describe("the latest reply on a request", () => {
     const k = kept([row({ id: "a1", text: "build the tab", reason: "the tab is in" }), row({ id: "a2", text: "fix the log", at: 2 })], { a: 0 });
     expect(sentAsk(k, "a", [{ at: 10, text: "also summarize" }], { turnFrom: 10 })!.requests.map((r) => r.reply)).toEqual(["the tab is in", ""]);
   });
+});
+
+describe("asked in the middle of a turn", () => {
+  const open = kept([row({ id: "x", at: 21, askedAt: 21 })], { a: 20 });
+  const working = (at: number) => ({ id: "a", turnText: { at, text: `text up to ${at}` } });
+
+  test("not asked while the turn's text hasn't grown since the last request", () => {
+    expect(progressAsk(open, "a", working(30), undefined)?.text).toBe("text up to 30");
+    expect(progressAsk(open, "a", working(30), 30)).toBeUndefined();
+    expect(progressAsk(open, "a", working(31), 30)?.textAt).toBe(31);
+  });
+  test("not asked after the turn ended, without the turn's text, or with no open request", () => {
+    expect(progressAsk(open, "a", { ...working(30), reply: { at: 30 } }, undefined)).toBeUndefined();
+    expect(progressAsk(open, "a", { id: "a" }, undefined)).toBeUndefined();
+    expect(progressAsk(kept([row({ id: "x", ai: "done" })], { a: 20 }), "a", working(30), undefined)).toBeUndefined();
+    // The turn end already answered past this text
+    expect(progressAsk(kept(open.rows, { a: 30 }), "a", working(30), undefined)).toBeUndefined();
+  });
+  test("one at a time per session, only after an event, and none while its other requests are out", () => {
+    const states = new Map<string, ProgressState>();
+    expect(takeProgressAsk(states, open, working(30), false)).toBeUndefined();
+    markProgressEvent(states, "a");
+    expect(takeProgressAsk(states, open, working(30), true)).toBeUndefined();
+    expect(takeProgressAsk(states, open, working(30), false)).toBeDefined();
+    markProgressEvent(states, "a");
+    expect(takeProgressAsk(states, open, working(31), false)).toBeUndefined();
+    finishProgressAsk(states, "a");
+    // The event waits for the text to grow past the one already sent
+    expect(takeProgressAsk(states, open, working(30), false)).toBeUndefined();
+    expect(takeProgressAsk(states, open, working(31), false)?.textAt).toBe(31);
+    finishProgressAsk(states, "a");
+    expect(takeProgressAsk(states, open, working(32), false)).toBeUndefined();
+  });
+  test("only done and called off with their lines are applied; no added row, text, links, workedAt or seenUntil", () => {
+    const k = kept(
+      [row({ id: "x", at: 21, askedAt: 21, reason: "old" }), row({ id: "y", at: 22, askedAt: 22 }), row({ id: "z", at: 23, askedAt: 23 })],
+      { a: 20 },
+    );
+    const ask = progressAsk(k, "a", working(30), undefined)!;
+    const after = applyProgress(k, {
+      viewId: "a",
+      ask,
+      answer: answer({
+        added: [{ text: "new", state: "open", reply: "" }],
+        updates: [
+          { id: "r1", state: "done", workedOn: true, text: "rewritten", reply: "x is pushed" },
+          { id: "r2", state: "called_off", workedOn: false, reply: "" },
+          { id: "r3", state: "open", workedOn: true, text: "z changed", reply: "on z" },
+        ],
+        links: [{ link: "s1", request: "r3" }],
+      }),
+    });
+    expect(after.rows).toEqual([
+      { ...k.rows[0], ai: "done", reason: "x is pushed" },
+      { ...k.rows[1], ai: "called_off" },
+      k.rows[2],
+    ]);
+    expect(after.seenUntil).toEqual({ a: 20 });
+    expect(after.answered).toEqual([]);
+  });
+  test("a marked, removed or already closed row isn't changed, and a late answer after the turn end is dropped", () => {
+    const k = { ...kept([row({ id: "x", at: 21, askedAt: 21, marked: true }), row({ id: "y", at: 22, askedAt: 22 })], { a: 20 }), removed: ["y"] };
+    const ask = progressAsk(kept([row({ id: "x", at: 21 }), row({ id: "y", at: 22 })], { a: 20 }), "a", working(30), undefined)!;
+    const done = answer({ updates: [{ id: "r1", state: "done", workedOn: true, reply: "" }, { id: "r2", state: "done", workedOn: true, reply: "" }] });
+    expect(applyProgress(k, { viewId: "a", ask, answer: done })).toBe(k);
+    const answered = kept([row({ id: "x", at: 21 })], { a: 30 });
+    expect(applyProgress(answered, { viewId: "a", ask, answer: done })).toBe(answered);
+  });
+  test("the session moved to another request: a summarized row in the turn already, and the answer gave it another", () => {
+    const before = kept([row({ id: "first", at: 21, askedAt: 21 }), row({ id: "t:a:30", ai: "typed", at: 30 })], { a: 20 });
+    const added = kept([row({ id: "first", at: 21, askedAt: 21 }), row({ id: "s:a:30:0", at: 30, askedAt: 30 })], { a: 20 });
+    expect(movedToAnother(before, added, "a")).toBe(true);
+    const same = kept([row({ id: "first", at: 21, askedAt: 30 })], { a: 20 });
+    expect(movedToAnother(before, same, "a")).toBe(false);
+    // The turn's first message: nothing to move from (the previous turn's rows had their turn end)
+    const firstOnly = kept([row({ id: "prev", workedAt: 20 }), row({ id: "t:a:30", ai: "typed", at: 30 })], { a: 20 });
+    expect(movedToAnother(firstOnly, added, "a")).toBe(false);
+  });
+  test("a handed-to session of an open request that finished its turn or ended is an event for its working session", () => {
+    const k = kept([
+      row({ id: "x", links: [{ viewId: "k1", name: "k1" }, { viewId: "k2", name: "k2" }] }),
+      row({ id: "d", ai: "done", links: [{ viewId: "k3", name: "k3" }] }),
+    ]);
+    const vs = (k1: SessionView["state"], k2?: SessionView["state"], own: Partial<SessionView> = { state: "working" }) =>
+      new Map(
+        [view("a", own), view("k1", { state: k1 }), ...(k2 ? [view("k2", { state: k2 })] : []), view("k3", { state: "done" })].map((v) => [v.id, v]),
+      );
+    const first = linkFinishes(k, vs("working", "working"), new Map());
+    expect(first.sessions.size).toBe(0);
+    expect(linkFinishes(k, vs("working", "working"), first.now).sessions.size).toBe(0);
+    expect(linkFinishes(k, vs("done", "working"), first.now).sessions).toEqual(new Set(["a"]));
+    expect(linkFinishes(k, vs("working"), first.now).sessions).toEqual(new Set(["a"]));
+    // The session itself has replied: the turn end reads it
+    expect(linkFinishes(k, vs("done", "working", { state: "done", reply: { at: 9, text: "" } }), first.now).sessions.size).toBe(0);
+  });
+});
+
+test("the running turn's text: its assistant text lines since the turn began, reset by the next turn", async () => {
+  const { feedTurnMessages, turnTextOf } = await import("@/lib/session-tail");
+  const id = "root/progress/turn-text.jsonl";
+  feedTurnMessages(id, [
+    { at: 1, kind: "user", text: "previous" },
+    { at: 2, kind: "assistant_text", text: "previous reply" },
+    { at: 3, kind: "user", text: "do a then b" },
+    { at: 4, kind: "assistant_text", text: "a is done" },
+    { at: 5, kind: "tool_use", toolName: "Edit" },
+    { at: 6, kind: "assistant_text", text: "on b" },
+    { at: 7, kind: "tool_use", toolName: "Edit" },
+  ]);
+  expect(turnTextOf(id)).toEqual({ at: 6, text: "a is done\n\non b" });
+  feedTurnMessages(id, [{ at: 8, kind: "assistant_text", text: "b is done" }, { at: 9, kind: "user", text: "next" }]);
+  expect(turnTextOf(id)).toBeUndefined();
 });

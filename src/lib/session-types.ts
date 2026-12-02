@@ -121,6 +121,10 @@ export interface SessionView {
   // While the session hasn't stopped (no reply): the time of the first message a person typed in the turn running now
   // (turnStartOf in lib/session-tail.ts). The Requests tab summarizes that turn's messages right after they are sent
   turnFrom?: number;
+  // While the session hasn't stopped: the assistant text of the turn running now so far, with its newest line's time
+  // (turnTextOf in lib/session-tail.ts). The Requests tab asks with it in the middle of a turn (docs/design/requests.md
+  // "One session's requests told apart"). Untrusted input
+  turnText?: { at: number; text: string };
   // The newest messages the user typed in the session, over turns, oldest first (typedCache in lib/session-store.ts).
   // The Requests tab's rows and its request's input (docs/design/requests.md). Untrusted input
   typedMessages?: { at: number; text: string }[];

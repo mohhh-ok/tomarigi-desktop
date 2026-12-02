@@ -434,6 +434,133 @@ export function applyAnswer(
   });
 }
 
+/** What is sent in the middle of a turn (docs/design/requests.md "One session's requests told apart" (c)) */
+export interface ProgressAsk {
+  /** The newest assistant text line's time of the text sent */
+  textAt: number;
+  text: string;
+  requests: SentRequest[];
+  /** r1… → row id */
+  requestIds: Map<string, string>;
+}
+
+/** Per session: an event since the last request in the middle of a turn, one out, and the text time it last sent */
+export interface ProgressState {
+  pending: boolean;
+  out: boolean;
+  askedTextAt?: number;
+}
+
+/** The session's request in the middle of its turn: only while it works, its turn's text grew since the last one, and it
+    has an open request; undefined otherwise */
+export function progressAsk(
+  kept: RequestsKept,
+  viewId: string,
+  view: { reply?: unknown; turnText?: { at: number; text: string } },
+  askedTextAt: number | undefined,
+): ProgressAsk | undefined {
+  const turnText = view.turnText;
+  if (view.reply || !turnText) return undefined;
+  if (askedTextAt !== undefined && turnText.at <= askedTextAt) return undefined;
+  if ((kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY) >= turnText.at) return undefined;
+  const { requests, requestIds } = requestsOf(kept, viewId, Number.POSITIVE_INFINITY);
+  if (!requests.some((r) => r.state === "open")) return undefined;
+  return { textAt: turnText.at, text: turnText.text, requests, requestIds };
+}
+
+/**
+ * Takes the session's request in the middle of its turn when an event is pending, none is out and the session's other
+ * requests aren't out (busy), marking it out; the event stays pending while the text hasn't grown
+ */
+export function takeProgressAsk(
+  states: Map<string, ProgressState>,
+  kept: RequestsKept,
+  view: { id: string; reply?: unknown; turnText?: { at: number; text: string } },
+  busy: boolean,
+): ProgressAsk | undefined {
+  const state = states.get(view.id);
+  if (!state?.pending || state.out || busy) return undefined;
+  const ask = progressAsk(kept, view.id, view, state.askedTextAt);
+  if (!ask) return undefined;
+  states.set(view.id, { pending: false, out: true, askedTextAt: ask.textAt });
+  return ask;
+}
+
+/** Marks an event for the session: it is asked on a later poll when its turn's text grows */
+export function markProgressEvent(states: Map<string, ProgressState>, viewId: string): void {
+  const state = states.get(viewId);
+  states.set(viewId, { pending: true, out: state?.out ?? false, ...(state?.askedTextAt !== undefined && { askedTextAt: state.askedTextAt }) });
+}
+
+/** The session's request in the middle of its turn came back (or failed: not sent again) */
+export function finishProgressAsk(states: Map<string, ProgressState>, viewId: string): void {
+  const state = states.get(viewId);
+  if (state) states.set(viewId, { ...state, out: false });
+}
+
+/**
+ * The kept list after the answer in the middle of a turn: only open rows the answer reads as done or called off change,
+ * with its reply line; seenUntil, links, added requests and the other updates are left to the turn end. Unchanged when
+ * the turn end already answered past the text sent
+ */
+export function applyProgress(kept: RequestsKept, input: { viewId: string; ask: ProgressAsk; answer: RequestsAnswer }): RequestsKept {
+  const { viewId, ask, answer } = input;
+  if ((kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY) >= ask.textAt) return kept;
+  const removed = new Set(kept.removed);
+  const closing = new Map<string, RequestsAnswer["updates"][number]>();
+  for (const u of answer.updates) {
+    const rowId = ask.requestIds.get(u.id);
+    if (rowId && (u.state === "done" || u.state === "called_off")) closing.set(rowId, u);
+  }
+  let changed = false;
+  const rows = kept.rows.map((r) => {
+    const u = closing.get(r.id);
+    if (!u || removed.has(r.id) || isClosed(r) || r.ai === "typed") return r;
+    changed = true;
+    return { ...r, ai: u.state, ...(u.reply && { reason: u.reply }) };
+  });
+  return changed ? { ...kept, rows } : kept;
+}
+
+/**
+ * The sessions whose running turn moved to another request with the answer right after sending: before it the turn
+ * already had a summarized row, and the answer gave it a row it didn't have
+ */
+export function movedToAnother(before: RequestsKept, after: RequestsKept, viewId: string): boolean {
+  const asked = (k: RequestsKept) =>
+    new Set(k.rows.filter((r) => r.viewId === viewId && r.ai !== "typed" && isAskedInTurn(r, k.seenUntil)).map((r) => r.id));
+  const had = asked(before);
+  if (had.size === 0) return false;
+  return [...asked(after)].some((id) => !had.has(id));
+}
+
+/**
+ * The working sessions one of whose open requests has a handed-to session that finished its turn or ended since the last
+ * poll (prev: the link states then, by `<session>><linked session>`); returns them and the link states now
+ */
+export function linkFinishes(
+  kept: RequestsKept,
+  views: ReadonlyMap<string, SessionView>,
+  prev: ReadonlyMap<string, ConciergeStatus | "ended">,
+): { sessions: Set<string>; now: Map<string, ConciergeStatus | "ended"> } {
+  const now = new Map<string, ConciergeStatus | "ended">();
+  const sessions = new Set<string>();
+  for (const r of kept.rows) {
+    if (isClosed(r) || r.ai === "typed" || r.ai === "unknown") continue;
+    const own = views.get(r.viewId);
+    for (const l of r.links) {
+      const key = `${r.viewId}>${l.viewId}`;
+      const linked = views.get(l.viewId);
+      const status = linked ? conciergeStatusOf(linked) : "ended";
+      now.set(key, status);
+      const was = prev.get(key);
+      const finished = (was === "working" || was === "reply") && (status === "done" || status === "ended");
+      if (finished && own && !own.reply) sessions.add(r.viewId);
+    }
+  }
+  return { sessions, now };
+}
+
 export function markDone(kept: RequestsKept, id: string): RequestsKept {
   return { ...kept, rows: kept.rows.map((r) => (r.id === id ? { ...r, marked: true as const } : r)) };
 }

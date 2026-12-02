@@ -11,7 +11,16 @@ import { Database } from "bun:sqlite";
 import { closeSync, openSync, readSync, statSync } from "node:fs";
 import { basename, dirname } from "node:path";
 import type { NativeFile } from "../src/lib/native-fs.ts";
-import { addTypedRows, answeredUntil, applySentAnswer, parseKeptRequests, sentAsk, type RequestsKept } from "../src/lib/requests.ts";
+import {
+  addTypedRows,
+  answeredUntil,
+  applySentAnswer,
+  parseKeptRequests,
+  sentAsk,
+  shownRequests,
+  type RequestsKept,
+} from "../src/lib/requests.ts";
+import type { SessionView } from "../src/lib/session-types.ts";
 import { feedTurnMessages, TYPED_BACK_READ_BYTES, turnStartOf } from "../src/lib/session-tail.ts";
 import { readTail, readTypedInRange } from "../src/lib/transcript.ts";
 import { mergeTyped } from "../src/lib/typed-messages.ts";
@@ -129,11 +138,20 @@ function keptFromIdb(path: string): unknown {
 }
 
 const args = process.argv.slice(2);
-const rootAt = args.indexOf("--root");
-const root = rootAt >= 0 ? args[rootAt + 1] : "default:claude";
-const [idb, transcript] = rootAt >= 0 ? args.filter((_, i) => i !== rootAt && i !== rootAt + 1) : args;
+const option = (name: string): string | undefined => {
+  const at = args.indexOf(name);
+  if (at < 0) return undefined;
+  const value = args[at + 1];
+  args.splice(at, 2);
+  return value;
+};
+const root = option("--root") ?? "default:claude";
+const seenOverride = option("--seen-until");
+const [idb, transcript] = args;
 if (!idb || !transcript) {
-  console.error("usage: bun tools/requests-replay.ts <IndexedDB.sqlite3 copy> <transcript.jsonl> [--root <root id>]");
+  console.error(
+    "usage: bun tools/requests-replay.ts <IndexedDB.sqlite3 copy> <transcript.jsonl> [--root <root id>] [--seen-until <ms>]",
+  );
   process.exit(2);
 }
 const viewId = `${root}/${basename(dirname(transcript))}/${basename(transcript)}`;
@@ -154,6 +172,16 @@ for (const r of kept.rows.filter((r) => r.viewId === viewId)) {
     `  ${r.id.replace(viewId, "<view>")} ai=${r.ai} at=${r.at} askedAt=${r.askedAt ?? "-"} workedAt=${r.workedAt ?? "-"}` +
       ` line=${r.reason ? "yes" : "no"} links=${r.links.length}${r.marked ? " marked" : ""}`,
   );
+}
+// The rows' states as the tab shows them (shownRequests) while the session works and its handed-to sessions have
+// ended; --seen-until puts the session's last answered turn back, to see a moment before a later turn end
+{
+  const at = kept.seenUntil[viewId];
+  const k: RequestsKept = seenOverride ? { ...kept, seenUntil: { ...kept.seenUntil, [viewId]: Number(seenOverride) } } : kept;
+  const working: SessionView = { id: viewId, project: "session", slug: "session", state: "working", sinceMs: 0 };
+  const shown = shownRequests(k, new Map([[viewId, working]]), new Set()).filter((s) => s.row.viewId === viewId);
+  console.log(`shown while the session works (seenUntil=${k.seenUntil[viewId] ?? "-"}${seenOverride ? `, kept ${at}` : ""}):`);
+  for (const s of shown) console.log(`  ${s.row.id.replace(viewId, "<view>")} ${s.status} line=${s.reason?.kind ?? "-"}`);
 }
 
 const file = fileAt(transcript);

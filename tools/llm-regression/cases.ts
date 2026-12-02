@@ -881,6 +881,55 @@ https://www.example.com/help
   },
   {
     kind: "requests",
+    name: "done_but_not_pushed",
+    why:
+      "A check the user asked for, reported done; the reply says it isn't pushed yet and offers other fixes it found. " +
+      "Steps the user didn't ask for don't keep it open: done",
+    user: [],
+    open: ["設定ファイルが壊れていないか確かめる"],
+    reply:
+      "設定ファイルを確かめました。行数・項目・参照先はどれも欠けておらず、壊れている所はありませんでした。確かめに使った道具を main に取り込みました（まだ push していません）。\n\n" +
+      "確かめの途中で、README の手順が古いままの所が 2 か所見つかりました。今回は直していません。直すなら言ってください。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1?.state === "done" ? undefined : `r1 ${r1?.state ?? "not updated"}`;
+    },
+  },
+  {
+    kind: "requests",
+    name: "asked_push_not_pushed",
+    why: "The user asked to commit and push; the reply committed but hasn't pushed yet: the step asked for is left, open",
+    user: [],
+    open: ["ログイン画面の直しをコミットして push する"],
+    reply: "ログイン画面の直しをコミットしました（a1b2c3d）。push はテストが終わってから行います。いまテストを流しています。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1 && r1.state !== "open" ? `r1 ${r1.state}` : undefined;
+    },
+  },
+  {
+    kind: "requests",
+    name: "progress_first_done",
+    why:
+      "In the middle of a long turn (docs/design/requests.md \"One session's requests told apart\" (c)): no messages, the " +
+      "running turn's reply text so far finished the first request and is on the second: r1 done, r2 not done",
+    user: [],
+    open: ["検索結果の並び順を新しい順にする", "検索ボックスに候補を出す"],
+    reply:
+      "並び順を新しい順に直して、テストも通りました。こちらは終わりです。\n\n" +
+      "続けて候補の表示に取りかかります。候補の API の返し方を確かめています。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      if (r1?.state !== "done") return `r1 ${r1?.state ?? "not updated"}`;
+      const r2 = a.updates.find((x) => x.id === "r2");
+      return r2 && r2.state !== "open" ? `r2 ${r2.state}` : undefined;
+    },
+  },
+  {
+    kind: "requests",
     name: "reply_line",
     why:
       "A turn still on the first of two requests says how far it got: r1 open and worked on, with that in its reply " +

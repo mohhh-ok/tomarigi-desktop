@@ -27,7 +27,7 @@ import type {
 import { firstPromptCache, lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache, typedCache } from "./session-store";
 import { firstMessagesTo, rememberTurnSends, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
-import { feedTurnMessages, feedTyped, turnStartOf, turnUserMessages } from "./session-tail";
+import { feedTurnMessages, feedTyped, turnStartOf, turnTextOf, turnUserMessages } from "./session-tail";
 import { REQUESTS_ENABLED } from "./requests-enabled";
 import { childBriefAt, typedFromEvents, withoutChildBrief } from "./typed-messages";
 import { assignSdkChicks, chickListsOf, isSdkSession } from "./session-chicks";
@@ -245,6 +245,7 @@ function buildViews(
     // The messages of the stopped turn go with its turn verdict (docs/design/turn-verdicts.md "Turn verdicts")
     const userMessages = reply ? turnUserMessages(id, reply.at) : undefined;
     const turnFrom = REQUESTS_ENABLED && !reply ? turnStartOf(id) : undefined;
+    const turnText = REQUESTS_ENABLED && !reply ? turnTextOf(id) : undefined;
     // Claude Code's are fed by its tail reads (readTailCached); the other agents' come from their user events
     if (agent !== "claude") feedTyped(id, typedFromEvents(tail.events));
     // Only Claude Code's sessions have a first prompt read (firstPromptCache)
@@ -284,6 +285,7 @@ function buildViews(
       ...(wrapUpAsk && { wrapUpAsk: true as const }),
       userMessages,
       ...(turnFrom !== undefined && { turnFrom }),
+      ...(turnText && { turnText }),
       ...(typedMessages.length > 0 && { typedMessages }),
       ...(briefAt !== undefined && { childBriefAt: briefAt }),
       ...(linkFirstMessages && { linkFirstMessages }),
