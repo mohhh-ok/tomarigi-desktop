@@ -7,11 +7,15 @@ import { kvGet, kvPut } from "@/lib/settings-store";
 import {
   addTypedRows,
   applyAnswer,
+  applySentAnswer,
   EMPTY_KEPT,
+  isSentStale,
   linkCandidatesOf,
   markDone,
   parseKeptRequests,
   removeRow,
+  sentAsk,
+  sentRetryAt,
   shownRequests,
   turnAsk,
   typedOnlyRows,
@@ -19,7 +23,7 @@ import {
   type RequestsKept,
   type ShownRequest,
 } from "@/lib/requests";
-import { readRequests, requestsPayload } from "@/lib/requests-judge";
+import { readRequests, readSentRequests, requestsPayload, sentRequestsPayload } from "@/lib/requests-judge";
 import type { SessionView } from "@/lib/session-types";
 import { turnKey } from "@/lib/turn-verdict-store";
 
@@ -37,6 +41,10 @@ export function useRequests(sessions: SessionView[], summarySetUp: boolean, scan
   const [kept, setKept] = useState<RequestsKept>(seed ?? EMPTY_KEPT);
   const requestedRef = useRef(new Set<string>());
   const firstSeenRef = useRef(new Map<string, number>());
+  /** Sessions whose request right after a message was sent is out (one at a time per session) */
+  const sentOutRef = useRef(new Set<string>());
+  /** Per session: the newest message of the last failed request right after sending, its failures, and when to try again */
+  const sentFailedRef = useRef(new Map<string, { newest: number; failures: number; retryAt?: number }>());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const update = useCallback((change: (k: RequestsKept) => RequestsKept) => {
@@ -78,7 +86,49 @@ export function useRequests(sessions: SessionView[], summarySetUp: boolean, scan
     }
     if (!summarySetUp || seed) return;
     for (const view of sessions) {
+      if (view.parentTakesOver || !view.typedMessages || sentOutRef.current.has(view.id)) continue;
+      const ask = sentAsk(keptRef.current, view.id, view.typedMessages, view);
+      if (!ask) continue;
+      const newest = ask.messages[ask.messages.length - 1].at;
+      const failed = sentFailedRef.current.get(view.id);
+      if (failed && failed.newest === newest && (failed.retryAt === undefined || Date.now() < failed.retryAt)) continue;
+      sentOutRef.current.add(view.id);
+      const { id, project } = view;
+      void (async () => {
+        try {
+          const provider = await loadActiveAiProvider();
+          if (!provider) return;
+          const result = await readSentRequests(
+            provider,
+            sentRequestsPayload({ language: uiLanguage(), userMessages: ask.messages.map((m) => m.text), openRequests: ask.openRequests }),
+          );
+          const stale = result.ok && !!keptRef.current && isSentStale(keptRef.current, id, ask);
+          const head = !result.ok
+            ? `error=${result.kind}`
+            : stale
+              ? "stale"
+              : `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length}`;
+          void invoke("log", {
+            line: `[requests] sent ${head} messages=${ask.messages.length} open=${ask.openRequests.length} ${project}`,
+          }).catch(() => {});
+          appendConciergeLog({ at: Date.now(), kind: "none", source: "bubble", text: `requests sent: ${head} ${project}` });
+          if (!result.ok) {
+            // The same messages again after 30 s and 2 min, then left to the next message or the turn end
+            const failures = failed?.newest === newest ? failed.failures + 1 : 1;
+            sentFailedRef.current.set(id, { newest, failures, retryAt: sentRetryAt(failures, Date.now()) });
+            return;
+          }
+          sentFailedRef.current.delete(id);
+          update((k) => applySentAnswer(k, { viewId: id, session: project, ask, answer: result.verdict }));
+        } finally {
+          sentOutRef.current.delete(id);
+        }
+      })();
+    }
+    for (const view of sessions) {
       if (!view.reply || view.parentTakesOver || (view.state !== "done" && view.state !== "dozing")) continue;
+      // Waits for the request right after a message was sent, so the same message isn't summarized by both
+      if (sentOutRef.current.has(view.id)) continue;
       const key = turnKey(view.id, view.reply.at);
       if (requestedRef.current.has(key) || keptRef.current.answered.includes(key)) continue;
       const ask = turnAsk(
