@@ -39,59 +39,59 @@ function viewsOf(scene: Scene, states: Record<string, SessionView["state"]> = {}
   });
 }
 
-// desk-95 started four daily children; the user's own tokyoaic session, 45 seconds older than desk-95, later sent
+// app-p started four children; the user's own app-u session, 45 seconds older than app-p, later sent
 // messages to one of them
 const cluster: Scene = {
   sessions: {
-    tokyoaic: { startedAt: 741_862, first: DESKTOP_USER, name: "tokyoaic" },
-    desk: { startedAt: 786_645, first: DESKTOP_USER, name: "desk" },
-    yokai: { startedAt: 858_100, first: DESKTOP_CHILD, name: "yokai" },
-    daily: { startedAt: 858_330, first: DESKTOP_CHILD, name: "daily" },
-    clips: { startedAt: 858_500, first: DESKTOP_CHILD, name: "clips" },
-    deps: { startedAt: 858_700, first: DESKTOP_CHILD, name: "deps" },
+    "app-u": { startedAt: 741_862, first: DESKTOP_USER, name: "app-u" },
+    "app-p": { startedAt: 786_645, first: DESKTOP_USER, name: "app-p" },
+    "app-a": { startedAt: 858_100, first: DESKTOP_CHILD, name: "app-a" },
+    "app-b": { startedAt: 858_330, first: DESKTOP_CHILD, name: "app-b" },
+    "app-c": { startedAt: 858_500, first: DESKTOP_CHILD, name: "app-c" },
+    "app-d": { startedAt: 858_700, first: DESKTOP_CHILD, name: "app-d" },
   },
   links: [
-    ["desk", "yokai"],
-    ["desk", "daily"],
-    ["desk", "clips"],
-    ["desk", "deps"],
-    ["tokyoaic", "daily"],
+    ["app-p", "app-a"],
+    ["app-p", "app-b"],
+    ["app-p", "app-c"],
+    ["app-p", "app-d"],
+    ["app-u", "app-b"],
   ],
   linkTimes: [860_000, 860_100, 860_200, 860_300, 1_100_000],
 };
 
 describe("the parent the watch link names", () => {
-  test("the user's session that messaged someone else's child is no one's parent; desk is its children's", () => {
+  test("the user's session that messaged someone else's child is no one's parent; app-p is its children's", () => {
     expect(Object.keys(cluster.sessions).map((id) => [id, parentOf(cluster, id)])).toEqual([
-      ["tokyoaic", undefined],
-      ["desk", undefined],
-      ["yokai", "desk"],
-      ["daily", "desk"],
-      ["clips", "desk"],
-      ["deps", "desk"],
+      ["app-u", undefined],
+      ["app-p", undefined],
+      ["app-a", "app-p"],
+      ["app-b", "app-p"],
+      ["app-c", "app-p"],
+      ["app-d", "app-p"],
     ]);
   });
 
-  test("the concierge gets desk as the parent and tokyoaic with no link, unlike Perch's order", () => {
-    const views = viewsOf(cluster, { daily: "working" });
+  test("the concierge gets app-p as the parent and app-u with no link, unlike Perch's order", () => {
+    const views = viewsOf(cluster, { "app-b": "working" });
     const { parentOf: perchParent } = orderByWatchLinks(views);
-    expect(perchParent.get(viewId("desk"))?.id).toBe(viewId("tokyoaic"));
+    expect(perchParent.get(viewId("app-p"))?.id).toBe(viewId("app-u"));
     const payload = conciergePayloadNow(views, [], () => "claude");
     const byId = new Map(payload.sessions.map((s) => [s.id, s]));
-    expect(byId.get(viewId("tokyoaic"))).not.toHaveProperty("watch_parent");
-    expect(byId.get(viewId("tokyoaic"))).not.toHaveProperty("watch_children");
-    expect(byId.get(viewId("desk"))).not.toHaveProperty("watch_parent");
-    expect(byId.get(viewId("desk"))?.watch_children).toEqual(["yokai", "daily", "clips", "deps"].map(viewId));
-    expect(byId.get(viewId("daily"))?.watch_parent).toBe(viewId("desk"));
-    expect(byId.get(viewId("yokai"))).toMatchObject({ watch_parent: viewId("desk"), result_reached_parent: expect.any(Boolean) });
+    expect(byId.get(viewId("app-u"))).not.toHaveProperty("watch_parent");
+    expect(byId.get(viewId("app-u"))).not.toHaveProperty("watch_children");
+    expect(byId.get(viewId("app-p"))).not.toHaveProperty("watch_parent");
+    expect(byId.get(viewId("app-p"))?.watch_children).toEqual(["app-a", "app-b", "app-c", "app-d"].map(viewId));
+    expect(byId.get(viewId("app-b"))?.watch_parent).toBe(viewId("app-p"));
+    expect(byId.get(viewId("app-a"))).toMatchObject({ watch_parent: viewId("app-p"), result_reached_parent: expect.any(Boolean) });
   });
 
   test("first links unknown: the parent started last, closest to the child", () => {
-    expect(parentOf({ ...cluster, linkTimes: undefined }, "daily")).toBe("desk");
+    expect(parentOf({ ...cluster, linkTimes: undefined }, "app-b")).toBe("app-p");
   });
 
   test("the other parent linked first: it is the one", () => {
-    expect(parentOf({ ...cluster, linkTimes: [860_000, 870_000, 860_200, 860_300, 865_000] }, "daily")).toBe("tokyoaic");
+    expect(parentOf({ ...cluster, linkTimes: [860_000, 870_000, 860_200, 860_300, 865_000] }, "app-b")).toBe("app-u");
   });
 
   test("a child linked only to its siblings (its parent closed) has none", () => {
@@ -112,19 +112,19 @@ describe("the parent the watch link names", () => {
   });
 
   test("the takeover, the sends to the parent and the starter count the same one parent", () => {
-    // daily's latest turn was started by desk's message
+    // app-b's latest turn was started by app-p's message
     const scene: Scene = {
       ...cluster,
-      sessions: { ...cluster.sessions, daily: { ...cluster.sessions.daily, turn: { starter: { kind: "peer", name: "desk" }, peers: [] } } },
+      sessions: { ...cluster.sessions, "app-b": { ...cluster.sessions["app-b"], turn: { starter: { kind: "peer", name: "app-p" }, peers: [] } } },
     };
     const world = takenOverWorld(watchOf(scene));
-    expect(takenOverByParent("daily", world)).toBe(true);
-    expect(askSentToParent("daily", ["tokyoaic"], world)).toBe(false);
-    expect(askSentToParent("daily", ["desk"], world)).toBe(true);
-    expect([...startersOf("daily", world)]).toEqual(["desk"]);
-    expect(peersWatchedBy("tokyoaic", peersOf(scene, "tokyoaic"), world).map((p) => p.sessionId)).toEqual([]);
-    expect(peersWatchedBy("desk", peersOf(scene, "desk"), world).map((p) => p.sessionId)).toContain("daily");
-    expect(peersWatchedBy("daily", peersOf(scene, "daily"), world).map((p) => p.sessionId)).not.toContain("desk");
+    expect(takenOverByParent("app-b", world)).toBe(true);
+    expect(askSentToParent("app-b", ["app-u"], world)).toBe(false);
+    expect(askSentToParent("app-b", ["app-p"], world)).toBe(true);
+    expect([...startersOf("app-b", world)]).toEqual(["app-p"]);
+    expect(peersWatchedBy("app-u", peersOf(scene, "app-u"), world).map((p) => p.sessionId)).toEqual([]);
+    expect(peersWatchedBy("app-p", peersOf(scene, "app-p"), world).map((p) => p.sessionId)).toContain("app-b");
+    expect(peersWatchedBy("app-b", peersOf(scene, "app-b"), world).map((p) => p.sessionId)).not.toContain("app-p");
   });
 
   test("a child with one parent: that parent", () => {
