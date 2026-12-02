@@ -181,6 +181,8 @@ export interface LinkWorld {
   latestTurnBy: (peer: string, own: string) => TurnBy | undefined;
   /** The running session a trace (a name or a desktop app id, as a message names it) names; undefined when none does */
   sessionOf: (trace: string) => string | undefined;
+  /** The time of the first trace between two linked sessions, in either one's transcript; undefined when it isn't known */
+  firstLinkedAt: (a: string, b: string) => number | undefined;
 }
 
 /**
@@ -188,7 +190,10 @@ export interface LinkWorld {
  * not on screen (no view id) isn't known to be started by another session, so it counts as a parent
  */
 export function takenOverWorld(
-  watch: Pick<WatchLinks, "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf">,
+  watch: Pick<
+    WatchLinks,
+    "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf" | "firstLinkedAt"
+  >,
 ): LinkWorld {
   const viewIdOf = (sessionId: string) => watch.viewIdBySessionId.get(sessionId);
   const lookup = peerLookup([...watch.liveBySessionId.values()]);
@@ -200,6 +205,7 @@ export function takenOverWorld(
     },
     startedAt: (sessionId) => watch.liveBySessionId.get(sessionId)?.startedAt,
     sessionOf: (trace) => lookup(trace)?.sessionId,
+    firstLinkedAt: watch.firstLinkedAt,
     startedBySession: (sessionId) => {
       const viewId = watch.viewIdBySessionId.get(sessionId);
       return viewId !== undefined && watch.startedBySessionOf(viewId);
@@ -242,6 +248,21 @@ function parentsOf(sessionId: string, world: LinkWorld): Set<string> {
   return new Set(
     world.peers(sessionId).filter((p) => p !== sessionId && isParentOf(candidateOf(p, sessionId, world), own)),
   );
+}
+
+/**
+ * The parent the concierge's watch link names (docs/design/concierge.md "The watch link"): only for a session its parent
+ * takes over (takenOverByParent's gate), the one of its parents (parentsOf) it was linked to first. A parent with no
+ * known first link comes after; with none known, the one started last, closest to the child's own start. Undefined for
+ * a session linked only to siblings or to sessions that didn't start it
+ */
+export function watchParentOf(sessionId: string, world: LinkWorld): string | undefined {
+  if (!world.startedBySession(sessionId)) return undefined;
+  const firstAt = (p: string) => world.firstLinkedAt(sessionId, p) ?? Infinity;
+  const startedAt = (p: string) => world.startedAt(p) ?? -Infinity;
+  return [...parentsOf(sessionId, world)].sort(
+    (a, b) => firstAt(a) - firstAt(b) || startedAt(b) - startedAt(a) || (a < b ? -1 : a > b ? 1 : 0),
+  )[0];
 }
 
 function candidateOf(peer: string, sessionId: string, world: LinkWorld): ParentCandidate {

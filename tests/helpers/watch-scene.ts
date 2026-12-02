@@ -33,11 +33,12 @@ export const DESKTOP_CHILD = desktopPrompt("sdk");
 /** Started by the user in the desktop app */
 export const DESKTOP_USER = desktopPrompt("human");
 
-export type Scene = { sessions: Record<string, SceneSession>; links: [string, string][] };
+/** linkTimes: the time of the first trace of each link, by its place in links (unknown when absent) */
+export type Scene = { sessions: Record<string, SceneSession>; links: [string, string][]; linkTimes?: (number | undefined)[] };
 
 export type SceneWatchLinks = Pick<
   WatchLinks,
-  "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf"
+  "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf" | "firstLinkedAt"
 >;
 
 export const viewId = (id: string) => `root/${id}.jsonl`;
@@ -81,6 +82,10 @@ export function watchScene(now: number, { withWrites = false }: { withWrites?: b
       latestTurnOf: (v) => {
         const s = byView(v);
         return s && latestTurnOf(s);
+      },
+      firstLinkedAt: (a, b) => {
+        const i = scene.links.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a));
+        return i < 0 ? undefined : scene.linkTimes?.[i];
       },
     };
   }

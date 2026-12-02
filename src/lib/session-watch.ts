@@ -10,6 +10,7 @@ import {
   latestTurns,
   lastPeerStates,
   peerLastActiveAt,
+  peerFirstSeenCache,
   peerNameCache,
   peerScanOffset,
   scanState,
@@ -30,6 +31,9 @@ export interface WatchLinks {
   /** Whether the session (view id) is a child, for its ◎ in the Concierge tab (isChildSession in lib/watching.ts) */
   childOf: (viewId: string) => boolean;
   latestTurnOf: (viewId: string) => LatestTurn | undefined;
+  /** The time of the first trace between two linked sessions (sessionIds), in either one's transcript (watchParentOf in
+   * lib/watching.ts); undefined when it isn't known */
+  firstLinkedAt: (a: string, b: string) => number | undefined;
   /** The proposal cards the user started (cardKey in lib/proposals.ts), from the desktop app's records */
   startedCards: ReadonlySet<string>;
 }
@@ -42,6 +46,7 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
   for (const live of liveSessions) liveBySessionId.set(live.sessionId, live);
   const viewIdBySessionId = new Map<string, string>();
   const links = new Map<string, Set<string>>();
+  const firstLinkAt = new Map<string, number>();
   const link = (a: string, b: string) => {
     if (a === b) return;
     if (!links.has(a)) links.set(a, new Set());
@@ -71,7 +76,9 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
         }
         for (const [name, timestamp] of scan.names) {
           const at = Date.parse(timestamp);
-          if (Number.isFinite(at)) names.set(name, Math.max(names.get(name) ?? 0, at));
+          if (!Number.isFinite(at)) continue;
+          names.set(name, Math.max(names.get(name) ?? 0, at));
+          keepEarliest(f.id, name, at);
         }
       } catch {
         // If it can't be read, decide only from the traces within the tail window (tail.peerNames)
@@ -86,12 +93,18 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
       names = new Map();
       peerNameCache.set(f.id, names);
     }
-    for (const [name, at] of f.tail.peerNames) names.set(name, Math.max(names.get(name) ?? 0, at));
+    for (const [name, at] of f.tail.peerNames) {
+      names.set(name, Math.max(names.get(name) ?? 0, at));
+      keepEarliest(f.id, name, at);
+    }
     for (const name of names.keys()) {
       const peer = peerOf(name);
       if (!peer) continue;
       link(ownSessionId, peer.sessionId);
       link(peer.sessionId, ownSessionId);
+      const at = peerFirstSeenCache.get(f.id)?.get(name);
+      const key = pairKey(ownSessionId, peer.sessionId);
+      if (at !== undefined) firstLinkAt.set(key, Math.min(firstLinkAt.get(key) ?? Infinity, at));
     }
   }
   const peerLinksOf = (ownSessionId: string): PeerLink[] =>
@@ -120,7 +133,28 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
   const childOf = (viewId: string) => isChildSession(firstPromptCache.get(viewId));
   await readStartedCards(claudeEntries, liveBySessionId);
   const latestTurnOf = (viewId: string) => latestTurns.get(viewId);
-  return { liveBySessionId, viewIdBySessionId, peerLinksOf, startedBySessionOf, childOf, latestTurnOf, startedCards: startedCardCache };
+  const firstLinkedAt = (a: string, b: string) => firstLinkAt.get(pairKey(a, b));
+  return {
+    liveBySessionId,
+    viewIdBySessionId,
+    peerLinksOf,
+    startedBySessionOf,
+    childOf,
+    latestTurnOf,
+    firstLinkedAt,
+    startedCards: startedCardCache,
+  };
+}
+
+const pairKey = (a: string, b: string) => (a < b ? `${a} ${b}` : `${b} ${a}`);
+
+function keepEarliest(viewId: string, name: string, at: number): void {
+  let names = peerFirstSeenCache.get(viewId);
+  if (!names) {
+    names = new Map();
+    peerFirstSeenCache.set(viewId, names);
+  }
+  names.set(name, Math.min(names.get(name) ?? Infinity, at));
 }
 
 /**

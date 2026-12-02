@@ -38,7 +38,8 @@ export interface ConciergeSessionInput {
   agent?: string;
   /** The speech bubble line shown for it (bubbleText in perch/bubble.tsx) */
   line?: string;
-  /** The first-started session of its watch group, when it is linked under one (orderByWatchLinks) */
+  /** The parent that started it (SessionView.watchParent; docs/design/concierge.md "The watch link"), not Perch's
+   * first-started session of its linked group */
   parentId?: string;
 }
 

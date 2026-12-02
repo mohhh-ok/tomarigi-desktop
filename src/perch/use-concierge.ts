@@ -36,7 +36,6 @@ import {
 import { ConciergeReadout } from "@/lib/concierge-readout";
 import type { SessionEvent, SessionView } from "@/lib/sessions";
 import { bubbleText } from "./bubble";
-import { orderByWatchLinks } from "./watch-links";
 
 /** Why an advice wasn't shown, for the debug log screen (English only, like the rest of that screen) */
 const DROP_REASON_TEXT: Record<DroppedConciergeAdvice["reason"], string> = {
@@ -67,13 +66,12 @@ export function conciergePayloadNow(
   events: SessionEvent[],
   agentOf: (id: string) => string | undefined,
 ) {
-  const { parentOf } = orderByWatchLinks(sessions);
   return buildConciergePayload(
     sessions.map((view) => ({
       view,
       agent: agentOf(view.id),
       line: bubbleText(view),
-      parentId: parentOf.get(view.id)?.id,
+      parentId: view.watchParent,
     })),
     events,
     recentJumps(),

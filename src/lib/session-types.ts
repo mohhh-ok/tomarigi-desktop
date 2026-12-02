@@ -153,6 +153,9 @@ export interface SessionView {
   // Started by another session, from its own first prompt (isChildSession in lib/watching.ts): its state line's dot in the
   // Concierge tab is ◎ (docs/design/concierge.md "Concierge"). Unlike parentTakesOver, typing in it or its parent closing doesn't clear it
   child?: true;
+  // The view id of the parent that started it, as the concierge's watch link names it (watchParentOf in lib/watching.ts;
+  // docs/design/concierge.md "The watch link"). Absent when that parent isn't on screen. Perch's indent doesn't use it
+  watchParent?: string;
   // Working folder and start time. Used for the watching indent on the Perch (the parent is the one started
   // first; the label is the path relative to the parent)
   cwd?: string;

@@ -1,7 +1,7 @@
 // Scans the watched folders for sessions (birds), their chicks, and their transition events. The steps live in
 // the session-*.ts modules; the state kept across scans is in lib/session-store.ts
 import type { RootEntry } from "./settings-store";
-import { askSentToParent, peerHoldChicks, silentForParent, takenOverByParent, takenOverWorld, watchedWithChains, watchingCount } from "./watching";
+import { askSentToParent, peerHoldChicks, silentForParent, takenOverByParent, takenOverWorld, watchedWithChains, watchingCount, watchParentOf } from "./watching";
 import { basename } from "./paths";
 import { lastWrittenAt, projectLabels } from "./transcript";
 import { pendingProposalsOf } from "./transcript-desktop";
@@ -210,6 +210,8 @@ function buildViews(
     const watched = watchedWithChains(sessionIdOfViewId(id), watch.peerLinksOf, linkWorld);
     const watching = watchingCount(displayState, watched, now, writtenAt);
     const takenOver = takenOverByParent(sessionIdOfViewId(id), linkWorld);
+    const watchParentSession = takenOver ? watchParentOf(sessionIdOfViewId(id), linkWorld) : undefined;
+    const watchParent = watchParentSession && watch.viewIdBySessionId.get(watchParentSession);
     // The sends of the turn its reply (its last event) belongs to: a prompt after the reply starts a new turn that hasn't
     // replied yet (docs/design/watching.md "Sessions started by another session")
     if (tail.turnSends) rememberTurnSends(turnSendsCache, id, tail.turnSends);
@@ -263,6 +265,7 @@ function buildViews(
       ...(takenOver && { parentTakesOver: true as const }),
       ...(sentToParent && { askSentToParent: true as const }),
       ...(watch.childOf(id) && { child: true as const }),
+      ...(watchParent && { watchParent }),
       cwd: tail.cwd,
       startedAt: watch.liveBySessionId.get(sessionIdOfViewId(id))?.startedAt,
       ...(unwakeableForMs !== undefined && { unwakeableForMs }),
