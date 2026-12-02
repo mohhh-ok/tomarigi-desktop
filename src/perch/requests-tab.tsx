@@ -5,6 +5,8 @@ import { MdCheck, MdClose } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import type { ShownLink, ShownRequest } from "@/lib/requests";
 import { stateLabel } from "./bird-glyph";
+import { LiveDots } from "./bird-status";
+import { focusProps } from "./focus";
 import { Phrase } from "./phrase";
 
 /** A session's state in the birds' words */
@@ -41,19 +43,9 @@ function reasonText(r: ShownRequest): string | undefined {
   return r.reason.text;
 }
 
-/** Jumps on a click or Enter; a control inside stops the jump */
+/** Jumps on a click, Enter or Space when the session can be jumped to; a control inside stops the jump */
 function jumpProps(id: string, onFocus: (id: string) => void, can: boolean) {
-  if (!can) return {};
-  return {
-    role: "button",
-    tabIndex: 0,
-    onClick: () => onFocus(id),
-    onKeyDown: (e: React.KeyboardEvent) => {
-      if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
-      e.preventDefault();
-      onFocus(id);
-    },
-  };
+  return focusProps(id, onFocus, () => can, { keyboard: true });
 }
 
 function RowAction({ label, onPress, children }: { label: string; onPress: () => void; children: ReactNode }) {
@@ -80,13 +72,7 @@ function StateAndSession({ status, word, name, dots }: { status: string; word: s
       {word && (
         <span className="request-state" data-status={status}>
           {word}
-          {dots && (
-            <span className="live-dots" aria-hidden>
-              <i />
-              <i />
-              <i />
-            </span>
-          )}
+          {dots && <LiveDots />}
         </span>
       )}
       <span className="request-session">{name}</span>
@@ -112,12 +98,9 @@ function RequestItem({
   // An ended session is said once, by the reason line; a row without a provider that shows no state doesn't say it
   const sessionName =
     r.ended && !r.stateless && r.reason?.kind !== "ended" ? `${r.row.session} · ${t("requestSessionEndedShort")}` : r.row.session;
+  const jump = jumpProps(r.row.viewId, onFocus, can);
   return (
-    <li
-      className={`request${can ? " focusable" : ""}`}
-      data-status={rowLook(r)}
-      {...jumpProps(r.row.viewId, onFocus, can)}
-    >
+    <li {...jump} className={`request${jump.className ? ` ${jump.className}` : ""}`} data-status={rowLook(r)}>
       <div className="request-text" title={r.row.text}>
         <Phrase text={r.row.text} />
       </div>
@@ -154,11 +137,12 @@ function RequestItem({
         <ul className="request-links">
           {r.links.map((l) => {
             const linkCan = l.status !== "ended" && canFocus(l.viewId);
+            const jump = jumpProps(l.viewId, onFocus, linkCan);
             return (
               <li
                 key={l.viewId}
-                className={`request-link${linkCan ? " focusable" : ""}`}
-                {...jumpProps(l.viewId, onFocus, linkCan)}
+                {...jump}
+                className={`request-link${jump.className ? ` ${jump.className}` : ""}`}
                 // The row's own click would jump to the session it was asked in
                 onClick={(e) => {
                   e.stopPropagation();

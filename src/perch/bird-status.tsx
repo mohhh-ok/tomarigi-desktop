@@ -2,11 +2,11 @@ import type { SessionView } from "@/lib/sessions";
 import { stateLabel } from "./bird-glyph";
 import { formatSince, sinceAfterState } from "./format-time";
 
-/** Pulsing dots shown only while working. Makes "rows that are moving" recognizable at a glance.
- * Exported for the chick rows on the Perch (perch-list.tsx) */
+/** Pulsing dots shown only while working. Makes "rows that are moving" recognizable at a glance. Decoration only: the
+ * state word beside them says it. Exported for the chick rows on the Perch (perch-list.tsx) and the Requests tab */
 export function LiveDots() {
   return (
-    <span className="live-dots">
+    <span className="live-dots" aria-hidden>
       <i />
       <i />
       <i />
