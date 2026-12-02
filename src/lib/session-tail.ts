@@ -102,10 +102,12 @@ export function feedTurnMessages(id: string, events: TailEvent[]): void {
       state.afterText = false;
     } else if (isPersonMessage(e)) {
       const message = { at: e.at, text: e.text };
+      if (state.afterText || state.startedAt === undefined) state.startedAt = e.at;
       state.messages = state.afterText ? [message] : [...state.messages, message].slice(-MAX_KEPT_USER_MESSAGES);
       state.afterText = false;
-    } else if (e.kind === "user" && !e.machine && state.afterText) {
-      state.messages = [];
+    } else if (e.kind === "user" && !e.machine && (state.afterText || state.startedAt === undefined)) {
+      if (state.afterText) state.messages = [];
+      state.startedAt = e.at;
       state.afterText = false;
     }
   }
@@ -118,6 +120,11 @@ export function turnUserMessages(id: string, replyAt: number): { at: number; tex
     .filter((m) => m.at <= replyAt)
     .slice(-MAX_TURN_USER_MESSAGES);
   return messages.length > 0 ? messages : undefined;
+}
+
+/** When the current turn began (feedTurnMessages' reading: a person's message or command line), or undefined when none was read */
+export function turnStartOf(id: string): number | undefined {
+  return turnMessageCache.get(id)?.startedAt;
 }
 
 /** Tail read of the other agents' adapters (lib/agents.ts), cached the same way */

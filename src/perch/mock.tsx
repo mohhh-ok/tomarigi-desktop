@@ -145,7 +145,7 @@ export function createMockSource(): MockSource {
     // ?focusable=1: birds, rows, and the names in the concierge's bubble look clickable, and a click logs
     // "[mock] focus <id>"
     focusLogOnly: new URLSearchParams(location.search).has("focusable"),
-    // ?requests=rows|typed|empty: the Requests tab's list; with ?concierge= a provider counts as set up, as for the concierge
+    // ?requests=rows|typed|empty|sent|summarized: the Requests tab's list; with ?concierge= a provider counts as set up, as for the concierge
     requestsSeed: requestsMockSeed(new URLSearchParams(location.search).get("requests")),
     requestsProvider: MOCK_CONCIERGE !== null,
     setData,

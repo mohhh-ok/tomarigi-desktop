@@ -1,8 +1,9 @@
 // The Requests tab in the mock (docs/design/requests.md): the sessions of ?preset=requests and the kept list shown with
-// ?requests=rows (each state, sessions handed to, an ended session) or ?requests=typed (without a provider: rows as
+// ?requests=rows (each state, sessions handed to, an ended session), ?requests=sent / summarized (those rows and a
+// message just sent to a working session, before and after its summary) or ?requests=typed (without a provider: rows as
 // typed). Nothing is asked or saved
 import { uiLanguage } from "@/lib/i18n";
-import type { RequestRow, RequestsKept } from "@/lib/requests";
+import { addTypedRows, applySentAnswer, sentAsk, type RequestRow, type RequestsKept } from "@/lib/requests";
 import type { SessionView } from "@/lib/sessions";
 
 const BASE = Math.floor(Date.now() / 60_000) * 60_000;
@@ -11,6 +12,7 @@ const min = (n: number) => BASE - n * 60_000;
 
 export function requestsMockSessions(): SessionView[] {
   return [
+    sentMockSession(),
     {
       id: "mock/req/app-x",
       project: "app-x",
@@ -54,11 +56,11 @@ export function requestsMockSessions(): SessionView[] {
 
 const row = (r: Omit<RequestRow, "links"> & { links?: RequestRow["links"] }): RequestRow => ({ links: [], ...r });
 
-/** ?requests=rows | typed | empty with ?preset=requests */
+/** ?requests=rows | typed | empty | sent | summarized with ?preset=requests */
 export function requestsMockSeed(kind: string | null): RequestsKept | undefined {
   if (kind === null) return undefined;
   const seenUntil = { "mock/req/app-x": min(2), "mock/req/tomarigi": min(6), "mock/req/blog": min(20) };
-  if (kind === "empty") return { rows: [], removed: [], seenUntil: {}, answered: [] };
+  if (kind === "empty") return { rows: [], removed: [], seenUntil: {}, summarizedUntil: {}, answered: [] };
   if (kind === "typed") {
     return {
       rows: [
@@ -70,10 +72,11 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
       ],
       removed: [],
       seenUntil: {},
+      summarizedUntil: {},
       answered: [],
     };
   }
-  return {
+  const rowsKept: RequestsKept = {
     rows: [
       row({ id: "r1", viewId: "mock/req/app-x", session: "app-x", ai: "open", at: min(3), workedAt: min(2), text: tr("Fix the error after signing in", "ログイン後のエラーを直す") }),
       row({
@@ -134,6 +137,40 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
     ],
     removed: [],
     seenUntil,
+    summarizedUntil: {},
     answered: [],
   };
+  if (kind !== "sent" && kind !== "summarized") return rowsKept;
+  // A message just sent to a working session: as typed for the moment before the answer (sent), then the answer applied
+  // by the same functions as the app (summarized)
+  const shop = SENT_SESSION.id;
+  const typed = [{ at: SENT_AT, text: sentMessage() }];
+  const sent = addTypedRows({ ...rowsKept, seenUntil: { ...seenUntil, [shop]: min(15) } }, shop, SENT_SESSION.project, typed);
+  if (kind === "sent") return sent;
+  const ask = sentAsk(sent, shop, typed, { turnFrom: SENT_AT })!;
+  return applySentAnswer(sent, {
+    viewId: shop,
+    session: SENT_SESSION.project,
+    ask,
+    answer: {
+      added: [
+        { text: tr("Show stock on the product page", "商品ページに在庫数を出す") },
+        { text: tr("Grey out the cart button when sold out", "売り切れのときカートのボタンを押せなくする") },
+      ],
+      updates: [],
+    },
+  });
+}
+
+const SENT_AT = BASE - 20_000;
+const SENT_SESSION = { id: "mock/req/shop", project: "shop" };
+const sentMessage = () =>
+  tr(
+    "Can you show how many are left in stock on the product page? Also when it's sold out the cart button should be greyed out so people can't press it, and check it works on a phone too if you can",
+    "商品ページに在庫があと何個あるか出せる？あと売り切れのときはカートのボタンを押せないようにグレーにしてほしい、できればスマホでも動くか見て",
+  );
+
+/** The working session the message of ?requests=sent / summarized was sent to */
+export function sentMockSession(): SessionView {
+  return { id: SENT_SESSION.id, project: SENT_SESSION.project, slug: "shop", state: "working", sinceMs: 2_000, toolName: "Read", turnFrom: SENT_AT };
 }

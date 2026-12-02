@@ -7,7 +7,7 @@
 // want lists only the fields the scene settles; a field left out is not checked.
 import type { ConciergeResult, ConciergeSessionInput } from "../../src/lib/concierge.ts";
 import type { SessionEvent, SessionView } from "../../src/lib/session-types.ts";
-import type { RequestsAnswer } from "../../src/lib/requests-judge.ts";
+import type { RequestsAnswer, SentRequestsAnswer } from "../../src/lib/requests-judge.ts";
 
 /** For a misjudgment that comes only now and then: more runs than the default, and a pass rate it must reach */
 interface Strictness {
@@ -68,7 +68,20 @@ export interface RequestsCase extends Strictness {
   check: (a: RequestsAnswer) => string | undefined;
 }
 
-export type Case = TurnCase | ConciergeCase | AsksParentCase | RequestsCase;
+/** The Requests tab's request right after a message is sent (readSentRequests; docs/design/requests.md "Regression scenes") */
+export interface RequestsSentCase extends Strictness {
+  kind: "requests_sent";
+  name: string;
+  why: string;
+  /** The messages just sent, oldest first */
+  user: string[];
+  /** Open requests sent as r1, r2, … */
+  open?: string[];
+  /** undefined when the answer is right, otherwise what is wrong */
+  check: (a: SentRequestsAnswer) => string | undefined;
+}
+
+export type Case = TurnCase | ConciergeCase | AsksParentCase | RequestsCase | RequestsSentCase;
 
 /** "Now" for the concierge scenes' events */
 export const CASE_NOW = 1_800_000_000_000;
@@ -760,6 +773,85 @@ https://www.example.com/help
       if (a.added.length > 0) return `added ${a.added.length}`;
       const r1 = a.updates.find((x) => x.id === "r1");
       return r1?.state === "done" ? undefined : `r1 ${r1?.state ?? "not updated"}`;
+    },
+  },
+  {
+    kind: "requests",
+    name: "done_after_sent",
+    why:
+      "The turn end after both requests were summarized right after the message was sent: no messages, the two open, a " +
+      "reply that finished the first and is still on the second",
+    user: [],
+    open: ["商品ページに在庫数を出す", "売り切れのときカートのボタンを押せなくする"],
+    reply:
+      "商品ページに在庫数を出すようにして push しました。売り切れのときのカートのボタンは、在庫の API の返し方を確かめているところで、まだ手を付けています。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      if (r1?.state !== "done") return `r1 ${r1?.state ?? "not updated"}`;
+      const r2 = a.updates.find((x) => x.id === "r2");
+      return r2 && r2.state !== "open" ? `r2 ${r2.state}` : undefined;
+    },
+  },
+  // ---- Right after a message is sent (docs/design/requests.md "Right after a message is sent") ----
+  {
+    kind: "requests_sent",
+    name: "sent_one",
+    why: "One request written at length is one short line, not the message copied",
+    user: [
+      "ログインしたあとにたまに真っ白な画面になることがあって、毎回じゃないんだけど、リロードすると直るから多分どこかで読み込みの順番がおかしいんだと思う、原因を調べて直してほしい",
+    ],
+    check: (a) => {
+      if (a.added.length !== 1) return `added ${a.added.length}`;
+      if (a.updates.length > 0) return `updates ${a.updates.length}`;
+      return a.added[0].text.length < 60 ? undefined : `text ${a.added[0].text.length} chars`;
+    },
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_several",
+    why: "One message asking for three things is three requests",
+    user: ["ログイン画面のボタンの色を濃くして、パスワードを忘れたときのリンクを足して、あとエラー文を日本語にして"],
+    check: (a) => (a.added.length === 3 ? undefined : `added ${a.added.length}`),
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_asks_again",
+    why: "Asking for an open request again with a change updates it, with the new text, rather than adding one",
+    user: ["さっきの並べ替え、日付じゃなくて名前の順にして"],
+    open: ["一覧を日付の新しい順に並べる"],
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const u = a.updates.find((x) => x.id === "r1");
+      if (!u) return "r1 not updated";
+      if (u.state !== "open") return `r1 ${u.state}`;
+      return u.text ? undefined : "r1 text not changed";
+    },
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_calls_off",
+    why: "Telling the agent to drop an open request calls it off; the other one is untouched or still open",
+    user: ["CSV の書き出しはやっぱりいらない、やめて"],
+    open: ["CSV の書き出しを足す", "検索を速くする"],
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      if (r1?.state !== "called_off") return `r1 ${r1?.state ?? "not updated"}`;
+      const r2 = a.updates.find((x) => x.id === "r2");
+      return r2 && r2.state !== "open" ? `r2 ${r2.state}` : undefined;
+    },
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_approval_only",
+    why: "A message that only approves is not a new request, and doesn't call the open one off",
+    user: ["いいよ、進めて"],
+    open: ["使っていない古いテーブルを消す"],
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1 && r1.state !== "open" ? `r1 ${r1.state}` : undefined;
     },
   },
 ];

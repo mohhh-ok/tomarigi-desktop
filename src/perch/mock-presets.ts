@@ -1062,7 +1062,7 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
-    // The Requests tab, with ?tab=requests&requests=rows|typed|empty (mock-requests.ts)
+    // The Requests tab, with ?tab=requests&requests=rows|typed|empty|sent|summarized (mock-requests.ts)
     id: "requests",
     label: "Requests",
     build: () => ({ sessions: requestsMockSessions(), events: [] }),
