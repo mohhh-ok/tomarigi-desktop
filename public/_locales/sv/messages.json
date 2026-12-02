@@ -741,8 +741,5 @@
         "content": "$1"
       }
     }
-  },
-  "requestSessionReplied": {
-    "message": "har svarat"
   }
 }

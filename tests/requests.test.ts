@@ -280,12 +280,21 @@ test("without a provider: the latest row of each session has its state, the othe
   ]);
 });
 
-test("without a provider the state shown is the session's: a finished session is not a finished request", () => {
-  const k = kept([row({ id: "t1", ai: "typed" }), row({ id: "e1", viewId: "gone", ai: "typed" })]);
-  const shown = typedOnlyRows(k, new Map([["a", view("a", { state: "done" })]]), new Set(["gone"]));
-  expect(shown.map((s) => [s.row.id, s.sessionState])).toEqual([
-    ["e1", "ended"],
-    ["t1", "done"],
+test("without a provider only a session that needs a reply or works shows its state: one that replied or ended shows none", () => {
+  const k = kept([
+    row({ id: "w", viewId: "working", ai: "typed", at: 1 }),
+    row({ id: "d", viewId: "a", ai: "typed", at: 2 }),
+    row({ id: "e", viewId: "gone", ai: "typed", at: 3 }),
+  ]);
+  const views = new Map([
+    ["a", view("a", { state: "done" })],
+    ["working", view("working", { state: "working" })],
+  ]);
+  const shown = typedOnlyRows(k, views, new Set(["gone"]));
+  expect(shown.map((s) => [s.row.id, s.sessionState ?? "-", s.stateless ?? false, s.earlier ?? false])).toEqual([
+    ["w", "working", false, false],
+    ["e", "-", true, false],
+    ["d", "-", true, false],
   ]);
 });
 

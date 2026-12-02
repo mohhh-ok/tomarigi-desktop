@@ -279,8 +279,11 @@ export interface ShownRequest {
   reason?: { kind: "ai"; text: string } | { kind: "ended" } | { kind: "marked" };
   /** The session has ended, so the row jumps nowhere */
   ended: boolean;
-  /** Without a provider: only the latest row of a session shows a state */
+  /** Without a provider: a row that shows no state (only a session's latest one shows its session's state, while it
+      needs a reply or works) */
   stateless?: true;
+  /** With stateless: not the session's latest message, said as an earlier message */
+  earlier?: true;
   /** Without a provider: the state shown is its session's, not the request's (status only orders the rows) */
   sessionState?: ConciergeStatus | "ended";
   links: ShownLink[];
@@ -331,9 +334,10 @@ export function orderRequests(rows: readonly ShownRequest[]): ShownRequest[] {
 }
 
 /**
- * Without a provider (docs/design/requests.md): the typed rows, the latest of each session with its session's state
- * (needs reply, working, done as on the bird; ended), ordered as a request in that state would be, the others with no
- * state after them. The state is the session's (sessionState): nothing tells whether the request itself is done
+ * Without a provider (docs/design/requests.md): the typed rows. The latest of each session shows its session's state
+ * (sessionState) only while the session needs a reply or works, the two that ask something of the user or show work
+ * going on, first; every other row shows no state, newest first. Nothing tells whether a request itself is done, and a
+ * session that replied or ended read as a finished request whatever it was called
  */
 export function typedOnlyRows(
   kept: RequestsKept,
@@ -349,21 +353,14 @@ export function typedOnlyRows(
   const without: ShownRequest[] = [];
   for (const row of kept.rows) {
     const isEnded = ended.has(row.viewId);
-    if (latest.get(row.viewId) !== row) {
-      without.push({ row, status: "going", ended: isEnded, stateless: true, links: [] });
-      continue;
-    }
-    const view = views.get(row.viewId);
+    const view = latest.get(row.viewId) === row && !isEnded ? views.get(row.viewId) : undefined;
     const s = view ? conciergeStatusOf(view) : undefined;
-    const status: RequestStatus = !s ? "stuck" : s === "reply" ? "reply" : s === "working" ? "going" : "done";
-    withState.push({
-      row,
-      status,
-      // "ended" is said by the state itself, so no reason line repeats it
-      sessionState: isEnded || !s ? "ended" : s,
-      ended: isEnded,
-      links: [],
-    });
+    if (s === "reply" || s === "working") {
+      withState.push({ row, status: s === "reply" ? "reply" : "going", sessionState: s, ended: false, links: [] });
+    } else {
+      const earlier = latest.get(row.viewId) !== row;
+      without.push({ row, status: "going", ended: isEnded, stateless: true, ...(earlier && { earlier: true as const }), links: [] });
+    }
   }
   return [...orderRequests(withState), ...without.sort((a, b) => b.row.at - a.row.at)];
 }

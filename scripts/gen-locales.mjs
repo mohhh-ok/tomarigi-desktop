@@ -263,7 +263,6 @@ export const KEYS = [
   "requestEarlier",
   "requestUnknownReason",
   "requestSessionState",
-  "requestSessionReplied",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).

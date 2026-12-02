@@ -13,13 +13,11 @@ function sessionWord(status: ShownLink["status"]): string {
   return stateLabel(status === "reply" ? "waiting" : status === "working" ? "working" : "done", status === "reply");
 }
 
+/** The state word; "" for a row without a provider that shows none */
 function statusWord(r: ShownRequest): string {
-  if (r.stateless) return t("requestEarlier");
-  // Without a provider the state is the session's: said so, and a session that finished its turn says it replied, so it
-  // doesn't read as a finished request
-  if (r.sessionState) {
-    return t("requestSessionState", [r.sessionState === "done" ? t("requestSessionReplied") : sessionWord(r.sessionState)]);
-  }
+  if (r.stateless) return r.earlier ? t("requestEarlier") : "";
+  // Without a provider the state is the session's, said so (only needs a reply or working are shown)
+  if (r.sessionState) return t("requestSessionState", [sessionWord(r.sessionState)]);
   if (r.status === "reply") return stateLabel("waiting", true);
   if (r.status === "going") return stateLabel("working", false);
   if (r.status === "stuck") return t("requestStuck");
@@ -79,16 +77,18 @@ function RowAction({ label, onPress, children }: { label: string; onPress: () =>
 function StateAndSession({ status, word, name, dots }: { status: string; word: string; name: string; dots: boolean }) {
   return (
     <>
-      <span className="request-state" data-status={status}>
-        {word}
-        {dots && (
-          <span className="live-dots" aria-hidden>
-            <i />
-            <i />
-            <i />
-          </span>
-        )}
-      </span>
+      {word && (
+        <span className="request-state" data-status={status}>
+          {word}
+          {dots && (
+            <span className="live-dots" aria-hidden>
+              <i />
+              <i />
+              <i />
+            </span>
+          )}
+        </span>
+      )}
       <span className="request-session">{name}</span>
     </>
   );
@@ -109,9 +109,9 @@ function RequestItem({
 }) {
   const can = !r.ended && canFocus(r.row.viewId);
   const reason = reasonText(r);
-  // An ended session is said once: by the reason line, or by the session's own state without a provider
-  const endedSaid = r.reason?.kind === "ended" || r.sessionState === "ended";
-  const sessionName = r.ended && !endedSaid ? `${r.row.session} · ${t("requestSessionEndedShort")}` : r.row.session;
+  // An ended session is said once, by the reason line; a row without a provider that shows no state doesn't say it
+  const sessionName =
+    r.ended && !r.stateless && r.reason?.kind !== "ended" ? `${r.row.session} · ${t("requestSessionEndedShort")}` : r.row.session;
   return (
     <li
       className={`request${can ? " focusable" : ""}`}
