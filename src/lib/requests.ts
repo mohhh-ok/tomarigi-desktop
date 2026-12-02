@@ -151,7 +151,7 @@ function requestsOf(
     const short = `r${i + 1}`;
     requestIds.set(short, r.id);
     const state: SentRequest["state"] = r.ai === "done" || r.ai === "called_off" ? r.ai : r.marked ? "done" : "open";
-    return { id: short, text: r.text, state, closed_by_user: r.marked === true };
+    return { id: short, text: r.text, state, closed_by_user: r.marked === true, reply: r.reason ?? "" };
   });
   return { requests, requestIds };
 }
@@ -390,6 +390,18 @@ export function applyAnswer(
     touched.push(next);
   }
   rows = rows.map((r) => byId.get(r.id) ?? r);
+  // A row the answer put into another (a follow-up summarized as its own row right after sending): its sessions move
+  // to that row and it goes. Kept when that row isn't on the list any more
+  for (const m of answer.merges) {
+    const from = rows.find((r) => r.id === ask.requestIds.get(m.from));
+    const at = rows.findIndex((r) => r.id === ask.requestIds.get(m.into));
+    if (!from || at < 0) continue;
+    const links = [...rows[at].links];
+    for (const l of from.links) if (!links.some((x) => x.viewId === l.viewId)) links.push(l);
+    rows[at] = { ...rows[at], links };
+    rows = rows.filter((r) => r.id !== from.id);
+    touched.splice(0, touched.length, ...touched.filter((r) => r.id !== from.id));
+  }
   const all = [...rows, ...added];
   const target = (ref: string): RequestRow | undefined => {
     const m = /^n(\d+)$/.exec(ref);

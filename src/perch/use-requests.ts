@@ -190,7 +190,7 @@ export function useRequests(
         });
         const result = await readRequests(provider, payload);
         const head = result.ok
-          ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length} follows=${result.verdict.folded}`
+          ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length} follows=${result.verdict.folded} merged=${result.verdict.merges.length}`
           : `error=${result.kind}`;
         void invoke("log", { line: `[requests] ${head} messages=${ask.messages.length} listed=${ask.requests.length} ${project}` }).catch(
           () => {},

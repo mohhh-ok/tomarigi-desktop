@@ -51,6 +51,9 @@ export interface AsksParentCase extends Strictness {
   want: boolean;
 }
 
+/** A listed request in a scene: its text, or its text and the line of the agent's latest reply on it */
+export type Listed = string | { text: string; reply: string };
+
 /** The Requests tab's request (readRequests; docs/design/requests.md "Regression scenes") */
 export interface RequestsCase extends Strictness {
   kind: "requests";
@@ -60,9 +63,9 @@ export interface RequestsCase extends Strictness {
   user: string[];
   reply: string;
   /** Done requests, sent with ids after the open ones */
-  done?: string[];
+  done?: Listed[];
   /** Open requests sent as r1, r2, … */
-  open?: string[];
+  open?: Listed[];
   /** The first messages sent to linked sessions, sent as s1, s2, … */
   links?: string[];
   backlog?: boolean;
@@ -78,9 +81,9 @@ export interface RequestsSentCase extends Strictness {
   /** The messages just sent, oldest first */
   user: string[];
   /** Done requests, sent with ids after the open ones */
-  done?: string[];
+  done?: Listed[];
   /** Open requests sent as r1, r2, … */
-  open?: string[];
+  open?: Listed[];
   /** undefined when the answer is right, otherwise what is wrong */
   check: (a: SentRequestsAnswer) => string | undefined;
 }
@@ -94,6 +97,9 @@ export const CASE_NOW = 1_800_000_000_000;
 const SAME_WORK_MESSAGE =
   "商品ページに在庫があと何個あるか出せる？あと売り切れのときはカートのボタンを押せないようにグレーにしてほしい、できればスマホでも動くか見て";
 const UNRELATED_MESSAGE = "README の誤字を直して。それと CI が落ちてる原因も調べて";
+// The listed request the follow-up scenes add to, with the line the app keeps of the latest reply on it
+const LIST_TAB_OPEN = { text: "お願いの一覧を出すタブを作る", reply: "タブを足し、送った文を一覧に並べるところまでできた" };
+const LIST_TAB_DONE = { text: "お願いの一覧を出すタブを作る", reply: "お願いのタブを足して push した" };
 
 /**
  * Every request the turn added, worked on or closed has the line the row shows (docs/design/requests.md "The latest reply
@@ -745,7 +751,7 @@ https://www.example.com/help
     name: "follow_up_merges",
     why: "A follow-up on an open request goes into its row, with a new line covering it, not a row of its own",
     user: ["あと、要約もしてほしい"],
-    open: ["お願いの一覧を出すタブを作る"],
+    open: [LIST_TAB_OPEN],
     reply: "お願いのタブで、送った文を AI で短く要約して出すようにします。",
     check: (a) => followUpFails(a.added, a.updates),
   },
@@ -754,7 +760,7 @@ https://www.example.com/help
     name: "follow_up_reopens_done",
     why: "A follow-up on a done request goes into its row and opens it again",
     user: ["さっきのタブ、dev のときだけ出るようにして"],
-    done: ["お願いの一覧を出すタブを作る"],
+    done: [LIST_TAB_DONE],
     reply: "お願いのタブを、手元の dev で動かしたときだけ出るように直しています。",
     check: (a) => {
       const fail = followUpFails(a.added, a.updates);
@@ -768,7 +774,7 @@ https://www.example.com/help
     name: "new_work_stays_new",
     why: "Work that is not part of the open request is a new row; the open one gets no new line",
     user: ["それとは別に、ログの保存先を変えて"],
-    open: ["お願いの一覧を出すタブを作る"],
+    open: [LIST_TAB_OPEN],
     reply: "ログの保存先を変えました。お願いのタブはこのあと続けます。",
     check: (a) => {
       if (a.added.length !== 1) return `added ${a.added.length}`;
@@ -871,6 +877,22 @@ https://www.example.com/help
   },
   {
     kind: "requests",
+    name: "folds_sent_row",
+    why:
+      "A follow-up summarized right after sending as a row of its own (r2), which the turn's reply reports as work on " +
+      "the earlier request (r1): the turn end puts r2 into r1, so the two are one row again",
+    user: [],
+    open: [LIST_TAB_OPEN, "送ったお願いを要約する"],
+    reply: "お願いの一覧のタブに、送った文を AI で 1 行に要約して出す仕組みを足しました。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      if (!a.merges.some((m) => m.from === "r2" && m.into === "r1")) return `merges ${a.merges.map((m) => `${m.from}->${m.into}`).join(" ") || "none"}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1 && r1.state === "called_off" ? "r1 called_off" : undefined;
+    },
+  },
+  {
+    kind: "requests",
     name: "reply_line",
     why:
       "A turn still on the first of two requests says how far it got: r1 open and worked on, with that in its reply " +
@@ -944,7 +966,7 @@ https://www.example.com/help
     name: "sent_follow_up_merges",
     why: "A follow-up on an open request goes into its row, with a new line covering it",
     user: ["あと、要約もしてほしい"],
-    open: ["お願いの一覧を出すタブを作る"],
+    open: [LIST_TAB_OPEN],
     check: (a) => followUpFails(a.added, a.updates),
   },
   {
@@ -952,7 +974,7 @@ https://www.example.com/help
     name: "sent_follow_up_reopens_done",
     why: "A follow-up on a done request goes into its row and opens it again",
     user: ["さっきのタブ、dev のときだけ出るようにして"],
-    done: ["お願いの一覧を出すタブを作る"],
+    done: [LIST_TAB_DONE],
     check: (a) => {
       const fail = followUpFails(a.added, a.updates);
       if (fail) return fail;
@@ -965,7 +987,7 @@ https://www.example.com/help
     name: "sent_new_work_stays_new",
     why: "Work that is not part of the open request is a new row; the open one gets no new line",
     user: ["それとは別に、ログの保存先を変えて"],
-    open: ["お願いの一覧を出すタブを作る"],
+    open: [LIST_TAB_OPEN],
     check: (a) => {
       if (a.added.length !== 1) return `added ${a.added.length}`;
       const r1 = a.updates.find((x) => x.id === "r1");

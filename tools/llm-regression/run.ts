@@ -33,8 +33,9 @@ import {
   requestsPayload,
   sentRequestsTaskFor,
   sentRequestsPayload,
+  type SentRequest,
 } from "../../src/lib/requests-judge.ts";
-import { CASES, CASE_NOW, missingReply, type Case } from "./cases.ts";
+import { CASES, CASE_NOW, missingReply, type Case, type Listed } from "./cases.ts";
 import { fetchTransport, localModels } from "./transport.ts";
 
 const { values: args } = parseArgs({
@@ -172,10 +173,7 @@ function runOf(c: Case): Run {
       backlog: c.backlog ?? false,
       userMessages: c.user,
       assistantText: c.reply,
-      requests: [
-        ...(c.open ?? []).map((text, i) => ({ id: `r${i + 1}`, text, state: "open" as const, closed_by_user: false })),
-        ...(c.done ?? []).map((text, i) => ({ id: `r${(c.open?.length ?? 0) + i + 1}`, text, state: "done" as const, closed_by_user: false })),
-      ],
+      requests: listedOf(c),
       links: (c.links ?? []).map((first_message, i) => ({ id: `s${i + 1}`, first_message })),
     });
     return {
@@ -189,6 +187,7 @@ function runOf(c: Case): Run {
           `updates=[${a.updates.map((u) => `${u.id}:${u.state}${u.workedOn ? "*" : ""}${u.text ? `:${u.text}` : ""}「${u.reply}」`).join(" / ")}]`,
           `links=[${a.links.map((l) => `${l.link}->${l.request}`).join(" ")}]`,
           `follows=${a.folded}`,
+          `merges=[${a.merges.map((m) => `${m.from}->${m.into}`).join(" ")}]`,
         ].join(" ");
         const fail = c.check(a) ?? missingReply(a);
         return { ...(fail && { fail }), line, usage: r.usage };
@@ -199,10 +198,7 @@ function runOf(c: Case): Run {
     const payload = sentRequestsPayload({
       language: "ja",
       userMessages: c.user,
-      requests: [
-        ...(c.open ?? []).map((text, i) => ({ id: `r${i + 1}`, text, state: "open" as const, closed_by_user: false })),
-        ...(c.done ?? []).map((text, i) => ({ id: `r${(c.open?.length ?? 0) + i + 1}`, text, state: "done" as const, closed_by_user: false })),
-      ],
+      requests: listedOf(c),
     });
     return {
       bodies: (p) => [bodyFor(p, sentRequestsTaskFor(payload), payload)],
@@ -235,6 +231,19 @@ function runOf(c: Case): Run {
       return { ...(fail && { fail }), line, usage: r.usage, empty };
     },
   };
+}
+
+/** A scene's listed requests as sent: open ones r1…, then done ones, each with the line of its latest reply when given */
+function listedOf(c: { open?: Listed[]; done?: Listed[] }): SentRequest[] {
+  const one = (l: Listed, i: number, state: "open" | "done"): SentRequest => ({
+    id: `r${i + 1}`,
+    text: typeof l === "string" ? l : l.text,
+    state,
+    closed_by_user: false,
+    reply: typeof l === "string" ? "" : l.reply,
+  });
+  const open = (c.open ?? []).map((l, i) => one(l, i, "open"));
+  return [...open, ...(c.done ?? []).map((l, i) => one(l, open.length + i, "done"))];
 }
 
 /** A scene's own runs and pass rate win over the options when stricter (a misjudgment that comes now and then) */
