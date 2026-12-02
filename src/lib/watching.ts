@@ -128,13 +128,13 @@ export function startedBySession(first: FirstPrompt | undefined, latestTurnTyped
 /**
  * Whether the session is a child, for the ◎ on its state line in the Concierge tab (docs/design/concierge.md "Concierge", a child's
  * dot): started by another session, read from its own first prompt only (startedBySession without the typed flag). So it
- * stays a child after the user types in it and after its parent closes, unlike parentTakesOver
+ * stays a child after the user types in it and after its parent closes, unlike takenOverByParent
  */
 export function isChildSession(first: FirstPrompt | undefined): boolean {
   return startedBySession(first, false);
 }
 
-/** A linked session as parentTakesOver sees it */
+/** A linked session as isParentOf sees it */
 export interface ParentCandidate {
   startedAt?: number;
   /** It was started by another session itself (startedBySession) */
@@ -149,22 +149,12 @@ export function startedBefore(a: number | undefined, b: number | undefined): boo
 }
 
 /**
- * Whether a parent takes this session's results and questions (docs/design/watching.md "Watching", "Sessions started by another
- * session"): it was started by another session and is linked to a parent. A parent is a linked session that started
- * before it and either was not started by another session, or was and is linked now to one older than itself. So the
- * successor of a rebirth (started later, with a name and a prompt) isn't the child of the child its predecessor
+ * Whether a linked session counts as a parent (docs/design/watching.md "Sessions started by another session"): it started
+ * before this one and either was not started by another session, or was and is linked now to one older than itself. So
+ * the successor of a rebirth (started later, with a name and a prompt) isn't the child of the child its predecessor
  * started: that child has lost its own parent. Known error: a grandchild whose grandparent closed or was reborn is read
  * aloud, since its parent lost its own
  */
-export function parentTakesOver(
-  started: boolean,
-  ownStartedAt: number | undefined,
-  peers: readonly ParentCandidate[],
-): boolean {
-  if (!started) return false;
-  return peers.some((p) => isParentOf(p, ownStartedAt));
-}
-
 export function isParentOf(p: ParentCandidate, ownStartedAt: number | undefined): boolean {
   return startedBefore(p.startedAt, ownStartedAt) && (!p.startedBySession || p.linkedToOlder);
 }
@@ -218,8 +208,9 @@ export function takenOverWorld(
   };
 }
 
-/** parentTakesOver for one session, with each linked session's own facts read from the links: started by another
- * session and with a parent (parentsOf, the one parent the messages to it are counted for too) */
+/** Whether a parent takes this session's results and questions (docs/design/watching.md "Watching", "Sessions started by
+ * another session"): started by another session and with a parent (parentsOf, the one parent the messages to it are
+ * counted for too) */
 export function takenOverByParent(sessionId: string, world: LinkWorld): boolean {
   return world.startedBySession(sessionId) && parentsOf(sessionId, world).size > 0;
 }
