@@ -55,6 +55,10 @@
 .request[data-status="done"] .request-state {
   color: #8d887c;
 }
+/* Bold, the state word stood out over the dimmed text it belongs to (the UI check) */
+.request[data-status="done"] .request-state {
+  font-weight: 400;
+}
 
 /* What was asked: the row's whole width, up to two lines */
 .request-text {
