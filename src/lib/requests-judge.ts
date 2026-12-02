@@ -4,6 +4,7 @@ import { judgeRunnerFor, type JudgeRunner } from "./ai-judge";
 import type { AiProvider } from "./api-keys";
 import type { JudgeResult, JudgeTaskDefinition } from "./judge";
 import { TURN_REPLY_CHARS, TURN_USER_MESSAGE_CHARS } from "./summarize";
+import { isRecord, trimmedStr } from "./agent-tail";
 
 /** Most messages sent with one request, the newest (docs/design/requests.md "When it is asked") */
 export const REQUEST_MESSAGES_SENT = 10;
@@ -214,8 +215,6 @@ export function requestsPayload(input: {
 
 const ADDED_STATES = new Set(["open", "done", "called_off", "unknown"]);
 const UPDATED_STATES = new Set(["open", "done", "called_off"]);
-const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
-const str = (v: unknown): string | undefined => (typeof v === "string" ? v.trim() : undefined);
 
 type RawAdded = RequestsAnswer["added"][number] & { follows: string };
 type Update = RequestsAnswer["updates"][number];
@@ -271,28 +270,28 @@ export function parseRequestsAnswer(verdict: unknown, backlog: boolean, sentIds:
   const raw: { added: RawAdded[]; updates: Update[]; links: RequestsAnswer["links"] } = { added: [], updates: [], links: [] };
   for (const a of added) {
     if (!isRecord(a)) return undefined;
-    const text = str(a.text);
-    const state = str(a.state);
+    const text = trimmedStr(a.text);
+    const state = trimmedStr(a.state);
     if (!text || !state || !ADDED_STATES.has(state)) return undefined;
     raw.added.push({
       text,
       state: state === "unknown" && !backlog ? "open" : (state as AddedState),
-      reply: str(a.reply) ?? "",
-      follows: str(a.follows) ?? "",
+      reply: trimmedStr(a.reply) ?? "",
+      follows: trimmedStr(a.follows) ?? "",
     });
   }
   for (const u of updates) {
     if (!isRecord(u)) return undefined;
-    const id = str(u.id);
-    const state = str(u.state);
+    const id = trimmedStr(u.id);
+    const state = trimmedStr(u.state);
     if (!id || !state || !UPDATED_STATES.has(state) || typeof u.worked_on !== "boolean") return undefined;
-    const text = str(u.text);
-    raw.updates.push({ id, state: state as UpdatedState, workedOn: u.worked_on, ...(text && { text }), reply: str(u.reply) ?? "" });
+    const text = trimmedStr(u.text);
+    raw.updates.push({ id, state: state as UpdatedState, workedOn: u.worked_on, ...(text && { text }), reply: trimmedStr(u.reply) ?? "" });
   }
   for (const l of links) {
     if (!isRecord(l)) return undefined;
-    const link = str(l.link);
-    const request = str(l.request);
+    const link = trimmedStr(l.link);
+    const request = trimmedStr(l.request);
     if (link && request) raw.links.push({ link, request });
   }
   return foldFollows(raw, sentIds);
@@ -398,17 +397,17 @@ export function parseSentRequestsAnswer(verdict: unknown, sentIds: ReadonlySet<s
   const answer: SentRequestsAnswer = { added: [], updates: [], folded: 0 };
   for (const u of updates) {
     if (!isRecord(u)) return undefined;
-    const id = str(u.id);
-    const state = str(u.state);
+    const id = trimmedStr(u.id);
+    const state = trimmedStr(u.state);
     if (!id || !state || !SENT_UPDATED_STATES.has(state)) return undefined;
-    const text = str(u.text);
-    answer.updates.push({ id, state: state as SentUpdatedState, ...(text && { text }), reason: str(u.reason) ?? "" });
+    const text = trimmedStr(u.text);
+    answer.updates.push({ id, state: state as SentUpdatedState, ...(text && { text }), reason: trimmedStr(u.reason) ?? "" });
   }
   for (const a of added) {
     if (!isRecord(a)) return undefined;
-    const text = str(a.text);
+    const text = trimmedStr(a.text);
     if (!text) return undefined;
-    const follows = str(a.follows) ?? "";
+    const follows = trimmedStr(a.follows) ?? "";
     if (!sentIds.has(follows)) {
       answer.added.push({ text });
       continue;

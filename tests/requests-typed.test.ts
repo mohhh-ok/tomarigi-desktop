@@ -40,6 +40,18 @@ describe("Claude Code", () => {
     ["an interruption", user("[Request interrupted by user]"), undefined],
     ["a tool result", user([{ type: "tool_result", content: "ok" }], { origin: { kind: "human" } }), undefined],
     ["a subagent's line", user("Search", { isSidechain: true }), undefined],
+    ["a non-human origin.kind without turnOrigin", user("<task-notification>done</task-notification>", { origin: { kind: "task-notification" } }), undefined],
+    ["an empty text block beside the text", user([{ type: "text", text: "" }, { type: "text", text: "Fix the login" }], { turnOrigin: "human" }), "Fix the login"],
+    [
+      "a typed skill whose arguments close past 500 characters keeps them (cut after)",
+      user(`<command-message>review</command-message>\n<command-name>/review</command-name>\n<command-args>${"a".repeat(600)}</command-args>`, { turnOrigin: "human" }),
+      `/review ${"a".repeat(600)}`.slice(0, 500),
+    ],
+    [
+      "a queued prompt as text blocks",
+      { type: "attachment", attachment: { type: "queued_command", origin: { kind: "human" }, prompt: [{ type: "text", text: "and the footer too" }] } },
+      "and the footer too",
+    ],
     [
       "a prompt typed while the agent works",
       { type: "attachment", attachment: { type: "queued_command", origin: { kind: "human" }, prompt: "and the footer too" } },

@@ -6,7 +6,7 @@ import type { MessageName } from "./i18n";
 import type { TtsKind } from "./readout-voice";
 import type { TtsVoiceOption } from "./tts-server";
 import { AGENTS } from "./agents";
-import { isRecord } from "./agent-tail";
+import { isRecord, trimmedStr } from "./agent-tail";
 import { ICON_SET_IDS, type IconSetId } from "./icon-set-store";
 import { CONCIERGE_LOOKS, type ConciergeLook } from "./concierge-look";
 import { WINDOW_MODES, type WindowMode } from "./window-mode";
@@ -133,16 +133,15 @@ export function stableJson(value: unknown): string {
 }
 
 const same = (a: unknown, b: unknown) => stableJson(a) === stableJson(b);
-const str = (v: unknown) => (typeof v === "string" ? v.trim() : undefined);
 
 
 function serverOf(raw: unknown): FileServer | SettingsProblem {
   if (!isRecord(raw)) return "wrong-type";
   if (checkOption(raw.kind, TTS_KINDS)) return "unknown-option";
   const kind = raw.kind as TtsKind;
-  const baseUrl = str(raw.baseUrl);
-  const voice = str(raw.voice);
-  const model = str(raw.model);
+  const baseUrl = trimmedStr(raw.baseUrl);
+  const voice = trimmedStr(raw.voice);
+  const model = trimmedStr(raw.model);
   if (baseUrl === undefined || voice === undefined) return "wrong-type";
   if (raw.model !== undefined && model === undefined) return "wrong-type";
   const problem = checkLocalTts({ kind, baseUrl, voice, model });
@@ -306,11 +305,11 @@ export async function applyFileDoc(
           accept(null, [{ setting: name, from: (applied.localAi as { model?: string } | null)?.model ?? notSet, to: notSet }]);
           break;
         }
-        if (!isRecord(raw) || str(raw.baseUrl) === undefined || str(raw.model) === undefined) {
+        if (!isRecord(raw) || trimmedStr(raw.baseUrl) === undefined || trimmedStr(raw.model) === undefined) {
           refuse("wrong-type");
           break;
         }
-        const config = { baseUrl: str(raw.baseUrl)!, model: str(raw.model)! };
+        const config = { baseUrl: trimmedStr(raw.baseUrl)!, model: trimmedStr(raw.model)! };
         const problem = checkLocalAi(config);
         if (problem) refuse(problem);
         else {
@@ -347,7 +346,7 @@ export async function applyFileDoc(
         const value: Record<string, { set: IconSetId; label: string }> = {};
         const changes: FileChange[] = [];
         for (const [slug, entry] of Object.entries(raw)) {
-          const label = isRecord(entry) ? str(entry.label) : undefined;
+          const label = isRecord(entry) ? trimmedStr(entry.label) : undefined;
           const problem = !isRecord(entry) || label === undefined ? "wrong-type" : checkOption(entry.set, ICON_SET_IDS);
           if (problem) {
             refuse(problem, { name: label || slug, key: `${field}.${slug}`, value: entry, previous: iconSetText(before[slug]) });
@@ -377,9 +376,9 @@ export async function applyFileDoc(
         const taken: { path: string }[] = deps.defaultRootPaths.map((path) => ({ path }));
         const changes: FileChange[] = [];
         for (const [index, entry] of raw.entries()) {
-          const path = isRecord(entry) ? str(entry.path) : undefined;
-          const label = isRecord(entry) ? str(entry.label) : undefined;
-          const id = isRecord(entry) && path !== undefined ? folderIdOf({ id: str(entry.id), path }) : undefined;
+          const path = isRecord(entry) ? trimmedStr(entry.path) : undefined;
+          const label = isRecord(entry) ? trimmedStr(entry.label) : undefined;
+          const id = isRecord(entry) && path !== undefined ? folderIdOf({ id: trimmedStr(entry.id), path }) : undefined;
           const old = id ? beforeById.get(id) : undefined;
           const keep = () => {
             if (!old) return;
@@ -426,7 +425,7 @@ export async function applyFileDoc(
         const value: Record<string, string> = {};
         const changes: FileChange[] = [];
         for (const [agent, label] of Object.entries(raw)) {
-          const text = str(label);
+          const text = trimmedStr(label);
           const problem = checkOption(agent, AGENT_KINDS) ?? (text === undefined ? "wrong-type" : checkRootLabel(text));
           if (problem) {
             refuse(problem, { name: agent, key: `${field}.${agent}`, value: label, previous: before[agent] ?? agentLabel(agent) });

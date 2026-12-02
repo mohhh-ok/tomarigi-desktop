@@ -1,9 +1,10 @@
 // The messages the user typed into a session, the source of the Requests tab's rows (docs/design/requests.md "What a
 // typed message is"). Only what the user typed counts: another session's message, a task notification, the desktop
 // app's own prompts, a compaction summary or a built-in command's echo never do
-import type { TranscriptEntry } from "./transcript-entry";
+import { COMMAND_NAME_PATTERN, hasToolResult, originOf, TEXT_FIELD_LIMIT, userTextOf, type TranscriptEntry } from "./transcript-entry";
 import type { TailEvent } from "./transcript";
-import { formatSnippet } from "./session-snippet";
+import { formatSnippet, isPersonMessage } from "./session-snippet";
+import { writtenByApp } from "./transcript-peers";
 import { isChildSession, type FirstPrompt } from "./watching";
 
 export interface TypedMessage {
@@ -11,28 +12,19 @@ export interface TypedMessage {
   text: string;
 }
 
-/** Characters of a typed message kept (as the turn verdicts' user messages) */
-export const TYPED_MESSAGE_CHARS = 500;
 /** Typed messages kept per session, the newest */
 export const TYPED_MESSAGES_KEPT = 10;
 
 // An older form of another session's message, written as a plain user line with no origin
 const OLDER_PEER_MESSAGE = "Another Claude session sent a message";
-const COMMAND_NAME = /<command-name>([^<]*)<\/command-name>/;
 const COMMAND_ARGS = /<command-args>([\s\S]*?)<\/command-args>/;
 
-type Block = { type?: string; text?: string };
-
-function textOf(content: unknown): string | undefined {
-  if (typeof content === "string") return content;
-  if (!Array.isArray(content)) return undefined;
-  const parts = (content as Block[]).filter((b) => b?.type === "text" && typeof b.text === "string").map((b) => b.text!);
-  return parts.length > 0 ? parts.join("\n") : undefined;
-}
+// Read whole: a typed command's arguments may close after the transcript readers' usual limit
+const rawTextOf = (content: unknown) => userTextOf(content, Infinity);
 
 /** The text of a typed line: a typed command as its name and arguments, other text as is; undefined for machine text */
 function typedText(raw: string): string | undefined {
-  const command = COMMAND_NAME.exec(raw);
+  const command = COMMAND_NAME_PATTERN.exec(raw);
   if (command) {
     const args = COMMAND_ARGS.exec(raw)?.[1]?.trim();
     return [command[1].trim(), args].filter(Boolean).join(" ");
@@ -40,8 +32,6 @@ function typedText(raw: string): string | undefined {
   if (formatSnippet(raw) === undefined) return undefined;
   return raw;
 }
-
-const str = (v: unknown) => (typeof v === "string" ? v : undefined);
 
 /**
  * The message a Claude Code transcript line holds when the user typed it, else undefined: a user line (not meta, not a
@@ -58,31 +48,24 @@ export function typedMessageOf(entry: TranscriptEntry, at: number): TypedMessage
   if (e.type === "attachment") {
     const a = e.attachment;
     if (a?.type !== "queued_command" || a.origin?.kind !== "human" || e.isMeta) return undefined;
-    const raw = textOf(a.prompt);
+    const raw = rawTextOf(a.prompt);
     const text = raw && typedText(raw);
-    return text ? { at, text: text.slice(0, TYPED_MESSAGE_CHARS) } : undefined;
+    return text ? { at, text: text.slice(0, TEXT_FIELD_LIMIT) } : undefined;
   }
-  if (e.type !== "user" || e.isMeta || e.isSidechain || e.isCompactSummary === true) return undefined;
-  const content = e.message?.content;
-  if (Array.isArray(content) && (content as Block[]).some((b) => b?.type === "tool_result")) return undefined;
-  const origin = str(e.turnOrigin) ?? str(e.origin?.kind);
-  const raw = textOf(content);
+  if (e.type !== "user" || e.isMeta || e.isSidechain || e.isCompactSummary === true || hasToolResult(e)) return undefined;
+  const origin = originOf(e);
+  if (writtenByApp(origin)) return undefined;
+  const raw = rawTextOf(e.message?.content);
   if (!raw) return undefined;
-  if (origin === undefined) {
-    if (COMMAND_NAME.test(raw) || raw.trimStart().startsWith(OLDER_PEER_MESSAGE)) return undefined;
-  } else if (origin !== "human") {
-    return undefined;
-  }
+  if (origin === undefined && (COMMAND_NAME_PATTERN.test(raw) || raw.trimStart().startsWith(OLDER_PEER_MESSAGE))) return undefined;
   const text = typedText(raw);
-  return text ? { at, text: text.slice(0, TYPED_MESSAGE_CHARS) } : undefined;
+  return text ? { at, text: text.slice(0, TEXT_FIELD_LIMIT) } : undefined;
 }
 
 /** Another agent's typed messages: its adapter's user events not marked as machine (lib/agents.ts), without machine text
  * (text that starts with a tag, such as context an agent writes as a user message) */
 export function typedFromEvents(events: readonly TailEvent[]): TypedMessage[] {
-  return events
-    .filter((e): e is TailEvent & { text: string } => e.kind === "user" && !e.machine && !!e.text && formatSnippet(e.text) !== undefined)
-    .map((e) => ({ at: e.at, text: e.text.slice(0, TYPED_MESSAGE_CHARS) }));
+  return events.filter(isPersonMessage).map((e) => ({ at: e.at, text: e.text.slice(0, TEXT_FIELD_LIMIT) }));
 }
 
 /** The time of a session's first prompt when another session started it (isChildSession), else undefined: that prompt

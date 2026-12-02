@@ -11,6 +11,7 @@ import type { AiProvider } from "./api-keys";
 import { LOCAL_NO_MATCHING_JSON } from "./local-judge";
 import type { AskJudgement } from "./session-types";
 import { SENT_MESSAGE_CHARS } from "./turn-sends";
+import { TEXT_FIELD_LIMIT } from "./transcript-entry";
 
 interface SummarizeVerdict {
   summary: string;
@@ -59,8 +60,8 @@ export async function summarizeDoneEvent(
 
 /** The end of the last reply sent (questions come at the end of a reply) */
 export const TURN_REPLY_CHARS = 2000;
-/** The start of each user message sent */
-export const TURN_USER_MESSAGE_CHARS = 500;
+/** The start of each user message sent: all the transcript readers keep of one */
+export const TURN_USER_MESSAGE_CHARS = TEXT_FIELD_LIMIT;
 
 /** The answer as the schema asks for it */
 export interface TurnVerdict {

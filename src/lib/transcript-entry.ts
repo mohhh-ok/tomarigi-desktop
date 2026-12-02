@@ -125,3 +125,26 @@ export function asBlocks(content: unknown): Block[] {
   if (Array.isArray(content)) return content as Block[];
   return [];
 }
+
+/** The text blocks of a user message joined, the first `limit` characters; undefined when it has no text */
+export function userTextOf(content: unknown, limit = TEXT_FIELD_LIMIT): string | undefined {
+  const parts = asBlocks(content).filter((b) => b.type === "text" && b.text).map((b) => b.text as string);
+  if (parts.length === 0) return undefined;
+  return parts.join("\n").slice(0, limit);
+}
+
+/** Whether a user line is a tool's result rather than a message */
+export function hasToolResult(entry: TranscriptEntry): boolean {
+  return asBlocks(entry.message?.content).some((b) => b.type === "tool_result");
+}
+
+/** Who started a line's turn: its turnOrigin, else its origin.kind; undefined when it says neither (an older line) */
+export function originOf(entry: TranscriptEntry): string | undefined {
+  if (typeof entry.turnOrigin === "string") return entry.turnOrigin;
+  return typeof entry.origin?.kind === "string" ? entry.origin.kind : undefined;
+}
+
+// Extracts the content of `<command-name>` from the echo of a slash command.
+// The order of `<command-name>` and `<command-message>` differs by command (/clear has command-name
+// first, /event-log has command-message first), so it searches the whole text instead of matching the start
+export const COMMAND_NAME_PATTERN = /<command-name>([^<]*)<\/command-name>/;

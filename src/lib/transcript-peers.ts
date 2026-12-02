@@ -1,4 +1,4 @@
-import { asBlocks, isOutsideTurnLine, messageText, toolResultText, type TranscriptEntry } from "./transcript-entry";
+import { asBlocks, hasToolResult, isOutsideTurnLine, messageText, originOf, toolResultText, type TranscriptEntry } from "./transcript-entry";
 // The sessions a session exchanged messages with, and where its turns start, from its transcript lines (TailInfo.peerNames,
 // turnSends; docs/design/watching.md "Watching")
 
@@ -134,9 +134,7 @@ export function sentOf(entry: TranscriptEntry): { names: string[]; messages: { t
  */
 export function startsTurn(entry: TranscriptEntry): boolean {
   if (entry.type !== "user" || entry.isSidechain || isOutsideTurnLine(entry)) return false;
-  const turnOrigin = typeof entry.turnOrigin === "string" ? entry.turnOrigin : undefined;
-  const originKind = typeof entry.origin?.kind === "string" ? entry.origin.kind : undefined;
-  if (entry.isMeta && turnOrigin !== "peer" && originKind !== "peer") return false;
-  if (asBlocks(entry.message?.content).some((b) => b.type === "tool_result")) return false;
-  return turnOrigin !== undefined || originKind !== undefined;
+  if (entry.isMeta && entry.turnOrigin !== "peer" && entry.origin?.kind !== "peer") return false;
+  if (hasToolResult(entry)) return false;
+  return originOf(entry) !== undefined;
 }

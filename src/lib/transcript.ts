@@ -1,6 +1,6 @@
 import type { NativeFile } from "./native-fs";
 import { isAbsolutePath } from "./paths";
-import { asBlocks, isForeignLine, isOutsideTurnLine, parseTimestamp, TEXT_FIELD_LIMIT, type Block, type TranscriptEntry } from "./transcript-entry";
+import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
 import { collectChickSignals, handBackOf, trackTools } from "./transcript-chicks";
 import { collectWakes } from "./transcript-wakes";
 import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, startsTurn } from "./transcript-peers";
@@ -474,7 +474,7 @@ function classify(entry: TranscriptEntry, includeSidechain: boolean, startSessio
       return { kind: "closed" };
     }
     const blocks = asBlocks(entry.message?.content);
-    if (blocks.some((b) => b.type === "tool_result")) {
+    if (hasToolResult(entry)) {
       const proposal = proposalResultsOf(blocks, startSessionCalls);
       return proposal ? { kind: "tool_result", proposal } : { kind: "tool_result" };
     }
@@ -488,15 +488,9 @@ function classify(entry: TranscriptEntry, includeSidechain: boolean, startSessio
     // Older versions have no origin, so only an explicit non-human origin is marked
     const originKind = entry.origin?.kind;
     const machine = typeof originKind === "string" && originKind !== "human";
-    return { kind: "user", text: extractUserText(blocks), ...(machine && { machine }) };
+    return { kind: "user", text: userTextOf(blocks), ...(machine && { machine }) };
   }
   return null; // summary / file-history-snapshot etc. are ignored
-}
-
-function extractUserText(blocks: Block[]): string | undefined {
-  const parts = blocks.filter((b) => b.type === "text" && b.text).map((b) => b.text as string);
-  if (parts.length === 0) return undefined;
-  return parts.join("\n").slice(0, TEXT_FIELD_LIMIT);
 }
 
 // Material for the done readout summary (lib/summarize.ts), kept with a looser limit than user utterances.
@@ -504,7 +498,7 @@ function extractUserText(blocks: Block[]): string | undefined {
 // amount of assistant response to summarize, so it gets its own limit
 const ASSISTANT_TEXT_LIMIT = 2000;
 
-// Same structure as extractUserText, but it keeps the last N chars instead of the first. The purpose is
+// Same structure as userTextOf, but it keeps the last N chars instead of the first. The purpose is
 // "what was finished" (summary input, last-sentence fallback readout), so for long responses the tail end
 // where the conclusion is written must be kept (cutting from the start drops the closing sentence
 // entirely in responses over 2000 chars)
@@ -514,10 +508,6 @@ function extractAssistantText(blocks: Block[]): string | undefined {
   return parts.join("\n").slice(-ASSISTANT_TEXT_LIMIT);
 }
 
-// Extracts the content of `<command-name>` from the echo of a slash command.
-// The order of `<command-name>` and `<command-message>` differs by command (/clear has command-name
-// first, /event-log has command-message first), so it searches the whole text instead of matching the start
-const COMMAND_NAME_PATTERN = /<command-name>([^<]*)<\/command-name>/;
 
 function extractCommandName(blocks: Block[]): string | undefined {
   for (const b of blocks) {

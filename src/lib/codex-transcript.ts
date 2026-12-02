@@ -5,6 +5,8 @@ import type { NativeFile } from "./native-fs";
 
 import type { TailEvent, TailInfo, TailKind } from "./transcript";
 import { basename, trimSeparators } from "./paths";
+import { isRecord, str as stringValue } from "./agent-tail";
+import { TEXT_FIELD_LIMIT } from "./transcript-entry";
 
 interface CodexEntry {
   type?: string;
@@ -20,7 +22,6 @@ interface MessageContent {
 const TAIL_BYTES = 64 * 1024;
 const MAX_TAIL_BYTES = 2 * 1024 * 1024;
 const HEAD_BYTES = 64 * 1024;
-const TEXT_FIELD_LIMIT = 500;
 const ASSISTANT_TEXT_LIMIT = 2000;
 
 /** Codex metadata needed by the date-based session scanner. */
@@ -169,14 +170,6 @@ function parseTimestamp(timestamp: string | undefined): number | null {
   if (!timestamp) return null;
   const at = Date.parse(timestamp);
   return Number.isNaN(at) ? null : at;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function stringValue(value: unknown): string | undefined {
-  return typeof value === "string" ? value : undefined;
 }
 
 function lastPathPart(path: string | undefined): string | undefined {

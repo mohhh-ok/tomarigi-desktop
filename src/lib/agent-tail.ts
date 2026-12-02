@@ -83,6 +83,10 @@ export function str(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
+export function trimmedStr(value: unknown): string | undefined {
+  return typeof value === "string" ? value.trim() : undefined;
+}
+
 export function parseTime(value: unknown): number | undefined {
   if (typeof value === "number") return value;
   if (typeof value !== "string") return undefined;
