@@ -5,14 +5,13 @@
 // so the question stayed with the user, yet the concierge was given needs_reply false and never brought it up
 import { describe, expect, test } from "bun:test";
 import { buildConciergePayload, dropReason } from "../src/lib/concierge.ts";
-import type { LiveSession, PeerLink, SessionView } from "../src/lib/session-types.ts";
-import type { WatchLinks } from "../src/lib/session-watch.ts";
 import { readTail } from "../src/lib/transcript.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
 import { askSentToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { rememberTurnSends, turnSentToAt } from "../src/lib/turn-sends.ts";
 import type { TailInfo } from "../src/lib/transcript.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import { DESKTOP_CHILD, DESKTOP_USER, takenOverChildView, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
 /** What the reply's turn sent, as lib/sessions.ts reads it: one tail read into a fresh ledger */
 function replySentTo(tail: TailInfo): string[] | undefined {
@@ -58,26 +57,19 @@ const CHILD_LINES = [
   say(443, "サインインはまだ終わっていません。先ほどの URL から許可してもらえるのを待っています。"),
 ];
 
-function watchOf(): Pick<
-  WatchLinks,
-  "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf"
-> {
-  const all = [HUB, CHILD, GRANDCHILD];
-  const links: Record<string, string[]> = { hub: ["child"], child: ["hub", "grandchild"], grandchild: ["child"] };
-  const link = (id: string): PeerLink => {
-    const s = all.find((x) => x.id === id)!;
-    return { sessionId: s.id, name: s.name, startedAt: s.startedAt, active: false };
-  };
-  return {
-    liveBySessionId: new Map(all.map((s) => [s.id, { pid: s.pid, sessionId: s.id, name: s.name, startedAt: s.startedAt } as LiveSession])),
-    viewIdBySessionId: new Map(all.map((s) => [s.id, `root/${s.id}.jsonl`])),
-    peerLinksOf: (id) => (links[id] ?? []).map(link),
-    // hub was started in a terminal, the child by hub, and the child's own child by the child
-    startedBySessionOf: (v) => v !== "root/hub.jsonl",
-    childOf: (v) => v !== "root/hub.jsonl",
-    latestTurnOf: () => undefined,
-  };
-}
+// hub was started by the user, the child by hub, and the child's own child by the child
+const SCENE: Scene = {
+  sessions: {
+    hub: { ...HUB, first: DESKTOP_USER },
+    child: { ...CHILD, first: DESKTOP_CHILD },
+    grandchild: { ...GRANDCHILD, first: DESKTOP_CHILD },
+  },
+  links: [
+    ["hub", "child"],
+    ["child", "grandchild"],
+  ],
+};
+const watchOf = () => watchScene(0).watchOf(SCENE);
 
 describe("the question a child's reply asks, by whether its turn sent its parent a message", () => {
   test("the reported child: its last turn sent nothing to its parent, so its question waits on the user", async () => {
@@ -89,16 +81,7 @@ describe("the question a child's reply asks, by whether its turn sent its parent
     expect(askSentToParent("child", replySentTo(tail), world)).toBe(false);
 
     // The app's facts when it was left out: done, its turn verdict asking, its parent taking it over
-    const child: SessionView = {
-      id: "child",
-      project: "app-x",
-      slug: "child",
-      state: "done",
-      sinceMs: 229_000,
-      ask: { status: "asking" },
-      continuing: true,
-      parentTakesOver: true,
-    };
+    const child = takenOverChildView({ sinceMs: 229_000, continuing: true });
     expect(waitsOnDeveloper(child)).toBe(true);
     const p = buildConciergePayload(
       [
@@ -135,16 +118,7 @@ describe("the question a child's reply asks, by whether its turn sent its parent
     expect(replySentTo(tail)).toEqual([HUB.name]);
     const world = takenOverWorld(watchOf());
     expect(askSentToParent("child", replySentTo(tail), world)).toBe(true);
-    const child: SessionView = {
-      id: "child",
-      project: "app-x",
-      slug: "child",
-      state: "done",
-      sinceMs: 10_000,
-      ask: { status: "asking" },
-      parentTakesOver: true,
-      askSentToParent: true,
-    };
+    const child = takenOverChildView({ sinceMs: 10_000, askSentToParent: true });
     expect(waitsOnDeveloper(child)).toBe(false);
   });
 

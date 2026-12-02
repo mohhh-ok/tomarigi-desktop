@@ -7,14 +7,14 @@
 // the concierge advised replying to it, and it was read aloud
 import { describe, expect, test } from "bun:test";
 import { buildConciergePayload, dropReason } from "../src/lib/concierge.ts";
-import type { FoundEntry, LiveSession, PeerLink, SessionView } from "../src/lib/session-types.ts";
-import type { WatchLinks } from "../src/lib/session-watch.ts";
+import type { FoundEntry } from "../src/lib/session-types.ts";
 import { pruneCaches, turnSendsCache } from "../src/lib/session-store.ts";
 import { readTail, TAIL_BYTES, type TailInfo } from "../src/lib/transcript.ts";
 import { rememberTurnSends, turnSendsOfScan, turnSentToAt, TURN_SENDS_KEPT, type TurnSends } from "../src/lib/turn-sends.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
 import { askSentToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import { DESKTOP_CHILD, DESKTOP_USER, takenOverChildView, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
 
 const BASE = Date.parse("2026-01-01T11:14:16.169Z");
@@ -62,25 +62,11 @@ const ANSWER = {
 const LINES = [FIRST, send(9_032, "s1"), sendResult(9_300, "s1"), ...WORK, send(179_194, "s2"), sendResult(179_469, "s2"), REPLY, TURN_END, ANSWER];
 const UP_TO_REPLY = LINES.length - 1;
 
-function watchOf(): Pick<
-  WatchLinks,
-  "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf"
-> {
-  const all = [PARENT, CHILD];
-  const links: Record<string, string[]> = { parent: ["child"], child: ["parent"] };
-  const link = (id: string): PeerLink => {
-    const s = all.find((x) => x.id === id)!;
-    return { sessionId: s.id, name: s.name, startedAt: s.startedAt, active: false };
-  };
-  return {
-    liveBySessionId: new Map(all.map((s) => [s.id, { pid: s.pid, sessionId: s.id, name: s.name, startedAt: s.startedAt } as LiveSession])),
-    viewIdBySessionId: new Map(all.map((s) => [s.id, `root/${s.id}.jsonl`])),
-    peerLinksOf: (id) => (links[id] ?? []).map(link),
-    startedBySessionOf: (v) => v === "root/child.jsonl",
-    childOf: (v) => v === "root/child.jsonl",
-    latestTurnOf: () => undefined,
-  };
-}
+const SCENE: Scene = {
+  sessions: { parent: { ...PARENT, first: DESKTOP_USER }, child: { ...CHILD, first: DESKTOP_CHILD } },
+  links: [["parent", "child"]],
+};
+const watchOf = () => watchScene(0).watchOf(SCENE);
 
 /** The reply turn's sends as lib/sessions.ts reads them, after adding this scan's tail to the ledger */
 function replySentTo(ledgers: Map<string, TurnSends[]>, tail: TailInfo): string[] | undefined {
@@ -89,18 +75,8 @@ function replySentTo(ledgers: Map<string, TurnSends[]>, tail: TailInfo): string[
 }
 
 /** The child as the app shows it to the concierge once its turn ended asking */
-function childView(sentToParent: boolean): SessionView {
-  return {
-    id: "child",
-    project: "hub",
-    slug: "child",
-    state: "done",
-    sinceMs: 3_000,
-    ask: { status: "asking" },
-    parentTakesOver: true,
-    ...(sentToParent && { askSentToParent: true as const }),
-  };
-}
+const childView = (sentToParent: boolean) =>
+  takenOverChildView({ project: "hub", sinceMs: 3_000, ...(sentToParent && { askSentToParent: true as const }) });
 
 describe("the reported child that asked its parent at the end of a long turn", () => {
   test("the tail window doesn't reach the turn's prompt", async () => {

@@ -1,6 +1,6 @@
 // A set of running sessions and their links, read as a scan reads them: a stand-in for the WatchLinks that
 // resolveWatchLinks gives, to pass to takenOverWorld, and the peer links of each session
-import type { LiveSession, PeerLink } from "../../src/lib/session-types.ts";
+import type { LiveSession, PeerLink, SessionView } from "../../src/lib/session-types.ts";
 import type { WatchLinks } from "../../src/lib/session-watch.ts";
 import { isChildSession, startedBySession, type FirstPrompt } from "../../src/lib/watching.ts";
 import type { LatestTurn } from "../../src/lib/watching-turns.ts";
@@ -33,7 +33,18 @@ export const DESKTOP_CHILD = desktopPrompt("sdk");
 /** Started by the user in the desktop app */
 export const DESKTOP_USER = desktopPrompt("human");
 
-export type Scene = { sessions: Record<string, SceneSession>; links: [string, string][]; linkTimes?: (number | undefined)[] };
+/** The scene's session "child" as the app shows it: done, its turn verdict asking, its parent taking it over */
+export const takenOverChildView = (over: Partial<SessionView> & Pick<SessionView, "sinceMs">): SessionView => ({
+  id: "child",
+  project: "app-x",
+  slug: "child",
+  state: "done",
+  ask: { status: "asking" },
+  parentTakesOver: true,
+  ...over,
+});
+
+export type Scene ={ sessions: Record<string, SceneSession>; links: [string, string][]; linkTimes?: (number | undefined)[] };
 
 export type SceneWatchLinks = Pick<
   WatchLinks,

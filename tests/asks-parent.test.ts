@@ -4,8 +4,7 @@
 // routine reported to its parent that one question waits on the user, and asked the user in its own pane whether to release
 import { describe, expect, test } from "bun:test";
 import { buildConciergePayload, conciergeRequestLogLines } from "../src/lib/concierge.ts";
-import type { LiveSession, PeerLink, SessionView } from "../src/lib/session-types.ts";
-import type { WatchLinks } from "../src/lib/session-watch.ts";
+import type { SessionView } from "../src/lib/session-types.ts";
 import {
   ASKS_PARENT_TASK,
   asksParentPayload,
@@ -27,6 +26,7 @@ import { needsAsksParent, waitsOnDeveloper, withAsksParent } from "../src/lib/tu
 import { isKeptAsksParent, keepTurnAnswer, parseKeptTurnAnswers, shouldAskTurn } from "../src/lib/turn-verdict-store.ts";
 import { askSentToParent, messagesToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import { DESKTOP_CHILD, DESKTOP_USER, takenOverChildView, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
 const at = (s: number) => `2026-01-01T00:${String(8 + Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}.000Z`;
 const say = (s: number, text: string) => ({ type: "assistant", timestamp: at(s), message: { content: [{ type: "text", text }] } });
@@ -63,25 +63,18 @@ const LINES = [
   say(340, QUESTION_TO_USER),
 ];
 
-function watchOf(): Pick<
-  WatchLinks,
-  "liveBySessionId" | "viewIdBySessionId" | "peerLinksOf" | "startedBySessionOf" | "childOf" | "latestTurnOf"
-> {
-  const all = [HUB, CHILD, HELPER];
-  const links: Record<string, string[]> = { hub: ["child"], child: ["hub", "helper"], helper: ["child"] };
-  const link = (id: string): PeerLink => {
-    const s = all.find((x) => x.id === id)!;
-    return { sessionId: s.id, name: s.name, startedAt: s.startedAt, active: false };
-  };
-  return {
-    liveBySessionId: new Map(all.map((s) => [s.id, { pid: s.pid, sessionId: s.id, name: s.name, startedAt: s.startedAt } as LiveSession])),
-    viewIdBySessionId: new Map(all.map((s) => [s.id, `root/${s.id}.jsonl`])),
-    peerLinksOf: (id) => (links[id] ?? []).map(link),
-    startedBySessionOf: (v) => v !== "root/hub.jsonl",
-    childOf: (v) => v !== "root/hub.jsonl",
-    latestTurnOf: () => undefined,
-  };
-}
+const SCENE: Scene = {
+  sessions: {
+    hub: { ...HUB, first: DESKTOP_USER },
+    child: { ...CHILD, first: DESKTOP_CHILD },
+    helper: { ...HELPER, first: DESKTOP_CHILD },
+  },
+  links: [
+    ["hub", "child"],
+    ["child", "helper"],
+  ],
+};
+const watchOf = () => watchScene(0).watchOf(SCENE);
 
 /** The reply's turn as lib/sessions.ts reads it: one tail read into a fresh ledger */
 function replyTurn(tail: TailInfo) {
@@ -92,21 +85,14 @@ function replyTurn(tail: TailInfo) {
 }
 
 /** The child as the app shows it before the third request is answered: taken over, its turn sent the parent the report */
-function childView(over: Partial<SessionView> = {}): SessionView {
-  return {
-    id: "child",
-    project: "app-x",
-    slug: "child",
-    state: "done",
+const childView = (over: Partial<SessionView> = {}) =>
+  takenOverChildView({
     sinceMs: 300_000,
-    ask: { status: "asking" },
     reply: { at: 340_000, text: QUESTION_TO_USER },
-    parentTakesOver: true,
     askSentToParent: true,
     parentMessages: [REPORT],
     ...over,
-  };
-}
+  });
 
 describe("the texts a turn sent", () => {
   test("the reply's turn keeps the text it sent its parent, not the one of an earlier turn", async () => {
