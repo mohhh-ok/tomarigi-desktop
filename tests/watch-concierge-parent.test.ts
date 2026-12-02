@@ -4,7 +4,14 @@
 // the views as conciergePayloadNow sends them
 import { describe, expect, test } from "bun:test";
 import type { SessionView } from "../src/lib/session-types.ts";
-import { takenOverWorld, watchParentOf } from "../src/lib/watching.ts";
+import {
+  askSentToParent,
+  peersWatchedBy,
+  startersOf,
+  takenOverByParent,
+  takenOverWorld,
+  watchParentOf,
+} from "../src/lib/watching.ts";
 import { conciergePayloadNow } from "../src/perch/use-concierge.ts";
 import { orderByWatchLinks } from "../src/perch/watch-links.ts";
 import { DESKTOP_CHILD, DESKTOP_USER, viewId, watchScene, type Scene } from "./helpers/watch-scene.ts";
@@ -36,12 +43,12 @@ function viewsOf(scene: Scene, states: Record<string, SessionView["state"]> = {}
 // messages to one of them
 const cluster: Scene = {
   sessions: {
-    tokyoaic: { startedAt: 741_862, first: DESKTOP_USER },
-    desk: { startedAt: 786_645, first: DESKTOP_USER },
-    yokai: { startedAt: 858_100, first: DESKTOP_CHILD },
-    daily: { startedAt: 858_330, first: DESKTOP_CHILD },
-    clips: { startedAt: 858_500, first: DESKTOP_CHILD },
-    deps: { startedAt: 858_700, first: DESKTOP_CHILD },
+    tokyoaic: { startedAt: 741_862, first: DESKTOP_USER, name: "tokyoaic" },
+    desk: { startedAt: 786_645, first: DESKTOP_USER, name: "desk" },
+    yokai: { startedAt: 858_100, first: DESKTOP_CHILD, name: "yokai" },
+    daily: { startedAt: 858_330, first: DESKTOP_CHILD, name: "daily" },
+    clips: { startedAt: 858_500, first: DESKTOP_CHILD, name: "clips" },
+    deps: { startedAt: 858_700, first: DESKTOP_CHILD, name: "deps" },
   },
   links: [
     ["desk", "yokai"],
@@ -102,6 +109,22 @@ describe("the parent the watch link names", () => {
       links: [["p", "c"]],
     };
     expect(parentOf(scene, "c")).toBeUndefined();
+  });
+
+  test("the takeover, the sends to the parent and the starter count the same one parent", () => {
+    // daily's latest turn was started by desk's message
+    const scene: Scene = {
+      ...cluster,
+      sessions: { ...cluster.sessions, daily: { ...cluster.sessions.daily, turn: { starter: { kind: "peer", name: "desk" }, peers: [] } } },
+    };
+    const world = takenOverWorld(watchOf(scene));
+    expect(takenOverByParent("daily", world)).toBe(true);
+    expect(askSentToParent("daily", ["tokyoaic"], world)).toBe(false);
+    expect(askSentToParent("daily", ["desk"], world)).toBe(true);
+    expect([...startersOf("daily", world)]).toEqual(["desk"]);
+    expect(peersWatchedBy("tokyoaic", peersOf(scene, "tokyoaic"), world).map((p) => p.sessionId)).toEqual([]);
+    expect(peersWatchedBy("desk", peersOf(scene, "desk"), world).map((p) => p.sessionId)).toContain("daily");
+    expect(peersWatchedBy("daily", peersOf(scene, "daily"), world).map((p) => p.sessionId)).not.toContain("desk");
   });
 
   test("a child with one parent: that parent", () => {

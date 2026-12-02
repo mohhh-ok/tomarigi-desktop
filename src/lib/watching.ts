@@ -242,27 +242,42 @@ export function askSentToParent(sessionId: string, sentTo: readonly string[] | u
   });
 }
 
-/** The linked sessions that count as its parent (isParentOf), whether or not it is a child */
+/**
+ * Its parent, whether or not it is a child: of the linked sessions that count as its parent (isParentOf), only one
+ * (theParentAmong), for the takeover, the messages sent to the parent and the starter it doesn't watch alike
+ * (docs/design/watching.md "Sessions started by another session"). Empty when none counts
+ */
 function parentsOf(sessionId: string, world: LinkWorld): Set<string> {
+  const parent = theParentAmong(sessionId, parentCandidatesOf(sessionId, world), world);
+  return new Set(parent === undefined ? [] : [parent]);
+}
+
+function parentCandidatesOf(sessionId: string, world: LinkWorld): string[] {
   const own = world.startedAt(sessionId);
-  return new Set(
-    world.peers(sessionId).filter((p) => p !== sessionId && isParentOf(candidateOf(p, sessionId, world), own)),
-  );
+  return world.peers(sessionId).filter((p) => p !== sessionId && isParentOf(candidateOf(p, sessionId, world), own));
 }
 
 /**
- * The parent the concierge's watch link names (docs/design/concierge.md "The watch link"): only for a session its parent
- * takes over (takenOverByParent's gate), the one of its parents (parentsOf) it was linked to first. A parent with no
- * known first link comes after; with none known, the one started last, closest to the child's own start. Undefined for
- * a session linked only to siblings or to sessions that didn't start it
+ * The one it was linked to first (the earliest trace between them in either transcript). One with no known first link
+ * comes after; with none known, the one started last, closest to the child's own start; then by id, so the answer
+ * doesn't change from scan to scan
+ */
+function theParentAmong(sessionId: string, candidates: readonly string[], world: LinkWorld): string | undefined {
+  const firstAt = (p: string) => world.firstLinkedAt(sessionId, p) ?? Infinity;
+  const startedAt = (p: string) => world.startedAt(p) ?? -Infinity;
+  return [...candidates].sort(
+    (a, b) => firstAt(a) - firstAt(b) || startedAt(b) - startedAt(a) || (a < b ? -1 : a > b ? 1 : 0),
+  )[0];
+}
+
+/**
+ * The parent the concierge's watch link names (docs/design/concierge.md "The watch link"): its parent (parentsOf), only
+ * for a session its parent takes over (takenOverByParent's gate). Undefined for a session linked only to siblings or to
+ * sessions that didn't start it
  */
 export function watchParentOf(sessionId: string, world: LinkWorld): string | undefined {
   if (!world.startedBySession(sessionId)) return undefined;
-  const firstAt = (p: string) => world.firstLinkedAt(sessionId, p) ?? Infinity;
-  const startedAt = (p: string) => world.startedAt(p) ?? -Infinity;
-  return [...parentsOf(sessionId, world)].sort(
-    (a, b) => firstAt(a) - firstAt(b) || startedAt(b) - startedAt(a) || (a < b ? -1 : a > b ? 1 : 0),
-  )[0];
+  return [...parentsOf(sessionId, world)][0];
 }
 
 function candidateOf(peer: string, sessionId: string, world: LinkWorld): ParentCandidate {
@@ -275,8 +290,8 @@ function candidateOf(peer: string, sessionId: string, world: LinkWorld): ParentC
 
 /**
  * The linked sessions that started this one, which it doesn't watch (docs/design/watching.md "Watching"): for a child
- * (isChildSession, so also after the user typed in it, unlike takenOverByParent), the linked sessions that count as its
- * parent (isParentOf). Empty for a session no other session started
+ * (isChildSession, so also after the user typed in it, unlike takenOverByParent), its one parent (parentsOf). Empty for a
+ * session no other session started
  */
 export function startersOf(sessionId: string, world: LinkWorld): Set<string> {
   if (!world.isChild(sessionId)) return new Set();
