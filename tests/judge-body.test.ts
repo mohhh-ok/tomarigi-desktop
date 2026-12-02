@@ -1,7 +1,7 @@
 // The request bodies the app sends for a verdict task (lib/judge.ts, lib/openai-judge.ts). The LLM regression test
 // (tools/llm-regression) sends the same bodies, so a change here changes what it measures too
 import { expect, test } from "bun:test";
-import { anthropicJudgeBody, JUDGE_MODEL, parseAnthropicJudgeReply, type JudgeTaskDefinition } from "../src/lib/judge.ts";
+import { anthropicJudgeBody, JUDGE_MODEL, MALFORMED_ANSWER, parseAnthropicJudgeReply, parsedResult, type JudgeTaskDefinition } from "../src/lib/judge.ts";
 import { OPENAI_JUDGE_MODEL, openAiJudgeBody, parseOpenAiJudgeReply } from "../src/lib/openai-judge.ts";
 
 const TASK: JudgeTaskDefinition = {
@@ -80,4 +80,15 @@ test("an incomplete OpenAI reply is a failure, not a verdict", () => {
     JSON.stringify({ status, output: [{ type: "message", content: [{ type: "output_text", text: '{"line":"a","asking":false}' }] }] });
   expect(parseOpenAiJudgeReply(200, reply("incomplete"))).toMatchObject({ ok: false, kind: "malformed" });
   expect(parseOpenAiJudgeReply(200, reply("completed"))).toEqual({ ok: true, verdict: { line: "a", asking: false } });
+});
+
+test("a run's answer read by a task's parser: a failure as it came, a rejected answer malformed, usage kept", () => {
+  const parse = (v: unknown) => ((v as { n?: unknown }).n === 1 ? "one" : undefined);
+  const usage = { input: 10, cachedInput: 2, output: 3 };
+  expect(parsedResult({ ok: true, verdict: { n: 1 }, usage }, parse)).toEqual({ ok: true, verdict: "one", usage });
+  expect(parsedResult({ ok: true, verdict: { n: 1 } }, parse)).toEqual({ ok: true, verdict: "one" });
+  expect(parsedResult({ ok: true, verdict: { n: 2 }, usage }, parse)).toEqual(MALFORMED_ANSWER);
+  expect(MALFORMED_ANSWER).toEqual({ ok: false, kind: "malformed", message: "answer doesn't match the schema" });
+  const failed = { ok: false as const, kind: "rate_limit" as const, status: 429, message: "slow down" };
+  expect(parsedResult(failed, parse)).toBe(failed);
 });

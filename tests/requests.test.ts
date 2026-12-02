@@ -908,6 +908,14 @@ describe("follows: an added request that continues a listed one goes into it", (
     ]);
     expect(a.folded).toBe(2);
   });
+  test("right after sending: two items into one id keep the first text; a bad item after a folded one rejects the answer", () => {
+    const two = parseSentRequestsAnswer(
+      { added: [{ text: "first", follows: "r1" }, { text: "second", follows: "r1" }], updates: [] },
+      sent,
+    )!;
+    expect(two).toEqual({ added: [], updates: [{ id: "r1", state: "open", text: "first", reason: "" }], folded: 2 });
+    expect(parseSentRequestsAnswer({ added: [{ text: "first", follows: "r1" }, { text: "" }], updates: [] }, sent)).toBeUndefined();
+  });
   test("a done row a follow-up went into opens again with the new text, at the turn end and right after sending", () => {
     const k = kept([row({ id: "d", text: "build the tab", ai: "done", reason: "pushed", at: 1, workedAt: 5 })], { a: 5 });
     const ask = turnAsk(k, "a", 20, [{ at: 10, text: "make it dev only" }], [{ at: 10, text: "x" }], [])!;

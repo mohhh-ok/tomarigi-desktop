@@ -2,7 +2,7 @@
 // of its own, not fields of the turn verdict's: adding a field there moved its other answers (docs/design/turn-verdicts.md)
 import { judgeRunnerFor, type JudgeRunner } from "./ai-judge";
 import type { AiProvider } from "./api-keys";
-import type { JudgeResult, JudgeTaskDefinition } from "./judge";
+import { parsedResult, type JudgeResult, type JudgeTaskDefinition } from "./judge";
 import { TURN_REPLY_CHARS, TURN_USER_MESSAGE_CHARS } from "./summarize";
 import { isRecord, trimmedStr } from "./agent-tail";
 
@@ -220,6 +220,35 @@ type RawAdded = RequestsAnswer["added"][number] & { follows: string };
 type Update = RequestsAnswer["updates"][number];
 
 /**
+ * Each added item that names one of sentIds in follows goes into that id's update (merge: the item with the update
+ * already there, if any); the others are kept, in order. moved: per item's index, the id it went into or `n<i>`, its
+ * index among the kept
+ */
+function foldAdded<A extends { follows: string }, U extends { id: string }>(
+  raw: readonly A[],
+  rawUpdates: readonly U[],
+  sentIds: ReadonlySet<string>,
+  merge: (item: Omit<A, "follows">, update: U | undefined, id: string) => U,
+): { added: Omit<A, "follows">[]; updates: U[]; moved: Map<number, string> } {
+  const updates = [...rawUpdates];
+  const added: Omit<A, "follows">[] = [];
+  const moved = new Map<number, string>();
+  raw.forEach(({ follows, ...a }, i) => {
+    if (!sentIds.has(follows)) {
+      moved.set(i, `n${added.length}`);
+      added.push(a);
+      return;
+    }
+    moved.set(i, follows);
+    const at = updates.findIndex((u) => u.id === follows);
+    const merged = merge(a, at >= 0 ? updates[at] : undefined, follows);
+    if (at >= 0) updates[at] = merged;
+    else updates.push(merged);
+  });
+  return { added, updates, moved };
+}
+
+/**
  * The answer with each added item that names a sent id in follows turned into that id's update (docs/design/requests.md
  * "One row for one piece of work"). With an update on the same id already: the update's text and reply first, open when
  * either is open, worked on. A link under n<i> goes to the row the item went into, or to the item's new index
@@ -228,28 +257,15 @@ export function foldFollows(
   raw: { added: readonly RawAdded[]; updates: readonly Update[]; links: readonly { link: string; request: string }[] },
   sentIds: ReadonlySet<string>,
 ): RequestsAnswer {
-  const updates = [...raw.updates];
-  const added: RequestsAnswer["added"] = [];
-  const moved = new Map<number, string>();
-  raw.added.forEach(({ follows, ...a }, i) => {
-    if (!sentIds.has(follows)) {
-      moved.set(i, `n${added.length}`);
-      added.push(a);
-      return;
-    }
-    moved.set(i, follows);
-    const at = updates.findIndex((u) => u.id === follows);
-    const u = at >= 0 ? updates[at] : undefined;
+  const { added, updates, moved } = foldAdded(raw.added, raw.updates, sentIds, (a, u, id) => {
     const addedState: UpdatedState = a.state === "unknown" ? "open" : a.state;
-    const merged: Update = {
-      id: follows,
+    return {
+      id,
       state: !u ? addedState : addedState === "open" ? "open" : u.state,
       workedOn: true,
       text: u?.text || a.text,
       reply: u?.reply || a.reply,
     };
-    if (at >= 0) updates[at] = merged;
-    else updates.push(merged);
   });
   const links = raw.links.map((l) => {
     const m = /^n(\d+)$/.exec(l.request);
@@ -394,31 +410,24 @@ export function parseSentRequestsAnswer(verdict: unknown, sentIds: ReadonlySet<s
   if (!isRecord(verdict)) return undefined;
   const { added, updates } = verdict;
   if (!Array.isArray(added) || !Array.isArray(updates)) return undefined;
-  const answer: SentRequestsAnswer = { added: [], updates: [], folded: 0 };
+  const rawUpdates: SentRequestsAnswer["updates"] = [];
+  const rawAdded: { text: string; follows: string }[] = [];
   for (const u of updates) {
     if (!isRecord(u)) return undefined;
     const id = trimmedStr(u.id);
     const state = trimmedStr(u.state);
     if (!id || !state || !SENT_UPDATED_STATES.has(state)) return undefined;
     const text = trimmedStr(u.text);
-    answer.updates.push({ id, state: state as SentUpdatedState, ...(text && { text }), reason: trimmedStr(u.reason) ?? "" });
+    rawUpdates.push({ id, state: state as SentUpdatedState, ...(text && { text }), reason: trimmedStr(u.reason) ?? "" });
   }
   for (const a of added) {
     if (!isRecord(a)) return undefined;
     const text = trimmedStr(a.text);
     if (!text) return undefined;
-    const follows = trimmedStr(a.follows) ?? "";
-    if (!sentIds.has(follows)) {
-      answer.added.push({ text });
-      continue;
-    }
-    answer.folded++;
-    const at = answer.updates.findIndex((u) => u.id === follows);
-    const merged = { id: follows, state: "open" as const, text: answer.updates[at]?.text || text, reason: "" };
-    if (at >= 0) answer.updates[at] = merged;
-    else answer.updates.push(merged);
+    rawAdded.push({ text, follows: trimmedStr(a.follows) ?? "" });
   }
-  return answer;
+  const folded = foldAdded(rawAdded, rawUpdates, sentIds, (a, u, id) => ({ id, state: "open" as const, text: u?.text || a.text, reason: "" }));
+  return { added: folded.added, updates: folded.updates, folded: rawAdded.length - folded.added.length };
 }
 
 export type SentRequestsResult = JudgeResult<SentRequestsAnswer>;
@@ -429,11 +438,8 @@ export async function readSentRequests(
   payload: SentRequestsPayload,
   run: JudgeRunner = judgeRunnerFor(provider),
 ): Promise<SentRequestsResult> {
-  const result = await run<unknown>(sentRequestsTaskFor(payload), payload);
-  if (!result.ok) return result;
-  const answer = parseSentRequestsAnswer(result.verdict, new Set(payload.requests.map((r) => r.id)));
-  if (!answer) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };
-  return { ok: true, verdict: answer, ...(result.usage && { usage: result.usage }) };
+  const sentIds = new Set(payload.requests.map((r) => r.id));
+  return parsedResult(await run<unknown>(sentRequestsTaskFor(payload), payload), (v) => parseSentRequestsAnswer(v, sentIds));
 }
 
 /** Asks once. An answer that doesn't match the schema is a malformed failure. run is swapped in tests */
@@ -442,9 +448,6 @@ export async function readRequests(
   payload: RequestsPayload,
   run: JudgeRunner = judgeRunnerFor(provider),
 ): Promise<RequestsResult> {
-  const result = await run<unknown>(requestsTaskFor(payload), payload);
-  if (!result.ok) return result;
-  const answer = parseRequestsAnswer(result.verdict, payload.backlog, new Set(payload.requests.map((r) => r.id)));
-  if (!answer) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };
-  return { ok: true, verdict: answer, ...(result.usage && { usage: result.usage }) };
+  const sentIds = new Set(payload.requests.map((r) => r.id));
+  return parsedResult(await run<unknown>(requestsTaskFor(payload), payload), (v) => parseRequestsAnswer(v, payload.backlog, sentIds));
 }

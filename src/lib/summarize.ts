@@ -5,7 +5,7 @@
 // prevents reprocessing the same event in the first place). So there is no module-level
 // verdict cache or pending tracking; this is just a thin wrapper around runJudge.
 
-import type { JudgeResult, JudgeTaskDefinition, JudgeUsage } from "./judge";
+import { MALFORMED_ANSWER, parsedResult, type JudgeResult, type JudgeTaskDefinition, type JudgeUsage } from "./judge";
 import { judgeRunnerFor, type JudgeRunner } from "./ai-judge";
 import type { AiProvider } from "./api-keys";
 import { LOCAL_NO_MATCHING_JSON } from "./local-judge";
@@ -290,7 +290,7 @@ export async function summarizeTurn(
       : result;
   }
   const first = parseTurnVerdict(result.verdict);
-  if (!first) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };
+  if (!first) return MALFORMED_ANSWER;
   const verdict = checkedVerdict(first, second.ok ? second.verdict : undefined);
   const usage = [result, second].reduce<JudgeUsage | undefined>(
     (sum, r) =>
@@ -368,9 +368,5 @@ export async function judgeAsksParent(
   payload: AsksParentPayload,
   run: JudgeRunner = judgeRunnerFor(provider),
 ): Promise<AsksParentResult> {
-  const result = await run<unknown>(ASKS_PARENT_TASK, payload);
-  if (!result.ok) return result;
-  const asksParent = parseAsksParent(result.verdict);
-  if (asksParent === undefined) return { ok: false, kind: "malformed", message: "answer doesn't match the schema" };
-  return { ok: true, verdict: asksParent, ...(result.usage && { usage: result.usage }) };
+  return parsedResult(await run<unknown>(ASKS_PARENT_TASK, payload), parseAsksParent);
 }

@@ -112,6 +112,18 @@ export type JudgeResult<V> =
   | { ok: true; verdict: V; usage?: JudgeUsage }
   | { ok: false; kind: JudgeErrorKind; status?: number; message?: string };
 
+/** The failure of an answer that doesn't match the task's schema */
+export const MALFORMED_ANSWER = { ok: false, kind: "malformed", message: "answer doesn't match the schema" } as const;
+
+/** A run's answer read with parse: a failure as it came, an answer parse rejects (undefined) as MALFORMED_ANSWER, else
+ * parse's value with the run's usage */
+export function parsedResult<V>(result: JudgeResult<unknown>, parse: (verdict: unknown) => V | undefined): JudgeResult<V> {
+  if (!result.ok) return result;
+  const verdict = parse(result.verdict);
+  if (verdict === undefined) return MALFORMED_ANSWER;
+  return { ok: true, verdict, ...(result.usage && { usage: result.usage }) };
+}
+
 function fieldToJsonSchema(field: JudgeOutputField): Record<string, unknown> {
   const schema: Record<string, unknown> = {
     type: field.type,
