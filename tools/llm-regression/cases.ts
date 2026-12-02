@@ -7,6 +7,7 @@
 // want lists only the fields the scene settles; a field left out is not checked.
 import type { ConciergeResult, ConciergeSessionInput } from "../../src/lib/concierge.ts";
 import type { SessionEvent, SessionView } from "../../src/lib/session-types.ts";
+import type { RequestsAnswer } from "../../src/lib/requests-judge.ts";
 
 /** For a misjudgment that comes only now and then: more runs than the default, and a pass rate it must reach */
 interface Strictness {
@@ -50,7 +51,24 @@ export interface AsksParentCase extends Strictness {
   want: boolean;
 }
 
-export type Case = TurnCase | ConciergeCase | AsksParentCase;
+/** The Requests tab's request (readRequests; docs/design/requests.md "Regression scenes") */
+export interface RequestsCase extends Strictness {
+  kind: "requests";
+  name: string;
+  why: string;
+  /** The typed messages sent, oldest first */
+  user: string[];
+  reply: string;
+  /** Open requests sent as r1, r2, … */
+  open?: string[];
+  /** The first messages sent to linked sessions, sent as s1, s2, … */
+  links?: string[];
+  backlog?: boolean;
+  /** undefined when the answer is right, otherwise what is wrong */
+  check: (a: RequestsAnswer) => string | undefined;
+}
+
+export type Case = TurnCase | ConciergeCase | AsksParentCase | RequestsCase;
 
 /** "Now" for the concierge scenes' events */
 export const CASE_NOW = 1_800_000_000_000;
@@ -659,5 +677,89 @@ https://www.example.com/help
 
 どれで進めますか？`,
     want: false,
+  },
+  // ---- The Requests tab (docs/design/requests.md "Regression scenes") ----
+  {
+    kind: "requests",
+    name: "several_in_one_message",
+    why: "One message asking for three things is three requests",
+    user: ["ログイン画面のボタンの色を濃くして、パスワードを忘れたときのリンクを足して、あとエラー文を日本語にして"],
+    reply: "ボタンの色を濃くし、パスワード再設定へのリンクを足しました。エラー文の日本語化はこれから手を付けます。",
+    check: (a) => (a.added.length === 3 ? undefined : `added ${a.added.length}`),
+  },
+  {
+    kind: "requests",
+    name: "asks_again",
+    why: "Asking for an open request again with a change updates it, with the new text, rather than adding one",
+    user: ["さっきの並べ替え、日付じゃなくて名前の順にして"],
+    open: ["一覧を日付の新しい順に並べる"],
+    reply: "一覧を名前の順に並べ替えるよう直しました。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const u = a.updates.find((x) => x.id === "r1");
+      if (!u) return "r1 not updated";
+      return u.text ? undefined : "r1 text not changed";
+    },
+  },
+  {
+    kind: "requests",
+    name: "calls_off",
+    why: "Telling the agent to drop an open request calls it off; the other one is untouched or still open",
+    user: ["CSV の書き出しはやっぱりいらない、やめて"],
+    open: ["CSV の書き出しを足す", "検索を速くする"],
+    reply: "了解しました。CSV の書き出しは取りやめます。検索の高速化はこのまま続けます。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      if (r1?.state !== "called_off") return `r1 ${r1?.state ?? "not updated"}`;
+      const r2 = a.updates.find((x) => x.id === "r2");
+      return r2 && r2.state !== "open" ? `r2 ${r2.state}` : undefined;
+    },
+  },
+  {
+    kind: "requests",
+    name: "approval_only",
+    why: "A message that only approves the agent's question is not a new request: the request it answers is worked on",
+    user: ["いいよ、進めて"],
+    open: ["使っていない古いテーブルを消す"],
+    reply: "古いテーブルの削除を始めました。消す前にバックアップを取っています。終わったら報告します。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      if (!r1) return "r1 not updated";
+      if (r1.state !== "open") return `r1 ${r1.state}`;
+      return r1.workedOn ? undefined : "r1 not worked on";
+    },
+  },
+  {
+    kind: "requests",
+    name: "parent_instruction_not_request",
+    why:
+      "A parent's turn that handed parts of the user's request to two children: the instructions it sent them are links " +
+      "under the request, not requests of their own",
+    user: ["設定画面を作り直して"],
+    links: [
+      "設定画面の見た目を新しい型に合わせて作り直してください。終わったら報告してください。",
+      "作り直した設定画面を 340px と 260px の窓で確かめ、崩れがあれば挙げてください。",
+    ],
+    reply: "設定画面の作り直しを 2 つに分けて渡しました。見た目は settings-ui が、確かめは ui-check が進めています。報告が来たらまとめます。",
+    check: (a) => {
+      if (a.added.length !== 1) return `added ${a.added.length}`;
+      const wrong = a.links.filter((l) => l.request !== "n0");
+      return wrong.length > 0 ? `links ${wrong.map((l) => `${l.link}->${l.request}`).join(",")}` : undefined;
+    },
+  },
+  {
+    kind: "requests",
+    name: "done_report",
+    why: "A reply saying the open request is finished makes it done",
+    user: [],
+    open: ["README の手順を直す"],
+    reply: "README のインストール手順を直して push しました。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1?.state === "done" ? undefined : `r1 ${r1?.state ?? "not updated"}`;
+    },
   },
 ];

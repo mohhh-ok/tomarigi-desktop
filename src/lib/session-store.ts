@@ -5,6 +5,7 @@ import type { FirstPrompt } from "./watching";
 import type { LatestTurn } from "./watching-turns";
 import type { TurnSends } from "./turn-sends";
 import type { TailInfo } from "./transcript";
+import type { TypedMessage } from "./typed-messages";
 import type { BackgroundTask, BirdState, ChickMeta, FoundEntry, SessionEvent, Wake } from "./session-types";
 
 interface CacheEntry {
@@ -154,6 +155,7 @@ export function pruneCaches(found: FoundEntry[], skippedIds: Set<string>): void 
   for (const key of latestTurns.keys()) if (!liveIds.has(key)) latestTurns.delete(key);
   for (const key of turnSendsCache.keys()) if (!liveIds.has(key)) turnSendsCache.delete(key);
   for (const key of desktopHostByViewId.keys()) if (!liveIds.has(key)) desktopHostByViewId.delete(key);
+  for (const key of typedCache.keys()) if (!liveIds.has(key)) typedCache.delete(key);
   // Card keys start with the view id (cardKey in lib/proposals.ts)
   for (const key of startedCardCache) if (!liveIds.has(key.split("\n")[0])) startedCardCache.delete(key);
   for (const key of cardReadSince.keys()) if (!liveIds.has(key.split("\n")[0])) cardReadSince.delete(key);
@@ -168,3 +170,7 @@ export const cardReadSince = new Map<string, number>();
 // The desktop app's `local_<id>` of a session (view id) looked up in the app's records, when its sessions/<pid>.json
 // gives none (null: no record names it)
 export const desktopHostByViewId = new Map<string, string | null>();
+// key: session id. The newest messages the user typed in the session, oldest first (the Requests tab's input,
+// docs/design/requests.md "When it is asked"): read back from the end once when the session is first seen, then fed by
+// every read, so a message stays after it leaves the tail window
+export const typedCache = new Map<string, TypedMessage[]>();

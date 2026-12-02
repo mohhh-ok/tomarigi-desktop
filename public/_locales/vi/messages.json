@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Chưa đặt"
+  },
+  "tabRequestsLabel": {
+    "message": "Yêu cầu"
+  },
+  "requestStuck": {
+    "message": "Đang dừng"
+  },
+  "requestUnknown": {
+    "message": "Không rõ"
+  },
+  "requestCalledOff": {
+    "message": "Đã hủy"
+  },
+  "requestSessionEnded": {
+    "message": "Phiên đã kết thúc"
+  },
+  "requestSessionEndedShort": {
+    "message": "đã kết thúc"
+  },
+  "requestMarkedDone": {
+    "message": "Bạn đã đánh dấu là xong"
+  },
+  "requestMarkDoneButton": {
+    "message": "Đánh dấu là xong"
+  },
+  "requestRemoveButton": {
+    "message": "Xóa khỏi danh sách"
+  },
+  "requestsEmpty": {
+    "message": "Chưa có yêu cầu nào. Những gì bạn gõ cho tác tử sẽ hiện ở đây."
+  },
+  "requestsSetupNote": {
+    "message": "Khi có khóa API của OpenAI hoặc Anthropic, hoặc AI cục bộ, tin nhắn của bạn được tách thành từng yêu cầu, mỗi yêu cầu có trạng thái riêng. Trước đó, mỗi tin nhắn được liệt kê đúng như bạn đã gõ."
+  },
+  "aiRequestsNote": {
+    "message": " Thẻ Yêu cầu cũng gửi chúng, cùng các yêu cầu còn mở, để liệt kê những gì bạn đã nhờ và tiến độ của từng việc."
   }
 }

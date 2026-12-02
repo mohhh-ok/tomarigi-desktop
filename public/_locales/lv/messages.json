@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nav iestatīts"
+  },
+  "tabRequestsLabel": {
+    "message": "Lūgumi"
+  },
+  "requestStuck": {
+    "message": "Apstājies"
+  },
+  "requestUnknown": {
+    "message": "Nezināms"
+  },
+  "requestCalledOff": {
+    "message": "Atsaukts"
+  },
+  "requestSessionEnded": {
+    "message": "Sesija ir beigusies"
+  },
+  "requestSessionEndedShort": {
+    "message": "beigusies"
+  },
+  "requestMarkedDone": {
+    "message": "Jūs atzīmējāt kā paveiktu"
+  },
+  "requestMarkDoneButton": {
+    "message": "Atzīmēt kā paveiktu"
+  },
+  "requestRemoveButton": {
+    "message": "Noņemt no saraksta"
+  },
+  "requestsEmpty": {
+    "message": "Lūgumu vēl nav. Tas, ko rakstāt aģentam, parādās šeit."
+  },
+  "requestsSetupNote": {
+    "message": "Ar OpenAI vai Anthropic API atslēgu vai lokālo MI jūsu ziņas tiek sadalītas atsevišķos lūgumos, katrs ar savu stāvokli. Līdz tam katra ziņa tiek parādīta tā, kā to uzrakstījāt."
+  },
+  "aiRequestsNote": {
+    "message": " Arī cilne “Lūgumi” tos sūta kopā ar vēl atvērtajiem lūgumiem, lai parādītu, ko lūdzāt un cik tālu ir katrs."
   }
 }

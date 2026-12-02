@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "غير معيّن"
+  },
+  "tabRequestsLabel": {
+    "message": "الطلبات"
+  },
+  "requestStuck": {
+    "message": "متوقف"
+  },
+  "requestUnknown": {
+    "message": "غير معروف"
+  },
+  "requestCalledOff": {
+    "message": "أُلغي"
+  },
+  "requestSessionEnded": {
+    "message": "انتهت الجلسة"
+  },
+  "requestSessionEndedShort": {
+    "message": "انتهت"
+  },
+  "requestMarkedDone": {
+    "message": "وضعتَ عليه علامة مكتمل"
+  },
+  "requestMarkDoneButton": {
+    "message": "وضع علامة مكتمل"
+  },
+  "requestRemoveButton": {
+    "message": "إزالة من القائمة"
+  },
+  "requestsEmpty": {
+    "message": "لا توجد طلبات بعد. ما تكتبه للوكيل يظهر هنا."
+  },
+  "requestsSetupNote": {
+    "message": "مع مفتاح API من OpenAI أو Anthropic، أو مع الذكاء الاصطناعي المحلي، تُقسَّم رسائلك إلى طلبات منفصلة ولكل منها حالته. حتى ذلك الحين، تُعرض كل رسالة كما كتبتها."
+  },
+  "aiRequestsNote": {
+    "message": " ترسلها علامة تبويب الطلبات أيضًا مع الطلبات التي لم تكتمل بعد، لعرض ما طلبته وحالة كل طلب."
   }
 }

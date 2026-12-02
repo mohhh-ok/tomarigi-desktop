@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Inte angivet"
+  },
+  "tabRequestsLabel": {
+    "message": "Önskemål"
+  },
+  "requestStuck": {
+    "message": "Står still"
+  },
+  "requestUnknown": {
+    "message": "Okänt"
+  },
+  "requestCalledOff": {
+    "message": "Avbruten"
+  },
+  "requestSessionEnded": {
+    "message": "Sessionen har avslutats"
+  },
+  "requestSessionEndedShort": {
+    "message": "avslutad"
+  },
+  "requestMarkedDone": {
+    "message": "Du markerade den som klar"
+  },
+  "requestMarkDoneButton": {
+    "message": "Markera som klar"
+  },
+  "requestRemoveButton": {
+    "message": "Ta bort från listan"
+  },
+  "requestsEmpty": {
+    "message": "Inga önskemål än. Det du skriver till en agent visas här."
+  },
+  "requestsSetupNote": {
+    "message": "Med en API-nyckel från OpenAI eller Anthropic, eller lokal AI, delas dina meddelanden upp i separata önskemål, vart och ett med sitt läge. Tills dess listas varje meddelande som du skrev det."
+  },
+  "aiRequestsNote": {
+    "message": " Fliken Önskemål skickar dem också, tillsammans med önskemål som fortfarande är öppna, för att lista vad du bad om och hur långt varje har kommit."
   }
 }

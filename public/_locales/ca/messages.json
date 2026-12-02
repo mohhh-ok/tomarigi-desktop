@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Sense definir"
+  },
+  "tabRequestsLabel": {
+    "message": "Peticions"
+  },
+  "requestStuck": {
+    "message": "Aturada"
+  },
+  "requestUnknown": {
+    "message": "Desconegut"
+  },
+  "requestCalledOff": {
+    "message": "Cancel·lada"
+  },
+  "requestSessionEnded": {
+    "message": "La sessió ha acabat"
+  },
+  "requestSessionEndedShort": {
+    "message": "acabada"
+  },
+  "requestMarkedDone": {
+    "message": "L’has marcada com a feta"
+  },
+  "requestMarkDoneButton": {
+    "message": "Marca com a feta"
+  },
+  "requestRemoveButton": {
+    "message": "Treu de la llista"
+  },
+  "requestsEmpty": {
+    "message": "Encara no hi ha peticions. El que escriguis a un agent apareix aquí."
+  },
+  "requestsSetupNote": {
+    "message": "Amb una clau d’API d’OpenAI o d’Anthropic, o amb IA local, els teus missatges es divideixen en peticions, cadascuna amb el seu estat. Fins aleshores, cada missatge apareix tal com l’has escrit."
+  },
+  "aiRequestsNote": {
+    "message": " La pestanya Peticions també els envia, amb les peticions encara obertes, per llistar el que has demanat i com va cadascuna."
   }
 }

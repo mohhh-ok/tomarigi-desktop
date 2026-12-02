@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "ยังไม่ได้ตั้ง"
+  },
+  "tabRequestsLabel": {
+    "message": "คำขอ"
+  },
+  "requestStuck": {
+    "message": "ค้างอยู่"
+  },
+  "requestUnknown": {
+    "message": "ไม่ทราบ"
+  },
+  "requestCalledOff": {
+    "message": "ยกเลิกแล้ว"
+  },
+  "requestSessionEnded": {
+    "message": "เซสชันจบแล้ว"
+  },
+  "requestSessionEndedShort": {
+    "message": "จบแล้ว"
+  },
+  "requestMarkedDone": {
+    "message": "คุณทำเครื่องหมายว่าเสร็จแล้ว"
+  },
+  "requestMarkDoneButton": {
+    "message": "ทำเครื่องหมายว่าเสร็จ"
+  },
+  "requestRemoveButton": {
+    "message": "ลบออกจากรายการ"
+  },
+  "requestsEmpty": {
+    "message": "ยังไม่มีคำขอ สิ่งที่คุณพิมพ์ถึงเอเจนต์จะแสดงที่นี่"
+  },
+  "requestsSetupNote": {
+    "message": "เมื่อมีคีย์ API ของ OpenAI หรือ Anthropic หรือ AI ในเครื่อง ข้อความของคุณจะถูกแยกเป็นคำขอแต่ละรายการพร้อมสถานะของตัวเอง ก่อนหน้านั้น ข้อความแต่ละข้อความจะแสดงตามที่คุณพิมพ์"
+  },
+  "aiRequestsNote": {
+    "message": " แท็บคำขอก็ส่งสิ่งเหล่านี้ไปพร้อมกับคำขอที่ยังไม่เสร็จ เพื่อแสดงสิ่งที่คุณขอและความคืบหน้าของแต่ละรายการ"
   }
 }

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Не задано"
+  },
+  "tabRequestsLabel": {
+    "message": "Просьбы"
+  },
+  "requestStuck": {
+    "message": "Стоит"
+  },
+  "requestUnknown": {
+    "message": "Неизвестно"
+  },
+  "requestCalledOff": {
+    "message": "Отменена"
+  },
+  "requestSessionEnded": {
+    "message": "Сессия завершилась"
+  },
+  "requestSessionEndedShort": {
+    "message": "завершена"
+  },
+  "requestMarkedDone": {
+    "message": "Вы отметили как выполненное"
+  },
+  "requestMarkDoneButton": {
+    "message": "Отметить как выполненное"
+  },
+  "requestRemoveButton": {
+    "message": "Убрать из списка"
+  },
+  "requestsEmpty": {
+    "message": "Просьб пока нет. Здесь появится то, что вы пишете агенту."
+  },
+  "requestsSetupNote": {
+    "message": "С ключом API OpenAI или Anthropic либо с локальным ИИ сообщения делятся на отдельные просьбы, и у каждой видно её состояние. До тех пор каждое сообщение показано так, как вы его написали."
+  },
+  "aiRequestsNote": {
+    "message": " Вкладка «Просьбы» тоже отправляет их вместе с ещё открытыми просьбами, чтобы показать, о чём вы просили и как продвигается каждая."
   }
 }

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "未設定"
+  },
+  "tabRequestsLabel": {
+    "message": "請求"
+  },
+  "requestStuck": {
+    "message": "停住了"
+  },
+  "requestUnknown": {
+    "message": "不明"
+  },
+  "requestCalledOff": {
+    "message": "已取消"
+  },
+  "requestSessionEnded": {
+    "message": "工作階段已結束"
+  },
+  "requestSessionEndedShort": {
+    "message": "已結束"
+  },
+  "requestMarkedDone": {
+    "message": "你標記為已完成"
+  },
+  "requestMarkDoneButton": {
+    "message": "標記為已完成"
+  },
+  "requestRemoveButton": {
+    "message": "從清單中移除"
+  },
+  "requestsEmpty": {
+    "message": "還沒有請求。你對代理輸入的內容會列在這裡。"
+  },
+  "requestsSetupNote": {
+    "message": "有 OpenAI 或 Anthropic 的 API 金鑰，或本機 AI 時，會把你的發言拆成一個個請求，並分別顯示進展。在此之前，按你輸入的原樣列出每則發言。"
+  },
+  "aiRequestsNote": {
+    "message": "「請求」分頁也會連同尚未完成的請求一起傳送這些內容，用來列出你請求的事情和各自的進展。"
   }
 }

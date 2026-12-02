@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "সেট করা নেই"
+  },
+  "tabRequestsLabel": {
+    "message": "অনুরোধ"
+  },
+  "requestStuck": {
+    "message": "থেমে আছে"
+  },
+  "requestUnknown": {
+    "message": "অজানা"
+  },
+  "requestCalledOff": {
+    "message": "বাতিল"
+  },
+  "requestSessionEnded": {
+    "message": "সেশন শেষ হয়েছে"
+  },
+  "requestSessionEndedShort": {
+    "message": "শেষ"
+  },
+  "requestMarkedDone": {
+    "message": "আপনি সম্পন্ন চিহ্নিত করেছেন"
+  },
+  "requestMarkDoneButton": {
+    "message": "সম্পন্ন চিহ্নিত করুন"
+  },
+  "requestRemoveButton": {
+    "message": "তালিকা থেকে সরান"
+  },
+  "requestsEmpty": {
+    "message": "এখনও কোনো অনুরোধ নেই। এজেন্টকে যা লেখেন তা এখানে দেখা যাবে।"
+  },
+  "requestsSetupNote": {
+    "message": "OpenAI বা Anthropic-এর API কী, অথবা লোকাল AI থাকলে, আপনার বার্তাগুলো আলাদা অনুরোধে ভাগ হয় এবং প্রতিটির অবস্থা দেখা যায়। ততক্ষণ প্রতিটি বার্তা যেমন লিখেছেন তেমনই দেখা যায়।"
+  },
+  "aiRequestsNote": {
+    "message": " অনুরোধ ট্যাবও এগুলো এখনও খোলা অনুরোধের সঙ্গে পাঠায়, যাতে আপনি কী চেয়েছেন এবং প্রতিটি কোথায় আছে তা দেখানো যায়।"
   }
 }

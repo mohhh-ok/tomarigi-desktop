@@ -34,6 +34,7 @@
    (header) are shared with Garden, so they stay at window width (so the tabs don't move each time you switch tabs;
    same as the settings screen). The floating window (340px) is narrower than this, so it looks the same */
 .stage-perch,
+.stage-requests,
 .stage-events {
   width: 100%;
   max-width: 720px;

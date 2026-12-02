@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Non défini"
+  },
+  "tabRequestsLabel": {
+    "message": "Demandes"
+  },
+  "requestStuck": {
+    "message": "Bloquée"
+  },
+  "requestUnknown": {
+    "message": "Inconnu"
+  },
+  "requestCalledOff": {
+    "message": "Annulée"
+  },
+  "requestSessionEnded": {
+    "message": "La session est terminée"
+  },
+  "requestSessionEndedShort": {
+    "message": "terminée"
+  },
+  "requestMarkedDone": {
+    "message": "Vous l’avez marquée comme faite"
+  },
+  "requestMarkDoneButton": {
+    "message": "Marquer comme faite"
+  },
+  "requestRemoveButton": {
+    "message": "Retirer de la liste"
+  },
+  "requestsEmpty": {
+    "message": "Aucune demande pour l’instant. Ce que vous tapez à un agent s’affiche ici."
+  },
+  "requestsSetupNote": {
+    "message": "Avec une clé d’API OpenAI ou Anthropic, ou une IA locale, vos messages sont séparés en demandes, chacune avec son état. D’ici là, chaque message est listé tel que vous l’avez tapé."
+  },
+  "aiRequestsNote": {
+    "message": " L’onglet Demandes les envoie aussi, avec les demandes encore ouvertes, pour lister ce que vous avez demandé et où en est chacune."
   }
 }

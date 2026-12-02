@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Non impostato"
+  },
+  "tabRequestsLabel": {
+    "message": "Richieste"
+  },
+  "requestStuck": {
+    "message": "Ferma"
+  },
+  "requestUnknown": {
+    "message": "Sconosciuto"
+  },
+  "requestCalledOff": {
+    "message": "Annullata"
+  },
+  "requestSessionEnded": {
+    "message": "La sessione è terminata"
+  },
+  "requestSessionEndedShort": {
+    "message": "terminata"
+  },
+  "requestMarkedDone": {
+    "message": "L’hai segnata come fatta"
+  },
+  "requestMarkDoneButton": {
+    "message": "Segna come fatta"
+  },
+  "requestRemoveButton": {
+    "message": "Rimuovi dall’elenco"
+  },
+  "requestsEmpty": {
+    "message": "Nessuna richiesta per ora. Ciò che scrivi a un agente compare qui."
+  },
+  "requestsSetupNote": {
+    "message": "Con una chiave API di OpenAI o Anthropic, o con l’IA locale, i tuoi messaggi vengono divisi in richieste, ognuna con il suo stato. Fino ad allora, ogni messaggio è elencato così come l’hai scritto."
+  },
+  "aiRequestsNote": {
+    "message": " Anche la scheda Richieste li invia, con le richieste ancora aperte, per elencare cosa hai chiesto e a che punto è ciascuna."
   }
 }

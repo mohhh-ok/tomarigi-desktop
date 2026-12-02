@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "未設定"
+  },
+  "tabRequestsLabel": {
+    "message": "お願い"
+  },
+  "requestStuck": {
+    "message": "止まっている"
+  },
+  "requestUnknown": {
+    "message": "不明"
+  },
+  "requestCalledOff": {
+    "message": "取り下げ"
+  },
+  "requestSessionEnded": {
+    "message": "セッションが終了しました"
+  },
+  "requestSessionEndedShort": {
+    "message": "終了"
+  },
+  "requestMarkedDone": {
+    "message": "あなたが済んだにしました"
+  },
+  "requestMarkDoneButton": {
+    "message": "済んだにする"
+  },
+  "requestRemoveButton": {
+    "message": "一覧から消す"
+  },
+  "requestsEmpty": {
+    "message": "まだお願いはありません。エージェントに打った内容がここに並びます。"
+  },
+  "requestsSetupNote": {
+    "message": "OpenAI か Anthropic の API キー、またはローカル AI があると、発言を頼みごとごとに分け、それぞれの状況を出します。それまでは、打った発言をそのまま並べます。"
+  },
+  "aiRequestsNote": {
+    "message": "「お願い」タブも、まだ済んでいない頼みごとと一緒にそれらを送り、頼んだことと進み具合を並べます。"
   }
 }

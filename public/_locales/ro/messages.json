@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nesetat"
+  },
+  "tabRequestsLabel": {
+    "message": "Cereri"
+  },
+  "requestStuck": {
+    "message": "Blocată"
+  },
+  "requestUnknown": {
+    "message": "Necunoscut"
+  },
+  "requestCalledOff": {
+    "message": "Anulată"
+  },
+  "requestSessionEnded": {
+    "message": "Sesiunea s-a încheiat"
+  },
+  "requestSessionEndedShort": {
+    "message": "încheiată"
+  },
+  "requestMarkedDone": {
+    "message": "Ai marcat-o ca făcută"
+  },
+  "requestMarkDoneButton": {
+    "message": "Marchează ca făcută"
+  },
+  "requestRemoveButton": {
+    "message": "Elimină din listă"
+  },
+  "requestsEmpty": {
+    "message": "Încă nu există cereri. Ce scrii unui agent apare aici."
+  },
+  "requestsSetupNote": {
+    "message": "Cu o cheie API de la OpenAI sau Anthropic, ori cu AI local, mesajele tale sunt împărțite în cereri separate, fiecare cu starea ei. Până atunci, fiecare mesaj apare așa cum l-ai scris."
+  },
+  "aiRequestsNote": {
+    "message": " Fila Cereri le trimite și ea, împreună cu cererile încă deschise, ca să arate ce ai cerut și unde a ajuns fiecare."
   }
 }

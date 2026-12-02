@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Не задано"
+  },
+  "tabRequestsLabel": {
+    "message": "Прохання"
+  },
+  "requestStuck": {
+    "message": "Стоїть"
+  },
+  "requestUnknown": {
+    "message": "Невідомо"
+  },
+  "requestCalledOff": {
+    "message": "Скасовано"
+  },
+  "requestSessionEnded": {
+    "message": "Сесія завершилася"
+  },
+  "requestSessionEndedShort": {
+    "message": "завершена"
+  },
+  "requestMarkedDone": {
+    "message": "Ви позначили як виконане"
+  },
+  "requestMarkDoneButton": {
+    "message": "Позначити як виконане"
+  },
+  "requestRemoveButton": {
+    "message": "Прибрати зі списку"
+  },
+  "requestsEmpty": {
+    "message": "Прохань поки немає. Тут з’явиться те, що ви пишете агенту."
+  },
+  "requestsSetupNote": {
+    "message": "З ключем API OpenAI або Anthropic чи з локальним ШІ повідомлення діляться на окремі прохання, і в кожного видно стан. Доти кожне повідомлення показано так, як ви його написали."
+  },
+  "aiRequestsNote": {
+    "message": " Вкладка «Прохання» теж надсилає їх разом із ще відкритими проханнями, щоб показати, про що ви просили і як просувається кожне."
   }
 }

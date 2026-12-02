@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Ikke angivet"
+  },
+  "tabRequestsLabel": {
+    "message": "Anmodninger"
+  },
+  "requestStuck": {
+    "message": "Står stille"
+  },
+  "requestUnknown": {
+    "message": "Ukendt"
+  },
+  "requestCalledOff": {
+    "message": "Aflyst"
+  },
+  "requestSessionEnded": {
+    "message": "Sessionen er afsluttet"
+  },
+  "requestSessionEndedShort": {
+    "message": "afsluttet"
+  },
+  "requestMarkedDone": {
+    "message": "Du markerede den som færdig"
+  },
+  "requestMarkDoneButton": {
+    "message": "Markér som færdig"
+  },
+  "requestRemoveButton": {
+    "message": "Fjern fra listen"
+  },
+  "requestsEmpty": {
+    "message": "Ingen anmodninger endnu. Det, du skriver til en agent, vises her."
+  },
+  "requestsSetupNote": {
+    "message": "Med en API-nøgle fra OpenAI eller Anthropic, eller lokal AI, deles dine beskeder op i separate anmodninger, hver med sin status. Indtil da vises hver besked, som du skrev den."
+  },
+  "aiRequestsNote": {
+    "message": " Fanen Anmodninger sender dem også, sammen med anmodninger der stadig er åbne, for at vise hvad du bad om, og hvor langt hver er kommet."
   }
 }

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "تنظیم نشده"
+  },
+  "tabRequestsLabel": {
+    "message": "درخواست‌ها"
+  },
+  "requestStuck": {
+    "message": "متوقف"
+  },
+  "requestUnknown": {
+    "message": "نامشخص"
+  },
+  "requestCalledOff": {
+    "message": "لغو شد"
+  },
+  "requestSessionEnded": {
+    "message": "جلسه تمام شد"
+  },
+  "requestSessionEndedShort": {
+    "message": "تمام شد"
+  },
+  "requestMarkedDone": {
+    "message": "شما آن را انجام‌شده علامت زدید"
+  },
+  "requestMarkDoneButton": {
+    "message": "علامت انجام‌شده بزن"
+  },
+  "requestRemoveButton": {
+    "message": "حذف از فهرست"
+  },
+  "requestsEmpty": {
+    "message": "هنوز درخواستی نیست. آنچه برای عامل می‌نویسید اینجا نشان داده می‌شود."
+  },
+  "requestsSetupNote": {
+    "message": "با کلید API از OpenAI یا Anthropic، یا با هوش مصنوعی محلی، پیام‌هایتان به درخواست‌های جدا تقسیم می‌شوند و هرکدام وضعیت خودش را دارد. تا آن موقع، هر پیام همان‌طور که نوشتید فهرست می‌شود."
+  },
+  "aiRequestsNote": {
+    "message": " زبانهٔ درخواست‌ها هم آن‌ها را همراه با درخواست‌های هنوز باز می‌فرستد تا آنچه خواسته‌اید و وضعیت هرکدام را فهرست کند."
   }
 }

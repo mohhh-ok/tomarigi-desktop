@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Niet ingesteld"
+  },
+  "tabRequestsLabel": {
+    "message": "Verzoeken"
+  },
+  "requestStuck": {
+    "message": "Staat stil"
+  },
+  "requestUnknown": {
+    "message": "Onbekend"
+  },
+  "requestCalledOff": {
+    "message": "Ingetrokken"
+  },
+  "requestSessionEnded": {
+    "message": "De sessie is beëindigd"
+  },
+  "requestSessionEndedShort": {
+    "message": "beëindigd"
+  },
+  "requestMarkedDone": {
+    "message": "Door jou als klaar gemarkeerd"
+  },
+  "requestMarkDoneButton": {
+    "message": "Als klaar markeren"
+  },
+  "requestRemoveButton": {
+    "message": "Uit de lijst verwijderen"
+  },
+  "requestsEmpty": {
+    "message": "Nog geen verzoeken. Wat je aan een agent typt, verschijnt hier."
+  },
+  "requestsSetupNote": {
+    "message": "Met een API-sleutel van OpenAI of Anthropic, of met lokale AI, worden je berichten in aparte verzoeken verdeeld, elk met een eigen status. Tot dan staat elk bericht er zoals je het typte."
+  },
+  "aiRequestsNote": {
+    "message": " Het tabblad Verzoeken stuurt ze ook, met de verzoeken die nog openstaan, om te tonen wat je vroeg en hoe ver elk verzoek is."
   }
 }

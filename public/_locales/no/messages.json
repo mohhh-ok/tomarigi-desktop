@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Ikke angitt"
+  },
+  "tabRequestsLabel": {
+    "message": "Forespørsler"
+  },
+  "requestStuck": {
+    "message": "Står stille"
+  },
+  "requestUnknown": {
+    "message": "Ukjent"
+  },
+  "requestCalledOff": {
+    "message": "Avlyst"
+  },
+  "requestSessionEnded": {
+    "message": "Økten er avsluttet"
+  },
+  "requestSessionEndedShort": {
+    "message": "avsluttet"
+  },
+  "requestMarkedDone": {
+    "message": "Du merket den som ferdig"
+  },
+  "requestMarkDoneButton": {
+    "message": "Merk som ferdig"
+  },
+  "requestRemoveButton": {
+    "message": "Fjern fra listen"
+  },
+  "requestsEmpty": {
+    "message": "Ingen forespørsler ennå. Det du skriver til en agent, vises her."
+  },
+  "requestsSetupNote": {
+    "message": "Med en API-nøkkel fra OpenAI eller Anthropic, eller lokal KI, deles meldingene dine opp i egne forespørsler, hver med sin status. Inntil da vises hver melding slik du skrev den."
+  },
+  "aiRequestsNote": {
+    "message": " Fanen Forespørsler sender dem også, sammen med forespørsler som fortsatt er åpne, for å vise hva du ba om og hvor langt hver har kommet."
   }
 }

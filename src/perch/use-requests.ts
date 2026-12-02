@@ -1,0 +1,141 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { uiLanguage } from "@/lib/i18n";
+import { loadActiveAiProvider } from "@/lib/api-keys";
+import { appendConciergeLog } from "@/lib/concierge";
+import { kvGet, kvPut } from "@/lib/settings-store";
+import {
+  addTypedRows,
+  applyAnswer,
+  EMPTY_KEPT,
+  linkCandidatesOf,
+  markDone,
+  parseKeptRequests,
+  removeRow,
+  shownRequests,
+  turnAsk,
+  typedOnlyRows,
+  withSessionNames,
+  type RequestsKept,
+  type ShownRequest,
+} from "@/lib/requests";
+import { readRequests, requestsPayload } from "@/lib/requests-judge";
+import type { SessionView } from "@/lib/session-types";
+import { turnKey } from "@/lib/turn-verdict-store";
+
+const KEY_REQUESTS = "requests";
+const SAVE_EVERY_MS = 1_000;
+
+/**
+ * The Requests tab's list (docs/design/requests.md "Requests"): typed rows from every poll, one request per finished turn
+ * that has typed messages or open requests (asked as the turn verdicts are: once per turn, kept, a failure asked again
+ * after a reload), and the rows with their state now. sessions are the views with their turn verdicts attached.
+ * scanned: a scan has finished, so a row whose session isn't on screen has ended
+ */
+export function useRequests(sessions: SessionView[], summarySetUp: boolean, scanned: boolean, seed?: RequestsKept) {
+  const keptRef = useRef<RequestsKept | null>(seed ?? null);
+  const [kept, setKept] = useState<RequestsKept>(seed ?? EMPTY_KEPT);
+  const requestedRef = useRef(new Set<string>());
+  const firstSeenRef = useRef(new Map<string, number>());
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+  const update = useCallback((change: (k: RequestsKept) => RequestsKept) => {
+    const before = keptRef.current;
+    if (!before) return;
+    const after = change(before);
+    if (after === before) return;
+    keptRef.current = after;
+    setKept(after);
+    if (seed || saveTimer.current) return;
+    saveTimer.current = setTimeout(() => {
+      saveTimer.current = undefined;
+      if (keptRef.current) void kvPut(KEY_REQUESTS, keptRef.current).catch((e) => console.warn("[tomarigi] failed to save requests", e));
+    }, SAVE_EVERY_MS);
+  }, []);
+
+  useEffect(() => {
+    if (seed) return;
+    void kvGet(KEY_REQUESTS)
+      .catch(() => undefined)
+      .then((saved) => {
+        keptRef.current = parseKeptRequests(saved);
+        setKept(keptRef.current);
+      });
+  }, []);
+  const loaded = keptRef.current !== null;
+
+  useEffect(() => {
+    if (!keptRef.current) return;
+    const now = Date.now();
+    for (const view of sessions) {
+      for (const p of view.peers ?? []) if (!firstSeenRef.current.has(p.sessionId)) firstSeenRef.current.set(p.sessionId, now);
+    }
+    update((k) => withSessionNames(k, new Map(sessions.map((s) => [s.id, s.project]))));
+    for (const view of sessions) {
+      // A session its parent takes over adds no requests of its own: its turns are its parent's work
+      if (view.parentTakesOver || !view.typedMessages) continue;
+      update((k) => addTypedRows(k, view.id, view.project, view.typedMessages!));
+    }
+    if (!summarySetUp || seed) return;
+    for (const view of sessions) {
+      if (!view.reply || view.parentTakesOver || (view.state !== "done" && view.state !== "dozing")) continue;
+      const key = turnKey(view.id, view.reply.at);
+      if (requestedRef.current.has(key) || keptRef.current.answered.includes(key)) continue;
+      const ask = turnAsk(
+        keptRef.current,
+        view.id,
+        view.reply.at,
+        view.typedMessages ?? [],
+        view.userMessages ?? [],
+        linkCandidatesOf(view, firstSeenRef.current),
+      );
+      if (!ask) continue;
+      requestedRef.current.add(key);
+      const { id, project, reply } = view;
+      void (async () => {
+        const provider = await loadActiveAiProvider();
+        if (!provider) {
+          requestedRef.current.delete(key);
+          return;
+        }
+        const payload = requestsPayload({
+          language: uiLanguage(),
+          backlog: ask.backlog,
+          userMessages: ask.messages.map((m) => m.text),
+          assistantText: reply.text,
+          openRequests: ask.openRequests,
+          links: ask.links,
+        });
+        const result = await readRequests(provider, payload);
+        const head = result.ok
+          ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length}`
+          : `error=${result.kind}`;
+        void invoke("log", { line: `[requests] ${head} messages=${ask.messages.length} open=${ask.openRequests.length} ${project}` }).catch(
+          () => {},
+        );
+        appendConciergeLog({ at: Date.now(), kind: "none", source: "bubble", text: `requests: ${head} ${project}` });
+        // A failed turn isn't kept, so it is asked again after a reload or a restart
+        if (!result.ok) return;
+        update((k) => applyAnswer(k, { viewId: id, session: project, replyAt: reply.at, turnKey: key, ask, answer: result.verdict }));
+      })();
+    }
+  }, [sessions, summarySetUp, loaded, update]);
+
+  useEffect(
+    () => () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      if (keptRef.current && !seed) void kvPut(KEY_REQUESTS, keptRef.current).catch(() => {});
+    },
+    [],
+  );
+
+  const shown: ShownRequest[] = useMemo(() => {
+    const views = new Map(sessions.map((s) => [s.id, s]));
+    const ended = new Set(scanned ? kept.rows.map((r) => r.viewId).filter((id) => !views.has(id)) : []);
+    return summarySetUp ? shownRequests(kept, views, ended) : typedOnlyRows(kept, views, ended);
+  }, [kept, sessions, summarySetUp, scanned]);
+
+  const markRowDone = useCallback((id: string) => update((k) => markDone(k, id)), [update]);
+  const removeRequest = useCallback((id: string) => update((k) => removeRow(k, id)), [update]);
+  return { requests: shown, markRowDone, removeRequest };
+}

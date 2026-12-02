@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nincs beállítva"
+  },
+  "tabRequestsLabel": {
+    "message": "Kérések"
+  },
+  "requestStuck": {
+    "message": "Megakadt"
+  },
+  "requestUnknown": {
+    "message": "Ismeretlen"
+  },
+  "requestCalledOff": {
+    "message": "Visszavonva"
+  },
+  "requestSessionEnded": {
+    "message": "A munkamenet véget ért"
+  },
+  "requestSessionEndedShort": {
+    "message": "véget ért"
+  },
+  "requestMarkedDone": {
+    "message": "Te jelölted késznek"
+  },
+  "requestMarkDoneButton": {
+    "message": "Megjelölés készként"
+  },
+  "requestRemoveButton": {
+    "message": "Eltávolítás a listából"
+  },
+  "requestsEmpty": {
+    "message": "Még nincs kérés. Amit egy ügynöknek írsz, itt jelenik meg."
+  },
+  "requestsSetupNote": {
+    "message": "OpenAI vagy Anthropic API-kulccsal, illetve helyi MI-vel az üzeneteid külön kérésekre bomlanak, mindegyik saját állapottal. Addig minden üzenet úgy jelenik meg, ahogy beírtad."
+  },
+  "aiRequestsNote": {
+    "message": " A Kérések lap is elküldi ezeket a még nyitott kérésekkel együtt, hogy felsorolja, mit kértél, és hol tart mindegyik."
   }
 }

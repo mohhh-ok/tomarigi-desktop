@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Belum ditetapkan"
+  },
+  "tabRequestsLabel": {
+    "message": "Permintaan"
+  },
+  "requestStuck": {
+    "message": "Terhenti"
+  },
+  "requestUnknown": {
+    "message": "Tidak diketahui"
+  },
+  "requestCalledOff": {
+    "message": "Dibatalkan"
+  },
+  "requestSessionEnded": {
+    "message": "Sesi telah tamat"
+  },
+  "requestSessionEndedShort": {
+    "message": "tamat"
+  },
+  "requestMarkedDone": {
+    "message": "Anda menandakannya selesai"
+  },
+  "requestMarkDoneButton": {
+    "message": "Tandakan selesai"
+  },
+  "requestRemoveButton": {
+    "message": "Buang daripada senarai"
+  },
+  "requestsEmpty": {
+    "message": "Belum ada permintaan. Apa yang anda taip kepada ejen dipaparkan di sini."
+  },
+  "requestsSetupNote": {
+    "message": "Dengan kunci API OpenAI atau Anthropic, atau AI tempatan, mesej anda dipecahkan kepada permintaan berasingan, masing-masing dengan statusnya. Sehingga itu, setiap mesej disenaraikan seperti yang anda taip."
+  },
+  "aiRequestsNote": {
+    "message": " Tab Permintaan juga menghantarnya, bersama permintaan yang masih terbuka, untuk menyenaraikan apa yang anda minta dan setakat mana setiap satu."
   }
 }

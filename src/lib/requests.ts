@@ -1,0 +1,405 @@
+// The Requests tab's list (docs/design/requests.md "Requests"): one row per thing the user asked an agent to do, made
+// from the messages the user typed and the AI's answer for each finished turn, with where each one stands now. Pure
+// functions over the kept list and the current views; doesn't depend on UI components or Tauri
+import { z } from "zod";
+import { conciergeStatusOf, type ConciergeStatus } from "./concierge-status";
+import type { RequestsAnswer, SentLink, SentRequest } from "./requests-judge";
+import { OPEN_REQUESTS_SENT } from "./requests-judge";
+import type { SessionView } from "./session-types";
+import type { TypedMessage } from "./typed-messages";
+
+/** The AI's reading of a row, or typed: a row from a typed message, before an answer or without a provider */
+export type RequestAiState = "open" | "done" | "called_off" | "unknown" | "typed";
+
+export interface RequestLink {
+  viewId: string;
+  name: string;
+}
+
+export interface RequestRow {
+  id: string;
+  viewId: string;
+  /** The session's display name as last seen */
+  session: string;
+  text: string;
+  ai: RequestAiState;
+  reason?: string;
+  /** When it was asked (the message's time) */
+  at: number;
+  /** The reply time of the turn that last worked on it */
+  workedAt?: number;
+  /** The user marked it done */
+  marked?: true;
+  links: RequestLink[];
+}
+
+export interface RequestsKept {
+  rows: RequestRow[];
+  /** Ids the user removed, oldest first */
+  removed: string[];
+  /** Per session view id: the reply time of its last answered turn; typed messages after it are not answered yet */
+  seenUntil: Record<string, number>;
+  /** Turn keys answered, oldest first */
+  answered: string[];
+}
+
+export const EMPTY_KEPT: RequestsKept = { rows: [], removed: [], seenUntil: {}, answered: [] };
+
+/** Kept by count (docs/design/requests.md "Kept") */
+export const MAX_ROWS = 300;
+export const MAX_REMOVED = 300;
+export const MAX_ANSWERED = 200;
+/** Characters of a typed row's text kept (the row shows one line, cut by CSS) */
+export const TYPED_TEXT_CHARS = 200;
+
+/** A typed row's text: the first line with text, an image mark dropped, whitespace collapsed */
+export function typedRowText(text: string): string {
+  const line =
+    text
+      .split("\n")
+      .map((l) => l.replace(/\[Image #\d+\]/g, "").replace(/\s+/g, " ").trim())
+      .find((l) => l.length > 0) ?? "";
+  return line.slice(0, TYPED_TEXT_CHARS);
+}
+
+const typedId = (viewId: string, at: number) => `t:${viewId}:${at}`;
+
+/** Adds a typed row for each message after the session's seenUntil that has none yet (a removed one isn't brought back) */
+export function addTypedRows(kept: RequestsKept, viewId: string, session: string, messages: readonly TypedMessage[]): RequestsKept {
+  const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
+  const have = new Set(kept.rows.map((r) => r.id));
+  const removed = new Set(kept.removed);
+  const added: RequestRow[] = [];
+  for (const m of messages) {
+    if (m.at <= since) continue;
+    const id = typedId(viewId, m.at);
+    const text = typedRowText(m.text);
+    if (!text || have.has(id) || removed.has(id)) continue;
+    have.add(id);
+    added.push({ id, viewId, session, text, ai: "typed", at: m.at, links: [] });
+  }
+  return added.length === 0 ? kept : cutKept({ ...kept, rows: [...kept.rows, ...added] });
+}
+
+/** What is sent with a turn's request, and how its short ids map back to rows and sessions */
+export interface TurnAsk {
+  backlog: boolean;
+  messages: TypedMessage[];
+  openRequests: SentRequest[];
+  links: SentLink[];
+  /** r1… → row id */
+  requestIds: Map<string, string>;
+  /** s1… → linked session */
+  linkIds: Map<string, RequestLink>;
+}
+
+/** A session linked to this one, with when the link began (the app first saw it, or the linked session started) and
+    the first message this session sent it, when read */
+export interface LinkCandidate extends RequestLink {
+  since: number;
+  firstMessage?: string;
+}
+
+/**
+ * The view's linked sessions on screen as candidates: the link began at the first message this session sent it, else
+ * when the linked session started, else when the app first saw the link (firstSeen, by linked session id). A session
+ * started by another links to its starter too; that one isn't work handed out, so a link started before this session
+ * is left out
+ */
+export function linkCandidatesOf(view: SessionView, firstSeen: ReadonlyMap<string, number>): LinkCandidate[] {
+  return (view.peers ?? []).flatMap((p) => {
+    if (!p.viewId) return [];
+    if (view.startedAt !== undefined && p.startedAt !== undefined && p.startedAt < view.startedAt) return [];
+    const first = view.linkFirstMessages?.[p.sessionId];
+    const since = first?.at ?? p.startedAt ?? firstSeen.get(p.sessionId);
+    if (since === undefined) return [];
+    return [{ viewId: p.viewId, name: p.name, since, ...(first && { firstMessage: first.text }) }];
+  });
+}
+
+/**
+ * What to send for a session's finished turn: the typed messages after seenUntil up to the reply (the newest
+ * REQUEST_MESSAGES_SENT are kept by the payload), the session's newest open requests (the user's closed ones too, so a
+ * repeat is matched to them), and the links begun after seenUntil. backlog when a message is older than this turn's
+ * first message (the turn's messages are turnMessages), or the turn had none: the stretch spans earlier turns.
+ * undefined when there is nothing to ask: no messages and no open request
+ */
+export function turnAsk(
+  kept: RequestsKept,
+  viewId: string,
+  replyAt: number,
+  typed: readonly TypedMessage[],
+  turnMessages: readonly TypedMessage[],
+  links: readonly LinkCandidate[],
+): TurnAsk | undefined {
+  const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
+  const messages = typed.filter((m) => m.at > since && m.at <= replyAt).sort((a, b) => a.at - b.at);
+  const open = kept.rows
+    .filter((r) => r.viewId === viewId && (r.ai === "open" || r.ai === "unknown") && r.at <= replyAt)
+    .sort((a, b) => a.at - b.at)
+    .slice(-OPEN_REQUESTS_SENT);
+  if (messages.length === 0 && open.length === 0) return undefined;
+  const firstOfTurn = turnMessages.length > 0 ? Math.min(...turnMessages.map((m) => m.at)) : undefined;
+  const backlog = messages.length > 0 && (firstOfTurn === undefined || messages[0].at < firstOfTurn);
+  const requestIds = new Map<string, string>();
+  const openRequests: SentRequest[] = open.map((r, i) => {
+    const short = `r${i + 1}`;
+    requestIds.set(short, r.id);
+    return { id: short, text: r.text, closed_by_user: r.marked === true };
+  });
+  const linkIds = new Map<string, RequestLink>();
+  const sentLinks: SentLink[] = links
+    .filter((l) => l.since > since && l.since <= replyAt)
+    .map((l, i) => {
+      const short = `s${i + 1}`;
+      linkIds.set(short, { viewId: l.viewId, name: l.name });
+      return { id: short, first_message: l.firstMessage ?? "" };
+    });
+  return { backlog, messages, openRequests, links: sentLinks, requestIds, linkIds };
+}
+
+/**
+ * The kept list after a turn's answer: the stretch's typed rows replaced by the added requests, the updates applied
+ * (not to a row the user marked or removed), the links put under their requests (a link the answer leaves out goes
+ * under the turn's newest added or worked-on request), seenUntil moved to the reply and the turn marked answered
+ */
+export function applyAnswer(
+  kept: RequestsKept,
+  input: { viewId: string; session: string; replyAt: number; turnKey: string; ask: TurnAsk; answer: RequestsAnswer },
+): RequestsKept {
+  const { viewId, session, replyAt, ask, answer } = input;
+  const from = ask.messages[0]?.at ?? replyAt;
+  const removed = new Set(kept.removed);
+  let rows = kept.rows.filter((r) => !(r.viewId === viewId && r.ai === "typed" && r.at >= from && r.at <= replyAt));
+  const touched: RequestRow[] = [];
+  const added: RequestRow[] = answer.added.map((a, i) => ({
+    id: `r:${viewId}:${replyAt}:${i}`,
+    viewId,
+    session,
+    text: a.text,
+    ai: a.state,
+    ...(a.reason && { reason: a.reason }),
+    at: from + i,
+    workedAt: replyAt,
+    links: [],
+  }));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const u of answer.updates) {
+    const rowId = ask.requestIds.get(u.id);
+    const row = rowId ? byId.get(rowId) : undefined;
+    if (!row || row.marked || removed.has(row.id)) continue;
+    const next: RequestRow = {
+      ...row,
+      ai: u.state,
+      ...(u.text && { text: u.text }),
+      ...(u.reason ? { reason: u.reason } : {}),
+      ...(u.workedOn && { workedAt: replyAt }),
+    };
+    byId.set(row.id, next);
+    if (u.workedOn) touched.push(next);
+  }
+  rows = rows.map((r) => byId.get(r.id) ?? r);
+  const all = [...rows, ...added];
+  const target = (ref: string): RequestRow | undefined => {
+    const m = /^n(\d+)$/.exec(ref);
+    if (m) return added[Number(m[1])];
+    const rowId = ask.requestIds.get(ref);
+    return rowId ? all.find((r) => r.id === rowId) : undefined;
+  };
+  const newest = [...added, ...touched].sort((a, b) => b.at - a.at)[0];
+  const linksTo = new Map<string, RequestLink[]>();
+  for (const [short, link] of ask.linkIds) {
+    const named = answer.links.find((l) => l.link === short);
+    const row = (named && target(named.request)) ?? newest;
+    if (!row) continue;
+    const list = linksTo.get(row.id) ?? [...row.links];
+    if (!list.some((l) => l.viewId === link.viewId)) list.push(link);
+    linksTo.set(row.id, list);
+  }
+  return cutKept({
+    rows: all.map((r) => (linksTo.has(r.id) ? { ...r, links: linksTo.get(r.id)! } : r)),
+    removed: kept.removed,
+    seenUntil: { ...kept.seenUntil, [viewId]: Math.max(replyAt, kept.seenUntil[viewId] ?? replyAt) },
+    answered: kept.answered.includes(input.turnKey) ? kept.answered : [...kept.answered, input.turnKey].slice(-MAX_ANSWERED),
+  });
+}
+
+export function markDone(kept: RequestsKept, id: string): RequestsKept {
+  return { ...kept, rows: kept.rows.map((r) => (r.id === id ? { ...r, marked: true as const } : r)) };
+}
+
+export function removeRow(kept: RequestsKept, id: string): RequestsKept {
+  return {
+    ...kept,
+    rows: kept.rows.filter((r) => r.id !== id),
+    removed: kept.removed.includes(id) ? kept.removed : [...kept.removed, id].slice(-MAX_REMOVED),
+  };
+}
+
+/** Updates the session names shown, from the views on screen */
+export function withSessionNames(kept: RequestsKept, names: ReadonlyMap<string, string>): RequestsKept {
+  let changed = false;
+  const rows = kept.rows.map((r) => {
+    const name = names.get(r.viewId);
+    const links = r.links.map((l) => {
+      const n = names.get(l.viewId);
+      return n && n !== l.name ? ((changed = true), { ...l, name: n }) : l;
+    });
+    if ((name && name !== r.session) || links.some((l, i) => l !== r.links[i])) {
+      changed = true;
+      return { ...r, ...(name && { session: name }), links };
+    }
+    return r;
+  });
+  return changed ? { ...kept, rows } : kept;
+}
+
+const isDoneAi = (r: RequestRow) => r.marked === true || r.ai === "done" || r.ai === "called_off";
+
+/** At most MAX_ROWS rows: the oldest done ones go first, then the oldest others */
+export function cutKept(kept: RequestsKept): RequestsKept {
+  if (kept.rows.length <= MAX_ROWS) return kept;
+  const over = kept.rows.length - MAX_ROWS;
+  const byAge = [...kept.rows].sort((a, b) => a.at - b.at);
+  const drop = new Set([...byAge.filter(isDoneAi), ...byAge.filter((r) => !isDoneAi(r))].slice(0, over).map((r) => r.id));
+  return { ...kept, rows: kept.rows.filter((r) => !drop.has(r.id)) };
+}
+
+/** Where a row stands now */
+export type RequestStatus = "reply" | "stuck" | "going" | "unknown" | "done";
+
+export interface ShownLink extends RequestLink {
+  status: ConciergeStatus | "ended";
+}
+
+export interface ShownRequest {
+  row: RequestRow;
+  status: RequestStatus;
+  /** Why: the AI's reason, or the app's for an ended session or the user's mark */
+  reason?: { kind: "ai"; text: string } | { kind: "ended" } | { kind: "marked" };
+  /** The session has ended, so the row jumps nowhere */
+  ended: boolean;
+  /** Without a provider: only the latest row of a session shows a state */
+  stateless?: true;
+  links: ShownLink[];
+}
+
+/**
+ * A row's state now (docs/design/requests.md "The rows and their states"): done for the AI's done or called off or the
+ * user's mark, unknown for the AI's unknown, otherwise from the sessions doing it now: its own session when this row
+ * was worked on in that session's latest answered turn or is a typed row, and its handed-to sessions; needs your reply
+ * when any waits on the user, else going on when any works, else stuck. A session that ended makes it stuck
+ */
+export function requestState(
+  row: RequestRow,
+  views: ReadonlyMap<string, SessionView>,
+  ended: ReadonlySet<string>,
+  seenUntil: Readonly<Record<string, number>>,
+): ShownRequest {
+  const isEnded = ended.has(row.viewId);
+  const links: ShownLink[] = row.links.map((l) => {
+    const view = views.get(l.viewId);
+    return { ...l, status: view ? conciergeStatusOf(view) : "ended" };
+  });
+  const shown = (status: RequestStatus, reason?: ShownRequest["reason"]): ShownRequest => ({
+    row,
+    status,
+    ...(reason && { reason }),
+    ended: isEnded,
+    links,
+  });
+  const ai = row.reason ? ({ kind: "ai", text: row.reason } as const) : undefined;
+  if (row.marked) return shown("done", { kind: "marked" });
+  if (row.ai === "done" || row.ai === "called_off") return shown("done", ai);
+  if (row.ai === "unknown") return shown("unknown");
+  const own = views.get(row.viewId);
+  const ownCounts = !!own && (row.ai === "typed" || (row.workedAt !== undefined && row.workedAt === seenUntil[row.viewId]));
+  const statuses = [...(ownCounts && own ? [conciergeStatusOf(own)] : []), ...links.map((l) => l.status)];
+  if (statuses.includes("reply")) return shown("reply");
+  if (statuses.includes("working")) return shown("going");
+  if (isEnded) return shown("stuck", { kind: "ended" });
+  return shown("stuck", ai);
+}
+
+const ORDER: Record<RequestStatus, number> = { reply: 0, stuck: 1, going: 2, unknown: 3, done: 4 };
+
+/** needs your reply, stuck, going on, unknown, done; newest first within each */
+export function orderRequests(rows: readonly ShownRequest[]): ShownRequest[] {
+  return [...rows].sort((a, b) => ORDER[a.status] - ORDER[b.status] || b.row.at - a.row.at);
+}
+
+/**
+ * Without a provider (docs/design/requests.md): the typed rows, the latest of each session with its session's state
+ * (needs reply, working, done as on the bird; stuck once ended), the others with no state after them
+ */
+export function typedOnlyRows(
+  kept: RequestsKept,
+  views: ReadonlyMap<string, SessionView>,
+  ended: ReadonlySet<string>,
+): ShownRequest[] {
+  const latest = new Map<string, RequestRow>();
+  for (const r of kept.rows) {
+    const cur = latest.get(r.viewId);
+    if (!cur || r.at > cur.at) latest.set(r.viewId, r);
+  }
+  const withState: ShownRequest[] = [];
+  const without: ShownRequest[] = [];
+  for (const row of kept.rows) {
+    const isEnded = ended.has(row.viewId);
+    if (latest.get(row.viewId) !== row) {
+      without.push({ row, status: "going", ended: isEnded, stateless: true, links: [] });
+      continue;
+    }
+    const view = views.get(row.viewId);
+    const s = view ? conciergeStatusOf(view) : undefined;
+    const status: RequestStatus = !s ? "stuck" : s === "reply" ? "reply" : s === "working" ? "going" : "done";
+    withState.push({ row, status, ...(isEnded && { reason: { kind: "ended" } as const }), ended: isEnded, links: [] });
+  }
+  return [...orderRequests(withState), ...without.sort((a, b) => b.row.at - a.row.at)];
+}
+
+/** The list shown: rows ordered, removed ones gone (they are already out of kept.rows) */
+export function shownRequests(
+  kept: RequestsKept,
+  views: ReadonlyMap<string, SessionView>,
+  ended: ReadonlySet<string>,
+): ShownRequest[] {
+  return orderRequests(kept.rows.map((r) => requestState(r, views, ended, kept.seenUntil)));
+}
+
+const linkSchema = z.object({ viewId: z.string(), name: z.string() });
+const rowSchema = z.object({
+  id: z.string(),
+  viewId: z.string(),
+  session: z.string(),
+  text: z.string(),
+  ai: z.enum(["open", "done", "called_off", "unknown", "typed"]),
+  reason: z.string().optional(),
+  at: z.number(),
+  workedAt: z.number().optional(),
+  marked: z.literal(true).optional(),
+  links: z.array(linkSchema),
+});
+
+/** The kept list as saved; a broken or older value is dropped entry by entry */
+export function parseKeptRequests(saved: unknown): RequestsKept {
+  if (!saved || typeof saved !== "object") return EMPTY_KEPT;
+  const o = saved as Record<string, unknown>;
+  const rows = Array.isArray(o.rows)
+    ? o.rows.flatMap((r) => {
+        const parsed = rowSchema.safeParse(r);
+        return parsed.success ? [parsed.data as RequestRow] : [];
+      })
+    : [];
+  const strings = (v: unknown) => (Array.isArray(v) ? v.filter((s): s is string => typeof s === "string") : []);
+  const seenUntil: Record<string, number> = {};
+  if (o.seenUntil && typeof o.seenUntil === "object") {
+    for (const [k, v] of Object.entries(o.seenUntil)) if (typeof v === "number" && Number.isFinite(v)) seenUntil[k] = v;
+  }
+  return cutKept({
+    rows,
+    removed: strings(o.removed).slice(-MAX_REMOVED),
+    seenUntil,
+    answered: strings(o.answered).slice(-MAX_ANSWERED),
+  });
+}

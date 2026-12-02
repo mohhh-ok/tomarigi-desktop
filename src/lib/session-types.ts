@@ -118,6 +118,12 @@ export interface SessionView {
   // The messages a person typed in the stopped turn, oldest first (turnUserMessages in lib/session-tail.ts). Input
   // for the abuse verdict (docs/design/anger-mark.md "Anger mark for abuse toward the AI"). Untrusted input; never shown
   userMessages?: { at: number; text: string }[];
+  // The newest messages the user typed in the session, over turns, oldest first (typedCache in lib/session-store.ts).
+  // The Requests tab's rows and its request's input (docs/design/requests.md). Untrusted input
+  typedMessages?: { at: number; text: string }[];
+  // Per linked session id: the end of the first message this session sent it, when the app read it (lib/turn-sends.ts).
+  // Sent with the Requests tab's request to tell which request a linked session serves
+  linkFirstMessages?: Record<string, { text: string; at: number }>;
   // Whether the bird has the anger mark: the latest turn verdict said a message of that turn was abusive. It stays
   // until the next turn's verdict. Set by App (mock writes it directly)
   angry?: boolean;

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "未设置"
+  },
+  "tabRequestsLabel": {
+    "message": "请求"
+  },
+  "requestStuck": {
+    "message": "停住了"
+  },
+  "requestUnknown": {
+    "message": "不明"
+  },
+  "requestCalledOff": {
+    "message": "已取消"
+  },
+  "requestSessionEnded": {
+    "message": "会话已结束"
+  },
+  "requestSessionEndedShort": {
+    "message": "已结束"
+  },
+  "requestMarkedDone": {
+    "message": "你标记为已完成"
+  },
+  "requestMarkDoneButton": {
+    "message": "标记为已完成"
+  },
+  "requestRemoveButton": {
+    "message": "从列表中移除"
+  },
+  "requestsEmpty": {
+    "message": "还没有请求。你对代理输入的内容会列在这里。"
+  },
+  "requestsSetupNote": {
+    "message": "有 OpenAI 或 Anthropic 的 API 密钥，或本地 AI 时，会把你的发言拆成一个个请求，并分别显示进展。在此之前，按你输入的原样列出每条发言。"
+  },
+  "aiRequestsNote": {
+    "message": "“请求”标签页也会连同尚未完成的请求一起发送这些内容，用来列出你请求的事情和各自的进展。"
   }
 }

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Не е зададено"
+  },
+  "tabRequestsLabel": {
+    "message": "Молби"
+  },
+  "requestStuck": {
+    "message": "Спряла"
+  },
+  "requestUnknown": {
+    "message": "Неизвестно"
+  },
+  "requestCalledOff": {
+    "message": "Отменена"
+  },
+  "requestSessionEnded": {
+    "message": "Сесията приключи"
+  },
+  "requestSessionEndedShort": {
+    "message": "приключи"
+  },
+  "requestMarkedDone": {
+    "message": "Отбелязахте я като свършена"
+  },
+  "requestMarkDoneButton": {
+    "message": "Отбележи като свършена"
+  },
+  "requestRemoveButton": {
+    "message": "Премахни от списъка"
+  },
+  "requestsEmpty": {
+    "message": "Все още няма молби. Това, което пишете на агент, се показва тук."
+  },
+  "requestsSetupNote": {
+    "message": "С API ключ от OpenAI или Anthropic, или с локален ИИ, съобщенията ви се разделят на отделни молби, всяка със свое състояние. Дотогава всяко съобщение се показва така, както сте го написали."
+  },
+  "aiRequestsNote": {
+    "message": " Разделът „Молби“ също ги изпраща, заедно с още отворените молби, за да покаже какво сте поискали и докъде е стигнала всяка."
   }
 }

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "सेट नहीं"
+  },
+  "tabRequestsLabel": {
+    "message": "अनुरोध"
+  },
+  "requestStuck": {
+    "message": "रुका हुआ"
+  },
+  "requestUnknown": {
+    "message": "अज्ञात"
+  },
+  "requestCalledOff": {
+    "message": "रद्द"
+  },
+  "requestSessionEnded": {
+    "message": "सत्र समाप्त हो गया"
+  },
+  "requestSessionEndedShort": {
+    "message": "समाप्त"
+  },
+  "requestMarkedDone": {
+    "message": "आपने पूरा चिह्नित किया"
+  },
+  "requestMarkDoneButton": {
+    "message": "पूरा चिह्नित करें"
+  },
+  "requestRemoveButton": {
+    "message": "सूची से हटाएँ"
+  },
+  "requestsEmpty": {
+    "message": "अभी कोई अनुरोध नहीं। आप एजेंट को जो लिखते हैं, वह यहाँ दिखेगा।"
+  },
+  "requestsSetupNote": {
+    "message": "OpenAI या Anthropic की API कुंजी, या लोकल AI होने पर, आपके संदेश अलग-अलग अनुरोधों में बँटते हैं और हर एक की स्थिति दिखती है। तब तक हर संदेश वैसे ही दिखता है जैसे आपने लिखा।"
+  },
+  "aiRequestsNote": {
+    "message": " अनुरोध टैब भी इन्हें अभी खुले अनुरोधों के साथ भेजता है, ताकि आपने क्या माँगा और हर एक कहाँ तक पहुँचा, यह दिखा सके।"
   }
 }

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Not set"
+  },
+  "tabRequestsLabel": {
+    "message": "Requests"
+  },
+  "requestStuck": {
+    "message": "Stuck"
+  },
+  "requestUnknown": {
+    "message": "Unknown"
+  },
+  "requestCalledOff": {
+    "message": "Called off"
+  },
+  "requestSessionEnded": {
+    "message": "The session has ended"
+  },
+  "requestSessionEndedShort": {
+    "message": "ended"
+  },
+  "requestMarkedDone": {
+    "message": "You marked it done"
+  },
+  "requestMarkDoneButton": {
+    "message": "Mark done"
+  },
+  "requestRemoveButton": {
+    "message": "Remove from the list"
+  },
+  "requestsEmpty": {
+    "message": "Nothing asked yet. What you type to an agent shows up here."
+  },
+  "requestsSetupNote": {
+    "message": "With an OpenAI or Anthropic API key, or Local AI, your messages are split into separate requests and each one gets its own state. Until then, each message is listed as you typed it."
+  },
+  "aiRequestsNote": {
+    "message": " The Requests tab sends them too, with the requests still open, to list what you asked and where each one stands."
   }
 }

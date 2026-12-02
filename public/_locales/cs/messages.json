@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nenastaveno"
+  },
+  "tabRequestsLabel": {
+    "message": "Požadavky"
+  },
+  "requestStuck": {
+    "message": "Stojí"
+  },
+  "requestUnknown": {
+    "message": "Neznámé"
+  },
+  "requestCalledOff": {
+    "message": "Zrušeno"
+  },
+  "requestSessionEnded": {
+    "message": "Relace skončila"
+  },
+  "requestSessionEndedShort": {
+    "message": "skončila"
+  },
+  "requestMarkedDone": {
+    "message": "Označili jste jako hotové"
+  },
+  "requestMarkDoneButton": {
+    "message": "Označit jako hotové"
+  },
+  "requestRemoveButton": {
+    "message": "Odebrat ze seznamu"
+  },
+  "requestsEmpty": {
+    "message": "Zatím žádné požadavky. Co napíšete agentovi, se zobrazí tady."
+  },
+  "requestsSetupNote": {
+    "message": "S klíčem API od OpenAI nebo Anthropic, případně s lokální AI, se vaše zprávy rozdělí na jednotlivé požadavky, každý se svým stavem. Do té doby se každá zpráva zobrazí tak, jak jste ji napsali."
+  },
+  "aiRequestsNote": {
+    "message": " Karta Požadavky je odesílá také, spolu s dosud otevřenými požadavky, aby ukázala, o co jste žádali a jak je na tom každý."
   }
 }

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Δεν έχει οριστεί"
+  },
+  "tabRequestsLabel": {
+    "message": "Αιτήματα"
+  },
+  "requestStuck": {
+    "message": "Σταματημένο"
+  },
+  "requestUnknown": {
+    "message": "Άγνωστο"
+  },
+  "requestCalledOff": {
+    "message": "Ακυρώθηκε"
+  },
+  "requestSessionEnded": {
+    "message": "Η συνεδρία έληξε"
+  },
+  "requestSessionEndedShort": {
+    "message": "έληξε"
+  },
+  "requestMarkedDone": {
+    "message": "Το σημειώσατε ως ολοκληρωμένο"
+  },
+  "requestMarkDoneButton": {
+    "message": "Σήμανση ως ολοκληρωμένο"
+  },
+  "requestRemoveButton": {
+    "message": "Αφαίρεση από τη λίστα"
+  },
+  "requestsEmpty": {
+    "message": "Δεν υπάρχουν ακόμα αιτήματα. Ό,τι γράφετε σε έναν πράκτορα εμφανίζεται εδώ."
+  },
+  "requestsSetupNote": {
+    "message": "Με κλειδί API του OpenAI ή της Anthropic, ή με τοπική ΤΝ, τα μηνύματά σας χωρίζονται σε ξεχωριστά αιτήματα, το καθένα με τη δική του κατάσταση. Ως τότε, κάθε μήνυμα εμφανίζεται όπως το γράψατε."
+  },
+  "aiRequestsNote": {
+    "message": " Η καρτέλα Αιτήματα τα στέλνει επίσης, μαζί με τα αιτήματα που είναι ακόμα ανοιχτά, για να δείξει τι ζητήσατε και πού βρίσκεται το καθένα."
   }
 }

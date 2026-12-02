@@ -30,7 +30,7 @@ export function conciergeTabLabel({ others, waiting }: { others: number; waiting
 
 /** The tabs in the tab row, in order: Concierge first, always shown, with or without a provider (docs/design/concierge.md
     "Concierge"; without one the tab says what is needed) */
-export const TABS = ["concierge", "garden", "perch", "events"] as const;
+export const TABS = ["concierge", "garden", "perch", "requests", "events"] as const;
 export type Tab = (typeof TABS)[number];
 
 export function tabsShown(): readonly Tab[] {

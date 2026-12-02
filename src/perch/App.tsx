@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { MdBugReport, MdClose, MdNotifications, MdNotificationsOff, MdSettings } from "react-icons/md";
+import { MdBugReport, MdChecklist, MdClose, MdNotifications, MdNotificationsOff, MdSettings } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { chirpDone, chirpWaiting, primeAudio } from "@/lib/chirp";
 import { focusSession, focusTargetOf } from "@/lib/terminal-focus";
@@ -26,6 +26,8 @@ import { SettingsFileNote } from "./settings-file-note";
 import { runningProjects, usePublishSettingsRuntime } from "./settings-runtime";
 import { useSettingsShortcut } from "./settings-app";
 import { turnKey, useTurnJudgements } from "./use-turn-judgements";
+import { useRequests } from "./use-requests";
+import { RequestsTab } from "./requests-tab";
 import { useConcierge } from "./use-concierge";
 import { ConciergeGlyph, ConciergeLine } from "./concierge";
 import {
@@ -49,8 +51,13 @@ const TAB_LABEL = {
   concierge: "conciergeName",
   garden: "tabGardenLabel",
   perch: "tabPerchLabel",
+  requests: "tabRequestsLabel",
   events: "tabEventsLabel",
 } as const;
+
+// Tabs shown as a picture with their word as the tooltip: five words don't fit the narrowest window (docs/design/concierge.md
+// "Concierge", docs/design/requests.md "The tab")
+const PICTURE_TABS = new Set(["concierge", "requests"]);
 
 // Chirps fire from ScanResult.events (issue #6). Which chirp maps to each event type
 // (started/closed don't chirp)
@@ -93,6 +100,8 @@ export default function App({
   const { roots, perms, addMessage, addRoot } = rootsApi;
   const [brokenIds, setBrokenIds] = useState<string[]>([]);
   const [sessions, setSessions] = useState<SessionView[]>([]);
+  // The last scan read every folder, so a session missing from it has ended (the Requests tab's rows)
+  const [scannedWhole, setScannedWhole] = useState(false);
   const [events, setEvents] = useState<SessionEvent[]>([]);
   // The Garden is the most fun to watch = the face of the product, so it is the default tab
   // ?tab=concierge|perch|events chooses the screen at launch (for checking screenshots; TOMARIGI_QUERY in
@@ -124,6 +133,8 @@ export default function App({
     conciergeLook,
   } = settingsApi;
   const { requestJudgements, displaySessions } = useTurnJudgements(sessions, summarySetUp);
+  const requestsSetUp = summarySetUp || source.requestsProvider === true;
+  const requestsApi = useRequests(displaySessions, requestsSetUp, scannedWhole, source.requestsSeed);
   // When opened directly with ?debug=1, the debug log starts open. After that the URL is never touched;
   // it is a screen opened and closed by this state alone
   const [showDebug, setShowDebug] = useState(
@@ -256,6 +267,7 @@ export default function App({
         requestJudgements(views);
         setSessions(views);
         setBrokenIds(broken);
+        setScannedWhole(broken.length === 0);
         setEvents(nextEvents);
       } catch (e) {
         console.warn("[tomarigi] scan failed", e);
@@ -502,11 +514,15 @@ export default function App({
                   aria-controls={`tabpanel-${id === "concierge" ? "garden" : id}`}
                   className={`tab-btn tab-btn-${id}${tab === id ? " active" : ""}`}
                   onClick={() => setTab(id)}
-                  // The Concierge tab is the concierge's picture, named in its tooltip: four words don't fit the
-                  // narrowest window (docs/design/concierge.md "Concierge")
-                  {...(id === "concierge" && { "aria-label": t(TAB_LABEL[id]), title: t(TAB_LABEL[id]) })}
+                  {...(PICTURE_TABS.has(id) && { "aria-label": t(TAB_LABEL[id]), title: t(TAB_LABEL[id]) })}
                 >
-                  {id === "concierge" ? <ConciergeGlyph look={conciergeLook} size={18} /> : t(TAB_LABEL[id])}
+                  {id === "concierge" ? (
+                    <ConciergeGlyph look={conciergeLook} size={18} />
+                  ) : id === "requests" ? (
+                    <MdChecklist size={18} aria-hidden />
+                  ) : (
+                    t(TAB_LABEL[id])
+                  )}
                 </button>
               ))}
             </div>
@@ -537,6 +553,24 @@ export default function App({
                 showHeading={false}
                 onFocus={onFocusSession}
                 canFocus={canFocus}
+              />
+            </div>
+          </section>
+          <section
+            role="tabpanel"
+            id="tabpanel-requests"
+            aria-labelledby="tab-btn-requests"
+            hidden={showDebug || tab !== "requests"}
+          >
+            <div className="stage stage-requests">
+              <RequestsTab
+                requests={requestsApi.requests}
+                hasProvider={requestsSetUp}
+                onOpenAiSettings={openAiSettings}
+                onFocus={onFocusSession}
+                canFocus={canFocus}
+                onMarkDone={requestsApi.markRowDone}
+                onRemove={requestsApi.removeRequest}
               />
             </div>
           </section>

@@ -5,6 +5,7 @@ import { AGENTS } from "@/lib/agents";
 import { NativeDirectoryHandle } from "@/lib/native-fs";
 import type { RootEntry } from "@/lib/settings-store";
 import { DEFAULT_PRESET, PRESETS, gallerySuggestionText } from "./mock-presets";
+import { requestsMockSeed } from "./mock-requests";
 import { GARDEN_ARRANGE_EVENT } from "./garden-menu";
 import { needsAnswer } from "@/lib/turn-verdict";
 import type { ConciergeAdvice } from "@/lib/concierge";
@@ -144,6 +145,9 @@ export function createMockSource(): MockSource {
     // ?focusable=1: birds, rows, and the names in the concierge's bubble look clickable, and a click logs
     // "[mock] focus <id>"
     focusLogOnly: new URLSearchParams(location.search).has("focusable"),
+    // ?requests=rows|typed|empty: the Requests tab's list; with ?concierge= a provider counts as set up, as for the concierge
+    requestsSeed: requestsMockSeed(new URLSearchParams(location.search).get("requests")),
+    requestsProvider: MOCK_CONCIERGE !== null,
     setData,
   };
 }

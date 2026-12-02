@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nije postavljeno"
+  },
+  "tabRequestsLabel": {
+    "message": "Zahtjevi"
+  },
+  "requestStuck": {
+    "message": "Stoji"
+  },
+  "requestUnknown": {
+    "message": "Nepoznato"
+  },
+  "requestCalledOff": {
+    "message": "Otkazano"
+  },
+  "requestSessionEnded": {
+    "message": "Sesija je završila"
+  },
+  "requestSessionEndedShort": {
+    "message": "završila"
+  },
+  "requestMarkedDone": {
+    "message": "Označili ste kao gotovo"
+  },
+  "requestMarkDoneButton": {
+    "message": "Označi kao gotovo"
+  },
+  "requestRemoveButton": {
+    "message": "Ukloni s popisa"
+  },
+  "requestsEmpty": {
+    "message": "Još nema zahtjeva. Ono što upišete agentu pojavit će se ovdje."
+  },
+  "requestsSetupNote": {
+    "message": "S API ključem tvrtke OpenAI ili Anthropic, ili s lokalnim AI-jem, vaše se poruke dijele na zasebne zahtjeve, svaki sa svojim stanjem. Do tada se svaka poruka prikazuje onako kako ste je upisali."
+  },
+  "aiRequestsNote": {
+    "message": " Kartica Zahtjevi također ih šalje, zajedno sa zahtjevima koji su još otvoreni, kako bi prikazala što ste tražili i dokle je svaki stigao."
   }
 }

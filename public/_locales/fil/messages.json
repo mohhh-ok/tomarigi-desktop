@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Hindi nakatakda"
+  },
+  "tabRequestsLabel": {
+    "message": "Mga hiling"
+  },
+  "requestStuck": {
+    "message": "Nakahinto"
+  },
+  "requestUnknown": {
+    "message": "Hindi alam"
+  },
+  "requestCalledOff": {
+    "message": "Kinansela"
+  },
+  "requestSessionEnded": {
+    "message": "Natapos na ang session"
+  },
+  "requestSessionEndedShort": {
+    "message": "tapos na"
+  },
+  "requestMarkedDone": {
+    "message": "Minarkahan mo itong tapos"
+  },
+  "requestMarkDoneButton": {
+    "message": "Markahang tapos"
+  },
+  "requestRemoveButton": {
+    "message": "Alisin sa listahan"
+  },
+  "requestsEmpty": {
+    "message": "Wala pang hiling. Lalabas dito ang itina-type mo sa isang agent."
+  },
+  "requestsSetupNote": {
+    "message": "Kapag may API key ng OpenAI o Anthropic, o Local AI, hinahati ang mga mensahe mo sa magkakahiwalay na hiling, bawat isa may sariling kalagayan. Hanggang doon, nakalista ang bawat mensahe gaya ng pagkaka-type mo."
+  },
+  "aiRequestsNote": {
+    "message": " Ipinapadala rin ito ng tab na Mga hiling, kasama ang mga hiling na bukas pa, para ilista ang hiniling mo at kung nasaan na ang bawat isa."
   }
 }

@@ -12,7 +12,7 @@ export default {
     pt_BR: "Poleiro",
     pt_PT: "Poleiro",
     fr: "Perchoir",
-    de: "Sitzstange",
+    de: "Stange",
     it: "Posatoio",
     nl: "Zitstok",
     pl: "Grzęda",

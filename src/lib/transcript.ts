@@ -6,6 +6,7 @@ import { collectWakes } from "./transcript-wakes";
 import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, startsTurn } from "./transcript-peers";
 import { desktopAskOf, proposalResultsOf, settledProposalOf, START_SESSION_TOOL } from "./transcript-desktop";
 import type { TurnSendsRead } from "./turn-sends";
+import { typedMessageOf, type TypedMessage } from "./typed-messages";
 // Reads Claude Code transcripts (~/.claude/projects/<slug>/<sessionId>.jsonl).
 // The format is a Claude Code internal detail and can change without notice, so parsing is
 // confined to this file and the transcript-*.ts files it reads lines with (transcript-entry.ts: a line's shape;
@@ -100,6 +101,8 @@ export interface TailInfo {
   // this, so lib/sessions.ts removes the bird as if the session had ended. Cleared if a user/assistant line
   // follows it (the conversation went on here after all)
   continuedIn?: string;
+  // The messages the user typed in the window, oldest first (typedMessageOf; the Requests tab, docs/design/requests.md)
+  typed?: TypedMessage[];
 }
 
 // Classified lines, in time order. Only for reconstructing transition events (experimental feature)
@@ -238,6 +241,25 @@ export async function readEventsInRange(
   return events;
 }
 
+/** The messages the user typed in bytes [start, end) of a main transcript (typedMessageOf), oldest first. A line cut at
+ * either edge fails to parse and is skipped */
+export async function readTypedInRange(
+  file: NativeFile,
+  start: number,
+  end: number,
+  opts?: TranscriptReadOptions,
+): Promise<TypedMessage[]> {
+  const text = await file.slice(start, end).text();
+  const typed: TypedMessage[] = [];
+  for (const line of text.split("\n")) {
+    const entry = ownLineOf(line, opts?.ownSessionId);
+    const at = entry && parseTimestamp(entry.timestamp);
+    const message = entry && at !== null && at !== undefined ? typedMessageOf(entry, at) : undefined;
+    if (message) typed.push(message);
+  }
+  return typed;
+}
+
 // The three steps below are shared by readWindow and readEventsInRange so that both skip the same lines: the skip rules
 // were once kept in each loop and one of them missed a rule
 
@@ -307,6 +329,7 @@ async function readWindow(
   let turnEnded = false;
   const openTools = new Set<string>();
   let handBackId: string | undefined;
+  const typed: TypedMessage[] = [];
   for (const line of lines) {
     // A copied line of the parent's is not the session's: no state, event, time, peer or first prompt comes from it
     const entry = ownLineOf(line, ownSessionId);
@@ -367,6 +390,8 @@ async function readWindow(
     // Any later line with a time (a queued message, another session's message, the next prompt) may start the next
     // turn; a line outside any turn doesn't count, as for lastEventAt
     if (at !== null && !isOutsideTurnLine(entry) && !(entry.isSidechain && !includeSidechain)) turnEnded = isTurnEndLine(entry);
+    const typedMessage = at !== null && !includeSidechain ? typedMessageOf(entry, at) : undefined;
+    if (typedMessage) typed.push(typedMessage);
     // A line outside any turn gives no state or event (its chick signal and peer name were taken above)
     const next = classifyTurnLine(entry, includeSidechain, startSessionCalls);
     if (!next) continue;
@@ -394,6 +419,7 @@ async function readWindow(
     lastEventAt,
     entrypoint,
     ...(continuedIn && { continuedIn }),
+    ...(typed.length > 0 && { typed }),
   };
 }
 

@@ -22,8 +22,8 @@ const bird = (id: string, patch: Partial<SessionView> = {}): SessionView => ({
 });
 
 describe("the tab row", () => {
-  test("Concierge, Garden, Perch, Recent activity, in that order, with or without a provider", () => {
-    expect(tabsShown()).toEqual(["concierge", "garden", "perch", "events"]);
+  test("Concierge, Garden, Perch, Requests, Recent activity, in that order, with or without a provider", () => {
+    expect(tabsShown()).toEqual(["concierge", "garden", "perch", "requests", "events"]);
   });
 });
 

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Ayarlanmadı"
+  },
+  "tabRequestsLabel": {
+    "message": "İstekler"
+  },
+  "requestStuck": {
+    "message": "Durdu"
+  },
+  "requestUnknown": {
+    "message": "Bilinmiyor"
+  },
+  "requestCalledOff": {
+    "message": "İptal edildi"
+  },
+  "requestSessionEnded": {
+    "message": "Oturum sona erdi"
+  },
+  "requestSessionEndedShort": {
+    "message": "bitti"
+  },
+  "requestMarkedDone": {
+    "message": "Sen tamamlandı olarak işaretledin"
+  },
+  "requestMarkDoneButton": {
+    "message": "Tamamlandı olarak işaretle"
+  },
+  "requestRemoveButton": {
+    "message": "Listeden kaldır"
+  },
+  "requestsEmpty": {
+    "message": "Henüz istek yok. Bir ajana yazdıkların burada görünür."
+  },
+  "requestsSetupNote": {
+    "message": "OpenAI veya Anthropic API anahtarı ya da yerel yapay zekâ ile mesajların ayrı isteklere bölünür ve her birinin durumu gösterilir. O zamana kadar her mesaj yazdığın gibi listelenir."
+  },
+  "aiRequestsNote": {
+    "message": " İstekler sekmesi de bunları henüz açık isteklerle birlikte gönderir; ne istediğini ve her birinin ne durumda olduğunu listeler."
   }
 }

@@ -108,6 +108,24 @@ export function turnMessagesAt(ledger: readonly TurnSends[] | undefined, at: num
   return [...(ledger.findLast((t) => t.startAt <= at)?.messages ?? [])];
 }
 
+/**
+ * Per linked session id: the first message the ledger read being sent to it (by its name or its desktop app id), for
+ * the Requests tab's request (docs/design/requests.md "When it is asked"). undefined when none was read
+ */
+export function firstMessagesTo(
+  peers: readonly { sessionId: string; name: string; hostSessionId?: string }[],
+  ledger: readonly TurnSends[] | undefined,
+): Record<string, { text: string; at: number }> | undefined {
+  if (!ledger || peers.length === 0) return undefined;
+  const sent = ledger.flatMap((t) => t.messages).sort((a, b) => a.at - b.at);
+  const out: Record<string, { text: string; at: number }> = {};
+  for (const peer of peers) {
+    const first = sent.find((m) => m.to === peer.name || m.to === peer.sessionId || m.to === peer.hostSessionId);
+    if (first) out[peer.sessionId] = { text: first.text, at: first.at };
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 /** What scan_peer_names in src-tauri returns of the turns' sends: the times as the transcript writes them */
 export interface TurnSendsScan {
   turnSends?: { startAt: string; sentTo: string[] }[] | null;

@@ -26,6 +26,7 @@ import {
   TURN_TASKS,
   turnPayload,
 } from "../../src/lib/summarize.ts";
+import { readRequests, REQUESTS_TASK, requestsPayload } from "../../src/lib/requests-judge.ts";
 import { CASES, CASE_NOW, type Case } from "./cases.ts";
 import { fetchTransport, localModels } from "./transport.ts";
 
@@ -155,6 +156,31 @@ function runOf(c: Case): Run {
         if (!r.ok) return { fail: `error ${r.kind} ${r.status ?? ""} ${r.message ?? ""}`.trim(), line: "ERR" };
         const line = `asks_parent=${r.verdict}`;
         return { ...(r.verdict !== c.want && { fail: line }), line, usage: r.usage };
+      },
+    };
+  }
+  if (c.kind === "requests") {
+    const payload = requestsPayload({
+      language: "ja",
+      backlog: c.backlog ?? false,
+      userMessages: c.user,
+      assistantText: c.reply,
+      openRequests: (c.open ?? []).map((text, i) => ({ id: `r${i + 1}`, text, closed_by_user: false })),
+      links: (c.links ?? []).map((first_message, i) => ({ id: `s${i + 1}`, first_message })),
+    });
+    return {
+      bodies: (p) => [bodyFor(p, REQUESTS_TASK, payload)],
+      async once(runner, provider) {
+        const r = await readRequests(provider, payload, runner);
+        if (!r.ok) return { fail: `error ${r.kind} ${r.status ?? ""} ${r.message ?? ""}`.trim(), line: "ERR" };
+        const a = r.verdict;
+        const line = [
+          `added=[${a.added.map((x) => `${x.state}:${x.text}`).join(" / ")}]`,
+          `updates=[${a.updates.map((u) => `${u.id}:${u.state}${u.workedOn ? "*" : ""}${u.text ? `:${u.text}` : ""}`).join(" / ")}]`,
+          `links=[${a.links.map((l) => `${l.link}->${l.request}`).join(" ")}]`,
+        ].join(" ");
+        const fail = c.check(a);
+        return { ...(fail && { fail }), line, usage: r.usage };
       },
     };
   }

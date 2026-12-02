@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nenustatyta"
+  },
+  "tabRequestsLabel": {
+    "message": "Prašymai"
+  },
+  "requestStuck": {
+    "message": "Sustojo"
+  },
+  "requestUnknown": {
+    "message": "Nežinoma"
+  },
+  "requestCalledOff": {
+    "message": "Atšaukta"
+  },
+  "requestSessionEnded": {
+    "message": "Sesija baigėsi"
+  },
+  "requestSessionEndedShort": {
+    "message": "baigėsi"
+  },
+  "requestMarkedDone": {
+    "message": "Pažymėjote kaip atliktą"
+  },
+  "requestMarkDoneButton": {
+    "message": "Pažymėti kaip atliktą"
+  },
+  "requestRemoveButton": {
+    "message": "Pašalinti iš sąrašo"
+  },
+  "requestsEmpty": {
+    "message": "Prašymų dar nėra. Tai, ką rašote agentui, bus rodoma čia."
+  },
+  "requestsSetupNote": {
+    "message": "Turint OpenAI ar Anthropic API raktą arba vietinį DI, jūsų žinutės suskaidomos į atskirus prašymus, kiekvienas su savo būsena. Iki tol kiekviena žinutė rodoma taip, kaip ją parašėte."
+  },
+  "aiRequestsNote": {
+    "message": " Skirtukas „Prašymai“ taip pat juos siunčia kartu su dar atvirais prašymais, kad parodytų, ko prašėte ir kiek pažengė kiekvienas."
   }
 }

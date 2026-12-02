@@ -32,6 +32,7 @@
   overflow-y: auto;
 }
 #tabpanel-events,
+#tabpanel-requests,
 #tabpanel-perch {
   flex: 1;
   display: flex;
@@ -42,6 +43,7 @@
    override the UA by origin precedence, so they win even at equal specificity), so restore it
    explicitly, for the same reason as #tabpanel-garden */
 #tabpanel-events[hidden],
+#tabpanel-requests[hidden],
 #tabpanel-perch[hidden] {
   display: none;
 }

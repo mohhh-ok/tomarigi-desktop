@@ -1,0 +1,162 @@
+/* The Requests tab (requests-tab.tsx; docs/design/requests.md "Requests"). Rows sit on the same dark ground as Perch,
+   with the same row padding and divider, so the two lists read alike */
+
+.requests {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The tab is a picture, so the panel says its word */
+.requests-heading {
+  margin: 0 8px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c9c4b8;
+}
+
+.requests-setup {
+  margin: 0 8px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a49f92;
+}
+
+.requests-setup p {
+  margin: 0 0 6px;
+}
+
+.request-list,
+.request-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.request {
+  padding: 8px 8px 9px;
+  border-bottom: 1px solid #2a2922;
+}
+
+.request.focusable:hover,
+.request-link.focusable:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.request[data-status="done"] {
+  opacity: 0.5;
+}
+
+.request-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.request-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e9e6de;
+}
+
+.request-state {
+  flex: none;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #a49f92;
+}
+
+.request[data-status="reply"] .request-state {
+  color: #f2b33d;
+  font-weight: 600;
+}
+
+.request[data-status="stuck"] .request-state {
+  color: #e0896a;
+  font-weight: 600;
+}
+
+/* Shown while the row is hovered or has focus, so a row at rest shows only what was asked and its state */
+.request-actions {
+  flex: none;
+  display: none;
+  gap: 2px;
+  align-self: center;
+}
+
+.request:hover .request-actions,
+.request:focus-within .request-actions {
+  display: inline-flex;
+}
+
+.request-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  font-size: 15px;
+  line-height: 1;
+  color: #a49f92;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+}
+
+.request-action:hover,
+.request-action:focus-visible {
+  color: #e9e6de;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.request-reason {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #c9c4b8;
+}
+
+.request-session {
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: #8d887c;
+}
+
+.request-links {
+  margin-top: 4px;
+}
+
+.request-link {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 4px 2px 14px;
+  font-size: 12px;
+  color: #a49f92;
+}
+
+.request-link-name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.request-link-state {
+  flex: none;
+  white-space: nowrap;
+}
+
+.request-link[data-status="reply"] .request-link-state {
+  color: #f2b33d;
+  font-weight: 600;
+}

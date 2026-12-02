@@ -171,7 +171,7 @@
     "message": "Zuerst einen API-Schlüssel eingeben und speichern"
   },
   "tabPerchLabel": {
-    "message": "Sitzstange"
+    "message": "Stange"
   },
   "tabGardenLabel": {
     "message": "Garten"
@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nicht festgelegt"
+  },
+  "tabRequestsLabel": {
+    "message": "Anfragen"
+  },
+  "requestStuck": {
+    "message": "Steht still"
+  },
+  "requestUnknown": {
+    "message": "Unbekannt"
+  },
+  "requestCalledOff": {
+    "message": "Abgesagt"
+  },
+  "requestSessionEnded": {
+    "message": "Die Sitzung ist beendet"
+  },
+  "requestSessionEndedShort": {
+    "message": "beendet"
+  },
+  "requestMarkedDone": {
+    "message": "Von dir als erledigt markiert"
+  },
+  "requestMarkDoneButton": {
+    "message": "Als erledigt markieren"
+  },
+  "requestRemoveButton": {
+    "message": "Aus der Liste entfernen"
+  },
+  "requestsEmpty": {
+    "message": "Noch keine Anfragen. Was du einem Agenten schreibst, erscheint hier."
+  },
+  "requestsSetupNote": {
+    "message": "Mit einem API-Schlüssel von OpenAI oder Anthropic oder mit lokaler KI werden deine Nachrichten in einzelne Anfragen geteilt, jede mit ihrem Stand. Bis dahin steht jede Nachricht so da, wie du sie geschrieben hast."
+  },
+  "aiRequestsNote": {
+    "message": " Der Tab Anfragen sendet sie ebenfalls, zusammen mit den noch offenen Anfragen, um aufzulisten, worum du gebeten hast und wie weit es jeweils ist."
   }
 }

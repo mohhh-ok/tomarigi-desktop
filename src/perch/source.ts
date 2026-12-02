@@ -2,6 +2,7 @@ import { type RootEntry } from "@/lib/settings-store";
 import { scanSessions, type ScanResult, type SessionView } from "@/lib/sessions";
 import type { ConciergeAdvice } from "@/lib/concierge";
 import type { ShownSuggestion } from "@/lib/concierge-status";
+import type { RequestsKept } from "@/lib/requests";
 
 /**
  * Abstraction of the data source App.tsx uses. The boundary for injecting real data (scanning roots via FileSystemAccess) and
@@ -28,6 +29,11 @@ export interface PerchSource {
   /** For a source with no terminal panes (mock, ?focusable=1): every session can be clicked and a click is only
    * logged, so how clickable things look can be checked in a browser. Left undefined because real doesn't use it */
   focusLogOnly?: boolean;
+  /** For a source that doesn't call the API (mock): the Requests tab's kept list, used as is (nothing is loaded, saved,
+   * or asked). Left undefined because real doesn't use it */
+  requestsSeed?: RequestsKept;
+  /** For a source that doesn't call the API (mock): the Requests tab shows its list as with a provider */
+  requestsProvider?: boolean;
 }
 
 export const realSource: PerchSource = {

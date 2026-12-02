@@ -1,6 +1,7 @@
 import { uiLanguage } from "@/lib/i18n";
 import type { SessionEvent, SessionView } from "@/lib/sessions";
 import { displayNamesOf } from "@/lib/display-names";
+import { requestsMockSessions } from "./mock-requests";
 
 // Mock data presets for ?mock=1 (MockPanel in mock.tsx switches between them)
 
@@ -1059,6 +1060,12 @@ export const PRESETS: Preset[] = [
       ],
       events: [],
     }),
+  },
+  {
+    // The Requests tab, with ?tab=requests&requests=rows|typed|empty (mock-requests.ts)
+    id: "requests",
+    label: "Requests",
+    build: () => ({ sessions: requestsMockSessions(), events: [] }),
   },
 ];
 

@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Ei asetettu"
+  },
+  "tabRequestsLabel": {
+    "message": "Pyynnöt"
+  },
+  "requestStuck": {
+    "message": "Pysähtynyt"
+  },
+  "requestUnknown": {
+    "message": "Tuntematon"
+  },
+  "requestCalledOff": {
+    "message": "Peruttu"
+  },
+  "requestSessionEnded": {
+    "message": "Istunto on päättynyt"
+  },
+  "requestSessionEndedShort": {
+    "message": "päättynyt"
+  },
+  "requestMarkedDone": {
+    "message": "Merkitsit sen valmiiksi"
+  },
+  "requestMarkDoneButton": {
+    "message": "Merkitse valmiiksi"
+  },
+  "requestRemoveButton": {
+    "message": "Poista luettelosta"
+  },
+  "requestsEmpty": {
+    "message": "Ei vielä pyyntöjä. Agentille kirjoittamasi näkyy tässä."
+  },
+  "requestsSetupNote": {
+    "message": "OpenAI:n tai Anthropicin API-avaimella tai paikallisella tekoälyllä viestisi jaetaan erillisiksi pyynnöiksi, ja jokaisella on oma tilansa. Siihen asti jokainen viesti näkyy sellaisena kuin kirjoitit sen."
+  },
+  "aiRequestsNote": {
+    "message": " Myös Pyynnöt-välilehti lähettää ne yhdessä vielä avoimien pyyntöjen kanssa näyttääkseen, mitä pyysit ja missä vaiheessa kukin on."
   }
 }

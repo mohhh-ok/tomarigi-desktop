@@ -89,7 +89,11 @@ export function AiKeySettings({
       <h2>{t("aiApiKeysHeading")}</h2>
       <p className="judge-description">{t("aiApiKeysDescription")}</p>
       {/* Its own paragraph, so what is sent isn't lost in the middle of the description */}
-      <p className="judge-description">{t("aiUserMessagesNote")}</p>
+      <p className="judge-description">
+        {/* The second sentence carries its own leading space in the languages that put one between sentences */}
+        {t("aiUserMessagesNote")}
+        {t("aiRequestsNote")}
+      </p>
       {/* Without a key store there is nothing to save keys into, so a note replaces the key rows. Local has no key and
           stays */}
       {!storeAvailable && <p className="judge-description">{t("byokStoreUnavailable")}</p>}

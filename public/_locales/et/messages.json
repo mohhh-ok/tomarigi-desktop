@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Määramata"
+  },
+  "tabRequestsLabel": {
+    "message": "Palved"
+  },
+  "requestStuck": {
+    "message": "Seisab"
+  },
+  "requestUnknown": {
+    "message": "Teadmata"
+  },
+  "requestCalledOff": {
+    "message": "Tühistatud"
+  },
+  "requestSessionEnded": {
+    "message": "Seanss on lõppenud"
+  },
+  "requestSessionEndedShort": {
+    "message": "lõppenud"
+  },
+  "requestMarkedDone": {
+    "message": "Märkisid selle tehtuks"
+  },
+  "requestMarkDoneButton": {
+    "message": "Märgi tehtuks"
+  },
+  "requestRemoveButton": {
+    "message": "Eemalda loendist"
+  },
+  "requestsEmpty": {
+    "message": "Palveid veel pole. Siin näed, mida agendile kirjutad."
+  },
+  "requestsSetupNote": {
+    "message": "OpenAI või Anthropicu API-võtme või kohaliku tehisintellektiga jagatakse sõnumid eraldi palveteks, igaühel oma olek. Seni näidatakse iga sõnumit nii, nagu selle kirjutasid."
+  },
+  "aiRequestsNote": {
+    "message": " Ka vahekaart Palved saadab need koos veel avatud palvetega, et näidata, mida palusid ja kui kaugel iga palve on."
   }
 }

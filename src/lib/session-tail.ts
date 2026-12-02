@@ -1,8 +1,17 @@
 // Tail reads that reuse the cache (tailCache in lib/session-store.ts) while size and mtime are unchanged
 import type { NativeFile } from "./native-fs";
 import { readCodexTail, type CodexTailInfo } from "./codex-transcript";
-import { readEventsInRange, readTail, TAIL_BYTES, type TailEvent, type TailInfo, type TranscriptReadOptions } from "./transcript";
-import { tailCache, turnMessageCache } from "./session-store";
+import {
+  readEventsInRange,
+  readTail,
+  readTypedInRange,
+  TAIL_BYTES,
+  type TailEvent,
+  type TailInfo,
+  type TranscriptReadOptions,
+} from "./transcript";
+import { tailCache, turnMessageCache, typedCache } from "./session-store";
+import { mergeTyped, type TypedMessage } from "./typed-messages";
 import { isPersonMessage } from "./session-snippet";
 
 // Upper limit of the bytes appended between two polls that are scanned outside the tail window for user messages
@@ -30,11 +39,28 @@ export async function readTailCached(
   if (cached && !opts?.includeSidechain && file.size - cached.size > TAIL_BYTES) {
     // Read on to the end of the file (overlapping the window) so a line cut at the window's start isn't lost
     const end = file.size - TAIL_BYTES;
-    const events = await readEventsInRange(file, Math.max(cached.size, end - MAX_GAP_BYTES), file.size, opts);
+    const start = Math.max(cached.size, end - MAX_GAP_BYTES);
+    const events = await readEventsInRange(file, start, file.size, opts);
     feedTurnMessages(id, events);
+    feedTyped(id, await readTypedInRange(file, start, file.size, opts));
+  }
+  if (!opts?.includeSidechain) {
+    // A session first seen: its earlier typed messages, read back once (docs/design/requests.md "When it is asked")
+    if (!typedCache.has(id) && file.size > 0) {
+      feedTyped(id, await readTypedInRange(file, Math.max(0, file.size - TYPED_BACK_READ_BYTES), file.size, opts));
+    }
+    feedTyped(id, tail.typed ?? []);
   }
   tailCache.set(id, { size: file.size, lastModified: file.lastModified, tail });
   return tail;
+}
+
+/** How far back a session first seen is read for the messages the user typed before (docs/design/requests.md) */
+export const TYPED_BACK_READ_BYTES = 1024 * 1024;
+
+/** Adds typed messages to the session's ledger (typedCache), keeping the newest */
+export function feedTyped(id: string, messages: readonly TypedMessage[]): void {
+  typedCache.set(id, mergeTyped(typedCache.get(id) ?? [], messages));
 }
 
 /** Most messages of one turn kept per session (the latest ones) */

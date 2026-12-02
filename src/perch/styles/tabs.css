@@ -31,7 +31,8 @@
 
 /* The Concierge tab: the concierge's picture in place of a word, as tall as a word's line so the row's height stays.
    Not chosen it is dimmed like the other tabs' words (App.tsx; docs/design/concierge.md "Concierge") */
-.tab-btn-concierge {
+.tab-btn-concierge,
+.tab-btn-requests {
   display: inline-flex;
   align-items: center;
 }
@@ -53,14 +54,15 @@
   }
 }
 
+/* Five tabs at 260px: measured with tools/tab-row-measure.mjs in every language (docs/design/requests.md "The tab") */
 @media (max-width: 300px) {
   .tabs {
     gap: 2px;
   }
 
   .tab-btn {
-    padding-left: 7px;
-    padding-right: 7px;
+    padding-left: 4px;
+    padding-right: 4px;
   }
 }
 

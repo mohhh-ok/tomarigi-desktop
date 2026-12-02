@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Não definido"
+  },
+  "tabRequestsLabel": {
+    "message": "Pedidos"
+  },
+  "requestStuck": {
+    "message": "Parado"
+  },
+  "requestUnknown": {
+    "message": "Desconhecido"
+  },
+  "requestCalledOff": {
+    "message": "Cancelado"
+  },
+  "requestSessionEnded": {
+    "message": "A sessão terminou"
+  },
+  "requestSessionEndedShort": {
+    "message": "terminada"
+  },
+  "requestMarkedDone": {
+    "message": "Marcou como concluído"
+  },
+  "requestMarkDoneButton": {
+    "message": "Marcar como concluído"
+  },
+  "requestRemoveButton": {
+    "message": "Remover da lista"
+  },
+  "requestsEmpty": {
+    "message": "Ainda não há pedidos. O que escrever a um agente aparece aqui."
+  },
+  "requestsSetupNote": {
+    "message": "Com uma chave de API da OpenAI ou da Anthropic, ou com IA local, as suas mensagens são divididas em pedidos e cada um mostra o seu estado. Até lá, cada mensagem aparece como a escreveu."
+  },
+  "aiRequestsNote": {
+    "message": " O separador Pedidos também os envia, com os pedidos ainda em aberto, para listar o que pediu e como está cada um."
   }
 }

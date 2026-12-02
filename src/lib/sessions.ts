@@ -24,10 +24,11 @@ import type {
   ScanResult,
   SessionView,
 } from "./session-types";
-import { lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache } from "./session-store";
-import { rememberTurnSends, turnMessagesAt, turnSentToAt } from "./turn-sends";
+import { lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache, typedCache } from "./session-store";
+import { firstMessagesTo, rememberTurnSends, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
-import { feedTurnMessages, turnUserMessages } from "./session-tail";
+import { feedTurnMessages, feedTyped, turnUserMessages } from "./session-tail";
+import { typedFromEvents } from "./typed-messages";
 import { assignSdkChicks, chickListsOf, isSdkSession } from "./session-chicks";
 import { AGENTS, type AgentKind, type ScanListing } from "./agents";
 import { loadAgentProcesses, type AgentProcessScan } from "./agent-processes";
@@ -242,6 +243,10 @@ function buildViews(
     feedTurnMessages(id, tail.events);
     // The messages of the stopped turn go with its turn verdict (docs/design/turn-verdicts.md "Turn verdicts")
     const userMessages = reply ? turnUserMessages(id, reply.at) : undefined;
+    // Claude Code's are fed by its tail reads (readTailCached); the other agents' come from their user events
+    if (agent !== "claude") feedTyped(id, typedFromEvents(tail.events));
+    const typedMessages = typedCache.get(id);
+    const linkFirstMessages = firstMessagesTo(peers, turnSendsCache.get(id));
     const backgroundTasks = updateBackgroundTasks(id, tail);
     const wakes = updateWakes(id, tail);
     // Only Claude Code's own sessions: a Codex session's wakes aren't read, and an SDK session is run by its caller
@@ -273,6 +278,8 @@ function buildViews(
       ...(waitingOn && { waitingOn }),
       ...(wrapUpAsk && { wrapUpAsk: true as const }),
       userMessages,
+      ...(typedMessages && typedMessages.length > 0 && { typedMessages }),
+      ...(linkFirstMessages && { linkFirstMessages }),
       peers: peers.length > 0 ? peers : undefined,
       watching,
       ...(takenOver && { parentTakesOver: true as const }),

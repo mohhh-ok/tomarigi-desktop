@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Nie ustawiono"
+  },
+  "tabRequestsLabel": {
+    "message": "Prośby"
+  },
+  "requestStuck": {
+    "message": "Stoi"
+  },
+  "requestUnknown": {
+    "message": "Nieznany"
+  },
+  "requestCalledOff": {
+    "message": "Odwołana"
+  },
+  "requestSessionEnded": {
+    "message": "Sesja się zakończyła"
+  },
+  "requestSessionEndedShort": {
+    "message": "zakończona"
+  },
+  "requestMarkedDone": {
+    "message": "Oznaczono przez Ciebie jako zrobione"
+  },
+  "requestMarkDoneButton": {
+    "message": "Oznacz jako zrobione"
+  },
+  "requestRemoveButton": {
+    "message": "Usuń z listy"
+  },
+  "requestsEmpty": {
+    "message": "Na razie brak próśb. To, co wpiszesz agentowi, pojawi się tutaj."
+  },
+  "requestsSetupNote": {
+    "message": "Z kluczem API OpenAI lub Anthropic albo z lokalną AI wiadomości są dzielone na osobne prośby, każda z własnym stanem. Do tego czasu każda wiadomość jest pokazana tak, jak ją wpisano."
+  },
+  "aiRequestsNote": {
+    "message": " Karta Prośby też je wysyła, razem z otwartymi prośbami, aby pokazać, o co prosisz i na jakim etapie jest każda z nich."
   }
 }

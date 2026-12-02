@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Ni nastavljeno"
+  },
+  "tabRequestsLabel": {
+    "message": "Prošnje"
+  },
+  "requestStuck": {
+    "message": "Stoji"
+  },
+  "requestUnknown": {
+    "message": "Neznano"
+  },
+  "requestCalledOff": {
+    "message": "Preklicano"
+  },
+  "requestSessionEnded": {
+    "message": "Seja se je končala"
+  },
+  "requestSessionEndedShort": {
+    "message": "končana"
+  },
+  "requestMarkedDone": {
+    "message": "Označili ste kot opravljeno"
+  },
+  "requestMarkDoneButton": {
+    "message": "Označi kot opravljeno"
+  },
+  "requestRemoveButton": {
+    "message": "Odstrani s seznama"
+  },
+  "requestsEmpty": {
+    "message": "Prošenj še ni. Kar napišete agentu, se prikaže tukaj."
+  },
+  "requestsSetupNote": {
+    "message": "Z API-ključem OpenAI ali Anthropic ali z lokalno UI se vaša sporočila razdelijo na ločene prošnje, vsaka s svojim stanjem. Do takrat je vsako sporočilo prikazano tako, kot ste ga napisali."
+  },
+  "aiRequestsNote": {
+    "message": " Zavihek Prošnje jih prav tako pošlje, skupaj s prošnjami, ki so še odprte, da prikaže, kaj ste prosili in kako daleč je vsaka."
   }
 }

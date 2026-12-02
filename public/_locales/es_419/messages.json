@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "Sin configurar"
+  },
+  "tabRequestsLabel": {
+    "message": "Solicitudes"
+  },
+  "requestStuck": {
+    "message": "Detenida"
+  },
+  "requestUnknown": {
+    "message": "Desconocido"
+  },
+  "requestCalledOff": {
+    "message": "Cancelada"
+  },
+  "requestSessionEnded": {
+    "message": "La sesión terminó"
+  },
+  "requestSessionEndedShort": {
+    "message": "terminada"
+  },
+  "requestMarkedDone": {
+    "message": "La marcaste como hecha"
+  },
+  "requestMarkDoneButton": {
+    "message": "Marcar como hecha"
+  },
+  "requestRemoveButton": {
+    "message": "Quitar de la lista"
+  },
+  "requestsEmpty": {
+    "message": "Aún no hay solicitudes. Lo que escribas a un agente aparecerá aquí."
+  },
+  "requestsSetupNote": {
+    "message": "Con una clave de API de OpenAI o Anthropic, o con IA local, tus mensajes se dividen en solicitudes y cada una muestra su estado. Hasta entonces, cada mensaje aparece tal como lo escribiste."
+  },
+  "aiRequestsNote": {
+    "message": " La pestaña Solicitudes también los envía, con las solicitudes aún abiertas, para listar lo que pediste y cómo va cada cosa."
   }
 }

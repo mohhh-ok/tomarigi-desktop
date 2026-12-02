@@ -691,5 +691,41 @@
   },
   "settingsFileNotSet": {
     "message": "לא הוגדר"
+  },
+  "tabRequestsLabel": {
+    "message": "בקשות"
+  },
+  "requestStuck": {
+    "message": "תקוע"
+  },
+  "requestUnknown": {
+    "message": "לא ידוע"
+  },
+  "requestCalledOff": {
+    "message": "בוטל"
+  },
+  "requestSessionEnded": {
+    "message": "הסשן הסתיים"
+  },
+  "requestSessionEndedShort": {
+    "message": "הסתיים"
+  },
+  "requestMarkedDone": {
+    "message": "סימנת כבוצע"
+  },
+  "requestMarkDoneButton": {
+    "message": "סמן כבוצע"
+  },
+  "requestRemoveButton": {
+    "message": "הסר מהרשימה"
+  },
+  "requestsEmpty": {
+    "message": "עדיין אין בקשות. מה שתקליד לסוכן יופיע כאן."
+  },
+  "requestsSetupNote": {
+    "message": "עם מפתח API של OpenAI או Anthropic, או עם AI מקומי, ההודעות שלך מחולקות לבקשות נפרדות ולכל אחת מצב משלה. עד אז, כל הודעה מוצגת כפי שהקלדת אותה."
+  },
+  "aiRequestsNote": {
+    "message": " גם הכרטיסייה בקשות שולחת אותן, יחד עם הבקשות שעדיין פתוחות, כדי להציג מה ביקשת ואיפה כל בקשה עומדת."
   }
 }
