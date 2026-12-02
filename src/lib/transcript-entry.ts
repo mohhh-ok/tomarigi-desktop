@@ -119,7 +119,7 @@ export const TEXT_FIELD_LIMIT = 500;
 
 export function asBlocks(content: unknown): Block[] {
   // When content comes as a plain string (a simple user utterance), fill in text too. Previously only type
-  // was set and text was dropped, so the user utterance input (extractUserText) was always empty in
+  // was set and text was dropped, so the user utterance input (userTextOf) was always empty in
   // this case
   if (typeof content === "string") return content ? [{ type: "text", text: content }] : [];
   if (Array.isArray(content)) return content as Block[];
