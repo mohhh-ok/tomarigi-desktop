@@ -11,7 +11,10 @@ import {
   takenOverByParent,
   takenOverWorld,
   watchParentOf,
+  WATCHES,
+  type WatchTurnBy,
 } from "../src/lib/watching.ts";
+import type { LatestTurn } from "../src/lib/watching-turns.ts";
 import { conciergePayloadNow } from "../src/perch/use-concierge.ts";
 import { orderByWatchLinks } from "../src/perch/watch-links.ts";
 import { DESKTOP_CHILD, DESKTOP_USER, viewId, watchScene, type Scene } from "./helpers/watch-scene.ts";
@@ -125,6 +128,26 @@ describe("the parent the watch link names", () => {
     expect(peersWatchedBy("app-u", peersOf(scene, "app-u"), world).map((p) => p.sessionId)).toEqual([]);
     expect(peersWatchedBy("app-p", peersOf(scene, "app-p"), world).map((p) => p.sessionId)).toContain("app-b");
     expect(peersWatchedBy("app-b", peersOf(scene, "app-b"), world).map((p) => p.sessionId)).not.toContain("app-p");
+  });
+
+  test("the candidate left out is unrelated to the child, which watches it by the unrelated row of WATCHES", () => {
+    const turns: [WatchTurnBy, LatestTurn | undefined, boolean][] = [
+      ["self", { starter: { kind: "peer", name: "app-b" }, peers: [] }, true],
+      ["typed", { starter: { kind: "typed" }, peers: [] }, false],
+      ["other", { starter: { kind: "peer", name: "app-p" }, peers: [] }, false],
+      ["unknown", { starter: { kind: "other" }, peers: [] }, true],
+      ["firstOnly", undefined, true],
+    ];
+    for (const [by, turn, watches] of turns) {
+      const scene: Scene = { ...cluster, sessions: { ...cluster.sessions, "app-u": { ...cluster.sessions["app-u"], turn } } };
+      const world = takenOverWorld(watchOf(scene));
+      expect([...startersOf("app-b", world)]).toEqual(["app-p"]);
+      expect(startersOf("app-u", world).has("app-b")).toBe(false);
+      expect(world.latestTurnBy("app-u", "app-b") ?? "firstOnly").toBe(by);
+      const watched = peersWatchedBy("app-b", peersOf(scene, "app-b"), world).map((p) => p.sessionId);
+      expect([by, watched.includes("app-u")]).toEqual([by, watches]);
+      expect(watches).toBe(WATCHES.unrelated[by]);
+    }
   });
 
   test("a child with one parent: that parent", () => {
