@@ -1,6 +1,6 @@
 [package]
 name = "tomarigi-desktop"
-version = "0.19.5"
+version = "0.19.6"
 description = "tomarigi desktop"
 authors = ["MOhhh"]
 license = "MIT"
@@ -23,12 +23,12 @@ tauri = { version = "=2.12.7", features = ["macos-private-api", "tray-icon", "im
 tauri-plugin-opener = "~2.7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-rfd = { version = "0.15", default-features = false, features = ["tokio"] }
+rfd = { version = "0.16", default-features = false, features = ["tokio"] }
 tauri-plugin-single-instance = "2"
 # Calls the TypeSafe API (typesafe_systemone in keys.rs; requests from WKWebView are blocked by CORS)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 # Reads OpenCode's session database read-only (opencode.rs). Bundled so it doesn't depend on the system's libsqlite3
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 # Updates the app from latest.json on the newest GitHub Release (updater.rs; docs/design/updates.md "Updates"). 2.10 or later
 # for .deb; 2.14 or later for zip 9 (the Windows update's unzip; zip before 9.0.5 has Dependabot's alerts #6-#8)
 tauri-plugin-updater = "~2.14"
@@ -70,10 +70,9 @@ sys-locale = "0.3"
 [target.'cfg(target_os = "windows")'.dependencies]
 # Processes without `ps` / `lsof` on Windows: liveness, parents, command lines, working directories (liveness.rs, focus/)
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
-# The version tauri 2.11 pulled in; tauri 2.12 pulls in 0.62 too (tao, wry), and this stays until a Windows build is
-# checked with 0.62 (Claude's own decision). Window lookup and focus (focus/win32.rs), mouse buttons (fade.rs), and
-# the Restart Manager for Codex's lock holders (liveness.rs)
-windows = { version = "0.61", features = [
+# The same 0.62 that tauri 2.12 pulls in (tao, wry), so only one copy is built. Window lookup and focus (focus/win32.rs),
+# mouse buttons (fade.rs), and the Restart Manager for Codex's lock holders (liveness.rs)
+windows = { version = "0.62", features = [
   "Win32_Foundation",
   "Win32_UI_WindowsAndMessaging",
   "Win32_UI_Input_KeyboardAndMouse",
@@ -82,6 +81,6 @@ windows = { version = "0.61", features = [
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # The folder picker uses GTK on Linux (tauri already links GTK 3)
-rfd = { version = "0.15", default-features = false, features = ["tokio", "gtk3"] }
+rfd = { version = "0.16", default-features = false, features = ["tokio", "gtk3"] }
 # X11 (EWMH): the terminal window by _NET_WM_PID and _NET_ACTIVE_WINDOW (focus/x11.rs), and the mouse buttons (fade.rs)
 x11rb = "0.14"
