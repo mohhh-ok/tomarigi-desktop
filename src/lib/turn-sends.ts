@@ -37,9 +37,11 @@ export const SENT_MESSAGES_KEPT = 4;
 
 function addMessages(turn: TurnSends, messages: readonly SentMessage[] | undefined): void {
   for (const m of messages ?? []) {
-    if (turn.messages.some((k) => k.to === m.to && k.at === m.at && k.text === m.text)) continue;
+    // Compared as kept: the ledger holds only the end of a long text, so the whole text would never match it
+    const text = m.text.slice(-SENT_MESSAGE_CHARS);
+    if (turn.messages.some((k) => k.to === m.to && k.at === m.at && k.text === text)) continue;
     const i = turn.messages.findIndex((k) => k.at > m.at);
-    turn.messages.splice(i === -1 ? turn.messages.length : i, 0, { ...m, text: m.text.slice(-SENT_MESSAGE_CHARS) });
+    turn.messages.splice(i === -1 ? turn.messages.length : i, 0, { ...m, text });
   }
   if (turn.messages.length > SENT_MESSAGES_KEPT) turn.messages.splice(0, turn.messages.length - SENT_MESSAGES_KEPT);
 }

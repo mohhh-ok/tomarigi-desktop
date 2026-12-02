@@ -178,6 +178,23 @@ describe("the texts a turn sent", () => {
     expect(only.text.endsWith("末尾")).toBe(true);
   });
 
+  test("a long text read again doesn't push the turn's other texts out", () => {
+    const ledgers = new Map<string, TurnSends[]>();
+    const long = "あ".repeat(SENT_MESSAGE_CHARS + 50) + "末尾";
+    const messages = [
+      { to: "hub-1", text: "m1", at: 101 },
+      { to: "hub-1", text: "m2", at: 102 },
+      { to: "hub-1", text: long, at: 103 },
+    ];
+    const read = { turns: [{ startAt: 50, sentTo: ["hub-1"], messages }], sentBefore: [] };
+    rememberTurnSends(ledgers, "v", read);
+    rememberTurnSends(ledgers, "v", read);
+    rememberTurnSends(ledgers, "v", read);
+    const kept = turnMessagesAt(ledgers.get("v"), 200);
+    expect(kept.length).toBe(3);
+    expect(kept.map((m) => m.text.slice(-2))).toEqual(["m1", "m2", "末尾"]);
+  });
+
   test("a whole-file read, which has no texts, keeps the texts the tail window gave its turns", () => {
     const ledgers = new Map<string, TurnSends[]>();
     rememberTurnSends(ledgers, "v", { turns: [{ startAt: 50, sentTo: ["hub-1"], messages: [{ to: "hub-1", text: REPORT, at: 60 }] }], sentBefore: [] });
