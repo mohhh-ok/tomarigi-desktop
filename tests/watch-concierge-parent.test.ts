@@ -74,8 +74,8 @@ describe("the parent the watch link names", () => {
 
   test("the concierge gets app-p as the parent and app-u with no link, unlike Perch's order", () => {
     const views = viewsOf(cluster, { "app-b": "working" });
-    const { parentOf: perchParent } = orderByWatchLinks(views);
-    expect(perchParent.get(viewId("app-p"))?.id).toBe(viewId("app-u"));
+    const { groupRootOf } = orderByWatchLinks(views);
+    expect(groupRootOf.get(viewId("app-p"))?.id).toBe(viewId("app-u"));
     const payload = conciergePayloadNow(views, [], () => "claude");
     const byId = new Map(payload.sessions.map((s) => [s.id, s]));
     expect(byId.get(viewId("app-u"))).not.toHaveProperty("watch_parent");

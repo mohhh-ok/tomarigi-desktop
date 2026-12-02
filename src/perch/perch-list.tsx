@@ -65,11 +65,11 @@ export function Perch({
       </div>
     );
   }
-  // For watching links, the one started first becomes the parent and the peers' rows are indented below it (docs/design/watching.md "Watching")
-  const { ordered, parentOf } = orderByWatchLinks(sessions);
-  // Watching group: the parent's id (the parent itself uses its own id). Dividers inside a group are dashed; the border with the outside is solid
+  // For watching links, the one started first is the group's root (not the parent that started a session) and the peers' rows are indented below it (docs/design/watching.md "Watching")
+  const { ordered, groupRootOf } = orderByWatchLinks(sessions);
+  // Watching group: the root's id (the root itself uses its own id). Dividers inside a group are dashed; the border with the outside is solid
   const groupOf = (s: SessionView): string | undefined =>
-    parentOf.get(s.id)?.id ?? (ordered.some((o) => parentOf.get(o.id)?.id === s.id) ? s.id : undefined);
+    groupRootOf.get(s.id)?.id ?? (ordered.some((o) => groupRootOf.get(o.id)?.id === s.id) ? s.id : undefined);
   const continuesGroup = (s: SessionView, i: number): boolean => {
     const next = ordered[i + 1];
     const group = groupOf(s);
@@ -78,7 +78,7 @@ export function Perch({
   return (
     <ul className="perch" ref={listRef}>
       {ordered.map((s, i) => {
-        const parent = parentOf.get(s.id);
+        const root = groupRootOf.get(s.id);
         const set = resolveIconSet(iconSetAssignments, s.slug);
         const focus = focusProps(s.id, onFocus, canFocus);
         const asking = needsAnswer(s.state, s.ask);
@@ -87,7 +87,7 @@ export function Perch({
           <Fragment key={s.id}>
             <li
               {...focus}
-              className={`bird ${s.state}${parent ? " linked-child" : ""}${continuesGroup(s, i) ? " linked-continues" : ""} ${focus.className ?? ""}`}
+              className={`bird ${s.state}${root ? " linked-child" : ""}${continuesGroup(s, i) ? " linked-continues" : ""} ${focus.className ?? ""}`}
             >
               {/* First line (bird, name, status). The speech bubble goes separately on a second line; the first line doesn't wrap */}
               <div
@@ -97,11 +97,11 @@ export function Perch({
               <BirdGlyph state={s.state} size={18} set={set} asking={hasQuestion(s)} angry={isAngry(s)} />
               {/* When width runs short, the shrink order is request excerpt → name → status (.bird-row-* in styles/perch-row-layout.css).
                   The state word and elapsed time always stay; the tool name is hidden entirely if it doesn't fit */}
-              {/* Indented peer rows are named by the path relative to the parent's working folder (the folder name if not under it) */}
-              {/* Peer rows in the same folder as the parent show no name (relativeLabel is undefined) */}
+              {/* Indented peer rows are named by the path relative to the root's working folder (the folder name if not under it) */}
+              {/* Peer rows in the same folder as the root show no name (relativeLabel is undefined) */}
               {(() => {
-                if (parent) {
-                  const name = relativeLabel(parent, s);
+                if (root) {
+                  const name = relativeLabel(root, s);
                   return name !== undefined && <span className="name bird-row-name">{name}</span>;
                 }
                 return (

@@ -3,18 +3,18 @@ import { relativeTo, samePath } from "@/lib/paths";
 
 /**
  * Perch ordering. Among birds linked by watching, the one started first (smaller startedAt; if absent,
- * the earlier in the list) becomes the parent, and the others are placed right after it. Only one level of
- * parent (a peer's peer goes under the same parent)
+ * the earlier in the list) is the group's root (groupRootOf, not the parent that started a session: watchParentOf in lib/watching.ts),
+ * and the others are placed right after it. Only one level (a peer's peer goes under the same root)
  */
 export function orderByWatchLinks(sessions: SessionView[]): {
   ordered: SessionView[];
-  parentOf: Map<string, SessionView>;
+  groupRootOf: Map<string, SessionView>;
 } {
   const byId = new Map(sessions.map((s) => [s.id, s]));
   const rank = new Map(sessions.map((s, i) => [s.id, i]));
   const earlier = (a: SessionView, b: SessionView) =>
     (a.startedAt ?? Infinity) - (b.startedAt ?? Infinity) || (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0);
-  // For each connected component, the bird started first becomes the parent
+  // For each connected component, the bird started first becomes the root
   const rootOf = new Map<string, SessionView>();
   for (const start of sessions) {
     if (rootOf.has(start.id) || !start.peers?.some((p) => p.viewId && byId.has(p.viewId))) continue;
@@ -35,15 +35,15 @@ export function orderByWatchLinks(sessions: SessionView[]): {
     const root = [...component].sort(earlier)[0];
     for (const member of component) rootOf.set(member.id, root);
   }
-  const parentOf = new Map<string, SessionView>();
-  for (const [id, root] of rootOf) if (root.id !== id) parentOf.set(id, root);
+  const groupRootOf = new Map<string, SessionView>();
+  for (const [id, root] of rootOf) if (root.id !== id) groupRootOf.set(id, root);
   const ordered: SessionView[] = [];
   for (const s of sessions) {
-    if (parentOf.has(s.id)) continue;
+    if (groupRootOf.has(s.id)) continue;
     ordered.push(s);
-    for (const child of sessions) if (parentOf.get(child.id)?.id === s.id) ordered.push(child);
+    for (const child of sessions) if (groupRootOf.get(child.id)?.id === s.id) ordered.push(child);
   }
-  return { ordered, parentOf };
+  return { ordered, groupRootOf };
 }
 
 /**
