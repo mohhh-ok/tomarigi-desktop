@@ -55,6 +55,8 @@ export function useRequests(
   const firstSeenRef = useRef(new Map<string, number>());
   /** Sessions whose request right after a message was sent is out (one at a time per session) */
   const sentOutRef = useRef(new Set<string>());
+  /** Sessions whose turn end's request is out */
+  const turnOutRef = useRef(new Set<string>());
   /** Per session: the newest message of the last failed request right after sending, its failures, and when to try again */
   const sentFailedRef = useRef(new Map<string, { newest: number; failures: number; retryAt?: number }>());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -119,9 +121,13 @@ export function useRequests(
     if (!summarySetUp || seed) return;
     for (const view of sessions) {
       if (view.parentTakesOver || !view.typedMessages || sentOutRef.current.has(view.id)) continue;
+      // While its turn end's request is out, those messages may be the ones it answers: they would be added twice
+      if (turnOutRef.current.has(view.id)) continue;
       const ask = sentAsk(keptRef.current, view.id, view.typedMessages, view);
       if (!ask) continue;
-      const newest = ask.messages[ask.messages.length - 1].at;
+      // Counted by the session's newest message, not the ask's: the ask before the running turn goes first, and a new
+      // message starts the count again for it too
+      const newest = Math.max(...view.typedMessages.map((m) => m.at));
       const failed = sentFailedRef.current.get(view.id);
       if (failed && failed.newest === newest && (failed.retryAt === undefined || Date.now() < failed.retryAt)) continue;
       sentOutRef.current.add(view.id);
@@ -146,7 +152,7 @@ export function useRequests(
               ? "stale"
               : `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} follows=${result.verdict.folded}`;
           void invoke("log", {
-            line: `[requests] sent ${head} messages=${ask.messages.length} listed=${ask.requests.length} ${project}`,
+            line: `[requests] sent ${head} messages=${ask.messages.length}${ask.backlog ? " backlog" : ""} listed=${ask.requests.length} ${project}`,
           }).catch(() => {});
           appendConciergeLog({ at: Date.now(), kind: "none", source: "bubble", text: `requests sent: ${head} ${project}` });
           if (!result.ok) {
@@ -179,7 +185,8 @@ export function useRequests(
       if (!ask) continue;
       requestedRef.current.add(key);
       const { id, project, reply } = view;
-      void (async () => {
+      turnOutRef.current.add(id);
+      const askTurn = async () => {
         const provider = await loadActiveAiProvider();
         if (!provider) {
           requestedRef.current.delete(key);
@@ -204,7 +211,8 @@ export function useRequests(
         // A failed turn isn't kept, so it is asked again after a reload or a restart
         if (!result.ok) return;
         update((k) => applyAnswer(k, { viewId: id, session: project, replyAt: reply.at, turnKey: key, ask, answer: result.verdict }));
-      })();
+      };
+      void askTurn().finally(() => turnOutRef.current.delete(id));
     }
   }, [sessions, summarySetUp, loaded, update]);
 

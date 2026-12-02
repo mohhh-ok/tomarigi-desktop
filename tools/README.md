@@ -49,6 +49,19 @@ messages by `readTypedInRange`. Prints counts only. Read only.
 bun tools/child-brief-measure.ts ~/.claude/projects/<project> --since 2026-12-02T00:00:00+09:00
 ```
 
+## requests-replay.ts
+
+Replays the Requests tab's list for one Claude Code session: loads the app's kept list from a copy of its WebKit
+IndexedDB file through `parseKeptRequests`, reads the session's typed messages as a session first seen is read, then
+runs the polls' `addTypedRows` / `sentAsk` / `applySentAnswer` (a stand-in answer, no provider) until nothing is left
+to send. Prints the session's rows by state before and after loading, the typed rows of each poll and the messages each
+ask would send, as ids and times only. Copy the `.sqlite3` with its `-wal` and `-shm` first; the app's file isn't
+opened.
+
+```sh
+bun tools/requests-replay.ts /tmp/tomarigi-desktop/idb/IndexedDB.sqlite3 ~/.claude/projects/<project>/<session id>.jsonl
+```
+
 ## concierge-tab-shot.mjs
 
 Shoots the mock's Concierge tab at given window widths (default 340px and 260px) for a UI check of its bubble: the

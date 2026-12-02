@@ -69,9 +69,18 @@ export function typedRowText(text: string): string {
 
 const typedId = (viewId: string, at: number) => `t:${viewId}:${at}`;
 
-/** Adds a typed row for each message after the session's seenUntil that has none yet (a removed one isn't brought back) */
+/**
+ * The session's messages at or before this time were handed to an answer (the turn end's or the one right after
+ * sending): none of them is a typed row again or sent again. Holds because sentAsk sends the unanswered messages oldest
+ * first, so summarizedUntil never passes one that wasn't sent
+ */
+export function answeredUntil(kept: RequestsKept, viewId: string): number {
+  return Math.max(kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY, kept.summarizedUntil[viewId] ?? Number.NEGATIVE_INFINITY);
+}
+
+/** Adds a typed row for each message after answeredUntil that has none yet (a removed one isn't brought back) */
 export function addTypedRows(kept: RequestsKept, viewId: string, session: string, messages: readonly TypedMessage[]): RequestsKept {
-  const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
+  const since = answeredUntil(kept, viewId);
   const have = new Set(kept.rows.map((r) => r.id));
   const removed = new Set(kept.removed);
   const added: RequestRow[] = [];
@@ -187,12 +196,15 @@ export interface SentAsk {
   requests: SentRequest[];
   /** r1… → row id */
   requestIds: Map<string, string>;
+  /** The messages are from before the running turn (turns the app didn't see end): their rows are unknown */
+  backlog: boolean;
 }
 
 /**
- * The running turn's messages not summarized yet: after seenUntil and summarizedUntil, at or after turnFrom (the first
- * message a person typed in the turn running now). undefined when the session has stopped (a reply: the turn end asks)
- * or there is nothing new. Messages before the running turn are left to the turn end, which may say unknown for them
+ * The messages of a working or waiting session not handed to an answer yet (after answeredUntil), oldest first: the
+ * ones before the running turn (turnFrom) on their own first (backlog), then the running turn's, so summarizedUntil
+ * never passes a message that wasn't sent. undefined when the session has stopped (a reply: the turn end asks) or there
+ * is nothing new
  */
 export function sentAsk(
   kept: RequestsKept,
@@ -201,16 +213,16 @@ export function sentAsk(
   turn: { reply?: { at: number }; turnFrom?: number },
 ): SentAsk | undefined {
   if (turn.reply || turn.turnFrom === undefined) return undefined;
-  const from = Math.max(
-    turn.turnFrom - 1,
-    kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY,
-    kept.summarizedUntil[viewId] ?? Number.NEGATIVE_INFINITY,
-  );
-  const messages = typed.filter((m) => m.at > from && typedRowText(m.text)).sort((a, b) => a.at - b.at);
-  if (messages.length === 0) return undefined;
+  const turnFrom = turn.turnFrom;
+  const since = answeredUntil(kept, viewId);
+  const pending = typed.filter((m) => m.at > since && typedRowText(m.text)).sort((a, b) => a.at - b.at);
+  if (pending.length === 0) return undefined;
+  const before = pending.filter((m) => m.at < turnFrom);
+  const backlog = before.length > 0;
+  const messages = backlog ? before : pending;
   const { requests, requestIds } = requestsOf(kept, viewId, Number.POSITIVE_INFINITY);
   const earlier = typed.filter((m) => m.at < messages[0].at && typedRowText(m.text)).sort((a, b) => a.at - b.at);
-  return { messages, earlier, requests, requestIds };
+  return { messages, earlier, requests, requestIds, backlog };
 }
 
 /**
@@ -233,9 +245,9 @@ export function applySentAnswer(
     viewId,
     session,
     text: a.text,
-    ai: "open",
+    // From turns the app didn't see end: whether they are done isn't known until a turn end reads them
+    ...(ask.backlog ? { ai: "unknown" as const } : { ai: "open" as const, askedAt: newest }),
     at: addedAt(first, i, answer.added.length),
-    askedAt: newest,
     links: [],
   }));
   const byId = new Map<string, RequestRow>();
@@ -320,7 +332,7 @@ export function turnAsk(
   links: readonly LinkCandidate[],
 ): TurnAsk | undefined {
   const since = kept.seenUntil[viewId] ?? Number.NEGATIVE_INFINITY;
-  const unsent = Math.max(since, kept.summarizedUntil[viewId] ?? Number.NEGATIVE_INFINITY);
+  const unsent = answeredUntil(kept, viewId);
   const messages = typed.filter((m) => m.at > unsent && m.at <= replyAt).sort((a, b) => a.at - b.at);
   const { requests, requestIds } = requestsOf(kept, viewId, replyAt);
   // Closed ones alone are no reason to ask: they are sent only to match a message to
@@ -350,7 +362,9 @@ export function applyAnswer(
   const { viewId, session, replyAt, ask, answer } = input;
   const from = ask.messages[0]?.at ?? replyAt;
   const removed = new Set(kept.removed);
-  let rows = kept.rows.filter((r) => !(r.viewId === viewId && r.ai === "typed" && r.at >= from && r.at <= replyAt));
+  // Every typed row up to the reply goes, also one whose message wasn't sent this time: seenUntil passes it, so it would
+  // never be sent again and would stay as typed
+  let rows = kept.rows.filter((r) => !(r.viewId === viewId && r.ai === "typed" && r.at <= replyAt));
   const touched: RequestRow[] = [];
   const added: RequestRow[] = answer.added.map((a, i) => ({
     id: `r:${viewId}:${replyAt}:${i}`,
@@ -606,11 +620,14 @@ export function parseKeptRequests(saved: unknown): RequestsKept {
     }
     return out;
   };
-  return cutKept({
+  const parsed: RequestsKept = {
     rows,
     removed: strings(o.removed).slice(-MAX_REMOVED),
     seenUntil: times(o.seenUntil),
     summarizedUntil: times(o.summarizedUntil),
     answered: strings(o.answered).slice(-MAX_ANSWERED),
-  });
+  };
+  // A typed row at or before answeredUntil is never sent again; such rows were kept by versions that made them again
+  // after the answer right after sending
+  return cutKept({ ...parsed, rows: rows.filter((r) => r.ai !== "typed" || r.at > answeredUntil(parsed, r.viewId)) });
 }

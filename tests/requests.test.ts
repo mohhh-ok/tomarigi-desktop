@@ -430,9 +430,87 @@ describe("right after a message is sent", () => {
     expect(after.rows.map((r) => requestState(r, views, new Set(), after.seenUntil).status)).toEqual(["going", "going", "going"]);
   });
 
-  test("a session seen for the first time: its running turn's messages are sent, the earlier ones left to the turn end", () => {
-    const ask = sentAsk(EMPTY_KEPT, "a", typedNow, { turnFrom: 10 })!;
-    expect(ask.messages.map((m) => m.at)).toEqual([10]);
+  test("a session seen for the first time: the messages before the running turn are summarized first, as unknown, then the turn's", () => {
+    let k = addTypedRows(EMPTY_KEPT, "a", "a", typedNow);
+    const first = sentAsk(k, "a", typedNow, { turnFrom: 10 })!;
+    expect(first.backlog).toBe(true);
+    expect(first.messages.map((m) => m.at)).toEqual([5]);
+    k = applySentAnswer(k, { viewId: "a", session: "a", ask: first, answer: sentAnswer({ added: [{ text: "Earlier work" }] }) });
+    expect(k.rows.map((r) => [r.text, r.ai])).toEqual([
+      ["make the header sticky and fix the footer's links, then check it on a phone", "typed"],
+      ["Earlier work", "unknown"],
+    ]);
+    // The next poll: the old message's typed row isn't made again, and the running turn's message goes
+    k = addTypedRows(k, "a", "a", typedNow);
+    const second = sentAsk(k, "a", typedNow, { turnFrom: 10 })!;
+    expect(second.backlog).toBe(false);
+    expect(second.messages.map((m) => m.at)).toEqual([10]);
+    k = applySentAnswer(k, { viewId: "a", session: "a", ask: second, answer: sentAnswer({ added: [{ text: "Sticky header" }] }) });
+    k = addTypedRows(k, "a", "a", typedNow);
+    expect(k.rows.filter((r) => r.ai === "typed")).toEqual([]);
+    const views = new Map([["a", working()]]);
+    expect(k.rows.map((r) => [r.text, requestState(r, views, new Set(), k.seenUntil).status])).toEqual([
+      ["Earlier work", "unknown"],
+      ["Sticky header", "going"],
+    ]);
+  });
+
+  test("a typed row replaced right after sending isn't made again by the next polls, also when the answer adds nothing", () => {
+    const msgs = [
+      { at: 10, text: "fix the footer" },
+      { at: 20, text: "ok, go with a" },
+    ];
+    let k = kept([], { a: 5 });
+    k = addTypedRows(k, "a", "a", msgs.slice(0, 1));
+    k = applySentAnswer(k, {
+      viewId: "a",
+      session: "a",
+      ask: sentAsk(k, "a", msgs.slice(0, 1), { turnFrom: 10 })!,
+      answer: sentAnswer({ added: [{ text: "Footer" }] }),
+    });
+    k = addTypedRows(k, "a", "a", msgs);
+    // An approval only: the answer adds nothing and updates nothing, and its typed row goes
+    k = applySentAnswer(k, { viewId: "a", session: "a", ask: sentAsk(k, "a", msgs, { turnFrom: 10 })!, answer: sentAnswer() });
+    for (let i = 0; i < 3; i++) k = addTypedRows(k, "a", "a", msgs);
+    expect(k.rows.map((r) => [r.text, r.ai])).toEqual([["Footer", "open"]]);
+    expect(sentAsk(k, "a", msgs, { turnFrom: 10 })).toBeUndefined();
+  });
+
+  test("the turn end with no message left to send leaves no typed row behind", () => {
+    const msgs = [
+      { at: 10, text: "fix the footer" },
+      { at: 20, text: "and the header" },
+    ];
+    // Typed rows left by a version that made them again after the answer right after sending
+    const k: RequestsKept = {
+      ...kept([row({ id: "s:a:20:0", text: "Footer and header", at: 10, askedAt: 20 })], { a: 5 }),
+      rows: [
+        row({ id: "s:a:20:0", text: "Footer and header", at: 10, askedAt: 20 }),
+        row({ id: "t:a:10", text: "fix the footer", ai: "typed", at: 10 }),
+        row({ id: "t:a:20", text: "and the header", ai: "typed", at: 20 }),
+      ],
+      summarizedUntil: { a: 20 },
+    };
+    const ask = turnAsk(k, "a", 30, msgs, msgs, [])!;
+    expect(ask.messages).toEqual([]);
+    const after = applyAnswer(k, { viewId: "a", session: "a", replyAt: 30, turnKey: "a:30", ask, answer: answer() });
+    expect(after.rows.map((r) => r.id)).toEqual(["s:a:20:0"]);
+  });
+
+  test("loading drops typed rows already answered, keeps the summarized rows and the ones not answered yet", () => {
+    const saved = {
+      ...EMPTY_KEPT,
+      rows: [
+        row({ id: "s:a:20:0", text: "Footer", at: 20, askedAt: 20 }),
+        row({ id: "t:a:20", text: "fix the footer", ai: "typed", at: 20 }),
+        row({ id: "t:a:3", text: "before the last turn end", ai: "typed", at: 3 }),
+        row({ id: "t:a:25", text: "not answered yet", ai: "typed", at: 25 }),
+        row({ id: "t:b:1", viewId: "b", text: "no provider", ai: "typed", at: 1 }),
+      ],
+      seenUntil: { a: 5 },
+      summarizedUntil: { a: 20 },
+    };
+    expect(parseKeptRequests(saved).rows.map((r) => r.id)).toEqual(["s:a:20:0", "t:a:25", "t:b:1"]);
   });
 
   test("nothing is sent once the session stopped, without a running turn, or after summarizedUntil", () => {
