@@ -50,11 +50,10 @@ export const wakeCache = new Map<string, Map<string, Wake>>();
 export const unwakeableCache = new Map<string, { writtenAt: number; lostAt?: number }>();
 
 // Watching (docs/design/watching.md "Watching"): per session (view id), the names of peers it exchanged inter-session
-// messages with and the latest time for each. Kept across scans so that traces that left the tail window remain
-export const peerNameCache = new Map<string, Map<string, number>>();
-// The same names with the earliest time for each, for which of a child's parents it was linked to first (watchParentOf in
-// lib/watching.ts; docs/design/concierge.md "The watch link")
-export const peerFirstSeenCache = new Map<string, Map<string, number>>();
+// messages with, and the earliest and the latest time for each. Kept across scans so that traces that left the tail
+// window remain. first tells which of a child's parents it was linked to first (watchParentOf in lib/watching.ts;
+// docs/design/concierge.md "The watch link")
+export const peerNameCache = new Map<string, Map<string, { first: number; last: number }>>();
 // How far into the transcript the exchange traces have been read (end of scan_peer_names in Rust). To pick up
 // traces outside the tail window too, the first read covers the whole file and later reads only the new part
 export const peerScanOffset = new Map<string, number>();
@@ -150,7 +149,6 @@ export function pruneCaches(found: FoundEntry[], skippedIds: Set<string>): void 
   for (const key of unwakeableCache.keys()) if (!liveIds.has(key)) unwakeableCache.delete(key);
   for (const key of chickSignalLedger.keys()) if (!liveIds.has(key)) chickSignalLedger.delete(key);
   for (const key of peerNameCache.keys()) if (!liveIds.has(key)) peerNameCache.delete(key);
-  for (const key of peerFirstSeenCache.keys()) if (!liveIds.has(key)) peerFirstSeenCache.delete(key);
   for (const key of peerScanOffset.keys()) if (!liveIds.has(key)) peerScanOffset.delete(key);
   for (const key of firstPromptCache.keys()) if (!liveIds.has(key)) firstPromptCache.delete(key);
   for (const key of latestTurns.keys()) if (!liveIds.has(key)) latestTurns.delete(key);

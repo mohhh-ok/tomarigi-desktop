@@ -10,7 +10,6 @@ import {
   latestTurns,
   lastPeerStates,
   peerLastActiveAt,
-  peerFirstSeenCache,
   peerNameCache,
   peerScanOffset,
   scanState,
@@ -69,16 +68,9 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
         // The first prompt is read from the top only, so the offset stays at the top until it has come (a session
         // just started may not have written it yet; the file is still small then)
         if (firstPromptCache.has(f.id)) peerScanOffset.set(f.id, scan.end);
-        let names = peerNameCache.get(f.id);
-        if (!names) {
-          names = new Map();
-          peerNameCache.set(f.id, names);
-        }
         for (const [name, timestamp] of scan.names) {
           const at = Date.parse(timestamp);
-          if (!Number.isFinite(at)) continue;
-          names.set(name, Math.max(names.get(name) ?? 0, at));
-          keepEarliest(f.id, name, at);
+          if (Number.isFinite(at)) rememberPeerName(f.id, name, at);
         }
       } catch {
         // If it can't be read, decide only from the traces within the tail window (tail.peerNames)
@@ -88,23 +80,14 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
   for (const f of claudeEntries) {
     const ownSessionId = sessionIdOfViewId(f.id);
     viewIdBySessionId.set(ownSessionId, f.id);
-    let names = peerNameCache.get(f.id);
-    if (!names) {
-      names = new Map();
-      peerNameCache.set(f.id, names);
-    }
-    for (const [name, at] of f.tail.peerNames) {
-      names.set(name, Math.max(names.get(name) ?? 0, at));
-      keepEarliest(f.id, name, at);
-    }
-    for (const name of names.keys()) {
+    for (const [name, at] of f.tail.peerNames) rememberPeerName(f.id, name, at);
+    for (const [name, { first }] of peerNameCache.get(f.id) ?? []) {
       const peer = peerOf(name);
       if (!peer) continue;
       link(ownSessionId, peer.sessionId);
       link(peer.sessionId, ownSessionId);
-      const at = peerFirstSeenCache.get(f.id)?.get(name);
       const key = pairKey(ownSessionId, peer.sessionId);
-      if (at !== undefined) firstLinkAt.set(key, Math.min(firstLinkAt.get(key) ?? Infinity, at));
+      firstLinkAt.set(key, Math.min(firstLinkAt.get(key) ?? Infinity, first));
     }
   }
   const peerLinksOf = (ownSessionId: string): PeerLink[] =>
@@ -148,13 +131,14 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
 
 const pairKey = (a: string, b: string) => (a < b ? `${a} ${b}` : `${b} ${a}`);
 
-function keepEarliest(viewId: string, name: string, at: number): void {
-  let names = peerFirstSeenCache.get(viewId);
+function rememberPeerName(viewId: string, name: string, at: number): void {
+  let names = peerNameCache.get(viewId);
   if (!names) {
     names = new Map();
-    peerFirstSeenCache.set(viewId, names);
+    peerNameCache.set(viewId, names);
   }
-  names.set(name, Math.min(names.get(name) ?? Infinity, at));
+  const seen = names.get(name);
+  names.set(name, seen ? { first: Math.min(seen.first, at), last: Math.max(seen.last, at) } : { first: at, last: at });
 }
 
 /**
