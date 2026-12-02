@@ -4,6 +4,10 @@ A tab that lists what the user has asked the agents to do, one row per request, 
 
 Status: built (the tab, the typed rows, the request and its regression scenes). Not built yet: summarizing a message right after it is sent (requirement "What was asked", basic design "When a typed message arrives"); the detailed design below still describes the typed row staying until the turn ends.
 
+## Local dev only
+
+The feature is on only in a local dev run (`bun run dev`, `bun run dev:web`), not in a released build (the user: 「あとこのきのうはlocaldevげんていにしてな」「しばらくじぶんでそだてたいから」). Revisit putting it in released builds when the user brings it up again. In a released build there is no Requests tab, no request is made to the provider for it, nothing is read or kept for it, and the settings window's AI section doesn't mention it; the app works as it did before the feature. How a run is told to be a dev one (e.g. Vite's `import.meta.env.DEV`, so a `vite build` drops it) is the detailed design's, with a test that the released build has none of it. The shorter German Perch word and the tighter tab padding at most 300px wide, made to fit a fifth tab, stay in every build (Claude's own decision: they fit with four tabs too, and undoing them would be a second change to the released UI)
+
 ## Why not the agents' task lists
 
 Claude Code's task-tracking tools (TaskCreate / TaskUpdate, TodoWrite) write a task list per session under `<config>/tasks/session-<first 8 characters of the session id>/<n>.json` (`subject`, `status` pending / in_progress / completed), but they are no longer offered on Opus 4.8, Sonnet 5, Fable 5, Mythos 5 and newer models unless `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` is set (Claude Code's changelog). Most users' sessions have no such list, and the other agents differ (the user: 「taskcreateは非推奨だから一般的にはつかわれてない」). What every agent's transcript has is the messages the user typed, so requests are read from those.
