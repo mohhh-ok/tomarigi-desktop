@@ -182,6 +182,8 @@ function updatedRow(
 /** What is sent right after messages are sent (docs/design/requests.md "Right after a message is sent") */
 export interface SentAsk {
   messages: TypedMessage[];
+  /** The messages the user typed just before them, oldest first (the payload keeps the newest) */
+  earlier: TypedMessage[];
   requests: SentRequest[];
   /** r1… → row id */
   requestIds: Map<string, string>;
@@ -207,7 +209,8 @@ export function sentAsk(
   const messages = typed.filter((m) => m.at > from && typedRowText(m.text)).sort((a, b) => a.at - b.at);
   if (messages.length === 0) return undefined;
   const { requests, requestIds } = requestsOf(kept, viewId, Number.POSITIVE_INFINITY);
-  return { messages, requests, requestIds };
+  const earlier = typed.filter((m) => m.at < messages[0].at && typedRowText(m.text)).sort((a, b) => a.at - b.at);
+  return { messages, earlier, requests, requestIds };
 }
 
 /**
@@ -390,18 +393,6 @@ export function applyAnswer(
     touched.push(next);
   }
   rows = rows.map((r) => byId.get(r.id) ?? r);
-  // A row the answer put into another (a follow-up summarized as its own row right after sending): its sessions move
-  // to that row and it goes. Kept when that row isn't on the list any more
-  for (const m of answer.merges) {
-    const from = rows.find((r) => r.id === ask.requestIds.get(m.from));
-    const at = rows.findIndex((r) => r.id === ask.requestIds.get(m.into));
-    if (!from || at < 0) continue;
-    const links = [...rows[at].links];
-    for (const l of from.links) if (!links.some((x) => x.viewId === l.viewId)) links.push(l);
-    rows[at] = { ...rows[at], links };
-    rows = rows.filter((r) => r.id !== from.id);
-    touched.splice(0, touched.length, ...touched.filter((r) => r.id !== from.id));
-  }
   const all = [...rows, ...added];
   const target = (ref: string): RequestRow | undefined => {
     const m = /^n(\d+)$/.exec(ref);

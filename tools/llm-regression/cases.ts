@@ -80,6 +80,8 @@ export interface RequestsSentCase extends Strictness {
   why: string;
   /** The messages just sent, oldest first */
   user: string[];
+  /** What the user typed just before, oldest first, sent as the app sends them */
+  earlier?: string[];
   /** Done requests, sent with ids after the open ones */
   done?: Listed[];
   /** Open requests sent as r1, r2, … */
@@ -97,6 +99,8 @@ export const CASE_NOW = 1_800_000_000_000;
 const SAME_WORK_MESSAGE =
   "商品ページに在庫があと何個あるか出せる？あと売り切れのときはカートのボタンを押せないようにグレーにしてほしい、できればスマホでも動くか見て";
 const UNRELATED_MESSAGE = "README の誤字を直して。それと CI が落ちてる原因も調べて";
+// What the user typed before the follow-up right after sending: the request the listed one was made from
+const LIST_TAB_ASKED = "お願いの一覧を出すタブを作って";
 // The listed request the follow-up scenes add to, with the line the app keeps of the latest reply on it
 const LIST_TAB_OPEN = { text: "お願いの一覧を出すタブを作る", reply: "タブを足し、送った文を一覧に並べるところまでできた" };
 const LIST_TAB_DONE = { text: "お願いの一覧を出すタブを作る", reply: "お願いのタブを足して push した" };
@@ -877,22 +881,6 @@ https://www.example.com/help
   },
   {
     kind: "requests",
-    name: "folds_sent_row",
-    why:
-      "A follow-up summarized right after sending as a row of its own (r2), which the turn's reply reports as work on " +
-      "the earlier request (r1): the turn end puts r2 into r1, so the two are one row again",
-    user: [],
-    open: [LIST_TAB_OPEN, "送ったお願いを要約する"],
-    reply: "お願いの一覧のタブに、送った文を AI で 1 行に要約して出す仕組みを足しました。",
-    check: (a) => {
-      if (a.added.length > 0) return `added ${a.added.length}`;
-      if (!a.merges.some((m) => m.from === "r2" && m.into === "r1")) return `merges ${a.merges.map((m) => `${m.from}->${m.into}`).join(" ") || "none"}`;
-      const r1 = a.updates.find((x) => x.id === "r1");
-      return r1 && r1.state === "called_off" ? "r1 called_off" : undefined;
-    },
-  },
-  {
-    kind: "requests",
     name: "reply_line",
     why:
       "A turn still on the first of two requests says how far it got: r1 open and worked on, with that in its reply " +
@@ -964,6 +952,7 @@ https://www.example.com/help
   {
     kind: "requests_sent",
     name: "sent_follow_up_merges",
+    earlier: [LIST_TAB_ASKED],
     why: "A follow-up on an open request goes into its row, with a new line covering it",
     user: ["あと、要約もしてほしい"],
     open: [LIST_TAB_OPEN],
@@ -972,6 +961,7 @@ https://www.example.com/help
   {
     kind: "requests_sent",
     name: "sent_follow_up_reopens_done",
+    earlier: [LIST_TAB_ASKED],
     why: "A follow-up on a done request goes into its row and opens it again",
     user: ["さっきのタブ、dev のときだけ出るようにして"],
     done: [LIST_TAB_DONE],
@@ -985,6 +975,7 @@ https://www.example.com/help
   {
     kind: "requests_sent",
     name: "sent_new_work_stays_new",
+    earlier: [LIST_TAB_ASKED],
     why: "Work that is not part of the open request is a new row; the open one gets no new line",
     user: ["それとは別に、ログの保存先を変えて"],
     open: [LIST_TAB_OPEN],

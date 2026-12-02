@@ -187,7 +187,6 @@ function runOf(c: Case): Run {
           `updates=[${a.updates.map((u) => `${u.id}:${u.state}${u.workedOn ? "*" : ""}${u.text ? `:${u.text}` : ""}「${u.reply}」`).join(" / ")}]`,
           `links=[${a.links.map((l) => `${l.link}->${l.request}`).join(" ")}]`,
           `follows=${a.folded}`,
-          `merges=[${a.merges.map((m) => `${m.from}->${m.into}`).join(" ")}]`,
         ].join(" ");
         const fail = c.check(a) ?? missingReply(a);
         return { ...(fail && { fail }), line, usage: r.usage };
@@ -197,6 +196,7 @@ function runOf(c: Case): Run {
   if (c.kind === "requests_sent") {
     const payload = sentRequestsPayload({
       language: "ja",
+      earlierMessages: c.earlier ?? [],
       userMessages: c.user,
       requests: listedOf(c),
     });

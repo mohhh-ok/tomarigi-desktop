@@ -104,7 +104,7 @@ describe("kept rows made from a child's first prompt are dropped", () => {
       replyAt: T0 + 60_000,
       turnKey: "k1",
       ask: ask1,
-      answer: { added: [{ text: "Task app-x", state: "open" }, { text: "Report back", state: "open" }], updates: [], links: [], folded: 0, merges: [] },
+      answer: { added: [{ text: "Task app-x", state: "open" }, { text: "Report back", state: "open" }], updates: [], links: [], folded: 0 },
     });
     k = addTypedRows(k, CHILD, "child", [brief, later]);
     const ask2 = turnAsk(k, CHILD, T0 + 180_000, [brief, later], [], [])!;
@@ -114,7 +114,7 @@ describe("kept rows made from a child's first prompt are dropped", () => {
       replyAt: T0 + 180_000,
       turnKey: "k2",
       ask: ask2,
-      answer: { added: [{ text: "Add a test", state: "open" }], updates: [], links: [], folded: 0, merges: [] },
+      answer: { added: [{ text: "Add a test", state: "open" }], updates: [], links: [], folded: 0 },
     });
     expect(k.rows.map((r) => r.text).sort()).toEqual(["Add a test", "Report back", "Task app-x"]);
     const after = dropChildBriefRows(k, CHILD, T0);

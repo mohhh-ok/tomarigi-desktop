@@ -132,7 +132,12 @@ export function useRequests(
           if (!provider) return;
           const result = await readSentRequests(
             provider,
-            sentRequestsPayload({ language: uiLanguage(), userMessages: ask.messages.map((m) => m.text), requests: ask.requests }),
+            sentRequestsPayload({
+              language: uiLanguage(),
+              earlierMessages: ask.earlier.map((m) => m.text),
+              userMessages: ask.messages.map((m) => m.text),
+              requests: ask.requests,
+            }),
           );
           const stale = result.ok && !!keptRef.current && isSentStale(keptRef.current, id, ask);
           const head = !result.ok
@@ -190,7 +195,7 @@ export function useRequests(
         });
         const result = await readRequests(provider, payload);
         const head = result.ok
-          ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length} follows=${result.verdict.folded} merged=${result.verdict.merges.length}`
+          ? `ok added=${result.verdict.added.length} updates=${result.verdict.updates.length} links=${result.verdict.links.length} follows=${result.verdict.folded}`
           : `error=${result.kind}`;
         void invoke("log", { line: `[requests] ${head} messages=${ask.messages.length} listed=${ask.requests.length} ${project}` }).catch(
           () => {},

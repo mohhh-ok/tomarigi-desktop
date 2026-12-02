@@ -53,7 +53,7 @@ const row = (over: Partial<RequestRow> & Pick<RequestRow, "id">): RequestRow => 
   ...over,
 });
 const kept = (rows: RequestRow[], seenUntil: Record<string, number> = {}): RequestsKept => ({ ...EMPTY_KEPT, rows, seenUntil });
-const answer = (over: Partial<RequestsAnswer> = {}): RequestsAnswer => ({ added: [], updates: [], links: [], folded: 0, merges: [], ...over });
+const answer = (over: Partial<RequestsAnswer> = {}): RequestsAnswer => ({ added: [], updates: [], links: [], folded: 0, ...over });
 
 describe("typed rows", () => {
   test("first line with text, image marks dropped, whitespace collapsed", () => {
@@ -568,11 +568,25 @@ describe("right after a message is sent", () => {
     ).toEqual({ added: [{ text: "a" }], updates: [{ id: "r1", state: "called_off", reason: "no" }], folded: 0 });
     expect(parseSentRequestsAnswer({ added: [], updates: [{ id: "r1", state: "done" }] }, new Set(["r1"]))).toBeUndefined();
     expect(parseSentRequestsAnswer({ added: [{ text: "" }], updates: [] }, new Set(["r1"]))).toBeUndefined();
-    expect(sentRequestsPayload({ language: "en", userMessages: ["m"], requests: [] })).toEqual({
+    expect(
+      sentRequestsPayload({ language: "en", earlierMessages: ["one", "two", "x".repeat(400)], userMessages: ["m"], requests: [] }),
+    ).toEqual({
       language: "en",
+      earlier_messages: ["two", "x".repeat(300)],
       user_messages: ["m"],
       requests: [],
     });
+  });
+
+  test("the messages the user typed just before the ones sent go with them, oldest first", () => {
+    const typed = [
+      { at: 3, text: "build the tab" },
+      { at: 1, text: "fix the log" },
+      { at: 10, text: "also summarize them" },
+    ];
+    const ask = sentAsk(kept([], { a: 5 }), "a", typed, { turnFrom: 10 })!;
+    expect(ask.messages.map((m) => m.text)).toEqual(["also summarize them"]);
+    expect(ask.earlier.map((m) => m.text)).toEqual(["fix the log", "build the tab"]);
   });
 
   test("a child's first prompt: the rows read from it right after sending, and after a follow-up went into them, are dropped; later ones stay", () => {
@@ -628,7 +642,7 @@ describe("follows: an added request that continues a listed one goes into it", (
     const turn = itemsOf(requestsTaskFor(requestsPayload({ language: "en", backlog: false, userMessages: [], assistantText: "", requests, links: [] })));
     expect(Object.keys(turn)[0]).toBe("follows");
     expect(turn.follows).toMatchObject({ enum: ["r1", "r2", "none"] });
-    const justSent = itemsOf(sentRequestsTaskFor(sentRequestsPayload({ language: "en", userMessages: [], requests: [] })));
+    const justSent = itemsOf(sentRequestsTaskFor(sentRequestsPayload({ language: "en", earlierMessages: [], userMessages: [], requests: [] })));
     expect(Object.keys(justSent)[0]).toBe("follows");
     expect(justSent.follows).toMatchObject({ enum: ["none"] });
     expect(parseSentRequestsAnswer({ added: [{ follows: "none", text: "x" }], updates: [] }, new Set())?.added).toEqual([{ text: "x" }]);
@@ -810,82 +824,5 @@ describe("the latest reply on a request", () => {
   test("the requests sent carry the line of the latest reply on each", () => {
     const k = kept([row({ id: "a1", text: "build the tab", reason: "the tab is in" }), row({ id: "a2", text: "fix the log", at: 2 })], { a: 0 });
     expect(sentAsk(k, "a", [{ at: 10, text: "also summarize" }], { turnFrom: 10 })!.requests.map((r) => r.reply)).toEqual(["the tab is in", ""]);
-  });
-});
-
-describe("an open row put into another at the turn end (updates' follows)", () => {
-  const sent = new Set(["r1", "r2", "r3"]);
-  test("its update goes into the other id's, listed in merges; links on it move there", () => {
-    const a = foldFollows(
-      {
-        added: [{ text: "more", state: "open", reply: "", follows: "r2" }],
-        updates: [
-          { id: "r1", state: "open", workedOn: true, reply: "" },
-          { id: "r2", state: "done", workedOn: true, text: "build the tab and summarize", reply: "summaries are in", follows: "r1" },
-          { id: "r3", state: "open", workedOn: false, reply: "", follows: "none" },
-        ],
-        links: [{ link: "s1", request: "r2" }],
-      },
-      sent,
-    );
-    expect(a.merges).toEqual([{ from: "r2", into: "r1" }]);
-    expect(a.updates).toEqual([
-      { id: "r1", state: "open", workedOn: true, text: "build the tab and summarize", reply: "summaries are in" },
-      { id: "r3", state: "open", workedOn: false, reply: "" },
-    ]);
-    expect(a.added).toEqual([]);
-    expect(a.links).toEqual([{ link: "s1", request: "r1" }]);
-  });
-  test("itself, an id not sent, or a loop is no merge", () => {
-    const a = foldFollows(
-      {
-        added: [],
-        updates: [
-          { id: "r1", state: "open", workedOn: true, reply: "", follows: "r1" },
-          { id: "r2", state: "open", workedOn: true, reply: "", follows: "r9" },
-          { id: "r3", state: "open", workedOn: true, reply: "", follows: "none" },
-        ],
-        links: [],
-      },
-      sent,
-    );
-    expect(a.merges).toEqual([]);
-    expect(a.updates.map((u) => u.id)).toEqual(["r1", "r2", "r3"]);
-    const loop = foldFollows(
-      {
-        added: [],
-        updates: [
-          { id: "r1", state: "open", workedOn: true, reply: "", follows: "r2" },
-          { id: "r2", state: "open", workedOn: true, reply: "", follows: "r1" },
-        ],
-        links: [],
-      },
-      sent,
-    );
-    expect(loop.merges).toEqual([]);
-  });
-  test("applyAnswer: the merged row goes, its sessions go under the row it went into, which takes the text and the line", () => {
-    const k = kept(
-      [
-        row({ id: "tab", text: "build the tab", at: 1, workedAt: 5, links: [{ viewId: "k1", name: "k1" }] }),
-        row({ id: "sum", text: "summarize them", at: 2, askedAt: 8, links: [{ viewId: "k2", name: "k2" }, { viewId: "k1", name: "k1" }] }),
-      ],
-      { a: 5 },
-    );
-    const ask = turnAsk(k, "a", 20, [], [], [])!;
-    const short = (id: string) => [...ask.requestIds].find(([, r]) => r === id)![0];
-    const parsed = parseRequestsAnswer(
-      {
-        added: [],
-        updates: [{ id: short("sum"), state: "open", worked_on: true, text: "build the tab and summarize", reply: "summaries are in", follows: short("tab") }],
-        links: [],
-      },
-      false,
-      new Set(ask.requests.map((r) => r.id)),
-    )!;
-    const after = applyAnswer(k, { viewId: "a", session: "a", replyAt: 20, turnKey: "a:20", ask, answer: parsed });
-    expect(after.rows.map((r) => r.id)).toEqual(["tab"]);
-    expect(after.rows[0]).toMatchObject({ text: "build the tab and summarize", reason: "summaries are in", workedAt: 20 });
-    expect(after.rows[0].links.map((l) => l.viewId)).toEqual(["k1", "k2"]);
   });
 });
