@@ -221,6 +221,22 @@ DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/
 
 Env: `SIZES` (default `760x560,560x420`). Writes `<OUT>/<scene>-<width>x<height>.png`.
 
+## tab-row-measure.mjs
+
+Measures the mock's tab row in every locale at given window widths, from a `vite build` output (`DIST`) with Playwright
+("Playwright" above): the row must stay one row down to the narrowest window, 260px (docs/design/concierge.md
+"Concierge", docs/design/requests.md "Requests"). Prints per locale and width the row's width against the room, each
+tab's width and height, and NG for a tab broken onto two lines or a row out of the window; ends with `all fit` or the
+count of NG (exit 1).
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/tab-row-measure.mjs
+```
+
+Env: `WIDTHS` (default `260,340`), `LOCALES` (comma list of `public/_locales` names, default all), `ENGINE`, `CSS`
+(style added to the page, to try a change), `EXTRA_ICON_TAB=1` (adds a copy of the Concierge tab's picture as one more
+tab, to try a new picture tab before it is built).
+
 ## Settings window
 
 `settings-window-shot.mjs` shoots every section of the settings window (`?mock=1&view=settings&section=<id>`) at its
