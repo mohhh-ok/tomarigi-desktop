@@ -15,22 +15,51 @@ import { appendConciergeLog } from "@/lib/concierge";
 import { recordTurnVerdict, type SessionView } from "@/lib/sessions";
 import { needsAsksParent, withAsksParent, withTurnVerdict, type AsksParentAnswer } from "@/lib/turn-verdict";
 import {
-  keepAsksParent,
-  loadAsksParent,
-  saveAsksParent,
-  type KeptAsksParent,
-  keepTurnVerdict,
+  keepTurnAnswer,
   keptAnger,
+  loadAsksParent,
   loadTurnVerdicts,
   newerAnger,
+  saveAsksParent,
   saveTurnVerdicts,
   shouldAskTurn,
   turnKey,
   type Anger,
-  type KeptTurnVerdicts,
+  type KeptTurnAnswers,
 } from "@/lib/turn-verdict-store";
 
 export { turnKey };
+
+/** The answers kept in the settings store for one request. keptRef is null until loaded (nothing is asked before);
+ * keep adds an answer, which keeps its first value, and saves the list */
+function useKeptTurnAnswers<T>(
+  load: () => Promise<KeptTurnAnswers<T>>,
+  save: (list: KeptTurnAnswers<T>) => Promise<void>,
+  what: string,
+) {
+  const keptRef = useRef<KeptTurnAnswers<T> | null>(null);
+  const [kept, setKept] = useState<ReadonlyMap<string, T>>(new Map());
+  useEffect(() => {
+    void load()
+      .catch(() => [] as KeptTurnAnswers<T>)
+      .then((list) => {
+        // An answer that came while loading is kept too
+        const merged = (keptRef.current ?? []).reduce((all, [key, value]) => keepTurnAnswer(all, key, value), list);
+        keptRef.current = merged;
+        setKept(new Map(merged));
+      });
+  }, [load]);
+  const keep = useCallback(
+    (key: string, value: T) => {
+      const next = keepTurnAnswer(keptRef.current ?? [], key, value);
+      keptRef.current = next;
+      setKept(new Map(next));
+      void save(next).catch((e) => console.warn(`[tomarigi] failed to save ${what}`, e));
+    },
+    [save, what],
+  );
+  return { keptRef, kept, keep };
+}
 
 /** Per-turn requests made from each scan (docs/design/turn-verdicts.md "Turn verdicts": one verdict per finished turn, from two
  * requests (summarizeTurn), gives the speech bubble line, the "?", and the anger mark), and the sessions with those results attached for display.
@@ -52,18 +81,7 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
   }, [summarySetUp]);
   // The verdicts already answered, kept in the settings store: a turn in it isn't asked about again after a reload or a
   // restart, and its first answer stays (docs/design/turn-verdicts.md "Turn verdicts"). null until loaded; nothing is asked before
-  const keptRef = useRef<KeptTurnVerdicts | null>(null);
-  const [kept, setKept] = useState<ReadonlyMap<string, TurnOutcome>>(new Map());
-  useEffect(() => {
-    void loadTurnVerdicts()
-      .catch(() => [] as KeptTurnVerdicts)
-      .then((list) => {
-        // An answer that came while loading is kept too
-        const merged = (keptRef.current ?? []).reduce((all, [key, outcome]) => keepTurnVerdict(all, key, outcome), list);
-        keptRef.current = merged;
-        setKept(new Map(merged));
-      });
-  }, []);
+  const { keptRef, kept, keep: keepVerdict } = useKeptTurnAnswers(loadTurnVerdicts, saveTurnVerdicts, "turn verdicts");
 
   // Ask once about a stopped turn (done / dozing with a reply), including those on screen at launch. The done chirp
   // and readout don't wait for it
@@ -112,12 +130,7 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
         }
         recordTurnVerdict(id, reply.at, outcome.ask, outcome.abusive, outcome.continuing);
         // Only an answer is kept: a failed request is asked again after a reload or a restart
-        if (result.ok) {
-          const next = keepTurnVerdict(keptRef.current ?? [], key, outcome);
-          keptRef.current = next;
-          setKept(new Map(next));
-          void saveTurnVerdicts(next).catch((e) => console.warn("[tomarigi] failed to save turn verdicts", e));
-        }
+        if (result.ok) keepVerdict(key, outcome);
         setTurns((current) => (requestedRef.current.has(key) ? { ...current, [key]: outcome } : current));
         if (outcome.abusive === undefined) return;
         setAnger((current) => {
@@ -167,17 +180,11 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
   // (docs/design/turn-verdicts.md "Whether a question is put to the parent")
   const [asksParent, setAsksParent] = useState<Record<string, AsksParentAnswer>>({});
   const asksRequestedRef = useRef(new Set<string>());
-  const keptAsksRef = useRef<KeptAsksParent | null>(null);
-  const [keptAsks, setKeptAsks] = useState<ReadonlyMap<string, boolean>>(new Map());
-  useEffect(() => {
-    void loadAsksParent()
-      .catch(() => [] as KeptAsksParent)
-      .then((list) => {
-        const merged = (keptAsksRef.current ?? []).reduce((all, [key, value]) => keepAsksParent(all, key, value), list);
-        keptAsksRef.current = merged;
-        setKeptAsks(new Map(merged));
-      });
-  }, []);
+  const {
+    keptRef: keptAsksRef,
+    kept: keptAsks,
+    keep: keepAsks,
+  } = useKeptTurnAnswers(loadAsksParent, saveAsksParent, "asks-parent answers");
   useEffect(() => {
     const live = new Set<string>();
     for (const view of verdictSessions) {
@@ -209,12 +216,7 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
           text: `asks parent: ${result.ok ? String(result.verdict) : `error ${result.kind}`} ${project}`,
         });
         const answer: AsksParentAnswer = result.ok ? { status: "answered", asksParent: result.verdict } : { status: "error" };
-        if (result.ok) {
-          const next = keepAsksParent(keptAsksRef.current ?? [], key, result.verdict);
-          keptAsksRef.current = next;
-          setKeptAsks(new Map(next));
-          void saveAsksParent(next).catch((e) => console.warn("[tomarigi] failed to save asks-parent answers", e));
-        }
+        if (result.ok) keepAsks(key, result.verdict);
         setAsksParent((current) => (asksRequestedRef.current.has(key) ? { ...current, [key]: answer } : current));
       })();
     }

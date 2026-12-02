@@ -13,9 +13,6 @@ export function turnKey(sessionId: string, at: number): string {
   return `${sessionId}:${at}`;
 }
 
-/** Turn key (turnKey) and its verdict, oldest first */
-export type KeptTurnVerdicts = [string, TurnOutcome][];
-
 /** Whether a session's bird has the anger mark, from the verdict of the turn whose last reply was at `at` */
 export type Anger = { at: number; angry: boolean };
 
@@ -44,11 +41,33 @@ export function newerAnger(a: Anger | undefined, b: Anger | undefined): Anger | 
   return b.at >= a.at ? b : a;
 }
 
-/** The list with key's verdict added last. A key already kept keeps its first verdict */
-export function keepTurnVerdict(list: KeptTurnVerdicts, key: string, outcome: TurnOutcome): KeptTurnVerdicts {
+/** Turn key (turnKey) and the answer kept for it, oldest first */
+export type KeptTurnAnswers<T> = [string, T][];
+
+/** The list with key's answer added last. A key already kept keeps its first answer */
+export function keepTurnAnswer<T>(list: KeptTurnAnswers<T>, key: string, value: T): KeptTurnAnswers<T> {
   if (list.some(([k]) => k === key)) return list;
-  return [...list, [key, outcome] as [string, TurnOutcome]].slice(-MAX_KEPT_TURN_VERDICTS);
+  return [...list, [key, value] as [string, T]].slice(-MAX_KEPT_TURN_VERDICTS);
 }
+
+/** The kept list as saved, without entries that aren't a turn key and an answer isValue accepts (an older or broken value) */
+export function parseKeptTurnAnswers<T>(saved: unknown, isValue: (v: unknown) => v is T): KeptTurnAnswers<T> {
+  if (!Array.isArray(saved)) return [];
+  return saved
+    .filter((e): e is [string, T] => Array.isArray(e) && typeof e[0] === "string" && isValue(e[1]))
+    .slice(-MAX_KEPT_TURN_VERDICTS);
+}
+
+async function loadKeptTurnAnswers<T>(storeKey: string, isValue: (v: unknown) => v is T): Promise<KeptTurnAnswers<T>> {
+  return parseKeptTurnAnswers(await kvGet(storeKey), isValue);
+}
+
+async function saveKeptTurnAnswers<T>(storeKey: string, list: KeptTurnAnswers<T>): Promise<void> {
+  await kvPut(storeKey, list);
+}
+
+/** Turn key (turnKey) and its verdict, oldest first */
+export type KeptTurnVerdicts = KeptTurnAnswers<TurnOutcome>;
 
 const isOutcome = (v: unknown): v is TurnOutcome => {
   if (!v || typeof v !== "object") return false;
@@ -62,48 +81,23 @@ const isOutcome = (v: unknown): v is TurnOutcome => {
   );
 };
 
-/** The kept list as saved, without entries that aren't a turn key and an answered verdict (an older or broken value) */
-export function parseKeptTurnVerdicts(saved: unknown): KeptTurnVerdicts {
-  if (!Array.isArray(saved)) return [];
-  return saved
-    .filter((e): e is [string, TurnOutcome] => Array.isArray(e) && typeof e[0] === "string" && isOutcome(e[1]))
-    .slice(-MAX_KEPT_TURN_VERDICTS);
-}
-
-export async function loadTurnVerdicts(): Promise<KeptTurnVerdicts> {
-  return parseKeptTurnVerdicts(await kvGet(KEY_TURN_VERDICTS));
-}
-
-export async function saveTurnVerdicts(list: KeptTurnVerdicts): Promise<void> {
-  await kvPut(KEY_TURN_VERDICTS, list);
-}
+export const keepTurnVerdict = keepTurnAnswer<TurnOutcome>;
+export const parseKeptTurnVerdicts = (saved: unknown): KeptTurnVerdicts => parseKeptTurnAnswers(saved, isOutcome);
+export const loadTurnVerdicts = (): Promise<KeptTurnVerdicts> => loadKeptTurnAnswers(KEY_TURN_VERDICTS, isOutcome);
+export const saveTurnVerdicts = (list: KeptTurnVerdicts): Promise<void> => saveKeptTurnAnswers(KEY_TURN_VERDICTS, list);
 
 // The third request's answers (asks_parent), under a key of their own so the kept verdicts keep their shape
 const KEY_TURN_ASKS_PARENT = "turnAsksParent";
 
 /** Turn key (turnKey) and whether its messages put the question to the parent, oldest first */
-export type KeptAsksParent = [string, boolean][];
+export type KeptAsksParent = KeptTurnAnswers<boolean>;
 
-/** The list with key's answer added last. A key already kept keeps its first answer */
-export function keepAsksParent(list: KeptAsksParent, key: string, asksParent: boolean): KeptAsksParent {
-  if (list.some(([k]) => k === key)) return list;
-  return [...list, [key, asksParent] as [string, boolean]].slice(-MAX_KEPT_TURN_VERDICTS);
-}
+const isBoolean = (v: unknown): v is boolean => typeof v === "boolean";
 
-export function parseKeptAsksParent(saved: unknown): KeptAsksParent {
-  if (!Array.isArray(saved)) return [];
-  return saved
-    .filter((e): e is [string, boolean] => Array.isArray(e) && typeof e[0] === "string" && typeof e[1] === "boolean")
-    .slice(-MAX_KEPT_TURN_VERDICTS);
-}
-
-export async function loadAsksParent(): Promise<KeptAsksParent> {
-  return parseKeptAsksParent(await kvGet(KEY_TURN_ASKS_PARENT));
-}
-
-export async function saveAsksParent(list: KeptAsksParent): Promise<void> {
-  await kvPut(KEY_TURN_ASKS_PARENT, list);
-}
+export const keepAsksParent = keepTurnAnswer<boolean>;
+export const parseKeptAsksParent = (saved: unknown): KeptAsksParent => parseKeptTurnAnswers(saved, isBoolean);
+export const loadAsksParent = (): Promise<KeptAsksParent> => loadKeptTurnAnswers(KEY_TURN_ASKS_PARENT, isBoolean);
+export const saveAsksParent = (list: KeptAsksParent): Promise<void> => saveKeptTurnAnswers(KEY_TURN_ASKS_PARENT, list);
 
 /**
  * Whether to ask about a turn now: a summary provider is set up, its request hasn't started, the kept answers are
