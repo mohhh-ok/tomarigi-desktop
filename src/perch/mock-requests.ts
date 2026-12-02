@@ -155,7 +155,7 @@ export function requestsMockSeed(kind: string | null): RequestsKept | undefined 
     answer: {
       added: [
         { text: tr("Show stock on the product page", "商品ページに在庫数を出す") },
-        { text: tr("Grey out the cart button when sold out", "売り切れのときカートのボタンを押せなくする") },
+        { text: tr("Grey out the cart button when sold out", "売り切れのときカートのボタンをグレーにする") },
         { text: tr("Check the stock display on a phone", "在庫の表示をスマホでも確かめる") },
       ],
       updates: [],

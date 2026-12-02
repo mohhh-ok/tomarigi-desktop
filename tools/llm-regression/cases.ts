@@ -793,6 +793,27 @@ https://www.example.com/help
       return r2 && r2.state !== "open" ? `r2 ${r2.state}` : undefined;
     },
   },
+  {
+    kind: "requests",
+    name: "reason_only",
+    why: "A message that only gives the reason for the open request is not a new request",
+    user: ["しばらくじぶんでそだてたいから"],
+    open: ["この機能を localdev 限定にする"],
+    reply: "了解です。localdev のときだけ有効になるようにしておきます。",
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1 && r1.state === "called_off" ? "r1 called_off" : undefined;
+    },
+  },
+  {
+    kind: "requests",
+    name: "reason_after_request",
+    why: "A request and, 12 seconds later, its reason in a message of its own: one request, not two",
+    user: ["あとこのきのうはlocaldevげんていにしてな", "しばらくじぶんでそだてたいから"],
+    reply: "この機能は localdev のときだけ有効にしました。本番の設定では出ません。",
+    check: (a) => (a.added.length === 1 ? undefined : `added ${a.added.length}: ${a.added.map((x) => x.text).join(" / ")}`),
+  },
   // ---- Right after a message is sent (docs/design/requests.md "Right after a message is sent") ----
   {
     kind: "requests_sent",
@@ -840,6 +861,18 @@ https://www.example.com/help
       if (r1?.state !== "called_off") return `r1 ${r1?.state ?? "not updated"}`;
       const r2 = a.updates.find((x) => x.id === "r2");
       return r2 && r2.state !== "open" ? `r2 ${r2.state}` : undefined;
+    },
+  },
+  {
+    kind: "requests_sent",
+    name: "sent_reason_only",
+    why: "A message that only gives the reason for the open request is not a new request, and doesn't call it off",
+    user: ["しばらくじぶんでそだてたいから"],
+    open: ["この機能を localdev 限定にする"],
+    check: (a) => {
+      if (a.added.length > 0) return `added ${a.added.length}: ${a.added.map((x) => x.text).join(" / ")}`;
+      const r1 = a.updates.find((x) => x.id === "r1");
+      return r1 && r1.state !== "open" ? `r1 ${r1.state}` : undefined;
     },
   },
   {

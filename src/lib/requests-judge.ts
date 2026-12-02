@@ -50,7 +50,9 @@ const REQUEST_DEFINITION =
   "'option B', 'looks good') is not a new request: it is part of the request it answers, which counts as worked on. " +
   "A message that asks again for an open request, or changes it, is an update of that id, not a new request. A " +
   "message telling the agent to stop or drop an open request makes it called_off. Questions the user asks to learn " +
-  "something ('why did it fail?') are requests too. ";
+  "something ('why did it fail?') are requests too. A message that only gives the reason, background or a detail " +
+  "of an earlier request (e.g. 'because I want to grow it myself for a while', 'it's for the demo') asks for nothing " +
+  "new: it is never a new request; it belongs to that request (an update of its id when it is open) or adds nothing. ";
 
 export const REQUESTS_TASK: JudgeTaskDefinition = {
   name: "read_requests",
