@@ -2,13 +2,13 @@
 // sessions last moved, unless no linked session moves now and it finished a turn after their last writes (it took their result)
 import { describe, expect, test } from "bun:test";
 import { deriveState } from "../src/lib/bird-state.ts";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import type { BirdState, SessionView } from "../src/lib/session-types.ts";
 import { lastPeerStates, peerLastActiveAt } from "../src/lib/session-store.ts";
 import { peerMotion, rememberPeerStates, type WatchLinks } from "../src/lib/session-watch.ts";
 import { lastWrittenAt, readTail } from "../src/lib/transcript.ts";
 import { sessionContinuing } from "../src/lib/turn-verdict.ts";
 import { WATCH_GRACE_MS, watchingCount, type PeerMotion } from "../src/lib/watching.ts";
+import { fileOf } from "./helpers/native-file.ts";
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -48,18 +48,6 @@ const line = (day: string, hms: string, type: "user" | "assistant", text: string
   timestamp: new Date(Date.parse(`${day}T${hms}+09:00`)).toISOString(),
   message: { content: [{ type: "text", text }] },
 });
-function fileOf(name: string, lines: object[], lastModified: number): NativeFile {
-  const bytes = new TextEncoder().encode(lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
-  return {
-    path: `/tmp/${name}.jsonl`,
-    name: `${name}.jsonl`,
-    size: bytes.length,
-    lastModified,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
 type Line = ReturnType<typeof line>;
 const writtenBy = (lines: Line[], now: number) => lines.filter((l) => Date.parse(l.timestamp) <= now);
 /** A child that writes every 2 seconds from `from` and last writes at `to` (each a "HH:MM:SS") */
@@ -72,7 +60,7 @@ function childLines(day: string, from: string, to: string): Line[] {
   return lines;
 }
 async function stateOf(name: string, lines: Line[], now: number) {
-  const tail = await readTail(fileOf(name, lines, now));
+  const tail = await readTail(fileOf(lines, { name: `${name}.jsonl`, lastModified: now }));
   const turnEndedAt = lastWrittenAt(tail, now);
   return { turnEndedAt, state: deriveState(tail, now - turnEndedAt, false) };
 }

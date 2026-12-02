@@ -5,7 +5,6 @@
 // so the question stayed with the user, yet the concierge was given needs_reply false and never brought it up
 import { describe, expect, test } from "bun:test";
 import { buildConciergePayload, dropReason } from "../src/lib/concierge.ts";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import type { LiveSession, PeerLink, SessionView } from "../src/lib/session-types.ts";
 import type { WatchLinks } from "../src/lib/session-watch.ts";
 import { readTail } from "../src/lib/transcript.ts";
@@ -13,6 +12,7 @@ import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
 import { askSentToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { rememberTurnSends, turnSentToAt } from "../src/lib/turn-sends.ts";
 import type { TailInfo } from "../src/lib/transcript.ts";
+import { fileOf } from "./helpers/native-file.ts";
 
 /** What the reply's turn sent, as lib/sessions.ts reads it: one tail read into a fresh ledger */
 function replySentTo(tail: TailInfo): string[] | undefined {
@@ -21,19 +21,6 @@ function replySentTo(tail: TailInfo): string[] | undefined {
   return turnSentToAt(ledgers.get("v"), tail.events.at(-1)?.at);
 }
 
-function fileOf(lines: object[]): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
 
 const at = (s: number) => `2026-01-01T00:${String(8 + Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}.000Z`;
 const say = (s: number, text: string) => ({ type: "assistant", timestamp: at(s), message: { content: [{ type: "text", text }] } });

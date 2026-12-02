@@ -3,11 +3,11 @@
 // reply by the machine state, before any turn verdict. Before, plan-icons ended on 「この中身で試しを打ってよいですか？」
 // in the ask and was shown done, and the concierge didn't treat it as waiting (the user: 「はんのうしてない」)
 import { describe, expect, test } from "bun:test";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import { deriveState } from "../src/lib/bird-state.ts";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
 import { readTail, type TailEvent } from "../src/lib/transcript.ts";
 import { desktopAskOf, pendingAskOf } from "../src/lib/transcript-desktop.ts";
+import { fileOf } from "./helpers/native-file.ts";
 
 const WRAP_UP = "mcp__ccd_turn__wrap_up";
 const ASK = "この中身で試しを打ってよいですか？";
@@ -90,17 +90,7 @@ test("the transcript's wrap_up line gives the ask to the tail", async () => {
     { type: "user", timestamp: "2026-10-30T07:51:01.000Z", message: { content: [{ type: "tool_result", tool_use_id: "t1", content: "Shown" }] } },
     { type: "assistant", timestamp: "2026-10-30T07:51:05.000Z", message: { content: [{ type: "text", text: "中身をお見せします。" }] } },
   ];
-  const bytes = new TextEncoder().encode(lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
-  const file = {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-  const tail = await readTail(file);
+  const tail = await readTail(fileOf(lines));
   // The ask comes from the tool's input itself, so a long recap before it in the JSON doesn't cut it off
   expect(pendingAskOf(tail.events)).toEqual({ question: ASK, at: Date.parse("2026-10-30T07:51:00.000Z") });
 });

@@ -6,25 +6,11 @@
 import { describe, expect, test } from "bun:test";
 import { deriveState } from "../src/lib/bird-state.ts";
 import { conciergeStateOf, conciergeTriggerClasses } from "../src/lib/concierge.ts";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
 import { readEventsInRange, readTail } from "../src/lib/transcript.ts";
 import { startsTurn } from "../src/lib/transcript-peers.ts";
 import { waitsOnDeveloper, withTurnVerdict } from "../src/lib/turn-verdict.ts";
-
-function fileOf(lines: object[]): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
+import { fileOf } from "./helpers/native-file.ts";
 
 const BASE = Date.parse("2026-01-01T00:00:00.000Z");
 const at = (ms: number) => new Date(BASE + ms).toISOString();

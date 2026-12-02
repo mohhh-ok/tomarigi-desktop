@@ -2,7 +2,6 @@
 // "Turn verdicts"): readTail's wakes, the ledger (updateWakes), wakeSourceOf and sessionContinuing. Lines shaped like the
 // records Claude Code writes for ScheduleWakeup, CronCreate, Monitor and their cancellation; ids, names and texts made up
 import { beforeEach, describe, expect, test } from "bun:test";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import { readTail } from "../src/lib/transcript.ts";
 import { updateBackgroundTasks } from "../src/lib/session-events.ts";
 import { backgroundTaskCache, unwakeableCache, wakeCache } from "../src/lib/session-store.ts";
@@ -17,25 +16,12 @@ import {
 import { sessionContinuing, withTurnVerdict } from "../src/lib/turn-verdict.ts";
 import { conciergeTriggerClasses } from "../src/lib/concierge.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
+import { fileOf } from "./helpers/native-file.ts";
 
 const OWN = "5e5e5e5e-0000-4000-8000-000000000001";
 const MIN = 60_000;
 const T0 = Date.parse("2026-03-01T10:00:00.000Z");
 const iso = (ms: number) => new Date(T0 + ms).toISOString();
-
-function fileOf(lines: object[]): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: `/tmp/${OWN}.jsonl`,
-    name: `${OWN}.jsonl`,
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
 
 const base = { sessionId: OWN, isSidechain: false };
 const prompt = (ms: number, text: string) => ({ ...base, type: "user", timestamp: iso(ms), turnOrigin: "human", origin: { kind: "human" }, message: { content: text } });

@@ -3,22 +3,8 @@
 // still showed it working for 6 seconds, and the concierge was asked during them with the session working
 import { describe, expect, test } from "bun:test";
 import { deriveState } from "../src/lib/bird-state.ts";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import { readTail } from "../src/lib/transcript.ts";
-
-function fileOf(lines: object[]): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
+import { fileOf } from "./helpers/native-file.ts";
 
 const BASE = Date.parse("2026-01-01T00:00:00.000Z");
 const at = (ms: number) => new Date(BASE + ms).toISOString();

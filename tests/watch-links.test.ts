@@ -1,24 +1,10 @@
 // Watching links (docs/design/watching.md "Watching", "How links are found"): which traces in a transcript name a peer, and
 // which running session a trace is matched to. The Claude desktop app's sessions are addressed by local_… ids
 import { describe, expect, test } from "bun:test";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import type { LiveSession } from "../src/lib/session-types.ts";
 import { readTail } from "../src/lib/transcript.ts";
 import { peerLookup } from "../src/lib/watching.ts";
-
-function fileOf(lines: object[]): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
+import { fileOf } from "./helpers/native-file.ts";
 
 const ID = "local_3f97c278-cf60-45f9-b227-66ded583d16f";
 const TOP = "local_0a1b2c3d-0000-4000-8000-0000000000aa";

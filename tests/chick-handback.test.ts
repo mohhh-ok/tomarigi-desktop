@@ -9,28 +9,13 @@ import { scanChicks } from "../src/lib/session-chicks.ts";
 import { escalateWithChicks } from "../src/lib/bird-state.ts";
 import { buildConciergePayload } from "../src/lib/concierge.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
+import { fileOf as fileOfLines } from "./helpers/native-file.ts";
 
 const T0 = Date.parse("2026-11-01T10:00:00.000Z");
 const iso = (ms: number) => new Date(ms).toISOString();
 const SEC = 1000;
 const MIN = 60 * SEC;
-
-function fileOf(name: string, lines: object[]): NativeFile {
-  const bytes = new TextEncoder().encode(lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
-  return {
-    path: `/fake/${name}`,
-    name,
-    size: bytes.length,
-    lastModified: T0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => {
-        const norm = (v: number) => Math.min(bytes.length, Math.max(0, v < 0 ? bytes.length + v : v));
-        return new TextDecoder().decode(bytes.slice(norm(start), norm(end)));
-      },
-    }),
-    text: async () => new TextDecoder().decode(bytes),
-  } as unknown as NativeFile;
-}
+const fileOf = (name: string, lines: object[]) => fileOfLines(lines, { name, lastModified: T0 });
 
 function projectDir(sessionId: string, chickFile: string, chick: NativeFile, meta: object): NativeDirectoryHandle {
   const subagents = {

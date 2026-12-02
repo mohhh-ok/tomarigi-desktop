@@ -4,7 +4,6 @@
 // routine reported to its parent that one question waits on the user, and asked the user in its own pane whether to release
 import { describe, expect, test } from "bun:test";
 import { buildConciergePayload, conciergeRequestLogLines } from "../src/lib/concierge.ts";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import type { LiveSession, PeerLink, SessionView } from "../src/lib/session-types.ts";
 import type { WatchLinks } from "../src/lib/session-watch.ts";
 import {
@@ -27,20 +26,7 @@ import {
 import { needsAsksParent, waitsOnDeveloper, withAsksParent } from "../src/lib/turn-verdict.ts";
 import { isKeptAsksParent, keepTurnAnswer, parseKeptTurnAnswers, shouldAskTurn } from "../src/lib/turn-verdict-store.ts";
 import { askSentToParent, messagesToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
-
-function fileOf(lines: object[]): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
+import { fileOf } from "./helpers/native-file.ts";
 
 const at = (s: number) => `2026-01-01T00:${String(8 + Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}.000Z`;
 const say = (s: number, text: string) => ({ type: "assistant", timestamp: at(s), message: { content: [{ type: "text", text }] } });

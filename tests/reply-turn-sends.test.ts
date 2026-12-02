@@ -7,7 +7,6 @@
 // the concierge advised replying to it, and it was read aloud
 import { describe, expect, test } from "bun:test";
 import { buildConciergePayload, dropReason } from "../src/lib/concierge.ts";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import type { FoundEntry, LiveSession, PeerLink, SessionView } from "../src/lib/session-types.ts";
 import type { WatchLinks } from "../src/lib/session-watch.ts";
 import { pruneCaches, turnSendsCache } from "../src/lib/session-store.ts";
@@ -15,20 +14,8 @@ import { readTail, TAIL_BYTES, type TailInfo } from "../src/lib/transcript.ts";
 import { rememberTurnSends, turnSendsOfScan, turnSentToAt, TURN_SENDS_KEPT, type TurnSends } from "../src/lib/turn-sends.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
 import { askSentToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
+import { fileOf } from "./helpers/native-file.ts";
 
-function fileOf(lines: object[]): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
 
 const BASE = Date.parse("2026-01-01T11:14:16.169Z");
 const at = (ms: number) => new Date(BASE + ms).toISOString();

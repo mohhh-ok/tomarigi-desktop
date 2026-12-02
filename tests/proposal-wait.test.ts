@@ -4,25 +4,12 @@
 // needed a reply. The wait is told from the tool calls in the transcript, not the reply's text; a card is started when
 // the desktop app's record of a session says it came from that card; the next turn ends the wait too
 import { describe, expect, test } from "bun:test";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
 import { deriveState, replyWaitOf } from "../src/lib/bird-state.ts";
 import { readTail } from "../src/lib/transcript.ts";
 import { pendingProposalsOf } from "../src/lib/transcript-desktop.ts";
 import { cardKey, unstartedProposals } from "../src/lib/proposals.ts";
-
-function fileOf(lines: object[]): NativeFile {
-  const bytes = new TextEncoder().encode(lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
-  return {
-    path: "/tmp/t.jsonl",
-    name: "t.jsonl",
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
+import { fileOf } from "./helpers/native-file.ts";
 
 const START = "mcp__ccd_session__start_session";
 const DISMISS = "mcp__ccd_session__dismiss_task";

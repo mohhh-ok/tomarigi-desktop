@@ -3,30 +3,16 @@
 // transcript, whose lines all carry the main session's id, is read as before (docs/design/side-chats-and-forks.md "Side chats and forked
 // sessions of the Claude desktop app"). Lines shaped like the real records on this machine, ids and names made up
 import { describe, expect, test } from "bun:test";
-import type { NativeFile } from "../src/lib/native-fs.ts";
 import { readEventsInRange, readTail } from "../src/lib/transcript.ts";
 import { scanChickSignals } from "../src/lib/transcript-chicks.ts";
 import { isForeignLine } from "../src/lib/transcript-entry.ts";
 import { deriveState } from "../src/lib/bird-state.ts";
+import { fileOf } from "./helpers/native-file.ts";
 
 const OWN = "0a1b2c3d-0000-4000-8000-00000000f0f0";
 const PARENT = "0a1b2c3d-0000-4000-8000-00000000aaaa";
 const SIBLING = "local_0a1b2c3d-0000-4000-8000-0000000000bb";
 const PARENT_HOST = "local_0a1b2c3d-0000-4000-8000-0000000000aa";
-
-function fileOf(lines: object[], name = `${OWN}.jsonl`): NativeFile {
-  const text = lines.map((l) => JSON.stringify(l)).join("\n") + "\n";
-  const bytes = new TextEncoder().encode(text);
-  return {
-    path: `/tmp/${name}`,
-    name,
-    size: bytes.length,
-    lastModified: 0,
-    slice: (start = 0, end = bytes.length) => ({
-      text: async () => new TextDecoder().decode(bytes.slice(start < 0 ? bytes.length + start : start, end)),
-    }),
-  } as unknown as NativeFile;
-}
 
 const at = (s: string) => `2026-01-01T${s}.000Z`;
 
@@ -114,15 +100,15 @@ describe("readTail of a forked transcript reads only its own lines", () => {
   });
 
   test("the parent's own transcript, read with its own id, is unchanged", async () => {
-    const tail = await readTail(fileOf(copied, `${PARENT}.jsonl`), { ownSessionId: PARENT });
-    const before = await readTail(fileOf(copied, `${PARENT}.jsonl`));
+    const tail = await readTail(fileOf(copied, { name: `${PARENT}.jsonl` }), { ownSessionId: PARENT });
+    const before = await readTail(fileOf(copied, { name: `${PARENT}.jsonl` }));
     expect(tail).toEqual(before);
     expect(tail.kind).toBe("assistant_text");
   });
 
   test("a chick's lines carry the main session's id and are read whole with includeSidechain", async () => {
     const chick = copied.map((l) => ({ ...l, isSidechain: true }));
-    const tail = await readTail(fileOf(chick, "agent-a1.jsonl"), { includeSidechain: true });
+    const tail = await readTail(fileOf(chick, { name: "agent-a1.jsonl" }), { includeSidechain: true });
     expect(tail.kind).toBe("assistant_text");
     expect(tail.lastEventAt).toBe(Date.parse(at("00:00:07")));
   });
