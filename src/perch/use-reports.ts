@@ -39,6 +39,7 @@ export function useReports(
 
   useEffect(() => {
     if (!enabled) return;
+    // The mock's reports are made again once its birds are there, so they come from them
     if (mock !== undefined) {
       setReports(mockReports(mock, sessionsRef.current));
       return;
@@ -54,7 +55,7 @@ export function useReports(
       stopped = true;
       off?.();
     };
-  }, [enabled, mock]);
+  }, [enabled, mock, mock === undefined ? 0 : sessions.length]);
 
   const claudeDirs = roots.map(claudeConfigDir).filter((d): d is string => d !== undefined);
   const claudeKey = claudeDirs.join("\n");
