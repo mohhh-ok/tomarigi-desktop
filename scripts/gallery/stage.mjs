@@ -86,9 +86,18 @@ export function stage({ lang, url, win, fade, size = STAGE }) {
   .win{position:absolute;${win.left != null ? `left:${win.left}px` : "right:20px"};top:${win.top ?? Math.round((size.h - win.h) / 2)}px;width:${win.w}px;height:${win.h}px}
   .glass{position:absolute;inset:0;border-radius:12px;${fade ? "display:none;" : "backdrop-filter:blur(22px) saturate(1.2);box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.55);"}}
   .win iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:transparent;border-radius:12px}
+  .win.titled{border-radius:10px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.45),0 0 0 .5px rgba(0,0,0,.7)}
+  .win.titled .bar{position:relative;justify-content:flex-start}
+  .win.titled .bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 12px/1 -apple-system,"Hiragino Sans",sans-serif;color:#d6d9de}
+  .win.titled iframe{top:28px;height:calc(100% - 28px);border-radius:0}
   </style></head><body>
   <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
   <div class="tabs">${tabs}</div><div class="view">${pane(lang)}</div></div>
-  <div class="win"><div class="glass"></div><iframe src="${url}"></iframe></div>
+  ${
+    // titled: an ordinary window with the title bar the system draws (the report window), not the floating glass
+    win.title
+      ? `<div class="win titled"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><b>${esc(win.title[lang])}</b></div><iframe src="${url}"></iframe></div>`
+      : `<div class="win"><div class="glass"></div><iframe src="${url}"></iframe></div>`
+  }
   </body></html>`;
 }

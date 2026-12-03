@@ -26,6 +26,72 @@ export function mockReports(n: number, sessions: SessionView[]): ReportEntry[] {
 
 const MOCK_TITLES = ["Speed of the session scan", "Which voice to read with", "Cost of the concierge"];
 
+/** The gallery's fifth image (`mockReport=gallery`, docs/design/download-page.md "Introducing reports (the release after
+ * v0.19.6)"): the blog session of the other images reports on the plan in their terminal, with two comments and the note written, just before
+ * sending. In the browser's language, as the gallery presets */
+export function mockGalleryReport(ja: boolean): {
+  title: string;
+  markdown: string;
+  comments: { quote: string; comment: string }[];
+  note: string;
+} {
+  if (ja)
+    return {
+      title: "タグのページを作りました",
+      markdown: `# タグのページを作りました
+
+14 種類のタグのうち 12 種類にページを作りました。記事が 1 本だけのタグ 2 種類は、一覧ページのタグの欄から外しています。
+
+## タグごとの記事の数
+
+| タグ | 記事 | ページ |
+| --- | --- | --- |
+| astro | 12 | /tags/astro |
+| react | 9 | /tags/react |
+| css | 7 | /tags/css |
+| 設計 | 5 | /tags/設計 |
+
+## 気になったこと
+
+- 「React」と「react」を小文字にそろえ、古い URL 3 件を新しい URL へ転送しました
+- ビルドの時間が 4.1 秒から 4.6 秒に伸びました
+- プルリクエスト #42 を作りました
+`,
+      comments: [
+        { quote: "記事が 1 本だけのタグ 2 種類は、一覧ページのタグの欄から外しています", comment: "外したタグのページは残っていますか？" },
+        { quote: "4.1 秒から 4.6 秒に伸びました", comment: "このくらいなら気にしなくて大丈夫です" },
+      ],
+      note: "確認したらマージします",
+    };
+  return {
+    title: "Tag pages are done",
+    markdown: `# Tag pages are done
+
+Pages are made for 12 of the 14 tags. The 2 tags with only one post are left out of the index page's tag list.
+
+## Posts per tag
+
+| Tag | Posts | Page |
+| --- | --- | --- |
+| astro | 12 | /tags/astro |
+| react | 9 | /tags/react |
+| css | 7 | /tags/css |
+| design | 5 | /tags/design |
+
+## Worth knowing
+
+- Lowercased “React” and “react”, and redirected the 3 old URLs to the new ones
+- The build went from 4.1 s to 4.6 s
+- Opened pull request #42
+`,
+    comments: [
+      { quote: "The 2 tags with only one post are left out of the index page's tag list", comment: "Are the pages of the left-out tags still there?" },
+      { quote: "went from 4.1 s to 4.6 s", comment: "That much is fine, don't worry about it" },
+    ],
+    note: "I'll merge it once I've checked",
+  };
+}
+
 /** The report the mock window shows (`?mock=1&view=report&mockReport=…`) */
 export const MOCK_REPORT_MARKDOWN = `# Speed of the session scan
 

@@ -25,6 +25,7 @@ import {
   MOCK_MEDIA_MARKDOWN,
   MOCK_REMOTE_MARKDOWN,
   MOCK_REPORT_MARKDOWN,
+  mockGalleryReport,
   mockImages,
   mockMedia,
   mockRemote,
@@ -58,7 +59,8 @@ export type Mock =
   | "attachments-one"
   | "attachments-drop"
   | "attachments-withdrawn"
-  | "many";
+  | "many"
+  | "gallery";
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -95,6 +97,16 @@ function mockLoaded(kind: Mock): Loaded {
   if (kind === "images") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
+  if (kind === "gallery") {
+    const g = mockGalleryReport(navigator.language.startsWith("ja"));
+    const lines = g.markdown.split("\n");
+    const comments = g.comments.map(({ quote, comment }, i) => {
+      const line = lines.findIndex((l) => l.includes(quote)) + 1;
+      const heading = lines.slice(0, line).findLast((l) => l.startsWith("#"));
+      return { id: `g${i + 1}`, quote, comment, heading, startLine: line, endLine: line, order: g.markdown.indexOf(quote) };
+    });
+    return { entry: { ...entry, cwd: "~/Dev/blog", title: g.title }, markdown: g.markdown, draft: { comments, note: g.note } };
+  }
   const draft: ReportDraft | undefined =
     kind === "sample"
       ? undefined
@@ -147,7 +159,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [asking, setAsking] = useState(mock === "asking");
   const [copied, setCopied] = useState(false);
   // The comment shown on both sides: its marked text and its place in the list (R6)
-  const [active, setActive] = useState<string | null>(null);
+  // The gallery's shot shows its second comment as the shown one
+  const [active, setActive] = useState<string | null>(mock === "gallery" ? "g2" : null);
   const [deleted, setDeleted] = useState<ReportComment | null>(null);
   useEffect(() => {
     if (!deleted) return;
