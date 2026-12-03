@@ -156,11 +156,43 @@ pub(crate) fn mark_quitting() {
     QUITTING.store(true, Ordering::SeqCst);
 }
 
+/// A report to clean up once the state's lock is let go: its fetch is stopped and waited for (up to 3 s), which must
+/// not hold up the report list, the window's reads or the UI
+#[derive(Debug, PartialEq)]
+struct Gone {
+    id: String,
+    delete_folder: bool,
+    why: Option<&'static str>,
+}
+
+fn clean_up(dir: &Path, gone: Vec<Gone>) {
+    for g in gone {
+        crate::report_fetch::stop_and_wait(&g.id);
+        if g.delete_folder {
+            fs::remove_dir_all(dir.join(&g.id)).ok();
+        }
+        crate::report_attach::remove(&g.id);
+        if let Some(why) = g.why {
+            append_log(&format!("[reports] removed {}: {why}", g.id));
+        }
+    }
+}
+
 fn tick(app: &AppHandle) {
     let dir = reports_dir();
     let now = now_ms();
+    let Some((check_waiters, gone)) = handle(app, &dir, now) else { return };
+    // The folders of gone commands go before the scan, so it doesn't take them up again
+    clean_up(&dir, gone);
+    after_handler(&dir, now, check_waiters, |list| drop(app.emit("reports-changed", list)));
+}
+
+/// Whether this run handles the reports (handler.json); None when it doesn't. Else whether the waiting commands are
+/// checked this time, and on the first time, the reports whose command is gone
+fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
+    let mut gone = Vec::new();
     let mut guard = STATE.lock().unwrap();
-    let Some(state) = guard.as_mut() else { return };
+    let state = guard.as_mut()?;
     if now.saturating_sub(state.last_handler_ms) >= HANDLER_EVERY_MS {
         state.last_handler_ms = now;
         let own = std::process::id();
@@ -173,7 +205,7 @@ fn tick(app: &AppHandle) {
                 if written.is_ok() && first {
                     state.handling = true;
                     append_log("[reports] this run shows the reports");
-                    remove_gone(&dir, &HashSet::new());
+                    gone = gone_commands(dir);
                     crate::report_attach::clean_now_and_then(true);
                     let handle = app.clone();
                     std::thread::spawn(move || crate::report_skill::at_launch(&handle));
@@ -189,47 +221,62 @@ fn tick(app: &AppHandle) {
                     state.reports.clear();
                     app.emit("reports-changed", Vec::<ReportEntry>::new()).ok();
                 }
-                return;
+                return None;
             }
         }
     }
     if !state.handling {
-        return;
+        return None;
     }
     let check_waiters = now.saturating_sub(state.last_waiter_ms) >= WAITER_EVERY_MS;
     if check_waiters {
         state.last_waiter_ms = now;
-        remove_unsent(&dir);
-        crate::report_attach::clean_now_and_then(false);
     }
-    let before: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
-    scan(&dir, state, now, check_waiters);
-    let after: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
-    if before != after {
-        app.emit("reports-changed", after).ok();
-    }
+    Some((check_waiters, gone))
 }
 
-/// Deletes the folders whose waiting command is gone, except those with a window open
-fn remove_gone(dir: &Path, open: &HashSet<String>) {
-    let Ok(names) = fs::read_dir(dir) else { return };
+/// The scan of a tick, once this run handles the reports: the list is changed under the lock, and the reports that
+/// went are cleaned up after it is let go
+fn after_handler(dir: &Path, now: u64, check_waiters: bool, emit: impl Fn(Vec<ReportEntry>)) {
+    if check_waiters {
+        remove_unsent(dir);
+        crate::report_attach::clean_now_and_then(false);
+    }
+    let gone = {
+        let mut guard = STATE.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return };
+        let before: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
+        let gone = scan(dir, state, now, check_waiters);
+        let after: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
+        if before != after {
+            emit(after);
+        }
+        gone
+    };
+    clean_up(dir, gone);
+}
+
+/// The folders whose waiting command is gone, to delete (at the first tick, before any window is open)
+fn gone_commands(dir: &Path) -> Vec<Gone> {
+    let Ok(names) = fs::read_dir(dir) else { return Vec::new() };
+    let mut gone = Vec::new();
     for e in names.flatten() {
         let id = e.file_name().to_string_lossy().to_string();
-        if !e.path().is_dir() || open.contains(&id) {
+        if !e.path().is_dir() {
             continue;
         }
         let Some(meta) = read_json(&e.path().join("meta.json")) else { continue };
         let pid = meta["waiter"]["pid"].as_u64().unwrap_or(0) as u32;
         if !alive(pid, meta["waiter"]["startedAt"].as_str().unwrap_or("")) {
-            crate::report_fetch::stop_and_wait(&id);
-            fs::remove_dir_all(e.path()).ok();
-            crate::report_attach::remove(&id);
-            append_log(&format!("[reports] removed {id}: its command is gone"));
+            gone.push(Gone { id, delete_folder: true, why: Some("its command is gone") });
         }
     }
+    gone
 }
 
-fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
+/// Takes up new reports and lets go of those that went; what went is returned, to clean up outside the lock
+fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gone> {
+    let mut gone = Vec::new();
     let mut seen = HashSet::new();
     let mut answered = HashSet::new();
     if let Ok(names) = fs::read_dir(dir) {
@@ -275,19 +322,16 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
     let roots = crate::report_skill::claude_roots();
     let open = state.open_windows.clone();
     state.reports.retain(|id, known| {
-        let gone = !seen.contains(id) || (check_waiters && !alive(known.waiter.pid, &known.waiter.started_at));
-        if gone && !known.entry.withdrawn {
+        let went = !seen.contains(id) || (check_waiters && !alive(known.waiter.pid, &known.waiter.started_at));
+        if went && !known.entry.withdrawn {
             known.entry.withdrawn = true;
             append_log(&format!("[reports] {id} withdrawn: the agent no longer waits"));
         }
         if known.entry.withdrawn && !open.contains(id) {
             // A command still polling for its result.json (one replaced by a newer send) would wait for ever if its
             // folder went first: it deletes the folder itself once it has read the file
-            if !answered.contains(id) || !alive(known.waiter.pid, &known.waiter.started_at) {
-                crate::report_fetch::stop_and_wait(id);
-                fs::remove_dir_all(dir.join(id)).ok();
-            }
-            crate::report_attach::remove(id);
+            let delete_folder = !answered.contains(id) || !alive(known.waiter.pid, &known.waiter.started_at);
+            gone.push(Gone { id: id.clone(), delete_folder, why: None });
             return false;
         }
         if known.entry.agent == "claude"
@@ -298,6 +342,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
         }
         true
     });
+    gone
 }
 
 /// The chick (subagent) that sent it: the newest `subagents/agent-*.jsonl` of the session written since the send whose
@@ -546,8 +591,14 @@ fn close_window(app: &AppHandle, id: &str) {
 
 /// Writes the user's comments for the waiting command. false when the agent no longer waits: the window shows that
 /// instead, never "sent" (R9)
+// Send and close wait for the report's fetch to stop (up to 3 s): async commands doing their work off the main thread,
+// so the UI doesn't stop meanwhile (a command that isn't async runs on the main thread)
 #[tauri::command]
-pub(crate) fn reports_send(app: AppHandle, id: String, mut result: Value) -> bool {
+pub(crate) async fn reports_send(app: AppHandle, id: String, result: Value) -> bool {
+    tauri::async_runtime::spawn_blocking(move || send(app, id, result)).await.unwrap_or(false)
+}
+
+fn send(app: AppHandle, id: String, mut result: Value) -> bool {
     if !waiter_alive(&id) {
         mark_withdrawn(&app, &id);
         return false;
@@ -566,7 +617,11 @@ pub(crate) fn reports_send(app: AppHandle, id: String, mut result: Value) -> boo
 /// The user closed the report without sending: the agent is told it was closed, or, when it no longer waits, the
 /// folder is deleted
 #[tauri::command]
-pub(crate) fn reports_discard(app: AppHandle, id: String) {
+pub(crate) async fn reports_discard(app: AppHandle, id: String) {
+    tauri::async_runtime::spawn_blocking(move || discard(app, id)).await.ok();
+}
+
+fn discard(app: AppHandle, id: String) {
     if !is_known(&id) {
         return;
     }
@@ -693,6 +748,9 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
 mod tests {
     use super::*;
 
+    // Tests that put reports in the global state take this, so they don't see each other's
+    static STATE_TESTS: Mutex<()> = Mutex::new(());
+
     #[test]
     fn only_a_plain_session_id_is_kept() {
         assert_eq!(session_id("0b6a1c2e-1f2d-4c3b-9a8e-7d6c5b4a3f21"), "0b6a1c2e-1f2d-4c3b-9a8e-7d6c5b4a3f21");
@@ -727,10 +785,59 @@ mod tests {
         for id in [&waiting, &gone] {
             fs::write(dir.join(id).join("result.json"), r#"{"status":"replaced"}"#).unwrap();
         }
-        scan(&dir, &mut state, 3, false);
+        let went = scan(&dir, &mut state, 3, false);
         assert!(state.reports.is_empty(), "both leave the list");
+        clean_up(&dir, went);
         assert!(dir.join(&waiting).join("result.json").exists(), "the waiting command still reads its result");
         assert!(!dir.join(&gone).exists(), "nobody reads the result of a command that is gone");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    // A report that went while its images were being fetched: the scan lets go of it at once, and the wait for the
+    // fetch to stop (up to 3 s) is outside the state's lock, so the report list and the window's reads still answer
+    #[test]
+    fn the_list_answers_while_a_gone_reports_fetch_is_waited_for() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let id = "20991231-000000-0badf00d";
+        let dir = std::env::temp_dir().join(format!("reports-wait-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        fs::create_dir_all(dir.join(id)).unwrap();
+        let meta = json!({ "agent": "codex", "title": "t", "sentAt": 1, "waiter": { "pid": 99_999_999, "startedAt": "" } });
+        fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
+        let entry = ReportEntry {
+            id: id.into(),
+            agent: "codex".into(),
+            session_id: String::new(),
+            cwd: String::new(),
+            source: String::new(),
+            title: "t".into(),
+            sent_at: 1,
+            withdrawn: true,
+            chick_file: None,
+        };
+        let before = STATE.lock().unwrap().take();
+        let known = Known { entry, waiter: Waiter { pid: 99_999_999, started_at: String::new() } };
+        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(id.into(), known);
+        assert!(crate::report_fetch::begin(id).is_some(), "a fetch runs for the report");
+
+        let scanning = dir.clone();
+        let started = std::time::Instant::now();
+        let tick = std::thread::spawn(move || after_handler(&scanning, 2, false, |_| {}));
+        while reports_list().iter().any(|e| e.id == id) {
+            assert!(started.elapsed() < Duration::from_secs(1), "the scan lets go of the report at once");
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(crate::report_fetch::is_running(id) && !tick.is_finished(), "the tick still waits for the fetch");
+        let asked = std::time::Instant::now();
+        assert!(reports_list().is_empty() && reports_get(id.into()).is_none());
+        assert!(asked.elapsed() < Duration::from_millis(100), "the list answers while the tick waits");
+
+        crate::report_fetch::end(id);
+        tick.join().unwrap();
+        assert!(started.elapsed() < Duration::from_secs(2));
+        assert!(!dir.join(id).exists(), "the folder is deleted once the fetch has stopped");
+        *STATE.lock().unwrap() = before;
         fs::remove_dir_all(&dir).ok();
     }
 
@@ -764,6 +871,7 @@ mod tests {
             withdrawn: false,
             chick_file: None,
         };
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let before = STATE.lock().unwrap().take();
         assert!(!is_known(known));
         STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(known.into(), Known { entry, waiter });

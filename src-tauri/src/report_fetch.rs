@@ -577,7 +577,7 @@ pub(crate) async fn run(
 }
 
 /// Marks the report as being fetched; None when a fetch for it already runs
-fn begin(id: &str) -> Option<Arc<AtomicBool>> {
+pub(crate) fn begin(id: &str) -> Option<Arc<AtomicBool>> {
     let mut running = RUNNING.lock().unwrap();
     if running.contains_key(id) {
         return None;
@@ -587,8 +587,13 @@ fn begin(id: &str) -> Option<Arc<AtomicBool>> {
     Some(stop)
 }
 
-fn end(id: &str) {
+pub(crate) fn end(id: &str) {
     RUNNING.lock().unwrap().remove(id);
+}
+
+#[cfg(test)]
+pub(crate) fn is_running(id: &str) -> bool {
+    RUNNING.lock().unwrap().contains_key(id)
 }
 
 /// Starts fetching the report's entries on the network, at the user's press of the window's button. Returns at once:
