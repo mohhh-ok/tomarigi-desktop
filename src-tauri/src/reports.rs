@@ -664,10 +664,14 @@ pub(crate) enum SendOutcome {
 }
 
 fn after_end(app: &AppHandle, id: &str, ended: Ending) {
-    match ended {
-        Ending::Sent | Ending::Closed => forget(app, id),
-        Ending::NotSent => mark_withdrawn(app, id),
-        Ending::Failed => {}
+    after_end_with(ended, || forget(app, id), || mark_withdrawn(app, id));
+}
+
+fn after_end_with(ended: Ending, forget: impl FnOnce(), withdraw: impl FnOnce()) {
+    if ended.ends_report() {
+        forget();
+    } else if ended == Ending::NotSent {
+        withdraw();
     }
 }
 
@@ -995,9 +999,14 @@ mod tests {
         let done = |ends: std::sync::Arc<Mutex<Vec<Ending>>>| {
             move |e: Ending| {
                 ends.lock().unwrap().push(e);
-                if e.ends_report() {
-                    STATE.lock().unwrap().as_mut().unwrap().reports.remove(id);
-                }
+                let state = || STATE.lock().unwrap();
+                after_end_with(
+                    e,
+                    || {
+                        state().as_mut().unwrap().reports.remove(id);
+                    },
+                    || state().as_mut().unwrap().reports.get_mut(id).unwrap().entry.withdrawn = true,
+                );
             }
         };
         let result = json!({ "status": "sent", "note": "", "noteAttachments": [{ "id": "a.png", "name": "a.png", "bytes": 3 }] });
@@ -1014,20 +1023,12 @@ mod tests {
         };
         let (first, second): (Box<dyn FnOnce() -> bool + Send>, Box<dyn FnOnce() -> bool + Send>) =
             if send_first { (Box::new(sending), Box::new(closing)) } else { (Box::new(closing), Box::new(sending)) };
-        let first = std::thread::spawn(first);
-        while !is_ending(id) {
-            std::thread::sleep(Duration::from_millis(5));
-        }
-        let second = std::thread::spawn(second);
-        std::thread::sleep(Duration::from_millis(100));
-        assert!(!first.is_finished() && !second.is_finished(), "both wait for the fetch to stop");
-        crate::report_fetch::end(id);
-        let (a, b) = (first.join().unwrap(), second.join().unwrap());
-        let sent = if send_first { a } else { b };
+        // Both wait for the fetch to stop
+        let (a, b) = overlap(id, first, second, || crate::report_fetch::end(id));
+        let sent = if send_first { a.unwrap() } else { b.unwrap() };
         let written = fs::read_to_string(folders.reports.join(id).join("result.json")).ok().map(|t| serde_json::from_str(&t).unwrap());
         let kept = folders.attachments.join(id).join("a.png").is_file();
         let ends = ends.lock().unwrap().clone();
-        assert!(!is_ending(id));
         *STATE.lock().unwrap() = before;
         fs::remove_dir_all(&dir).ok();
         (written, kept, ends, sent)
@@ -1112,7 +1113,7 @@ mod tests {
     fn an_ending_that_panics_holds_nobody_up() {
         let id = "20991231-000004-0badf00d";
         let (go, wait) = std::sync::mpsc::channel::<()>();
-        let panicking = std::thread::spawn(move || {
+        let panicking = move || {
             end_once(
                 id,
                 || {
@@ -1121,17 +1122,10 @@ mod tests {
                 },
                 |_| {},
             )
-        });
-        while !is_ending(id) {
-            std::thread::sleep(Duration::from_millis(5));
-        }
-        let waiting = std::thread::spawn(move || end_once(id, || Ending::Sent, |_| {}));
-        std::thread::sleep(Duration::from_millis(50));
-        assert!(!waiting.is_finished(), "it waits for the running one");
-        go.send(()).unwrap();
-        assert!(panicking.join().is_err());
-        assert_eq!(waiting.join().unwrap(), Ending::Sent, "it ran its own work");
-        assert!(!is_ending(id));
+        };
+        let (panicked, waited) = overlap(id, panicking, move || end_once(id, || Ending::Sent, |_| {}), move || go.send(()).unwrap());
+        assert!(panicked.is_err());
+        assert_eq!(waited.unwrap(), Ending::Sent, "it ran its own work");
         let started = std::time::Instant::now();
         assert_eq!(end_once(id, || Ending::Closed, |_| {}), Ending::Closed);
         assert!(started.elapsed() < Duration::from_secs(1));
@@ -1146,7 +1140,7 @@ mod tests {
         second: Ending,
     ) -> (Ending, bool) {
         let (go, wait) = std::sync::mpsc::channel::<()>();
-        let running = std::thread::spawn(move || {
+        let running = move || {
             end_once(
                 id,
                 || {
@@ -1155,14 +1149,11 @@ mod tests {
                 },
                 first_done,
             )
-        });
-        while !is_ending(id) {
-            std::thread::sleep(Duration::from_millis(5));
-        }
+        };
         let ran = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
-        let second = {
+        let waiting = {
             let ran = ran.clone();
-            std::thread::spawn(move || {
+            move || {
                 end_once(
                     id,
                     || {
@@ -1171,15 +1162,31 @@ mod tests {
                     },
                     |_| {},
                 )
-            })
+            }
         };
-        std::thread::sleep(Duration::from_millis(50));
-        assert!(!second.is_finished(), "it waits for the running one");
-        go.send(()).unwrap();
-        running.join().ok();
-        let got = second.join().unwrap();
+        let (_, got) = overlap(id, running, waiting, move || go.send(()).unwrap());
+        (got.unwrap(), ran.load(std::sync::atomic::Ordering::SeqCst))
+    }
+
+    /// Runs `first`, an ending of `id` that holds on until `release`, and `second` once it runs; checks that neither
+    /// ends before the release, then gives both threads' results
+    fn overlap<A: Send + 'static, B: Send + 'static>(
+        id: &str,
+        first: impl FnOnce() -> A + Send + 'static,
+        second: impl FnOnce() -> B + Send + 'static,
+        release: impl FnOnce(),
+    ) -> (std::thread::Result<A>, std::thread::Result<B>) {
+        let first = std::thread::spawn(first);
+        while !is_ending(id) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let second = std::thread::spawn(second);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(!first.is_finished() && !second.is_finished(), "the second waits for the running one");
+        release();
+        let got = (first.join(), second.join());
         assert!(!is_ending(id));
-        (got, ran.load(std::sync::atomic::Ordering::SeqCst))
+        got
     }
 
     // The table in docs/design/reports.md: after a send or close that ended the report, the one that waited does
