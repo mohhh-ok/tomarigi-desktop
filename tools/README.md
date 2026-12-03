@@ -191,6 +191,18 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
 
 Writes `<OUT>/<garden|tab>-<case>-<width>.png` and prints each path; each shot's output goes to `<OUT>/<name>.log`.
 
+## report-marks-check.mjs
+
+That a comment's text stays marked in the report window and that the mark and the comment lead to each other
+(docs/design/reports.md R6), in Chromium and WebKit: the draft mock's marks, clicking a mark and a quote, and a new comment
+on a selection across table cells. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs
+```
+
+Prints one line per check; exits 1 when any fails.
+
 ## report-cursor-check.mjs
 
 Checks the mouse cursor over each part of the reports' UI (docs/design/reports.md R6): the hand on what is pressed, the

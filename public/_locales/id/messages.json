@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Kirim ke AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Tulis komentar untuk mengirim"
+  },
+  "reportSendHint": {
+    "message": "Mengirim akan menutup jendela dan mengakhiri laporan"
+  },
+  "reportQuoteShow": {
+    "message": "Tampilkan di laporan"
+  },
   "reportCloseAsk": {
     "message": "Kirim komentar sebelum menutup?"
   },

@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "AI에게 보내기"
   },
+  "reportSendHintEmpty": {
+    "message": "코멘트를 쓰면 보낼 수 있습니다"
+  },
+  "reportSendHint": {
+    "message": "보내면 창이 닫히고 이 보고는 끝납니다"
+  },
+  "reportQuoteShow": {
+    "message": "본문에서 보기"
+  },
   "reportCloseAsk": {
     "message": "닫기 전에 코멘트를 보낼까요?"
   },

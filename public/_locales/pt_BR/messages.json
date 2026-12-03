@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Enviar para a IA"
   },
+  "reportSendHintEmpty": {
+    "message": "Escreva um comentário para enviar"
+  },
+  "reportSendHint": {
+    "message": "Ao enviar, a janela fecha e o relatório termina"
+  },
+  "reportQuoteShow": {
+    "message": "Ver no relatório"
+  },
   "reportCloseAsk": {
     "message": "Enviar seus comentários antes de fechar?"
   },

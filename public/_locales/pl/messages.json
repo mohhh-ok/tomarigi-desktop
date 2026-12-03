@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Wyślij do AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Napisz komentarz, aby wysłać"
+  },
+  "reportSendHint": {
+    "message": "Wysłanie zamknie okno i zakończy raport"
+  },
+  "reportQuoteShow": {
+    "message": "Pokaż w raporcie"
+  },
   "reportCloseAsk": {
     "message": "Wysłać komentarze przed zamknięciem?"
   },

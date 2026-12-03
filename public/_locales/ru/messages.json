@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Отправить ИИ"
   },
+  "reportSendHintEmpty": {
+    "message": "Напишите комментарий, чтобы отправить"
+  },
+  "reportSendHint": {
+    "message": "После отправки окно закроется, а отчёт завершится"
+  },
+  "reportQuoteShow": {
+    "message": "Показать в отчёте"
+  },
   "reportCloseAsk": {
     "message": "Отправить комментарии перед закрытием?"
   },

@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "AI に送る"
   },
+  "reportSendHintEmpty": {
+    "message": "コメントを書くと送れます"
+  },
+  "reportSendHint": {
+    "message": "送ると窓が閉じ、この報告は終わります"
+  },
+  "reportQuoteShow": {
+    "message": "本文で見る"
+  },
   "reportCloseAsk": {
     "message": "閉じる前にコメントを送りますか？"
   },

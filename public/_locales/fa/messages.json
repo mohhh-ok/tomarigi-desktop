@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "ارسال به AI"
   },
+  "reportSendHintEmpty": {
+    "message": "برای ارسال، یک نظر بنویسید"
+  },
+  "reportSendHint": {
+    "message": "با ارسال، پنجره بسته می‌شود و گزارش پایان می‌یابد"
+  },
+  "reportQuoteShow": {
+    "message": "نمایش در گزارش"
+  },
   "reportCloseAsk": {
     "message": "پیش از بستن، نظرها فرستاده شوند؟"
   },

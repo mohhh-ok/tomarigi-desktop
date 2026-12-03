@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Invia all'IA"
   },
+  "reportSendHintEmpty": {
+    "message": "Scrivi un commento per inviarlo"
+  },
+  "reportSendHint": {
+    "message": "L'invio chiude la finestra e termina il report"
+  },
+  "reportQuoteShow": {
+    "message": "Mostra nel report"
+  },
   "reportCloseAsk": {
     "message": "Inviare i commenti prima di chiudere?"
   },

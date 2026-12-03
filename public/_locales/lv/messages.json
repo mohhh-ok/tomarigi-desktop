@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Sūtīt AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Uzrakstiet komentāru, lai nosūtītu"
+  },
+  "reportSendHint": {
+    "message": "Nosūtot logs aizvērsies un ziņojums beigsies"
+  },
+  "reportQuoteShow": {
+    "message": "Rādīt ziņojumā"
+  },
   "reportCloseAsk": {
     "message": "Vai nosūtīt komentārus pirms aizvēršanas?"
   },

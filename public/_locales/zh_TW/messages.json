@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "傳送給 AI"
   },
+  "reportSendHintEmpty": {
+    "message": "寫下留言後即可傳送"
+  },
+  "reportSendHint": {
+    "message": "傳送後視窗會關閉，此報告隨之結束"
+  },
+  "reportQuoteShow": {
+    "message": "在內文中查看"
+  },
   "reportCloseAsk": {
     "message": "關閉前要傳送評論嗎？"
   },

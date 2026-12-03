@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "AI'ya gönder"
   },
+  "reportSendHintEmpty": {
+    "message": "Göndermek için bir yorum yazın"
+  },
+  "reportSendHint": {
+    "message": "Gönderince pencere kapanır ve rapor sona erer"
+  },
+  "reportQuoteShow": {
+    "message": "Raporda göster"
+  },
   "reportCloseAsk": {
     "message": "Kapatmadan önce yorumlar gönderilsin mi?"
   },

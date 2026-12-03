@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "An KI senden"
   },
+  "reportSendHintEmpty": {
+    "message": "Schreibe einen Kommentar, um zu senden"
+  },
+  "reportSendHint": {
+    "message": "Senden schließt das Fenster und beendet den Bericht"
+  },
+  "reportQuoteShow": {
+    "message": "Im Bericht zeigen"
+  },
   "reportCloseAsk": {
     "message": "Kommentare vor dem Schließen senden?"
   },
