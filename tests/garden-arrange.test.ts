@@ -9,7 +9,7 @@ import { arrangeKept, arrangeSettled, newKept, type Kept } from "../src/perch/ga
 const W = 480;
 const H = 300;
 const FOOT = { w: 120, h: 113 };
-const ids = ["blog", "cloudflare-lab", "docs-migration", "figma-adapter", "moh-tech-net", "tomarigi"];
+const ids = ["blog", "cloudflare-lab", "docs-migration", "figma-adapter", "site-a", "tomarigi"];
 
 /** Birds that appear with no saved spot, as garden.tsx places them: by id, each in a cell picked by its id */
 const launch = () =>
@@ -29,7 +29,7 @@ function dragged(): Kept {
   kept.birds = new Map(at);
   kept.blocks.set("blog", { at: { x: 10, y: 10 }, members: ["blog"], grid: new Map() });
   kept.byUser = new Set(["blog", "tomarigi", "figma-adapter"]);
-  kept.drops.set("moh-tech-net", { x: 0, y: 0 });
+  kept.drops.set("site-a", { x: 0, y: 0 });
   kept.overlapping = new Set(["tomarigi"]);
   kept.unsettled = new Set(["docs-migration"]);
   kept.unsettledAt = { w: W, h: H };

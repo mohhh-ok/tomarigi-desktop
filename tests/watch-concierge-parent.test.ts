@@ -42,55 +42,55 @@ function viewsOf(scene: Scene, states: Record<string, SessionView["state"]> = {}
   });
 }
 
-// app-p started four children; the user's own app-u session, 45 seconds older than app-p, later sent
+// app-l started four children; the user's own app-u session, 45 seconds older than app-l, later sent
 // messages to one of them
 const cluster: Scene = {
   sessions: {
     "app-u": { startedAt: 741_862, first: DESKTOP_USER, name: "app-u" },
-    "app-p": { startedAt: 786_645, first: DESKTOP_USER, name: "app-p" },
+    "app-l": { startedAt: 786_645, first: DESKTOP_USER, name: "app-l" },
     "app-a": { startedAt: 858_100, first: DESKTOP_CHILD, name: "app-a" },
     "app-b": { startedAt: 858_330, first: DESKTOP_CHILD, name: "app-b" },
     "app-c": { startedAt: 858_500, first: DESKTOP_CHILD, name: "app-c" },
     "app-d": { startedAt: 858_700, first: DESKTOP_CHILD, name: "app-d" },
   },
   links: [
-    ["app-p", "app-a"],
-    ["app-p", "app-b"],
-    ["app-p", "app-c"],
-    ["app-p", "app-d"],
+    ["app-l", "app-a"],
+    ["app-l", "app-b"],
+    ["app-l", "app-c"],
+    ["app-l", "app-d"],
     ["app-u", "app-b"],
   ],
   linkTimes: [860_000, 860_100, 860_200, 860_300, 1_100_000],
 };
 
 describe("the parent the watch link names", () => {
-  test("the user's session that messaged someone else's child is no one's parent; app-p is its children's", () => {
+  test("the user's session that messaged someone else's child is no one's parent; app-l is its children's", () => {
     expect(Object.keys(cluster.sessions).map((id) => [id, parentOf(cluster, id)])).toEqual([
       ["app-u", undefined],
-      ["app-p", undefined],
-      ["app-a", "app-p"],
-      ["app-b", "app-p"],
-      ["app-c", "app-p"],
-      ["app-d", "app-p"],
+      ["app-l", undefined],
+      ["app-a", "app-l"],
+      ["app-b", "app-l"],
+      ["app-c", "app-l"],
+      ["app-d", "app-l"],
     ]);
   });
 
-  test("the concierge gets app-p as the parent and app-u with no link, unlike Perch's order", () => {
+  test("the concierge gets app-l as the parent and app-u with no link, unlike Perch's order", () => {
     const views = viewsOf(cluster, { "app-b": "working" });
     const { groupRootOf } = orderByWatchLinks(views);
-    expect(groupRootOf.get(viewId("app-p"))?.id).toBe(viewId("app-u"));
+    expect(groupRootOf.get(viewId("app-l"))?.id).toBe(viewId("app-u"));
     const payload = conciergePayloadNow(views, [], () => "claude");
     const byId = new Map(payload.sessions.map((s) => [s.id, s]));
     expect(byId.get(viewId("app-u"))).not.toHaveProperty("watch_parent");
     expect(byId.get(viewId("app-u"))).not.toHaveProperty("watch_children");
-    expect(byId.get(viewId("app-p"))).not.toHaveProperty("watch_parent");
-    expect(byId.get(viewId("app-p"))?.watch_children).toEqual(["app-a", "app-b", "app-c", "app-d"].map(viewId));
-    expect(byId.get(viewId("app-b"))?.watch_parent).toBe(viewId("app-p"));
-    expect(byId.get(viewId("app-a"))).toMatchObject({ watch_parent: viewId("app-p"), result_reached_parent: expect.any(Boolean) });
+    expect(byId.get(viewId("app-l"))).not.toHaveProperty("watch_parent");
+    expect(byId.get(viewId("app-l"))?.watch_children).toEqual(["app-a", "app-b", "app-c", "app-d"].map(viewId));
+    expect(byId.get(viewId("app-b"))?.watch_parent).toBe(viewId("app-l"));
+    expect(byId.get(viewId("app-a"))).toMatchObject({ watch_parent: viewId("app-l"), result_reached_parent: expect.any(Boolean) });
   });
 
   test("first links unknown: the parent started last, closest to the child", () => {
-    expect(parentOf({ ...cluster, linkTimes: undefined }, "app-b")).toBe("app-p");
+    expect(parentOf({ ...cluster, linkTimes: undefined }, "app-b")).toBe("app-l");
   });
 
   test("the other parent linked first: it is the one", () => {
@@ -115,33 +115,33 @@ describe("the parent the watch link names", () => {
   });
 
   test("the takeover, the sends to the parent and the starter count the same one parent", () => {
-    // app-b's latest turn was started by app-p's message
+    // app-b's latest turn was started by app-l's message
     const scene: Scene = {
       ...cluster,
-      sessions: { ...cluster.sessions, "app-b": { ...cluster.sessions["app-b"], turn: { starter: { kind: "peer", name: "app-p" }, peers: [] } } },
+      sessions: { ...cluster.sessions, "app-b": { ...cluster.sessions["app-b"], turn: { starter: { kind: "peer", name: "app-l" }, peers: [] } } },
     };
     const world = takenOverWorld(watchOf(scene));
     expect(takenOverByParent("app-b", world)).toBe(true);
     expect(askSentToParent("app-b", ["app-u"], world)).toBe(false);
-    expect(askSentToParent("app-b", ["app-p"], world)).toBe(true);
-    expect([...startersOf("app-b", world)]).toEqual(["app-p"]);
+    expect(askSentToParent("app-b", ["app-l"], world)).toBe(true);
+    expect([...startersOf("app-b", world)]).toEqual(["app-l"]);
     expect(peersWatchedBy("app-u", peersOf(scene, "app-u"), world).map((p) => p.sessionId)).toEqual([]);
-    expect(peersWatchedBy("app-p", peersOf(scene, "app-p"), world).map((p) => p.sessionId)).toContain("app-b");
-    expect(peersWatchedBy("app-b", peersOf(scene, "app-b"), world).map((p) => p.sessionId)).not.toContain("app-p");
+    expect(peersWatchedBy("app-l", peersOf(scene, "app-l"), world).map((p) => p.sessionId)).toContain("app-b");
+    expect(peersWatchedBy("app-b", peersOf(scene, "app-b"), world).map((p) => p.sessionId)).not.toContain("app-l");
   });
 
   test("the candidate left out is unrelated to the child, which watches it by the unrelated row of WATCHES", () => {
     const turns: [WatchTurnBy, LatestTurn | undefined, boolean][] = [
       ["self", { starter: { kind: "peer", name: "app-b" }, peers: [] }, true],
       ["typed", { starter: { kind: "typed" }, peers: [] }, false],
-      ["other", { starter: { kind: "peer", name: "app-p" }, peers: [] }, false],
+      ["other", { starter: { kind: "peer", name: "app-l" }, peers: [] }, false],
       ["unknown", { starter: { kind: "other" }, peers: [] }, true],
       ["firstOnly", undefined, true],
     ];
     for (const [by, turn, watches] of turns) {
       const scene: Scene = { ...cluster, sessions: { ...cluster.sessions, "app-u": { ...cluster.sessions["app-u"], turn } } };
       const world = takenOverWorld(watchOf(scene));
-      expect([...startersOf("app-b", world)]).toEqual(["app-p"]);
+      expect([...startersOf("app-b", world)]).toEqual(["app-l"]);
       expect(startersOf("app-u", world).has("app-b")).toBe(false);
       expect(world.latestTurnBy("app-u", "app-b") ?? "firstOnly").toBe(by);
       const watched = peersWatchedBy("app-b", peersOf(scene, "app-b"), world).map((p) => p.sessionId);

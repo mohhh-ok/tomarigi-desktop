@@ -52,9 +52,9 @@ test("the prompt treats the reply and the user's messages as untrusted input", (
 });
 
 test("a question passed on from another session, to be answered there, isn't asking", () => {
-  // app-v's reply relayed its child's question and ended with
+  // app-n's reply relayed its child's question and ended with
   // 「この 20 語を R2 に上げてよいかを、そのセッションのペインでお答えください。」; it got asking=true, and the concierge
-  // suggested replying to app-v although the answer went to the child (and had already been given there)
+  // suggested replying to app-n although the answer went to the child (and had already been given there)
   expect(SUMMARIZE_TURN_TASK.systemPrompt).toContain(
     "only passes on a question from another session or a sub-agent",
   );
@@ -62,8 +62,8 @@ test("a question passed on from another session, to be answered there, isn't ask
 });
 
 test("work handed to another session that is still going on is continuing, with no exceptions in the prompt", () => {
-  // The user: 「子がすすめてるならcontinuingにすべきやとおもうんやが？」. app-o's reply ending with 「残りの audit 対応は、
-  // 今も子の `app-p-c9` が進めています。」 is continuing; before, the prompt said it wasn't, and Haiku said it was
+  // The user: 「子がすすめてるならcontinuingにすべきやとおもうんやが？」. app-k's reply ending with 「残りの audit 対応は、
+  // 今も子の `app-l-c9` が進めています。」 is continuing; before, the prompt said it wasn't, and Haiku said it was
   // in 15 of 16 runs anyway
   expect(SUMMARIZE_TURN_TASK.systemPrompt).toContain(
     "work it handed to another session or a sub-agent is still going on (e.g. 'the rest is still being done by the child session')",
@@ -386,7 +386,7 @@ test("only the latest messages of a long turn are sent", () => {
 });
 
 describe("every turn has a second, narrow request that sets the line and can only turn asking off (checkedVerdict)", () => {
-  // app-v's report (how it took the user's words, what it would check itself, its own call on a direction,
+  // app-n's report (how it took the user's words, what it would check itself, its own call on a direction,
   // a child still working) got asking yes now and then, and a check to wait on in the line most of the time; the
   // concierge advised replying to it. The first request is left as it is (the user's decision; docs/design/turn-verdicts.md "Turn
   // verdicts")
