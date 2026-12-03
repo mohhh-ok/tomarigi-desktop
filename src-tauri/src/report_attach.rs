@@ -746,7 +746,7 @@ pub(crate) fn resolve_sent(folder: &Path, result: &mut Value) -> HashSet<String>
     named
 }
 
-/// Only once the result is written
+/// Called only after result.json is written: deleting before that would lose the attachments a send tried again needs
 pub(crate) fn prune_sent(folder: &Path, named: &HashSet<String>, now: u64) {
     if named.is_empty() {
         fs::remove_dir_all(folder).ok();
