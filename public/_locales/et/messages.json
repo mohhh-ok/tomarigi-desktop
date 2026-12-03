@@ -869,13 +869,13 @@
     "message": "Ei lisatud: selle koha faile ei võeta"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ei lisatud: see suunati teisele saidile, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil õige aadress üle kontrollida"
+    "message": "Ei lisatud: aadress viib teisele saidile, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil õige aadress üle kontrollida"
   },
   "reportMediaWhySignIn": {
     "message": "Ei lisatud: vajab sisselogimist; avage see brauseris või paluge tehisintellektil see failina aruandesse panna"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Ei lisatud: kui vajutasite nuppu, osutas aadress mujale kui esmalt kontrollitud kohta, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil see üle kontrollida"
+    "message": "Ei lisatud: koht, kuhu see ühendub, muutus pärast kontrollimist, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil see aadress üle kontrollida"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ei lisatud: ei õnnestunud lugeda"
@@ -917,13 +917,13 @@
     "message": "Selle koha faile ei võeta"
   },
   "reportRemoteWhyRedirect": {
-    "message": "See suunati teisele saidile, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil õige aadress üle kontrollida"
+    "message": "Aadress viib teisele saidile, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil õige aadress üle kontrollida"
   },
   "reportRemoteWhySignIn": {
     "message": "Vajab sisselogimist; avage see brauseris või paluge tehisintellektil see failina aruandesse panna"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Kui vajutasite nuppu, osutas aadress mujale kui esmalt kontrollitud kohta, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil see üle kontrollida"
+    "message": "Koht, kuhu see ühendub, muutus pärast kontrollimist, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil see aadress üle kontrollida"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Ei õnnestunud lugeda"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Midagi ei laadita enne, kui nuppu vajutate. Vajutades võetakse need allolevatest aadressidest."
-  },
-  "reportRemoteHosts": {
-    "message": "Kust: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Kust: $HOSTS$ ja veel $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Midagi ei laadita enne, kui nuppu vajutate. Vajutades võetakse need allolevatest aadressidest ja igaüks kuvatakse aruandes oma kohal."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Ühendub teie kodu- või kontorivõrgu seadmega:"
   },
   "reportRemoteUnknown": {
-    "message": "Ei õnnestunud kindlaks teha, kus need asuvad (võetakse ainult internetis olevad):"
+    "message": "Ei õnnestunud kontrollida, kus need asuvad; võetakse ainult internetis olevad:"
   },
   "reportRemoteShow": {
     "message": "Näita $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Hangin… $DONE$ / $TOTAL$",
+    "message": "Hangin: valmis $DONE$ / $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Peata"
   },
+  "reportRemoteStopNote": {
+    "message": "Peatamine jätab juba võetu alles; ülejäänut saab näidata hiljem."
+  },
   "reportRemoteFailed": {
-    "message": "Võrgu pildid, mida ei saanud näidata: $COUNT$",
+    "message": "$TOTAL$ võrgu pildist ei saanud $COUNT$ näidata",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Uuesti proovimine võib selle nähtavale tuua"
+    "message": "Nupp proovib uuesti; siis võib see nähtavale tulla"
   },
   "reportRemoteAddresses": {
     "message": "Aadressid, kust võetakse"

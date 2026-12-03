@@ -869,13 +869,13 @@
     "message": "Ble ikke tatt med: filer på dette stedet hentes ikke"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ble ikke tatt med: den ble videresendt til et annet nettsted og ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke riktig adresse"
+    "message": "Ble ikke tatt med: adressen fører til et annet nettsted og ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke riktig adresse"
   },
   "reportMediaWhySignIn": {
     "message": "Ble ikke tatt med: den krever innlogging; åpne den i nettleseren, eller be AI-en legge den i rapporten som fil"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Ble ikke tatt med: da du trykket på knappen, pekte adressen til et annet sted enn det som ble sjekket først, og den ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke den"
+    "message": "Ble ikke tatt med: stedet den kobler til, ble endret etter at den ble sjekket, og den ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke denne adressen"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ble ikke tatt med: kunne ikke leses"
@@ -917,13 +917,13 @@
     "message": "Filer på dette stedet hentes ikke"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Den ble videresendt til et annet nettsted og ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke riktig adresse"
+    "message": "Adressen fører til et annet nettsted og ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke riktig adresse"
   },
   "reportRemoteWhySignIn": {
     "message": "Den krever innlogging; åpne den i nettleseren, eller be AI-en legge den i rapporten som fil"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Da du trykket på knappen, pekte adressen til et annet sted enn det som ble sjekket først, og den ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke den"
+    "message": "Stedet den kobler til, ble endret etter at den ble sjekket, og den ble derfor ikke hentet, for sikkerhets skyld; be AI-en sjekke denne adressen"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Kunne ikke leses"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Ingenting lastes før du trykker på knappen. Når du trykker, hentes de fra adressene nedenfor."
-  },
-  "reportRemoteHosts": {
-    "message": "Fra: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Fra: $HOSTS$ og $MORE$ til",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Ingenting lastes før du trykker på knappen. Når du trykker, hentes de fra adressene nedenfor, og hver av dem vises på sin plass i rapporten."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Kobler til en enhet i hjemme- eller kontornettverket ditt:"
   },
   "reportRemoteUnknown": {
-    "message": "Kunne ikke finne ut hvor disse er (bare de på internett hentes):"
+    "message": "Kunne ikke sjekke hvor disse er; bare de på internett hentes:"
   },
   "reportRemoteShow": {
     "message": "Vis $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Henter… $DONE$ / $TOTAL$",
+    "message": "Henter: $DONE$ av $TOTAL$ ferdig",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Stopp"
   },
+  "reportRemoteStopNote": {
+    "message": "Stopper du, beholdes det som allerede er hentet; resten kan vises senere."
+  },
   "reportRemoteFailed": {
-    "message": "Bilder fra nettverket som ikke kunne vises: $COUNT$",
+    "message": "$COUNT$ av $TOTAL$ bilder fra nettverket kunne ikke vises",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Å prøve igjen kan vise den"
+    "message": "Knappen prøver på nytt; da kan den vises"
   },
   "reportRemoteAddresses": {
     "message": "Adresser det hentes fra"

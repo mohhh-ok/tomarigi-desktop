@@ -869,13 +869,13 @@
     "message": "Ni vključeno: datotek s tega mesta ne prevzamemo"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ni vključeno: bila je preusmerjena na drugo spletno mesto, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri pravilni naslov"
+    "message": "Ni vključeno: naslov vodi na drugo spletno mesto, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri pravilni naslov"
   },
   "reportMediaWhySignIn": {
     "message": "Ni vključeno: zahteva prijavo; odprite jo v brskalniku ali prosite UI, naj jo v poročilo vstavi kot datoteko"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Ni vključeno: ko ste pritisnili gumb, je naslov kazal drugam, kot je bilo najprej preverjeno, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri"
+    "message": "Ni vključeno: mesto, s katerim se povezuje, se je po preverjanju spremenilo, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri ta naslov"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ni vključeno: ni je bilo mogoče prebrati"
@@ -917,13 +917,13 @@
     "message": "Datotek s tega mesta ne prevzamemo"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Bila je preusmerjena na drugo spletno mesto, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri pravilni naslov"
+    "message": "Naslov vodi na drugo spletno mesto, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri pravilni naslov"
   },
   "reportRemoteWhySignIn": {
     "message": "Zahteva prijavo; odprite jo v brskalniku ali prosite UI, naj jo v poročilo vstavi kot datoteko"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Ko ste pritisnili gumb, je naslov kazal drugam, kot je bilo najprej preverjeno, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri"
+    "message": "Mesto, s katerim se povezuje, se je po preverjanju spremenilo, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri ta naslov"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Ni je bilo mogoče prebrati"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nič se ne naloži, dokler ne pritisnete gumba. Ob pritisku se prenesejo s spodnjih naslovov."
-  },
-  "reportRemoteHosts": {
-    "message": "Od kod: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Od kod: $HOSTS$ in še $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nič se ne naloži, dokler ne pritisnete gumba. Ob pritisku se prenesejo s spodnjih naslovov in vsaka se prikaže na svojem mestu v poročilu."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Se poveže z napravo v vašem domačem ali pisarniškem omrežju:"
   },
   "reportRemoteUnknown": {
-    "message": "Ni bilo mogoče ugotoviti, kje so (prenesli bomo samo tiste na internetu):"
+    "message": "Ni bilo mogoče preveriti, kje so; prenesli bomo samo tiste na internetu:"
   },
   "reportRemoteShow": {
     "message": "Prikaži $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Prenašanje… $DONE$ / $TOTAL$",
+    "message": "Prenašanje: končanih $DONE$ od $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Ustavi"
   },
+  "reportRemoteStopNote": {
+    "message": "Ustavitev ohrani že preneseno; preostalo lahko prikažete pozneje."
+  },
   "reportRemoteFailed": {
-    "message": "Slike iz omrežja, ki jih ni bilo mogoče prikazati: $COUNT$",
+    "message": "$COUNT$ od $TOTAL$ slik iz omrežja ni bilo mogoče prikazati",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Ponoven poskus jo lahko prikaže"
+    "message": "Gumb bo poskusil znova; takrat se lahko prikaže"
   },
   "reportRemoteAddresses": {
     "message": "Naslovi, s katerih se prenaša"

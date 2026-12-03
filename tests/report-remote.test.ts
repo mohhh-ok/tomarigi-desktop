@@ -17,7 +17,7 @@ describe("remoteLine", () => {
     expect(remoteLine([])).toEqual({ kind: "none" });
   });
 
-  test("before the button: the count, up to three hosts in report order, the rest counted, every address", () => {
+  test("before the button: the count, the hosts of this computer and the local network, every address", () => {
     const items = [
       item("https://a.example/1.png", "a.example"),
       item("http://localhost:5173/s.png", "localhost", { place: "local" }),
@@ -29,8 +29,6 @@ describe("remoteLine", () => {
     expect(remoteLine(items)).toEqual({
       kind: "before",
       count: 6,
-      hosts: ["a.example", "localhost", "192.168.1.2"],
-      more: 2,
       local: ["localhost"],
       network: ["192.168.1.2"],
       unknown: [],
@@ -40,7 +38,7 @@ describe("remoteLine", () => {
 
   test("stopped part way: the line comes back for the ones still waiting only", () => {
     const line = remoteLine([item("https://a.example/1.png", "a.example", { state: "shown" }), item("https://b.example/2.png", "b.example")]);
-    expect(line).toMatchObject({ kind: "before", count: 1, hosts: ["b.example"], more: 0, addresses: ["https://b.example/2.png"] });
+    expect(line).toMatchObject({ kind: "before", count: 1, addresses: ["https://b.example/2.png"] });
   });
 
   test("while fetching: the progress, and the addresses not shown yet", () => {
@@ -48,14 +46,15 @@ describe("remoteLine", () => {
     expect(remoteLine(items, { done: 1, total: 2 })).toEqual({ kind: "fetching", done: 1, total: 2, addresses: ["https://b.example/2.png"] });
   });
 
-  test("all ended, some not shown: how many, and Try again only when one of them can pass, and which", () => {
+  test("all ended, some not shown: how many of how many, and Try again only when one of them can pass, and which", () => {
     const signIn = item("https://a.example/1.png", "a.example", { state: "failed", failed: "sign-in" });
     const slow = item("https://b.example/2.png", "b.example", { state: "failed", failed: "timeout-image", retry: true });
     const shown = item("https://c.example/3.png", "c.example", { state: "shown" });
-    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, retry: 0, failures: [{ src: signIn.src, failed: "sign-in", retry: false }] });
+    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, total: 2, retry: 0, failures: [{ src: signIn.src, failed: "sign-in", retry: false }] });
     expect(remoteLine([signIn, slow, shown])).toEqual({
       kind: "failed",
       count: 2,
+      total: 3,
       retry: 1,
       failures: [
         { src: signIn.src, failed: "sign-in", retry: false },

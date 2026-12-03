@@ -22,18 +22,14 @@ export type RemoteLine =
   | {
       kind: "before";
       count: number;
-      hosts: string[];
-      more: number;
       local: string[];
       network: string[];
       unknown: string[];
       addresses: string[];
     }
   | { kind: "fetching"; done: number; total: number; addresses: string[] }
-  // Each address not shown with why, and how many of them can pass when tried again
-  | { kind: "failed"; count: number; retry: number; failures: { src: string; failed?: MediaFailure; retry: boolean }[] };
-
-const SHOWN_HOSTS = 3;
+  // Each address not shown with why, of how many on the network, and how many of them can pass when tried again
+  | { kind: "failed"; count: number; total: number; retry: number; failures: { src: string; failed?: MediaFailure; retry: boolean }[] };
 
 function hostsOf(items: RemoteItem[]): string[] {
   return [...new Set(items.map((i) => i.host).filter(Boolean))];
@@ -44,12 +40,9 @@ export function remoteLine(items: RemoteItem[], progress?: Progress): RemoteLine
   if (progress) return { kind: "fetching", done: progress.done, total: progress.total, addresses: items.filter((i) => i.state !== "shown").map((i) => i.src) };
   const waiting = items.filter((i) => i.state === "waiting");
   if (waiting.length) {
-    const hosts = hostsOf(waiting);
     return {
       kind: "before",
       count: waiting.length,
-      hosts: hosts.slice(0, SHOWN_HOSTS),
-      more: Math.max(0, hosts.length - SHOWN_HOSTS),
       local: hostsOf(waiting.filter((i) => i.place === "local")),
       network: hostsOf(waiting.filter((i) => i.place === "network")),
       unknown: hostsOf(waiting.filter((i) => i.place === "unknown")),
@@ -61,6 +54,7 @@ export function remoteLine(items: RemoteItem[], progress?: Progress): RemoteLine
     return {
       kind: "failed",
       count: failed.length,
+      total: items.length,
       retry: failed.filter((i) => i.retry).length,
       failures: failed.map((i) => ({ src: i.src, failed: i.failed, retry: i.retry })),
     };

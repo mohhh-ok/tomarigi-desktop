@@ -869,13 +869,13 @@
     "message": "No inclòs: no s'agafen fitxers d'aquest lloc"
   },
   "reportMediaWhyRedirect": {
-    "message": "No inclòs: es va redirigir a un altre lloc, així que no es va obtenir, per seguretat; demana a la IA que comprovi l'adreça correcta"
+    "message": "No inclòs: l'adreça porta a un altre lloc, així que no es va obtenir, per seguretat; demana a la IA que comprovi l'adreça correcta"
   },
   "reportMediaWhySignIn": {
     "message": "No inclòs: cal iniciar sessió; obre-la al navegador o demana a la IA que la posi a l'informe com a fitxer"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "No inclòs: quan vas prémer el botó, l'adreça apuntava a un lloc diferent del comprovat al principi, així que no es va obtenir, per seguretat; demana a la IA que ho comprovi"
+    "message": "No inclòs: el lloc al qual es connecta va canviar després de la comprovació, així que no es va obtenir, per seguretat; demana a la IA que comprovi aquesta adreça"
   },
   "reportMediaWhyUnreadable": {
     "message": "No inclòs: no s'ha pogut llegir"
@@ -917,13 +917,13 @@
     "message": "No s'agafen fitxers d'aquest lloc"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Es va redirigir a un altre lloc, així que no es va obtenir, per seguretat; demana a la IA que comprovi l'adreça correcta"
+    "message": "L'adreça porta a un altre lloc, així que no es va obtenir, per seguretat; demana a la IA que comprovi l'adreça correcta"
   },
   "reportRemoteWhySignIn": {
     "message": "Cal iniciar sessió; obre-la al navegador o demana a la IA que la posi a l'informe com a fitxer"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Quan vas prémer el botó, l'adreça apuntava a un lloc diferent del comprovat al principi, així que no es va obtenir, per seguretat; demana a la IA que ho comprovi"
+    "message": "El lloc al qual es connecta va canviar després de la comprovació, així que no es va obtenir, per seguretat; demana a la IA que comprovi aquesta adreça"
   },
   "reportRemoteWhyUnreadable": {
     "message": "No s'ha pogut llegir"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "No es carrega res fins que premis el botó. En prémer-lo, s'obtenen de les adreces de sota."
-  },
-  "reportRemoteHosts": {
-    "message": "Des de: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Des de: $HOSTS$ i $MORE$ més",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "No es carrega res fins que premis el botó. En prémer-lo, s'obtenen de les adreces de sota i cadascuna es mostra al seu lloc de l'informe."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Es connecta a un dispositiu de la xarxa de casa o de l'oficina:"
   },
   "reportRemoteUnknown": {
-    "message": "No s'ha pogut esbrinar on són (només s'obtindran els que són a internet):"
+    "message": "No s'ha pogut comprovar on són; només s'obtindran els que són a internet:"
   },
   "reportRemoteShow": {
     "message": "Mostra $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "S'estan obtenint… $DONE$ / $TOTAL$",
+    "message": "S'estan obtenint: $DONE$ de $TOTAL$ fets",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Atura"
   },
+  "reportRemoteStopNote": {
+    "message": "Aturar conserva el que ja s'ha obtingut; la resta es pot mostrar més tard."
+  },
   "reportRemoteFailed": {
-    "message": "Imatges de la xarxa que no s'han pogut mostrar: $COUNT$",
+    "message": "$COUNT$ de $TOTAL$ imatges de la xarxa no s'han pogut mostrar",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Tornar-ho a provar pot mostrar-la"
+    "message": "El botó ho tornarà a provar; llavors pot mostrar-se"
   },
   "reportRemoteAddresses": {
     "message": "Adreces d'on s'obtindrà"

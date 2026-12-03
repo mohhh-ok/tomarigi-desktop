@@ -869,13 +869,13 @@
     "message": "Eklenemedi: bu konumdaki dosyalar alınmaz"
   },
   "reportMediaWhyRedirect": {
-    "message": "Eklenemedi: başka bir siteye yönlendirildiği için güvenlik amacıyla alınmadı; yapay zekadan doğru adresi kontrol etmesini isteyin"
+    "message": "Eklenemedi: adres başka bir siteye götürdüğü için güvenlik amacıyla alınmadı; yapay zekadan doğru adresi kontrol etmesini isteyin"
   },
   "reportMediaWhySignIn": {
     "message": "Eklenemedi: oturum açmak gerekiyor; tarayıcınızda açın ya da yapay zekadan dosya olarak rapora eklemesini isteyin"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Eklenemedi: düğmeye bastığınızda adresi ilk kontrol edilen yerden farklı bir yere işaret ettiği için güvenlik amacıyla alınmadı; yapay zekadan kontrol etmesini isteyin"
+    "message": "Eklenemedi: bağlandığı yer kontrol edildikten sonra değiştiği için güvenlik amacıyla alınmadı; yapay zekadan bu adresi kontrol etmesini isteyin"
   },
   "reportMediaWhyUnreadable": {
     "message": "Eklenemedi: okunamadı"
@@ -917,13 +917,13 @@
     "message": "Bu konumdaki dosyalar alınmaz"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Başka bir siteye yönlendirildiği için güvenlik amacıyla alınmadı; yapay zekadan doğru adresi kontrol etmesini isteyin"
+    "message": "Adres başka bir siteye götürdüğü için güvenlik amacıyla alınmadı; yapay zekadan doğru adresi kontrol etmesini isteyin"
   },
   "reportRemoteWhySignIn": {
     "message": "Oturum açmak gerekiyor; tarayıcınızda açın ya da yapay zekadan dosya olarak rapora eklemesini isteyin"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Düğmeye bastığınızda adresi ilk kontrol edilen yerden farklı bir yere işaret ettiği için güvenlik amacıyla alınmadı; yapay zekadan kontrol etmesini isteyin"
+    "message": "Bağlandığı yer kontrol edildikten sonra değiştiği için güvenlik amacıyla alınmadı; yapay zekadan bu adresi kontrol etmesini isteyin"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Okunamadı"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Düğmeye basana kadar hiçbir şey yüklenmez. Bastığınızda aşağıdaki adreslerden alınır."
-  },
-  "reportRemoteHosts": {
-    "message": "Kaynak: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Kaynak: $HOSTS$ ve $MORE$ tane daha",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Düğmeye basana kadar hiçbir şey yüklenmez. Bastığınızda aşağıdaki adreslerden alınır ve her biri raporda kendi yerinde gösterilir."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Ev veya ofis ağınızdaki bir cihaza bağlanır:"
   },
   "reportRemoteUnknown": {
-    "message": "Bunların nerede olduğu bulunamadı (yalnızca internetteki olanlar alınır):"
+    "message": "Bunların nerede olduğu kontrol edilemedi; yalnızca internetteki olanlar alınır:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ tanesini göster",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Alınıyor… $DONE$ / $TOTAL$",
+    "message": "Alınıyor: $TOTAL$ taneden $DONE$ tanesi tamamlandı",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Durdur"
   },
+  "reportRemoteStopNote": {
+    "message": "Durdurmak, alınmış olanları korur; geri kalanlar sonra gösterilebilir."
+  },
   "reportRemoteFailed": {
-    "message": "Ağdaki görsellerden gösterilemeyen: $COUNT$",
+    "message": "Ağdaki $TOTAL$ görselden $COUNT$ tanesi gösterilemedi",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Tekrar denemek göstermeyi sağlayabilir"
+    "message": "Düğme yeniden dener; o zaman görünebilir"
   },
   "reportRemoteAddresses": {
     "message": "Alınacak adresler"

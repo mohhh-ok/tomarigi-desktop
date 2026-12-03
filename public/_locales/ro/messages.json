@@ -869,13 +869,13 @@
     "message": "Nu a fost inclus: fișierele din acest loc nu sunt preluate"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nu a fost inclus: a fost redirecționată către alt site, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice adresa corectă"
+    "message": "Nu a fost inclus: adresa duce către alt site, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice adresa corectă"
   },
   "reportMediaWhySignIn": {
     "message": "Nu a fost inclus: necesită autentificare; deschide-o în browser sau cere AI-ului să o pună în raport ca fișier"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nu a fost inclus: când ai apăsat butonul, adresa indica alt loc decât cel verificat inițial, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice"
+    "message": "Nu a fost inclus: locul la care se conectează s-a schimbat după verificare, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice această adresă"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nu a fost inclus: nu a putut fi citită"
@@ -917,13 +917,13 @@
     "message": "Fișierele din acest loc nu sunt preluate"
   },
   "reportRemoteWhyRedirect": {
-    "message": "A fost redirecționată către alt site, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice adresa corectă"
+    "message": "Adresa duce către alt site, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice adresa corectă"
   },
   "reportRemoteWhySignIn": {
     "message": "Necesită autentificare; deschide-o în browser sau cere AI-ului să o pună în raport ca fișier"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Când ai apăsat butonul, adresa indica alt loc decât cel verificat inițial, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice"
+    "message": "Locul la care se conectează s-a schimbat după verificare, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice această adresă"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Nu a putut fi citită"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nu se încarcă nimic până nu apeși butonul. La apăsare, sunt preluate de la adresele de mai jos."
-  },
-  "reportRemoteHosts": {
-    "message": "De la: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "De la: $HOSTS$ și încă $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nu se încarcă nimic până nu apeși butonul. La apăsare, sunt preluate de la adresele de mai jos și fiecare apare la locul ei în raport."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Se conectează la un dispozitiv din rețeaua ta de acasă sau de la birou:"
   },
   "reportRemoteUnknown": {
-    "message": "Nu s-a putut afla unde se află (vor fi preluate doar cele de pe internet):"
+    "message": "Nu s-a putut verifica unde se află; vor fi preluate doar cele de pe internet:"
   },
   "reportRemoteShow": {
     "message": "Afișează $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Se preiau… $DONE$ / $TOTAL$",
+    "message": "Se preiau: $DONE$ din $TOTAL$ gata",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Oprește"
   },
+  "reportRemoteStopNote": {
+    "message": "Oprirea păstrează ce a fost deja preluat; restul poate fi afișat mai târziu."
+  },
   "reportRemoteFailed": {
-    "message": "Imagini din rețea care nu au putut fi afișate: $COUNT$",
+    "message": "$COUNT$ din $TOTAL$ imagini din rețea nu au putut fi afișate",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Încercarea din nou ar putea s-o afișeze"
+    "message": "Butonul va încerca din nou; atunci ar putea fi afișată"
   },
   "reportRemoteAddresses": {
     "message": "Adrese de unde se preiau"

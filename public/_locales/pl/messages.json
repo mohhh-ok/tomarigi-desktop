@@ -869,13 +869,13 @@
     "message": "Nie dołączono: pliki z tego miejsca nie są pobierane"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nie dołączono: została przekierowana na inną stronę, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie właściwego adresu"
+    "message": "Nie dołączono: adres prowadzi na inną stronę, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie właściwego adresu"
   },
   "reportMediaWhySignIn": {
     "message": "Nie dołączono: wymaga zalogowania; otwórz ją w przeglądarce albo poproś AI o dodanie jej do raportu jako pliku"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nie dołączono: po naciśnięciu przycisku jej adres wskazywał inne miejsce niż sprawdzone na początku, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie"
+    "message": "Nie dołączono: miejsce, z którym się łączy, zmieniło się po sprawdzeniu, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie tego adresu"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nie dołączono: nie udało się odczytać"
@@ -917,13 +917,13 @@
     "message": "Pliki z tego miejsca nie są pobierane"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Została przekierowana na inną stronę, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie właściwego adresu"
+    "message": "Adres prowadzi na inną stronę, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie właściwego adresu"
   },
   "reportRemoteWhySignIn": {
     "message": "Wymaga zalogowania; otwórz ją w przeglądarce albo poproś AI o dodanie jej do raportu jako pliku"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Po naciśnięciu przycisku jej adres wskazywał inne miejsce niż sprawdzone na początku, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie"
+    "message": "Miejsce, z którym się łączy, zmieniło się po sprawdzeniu, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie tego adresu"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Nie udało się odczytać"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nic nie jest wczytywane, dopóki nie naciśniesz przycisku. Po naciśnięciu pliki są pobierane z poniższych adresów."
-  },
-  "reportRemoteHosts": {
-    "message": "Skąd: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Skąd: $HOSTS$ i $MORE$ więcej",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nic nie jest wczytywane, dopóki nie naciśniesz przycisku. Po naciśnięciu pliki są pobierane z poniższych adresów i każdy pojawia się na swoim miejscu w raporcie."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Łączy się z urządzeniem w sieci domowej lub firmowej:"
   },
   "reportRemoteUnknown": {
-    "message": "Nie udało się ustalić, gdzie one są (pobrane zostaną tylko te w internecie):"
+    "message": "Nie udało się sprawdzić, gdzie one są; pobrane zostaną tylko te w internecie:"
   },
   "reportRemoteShow": {
     "message": "Pokaż $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Pobieranie… $DONE$ / $TOTAL$",
+    "message": "Pobieranie: gotowe $DONE$ z $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Zatrzymaj"
   },
+  "reportRemoteStopNote": {
+    "message": "Zatrzymanie zachowuje to, co już pobrano; resztę można pokazać później."
+  },
   "reportRemoteFailed": {
-    "message": "Nie udało się pokazać obrazów z sieci: $COUNT$",
+    "message": "Nie udało się pokazać $COUNT$ z $TOTAL$ obrazów z sieci",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Ponowna próba może ją wyświetlić"
+    "message": "Przycisk spróbuje ponownie; wtedy może się wyświetlić"
   },
   "reportRemoteAddresses": {
     "message": "Adresy, z których pobrane będą pliki"

@@ -869,13 +869,13 @@
     "message": "取り込めませんでした: この場所のファイルは取り込みません"
   },
   "reportMediaWhyRedirect": {
-    "message": "取り込めませんでした: 別のサイトへ転送されていたため、念のため取りませんでした。正しいアドレスを AI に確かめてください"
+    "message": "取り込めませんでした: 開くと別のサイトへ移るアドレスだったため、安全のため取得しませんでした。AI に正しいアドレスを確かめるよう頼んでください"
   },
   "reportMediaWhySignIn": {
     "message": "取り込めませんでした: サインインが要る画像です。ブラウザで開くか、AI にファイルにして載せ直すよう頼んでください"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "取り込めませんでした: 押したときにアドレスの指す先が最初に調べた場所から変わっていたため、念のため取りませんでした。AI に確かめてください"
+    "message": "取り込めませんでした: 確認したときと接続先が変わっていたため、安全のため取得しませんでした。AI にこのアドレスを確かめるよう頼んでください"
   },
   "reportMediaWhyUnreadable": {
     "message": "取り込めませんでした: 写しを読めませんでした"
@@ -917,13 +917,13 @@
     "message": "この場所のファイルは取り込みません"
   },
   "reportRemoteWhyRedirect": {
-    "message": "別のサイトへ転送されていたため、念のため取りませんでした。正しいアドレスを AI に確かめてください"
+    "message": "開くと別のサイトへ移るアドレスだったため、安全のため取得しませんでした。AI に正しいアドレスを確かめるよう頼んでください"
   },
   "reportRemoteWhySignIn": {
     "message": "サインインが要る画像です。ブラウザで開くか、AI にファイルにして載せ直すよう頼んでください"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "押したときにアドレスの指す先が最初に調べた場所から変わっていたため、念のため取りませんでした。AI に確かめてください"
+    "message": "確認したときと接続先が変わっていたため、安全のため取得しませんでした。AI にこのアドレスを確かめるよう頼んでください"
   },
   "reportRemoteWhyUnreadable": {
     "message": "写しを読めませんでした"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "ボタンを押すまで読み込みません。押すと、下のアドレスから取得します。"
-  },
-  "reportRemoteHosts": {
-    "message": "取得先: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "取得先: $HOSTS$ ほか $MORE$ 件",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "ボタンを押すまで読み込みません。押すと、下のアドレスから取得して、本文のそれぞれの場所に表示します。"
   },
   "reportRemoteHostSep": {
     "message": "、"
@@ -974,7 +955,7 @@
     "message": "家庭や社内のネットワークの機器に接続します:"
   },
   "reportRemoteUnknown": {
-    "message": "場所を調べられなかった先（インターネット上の物だけ取得します）:"
+    "message": "場所を確認できませんでした。インターネット上の物だけ取得します:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ 件を表示する",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "取得中… $DONE$ / $TOTAL$",
+    "message": "取得中: $TOTAL$ 件中 $DONE$ 件済み",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "止める"
   },
+  "reportRemoteStopNote": {
+    "message": "止めても、取得済みの物は残ります。残りは後で表示できます。"
+  },
   "reportRemoteFailed": {
-    "message": "ネット上の画像 $COUNT$ 件を表示できませんでした",
+    "message": "ネット上の画像 $TOTAL$ 件のうち $COUNT$ 件を表示できませんでした",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "もう一度試すと表示できることがあります"
+    "message": "もう一度試す対象です。表示できることがあります"
   },
   "reportRemoteAddresses": {
     "message": "取りに行くアドレス"

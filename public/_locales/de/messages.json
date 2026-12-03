@@ -869,13 +869,13 @@
     "message": "Nicht übernommen: Dateien von diesem Ort werden nicht übernommen"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nicht übernommen: wurde an eine andere Website weitergeleitet und deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, die richtige Adresse zu prüfen"
+    "message": "Nicht übernommen: die Adresse führt zu einer anderen Website und wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, die richtige Adresse zu prüfen"
   },
   "reportMediaWhySignIn": {
     "message": "Nicht übernommen: erfordert eine Anmeldung; öffnen Sie sie im Browser oder bitten Sie die KI, sie als Datei in den Bericht zu legen"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nicht übernommen: beim Drücken der Schaltfläche zeigte die Adresse auf einen anderen Ort als den zuerst geprüften und wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, das zu prüfen"
+    "message": "Nicht übernommen: der Ort, mit dem sie sich verbindet, hat sich nach der Prüfung geändert und sie wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, diese Adresse zu prüfen"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nicht übernommen: konnte nicht gelesen werden"
@@ -917,13 +917,13 @@
     "message": "Dateien von diesem Ort werden nicht übernommen"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Wurde an eine andere Website weitergeleitet und deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, die richtige Adresse zu prüfen"
+    "message": "Die Adresse führt zu einer anderen Website und wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, die richtige Adresse zu prüfen"
   },
   "reportRemoteWhySignIn": {
     "message": "Erfordert eine Anmeldung; öffnen Sie sie im Browser oder bitten Sie die KI, sie als Datei in den Bericht zu legen"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Beim Drücken der Schaltfläche zeigte die Adresse auf einen anderen Ort als den zuerst geprüften und wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, das zu prüfen"
+    "message": "Der Ort, mit dem sie sich verbindet, hat sich nach der Prüfung geändert und sie wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, diese Adresse zu prüfen"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Konnte nicht gelesen werden"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Es wird nichts geladen, bis Sie auf die Schaltfläche drücken. Dann werden sie von den Adressen unten abgerufen."
-  },
-  "reportRemoteHosts": {
-    "message": "Von: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Von: $HOSTS$ und $MORE$ weitere",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Es wird nichts geladen, bis Sie auf die Schaltfläche drücken. Dann werden sie von den Adressen unten abgerufen und jeweils an ihrer Stelle im Bericht angezeigt."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Verbindet sich mit einem Gerät in Ihrem Heim- oder Firmennetzwerk:"
   },
   "reportRemoteUnknown": {
-    "message": "Es ließ sich nicht herausfinden, wo diese liegen (nur Adressen im Internet werden abgerufen):"
+    "message": "Es ließ sich nicht prüfen, wo diese liegen; nur Adressen im Internet werden abgerufen:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ anzeigen",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Wird abgerufen… $DONE$ / $TOTAL$",
+    "message": "Wird abgerufen: $DONE$ von $TOTAL$ fertig",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Stopp"
   },
+  "reportRemoteStopNote": {
+    "message": "Beim Stoppen bleibt das bereits Abgerufene erhalten; der Rest lässt sich später anzeigen."
+  },
   "reportRemoteFailed": {
-    "message": "Nicht anzeigbare Bilder aus dem Netzwerk: $COUNT$",
+    "message": "$COUNT$ von $TOTAL$ Bildern aus dem Netzwerk konnten nicht angezeigt werden",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Ein erneuter Versuch kann sie anzeigen"
+    "message": "Die Schaltfläche versucht es erneut; dann wird sie vielleicht angezeigt"
   },
   "reportRemoteAddresses": {
     "message": "Adressen, von denen abgerufen wird"

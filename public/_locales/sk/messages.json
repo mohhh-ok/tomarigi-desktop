@@ -869,13 +869,13 @@
     "message": "Nepripojené: súbory z tohto miesta sa nepreberajú"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nepripojené: bol presmerovaný na inú stránku, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby overila správnu adresu"
+    "message": "Nepripojené: adresa vedie na inú stránku, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby overila správnu adresu"
   },
   "reportMediaWhySignIn": {
     "message": "Nepripojené: vyžaduje prihlásenie; otvorte ho v prehliadači alebo požiadajte AI, aby ho vložila do hlásenia ako súbor"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nepripojené: keď ste stlačili tlačidlo, adresa ukazovala inam, než kam sa kontrolovalo na začiatku, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby to overila"
+    "message": "Nepripojené: miesto, ku ktorému sa pripája, sa po kontrole zmenilo, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby túto adresu overila"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nepripojené: nepodarilo sa načítať"
@@ -917,13 +917,13 @@
     "message": "Súbory z tohto miesta sa nepreberajú"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Bol presmerovaný na inú stránku, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby overila správnu adresu"
+    "message": "Adresa vedie na inú stránku, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby overila správnu adresu"
   },
   "reportRemoteWhySignIn": {
     "message": "Vyžaduje prihlásenie; otvorte ho v prehliadači alebo požiadajte AI, aby ho vložila do hlásenia ako súbor"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Keď ste stlačili tlačidlo, adresa ukazovala inam, než kam sa kontrolovalo na začiatku, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby to overila"
+    "message": "Miesto, ku ktorému sa pripája, sa po kontrole zmenilo, preto sa z bezpečnostných dôvodov nestiahol; požiadajte AI, aby túto adresu overila"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Nepodarilo sa načítať"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nič sa nenačíta, kým nestlačíte tlačidlo. Po stlačení sa stiahnu z adries nižšie."
-  },
-  "reportRemoteHosts": {
-    "message": "Odkiaľ: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Odkiaľ: $HOSTS$ a ďalších $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nič sa nenačíta, kým nestlačíte tlačidlo. Po stlačení sa stiahnu z adries nižšie a každý sa zobrazí na svojom mieste v hlásení."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Pripája sa k zariadeniu vo vašej domácej alebo firemnej sieti:"
   },
   "reportRemoteUnknown": {
-    "message": "Nepodarilo sa zistiť, kde sa nachádzajú (stiahnu sa len tie na internete):"
+    "message": "Nepodarilo sa overiť, kde sa nachádzajú; stiahnu sa len tie na internete:"
   },
   "reportRemoteShow": {
     "message": "Zobraziť $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Sťahovanie… $DONE$ / $TOTAL$",
+    "message": "Sťahovanie: hotovo $DONE$ z $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Zastaviť"
   },
+  "reportRemoteStopNote": {
+    "message": "Zastavením sa zachová to, čo už je stiahnuté; zvyšok sa dá zobraziť neskôr."
+  },
   "reportRemoteFailed": {
-    "message": "Obrázky zo siete, ktoré sa nepodarilo zobraziť: $COUNT$",
+    "message": "$COUNT$ z $TOTAL$ obrázkov zo siete sa nepodarilo zobraziť",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Opakovanie pokusu ju môže zobraziť"
+    "message": "Tlačidlo to skúsi znova; potom sa môže zobraziť"
   },
   "reportRemoteAddresses": {
     "message": "Adresy, z ktorých sa sťahuje"

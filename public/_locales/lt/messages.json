@@ -869,13 +869,13 @@
     "message": "Neįtraukta: failai iš šios vietos neimami"
   },
   "reportMediaWhyRedirect": {
-    "message": "Neįtraukta: buvo nukreiptas į kitą svetainę, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti teisingą adresą"
+    "message": "Neįtraukta: adresas veda į kitą svetainę, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti teisingą adresą"
   },
   "reportMediaWhySignIn": {
     "message": "Neįtraukta: reikia prisijungti; atidarykite naršyklėje arba paprašykite DI įdėti jį į ataskaitą kaip failą"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Neįtraukta: kai paspaudėte mygtuką, adresas nurodė kitą vietą nei pirmiausia patikrinta, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti"
+    "message": "Neįtraukta: vieta, prie kurios jungiamasi, po patikros pasikeitė, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti šį adresą"
   },
   "reportMediaWhyUnreadable": {
     "message": "Neįtraukta: nepavyko nuskaityti"
@@ -917,13 +917,13 @@
     "message": "Failai iš šios vietos neimami"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Buvo nukreiptas į kitą svetainę, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti teisingą adresą"
+    "message": "Adresas veda į kitą svetainę, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti teisingą adresą"
   },
   "reportRemoteWhySignIn": {
     "message": "Reikia prisijungti; atidarykite naršyklėje arba paprašykite DI įdėti jį į ataskaitą kaip failą"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Kai paspaudėte mygtuką, adresas nurodė kitą vietą nei pirmiausia patikrinta, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti"
+    "message": "Vieta, prie kurios jungiamasi, po patikros pasikeitė, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti šį adresą"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Nepavyko nuskaityti"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nieko nekraunama, kol nepaspaudžiate mygtuko. Paspaudus jie gaunami iš toliau nurodytų adresų."
-  },
-  "reportRemoteHosts": {
-    "message": "Iš: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Iš: $HOSTS$ ir dar $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nieko nekraunama, kol nepaspaudžiate mygtuko. Paspaudus jie gaunami iš toliau nurodytų adresų ir kiekvienas rodomas savo vietoje ataskaitoje."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Jungiasi prie įrenginio jūsų namų ar biuro tinkle:"
   },
   "reportRemoteUnknown": {
-    "message": "Nepavyko nustatyti, kur jie yra (bus gauti tik esantys internete):"
+    "message": "Nepavyko patikrinti, kur jie yra; bus gauti tik esantys internete:"
   },
   "reportRemoteShow": {
     "message": "Rodyti: $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Gaunama… $DONE$ / $TOTAL$",
+    "message": "Gaunama: baigta $DONE$ iš $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Sustabdyti"
   },
+  "reportRemoteStopNote": {
+    "message": "Sustabdžius išlieka jau gauta; likusią dalį galima parodyti vėliau."
+  },
   "reportRemoteFailed": {
-    "message": "Tinklo vaizdai, kurių nepavyko parodyti: $COUNT$",
+    "message": "Nepavyko parodyti $COUNT$ iš $TOTAL$ tinklo vaizdų",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Bandymas dar kartą gali ją parodyti"
+    "message": "Mygtukas bandys dar kartą; tada ją gali pavykti parodyti"
   },
   "reportRemoteAddresses": {
     "message": "Adresai, iš kurių bus gaunama"

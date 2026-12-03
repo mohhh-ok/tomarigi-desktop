@@ -869,13 +869,13 @@
     "message": "Nije uključeno: datoteke s ovog mjesta se ne preuzimaju"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nije uključeno: preusmjerena je na drugu web-stranicu pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ispravnu adresu"
+    "message": "Nije uključeno: adresa vodi na drugu web-stranicu pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ispravnu adresu"
   },
   "reportMediaWhySignIn": {
     "message": "Nije uključeno: zahtijeva prijavu; otvorite je u pregledniku ili zatražite od AI-ja da je stavi u izvješće kao datoteku"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nije uključeno: kad ste pritisnuli gumb, adresa je pokazivala na drugo mjesto od prvotno provjerenog pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri"
+    "message": "Nije uključeno: mjesto na koje se povezuje promijenilo se nakon provjere pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ovu adresu"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nije uključeno: nije se moglo pročitati"
@@ -917,13 +917,13 @@
     "message": "Datoteke s ovog mjesta se ne preuzimaju"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Preusmjerena je na drugu web-stranicu pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ispravnu adresu"
+    "message": "Adresa vodi na drugu web-stranicu pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ispravnu adresu"
   },
   "reportRemoteWhySignIn": {
     "message": "Zahtijeva prijavu; otvorite je u pregledniku ili zatražite od AI-ja da je stavi u izvješće kao datoteku"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Kad ste pritisnuli gumb, adresa je pokazivala na drugo mjesto od prvotno provjerenog pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri"
+    "message": "Mjesto na koje se povezuje promijenilo se nakon provjere pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ovu adresu"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Nije se moglo pročitati"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Ništa se ne učitava dok ne pritisnete gumb. Nakon pritiska preuzimaju se s adresa u nastavku."
-  },
-  "reportRemoteHosts": {
-    "message": "Odakle: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Odakle: $HOSTS$ i još $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Ništa se ne učitava dok ne pritisnete gumb. Nakon pritiska preuzimaju se s adresa u nastavku i svaka se prikazuje na svojem mjestu u izvješću."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Povezuje se s uređajem na vašoj kućnoj ili uredskoj mreži:"
   },
   "reportRemoteUnknown": {
-    "message": "Nije se moglo saznati gdje se nalaze (preuzet će se samo oni na internetu):"
+    "message": "Nije se moglo provjeriti gdje se nalaze; preuzet će se samo oni na internetu:"
   },
   "reportRemoteShow": {
     "message": "Prikaži $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Preuzimanje… $DONE$ / $TOTAL$",
+    "message": "Preuzimanje: gotovo $DONE$ od $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Zaustavi"
   },
+  "reportRemoteStopNote": {
+    "message": "Zaustavljanje zadržava ono što je već preuzeto; ostalo se može prikazati kasnije."
+  },
   "reportRemoteFailed": {
-    "message": "Slike s mreže koje nisu prikazane: $COUNT$",
+    "message": "$COUNT$ od $TOTAL$ slika s mreže nije prikazano",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Ponovni pokušaj mogao bi je prikazati"
+    "message": "Gumb će pokušati ponovno; tada bi se mogla prikazati"
   },
   "reportRemoteAddresses": {
     "message": "Adrese s kojih se preuzima"

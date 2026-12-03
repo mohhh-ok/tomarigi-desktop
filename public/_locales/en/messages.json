@@ -869,13 +869,13 @@
     "message": "Not included: files in this place aren't taken"
   },
   "reportMediaWhyRedirect": {
-    "message": "Not included: it was forwarded to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
+    "message": "Not included: the address sent it on to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
   },
   "reportMediaWhySignIn": {
     "message": "Not included: it needs a sign-in; open it in your browser, or ask the AI to put it in the report as a file"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Not included: when you pressed the button, its address pointed somewhere other than the place checked first, so it wasn't fetched, to be safe; ask the AI to check it"
+    "message": "Not included: where it connects changed after it was checked, so it wasn't fetched, to be safe; ask the AI to check this address"
   },
   "reportMediaWhyUnreadable": {
     "message": "Not included: its copy couldn't be read"
@@ -917,13 +917,13 @@
     "message": "Files in this place aren't taken"
   },
   "reportRemoteWhyRedirect": {
-    "message": "It was forwarded to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
+    "message": "The address sent it on to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
   },
   "reportRemoteWhySignIn": {
     "message": "It needs a sign-in; open it in your browser, or ask the AI to put it in the report as a file"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "When you pressed the button, its address pointed somewhere other than the place checked first, so it wasn't fetched, to be safe; ask the AI to check it"
+    "message": "Where it connects changed after it was checked, so it wasn't fetched, to be safe; ask the AI to check this address"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Its copy couldn't be read"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nothing is loaded until you press the button. Pressing it fetches them from the addresses below."
-  },
-  "reportRemoteHosts": {
-    "message": "From: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "From: $HOSTS$ and $MORE$ more",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nothing is loaded until you press the button. Pressing it fetches them from the addresses below and shows each in its place in the report."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Connects to a device on your home or office network:"
   },
   "reportRemoteUnknown": {
-    "message": "Couldn't find where these are (only ones on the internet will be fetched):"
+    "message": "Couldn't check where these are; only ones on the internet will be fetched:"
   },
   "reportRemoteShow": {
     "message": "Show $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Fetching… $DONE$ / $TOTAL$",
+    "message": "Fetching: $DONE$ of $TOTAL$ done",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Stop"
   },
+  "reportRemoteStopNote": {
+    "message": "Stopping keeps what is already fetched; the rest can be shown later."
+  },
   "reportRemoteFailed": {
-    "message": "$COUNT$ images on the network couldn't be shown",
+    "message": "$COUNT$ of $TOTAL$ images on the network couldn't be shown",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Trying again may show it"
+    "message": "Tried again by the button; it may show then"
   },
   "reportRemoteAddresses": {
     "message": "Addresses to fetch from"

@@ -869,13 +869,13 @@
     "message": "No incluido: no se toman archivos de este lugar"
   },
   "reportMediaWhyRedirect": {
-    "message": "No incluido: se redirigió a otro sitio, así que no se obtuvo, por seguridad; pide a la IA que compruebe la dirección correcta"
+    "message": "No incluido: la dirección lleva a otro sitio, así que no se obtuvo, por seguridad; pide a la IA que compruebe la dirección correcta"
   },
   "reportMediaWhySignIn": {
     "message": "No incluido: requiere iniciar sesión; ábrela en el navegador o pide a la IA que la ponga en el informe como archivo"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "No incluido: al pulsar el botón, su dirección apuntaba a un lugar distinto del comprobado al principio, así que no se obtuvo, por seguridad; pide a la IA que lo compruebe"
+    "message": "No incluido: el lugar al que se conecta cambió después de comprobarlo, así que no se obtuvo, por seguridad; pide a la IA que compruebe esta dirección"
   },
   "reportMediaWhyUnreadable": {
     "message": "No incluido: no se pudo leer"
@@ -917,13 +917,13 @@
     "message": "No se toman archivos de este lugar"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Se redirigió a otro sitio, así que no se obtuvo, por seguridad; pide a la IA que compruebe la dirección correcta"
+    "message": "La dirección lleva a otro sitio, así que no se obtuvo, por seguridad; pide a la IA que compruebe la dirección correcta"
   },
   "reportRemoteWhySignIn": {
     "message": "Requiere iniciar sesión; ábrela en el navegador o pide a la IA que la ponga en el informe como archivo"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Al pulsar el botón, su dirección apuntaba a un lugar distinto del comprobado al principio, así que no se obtuvo, por seguridad; pide a la IA que lo compruebe"
+    "message": "El lugar al que se conecta cambió después de comprobarlo, así que no se obtuvo, por seguridad; pide a la IA que compruebe esta dirección"
   },
   "reportRemoteWhyUnreadable": {
     "message": "No se pudo leer"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "No se carga nada hasta que pulses el botón. Al pulsarlo, se obtienen de las direcciones de abajo."
-  },
-  "reportRemoteHosts": {
-    "message": "Desde: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Desde: $HOSTS$ y $MORE$ más",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "No se carga nada hasta que pulses el botón. Al pulsarlo, se obtienen de las direcciones de abajo y cada una se muestra en su lugar del informe."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Se conecta a un dispositivo de tu red doméstica o de oficina:"
   },
   "reportRemoteUnknown": {
-    "message": "No se pudo averiguar dónde están (solo se obtendrán las de internet):"
+    "message": "No se pudo comprobar dónde están; solo se obtendrán las de internet:"
   },
   "reportRemoteShow": {
     "message": "Mostrar $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Obteniendo… $DONE$ / $TOTAL$",
+    "message": "Obteniendo: $DONE$ de $TOTAL$ listos",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Detener"
   },
+  "reportRemoteStopNote": {
+    "message": "Al detener, se conserva lo ya obtenido; el resto se puede mostrar más tarde."
+  },
   "reportRemoteFailed": {
-    "message": "No se pudieron mostrar imágenes de la red: $COUNT$",
+    "message": "$COUNT$ de $TOTAL$ imágenes de la red no se pudieron mostrar",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Reintentar puede que la muestre"
+    "message": "El botón volverá a intentarlo; puede que entonces se muestre"
   },
   "reportRemoteAddresses": {
     "message": "Direcciones de las que se obtendrá"

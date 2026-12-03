@@ -869,13 +869,13 @@
     "message": "未能載入：不會載入此位置的檔案"
   },
   "reportMediaWhyRedirect": {
-    "message": "未能載入：已被轉送到其他網站，為安全起見沒有取得；請 AI 確認正確的位址"
+    "message": "未能載入：這個位址開啟後會跳轉到其他網站，為安全起見沒有取得；請 AI 確認正確的位址"
   },
   "reportMediaWhySignIn": {
     "message": "未能載入：需要登入；請在瀏覽器中開啟，或請 AI 把它做成檔案放進報告"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "未能載入：按下按鈕時，它指向的位置與最初檢查的位置不同，為安全起見沒有取得；請 AI 確認"
+    "message": "未能載入：確認之後連線的位置發生了變化，為安全起見沒有取得；請 AI 確認這個位址"
   },
   "reportMediaWhyUnreadable": {
     "message": "未能載入：無法讀取"
@@ -917,13 +917,13 @@
     "message": "不會載入此位置的檔案"
   },
   "reportRemoteWhyRedirect": {
-    "message": "已被轉送到其他網站，為安全起見沒有取得；請 AI 確認正確的位址"
+    "message": "這個位址開啟後會跳轉到其他網站，為安全起見沒有取得；請 AI 確認正確的位址"
   },
   "reportRemoteWhySignIn": {
     "message": "需要登入；請在瀏覽器中開啟，或請 AI 把它做成檔案放進報告"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "按下按鈕時，它指向的位置與最初檢查的位置不同，為安全起見沒有取得；請 AI 確認"
+    "message": "確認之後連線的位置發生了變化，為安全起見沒有取得；請 AI 確認這個位址"
   },
   "reportRemoteWhyUnreadable": {
     "message": "無法讀取"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "按下按鈕前不會載入任何內容。按下後，會從下面的位址取得。"
-  },
-  "reportRemoteHosts": {
-    "message": "來源：$HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "來源：$HOSTS$ 等另外 $MORE$ 個",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "按下按鈕前不會載入任何內容。按下後，會從下面的位址取得，並顯示在報告中各自的位置。"
   },
   "reportRemoteHostSep": {
     "message": "、"
@@ -974,7 +955,7 @@
     "message": "連線到家中或公司網路中的裝置："
   },
   "reportRemoteUnknown": {
-    "message": "無法確定這些位址在哪裡（只會取得網際網路上的）："
+    "message": "無法確認這些位址在哪裡；只會取得網際網路上的："
   },
   "reportRemoteShow": {
     "message": "顯示 $COUNT$ 張",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "正在取得… $DONE$ / $TOTAL$",
+    "message": "正在取得：已完成 $DONE$ / $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "停止"
   },
+  "reportRemoteStopNote": {
+    "message": "停止後，已取得的會保留；其餘的之後還可以再顯示。"
+  },
   "reportRemoteFailed": {
-    "message": "有 $COUNT$ 張網路圖片無法顯示",
+    "message": "網路圖片共 $TOTAL$ 張，其中 $COUNT$ 張無法顯示",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "重試後可能就能顯示"
+    "message": "重試按鈕會再試一次，之後可能就能顯示"
   },
   "reportRemoteAddresses": {
     "message": "將從這些位址取得"

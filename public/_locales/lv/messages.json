@@ -869,13 +869,13 @@
     "message": "Netika iekļauts: faili no šīs vietas netiek ņemti"
   },
   "reportMediaWhyRedirect": {
-    "message": "Netika iekļauts: tas tika pārsūtīts uz citu vietni, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt pareizo adresi"
+    "message": "Netika iekļauts: adrese ved uz citu vietni, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt pareizo adresi"
   },
   "reportMediaWhySignIn": {
     "message": "Netika iekļauts: nepieciešama pierakstīšanās; atveriet to pārlūkā vai palūdziet MI to ievietot atskaitē kā failu"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Netika iekļauts: kad nospiedāt pogu, adrese norādīja uz citu vietu nekā sākumā pārbaudīto, tāpēc drošības dēļ netika iegūts; palūdziet MI to pārbaudīt"
+    "message": "Netika iekļauts: vieta, ar kuru tas savienojas, pēc pārbaudes mainījās, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt šo adresi"
   },
   "reportMediaWhyUnreadable": {
     "message": "Netika iekļauts: neizdevās nolasīt"
@@ -917,13 +917,13 @@
     "message": "Faili no šīs vietas netiek ņemti"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Tas tika pārsūtīts uz citu vietni, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt pareizo adresi"
+    "message": "Adrese ved uz citu vietni, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt pareizo adresi"
   },
   "reportRemoteWhySignIn": {
     "message": "Nepieciešama pierakstīšanās; atveriet to pārlūkā vai palūdziet MI to ievietot atskaitē kā failu"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Kad nospiedāt pogu, adrese norādīja uz citu vietu nekā sākumā pārbaudīto, tāpēc drošības dēļ netika iegūts; palūdziet MI to pārbaudīt"
+    "message": "Vieta, ar kuru tas savienojas, pēc pārbaudes mainījās, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt šo adresi"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Neizdevās nolasīt"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nekas netiek ielādēts, kamēr nenospiežat pogu. Pēc nospiešanas tie tiek iegūti no tālāk norādītajām adresēm."
-  },
-  "reportRemoteHosts": {
-    "message": "No: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "No: $HOSTS$ un vēl $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nekas netiek ielādēts, kamēr nenospiežat pogu. Pēc nospiešanas tie tiek iegūti no tālāk norādītajām adresēm un katrs tiek parādīts savā vietā atskaitē."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Savienojas ar ierīci jūsu mājas vai biroja tīklā:"
   },
   "reportRemoteUnknown": {
-    "message": "Neizdevās noskaidrot, kur tie atrodas (tiks iegūti tikai tie, kas ir internetā):"
+    "message": "Neizdevās pārbaudīt, kur tie atrodas; tiks iegūti tikai tie, kas ir internetā:"
   },
   "reportRemoteShow": {
     "message": "Rādīt $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Iegūst… $DONE$ / $TOTAL$",
+    "message": "Iegūst: pabeigti $DONE$ no $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Apturēt"
   },
+  "reportRemoteStopNote": {
+    "message": "Apturēšana saglabā jau iegūto; atlikušo var parādīt vēlāk."
+  },
   "reportRemoteFailed": {
-    "message": "Tīkla attēli, kurus neizdevās parādīt: $COUNT$",
+    "message": "$COUNT$ no $TOTAL$ tīkla attēliem neizdevās parādīt",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Mēģinājums vēlreiz var to parādīt"
+    "message": "Poga mēģinās vēlreiz; tad tā var tikt parādīta"
   },
   "reportRemoteAddresses": {
     "message": "Adreses, no kurām iegūs"

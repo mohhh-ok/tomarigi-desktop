@@ -869,13 +869,13 @@
     "message": "Tidak disertakan: fail di lokasi ini tidak diambil"
   },
   "reportMediaWhyRedirect": {
-    "message": "Tidak disertakan: dialihkan ke laman lain, jadi tidak diambil demi keselamatan; minta AI menyemak alamat yang betul"
+    "message": "Tidak disertakan: alamatnya menuju ke laman lain, jadi tidak diambil demi keselamatan; minta AI menyemak alamat yang betul"
   },
   "reportMediaWhySignIn": {
     "message": "Tidak disertakan: memerlukan log masuk; buka dalam pelayar, atau minta AI memasukkannya ke dalam laporan sebagai fail"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Tidak disertakan: apabila butang ditekan, alamatnya menuju ke tempat yang berbeza daripada yang disemak pada mulanya, jadi tidak diambil demi keselamatan; minta AI menyemaknya"
+    "message": "Tidak disertakan: tempat sambungannya berubah selepas disemak, jadi tidak diambil demi keselamatan; minta AI menyemak alamat ini"
   },
   "reportMediaWhyUnreadable": {
     "message": "Tidak disertakan: tidak dapat dibaca"
@@ -917,13 +917,13 @@
     "message": "Fail di lokasi ini tidak diambil"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Dialihkan ke laman lain, jadi tidak diambil demi keselamatan; minta AI menyemak alamat yang betul"
+    "message": "Alamatnya menuju ke laman lain, jadi tidak diambil demi keselamatan; minta AI menyemak alamat yang betul"
   },
   "reportRemoteWhySignIn": {
     "message": "Memerlukan log masuk; buka dalam pelayar, atau minta AI memasukkannya ke dalam laporan sebagai fail"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Apabila butang ditekan, alamatnya menuju ke tempat yang berbeza daripada yang disemak pada mulanya, jadi tidak diambil demi keselamatan; minta AI menyemaknya"
+    "message": "Tempat sambungannya berubah selepas disemak, jadi tidak diambil demi keselamatan; minta AI menyemak alamat ini"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Tidak dapat dibaca"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Tiada apa-apa dimuatkan sehingga anda menekan butang. Apabila ditekan, ia diambil dari alamat di bawah."
-  },
-  "reportRemoteHosts": {
-    "message": "Dari: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Dari: $HOSTS$ dan $MORE$ lagi",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Tiada apa-apa dimuatkan sehingga anda menekan butang. Apabila ditekan, semuanya diambil dari alamat di bawah dan setiap satu dipaparkan di tempatnya dalam laporan."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Menyambung ke peranti pada rangkaian rumah atau pejabat anda:"
   },
   "reportRemoteUnknown": {
-    "message": "Tidak dapat mengetahui lokasinya (hanya yang ada di internet akan diambil):"
+    "message": "Tidak dapat menyemak lokasinya; hanya yang ada di internet akan diambil:"
   },
   "reportRemoteShow": {
     "message": "Papar $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Mengambil… $DONE$ / $TOTAL$",
+    "message": "Mengambil: $DONE$ daripada $TOTAL$ selesai",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Berhenti"
   },
+  "reportRemoteStopNote": {
+    "message": "Menghentikan mengekalkan apa yang sudah diambil; selebihnya boleh dipaparkan kemudian."
+  },
   "reportRemoteFailed": {
-    "message": "Imej dari rangkaian yang tidak dapat dipaparkan: $COUNT$",
+    "message": "$COUNT$ daripada $TOTAL$ imej dari rangkaian tidak dapat dipaparkan",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Mencuba lagi mungkin boleh memaparkannya"
+    "message": "Butang akan mencubanya lagi; mungkin ia boleh dipaparkan nanti"
   },
   "reportRemoteAddresses": {
     "message": "Alamat untuk diambil"

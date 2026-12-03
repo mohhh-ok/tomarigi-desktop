@@ -869,13 +869,13 @@
     "message": "Không đưa vào được: không lấy tệp ở vị trí này"
   },
   "reportMediaWhyRedirect": {
-    "message": "Không đưa vào được: đã bị chuyển hướng sang trang khác nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ đúng"
+    "message": "Không đưa vào được: địa chỉ này dẫn sang trang khác nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ đúng"
   },
   "reportMediaWhySignIn": {
     "message": "Không đưa vào được: cần đăng nhập; hãy mở trong trình duyệt, hoặc nhờ AI đưa vào báo cáo dưới dạng tệp"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Không đưa vào được: khi bạn nhấn nút, địa chỉ của nó trỏ đến nơi khác với nơi đã kiểm tra ban đầu nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra"
+    "message": "Không đưa vào được: nơi nó kết nối đã thay đổi sau khi được kiểm tra nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ này"
   },
   "reportMediaWhyUnreadable": {
     "message": "Không đưa vào được: không đọc được"
@@ -917,13 +917,13 @@
     "message": "Không lấy tệp ở vị trí này"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Đã bị chuyển hướng sang trang khác nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ đúng"
+    "message": "Địa chỉ này dẫn sang trang khác nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ đúng"
   },
   "reportRemoteWhySignIn": {
     "message": "Cần đăng nhập; hãy mở trong trình duyệt, hoặc nhờ AI đưa vào báo cáo dưới dạng tệp"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Khi bạn nhấn nút, địa chỉ của nó trỏ đến nơi khác với nơi đã kiểm tra ban đầu nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra"
+    "message": "Nơi nó kết nối đã thay đổi sau khi được kiểm tra nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ này"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Không đọc được"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Không có gì được tải cho đến khi bạn nhấn nút. Khi nhấn, các tệp sẽ được lấy từ các địa chỉ bên dưới."
-  },
-  "reportRemoteHosts": {
-    "message": "Từ: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Từ: $HOSTS$ và $MORE$ nơi khác",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Không có gì được tải cho đến khi bạn nhấn nút. Khi nhấn, các tệp sẽ được lấy từ các địa chỉ bên dưới và mỗi tệp được hiển thị đúng vị trí của nó trong báo cáo."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Kết nối tới một thiết bị trong mạng gia đình hoặc văn phòng của bạn:"
   },
   "reportRemoteUnknown": {
-    "message": "Không tìm ra những địa chỉ này nằm ở đâu (chỉ những địa chỉ trên internet mới được lấy về):"
+    "message": "Không kiểm tra được những địa chỉ này nằm ở đâu; chỉ những địa chỉ trên internet mới được lấy về:"
   },
   "reportRemoteShow": {
     "message": "Hiển thị $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Đang lấy… $DONE$ / $TOTAL$",
+    "message": "Đang lấy: đã xong $DONE$/$TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Dừng"
   },
+  "reportRemoteStopNote": {
+    "message": "Dừng lại vẫn giữ những gì đã lấy về; phần còn lại có thể hiển thị sau."
+  },
   "reportRemoteFailed": {
-    "message": "Hình ảnh trên mạng không hiển thị được: $COUNT$",
+    "message": "$COUNT$ trong số $TOTAL$ hình ảnh trên mạng không hiển thị được",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Thử lại có thể sẽ hiển thị được"
+    "message": "Nút sẽ thử lại; khi đó có thể sẽ hiển thị được"
   },
   "reportRemoteAddresses": {
     "message": "Địa chỉ sẽ lấy về"

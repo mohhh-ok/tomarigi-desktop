@@ -869,13 +869,13 @@
     "message": "Kom inte med: filer på den här platsen hämtas inte"
   },
   "reportMediaWhyRedirect": {
-    "message": "Kom inte med: den vidarebefordrades till en annan webbplats och hämtades därför inte, för säkerhets skull; be AI:n kontrollera rätt adress"
+    "message": "Kom inte med: adressen leder till en annan webbplats och därför hämtades den inte, för säkerhets skull; be AI:n kontrollera rätt adress"
   },
   "reportMediaWhySignIn": {
     "message": "Kom inte med: den kräver inloggning; öppna den i webbläsaren eller be AI:n lägga in den i rapporten som fil"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Kom inte med: när du tryckte på knappen pekade adressen på en annan plats än den som kontrollerades först, så den hämtades inte, för säkerhets skull; be AI:n kontrollera den"
+    "message": "Kom inte med: platsen den ansluter till ändrades efter kontrollen, så den hämtades inte, för säkerhets skull; be AI:n kontrollera den här adressen"
   },
   "reportMediaWhyUnreadable": {
     "message": "Kom inte med: kunde inte läsas"
@@ -917,13 +917,13 @@
     "message": "Filer på den här platsen hämtas inte"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Den vidarebefordrades till en annan webbplats och hämtades därför inte, för säkerhets skull; be AI:n kontrollera rätt adress"
+    "message": "Adressen leder till en annan webbplats och därför hämtades den inte, för säkerhets skull; be AI:n kontrollera rätt adress"
   },
   "reportRemoteWhySignIn": {
     "message": "Den kräver inloggning; öppna den i webbläsaren eller be AI:n lägga in den i rapporten som fil"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "När du tryckte på knappen pekade adressen på en annan plats än den som kontrollerades först, så den hämtades inte, för säkerhets skull; be AI:n kontrollera den"
+    "message": "Platsen den ansluter till ändrades efter kontrollen, så den hämtades inte, för säkerhets skull; be AI:n kontrollera den här adressen"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Kunde inte läsas"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Inget laddas förrän du trycker på knappen. När du trycker hämtas de från adresserna nedan."
-  },
-  "reportRemoteHosts": {
-    "message": "Från: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Från: $HOSTS$ och $MORE$ till",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Inget laddas förrän du trycker på knappen. När du trycker hämtas de från adresserna nedan och var och en visas på sin plats i rapporten."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Ansluter till en enhet i ditt hem- eller kontorsnätverk:"
   },
   "reportRemoteUnknown": {
-    "message": "Det gick inte att ta reda på var dessa finns (bara de på internet hämtas):"
+    "message": "Det gick inte att kontrollera var dessa finns; bara de på internet hämtas:"
   },
   "reportRemoteShow": {
     "message": "Visa $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Hämtar… $DONE$ / $TOTAL$",
+    "message": "Hämtar: $DONE$ av $TOTAL$ klara",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Stoppa"
   },
+  "reportRemoteStopNote": {
+    "message": "Om du stoppar behålls det som redan hämtats; resten kan visas senare."
+  },
   "reportRemoteFailed": {
-    "message": "Bilder från nätverket som inte kunde visas: $COUNT$",
+    "message": "$COUNT$ av $TOTAL$ bilder från nätverket kunde inte visas",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Att försöka igen kan visa den"
+    "message": "Knappen försöker igen; då kan den visas"
   },
   "reportRemoteAddresses": {
     "message": "Adresser som hämtas från"

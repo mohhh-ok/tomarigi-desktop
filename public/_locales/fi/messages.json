@@ -869,13 +869,13 @@
     "message": "Ei otettu mukaan: tämän sijainnin tiedostoja ei haeta"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ei otettu mukaan: se ohjattiin toiselle sivustolle, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan oikea osoite"
+    "message": "Ei otettu mukaan: osoite johtaa toiselle sivustolle, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan oikea osoite"
   },
   "reportMediaWhySignIn": {
     "message": "Ei otettu mukaan: se vaatii kirjautumisen; avaa se selaimessa tai pyydä tekoälyä lisäämään se raporttiin tiedostona"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Ei otettu mukaan: kun painoit painiketta, sen osoite osoitti muualle kuin ensin tarkistettuun paikkaan, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan se"
+    "message": "Ei otettu mukaan: paikka, johon se yhdistää, muuttui tarkistuksen jälkeen, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan tämä osoite"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ei otettu mukaan: ei voitu lukea"
@@ -917,13 +917,13 @@
     "message": "Tämän sijainnin tiedostoja ei haeta"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Se ohjattiin toiselle sivustolle, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan oikea osoite"
+    "message": "Osoite johtaa toiselle sivustolle, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan oikea osoite"
   },
   "reportRemoteWhySignIn": {
     "message": "Se vaatii kirjautumisen; avaa se selaimessa tai pyydä tekoälyä lisäämään se raporttiin tiedostona"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Kun painoit painiketta, sen osoite osoitti muualle kuin ensin tarkistettuun paikkaan, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan se"
+    "message": "Paikka, johon se yhdistää, muuttui tarkistuksen jälkeen, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan tämä osoite"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Ei voitu lukea"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Mitään ei ladata, ennen kuin painat painiketta. Painettaessa ne haetaan alla olevista osoitteista."
-  },
-  "reportRemoteHosts": {
-    "message": "Mistä: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Mistä: $HOSTS$ ja $MORE$ muuta",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Mitään ei ladata, ennen kuin painat painiketta. Painettaessa ne haetaan alla olevista osoitteista ja kukin näytetään omalla paikallaan raportissa."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Yhdistää kodin tai toimiston verkon laitteeseen:"
   },
   "reportRemoteUnknown": {
-    "message": "Näiden sijaintia ei saatu selville (vain internetissä olevat haetaan):"
+    "message": "Näiden sijaintia ei voitu tarkistaa; vain internetissä olevat haetaan:"
   },
   "reportRemoteShow": {
     "message": "Näytä $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Haetaan… $DONE$ / $TOTAL$",
+    "message": "Haetaan: $DONE$ / $TOTAL$ valmiina",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Pysäytä"
   },
+  "reportRemoteStopNote": {
+    "message": "Pysäytys säilyttää jo haetut; loput voi näyttää myöhemmin."
+  },
   "reportRemoteFailed": {
-    "message": "Verkon kuvia, joita ei voitu näyttää: $COUNT$",
+    "message": "$COUNT$ verkon $TOTAL$ kuvasta ei voitu näyttää",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Uudelleen yrittäminen voi saada sen näkyviin"
+    "message": "Painike yrittää uudelleen; silloin se voi tulla näkyviin"
   },
   "reportRemoteAddresses": {
     "message": "Osoitteet, joista haetaan"

@@ -70,16 +70,25 @@ export function useReportRemote(id: string, mock: RemoteMock | undefined, onEntr
 
 const joinHosts = (hosts: string[]) => hosts.join(t("reportRemoteHostSep"));
 
-function Button({ onClick, children }: { onClick: () => void; children: string }) {
+// The retry button and each address it tries again carry the same mark, so which ones it tries is seen
+const RETRY_MARK = "↻";
+
+function Button({ onClick, children, mark }: { onClick: () => void; children: string; mark?: string }) {
   return (
     <button type="button" className="report-secondary report-small" onClick={onClick}>
+      {mark && (
+        <span className="report-remote-mark" aria-hidden="true">
+          {mark}
+        </span>
+      )}
       {children}
     </button>
   );
 }
 
-/** Before the button the line says that nothing loads until it is pressed and where pressing goes (every whole address,
- * and which hosts are this computer, the local network or of an unknown place); after, each address not shown with why */
+/** Before the button the line says that nothing loads until it is pressed, what pressing does and where it goes (every
+ * whole address, and which hosts are this computer, the local network or of an unknown place); while fetching, what
+ * stopping keeps; after, each address not shown with why. Only the heading shares its row with the button */
 export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine; onShow: () => void; onStop: () => void; onRetry: () => void }) {
   if (line.kind === "none") return null;
   const places: [string[], "reportRemoteLocal" | "reportRemoteNetwork" | "reportRemoteUnknown"][] =
@@ -93,33 +102,32 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
   return (
     <section className="report-remote" aria-label={t("reportRemoteLabel")}>
       <div className="report-remote-line">
-        <div className="report-remote-text" role="status">
-          <p className="report-remote-title">
-            {line.kind === "before" && t("reportRemoteCount", String(line.count))}
-            {line.kind === "fetching" && t("reportRemoteFetching", [String(line.done), String(line.total)])}
-            {line.kind === "failed" && t("reportRemoteFailed", String(line.count))}
-          </p>
-          {line.kind === "before" && (
-            <>
-              <p>{t("reportRemoteExplain")}</p>
-              <p className="report-remote-place">
-                {line.more ? t("reportRemoteHostsMore", [joinHosts(line.hosts), String(line.more)]) : t("reportRemoteHosts", joinHosts(line.hosts))}
-              </p>
-              {places.map(([hosts, key]) =>
-                hosts.length ? (
-                  <p key={key} className="report-remote-place">
-                    {t(key)}
-                    <span className="report-remote-host">{joinHosts(hosts)}</span>
-                  </p>
-                ) : null,
-              )}
-            </>
-          )}
-        </div>
+        <p className="report-remote-title" role="status">
+          {line.kind === "before" && t("reportRemoteCount", String(line.count))}
+          {line.kind === "fetching" && t("reportRemoteFetching", [String(line.done), String(line.total)])}
+          {line.kind === "failed" && t("reportRemoteFailed", [String(line.count), String(line.total)])}
+        </p>
         {line.kind === "before" && <Button onClick={onShow}>{t("reportRemoteShow", String(line.count))}</Button>}
         {line.kind === "fetching" && <Button onClick={onStop}>{t("reportRemoteStop")}</Button>}
-        {line.kind === "failed" && line.retry > 0 && <Button onClick={onRetry}>{t("reportRemoteRetry", String(line.retry))}</Button>}
+        {line.kind === "failed" && line.retry > 0 && (
+          <Button onClick={onRetry} mark={RETRY_MARK}>
+            {t("reportRemoteRetry", String(line.retry))}
+          </Button>
+        )}
       </div>
+      {line.kind === "before" && (
+        <div className="report-remote-text">
+          <p>{t("reportRemoteExplain")}</p>
+          {places.map(([hosts, key]) =>
+            hosts.length ? (
+              <p key={key} className="report-remote-place">
+                {t(key)} <span className="report-remote-host">{joinHosts(hosts)}</span>
+              </p>
+            ) : null,
+          )}
+        </div>
+      )}
+      {line.kind === "fetching" && <p className="report-remote-text">{t("reportRemoteStopNote")}</p>}
       {line.kind !== "failed" && line.addresses.length > 0 && (
         <ul className="report-remote-addresses" aria-label={t("reportRemoteAddresses")}>
           {line.addresses.map((a) => (
@@ -133,7 +141,14 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
             <li key={f.src}>
               {f.src}
               {f.failed && <span className="report-remote-why">{bareWhyText(f.failed)}</span>}
-              {f.retry && <span className="report-remote-retryable">{t("reportRemoteRetryable")}</span>}
+              {f.retry && (
+                <span className="report-remote-retryable">
+                  <span className="report-remote-mark" aria-hidden="true">
+                    {RETRY_MARK}
+                  </span>
+                  {t("reportRemoteRetryable")}
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -141,4 +156,3 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
     </section>
   );
 }
-

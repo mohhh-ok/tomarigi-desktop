@@ -869,13 +869,13 @@
     "message": "Não incluído: arquivos deste local não são trazidos"
   },
   "reportMediaWhyRedirect": {
-    "message": "Não incluído: foi redirecionada para outro site, então não foi buscada, por segurança; peça à IA que confira o endereço correto"
+    "message": "Não incluído: o endereço leva a outro site, então não foi buscada, por segurança; peça à IA que confira o endereço correto"
   },
   "reportMediaWhySignIn": {
     "message": "Não incluído: exige login; abra no navegador ou peça à IA que a coloque no relatório como arquivo"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Não incluído: ao apertar o botão, o endereço apontava para um lugar diferente do verificado no início, então não foi buscada, por segurança; peça à IA que confira"
+    "message": "Não incluído: o lugar a que ela se conecta mudou depois da verificação, então não foi buscada, por segurança; peça à IA que confira este endereço"
   },
   "reportMediaWhyUnreadable": {
     "message": "Não incluído: não foi possível ler"
@@ -917,13 +917,13 @@
     "message": "Arquivos deste local não são trazidos"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Foi redirecionada para outro site, então não foi buscada, por segurança; peça à IA que confira o endereço correto"
+    "message": "O endereço leva a outro site, então não foi buscada, por segurança; peça à IA que confira o endereço correto"
   },
   "reportRemoteWhySignIn": {
     "message": "Exige login; abra no navegador ou peça à IA que a coloque no relatório como arquivo"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Ao apertar o botão, o endereço apontava para um lugar diferente do verificado no início, então não foi buscada, por segurança; peça à IA que confira"
+    "message": "O lugar a que ela se conecta mudou depois da verificação, então não foi buscada, por segurança; peça à IA que confira este endereço"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Não foi possível ler"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nada é carregado até você apertar o botão. Ao apertar, tudo é buscado nos endereços abaixo."
-  },
-  "reportRemoteHosts": {
-    "message": "De: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "De: $HOSTS$ e mais $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nada é carregado até você apertar o botão. Ao apertar, tudo é buscado nos endereços abaixo e cada item aparece no seu lugar no relatório."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Conecta a um dispositivo da sua rede doméstica ou do escritório:"
   },
   "reportRemoteUnknown": {
-    "message": "Não foi possível descobrir onde estão (só serão buscadas as da internet):"
+    "message": "Não foi possível verificar onde estão; só serão buscadas as da internet:"
   },
   "reportRemoteShow": {
     "message": "Mostrar $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Buscando… $DONE$ / $TOTAL$",
+    "message": "Buscando: $DONE$ de $TOTAL$ concluídos",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Parar"
   },
+  "reportRemoteStopNote": {
+    "message": "Parar mantém o que já foi buscado; o restante pode ser mostrado depois."
+  },
   "reportRemoteFailed": {
-    "message": "Não foi possível mostrar imagens da rede: $COUNT$",
+    "message": "Não foi possível mostrar $COUNT$ de $TOTAL$ imagens da rede",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Tentar novamente pode exibi-la"
+    "message": "O botão tenta de novo; pode ser que ela apareça"
   },
   "reportRemoteAddresses": {
     "message": "Endereços de onde serão buscadas"

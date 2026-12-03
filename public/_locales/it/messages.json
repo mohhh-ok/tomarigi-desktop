@@ -869,13 +869,13 @@
     "message": "Non incluso: i file in questa posizione non vengono presi"
   },
   "reportMediaWhyRedirect": {
-    "message": "Non incluso: è stata reindirizzata a un altro sito, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare l'indirizzo giusto"
+    "message": "Non incluso: l'indirizzo porta a un altro sito, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare l'indirizzo giusto"
   },
   "reportMediaWhySignIn": {
     "message": "Non incluso: richiede l'accesso; aprila nel browser o chiedi all'IA di inserirla nel report come file"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Non incluso: quando hai premuto il pulsante, il suo indirizzo puntava a un posto diverso da quello controllato all'inizio, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare"
+    "message": "Non incluso: dopo il controllo è cambiato il luogo a cui si collega, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare questo indirizzo"
   },
   "reportMediaWhyUnreadable": {
     "message": "Non incluso: impossibile leggerla"
@@ -917,13 +917,13 @@
     "message": "I file in questa posizione non vengono presi"
   },
   "reportRemoteWhyRedirect": {
-    "message": "È stata reindirizzata a un altro sito, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare l'indirizzo giusto"
+    "message": "L'indirizzo porta a un altro sito, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare l'indirizzo giusto"
   },
   "reportRemoteWhySignIn": {
     "message": "Richiede l'accesso; aprila nel browser o chiedi all'IA di inserirla nel report come file"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Quando hai premuto il pulsante, il suo indirizzo puntava a un posto diverso da quello controllato all'inizio, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare"
+    "message": "Dopo il controllo è cambiato il luogo a cui si collega, quindi per sicurezza non è stata recuperata; chiedi all'IA di verificare questo indirizzo"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Impossibile leggerla"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Non viene caricato nulla finché non premi il pulsante. Premendolo, vengono recuperati dagli indirizzi qui sotto."
-  },
-  "reportRemoteHosts": {
-    "message": "Da: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Da: $HOSTS$ e altri $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Non viene caricato nulla finché non premi il pulsante. Premendolo, vengono recuperati dagli indirizzi qui sotto e ognuno viene mostrato al suo posto nel report."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Si collega a un dispositivo della tua rete domestica o aziendale:"
   },
   "reportRemoteUnknown": {
-    "message": "Non è stato possibile trovare dove si trovano (verranno recuperati solo quelli su internet):"
+    "message": "Non è stato possibile verificare dove si trovano; verranno recuperati solo quelli su internet:"
   },
   "reportRemoteShow": {
     "message": "Mostra $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Recupero in corso… $DONE$ / $TOTAL$",
+    "message": "Recupero in corso: $DONE$ di $TOTAL$ completati",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Interrompi"
   },
+  "reportRemoteStopNote": {
+    "message": "Interrompendo, ciò che è già stato recuperato resta; il resto si potrà mostrare più tardi."
+  },
   "reportRemoteFailed": {
-    "message": "Immagini in rete non mostrate: $COUNT$",
+    "message": "$COUNT$ immagini in rete su $TOTAL$ non sono state mostrate",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Riprovare potrebbe mostrarla"
+    "message": "Il pulsante riproverà; a quel punto potrebbe essere mostrata"
   },
   "reportRemoteAddresses": {
     "message": "Indirizzi da cui recuperare"

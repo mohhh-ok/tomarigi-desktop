@@ -869,13 +869,13 @@
     "message": "Hindi naisama: hindi kinukuha ang mga file sa lugar na ito"
   },
   "reportMediaWhyRedirect": {
-    "message": "Hindi naisama: na-forward ito sa ibang site, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang tamang address"
+    "message": "Hindi naisama: ang address ay humahantong sa ibang site, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang tamang address"
   },
   "reportMediaWhySignIn": {
     "message": "Hindi naisama: kailangan ng sign-in; buksan ito sa browser, o hilingin sa AI na ilagay ito sa ulat bilang file"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Hindi naisama: nang pinindot mo ang button, tumuturo ang address nito sa ibang lugar kaysa sa unang sinuri, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ito"
+    "message": "Hindi naisama: nagbago ang kinokonektahan nito matapos masuri, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang address na ito"
   },
   "reportMediaWhyUnreadable": {
     "message": "Hindi naisama: hindi mabasa"
@@ -917,13 +917,13 @@
     "message": "Hindi kinukuha ang mga file sa lugar na ito"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Na-forward ito sa ibang site, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang tamang address"
+    "message": "Ang address ay humahantong sa ibang site, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang tamang address"
   },
   "reportRemoteWhySignIn": {
     "message": "Kailangan ng sign-in; buksan ito sa browser, o hilingin sa AI na ilagay ito sa ulat bilang file"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Nang pinindot mo ang button, tumuturo ang address nito sa ibang lugar kaysa sa unang sinuri, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ito"
+    "message": "Nagbago ang kinokonektahan nito matapos masuri, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang address na ito"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Hindi mabasa"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Walang ilo-load hangga't hindi mo pinipindot ang button. Kapag pinindot, kukunin ang mga ito mula sa mga address sa ibaba."
-  },
-  "reportRemoteHosts": {
-    "message": "Mula sa: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Mula sa: $HOSTS$ at $MORE$ pa",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Walang ilo-load hangga't hindi mo pinipindot ang button. Kapag pinindot, kukunin ang mga ito mula sa mga address sa ibaba at ipapakita ang bawat isa sa lugar nito sa ulat."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Kumokonekta sa isang device sa network ninyo sa bahay o opisina:"
   },
   "reportRemoteUnknown": {
-    "message": "Hindi nahanap kung nasaan ang mga ito (ang nasa internet lang ang kukunin):"
+    "message": "Hindi nasuri kung nasaan ang mga ito; ang nasa internet lang ang kukunin:"
   },
   "reportRemoteShow": {
     "message": "Ipakita ang $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Kinukuha… $DONE$ / $TOTAL$",
+    "message": "Kinukuha: $DONE$ sa $TOTAL$ ang tapos na",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Ihinto"
   },
+  "reportRemoteStopNote": {
+    "message": "Kapag itinigil, mananatili ang mga nakuha na; maipapakita ang natitira sa ibang pagkakataon."
+  },
   "reportRemoteFailed": {
-    "message": "Mga larawan sa network na hindi maipakita: $COUNT$",
+    "message": "$COUNT$ sa $TOTAL$ larawan sa network ang hindi maipakita",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Maaaring maipakita ito kapag sinubukan muli"
+    "message": "Susubukan itong muli ng button; maaaring maipakita ito noon"
   },
   "reportRemoteAddresses": {
     "message": "Mga address na pagkukunan"

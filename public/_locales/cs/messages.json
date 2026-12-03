@@ -869,13 +869,13 @@
     "message": "Nepřipojeno: soubory z tohoto místa se nepřebírají"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nepřipojeno: byl přesměrován na jiný web, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby ověřila správnou adresu"
+    "message": "Nepřipojeno: adresa vede na jiný web, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby ověřila správnou adresu"
   },
   "reportMediaWhySignIn": {
     "message": "Nepřipojeno: vyžaduje přihlášení; otevřete ho v prohlížeči nebo požádejte AI, aby ho do hlášení vložila jako soubor"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nepřipojeno: když jste stiskli tlačítko, adresa ukazovala jinam, než kam se kontrolovalo na začátku, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby to ověřila"
+    "message": "Nepřipojeno: místo, ke kterému se připojuje, se po kontrole změnilo, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby tuto adresu ověřila"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nepřipojeno: nepodařilo se načíst"
@@ -917,13 +917,13 @@
     "message": "Soubory z tohoto místa se nepřebírají"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Byl přesměrován na jiný web, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby ověřila správnou adresu"
+    "message": "Adresa vede na jiný web, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby ověřila správnou adresu"
   },
   "reportRemoteWhySignIn": {
     "message": "Vyžaduje přihlášení; otevřete ho v prohlížeči nebo požádejte AI, aby ho do hlášení vložila jako soubor"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Když jste stiskli tlačítko, adresa ukazovala jinam, než kam se kontrolovalo na začátku, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby to ověřila"
+    "message": "Místo, ke kterému se připojuje, se po kontrole změnilo, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby tuto adresu ověřila"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Nepodařilo se načíst"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Nic se nenačte, dokud nestisknete tlačítko. Po stisknutí se stáhnou z adres níže."
-  },
-  "reportRemoteHosts": {
-    "message": "Odkud: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Odkud: $HOSTS$ a dalších $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Nic se nenačte, dokud nestisknete tlačítko. Po stisknutí se stáhnou z adres níže a každý se zobrazí na svém místě v hlášení."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Připojuje se k zařízení ve vaší domácí nebo firemní síti:"
   },
   "reportRemoteUnknown": {
-    "message": "Nepodařilo se zjistit, kde se nacházejí (stáhnou se jen ty na internetu):"
+    "message": "Nepodařilo se ověřit, kde se nacházejí; stáhnou se jen ty na internetu:"
   },
   "reportRemoteShow": {
     "message": "Zobrazit $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Stahování… $DONE$ / $TOTAL$",
+    "message": "Stahování: hotovo $DONE$ z $TOTAL$",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Zastavit"
   },
+  "reportRemoteStopNote": {
+    "message": "Zastavením se zachová to, co už je stažené; zbytek lze zobrazit později."
+  },
   "reportRemoteFailed": {
-    "message": "Obrázky ze sítě, které se nepodařilo zobrazit: $COUNT$",
+    "message": "$COUNT$ z $TOTAL$ obrázků ze sítě se nepodařilo zobrazit",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Opakování pokusu ji může zobrazit"
+    "message": "Tlačítko to zkusí znovu; pak se může zobrazit"
   },
   "reportRemoteAddresses": {
     "message": "Adresy, ze kterých se stahuje"

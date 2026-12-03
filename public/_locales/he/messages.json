@@ -869,13 +869,13 @@
     "message": "לא נכלל: קבצים במקום הזה לא נלקחים"
   },
   "reportMediaWhyRedirect": {
-    "message": "לא נכלל: היא הופנתה לאתר אחר, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הנכונה"
+    "message": "לא נכלל: הכתובת מובילה לאתר אחר, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הנכונה"
   },
   "reportMediaWhySignIn": {
     "message": "לא נכלל: היא דורשת התחברות; פתחו אותה בדפדפן או בקשו מה-AI להוסיף אותה לדוח כקובץ"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "לא נכלל: כשלחצתם על הכפתור, הכתובת שלה הצביעה למקום אחר מזה שנבדק בהתחלה, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק"
+    "message": "לא נכלל: המקום שאליו היא מתחברת השתנה אחרי הבדיקה, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הזאת"
   },
   "reportMediaWhyUnreadable": {
     "message": "לא נכלל: לא ניתן היה לקרוא"
@@ -917,13 +917,13 @@
     "message": "קבצים במקום הזה לא נלקחים"
   },
   "reportRemoteWhyRedirect": {
-    "message": "היא הופנתה לאתר אחר, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הנכונה"
+    "message": "הכתובת מובילה לאתר אחר, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הנכונה"
   },
   "reportRemoteWhySignIn": {
     "message": "היא דורשת התחברות; פתחו אותה בדפדפן או בקשו מה-AI להוסיף אותה לדוח כקובץ"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "כשלחצתם על הכפתור, הכתובת שלה הצביעה למקום אחר מזה שנבדק בהתחלה, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק"
+    "message": "המקום שאליו היא מתחברת השתנה אחרי הבדיקה, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הזאת"
   },
   "reportRemoteWhyUnreadable": {
     "message": "לא ניתן היה לקרוא"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "שום דבר לא נטען עד שתלחצו על הכפתור. הלחיצה מביאה אותם מהכתובות שלמטה."
-  },
-  "reportRemoteHosts": {
-    "message": "מקור: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "מקור: $HOSTS$ ועוד $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "שום דבר לא נטען עד שתלחצו על הכפתור. הלחיצה מביאה אותם מהכתובות שלמטה ומציגה כל אחד במקומו בדוח."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "מתחבר למכשיר ברשת הביתית או הארגונית שלכם:"
   },
   "reportRemoteUnknown": {
-    "message": "לא ניתן היה לברר איפה אלה נמצאים (רק כאלה שבאינטרנט יובאו):"
+    "message": "לא ניתן היה לבדוק איפה אלה נמצאים; רק כאלה שבאינטרנט יובאו:"
   },
   "reportRemoteShow": {
     "message": "הצג $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "מביא… $DONE$ / $TOTAL$",
+    "message": "מביא: $DONE$ מתוך $TOTAL$ הושלמו",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "עצור"
   },
+  "reportRemoteStopNote": {
+    "message": "העצירה משאירה את מה שכבר הובא; את השאר אפשר להציג מאוחר יותר."
+  },
   "reportRemoteFailed": {
-    "message": "לא ניתן היה להציג תמונות מהרשת: $COUNT$",
+    "message": "לא ניתן היה להציג $COUNT$ מתוך $TOTAL$ תמונות מהרשת",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "ניסיון חוזר עשוי להציג אותה"
+    "message": "הכפתור ינסה שוב; ייתכן שאז היא תוצג"
   },
   "reportRemoteAddresses": {
     "message": "כתובות שמהן יובאו"

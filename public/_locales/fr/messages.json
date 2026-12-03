@@ -869,13 +869,13 @@
     "message": "Non inclus : les fichiers de cet emplacement ne sont pas récupérés"
   },
   "reportMediaWhyRedirect": {
-    "message": "Non inclus : elle redirigeait vers un autre site, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier la bonne adresse"
+    "message": "Non inclus : l'adresse mène à un autre site, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier la bonne adresse"
   },
   "reportMediaWhySignIn": {
     "message": "Non inclus : elle nécessite une connexion ; ouvrez-la dans votre navigateur ou demandez à l'IA de l'ajouter au rapport sous forme de fichier"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Non inclus : au moment où vous avez appuyé sur le bouton, son adresse pointait vers un autre endroit que celui vérifié au départ, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier"
+    "message": "Non inclus : l'endroit où elle se connecte a changé après la vérification, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier cette adresse"
   },
   "reportMediaWhyUnreadable": {
     "message": "Non inclus : impossible de la lire"
@@ -917,13 +917,13 @@
     "message": "Les fichiers de cet emplacement ne sont pas récupérés"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Elle redirigeait vers un autre site, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier la bonne adresse"
+    "message": "L'adresse mène à un autre site, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier la bonne adresse"
   },
   "reportRemoteWhySignIn": {
     "message": "Elle nécessite une connexion ; ouvrez-la dans votre navigateur ou demandez à l'IA de l'ajouter au rapport sous forme de fichier"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Au moment où vous avez appuyé sur le bouton, son adresse pointait vers un autre endroit que celui vérifié au départ, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier"
+    "message": "L'endroit où elle se connecte a changé après la vérification, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier cette adresse"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Impossible de la lire"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Rien n'est chargé tant que vous n'appuyez pas sur le bouton. Un appui les récupère depuis les adresses ci-dessous."
-  },
-  "reportRemoteHosts": {
-    "message": "Depuis : $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Depuis : $HOSTS$ et $MORE$ autres",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Rien n'est chargé tant que vous n'appuyez pas sur le bouton. Un appui les récupère depuis les adresses ci-dessous et affiche chacun à sa place dans le rapport."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Se connecte à un appareil de votre réseau domestique ou professionnel :"
   },
   "reportRemoteUnknown": {
-    "message": "Impossible de savoir où elles se trouvent (seules celles sur internet seront récupérées) :"
+    "message": "Impossible de vérifier où elles se trouvent ; seules celles sur internet seront récupérées :"
   },
   "reportRemoteShow": {
     "message": "Afficher $COUNT$",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Récupération… $DONE$ / $TOTAL$",
+    "message": "Récupération : $DONE$ sur $TOTAL$ terminées",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Arrêter"
   },
+  "reportRemoteStopNote": {
+    "message": "Arrêter conserve ce qui est déjà récupéré ; le reste pourra être affiché plus tard."
+  },
   "reportRemoteFailed": {
-    "message": "Images du réseau non affichées : $COUNT$",
+    "message": "$COUNT$ images du réseau sur $TOTAL$ n'ont pas pu être affichées",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Réessayer peut permettre de l'afficher"
+    "message": "Le bouton la réessaiera ; elle pourra alors s'afficher"
   },
   "reportRemoteAddresses": {
     "message": "Adresses d'où récupérer"

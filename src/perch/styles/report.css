@@ -233,9 +233,9 @@ html[data-view="report"] button {
   gap: 12px;
 }
 
+/* Under the heading's row, the whole width of the box: at 480px wide beside the button it broke inside words */
 .report-remote-text {
-  flex: 1;
-  min-width: 0;
+  margin: 4px 0 0;
 }
 
 .report-remote-text p {
@@ -243,6 +243,9 @@ html[data-view="report"] button {
 }
 
 .report-remote-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
   font-weight: 600;
   text-wrap: balance;
 }
@@ -282,9 +285,16 @@ html[data-view="report"] button {
   color: #a8a294;
 }
 
+/* A host list moves to the next line whole rather than breaking, unless it is longer than a line */
 .report-remote-host {
-  margin-inline-start: 0.4em;
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   color: #ece6d8;
+}
+
+.report-remote-mark {
+  margin-inline-end: 0.35em;
 }
 
 /* At most six addresses show; more scroll. Selectable, to copy one */

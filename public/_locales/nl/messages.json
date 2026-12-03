@@ -869,13 +869,13 @@
     "message": "Niet meegenomen: bestanden op deze plek worden niet opgehaald"
   },
   "reportMediaWhyRedirect": {
-    "message": "Niet meegenomen: is doorgestuurd naar een andere site en daarom voor de veiligheid niet opgehaald; vraag de AI het juiste adres te controleren"
+    "message": "Niet meegenomen: het adres leidt naar een andere site en is daarom voor de veiligheid niet opgehaald; vraag de AI het juiste adres te controleren"
   },
   "reportMediaWhySignIn": {
     "message": "Niet meegenomen: vereist inloggen; open het in je browser of vraag de AI het als bestand in het rapport te zetten"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Niet meegenomen: toen je op de knop drukte, verwees het adres naar een andere plek dan eerst gecontroleerd en is het daarom voor de veiligheid niet opgehaald; vraag de AI het te controleren"
+    "message": "Niet meegenomen: de plek waarmee het verbinding maakt, veranderde na de controle en daarom is het voor de veiligheid niet opgehaald; vraag de AI dit adres te controleren"
   },
   "reportMediaWhyUnreadable": {
     "message": "Niet meegenomen: kon niet worden gelezen"
@@ -917,13 +917,13 @@
     "message": "Bestanden op deze plek worden niet opgehaald"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Is doorgestuurd naar een andere site en daarom voor de veiligheid niet opgehaald; vraag de AI het juiste adres te controleren"
+    "message": "Het adres leidt naar een andere site en is daarom voor de veiligheid niet opgehaald; vraag de AI het juiste adres te controleren"
   },
   "reportRemoteWhySignIn": {
     "message": "Vereist inloggen; open het in je browser of vraag de AI het als bestand in het rapport te zetten"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Toen je op de knop drukte, verwees het adres naar een andere plek dan eerst gecontroleerd en is het daarom voor de veiligheid niet opgehaald; vraag de AI het te controleren"
+    "message": "De plek waarmee het verbinding maakt, veranderde na de controle en daarom is het voor de veiligheid niet opgehaald; vraag de AI dit adres te controleren"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Kon niet worden gelezen"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Er wordt niets geladen totdat je op de knop drukt. Daarna worden ze opgehaald van de onderstaande adressen."
-  },
-  "reportRemoteHosts": {
-    "message": "Van: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Van: $HOSTS$ en $MORE$ meer",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Er wordt niets geladen totdat je op de knop drukt. Daarna worden ze opgehaald van de onderstaande adressen en elk op zijn plek in het rapport getoond."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Maakt verbinding met een apparaat op je thuis- of kantoornetwerk:"
   },
   "reportRemoteUnknown": {
-    "message": "Kon niet achterhalen waar deze zijn (alleen die op internet worden opgehaald):"
+    "message": "Kon niet controleren waar deze zijn; alleen die op internet worden opgehaald:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ tonen",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Ophalen… $DONE$ / $TOTAL$",
+    "message": "Ophalen: $DONE$ van $TOTAL$ klaar",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Stoppen"
   },
+  "reportRemoteStopNote": {
+    "message": "Stoppen behoudt wat al is opgehaald; de rest kan later worden getoond."
+  },
   "reportRemoteFailed": {
-    "message": "Niet getoonde afbeeldingen van het netwerk: $COUNT$",
+    "message": "$COUNT$ van $TOTAL$ afbeeldingen van het netwerk kon niet worden getoond",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Opnieuw proberen kan haar tonen"
+    "message": "De knop probeert het opnieuw; dan wordt ze misschien getoond"
   },
   "reportRemoteAddresses": {
     "message": "Adressen om van op te halen"

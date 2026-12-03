@@ -869,13 +869,13 @@
     "message": "Nem került bele: erről a helyről nem veszünk át fájlokat"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nem került bele: másik webhelyre irányított át, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze a helyes címet"
+    "message": "Nem került bele: a cím egy másik webhelyre visz, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze a helyes címet"
   },
   "reportMediaWhySignIn": {
     "message": "Nem került bele: bejelentkezés kell hozzá; nyissa meg a böngészőben, vagy kérje meg az MI-t, hogy fájlként tegye be a jelentésbe"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nem került bele: amikor megnyomta a gombot, a címe máshová mutatott, mint ahová először ellenőrizték, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze"
+    "message": "Nem került bele: az a hely, ahová csatlakozik, az ellenőrzés után megváltozott, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze ezt a címet"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nem került bele: nem sikerült beolvasni"
@@ -917,13 +917,13 @@
     "message": "Erről a helyről nem veszünk át fájlokat"
   },
   "reportRemoteWhyRedirect": {
-    "message": "Másik webhelyre irányított át, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze a helyes címet"
+    "message": "A cím egy másik webhelyre visz, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze a helyes címet"
   },
   "reportRemoteWhySignIn": {
     "message": "Bejelentkezés kell hozzá; nyissa meg a böngészőben, vagy kérje meg az MI-t, hogy fájlként tegye be a jelentésbe"
   },
   "reportRemoteWhyPlaceChanged": {
-    "message": "Amikor megnyomta a gombot, a címe máshová mutatott, mint ahová először ellenőrizték, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze"
+    "message": "Az a hely, ahová csatlakozik, az ellenőrzés után megváltozott, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze ezt a címet"
   },
   "reportRemoteWhyUnreadable": {
     "message": "Nem sikerült beolvasni"
@@ -943,26 +943,7 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "Semmi sem töltődik be, amíg meg nem nyomja a gombot. Megnyomás után az alábbi címekről töltjük le őket."
-  },
-  "reportRemoteHosts": {
-    "message": "Honnan: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
-  },
-  "reportRemoteHostsMore": {
-    "message": "Honnan: $HOSTS$ és még $MORE$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      },
-      "more": {
-        "content": "$2"
-      }
-    }
+    "message": "Semmi sem töltődik be, amíg meg nem nyomja a gombot. Megnyomás után az alábbi címekről töltjük le őket, és mindegyik a jelentésben a saját helyén jelenik meg."
   },
   "reportRemoteHostSep": {
     "message": ", "
@@ -974,7 +955,7 @@
     "message": "Csatlakozik egy eszközhöz az otthoni vagy irodai hálózaton:"
   },
   "reportRemoteUnknown": {
-    "message": "Nem sikerült kideríteni, hol vannak (csak az interneten lévők kerülnek letöltésre):"
+    "message": "Nem sikerült ellenőrizni, hol vannak; csak az interneten lévők kerülnek letöltésre:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ megjelenítése",
@@ -985,7 +966,7 @@
     }
   },
   "reportRemoteFetching": {
-    "message": "Letöltés… $DONE$ / $TOTAL$",
+    "message": "Letöltés: $DONE$ / $TOTAL$ kész",
     "placeholders": {
       "done": {
         "content": "$1"
@@ -998,11 +979,17 @@
   "reportRemoteStop": {
     "message": "Leállítás"
   },
+  "reportRemoteStopNote": {
+    "message": "A leállítás megtartja a már letöltötteket; a többi később megjeleníthető."
+  },
   "reportRemoteFailed": {
-    "message": "Nem megjeleníthető hálózati képek: $COUNT$",
+    "message": "$TOTAL$ hálózati képből $COUNT$ nem jeleníthető meg",
     "placeholders": {
       "count": {
         "content": "$1"
+      },
+      "total": {
+        "content": "$2"
       }
     }
   },
@@ -1015,7 +1002,7 @@
     }
   },
   "reportRemoteRetryable": {
-    "message": "Az újrapróbálás megjelenítheti"
+    "message": "A gomb újra megpróbálja; akkor megjelenhet"
   },
   "reportRemoteAddresses": {
     "message": "Letöltési címek"
