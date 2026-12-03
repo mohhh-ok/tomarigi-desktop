@@ -139,9 +139,15 @@ fn places(hosts: &[String]) -> HashMap<String, Place> {
     out
 }
 
-/// A redirect is followed only to https on the host the report named, so where the user was shown is where it goes
+/// A redirect is followed only to https on the host and port the report named, so where the user was shown is where it
+/// goes. `port()` is None for the scheme's own port, so `http://a/` to `https://a/` (the usual move to https) is
+/// followed, and `https://a/` to `https://a:8443/` (another service on the host) is not
 pub(crate) fn redirect_allowed(from: &Url, to: &Url, hops: usize) -> bool {
-    hops <= MAX_REDIRECTS && to.scheme() == "https" && to.host_str().is_some() && to.host_str() == from.host_str()
+    hops <= MAX_REDIRECTS
+        && to.scheme() == "https"
+        && to.host_str().is_some()
+        && to.host_str() == from.host_str()
+        && to.port() == from.port()
 }
 
 // ---- media.json ----

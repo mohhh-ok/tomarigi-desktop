@@ -448,7 +448,8 @@ fn which_redirects_are_followed() {
     let from = u("https://img.example.com/a.png");
     let cases = [
         ("https://img.example.com/b.png", 1, true),
-        ("https://img.example.com:8443/b.png", 1, true),
+        ("https://img.example.com:8443/b.png", 1, false),
+        ("https://img.example.com:443/b.png", 1, true),
         ("https://img.example.com/b.png", 10, true),
         ("https://img.example.com/b.png", 11, false),
         ("http://img.example.com/b.png", 1, false),
@@ -458,7 +459,9 @@ fn which_redirects_are_followed() {
     for (to, hops, want) in cases {
         assert_eq!(redirect_allowed(&from, &u(to), hops), want, "{to} after {hops}");
     }
-    assert!(redirect_allowed(&u("http://localhost:5173/a.png"), &u("https://localhost/a.png"), 1));
+    assert!(redirect_allowed(&u("http://img.example.com/a.png"), &u("https://img.example.com/a.png"), 1));
+    assert!(!redirect_allowed(&u("http://localhost:5173/a.png"), &u("https://localhost/a.png"), 1));
+    assert!(redirect_allowed(&u("http://localhost:5173/a.png"), &u("https://localhost:5173/b.png"), 1));
 }
 
 #[test]
