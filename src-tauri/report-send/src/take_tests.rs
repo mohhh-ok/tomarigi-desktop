@@ -159,6 +159,26 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
+// A report in a system folder doesn't make that folder a place files are taken from
+#[cfg(unix)]
+#[test]
+fn the_report_folder_widens_nothing() {
+    let home = std::env::temp_dir().join(format!("allowed-home-{}", std::process::id()));
+    fs::create_dir_all(&home).unwrap();
+    let allowed = Allowed::new(&home);
+    assert!(!allowed.contains(&fs::canonicalize("/etc").unwrap()));
+    assert!(allowed.contains(&fs::canonicalize(&home).unwrap().join("a.png")));
+    let dir = tempdir_of(&home, "in-home");
+    assert!(allowed.contains(&dir), "a report folder inside the home is still allowed");
+    fs::remove_dir_all(&home).ok();
+}
+
+fn tempdir_of(home: &Path, name: &str) -> PathBuf {
+    let dir = home.join(name);
+    fs::create_dir_all(&dir).unwrap();
+    fs::canonicalize(dir).unwrap()
+}
+
 #[test]
 fn taking_one_file() {
     let w = work();

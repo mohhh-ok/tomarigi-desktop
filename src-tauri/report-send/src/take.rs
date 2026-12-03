@@ -21,13 +21,14 @@ enum Loaded {
     Failed(Failure),
 }
 
-/// Where local files may come from (RB13): the user's home, the report's folder and the system's temporary folders,
-/// each by its real path
+/// Where local files may come from (RB13): the user's home and the system's temporary folders, each by its real path.
+/// The report's folder only as it is inside one of them: the agent chooses where the report is, so a report put in
+/// `/` or `/etc` must not widen what is taken (the feature's security review)
 pub struct Allowed(Vec<PathBuf>);
 
 impl Allowed {
-    pub fn new(home: &Path, report_dir: &Path) -> Self {
-        let mut roots: Vec<PathBuf> = vec![home.to_path_buf(), report_dir.to_path_buf(), std::env::temp_dir()];
+    pub fn new(home: &Path) -> Self {
+        let mut roots: Vec<PathBuf> = vec![home.to_path_buf(), std::env::temp_dir()];
         if cfg!(unix) {
             roots.push(PathBuf::from("/tmp"));
         }
@@ -277,7 +278,7 @@ pub fn take_media(
         report_dir: report_dir_s,
         home: home_s,
         limits,
-        allowed: Arc::new(Allowed::new(home, report_dir)),
+        allowed: Arc::new(Allowed::new(home)),
     };
     let mut started: Vec<Started> = Vec::new();
     let (mut images, mut total, mut kept) = (0u64, 0u64, 0usize);
