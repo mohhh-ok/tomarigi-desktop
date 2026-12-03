@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Eklenemedi: bu tür bir adresten alınamaz"
   },
+  "reportMediaWhyOutside": {
+    "message": "Eklenemedi: bu konumdaki dosyalar alınmaz"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Eklenemedi: okunamadı"
   },

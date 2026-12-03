@@ -149,6 +149,17 @@ const MEDIA_WHY = {
     sk: "z tohto druhu adresy ho nemožno prevziať", bg: "не може да се вземе от такъв вид адрес", hr: "ne može se preuzeti s ove vrste adrese", lt: "iš tokio adreso paimti negalima", lv: "no šāda veida adreses to nevar paņemt",
     et: "sellist tüüpi aadressilt ei saa võtta", sl: "s te vrste naslova je ni mogoče prevzeti", ca: "no es pot agafar d'aquest tipus d'adreça",
   },
+  reportMediaWhyOutside: {
+    en: "files in this place aren't taken", ja: "この場所のファイルは取り込みません", zh_CN: "不会载入此位置的文件", zh_TW: "不會載入此位置的檔案", ko: "이 위치의 파일은 가져오지 않아요",
+    es: "no se toman archivos de este lugar", es_419: "no se toman archivos de este lugar", pt_BR: "arquivos deste local não são trazidos", pt_PT: "ficheiros deste local não são trazidos",
+    fr: "les fichiers de cet emplacement ne sont pas récupérés", de: "Dateien von diesem Ort werden nicht übernommen", it: "i file in questa posizione non vengono presi", nl: "bestanden op deze plek worden niet opgehaald", pl: "pliki z tego miejsca nie są pobierane",
+    ru: "файлы из этого места не добавляются", uk: "файли з цього місця не додаються", tr: "bu konumdaki dosyalar alınmaz", ar: "لا تُجلب الملفات من هذا المكان", he: "קבצים במקום הזה לא נלקחים", fa: "پرونده‌های این مکان آورده نمی‌شوند",
+    hi: "इस जगह की फ़ाइलें नहीं लाई जातीं", bn: "এই জায়গার ফাইল আনা হয় না", id: "file di lokasi ini tidak diambil", ms: "fail di lokasi ini tidak diambil", th: "ไม่นำไฟล์จากตำแหน่งนี้มา",
+    vi: "không lấy tệp ở vị trí này", fil: "hindi kinukuha ang mga file sa lugar na ito", sv: "filer på den här platsen hämtas inte", no: "filer på dette stedet hentes ikke", da: "filer på dette sted hentes ikke",
+    fi: "tämän sijainnin tiedostoja ei haeta", cs: "soubory z tohoto místa se nepřebírají", el: "τα αρχεία από αυτή τη θέση δεν λαμβάνονται", hu: "erről a helyről nem veszünk át fájlokat", ro: "fișierele din acest loc nu sunt preluate",
+    sk: "súbory z tohto miesta sa nepreberajú", bg: "файлове от това място не се вземат", hr: "datoteke s ovog mjesta se ne preuzimaju", lt: "failai iš šios vietos neimami", lv: "faili no šīs vietas netiek ņemti",
+    et: "selle koha faile ei võeta", sl: "datotek s tega mesta ne prevzamemo", ca: "no s'agafen fitxers d'aquest lloc",
+  },
   reportMediaWhyUnreadable: {
     en: "its copy couldn't be read", ja: "写しを読めませんでした", zh_CN: "无法读取", zh_TW: "無法讀取", ko: "읽어 올 수 없었어요",
     es: "no se pudo leer", es_419: "no se pudo leer", pt_BR: "não foi possível ler", pt_PT: "não foi possível ler",

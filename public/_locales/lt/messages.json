@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Neįtraukta: iš tokio adreso paimti negalima"
   },
+  "reportMediaWhyOutside": {
+    "message": "Neįtraukta: failai iš šios vietos neimami"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Neįtraukta: nepavyko nuskaityti"
   },

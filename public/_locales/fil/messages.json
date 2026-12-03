@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Hindi naisama: hindi makukuha mula sa ganitong uri ng address"
   },
+  "reportMediaWhyOutside": {
+    "message": "Hindi naisama: hindi kinukuha ang mga file sa lugar na ito"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Hindi naisama: hindi mabasa"
   },

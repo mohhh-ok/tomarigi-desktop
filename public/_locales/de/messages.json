@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Nicht übernommen: von dieser Art Adresse nicht übernehmbar"
   },
+  "reportMediaWhyOutside": {
+    "message": "Nicht übernommen: Dateien von diesem Ort werden nicht übernommen"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nicht übernommen: konnte nicht gelesen werden"
   },

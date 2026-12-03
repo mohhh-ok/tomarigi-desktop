@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Ei lisatud: sellist tüüpi aadressilt ei saa võtta"
   },
+  "reportMediaWhyOutside": {
+    "message": "Ei lisatud: selle koha faile ei võeta"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Ei lisatud: ei õnnestunud lugeda"
   },

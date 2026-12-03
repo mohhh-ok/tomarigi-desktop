@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Non incluso: non si può prendere da questo tipo di indirizzo"
   },
+  "reportMediaWhyOutside": {
+    "message": "Non incluso: i file in questa posizione non vengono presi"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Non incluso: impossibile leggerla"
   },

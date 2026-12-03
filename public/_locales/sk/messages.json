@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Nepripojené: z tohto druhu adresy ho nemožno prevziať"
   },
+  "reportMediaWhyOutside": {
+    "message": "Nepripojené: súbory z tohto miesta sa nepreberajú"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nepripojené: nepodarilo sa načítať"
   },

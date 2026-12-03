@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "นำมาไม่ได้: นำมาจากที่อยู่ประเภทนี้ไม่ได้"
   },
+  "reportMediaWhyOutside": {
+    "message": "นำมาไม่ได้: ไม่นำไฟล์จากตำแหน่งนี้มา"
+  },
   "reportMediaWhyUnreadable": {
     "message": "นำมาไม่ได้: อ่านไม่ได้"
   },

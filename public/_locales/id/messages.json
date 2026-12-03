@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Tidak disertakan: tidak bisa diambil dari jenis alamat ini"
   },
+  "reportMediaWhyOutside": {
+    "message": "Tidak disertakan: file di lokasi ini tidak diambil"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Tidak disertakan: tidak bisa dibaca"
   },

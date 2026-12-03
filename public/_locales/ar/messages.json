@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "لم يُضمَّن: لا يمكن جلبها من هذا النوع من العناوين"
   },
+  "reportMediaWhyOutside": {
+    "message": "لم يُضمَّن: لا تُجلب الملفات من هذا المكان"
+  },
   "reportMediaWhyUnreadable": {
     "message": "لم يُضمَّن: تعذّرت قراءتها"
   },

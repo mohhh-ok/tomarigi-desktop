@@ -1,0 +1,332 @@
+// The report command (docs/design/reports.md "The command", "In every build"): copies a Markdown report into the reports
+// folder of the Tomarigi build it was built for, with its images, audio and video, and waits for the user's comments,
+// which it prints as one line of JSON. Run by an agent through the skill's `send` script
+mod take;
+
+use report_core::media::LIMITS;
+use report_core::process;
+use serde_json::{json, Value};
+use std::collections::hash_map::RandomState;
+use std::fs;
+use std::hash::{BuildHasher, Hasher};
+use std::io::Write;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+// The build this program belongs to, set by scripts/build-report-send.ts
+const IDENTIFIER: &str = match option_env!("TOMARIGI_IDENTIFIER") {
+    Some(id) => id,
+    None => report_core::APP_IDENTIFIER,
+};
+const MAX_BYTES: u64 = 1024 * 1024;
+// The app rewrites handler.json every 2 s; older than this, it is taken as gone
+const HANDLER_FRESH_MS: u64 = 10_000;
+const POLL: Duration = Duration::from_millis(500);
+
+fn fail(reason: &str, message: &str) -> ! {
+    println!("{}", json!({ "status": "error", "reason": reason, "message": message }));
+    std::process::exit(1);
+}
+
+fn home() -> PathBuf {
+    let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    std::env::var_os(var).map(PathBuf::from).unwrap_or_default()
+}
+
+fn reports_dir() -> PathBuf {
+    if cfg!(debug_assertions) {
+        if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
+            return PathBuf::from(dir);
+        }
+    }
+    report_core::dir_for(&home(), IDENTIFIER).join("reports")
+}
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+fn read_json(path: &Path) -> Option<Value> {
+    serde_json::from_str(&fs::read_to_string(path).ok()?).ok()
+}
+
+fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
+    let tmp = path.with_extension("tmp");
+    let mut o = fs::OpenOptions::new();
+    o.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut o, 0o600);
+    o.open(&tmp)?.write_all(text.as_bytes())?;
+    fs::rename(&tmp, path)
+}
+
+/// Tomarigi is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
+pub fn app_is_up(handler: Option<&Value>, now: u64, can_see: bool) -> bool {
+    let Some(h) = handler else { return false };
+    let (Some(pid), Some(at)) = (h["pid"].as_u64(), h["at"].as_u64()) else { return false };
+    if now.saturating_sub(at) > HANDLER_FRESH_MS {
+        return false;
+    }
+    !can_see || process::start_time(pid as u32).as_deref() == h["startedAt"].as_str()
+}
+
+/// The names of the process's ancestors, nearest first; None where processes can't be seen
+fn ancestors(pid: u32) -> Option<Vec<String>> {
+    let mut names = Vec::new();
+    let mut at = pid;
+    for _ in 0..30 {
+        if at <= 1 {
+            break;
+        }
+        match process::parent_and_name(at) {
+            Some((parent, name)) => {
+                names.push(name);
+                at = parent;
+            }
+            None => return (!names.is_empty()).then_some(names),
+        }
+    }
+    Some(names)
+}
+
+/// Which agent runs the command. An agent started from another's shell keeps the other's variable too, so with both
+/// the nearer ancestor decides; where processes can't be seen (Codex's sandbox) it is Codex
+pub fn agent_of(claude: bool, codex: bool, chain: Option<&[String]>) -> Option<&'static str> {
+    match (claude, codex) {
+        (true, false) => return Some("claude"),
+        (false, true) => return Some("codex"),
+        (false, false) => return None,
+        _ => {}
+    }
+    for name in chain.unwrap_or_default() {
+        let base = name.rsplit(['/', '\\']).next().unwrap_or("").to_lowercase();
+        if base.contains("codex") {
+            return Some("codex");
+        }
+        if base.contains("claude") {
+            return Some("claude");
+        }
+    }
+    Some("codex")
+}
+
+/// The first `# ` heading's text, without closing `#`s; None when there is none
+pub fn title_of(markdown: &str) -> Option<String> {
+    markdown.lines().find_map(|line| {
+        let rest = line.strip_prefix('#')?;
+        if !rest.starts_with([' ', '\t']) {
+            return None;
+        }
+        let t = rest.trim();
+        let t = t.trim_end_matches('#').trim_end();
+        let t = if t.is_empty() { rest.trim() } else { t };
+        (!t.is_empty()).then(|| t.to_string())
+    })
+}
+
+/// `YYYYMMDD-HHMMSS-<8 hex>` in UTC: sorts by time, never reused
+fn new_id(now: SystemTime) -> String {
+    let secs = now.duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let (days, rem) = (secs / 86_400, secs % 86_400);
+    // Civil date from days since 1970-01-01 (Howard Hinnant's algorithm)
+    let z = days as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    let mut h = RandomState::new().build_hasher();
+    h.write_u128(now.duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+    h.write_u32(std::process::id());
+    format!(
+        "{y:04}{m:02}{d:02}-{:02}{:02}{:02}-{:08x}",
+        rem / 3600,
+        rem % 3600 / 60,
+        rem % 60,
+        h.finish() as u32
+    )
+}
+
+fn real_path(path: &Path) -> String {
+    let real = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let s = real.to_string_lossy().into_owned();
+    s.strip_prefix(r"\\?\").map(str::to_string).unwrap_or(s)
+}
+
+// The folder being filled, deleted if the command is stopped before it is sent
+static TAKING: Mutex<Option<PathBuf>> = Mutex::new(None);
+
+fn main() {
+    ctrlc::set_handler(|| {
+        if let Some(folder) = TAKING.lock().ok().and_then(|g| g.clone()) {
+            fs::remove_dir_all(folder).ok();
+        }
+        std::process::exit(130);
+    })
+    .ok();
+
+    let Some(arg) = std::env::args().nth(1) else { fail("usage", "Usage: send <report.md>") };
+    // For the tests, which write a handler.json as the app would (a debug build only)
+    if cfg!(debug_assertions) && arg == "--start-time" {
+        let pid = std::env::args().nth(2).and_then(|p| p.parse().ok()).unwrap_or(0);
+        println!("{}", process::start_time(pid).unwrap_or_default());
+        return;
+    }
+    let claude = std::env::var("CLAUDE_CODE_SESSION_ID").ok().filter(|s| !s.is_empty());
+    let codex = std::env::var("CODEX_THREAD_ID").ok().filter(|s| !s.is_empty());
+    let chain = if claude.is_some() && codex.is_some() { ancestors(std::process::id()) } else { None };
+    let agent = agent_of(claude.is_some(), codex.is_some(), chain.as_deref());
+    let session = match agent {
+        Some("claude") => claude,
+        Some(_) => codex,
+        None => None,
+    };
+    let (Some(agent), Some(session)) = (agent, session) else {
+        fail("no-session", "Not run by a Claude Code or Codex session (no CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID).")
+    };
+
+    let dir = reports_dir();
+    let can_see = process::start_time(std::process::id()).is_some();
+    if !app_is_up(read_json(&dir.join("handler.json")).as_ref(), now_ms(), can_see) {
+        let start = if IDENTIFIER.ends_with(".dev") { "start `bun run dev`" } else { "start Tomarigi" };
+        fail(
+            "not-running",
+            &format!("Tomarigi isn't running to show the report. Tell the user to {start}, and show the report in the conversation instead."),
+        );
+    }
+
+    let path = std::path::absolute(&arg).unwrap_or_else(|_| PathBuf::from(&arg));
+    let meta = fs::metadata(&path).ok().filter(|m| m.is_file());
+    let Some(meta) = meta else { fail("not-found", &format!("No file at {arg}.")) };
+    if meta.len() > MAX_BYTES {
+        fail("too-large", &format!("The report is over 1 MB ({} bytes).", meta.len()));
+    }
+    let markdown = fs::read_to_string(&path).unwrap_or_else(|_| fail("not-found", &format!("Can't read {arg} as text.")));
+    let real_source = real_path(&path);
+    let title = title_of(&markdown)
+        .unwrap_or_else(|| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| arg.clone()));
+
+    // The files are taken into the report's folder before meta.json is written, so the app doesn't show it yet; if the
+    // command stops while taking, the folder goes with it (or, killed, the app removes it later)
+    let id = new_id(SystemTime::now());
+    let folder = dir.join(&id);
+    if take::make_private_dir(&folder).is_err() {
+        fail("not-running", &format!("Can't write the report into {}.", dir.display()));
+    }
+    *TAKING.lock().unwrap() = Some(folder.clone());
+    let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
+    let taken = take::take_media(&markdown, &report_dir, &home(), &folder, LIMITS, |n| {
+        eprintln!("Downloading {n} file{}…", if n == 1 { "" } else { "s" });
+    });
+    let entries = match taken {
+        Ok(t) => t.entries,
+        Err(e) => {
+            fs::remove_dir_all(&folder).ok();
+            fail("not-found", &format!("Couldn't copy the report's files: {e}."));
+        }
+    };
+    *TAKING.lock().unwrap() = None;
+    write_atomic(&folder.join("media.json"), &json!({ "v": 1, "media": entries }).to_string()).ok();
+
+    // The same file sent again from the same session replaces the older one; another file waits beside it (R10)
+    if let Ok(names) = fs::read_dir(&dir) {
+        for e in names.flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            if name == id {
+                continue;
+            }
+            let Some(m) = read_json(&e.path().join("meta.json")) else { continue };
+            if m["agent"] != agent || m["sessionId"] != session.as_str() || m["realSource"] != real_source.as_str() {
+                continue;
+            }
+            if e.path().join("result.json").exists() {
+                continue;
+            }
+            write_atomic(&e.path().join("result.json"), &json!({ "status": "replaced" }).to_string()).ok();
+        }
+    }
+
+    write_atomic(&folder.join("report.md"), &markdown).ok();
+    let mut waiter = json!({ "pid": std::process::id() });
+    if let Some(started) = process::start_time(std::process::id()) {
+        waiter["startedAt"] = json!(started);
+    }
+    let cwd = std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default();
+    let meta = json!({
+        "v": 1,
+        "id": id,
+        "agent": agent,
+        "sessionId": session,
+        "cwd": cwd,
+        "source": arg,
+        "realSource": real_source,
+        "title": title,
+        "sentAt": now_ms(),
+        "waiter": waiter,
+    });
+    if write_atomic(&folder.join("meta.json"), &meta.to_string()).is_err() {
+        fs::remove_dir_all(&folder).ok();
+        fail("not-running", &format!("Can't write the report into {}.", dir.display()));
+    }
+    eprintln!("Waiting for the user's comments on \"{title}\"…");
+
+    let result_path = folder.join("result.json");
+    loop {
+        std::thread::sleep(POLL);
+        if let Some(result) = read_json(&result_path) {
+            println!("{result}");
+            fs::remove_dir_all(&folder).ok();
+            std::process::exit(0);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn one_variable_is_that_agent() {
+        assert_eq!(agent_of(true, false, None), Some("claude"));
+        assert_eq!(agent_of(false, true, None), Some("codex"));
+        assert_eq!(agent_of(false, false, None), None);
+    }
+
+    #[test]
+    fn both_variables_the_nearer_ancestor() {
+        let chain = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(agent_of(true, true, Some(&chain(&["zsh", "/opt/homebrew/bin/codex", "claude"]))), Some("codex"));
+        assert_eq!(agent_of(true, true, Some(&chain(&["zsh", "node", "/Users/u/.local/bin/claude", "codex"]))), Some("claude"));
+        assert_eq!(agent_of(true, true, Some(&chain(&["sh", r"C:\Users\u\codex.exe"]))), Some("codex"));
+        assert_eq!(agent_of(true, true, None), Some("codex"));
+    }
+
+    #[test]
+    fn without_seeing_processes_a_fresh_handler_is_enough() {
+        let now = now_ms();
+        let fresh = json!({ "pid": 999_999, "startedAt": "x", "at": now });
+        assert!(app_is_up(Some(&fresh), now, false));
+        assert!(!app_is_up(Some(&fresh), now, true));
+        let stale = json!({ "pid": 999_999, "startedAt": "x", "at": now - 20_000 });
+        assert!(!app_is_up(Some(&stale), now, false));
+        assert!(!app_is_up(None, now, false));
+    }
+
+    #[test]
+    fn the_title_is_the_first_level_one_heading() {
+        assert_eq!(title_of("intro\n# Speed of the scan\n\nbody\n").as_deref(), Some("Speed of the scan"));
+        assert_eq!(title_of("## Not this\n# This one ##\n").as_deref(), Some("This one"));
+        assert_eq!(title_of("#nospace\n").as_deref(), None);
+    }
+
+    #[test]
+    fn ids_sort_by_time() {
+        let a = new_id(UNIX_EPOCH + Duration::from_secs(1_764_748_800));
+        assert!(a.starts_with("20251203-080000-"), "{a}");
+        assert_eq!(a.len(), "20251203-080000-".len() + 8);
+    }
+}

@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Not included: it can't be taken from this kind of address"
   },
+  "reportMediaWhyOutside": {
+    "message": "Not included: files in this place aren't taken"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Not included: its copy couldn't be read"
   },

@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Δεν συμπεριλήφθηκε: δεν μπορεί να ληφθεί από τέτοια διεύθυνση"
   },
+  "reportMediaWhyOutside": {
+    "message": "Δεν συμπεριλήφθηκε: τα αρχεία από αυτή τη θέση δεν λαμβάνονται"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Δεν συμπεριλήφθηκε: δεν ήταν δυνατή η ανάγνωση"
   },

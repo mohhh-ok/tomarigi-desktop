@@ -11,7 +11,7 @@ edition = "2021"
 # The report command is a crate of its own, built before the app: tauri-build copies it (externalBin) in this crate's
 # build.rs (docs/design/reports.md "In every build")
 [workspace]
-members = [".", "report-core"]
+members = [".", "report-core", "report-send"]
 
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
@@ -34,6 +34,8 @@ tauri-plugin-single-instance = "2"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 # Reads OpenCode's session database read-only (opencode.rs). Bundled so it doesn't depend on the system's libsqlite3
 rusqlite = { version = "0.43", features = ["bundled"] }
+# What the report command and the app agree on: the media kinds, the folders, a process's start time (reports.rs)
+report_core = { package = "tomarigi-report-core", path = "report-core" }
 # Updates the app from latest.json on the newest GitHub Release (updater.rs; docs/design/updates.md "Updates"). 2.10 or later
 # for .deb; 2.14 or later for zip 9 (the Windows update's unzip; zip before 9.0.5 has Dependabot's alerts #6-#8)
 tauri-plugin-updater = "~2.14"

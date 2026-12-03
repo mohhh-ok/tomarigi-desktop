@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "取り込めませんでした: この種類の場所からは取り込めません"
   },
+  "reportMediaWhyOutside": {
+    "message": "取り込めませんでした: この場所のファイルは取り込みません"
+  },
   "reportMediaWhyUnreadable": {
     "message": "取り込めませんでした: 写しを読めませんでした"
   },

@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Ei otettu mukaan: tällaisesta osoitteesta ei voi hakea"
   },
+  "reportMediaWhyOutside": {
+    "message": "Ei otettu mukaan: tämän sijainnin tiedostoja ei haeta"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Ei otettu mukaan: ei voitu lukea"
   },

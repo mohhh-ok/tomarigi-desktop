@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs the report command (docs/design/reports.md "The command") from wherever this skill is: inside the installed app
+# (a link to the .app's Resources, or to /usr/lib/<app> from a .deb) or in a checkout for the dev run. `cd -P` follows
+# the link to the skill's real folder. A copy of the skill (Windows, AppImage) has the program itself instead of this
+here=$(cd -P "$(dirname "$0")" && pwd -P)
+for bin in \
+  "$here/../../../MacOS/tomarigi-report-send" \
+  "$here/../../src-tauri/target/debug/tomarigi-report-send" \
+  "/usr/bin/tomarigi-report-send"; do
+  if [ -x "$bin" ]; then
+    exec "$bin" "$@"
+  fi
+done
+if [ -d "$here/../../src-tauri" ]; then
+  echo '{"status":"error","reason":"not-installed","message":"The report command is not built in this checkout. Tell the user to start `bun run dev`, which builds it, and show the report in the conversation instead."}'
+else
+  echo '{"status":"error","reason":"not-installed","message":"The report command is missing from Tomarigi. Tell the user to reinstall Tomarigi, and show the report in the conversation instead."}'
+fi
+exit 1

@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "No inclòs: no es pot agafar d'aquest tipus d'adreça"
   },
+  "reportMediaWhyOutside": {
+    "message": "No inclòs: no s'agafen fitxers d'aquest lloc"
+  },
   "reportMediaWhyUnreadable": {
     "message": "No inclòs: no s'ha pogut llegir"
   },

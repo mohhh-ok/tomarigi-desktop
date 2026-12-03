@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Nu a fost inclus: nu poate fi preluată de la acest tip de adresă"
   },
+  "reportMediaWhyOutside": {
+    "message": "Nu a fost inclus: fișierele din acest loc nu sunt preluate"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nu a fost inclus: nu a putut fi citită"
   },

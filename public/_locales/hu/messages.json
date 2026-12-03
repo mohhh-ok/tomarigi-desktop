@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Nem került bele: ilyen címről nem vehető át"
   },
+  "reportMediaWhyOutside": {
+    "message": "Nem került bele: erről a helyről nem veszünk át fájlokat"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nem került bele: nem sikerült beolvasni"
   },
