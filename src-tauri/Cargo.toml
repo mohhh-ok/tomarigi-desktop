@@ -13,6 +13,11 @@ edition = "2021"
 [workspace]
 members = [".", "report-core", "report-send"]
 
+# mdurl 0.3.1 (the latest) pins idna < 0.4, which has RUSTSEC-2024-0421; the copy in vendor/mdurl takes idna 1
+# (vendor/README.md)
+[patch.crates-io]
+mdurl = { path = "vendor/mdurl" }
+
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.

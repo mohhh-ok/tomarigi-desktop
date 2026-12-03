@@ -388,6 +388,8 @@ Decision (Claude's own): A, as it is the only one where "the program is the code
 
 The window looks each image token's `src` up in `media.json` by equality (`report-markdown.ts`), so the command must give the very `src` markdown-it gives, after its `normalizeLink` (percent-encoding, the host in punycode for http(s)) and with the app's `validateLink`. The command uses the `markdown-it` crate (a Rust port of the same library, with the same link normalization), set up as `reportMarkdown()` is (`html: false`, no linkify, no typographer, the same `validateLink`). Whether the crate gives the same `src` in every case is what the shared table below checks before anything else is built; where it can't be made to, the extraction is written by hand on `pulldown-cmark` with markdown-it's `normalizeLink` ported, and this section is changed to say so.
 
+The crate's `mdurl` dependency (0.3.1, the latest) pins `idna` below 0.4, which has RUSTSEC-2024-0421, so the workspace takes a copy of `mdurl` that only allows `idna` 1 instead (`src-tauri/vendor/README.md`, `[patch.crates-io]` in `src-tauri/Cargo.toml`). The copy goes once a published `mdurl` or `markdown-it` takes `idna` 1.
+
 #### Registering the skill (RB2, RB8, RB10, RB11)
 
 For each agent folder: Claude Code `<root>/skills` for each Claude Code root the app watches, read by Rust from the settings file's `watchedFolders` and the defaults (`~/.claude` and every added folder whose `projects` is watched), never from the page (RB6); Codex `~/.agents/skills`. `<folder>/tomarigi-report` is in one of these states (`skill_state`, pure, tested on a table):
