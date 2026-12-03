@@ -18,12 +18,12 @@
 - 写すのは、その告知で書く更新の画面（ユーザーの選択「更新した所のスクショ」）。例: 「返事待ち」と出るようになった版なら、「返事待ち」と出ている鳥
 - 撮り方は README のギャラリーと同じく、モックで更新後の画面を再現し、`scripts/gallery/shoot.mjs` の舞台（デスクトップの背景にモックの窓を重ねる）で撮る。X のタイムラインで切れない横長（16:9）にし、`~/Downloads` に置く（Claude の判断）
 - 告知文に箇条書きが複数あれば、いちばん大きい変化を 1 枚に写す（Claude の判断）
-- 詳細設計（Claude の判断。実装するセッションが書いた。変えてよい）:
+- 詳細設計（Claude の判断）:
   - 道具は `scripts/gallery/tweet.mjs <場面のファイル>`。場面は版ごとに `scripts/gallery/tweet/<版>.json` に書いてコミットし、`shoot.mjs` の場面の一覧（ギャラリー）には足さない。前の版のファイルが次の版の書き方の見本になる
   - 場面のファイルの中身は `shoot.mjs` の SCENES の 1 件と同じ項目（`query`・`win`・`size`・`fade`・`fit`・`ready`・`positions`）に、`version`（ファイル名に入れる）と `langs`（既定 `["ja"]`。告知文が日本語なので）を足したもの。`size` は 16:9 にし、16:9 でなければ道具が止まる。画像の幅は舞台の大きさによらず 2400px なので、舞台を小さくするほど窓が大きく写る（v0.19.6 は 560×315 CSS px）
   - 1 枚の撮り方（舞台の HTML を返す・モックを返す・鳥の位置を保存して読み直す・ready を待つ・「ホバーまで薄く」の休みにする・コンシェルジュのタブの大きさに窓を合わせる・3 秒待って撮る）は `shoot.mjs` から `scripts/gallery/shot.mjs` の `shootScene` に切り出し、ギャラリーと告知の両方がそれを呼ぶ。ギャラリーの出来上がりは変えない
   - 出力は `~/Downloads/tomarigi-<版>-tweet-<言語>.png`（PNG。X に WebP より確実に上がる）。`OUT=<ディレクトリ>` で出し先を替えられる。`docs/images` の下には書かない（道具が止まる）。大きさは 2400×1350
-  - X のタイムラインでは画像が横 500px 前後に縮むので、道具は幅 500px に縮めた写しも `/tmp/tomarigi-desktop/tomarigi-<版>-tweet-<言語>-500.png` に出す。その写しで、選んだ変化の字が読めることを確かめる。読めなければ舞台を小さくする・変化の所だけが出るモックの指定にする（v0.19.6 は `conciergeSuggestions=none` でおすすめ欄を外し、状態の行だけにした）・窓の位置を寄せる（親セッションの判断で足した合否）
+  - X のタイムラインでは画像が横 500px 前後に縮むので、道具は幅 500px に縮めた写しも `/tmp/tomarigi-desktop/tomarigi-<版>-tweet-<言語>-500.png` に出す。その写しで、選んだ変化の字が読めることを確かめる。読めなければ舞台を小さくする・変化の所だけが出るモックの指定にする（v0.19.6 は `conciergeSuggestions=none` でおすすめ欄を外し、状態の行だけにした）・窓の位置を寄せる
   - 流し方は `shoot.mjs` と同じ（`bun run dev:web` か `DIST=`、`PLAYWRIGHT=`。tools/README.md「Playwright」）:
     `PLAYWRIGHT=/tmp/pw/node_modules/playwright node scripts/gallery/tweet.mjs scripts/gallery/tweet/<版>.json`
   - 毎回の手順: (1) `git describe --tags --abbrev=0` の版と前のタグとの差分から、告知に書く一番大きい変化を選ぶ (2) その画面が出るモックの preset（`src/perch/mock-presets.ts`）を探し、無ければ足す (3) 前の版の場面のファイルを写して `query`・`win`・`ready` を替える (4) 撮って、画像と 500px の写しを開いて、変化が写って読めるか、窓の札（tomarigi・コンシェルジュ）がターミナルの字や縁をまたいでいないか、吹き出しが切れていないかを見る

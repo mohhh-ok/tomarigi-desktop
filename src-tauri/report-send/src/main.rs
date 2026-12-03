@@ -28,7 +28,6 @@ fn fail(reason: &str, message: &str) -> ! {
     std::process::exit(1);
 }
 
-
 /// Tomarigi is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
 pub fn app_is_up(handler: Option<&Value>, now: u64, can_see: bool) -> bool {
     let Some(h) = handler else { return false };
@@ -157,10 +156,18 @@ fn main() {
         fail("no-session", "Not run by a Claude Code or Codex session (no CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID).")
     };
 
-    let dir = report_core::reports_dir(IDENTIFIER);
+    // Without a home there is no reports folder to find (the app's is under its home): said as such, rather than as
+    // a folder at `/` where no app writes
+    let Some(home) = home() else {
+        fail(
+            "not-running",
+            "HOME isn't set, so Tomarigi's reports folder can't be found. Tell the user, and show the report in the conversation instead.",
+        )
+    };
+    let dir = report_core::reports_dir(&home, IDENTIFIER);
     let can_see = process::start_time(std::process::id()).is_some();
     if !app_is_up(read_json(&dir.join("handler.json")).as_ref(), now_ms(), can_see) {
-        let start = if IDENTIFIER.ends_with(".dev") { "start `bun run dev`" } else { "start Tomarigi" };
+        let start = if IDENTIFIER == report_core::DEV_IDENTIFIER { "start `bun run dev`" } else { "start Tomarigi" };
         fail(
             "not-running",
             &format!("Tomarigi isn't running to show the report. Tell the user to {start}, and show the report in the conversation instead."),
@@ -187,7 +194,7 @@ fn main() {
     }
     *TAKING.lock().unwrap() = Some(folder.clone());
     let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
-    let taken = take::take_media(&markdown, &report_dir, &home(), &folder, LIMITS);
+    let taken = take::take_media(&markdown, &report_dir, Some(&home), &folder, LIMITS);
     let entries = match taken {
         Ok(t) => t.entries,
         Err(e) => {

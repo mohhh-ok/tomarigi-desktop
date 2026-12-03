@@ -25,8 +25,9 @@ enum Loaded {
 pub struct Allowed(Vec<PathBuf>);
 
 impl Allowed {
-    pub fn new(home: &Path) -> Self {
-        let mut roots: Vec<PathBuf> = vec![home.to_path_buf(), std::env::temp_dir()];
+    /// Without a home (HOME unset), only the temporary folders
+    pub fn new(home: Option<&Path>) -> Self {
+        let mut roots: Vec<PathBuf> = home.map(Path::to_path_buf).into_iter().chain([std::env::temp_dir()]).collect();
         if cfg!(unix) {
             roots.push(PathBuf::from("/tmp"));
         }
@@ -134,7 +135,7 @@ fn load_data(base64: bool, payload: &str, part: &Path, limits: &Limits) -> Loade
 /// cuts it at the image time instead of the audio and video time
 fn load(src: &str, i: usize, ctx: &Ctx) -> Loaded {
     let part = ctx.dir.join(format!("{i}.part"));
-    match classify(src, &ctx.report_dir, &ctx.home, cfg!(windows)) {
+    match classify(src, &ctx.report_dir, ctx.home.as_deref(), cfg!(windows)) {
         Source::Local(path) => load_local(&path, &part, &ctx.limits, &ctx.allowed),
         Source::Data { base64, payload, .. } => load_data(base64, &payload, &part, &ctx.limits),
         Source::Remote(_) | Source::Unsupported => Loaded::Failed(Failure::Unsupported),
@@ -144,7 +145,7 @@ fn load(src: &str, i: usize, ctx: &Ctx) -> Loaded {
 struct Ctx {
     dir: PathBuf,
     report_dir: String,
-    home: String,
+    home: Option<String>,
     limits: Limits,
     allowed: Allowed,
 }
@@ -158,20 +159,20 @@ fn failure_name(f: Failure) -> Value {
 /// and the app fetches it when the user presses the window's button (docs/design/reports.md "Images on the network,
 /// fetched by the app on the button (R13)"). The command is allowed as a whole, never per address, so a fetch here
 /// would let a report's text send data to any address without the user seeing it
-pub fn take_media(markdown: &str, report_dir: &Path, home: &Path, folder: &Path, limits: Limits) -> std::io::Result<Taken> {
+pub fn take_media(markdown: &str, report_dir: &Path, home: Option<&Path>, folder: &Path, limits: Limits) -> std::io::Result<Taken> {
     let sources = media_sources(markdown);
     let mut taken = Taken { entries: Vec::new() };
     if sources.is_empty() {
         return Ok(taken);
     }
     let report_dir_s = report_dir.to_string_lossy().into_owned();
-    let home_s = home.to_string_lossy().into_owned();
+    let home_s = home.map(|h| h.to_string_lossy().into_owned());
     let dir = folder.join("media");
     make_dir(&dir)?;
     let ctx = Ctx { dir: dir.clone(), report_dir: report_dir_s, home: home_s, limits, allowed: Allowed::new(home) };
     let (mut images, mut total, mut kept) = (0u64, 0u64, 0usize);
     for (i, src) in sources.iter().enumerate() {
-        if matches!(classify(src, &ctx.report_dir, &ctx.home, cfg!(windows)), Source::Remote(_)) {
+        if matches!(classify(src, &ctx.report_dir, ctx.home.as_deref(), cfg!(windows)), Source::Remote(_)) {
             taken.entries.push(json!({ "src": src, "remote": true }));
             continue;
         }

@@ -125,8 +125,10 @@ fn log(line: &str) {
     append_log(line);
 }
 
-// The home directory (agent folders are under it on every OS), the same as the report command's
-pub(crate) use report_core::home;
+/// The home directory (agent folders are under it on every OS), the same as the report command's; `/` without one
+pub(crate) fn home() -> PathBuf {
+    report_core::home().unwrap_or_else(|| PathBuf::from("/"))
+}
 
 /// The Claude desktop app's session id, `local_` and then hex digits and `-` (its sessions are addressed by it;
 /// docs/design/watching.md "Watching"). Same rule as HOST_SESSION_ID in src/lib/transcript.ts

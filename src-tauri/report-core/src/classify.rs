@@ -78,8 +78,9 @@ fn join(dir: &str, rel: &str, windows: bool) -> String {
     }
 }
 
-/// Where a file comes from. `report_dir` is the folder of the report file as given, `home` the user's home
-pub fn classify(src: &str, report_dir: &str, home: &str, windows: bool) -> Source {
+/// Where a file comes from. `report_dir` is the folder of the report file as given, `home` the user's home; without
+/// one, `~/…` names no file and is `Unsupported`
+pub fn classify(src: &str, report_dir: &str, home: Option<&str>, windows: bool) -> Source {
     let scheme = scheme(src);
     match scheme.as_deref() {
         Some("http") | Some("https") => return Source::Remote(src.to_string()),
@@ -131,7 +132,7 @@ pub fn classify(src: &str, report_dir: &str, home: &str, windows: bool) -> Sourc
             return Source::Unsupported;
         }
         if path == "~" || path.starts_with("~/") || path.starts_with("~\\") {
-            return Source::Local(join(home, &path[1..], true));
+            return home.map_or(Source::Unsupported, |h| Source::Local(join(h, &path[1..], true)));
         }
         return Source::Local(join(report_dir, &path, true));
     }
@@ -139,7 +140,7 @@ pub fn classify(src: &str, report_dir: &str, home: &str, windows: bool) -> Sourc
         return Source::Local(join("/", &path, false));
     }
     if path == "~" || path.starts_with("~/") {
-        return Source::Local(join(home, &path[1..], false));
+        return home.map_or(Source::Unsupported, |h| Source::Local(join(h, &path[1..], false)));
     }
     Source::Local(join(report_dir, &path, false))
 }
