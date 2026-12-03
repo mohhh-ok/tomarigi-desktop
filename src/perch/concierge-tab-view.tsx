@@ -47,7 +47,7 @@ export function ConciergeTabView({
   onSize: (size: { width: number; height: number }) => void;
   // The sessions on screen now: a line each in the bubble, built on every render so it is never out of date
   sessions: SessionView[];
-  // The lines that reports have come, above the rest (docs/design/reports.md). A dev run only
+  // The lines that reports have come, above the rest (docs/design/reports.md)
   reports?: ReactNode;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);

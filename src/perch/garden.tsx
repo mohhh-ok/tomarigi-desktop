@@ -160,8 +160,7 @@ export function Garden({
   sessions: SessionView[];
   // The concierge bird (docs/design/concierge.md "Concierge"): absent when it isn't shown, advice null when it has none
   concierge?: { advice: ConciergeAdvice | null; look: ConciergeLook };
-  // The lines that reports have come (docs/design/reports.md), shown in the concierge's bubble above its advice. A dev
-  // run only
+  // The lines that reports have come (docs/design/reports.md), shown in the concierge's bubble above its advice
   conciergeReports?: ReactNode;
   hasGranted: boolean;
   // slug → assignment map (same meaning as in Perch in perch-list.tsx; passed from App.tsx)
