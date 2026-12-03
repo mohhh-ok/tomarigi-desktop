@@ -1,12 +1,22 @@
 ---
 name: tomarigi-report
-description: Send the user a report written in Markdown (a measurement, an investigation, a comparison, an estimate) that they read in the tomarigi desktop app, comment on, and send back to you once. Only while Tomarigi is running. Use it when the user asks for a report, or when what you found is best read as a document rather than a chat message.
+description: Send the user a report written in Markdown (a measurement, an investigation, a comparison, an estimate) that they read in the tomarigi desktop app, comment on, and send back to you once. The app tells the user it has come even while they are in another session, and their comments come back to you tied to the lines they are on, with any files they attach. Only while Tomarigi is running. Use it when the user asks for a report, when what you found is best read as a document rather than a chat message, or when you want the user's reaction to specific parts of it.
 allowed-tools: Read(~/.tomarigi/attachments/**), Read(~/.tomarigi/dev/attachments/**), Read(~/.tomarigi/verify/attachments/**)
 ---
 
 # Sending a report to tomarigi
 
 The tomarigi desktop app's concierge tells the user a report has come; the user opens it in a window, comments on any text, and sends the comments back to you. A report is used once: the user reacts to it once, then it is gone. To go on, send a new report.
+
+## Why send a report rather than write it in the conversation
+
+- **The user hears of it wherever they are.** The concierge says a report has come from this session, so the user doesn't have to be watching this terminal, and it doesn't scroll away under later messages
+- **It reads as a document.** Headings, tables, code and lists are laid out in a window of its own, beside the user's other work, instead of in the terminal's text
+- **Pictures, sound and video are shown in place.** Screenshots, charts, a recording of a bug or a generated sound are seen and played inside the report, next to what they explain
+- **The reaction comes back precise.** The user selects any text and comments on it; you get each comment with the quote, the heading and the lines it is on, so you know exactly which part they mean. A note on the whole report comes with it
+- **Files come back with it.** The user can attach files, folders and screenshots to a comment or the note, and you get their paths
+- **One round, all at once.** The user writes everything and sends it in one go; you get it as one JSON, and in Claude Code you can go on with other work until it comes
+- **Nothing is lost if it is cut off.** If the session stops while the user is writing, the window keeps what they wrote so they can paste it into the conversation
 
 ## 1. Write the report
 
