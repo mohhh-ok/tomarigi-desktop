@@ -486,7 +486,7 @@ Shared tables, JSON files under `tests/fixtures/reports/`, read by both a `bun t
 | Where a .deb puts `externalBin` (`/usr/bin`) and resources; the AppImage's contents | the Linux job's checks above | CI |
 | The installer has the program and it runs without bun; NSIS's `/D=` installs into the given folder | the Windows job's checks above | CI |
 | The Windows-only code compiles | `ci.yml`'s `windows` job, on the first push | CI |
-| Claude Code and Codex on Windows: running `send.exe` from Git Bash and PowerShell, Codex outside its sandbox writing `~/.tomarigi/`, `sysinfo` seeing processes, reading an attachment inside the `mxc` sandbox | a Windows machine | the user (RB14), with a checklist this session writes |
+| Claude Code and Codex on Windows: running `send.exe` from Git Bash and PowerShell, Codex outside its sandbox writing `~/.tomarigi/`, `sysinfo` seeing processes, reading an attachment inside the `mxc` sandbox | a Windows machine | unchecked (RB14) |
 | An update while a command waits (the copy keeps running, the installer replaces the app's folder) | a Windows machine | unchecked (RB14) |
 | Linux: the same flows from a .deb and from an AppImage, bubblewrap reading an attachment, pasting files from the file manager on X11 and Wayland | a Linux machine | unchecked (RB14) |
 | Windows / Linux: the caret and cursors in the report window, the file menu, pasting files | the same machines | unchecked (RB14) |
