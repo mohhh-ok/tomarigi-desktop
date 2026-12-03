@@ -359,3 +359,52 @@
   outline: 2px solid #d9b06a;
   outline-offset: 2px;
 }
+
+/* The lines that reports have come (report-lines.tsx, docs/design/reports.md), at the top of the concierge's bubble: the
+   news of the bubble, so as the suggestions read (12px bold), each a link like a session's name in the state lines */
+.report-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.report-lines + * {
+  display: block;
+  margin-top: 10px;
+}
+
+.report-line-link,
+.report-line-more {
+  text-decoration: underline;
+  text-decoration-color: rgba(38, 34, 26, 0.45);
+  text-underline-offset: 2px;
+  border-radius: 2px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.report-line-more {
+  font-weight: 400;
+  color: #6b6456;
+}
+
+.report-line-link:hover,
+.report-line-more:hover {
+  color: #8a5a12;
+  text-decoration-color: currentColor;
+}
+
+.report-line-link:focus-visible,
+.report-line-more:focus-visible {
+  outline: 2px solid #8a5a12;
+  outline-offset: 1px;
+}
+
+/* The concierge's advice under the report lines in the Garden, as its bubble's one line reads without them */
+.report-advice {
+  font-size: 12px;
+}

@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ nosūtīja pārskatu",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Komentēt"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Komentārs par šo daļu"
+  },
+  "reportCommentsHeading": {
+    "message": "Komentāri"
+  },
+  "reportCommentsEmpty": {
+    "message": "Atlasiet pārskata tekstu, lai to komentētu."
+  },
+  "reportEdit": {
+    "message": "Rediģēt"
+  },
+  "reportDelete": {
+    "message": "Dzēst"
+  },
+  "reportDone": {
+    "message": "Gatavs"
+  },
+  "reportNoteLabel": {
+    "message": "Par visu pārskatu"
+  },
+  "reportSend": {
+    "message": "Sūtīt AI"
+  },
+  "reportCloseAsk": {
+    "message": "Vai nosūtīt komentārus pirms aizvēršanas?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Aizverot šis pārskats beigsies. AI nesaņems jūsu rakstīto, ja to nenosūtīsiet."
+  },
+  "reportDiscard": {
+    "message": "Atmest un aizvērt"
+  },
+  "reportKeepWriting": {
+    "message": "Turpināt rakstīt"
+  },
+  "reportWithdrawn": {
+    "message": "AI šo pārskatu vairs negaida."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Nokopējiet uzrakstīto un ielīmējiet sarunā ar AI."
+  },
+  "reportCopyAll": {
+    "message": "Kopēt visu"
+  },
+  "reportCopied": {
+    "message": "Nokopēts"
+  },
+  "reportClose": {
+    "message": "Aizvērt"
+  },
+  "reportImage": {
+    "message": "[attēls: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Šī pārskata vairs nav."
   }
 }

@@ -118,7 +118,7 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 ### The concierge's lines (R3, R4, R5)
 
 - Owner (`reportOwner` in `reports.ts`): the bird on screen whose session id (`sessionIdOfViewId`, or `codexThreadIdOf` for Codex) and agent match. For Claude Code, the page also looks for the chick once: the newest `subagents/agent-*.jsonl` of that session written since `sentAt` whose Bash call has `tomarigi-report` and `source` in its command. Found → the chick's name (as the chick's bird); not yet found → the parent's name, looked again each second for 30 s. No bird → the last part of `cwd`
-- Lines: one per report, newest first, `reportCame` 「<name> から報告が来てます」 / "<name> sent a report", above the advice. `reportLines(reports, max)` gives the lines and the rest: Garden `max` 3 then `reportMore` 「ほか N 件」 (a button that opens the Concierge tab); the Concierge tab all
+- Lines: one per report, newest first, `reportCame` 「<name> から報告が来てます」 / "<name> sent a report", above the advice. `reportLines(reports, max)` gives the lines and the rest: Garden `max` 3 then 「ほか N 件」 (`conciergeSummaryMore`, the same words the state lines use; a link that opens the Concierge tab); the Concierge tab all
 - The Garden shows the concierge while a report waits even without a provider (`concierge.shown || reports.length > 0`), the lines in its bubble (`bubbleContent`) above the advice line. The Concierge tab shows them above the status report, or above the setup note without a provider
 - Each line is a link (role link, underlined, `fade-target`, so it takes clicks at rest as "Fade until hovered" says); `stopPropagation` keeps the click from jumping to a pane. Click → `reports_open(id)`: makes the window or brings it to the front
 - Readout: a report first seen by this run with `sentAt` under 60 s ago is read once through the concierge's readout queue when "Read aloud" is on (so a restart doesn't read old ones again)
@@ -135,7 +135,7 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 - Quitting the app (the menu bar's Quit, the dev run stopped or restarted) closes the windows without asking and writes nothing: the report keeps waiting, its line comes back with the next dev run, and opening it brings the draft back (R9). Rust tells the two apart by marking the quit (`RunEvent::ExitRequested`) before the windows close, and asks the page only when not quitting
 - Drafts: every change saves `draft.json` (300 ms); opening the window loads it, so a restart or reopening brings them back (R9)
 - Withdrawn (the waiter is gone, or `replaced`): a notice at the top 「AI はもうこの報告を待っていません」, the comments and note kept as written but not editable, "Copy all" (the quotes, comments and note as Markdown, to paste into the conversation) as the primary button, and "Close". Closing deletes the folder
-- Every string of the lines (`reportCame`, `reportMore`) and of the window (its buttons, the comment box, the note, the close dialog, the withdrawn notice, "Copy all", the image's `[image: …]`) is translated in every locale, in `scripts/locales/reports.mjs`, checked by `verify:locales`
+- Every string of the lines (`reportCame`; 「ほか N 件」 is the existing `conciergeSummaryMore`) and of the window (its buttons, the comment box, the note, the close dialog, the withdrawn notice, "Copy all", the image's `[image: …]`) is translated in every locale, in `scripts/locales/reports.mjs`, checked by `verify:locales`
 
 ### dev:web and the mock
 
@@ -143,7 +143,7 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 
 ### Release build (R1)
 
-- Page: `tests/reports-release-build.test.ts`, as for the Requests tab, runs `vite build` into a temporary folder and checks the JS has none of: `tomarigi-report`, `reports_open`, `[reports]`, `view=report`'s marker class `report-app`, and `markdown-it`'s `linkify` option text
+- Page: `tests/reports-release-build.test.ts`, as for the Requests tab, runs `vite build` into a temporary folder and checks the JS has none of: the commands and events (`reports_list`, `reports_open`, `reports_link_skill`, `reports-changed`, `report-close-requested`), the window's root class `report-app`, and the layout's `source_lines` rule; and that a dev-flavoured build has all of them. The window is imported statically in `boot.tsx` behind the switch: a dynamic `import()` in a dropped branch still left its chunk in the output (Rollup emits it before tree-shaking)
 - Rust: the module and its commands exist only under `debug_assertions`, and start only when the app's identifier is the dev one (`…tomarigi-desktop.dev`), since the verify build (`scripts/build-verify.sh`) is `tauri build --debug` too and isn't a dev run. The release workflow (`release.yml`), after `tauri-action`, checks the built binary has no `tomarigi-report` and no `[reports]` and fails otherwise; the same check is `tools/release-binary-check.sh <binary>`, run once by hand on a local `cargo build --release` in the Checks. A unit test can't see the release binary, so these are the checks
 
 ### Where each requirement is met

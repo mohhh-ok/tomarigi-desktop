@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ har skickat en rapport",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Kommentera"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Kommentar till den här delen"
+  },
+  "reportCommentsHeading": {
+    "message": "Kommentarer"
+  },
+  "reportCommentsEmpty": {
+    "message": "Markera text i rapporten för att kommentera den."
+  },
+  "reportEdit": {
+    "message": "Redigera"
+  },
+  "reportDelete": {
+    "message": "Ta bort"
+  },
+  "reportDone": {
+    "message": "Klar"
+  },
+  "reportNoteLabel": {
+    "message": "Om hela rapporten"
+  },
+  "reportSend": {
+    "message": "Skicka till AI"
+  },
+  "reportCloseAsk": {
+    "message": "Skicka kommentarerna innan du stänger?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Om du stänger avslutas den här rapporten. AI:n får inte det du skrev om du inte skickar det."
+  },
+  "reportDiscard": {
+    "message": "Släng och stäng"
+  },
+  "reportKeepWriting": {
+    "message": "Fortsätt skriva"
+  },
+  "reportWithdrawn": {
+    "message": "AI:n väntar inte längre på den här rapporten."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopiera det du skrev och klistra in det i konversationen med AI:n."
+  },
+  "reportCopyAll": {
+    "message": "Kopiera alla"
+  },
+  "reportCopied": {
+    "message": "Kopierat"
+  },
+  "reportClose": {
+    "message": "Stäng"
+  },
+  "reportImage": {
+    "message": "[bild: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Den här rapporten finns inte längre."
   }
 }

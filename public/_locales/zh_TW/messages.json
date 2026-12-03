@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ 傳來了一份報告",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "評論"
+  },
+  "reportCommentPlaceholder": {
+    "message": "對這個部分發表評論"
+  },
+  "reportCommentsHeading": {
+    "message": "評論"
+  },
+  "reportCommentsEmpty": {
+    "message": "選取報告中的文字即可評論。"
+  },
+  "reportEdit": {
+    "message": "編輯"
+  },
+  "reportDelete": {
+    "message": "刪除"
+  },
+  "reportDone": {
+    "message": "完成"
+  },
+  "reportNoteLabel": {
+    "message": "關於整份報告"
+  },
+  "reportSend": {
+    "message": "傳送給 AI"
+  },
+  "reportCloseAsk": {
+    "message": "關閉前要傳送評論嗎？"
+  },
+  "reportCloseAskDetail": {
+    "message": "關閉後這份報告就結束了。若不傳送，AI 不會收到你寫的內容。"
+  },
+  "reportDiscard": {
+    "message": "捨棄並關閉"
+  },
+  "reportKeepWriting": {
+    "message": "繼續寫"
+  },
+  "reportWithdrawn": {
+    "message": "AI 已不再等待這份報告。"
+  },
+  "reportWithdrawnDetail": {
+    "message": "請複製你寫的內容，貼到與 AI 的對話中。"
+  },
+  "reportCopyAll": {
+    "message": "全部複製"
+  },
+  "reportCopied": {
+    "message": "已複製"
+  },
+  "reportClose": {
+    "message": "關閉"
+  },
+  "reportImage": {
+    "message": "[圖片：$ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "這份報告已不存在。"
   }
 }

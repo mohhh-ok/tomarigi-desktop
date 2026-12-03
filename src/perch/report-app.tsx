@@ -1,0 +1,375 @@
+// The report window (docs/design/reports.md "The report window"), `?view=report&id=<id>`: the report laid out, comments on
+// selected text, a note about the whole report, and one send. A dev run only (boot.tsx loads it behind REPORTS_ENABLED)
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
+import { t } from "@/lib/i18n";
+import {
+  copyAllText,
+  hasWriting,
+  narrowToQuote,
+  sentResult,
+  type ReportComment,
+  type ReportDraft,
+  type ReportEntry,
+} from "@/lib/reports";
+import { renderReport } from "@/lib/report-markdown";
+import { MOCK_REPORT_MARKDOWN } from "./mock-reports";
+import "./styles/report.css";
+
+interface Loaded {
+  entry: ReportEntry;
+  markdown: string;
+  draft?: ReportDraft;
+}
+
+type Mock = "sample" | "draft" | "withdrawn";
+
+const SAVE_DELAY_MS = 300;
+
+function mockLoaded(kind: Mock): Loaded {
+  const entry: ReportEntry = {
+    id: "mock-1",
+    agent: "claude",
+    sessionId: "mock",
+    cwd: "/work/app",
+    source: "report.md",
+    title: "Speed of the session scan",
+    sentAt: Date.now(),
+    withdrawn: kind === "withdrawn",
+  };
+  const draft: ReportDraft | undefined =
+    kind === "sample"
+      ? undefined
+      : {
+          comments: [
+            { id: "c1", quote: "2.4 s", comment: "Is this with the cache cold on purpose?", heading: "# Speed of the session scan", startLine: 3, endLine: 3, order: 40 },
+            { id: "c2", quote: "keep the tail cache warm across polls", comment: "Yes, do this first.", heading: "## What to do", startLine: 15, endLine: 15, order: 220 },
+          ],
+          note: "Looks right. Go ahead with the cache.",
+        };
+  return { entry, markdown: MOCK_REPORT_MARKDOWN, draft };
+}
+
+/** Where the selection is in the Markdown: the lines of the blocks it starts and ends in, narrowed to the quote; none
+ * across a table's cells (R7). The heading is the last one before it */
+function locate(article: HTMLElement, range: Range, quote: string, lines: string[]) {
+  const blockOf = (node: Node) =>
+    (node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement)?.closest<HTMLElement>("[data-lines]");
+  const cellOf = (node: Node) => (node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement)?.closest("td, th");
+  const start = blockOf(range.startContainer);
+  const end = blockOf(range.endContainer);
+  let heading: string | undefined;
+  for (const h of article.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")) {
+    const before = h.compareDocumentPosition(range.startContainer) & Node.DOCUMENT_POSITION_FOLLOWING;
+    if (before || h.contains(range.startContainer)) heading = `${"#".repeat(Number(h.tagName[1]))} ${h.textContent ?? ""}`;
+  }
+  const startCell = cellOf(range.startContainer);
+  const endCell = cellOf(range.endContainer);
+  if (!start || !end || ((startCell || endCell) && startCell !== endCell)) return { heading };
+  const [a] = (start.dataset.lines ?? "").split(" ").map(Number);
+  const [, b] = (end.dataset.lines ?? "").split(" ").map(Number);
+  if (!a || !b) return { heading };
+  const block = { start: Math.min(a, b), end: Math.max(a, b) };
+  const at = narrowToQuote(lines, block, quote);
+  return { heading, startLine: at.start, endLine: at.end };
+}
+
+export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
+  const [loaded, setLoaded] = useState<Loaded | null | undefined>(mock ? mockLoaded(mock) : undefined);
+  const [draft, setDraft] = useState<ReportDraft>(loaded?.draft ?? { comments: [], note: "" });
+  const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [floating, setFloating] = useState<{ top: number; left: number; range: Range } | null>(null);
+  const [asking, setAsking] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLElement>(null);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+
+  useEffect(() => {
+    if (mock) return;
+    void invoke<{ entry: ReportEntry; markdown: string; draft?: ReportDraft | null } | null>("reports_get", { id }).then(
+      (got) => {
+        if (!got) return setLoaded(null);
+        setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined });
+        if (got.draft) setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "" });
+        setWithdrawn(got.entry.withdrawn);
+      },
+    );
+  }, [id, mock]);
+
+  useEffect(() => {
+    if (loaded) document.title = loaded.entry.title;
+  }, [loaded]);
+
+  // The agent stops waiting (interrupted, the session ended, a newer report of the same file): the window says so (R9)
+  useEffect(() => {
+    if (mock) return;
+    const offs: Promise<() => void>[] = [
+      listen<ReportEntry[]>("reports-changed", (e) => {
+        const now = e.payload.find((r) => r.id === id);
+        if (!now || now.withdrawn) setWithdrawn(true);
+      }),
+    ];
+    return () => offs.forEach((off) => void off.then((f) => f()));
+  }, [id, mock]);
+
+  // Every change is kept as it is typed, so quitting the app brings it back (R9)
+  const firstSave = useRef(true);
+  useEffect(() => {
+    if (mock || !loaded) return;
+    if (firstSave.current) {
+      firstSave.current = false;
+      return;
+    }
+    const timer = setTimeout(() => void invoke("reports_save_draft", { id, draft }), SAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [draft, id, mock, loaded]);
+
+  const discard = useCallback(() => {
+    if (mock) return console.info("[mock] report closed");
+    void invoke("reports_discard", { id });
+  }, [id, mock]);
+
+  const send = useCallback(async () => {
+    if (!loaded) return;
+    setAsking(false);
+    const result = sentResult(loaded.entry.title, loaded.entry.source, draftRef.current);
+    if (mock) return console.info("[mock] report sent", result);
+    const ok = await invoke<boolean>("reports_send", { id, result });
+    if (!ok) setWithdrawn(true);
+  }, [id, loaded, mock]);
+
+  // The user closes the window: with nothing written the report ends at once, otherwise ask first (R8). Quitting the
+  // app doesn't come here (reports.rs)
+  useEffect(() => {
+    if (mock) return;
+    const off = listen("report-close-requested", () => {
+      if (withdrawn || !hasWriting(draftRef.current)) discard();
+      else setAsking(true);
+    });
+    return () => void off.then((f) => f());
+  }, [discard, mock, withdrawn]);
+
+  const html = useMemo(() => (loaded ? renderReport(loaded.markdown) : ""), [loaded]);
+  const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
+
+  const onSelect = () => {
+    const sel = window.getSelection();
+    const article = articleRef.current;
+    const body = bodyRef.current;
+    if (withdrawn || !sel || sel.isCollapsed || !article || !body || !sel.toString().trim()) return setFloating(null);
+    const range = sel.getRangeAt(0);
+    if (!article.contains(range.commonAncestorContainer)) return setFloating(null);
+    const box = range.getBoundingClientRect();
+    const host = body.getBoundingClientRect();
+    setFloating({
+      top: box.bottom - host.top + body.scrollTop + 6,
+      left: Math.max(0, Math.min(box.left - host.left, host.width - 120)),
+      range: range.cloneRange(),
+    });
+  };
+
+  const addComment = () => {
+    const article = articleRef.current;
+    if (!floating || !article) return;
+    const quote = floating.range.toString().replace(/\s+/g, " ").trim();
+    const before = document.createRange();
+    before.setStart(article, 0);
+    before.setEnd(floating.range.startContainer, floating.range.startOffset);
+    const place = locate(article, floating.range, quote, lines);
+    const comment: ReportComment = { id: crypto.randomUUID(), quote, comment: "", order: before.toString().length, ...place };
+    setDraft((d) => ({ ...d, comments: [...d.comments, comment] }));
+    setEditing(comment.id);
+    setFloating(null);
+    window.getSelection()?.removeAllRanges();
+  };
+
+  const setComment = (cid: string, text: string) =>
+    setDraft((d) => ({ ...d, comments: d.comments.map((c) => (c.id === cid ? { ...c, comment: text } : c)) }));
+  const removeComment = (cid: string) => setDraft((d) => ({ ...d, comments: d.comments.filter((c) => c.id !== cid) }));
+  const finishEditing = (c: ReportComment) => {
+    if (!c.comment.trim()) removeComment(c.id);
+    setEditing(null);
+  };
+
+  const onArticleClick = (e: React.MouseEvent) => {
+    const a = (e.target as Element).closest("a");
+    if (!a) return;
+    e.preventDefault();
+    const href = a.getAttribute("href");
+    if (!href) return;
+    if (mock) return console.info(`[mock] open ${href}`);
+    void invoke("reports_open_link", { url: href });
+  };
+
+  const copyAll = async () => {
+    if (!loaded) return;
+    await navigator.clipboard.writeText(copyAllText(loaded.entry.title, draftRef.current)).catch(() => {});
+    setCopied(true);
+  };
+
+  if (loaded === null) return <div className="report-app report-gone">{t("reportGone")}</div>;
+  if (!loaded) return <div className="report-app" />;
+  const comments = [...draft.comments].sort((a, b) => a.order - b.order);
+  const canSend = !withdrawn && hasWriting(draft);
+
+  return (
+    <div className="report-app">
+      {withdrawn && (
+        <div className="report-notice" role="status">
+          <strong>{t("reportWithdrawn")}</strong> {t("reportWithdrawnDetail")}
+        </div>
+      )}
+      <div className="report-columns">
+        <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
+          <article
+            ref={articleRef}
+            className="report-markdown"
+            onClick={onArticleClick}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+          {floating && (
+            <button
+              type="button"
+              className="report-comment-float"
+              style={{ top: floating.top, left: floating.left }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={addComment}
+            >
+              {t("reportCommentButton")}
+            </button>
+          )}
+        </main>
+        <aside className="report-side">
+          <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
+          {comments.length === 0 && <p className="report-hint">{t("reportCommentsEmpty")}</p>}
+          <ol className="report-comments">
+            {comments.map((c) => (
+              <CommentItem
+                key={c.id}
+                comment={c}
+                editing={editing === c.id && !withdrawn}
+                locked={withdrawn}
+                onEdit={() => setEditing(c.id)}
+                onChange={(text) => setComment(c.id, text)}
+                onDone={() => finishEditing(c)}
+                onDelete={() => removeComment(c.id)}
+              />
+            ))}
+          </ol>
+          <label className="report-note">
+            <span className="report-note-label">{t("reportNoteLabel")}</span>
+            <textarea
+              value={draft.note}
+              readOnly={withdrawn}
+              rows={3}
+              onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
+            />
+          </label>
+          <div className="report-actions">
+            {withdrawn ? (
+              <>
+                <button type="button" className="report-secondary" onClick={discard}>
+                  {t("reportClose")}
+                </button>
+                <button type="button" className="report-primary" onClick={() => void copyAll()}>
+                  {copied ? t("reportCopied") : t("reportCopyAll")}
+                </button>
+              </>
+            ) : (
+              <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
+                {t("reportSend")}
+              </button>
+            )}
+          </div>
+        </aside>
+      </div>
+      {asking && (
+        <div className="report-dialog-backdrop">
+          <div className="report-dialog" role="alertdialog" aria-labelledby="report-dialog-title">
+            <p id="report-dialog-title" className="report-dialog-title">
+              {t("reportCloseAsk")}
+            </p>
+            <p className="report-dialog-detail">{t("reportCloseAskDetail")}</p>
+            <div className="report-dialog-actions">
+              <button type="button" className="report-secondary" onClick={() => setAsking(false)}>
+                {t("reportKeepWriting")}
+              </button>
+              <button type="button" className="report-secondary" onClick={discard}>
+                {t("reportDiscard")}
+              </button>
+              <button type="button" className="report-primary" onClick={() => void send()}>
+                {t("reportSend")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CommentItem({
+  comment,
+  editing,
+  locked,
+  onEdit,
+  onChange,
+  onDone,
+  onDelete,
+}: {
+  comment: ReportComment;
+  editing: boolean;
+  locked: boolean;
+  onEdit: () => void;
+  onChange: (text: string) => void;
+  onDone: () => void;
+  onDelete: () => void;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    if (editing) ref.current?.focus();
+  }, [editing]);
+  return (
+    <li className="report-comment">
+      <blockquote className="report-quote">{comment.quote}</blockquote>
+      {editing ? (
+        <>
+          <textarea
+            ref={ref}
+            className="report-comment-input"
+            value={comment.comment}
+            placeholder={t("reportCommentPlaceholder")}
+            rows={3}
+            onChange={(e) => onChange(e.target.value)}
+          />
+          <div className="report-comment-tools">
+            <button type="button" className="report-text-button" onClick={onDelete}>
+              {t("reportDelete")}
+            </button>
+            <button type="button" className="report-secondary report-small" onClick={onDone}>
+              {t("reportDone")}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="report-comment-text">{comment.comment}</p>
+          {!locked && (
+            <div className="report-comment-tools">
+              <button type="button" className="report-text-button" onClick={onDelete}>
+                {t("reportDelete")}
+              </button>
+              <button type="button" className="report-text-button" onClick={onEdit}>
+                {t("reportEdit")}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </li>
+  );
+}

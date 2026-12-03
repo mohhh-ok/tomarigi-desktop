@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ একটি রিপোর্ট পাঠিয়েছে",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "মন্তব্য"
+  },
+  "reportCommentPlaceholder": {
+    "message": "এই অংশে মন্তব্য"
+  },
+  "reportCommentsHeading": {
+    "message": "মন্তব্য"
+  },
+  "reportCommentsEmpty": {
+    "message": "মন্তব্য করতে রিপোর্টের লেখা নির্বাচন করুন।"
+  },
+  "reportEdit": {
+    "message": "সম্পাদনা"
+  },
+  "reportDelete": {
+    "message": "মুছুন"
+  },
+  "reportDone": {
+    "message": "হয়েছে"
+  },
+  "reportNoteLabel": {
+    "message": "পুরো রিপোর্ট সম্পর্কে"
+  },
+  "reportSend": {
+    "message": "AI-কে পাঠান"
+  },
+  "reportCloseAsk": {
+    "message": "বন্ধ করার আগে মন্তব্যগুলো পাঠাবেন?"
+  },
+  "reportCloseAskDetail": {
+    "message": "বন্ধ করলে এই রিপোর্ট শেষ হয়ে যাবে। না পাঠালে আপনার লেখা AI-এর কাছে পৌঁছাবে না।"
+  },
+  "reportDiscard": {
+    "message": "বাদ দিয়ে বন্ধ করুন"
+  },
+  "reportKeepWriting": {
+    "message": "লেখা চালিয়ে যান"
+  },
+  "reportWithdrawn": {
+    "message": "AI আর এই রিপোর্টের অপেক্ষায় নেই।"
+  },
+  "reportWithdrawnDetail": {
+    "message": "আপনার লেখা কপি করে AI-এর সঙ্গে কথোপকথনে পেস্ট করুন।"
+  },
+  "reportCopyAll": {
+    "message": "সব কপি করুন"
+  },
+  "reportCopied": {
+    "message": "কপি হয়েছে"
+  },
+  "reportClose": {
+    "message": "বন্ধ করুন"
+  },
+  "reportImage": {
+    "message": "[ছবি: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "এই রিপোর্টটি আর নেই।"
   }
 }

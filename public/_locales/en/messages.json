@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ sent a report",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Comment"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Comment on this part"
+  },
+  "reportCommentsHeading": {
+    "message": "Comments"
+  },
+  "reportCommentsEmpty": {
+    "message": "Select text in the report to comment on it."
+  },
+  "reportEdit": {
+    "message": "Edit"
+  },
+  "reportDelete": {
+    "message": "Delete"
+  },
+  "reportDone": {
+    "message": "Done"
+  },
+  "reportNoteLabel": {
+    "message": "About the whole report"
+  },
+  "reportSend": {
+    "message": "Send to AI"
+  },
+  "reportCloseAsk": {
+    "message": "Send your comments before closing?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Closing ends this report. The AI won't get what you wrote unless you send it."
+  },
+  "reportDiscard": {
+    "message": "Discard and close"
+  },
+  "reportKeepWriting": {
+    "message": "Keep writing"
+  },
+  "reportWithdrawn": {
+    "message": "The AI is no longer waiting for this report."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Copy what you wrote and paste it into the conversation with the AI."
+  },
+  "reportCopyAll": {
+    "message": "Copy all"
+  },
+  "reportCopied": {
+    "message": "Copied"
+  },
+  "reportClose": {
+    "message": "Close"
+  },
+  "reportImage": {
+    "message": "[image: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "This report is no longer here."
   }
 }

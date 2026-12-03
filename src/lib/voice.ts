@@ -466,6 +466,12 @@ export function speakSuggestions(list: readonly { name: string; text: string }[]
   }
 }
 
+/** Reads the concierge's line that a report has come (docs/design/reports.md), once. The caller applies "Read aloud" */
+export function speakReportCame(name: string): void {
+  if (!readoutAvailable()) return;
+  enqueueNameThenBody(t("reportCame", sanitizeProjectForSpeech(name)), undefined, uiLanguage(), "concierge", name);
+}
+
 /** Stops all playing and queued utterances (for turning the readout toggle OFF) */
 export function cancelSpeech(): void {
   readoutQueue.cancel();

@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ a trimis un raport",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Comentează"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Comentariu la această parte"
+  },
+  "reportCommentsHeading": {
+    "message": "Comentarii"
+  },
+  "reportCommentsEmpty": {
+    "message": "Selectează text din raport pentru a-l comenta."
+  },
+  "reportEdit": {
+    "message": "Editează"
+  },
+  "reportDelete": {
+    "message": "Șterge"
+  },
+  "reportDone": {
+    "message": "Gata"
+  },
+  "reportNoteLabel": {
+    "message": "Despre întregul raport"
+  },
+  "reportSend": {
+    "message": "Trimite către IA"
+  },
+  "reportCloseAsk": {
+    "message": "Trimiți comentariile înainte de a închide?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Închiderea încheie acest raport. IA nu va primi ce ai scris dacă nu trimiți."
+  },
+  "reportDiscard": {
+    "message": "Renunță și închide"
+  },
+  "reportKeepWriting": {
+    "message": "Continuă să scrii"
+  },
+  "reportWithdrawn": {
+    "message": "IA nu mai așteaptă acest raport."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Copiază ce ai scris și lipește în conversația cu IA."
+  },
+  "reportCopyAll": {
+    "message": "Copiază tot"
+  },
+  "reportCopied": {
+    "message": "Copiat"
+  },
+  "reportClose": {
+    "message": "Închide"
+  },
+  "reportImage": {
+    "message": "[imagine: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Acest raport nu mai există."
   }
 }

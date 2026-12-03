@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ saatis aruande",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Kommenteeri"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Kommentaar selle osa kohta"
+  },
+  "reportCommentsHeading": {
+    "message": "Kommentaarid"
+  },
+  "reportCommentsEmpty": {
+    "message": "Valige aruandes tekst, et seda kommenteerida."
+  },
+  "reportEdit": {
+    "message": "Muuda"
+  },
+  "reportDelete": {
+    "message": "Kustuta"
+  },
+  "reportDone": {
+    "message": "Valmis"
+  },
+  "reportNoteLabel": {
+    "message": "Kogu aruande kohta"
+  },
+  "reportSend": {
+    "message": "Saada AI-le"
+  },
+  "reportCloseAsk": {
+    "message": "Kas saata kommentaarid enne sulgemist?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Sulgemisega see aruanne lõpeb. AI ei saa seda, mida kirjutasite, kui te seda ei saada."
+  },
+  "reportDiscard": {
+    "message": "Loobu ja sulge"
+  },
+  "reportKeepWriting": {
+    "message": "Jätka kirjutamist"
+  },
+  "reportWithdrawn": {
+    "message": "AI ei oota seda aruannet enam."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopeerige kirjutatu ja kleebige see vestlusesse AI-ga."
+  },
+  "reportCopyAll": {
+    "message": "Kopeeri kõik"
+  },
+  "reportCopied": {
+    "message": "Kopeeritud"
+  },
+  "reportClose": {
+    "message": "Sulge"
+  },
+  "reportImage": {
+    "message": "[pilt: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Seda aruannet enam ei ole."
   }
 }

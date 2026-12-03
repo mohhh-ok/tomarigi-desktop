@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ 发来了一份报告",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "评论"
+  },
+  "reportCommentPlaceholder": {
+    "message": "对这部分发表评论"
+  },
+  "reportCommentsHeading": {
+    "message": "评论"
+  },
+  "reportCommentsEmpty": {
+    "message": "选中报告中的文字即可评论。"
+  },
+  "reportEdit": {
+    "message": "编辑"
+  },
+  "reportDelete": {
+    "message": "删除"
+  },
+  "reportDone": {
+    "message": "完成"
+  },
+  "reportNoteLabel": {
+    "message": "关于整份报告"
+  },
+  "reportSend": {
+    "message": "发送给 AI"
+  },
+  "reportCloseAsk": {
+    "message": "关闭前要发送评论吗？"
+  },
+  "reportCloseAskDetail": {
+    "message": "关闭后这份报告就结束了。如果不发送，AI 收不到你写的内容。"
+  },
+  "reportDiscard": {
+    "message": "放弃并关闭"
+  },
+  "reportKeepWriting": {
+    "message": "继续写"
+  },
+  "reportWithdrawn": {
+    "message": "AI 已不再等待这份报告。"
+  },
+  "reportWithdrawnDetail": {
+    "message": "请复制你写的内容，粘贴到与 AI 的对话中。"
+  },
+  "reportCopyAll": {
+    "message": "全部复制"
+  },
+  "reportCopied": {
+    "message": "已复制"
+  },
+  "reportClose": {
+    "message": "关闭"
+  },
+  "reportImage": {
+    "message": "[图片：$ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "这份报告已不存在。"
   }
 }

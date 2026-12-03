@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "Stigao je izvještaj od $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Komentiraj"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Komentar na ovaj dio"
+  },
+  "reportCommentsHeading": {
+    "message": "Komentari"
+  },
+  "reportCommentsEmpty": {
+    "message": "Odaberite tekst u izvještaju da biste ga komentirali."
+  },
+  "reportEdit": {
+    "message": "Uredi"
+  },
+  "reportDelete": {
+    "message": "Izbriši"
+  },
+  "reportDone": {
+    "message": "Gotovo"
+  },
+  "reportNoteLabel": {
+    "message": "O cijelom izvještaju"
+  },
+  "reportSend": {
+    "message": "Pošalji AI-ju"
+  },
+  "reportCloseAsk": {
+    "message": "Poslati komentare prije zatvaranja?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Zatvaranjem se ovaj izvještaj završava. AI neće dobiti ono što ste napisali ako to ne pošaljete."
+  },
+  "reportDiscard": {
+    "message": "Odbaci i zatvori"
+  },
+  "reportKeepWriting": {
+    "message": "Nastavi pisati"
+  },
+  "reportWithdrawn": {
+    "message": "AI više ne čeka ovaj izvještaj."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopirajte ono što ste napisali i zalijepite u razgovor s AI-jem."
+  },
+  "reportCopyAll": {
+    "message": "Kopiraj sve"
+  },
+  "reportCopied": {
+    "message": "Kopirano"
+  },
+  "reportClose": {
+    "message": "Zatvori"
+  },
+  "reportImage": {
+    "message": "[slika: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Ovaj izvještaj više ne postoji."
   }
 }

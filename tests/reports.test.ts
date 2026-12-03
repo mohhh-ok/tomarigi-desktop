@@ -10,6 +10,7 @@ import {
   type ReportEntry,
 } from "../src/lib/reports.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
+import { renderReport } from "../src/lib/report-markdown.ts";
 
 const view = (id: string, project: string, patch: Partial<SessionView> = {}): SessionView => ({
   id,
@@ -135,6 +136,25 @@ const md = [
   "scan()", // 17
   "```", // 18
 ].join("\n");
+
+describe("laying out a report", () => {
+  const html = renderReport(
+    ["# T", "", "<script>alert(1)</script> <img src=x>", "", "![chart](https://example.com/c.png)", "", "| a |", "| - |", "| b |"].join("\n"),
+  );
+  test("raw HTML is text, never markup", () => {
+    expect(html).not.toContain("<script");
+    expect(html).toContain("&lt;script&gt;");
+    expect(html).not.toContain("<img");
+  });
+  test("an image is its alt text: nothing is loaded", () => {
+    expect(html).not.toContain("example.com/c.png");
+    expect(html).toContain('class="report-image-alt"');
+  });
+  test("blocks and table rows carry their source lines", () => {
+    expect(html).toContain('<h1 data-lines="1 1">');
+    expect(html).toContain('<tr data-lines="9 9">');
+  });
+});
 
 describe("where a comment's text is", () => {
   const cases: [string, { start: number; end: number }, string, { start: number; end: number }][] = [

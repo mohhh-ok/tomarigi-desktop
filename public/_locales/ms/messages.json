@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ menghantar laporan",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Komen"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Komen tentang bahagian ini"
+  },
+  "reportCommentsHeading": {
+    "message": "Komen"
+  },
+  "reportCommentsEmpty": {
+    "message": "Pilih teks dalam laporan untuk mengulasnya."
+  },
+  "reportEdit": {
+    "message": "Edit"
+  },
+  "reportDelete": {
+    "message": "Padam"
+  },
+  "reportDone": {
+    "message": "Selesai"
+  },
+  "reportNoteLabel": {
+    "message": "Tentang keseluruhan laporan"
+  },
+  "reportSend": {
+    "message": "Hantar kepada AI"
+  },
+  "reportCloseAsk": {
+    "message": "Hantar komen sebelum menutup?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Menutup akan menamatkan laporan ini. AI tidak akan menerima apa yang anda tulis melainkan anda menghantarnya."
+  },
+  "reportDiscard": {
+    "message": "Buang dan tutup"
+  },
+  "reportKeepWriting": {
+    "message": "Teruskan menulis"
+  },
+  "reportWithdrawn": {
+    "message": "AI tidak lagi menunggu laporan ini."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Salin apa yang anda tulis dan tampal ke dalam perbualan dengan AI."
+  },
+  "reportCopyAll": {
+    "message": "Salin semua"
+  },
+  "reportCopied": {
+    "message": "Disalin"
+  },
+  "reportClose": {
+    "message": "Tutup"
+  },
+  "reportImage": {
+    "message": "[imej: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Laporan ini sudah tiada."
   }
 }

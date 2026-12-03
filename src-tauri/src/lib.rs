@@ -24,6 +24,9 @@ mod garden_grow;
 mod keys;
 mod liveness;
 mod opencode;
+// Reports: a local dev run only (docs/design/reports.md "Local dev only")
+#[cfg(debug_assertions)]
+mod reports;
 mod settings_file;
 mod settings_window;
 mod tray;
@@ -316,6 +319,8 @@ pub fn run() {
                 });
             }
             settings_window::start_self_test(app.handle());
+            #[cfg(debug_assertions)]
+            reports::start(app.handle());
             append_log("[app] started");
             Ok(())
         })
@@ -378,14 +383,32 @@ pub fn run() {
             settings_file::settings_get,
             settings_file::settings_set,
             settings_file::settings_accept,
-            settings_file::settings_file_paths
+            settings_file::settings_file_paths,
+            #[cfg(debug_assertions)]
+            reports::reports_list,
+            #[cfg(debug_assertions)]
+            reports::reports_get,
+            #[cfg(debug_assertions)]
+            reports::reports_open,
+            #[cfg(debug_assertions)]
+            reports::reports_open_link,
+            #[cfg(debug_assertions)]
+            reports::reports_save_draft,
+            #[cfg(debug_assertions)]
+            reports::reports_send,
+            #[cfg(debug_assertions)]
+            reports::reports_discard,
+            #[cfg(debug_assertions)]
+            reports::reports_link_skill
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")
-        .run(|_, event| {
-            if let tauri::RunEvent::Exit = event {
-                settings_file::flush();
-            }
+        .run(|_, event| match event {
+            tauri::RunEvent::Exit => settings_file::flush(),
+            // Before the windows close, so a report window closed by quitting isn't taken as closed by the user
+            #[cfg(debug_assertions)]
+            tauri::RunEvent::ExitRequested { .. } => reports::mark_quitting(),
+            _ => {}
         });
 }
 

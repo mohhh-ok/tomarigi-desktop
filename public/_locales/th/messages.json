@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ ส่งรายงานมาแล้ว",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "แสดงความคิดเห็น"
+  },
+  "reportCommentPlaceholder": {
+    "message": "ความคิดเห็นสำหรับส่วนนี้"
+  },
+  "reportCommentsHeading": {
+    "message": "ความคิดเห็น"
+  },
+  "reportCommentsEmpty": {
+    "message": "เลือกข้อความในรายงานเพื่อแสดงความคิดเห็น"
+  },
+  "reportEdit": {
+    "message": "แก้ไข"
+  },
+  "reportDelete": {
+    "message": "ลบ"
+  },
+  "reportDone": {
+    "message": "เสร็จสิ้น"
+  },
+  "reportNoteLabel": {
+    "message": "เกี่ยวกับรายงานทั้งฉบับ"
+  },
+  "reportSend": {
+    "message": "ส่งให้ AI"
+  },
+  "reportCloseAsk": {
+    "message": "ส่งความคิดเห็นก่อนปิดไหม"
+  },
+  "reportCloseAskDetail": {
+    "message": "การปิดจะทำให้รายงานนี้สิ้นสุด AI จะไม่ได้รับสิ่งที่คุณเขียนหากไม่ส่ง"
+  },
+  "reportDiscard": {
+    "message": "ทิ้งและปิด"
+  },
+  "reportKeepWriting": {
+    "message": "เขียนต่อ"
+  },
+  "reportWithdrawn": {
+    "message": "AI ไม่ได้รอรายงานนี้อีกแล้ว"
+  },
+  "reportWithdrawnDetail": {
+    "message": "คัดลอกสิ่งที่คุณเขียนแล้ววางในบทสนทนากับ AI"
+  },
+  "reportCopyAll": {
+    "message": "คัดลอกทั้งหมด"
+  },
+  "reportCopied": {
+    "message": "คัดลอกแล้ว"
+  },
+  "reportClose": {
+    "message": "ปิด"
+  },
+  "reportImage": {
+    "message": "[รูปภาพ: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "ไม่มีรายงานนี้อีกแล้ว"
   }
 }

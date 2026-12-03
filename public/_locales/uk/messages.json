@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ надіслав звіт",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Коментувати"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Коментар до цієї частини"
+  },
+  "reportCommentsHeading": {
+    "message": "Коментарі"
+  },
+  "reportCommentsEmpty": {
+    "message": "Виділіть текст у звіті, щоб прокоментувати його."
+  },
+  "reportEdit": {
+    "message": "Редагувати"
+  },
+  "reportDelete": {
+    "message": "Видалити"
+  },
+  "reportDone": {
+    "message": "Готово"
+  },
+  "reportNoteLabel": {
+    "message": "Про весь звіт"
+  },
+  "reportSend": {
+    "message": "Надіслати ШІ"
+  },
+  "reportCloseAsk": {
+    "message": "Надіслати коментарі перед закриттям?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Закриття завершить цей звіт. ШІ не отримає написане, якщо ви його не надішлете."
+  },
+  "reportDiscard": {
+    "message": "Скасувати й закрити"
+  },
+  "reportKeepWriting": {
+    "message": "Писати далі"
+  },
+  "reportWithdrawn": {
+    "message": "ШІ більше не чекає на цей звіт."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Скопіюйте написане й вставте в розмову зі ШІ."
+  },
+  "reportCopyAll": {
+    "message": "Копіювати все"
+  },
+  "reportCopied": {
+    "message": "Скопійовано"
+  },
+  "reportClose": {
+    "message": "Закрити"
+  },
+  "reportImage": {
+    "message": "[зображення: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Цього звіту більше немає."
   }
 }

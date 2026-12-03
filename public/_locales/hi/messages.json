@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ ने एक रिपोर्ट भेजी है",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "टिप्पणी"
+  },
+  "reportCommentPlaceholder": {
+    "message": "इस हिस्से पर टिप्पणी"
+  },
+  "reportCommentsHeading": {
+    "message": "टिप्पणियाँ"
+  },
+  "reportCommentsEmpty": {
+    "message": "टिप्पणी करने के लिए रिपोर्ट में टेक्स्ट चुनें।"
+  },
+  "reportEdit": {
+    "message": "संपादित करें"
+  },
+  "reportDelete": {
+    "message": "हटाएँ"
+  },
+  "reportDone": {
+    "message": "हो गया"
+  },
+  "reportNoteLabel": {
+    "message": "पूरी रिपोर्ट के बारे में"
+  },
+  "reportSend": {
+    "message": "AI को भेजें"
+  },
+  "reportCloseAsk": {
+    "message": "बंद करने से पहले टिप्पणियाँ भेजें?"
+  },
+  "reportCloseAskDetail": {
+    "message": "बंद करने पर यह रिपोर्ट समाप्त हो जाएगी। भेजे बिना आपका लिखा AI तक नहीं पहुँचेगा।"
+  },
+  "reportDiscard": {
+    "message": "छोड़ें और बंद करें"
+  },
+  "reportKeepWriting": {
+    "message": "लिखते रहें"
+  },
+  "reportWithdrawn": {
+    "message": "AI अब इस रिपोर्ट का इंतज़ार नहीं कर रहा है।"
+  },
+  "reportWithdrawnDetail": {
+    "message": "जो आपने लिखा है उसे कॉपी करें और AI के साथ बातचीत में चिपका दें।"
+  },
+  "reportCopyAll": {
+    "message": "सभी कॉपी करें"
+  },
+  "reportCopied": {
+    "message": "कॉपी किया गया"
+  },
+  "reportClose": {
+    "message": "बंद करें"
+  },
+  "reportImage": {
+    "message": "[छवि: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "यह रिपोर्ट अब यहाँ नहीं है।"
   }
 }

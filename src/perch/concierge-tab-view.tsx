@@ -1,7 +1,7 @@
 // The Concierge tab (docs/design/concierge.md "Concierge"; concierge-tab.ts): the concierge bird and its bubble alone, at the top
 // center, drawn as in the Garden (GardenNode). It isn't placed or saved like the birds:
 // dragging it moves the floating window, which is the concierge's size. It reports the size the window needs for it
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import type { ConciergeAdvice } from "@/lib/concierge";
 import type { ConciergeLook } from "@/lib/concierge-look";
@@ -30,6 +30,7 @@ export function ConciergeTabView({
   canFocus,
   onSize,
   sessions,
+  reports,
 }: {
   // What the tab shows (conciergeTabContent): what the concierge needs without a provider, the Garden's empty message
   // with no session on screen, or the state lines and suggestions
@@ -46,6 +47,8 @@ export function ConciergeTabView({
   onSize: (size: { width: number; height: number }) => void;
   // The sessions on screen now: a line each in the bubble, built on every render so it is never out of date
   sessions: SessionView[];
+  // The lines that reports have come, above the rest (docs/design/reports.md). A dev run only
+  reports?: ReactNode;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const emptyRef = useRef<HTMLDivElement>(null);
@@ -203,7 +206,16 @@ export function ConciergeTabView({
           concierge={look}
           dragMovesWindow
           showName={false}
-          bubbleContent={report}
+          bubbleContent={
+            reports ? (
+              <>
+                {reports}
+                {report}
+              </>
+            ) : (
+              report
+            )
+          }
         />
       )}
     </div>

@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "أرسل $NAME$ تقريرًا",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "تعليق"
+  },
+  "reportCommentPlaceholder": {
+    "message": "تعليق على هذا الجزء"
+  },
+  "reportCommentsHeading": {
+    "message": "التعليقات"
+  },
+  "reportCommentsEmpty": {
+    "message": "حدّد نصًا في التقرير للتعليق عليه."
+  },
+  "reportEdit": {
+    "message": "تعديل"
+  },
+  "reportDelete": {
+    "message": "حذف"
+  },
+  "reportDone": {
+    "message": "تم"
+  },
+  "reportNoteLabel": {
+    "message": "حول التقرير بأكمله"
+  },
+  "reportSend": {
+    "message": "إرسال إلى AI"
+  },
+  "reportCloseAsk": {
+    "message": "هل تريد إرسال تعليقاتك قبل الإغلاق؟"
+  },
+  "reportCloseAskDetail": {
+    "message": "الإغلاق ينهي هذا التقرير. لن يتلقى AI ما كتبته ما لم ترسله."
+  },
+  "reportDiscard": {
+    "message": "تجاهل وإغلاق"
+  },
+  "reportKeepWriting": {
+    "message": "متابعة الكتابة"
+  },
+  "reportWithdrawn": {
+    "message": "لم يعد AI ينتظر هذا التقرير."
+  },
+  "reportWithdrawnDetail": {
+    "message": "انسخ ما كتبته والصقه في المحادثة مع AI."
+  },
+  "reportCopyAll": {
+    "message": "نسخ الكل"
+  },
+  "reportCopied": {
+    "message": "تم النسخ"
+  },
+  "reportClose": {
+    "message": "إغلاق"
+  },
+  "reportImage": {
+    "message": "[صورة: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "لم يعد هذا التقرير موجودًا."
   }
 }

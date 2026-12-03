@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "Prišlo hlásenie od $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Komentovať"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Komentár k tejto časti"
+  },
+  "reportCommentsHeading": {
+    "message": "Komentáre"
+  },
+  "reportCommentsEmpty": {
+    "message": "Vyberte text v hlásení a môžete ho komentovať."
+  },
+  "reportEdit": {
+    "message": "Upraviť"
+  },
+  "reportDelete": {
+    "message": "Odstrániť"
+  },
+  "reportDone": {
+    "message": "Hotovo"
+  },
+  "reportNoteLabel": {
+    "message": "K celému hláseniu"
+  },
+  "reportSend": {
+    "message": "Odoslať AI"
+  },
+  "reportCloseAsk": {
+    "message": "Odoslať komentáre pred zatvorením?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Zatvorením sa toto hlásenie ukončí. AI nedostane, čo ste napísali, ak to neodošlete."
+  },
+  "reportDiscard": {
+    "message": "Zahodiť a zavrieť"
+  },
+  "reportKeepWriting": {
+    "message": "Písať ďalej"
+  },
+  "reportWithdrawn": {
+    "message": "AI už na toto hlásenie nečaká."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Skopírujte, čo ste napísali, a vložte to do konverzácie s AI."
+  },
+  "reportCopyAll": {
+    "message": "Kopírovať všetko"
+  },
+  "reportCopied": {
+    "message": "Skopírované"
+  },
+  "reportClose": {
+    "message": "Zavrieť"
+  },
+  "reportImage": {
+    "message": "[obrázok: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Toto hlásenie už neexistuje."
   }
 }

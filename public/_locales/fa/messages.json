@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ گزارشی فرستاد",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "نظر"
+  },
+  "reportCommentPlaceholder": {
+    "message": "نظر درباره این بخش"
+  },
+  "reportCommentsHeading": {
+    "message": "نظرها"
+  },
+  "reportCommentsEmpty": {
+    "message": "متنی را در گزارش انتخاب کنید تا درباره‌اش نظر بدهید."
+  },
+  "reportEdit": {
+    "message": "ویرایش"
+  },
+  "reportDelete": {
+    "message": "حذف"
+  },
+  "reportDone": {
+    "message": "تمام"
+  },
+  "reportNoteLabel": {
+    "message": "درباره کل گزارش"
+  },
+  "reportSend": {
+    "message": "ارسال به AI"
+  },
+  "reportCloseAsk": {
+    "message": "پیش از بستن، نظرها فرستاده شوند؟"
+  },
+  "reportCloseAskDetail": {
+    "message": "بستن، این گزارش را تمام می‌کند. اگر نفرستید، آنچه نوشته‌اید به AI نمی‌رسد."
+  },
+  "reportDiscard": {
+    "message": "صرف‌نظر و بستن"
+  },
+  "reportKeepWriting": {
+    "message": "ادامه نوشتن"
+  },
+  "reportWithdrawn": {
+    "message": "AI دیگر منتظر این گزارش نیست."
+  },
+  "reportWithdrawnDetail": {
+    "message": "آنچه نوشته‌اید را کپی کنید و در گفتگو با AI جای‌گذاری کنید."
+  },
+  "reportCopyAll": {
+    "message": "کپی همه"
+  },
+  "reportCopied": {
+    "message": "کپی شد"
+  },
+  "reportClose": {
+    "message": "بستن"
+  },
+  "reportImage": {
+    "message": "[تصویر: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "این گزارش دیگر وجود ندارد."
   }
 }

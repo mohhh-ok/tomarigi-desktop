@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ bir rapor gönderdi",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Yorum yap"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Bu bölüm hakkında yorum"
+  },
+  "reportCommentsHeading": {
+    "message": "Yorumlar"
+  },
+  "reportCommentsEmpty": {
+    "message": "Yorum yapmak için rapordaki metni seçin."
+  },
+  "reportEdit": {
+    "message": "Düzenle"
+  },
+  "reportDelete": {
+    "message": "Sil"
+  },
+  "reportDone": {
+    "message": "Bitti"
+  },
+  "reportNoteLabel": {
+    "message": "Raporun tamamı hakkında"
+  },
+  "reportSend": {
+    "message": "AI'ya gönder"
+  },
+  "reportCloseAsk": {
+    "message": "Kapatmadan önce yorumlar gönderilsin mi?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Kapatmak bu raporu sonlandırır. Göndermezseniz yazdıklarınız AI'ya ulaşmaz."
+  },
+  "reportDiscard": {
+    "message": "Vazgeç ve kapat"
+  },
+  "reportKeepWriting": {
+    "message": "Yazmaya devam et"
+  },
+  "reportWithdrawn": {
+    "message": "AI artık bu raporu beklemiyor."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Yazdıklarınızı kopyalayıp AI ile olan konuşmaya yapıştırın."
+  },
+  "reportCopyAll": {
+    "message": "Tümünü kopyala"
+  },
+  "reportCopied": {
+    "message": "Kopyalandı"
+  },
+  "reportClose": {
+    "message": "Kapat"
+  },
+  "reportImage": {
+    "message": "[görsel: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Bu rapor artık yok."
   }
 }

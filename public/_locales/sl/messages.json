@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "Prispelo je poročilo od $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Komentiraj"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Komentar k temu delu"
+  },
+  "reportCommentsHeading": {
+    "message": "Komentarji"
+  },
+  "reportCommentsEmpty": {
+    "message": "Izberite besedilo v poročilu, da ga komentirate."
+  },
+  "reportEdit": {
+    "message": "Uredi"
+  },
+  "reportDelete": {
+    "message": "Izbriši"
+  },
+  "reportDone": {
+    "message": "Končano"
+  },
+  "reportNoteLabel": {
+    "message": "O celotnem poročilu"
+  },
+  "reportSend": {
+    "message": "Pošlji AI"
+  },
+  "reportCloseAsk": {
+    "message": "Želite poslati komentarje pred zaprtjem?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Z zaprtjem se to poročilo konča. AI ne bo prejel, kar ste napisali, če tega ne pošljete."
+  },
+  "reportDiscard": {
+    "message": "Zavrzi in zapri"
+  },
+  "reportKeepWriting": {
+    "message": "Nadaljuj s pisanjem"
+  },
+  "reportWithdrawn": {
+    "message": "AI tega poročila ne čaka več."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopirajte, kar ste napisali, in prilepite v pogovor z AI."
+  },
+  "reportCopyAll": {
+    "message": "Kopiraj vse"
+  },
+  "reportCopied": {
+    "message": "Kopirano"
+  },
+  "reportClose": {
+    "message": "Zapri"
+  },
+  "reportImage": {
+    "message": "[slika: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Tega poročila ni več."
   }
 }

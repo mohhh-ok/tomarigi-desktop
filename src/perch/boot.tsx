@@ -7,6 +7,8 @@ import "./perch.css";
 import { realSource } from "./source";
 import { getIdentifier } from "@tauri-apps/api/app";
 import { applyBirdColors } from "@/lib/bird-colors";
+import { REPORTS_ENABLED } from "@/lib/reports-enabled";
+import { ReportApp } from "./report-app";
 
 // The bird colors the styles read (the "?" badge, the working glow, the bubble's ground), from their one place
 applyBirdColors(document.documentElement);
@@ -24,10 +26,23 @@ const isMock = params.has("mock");
 // The settings window loads the same page with ?view=settings (docs/design/settings-window.md "Settings window")
 const isSettings = params.get("view") === "settings";
 if (isSettings) document.documentElement.dataset.view = "settings";
+// A report window (docs/design/reports.md "The report window"): a dev run only
+const isReport = REPORTS_ENABLED && params.get("view") === "report";
+if (isReport) document.documentElement.dataset.view = "report";
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
-if (isSettings) {
+if (REPORTS_ENABLED && isReport) {
+  const mockReport = params.get("mockReport");
+  root.render(
+    <React.StrictMode>
+      <ReportApp
+        id={params.get("id") ?? ""}
+        mock={isMock ? (mockReport === "draft" || mockReport === "withdrawn" ? mockReport : "sample") : undefined}
+      />
+    </React.StrictMode>,
+  );
+} else if (isSettings) {
   root.render(
     <React.StrictMode>
       <SettingsApp source={isMock ? createMockSource() : realSource} />

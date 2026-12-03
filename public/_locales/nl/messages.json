@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ heeft een rapport gestuurd",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Opmerking"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Opmerking bij dit deel"
+  },
+  "reportCommentsHeading": {
+    "message": "Opmerkingen"
+  },
+  "reportCommentsEmpty": {
+    "message": "Selecteer tekst in het rapport om erop te reageren."
+  },
+  "reportEdit": {
+    "message": "Bewerken"
+  },
+  "reportDelete": {
+    "message": "Verwijderen"
+  },
+  "reportDone": {
+    "message": "Klaar"
+  },
+  "reportNoteLabel": {
+    "message": "Over het hele rapport"
+  },
+  "reportSend": {
+    "message": "Naar AI sturen"
+  },
+  "reportCloseAsk": {
+    "message": "Opmerkingen versturen voor het sluiten?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Als je sluit, is dit rapport afgerond. De AI krijgt niet wat je hebt geschreven, tenzij je het verstuurt."
+  },
+  "reportDiscard": {
+    "message": "Verwerpen en sluiten"
+  },
+  "reportKeepWriting": {
+    "message": "Verder schrijven"
+  },
+  "reportWithdrawn": {
+    "message": "De AI wacht niet meer op dit rapport."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopieer wat je hebt geschreven en plak het in het gesprek met de AI."
+  },
+  "reportCopyAll": {
+    "message": "Alles kopiëren"
+  },
+  "reportCopied": {
+    "message": "Gekopieerd"
+  },
+  "reportClose": {
+    "message": "Sluiten"
+  },
+  "reportImage": {
+    "message": "[afbeelding: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Dit rapport is er niet meer."
   }
 }
