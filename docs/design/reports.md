@@ -177,6 +177,46 @@ How much is kept: a waiting report's folder holds up to 50 MB of images beside i
 
 Mock: `?mock=1&view=report&mockReport=images` shows a sample with one kept image (a small PNG and an SVG made in the page), and one of each failure, for the screenshots and the cursor table.
 
+### Audio and video (R13)
+
+Written as an image (`![<alt>](<path or URL>)`), found, taken and failed the same way as images; what the bytes are decides image, audio or video. What differs from images, and what changes for images with it:
+
+Kinds taken, by their bytes (`sniffMedia`, beside `sniffImage`; neither extension nor `Content-Type` trusted):
+
+| Kind | Bytes | Shown as | MIME |
+|---|---|---|---|
+| MP4 | `ftyp` at 4, brand other than below | video | `video/mp4` |
+| QuickTime (`.mov`, macOS screen recordings) | `ftyp` at 4, brand `qt  ` | video | `video/quicktime` |
+| M4A | `ftyp` at 4, brand `M4A ` / `M4B ` | audio | `audio/mp4` |
+| WebM | EBML `1A 45 DF A3`, doctype `webm` | video | `video/webm` |
+| MP3 | `ID3`, or an MPEG audio frame sync | audio | `audio/mpeg` |
+| WAV | `RIFF…WAVE` | audio | `audio/wav` |
+| FLAC | `fLaC` | audio | `audio/flac` |
+
+- The list is the candidates both engines are known to play in their usual builds (WebKit on macOS through AVFoundation: MP4/MOV with H.264 or HEVC, AAC, MP3, WAV, FLAC, WebM with VP8/VP9 and Opus; Chromium: the same except QuickTime and HEVC depend on the build). It is checked, not assumed, before it is settled: a sample of each (made with ffmpeg: H.264/AAC MP4, H.264 MOV, VP9/Opus WebM, MP3, AAC M4A, WAV, FLAC) is played in the dev run's window (WKWebView) and in Google Chrome, and a kind that doesn't play in the dev run is taken off the list. Left out: Ogg (Safari plays it only from recent versions), Matroska (`.mkv`), AVI
+- A container doesn't say its codec, so a file of a listed kind can still fail to play (a ProRes `.mov` in Chromium, say). The window listens for the player's `error` and shows the alt text with the reason `unplayable` instead (「この形式はここでは再生できません」); the agent doesn't learn of it, as with images
+- An MP4 with only audio and an `isom` brand is shown as a video player (a black strip with the audio's controls). Telling it apart needs the `moov` box, which can be at the file's end; not done (Claude's own decision)
+
+Limits (requirement): an image 10 MB, an audio or video file 200 MB, images 50 MB for the report as before, and everything 500 MB for the report. A download is cut at 120 s while its kind isn't known; once the first bytes say it is an image, its limits become the image ones (15 s from the start, 10 MB). New reasons: `too-large` says which limit by the kind (「10 MB を超えています」 for an image, 「200 MB を超えています」 for audio and video, two keys), `total` likewise (50 MB of images, 500 MB in all), `timeout` likewise (15 s, 120 s); `not-image` becomes 「画像・音声・動画として出せないファイルです」, and `unplayable` is new. All in every locale
+
+Taking, what changes for all kinds:
+- Written to the report's folder as they come, not held in memory: 4 downloads of up to 200 MB each can't be held at once. A local file is copied (`copyFileSync`), a download streamed to `<id>/media/<n>.part` and renamed when it ends; dropped ones are deleted. So the folder exists before `meta.json`; a folder without `meta.json` is already ignored by the dev run, and the command deletes it on any failure of its own. A folder left without `meta.json` (the command killed while taking) is deleted by the dev run when it is over an hour old (at launch and on each scan)
+- The folder is `<id>/media/` for every kind (images included; `images.json` becomes `media.json` with `kind: "image" | "audio" | "video"` on each entry). `reports_get` reads `images.json` too, for a report sent by the command before this change
+- The message `Taking <n> images…` becomes `Downloading <n> file(s)…`
+
+Showing (the window), what changes for all kinds:
+- A file of 200 MB can't go through IPC as one message, and a player seeks by reading ranges. So the window reads the copies through a URI scheme of its own, `tomarigi-report` (`tomarigi-report://localhost/<id>/<file>` on macOS and Linux, `http://tomarigi-report.localhost/<id>/<file>` on Windows; `convertFileSrc` from `@tauri-apps/api/core` gives the right one), registered with `register_asynchronous_uri_scheme_protocol` on the builder under `#[cfg(debug_assertions)]` only, so the release build has no scheme. It serves only a report the dev run handling reports knows (in the verify build, where nothing is handled, every request is a 404), and only a file whose name matches `^[0-9]+\.(png|jpg|gif|webp|svg|mp4|mov|webm|m4a|mp3|wav|flac)$` in that report's `media/`, a plain file (not a link). With a `Range` header it answers `206` with `Content-Range`, at most 4 MiB a response for an open range (`bytes=n-`); without one, `200` with the whole file up to 10 MB and otherwise `206` with the first 4 MiB and `Accept-Ranges: bytes`; `HEAD` gets the headers and the length only; the `Content-Type` is the MIME from the file's extension. The file is read with a seek, so a 200 MB video is never in memory. Tauri 2.12's own asset protocol (`tauri/src/protocol/asset.rs`) answers ranges the same way, at most 1000 KiB a response, which is how it plays video on macOS; but it sends a whole file when no range is asked, which this scheme doesn't do past 10 MB. Whether WebKit's and Chromium's players accept a `206` to a request without a range is checked in the implementation (they ask with a range for media in practice); if not, such a request gets `200` with the whole file only up to 10 MB and `416` past it. Checked by playing every kind and seeking in a 200 MB video in the dev run
+- Images move to the same scheme, and `reports_image` and the blob URLs are dropped: one way of reading the folder for every kind, and an image no longer waits for all the others before the report shows (Claude's own decision, proposed here)
+- The CSP meta becomes `img-src tomarigi-report: http://tomarigi-report.localhost blob:; media-src tomarigi-report: http://tomarigi-report.localhost blob:` (`blob:` stays for the browser mock, whose copies are made in the page). `tools/report-csp-check.mjs` checks media too
+- Players: `<video controls preload="metadata" playsinline>` / `<audio controls preload="metadata">`, with the alt text as `aria-label` and `title`; no `autoplay`, and nothing in the page calls `play()`, so nothing sounds until the user presses play. `preload="metadata"` reads only the start (its length and first frame), not the whole file. A video is at most the report's width and 60 % of the window's height; an audio player is the report's width up to 480 px. Each is a block of its own, as an image alone in its paragraph
+- Cursor: the plain arrow on a player (`.report-markdown :is(video, audio)`, in the rules at the top of `report.css`); the controls inside are drawn by the engine, which gives them their own cursor. Rows added to `tools/report-cursor-check.mjs`
+
+How much is kept: a waiting report's folder can now hold up to 500 MB, deleted with the folder when the result is taken; several reports waiting can hold 500 MB each. That is disk only: the window reads at most 4 MiB a response.
+
+Mock: `mockReport=media` adds an audio and a video player (short files made in the page with `MediaRecorder` where the engine has it, otherwise the players' failed state) and the new failures.
+
+Tests: `sniffMedia` on each kind and near misses (a `ftyp` of each brand, Matroska, Ogg, a RIFF AVI); taking with the limits by kind (a sparse 201 MB file, the image limits applied once the first bytes say image, 500 MB in all, a download over the limit streamed and cut); the scheme's request handling as a pure function in Rust (`range_of(header, len)` and the file-name check: open range, closed range, past the end, no range, a bad name); in the dev run, every kind of the table played and a 200 MB video sought to its middle.
+
 ### dev:web and the mock
 
 `bun run dev:web` is the browser mock (no Rust): `?mock=1&reports=<n>` seeds n reports from named sessions for the Garden and the Concierge tab; `?mock=1&view=report&mockReport=<sample|draft|withdrawn>` shows the window with a sample report. Clicks on lines log `[mock] report <id>`. Used for the screenshots in Chromium and WebKit.
@@ -206,6 +246,11 @@ Mock: `?mock=1&view=report&mockReport=images` shows a sample with one kept image
 | R13, taken at send, nothing loaded at read | taken before `meta.json` is written; the window reads only `reports_image(id, file)` (file name pattern, plain file, the report's folder); blob URLs; CSP meta `img-src blob:` as a second guard; HTML off |
 | R13, what can't be taken | `failed` reasons in `images.json` (missing, not an image, download failing, over 15 s, over 10 MB, past 50 MB), shown as alt text and a dimmed note in every locale; the send goes on |
 | R13, five kinds, SVG never inline | `sniffImage` from the bytes; SVG only as `<img>` |
+| R13, audio and video as players, written as an image | "Audio and video": `sniffMedia` decides image, audio or video by the bytes; `<audio>` / `<video>` with controls |
+| R13, audio and video taken at send, only copies played | the same taking into `<id>/media/`; the window reads it only through the `tomarigi-report` scheme (debug only, known reports, file-name pattern, ranges) |
+| R13, no sound until play is pressed | no `autoplay`, no `play()` in the page, `preload="metadata"` |
+| R13, formats both engines play | the table, checked by playing each kind in the dev run (WKWebView) and Chrome; `unplayable` when a file of a listed kind still fails |
+| R13, 200 MB, 500 MB, 120 s | limits by kind, the image limits once the first bytes say image; reasons by kind in every locale |
 | R13, links only on click | as before: clicks cancelled, opened with the opener |
 | Basic: files only, 0700 / 0600 | The folder |
 | Basic: 1 MB | the command's `too-large` |
