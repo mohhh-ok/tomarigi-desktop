@@ -1,0 +1,25 @@
+[package]
+name = "tomarigi-report-core"
+version = "0.19.6"
+description = "What the report command and the app agree on (docs/design/reports.md \"In every build\")"
+authors = ["MOhhh"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "report_core"
+
+[dependencies]
+# The same parser the report window uses (markdown-it.js), so the command finds the very `src` the window looks up
+markdown-it = { version = "0.6", default-features = false }
+# markdown-it.js turns a link's host into punycode (normalizeLink); the Rust port doesn't
+idna = "1"
+# The URL encoding markdown-it's port uses (normalizeLink)
+mdurl = "0.3"
+serde = { version = "1", features = ["derive"] }
+# A process's start time and parent on every platform (the command and the app compare the same value)
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+[dev-dependencies]
+# The shared tables in tests/fixtures/reports/
+serde_json = "1"

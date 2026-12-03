@@ -1,0 +1,145 @@
+// Where a report's file comes from (docs/design/reports.md "Images (R13)", and "In every build" for Windows paths). Pure:
+// `windows` picks the path rules, so every row of tests/fixtures/reports/classify.json runs on every platform
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Source {
+    Local(String),
+    Remote(String),
+    Data { mime: String, base64: bool, payload: String },
+    Unsupported,
+}
+
+/// decodeURIComponent: the whole text decoded, or left as it is when an escape is malformed or not UTF-8
+pub fn decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    let hex = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            match (bytes.get(i + 1).and_then(|b| hex(*b)), bytes.get(i + 2).and_then(|b| hex(*b))) {
+                (Some(h), Some(l)) => {
+                    out.push(h * 16 + l);
+                    i += 3;
+                    continue;
+                }
+                _ => return text.to_string(),
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8(out).unwrap_or_else(|_| text.to_string())
+}
+
+fn scheme(src: &str) -> Option<String> {
+    let colon = src.find(':')?;
+    let s = &src[..colon];
+    let mut chars = s.chars();
+    let first = chars.next()?;
+    (first.is_ascii_alphabetic() && chars.all(|c| c.is_ascii_alphanumeric() || "+.-".contains(c))).then(|| s.to_ascii_lowercase())
+}
+
+fn before_query(src: &str) -> &str {
+    src.split(['?', '#']).next().unwrap_or("")
+}
+
+/// A drive (`C:`) at the start of a Windows path
+fn drive(path: &str) -> Option<&str> {
+    let b = path.as_bytes();
+    (b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':').then(|| &path[..2])
+}
+
+/// Joins `rel` to `dir` and drops `.` and `..`, the way a path is read: `/a/b` on Unix, `C:\a\b` on Windows
+fn join(dir: &str, rel: &str, windows: bool) -> String {
+    let (prefix, dir) = if windows {
+        match drive(dir) {
+            Some(d) => (d.to_string(), &dir[2..]),
+            None => (String::new(), dir),
+        }
+    } else {
+        (String::new(), dir)
+    };
+    let seps: &[char] = if windows { &['/', '\\'] } else { &['/'] };
+    let mut out: Vec<&str> = Vec::new();
+    for p in dir.split(seps).chain(rel.split(seps)) {
+        match p {
+            "" | "." => {}
+            ".." => {
+                out.pop();
+            }
+            _ => out.push(p),
+        }
+    }
+    if windows {
+        format!("{prefix}\\{}", out.join("\\"))
+    } else {
+        format!("/{}", out.join("/"))
+    }
+}
+
+/// Where a file comes from. `report_dir` is the folder of the report file as given, `home` the user's home
+pub fn classify(src: &str, report_dir: &str, home: &str, windows: bool) -> Source {
+    let scheme = scheme(src);
+    match scheme.as_deref() {
+        Some("http") | Some("https") => return Source::Remote(src.to_string()),
+        Some("data") => {
+            let rest = &src[5..];
+            let Some(comma) = rest.find(',') else { return Source::Unsupported };
+            let (head, payload) = (&rest[..comma], &rest[comma + 1..]);
+            let mime = head.split(';').next().unwrap_or("");
+            if mime.is_empty() {
+                return Source::Unsupported;
+            }
+            let base64 = head[mime.len()..].to_ascii_lowercase().contains(";base64");
+            return Source::Data { mime: mime.to_ascii_lowercase(), base64, payload: payload.to_string() };
+        }
+        Some("file") => {
+            let lower = src.to_ascii_lowercase();
+            let skip = if lower.starts_with("file://localhost") {
+                16
+            } else if lower.starts_with("file://") {
+                7
+            } else {
+                return Source::Unsupported;
+            };
+            let path = decode(before_query(&src[skip..]));
+            if !path.starts_with('/') {
+                return Source::Unsupported;
+            }
+            if windows {
+                return match drive(&path[1..]) {
+                    Some(_) => Source::Local(join(&path[1..], "", true)),
+                    None => Source::Unsupported,
+                };
+            }
+            return Source::Local(path);
+        }
+        // A Windows drive letter reads as a one-letter scheme
+        Some(s) if s.len() > 1 => return Source::Unsupported,
+        _ => {}
+    }
+    let path = decode(before_query(src));
+    if windows {
+        if path.starts_with("\\\\") || path.starts_with("//") {
+            return Source::Unsupported;
+        }
+        if drive(&path).is_some() {
+            return Source::Local(join(&path, "", true));
+        }
+        if path.starts_with(['/', '\\']) {
+            return Source::Unsupported;
+        }
+        if path == "~" || path.starts_with("~/") || path.starts_with("~\\") {
+            return Source::Local(join(home, &path[1..], true));
+        }
+        return Source::Local(join(report_dir, &path, true));
+    }
+    if path.starts_with('/') {
+        return Source::Local(join("/", &path, false));
+    }
+    if path == "~" || path.starts_with("~/") {
+        return Source::Local(join(home, &path[1..], false));
+    }
+    Source::Local(join(report_dir, &path, false))
+}

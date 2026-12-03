@@ -1,0 +1,275 @@
+[
+  {
+    "name": "inline",
+    "markdown": "![a](a.png)",
+    "srcs": [
+      "a.png"
+    ]
+  },
+  {
+    "name": "with a title",
+    "markdown": "![a](a.png \"A title\")",
+    "srcs": [
+      "a.png"
+    ]
+  },
+  {
+    "name": "by reference",
+    "markdown": "![a][r]\n\n[r]: ref.png",
+    "srcs": [
+      "ref.png"
+    ]
+  },
+  {
+    "name": "by a collapsed reference",
+    "markdown": "![r][]\n\n[r]: <ref one.png>",
+    "srcs": [
+      "ref%20one.png"
+    ]
+  },
+  {
+    "name": "in angle brackets",
+    "markdown": "![a](<dir/a b.png>)",
+    "srcs": [
+      "dir/a%20b.png"
+    ]
+  },
+  {
+    "name": "the same twice",
+    "markdown": "![a](a.png) ![b](a.png)",
+    "srcs": [
+      "a.png"
+    ]
+  },
+  {
+    "name": "in report order",
+    "markdown": "![b](b.png)\n\n![a](a.mp4)",
+    "srcs": [
+      "b.png",
+      "a.mp4"
+    ]
+  },
+  {
+    "name": "inside a link",
+    "markdown": "[![a](a.png)](https://x.example)",
+    "srcs": [
+      "a.png"
+    ]
+  },
+  {
+    "name": "inside emphasis",
+    "markdown": "*see ![a](em.png) here*",
+    "srcs": [
+      "em.png"
+    ]
+  },
+  {
+    "name": "in a table cell",
+    "markdown": "| x |\n| - |\n| ![a](c.png) |",
+    "srcs": [
+      "c.png"
+    ]
+  },
+  {
+    "name": "in a list",
+    "markdown": "- one\n- ![a](li.png)",
+    "srcs": [
+      "li.png"
+    ]
+  },
+  {
+    "name": "in a quote",
+    "markdown": "> ![a](q.png)",
+    "srcs": [
+      "q.png"
+    ]
+  },
+  {
+    "name": "non-ASCII path",
+    "markdown": "![a](日本語/グラフ.png)",
+    "srcs": [
+      "%E6%97%A5%E6%9C%AC%E8%AA%9E/%E3%82%B0%E3%83%A9%E3%83%95.png"
+    ]
+  },
+  {
+    "name": "already percent-encoded",
+    "markdown": "![a](my%20chart.png)",
+    "srcs": [
+      "my%20chart.png"
+    ]
+  },
+  {
+    "name": "a percent sign not an escape",
+    "markdown": "![a](100%.png)",
+    "srcs": [
+      "100%25.png"
+    ]
+  },
+  {
+    "name": "an IDN host",
+    "markdown": "![a](https://例え.テスト/画像.png)",
+    "srcs": [
+      "https://xn--r8jz45g.xn--zckzah/%E7%94%BB%E5%83%8F.png"
+    ]
+  },
+  {
+    "name": "an IDN host with a port and user",
+    "markdown": "![a](https://u@bücher.example:8080/a.png)",
+    "srcs": [
+      "https://u@xn--bcher-kva.example:8080/a.png"
+    ]
+  },
+  {
+    "name": "an upper-case scheme",
+    "markdown": "![a](HTTPS://X.example/A.png)",
+    "srcs": [
+      "HTTPS://X.example/A.png"
+    ]
+  },
+  {
+    "name": "a query and a fragment",
+    "markdown": "![a](https://x.example/a.png?v=2&w=3#top)",
+    "srcs": [
+      "https://x.example/a.png?v=2&w=3#top"
+    ]
+  },
+  {
+    "name": "file://",
+    "markdown": "![a](file:///tmp/a%20b.png)",
+    "srcs": [
+      "file:///tmp/a%20b.png"
+    ]
+  },
+  {
+    "name": "file:// on Windows",
+    "markdown": "![a](file:///C:/Users/u/a.png)",
+    "srcs": [
+      "file:///C:/Users/u/a.png"
+    ]
+  },
+  {
+    "name": "home",
+    "markdown": "![a](~/Movies/a.mov)",
+    "srcs": [
+      "~/Movies/a.mov"
+    ]
+  },
+  {
+    "name": "a Windows path",
+    "markdown": "![a](C:\\Users\\u\\a.png)",
+    "srcs": [
+      "C:%5CUsers%5Cu%5Ca.png"
+    ]
+  },
+  {
+    "name": "a Windows path with slashes",
+    "markdown": "![a](C:/Users/u/a.png)",
+    "srcs": [
+      "C:/Users/u/a.png"
+    ]
+  },
+  {
+    "name": "data: PNG",
+    "markdown": "![a](data:image/png;base64,iVBORw0KGgo=)",
+    "srcs": [
+      "data:image/png;base64,iVBORw0KGgo="
+    ]
+  },
+  {
+    "name": "data: SVG",
+    "markdown": "![a](data:image/svg+xml;base64,PHN2Zz4=)",
+    "srcs": [
+      "data:image/svg+xml;base64,PHN2Zz4="
+    ]
+  },
+  {
+    "name": "data: audio",
+    "markdown": "![a](data:audio/wav;base64,UklGRg==)",
+    "srcs": [
+      "data:audio/wav;base64,UklGRg=="
+    ]
+  },
+  {
+    "name": "data: video",
+    "markdown": "![a](data:video/mp4;base64,AAAA)",
+    "srcs": [
+      "data:video/mp4;base64,AAAA"
+    ]
+  },
+  {
+    "name": "data: HTML is dropped",
+    "markdown": "![a](data:text/html;base64,PGI+)",
+    "srcs": []
+  },
+  {
+    "name": "javascript: is dropped",
+    "markdown": "![a](javascript:alert(1))",
+    "srcs": []
+  },
+  {
+    "name": "vbscript: is dropped",
+    "markdown": "![a](VBScript:msgbox)",
+    "srcs": []
+  },
+  {
+    "name": "raw HTML is text",
+    "markdown": "<img src=\"raw.png\">",
+    "srcs": []
+  },
+  {
+    "name": "in a code span",
+    "markdown": "`![a](code.png)`",
+    "srcs": []
+  },
+  {
+    "name": "in a code block",
+    "markdown": "```\n![a](block.png)\n```",
+    "srcs": []
+  },
+  {
+    "name": "escaped",
+    "markdown": "\\![a](esc.png)",
+    "srcs": []
+  },
+  {
+    "name": "empty src",
+    "markdown": "![a]()",
+    "srcs": []
+  },
+  {
+    "name": "an entity in the path",
+    "markdown": "![a](a&amp;b.png)",
+    "srcs": [
+      "a&b.png"
+    ]
+  },
+  {
+    "name": "a backslash escape in the path",
+    "markdown": "![a](a\\_b.png)",
+    "srcs": [
+      "a_b.png"
+    ]
+  },
+  {
+    "name": "parentheses in the path",
+    "markdown": "![a](a(1).png)",
+    "srcs": [
+      "a(1).png"
+    ]
+  },
+  {
+    "name": "a link that is not an image",
+    "markdown": "[a](link.png)",
+    "srcs": []
+  },
+  {
+    "name": "an autolink is not an image",
+    "markdown": "<https://x.example/a.png>",
+    "srcs": []
+  },
+  {
+    "name": "a bare URL is not an image",
+    "markdown": "https://x.example/a.png",
+    "srcs": []
+  }
+]

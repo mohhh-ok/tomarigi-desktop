@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import { classifySource, mediaSources, reportMarkdown, sniffMedia } from "../src/lib/report-media.ts";
 import { renderReport } from "../src/lib/report-markdown.ts";
+import sourcesTable from "./fixtures/reports/sources.json";
 
 const md = reportMarkdown();
 const bytes = (...b: number[]) => new Uint8Array(b);
@@ -17,23 +18,11 @@ const ftyp = (brand: string) => join(bytes(0, 0, 0, 0x18), text(`ftyp${brand}`),
 const webm = (doctype: string, ...trackTypes: number[]) =>
   join(bytes(0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x82, 0x84), text(doctype), ...trackTypes.map((t) => bytes(0xae, 0x83, 0x81, t)));
 
+// The same table is read by the command's Rust test (src-tauri/report-core/tests/shared_tables.rs), so the command
+// takes each file under the very src the window looks it up by
 describe("the files of a report", () => {
-  const cases: [string, string, string[]][] = [
-    ["inline", "![a](a.png)", ["a.png"]],
-    ["with a title", '![a](a.png "A title")', ["a.png"]],
-    ["by reference", "![a][r]\n\n[r]: ref.png", ["ref.png"]],
-    ["the same twice", "![a](a.png) ![b](a.png)", ["a.png"]],
-    ["file://", "![a](file:///tmp/a.png)", ["file:///tmp/a.png"]],
-    ["inside a link", "[![a](a.png)](https://x.example)", ["a.png"]],
-    ["in a table cell", "| x |\n| - |\n| ![a](c.png) |", ["c.png"]],
-    ["a space, as markdown-it gives it", "![a](<my chart.png>)", ["my%20chart.png"]],
-    ["an SVG data URL", "![a](data:image/svg+xml;base64,PHN2Zz4=)", ["data:image/svg+xml;base64,PHN2Zz4="]],
-    ["an audio data URL", "![a](data:audio/wav;base64,UklGRg==)", ["data:audio/wav;base64,UklGRg=="]],
-    ["a video", "![rec](rec.mov)", ["rec.mov"]],
-    ["javascript: is not a file", "![a](javascript:alert(1))", []],
-    ["in report order", "![b](b.png)\n\n![a](a.mp4)", ["b.png", "a.mp4"]],
-  ];
-  for (const [name, markdown, want] of cases) test(name, () => expect(mediaSources(md, markdown)).toEqual(want));
+  const rows: { name: string; markdown: string; srcs: string[] }[] = sourcesTable;
+  for (const { name, markdown, srcs } of rows) test(name, () => expect(mediaSources(md, markdown)).toEqual(srcs));
 });
 
 describe("where a file comes from", () => {
