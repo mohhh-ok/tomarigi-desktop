@@ -127,6 +127,8 @@ pub(crate) fn focus_later(app: &AppHandle, label: &str) {
             .run_on_main_thread(move || {
                 if let Some(w) = h.get_webview_window(&label) {
                     focus(&w);
+                    let tag = if label == LABEL { "[settings-window]" } else { "[reports]" };
+                    append_log(&format!("{tag} timing focus later called {label}"));
                 }
             })
             .ok();
