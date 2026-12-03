@@ -57,6 +57,17 @@ const SCENES = [
     fit: true,
     ready: ".garden-concierge-only .speech-bubble-below",
   },
+  // The report window (docs/design/download-page.md "Introducing reports (the release after v0.19.6)"): an ordinary
+  // window with its title bar over the same terminal, two comments and the note written, just before "Send to AI". At least 720px wide, so the side
+  // list is beside the report
+  {
+    id: "5-report",
+    query: "view=report&mockReport=gallery",
+    // Tall enough for the whole report and both comments with the note's block, nothing scrolled out
+    win: { w: 740, h: 640, left: 44, top: 40, title: { ja: "blog — タグのページを作りました", en: "blog — Tag pages are done" } },
+    size: { w: 800, h: 700, term: { left: 14, top: 14, w: 760, h: 680 }, cmdGap: 10 },
+    ready: "mark.report-mark",
+  },
 ];
 const work = mkdtempSync(join(tmpdir(), "tomarigi-gallery-"));
 const browser = await launch();
