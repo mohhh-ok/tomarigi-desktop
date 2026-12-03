@@ -598,7 +598,21 @@ pub(crate) fn serve<R: tauri::Runtime>(
     request: tauri::http::Request<Vec<u8>>,
     responder: tauri::UriSchemeResponder,
 ) {
-    std::thread::spawn(move || responder.respond(scheme_response(&request)));
+    std::thread::spawn(move || {
+        let started = std::time::Instant::now();
+        let response = scheme_response(&request);
+        // What each player asked for and got, for checking how the engines read a big video (a dev run only)
+        let asked = request.headers().get(tauri::http::header::RANGE).and_then(|v| v.to_str().ok()).unwrap_or("-");
+        append_log(&format!(
+            "[reports] {} {} range {asked} -> {} {} bytes in {} ms",
+            request.method(),
+            request.uri().path(),
+            response.status().as_u16(),
+            response.body().len(),
+            started.elapsed().as_millis()
+        ));
+        responder.respond(response);
+    });
 }
 
 // A folder the command was still taking files into when it was killed: no meta.json, left over an hour
