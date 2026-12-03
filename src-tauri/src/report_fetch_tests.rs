@@ -263,6 +263,42 @@ fn the_log_says_the_status_or_the_error() {
     assert!(!refused.contains("a.png"), "{refused}");
 }
 
+// A proxy would resolve the name itself, past the pinned addresses, so none is used: the variables are set in a child
+// run of this test binary (setting them here would race the other tests reading the environment)
+const PROXY_CHILD: &str = "TOMARIGI_TEST_PROXY_CHILD";
+
+#[test]
+fn no_proxy_is_used_even_when_one_is_set() {
+    let proxy = TcpListener::bind("127.0.0.1:0").unwrap();
+    let proxy_url = format!("http://{}", proxy.local_addr().unwrap());
+    let used = Arc::new(AtomicBool::new(false));
+    let u = used.clone();
+    std::thread::spawn(move || {
+        for s in proxy.incoming().flatten() {
+            u.store(true, Ordering::SeqCst);
+            drop(s);
+        }
+    });
+    let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+    child.args(["--ignored", "--exact", "report_fetch::tests::proxy_child_fetches"]).env(PROXY_CHILD, "1");
+    for name in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"] {
+        child.env(name, &proxy_url);
+    }
+    child.env_remove("NO_PROXY").env_remove("no_proxy");
+    let out = child.output().unwrap();
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(String::from_utf8_lossy(&out.stdout).contains("1 passed"), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(!used.load(Ordering::SeqCst), "the proxy was connected to");
+}
+
+#[test]
+#[ignore = "run by no_proxy_is_used_even_when_one_is_set"]
+fn proxy_child_fetches() {
+    assert!(std::env::var_os(PROXY_CHILD).is_some());
+    let (got, _) = fetch(json!([remote(&format!("{}/ok.png", server()))]), TEST_LIMITS);
+    assert_eq!(got[0]["type"], "image/png", "{}", got[0]);
+}
+
 #[test]
 fn nothing_that_signs_in_is_sent() {
     let base = server();

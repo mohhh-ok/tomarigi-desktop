@@ -320,9 +320,11 @@ fn without_credentials(mut url: Url) -> Url {
 
 /// No cookie store (reqwest's `cookies` feature is off), no redirects of its own (fetch_one follows them, to the same
 /// host only), and each name connected only to the addresses checked for it (`pins`): reqwest doesn't resolve it
-/// again. None when it can't be built: then nothing is fetched, rather than a client without the pins
+/// again. No proxy (the environment's or the system's): a proxy resolves the name itself, past the pins. None when it
+/// can't be built: then nothing is fetched, rather than a client without the pins
 fn client(pins: &HashMap<String, Result<Vec<IpAddr>, (Failure, bool)>>) -> Option<reqwest::Client> {
-    let mut b = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).user_agent(USER_AGENT);
+    let mut b =
+        reqwest::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).user_agent(USER_AGENT);
     for (host, got) in pins {
         if let Ok(ips) = got {
             // The port here is ignored: the address's own port is used
