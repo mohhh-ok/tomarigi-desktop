@@ -27,7 +27,7 @@ const SCENES = [
       ["link in the report", ".report-markdown a", "pointer"],
       ["image as alt text", ".report-image-alt", "text"],
       ["Comments heading", ".report-side-heading", "default"],
-      ["hint", ".report-hint", "default"],
+      ["how to comment (no comment yet)", ".report-select-hint-list", "default"],
       ["note label", ".report-note .report-side-heading", "default"],
       ["note field", ".report-note textarea", "text"],
       ["what Enter does in the note", ".report-note-keys", "default"],
