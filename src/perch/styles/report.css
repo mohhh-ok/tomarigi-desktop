@@ -244,26 +244,47 @@ html[data-view="report"] button {
 
 .report-remote-title {
   font-weight: 600;
+  text-wrap: balance;
 }
 
 .report-remote-addresses li + li {
   margin-top: 4px;
 }
 
-/* Why an address wasn't shown, on its own line under it */
+/* After fetching, every address not shown is listed with why (and whether trying again may help) under it: all of
+   them, not scrolled, with space between one address and the next */
+.report-remote-addresses.report-remote-failures {
+  max-height: none;
+}
+
+.report-remote-addresses.report-remote-failures li + li {
+  margin-top: 8px;
+}
+
 .report-remote-why {
   display: block;
   color: #d8d2c4;
+}
+
+.report-remote-retryable {
+  display: block;
+  color: #e0b860;
 }
 
 .report-remote-line button {
   flex: none;
 }
 
+/* Where pressing connects: a dimmed label saying what happens, and the hosts bright after it */
 .report-remote-place {
   display: block;
   font-size: 12px;
   color: #a8a294;
+}
+
+.report-remote-host {
+  margin-inline-start: 0.4em;
+  color: #ece6d8;
 }
 
 /* At most six addresses show; more scroll. Selectable, to copy one */
@@ -793,6 +814,18 @@ html[data-view="report"] button {
   /* On the side list, not the page, so the room under the last comment has the side list's ground */
   .report-side {
     padding-bottom: calc(var(--report-compose-h, 200px) + 12px);
+  }
+
+  /* With no comment yet the list has nothing to head (how to comment is in the band), so the report runs on to the
+     room for the band, without a lone heading over an empty strip */
+  .report-side-empty {
+    padding-top: 0;
+    border-top: none;
+    background: none;
+  }
+
+  .report-side-empty > .report-side-heading {
+    display: none;
   }
 }
 

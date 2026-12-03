@@ -869,19 +869,67 @@
     "message": "Hindi naisama: hindi kinukuha ang mga file sa lugar na ito"
   },
   "reportMediaWhyRedirect": {
-    "message": "Hindi naisama: na-forward ito sa ibang site, kaya hindi kinuha para sa seguridad"
+    "message": "Hindi naisama: na-forward ito sa ibang site, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang tamang address"
   },
   "reportMediaWhySignIn": {
     "message": "Hindi naisama: kailangan ng sign-in; buksan ito sa browser, o hilingin sa AI na ilagay ito sa ulat bilang file"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Hindi naisama: tumuturo ito sa ibang lugar kaysa sa ipinakita, kaya hindi kinuha"
+    "message": "Hindi naisama: nang pinindot mo ang button, tumuturo ang address nito sa ibang lugar kaysa sa unang sinuri, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ito"
   },
   "reportMediaWhyUnreadable": {
     "message": "Hindi naisama: hindi mabasa"
   },
   "reportMediaWhyUnplayable": {
     "message": "Hindi naisama: hindi mapapatugtog dito ang format na ito"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Hindi makita ang file"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Hindi ito file ng larawan, audio o video na maipapakita"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Lampas sa 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Lampas sa 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Lumampas sa 50 MB ang kabuuan ng mga larawan ng ulat"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Lumampas sa 500 MB ang kabuuan ng mga file ng ulat"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Nabigo ang pag-download"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Lumampas sa 15 segundo ang pag-download"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Lumampas sa 120 segundo ang pag-download"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Hindi makukuha mula sa ganitong uri ng address"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Hindi kinukuha ang mga file sa lugar na ito"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Na-forward ito sa ibang site, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ang tamang address"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Kailangan ng sign-in; buksan ito sa browser, o hilingin sa AI na ilagay ito sa ulat bilang file"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Nang pinindot mo ang button, tumuturo ang address nito sa ibang lugar kaysa sa unang sinuri, kaya hindi kinuha para sa seguridad; hilingin sa AI na suriin ito"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Hindi mabasa"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Hindi mapapatugtog dito ang format na ito"
   },
   "reportRemoteLabel": {
     "message": "Mga larawan sa network"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Mga serbisyo sa computer na ito: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Kumokonekta sa isang serbisyo sa computer na ito:"
   },
   "reportRemoteNetwork": {
-    "message": "Mga device sa local network: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Kumokonekta sa isang device sa network ninyo sa bahay o opisina:"
   },
   "reportRemoteUnknown": {
-    "message": "Hindi alam ang lokasyon: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Hindi nahanap kung nasaan ang mga ito (ang nasa internet lang ang kukunin):"
   },
   "reportRemoteShow": {
     "message": "Ipakita ang $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Maaaring maipakita ito kapag sinubukan muli"
   },
   "reportRemoteAddresses": {
     "message": "Mga address na pagkukunan"

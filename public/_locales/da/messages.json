@@ -869,19 +869,67 @@
     "message": "Kom ikke med: filer på dette sted hentes ikke"
   },
   "reportMediaWhyRedirect": {
-    "message": "Kom ikke med: den blev videresendt til et andet websted og blev derfor ikke hentet, for en sikkerheds skyld"
+    "message": "Kom ikke med: den blev videresendt til et andet websted og blev derfor ikke hentet, for en sikkerheds skyld; bed AI'en tjekke den rigtige adresse"
   },
   "reportMediaWhySignIn": {
     "message": "Kom ikke med: den kræver login; åbn den i din browser, eller bed AI'en lægge den i rapporten som fil"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Kom ikke med: den pegede et andet sted hen end det viste og blev derfor ikke hentet"
+    "message": "Kom ikke med: da du trykkede på knappen, pegede adressen et andet sted hen end det, der blev tjekket først, og den blev derfor ikke hentet, for en sikkerheds skyld; bed AI'en tjekke den"
   },
   "reportMediaWhyUnreadable": {
     "message": "Kom ikke med: kunne ikke læses"
   },
   "reportMediaWhyUnplayable": {
     "message": "Kom ikke med: dette format kan ikke afspilles her"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Filen blev ikke fundet"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Ikke en billed-, lyd- eller videofil, der kan vises"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Større end 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Større end 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Rapportens billeder fyldte over 50 MB i alt"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Rapportens filer fyldte over 500 MB i alt"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Download mislykkedes"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Download tog over 15 sekunder"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Download tog over 120 sekunder"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Kan ikke hentes fra denne type adresse"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Filer på dette sted hentes ikke"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Den blev videresendt til et andet websted og blev derfor ikke hentet, for en sikkerheds skyld; bed AI'en tjekke den rigtige adresse"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Den kræver login; åbn den i din browser, eller bed AI'en lægge den i rapporten som fil"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Da du trykkede på knappen, pegede adressen et andet sted hen end det, der blev tjekket først, og den blev derfor ikke hentet, for en sikkerheds skyld; bed AI'en tjekke den"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Kunne ikke læses"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Dette format kan ikke afspilles her"
   },
   "reportRemoteLabel": {
     "message": "Billeder på netværket"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Tjenester på denne computer: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Opretter forbindelse til en tjeneste på denne computer:"
   },
   "reportRemoteNetwork": {
-    "message": "Enheder på det lokale netværk: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Opretter forbindelse til en enhed på dit hjemme- eller kontornetværk:"
   },
   "reportRemoteUnknown": {
-    "message": "Ukendt sted: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Kunne ikke finde ud af, hvor disse er (kun dem på internettet hentes):"
   },
   "reportRemoteShow": {
     "message": "Vis $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Prøv igen kan måske vise den"
   },
   "reportRemoteAddresses": {
     "message": "Adresser, der hentes fra"

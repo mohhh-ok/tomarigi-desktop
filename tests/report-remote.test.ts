@@ -48,18 +48,18 @@ describe("remoteLine", () => {
     expect(remoteLine(items, { done: 1, total: 2 })).toEqual({ kind: "fetching", done: 1, total: 2, addresses: ["https://b.example/2.png"] });
   });
 
-  test("all ended, some not shown: how many, and Try again only when one of them can pass", () => {
+  test("all ended, some not shown: how many, and Try again only when one of them can pass, and which", () => {
     const signIn = item("https://a.example/1.png", "a.example", { state: "failed", failed: "sign-in" });
     const slow = item("https://b.example/2.png", "b.example", { state: "failed", failed: "timeout-image", retry: true });
     const shown = item("https://c.example/3.png", "c.example", { state: "shown" });
-    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, retry: 0, failures: [{ src: signIn.src, failed: "sign-in" }] });
+    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, retry: 0, failures: [{ src: signIn.src, failed: "sign-in", retry: false }] });
     expect(remoteLine([signIn, slow, shown])).toEqual({
       kind: "failed",
       count: 2,
       retry: 1,
       failures: [
-        { src: signIn.src, failed: "sign-in" },
-        { src: slow.src, failed: "timeout-image" },
+        { src: signIn.src, failed: "sign-in", retry: false },
+        { src: slow.src, failed: "timeout-image", retry: true },
       ],
     });
   });

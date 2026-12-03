@@ -869,19 +869,67 @@
     "message": "Niet meegenomen: bestanden op deze plek worden niet opgehaald"
   },
   "reportMediaWhyRedirect": {
-    "message": "Niet meegenomen: is doorgestuurd naar een andere site en daarom voor de veiligheid niet opgehaald"
+    "message": "Niet meegenomen: is doorgestuurd naar een andere site en daarom voor de veiligheid niet opgehaald; vraag de AI het juiste adres te controleren"
   },
   "reportMediaWhySignIn": {
     "message": "Niet meegenomen: vereist inloggen; open het in je browser of vraag de AI het als bestand in het rapport te zetten"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Niet meegenomen: verwees naar een andere plek dan getoond en is daarom niet opgehaald"
+    "message": "Niet meegenomen: toen je op de knop drukte, verwees het adres naar een andere plek dan eerst gecontroleerd en is het daarom voor de veiligheid niet opgehaald; vraag de AI het te controleren"
   },
   "reportMediaWhyUnreadable": {
     "message": "Niet meegenomen: kon niet worden gelezen"
   },
   "reportMediaWhyUnplayable": {
     "message": "Niet meegenomen: dit formaat kan hier niet worden afgespeeld"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Bestand niet gevonden"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Geen afbeelding, audio of video die hier kan worden getoond"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Groter dan 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Groter dan 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "De afbeeldingen van het rapport zijn samen groter dan 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "De bestanden van het rapport zijn samen groter dan 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Downloaden mislukt"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Downloaden duurde langer dan 15 seconden"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Downloaden duurde langer dan 120 seconden"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Kan niet van dit soort adres worden opgehaald"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Bestanden op deze plek worden niet opgehaald"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Is doorgestuurd naar een andere site en daarom voor de veiligheid niet opgehaald; vraag de AI het juiste adres te controleren"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Vereist inloggen; open het in je browser of vraag de AI het als bestand in het rapport te zetten"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Toen je op de knop drukte, verwees het adres naar een andere plek dan eerst gecontroleerd en is het daarom voor de veiligheid niet opgehaald; vraag de AI het te controleren"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Kon niet worden gelezen"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Dit formaat kan hier niet worden afgespeeld"
   },
   "reportRemoteLabel": {
     "message": "Afbeeldingen op het netwerk"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Services op deze computer: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Maakt verbinding met een service op deze computer:"
   },
   "reportRemoteNetwork": {
-    "message": "Apparaten op het lokale netwerk: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Maakt verbinding met een apparaat op je thuis- of kantoornetwerk:"
   },
   "reportRemoteUnknown": {
-    "message": "Locatie onbekend: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Kon niet achterhalen waar deze zijn (alleen die op internet worden opgehaald):"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ tonen",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Opnieuw proberen kan haar tonen"
   },
   "reportRemoteAddresses": {
     "message": "Adressen om van op te halen"

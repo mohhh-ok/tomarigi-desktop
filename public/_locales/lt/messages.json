@@ -869,19 +869,67 @@
     "message": "Neįtraukta: failai iš šios vietos neimami"
   },
   "reportMediaWhyRedirect": {
-    "message": "Neįtraukta: buvo nukreiptas į kitą svetainę, todėl saugumo sumetimais nebuvo gautas"
+    "message": "Neįtraukta: buvo nukreiptas į kitą svetainę, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti teisingą adresą"
   },
   "reportMediaWhySignIn": {
     "message": "Neįtraukta: reikia prisijungti; atidarykite naršyklėje arba paprašykite DI įdėti jį į ataskaitą kaip failą"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Neįtraukta: nurodė kitą vietą nei parodyta, todėl nebuvo gautas"
+    "message": "Neįtraukta: kai paspaudėte mygtuką, adresas nurodė kitą vietą nei pirmiausia patikrinta, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti"
   },
   "reportMediaWhyUnreadable": {
     "message": "Neįtraukta: nepavyko nuskaityti"
   },
   "reportMediaWhyUnplayable": {
     "message": "Neįtraukta: šio formato čia paleisti negalima"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Failas nerastas"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Tai ne vaizdo, garso ar vaizdo įrašo failas, kurį galima parodyti"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Didesnis nei 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Didesnis nei 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Ataskaitos vaizdai kartu viršijo 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Ataskaitos failai kartu viršijo 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Nepavyko atsisiųsti"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Atsisiuntimas truko ilgiau nei 15 sekundžių"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Atsisiuntimas truko ilgiau nei 120 sekundžių"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Iš tokio adreso paimti negalima"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Failai iš šios vietos neimami"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Buvo nukreiptas į kitą svetainę, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti teisingą adresą"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Reikia prisijungti; atidarykite naršyklėje arba paprašykite DI įdėti jį į ataskaitą kaip failą"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Kai paspaudėte mygtuką, adresas nurodė kitą vietą nei pirmiausia patikrinta, todėl saugumo sumetimais nebuvo gautas; paprašykite DI patikrinti"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Nepavyko nuskaityti"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Šio formato čia paleisti negalima"
   },
   "reportRemoteLabel": {
     "message": "Vaizdai tinkle"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Šio kompiuterio paslaugos: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Jungiasi prie šio kompiuterio paslaugos:"
   },
   "reportRemoteNetwork": {
-    "message": "Vietinio tinklo įrenginiai: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Jungiasi prie įrenginio jūsų namų ar biuro tinkle:"
   },
   "reportRemoteUnknown": {
-    "message": "Vieta nežinoma: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Nepavyko nustatyti, kur jie yra (bus gauti tik esantys internete):"
   },
   "reportRemoteShow": {
     "message": "Rodyti: $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Bandymas dar kartą gali ją parodyti"
   },
   "reportRemoteAddresses": {
     "message": "Adresai, iš kurių bus gaunama"

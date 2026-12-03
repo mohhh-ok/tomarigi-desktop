@@ -869,19 +869,67 @@
     "message": "Tidak disertakan: fail di lokasi ini tidak diambil"
   },
   "reportMediaWhyRedirect": {
-    "message": "Tidak disertakan: dialihkan ke laman lain, jadi tidak diambil demi keselamatan"
+    "message": "Tidak disertakan: dialihkan ke laman lain, jadi tidak diambil demi keselamatan; minta AI menyemak alamat yang betul"
   },
   "reportMediaWhySignIn": {
     "message": "Tidak disertakan: memerlukan log masuk; buka dalam pelayar, atau minta AI memasukkannya ke dalam laporan sebagai fail"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Tidak disertakan: menuju ke tempat yang berbeza daripada yang dipaparkan, jadi tidak diambil"
+    "message": "Tidak disertakan: apabila butang ditekan, alamatnya menuju ke tempat yang berbeza daripada yang disemak pada mulanya, jadi tidak diambil demi keselamatan; minta AI menyemaknya"
   },
   "reportMediaWhyUnreadable": {
     "message": "Tidak disertakan: tidak dapat dibaca"
   },
   "reportMediaWhyUnplayable": {
     "message": "Tidak disertakan: format ini tidak boleh dimainkan di sini"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Fail tidak dijumpai"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Bukan fail imej, audio atau video yang boleh dipaparkan"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Melebihi 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Melebihi 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Jumlah imej laporan melebihi 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Jumlah fail laporan melebihi 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Muat turun gagal"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Muat turun mengambil masa lebih 15 saat"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Muat turun mengambil masa lebih 120 saat"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Tidak boleh diambil dari jenis alamat ini"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Fail di lokasi ini tidak diambil"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Dialihkan ke laman lain, jadi tidak diambil demi keselamatan; minta AI menyemak alamat yang betul"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Memerlukan log masuk; buka dalam pelayar, atau minta AI memasukkannya ke dalam laporan sebagai fail"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Apabila butang ditekan, alamatnya menuju ke tempat yang berbeza daripada yang disemak pada mulanya, jadi tidak diambil demi keselamatan; minta AI menyemaknya"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Tidak dapat dibaca"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Format ini tidak boleh dimainkan di sini"
   },
   "reportRemoteLabel": {
     "message": "Imej di rangkaian"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Perkhidmatan pada komputer ini: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Menyambung ke perkhidmatan pada komputer ini:"
   },
   "reportRemoteNetwork": {
-    "message": "Peranti pada rangkaian setempat: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Menyambung ke peranti pada rangkaian rumah atau pejabat anda:"
   },
   "reportRemoteUnknown": {
-    "message": "Lokasi tidak diketahui: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Tidak dapat mengetahui lokasinya (hanya yang ada di internet akan diambil):"
   },
   "reportRemoteShow": {
     "message": "Papar $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Mencuba lagi mungkin boleh memaparkannya"
   },
   "reportRemoteAddresses": {
     "message": "Alamat untuk diambil"

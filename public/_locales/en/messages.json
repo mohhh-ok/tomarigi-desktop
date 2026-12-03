@@ -869,19 +869,67 @@
     "message": "Not included: files in this place aren't taken"
   },
   "reportMediaWhyRedirect": {
-    "message": "Not included: it was forwarded to another site, so it wasn't fetched, to be safe"
+    "message": "Not included: it was forwarded to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
   },
   "reportMediaWhySignIn": {
     "message": "Not included: it needs a sign-in; open it in your browser, or ask the AI to put it in the report as a file"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Not included: it pointed somewhere other than shown, so it wasn't fetched"
+    "message": "Not included: when you pressed the button, its address pointed somewhere other than the place checked first, so it wasn't fetched, to be safe; ask the AI to check it"
   },
   "reportMediaWhyUnreadable": {
     "message": "Not included: its copy couldn't be read"
   },
   "reportMediaWhyUnplayable": {
     "message": "Not included: this format can't be played here"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "File not found"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Not an image, audio or video file this window can show"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Over 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Over 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "The report's images passed 50 MB in all"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "The report's files passed 500 MB in all"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Download failed"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "The download took over 15 seconds"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "The download took over 120 seconds"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "It can't be taken from this kind of address"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Files in this place aren't taken"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "It was forwarded to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "It needs a sign-in; open it in your browser, or ask the AI to put it in the report as a file"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "When you pressed the button, its address pointed somewhere other than the place checked first, so it wasn't fetched, to be safe; ask the AI to check it"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Its copy couldn't be read"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "This format can't be played here"
   },
   "reportRemoteLabel": {
     "message": "Images on the network"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Services on this computer: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Connects to a service on your computer:"
   },
   "reportRemoteNetwork": {
-    "message": "Devices on your local network: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Connects to a device on your home or office network:"
   },
   "reportRemoteUnknown": {
-    "message": "Location unknown: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Couldn't find where these are (only ones on the internet will be fetched):"
   },
   "reportRemoteShow": {
     "message": "Show $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Trying again may show it"
   },
   "reportRemoteAddresses": {
     "message": "Addresses to fetch from"

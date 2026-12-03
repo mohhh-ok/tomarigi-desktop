@@ -869,19 +869,67 @@
     "message": "گنجانده نشد: پرونده‌های این مکان آورده نمی‌شوند"
   },
   "reportMediaWhyRedirect": {
-    "message": "گنجانده نشد: به سایت دیگری هدایت شد، پس برای ایمنی دریافت نشد"
+    "message": "گنجانده نشد: به سایت دیگری هدایت شد، پس برای ایمنی دریافت نشد؛ از هوش مصنوعی بخواهید نشانی درست را بررسی کند"
   },
   "reportMediaWhySignIn": {
     "message": "گنجانده نشد: ورود به سیستم لازم دارد؛ آن را در مرورگر باز کنید یا از هوش مصنوعی بخواهید آن را به‌صورت فایل در گزارش بگذارد"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "گنجانده نشد: به جایی غیر از آنچه نشان داده شد اشاره می‌کرد، پس دریافت نشد"
+    "message": "گنجانده نشد: وقتی دکمه را زدید، نشانی آن به جایی غیر از جایی که ابتدا بررسی شده بود اشاره می‌کرد، پس برای ایمنی دریافت نشد؛ از هوش مصنوعی بخواهید آن را بررسی کند"
   },
   "reportMediaWhyUnreadable": {
     "message": "گنجانده نشد: خوانده نشد"
   },
   "reportMediaWhyUnplayable": {
     "message": "گنجانده نشد: این قالب اینجا پخش نمی‌شود"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "فایل پیدا نشد"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "فایل تصویر، صدا یا ویدیویی نیست که بشود نشان داد"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "بیش از ۱۰ مگابایت"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "بیش از ۲۰۰ مگابایت"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "مجموع تصاویر گزارش از ۵۰ مگابایت گذشت"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "مجموع فایل‌های گزارش از ۵۰۰ مگابایت گذشت"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "دانلود ناموفق بود"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "دانلود بیش از ۱۵ ثانیه طول کشید"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "دانلود بیش از ۱۲۰ ثانیه طول کشید"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "از این نوع نشانی نمی‌توان آورد"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "پرونده‌های این مکان آورده نمی‌شوند"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "به سایت دیگری هدایت شد، پس برای ایمنی دریافت نشد؛ از هوش مصنوعی بخواهید نشانی درست را بررسی کند"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "ورود به سیستم لازم دارد؛ آن را در مرورگر باز کنید یا از هوش مصنوعی بخواهید آن را به‌صورت فایل در گزارش بگذارد"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "وقتی دکمه را زدید، نشانی آن به جایی غیر از جایی که ابتدا بررسی شده بود اشاره می‌کرد، پس برای ایمنی دریافت نشد؛ از هوش مصنوعی بخواهید آن را بررسی کند"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "خوانده نشد"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "این قالب اینجا پخش نمی‌شود"
   },
   "reportRemoteLabel": {
     "message": "تصاویر روی شبکه"
@@ -920,28 +968,13 @@
     "message": "، "
   },
   "reportRemoteLocal": {
-    "message": "سرویس‌های روی این رایانه: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "به یک سرویس روی این رایانه وصل می‌شود:"
   },
   "reportRemoteNetwork": {
-    "message": "دستگاه‌های شبکه محلی: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "به یک دستگاه در شبکه خانه یا محل کار شما وصل می‌شود:"
   },
   "reportRemoteUnknown": {
-    "message": "مکان نامشخص: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "پیدا نشد این‌ها کجا هستند (فقط آن‌هایی که در اینترنت‌اند دریافت می‌شوند):"
   },
   "reportRemoteShow": {
     "message": "نمایش $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "تلاش دوباره ممکن است آن را نشان دهد"
   },
   "reportRemoteAddresses": {
     "message": "نشانی‌هایی که از آن‌ها دریافت می‌شود"

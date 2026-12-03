@@ -869,19 +869,67 @@
     "message": "لم يُضمَّن: لا تُجلب الملفات من هذا المكان"
   },
   "reportMediaWhyRedirect": {
-    "message": "لم يُضمَّن: تمت إحالتها إلى موقع آخر، لذا لم تُجلب حفاظًا على الأمان"
+    "message": "لم يُضمَّن: تمت إحالتها إلى موقع آخر، لذا لم تُجلب حفاظًا على الأمان؛ اطلب من الذكاء الاصطناعي التحقق من العنوان الصحيح"
   },
   "reportMediaWhySignIn": {
     "message": "لم يُضمَّن: تتطلب تسجيل الدخول؛ افتحها في المتصفح أو اطلب من الذكاء الاصطناعي وضعها في التقرير كملف"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "لم يُضمَّن: كانت تشير إلى مكان غير المعروض، لذا لم تُجلب"
+    "message": "لم يُضمَّن: عند الضغط على الزر كان عنوانها يشير إلى مكان غير الذي فُحص أولًا، لذا لم تُجلب حفاظًا على الأمان؛ اطلب من الذكاء الاصطناعي التحقق منها"
   },
   "reportMediaWhyUnreadable": {
     "message": "لم يُضمَّن: تعذّرت قراءتها"
   },
   "reportMediaWhyUnplayable": {
     "message": "لم يُضمَّن: لا يمكن تشغيل هذا التنسيق هنا"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "الملف غير موجود"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "ليس ملف صورة أو صوت أو فيديو يمكن عرضه"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "أكبر من 10 ميغابايت"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "أكبر من 200 ميغابايت"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "تجاوزت صور التقرير 50 ميغابايت إجمالًا"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "تجاوزت ملفات التقرير 500 ميغابايت إجمالًا"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "فشل التنزيل"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "استغرق التنزيل أكثر من 15 ثانية"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "استغرق التنزيل أكثر من 120 ثانية"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "لا يمكن جلبها من هذا النوع من العناوين"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "لا تُجلب الملفات من هذا المكان"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "تمت إحالتها إلى موقع آخر، لذا لم تُجلب حفاظًا على الأمان؛ اطلب من الذكاء الاصطناعي التحقق من العنوان الصحيح"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "تتطلب تسجيل الدخول؛ افتحها في المتصفح أو اطلب من الذكاء الاصطناعي وضعها في التقرير كملف"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "عند الضغط على الزر كان عنوانها يشير إلى مكان غير الذي فُحص أولًا، لذا لم تُجلب حفاظًا على الأمان؛ اطلب من الذكاء الاصطناعي التحقق منها"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "تعذّرت قراءتها"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "لا يمكن تشغيل هذا التنسيق هنا"
   },
   "reportRemoteLabel": {
     "message": "الصور على الشبكة"
@@ -920,28 +968,13 @@
     "message": "، "
   },
   "reportRemoteLocal": {
-    "message": "خدمات على هذا الكمبيوتر: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "يتصل بخدمة على هذا الكمبيوتر:"
   },
   "reportRemoteNetwork": {
-    "message": "أجهزة على الشبكة المحلية: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "يتصل بجهاز على شبكة منزلك أو مكتبك:"
   },
   "reportRemoteUnknown": {
-    "message": "الموقع غير معروف: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "تعذّر معرفة مكان هذه (ستُجلب فقط تلك الموجودة على الإنترنت):"
   },
   "reportRemoteShow": {
     "message": "عرض $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "قد تؤدي إعادة المحاولة إلى عرضها"
   },
   "reportRemoteAddresses": {
     "message": "العناوين التي سيتم الجلب منها"

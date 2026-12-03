@@ -869,19 +869,67 @@
     "message": "未能載入：不會載入此位置的檔案"
   },
   "reportMediaWhyRedirect": {
-    "message": "未能載入：已被轉送到其他網站，為安全起見沒有取得"
+    "message": "未能載入：已被轉送到其他網站，為安全起見沒有取得；請 AI 確認正確的位址"
   },
   "reportMediaWhySignIn": {
     "message": "未能載入：需要登入；請在瀏覽器中開啟，或請 AI 把它做成檔案放進報告"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "未能載入：它指向的位置與顯示的不同，所以沒有取得"
+    "message": "未能載入：按下按鈕時，它指向的位置與最初檢查的位置不同，為安全起見沒有取得；請 AI 確認"
   },
   "reportMediaWhyUnreadable": {
     "message": "未能載入：無法讀取"
   },
   "reportMediaWhyUnplayable": {
     "message": "未能載入：此格式無法在這裡播放"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "找不到檔案"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "不是可顯示的圖片、音訊或影片檔案"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "超過 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "超過 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "報告中的圖片合計超過 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "報告中的檔案合計超過 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "下載失敗"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "下載超過 15 秒"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "下載超過 120 秒"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "無法從這類位址載入"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "不會載入此位置的檔案"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "已被轉送到其他網站，為安全起見沒有取得；請 AI 確認正確的位址"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "需要登入；請在瀏覽器中開啟，或請 AI 把它做成檔案放進報告"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "按下按鈕時，它指向的位置與最初檢查的位置不同，為安全起見沒有取得；請 AI 確認"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "無法讀取"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "此格式無法在這裡播放"
   },
   "reportRemoteLabel": {
     "message": "網路上的圖片"
@@ -920,28 +968,13 @@
     "message": "、"
   },
   "reportRemoteLocal": {
-    "message": "這台電腦上的服務：$HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "連線到這台電腦上的服務："
   },
   "reportRemoteNetwork": {
-    "message": "區域網路中的裝置：$HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "連線到家中或公司網路中的裝置："
   },
   "reportRemoteUnknown": {
-    "message": "位置不明：$HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "無法確定這些位址在哪裡（只會取得網際網路上的）："
   },
   "reportRemoteShow": {
     "message": "顯示 $COUNT$ 張",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "重試後可能就能顯示"
   },
   "reportRemoteAddresses": {
     "message": "將從這些位址取得"

@@ -869,19 +869,67 @@
     "message": "Eklenemedi: bu konumdaki dosyalar alınmaz"
   },
   "reportMediaWhyRedirect": {
-    "message": "Eklenemedi: başka bir siteye yönlendirildiği için güvenlik amacıyla alınmadı"
+    "message": "Eklenemedi: başka bir siteye yönlendirildiği için güvenlik amacıyla alınmadı; yapay zekadan doğru adresi kontrol etmesini isteyin"
   },
   "reportMediaWhySignIn": {
     "message": "Eklenemedi: oturum açmak gerekiyor; tarayıcınızda açın ya da yapay zekadan dosya olarak rapora eklemesini isteyin"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Eklenemedi: gösterilenden farklı bir yere işaret ettiği için alınmadı"
+    "message": "Eklenemedi: düğmeye bastığınızda adresi ilk kontrol edilen yerden farklı bir yere işaret ettiği için güvenlik amacıyla alınmadı; yapay zekadan kontrol etmesini isteyin"
   },
   "reportMediaWhyUnreadable": {
     "message": "Eklenemedi: okunamadı"
   },
   "reportMediaWhyUnplayable": {
     "message": "Eklenemedi: bu biçim burada oynatılamıyor"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Dosya bulunamadı"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Gösterilebilecek bir görsel, ses veya video dosyası değil"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "10 MB'tan büyük"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "200 MB'tan büyük"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Rapordaki görseller toplamda 50 MB'ı aştı"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Rapordaki dosyalar toplamda 500 MB'ı aştı"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "İndirme başarısız oldu"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "İndirme 15 saniyeyi aştı"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "İndirme 120 saniyeyi aştı"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Bu tür bir adresten alınamaz"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Bu konumdaki dosyalar alınmaz"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Başka bir siteye yönlendirildiği için güvenlik amacıyla alınmadı; yapay zekadan doğru adresi kontrol etmesini isteyin"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Oturum açmak gerekiyor; tarayıcınızda açın ya da yapay zekadan dosya olarak rapora eklemesini isteyin"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Düğmeye bastığınızda adresi ilk kontrol edilen yerden farklı bir yere işaret ettiği için güvenlik amacıyla alınmadı; yapay zekadan kontrol etmesini isteyin"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Okunamadı"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Bu biçim burada oynatılamıyor"
   },
   "reportRemoteLabel": {
     "message": "Ağdaki görseller"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Bu bilgisayardaki hizmetler: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Bu bilgisayardaki bir hizmete bağlanır:"
   },
   "reportRemoteNetwork": {
-    "message": "Yerel ağdaki cihazlar: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Ev veya ofis ağınızdaki bir cihaza bağlanır:"
   },
   "reportRemoteUnknown": {
-    "message": "Konum bilinmiyor: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Bunların nerede olduğu bulunamadı (yalnızca internetteki olanlar alınır):"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ tanesini göster",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Tekrar denemek göstermeyi sağlayabilir"
   },
   "reportRemoteAddresses": {
     "message": "Alınacak adresler"

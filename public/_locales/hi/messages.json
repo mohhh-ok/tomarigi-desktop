@@ -869,19 +869,67 @@
     "message": "शामिल नहीं हुआ: इस जगह की फ़ाइलें नहीं लाई जातीं"
   },
   "reportMediaWhyRedirect": {
-    "message": "शामिल नहीं हुआ: वह किसी दूसरी साइट पर भेज दी गई थी, इसलिए सुरक्षा के लिए नहीं लाई गई"
+    "message": "शामिल नहीं हुआ: वह किसी दूसरी साइट पर भेज दी गई थी, इसलिए सुरक्षा के लिए नहीं लाई गई; AI से सही पता जाँचने को कहें"
   },
   "reportMediaWhySignIn": {
     "message": "शामिल नहीं हुआ: इसके लिए साइन इन चाहिए; इसे ब्राउज़र में खोलें, या AI से कहें कि इसे फ़ाइल बनाकर रिपोर्ट में रखे"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "शामिल नहीं हुआ: वह दिखाई गई जगह से अलग जगह की ओर इशारा करती थी, इसलिए नहीं लाई गई"
+    "message": "शामिल नहीं हुआ: बटन दबाने पर उसका पता पहले जाँची गई जगह से अलग जगह की ओर इशारा कर रहा था, इसलिए सुरक्षा के लिए नहीं लाई गई; AI से जाँचने को कहें"
   },
   "reportMediaWhyUnreadable": {
     "message": "शामिल नहीं हुआ: पढ़ी नहीं जा सकी"
   },
   "reportMediaWhyUnplayable": {
     "message": "शामिल नहीं हुआ: यह फ़ॉर्मैट यहाँ नहीं चल सकता"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "फ़ाइल नहीं मिली"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "यह दिखाने लायक छवि, ऑडियो या वीडियो फ़ाइल नहीं है"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "10 MB से बड़ी है"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "200 MB से बड़ी है"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "रिपोर्ट की छवियाँ कुल 50 MB से ज़्यादा हो गईं"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "रिपोर्ट की फ़ाइलें कुल 500 MB से ज़्यादा हो गईं"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "डाउनलोड नहीं हो सका"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "डाउनलोड में 15 सेकंड से ज़्यादा लगे"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "डाउनलोड में 120 सेकंड से ज़्यादा लगे"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "इस तरह के पते से नहीं लाई जा सकती"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "इस जगह की फ़ाइलें नहीं लाई जातीं"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "वह किसी दूसरी साइट पर भेज दी गई थी, इसलिए सुरक्षा के लिए नहीं लाई गई; AI से सही पता जाँचने को कहें"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "इसके लिए साइन इन चाहिए; इसे ब्राउज़र में खोलें, या AI से कहें कि इसे फ़ाइल बनाकर रिपोर्ट में रखे"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "बटन दबाने पर उसका पता पहले जाँची गई जगह से अलग जगह की ओर इशारा कर रहा था, इसलिए सुरक्षा के लिए नहीं लाई गई; AI से जाँचने को कहें"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "पढ़ी नहीं जा सकी"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "यह फ़ॉर्मैट यहाँ नहीं चल सकता"
   },
   "reportRemoteLabel": {
     "message": "नेटवर्क पर मौजूद छवियाँ"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "इस कंप्यूटर पर चल रही सेवाएँ: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "इस कंप्यूटर पर चल रही सेवा से जुड़ता है:"
   },
   "reportRemoteNetwork": {
-    "message": "लोकल नेटवर्क के डिवाइस: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "आपके घर या दफ़्तर के नेटवर्क के डिवाइस से जुड़ता है:"
   },
   "reportRemoteUnknown": {
-    "message": "जगह पता नहीं: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "पता नहीं चल सका कि ये कहाँ हैं (सिर्फ़ इंटरनेट वाले लाए जाएँगे):"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ दिखाएँ",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "फिर से आज़माने पर यह दिख सकती है"
   },
   "reportRemoteAddresses": {
     "message": "जिन पतों से लाया जाएगा"

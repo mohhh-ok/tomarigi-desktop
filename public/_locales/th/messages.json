@@ -869,19 +869,67 @@
     "message": "นำมาไม่ได้: ไม่นำไฟล์จากตำแหน่งนี้มา"
   },
   "reportMediaWhyRedirect": {
-    "message": "นำมาไม่ได้: ถูกส่งต่อไปยังเว็บไซต์อื่น จึงไม่ได้ดึงมาเพื่อความปลอดภัย"
+    "message": "นำมาไม่ได้: ถูกส่งต่อไปยังเว็บไซต์อื่น จึงไม่ได้ดึงมาเพื่อความปลอดภัย ขอให้ AI ตรวจสอบที่อยู่ที่ถูกต้อง"
   },
   "reportMediaWhySignIn": {
     "message": "นำมาไม่ได้: ต้องลงชื่อเข้าใช้ เปิดในเบราว์เซอร์ หรือขอให้ AI ใส่ในรายงานเป็นไฟล์"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "นำมาไม่ได้: ชี้ไปที่อื่นต่างจากที่แสดง จึงไม่ได้ดึงมา"
+    "message": "นำมาไม่ได้: ตอนที่กดปุ่ม ที่อยู่ชี้ไปที่อื่นต่างจากที่ตรวจสอบไว้ตอนแรก จึงไม่ได้ดึงมาเพื่อความปลอดภัย ขอให้ AI ตรวจสอบ"
   },
   "reportMediaWhyUnreadable": {
     "message": "นำมาไม่ได้: อ่านไม่ได้"
   },
   "reportMediaWhyUnplayable": {
     "message": "นำมาไม่ได้: รูปแบบนี้เล่นที่นี่ไม่ได้"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "ไม่พบไฟล์"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "ไม่ใช่ไฟล์รูปภาพ เสียง หรือวิดีโอที่แสดงได้"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "เกิน 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "เกิน 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "รูปภาพในรายงานรวมกันเกิน 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "ไฟล์ในรายงานรวมกันเกิน 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "ดาวน์โหลดไม่สำเร็จ"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "ดาวน์โหลดนานเกิน 15 วินาที"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "ดาวน์โหลดนานเกิน 120 วินาที"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "นำมาจากที่อยู่ประเภทนี้ไม่ได้"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "ไม่นำไฟล์จากตำแหน่งนี้มา"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "ถูกส่งต่อไปยังเว็บไซต์อื่น จึงไม่ได้ดึงมาเพื่อความปลอดภัย ขอให้ AI ตรวจสอบที่อยู่ที่ถูกต้อง"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "ต้องลงชื่อเข้าใช้ เปิดในเบราว์เซอร์ หรือขอให้ AI ใส่ในรายงานเป็นไฟล์"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "ตอนที่กดปุ่ม ที่อยู่ชี้ไปที่อื่นต่างจากที่ตรวจสอบไว้ตอนแรก จึงไม่ได้ดึงมาเพื่อความปลอดภัย ขอให้ AI ตรวจสอบ"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "อ่านไม่ได้"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "รูปแบบนี้เล่นที่นี่ไม่ได้"
   },
   "reportRemoteLabel": {
     "message": "รูปภาพบนเครือข่าย"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "บริการบนคอมพิวเตอร์เครื่องนี้: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "เชื่อมต่อกับบริการบนคอมพิวเตอร์เครื่องนี้:"
   },
   "reportRemoteNetwork": {
-    "message": "อุปกรณ์ในเครือข่ายภายใน: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "เชื่อมต่อกับอุปกรณ์ในเครือข่ายที่บ้านหรือที่ทำงานของคุณ:"
   },
   "reportRemoteUnknown": {
-    "message": "ไม่ทราบตำแหน่ง: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "หาไม่พบว่าอยู่ที่ไหน (จะดึงเฉพาะที่อยู่บนอินเทอร์เน็ต):"
   },
   "reportRemoteShow": {
     "message": "แสดง $COUNT$ รายการ",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "ลองอีกครั้งอาจแสดงได้"
   },
   "reportRemoteAddresses": {
     "message": "ที่อยู่ที่จะดึงข้อมูล"

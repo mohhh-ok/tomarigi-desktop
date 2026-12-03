@@ -869,19 +869,67 @@
     "message": "Ei otettu mukaan: tämän sijainnin tiedostoja ei haeta"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ei otettu mukaan: se ohjattiin toiselle sivustolle, joten sitä ei haettu turvallisuussyistä"
+    "message": "Ei otettu mukaan: se ohjattiin toiselle sivustolle, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan oikea osoite"
   },
   "reportMediaWhySignIn": {
     "message": "Ei otettu mukaan: se vaatii kirjautumisen; avaa se selaimessa tai pyydä tekoälyä lisäämään se raporttiin tiedostona"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Ei otettu mukaan: se osoitti muualle kuin näytettyyn paikkaan, joten sitä ei haettu"
+    "message": "Ei otettu mukaan: kun painoit painiketta, sen osoite osoitti muualle kuin ensin tarkistettuun paikkaan, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan se"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ei otettu mukaan: ei voitu lukea"
   },
   "reportMediaWhyUnplayable": {
     "message": "Ei otettu mukaan: tätä muotoa ei voi toistaa tässä"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Tiedostoa ei löytynyt"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Ei näytettävä kuva-, ääni- tai videotiedosto"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Yli 10 Mt"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Yli 200 Mt"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Raportin kuvat ylittivät yhteensä 50 Mt"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Raportin tiedostot ylittivät yhteensä 500 Mt"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Lataus epäonnistui"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Lataus kesti yli 15 sekuntia"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Lataus kesti yli 120 sekuntia"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Tällaisesta osoitteesta ei voi hakea"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Tämän sijainnin tiedostoja ei haeta"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Se ohjattiin toiselle sivustolle, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan oikea osoite"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Se vaatii kirjautumisen; avaa se selaimessa tai pyydä tekoälyä lisäämään se raporttiin tiedostona"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Kun painoit painiketta, sen osoite osoitti muualle kuin ensin tarkistettuun paikkaan, joten sitä ei haettu turvallisuussyistä; pyydä tekoälyä tarkistamaan se"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Ei voitu lukea"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Tätä muotoa ei voi toistaa tässä"
   },
   "reportRemoteLabel": {
     "message": "Verkossa olevat kuvat"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Tämän tietokoneen palvelut: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Yhdistää tämän tietokoneen palveluun:"
   },
   "reportRemoteNetwork": {
-    "message": "Paikallisverkon laitteet: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Yhdistää kodin tai toimiston verkon laitteeseen:"
   },
   "reportRemoteUnknown": {
-    "message": "Sijainti tuntematon: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Näiden sijaintia ei saatu selville (vain internetissä olevat haetaan):"
   },
   "reportRemoteShow": {
     "message": "Näytä $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Uudelleen yrittäminen voi saada sen näkyviin"
   },
   "reportRemoteAddresses": {
     "message": "Osoitteet, joista haetaan"

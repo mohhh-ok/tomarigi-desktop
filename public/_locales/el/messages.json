@@ -869,19 +869,67 @@
     "message": "Δεν συμπεριλήφθηκε: τα αρχεία από αυτή τη θέση δεν λαμβάνονται"
   },
   "reportMediaWhyRedirect": {
-    "message": "Δεν συμπεριλήφθηκε: προωθήθηκε σε άλλον ιστότοπο, γι' αυτό δεν λήφθηκε, για ασφάλεια"
+    "message": "Δεν συμπεριλήφθηκε: προωθήθηκε σε άλλον ιστότοπο, γι' αυτό δεν λήφθηκε, για ασφάλεια· ζητήστε από την AI να ελέγξει τη σωστή διεύθυνση"
   },
   "reportMediaWhySignIn": {
     "message": "Δεν συμπεριλήφθηκε: απαιτεί σύνδεση· ανοίξτε την στο πρόγραμμα περιήγησης ή ζητήστε από την AI να την βάλει στην αναφορά ως αρχείο"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Δεν συμπεριλήφθηκε: έδειχνε αλλού από ό,τι εμφανιζόταν, γι' αυτό δεν λήφθηκε"
+    "message": "Δεν συμπεριλήφθηκε: όταν πατήσατε το κουμπί, η διεύθυνσή του έδειχνε αλλού από το μέρος που ελέγχθηκε αρχικά, γι' αυτό δεν λήφθηκε, για ασφάλεια· ζητήστε από την AI να το ελέγξει"
   },
   "reportMediaWhyUnreadable": {
     "message": "Δεν συμπεριλήφθηκε: δεν ήταν δυνατή η ανάγνωση"
   },
   "reportMediaWhyUnplayable": {
     "message": "Δεν συμπεριλήφθηκε: αυτή η μορφή δεν μπορεί να αναπαραχθεί εδώ"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Το αρχείο δεν βρέθηκε"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Δεν είναι αρχείο εικόνας, ήχου ή βίντεο που μπορεί να εμφανιστεί"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Πάνω από 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Πάνω από 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Οι εικόνες της αναφοράς ξεπέρασαν συνολικά τα 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Τα αρχεία της αναφοράς ξεπέρασαν συνολικά τα 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Η λήψη απέτυχε"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Η λήψη κράτησε πάνω από 15 δευτερόλεπτα"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Η λήψη κράτησε πάνω από 120 δευτερόλεπτα"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Δεν μπορεί να ληφθεί από τέτοια διεύθυνση"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Τα αρχεία από αυτή τη θέση δεν λαμβάνονται"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Προωθήθηκε σε άλλον ιστότοπο, γι' αυτό δεν λήφθηκε, για ασφάλεια· ζητήστε από την AI να ελέγξει τη σωστή διεύθυνση"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Απαιτεί σύνδεση· ανοίξτε την στο πρόγραμμα περιήγησης ή ζητήστε από την AI να την βάλει στην αναφορά ως αρχείο"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Οταν πατήσατε το κουμπί, η διεύθυνσή του έδειχνε αλλού από το μέρος που ελέγχθηκε αρχικά, γι' αυτό δεν λήφθηκε, για ασφάλεια· ζητήστε από την AI να το ελέγξει"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Δεν ήταν δυνατή η ανάγνωση"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Αυτή η μορφή δεν μπορεί να αναπαραχθεί εδώ"
   },
   "reportRemoteLabel": {
     "message": "Εικόνες στο δίκτυο"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Υπηρεσίες σε αυτόν τον υπολογιστή: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Συνδέεται σε μια υπηρεσία σε αυτόν τον υπολογιστή:"
   },
   "reportRemoteNetwork": {
-    "message": "Συσκευές στο τοπικό δίκτυο: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Συνδέεται σε μια συσκευή στο δίκτυο του σπιτιού ή του γραφείου σας:"
   },
   "reportRemoteUnknown": {
-    "message": "Άγνωστη θέση: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Δεν βρέθηκε πού βρίσκονται (θα ληφθούν μόνο όσες είναι στο διαδίκτυο):"
   },
   "reportRemoteShow": {
     "message": "Εμφάνιση $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Μια νέα προσπάθεια μπορεί να την εμφανίσει"
   },
   "reportRemoteAddresses": {
     "message": "Διευθύνσεις λήψης"

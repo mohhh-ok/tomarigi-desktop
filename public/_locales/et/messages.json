@@ -869,19 +869,67 @@
     "message": "Ei lisatud: selle koha faile ei võeta"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ei lisatud: see suunati teisele saidile, seega ei võetud seda turvalisuse huvides"
+    "message": "Ei lisatud: see suunati teisele saidile, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil õige aadress üle kontrollida"
   },
   "reportMediaWhySignIn": {
     "message": "Ei lisatud: vajab sisselogimist; avage see brauseris või paluge tehisintellektil see failina aruandesse panna"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Ei lisatud: see osutas mujale kui näidatud, seega ei võetud seda"
+    "message": "Ei lisatud: kui vajutasite nuppu, osutas aadress mujale kui esmalt kontrollitud kohta, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil see üle kontrollida"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ei lisatud: ei õnnestunud lugeda"
   },
   "reportMediaWhyUnplayable": {
     "message": "Ei lisatud: seda vormingut ei saa siin esitada"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Faili ei leitud"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "See pole pildi-, heli- ega videofail, mida saab näidata"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Üle 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Üle 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Aruande pildid ületasid kokku 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Aruande failid ületasid kokku 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Allalaadimine ebaõnnestus"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Allalaadimine kestis üle 15 sekundi"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Allalaadimine kestis üle 120 sekundi"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Sellist tüüpi aadressilt ei saa võtta"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Selle koha faile ei võeta"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "See suunati teisele saidile, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil õige aadress üle kontrollida"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Vajab sisselogimist; avage see brauseris või paluge tehisintellektil see failina aruandesse panna"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Kui vajutasite nuppu, osutas aadress mujale kui esmalt kontrollitud kohta, seega ei võetud seda turvalisuse huvides; paluge tehisintellektil see üle kontrollida"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Ei õnnestunud lugeda"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Seda vormingut ei saa siin esitada"
   },
   "reportRemoteLabel": {
     "message": "Pildid võrgus"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Selle arvuti teenused: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Ühendub selle arvuti teenusega:"
   },
   "reportRemoteNetwork": {
-    "message": "Kohtvõrgu seadmed: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Ühendub teie kodu- või kontorivõrgu seadmega:"
   },
   "reportRemoteUnknown": {
-    "message": "Asukoht teadmata: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Ei õnnestunud kindlaks teha, kus need asuvad (võetakse ainult internetis olevad):"
   },
   "reportRemoteShow": {
     "message": "Näita $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Uuesti proovimine võib selle nähtavale tuua"
   },
   "reportRemoteAddresses": {
     "message": "Aadressid, kust võetakse"

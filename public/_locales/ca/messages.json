@@ -869,19 +869,67 @@
     "message": "No inclòs: no s'agafen fitxers d'aquest lloc"
   },
   "reportMediaWhyRedirect": {
-    "message": "No inclòs: es va redirigir a un altre lloc, així que no es va obtenir, per seguretat"
+    "message": "No inclòs: es va redirigir a un altre lloc, així que no es va obtenir, per seguretat; demana a la IA que comprovi l'adreça correcta"
   },
   "reportMediaWhySignIn": {
     "message": "No inclòs: cal iniciar sessió; obre-la al navegador o demana a la IA que la posi a l'informe com a fitxer"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "No inclòs: apuntava a un lloc diferent del mostrat, així que no es va obtenir"
+    "message": "No inclòs: quan vas prémer el botó, l'adreça apuntava a un lloc diferent del comprovat al principi, així que no es va obtenir, per seguretat; demana a la IA que ho comprovi"
   },
   "reportMediaWhyUnreadable": {
     "message": "No inclòs: no s'ha pogut llegir"
   },
   "reportMediaWhyUnplayable": {
     "message": "No inclòs: aquest format no es pot reproduir aquí"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "No s'ha trobat el fitxer"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "No és un fitxer d'imatge, àudio o vídeo que es pugui mostrar"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Supera els 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Supera els 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Les imatges de l'informe superen els 50 MB en total"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Els fitxers de l'informe superen els 500 MB en total"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "La baixada ha fallat"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "La baixada ha trigat més de 15 segons"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "La baixada ha trigat més de 120 segons"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "No es pot agafar d'aquest tipus d'adreça"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "No s'agafen fitxers d'aquest lloc"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Es va redirigir a un altre lloc, així que no es va obtenir, per seguretat; demana a la IA que comprovi l'adreça correcta"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Cal iniciar sessió; obre-la al navegador o demana a la IA que la posi a l'informe com a fitxer"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Quan vas prémer el botó, l'adreça apuntava a un lloc diferent del comprovat al principi, així que no es va obtenir, per seguretat; demana a la IA que ho comprovi"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "No s'ha pogut llegir"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Aquest format no es pot reproduir aquí"
   },
   "reportRemoteLabel": {
     "message": "Imatges a la xarxa"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Serveis en aquest ordinador: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Es connecta a un servei d'aquest ordinador:"
   },
   "reportRemoteNetwork": {
-    "message": "Dispositius de la xarxa local: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Es connecta a un dispositiu de la xarxa de casa o de l'oficina:"
   },
   "reportRemoteUnknown": {
-    "message": "Ubicació desconeguda: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "No s'ha pogut esbrinar on són (només s'obtindran els que són a internet):"
   },
   "reportRemoteShow": {
     "message": "Mostra $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Tornar-ho a provar pot mostrar-la"
   },
   "reportRemoteAddresses": {
     "message": "Adreces d'on s'obtindrà"

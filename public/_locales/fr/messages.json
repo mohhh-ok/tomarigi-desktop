@@ -869,19 +869,67 @@
     "message": "Non inclus : les fichiers de cet emplacement ne sont pas récupérés"
   },
   "reportMediaWhyRedirect": {
-    "message": "Non inclus : elle redirigeait vers un autre site, donc elle n'a pas été récupérée, par sécurité"
+    "message": "Non inclus : elle redirigeait vers un autre site, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier la bonne adresse"
   },
   "reportMediaWhySignIn": {
     "message": "Non inclus : elle nécessite une connexion ; ouvrez-la dans votre navigateur ou demandez à l'IA de l'ajouter au rapport sous forme de fichier"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Non inclus : elle pointait vers un autre endroit que celui affiché, donc elle n'a pas été récupérée"
+    "message": "Non inclus : au moment où vous avez appuyé sur le bouton, son adresse pointait vers un autre endroit que celui vérifié au départ, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier"
   },
   "reportMediaWhyUnreadable": {
     "message": "Non inclus : impossible de la lire"
   },
   "reportMediaWhyUnplayable": {
     "message": "Non inclus : ce format ne peut pas être lu ici"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Fichier introuvable"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Ce n'est pas une image, un son ou une vidéo affichable"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Plus de 10 Mo"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Plus de 200 Mo"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Les images du rapport dépassent 50 Mo au total"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Les fichiers du rapport dépassent 500 Mo au total"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Le téléchargement a échoué"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Le téléchargement a pris plus de 15 secondes"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Le téléchargement a pris plus de 120 secondes"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Impossible de la récupérer depuis ce type d'adresse"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Les fichiers de cet emplacement ne sont pas récupérés"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Elle redirigeait vers un autre site, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier la bonne adresse"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Elle nécessite une connexion ; ouvrez-la dans votre navigateur ou demandez à l'IA de l'ajouter au rapport sous forme de fichier"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Au moment où vous avez appuyé sur le bouton, son adresse pointait vers un autre endroit que celui vérifié au départ, donc elle n'a pas été récupérée, par sécurité ; demandez à l'IA de vérifier"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Impossible de la lire"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Ce format ne peut pas être lu ici"
   },
   "reportRemoteLabel": {
     "message": "Images sur le réseau"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Services sur cet ordinateur : $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Se connecte à un service sur cet ordinateur :"
   },
   "reportRemoteNetwork": {
-    "message": "Appareils de votre réseau local : $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Se connecte à un appareil de votre réseau domestique ou professionnel :"
   },
   "reportRemoteUnknown": {
-    "message": "Emplacement inconnu : $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Impossible de savoir où elles se trouvent (seules celles sur internet seront récupérées) :"
   },
   "reportRemoteShow": {
     "message": "Afficher $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Réessayer peut permettre de l'afficher"
   },
   "reportRemoteAddresses": {
     "message": "Adresses d'où récupérer"

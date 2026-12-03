@@ -869,19 +869,67 @@
     "message": "Nu a fost inclus: fișierele din acest loc nu sunt preluate"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nu a fost inclus: a fost redirecționată către alt site, deci nu a fost preluată, din motive de siguranță"
+    "message": "Nu a fost inclus: a fost redirecționată către alt site, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice adresa corectă"
   },
   "reportMediaWhySignIn": {
     "message": "Nu a fost inclus: necesită autentificare; deschide-o în browser sau cere AI-ului să o pună în raport ca fișier"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nu a fost inclus: indica alt loc decât cel afișat, deci nu a fost preluată"
+    "message": "Nu a fost inclus: când ai apăsat butonul, adresa indica alt loc decât cel verificat inițial, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nu a fost inclus: nu a putut fi citită"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nu a fost inclus: acest format nu poate fi redat aici"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Fișierul nu a fost găsit"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Nu este un fișier imagine, audio sau video care poate fi afișat"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Depășește 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Depășește 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Imaginile raportului au depășit 50 MB în total"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Fișierele raportului au depășit 500 MB în total"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Descărcarea a eșuat"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Descărcarea a durat peste 15 secunde"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Descărcarea a durat peste 120 secunde"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Nu poate fi preluată de la acest tip de adresă"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Fișierele din acest loc nu sunt preluate"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "A fost redirecționată către alt site, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice adresa corectă"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Necesită autentificare; deschide-o în browser sau cere AI-ului să o pună în raport ca fișier"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Când ai apăsat butonul, adresa indica alt loc decât cel verificat inițial, deci nu a fost preluată, din motive de siguranță; cere AI-ului să verifice"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Nu a putut fi citită"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Acest format nu poate fi redat aici"
   },
   "reportRemoteLabel": {
     "message": "Imagini în rețea"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Servicii pe acest computer: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Se conectează la un serviciu de pe acest computer:"
   },
   "reportRemoteNetwork": {
-    "message": "Dispozitive din rețeaua locală: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Se conectează la un dispozitiv din rețeaua ta de acasă sau de la birou:"
   },
   "reportRemoteUnknown": {
-    "message": "Locație necunoscută: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Nu s-a putut afla unde se află (vor fi preluate doar cele de pe internet):"
   },
   "reportRemoteShow": {
     "message": "Afișează $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Încercarea din nou ar putea s-o afișeze"
   },
   "reportRemoteAddresses": {
     "message": "Adrese de unde se preiau"

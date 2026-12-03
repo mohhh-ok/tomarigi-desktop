@@ -869,19 +869,67 @@
     "message": "未能载入：不会载入此位置的文件"
   },
   "reportMediaWhyRedirect": {
-    "message": "未能载入：已被转发到其他网站，为安全起见没有获取"
+    "message": "未能载入：已被转发到其他网站，为安全起见没有获取；请让 AI 确认正确的地址"
   },
   "reportMediaWhySignIn": {
     "message": "未能载入：需要登录；请在浏览器中打开，或让 AI 把它作为文件放进报告"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "未能载入：它指向的地方与显示的不同，所以没有获取"
+    "message": "未能载入：按下按钮时，它指向的地方与最初检查的地方不同，为安全起见没有获取；请让 AI 确认"
   },
   "reportMediaWhyUnreadable": {
     "message": "未能载入：无法读取"
   },
   "reportMediaWhyUnplayable": {
     "message": "未能载入：此格式无法在这里播放"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "找不到文件"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "不是可显示的图片、音频或视频文件"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "超过 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "超过 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "报告中的图片合计超过 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "报告中的文件合计超过 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "下载失败"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "下载超过 15 秒"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "下载超过 120 秒"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "无法从这类地址载入"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "不会载入此位置的文件"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "已被转发到其他网站，为安全起见没有获取；请让 AI 确认正确的地址"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "需要登录；请在浏览器中打开，或让 AI 把它作为文件放进报告"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "按下按钮时，它指向的地方与最初检查的地方不同，为安全起见没有获取；请让 AI 确认"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "无法读取"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "此格式无法在这里播放"
   },
   "reportRemoteLabel": {
     "message": "网络上的图片"
@@ -920,28 +968,13 @@
     "message": "、"
   },
   "reportRemoteLocal": {
-    "message": "这台电脑上的服务：$HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "连接到这台电脑上的服务："
   },
   "reportRemoteNetwork": {
-    "message": "本地网络中的设备：$HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "连接到家庭或办公网络中的设备："
   },
   "reportRemoteUnknown": {
-    "message": "位置不明：$HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "无法确定这些地址在哪里（只会获取互联网上的）："
   },
   "reportRemoteShow": {
     "message": "显示 $COUNT$ 张",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "重试后可能就能显示"
   },
   "reportRemoteAddresses": {
     "message": "将从这些地址获取"

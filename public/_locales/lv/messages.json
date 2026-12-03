@@ -869,19 +869,67 @@
     "message": "Netika iekļauts: faili no šīs vietas netiek ņemti"
   },
   "reportMediaWhyRedirect": {
-    "message": "Netika iekļauts: tas tika pārsūtīts uz citu vietni, tāpēc drošības dēļ netika iegūts"
+    "message": "Netika iekļauts: tas tika pārsūtīts uz citu vietni, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt pareizo adresi"
   },
   "reportMediaWhySignIn": {
     "message": "Netika iekļauts: nepieciešama pierakstīšanās; atveriet to pārlūkā vai palūdziet MI to ievietot atskaitē kā failu"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Netika iekļauts: tas norādīja uz citu vietu nekā parādīts, tāpēc netika iegūts"
+    "message": "Netika iekļauts: kad nospiedāt pogu, adrese norādīja uz citu vietu nekā sākumā pārbaudīto, tāpēc drošības dēļ netika iegūts; palūdziet MI to pārbaudīt"
   },
   "reportMediaWhyUnreadable": {
     "message": "Netika iekļauts: neizdevās nolasīt"
   },
   "reportMediaWhyUnplayable": {
     "message": "Netika iekļauts: šo formātu šeit nevar atskaņot"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Fails nav atrasts"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Tas nav attēla, audio vai video fails, ko var parādīt"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Lielāks par 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Lielāks par 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Atskaites attēli kopā pārsniedza 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Atskaites faili kopā pārsniedza 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Lejupielāde neizdevās"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Lejupielāde ilga vairāk nekā 15 sekundes"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Lejupielāde ilga vairāk nekā 120 sekundes"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "No šāda veida adreses to nevar paņemt"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Faili no šīs vietas netiek ņemti"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Tas tika pārsūtīts uz citu vietni, tāpēc drošības dēļ netika iegūts; palūdziet MI pārbaudīt pareizo adresi"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Nepieciešama pierakstīšanās; atveriet to pārlūkā vai palūdziet MI to ievietot atskaitē kā failu"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Kad nospiedāt pogu, adrese norādīja uz citu vietu nekā sākumā pārbaudīto, tāpēc drošības dēļ netika iegūts; palūdziet MI to pārbaudīt"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Neizdevās nolasīt"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Šo formātu šeit nevar atskaņot"
   },
   "reportRemoteLabel": {
     "message": "Attēli tīklā"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Pakalpojumi šajā datorā: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Savienojas ar pakalpojumu šajā datorā:"
   },
   "reportRemoteNetwork": {
-    "message": "Vietējā tīkla ierīces: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Savienojas ar ierīci jūsu mājas vai biroja tīklā:"
   },
   "reportRemoteUnknown": {
-    "message": "Atrašanās vieta nav zināma: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Neizdevās noskaidrot, kur tie atrodas (tiks iegūti tikai tie, kas ir internetā):"
   },
   "reportRemoteShow": {
     "message": "Rādīt $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Mēģinājums vēlreiz var to parādīt"
   },
   "reportRemoteAddresses": {
     "message": "Adreses, no kurām iegūs"

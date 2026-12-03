@@ -869,19 +869,67 @@
     "message": "לא נכלל: קבצים במקום הזה לא נלקחים"
   },
   "reportMediaWhyRedirect": {
-    "message": "לא נכלל: היא הופנתה לאתר אחר, ולכן לא הובאה, לשם בטיחות"
+    "message": "לא נכלל: היא הופנתה לאתר אחר, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הנכונה"
   },
   "reportMediaWhySignIn": {
     "message": "לא נכלל: היא דורשת התחברות; פתחו אותה בדפדפן או בקשו מה-AI להוסיף אותה לדוח כקובץ"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "לא נכלל: היא הצביעה למקום אחר ממה שהוצג, ולכן לא הובאה"
+    "message": "לא נכלל: כשלחצתם על הכפתור, הכתובת שלה הצביעה למקום אחר מזה שנבדק בהתחלה, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק"
   },
   "reportMediaWhyUnreadable": {
     "message": "לא נכלל: לא ניתן היה לקרוא"
   },
   "reportMediaWhyUnplayable": {
     "message": "לא נכלל: אי אפשר לנגן את הפורמט הזה כאן"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "הקובץ לא נמצא"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "זה לא קובץ תמונה, שמע או וידאו שאפשר להציג"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "גדול מ-10MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "גדול מ-200MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "התמונות בדוח עברו יחד 50MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "הקבצים בדוח עברו יחד 500MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "ההורדה נכשלה"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "ההורדה ארכה יותר מ-15 שניות"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "ההורדה ארכה יותר מ-120 שניות"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "אי אפשר לקחת מכתובת מסוג זה"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "קבצים במקום הזה לא נלקחים"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "היא הופנתה לאתר אחר, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק את הכתובת הנכונה"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "היא דורשת התחברות; פתחו אותה בדפדפן או בקשו מה-AI להוסיף אותה לדוח כקובץ"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "כשלחצתם על הכפתור, הכתובת שלה הצביעה למקום אחר מזה שנבדק בהתחלה, ולכן לא הובאה, לשם בטיחות; בקשו מה-AI לבדוק"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "לא ניתן היה לקרוא"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "אי אפשר לנגן את הפורמט הזה כאן"
   },
   "reportRemoteLabel": {
     "message": "תמונות ברשת"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "שירותים במחשב הזה: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "מתחבר לשירות במחשב הזה:"
   },
   "reportRemoteNetwork": {
-    "message": "מכשירים ברשת המקומית: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "מתחבר למכשיר ברשת הביתית או הארגונית שלכם:"
   },
   "reportRemoteUnknown": {
-    "message": "המיקום לא ידוע: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "לא ניתן היה לברר איפה אלה נמצאים (רק כאלה שבאינטרנט יובאו):"
   },
   "reportRemoteShow": {
     "message": "הצג $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "ניסיון חוזר עשוי להציג אותה"
   },
   "reportRemoteAddresses": {
     "message": "כתובות שמהן יובאו"

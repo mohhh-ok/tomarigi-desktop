@@ -869,19 +869,67 @@
     "message": "Не е включено: файлове от това място не се вземат"
   },
   "reportMediaWhyRedirect": {
-    "message": "Не е включено: беше пренасочено към друг сайт, затова не е изтеглено, за сигурност"
+    "message": "Не е включено: беше пренасочено към друг сайт, затова не е изтеглено, за сигурност; поискайте от ИИ да провери правилния адрес"
   },
   "reportMediaWhySignIn": {
     "message": "Не е включено: изисква вход; отворете го в браузъра или поискайте от ИИ да го добави в отчета като файл"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Не е включено: сочеше на друго място от показаното, затова не е изтеглено"
+    "message": "Не е включено: когато натиснахте бутона, адресът сочеше на друго място от първоначално провереното, затова не е изтеглено, за сигурност; поискайте от ИИ да провери"
   },
   "reportMediaWhyUnreadable": {
     "message": "Не е включено: не можа да се прочете"
   },
   "reportMediaWhyUnplayable": {
     "message": "Не е включено: този формат не може да се възпроизведе тук"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Файлът не е намерен"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Не е файл с изображение, звук или видео, който може да се покаже"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Над 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Над 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Изображенията в отчета надхвърлиха общо 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Файловете в отчета надхвърлиха общо 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Изтеглянето не успя"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Изтеглянето отне над 15 секунди"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Изтеглянето отне над 120 секунди"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Не може да се вземе от такъв вид адрес"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Файлове от това място не се вземат"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Беше пренасочено към друг сайт, затова не е изтеглено, за сигурност; поискайте от ИИ да провери правилния адрес"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Изисква вход; отворете го в браузъра или поискайте от ИИ да го добави в отчета като файл"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Когато натиснахте бутона, адресът сочеше на друго място от първоначално провереното, затова не е изтеглено, за сигурност; поискайте от ИИ да провери"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Не можа да се прочете"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Този формат не може да се възпроизведе тук"
   },
   "reportRemoteLabel": {
     "message": "Изображения в мрежата"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Услуги на този компютър: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Свързва се с услуга на този компютър:"
   },
   "reportRemoteNetwork": {
-    "message": "Устройства в локалната мрежа: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Свързва се с устройство във вашата домашна или офис мрежа:"
   },
   "reportRemoteUnknown": {
-    "message": "Местоположението е неизвестно: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Не успяхме да установим къде се намират (ще бъдат изтеглени само тези в интернет):"
   },
   "reportRemoteShow": {
     "message": "Покажи $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Повторният опит може да я покаже"
   },
   "reportRemoteAddresses": {
     "message": "Адреси за изтегляне"

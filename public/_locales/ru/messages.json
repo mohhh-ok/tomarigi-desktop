@@ -869,19 +869,67 @@
     "message": "Не добавлено: файлы из этого места не добавляются"
   },
   "reportMediaWhyRedirect": {
-    "message": "Не добавлено: она перенаправляла на другой сайт, поэтому для безопасности её не загружали"
+    "message": "Не добавлено: она перенаправляла на другой сайт, поэтому для безопасности её не загружали; попросите ИИ проверить правильный адрес"
   },
   "reportMediaWhySignIn": {
     "message": "Не добавлено: требуется вход; откройте её в браузере или попросите ИИ добавить её в отчёт как файл"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Не добавлено: она вела не туда, куда было показано, поэтому её не загружали"
+    "message": "Не добавлено: когда вы нажали кнопку, адрес вёл не туда, где его проверили вначале, поэтому для безопасности её не загружали; попросите ИИ проверить"
   },
   "reportMediaWhyUnreadable": {
     "message": "Не добавлено: не удалось прочитать"
   },
   "reportMediaWhyUnplayable": {
     "message": "Не добавлено: этот формат здесь не воспроизводится"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Файл не найден"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Это не изображение, аудио или видео, которое можно показать"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Больше 10 МБ"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Больше 200 МБ"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Изображения отчёта в сумме больше 50 МБ"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Файлы отчёта в сумме больше 500 МБ"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Не удалось скачать"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Скачивание заняло больше 15 секунд"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Скачивание заняло больше 120 секунд"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "С такого адреса добавить нельзя"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Файлы из этого места не добавляются"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Она перенаправляла на другой сайт, поэтому для безопасности её не загружали; попросите ИИ проверить правильный адрес"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Требуется вход; откройте её в браузере или попросите ИИ добавить её в отчёт как файл"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Когда вы нажали кнопку, адрес вёл не туда, где его проверили вначале, поэтому для безопасности её не загружали; попросите ИИ проверить"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Не удалось прочитать"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Этот формат здесь не воспроизводится"
   },
   "reportRemoteLabel": {
     "message": "Изображения в сети"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Службы на этом компьютере: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Подключается к службе на этом компьютере:"
   },
   "reportRemoteNetwork": {
-    "message": "Устройства в локальной сети: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Подключается к устройству в вашей домашней или рабочей сети:"
   },
   "reportRemoteUnknown": {
-    "message": "Расположение неизвестно: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Не удалось определить, где они находятся (будут загружены только те, что в интернете):"
   },
   "reportRemoteShow": {
     "message": "Показать: $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Повторная попытка может помочь её показать"
   },
   "reportRemoteAddresses": {
     "message": "Адреса, откуда будет загрузка"

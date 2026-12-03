@@ -869,19 +869,67 @@
     "message": "Không đưa vào được: không lấy tệp ở vị trí này"
   },
   "reportMediaWhyRedirect": {
-    "message": "Không đưa vào được: đã bị chuyển hướng sang trang khác nên không được lấy về, để đảm bảo an toàn"
+    "message": "Không đưa vào được: đã bị chuyển hướng sang trang khác nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ đúng"
   },
   "reportMediaWhySignIn": {
     "message": "Không đưa vào được: cần đăng nhập; hãy mở trong trình duyệt, hoặc nhờ AI đưa vào báo cáo dưới dạng tệp"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Không đưa vào được: trỏ đến nơi khác với nơi đã hiển thị nên không được lấy về"
+    "message": "Không đưa vào được: khi bạn nhấn nút, địa chỉ của nó trỏ đến nơi khác với nơi đã kiểm tra ban đầu nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra"
   },
   "reportMediaWhyUnreadable": {
     "message": "Không đưa vào được: không đọc được"
   },
   "reportMediaWhyUnplayable": {
     "message": "Không đưa vào được: không phát được định dạng này ở đây"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Không tìm thấy tệp"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Không phải tệp hình ảnh, âm thanh hay video có thể hiển thị"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Lớn hơn 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Lớn hơn 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Tổng hình ảnh của báo cáo vượt quá 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Tổng tệp của báo cáo vượt quá 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Tải xuống không thành công"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Tải xuống mất hơn 15 giây"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Tải xuống mất hơn 120 giây"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Không lấy được từ loại địa chỉ này"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Không lấy tệp ở vị trí này"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Đã bị chuyển hướng sang trang khác nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra địa chỉ đúng"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Cần đăng nhập; hãy mở trong trình duyệt, hoặc nhờ AI đưa vào báo cáo dưới dạng tệp"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Khi bạn nhấn nút, địa chỉ của nó trỏ đến nơi khác với nơi đã kiểm tra ban đầu nên không được lấy về, để đảm bảo an toàn; hãy nhờ AI kiểm tra"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Không đọc được"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Không phát được định dạng này ở đây"
   },
   "reportRemoteLabel": {
     "message": "Hình ảnh trên mạng"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Dịch vụ trên máy tính này: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Kết nối tới một dịch vụ trên máy tính này:"
   },
   "reportRemoteNetwork": {
-    "message": "Thiết bị trong mạng cục bộ: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Kết nối tới một thiết bị trong mạng gia đình hoặc văn phòng của bạn:"
   },
   "reportRemoteUnknown": {
-    "message": "Không rõ vị trí: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Không tìm ra những địa chỉ này nằm ở đâu (chỉ những địa chỉ trên internet mới được lấy về):"
   },
   "reportRemoteShow": {
     "message": "Hiển thị $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Thử lại có thể sẽ hiển thị được"
   },
   "reportRemoteAddresses": {
     "message": "Địa chỉ sẽ lấy về"

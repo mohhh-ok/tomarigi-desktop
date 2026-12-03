@@ -869,19 +869,67 @@
     "message": "Nepřipojeno: soubory z tohoto místa se nepřebírají"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nepřipojeno: byl přesměrován na jiný web, proto se z bezpečnostních důvodů nestáhl"
+    "message": "Nepřipojeno: byl přesměrován na jiný web, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby ověřila správnou adresu"
   },
   "reportMediaWhySignIn": {
     "message": "Nepřipojeno: vyžaduje přihlášení; otevřete ho v prohlížeči nebo požádejte AI, aby ho do hlášení vložila jako soubor"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nepřipojeno: ukazoval jinam, než bylo zobrazeno, proto se nestáhl"
+    "message": "Nepřipojeno: když jste stiskli tlačítko, adresa ukazovala jinam, než kam se kontrolovalo na začátku, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby to ověřila"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nepřipojeno: nepodařilo se načíst"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nepřipojeno: tento formát tu nelze přehrát"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Soubor nebyl nalezen"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Nejde o obrázek, zvuk ani video, které lze zobrazit"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Větší než 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Větší než 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Obrázky v hlášení přesáhly celkem 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Soubory v hlášení přesáhly celkem 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Stažení se nezdařilo"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Stahování trvalo déle než 15 sekund"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Stahování trvalo déle než 120 sekund"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Z tohoto druhu adresy ho nelze převzít"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Soubory z tohoto místa se nepřebírají"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Byl přesměrován na jiný web, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby ověřila správnou adresu"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Vyžaduje přihlášení; otevřete ho v prohlížeči nebo požádejte AI, aby ho do hlášení vložila jako soubor"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Když jste stiskli tlačítko, adresa ukazovala jinam, než kam se kontrolovalo na začátku, proto se z bezpečnostních důvodů nestáhl; požádejte AI, aby to ověřila"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Nepodařilo se načíst"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Tento formát tu nelze přehrát"
   },
   "reportRemoteLabel": {
     "message": "Obrázky v síti"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Služby na tomto počítači: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Připojuje se ke službě na tomto počítači:"
   },
   "reportRemoteNetwork": {
-    "message": "Zařízení v místní síti: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Připojuje se k zařízení ve vaší domácí nebo firemní síti:"
   },
   "reportRemoteUnknown": {
-    "message": "Umístění neznámé: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Nepodařilo se zjistit, kde se nacházejí (stáhnou se jen ty na internetu):"
   },
   "reportRemoteShow": {
     "message": "Zobrazit $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Opakování pokusu ji může zobrazit"
   },
   "reportRemoteAddresses": {
     "message": "Adresy, ze kterých se stahuje"

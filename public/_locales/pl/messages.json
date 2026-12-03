@@ -869,19 +869,67 @@
     "message": "Nie dołączono: pliki z tego miejsca nie są pobierane"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nie dołączono: została przekierowana na inną stronę, więc dla bezpieczeństwa jej nie pobrano"
+    "message": "Nie dołączono: została przekierowana na inną stronę, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie właściwego adresu"
   },
   "reportMediaWhySignIn": {
     "message": "Nie dołączono: wymaga zalogowania; otwórz ją w przeglądarce albo poproś AI o dodanie jej do raportu jako pliku"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nie dołączono: wskazywała inne miejsce niż pokazane, więc jej nie pobrano"
+    "message": "Nie dołączono: po naciśnięciu przycisku jej adres wskazywał inne miejsce niż sprawdzone na początku, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nie dołączono: nie udało się odczytać"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nie dołączono: tego formatu nie można tu odtworzyć"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Nie znaleziono pliku"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "To nie jest obraz, dźwięk ani wideo, które można pokazać"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Ponad 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Ponad 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Obrazy w raporcie przekroczyły łącznie 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Pliki w raporcie przekroczyły łącznie 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Pobieranie nie powiodło się"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Pobieranie trwało ponad 15 sekund"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Pobieranie trwało ponad 120 sekund"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Nie można pobrać z tego rodzaju adresu"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Pliki z tego miejsca nie są pobierane"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Została przekierowana na inną stronę, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie właściwego adresu"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Wymaga zalogowania; otwórz ją w przeglądarce albo poproś AI o dodanie jej do raportu jako pliku"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Po naciśnięciu przycisku jej adres wskazywał inne miejsce niż sprawdzone na początku, więc dla bezpieczeństwa jej nie pobrano; poproś AI o sprawdzenie"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Nie udało się odczytać"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Tego formatu nie można tu odtworzyć"
   },
   "reportRemoteLabel": {
     "message": "Obrazy w sieci"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Usługi na tym komputerze: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Łączy się z usługą na tym komputerze:"
   },
   "reportRemoteNetwork": {
-    "message": "Urządzenia w sieci lokalnej: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Łączy się z urządzeniem w sieci domowej lub firmowej:"
   },
   "reportRemoteUnknown": {
-    "message": "Nieznana lokalizacja: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Nie udało się ustalić, gdzie one są (pobrane zostaną tylko te w internecie):"
   },
   "reportRemoteShow": {
     "message": "Pokaż $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Ponowna próba może ją wyświetlić"
   },
   "reportRemoteAddresses": {
     "message": "Adresy, z których pobrane będą pliki"

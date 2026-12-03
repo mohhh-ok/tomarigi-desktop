@@ -45,6 +45,9 @@ function escape(text: string): string {
 /** Why a file isn't shown, in the user's language */
 export const whyText = (failed: MediaFailure): string => t(WHY[failed]);
 
+/** The same reason without "Not included: ", for a list whose heading already says they weren't shown */
+export const bareWhyText = (failed: MediaFailure): string => t(WHY[failed].replace("reportMediaWhy", "reportRemoteWhy") as MessageName);
+
 /** What stands for a file that isn't shown: its alt text, and why when it is known, or the host it waits to be fetched from */
 export function notShownHtml(alt: string, failed?: MediaFailure, host?: string): string {
   const text = `<span class="report-image-alt">${escape(t("reportImage", alt || "—"))}</span>`;

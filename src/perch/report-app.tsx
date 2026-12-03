@@ -401,7 +401,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             </button>
           )}
         </main>
-        <aside className="report-side" ref={sideRef}>
+        <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
           {selectHint && <SelectHint where="list" />}
           <ol className="report-comments">

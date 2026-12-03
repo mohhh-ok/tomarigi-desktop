@@ -869,19 +869,67 @@
     "message": "যোগ করা যায়নি: এই জায়গার ফাইল আনা হয় না"
   },
   "reportMediaWhyRedirect": {
-    "message": "যোগ করা যায়নি: এটি অন্য সাইটে পাঠিয়ে দেওয়া হয়েছিল, তাই নিরাপত্তার জন্য আনা হয়নি"
+    "message": "যোগ করা যায়নি: এটি অন্য সাইটে পাঠিয়ে দেওয়া হয়েছিল, তাই নিরাপত্তার জন্য আনা হয়নি; AI-কে সঠিক ঠিকানা যাচাই করতে বলুন"
   },
   "reportMediaWhySignIn": {
     "message": "যোগ করা যায়নি: সাইন ইন লাগে; এটি ব্রাউজারে খুলুন, অথবা AI-কে ফাইল বানিয়ে রিপোর্টে রাখতে বলুন"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "যোগ করা যায়নি: এটি দেখানো জায়গার বদলে অন্য জায়গা নির্দেশ করছিল, তাই আনা হয়নি"
+    "message": "যোগ করা যায়নি: বোতাম চাপার সময় এর ঠিকানা প্রথমে যাচাই করা জায়গার বদলে অন্য জায়গা নির্দেশ করছিল, তাই নিরাপত্তার জন্য আনা হয়নি; AI-কে যাচাই করতে বলুন"
   },
   "reportMediaWhyUnreadable": {
     "message": "যোগ করা যায়নি: পড়া যায়নি"
   },
   "reportMediaWhyUnplayable": {
     "message": "যোগ করা যায়নি: এই ফরম্যাট এখানে চালানো যায় না"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "ফাইল পাওয়া যায়নি"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "এটি দেখানোর মতো ছবি, অডিও বা ভিডিও ফাইল নয়"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "10 MB-এর বেশি"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "200 MB-এর বেশি"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "রিপোর্টের ছবিগুলো মোট 50 MB ছাড়িয়েছে"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "রিপোর্টের ফাইলগুলো মোট 500 MB ছাড়িয়েছে"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "ডাউনলোড ব্যর্থ হয়েছে"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "ডাউনলোডে 15 সেকেন্ডের বেশি লেগেছে"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "ডাউনলোডে 120 সেকেন্ডের বেশি লেগেছে"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "এই ধরনের ঠিকানা থেকে আনা যায় না"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "এই জায়গার ফাইল আনা হয় না"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "এটি অন্য সাইটে পাঠিয়ে দেওয়া হয়েছিল, তাই নিরাপত্তার জন্য আনা হয়নি; AI-কে সঠিক ঠিকানা যাচাই করতে বলুন"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "সাইন ইন লাগে; এটি ব্রাউজারে খুলুন, অথবা AI-কে ফাইল বানিয়ে রিপোর্টে রাখতে বলুন"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "বোতাম চাপার সময় এর ঠিকানা প্রথমে যাচাই করা জায়গার বদলে অন্য জায়গা নির্দেশ করছিল, তাই নিরাপত্তার জন্য আনা হয়নি; AI-কে যাচাই করতে বলুন"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "পড়া যায়নি"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "এই ফরম্যাট এখানে চালানো যায় না"
   },
   "reportRemoteLabel": {
     "message": "নেটওয়ার্কে থাকা ছবি"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "এই কম্পিউটারে চলা সার্ভিস: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "এই কম্পিউটারে চলা সার্ভিসের সাথে কানেক্ট করে:"
   },
   "reportRemoteNetwork": {
-    "message": "লোকাল নেটওয়ার্কের ডিভাইস: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "আপনার বাসা বা অফিসের নেটওয়ার্কের ডিভাইসের সাথে কানেক্ট করে:"
   },
   "reportRemoteUnknown": {
-    "message": "অবস্থান জানা নেই: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "এগুলো কোথায় আছে তা জানা যায়নি (শুধু ইন্টারনেটে থাকাগুলো আনা হবে):"
   },
   "reportRemoteShow": {
     "message": "$COUNT$টি দেখান",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "আবার চেষ্টা করলে এটি দেখানো যেতে পারে"
   },
   "reportRemoteAddresses": {
     "message": "যে ঠিকানা থেকে আনা হবে"

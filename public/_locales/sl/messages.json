@@ -869,19 +869,67 @@
     "message": "Ni vključeno: datotek s tega mesta ne prevzamemo"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ni vključeno: bila je preusmerjena na drugo spletno mesto, zato zaradi varnosti ni bila prenesena"
+    "message": "Ni vključeno: bila je preusmerjena na drugo spletno mesto, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri pravilni naslov"
   },
   "reportMediaWhySignIn": {
     "message": "Ni vključeno: zahteva prijavo; odprite jo v brskalniku ali prosite UI, naj jo v poročilo vstavi kot datoteko"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Ni vključeno: kazala je drugam, kot je bilo prikazano, zato ni bila prenesena"
+    "message": "Ni vključeno: ko ste pritisnili gumb, je naslov kazal drugam, kot je bilo najprej preverjeno, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ni vključeno: ni je bilo mogoče prebrati"
   },
   "reportMediaWhyUnplayable": {
     "message": "Ni vključeno: te oblike tukaj ni mogoče predvajati"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Datoteke ni mogoče najti"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Ni slikovna, zvočna ali video datoteka, ki bi jo bilo mogoče prikazati"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Večja od 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Večja od 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Slike poročila so skupaj presegle 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Datoteke poročila so skupaj presegle 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Prenos ni uspel"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Prenos je trajal več kot 15 sekund"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Prenos je trajal več kot 120 sekund"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "S te vrste naslova je ni mogoče prevzeti"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Datotek s tega mesta ne prevzamemo"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Bila je preusmerjena na drugo spletno mesto, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri pravilni naslov"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Zahteva prijavo; odprite jo v brskalniku ali prosite UI, naj jo v poročilo vstavi kot datoteko"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Ko ste pritisnili gumb, je naslov kazal drugam, kot je bilo najprej preverjeno, zato zaradi varnosti ni bila prenesena; prosite UI, naj preveri"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Ni je bilo mogoče prebrati"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Te oblike tukaj ni mogoče predvajati"
   },
   "reportRemoteLabel": {
     "message": "Slike v omrežju"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Storitve v tem računalu: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Se poveže s storitvijo v tem računalu:"
   },
   "reportRemoteNetwork": {
-    "message": "Naprave v lokalnem omrežju: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Se poveže z napravo v vašem domačem ali pisarniškem omrežju:"
   },
   "reportRemoteUnknown": {
-    "message": "Lokacija neznana: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Ni bilo mogoče ugotoviti, kje so (prenesli bomo samo tiste na internetu):"
   },
   "reportRemoteShow": {
     "message": "Prikaži $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Ponoven poskus jo lahko prikaže"
   },
   "reportRemoteAddresses": {
     "message": "Naslovi, s katerih se prenaša"

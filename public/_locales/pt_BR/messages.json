@@ -869,19 +869,67 @@
     "message": "Não incluído: arquivos deste local não são trazidos"
   },
   "reportMediaWhyRedirect": {
-    "message": "Não incluído: foi redirecionada para outro site, então não foi buscada, por segurança"
+    "message": "Não incluído: foi redirecionada para outro site, então não foi buscada, por segurança; peça à IA que confira o endereço correto"
   },
   "reportMediaWhySignIn": {
     "message": "Não incluído: exige login; abra no navegador ou peça à IA que a coloque no relatório como arquivo"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Não incluído: apontava para um lugar diferente do exibido, então não foi buscada"
+    "message": "Não incluído: ao apertar o botão, o endereço apontava para um lugar diferente do verificado no início, então não foi buscada, por segurança; peça à IA que confira"
   },
   "reportMediaWhyUnreadable": {
     "message": "Não incluído: não foi possível ler"
   },
   "reportMediaWhyUnplayable": {
     "message": "Não incluído: este formato não pode ser reproduzido aqui"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Arquivo não encontrado"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Não é um arquivo de imagem, áudio ou vídeo que possa ser exibido"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Tem mais de 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Tem mais de 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "As imagens do relatório passaram de 50 MB no total"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Os arquivos do relatório passaram de 500 MB no total"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "O download falhou"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "O download levou mais de 15 segundos"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "O download levou mais de 120 segundos"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Não é possível trazer deste tipo de endereço"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Arquivos deste local não são trazidos"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Foi redirecionada para outro site, então não foi buscada, por segurança; peça à IA que confira o endereço correto"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Exige login; abra no navegador ou peça à IA que a coloque no relatório como arquivo"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Ao apertar o botão, o endereço apontava para um lugar diferente do verificado no início, então não foi buscada, por segurança; peça à IA que confira"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Não foi possível ler"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Este formato não pode ser reproduzido aqui"
   },
   "reportRemoteLabel": {
     "message": "Imagens na rede"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Serviços neste computador: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Conecta a um serviço neste computador:"
   },
   "reportRemoteNetwork": {
-    "message": "Dispositivos na sua rede local: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Conecta a um dispositivo da sua rede doméstica ou do escritório:"
   },
   "reportRemoteUnknown": {
-    "message": "Local desconhecido: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Não foi possível descobrir onde estão (só serão buscadas as da internet):"
   },
   "reportRemoteShow": {
     "message": "Mostrar $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Tentar novamente pode exibi-la"
   },
   "reportRemoteAddresses": {
     "message": "Endereços de onde serão buscadas"

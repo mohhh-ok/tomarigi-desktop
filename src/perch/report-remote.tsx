@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "@/lib/i18n";
-import { whyText, type ShownMedia } from "@/lib/report-markdown";
+import { bareWhyText, type ShownMedia } from "@/lib/report-markdown";
 import type { MediaEntry } from "@/lib/report-media";
 import { afterFetch, remoteLine, type Progress, type RemoteItem, type RemoteLine } from "@/lib/report-remote";
 
@@ -108,7 +108,8 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
               {places.map(([hosts, key]) =>
                 hosts.length ? (
                   <p key={key} className="report-remote-place">
-                    {t(key, joinHosts(hosts))}
+                    {t(key)}
+                    <span className="report-remote-host">{joinHosts(hosts)}</span>
                   </p>
                 ) : null,
               )}
@@ -127,11 +128,12 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
         </ul>
       )}
       {line.kind === "failed" && (
-        <ul className="report-remote-addresses" aria-label={t("reportRemoteAddresses")}>
+        <ul className="report-remote-addresses report-remote-failures" aria-label={t("reportRemoteAddresses")}>
           {line.failures.map((f) => (
             <li key={f.src}>
               {f.src}
-              {f.failed && <span className="report-remote-why">{whyText(f.failed)}</span>}
+              {f.failed && <span className="report-remote-why">{bareWhyText(f.failed)}</span>}
+              {f.retry && <span className="report-remote-retryable">{t("reportRemoteRetryable")}</span>}
             </li>
           ))}
         </ul>

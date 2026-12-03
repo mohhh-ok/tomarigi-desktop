@@ -869,19 +869,67 @@
     "message": "Nem került bele: erről a helyről nem veszünk át fájlokat"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nem került bele: másik webhelyre irányított át, ezért biztonsági okból nem töltöttük le"
+    "message": "Nem került bele: másik webhelyre irányított át, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze a helyes címet"
   },
   "reportMediaWhySignIn": {
     "message": "Nem került bele: bejelentkezés kell hozzá; nyissa meg a böngészőben, vagy kérje meg az MI-t, hogy fájlként tegye be a jelentésbe"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nem került bele: máshová mutatott, mint ami látszott, ezért nem töltöttük le"
+    "message": "Nem került bele: amikor megnyomta a gombot, a címe máshová mutatott, mint ahová először ellenőrizték, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nem került bele: nem sikerült beolvasni"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nem került bele: ez a formátum itt nem játszható le"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "A fájl nem található"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Nem megjeleníthető kép-, hang- vagy videofájl"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "10 MB-nál nagyobb"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "200 MB-nál nagyobb"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "A jelentés képei együtt meghaladták az 50 MB-ot"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "A jelentés fájljai együtt meghaladták az 500 MB-ot"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "A letöltés nem sikerült"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "A letöltés több mint 15 másodpercig tartott"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "A letöltés több mint 120 másodpercig tartott"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Ilyen címről nem vehető át"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Erről a helyről nem veszünk át fájlokat"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Másik webhelyre irányított át, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze a helyes címet"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Bejelentkezés kell hozzá; nyissa meg a böngészőben, vagy kérje meg az MI-t, hogy fájlként tegye be a jelentésbe"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Amikor megnyomta a gombot, a címe máshová mutatott, mint ahová először ellenőrizték, ezért biztonsági okból nem töltöttük le; kérje meg az MI-t, hogy ellenőrizze"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Nem sikerült beolvasni"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Ez a formátum itt nem játszható le"
   },
   "reportRemoteLabel": {
     "message": "Képek a hálózaton"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Szolgáltatások ezen a számítógépen: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Csatlakozik egy szolgáltatáshoz ezen a számítógépen:"
   },
   "reportRemoteNetwork": {
-    "message": "Eszközök a helyi hálózaton: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Csatlakozik egy eszközhöz az otthoni vagy irodai hálózaton:"
   },
   "reportRemoteUnknown": {
-    "message": "Ismeretlen hely: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Nem sikerült kideríteni, hol vannak (csak az interneten lévők kerülnek letöltésre):"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ megjelenítése",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Az újrapróbálás megjelenítheti"
   },
   "reportRemoteAddresses": {
     "message": "Letöltési címek"

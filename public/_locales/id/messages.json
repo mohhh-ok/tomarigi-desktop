@@ -869,19 +869,67 @@
     "message": "Tidak disertakan: file di lokasi ini tidak diambil"
   },
   "reportMediaWhyRedirect": {
-    "message": "Tidak disertakan: dialihkan ke situs lain, jadi tidak diambil demi keamanan"
+    "message": "Tidak disertakan: dialihkan ke situs lain, jadi tidak diambil demi keamanan; minta AI memeriksa alamat yang benar"
   },
   "reportMediaWhySignIn": {
     "message": "Tidak disertakan: perlu masuk; buka di browser, atau minta AI memasukkannya ke laporan sebagai berkas"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Tidak disertakan: mengarah ke tempat yang berbeda dari yang ditampilkan, jadi tidak diambil"
+    "message": "Tidak disertakan: saat tombol ditekan, alamatnya mengarah ke tempat yang berbeda dari yang diperiksa pertama kali, jadi tidak diambil demi keamanan; minta AI memeriksanya"
   },
   "reportMediaWhyUnreadable": {
     "message": "Tidak disertakan: tidak bisa dibaca"
   },
   "reportMediaWhyUnplayable": {
     "message": "Tidak disertakan: format ini tidak bisa diputar di sini"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Berkas tidak ditemukan"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Bukan berkas gambar, audio, atau video yang bisa ditampilkan"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Lebih dari 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Lebih dari 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Total gambar laporan melebihi 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Total berkas laporan melebihi 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Unduhan gagal"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Unduhan lebih dari 15 detik"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Unduhan lebih dari 120 detik"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Tidak bisa diambil dari jenis alamat ini"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "File di lokasi ini tidak diambil"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Dialihkan ke situs lain, jadi tidak diambil demi keamanan; minta AI memeriksa alamat yang benar"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Perlu masuk; buka di browser, atau minta AI memasukkannya ke laporan sebagai berkas"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Saat tombol ditekan, alamatnya mengarah ke tempat yang berbeda dari yang diperiksa pertama kali, jadi tidak diambil demi keamanan; minta AI memeriksanya"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Tidak bisa dibaca"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Format ini tidak bisa diputar di sini"
   },
   "reportRemoteLabel": {
     "message": "Gambar di jaringan"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Layanan di komputer ini: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Terhubung ke layanan di komputer ini:"
   },
   "reportRemoteNetwork": {
-    "message": "Perangkat di jaringan lokal: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Terhubung ke perangkat di jaringan rumah atau kantor Anda:"
   },
   "reportRemoteUnknown": {
-    "message": "Lokasi tidak diketahui: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Tidak bisa menemukan lokasinya (hanya yang ada di internet yang akan diambil):"
   },
   "reportRemoteShow": {
     "message": "Tampilkan $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Mencoba lagi mungkin bisa menampilkannya"
   },
   "reportRemoteAddresses": {
     "message": "Alamat yang akan diambil"

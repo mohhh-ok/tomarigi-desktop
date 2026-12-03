@@ -869,19 +869,67 @@
     "message": "Nije uključeno: datoteke s ovog mjesta se ne preuzimaju"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nije uključeno: preusmjerena je na drugu web-stranicu pa zbog sigurnosti nije preuzeta"
+    "message": "Nije uključeno: preusmjerena je na drugu web-stranicu pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ispravnu adresu"
   },
   "reportMediaWhySignIn": {
     "message": "Nije uključeno: zahtijeva prijavu; otvorite je u pregledniku ili zatražite od AI-ja da je stavi u izvješće kao datoteku"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nije uključeno: pokazivala je na drugo mjesto od prikazanog pa nije preuzeta"
+    "message": "Nije uključeno: kad ste pritisnuli gumb, adresa je pokazivala na drugo mjesto od prvotno provjerenog pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nije uključeno: nije se moglo pročitati"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nije uključeno: ovaj se format ovdje ne može reproducirati"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Datoteka nije pronađena"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Nije slikovna, zvučna ni video datoteka koja se može prikazati"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Veća od 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Veća od 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Slike izvješća ukupno su premašile 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Datoteke izvješća ukupno su premašile 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Preuzimanje nije uspjelo"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Preuzimanje je trajalo dulje od 15 sekundi"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Preuzimanje je trajalo dulje od 120 sekundi"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Ne može se preuzeti s ove vrste adrese"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Datoteke s ovog mjesta se ne preuzimaju"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Preusmjerena je na drugu web-stranicu pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri ispravnu adresu"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Zahtijeva prijavu; otvorite je u pregledniku ili zatražite od AI-ja da je stavi u izvješće kao datoteku"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Kad ste pritisnuli gumb, adresa je pokazivala na drugo mjesto od prvotno provjerenog pa zbog sigurnosti nije preuzeta; zatražite od AI-ja da provjeri"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Nije se moglo pročitati"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Ovaj se format ovdje ne može reproducirati"
   },
   "reportRemoteLabel": {
     "message": "Slike na mreži"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Usluge na ovom računalu: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Povezuje se s uslugom na ovom računalu:"
   },
   "reportRemoteNetwork": {
-    "message": "Uređaji na lokalnoj mreži: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Povezuje se s uređajem na vašoj kućnoj ili uredskoj mreži:"
   },
   "reportRemoteUnknown": {
-    "message": "Lokacija nepoznata: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Nije se moglo saznati gdje se nalaze (preuzet će se samo oni na internetu):"
   },
   "reportRemoteShow": {
     "message": "Prikaži $COUNT$",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Ponovni pokušaj mogao bi je prikazati"
   },
   "reportRemoteAddresses": {
     "message": "Adrese s kojih se preuzima"

@@ -869,19 +869,67 @@
     "message": "Nicht übernommen: Dateien von diesem Ort werden nicht übernommen"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nicht übernommen: wurde an eine andere Website weitergeleitet und deshalb aus Sicherheitsgründen nicht abgerufen"
+    "message": "Nicht übernommen: wurde an eine andere Website weitergeleitet und deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, die richtige Adresse zu prüfen"
   },
   "reportMediaWhySignIn": {
     "message": "Nicht übernommen: erfordert eine Anmeldung; öffnen Sie sie im Browser oder bitten Sie die KI, sie als Datei in den Bericht zu legen"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "Nicht übernommen: zeigte auf einen anderen Ort als angezeigt und wurde deshalb nicht abgerufen"
+    "message": "Nicht übernommen: beim Drücken der Schaltfläche zeigte die Adresse auf einen anderen Ort als den zuerst geprüften und wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, das zu prüfen"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nicht übernommen: konnte nicht gelesen werden"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nicht übernommen: dieses Format kann hier nicht abgespielt werden"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "Datei nicht gefunden"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Keine anzeigbare Bild-, Audio- oder Videodatei"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Größer als 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Größer als 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "Die Bilder des Berichts sind zusammen größer als 50 MB"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "Die Dateien des Berichts sind zusammen größer als 500 MB"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Download fehlgeschlagen"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "Der Download dauerte länger als 15 Sekunden"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "Der Download dauerte länger als 120 Sekunden"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "Von dieser Art Adresse nicht übernehmbar"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Dateien von diesem Ort werden nicht übernommen"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "Wurde an eine andere Website weitergeleitet und deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, die richtige Adresse zu prüfen"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "Erfordert eine Anmeldung; öffnen Sie sie im Browser oder bitten Sie die KI, sie als Datei in den Bericht zu legen"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Beim Drücken der Schaltfläche zeigte die Adresse auf einen anderen Ort als den zuerst geprüften und wurde deshalb aus Sicherheitsgründen nicht abgerufen; bitten Sie die KI, das zu prüfen"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Konnte nicht gelesen werden"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "Dieses Format kann hier nicht abgespielt werden"
   },
   "reportRemoteLabel": {
     "message": "Bilder im Netzwerk"
@@ -920,28 +968,13 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Dienste auf diesem Computer: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Verbindet sich mit einem Dienst auf diesem Computer:"
   },
   "reportRemoteNetwork": {
-    "message": "Geräte im lokalen Netzwerk: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Verbindet sich mit einem Gerät in Ihrem Heim- oder Firmennetzwerk:"
   },
   "reportRemoteUnknown": {
-    "message": "Standort unbekannt: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "Es ließ sich nicht herausfinden, wo diese liegen (nur Adressen im Internet werden abgerufen):"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ anzeigen",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "Ein erneuter Versuch kann sie anzeigen"
   },
   "reportRemoteAddresses": {
     "message": "Adressen, von denen abgerufen wird"

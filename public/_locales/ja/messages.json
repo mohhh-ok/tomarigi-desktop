@@ -869,19 +869,67 @@
     "message": "取り込めませんでした: この場所のファイルは取り込みません"
   },
   "reportMediaWhyRedirect": {
-    "message": "取り込めませんでした: 別のサイトへ転送されたため、安全のため取りに行きませんでした"
+    "message": "取り込めませんでした: 別のサイトへ転送されていたため、念のため取りませんでした。正しいアドレスを AI に確かめてください"
   },
   "reportMediaWhySignIn": {
     "message": "取り込めませんでした: サインインが要る画像です。ブラウザで開くか、AI にファイルにして載せ直すよう頼んでください"
   },
   "reportMediaWhyPlaceChanged": {
-    "message": "取り込めませんでした: 表示したときと違う場所を指していたため、取りに行きませんでした"
+    "message": "取り込めませんでした: 押したときにアドレスの指す先が最初に調べた場所から変わっていたため、念のため取りませんでした。AI に確かめてください"
   },
   "reportMediaWhyUnreadable": {
     "message": "取り込めませんでした: 写しを読めませんでした"
   },
   "reportMediaWhyUnplayable": {
     "message": "取り込めませんでした: この形式はここでは再生できません"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "ファイルが見つかりません"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "画像・音声・動画として出せないファイルです"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "10 MB を超えています"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "200 MB を超えています"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "報告の画像が合計 50 MB を超えました"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "報告のファイルが合計 500 MB を超えました"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "ダウンロードに失敗しました"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "ダウンロードが 15 秒を超えました"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "ダウンロードが 120 秒を超えました"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "この種類の場所からは取り込めません"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "この場所のファイルは取り込みません"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "別のサイトへ転送されていたため、念のため取りませんでした。正しいアドレスを AI に確かめてください"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "サインインが要る画像です。ブラウザで開くか、AI にファイルにして載せ直すよう頼んでください"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "押したときにアドレスの指す先が最初に調べた場所から変わっていたため、念のため取りませんでした。AI に確かめてください"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "写しを読めませんでした"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "この形式はここでは再生できません"
   },
   "reportRemoteLabel": {
     "message": "ネット上の画像"
@@ -895,10 +943,10 @@
     }
   },
   "reportRemoteExplain": {
-    "message": "ボタンを押すまで読み込みません。押すと、下のアドレスから取ってきます。"
+    "message": "ボタンを押すまで読み込みません。押すと、下のアドレスから取得します。"
   },
   "reportRemoteHosts": {
-    "message": "取ってくる先: $HOSTS$",
+    "message": "取得先: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -906,7 +954,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": "取ってくる先: $HOSTS$ ほか $MORE$ 件",
+    "message": "取得先: $HOSTS$ ほか $MORE$ 件",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -920,28 +968,13 @@
     "message": "、"
   },
   "reportRemoteLocal": {
-    "message": "このコンピュータの中のサービス: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "あなたのコンピュータ上のサービスに接続します:"
   },
   "reportRemoteNetwork": {
-    "message": "同じネットワーク内の機器: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "家庭や社内のネットワークの機器に接続します:"
   },
   "reportRemoteUnknown": {
-    "message": "場所が分からない: $HOSTS$",
-    "placeholders": {
-      "hosts": {
-        "content": "$1"
-      }
-    }
+    "message": "場所を調べられなかった先（インターネット上の物だけ取得します）:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ 件を表示する",
@@ -980,6 +1013,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportRemoteRetryable": {
+    "message": "もう一度試すと表示できることがあります"
   },
   "reportRemoteAddresses": {
     "message": "取りに行くアドレス"
