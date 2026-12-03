@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Sao chép"
   },
+  "reportBoxCopyFailed": {
+    "message": "Không sao chép được"
+  },
   "reportBoxKeys": {
     "message": "Enter để xác nhận (Shift+Enter để xuống dòng)"
   },

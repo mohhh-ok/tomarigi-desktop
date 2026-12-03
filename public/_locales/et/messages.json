@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopeeri"
   },
+  "reportBoxCopyFailed": {
+    "message": "Kopeerimine ebaõnnestus"
+  },
   "reportBoxKeys": {
     "message": "Enter kinnitab (uus rida: Shift+Enter)"
   },

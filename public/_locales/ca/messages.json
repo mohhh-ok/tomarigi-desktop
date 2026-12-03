@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Copia"
   },
+  "reportBoxCopyFailed": {
+    "message": "No s'ha pogut copiar"
+  },
   "reportBoxKeys": {
     "message": "Retorn per confirmar (Maj+Retorn per a una línia nova)"
   },

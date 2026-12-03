@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopiera"
   },
+  "reportBoxCopyFailed": {
+    "message": "Det gick inte att kopiera"
+  },
   "reportBoxKeys": {
     "message": "Retur bekräftar (Skift+Retur för ny rad)"
   },

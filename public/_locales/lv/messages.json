@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopēt"
   },
+  "reportBoxCopyFailed": {
+    "message": "Neizdevās nokopēt"
+  },
   "reportBoxKeys": {
     "message": "Enter apstiprina (Shift+Enter jaunai rindai)"
   },

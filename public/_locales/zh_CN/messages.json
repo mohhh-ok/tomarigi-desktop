@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "复制"
   },
+  "reportBoxCopyFailed": {
+    "message": "无法复制"
+  },
   "reportBoxKeys": {
     "message": "按 Enter 确定（Shift+Enter 换行）"
   },

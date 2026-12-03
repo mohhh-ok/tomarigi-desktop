@@ -272,6 +272,7 @@ export const KEYS = [
   "reportCame",
   "reportBoxConfirm",
   "reportBoxCopy",
+  "reportBoxCopyFailed",
   "reportBoxKeys",
   "reportBoxLabel",
   "reportCommentPlaceholder",

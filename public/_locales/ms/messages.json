@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Salin"
   },
+  "reportBoxCopyFailed": {
+    "message": "Tidak dapat menyalin"
+  },
   "reportBoxKeys": {
     "message": "Enter untuk sahkan (Shift+Enter untuk baris baharu)"
   },

@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Copia"
   },
+  "reportBoxCopyFailed": {
+    "message": "Impossibile copiare"
+  },
   "reportBoxKeys": {
     "message": "Invio per confermare (Maiusc+Invio per andare a capo)"
   },

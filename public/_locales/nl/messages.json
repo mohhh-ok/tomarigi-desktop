@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopiëren"
   },
+  "reportBoxCopyFailed": {
+    "message": "Kopiëren is niet gelukt"
+  },
   "reportBoxKeys": {
     "message": "Enter om te bevestigen (Shift+Enter voor een nieuwe regel)"
   },

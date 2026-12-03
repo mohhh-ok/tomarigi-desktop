@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "کپی"
   },
+  "reportBoxCopyFailed": {
+    "message": "کپی نشد"
+  },
   "reportBoxKeys": {
     "message": "Enter برای ثبت (برای خط تازه Shift+Enter)"
   },

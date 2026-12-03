@@ -9,6 +9,7 @@ import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-
 import type { AttachmentsState } from "./use-report-attachments";
 
 const COPIED_MS = 1500;
+const COPY_FAILED_MS = 5000;
 
 export interface Box {
   id: string;
@@ -54,7 +55,8 @@ export function SelectionBox({
   const ref = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const side = useRef<"below" | "above" | null>(null);
-  const [copied, setCopied] = useState(false);
+  // What the last Copy did, said for a moment in the line under the field
+  const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
   const target = { comment: box.id };
 
   // Placed before it is painted: the side is chosen once, and kept as the box grows (more lines, attachments), so a box
@@ -90,7 +92,8 @@ export function SelectionBox({
 
   useEffect(() => {
     if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_MS);
+    // A failure stays longer: it asks the user to do something
+    const timer = setTimeout(() => setCopied(null), copied === "failed" ? COPY_FAILED_MS : COPIED_MS);
     return () => clearTimeout(timer);
   }, [copied]);
 
@@ -102,7 +105,7 @@ export function SelectionBox({
   };
 
   const copy = async () => {
-    if (await onCopy()) setCopied(true);
+    setCopied((await onCopy()) ? "copied" : "failed");
     field.current?.focus({ preventScroll: true });
   };
 
@@ -154,12 +157,18 @@ export function SelectionBox({
         }}
       />
       {/* That it copied takes this line's place for a moment: inside the box, nothing moves or is covered */}
-      <span id={`report-box-keys-${box.id}`} className={`report-note-keys${copied ? " report-box-copied" : ""}`} role="status">
-        {copied ? (
+      <span
+        id={`report-box-keys-${box.id}`}
+        className={`report-note-keys${copied === "copied" ? " report-box-copied" : copied === "failed" ? " report-box-copy-failed" : ""}`}
+        role="status"
+      >
+        {copied === "copied" ? (
           <>
             <MdCheck aria-hidden="true" />
             {t("reportCopied")}
           </>
+        ) : copied === "failed" ? (
+          t("reportBoxCopyFailed")
         ) : (
           t("reportBoxKeys")
         )}
@@ -175,7 +184,7 @@ export function SelectionBox({
       <div className="report-selection-box-tools">
         {/* Its label stays, so the row keeps its width; that it copied is said in the line above */}
         <button type="button" className="report-secondary report-small report-copy" onClick={() => void copy()}>
-          {copied ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
+          {copied === "copied" ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
           {t("reportBoxCopy")}
         </button>
         <AttachButton small onPick={onPick} />

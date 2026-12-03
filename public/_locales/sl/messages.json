@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopiraj"
   },
+  "reportBoxCopyFailed": {
+    "message": "Kopiranje ni uspelo"
+  },
   "reportBoxKeys": {
     "message": "Enter potrdi (Shift+Enter za novo vrstico)"
   },

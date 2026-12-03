@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Copier"
   },
+  "reportBoxCopyFailed": {
+    "message": "Impossible de copier"
+  },
   "reportBoxKeys": {
     "message": "Entrée pour valider (Maj+Entrée pour aller à la ligne)"
   },

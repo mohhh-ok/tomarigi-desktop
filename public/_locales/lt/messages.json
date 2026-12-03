@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopijuoti"
   },
+  "reportBoxCopyFailed": {
+    "message": "Nepavyko nukopijuoti"
+  },
   "reportBoxKeys": {
     "message": "Enter – patvirtinti (Shift+Enter – nauja eilutė)"
   },

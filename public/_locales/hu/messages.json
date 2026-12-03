@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Másolás"
   },
+  "reportBoxCopyFailed": {
+    "message": "Nem sikerült másolni"
+  },
   "reportBoxKeys": {
     "message": "Enter: jóváhagyás (új sorhoz Shift+Enter)"
   },

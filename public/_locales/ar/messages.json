@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "نسخ"
   },
+  "reportBoxCopyFailed": {
+    "message": "تعذّر النسخ"
+  },
   "reportBoxKeys": {
     "message": "Enter للتأكيد (Shift+Enter لسطر جديد)"
   },

@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "העתקה"
   },
+  "reportBoxCopyFailed": {
+    "message": "לא ניתן היה להעתיק"
+  },
   "reportBoxKeys": {
     "message": "Enter לאישור (Shift+Enter לשורה חדשה)"
   },

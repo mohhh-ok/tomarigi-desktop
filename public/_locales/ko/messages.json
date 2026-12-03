@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "복사"
   },
+  "reportBoxCopyFailed": {
+    "message": "복사하지 못했어요"
+  },
   "reportBoxKeys": {
     "message": "Enter로 확정(줄바꿈은 Shift+Enter)"
   },

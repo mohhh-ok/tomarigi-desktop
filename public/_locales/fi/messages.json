@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopioi"
   },
+  "reportBoxCopyFailed": {
+    "message": "Kopiointi ei onnistunut"
+  },
   "reportBoxKeys": {
     "message": "Enter vahvistaa (Vaihto+Enter uudelle riville)"
   },

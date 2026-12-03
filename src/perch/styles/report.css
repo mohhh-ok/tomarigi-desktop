@@ -410,6 +410,11 @@ html[data-view="report"] button {
   font-weight: 600;
 }
 
+.report-selection-box .report-box-copy-failed {
+  color: #e8a08a;
+  font-weight: 600;
+}
+
 /* The selected text while its box is open: the selection itself goes once the caret is in the box's field */
 ::highlight(report-pending) {
   background-color: rgba(217, 176, 106, 0.42);

@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "কপি করুন"
   },
+  "reportBoxCopyFailed": {
+    "message": "কপি করা যায়নি"
+  },
   "reportBoxKeys": {
     "message": "নিশ্চিত করতে Enter (নতুন লাইনের জন্য Shift+Enter)"
   },

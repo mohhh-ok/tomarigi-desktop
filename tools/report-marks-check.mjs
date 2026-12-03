@@ -114,6 +114,34 @@ for (const engine of ENGINES) {
       check(engine, "a press outside an empty box keeps nothing", (await listed()) === 1);
       await bx.close();
     }
+    // A browser that refuses the Clipboard API (it asks for permission first) still copies, through a field
+    {
+      const rx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
+      const rp = await rx.newPage();
+      await routeMock(rp, ORIGIN, DIST);
+      await rp.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          value: { writeText: async () => Promise.reject(new DOMException("refused", "NotAllowedError")) },
+        });
+      });
+      await rp.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
+      await rp.waitForSelector(".report-markdown li");
+      const at = await rp.evaluate(() => {
+        const li = document.querySelector(".report-markdown li");
+        const range = document.createRange();
+        range.selectNodeContents(li);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        const r = li.getBoundingClientRect();
+        return { x: r.left + 8, y: r.top + r.height / 2 };
+      });
+      await rp.mouse.move(at.x, at.y);
+      await rp.mouse.up();
+      await rp.click(".report-selection-box .report-copy");
+      const said = await rp.locator(".report-selection-box .report-note-keys").getAttribute("class");
+      check(engine, "Copy refused by the Clipboard API copies through a field, or says it couldn't", /report-box-cop(ied|y-failed)/.test(said ?? ""), said ?? "");
+      await rx.close();
+    }
 
     // Deleting a comment can be undone once, until the next change (R9)
     const del = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });

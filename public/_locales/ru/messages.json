@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Копировать"
   },
+  "reportBoxCopyFailed": {
+    "message": "Не удалось скопировать"
+  },
   "reportBoxKeys": {
     "message": "Enter — подтвердить (Shift+Enter — новая строка)"
   },

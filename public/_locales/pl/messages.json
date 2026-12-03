@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopiuj"
   },
+  "reportBoxCopyFailed": {
+    "message": "Nie udało się skopiować"
+  },
   "reportBoxKeys": {
     "message": "Enter zatwierdza (Shift+Enter, aby zacząć nowy wiersz)"
   },

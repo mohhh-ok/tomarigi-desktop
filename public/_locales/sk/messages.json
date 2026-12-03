@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopírovať"
   },
+  "reportBoxCopyFailed": {
+    "message": "Kopírovanie sa nepodarilo"
+  },
   "reportBoxKeys": {
     "message": "Enter potvrdí (Shift+Enter pre nový riadok)"
   },

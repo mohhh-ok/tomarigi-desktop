@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Copiază"
   },
+  "reportBoxCopyFailed": {
+    "message": "Nu s-a putut copia"
+  },
   "reportBoxKeys": {
     "message": "Enter confirmă (Shift+Enter pentru rând nou)"
   },

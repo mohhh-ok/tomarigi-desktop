@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopyahin"
   },
+  "reportBoxCopyFailed": {
+    "message": "Hindi makopya"
+  },
   "reportBoxKeys": {
     "message": "Enter para kumpirmahin (Shift+Enter para sa bagong linya)"
   },

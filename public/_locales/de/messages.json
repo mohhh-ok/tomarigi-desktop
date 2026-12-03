@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopieren"
   },
+  "reportBoxCopyFailed": {
+    "message": "Kopieren nicht möglich"
+  },
   "reportBoxKeys": {
     "message": "Eingabe zum Bestätigen (Umschalt+Eingabe für eine neue Zeile)"
   },

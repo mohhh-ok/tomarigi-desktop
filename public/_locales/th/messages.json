@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "คัดลอก"
   },
+  "reportBoxCopyFailed": {
+    "message": "คัดลอกไม่ได้"
+  },
   "reportBoxKeys": {
     "message": "กด Enter เพื่อยืนยัน (ขึ้นบรรทัดใหม่ด้วย Shift+Enter)"
   },

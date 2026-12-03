@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Kopyala"
   },
+  "reportBoxCopyFailed": {
+    "message": "Kopyalanamadı"
+  },
   "reportBoxKeys": {
     "message": "Onaylamak için Enter (yeni satır için Shift+Enter)"
   },

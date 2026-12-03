@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "コピー"
   },
+  "reportBoxCopyFailed": {
+    "message": "コピーできませんでした"
+  },
   "reportBoxKeys": {
     "message": "Enter で確定（改行は Shift+Enter）"
   },

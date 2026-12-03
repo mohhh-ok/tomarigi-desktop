@@ -455,7 +455,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       await navigator.clipboard.writeText(box.raw);
       return true;
     } catch {
-      return false;
+      return copyThroughField(box.raw);
     }
   };
 
@@ -700,6 +700,25 @@ function Notice({ role, title, detail }: { role: "status" | "alert"; title: stri
       <Phrase text={detail} />
     </div>
   );
+}
+
+/** When the Clipboard API is refused (a browser that asks for permission first), the older copy of a field's selection,
+ * which a press on a button is allowed to do */
+function copyThroughField(text: string): boolean {
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.position = "fixed";
+  field.style.opacity = "0";
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand("copy");
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+  }
 }
 
 function SelectHint({ where }: { where: "list" | "band" }) {

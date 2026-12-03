@@ -770,6 +770,9 @@
   "reportBoxCopy": {
     "message": "Αντιγραφή"
   },
+  "reportBoxCopyFailed": {
+    "message": "Δεν ήταν δυνατή η αντιγραφή"
+  },
   "reportBoxKeys": {
     "message": "Enter για επιβεβαίωση (Shift+Enter για νέα γραμμή)"
   },
