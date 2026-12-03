@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { MdAttachFile, MdClose, MdFolder, MdInsertDriveFile } from "react-icons/md";
 import { t } from "@/lib/i18n";
-import { formatBytes, hasThumbnail, splitExtension, type Attachment, type Refused } from "@/lib/report-attachments";
+import { formatBytes, hasThumbnail, type Attachment, type Refused } from "@/lib/report-attachments";
+import { Phrase } from "./phrase";
 
 /** An attachment still being copied, shown with how far it has got */
 export interface Copying {
@@ -38,13 +39,11 @@ function Thumb({ attachment, thumbOf }: { attachment: Attachment; thumbOf: Thumb
   return url ? <img className="report-attachment-thumb" src={url} alt="" /> : <MdInsertDriveFile aria-hidden="true" />;
 }
 
-/** The name cut to the row's width, keeping the extension so the kind still reads */
-function Name({ name, folder }: { name: string; folder: boolean }) {
-  const [stem, ext] = folder ? [name, ""] : splitExtension(name);
+/** The name, on up to two lines: what tells two files apart (a time, "(cold cache)") is often in its middle */
+function Name({ name }: { name: string }) {
   return (
     <span className="report-attachment-name" title={name}>
-      <span className="report-attachment-stem">{stem}</span>
-      {ext && <span className="report-attachment-ext">{ext}</span>}
+      {name}
     </span>
   );
 }
@@ -90,7 +89,7 @@ export function AttachmentList({
               <span className="report-attachment-icon">
                 {a.dir ? <MdFolder aria-hidden="true" /> : hasThumbnail(a) ? <Thumb attachment={a} thumbOf={thumbOf} /> : <MdInsertDriveFile aria-hidden="true" />}
               </span>
-              <Name name={a.name} folder={!!a.dir} />
+              <Name name={a.name} />
               <span className="report-attachment-size">{size(a)}</span>
               {remove(a)}
             </li>
@@ -100,7 +99,7 @@ export function AttachmentList({
               <span className="report-attachment-icon">
                 {c.dir ? <MdFolder aria-hidden="true" /> : <MdInsertDriveFile aria-hidden="true" />}
               </span>
-              <Name name={c.name} folder={!!c.dir} />
+              <Name name={c.name} />
               <span className="report-attachment-size">
                 {formatBytes(c.copied)} / {formatBytes(c.bytes)}
               </span>
@@ -112,10 +111,21 @@ export function AttachmentList({
       )}
       {refused.map((r, i) => (
         <p key={`${r.name}-${i}`} className="report-attachment-refused" role="status">
-          {t(whyKey[r.failed], r.name)}
+          <Phrase text={t(whyKey[r.failed], r.name)} />
         </p>
       ))}
     </div>
+  );
+}
+
+/** Over the outlined place while files are dragged: where they go if dropped now. It is laid over the place, so the
+ * layout under the pointer doesn't move while dragging */
+export function DropHint({ text }: { text: string }) {
+  return (
+    <span className="report-drop-hint" aria-hidden="true">
+      <MdAttachFile />
+      <Phrase text={text} />
+    </span>
   );
 }
 

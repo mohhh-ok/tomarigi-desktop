@@ -58,9 +58,3 @@ export function pastedName(type: string, now: Date): string {
 
 /** Shown as a thumbnail: the kinds both engines draw in an <img> */
 export const hasThumbnail = (a: Attachment) => /^image\/(png|jpeg|gif|webp|svg\+xml)$/.test(a.type ?? "");
-
-/** A name and its extension (`.png`), so a long name can be cut before the extension; a dotfile is all name */
-export function splitExtension(name: string): [string, string] {
-  const dot = name.lastIndexOf(".");
-  return dot > 0 && name.length - dot <= 8 ? [name.slice(0, dot), name.slice(dot)] : [name, ""];
-}

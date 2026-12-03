@@ -312,6 +312,9 @@ export const KEYS = [
   "reportAttachUnreadable",
   "reportCopyAllAttachments",
   "reportCopyAllAttachmentsGone",
+  "reportAttachDropComment",
+  "reportAttachDropNote",
+  "reportAttachNotSent",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).

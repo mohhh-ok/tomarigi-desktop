@@ -436,20 +436,14 @@ html[data-view="report"] button {
 
 .report-attachment-name {
   grid-column: 2;
-  display: flex;
-  min-width: 0;
-  white-space: nowrap;
-  color: #e9e6de;
-}
-
-.report-attachment-stem {
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.report-attachment-ext {
-  flex: none;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: #e9e6de;
 }
 
 .report-attachment-size {
@@ -513,11 +507,46 @@ html[data-view="report"] button {
   overflow-wrap: anywhere;
 }
 
-/* Where dragged files go if dropped now */
+/* Where dragged files go if dropped now. The note has room around it that its margin takes back, so the outline sits
+   inside the side list and off its heading without moving anything when it shows */
+.report-comment,
+.report-note {
+  position: relative;
+}
+
+.report-note {
+  padding: 8px;
+  margin: -8px;
+  border-radius: 8px;
+}
+
 .report-drop-target {
   outline: 2px dashed #d9b06a;
-  outline-offset: 3px;
-  border-radius: 8px;
+  outline-offset: -2px;
+  background: rgba(217, 176, 106, 0.06);
+}
+
+.report-drop-hint {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: 6px;
+  max-width: calc(100% - 12px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #d9b06a;
+  color: #18181e;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.report-drop-hint svg {
+  flex: none;
 }
 
 /* A comment's text in the report (report-marks.ts): a light amber under the text, stronger for the comment shown on

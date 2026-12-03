@@ -10,7 +10,7 @@ import {
   withoutAttachment,
   type ReportDraft,
 } from "../src/lib/reports.ts";
-import { dropTarget, formatBytes, pastedName, splitExtension, type Attachment } from "../src/lib/report-attachments.ts";
+import { dropTarget, formatBytes, pastedName, type Attachment } from "../src/lib/report-attachments.ts";
 
 const png: Attachment = { id: "shot.png", name: "shot.png", bytes: 48213, type: "image/png" };
 const logs: Attachment = { id: "logs", name: "logs", bytes: 920114, type: "inode/directory", dir: { files: 12 } };
@@ -114,13 +114,5 @@ describe("a row", () => {
     expect(pastedName("image/png", now)).toBe("pasted-20261203-161204.png");
     expect(pastedName("image/jpeg", now)).toBe("pasted-20261203-161204.jpg");
     expect(pastedName("image/tiff", now)).toBe("pasted-20261203-161204.bin");
-  });
-
-  test("a long name is cut before its extension", () => {
-    expect(splitExtension("screen recording.mov")).toEqual(["screen recording", ".mov"]);
-    expect(splitExtension("a.tar.gz")).toEqual(["a.tar", ".gz"]);
-    expect(splitExtension(".env")).toEqual([".env", ""]);
-    expect(splitExtension("Makefile")).toEqual(["Makefile", ""]);
-    expect(splitExtension("v1.2 notes about the scan")).toEqual(["v1.2 notes about the scan", ""]);
   });
 });

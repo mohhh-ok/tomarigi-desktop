@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import {
   confirmsComment,
   copyAllText,
+  attachmentsOf,
   hasWriting,
   narrowToQuote,
   sentResult,
@@ -19,7 +20,7 @@ import { isTaken, type MediaEntry } from "@/lib/report-media";
 import { MOCK_IMAGES_MARKDOWN, MOCK_MEDIA_MARKDOWN, MOCK_REPORT_MARKDOWN, mockImages, mockMedia } from "./mock-reports";
 import { Phrase } from "./phrase";
 import { markComments, markSelector } from "./report-marks";
-import { AttachButton, AttachmentList } from "./report-attachments";
+import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { mockAttachments } from "./mock-attachments";
 import "./styles/report.css";
@@ -424,6 +425,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
           >
+            {attach.dragOver === "note" && <DropHint text={t("reportAttachDropNote")} />}
             {withdrawn ? (
               // Locked as the comments are: read, not a field
               (draft.note.trim() || (draft.noteAttachments?.length ?? 0) > 0) && (
@@ -457,6 +459,11 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               <div className="report-note-tools">
                 <AttachButton small onClick={() => attach.pick("note")} />
               </div>
+            )}
+            {withdrawn && attachmentsOf(draft).length > 0 && (
+              <p className="report-hint">
+                <Phrase text={t("reportAttachNotSent")} />
+              </p>
             )}
           </div>
           <div className="report-actions">
@@ -559,6 +566,7 @@ function CommentItem({
       data-comment={comment.id}
       data-attach-target={`comment:${comment.id}`}
     >
+      {dropping && <DropHint text={t("reportAttachDropComment")} />}
       <blockquote
         className="report-quote"
         role="button"
