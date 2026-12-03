@@ -778,7 +778,7 @@
     "message": "Siųsti AI"
   },
   "reportSendHintEmpty": {
-    "message": "Parašykite komentarą, kad galėtumėte siųsti"
+    "message": "Parašykite komentarą arba pastabą apie visą ataskaitą, kad galėtumėte siųsti"
   },
   "reportSendHint": {
     "message": "Išsiuntus langas užsidarys ir ataskaita baigsis"

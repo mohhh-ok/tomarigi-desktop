@@ -778,7 +778,7 @@
     "message": "Send to AI"
   },
   "reportSendHintEmpty": {
-    "message": "Write a comment to send"
+    "message": "Write a comment or a note on the whole report to send"
   },
   "reportSendHint": {
     "message": "Sending closes this window and ends the report"

@@ -778,7 +778,7 @@
     "message": "Pošalji AI-ju"
   },
   "reportSendHintEmpty": {
-    "message": "Napišite komentar za slanje"
+    "message": "Napišite komentar ili bilješku o cijelom izvješću za slanje"
   },
   "reportSendHint": {
     "message": "Slanjem se prozor zatvara i izvješće završava"

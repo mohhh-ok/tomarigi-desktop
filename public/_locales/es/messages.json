@@ -778,7 +778,7 @@
     "message": "Enviar a la IA"
   },
   "reportSendHintEmpty": {
-    "message": "Escribe un comentario para enviarlo"
+    "message": "Escribe un comentario o una nota sobre todo el informe para enviarlo"
   },
   "reportSendHint": {
     "message": "Al enviar se cierra la ventana y termina el informe"

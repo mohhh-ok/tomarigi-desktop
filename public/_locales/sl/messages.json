@@ -778,7 +778,7 @@
     "message": "Pošlji AI"
   },
   "reportSendHintEmpty": {
-    "message": "Napišite komentar za pošiljanje"
+    "message": "Napišite komentar ali opombo o celotnem poročilu za pošiljanje"
   },
   "reportSendHint": {
     "message": "Pošiljanje zapre okno in konča poročilo"

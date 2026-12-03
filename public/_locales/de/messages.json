@@ -778,7 +778,7 @@
     "message": "An KI senden"
   },
   "reportSendHintEmpty": {
-    "message": "Schreibe einen Kommentar, um zu senden"
+    "message": "Schreibe einen Kommentar oder eine Notiz zum ganzen Bericht, um zu senden"
   },
   "reportSendHint": {
     "message": "Senden schließt das Fenster und beendet den Bericht"

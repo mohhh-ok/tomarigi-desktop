@@ -778,7 +778,7 @@
     "message": "Saada AI-le"
   },
   "reportSendHintEmpty": {
-    "message": "Saatmiseks kirjutage kommentaar"
+    "message": "Saatmiseks kirjutage kommentaar või märkus kogu aruande kohta"
   },
   "reportSendHint": {
     "message": "Saatmine sulgeb akna ja lõpetab aruande"

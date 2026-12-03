@@ -778,7 +778,7 @@
     "message": "AI'ya gönder"
   },
   "reportSendHintEmpty": {
-    "message": "Göndermek için bir yorum yazın"
+    "message": "Göndermek için bir yorum ya da raporun tamamına bir not yazın"
   },
   "reportSendHint": {
     "message": "Gönderince pencere kapanır ve rapor sona erer"

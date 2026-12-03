@@ -778,7 +778,7 @@
     "message": "Odeslat AI"
   },
   "reportSendHintEmpty": {
-    "message": "Napište komentář, abyste ho mohli odeslat"
+    "message": "Napište komentář nebo poznámku k celému hlášení, abyste mohli odeslat"
   },
   "reportSendHint": {
     "message": "Odesláním se okno zavře a hlášení skončí"
