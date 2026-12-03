@@ -180,5 +180,6 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 ## Not in it (for now)
 
 - Reports in a released build, and from agents other than Claude Code and Codex
+  - When it goes into a released build: the skill is bundled inside the app (the .app's Resources, the install folder's resources on Windows and Linux), so the skill and the app update together and their file formats never differ; the app links it into the agents' skill folders only when the user turns it on with a button in the settings, never on its own (Claude's proposal; the user: 「うん、それはおれもおもってた。明示的に使用する人がボタンを押す形で、あってる」). Before building it, check each agent's official docs for how a skill is registered. Distributing the skill apart from the app (e.g. as a Claude Code plugin) was not taken, since the skill and the app could then be of different versions (Claude's own decision)
 - Several rounds on one report (the window reloading the agent's edits, sending again); the agent sends a new report instead
 - A mark on the session's bird for a waiting report, or a chirp; the concierge's line and its readout say it. While the floating window is hidden (menu bar only), nothing shows that a report has come, as with the concierge's advice
