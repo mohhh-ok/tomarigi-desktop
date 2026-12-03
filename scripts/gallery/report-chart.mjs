@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { launch } from "../../tools/mock-browser.mjs";
 
 const OUT = new URL("../../src/perch/mock-assets/", import.meta.url).pathname;
-// The size it shows at in the report window (CSS px): the report shows an image at its own size, and the window has
-// this much room under the list above the note's block
+// The size it shows at in the report window (CSS px): the report shows an image narrower than the text at its own size
+// (`.report-image` only narrows a wide one), and the window has this much room under the list above the note's block
 const W = 300;
 const H = 120;
 const TEXT = {
@@ -17,7 +17,7 @@ const TEXT = {
 
 function draw({ title, bars }, w, h) {
   const c = document.createElement("canvas");
-  // At 1x: the report shows an image at its file's own size
+  // At 1x: an image narrower than the text isn't enlarged, so the file's size is the size it shows at
   c.width = w;
   c.height = h;
   const g = c.getContext("2d");

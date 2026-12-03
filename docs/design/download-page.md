@@ -40,15 +40,16 @@ Download page, `public/tomarigi/desktop/index.html` and `public/en/tomarigi/desk
 - Japanese:
   - h2 「エージェントからの報告」
   - 「Claude Code と Codex は、調べた結果や測った数字を Markdown で書いた報告にして、あなたに送れます。画像・動画・音声も入れられ、窓の中でそのまま見たり再生したりできます。長い文も、会話の中より窓で読むほうが楽です。届くとコンシェルジュが「blog から報告が来てます」のように知らせ、その行を押すと報告が窓で開きます。文を選んでコメントを付け、「AI に送る」を押すと、コメントがまとめてそのエージェントに返ります。」
-  - 「使うには、設定の「報告」で、使うエージェントごとに「登録する」を押します。Tomarigi の報告の skill がそのエージェントの skill のフォルダに置かれ、エージェントの次のセッションから使えます。「登録を外す」で元に戻せます。API キーが無くても使えます。」
+  - 「使うには、設定の「報告」で、使うエージェントごとに「登録する」を押します。Tomarigi の報告の skill がそのエージェントの skill のフォルダに置かれ、エージェントの次のセッションから使えます。あとはエージェントに「調べた結果を報告して」のように頼むと、報告が届きます。「登録を外す」で元に戻せます。API キーが無くても、届いた報告はコンシェルジュが知らせます。」
 - English:
   - h2 "Reports from your agents"
   - "Claude Code and Codex can send you what they found or measured as a report written in Markdown. Images, video and audio in it are shown and played right in the window, and a long text is easier to read there than in the conversation. When one comes, the concierge tells you (“blog sent a report”), and clicking that line opens the report in a window. Select text to comment on it, press “Send to AI”, and your comments go back to that agent together."
-  - "To use it, open settings → “Reports” and press “Register” for each agent you use. Tomarigi puts its report skill in that agent's skill folder, and the agent can use it from its next session. “Unregister” takes it out again. It works without an API key."
-- The words in quotes are the app's own, checked in the locale files: the settings section 報告 / Reports and its buttons 登録する / Register, 登録を外す / Unregister (`scripts/locales/reports-settings.mjs`); the concierge's line 「<name> から報告が来てます」 / "<name> sent a report" and the button AI に送る / Send to AI (`scripts/locales/reports.mjs`); the settings window 設定 / settings
+  - "To use it, open settings → “Reports” and press “Register” for each agent you use. Tomarigi puts its report skill in that agent's skill folder, and the agent can use it from its next session. Then ask the agent for one, for example “send me a report of what you found”. “Unregister” takes it out again. Even without an API key, the concierge tells you when a report comes."
+- The words in quotes are the app's own, checked in the locale files: the settings section 報告 / Reports and its buttons 登録する / Register, 登録を外す / Unregister (`scripts/locales/reports-settings.mjs`); the concierge's line 「<name> から報告が来てます」 / "<name> sent a report" and the button AI に送る / Send to AI (`scripts/locales/reports.mjs`); the settings window 設定 / settings; the example of asking is the settings section's own (`reportsSettingsHowToAsk`)
+- After a user-reviewer read the page (Claude's own decisions on its findings): the second paragraph says what to ask the agent once it is registered (it found nothing saying how a report is asked for), and that without an API key the concierge still tells you of a report (the concierge is in the section on what an API key adds, so "it works without an API key" read as unclear); the caption's 「まとめて 1 回返す」 / "back once" became 「まとめて返す」 / "back together" ("back once" read as cut off). Left as they are: "skill" and "Markdown" (the page is for people who run these agents), the phone width's small text in the image ("Open full size" is there)
 - Caption and alt, the same text (as the other figures; the figcaption `aria-hidden`):
-  - ja 「報告: エージェントが Markdown で書いた報告を窓で読み、選んだ文にコメントを付けて、まとめて 1 回返す」
-  - en "Reports: read the report an agent wrote in Markdown, comment on the text you select, and send the comments back once"
+  - ja 「報告: エージェントが Markdown で書いた報告を窓で読み、選んだ文にコメントを付けて、まとめて返す」
+  - en "Reports: read the report an agent wrote in Markdown, comment on the text you select, and send all the comments back together"
 - The image: `/tomarigi/desktop/shots/gallery-5-report-<ja|en>.webp`, with `width` / `height` of the file, `loading="lazy"`, the link to the full size as the others
 
 README:
