@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { processStart } from "../skills/tomarigi-report/send.ts";
+import { agentOf, devRunIsUp, processStart } from "../skills/tomarigi-report/send.ts";
 
 const SEND = join(import.meta.dir, "..", "skills", "tomarigi-report", "send.ts");
 
@@ -45,6 +45,33 @@ async function waitFor(check: () => boolean, ms = 5000) {
     await Bun.sleep(50);
   }
 }
+
+describe("which agent sends", () => {
+  test("one variable: that agent", () => {
+    expect(agentOf({ claude: "c" }, undefined)).toBe("claude");
+    expect(agentOf({ codex: "x" }, undefined)).toBe("codex");
+    expect(agentOf({}, undefined)).toBeUndefined();
+  });
+  test("both (one agent started from the other's shell): the nearer ancestor", () => {
+    expect(agentOf({ claude: "c", codex: "x" }, ["zsh", "/opt/homebrew/bin/codex", "claude"])).toBe("codex");
+    expect(agentOf({ claude: "c", codex: "x" }, ["zsh", "node", "/Users/u/.local/bin/claude", "codex"])).toBe("claude");
+  });
+  test("both without ps (Codex's sandbox): Codex", () => {
+    expect(agentOf({ claude: "c", codex: "x" }, undefined)).toBe("codex");
+  });
+});
+
+describe("the dev run without ps (Codex's sandbox)", () => {
+  test("a fresh handler.json is enough", () => {
+    writeFileSync(join(dir, "handler.json"), JSON.stringify({ pid: 999999, startedAt: "x", at: Date.now() }));
+    expect(devRunIsUp(dir, Date.now(), false)).toBe(true);
+    expect(devRunIsUp(dir, Date.now(), true)).toBe(false);
+  });
+  test("a stale one is not", () => {
+    writeFileSync(join(dir, "handler.json"), JSON.stringify({ pid: 999999, startedAt: "x", at: Date.now() - 20_000 }));
+    expect(devRunIsUp(dir, Date.now(), false)).toBe(false);
+  });
+});
 
 describe("the report command", () => {
   test("no dev run: fails at once", async () => {

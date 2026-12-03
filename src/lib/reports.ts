@@ -136,6 +136,19 @@ export function copyAllText(title: string, draft: ReportDraft): string {
   return parts.join("\n\n");
 }
 
+/**
+ * Whether a key finishes the comment being written: Enter, as in most apps; Shift+Enter is a new line. An Enter that
+ * confirms the IME's conversion doesn't: WebKit reports it with isComposing false but keyCode 229, so both are checked
+ * (the user: 「よくあるuiとおなじくenterで決定にしてコメントは imeは注意して」)
+ */
+export function confirmsComment(e: {
+  key: string;
+  shiftKey: boolean;
+  nativeEvent: { isComposing?: boolean; keyCode?: number };
+}): boolean {
+  return e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229;
+}
+
 /** Whether there is anything written that closing would throw away */
 export function hasWriting(draft: ReportDraft): boolean {
   return draft.comments.some((c) => c.comment.trim() !== "") || draft.note.trim() !== "";

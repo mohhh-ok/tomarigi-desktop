@@ -1,0 +1,135 @@
+// Checks the mouse cursor over each part of the reports' UI (docs/design/reports.md R6): the hand on what is pressed, the
+// text cursor on the report and the fields, not-allowed on the send button while it can't be pressed, the arrow on the
+// rest. Reads the computed `cursor` of the app's own parts in the mock, in Chromium and WebKit, and prints a table of
+// expected and found. Headless, from a dev-flavoured `vite build` (tools/README.md "report-window-shot.mjs"):
+//   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-cursor-check.mjs
+// Env: ENGINES (default chromium,webkit), OUT (also writes the table there as Markdown). Exits 1 when any part differs
+import { writeFileSync } from "node:fs";
+import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+
+const DIST = process.env.DIST;
+if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
+const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
+const ORIGIN = "http://tomarigi.report-cursor";
+
+// Scene → [what the user sees, selector, expected cursor]
+const SCENES = [
+  {
+    name: "window, nothing written",
+    query: "view=report&mockReport=sample",
+    parts: [
+      ["report paragraph", ".report-markdown p", "text"],
+      ["report heading", ".report-markdown h2", "text"],
+      ["table cell", ".report-markdown td", "text"],
+      ["code", ".report-markdown pre", "text"],
+      ["link in the report", ".report-markdown a", "pointer"],
+      ["image as alt text", ".report-image-alt", "text"],
+      ["Comments heading", ".report-side-heading", "default"],
+      ["hint", ".report-hint", "default"],
+      ["note label", ".report-note-label", "default"],
+      ["note field", ".report-note textarea", "text"],
+      ["Send to AI, nothing written", ".report-primary", "not-allowed"],
+    ],
+  },
+  {
+    name: "window, text selected",
+    query: "view=report&mockReport=sample",
+    select: true,
+    parts: [["Comment button by the selection", ".report-comment-float", "pointer"]],
+  },
+  {
+    name: "window, comments written",
+    query: "view=report&mockReport=draft",
+    parts: [
+      ["quoted text", ".report-quote", "default"],
+      ["comment (opens editing)", ".report-comment-text", "pointer"],
+      ["Delete / Edit", ".report-text-button", "pointer"],
+      ["Send to AI", ".report-primary", "pointer"],
+    ],
+  },
+  {
+    name: "window, editing a comment",
+    query: "view=report&mockReport=draft",
+    click: ".report-comment-text",
+    parts: [
+      ["comment field", ".report-comment-input", "text"],
+      ["Done", ".report-comment-tools .report-secondary", "pointer"],
+    ],
+  },
+  {
+    name: "window, close dialog",
+    query: "view=report&mockReport=asking",
+    parts: [
+      ["dialog question", ".report-dialog-title", "default"],
+      ["dialog detail", ".report-dialog-detail", "default"],
+      ["Keep writing / Discard", ".report-dialog .report-secondary", "pointer"],
+      ["dialog Send to AI", ".report-dialog .report-primary", "pointer"],
+    ],
+  },
+  {
+    name: "window, AI no longer waits",
+    query: "view=report&mockReport=withdrawn",
+    parts: [
+      ["notice", ".report-notice", "default"],
+      ["comment (can't be edited)", ".report-comment-text", "default"],
+      ["Close", ".report-actions .report-secondary", "pointer"],
+      ["Copy all", ".report-actions .report-primary", "pointer"],
+    ],
+  },
+  {
+    name: "Garden, 5 reports",
+    query: "preset=same-project&reports=5",
+    parts: [
+      ["report line", ".report-line-link", "pointer"],
+      ["「ほか N 件」", ".report-line-more", "pointer"],
+    ],
+  },
+  {
+    name: "Concierge tab, 5 reports",
+    query: "preset=same-project&tab=concierge&reports=5",
+    parts: [["report line", ".report-line-link", "pointer"]],
+  },
+];
+
+const rows = [];
+let failed = 0;
+for (const engine of ENGINES) {
+  const browser = await launch(engine);
+  try {
+    for (const scene of SCENES) {
+      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
+      const page = await ctx.newPage();
+      await routeMock(page, ORIGIN, DIST);
+      await page.goto(`${ORIGIN}${mockPath(scene.query)}`);
+      await page.waitForSelector(scene.parts[0][1].split(" ")[0], { timeout: 15000 }).catch(() => {});
+      if (scene.select) {
+        await page.evaluate(() => {
+          const cell = document.querySelector(".report-markdown td");
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          getSelection().removeAllRanges();
+          getSelection().addRange(range);
+        });
+        const box = await page.locator(".report-markdown td").first().boundingBox();
+        await page.mouse.move(box.x + 4, box.y + 4);
+        await page.mouse.up();
+      }
+      if (scene.click) await page.click(scene.click);
+      for (const [what, selector, want] of scene.parts) {
+        const el = page.locator(selector).first();
+        await el.waitFor({ timeout: 10000 }).catch(() => {});
+        const found = (await el.count()) ? await el.evaluate((e) => getComputedStyle(e).cursor) : "(missing)";
+        const ok = found === want;
+        if (!ok) failed++;
+        rows.push(`| ${engine} | ${scene.name} | ${what} | ${want} | ${found} | ${ok ? "OK" : "NG"} |`);
+      }
+      await ctx.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+const table = ["| engine | scene | part | expected | found | |", "|---|---|---|---|---|---|", ...rows].join("\n");
+console.log(table);
+if (process.env.OUT) writeFileSync(process.env.OUT, `${table}\n`);
+process.exit(failed ? 1 : 0);

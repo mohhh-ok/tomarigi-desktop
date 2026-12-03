@@ -11,6 +11,27 @@ html[data-view="report"] button {
   font-family: inherit;
 }
 
+/* What the cursor says, in one place for every part of the window (docs/design/reports.md R6): what is pressed (a
+   button, a link, anything with the role of one) shows the hand, the report and the fields to write in show the text
+   cursor, the send button while it can't be pressed shows not-allowed, and the rest the arrow. A part added with one
+   of these elements or roles gets its cursor from here */
+.report-app {
+  cursor: default;
+}
+
+.report-app :is(button, a[href], [role="button"], [role="link"]) {
+  cursor: pointer;
+}
+
+.report-app button:disabled {
+  cursor: not-allowed;
+}
+
+.report-body,
+.report-app textarea {
+  cursor: text;
+}
+
 .report-app {
   height: 100%;
   display: flex;
@@ -55,7 +76,6 @@ html[data-view="report"] button {
   padding: 20px 28px 40px;
   user-select: text;
   -webkit-user-select: text;
-  cursor: text;
 }
 
 @media (max-width: 719px) {
@@ -148,7 +168,6 @@ html[data-view="report"] button {
 
 .report-markdown a {
   color: #8fb4e8;
-  cursor: pointer;
 }
 
 .report-image-alt {
@@ -251,6 +270,18 @@ html[data-view="report"] button {
   overflow-wrap: anywhere;
 }
 
+.report-comment-text[role="button"] {
+  border-radius: 4px;
+}
+
+.report-comment-text[role="button"]:hover {
+  background: #2a2820;
+}
+
+.report-comment-text[role="button"]:focus-visible {
+  outline: 2px solid #8a7550;
+}
+
 .report-comment-input,
 .report-note textarea {
   width: 100%;
@@ -341,7 +372,6 @@ html[data-view="report"] button {
 
 .report-primary:disabled {
   opacity: 0.45;
-  cursor: default;
 }
 
 .report-dialog-backdrop {

@@ -5,6 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "@/lib/i18n";
 import {
+  confirmsComment,
   copyAllText,
   hasWriting,
   narrowToQuote,
@@ -345,6 +346,12 @@ function CommentItem({
             placeholder={t("reportCommentPlaceholder")}
             rows={3}
             onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => {
+              if (confirmsComment(e)) {
+                e.preventDefault();
+                onDone();
+              }
+            }}
           />
           <div className="report-comment-tools">
             <button type="button" className="report-text-button" onClick={onDelete}>
@@ -357,7 +364,23 @@ function CommentItem({
         </>
       ) : (
         <>
-          <p className="report-comment-text">{comment.comment}</p>
+          {locked ? (
+            <p className="report-comment-text">{comment.comment}</p>
+          ) : (
+            <p
+              className="report-comment-text"
+              role="button"
+              tabIndex={0}
+              onClick={onEdit}
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.key !== " ") return;
+                e.preventDefault();
+                onEdit();
+              }}
+            >
+              {comment.comment}
+            </p>
+          )}
           {!locked && (
             <div className="report-comment-tools">
               <button type="button" className="report-text-button" onClick={onDelete}>
