@@ -792,7 +792,7 @@
     "message": "Sūtīt AI"
   },
   "reportSendHintEmpty": {
-    "message": "Uzrakstiet komentāru vai piezīmi par visu ziņojumu, lai nosūtītu"
+    "message": "Uzrakstiet komentāru vai piezīmi par visu ziņojumu vai pievienojiet failu, lai nosūtītu"
   },
   "reportSendHint": {
     "message": "Nosūtot logs aizvērsies un ziņojums beigsies"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Šī pārskata vairs nav."
+  },
+  "reportAttach": {
+    "message": "Pievienot failus"
+  },
+  "reportAttachRemove": {
+    "message": "Noņemt $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Failu skaits: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopē pielikumus…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Neizdevās pievienot $NAME$: vairāk nekā 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Neizdevās pievienot $NAME$: ziņojuma pielikumi kopā pārsniegtu 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Neizdevās pievienot $NAME$: to nevar nolasīt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Pielikumi: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Pievienotie faili tiek izdzēsti, kad šo logu aizver."
   }
 }

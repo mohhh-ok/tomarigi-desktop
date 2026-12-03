@@ -792,7 +792,7 @@
     "message": "Send til AI"
   },
   "reportSendHintEmpty": {
-    "message": "Skriv en kommentar eller en note om hele rapporten for at sende"
+    "message": "Skriv en kommentar eller en note om hele rapporten, eller vedhæft en fil, for at sende"
   },
   "reportSendHint": {
     "message": "Når du sender, lukkes vinduet, og rapporten afsluttes"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Denne rapport findes ikke længere."
+  },
+  "reportAttach": {
+    "message": "Vedhæft filer"
+  },
+  "reportAttachRemove": {
+    "message": "Fjern $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ filer",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopierer vedhæftede filer…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Kunne ikke vedhæfte $NAME$: over 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Kunne ikke vedhæfte $NAME$: rapportens vedhæftede filer ville fylde over 2 GB i alt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Kunne ikke vedhæfte $NAME$: kan ikke læses",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Vedhæftet: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "De vedhæftede filer slettes, når dette vindue lukkes."
   }
 }

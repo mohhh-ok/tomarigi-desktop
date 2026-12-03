@@ -69,11 +69,11 @@ for (const engine of ENGINES) {
     await dp.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
     await dp.waitForSelector(".report-comment");
     const ids = () => dp.$$eval(".report-comment", (cs) => cs.map((c) => c.dataset.comment).join());
-    await dp.click('.report-comment[data-comment="c1"] .report-comment-tools button');
+    await dp.click('.report-comment[data-comment="c1"] .report-comment-delete');
     check(engine, "deleting a comment leaves an undo where it was", (await dp.locator(".report-comments > li").first().getAttribute("class")) === "report-comment-deleted" && (await ids()) === "c2");
     await dp.click(".report-comment-deleted button");
     check(engine, "undo puts it back, marked again", (await ids()) === "c1,c2" && (await dp.locator('mark.report-mark[data-comment="c1"]').count()) === 1);
-    await dp.click('.report-comment[data-comment="c1"] .report-comment-tools button');
+    await dp.click('.report-comment[data-comment="c1"] .report-comment-delete');
     await dp.fill(".report-note textarea", "a change");
     check(engine, "the next change takes the undo away", (await dp.locator(".report-comment-deleted").count()) === 0);
     await del.close();

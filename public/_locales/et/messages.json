@@ -792,7 +792,7 @@
     "message": "Saada AI-le"
   },
   "reportSendHintEmpty": {
-    "message": "Saatmiseks kirjutage kommentaar või märkus kogu aruande kohta"
+    "message": "Saatmiseks kirjutage kommentaar või märkus kogu aruande kohta või lisage fail"
   },
   "reportSendHint": {
     "message": "Saatmine sulgeb akna ja lõpetab aruande"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Seda aruannet enam ei ole."
+  },
+  "reportAttach": {
+    "message": "Lisa faile"
+  },
+  "reportAttachRemove": {
+    "message": "Eemalda $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ faili",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Manuseid kopeeritakse…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ ei saanud lisada: üle 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ ei saanud lisada: aruande manused ületaksid kokku 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ ei saanud lisada: seda ei saa lugeda",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Manused: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Lisatud failid kustutatakse, kui see aken suletakse."
   }
 }

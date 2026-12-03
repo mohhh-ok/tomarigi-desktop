@@ -792,7 +792,7 @@
     "message": "Envia a la IA"
   },
   "reportSendHintEmpty": {
-    "message": "Escriu un comentari o una nota sobre tot l'informe per enviar-lo"
+    "message": "Escriu un comentari o una nota sobre tot l'informe, o adjunta un fitxer, per enviar-lo"
   },
   "reportSendHint": {
     "message": "En enviar, la finestra es tanca i l'informe acaba"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Aquest informe ja no hi és."
+  },
+  "reportAttach": {
+    "message": "Adjunta fitxers"
+  },
+  "reportAttachRemove": {
+    "message": "Treu $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ fitxers",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "S'estan copiant els adjunts…"
+  },
+  "reportAttachTooLarge": {
+    "message": "No s'ha pogut adjuntar $NAME$: supera 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "No s'ha pogut adjuntar $NAME$: els adjunts de l'informe superarien 2 GB en total",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "No s'ha pogut adjuntar $NAME$: no es pot llegir",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Adjunts: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Els fitxers adjunts s'esborren quan es tanca aquesta finestra."
   }
 }

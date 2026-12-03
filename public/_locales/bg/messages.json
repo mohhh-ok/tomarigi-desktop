@@ -792,7 +792,7 @@
     "message": "Изпрати до AI"
   },
   "reportSendHintEmpty": {
-    "message": "Напишете коментар или бележка за целия доклад, за да изпратите"
+    "message": "Напишете коментар или бележка за целия доклад, или прикачете файл, за да изпратите"
   },
   "reportSendHint": {
     "message": "Изпращането затваря прозореца и приключва доклада"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Този доклад вече не съществува."
+  },
+  "reportAttach": {
+    "message": "Прикачване на файлове"
+  },
+  "reportAttachRemove": {
+    "message": "Премахване на $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ файла",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Копиране на прикачените файлове…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ не може да се прикачи: над 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ не може да се прикачи: прикачените файлове към доклада биха надхвърлили общо 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ не може да се прикачи: не може да се прочете",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Прикачени файлове: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Прикачените файлове се изтриват, когато този прозорец се затвори."
   }
 }

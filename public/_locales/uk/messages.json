@@ -792,7 +792,7 @@
     "message": "Надіслати ШІ"
   },
   "reportSendHintEmpty": {
-    "message": "Напишіть коментар або нотатку до всього звіту, щоб надіслати"
+    "message": "Напишіть коментар або нотатку до всього звіту чи прикріпіть файл, щоб надіслати"
   },
   "reportSendHint": {
     "message": "Після надсилання вікно закриється, а звіт завершиться"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Цього звіту більше немає."
+  },
+  "reportAttach": {
+    "message": "Прикріпити файли"
+  },
+  "reportAttachRemove": {
+    "message": "Прибрати $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Файлів: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Копіювання вкладень…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Не вдалося прикріпити $NAME$: понад 1 ГБ",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Не вдалося прикріпити $NAME$: вкладення звіту разом перевищили б 2 ГБ",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Не вдалося прикріпити $NAME$: не читається",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Вкладення: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Прикріплені файли видаляються, коли це вікно закривається."
   }
 }

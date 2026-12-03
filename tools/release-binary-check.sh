@@ -8,7 +8,7 @@ if [ ! -f "$bin" ]; then
   exit 2
 fi
 found=0
-for mark in "tomarigi-report" "[reports]" "reports_link_skill"; do
+for mark in "tomarigi-report" "[reports]" "reports_link_skill" "reports_attach"; do
   if grep -a -F -q -- "$mark" "$bin"; then
     echo "release-binary-check: '$mark' is in $bin (reports must be in local dev runs only)" >&2
     found=1

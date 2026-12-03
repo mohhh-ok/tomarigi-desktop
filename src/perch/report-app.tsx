@@ -19,6 +19,9 @@ import { isTaken, type MediaEntry } from "@/lib/report-media";
 import { MOCK_IMAGES_MARKDOWN, MOCK_MEDIA_MARKDOWN, MOCK_REPORT_MARKDOWN, mockImages, mockMedia } from "./mock-reports";
 import { Phrase } from "./phrase";
 import { markComments, markSelector } from "./report-marks";
+import { AttachButton, AttachmentList } from "./report-attachments";
+import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
+import { mockAttachments } from "./mock-attachments";
 import "./styles/report.css";
 
 interface Loaded {
@@ -28,7 +31,17 @@ interface Loaded {
   media?: ShownMedia[];
 }
 
-export type Mock = "sample" | "draft" | "asking" | "withdrawn" | "images" | "media";
+export type Mock =
+  | "sample"
+  | "draft"
+  | "asking"
+  | "withdrawn"
+  | "images"
+  | "media"
+  | "attachments"
+  | "attachments-one"
+  | "attachments-drop"
+  | "attachments-withdrawn";
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -63,8 +76,9 @@ function mockLoaded(kind: Mock): Loaded {
     source: "report.md",
     title: "Speed of the session scan",
     sentAt: Date.now(),
-    withdrawn: kind === "withdrawn",
+    withdrawn: kind === "withdrawn" || kind === "attachments-withdrawn",
   };
+  if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
   if (kind === "images") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
   const draft: ReportDraft | undefined =
@@ -125,6 +139,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const bodyRef = useRef<HTMLElement>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
+  const mockAttachState = useMemo(() => (mock?.startsWith("attachments") ? mockAttachments(mock).state : undefined), [mock]);
+  const attach = useReportAttachments({ id, mock: !!mock, withdrawn, draftRef, setDraft, mockState: mockAttachState });
 
   useEffect(() => {
     if (mock) return;
@@ -135,7 +151,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       if (!got) return setLoaded(null);
       const media = got.media ? shownMedia(id, got.media) : undefined;
       setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined, media });
-      if (got.draft) setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "" });
+      if (got.draft)
+        setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "", noteAttachments: got.draft.noteAttachments ?? [] });
       setWithdrawn(got.entry.withdrawn);
     });
   }, [id, mock]);
@@ -296,7 +313,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const deleteComment = (c: ReportComment) => {
     removeComment(c.id);
     setEditing(null);
-    setDeleted(c.comment.trim() ? c : null);
+    setDeleted(c.comment.trim() || c.attachments?.length ? c : null);
   };
   const undoDelete = () => {
     if (!deleted) return;
@@ -304,7 +321,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     setDeleted(null);
   };
   const finishEditing = (c: ReportComment) => {
-    if (!c.comment.trim()) removeComment(c.id);
+    if (!c.comment.trim() && !c.attachments?.length) removeComment(c.id);
     setEditing(null);
   };
 
@@ -326,7 +343,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   const copyAll = async () => {
     if (!loaded) return;
-    await navigator.clipboard.writeText(copyAllText(loaded.entry.title, draftRef.current)).catch(() => {});
+    const words = { attachments: (names: string) => t("reportCopyAllAttachments", names), gone: t("reportCopyAllAttachmentsGone") };
+    await navigator.clipboard.writeText(copyAllText(loaded.entry.title, draftRef.current, words)).catch(() => {});
     setCopied(true);
   };
 
@@ -337,7 +355,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const listed: (ReportComment & { gone?: true })[] = deleted
     ? [...comments, { ...deleted, gone: true as const }].sort((a, b) => a.order - b.order)
     : comments;
-  const canSend = !withdrawn && hasWriting(draft);
+  const written = hasWriting(draft);
+  const canSend = !withdrawn && written && !attach.busy;
 
   return (
     <div className="report-app">
@@ -385,6 +404,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                 <CommentItem
                   key={c.id}
                   comment={c}
+                  attach={attach}
                   active={active === c.id}
                   onShow={() => showMark(c.id)}
                   editing={editing === c.id && !withdrawn}
@@ -400,27 +420,45 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               ),
             )}
           </ol>
-          {withdrawn ? (
-            // Locked as the comments are: read, not a field
-            draft.note.trim() && (
-              <div className="report-note">
+          <div
+            className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
+            data-attach-target="note"
+          >
+            {withdrawn ? (
+              // Locked as the comments are: read, not a field
+              (draft.note.trim() || (draft.noteAttachments?.length ?? 0) > 0) && (
+                <>
+                  <span className="report-side-heading">{t("reportNoteLabel")}</span>
+                  {draft.note.trim() && <p className="report-comment-text">{draft.note}</p>}
+                </>
+              )
+            ) : (
+              <label className="report-note-field">
                 <span className="report-side-heading">{t("reportNoteLabel")}</span>
-                <p className="report-comment-text">{draft.note}</p>
+                <textarea
+                  value={draft.note}
+                  rows={3}
+                  onChange={(e) => {
+                    setDeleted(null);
+                    setDraft((d) => ({ ...d, note: e.target.value }));
+                  }}
+                />
+              </label>
+            )}
+            <AttachmentList
+              attachments={draft.noteAttachments ?? []}
+              copying={attach.copying("note")}
+              refused={attach.refused("note")}
+              locked={withdrawn}
+              thumbOf={attach.thumbOf}
+              onRemove={(att) => attach.remove("note", att)}
+            />
+            {!withdrawn && (
+              <div className="report-note-tools">
+                <AttachButton small onClick={() => attach.pick("note")} />
               </div>
-            )
-          ) : (
-            <label className="report-note">
-              <span className="report-side-heading">{t("reportNoteLabel")}</span>
-              <textarea
-                value={draft.note}
-                rows={3}
-                onChange={(e) => {
-                  setDeleted(null);
-                  setDraft((d) => ({ ...d, note: e.target.value }));
-                }}
-              />
-            </label>
-          )}
+            )}
+          </div>
           <div className="report-actions">
             {withdrawn ? (
               <>
@@ -435,15 +473,15 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               <>
                 <p className="report-send-hint">
                   {/* Under 720px the side list's own hint is below the report, out of sight at first */}
-                  {!canSend && (
+                  {!written && (
                     <span className="report-send-hint-select">
                       <Phrase text={t("reportCommentsEmpty")} />
                     </span>
                   )}
-                  <Phrase text={canSend ? t("reportSendHint") : t("reportSendHintEmpty")} />
+                  <Phrase text={written ? t("reportSendHint") : t("reportSendHintEmpty")} />
                 </p>
                 <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
-                  {t("reportSend")}
+                  {attach.busy ? t("reportAttachCopying") : t("reportSend")}
                 </button>
               </>
             )}
@@ -477,6 +515,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
 function CommentItem({
   comment,
+  attach,
   active,
   onShow,
   editing,
@@ -487,6 +526,7 @@ function CommentItem({
   onDelete,
 }: {
   comment: ReportComment;
+  attach: AttachmentsState;
   active: boolean;
   onShow: () => void;
   editing: boolean;
@@ -500,8 +540,25 @@ function CommentItem({
   useLayoutEffect(() => {
     if (editing) ref.current?.focus();
   }, [editing]);
+  const target = { comment: comment.id };
+  const attachments = (
+    <AttachmentList
+      attachments={comment.attachments ?? []}
+      copying={attach.copying(target)}
+      refused={attach.refused(target)}
+      locked={locked}
+      thumbOf={attach.thumbOf}
+      onRemove={(att) => attach.remove(target, att)}
+    />
+  );
+  const attachButton = <AttachButton small onClick={() => attach.pick(target)} />;
+  const dropping = attach.dragOver === `comment:${comment.id}`;
   return (
-    <li className={`report-comment${active ? " active" : ""}`} data-comment={comment.id}>
+    <li
+      className={`report-comment${active ? " active" : ""}${dropping ? " report-drop-target" : ""}`}
+      data-comment={comment.id}
+      data-attach-target={`comment:${comment.id}`}
+    >
       <blockquote
         className="report-quote"
         role="button"
@@ -532,8 +589,10 @@ function CommentItem({
               }
             }}
           />
+          {attachments}
           <div className="report-comment-tools">
-            <button type="button" className="report-secondary report-small" onClick={onDelete}>
+            {attachButton}
+            <button type="button" className="report-secondary report-small report-comment-delete" onClick={onDelete}>
               {t("reportDelete")}
             </button>
             <button type="button" className="report-secondary report-small" onClick={onDone}>
@@ -560,9 +619,11 @@ function CommentItem({
               {comment.comment}
             </p>
           )}
+          {attachments}
           {!locked && (
             <div className="report-comment-tools">
-              <button type="button" className="report-secondary report-small" onClick={onDelete}>
+              {attachButton}
+              <button type="button" className="report-secondary report-small report-comment-delete" onClick={onDelete}>
                 {t("reportDelete")}
               </button>
               <button type="button" className="report-secondary report-small" onClick={onEdit}>

@@ -792,7 +792,7 @@
     "message": "Skicka till AI"
   },
   "reportSendHintEmpty": {
-    "message": "Skriv en kommentar eller en anteckning om hela rapporten för att skicka"
+    "message": "Skriv en kommentar eller en anteckning om hela rapporten, eller bifoga en fil, för att skicka"
   },
   "reportSendHint": {
     "message": "När du skickar stängs fönstret och rapporten avslutas"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Den här rapporten finns inte längre."
+  },
+  "reportAttach": {
+    "message": "Bifoga filer"
+  },
+  "reportAttachRemove": {
+    "message": "Ta bort $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ filer",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopierar bilagor…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Kunde inte bifoga $NAME$: över 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Kunde inte bifoga $NAME$: rapportens bilagor skulle bli över 2 GB totalt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Kunde inte bifoga $NAME$: går inte att läsa",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Bilagor: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "De bifogade filerna raderas när det här fönstret stängs."
   }
 }

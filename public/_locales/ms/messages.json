@@ -792,7 +792,7 @@
     "message": "Hantar kepada AI"
   },
   "reportSendHintEmpty": {
-    "message": "Tulis ulasan atau nota tentang keseluruhan laporan untuk menghantar"
+    "message": "Tulis ulasan atau nota tentang keseluruhan laporan, atau lampirkan fail, untuk menghantar"
   },
   "reportSendHint": {
     "message": "Menghantar akan menutup tetingkap dan menamatkan laporan"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Laporan ini sudah tiada."
+  },
+  "reportAttach": {
+    "message": "Lampirkan fail"
+  },
+  "reportAttachRemove": {
+    "message": "Buang $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ fail",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Menyalin lampiran…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ tidak dapat dilampirkan: melebihi 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ tidak dapat dilampirkan: jumlah lampiran laporan akan melebihi 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ tidak dapat dilampirkan: tidak boleh dibaca",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Lampiran: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Fail yang dilampirkan dipadam apabila tetingkap ini ditutup."
   }
 }

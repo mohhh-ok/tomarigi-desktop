@@ -792,7 +792,7 @@
     "message": "AI'ya gönder"
   },
   "reportSendHintEmpty": {
-    "message": "Göndermek için bir yorum ya da raporun tamamına bir not yazın"
+    "message": "Göndermek için bir yorum ya da raporun tamamına bir not yazın veya bir dosya ekleyin"
   },
   "reportSendHint": {
     "message": "Gönderince pencere kapanır ve rapor sona erer"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Bu rapor artık yok."
+  },
+  "reportAttach": {
+    "message": "Dosya ekle"
+  },
+  "reportAttachRemove": {
+    "message": "$NAME$ dosyasını çıkar",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ dosya",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Ekler kopyalanıyor…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ eklenemedi: 1 GB'tan büyük",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ eklenemedi: raporun ekleri toplamda 2 GB'ı aşardı",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ eklenemedi: okunamıyor",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Ekler: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Eklenen dosyalar bu pencere kapanınca silinir."
   }
 }

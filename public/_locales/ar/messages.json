@@ -792,7 +792,7 @@
     "message": "إرسال إلى AI"
   },
   "reportSendHintEmpty": {
-    "message": "اكتب تعليقًا أو ملاحظة عن التقرير كله لتتمكن من الإرسال"
+    "message": "اكتب تعليقًا أو ملاحظة عن التقرير كله، أو أرفق ملفًا، لتتمكن من الإرسال"
   },
   "reportSendHint": {
     "message": "يؤدي الإرسال إلى إغلاق النافذة وإنهاء التقرير"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "لم يعد هذا التقرير موجودًا."
+  },
+  "reportAttach": {
+    "message": "إرفاق ملفات"
+  },
+  "reportAttachRemove": {
+    "message": "إزالة $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "عدد الملفات: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "جارٍ نسخ المرفقات…"
+  },
+  "reportAttachTooLarge": {
+    "message": "تعذّر إرفاق $NAME$: يتجاوز 1 غيغابايت",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "تعذّر إرفاق $NAME$: ستتجاوز مرفقات التقرير 2 غيغابايت إجمالًا",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "تعذّر إرفاق $NAME$: لا يمكن قراءته",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "المرفقات: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "تُحذف الملفات المرفقة عند إغلاق هذه النافذة."
   }
 }

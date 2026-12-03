@@ -792,7 +792,7 @@
     "message": "Send to AI"
   },
   "reportSendHintEmpty": {
-    "message": "Write a comment or a note on the whole report to send"
+    "message": "Write a comment or a note on the whole report, or attach a file, to send"
   },
   "reportSendHint": {
     "message": "Sending closes this window and ends the report"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "This report is no longer here."
+  },
+  "reportAttach": {
+    "message": "Attach files"
+  },
+  "reportAttachRemove": {
+    "message": "Remove $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ files",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Copying attachments…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Couldn't attach $NAME$: it is over 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Couldn't attach $NAME$: the report's attachments would be over 2 GB in all",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Couldn't attach $NAME$: it can't be read",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Attached: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "The attached files are deleted when this window closes."
   }
 }

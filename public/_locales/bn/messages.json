@@ -792,7 +792,7 @@
     "message": "AI-কে পাঠান"
   },
   "reportSendHintEmpty": {
-    "message": "পাঠাতে একটি মন্তব্য বা পুরো রিপোর্ট নিয়ে একটি নোট লিখুন"
+    "message": "পাঠাতে একটি মন্তব্য বা পুরো রিপোর্ট নিয়ে একটি নোট লিখুন, অথবা একটি ফাইল সংযুক্ত করুন"
   },
   "reportSendHint": {
     "message": "পাঠালে উইন্ডো বন্ধ হবে এবং রিপোর্ট শেষ হবে"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "এই রিপোর্টটি আর নেই।"
+  },
+  "reportAttach": {
+    "message": "ফাইল সংযুক্ত করুন"
+  },
+  "reportAttachRemove": {
+    "message": "$NAME$ সরান",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$টি ফাইল",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "সংযুক্তি কপি হচ্ছে…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ সংযুক্ত করা যায়নি: 1 GB-এর বেশি",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ সংযুক্ত করা যায়নি: রিপোর্টের সংযুক্তি মোট 2 GB ছাড়িয়ে যাবে",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ সংযুক্ত করা যায়নি: পড়া যাচ্ছে না",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "সংযুক্তি: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "এই উইন্ডো বন্ধ করলে সংযুক্ত ফাইলগুলো মুছে যায়।"
   }
 }

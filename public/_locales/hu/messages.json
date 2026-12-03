@@ -792,7 +792,7 @@
     "message": "Küldés az AI-nak"
   },
   "reportSendHintEmpty": {
-    "message": "Írjon megjegyzést vagy jegyzetet az egész jelentéshez a küldéshez"
+    "message": "Írjon megjegyzést vagy jegyzetet az egész jelentéshez, vagy csatoljon fájlt a küldéshez"
   },
   "reportSendHint": {
     "message": "A küldés bezárja az ablakot, és lezárja a jelentést"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Ez a jelentés már nem létezik."
+  },
+  "reportAttach": {
+    "message": "Fájlok csatolása"
+  },
+  "reportAttachRemove": {
+    "message": "$NAME$ eltávolítása",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ fájl",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Mellékletek másolása…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ nem csatolható: 1 GB-nál nagyobb",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ nem csatolható: a jelentés mellékletei összesen 2 GB fölé mennének",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ nem csatolható: nem olvasható",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Mellékletek: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "A csatolt fájlok törlődnek, amikor ez az ablak bezárul."
   }
 }

@@ -33,12 +33,13 @@ import readoutVoice from "./locales/readout-voice.mjs";
 import settingsFile from "./locales/settings-file.mjs";
 import requests from "./locales/requests.mjs";
 import reports from "./locales/reports.mjs";
+import reportAttachments from "./locales/report-attachments.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -302,6 +303,15 @@ export const KEYS = [
   "reportMediaWhyUnreadable",
   "reportMediaWhyUnplayable",
   "reportGone",
+  "reportAttach",
+  "reportAttachRemove",
+  "reportAttachFiles",
+  "reportAttachCopying",
+  "reportAttachTooLarge",
+  "reportAttachTotal",
+  "reportAttachUnreadable",
+  "reportCopyAllAttachments",
+  "reportCopyAllAttachmentsGone",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -334,6 +344,12 @@ export const PLACEHOLDERS = {
   requestSessionState: { state: "$1" },
   reportCame: { name: "$1" },
   reportImage: { alt: "$1" },
+  reportAttachRemove: { name: "$1" },
+  reportAttachFiles: { count: "$1" },
+  reportAttachTooLarge: { name: "$1" },
+  reportAttachTotal: { name: "$1" },
+  reportAttachUnreadable: { name: "$1" },
+  reportCopyAllAttachments: { names: "$1" },
   settingsFileInstructions: { readme: "$1" },
   settingsFileRefusedLine: { setting: "$1", value: "$2", reason: "$3", previous: "$4" },
   settingsFileUnreadable: { line: "$1", column: "$2" },

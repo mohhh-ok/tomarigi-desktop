@@ -792,7 +792,7 @@
     "message": "ส่งให้ AI"
   },
   "reportSendHintEmpty": {
-    "message": "เขียนความคิดเห็นหรือหมายเหตุถึงทั้งรายงานเพื่อส่ง"
+    "message": "เขียนความคิดเห็นหรือหมายเหตุถึงทั้งรายงาน หรือแนบไฟล์ เพื่อส่ง"
   },
   "reportSendHint": {
     "message": "เมื่อส่ง หน้าต่างจะปิดและรายงานนี้จะสิ้นสุด"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "ไม่มีรายงานนี้อีกแล้ว"
+  },
+  "reportAttach": {
+    "message": "แนบไฟล์"
+  },
+  "reportAttachRemove": {
+    "message": "เอา $NAME$ ออก",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ ไฟล์",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "กำลังคัดลอกไฟล์แนบ…"
+  },
+  "reportAttachTooLarge": {
+    "message": "แนบ $NAME$ ไม่ได้: ใหญ่เกิน 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "แนบ $NAME$ ไม่ได้: ไฟล์แนบของรายงานจะรวมเกิน 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "แนบ $NAME$ ไม่ได้: อ่านไม่ได้",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "ไฟล์แนบ: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "ไฟล์ที่แนบจะถูกลบเมื่อปิดหน้าต่างนี้"
   }
 }

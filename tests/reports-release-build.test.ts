@@ -33,6 +33,8 @@ const MARKS = [
   "reports_link_skill",
   "reports-changed",
   "report-close-requested",
+  "reports_attach",
+  "report-drag",
   "report-app",
   "source_lines",
 ];

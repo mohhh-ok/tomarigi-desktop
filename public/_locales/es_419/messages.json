@@ -792,7 +792,7 @@
     "message": "Enviar a la IA"
   },
   "reportSendHintEmpty": {
-    "message": "Escribe un comentario o una nota sobre todo el informe para enviarlo"
+    "message": "Escribe un comentario o una nota sobre todo el informe, o adjunta un archivo, para enviarlo"
   },
   "reportSendHint": {
     "message": "Al enviar se cierra la ventana y termina el informe"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Este informe ya no está aquí."
+  },
+  "reportAttach": {
+    "message": "Adjuntar archivos"
+  },
+  "reportAttachRemove": {
+    "message": "Quitar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ archivos",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Copiando adjuntos…"
+  },
+  "reportAttachTooLarge": {
+    "message": "No se pudo adjuntar $NAME$: supera 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "No se pudo adjuntar $NAME$: los adjuntos del informe superarían 2 GB en total",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "No se pudo adjuntar $NAME$: no se puede leer",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Adjuntos: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Los archivos adjuntos se borran al cerrar esta ventana."
   }
 }

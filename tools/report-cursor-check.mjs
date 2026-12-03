@@ -54,6 +54,22 @@ const SCENES = [
     ],
   },
   {
+    name: "window, attachments",
+    query: "view=report&mockReport=attachments",
+    parts: [
+      ["attach button on a comment", ".report-comment .report-attach", "pointer"],
+      ["attach button under the note", ".report-note-tools .report-attach", "pointer"],
+      ["attachment row", ".report-attachment", "default"],
+      ["attachment thumbnail", ".report-attachment-icon", "default"],
+      ["attachment name", ".report-attachment-name", "default"],
+      ["attachment size", ".report-attachment-size", "default"],
+      ["remove an attachment", ".report-attachment-remove", "pointer"],
+      ["copy's progress", ".report-attachment-progress", "default"],
+      ["why a file wasn't attached", ".report-attachment-refused", "default"],
+      ["Send to AI while copying", ".report-primary", "not-allowed"],
+    ],
+  },
+  {
     name: "window, text selected",
     query: "view=report&mockReport=sample",
     select: true,

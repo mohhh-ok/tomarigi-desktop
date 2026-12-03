@@ -792,7 +792,7 @@
     "message": "Lähetä AI:lle"
   },
   "reportSendHintEmpty": {
-    "message": "Kirjoita kommentti tai huomautus koko raportista lähettääksesi"
+    "message": "Kirjoita kommentti tai huomautus koko raportista tai liitä tiedosto lähettääksesi"
   },
   "reportSendHint": {
     "message": "Lähettäminen sulkee ikkunan ja päättää raportin"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Tätä raporttia ei enää ole."
+  },
+  "reportAttach": {
+    "message": "Liitä tiedostoja"
+  },
+  "reportAttachRemove": {
+    "message": "Poista $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ tiedostoa",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopioidaan liitteitä…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Tiedostoa $NAME$ ei voitu liittää: yli 1 Gt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Tiedostoa $NAME$ ei voitu liittää: raportin liitteet ylittäisivät yhteensä 2 Gt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Tiedostoa $NAME$ ei voitu liittää: sitä ei voi lukea",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Liitteet: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Liitetyt tiedostot poistetaan, kun tämä ikkuna suljetaan."
   }
 }

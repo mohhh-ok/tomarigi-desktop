@@ -792,7 +792,7 @@
     "message": "发送给 AI"
   },
   "reportSendHintEmpty": {
-    "message": "写下评论或对整份报告的意见后即可发送"
+    "message": "写下评论或对整份报告的意见，或添加附件后即可发送"
   },
   "reportSendHint": {
     "message": "发送后窗口会关闭，此报告随之结束"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "这份报告已不存在。"
+  },
+  "reportAttach": {
+    "message": "添加附件"
+  },
+  "reportAttachRemove": {
+    "message": "移除 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ 个文件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "正在复制附件…"
+  },
+  "reportAttachTooLarge": {
+    "message": "无法添加 $NAME$：超过 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "无法添加 $NAME$：报告的附件合计将超过 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "无法添加 $NAME$：无法读取",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "附件：$NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "关闭此窗口后，附件会被删除。"
   }
 }

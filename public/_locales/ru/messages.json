@@ -792,7 +792,7 @@
     "message": "Отправить ИИ"
   },
   "reportSendHintEmpty": {
-    "message": "Напишите комментарий или замечание ко всему отчёту, чтобы отправить"
+    "message": "Напишите комментарий или замечание ко всему отчёту либо прикрепите файл, чтобы отправить"
   },
   "reportSendHint": {
     "message": "После отправки окно закроется, а отчёт завершится"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Этого отчёта больше нет."
+  },
+  "reportAttach": {
+    "message": "Прикрепить файлы"
+  },
+  "reportAttachRemove": {
+    "message": "Убрать $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Файлов: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Копирование вложений…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Не удалось прикрепить $NAME$: больше 1 ГБ",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Не удалось прикрепить $NAME$: вложения отчёта превысили бы 2 ГБ в сумме",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Не удалось прикрепить $NAME$: не читается",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Вложения: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Прикреплённые файлы удаляются, когда это окно закрывается."
   }
 }

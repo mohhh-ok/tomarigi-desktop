@@ -792,7 +792,7 @@
     "message": "Ipadala sa AI"
   },
   "reportSendHintEmpty": {
-    "message": "Sumulat ng komento o tala sa buong ulat para maipadala"
+    "message": "Sumulat ng komento o tala sa buong ulat, o mag-attach ng file, para maipadala"
   },
   "reportSendHint": {
     "message": "Kapag ipinadala, magsasara ang window at matatapos ang ulat"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "Wala na ang ulat na ito."
+  },
+  "reportAttach": {
+    "message": "Mag-attach ng file"
+  },
+  "reportAttachRemove": {
+    "message": "Alisin ang $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ file",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kinokopya ang mga attachment…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Hindi ma-attach ang $NAME$: lampas sa 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Hindi ma-attach ang $NAME$: lalampas sa 2 GB ang kabuuan ng mga attachment ng ulat",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Hindi ma-attach ang $NAME$: hindi mabasa",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Mga attachment: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Mabubura ang mga in-attach na file kapag isinara ang window na ito."
   }
 }

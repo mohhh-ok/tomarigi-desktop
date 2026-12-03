@@ -792,7 +792,7 @@
     "message": "AI에게 보내기"
   },
   "reportSendHintEmpty": {
-    "message": "코멘트나 보고 전체에 대한 한마디를 쓰면 보낼 수 있습니다"
+    "message": "코멘트나 보고 전체에 대한 한마디를 쓰거나 파일을 첨부하면 보낼 수 있습니다"
   },
   "reportSendHint": {
     "message": "보내면 창이 닫히고 이 보고는 끝납니다"
@@ -873,5 +873,62 @@
   },
   "reportGone": {
     "message": "이 보고서는 더 이상 없어요."
+  },
+  "reportAttach": {
+    "message": "파일 첨부"
+  },
+  "reportAttachRemove": {
+    "message": "$NAME$ 빼기",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "파일 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "첨부 파일 복사 중…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ 파일을 첨부하지 못했어요: 1GB를 넘습니다",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ 파일을 첨부하지 못했어요: 보고서 첨부가 합계 2GB를 넘습니다",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ 파일을 첨부하지 못했어요: 읽을 수 없습니다",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "첨부: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "첨부한 파일은 이 창을 닫으면 지워집니다."
   }
 }
