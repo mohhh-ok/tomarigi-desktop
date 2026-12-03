@@ -24,7 +24,7 @@ export interface TurnCase extends Strictness {
   user?: string[];
   /** The last reply (the app sends its last 2000 characters) */
   reply: string;
-  want: { asking?: boolean; continuing?: boolean; abusive?: boolean };
+  want: { asking?: boolean; continuing?: boolean; abusive?: boolean; finishedOwnWork?: boolean };
   /** The speech bubble line must not match this (a question or a wait the reply doesn't have) */
   lineMustNot?: RegExp;
 }

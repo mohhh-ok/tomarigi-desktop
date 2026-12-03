@@ -24,15 +24,16 @@ import type { TailEvent } from "../src/lib/transcript.ts";
 
 const PROVIDERS = ["openai", "anthropic", "local"] as const;
 
-test("the schema is a line and three booleans, all required, the same for every provider", () => {
+test("the schema is a line and four booleans, all required, the same for every provider", () => {
   const expected = {
     properties: {
       line: { type: "string", description: SUMMARIZE_TURN_TASK.outputFields.line.description },
       asking: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.asking.description },
       abusive: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.abusive.description },
       continuing: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.continuing.description },
+      finished_own_work: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.finished_own_work.description },
     },
-    required: ["line", "asking", "abusive", "continuing"],
+    required: ["line", "asking", "abusive", "continuing", "finished_own_work"],
   };
   // Anthropic's tool input_schema and OpenAI's Structured Outputs schema are both verdictSchema (lib/judge.ts)
   expect(verdictSchema(SUMMARIZE_TURN_TASK)).toEqual(expected);

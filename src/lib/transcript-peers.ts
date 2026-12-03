@@ -1,4 +1,5 @@
 import { asBlocks, hasToolResult, isOutsideTurnLine, messageText, originOf, toolResultText, type TranscriptEntry } from "./transcript-entry";
+import type { TurnStarter } from "./watching-turns";
 // The sessions a session exchanged messages with, and where its turns start, from its transcript lines (TailInfo.peerNames,
 // turnSends; docs/design/watching.md "Watching")
 
@@ -137,4 +138,18 @@ export function startsTurn(entry: TranscriptEntry): boolean {
   if (entry.isMeta && entry.turnOrigin !== "peer" && entry.origin?.kind !== "peer") return false;
   if (hasToolResult(entry)) return false;
   return originOf(entry) !== undefined;
+}
+
+/** Who started the turn a line starts (startsTurn), as turn_starter in src-tauri reads it; undefined when it starts none */
+export function turnStarterOf(entry: TranscriptEntry): TurnStarter | undefined {
+  if (!startsTurn(entry)) return undefined;
+  const kind = originOf(entry);
+  if (kind === "human") return { kind: "typed" };
+  if (kind !== "peer") return { kind: "other" };
+  const o = entry.origin;
+  const str = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
+  const pid = typeof o?.verifiedPeerPid === "number" ? o.verifiedPeerPid : undefined;
+  const name = str(o?.name);
+  const from = str(o?.from);
+  return { kind: "peer", ...(name && { name }), ...(pid !== undefined && { pid }), ...(from && { from }) };
 }

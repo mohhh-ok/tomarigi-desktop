@@ -5,7 +5,7 @@
 // transport differs (fetch with keys from the environment instead of Rust; transport.ts).
 //
 // usage: bun run test:llm [--providers openai,anthropic,local] [--runs 8] [--cases a,b] [--min-pass 0.75]
-//          [--baseline <earlier result json>] [--label <name>] [--dry-run]
+//          [--baseline <earlier result json>] [--label <name>] [--dry-run] [--turn-cases <json outside the repo>]
 // Env: OPENAI_API_KEY, ANTHROPIC_API_KEY, LOCAL_BASE_URL (default http://localhost:11434/v1), LOCAL_MODEL
 // (default qwen2.5:14b-instruct), OUT (default /tmp/tomarigi-desktop/llm). The same options can be given as
 // LLM_PROVIDERS, LLM_RUNS, LLM_CASES, LLM_MIN_PASS, LLM_BASELINE, LLM_LABEL.
@@ -48,6 +48,7 @@ const { values: args } = parseArgs({
     label: { type: "string" },
     "dry-run": { type: "boolean" },
     "dump-bodies": { type: "string" },
+    "turn-cases": { type: "string" },
   },
 });
 
@@ -64,6 +65,7 @@ const Options = z.object({
   label: z.string().regex(/^[\w.-]+$/).default(new Date().toISOString().replace(/[:.]/g, "-")),
   dryRun: z.boolean().default(false),
   dumpBodies: z.string().optional(),
+  turnCases: z.string().optional(),
   openaiKey: z.string().regex(/^sk-/, "OPENAI_API_KEY doesn't start with sk-").optional(),
   anthropicKey: z.string().regex(/^sk-ant-/, "ANTHROPIC_API_KEY doesn't start with sk-ant-").optional(),
   localBaseUrl: z.url().default(DEFAULT_LOCAL_BASE_URL),
@@ -81,6 +83,7 @@ const opts = Options.parse({
   label: args.label ?? blank(env.LLM_LABEL),
   dryRun: args["dry-run"] ?? false,
   dumpBodies: args["dump-bodies"],
+  turnCases: args["turn-cases"],
   openaiKey: blank(env.OPENAI_API_KEY),
   anthropicKey: blank(env.ANTHROPIC_API_KEY),
   localBaseUrl: blank(env.LOCAL_BASE_URL),
@@ -88,9 +91,30 @@ const opts = Options.parse({
   out: blank(env.OUT),
 });
 
-const unknownCases = (opts.cases ?? []).filter((n) => !CASES.some((c) => c.name === n));
+// Scenes kept outside the repo (real replies can't go into a public repo): a JSON array of turn scenes. With it, only
+// those scenes run unless --cases names others too
+const TurnCaseFile = z.array(
+  z.object({
+    kind: z.literal("turn"),
+    name: z.string().min(1),
+    why: z.string(),
+    user: z.array(z.string()).optional(),
+    reply: z.string().min(1),
+    want: z.object({
+      asking: z.boolean().optional(),
+      continuing: z.boolean().optional(),
+      abusive: z.boolean().optional(),
+      finishedOwnWork: z.boolean().optional(),
+    }),
+  }),
+);
+const extraCases: Case[] = opts.turnCases ? TurnCaseFile.parse(JSON.parse(readFileSync(opts.turnCases, "utf8"))) : [];
+const allCases: Case[] = [...CASES, ...extraCases];
+const unknownCases = (opts.cases ?? []).filter((n) => !allCases.some((c) => c.name === n));
 if (unknownCases.length) throw new Error(`unknown cases: ${unknownCases.join(", ")}`);
-const cases = CASES.filter((c) => !opts.cases || opts.cases.includes(c.name));
+const cases = allCases.filter((c) =>
+  opts.cases ? opts.cases.includes(c.name) : extraCases.length === 0 || extraCases.includes(c),
+);
 
 /** Which providers run, and why the others don't. By default every provider that can run */
 async function pickProviders(): Promise<{ run: AiProvider[]; skipped: Record<string, string> }> {
@@ -148,7 +172,7 @@ function runOf(c: Case): Run {
         if (!r.ok) return { fail: `error ${r.kind} ${r.status ?? ""} ${r.message ?? ""}`.trim(), line: "ERR" };
         const v = r.verdict;
         const each = TURN_TASKS.map((t) => `${t.name}.asking=${own[t.name] ?? "-"}`).join(" ");
-        const line = `asking=${v.asking} continuing=${v.continuing} abusive=${v.abusive} [${each}] ${v.line}`;
+        const line = `asking=${v.asking} continuing=${v.continuing} abusive=${v.abusive} finished_own_work=${v.finishedOwnWork ?? "-"} [${each}] ${v.line}`;
         const wrong = (Object.keys(c.want) as (keyof typeof c.want)[]).filter((k) => v[k] !== c.want[k]).map((k) => `${k}=${v[k]}`);
         if (c.lineMustNot?.test(v.line)) wrong.push("line");
         return { ...(wrong.length && { fail: wrong.join(" ") }), line, usage: r.usage };
