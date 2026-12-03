@@ -14,7 +14,5 @@ path = "src/main.rs"
 report_core = { package = "tomarigi-report-core", path = "../report-core" }
 # The result is printed with its keys in the order the app wrote them
 serde_json = { version = "1", features = ["preserve_order"] }
-# Downloads a report's remote images, audio and video (blocking, rustls)
-ureq = "3"
 # Stopped while taking the files (Ctrl+C, SIGTERM, a closed console on Windows): the half-made folder is deleted
 ctrlc = { version = "3", features = ["termination"] }

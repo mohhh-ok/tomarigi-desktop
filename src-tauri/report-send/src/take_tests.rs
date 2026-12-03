@@ -1,9 +1,9 @@
 // Taking a report's images, audio and video when it is sent (docs/design/reports.md "Images (R13)", "Audio and video
-// (R13)"): every case of a local file, a download and a data URL, against a fake server on 127.0.0.1 started here (never
-// the network). Limits that would take long or much disk to reach are passed smaller
+// (R13)"): every case of a local file and a data URL, and that one on the network is left for the app. Limits that
+// would take much disk to reach are passed smaller
 use super::*;
-use std::io::{BufRead, BufReader};
 use std::net::TcpListener;
+use std::sync::atomic::Ordering;
 use std::sync::OnceLock;
 
 const MB: u64 = 1024 * 1024;
@@ -11,91 +11,7 @@ const PNG: &[u8] = &[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]
 const SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>"#;
 const MP4: &[u8] = &[0, 0, 0, 0x18, b'f', b't', b'y', b'p', b'i', b's', b'o', b'm', 0, 0, 0, 0];
 const WAV: &[u8] = &[b'R', b'I', b'F', b'F', 0, 0, 0, 0, b'W', b'A', b'V', b'E', b'f', b'm', b't', b' ', 0, 0, 0, 0];
-// Short times for the test; the command uses LIMITS (15 s for an image, 120 s otherwise)
-const TEST_LIMITS: Limits = Limits { image_download_ms: 300, media_download_ms: 1_500, ..report_core::media::LIMITS };
-
-fn sized(head: &[u8], size: usize) -> Vec<u8> {
-    let mut b = vec![0; size];
-    b[..head.len()].copy_from_slice(head);
-    b
-}
-
-/// A response: its status line and headers, then the body in pieces with a pause after the first
-fn respond(stream: &mut std::net::TcpStream, path: &str, base: &str) {
-    let ok = |s: &mut std::net::TcpStream, body: &[u8], extra: &str| {
-        let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n{extra}Connection: close\r\n\r\n", body.len());
-        s.write_all(head.as_bytes()).ok();
-        s.write_all(body).ok();
-    };
-    let streamed = |s: &mut std::net::TcpStream, first: &[u8], rest: u64, wait_ms: u64| {
-        s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n").ok();
-        s.write_all(first).ok();
-        std::thread::sleep(Duration::from_millis(wait_ms));
-        let piece = vec![0u8; MB as usize];
-        let mut sent = 0;
-        while sent < rest {
-            let n = (rest - sent).min(MB) as usize;
-            if s.write_all(&piece[..n]).is_err() {
-                return;
-            }
-            sent += n as u64;
-        }
-    };
-    match path {
-        "/ok.png" => ok(stream, PNG, ""),
-        "/ok.svg" => ok(stream, SVG.as_bytes(), "Content-Type: text/plain\r\n"),
-        "/ok.mp4" => ok(stream, &sized(MP4, 64 * 1024), ""),
-        "/moved.png" => {
-            let head = format!("HTTP/1.1 302 Found\r\nLocation: {base}/ok.png\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-            stream.write_all(head.as_bytes()).ok();
-        }
-        "/text.png" => ok(stream, b"<html>not found</html>", "Content-Type: image/png\r\n"),
-        "/slow-answer" => {
-            std::thread::sleep(Duration::from_millis(3_000));
-            ok(stream, PNG, "");
-        }
-        // The first bytes say image, then the rest is late: cut at the image time
-        "/slow-image.png" => streamed(stream, &sized(PNG, 5_000), 10, 3_000),
-        // The first bytes say video, then the rest is late, but within the video time
-        "/late-video.mp4" => streamed(stream, &sized(MP4, 5_000), 10, 600),
-        "/big-length.png" => ok(stream, &sized(PNG, (TEST_LIMITS.image_bytes + 1) as usize), ""),
-        "/big-stream.png" => streamed(stream, &sized(PNG, 5_000), TEST_LIMITS.image_bytes, 0),
-        "/big-stream.mp4" => streamed(stream, &sized(MP4, 5_000), 2 * MB, 0),
-        "/big-length.mp4" => ok(stream, &sized(MP4, (2 * MB) as usize), ""),
-        _ => {
-            stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 2\r\nConnection: close\r\n\r\nno").ok();
-        }
-    }
-}
-
-fn server() -> &'static str {
-    static BASE: OnceLock<String> = OnceLock::new();
-    BASE.get_or_init(|| {
-        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-        let base = format!("http://{}", listener.local_addr().unwrap());
-        let b = base.clone();
-        std::thread::spawn(move || {
-            for stream in listener.incoming().flatten() {
-                let b = b.clone();
-                std::thread::spawn(move || {
-                    let mut stream = stream;
-                    let mut line = String::new();
-                    let mut reader = BufReader::new(stream.try_clone().unwrap());
-                    reader.read_line(&mut line).ok();
-                    loop {
-                        let mut h = String::new();
-                        if reader.read_line(&mut h).unwrap_or(0) == 0 || h == "\r\n" {
-                            break;
-                        }
-                    }
-                    let path = line.split_whitespace().nth(1).unwrap_or("/").to_string();
-                    respond(&mut stream, &path, &b);
-                });
-            }
-        });
-        base
-    })
-}
+const TEST_LIMITS: Limits = report_core::media::LIMITS;
 
 struct Work {
     work: PathBuf,
@@ -143,7 +59,7 @@ fn new_folder() -> PathBuf {
 fn take(markdown: &str, limits: Limits) -> (Vec<Value>, PathBuf) {
     let w = work();
     let folder = new_folder();
-    let got = take_media(markdown, &w.work, &w.home, &folder, limits, |_| {}).unwrap();
+    let got = take_media(markdown, &w.work, &w.home, &folder, limits).unwrap();
     (got.entries, folder)
 }
 
@@ -182,9 +98,7 @@ fn tempdir_of(home: &Path, name: &str) -> PathBuf {
 #[test]
 fn taking_one_file() {
     let w = work();
-    let base = server();
     let a = w.work.join("img/a.png").to_string_lossy().into_owned();
-    let small = Limits { media_bytes: MB, ..TEST_LIMITS };
     let cases: Vec<(&str, String, Value, Limits)> = vec![
         ("a local relative PNG", "img/a.png".into(), json!({ "kind": "image", "type": "image/png" }), TEST_LIMITS),
         ("a local SVG", "b.svg".into(), json!({ "kind": "image", "type": "image/svg+xml" }), TEST_LIMITS),
@@ -199,23 +113,11 @@ fn taking_one_file() {
         ("an image over 10 MB", "over.png".into(), json!({ "failed": "too-large-image" }), TEST_LIMITS),
         ("a video over 200 MB", "over.mp4".into(), json!({ "failed": "too-large-media" }), TEST_LIMITS),
         ("outside the allowed folders", "/etc/hosts".into(), json!({ "failed": "outside" }), TEST_LIMITS),
-        ("a download", format!("{base}/ok.png"), json!({ "type": "image/png" }), TEST_LIMITS),
-        ("an SVG served as text", format!("{base}/ok.svg"), json!({ "type": "image/svg+xml" }), TEST_LIMITS),
-        ("a video download", format!("{base}/ok.mp4"), json!({ "kind": "video", "type": "video/mp4" }), TEST_LIMITS),
-        ("a redirect", format!("{base}/moved.png"), json!({ "type": "image/png" }), TEST_LIMITS),
-        ("a 404", format!("{base}/missing.png"), json!({ "failed": "download-failed" }), TEST_LIMITS),
-        ("nothing listening", "http://127.0.0.1:9/a.png".into(), json!({ "failed": "download-failed" }), TEST_LIMITS),
-        ("a body that isn't media", format!("{base}/text.png"), json!({ "failed": "not-media" }), TEST_LIMITS),
-        ("no answer within the video time", format!("{base}/slow-answer"), json!({ "failed": "timeout-media" }), TEST_LIMITS),
-        ("an image too slow to end: the image time", format!("{base}/slow-image.png"), json!({ "failed": "timeout-image" }), TEST_LIMITS),
-        ("a video late but within its time", format!("{base}/late-video.mp4"), json!({ "kind": "video" }), TEST_LIMITS),
-        ("an image over 10 MB by Content-Length", format!("{base}/big-length.png"), json!({ "failed": "too-large-image" }), TEST_LIMITS),
-        ("an image over 10 MB without Content-Length", format!("{base}/big-stream.png"), json!({ "failed": "too-large-image" }), TEST_LIMITS),
-        ("a video over its limit by Content-Length", format!("{base}/big-length.mp4"), json!({ "failed": "too-large-media" }), small),
-        ("a video over its limit without Content-Length", format!("{base}/big-stream.mp4"), json!({ "failed": "too-large-media" }), small),
         ("an SVG data URL", format!("data:image/svg+xml;base64,{}", base64(SVG.as_bytes())), json!({ "type": "image/svg+xml" }), TEST_LIMITS),
         ("a WAV data URL", format!("data:audio/wav;base64,{}", base64(WAV)), json!({ "kind": "audio" }), TEST_LIMITS),
         ("ftp", "ftp://127.0.0.1/a.png".into(), json!({ "failed": "unsupported" }), TEST_LIMITS),
+        ("on the network: left for the app", "https://example.com/a.png".into(), json!({ "remote": true }), TEST_LIMITS),
+        ("on the network over http", "http://localhost:5173/a.png".into(), json!({ "remote": true }), TEST_LIMITS),
     ];
     let wrong: Vec<String> = std::thread::scope(|s| {
         let runs: Vec<_> = cases
@@ -284,12 +186,15 @@ fn past_the_total_for_everything_in_report_order() {
     assert_eq!(outcomes(&entries), ["kept", "kept", "total", "kept"]);
 }
 
+// The command never fetches: a report's addresses would otherwise be sent wherever its text says, with no one seeing
+// them (R13). A server on this computer gets no request, and its entry is left for the app
 #[test]
-fn the_downloads_are_counted_for_the_message() {
-    let base = server();
-    let w = work();
-    let mut said = 0;
-    let md = format!("![a]({base}/ok.png) ![b](img/a.png) ![c]({base}/missing.png)");
-    take_media(&md, &w.work, &w.home, &new_folder(), TEST_LIMITS, |n| said = n).unwrap();
-    assert_eq!(said, 2);
+fn nothing_is_fetched_from_the_network() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let (entries, _) = take(&format!("![a]({base}/a.png) ![b](img/a.png)"), TEST_LIMITS);
+    assert_eq!(entries[0], json!({ "src": format!("{base}/a.png"), "remote": true }));
+    assert_eq!(entries[1]["file"], "1.png", "the local one is numbered first");
+    assert!(listener.accept().is_err(), "the command connected to the server");
 }

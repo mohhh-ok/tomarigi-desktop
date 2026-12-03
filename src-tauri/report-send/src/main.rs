@@ -219,9 +219,7 @@ fn main() {
     }
     *TAKING.lock().unwrap() = Some(folder.clone());
     let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
-    let taken = take::take_media(&markdown, &report_dir, &home(), &folder, LIMITS, |n| {
-        eprintln!("Downloading {n} file{}…", if n == 1 { "" } else { "s" });
-    });
+    let taken = take::take_media(&markdown, &report_dir, &home(), &folder, LIMITS);
     let entries = match taken {
         Ok(t) => t.entries,
         Err(e) => {

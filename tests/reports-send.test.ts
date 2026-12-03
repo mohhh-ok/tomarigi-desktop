@@ -117,23 +117,26 @@ describe("the report command", () => {
     p.kill();
   });
 
-  test("stopped while downloading: the half-made folder goes with it", async () => {
+  test("an image on the network isn't fetched: left for the app's button (R13)", async () => {
     handlerUp();
-    const slow = Bun.serve({
+    let requests = 0;
+    const server = Bun.serve({
       hostname: "127.0.0.1",
       port: 0,
-      async fetch() {
-        await Bun.sleep(10_000);
-        return new Response("late");
+      fetch() {
+        requests += 1;
+        return new Response("no");
       },
     });
-    writeFileSync(join(work, "r.md"), `# R\n\n![slow](http://127.0.0.1:${slow.port}/a.png)\n`);
+    const src = `http://127.0.0.1:${server.port}/a.png`;
+    writeFileSync(join(work, "r.md"), `# R\n\n![net](${src})\n`);
     const p = send("r.md");
-    await waitFor(() => reportFolders().length === 1);
-    p.kill("SIGINT");
-    await p.exited;
-    expect(reportFolders()).toEqual([]);
-    slow.stop(true);
+    await waitFor(() => reportFolders().length === 1 && existsSync(join(dir, reportFolders()[0], "meta.json")));
+    const media = JSON.parse(readFileSync(join(dir, reportFolders()[0], "media.json"), "utf8"));
+    expect(media.media).toEqual([{ src, remote: true }]);
+    expect(requests).toBe(0);
+    p.kill();
+    server.stop(true);
   });
 
   test("the same file again from the session replaces it; another file waits beside it", async () => {

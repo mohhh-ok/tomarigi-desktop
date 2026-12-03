@@ -1,16 +1,13 @@
 // Takes a report's images, audio and video when it is sent (docs/design/reports.md "Images (R13)", "Audio and video
-// (R13)"): copies the local ones, downloads the remote ones and decodes `data:` ones into the report's `media/`, so the
-// window shows only copies in the report's folder. Files are written as they come, never held whole in memory
+// (R13)"): copies the local ones and decodes `data:` ones into the report's `media/`, so the window shows only copies
+// in the report's folder; one on the network is left for the app to fetch on the user's button. Files are written as they come, never held whole in memory
 use report_core::classify::{classify, decode, Source};
-use report_core::media::{limit_of, sniff_image, sniff_media, too_large, Failure, Kind, Limits, Sniffed, HEAD_BYTES};
+use report_core::media::{limit_of, sniff_media, too_large, Failure, Kind, Limits, Sniffed, HEAD_BYTES};
 use report_core::sources::media_sources;
 use serde_json::{json, Value};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{mpsc, Arc};
-use std::time::{Duration, Instant};
 
 pub struct Taken {
     pub entries: Vec<Value>,
@@ -138,102 +135,12 @@ fn load_data(base64: bool, payload: &str, part: &Path, limits: &Limits) -> Loade
 
 /// Downloads into `part`, cut past the size limits. `is_image` is set once the first bytes say image, so the caller
 /// cuts it at the image time instead of the audio and video time
-fn download(url: &str, part: &Path, limits: &Limits, is_image: &AtomicBool) -> Loaded {
-    let agent: ureq::Agent = ureq::Agent::config_builder()
-        .timeout_global(Some(Duration::from_millis(limits.media_download_ms + 5_000)))
-        .build()
-        .into();
-    let Ok(mut res) = agent.get(url).call() else { return Loaded::Failed(Failure::DownloadFailed) };
-    if !res.status().is_success() {
-        return Loaded::Failed(Failure::DownloadFailed);
-    }
-    let length: Option<u64> =
-        res.headers().get("content-length").and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse().ok());
-    if length.is_some_and(|l| l > limits.media_bytes) {
-        return Loaded::Failed(Failure::TooLargeMedia);
-    }
-    let Ok(mut file) = private_file(part) else { return Loaded::Failed(Failure::DownloadFailed) };
-    let mut reader = res.body_mut().with_config().limit(u64::MAX).reader();
-    let mut head: Vec<u8> = Vec::new();
-    let mut total: u64 = 0;
-    let mut kind_known = false;
-    let mut buf = vec![0; 64 * 1024];
-    loop {
-        let n = match reader.read(&mut buf) {
-            Ok(0) => break,
-            Ok(n) => n,
-            Err(_) => return Loaded::Failed(Failure::DownloadFailed),
-        };
-        let chunk = &buf[..n];
-        if head.len() < HEAD_BYTES {
-            head.extend_from_slice(&chunk[..n.min(HEAD_BYTES - head.len())]);
-        }
-        if !kind_known && head.len() >= 4096 {
-            kind_known = true;
-            if sniff_image(&head).is_some() {
-                is_image.store(true, Ordering::SeqCst);
-            }
-        }
-        total += n as u64;
-        let image = is_image.load(Ordering::SeqCst);
-        let limit = if image { limits.image_bytes } else { limits.media_bytes };
-        if total > limit || (image && length.is_some_and(|l| l > limits.image_bytes)) {
-            return Loaded::Failed(if image { Failure::TooLargeImage } else { Failure::TooLargeMedia });
-        }
-        if file.write_all(chunk).is_err() {
-            return Loaded::Failed(Failure::DownloadFailed);
-        }
-    }
-    let Some(sniffed) = sniff_media(&head) else { return Loaded::Failed(Failure::NotMedia) };
-    if total > limit_of(sniffed, limits) {
-        return Loaded::Failed(too_large(Some(sniffed)));
-    }
-    Loaded::Ok { bytes: total, sniffed }
-}
-
-struct Started {
-    rx: mpsc::Receiver<Loaded>,
-    remote: bool,
-    is_image: Arc<AtomicBool>,
-    at: Instant,
-}
-
-fn start(i: usize, src: &str, ctx: &Ctx) -> Started {
+fn load(src: &str, i: usize, ctx: &Ctx) -> Loaded {
     let part = ctx.dir.join(format!("{i}.part"));
-    let from = classify(src, &ctx.report_dir, &ctx.home, cfg!(windows));
-    let remote = matches!(from, Source::Remote(_));
-    let is_image = Arc::new(AtomicBool::new(false));
-    let (tx, rx) = mpsc::channel();
-    let (limits, allowed, flag) = (ctx.limits, ctx.allowed.clone(), is_image.clone());
-    std::thread::spawn(move || {
-        let got = match from {
-            Source::Local(path) => load_local(&path, &part, &limits, &allowed),
-            Source::Data { base64, payload, .. } => load_data(base64, &payload, &part, &limits),
-            Source::Remote(url) => download(&url, &part, &limits, &flag),
-            Source::Unsupported => Loaded::Failed(Failure::Unsupported),
-        };
-        tx.send(got).ok();
-    });
-    Started { rx, remote, is_image, at: Instant::now() }
-}
-
-/// Waits for a load; a download is cut at 120 s while its kind isn't known, and at 15 s from its start once the first
-/// bytes say image
-fn finish(s: &Started, limits: &Limits) -> Loaded {
-    loop {
-        let image = s.is_image.load(Ordering::SeqCst);
-        let ms = if image { limits.image_download_ms } else { limits.media_download_ms };
-        let deadline = s.at + Duration::from_millis(ms);
-        let now = Instant::now();
-        if s.remote && now >= deadline {
-            return Loaded::Failed(if image { Failure::TimeoutImage } else { Failure::TimeoutMedia });
-        }
-        let wait = if s.remote { (deadline - now).min(Duration::from_millis(200)) } else { Duration::from_millis(200) };
-        match s.rx.recv_timeout(wait) {
-            Ok(got) => return got,
-            Err(mpsc::RecvTimeoutError::Timeout) => continue,
-            Err(mpsc::RecvTimeoutError::Disconnected) => return Loaded::Failed(Failure::DownloadFailed),
-        }
+    match classify(src, &ctx.report_dir, &ctx.home, cfg!(windows)) {
+        Source::Local(path) => load_local(&path, &part, &ctx.limits, &ctx.allowed),
+        Source::Data { base64, payload, .. } => load_data(base64, &payload, &part, &ctx.limits),
+        Source::Remote(_) | Source::Unsupported => Loaded::Failed(Failure::Unsupported),
     }
 }
 
@@ -242,23 +149,19 @@ struct Ctx {
     report_dir: String,
     home: String,
     limits: Limits,
-    allowed: Arc<Allowed>,
+    allowed: Allowed,
 }
 
 fn failure_name(f: Failure) -> Value {
     serde_json::to_value(f).unwrap_or(Value::Null)
 }
 
-/// Takes every `![…](…)` of the Markdown into `<folder>/media/`. Kept in report order: a file is kept only if it and
-/// the ones kept before it are within the totals, so which one is dropped doesn't depend on which download ends first
-pub fn take_media(
-    markdown: &str,
-    report_dir: &Path,
-    home: &Path,
-    folder: &Path,
-    limits: Limits,
-    on_remote: impl FnOnce(usize),
-) -> std::io::Result<Taken> {
+/// Takes every `![…](…)` of the Markdown into `<folder>/media/`, in report order: a file is kept only if it and the
+/// ones kept before it are within the totals. One on the network is not fetched: its entry is `{ src, remote: true }`,
+/// and the app fetches it when the user presses the window's button (docs/design/reports.md "Images on the network,
+/// fetched by the app on the button (R13)"). The command is allowed as a whole, never per address, so a fetch here
+/// would let a report's text send data to any address without the user seeing it
+pub fn take_media(markdown: &str, report_dir: &Path, home: &Path, folder: &Path, limits: Limits) -> std::io::Result<Taken> {
     let sources = media_sources(markdown);
     let mut taken = Taken { entries: Vec::new() };
     if sources.is_empty() {
@@ -266,38 +169,26 @@ pub fn take_media(
     }
     let report_dir_s = report_dir.to_string_lossy().into_owned();
     let home_s = home.to_string_lossy().into_owned();
-    let remote =
-        sources.iter().filter(|s| matches!(classify(s, &report_dir_s, &home_s, cfg!(windows)), Source::Remote(_))).count();
     let dir = folder.join("media");
     make_private_dir(&dir)?;
-    if remote > 0 {
-        on_remote(remote);
-    }
-    let ctx = Ctx {
-        dir: dir.clone(),
-        report_dir: report_dir_s,
-        home: home_s,
-        limits,
-        allowed: Arc::new(Allowed::new(home)),
-    };
-    let mut started: Vec<Started> = Vec::new();
+    let ctx = Ctx { dir: dir.clone(), report_dir: report_dir_s, home: home_s, limits, allowed: Allowed::new(home) };
     let (mut images, mut total, mut kept) = (0u64, 0u64, 0usize);
     for (i, src) in sources.iter().enumerate() {
-        while started.len() < (i + limits.downloads).min(sources.len()) {
-            let k = started.len();
-            started.push(start(k, &sources[k], &ctx));
+        if matches!(classify(src, &ctx.report_dir, &ctx.home, cfg!(windows)), Source::Remote(_)) {
+            taken.entries.push(json!({ "src": src, "remote": true }));
+            continue;
         }
         let part = dir.join(format!("{i}.part"));
         let drop_part = || {
             fs::remove_file(&part).ok();
         };
-        let (bytes, sniffed) = match finish(&started[i], &limits) {
+        let (bytes, sniffed) = match load(src, i, &ctx) {
             Loaded::Failed(f) => {
                 drop_part();
                 taken.entries.push(json!({ "src": src, "failed": failure_name(f) }));
                 continue;
             }
-            Loaded::Ok { bytes, sniffed, .. } => (bytes, sniffed),
+            Loaded::Ok { bytes, sniffed } => (bytes, sniffed),
         };
         let image = sniffed.kind == Kind::Image;
         let over = if image && images + bytes > limits.images_total_bytes {
