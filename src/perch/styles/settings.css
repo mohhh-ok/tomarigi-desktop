@@ -331,7 +331,8 @@ button.remove {
 
 /* A heading inside a section: the same in every section that has one */
 .ai-key-provider h3,
-.settings-file h3 {
+.settings-file h3,
+.report-settings h3 {
   margin: 0 0 10px;
   font-size: 13px;
   color: #d1cdc3;
@@ -758,7 +759,8 @@ button.settings-file-copy-main:hover {
   gap: 4px;
 }
 
-.settings-file h3 {
+.settings-file h3,
+.report-settings h3 {
   margin: 18px 0 6px;
 }
 
@@ -856,4 +858,85 @@ button.settings-file-copy-main:hover {
   margin: 0;
   padding: 0;
   overflow-wrap: anywhere;
+}
+
+/* Reports: one row per agent, its state under its name (wrapped, as a foreign path can be long) */
+.report-skill-list {
+  margin-top: 12px;
+}
+
+.report-skill-state {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8d887c;
+  overflow-wrap: anywhere;
+}
+
+.report-skill-state.on {
+  color: #9cc29a;
+}
+
+.report-skill-state.warn {
+  color: #d97e6a;
+}
+
+/* The button at the top of its row whatever the state line's length, and one width for both labels so it doesn't
+   move when pressed */
+.report-skill-row {
+  align-items: flex-start;
+}
+
+/* A long state line (something not Tomarigi's is there) takes the whole width, its button under it */
+.report-skill-row.stacked {
+  flex-direction: column;
+}
+
+.report-skill-row.stacked .root-label {
+  width: 100%;
+}
+
+button.report-skill-button {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 7.5em;
+  margin-top: 2px;
+}
+
+.report-skill-failed {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #d97e6a;
+}
+
+button.report-skill-register {
+  border-color: #8a7550;
+  background: rgba(217, 176, 106, 0.18);
+  color: #e8c27e;
+}
+
+button.report-skill-register:hover {
+  background: rgba(217, 176, 106, 0.26);
+}
+
+.report-attachments-clear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.report-attachments-clear .settings-note {
+  margin: 0;
+}
+
+/* The result of a press: brighter than the notes, not in a color that reads as a warning or a button */
+.report-attachments-clear .report-cleared {
+  color: #d1cdc3;
 }

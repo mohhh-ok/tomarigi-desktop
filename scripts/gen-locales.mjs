@@ -34,12 +34,13 @@ import settingsFile from "./locales/settings-file.mjs";
 import requests from "./locales/requests.mjs";
 import reports from "./locales/reports.mjs";
 import reportAttachments from "./locales/report-attachments.mjs";
+import reportsSettings from "./locales/reports-settings.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments, reportsSettings };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -317,6 +318,26 @@ export const KEYS = [
   "reportAttachDropComment",
   "reportAttachDropNote",
   "reportAttachNotSent",
+  "reportsSettingsHeading",
+  "reportsSettingsAbout",
+  "reportsSettingsRegisterHint",
+  "reportsSettingsHowToAsk",
+  "reportsSkillMissing",
+  "reportsSkillOurs",
+  "reportsSkillJustRegistered",
+  "reportsSkillOtherBuild",
+  "reportsSkillBroken",
+  "reportsSkillForeign",
+  "reportsSkillNotInstalled",
+  "reportsSkillRegister",
+  "reportsSkillReplace",
+  "reportsSkillUnregister",
+  "reportsSkillFailed",
+  "reportsAttachmentsHeading",
+  "reportsAttachmentsKept",
+  "reportsAttachmentsClear",
+  "reportsAttachmentsCleared",
+  "reportsAttachmentsNone",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -357,6 +378,7 @@ export const PLACEHOLDERS = {
   reportAttachUnreadable: { name: "$1" },
   reportCopyAllAttachments: { names: "$1" },
   settingsFileInstructions: { readme: "$1" },
+  reportsAttachmentsCleared: { count: "$1" },
   settingsFileRefusedLine: { setting: "$1", value: "$2", reason: "$3", previous: "$4" },
   settingsFileUnreadable: { line: "$1", column: "$2" },
   settingsFileIgnoredKeys: { keys: "$1" },

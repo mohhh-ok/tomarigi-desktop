@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "لم تصل الملفات المرفقة إلى الذكاء الاصطناعي. تُحذف عند إغلاق هذه النافذة."
+  },
+  "reportsSettingsHeading": {
+    "message": "التقارير"
+  },
+  "reportsSettingsAbout": {
+    "message": "يمكن لوكيل ذكاء اصطناعي أن يرسل إليك تقريرًا مكتوبًا بصيغة Markdown. يخبرك الكونسيرج عند وصول تقرير؛ تقرؤه وتعلّق مرة واحدة، فتعود تعليقاتك إلى ذلك الوكيل."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "لاستخدامها، سجّل كل وكيل أدناه: يضع Tomarigi skill التقارير في مجلد skills الخاص بذلك الوكيل ولا يغيّر أي شيء آخر."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "للحصول على تقرير، اطلبه من وكيل مسجَّل، مثلًا «أرسل لي تقريرًا بما وجدته»، وسيرسله الوكيل."
+  },
+  "reportsSkillMissing": {
+    "message": "غير مسجّل"
+  },
+  "reportsSkillOurs": {
+    "message": "مسجّل"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "تم التسجيل. يمكن للوكيل استخدامها بدءًا من جلسته التالية."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "نسخة أخرى من Tomarigi على هذا الكمبيوتر مسجَّلة هنا، لذلك تذهب التقارير إليها. استبدلها لتصل التقارير إلى هذا التطبيق."
+  },
+  "reportsSkillBroken": {
+    "message": "تسجيل تركه Tomarigi كنت قد ثبّتّه سابقًا لم يعد يعمل. سجّل لاستبداله."
+  },
+  "reportsSkillForeign": {
+    "message": "يوجد في ذلك المكان شيء ليس من Tomarigi، لذلك تُرك كما هو. لاستخدام التقارير مع هذا الوكيل، انقل ذلك المجلد أو غيّر اسمه؛ ثم يظهر هنا «تسجيل»."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "غير مثبّت على هذا الكمبيوتر"
+  },
+  "reportsSkillRegister": {
+    "message": "تسجيل"
+  },
+  "reportsSkillReplace": {
+    "message": "استبدال"
+  },
+  "reportsSkillUnregister": {
+    "message": "إلغاء التسجيل"
+  },
+  "reportsSkillFailed": {
+    "message": "تعذّر التغيير. السبب موجود في سجل التطبيق."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "الملفات المرفقة"
+  },
+  "reportsAttachmentsKept": {
+    "message": "يحتفظ Tomarigi بنسخة من كل ملف ترفقه بتعليق لمدة 7 أيام بعد إرساله ليتمكن الوكيل من قراءته، ثم يحذف النسخة. ملفاتك الأصلية لا تُحذف أبدًا."
+  },
+  "reportsAttachmentsClear": {
+    "message": "احذف الملفات المرسلة الآن"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "تم حذف الملفات المرفقة لـ $COUNT$ من التقارير المرسلة.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "لا توجد ملفات مرسلة لحذفها."
   }
 }

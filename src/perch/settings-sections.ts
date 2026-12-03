@@ -3,13 +3,14 @@
 import type { MessageName } from "@/lib/i18n";
 import { kvGet, kvPut } from "@/lib/kv";
 
-export const SETTINGS_SECTIONS = ["sound", "ai", "concierge", "folders", "icons", "window", "settingsFile", "updates"] as const;
+export const SETTINGS_SECTIONS = ["sound", "ai", "reports", "concierge", "folders", "icons", "window", "settingsFile", "updates"] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 /** The left list's words: the same as each section's heading */
 export const SECTION_LABEL: Record<SettingsSection, MessageName> = {
   sound: "soundSettingsHeading",
   ai: "aiApiKeysHeading",
+  reports: "reportsSettingsHeading",
   concierge: "conciergeName",
   folders: "rootsHeading",
   icons: "iconSetHeading",

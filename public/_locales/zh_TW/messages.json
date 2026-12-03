@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "附件沒有送到 AI。關閉此視窗後會被刪除。"
+  },
+  "reportsSettingsHeading": {
+    "message": "報告"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI 代理可以傳送以 Markdown 撰寫的報告給你。報告送達時禮賓員會通知你；你閱讀後一次回覆評論，評論就會送回那個 AI 代理。"
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "要使用它，請逐一登錄下方的代理：Tomarigi 會把報告 skill 放進該代理的 skill 資料夾，不會變更其他任何內容。"
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "想要報告時，向已登錄的代理提出要求即可，例如「把你查到的結果報告給我」，代理就會傳送過來。"
+  },
+  "reportsSkillMissing": {
+    "message": "未登錄"
+  },
+  "reportsSkillOurs": {
+    "message": "已登錄"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "已登錄。代理從下一次工作階段起即可使用。"
+  },
+  "reportsSkillOtherBuild": {
+    "message": "這台電腦上的另一個 Tomarigi 已在此登錄，因此報告會送到那一個。按下取代，報告就會送到這個應用程式。"
+  },
+  "reportsSkillBroken": {
+    "message": "你之前安裝的 Tomarigi 留下的登錄已失效。重新登錄即可取代。"
+  },
+  "reportsSkillForeign": {
+    "message": "那個位置已有不屬於 Tomarigi 的內容，因此維持原樣。要在這個代理上使用報告，請移走或重新命名那個資料夾；之後這裡會出現「登錄」。"
+  },
+  "reportsSkillNotInstalled": {
+    "message": "這台電腦上未安裝"
+  },
+  "reportsSkillRegister": {
+    "message": "登錄"
+  },
+  "reportsSkillReplace": {
+    "message": "取代"
+  },
+  "reportsSkillUnregister": {
+    "message": "取消登錄"
+  },
+  "reportsSkillFailed": {
+    "message": "無法變更。原因記錄在應用程式記錄中。"
+  },
+  "reportsAttachmentsHeading": {
+    "message": "附件"
+  },
+  "reportsAttachmentsKept": {
+    "message": "你附在評論上的每個檔案，Tomarigi 會在傳送後保留一份副本 7 天，方便代理讀取，之後刪除這份副本。你自己的檔案不會被刪除。"
+  },
+  "reportsAttachmentsClear": {
+    "message": "立即刪除已傳送的附件"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "已刪除 $COUNT$ 份已傳送報告的附件。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "沒有可刪除的已傳送附件。"
   }
 }

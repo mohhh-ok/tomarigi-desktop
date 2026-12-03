@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "فایل‌های پیوست‌شده به هوش مصنوعی نرسیده‌اند. با بستن این پنجره پاک می‌شوند."
+  },
+  "reportsSettingsHeading": {
+    "message": "گزارش‌ها"
+  },
+  "reportsSettingsAbout": {
+    "message": "یک عامل هوش مصنوعی می‌تواند گزارشی را که با Markdown نوشته شده برای شما بفرستد. وقتی گزارشی برسد کانسیرژ خبر می‌دهد؛ آن را می‌خوانید، یک بار نظر می‌دهید و نظرهایتان به همان عامل برمی‌گردد."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "برای استفاده، هر یک از عامل‌های زیر را ثبت کنید: Tomarigi، skill گزارش را در پوشه skill همان عامل می‌گذارد و چیز دیگری را تغییر نمی‌دهد."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "برای دریافت گزارش، از یک عامل ثبت‌شده بخواهید، مثلاً «گزارشی از آنچه پیدا کردی برایم بفرست»، و عامل آن را می‌فرستد."
+  },
+  "reportsSkillMissing": {
+    "message": "ثبت نشده"
+  },
+  "reportsSkillOurs": {
+    "message": "ثبت شده"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "ثبت شد. عامل از نشست بعدی‌اش می‌تواند از آن استفاده کند."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Tomarigi دیگری روی این رایانه اینجا ثبت شده است، بنابراین گزارش‌ها به آن می‌رسند. آن را جایگزین کنید تا گزارش‌ها به این برنامه برسند."
+  },
+  "reportsSkillBroken": {
+    "message": "ثبتی که یک Tomarigi نصب‌شده‌ی قبلی بر جا گذاشته دیگر کار نمی‌کند. برای جایگزینی آن، ثبت کنید."
+  },
+  "reportsSkillForeign": {
+    "message": "در آن مکان از قبل چیزی هست که از Tomarigi نیست، بنابراین همان‌طور که هست رها شده است. برای استفاده از گزارش‌ها با این عامل، آن پوشه را جابه‌جا یا تغییر نام دهید؛ سپس «ثبت» اینجا ظاهر می‌شود."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "روی این رایانه نصب نیست"
+  },
+  "reportsSkillRegister": {
+    "message": "ثبت"
+  },
+  "reportsSkillReplace": {
+    "message": "جایگزینی"
+  },
+  "reportsSkillUnregister": {
+    "message": "لغو ثبت"
+  },
+  "reportsSkillFailed": {
+    "message": "تغییر انجام نشد. دلیل آن در گزارش برنامه است."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "فایل‌های پیوست‌شده"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi از هر فایلی که به یک نظر پیوست می‌کنید تا ۷ روز پس از ارسال یک نسخه نگه می‌دارد تا عامل بتواند آن را بخواند، و سپس آن نسخه را حذف می‌کند. فایل‌های خودتان هرگز حذف نمی‌شوند."
+  },
+  "reportsAttachmentsClear": {
+    "message": "حذف فوری فایل‌های ارسال‌شده"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "فایل‌های پیوست‌شده‌ی $COUNT$ گزارش ارسال‌شده حذف شد.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "فایل ارسال‌شده‌ای برای حذف وجود ندارد."
   }
 }

@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "De vedlagte filene har ikke nådd KI-en. De slettes når dette vinduet lukkes."
+  },
+  "reportsSettingsHeading": {
+    "message": "Rapporter"
+  },
+  "reportsSettingsAbout": {
+    "message": "En AI-agent kan sende deg en rapport skrevet i Markdown. Concierge sier fra når en kommer; du leser den, kommenterer én gang, og kommentarene dine går tilbake til den agenten."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "For å bruke det registrerer du hver agent nedenfor: Tomarigi legger rapport-skillen sin i skill-mappen til den agenten og endrer ingenting annet."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "For å få en rapport ber du en registrert agent om en, for eksempel «send meg en rapport om det du fant», så sender agenten den."
+  },
+  "reportsSkillMissing": {
+    "message": "Ikke registrert"
+  },
+  "reportsSkillOurs": {
+    "message": "Registrert"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registrert. Agenten kan bruke den fra neste økt."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "En annen Tomarigi på denne datamaskinen er registrert her, så rapportene går dit. Erstatt den slik at de kommer til denne appen."
+  },
+  "reportsSkillBroken": {
+    "message": "En registrering som er igjen etter en Tomarigi du installerte tidligere, fungerer ikke lenger. Registrer for å erstatte den."
+  },
+  "reportsSkillForeign": {
+    "message": "Noe som ikke er Tomarigis, ligger allerede på det stedet, så det blir latt som det er. For å bruke rapporter med denne agenten flytter du eller gir den mappen nytt navn; deretter vises «Registrer» her."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Ikke installert på denne datamaskinen"
+  },
+  "reportsSkillRegister": {
+    "message": "Registrer"
+  },
+  "reportsSkillReplace": {
+    "message": "Erstatt"
+  },
+  "reportsSkillUnregister": {
+    "message": "Fjern registrering"
+  },
+  "reportsSkillFailed": {
+    "message": "Kunne ikke endre det. Årsaken står i applogget."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Vedlagte filer"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi beholder en kopi av hver fil du legger ved en kommentar i 7 dager etter at du har sendt den, slik at agenten kan lese den, og sletter deretter kopien. Dine egne filer slettes aldri."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Slett sendte filer nå"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Vedlagte filer for $COUNT$ sendte rapporter er slettet.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Det finnes ingen sendte filer å slette."
   }
 }

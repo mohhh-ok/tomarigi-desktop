@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Priložené súbory sa k AI nedostali. Po zatvorení tohto okna sa vymažú."
+  },
+  "reportsSettingsHeading": {
+    "message": "Správy"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI agent vám môže poslať správu napísanú v Markdowne. Concierge vás upozorní, keď nejaká príde; prečítate si ju, raz ju okomentujete a vaše komentáre sa vrátia tomu agentovi."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Ak ju chcete používať, zaregistrujte každého agenta nižšie: Tomarigi vloží skill správ do priečinka skillov toho agenta a nič iné nemení."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Ak chcete dostať správu, požiadajte o ňu registrovaného agenta, napríklad „pošli mi správu o tom, čo si zistil“, a agent ju pošle."
+  },
+  "reportsSkillMissing": {
+    "message": "Nie je zaregistrované"
+  },
+  "reportsSkillOurs": {
+    "message": "Zaregistrované"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Zaregistrované. Agent ju môže používať od svojej ďalšej relácie."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Iné Tomarigi v tomto počítači je tu zaregistrované, takže správy chodia k nemu. Nahraďte ho, aby chodili do tejto aplikácie."
+  },
+  "reportsSkillBroken": {
+    "message": "Registrácia, ktorú zanechalo skôr nainštalované Tomarigi, už nefunguje. Zaregistrujte, aby ste ju nahradili."
+  },
+  "reportsSkillForeign": {
+    "message": "Na tom mieste už je niečo, čo nie je od Tomarigi, preto to zostáva bez zmeny. Ak chcete s týmto agentom používať správy, presuňte alebo premenujte ten priečinok; potom sa tu zobrazí „Zaregistrovať“."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "V tomto počítači nie je nainštalované"
+  },
+  "reportsSkillRegister": {
+    "message": "Zaregistrovať"
+  },
+  "reportsSkillReplace": {
+    "message": "Nahradiť"
+  },
+  "reportsSkillUnregister": {
+    "message": "Zrušiť registráciu"
+  },
+  "reportsSkillFailed": {
+    "message": "Zmenu sa nepodarilo vykonať. Dôvod je v protokole aplikácie."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Priložené súbory"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi uchováva kópiu každého súboru, ktorý priložíte ku komentáru, 7 dní po odoslaní, aby ju agent mohol prečítať, a potom kópiu zmaže. Vaše vlastné súbory sa nikdy nemažú."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Zmazať odoslané súbory hneď"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Priložené súbory odoslaných správ ($COUNT$) boli zmazané.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nie sú žiadne odoslané súbory na zmazanie."
   }
 }

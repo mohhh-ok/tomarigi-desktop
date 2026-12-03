@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "A csatolt fájlok nem jutottak el az MI-hez. Törlődnek, amikor ez az ablak bezárul."
+  },
+  "reportsSettingsHeading": {
+    "message": "Jelentések"
+  },
+  "reportsSettingsAbout": {
+    "message": "Egy AI-ügynök Markdownban írt jelentést küldhet Önnek. A Concierge szól, amikor érkezik egy; elolvassa, egyszer megjegyzést fűz hozzá, és a megjegyzései visszakerülnek ahhoz az ügynökhöz."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "A használathoz regisztrálja az alábbi ügynököket egyenként: a Tomarigi a jelentés-skillt az adott ügynök skill-mappájába teszi, és semmi mást nem módosít."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Jelentés kéréséhez kérjen egyet egy regisztrált ügynöktől, például „küldj egy jelentést arról, amit találtál”, és az ügynök elküldi."
+  },
+  "reportsSkillMissing": {
+    "message": "Nincs regisztrálva"
+  },
+  "reportsSkillOurs": {
+    "message": "Regisztrálva"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Regisztrálva. Az ügynök a következő munkamenetétől kezdve használhatja."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Ezen a számítógépen a Tomarigi egy másik példánya van itt regisztrálva, ezért a jelentések oda mennek. Cserélje le, hogy ebbe az alkalmazásba érkezzenek."
+  },
+  "reportsSkillBroken": {
+    "message": "Egy korábban telepített Tomarigi által hátrahagyott regisztráció már nem működik. Regisztrálja, hogy lecserélje."
+  },
+  "reportsSkillForeign": {
+    "message": "Azon a helyen már van valami, ami nem a Tomarigié, ezért érintetlenül marad. Ha jelentéseket szeretne használni ezzel az ügynökkel, helyezze át vagy nevezze át azt a mappát; ezután itt megjelenik a(z) „Regisztrálás”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Nincs telepítve ezen a számítógépen"
+  },
+  "reportsSkillRegister": {
+    "message": "Regisztrálás"
+  },
+  "reportsSkillReplace": {
+    "message": "Csere"
+  },
+  "reportsSkillUnregister": {
+    "message": "Regisztráció törlése"
+  },
+  "reportsSkillFailed": {
+    "message": "Nem sikerült módosítani. Az ok az alkalmazás naplójában van."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Csatolt fájlok"
+  },
+  "reportsAttachmentsKept": {
+    "message": "A Tomarigi a megjegyzésekhez csatolt minden fájlról a küldés után 7 napig megőriz egy másolatot, hogy az ügynök elolvashassa, majd törli a másolatot. A saját fájljait soha nem törli."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Elküldött fájlok törlése most"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "$COUNT$ elküldött jelentés csatolt fájljai törölve lettek.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nincs törölhető elküldött fájl."
   }
 }

@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Priložene datoteke nisu stigle do AI-ja. Brišu se kad se ovaj prozor zatvori."
+  },
+  "reportsSettingsHeading": {
+    "message": "Izvješća"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI agent vam može poslati izvješće napisano u Markdownu. Concierge vas obavijesti kad ono stigne; pročitate ga, jednom komentirate i vaši komentari vraćaju se tom agentu."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Da biste ga koristili, registrirajte svakog agenta u nastavku: Tomarigi stavlja skill izvješća u mapu skillova tog agenta i ne mijenja ništa drugo."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Da biste dobili izvješće, zatražite ga od registriranog agenta, na primjer „pošalji mi izvješće o onome što si pronašao”, a agent će ga poslati."
+  },
+  "reportsSkillMissing": {
+    "message": "Nije registrirano"
+  },
+  "reportsSkillOurs": {
+    "message": "Registrirano"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registrirano. Agent ga može koristiti od svoje sljedeće sesije."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Drugi Tomarigi na ovom računalu registriran je ovdje, pa izvješća idu njemu. Zamijenite ga da stižu u ovu aplikaciju."
+  },
+  "reportsSkillBroken": {
+    "message": "Registracija koju je ostavio prije instalirani Tomarigi više ne radi. Registrirajte da biste je zamijenili."
+  },
+  "reportsSkillForeign": {
+    "message": "Na tom mjestu već postoji nešto što nije od Tomarigija, pa je ostavljeno kakvo jest. Da biste s ovim agentom koristili izvješća, premjestite ili preimenujte tu mapu; tada će se ovdje pojaviti „Registriraj”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Nije instalirano na ovom računalu"
+  },
+  "reportsSkillRegister": {
+    "message": "Registriraj"
+  },
+  "reportsSkillReplace": {
+    "message": "Zamijeni"
+  },
+  "reportsSkillUnregister": {
+    "message": "Ukloni registraciju"
+  },
+  "reportsSkillFailed": {
+    "message": "Promjena nije uspjela. Razlog je u zapisniku aplikacije."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Priložene datoteke"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi čuva kopiju svake datoteke koju priložite komentaru 7 dana nakon slanja kako bi je agent mogao pročitati, a zatim kopiju briše. Vaše vlastite datoteke nikada se ne brišu."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Izbriši poslane datoteke sada"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Izbrisane su priložene datoteke poslanih izvješća: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nema poslanih datoteka za brisanje."
   }
 }

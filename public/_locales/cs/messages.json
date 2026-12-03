@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Přiložené soubory se k AI nedostaly. Po zavření tohoto okna se smažou."
+  },
+  "reportsSettingsHeading": {
+    "message": "Zprávy"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI agent vám může poslat zprávu napsanou v Markdownu. Concierge vás upozorní, když nějaká přijde; přečtete si ji, jednou okomentujete a vaše komentáře se vrátí tomu agentovi."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Chcete-li to používat, zaregistrujte každého agenta níže: Tomarigi vloží skill zpráv do složky skillů toho agenta a nic jiného nemění."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Chcete-li dostat zprávu, požádejte o ni registrovaného agenta, například „pošli mi zprávu o tom, co jsi zjistil“, a agent ji pošle."
+  },
+  "reportsSkillMissing": {
+    "message": "Není zaregistrováno"
+  },
+  "reportsSkillOurs": {
+    "message": "Zaregistrováno"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Zaregistrováno. Agent ji může používat od své další relace."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Jiné Tomarigi v tomto počítači je tady zaregistrováno, takže zprávy chodí k němu. Nahraďte ho, aby chodily do této aplikace."
+  },
+  "reportsSkillBroken": {
+    "message": "Registrace, kterou zanechalo dříve nainstalované Tomarigi, už nefunguje. Zaregistrujte, abyste ji nahradili."
+  },
+  "reportsSkillForeign": {
+    "message": "Na tom místě už je něco, co není od Tomarigi, proto to zůstává beze změny. Chcete-li s tímto agentem používat zprávy, přesuňte nebo přejmenujte tu složku; poté se tu objeví „Zaregistrovat“."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "V tomto počítači není nainstalováno"
+  },
+  "reportsSkillRegister": {
+    "message": "Zaregistrovat"
+  },
+  "reportsSkillReplace": {
+    "message": "Nahradit"
+  },
+  "reportsSkillUnregister": {
+    "message": "Zrušit registraci"
+  },
+  "reportsSkillFailed": {
+    "message": "Změnu se nepodařilo provést. Důvod je v protokolu aplikace."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Přiložené soubory"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi uchovává kopii každého souboru, který přiložíte ke komentáři, 7 dní po odeslání, aby ji agent mohl přečíst, a poté kopii smaže. Vaše vlastní soubory se nikdy nemažou."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Smazat odeslané soubory hned"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Přiložené soubory odeslaných zpráv ($COUNT$) byly smazány.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nejsou žádné odeslané soubory ke smazání."
   }
 }

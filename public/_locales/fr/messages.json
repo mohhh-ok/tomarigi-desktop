@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Les fichiers joints ne sont pas parvenus à l'IA. Ils sont supprimés à la fermeture de cette fenêtre."
+  },
+  "reportsSettingsHeading": {
+    "message": "Rapports"
+  },
+  "reportsSettingsAbout": {
+    "message": "Un agent IA peut vous envoyer un rapport rédigé en Markdown. Le concierge vous prévient quand il arrive ; vous le lisez, commentez une fois, et vos commentaires retournent à cet agent."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Pour l'utiliser, enregistrez chaque agent ci-dessous : Tomarigi place sa skill de rapports dans le dossier de skills de cet agent et ne modifie rien d'autre."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Pour recevoir un rapport, demandez-le à un agent enregistré, par exemple « envoie-moi un rapport de ce que tu as trouvé », et l'agent l'envoie."
+  },
+  "reportsSkillMissing": {
+    "message": "Non enregistrée"
+  },
+  "reportsSkillOurs": {
+    "message": "Enregistrée"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Enregistrée. L'agent pourra l'utiliser dès sa prochaine session."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Un autre Tomarigi de cet ordinateur est enregistré ici, donc les rapports vont vers lui. Remplacez-le pour qu'ils arrivent dans cette app."
+  },
+  "reportsSkillBroken": {
+    "message": "Un enregistrement laissé par un Tomarigi que vous aviez installé auparavant ne fonctionne plus. Enregistrez pour le remplacer."
+  },
+  "reportsSkillForeign": {
+    "message": "Il y a déjà à cet endroit quelque chose qui n'est pas de Tomarigi, donc rien n'est modifié. Pour utiliser les rapports avec cet agent, déplacez ou renommez ce dossier ; «Enregistrer  apparaît alors ici."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Non installé sur cet ordinateur"
+  },
+  "reportsSkillRegister": {
+    "message": "Enregistrer"
+  },
+  "reportsSkillReplace": {
+    "message": "Remplacer"
+  },
+  "reportsSkillUnregister": {
+    "message": "Retirer l'enregistrement"
+  },
+  "reportsSkillFailed": {
+    "message": "Impossible de modifier. La raison figure dans le journal de l'app."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Fichiers joints"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi garde une copie de chaque fichier que vous joignez à un commentaire pendant 7 jours après l'envoi, pour que l'agent puisse le lire, puis supprime la copie. Vos propres fichiers ne sont jamais supprimés."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Supprimer maintenant les fichiers envoyés"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Les fichiers joints de $COUNT$ rapports envoyés ont été supprimés.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Il n'y a aucun fichier envoyé à supprimer."
   }
 }

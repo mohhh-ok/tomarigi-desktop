@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "附件没有送到 AI。关闭此窗口后会被删除。"
+  },
+  "reportsSettingsHeading": {
+    "message": "报告"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI 智能体可以给你发送用 Markdown 写成的报告。报告送达时礼宾员会通知你；你阅读后统一回复一次评论，评论就会送回那个 AI 智能体。"
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "要使用它，请逐个登记下面的智能体：Tomarigi 会把报告 skill 放进该智能体的 skill 文件夹，不会改动其他任何内容。"
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "想要报告时，向已登记的智能体提出要求即可，例如“把你查到的结果报告给我”，智能体就会发送过来。"
+  },
+  "reportsSkillMissing": {
+    "message": "未登记"
+  },
+  "reportsSkillOurs": {
+    "message": "已登记"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "已登记。智能体从下一次会话起即可使用。"
+  },
+  "reportsSkillOtherBuild": {
+    "message": "这台电脑上的另一个 Tomarigi 已在此登记，因此报告会送到那一个。点击替换，报告就会送到这个应用。"
+  },
+  "reportsSkillBroken": {
+    "message": "你之前安装的 Tomarigi 留下的登记已失效。重新登记即可替换。"
+  },
+  "reportsSkillForeign": {
+    "message": "那个位置已有不属于 Tomarigi 的内容，因此保持原样。要在这个智能体上使用报告，请移走或重命名那个文件夹；之后这里会出现「登记」。"
+  },
+  "reportsSkillNotInstalled": {
+    "message": "这台电脑上未安装"
+  },
+  "reportsSkillRegister": {
+    "message": "登记"
+  },
+  "reportsSkillReplace": {
+    "message": "替换"
+  },
+  "reportsSkillUnregister": {
+    "message": "取消登记"
+  },
+  "reportsSkillFailed": {
+    "message": "无法更改。原因记录在应用日志中。"
+  },
+  "reportsAttachmentsHeading": {
+    "message": "附件"
+  },
+  "reportsAttachmentsKept": {
+    "message": "你附在评论上的每个文件，Tomarigi 会在发送后保留一份副本 7 天，方便智能体读取，之后删除这份副本。你自己的文件不会被删除。"
+  },
+  "reportsAttachmentsClear": {
+    "message": "立即删除已发送的附件"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "已删除 $COUNT$ 份已发送报告的附件。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "没有可删除的已发送附件。"
   }
 }

@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "I file allegati non sono arrivati all'IA. Vengono eliminati alla chiusura di questa finestra."
+  },
+  "reportsSettingsHeading": {
+    "message": "Report"
+  },
+  "reportsSettingsAbout": {
+    "message": "Un agente IA può inviarti un report scritto in Markdown. Il concierge ti avvisa quando ne arriva uno; lo leggi, commenti una volta e i tuoi commenti tornano a quell'agente."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Per usarla, registra ciascun agente qui sotto: Tomarigi mette la sua skill dei report nella cartella delle skill di quell'agente e non modifica altro."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Per ricevere un report, chiedilo a un agente registrato, ad esempio «mandami un report di ciò che hai trovato», e l'agente lo invia."
+  },
+  "reportsSkillMissing": {
+    "message": "Non registrata"
+  },
+  "reportsSkillOurs": {
+    "message": "Registrata"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registrata. L'agente potrà usarla dalla sessione successiva."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Un altro Tomarigi su questo computer è registrato qui, quindi i report vanno a quello. Sostituiscilo per farli arrivare a questa app."
+  },
+  "reportsSkillBroken": {
+    "message": "Una registrazione lasciata da un Tomarigi installato in precedenza non funziona più. Registra per sostituirla."
+  },
+  "reportsSkillForeign": {
+    "message": "In quel punto c'è già qualcosa che non è di Tomarigi, quindi viene lasciato così com'è. Per usare i report con questo agente, sposta o rinomina quella cartella; poi qui compare «Registra»."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Non installato su questo computer"
+  },
+  "reportsSkillRegister": {
+    "message": "Registra"
+  },
+  "reportsSkillReplace": {
+    "message": "Sostituisci"
+  },
+  "reportsSkillUnregister": {
+    "message": "Rimuovi registrazione"
+  },
+  "reportsSkillFailed": {
+    "message": "Impossibile modificare. Il motivo è nel log dell'app."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "File allegati"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi conserva una copia di ogni file che alleghi a un commento per 7 giorni dopo l'invio, così l'agente può leggerlo, e poi elimina la copia. I tuoi file originali non vengono mai eliminati."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Elimina ora i file inviati"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Eliminati i file allegati di $COUNT$ report inviati.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Non ci sono file inviati da eliminare."
   }
 }

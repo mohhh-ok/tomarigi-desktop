@@ -14,7 +14,7 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
-pub(crate) const SKILL_NAME: &str = "tomarigi-report";
+use report_core::SKILL_NAME;
 const DEV_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop.dev";
 // The app's identifier, set when reports start (setup); the reports folder is this build's
 static IDENTIFIER: OnceLock<String> = OnceLock::new();
@@ -60,8 +60,6 @@ struct State {
     logged_other: bool,
     reports: BTreeMap<String, Known>,
     open_windows: HashSet<String>,
-    // None until the page has said which Claude Code roots it watches
-    claude_roots: Option<Vec<PathBuf>>,
     last_handler_ms: u64,
     last_waiter_ms: u64,
 }
@@ -75,10 +73,6 @@ pub(crate) fn reports_dir() -> PathBuf {
     let fallback = if cfg!(debug_assertions) { DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
     let identifier = IDENTIFIER.get().map(String::as_str).unwrap_or(fallback);
     report_core::dir_for(&home(), identifier).join("reports")
-}
-
-fn is_dev_run() -> bool {
-    IDENTIFIER.get().is_some_and(|i| i == DEV_IDENTIFIER)
 }
 
 /// A report id as the command makes it (`YYYYMMDD-HHMMSS-<8 hex>`): anything else the page sends is refused before
@@ -135,90 +129,6 @@ pub(crate) fn choose_handler(handler: Option<&Value>, own_pid: u32, now: u64, li
     HandlerChoice::Other { pid, checkout: h["checkout"].as_str().unwrap_or("").to_string() }
 }
 
-// ---- Linking the skill (R2) ----
-
-#[derive(Debug, PartialEq)]
-pub(crate) enum LinkAction {
-    Link,
-    Keep,
-    Leave,
-}
-
-/// What to do with `<skills dir>/tomarigi-report`: link it when missing, a link to nothing, or a link into a checkout of
-/// this repo (another worktree); keep a link already to `target`; leave anything else as the user has it
-pub(crate) fn link_action(path: &Path, target: &Path) -> LinkAction {
-    let Ok(meta) = fs::symlink_metadata(path) else { return LinkAction::Link };
-    if !meta.file_type().is_symlink() {
-        return LinkAction::Leave;
-    }
-    let Ok(to) = fs::read_link(path) else { return LinkAction::Leave };
-    if to == target {
-        return LinkAction::Keep;
-    }
-    if !path.exists() || is_this_repo_skill(&to) {
-        return LinkAction::Link;
-    }
-    LinkAction::Leave
-}
-
-fn is_this_repo_skill(skill: &Path) -> bool {
-    let Some(repo) = skill.parent().and_then(Path::parent) else { return false };
-    skill.file_name().is_some_and(|n| n == SKILL_NAME)
-        && fs::read_to_string(repo.join("src-tauri").join("tauri.conf.json"))
-            .is_ok_and(|t| t.contains("\"net.mohtech.tomarigi-desktop\""))
-}
-
-fn link_into(dir: &Path, target: &Path) {
-    let path = dir.join(SKILL_NAME);
-    match link_action(&path, target) {
-        LinkAction::Keep => {}
-        LinkAction::Leave => append_log(&format!(
-            "[reports] left {}: not a link into this app's repo",
-            crate::settings_file::display_path(&home(), &path)
-        )),
-        LinkAction::Link => {
-            fs::create_dir_all(dir).ok();
-            if fs::symlink_metadata(&path).is_ok() {
-                fs::remove_file(&path).ok();
-            }
-            #[cfg(unix)]
-            let made = std::os::unix::fs::symlink(target, &path);
-            #[cfg(windows)]
-            let made = std::os::windows::fs::symlink_dir(target, &path);
-            match made {
-                Ok(()) => append_log(&format!("[reports] linked {} -> {}", path.display(), target.display())),
-                Err(e) => append_log(&format!("[reports] couldn't link {}: {e}", path.display())),
-            }
-        }
-    }
-}
-
-/// The page passes the Claude Code roots it watches; Codex reads `~/.agents/skills`. Only the run handling reports links.
-/// The page can call this before setup has started reports (Tauri makes the config's window before setup) or before
-/// this run takes the reports, so the roots are kept and linked when it does
-#[tauri::command]
-pub(crate) fn reports_link_skill(claude_roots: Vec<String>) {
-    let roots: Vec<PathBuf> = claude_roots.iter().map(|r| crate::expand(r)).collect();
-    let handling = {
-        let mut guard = STATE.lock().unwrap();
-        let state = guard.get_or_insert_with(State::default);
-        state.claude_roots = Some(roots.clone());
-        state.handling
-    };
-    append_log(&format!("[reports] Claude Code roots from the page: {} (linking now: {handling})", roots.len()));
-    if handling && is_dev_run() {
-        link_all(&roots);
-    }
-}
-
-fn link_all(claude_roots: &[PathBuf]) {
-    let target = checkout().join("skills").join(SKILL_NAME);
-    for root in claude_roots {
-        link_into(&root.join("skills"), &target);
-    }
-    link_into(&home().join(".agents").join("skills"), &target);
-}
-
 // ---- The loop ----
 
 pub(crate) fn start(app: &AppHandle) {
@@ -262,11 +172,8 @@ fn tick(app: &AppHandle) {
                     append_log("[reports] this run shows the reports");
                     remove_gone(&dir, &HashSet::new());
                     crate::report_attach::clean_now_and_then(true);
-                    // Until the settings register the skill (docs/design/reports.md "In every build"), only a
-                    // dev run links it, to its checkout
-                    if let Some(roots) = state.claude_roots.as_ref().filter(|_| is_dev_run()) {
-                        link_all(roots);
-                    }
+                    let handle = app.clone();
+                    std::thread::spawn(move || crate::report_skill::at_launch(&handle));
                 }
             }
             HandlerChoice::Other { pid, checkout } => {
@@ -361,7 +268,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
             );
         }
     }
-    let roots = state.claude_roots.clone().unwrap_or_default();
+    let roots = crate::report_skill::claude_roots();
     let open = state.open_windows.clone();
     state.reports.retain(|id, known| {
         let gone = !seen.contains(id) || (check_waiters && !alive(known.waiter.pid, &known.waiter.started_at));
@@ -917,37 +824,5 @@ mod tests {
         assert_eq!(part_of(Some("bytes=9-0"), 100), Part::Whole);
         assert_eq!(part_of(Some("items=0-9"), 100), Part::Whole);
         assert_eq!(part_of(Some("bytes=x-"), 100), Part::Whole);
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn the_skill_is_linked_only_where_it_is_ours() {
-        let tmp = std::env::temp_dir().join(format!("reports-link-{}", std::process::id()));
-        fs::remove_dir_all(&tmp).ok();
-        let other_repo = tmp.join("other");
-        fs::create_dir_all(other_repo.join("src-tauri")).unwrap();
-        fs::write(other_repo.join("src-tauri/tauri.conf.json"), r#"{"identifier": "net.mohtech.tomarigi-desktop"}"#).unwrap();
-        fs::create_dir_all(other_repo.join("skills").join(SKILL_NAME)).unwrap();
-        let target = tmp.join("this").join("skills").join(SKILL_NAME);
-        fs::create_dir_all(&target).unwrap();
-        let elsewhere = tmp.join("elsewhere");
-        fs::create_dir_all(&elsewhere).unwrap();
-        let skills = tmp.join("skills");
-        fs::create_dir_all(&skills).unwrap();
-        let at = |name: &str| skills.join(name);
-        use std::os::unix::fs::symlink;
-
-        assert_eq!(link_action(&at("missing"), &target), LinkAction::Link);
-        symlink(&target, at("ours")).unwrap();
-        assert_eq!(link_action(&at("ours"), &target), LinkAction::Keep);
-        symlink(other_repo.join("skills").join(SKILL_NAME), at("worktree")).unwrap();
-        assert_eq!(link_action(&at("worktree"), &target), LinkAction::Link);
-        symlink(tmp.join("nothing"), at("dangling")).unwrap();
-        assert_eq!(link_action(&at("dangling"), &target), LinkAction::Link);
-        fs::create_dir_all(at("folder")).unwrap();
-        assert_eq!(link_action(&at("folder"), &target), LinkAction::Leave);
-        symlink(&elsewhere, at("elsewhere")).unwrap();
-        assert_eq!(link_action(&at("elsewhere"), &target), LinkAction::Leave);
-        fs::remove_dir_all(&tmp).ok();
     }
 }

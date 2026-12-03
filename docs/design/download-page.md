@@ -8,6 +8,7 @@ The GitHub Release lists about 11 files (the installers plus the updater's signa
   - The version number and file sizes shown under the button still come from the GitHub API (cached in the browser); when it fails they are just not shown
   - v0.10.0, released before this, gets the copies added by hand
 - The page also carries what README's "Install" says that a first-time user needs: requirements, first launch on macOS and Windows SmartScreen, jumping to the terminal pane (permissions, kitty, VS Code extension), and updates
+- And a paragraph on reports from agents, as README's "Reports from your agents" (docs/design/reports.md RB8): what they are, and that each agent is turned on with "Register" in settings → Reports
 - README, the GitHub Release notes, and the extension's page `/tomarigi/` link to it
 - The page has no link to the Chrome extension's page (the user: 「chrome拡張機能のりんくははずして。あっちはもうほとんどめんてなんすしてないしやるきもない」)
 - The moh-tech.net top page (`/` and `/en/`) links Tomarigi to this page and doesn't list the Chrome extension's Tomarigi. The top page itself is specified in the moh-tech-net repo's `docs/top-page.md`

@@ -1,11 +1,9 @@
 // The reports waiting (docs/design/reports.md "The concierge's lines"), from the run handling them (reports.rs).
-// Links the skill into the Claude Code roots the app watches, and reads a new report's
-// line aloud once
+// Reads a new report's line aloud once
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { reportOwner, type ReportEntry } from "@/lib/reports";
-import type { RootEntry } from "@/lib/settings-store";
 import type { SessionView } from "@/lib/sessions";
 import { speakReportCame } from "@/lib/voice";
 import { mockReports } from "./mock-reports";
@@ -18,17 +16,9 @@ export interface ReportsApi {
   open: (report: ReportEntry) => void;
 }
 
-/** The Claude Code config folder of a watched folder (`~/.claude/projects` → `~/.claude`) */
-export function claudeConfigDir(root: Pick<RootEntry, "kind" | "path">): string | undefined {
-  if (root.kind !== "claude") return undefined;
-  const m = /^(.*?)[\\/]+projects[\\/]*$/.exec(root.path);
-  return m?.[1];
-}
-
 export function useReports(
   enabled: boolean,
   mock: number | undefined,
-  roots: RootEntry[],
   sessions: SessionView[],
   voiceEnabledRef: { current: boolean },
 ): ReportsApi {
@@ -56,13 +46,6 @@ export function useReports(
       off?.();
     };
   }, [enabled, mock, mock === undefined ? 0 : sessions.length]);
-
-  const claudeDirs = roots.map(claudeConfigDir).filter((d): d is string => d !== undefined);
-  const claudeKey = claudeDirs.join("\n");
-  useEffect(() => {
-    if (!enabled || mock !== undefined) return;
-    void invoke("reports_link_skill", { claudeRoots: claudeKey ? claudeKey.split("\n") : [] });
-  }, [enabled, mock, claudeKey]);
 
   useEffect(() => {
     const now = Date.now();

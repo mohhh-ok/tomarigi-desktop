@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "ไฟล์ที่แนบไม่ได้ส่งถึง AI และจะถูกลบเมื่อปิดหน้าต่างนี้"
+  },
+  "reportsSettingsHeading": {
+    "message": "รายงาน"
+  },
+  "reportsSettingsAbout": {
+    "message": "เอเจนต์ AI ส่งรายงานที่เขียนด้วย Markdown มาให้คุณได้ เมื่อมีรายงานมา คอนเซียร์จจะแจ้งให้ทราบ คุณอ่านแล้วแสดงความเห็นครั้งเดียว ความเห็นจะส่งกลับไปยังเอเจนต์ตัวนั้น"
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "หากต้องการใช้งาน ให้ลงทะเบียนเอเจนต์ด้านล่างทีละตัว Tomarigi จะวาง skill รายงานไว้ในโฟลเดอร์ skill ของเอเจนต์นั้น และไม่เปลี่ยนอย่างอื่นเลย"
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "หากต้องการรายงาน ให้ขอจากเอเจนต์ที่ลงทะเบียนไว้ เช่น “ส่งรายงานสิ่งที่คุณค้นพบมาให้หน่อย” แล้วเอเจนต์จะส่งมาให้"
+  },
+  "reportsSkillMissing": {
+    "message": "ยังไม่ได้ลงทะเบียน"
+  },
+  "reportsSkillOurs": {
+    "message": "ลงทะเบียนแล้ว"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "ลงทะเบียนแล้ว เอเจนต์จะใช้งานได้ตั้งแต่เซสชันถัดไป"
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Tomarigi อีกชุดหนึ่งในคอมพิวเตอร์เครื่องนี้ลงทะเบียนไว้ที่นี่ รายงานจึงไปที่ชุดนั้น กดแทนที่เพื่อให้รายงานมาที่แอปนี้"
+  },
+  "reportsSkillBroken": {
+    "message": "การลงทะเบียนที่ Tomarigi ซึ่งคุณเคยติดตั้งไว้ทิ้งไว้ใช้งานไม่ได้อีก ลงทะเบียนเพื่อแทนที่"
+  },
+  "reportsSkillForeign": {
+    "message": "มีสิ่งที่ไม่ใช่ของ Tomarigi อยู่ในที่นั้นแล้ว จึงปล่อยไว้ตามเดิม หากต้องการใช้รายงานกับเอเจนต์ตัวนี้ ให้ย้ายหรือเปลี่ยนชื่อโฟลเดอร์นั้น จากนั้นจะมี “ลงทะเบียน” ปรากฏที่นี่"
+  },
+  "reportsSkillNotInstalled": {
+    "message": "ไม่ได้ติดตั้งในคอมพิวเตอร์เครื่องนี้"
+  },
+  "reportsSkillRegister": {
+    "message": "ลงทะเบียน"
+  },
+  "reportsSkillReplace": {
+    "message": "แทนที่"
+  },
+  "reportsSkillUnregister": {
+    "message": "ยกเลิกการลงทะเบียน"
+  },
+  "reportsSkillFailed": {
+    "message": "เปลี่ยนไม่สำเร็จ สาเหตุอยู่ในบันทึกของแอป"
+  },
+  "reportsAttachmentsHeading": {
+    "message": "ไฟล์ที่แนบ"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi เก็บสำเนาของไฟล์ที่คุณแนบกับความเห็นไว้ 7 วันหลังส่ง เพื่อให้เอเจนต์อ่านได้ แล้วจึงลบสำเนานั้น ไฟล์ต้นฉบับของคุณจะไม่ถูกลบ"
+  },
+  "reportsAttachmentsClear": {
+    "message": "ลบไฟล์ที่ส่งไปแล้วตอนนี้"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "ลบไฟล์แนบของรายงานที่ส่งแล้ว $COUNT$ รายการเรียบร้อย",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "ไม่มีไฟล์ที่ส่งแล้วให้ลบ"
   }
 }

@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Los archivos adjuntos no llegaron a la IA. Se borran al cerrar esta ventana."
+  },
+  "reportsSettingsHeading": {
+    "message": "Informes"
+  },
+  "reportsSettingsAbout": {
+    "message": "Un agente de IA puede enviarte un informe escrito en Markdown. El conserje te avisa cuando llega uno; lo lees, comentas una vez y tus comentarios vuelven a ese agente."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Para usarlo, registra cada agente de abajo: Tomarigi coloca su skill de informes en la carpeta de skills de ese agente y no cambia nada más."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Para recibir un informe, pídeselo a un agente registrado, por ejemplo «envíame un informe de lo que encontraste», y el agente lo envía."
+  },
+  "reportsSkillMissing": {
+    "message": "No registrada"
+  },
+  "reportsSkillOurs": {
+    "message": "Registrada"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registrada. El agente podrá usarla desde su próxima sesión."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Otro Tomarigi de esta computadora está registrado aquí, así que los informes van a ese. Reemplázalo para que lleguen a esta app."
+  },
+  "reportsSkillBroken": {
+    "message": "Un registro que dejó un Tomarigi que instalaste antes ya no funciona. Regístrala para reemplazarlo."
+  },
+  "reportsSkillForeign": {
+    "message": "Ya hay algo que no es de Tomarigi en ese lugar, así que se deja tal cual. Para usar informes con este agente, mueve o cambia el nombre de esa carpeta; entonces aparece «Registrar» aquí."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "No instalado en esta computadora"
+  },
+  "reportsSkillRegister": {
+    "message": "Registrar"
+  },
+  "reportsSkillReplace": {
+    "message": "Reemplazar"
+  },
+  "reportsSkillUnregister": {
+    "message": "Quitar registro"
+  },
+  "reportsSkillFailed": {
+    "message": "No se pudo cambiar. El motivo está en el registro de la app."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Archivos adjuntos"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi conserva una copia de cada archivo que adjuntas a un comentario durante 7 días después de enviarlo, para que el agente pueda leerlo, y luego elimina la copia. Tus archivos originales nunca se eliminan."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Eliminar ahora los archivos enviados"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Se eliminaron los archivos adjuntos de $COUNT$ informes enviados.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "No hay archivos enviados que eliminar."
   }
 }

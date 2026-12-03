@@ -15,6 +15,7 @@ import { RootAddDialog } from "./settings/root-add-dialog";
 import { finishEdit } from "./settings/edit-session";
 import { RootManager, type Editing } from "./settings/root-manager";
 import { SoundSettings } from "./settings/sound-settings";
+import { ReportSettings } from "./settings/report-settings";
 import { UpdateSettings } from "./settings/update-settings";
 import { WindowModeSettings } from "./settings/window-mode-settings";
 import {
@@ -192,6 +193,8 @@ export default function SettingsApp({ source }: { source: PerchSource }) {
             onSelect={(provider) => void settings.selectAiProvider(provider)}
           />
         );
+      case "reports":
+        return <ReportSettings mock={params.has("mock") ? (params.get("mockSkills") ?? "") : null} />;
       case "concierge":
         return <ConciergeSettings look={settings.conciergeLook} onChange={settings.changeConciergeLook} />;
       case "folders":

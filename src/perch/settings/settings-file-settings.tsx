@@ -16,7 +16,8 @@ export interface SettingsFilePaths {
 const REMOVE_COMMAND = "claude mcp remove --scope user tomarigi";
 const clock = (at: number) => new Date(at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
-const REVEAL: MessageName = navigator.userAgent.includes("Mac")
+/** "Show in Finder" (Explorer, the file manager): shared with the reports section */
+export const REVEAL: MessageName = navigator.userAgent.includes("Mac")
   ? "settingsFileRevealMac"
   : navigator.userAgent.includes("Windows")
     ? "settingsFileRevealWindows"

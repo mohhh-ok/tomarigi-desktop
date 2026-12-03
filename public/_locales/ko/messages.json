@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "첨부한 파일은 AI에 전달되지 않았습니다. 이 창을 닫으면 지워집니다."
+  },
+  "reportsSettingsHeading": {
+    "message": "보고서"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI 에이전트가 Markdown으로 쓴 보고서를 보낼 수 있어요. 보고서가 도착하면 컨시어지가 알려 드려요. 읽고 코멘트를 한 번 보내면 그 AI 에이전트에게 전달돼요."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "사용하려면 아래 에이전트를 하나씩 등록해 주세요. Tomarigi가 그 에이전트의 skill 폴더에 보고서 skill을 넣고, 다른 것은 아무것도 바꾸지 않아요."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "보고서를 받고 싶을 때는 등록한 에이전트에게 “조사한 결과를 보고서로 보내 줘”처럼 부탁하면 에이전트가 보내 줘요."
+  },
+  "reportsSkillMissing": {
+    "message": "등록되지 않았어요"
+  },
+  "reportsSkillOurs": {
+    "message": "등록됨"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "등록했어요. 에이전트의 다음 세션부터 사용할 수 있어요."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "이 컴퓨터에 있는 다른 Tomarigi가 여기에 등록되어 있어서 보고서는 그쪽으로 가요. 바꾸면 이 앱으로 오게 돼요."
+  },
+  "reportsSkillBroken": {
+    "message": "이전에 설치했던 Tomarigi의 등록이 남아 있어서 사용할 수 없어요. 등록하면 바꿔 줘요."
+  },
+  "reportsSkillForeign": {
+    "message": "그 위치에 Tomarigi의 것이 아닌 다른 것이 이미 있어서 그대로 두었어요. 이 에이전트에서 보고서를 쓰려면 그 폴더를 옮기거나 이름을 바꿔 주세요. 바꾸면 여기에 “등록”이 나타나요."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "이 컴퓨터에 설치되어 있지 않아요"
+  },
+  "reportsSkillRegister": {
+    "message": "등록"
+  },
+  "reportsSkillReplace": {
+    "message": "바꾸기"
+  },
+  "reportsSkillUnregister": {
+    "message": "등록 해제"
+  },
+  "reportsSkillFailed": {
+    "message": "변경하지 못했어요. 이유는 앱 로그에 있어요."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "첨부 파일"
+  },
+  "reportsAttachmentsKept": {
+    "message": "코멘트에 첨부한 파일은 Tomarigi가 보낸 뒤 7일 동안 사본을 두어 에이전트가 읽을 수 있게 하고, 그 후 사본을 삭제해요. 원본 파일은 삭제하지 않아요."
+  },
+  "reportsAttachmentsClear": {
+    "message": "보낸 첨부 파일 지금 삭제"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "보낸 보고서 $COUNT$건의 첨부 파일을 삭제했어요.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "삭제할 첨부 파일이 없어요."
   }
 }

@@ -1,0 +1,180 @@
+// "Reports" on the settings screen (docs/design/reports.md "Registering the skill (RB2, RB8, RB10, RB11)"): what reports
+// are, one row per agent folder with the report skill's state and one button, and deleting the sent attachments now.
+// Rust makes the rows and names them by id, so the page never sends a path
+import { useEffect, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { t } from "@/lib/i18n";
+import { agentOf } from "@/lib/agents";
+import { Phrase } from "../phrase";
+import { REVEAL } from "./settings-file-settings";
+import { MdFolderOpen } from "react-icons/md";
+
+/** Shows what is at the place in the file manager, so the user can move it aside (the browser mock: nothing) */
+const reveal = (path: string) => {
+  if (path) void import("@tauri-apps/plugin-opener").then((m) => m.revealItemInDir(path)).catch(() => {});
+};
+import type { AgentKind } from "@/lib/agents";
+
+export type SkillStateName = "missing" | "ours" | "other-build" | "other-checkout" | "broken" | "foreign";
+
+export interface SkillRow {
+  id: string;
+  agent: "claude" | "codex";
+  folder: string;
+  installed: boolean;
+  state: SkillStateName;
+  path: string;
+  absolute: string;
+}
+
+/** The browser mock's rows: `?mockSkills=<claude state>,<codex state>`, `none` for an agent not installed */
+export function mockSkillRows(param: string | null): SkillRow[] {
+  const [claude = "missing", codex = "missing"] = (param ?? "").split(",").filter(Boolean);
+  const row = (agent: SkillRow["agent"], id: string, folder: string, skills: string, state: string): SkillRow => ({
+    id,
+    agent,
+    folder,
+    installed: state !== "none",
+    state: (state === "none" ? "missing" : state) as SkillStateName,
+    path: `${skills}/tomarigi-report`,
+    absolute: "",
+  });
+  return [
+    row("claude", "claude:~/.claude", "~/.claude", "~/.claude/skills", claude),
+    row("codex", "codex", "~/.codex", "~/.agents/skills", codex),
+  ];
+}
+
+function stateText(row: SkillRow, justRegistered: boolean): string {
+  if (!row.installed) return t("reportsSkillNotInstalled");
+  switch (row.state) {
+    case "missing":
+      return t("reportsSkillMissing");
+    case "ours":
+      return justRegistered ? t("reportsSkillJustRegistered") : t("reportsSkillOurs");
+    // A development copy reads the same: either way another Tomarigi gets the reports
+    case "other-build":
+    case "other-checkout":
+      return t("reportsSkillOtherBuild");
+    case "broken":
+      return t("reportsSkillBroken");
+    case "foreign":
+      return t("reportsSkillForeign");
+  }
+}
+
+/** The state line's color: registered, something to look at (left as it is, or no longer working), or plain */
+function stateTone(row: SkillRow): string {
+  if (!row.installed) return "";
+  if (row.state === "ours") return "on";
+  return row.state === "foreign" || row.state === "broken" ? "warn" : "";
+}
+
+export function ReportSettings({ mock }: { mock: string | null }) {
+  const [rows, setRows] = useState<SkillRow[] | null>(null);
+  const [justRegistered, setJustRegistered] = useState<Set<string>>(new Set());
+  const [failed, setFailed] = useState<string | null>(null);
+  const [cleared, setCleared] = useState<number | null>(null);
+
+  useEffect(() => {
+    // Outside the app (the browser mock) rows from the URL, so each state can be looked at
+    if (mock !== null) {
+      setRows(mockSkillRows(mock));
+      return;
+    }
+    // Read again when the user comes back to the window: what is at the place may have been moved meanwhile
+    const load = () => void invoke<SkillRow[]>("reports_skill_state").then(setRows, () => {});
+    load();
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, [mock]);
+
+  const set = async (row: SkillRow, on: boolean) => {
+    setFailed(null);
+    try {
+      setRows(await invoke<SkillRow[]>("reports_skill_set", { id: row.id, on }));
+    } catch {
+      if (mock !== null) {
+        setRows((rs) => rs?.map((r) => (r.id === row.id ? { ...r, state: on ? "ours" : "missing" } : r)) ?? null);
+      } else {
+        setFailed(row.id);
+        return;
+      }
+    }
+    setJustRegistered((s) => {
+      const next = new Set(s);
+      if (on) next.add(row.id);
+      else next.delete(row.id);
+      return next;
+    });
+  };
+
+  const clear = async () => {
+    try {
+      setCleared(await invoke<number>("reports_attachments_clear"));
+    } catch {
+      // The browser mock: as if two reports' files were deleted, so the result can be looked at
+      setCleared(mock !== null ? 2 : 0);
+    }
+  };
+
+
+  return (
+    <section className="report-settings">
+      <h2>{t("reportsSettingsHeading")}</h2>
+      <p className="settings-note">
+        <Phrase text={t("reportsSettingsAbout")} />
+      </p>
+      <p className="settings-note">
+        <Phrase text={t("reportsSettingsRegisterHint")} />
+      </p>
+      {rows && (
+        <ul className="root-list report-skill-list">
+          {rows.map((row) => (
+            <li key={row.id} className={row.state === "foreign" && row.installed ? "root-row report-skill-row stacked" : "root-row report-skill-row"}>
+              <span className="root-label">
+                {agentOf(row.agent as AgentKind).label}
+                <span className="root-path" title={row.path}>{row.path}</span>
+                <Phrase className={`report-skill-state ${stateTone(row)}`} text={stateText(row, justRegistered.has(row.id))} />
+                {failed === row.id && <span className="report-skill-failed">{t("reportsSkillFailed")}</span>}
+              </span>
+              {row.installed && row.state === "ours" && (
+                <button className="small report-skill-button" onClick={() => void set(row, false)}>
+                  {t("reportsSkillUnregister")}
+                </button>
+              )}
+              {row.installed && row.state !== "ours" && row.state !== "foreign" && (
+                <button className="small report-skill-button report-skill-register" onClick={() => void set(row, true)}>
+                  {row.state === "other-build" || row.state === "other-checkout" ? t("reportsSkillReplace") : t("reportsSkillRegister")}
+                </button>
+              )}
+              {row.installed && row.state === "foreign" && (
+                <button className="small report-skill-button" onClick={() => reveal(row.absolute)}>
+                  <MdFolderOpen size={14} aria-hidden="true" />
+                  {t(REVEAL)}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="settings-note">
+        <Phrase text={t("reportsSettingsHowToAsk")} />
+      </p>
+      <h3>{t("reportsAttachmentsHeading")}</h3>
+      <p className="settings-note">
+        <Phrase text={t("reportsAttachmentsKept")} />
+      </p>
+      <div className="report-attachments-clear">
+        <button className="small" onClick={() => void clear()}>
+          {t("reportsAttachmentsClear")}
+        </button>
+        {cleared !== null && (
+          <span className="settings-note report-cleared" role="status">
+            {cleared > 0 ? t("reportsAttachmentsCleared", String(cleared)) : t("reportsAttachmentsNone")}
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}

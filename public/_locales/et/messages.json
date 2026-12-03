@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Lisatud failid ei jõudnud tehisintellektini. Need kustutatakse, kui see aken suletakse."
+  },
+  "reportsSettingsHeading": {
+    "message": "Aruanded"
+  },
+  "reportsSettingsAbout": {
+    "message": "Tehisintellekti agent saab saata sulle Markdownis kirjutatud aruande. Concierge annab teada, kui see saabub; loed selle läbi, kommenteerid korra ja sinu kommentaarid lähevad tagasi sellele agendile."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Kasutamiseks registreeri iga allolev agent: Tomarigi paneb aruande skilli selle agendi skillide kausta ega muuda midagi muud."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Aruande saamiseks palu seda registreeritud agendilt, näiteks „saada mulle aruanne selle kohta, mida leidsid“, ja agent saadab selle."
+  },
+  "reportsSkillMissing": {
+    "message": "Registreerimata"
+  },
+  "reportsSkillOurs": {
+    "message": "Registreeritud"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registreeritud. Agent saab seda kasutada alates oma järgmisest seansist."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Selle arvuti teine Tomarigi on siin registreeritud, seega aruanded lähevad sinna. Asenda see, et aruanded tuleksid sellesse rakendusse."
+  },
+  "reportsSkillBroken": {
+    "message": "Varem installitud Tomarigi jäetud registreering ei tööta enam. Registreeri, et see asendada."
+  },
+  "reportsSkillForeign": {
+    "message": "Selles kohas on juba midagi, mis pole Tomarigi oma, seega jäetakse see nii, nagu on. Aruannete kasutamiseks selle agendiga teisalda või nimeta see kaust ümber; seejärel ilmub siia „Registreeri“."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Pole sellesse arvutisse installitud"
+  },
+  "reportsSkillRegister": {
+    "message": "Registreeri"
+  },
+  "reportsSkillReplace": {
+    "message": "Asenda"
+  },
+  "reportsSkillUnregister": {
+    "message": "Eemalda registreering"
+  },
+  "reportsSkillFailed": {
+    "message": "Muutmine ei õnnestunud. Põhjus on rakenduse logis."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Lisatud failid"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi hoiab kommentaarile lisatud iga faili koopiat pärast saatmist 7 päeva, et agent saaks seda lugeda, ning kustutab seejärel koopia. Sinu enda faile ei kustutata kunagi."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Kustuta saadetud failid kohe"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Saadetud aruannete ($COUNT$) lisatud failid kustutati.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Kustutatavaid saadetud faile pole."
   }
 }

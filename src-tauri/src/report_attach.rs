@@ -628,7 +628,27 @@ pub(crate) fn clean(attachments: &Path, reports: &Path, now: u64) {
     }
 }
 
-/// At the first call and then hourly, by the dev run handling reports
+/// Deletes every sent report's attachments now; a report still being written keeps its own. The count deleted
+pub(crate) fn clear_sent(attachments: &Path) -> usize {
+    let Ok(entries) = fs::read_dir(attachments) else { return 0 };
+    let mut removed = 0;
+    for e in entries.flatten() {
+        let path = e.path();
+        if path.is_dir() && path.join(SENT_FILE).is_file() && fs::remove_dir_all(&path).is_ok() {
+            removed += 1;
+        }
+    }
+    append_log(&format!("[reports] removed the sent attachments of {removed} reports from the settings"));
+    removed
+}
+
+/// The settings' "delete attachments now" (docs/design/reports.md "Registering the skill (RB2, RB8, RB10, RB11)")
+#[tauri::command]
+pub(crate) fn reports_attachments_clear() -> usize {
+    clear_sent(&attachments_dir())
+}
+
+/// At the first call and then hourly, by the run handling reports
 pub(crate) fn clean_now_and_then(force: bool) {
     let now = now_ms();
     {
@@ -827,6 +847,23 @@ mod tests {
         finish_send(&empty, &mut none, 1000);
         assert!(!empty.exists());
         assert!(none.get("noteAttachments").is_none());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn deleting_now_takes_only_sent_attachments() {
+        let dir = tmp("clear");
+        for (name, sent) in [("20261203-101500-0a1b2c3d", true), ("20261203-101600-0a1b2c3e", false)] {
+            fs::create_dir_all(dir.join(name)).unwrap();
+            fs::write(dir.join(name).join("a.png"), "x").unwrap();
+            if sent {
+                fs::write(dir.join(name).join(SENT_FILE), r#"{"sentAt":1}"#).unwrap();
+            }
+        }
+        assert_eq!(clear_sent(&dir), 1);
+        assert!(!dir.join("20261203-101500-0a1b2c3d").exists());
+        assert!(dir.join("20261203-101600-0a1b2c3e").join("a.png").exists(), "a report being written keeps its own");
+        assert_eq!(clear_sent(&dir.join("missing")), 0);
         fs::remove_dir_all(&dir).ok();
     }
 

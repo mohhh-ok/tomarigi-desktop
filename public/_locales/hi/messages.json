@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "संलग्न फ़ाइलें AI तक नहीं पहुँचीं। यह विंडो बंद होने पर वे मिट जाती हैं।"
+  },
+  "reportsSettingsHeading": {
+    "message": "रिपोर्ट"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI एजेंट आपको Markdown में लिखी रिपोर्ट भेज सकता है। रिपोर्ट आने पर कंसीयर्ज आपको बताता है; आप उसे पढ़ते हैं, एक बार टिप्पणी करते हैं, और आपकी टिप्पणियाँ उसी एजेंट तक लौट जाती हैं।"
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "इसे इस्तेमाल करने के लिए, नीचे दिए हर एजेंट को दर्ज करें: Tomarigi अपनी रिपोर्ट वाली skill उस एजेंट के skill फ़ोल्डर में रखता है और बाकी कुछ नहीं बदलता।"
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "रिपोर्ट पाने के लिए दर्ज किए गए एजेंट से माँगें, जैसे “जो तुमने खोजा उसकी रिपोर्ट मुझे भेजो”, और एजेंट उसे भेज देगा।"
+  },
+  "reportsSkillMissing": {
+    "message": "दर्ज नहीं है"
+  },
+  "reportsSkillOurs": {
+    "message": "दर्ज है"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "दर्ज हो गई। एजेंट इसे अपने अगले सत्र से इस्तेमाल कर सकता है।"
+  },
+  "reportsSkillOtherBuild": {
+    "message": "इस कंप्यूटर पर Tomarigi की कोई दूसरी कॉपी यहाँ दर्ज है, इसलिए रिपोर्ट उसी के पास जाती हैं। उसे बदल दें, ताकि रिपोर्ट इस ऐप में आएँ।"
+  },
+  "reportsSkillBroken": {
+    "message": "पहले इंस्टॉल किए गए Tomarigi का छोड़ा हुआ पंजीकरण अब काम नहीं करता। उसे बदलने के लिए दर्ज करें।"
+  },
+  "reportsSkillForeign": {
+    "message": "उस जगह पहले से कुछ ऐसा मौजूद है जो Tomarigi का नहीं है, इसलिए उसे जैसा है वैसा ही छोड़ दिया गया है। इस एजेंट के साथ रिपोर्ट इस्तेमाल करने के लिए उस फ़ोल्डर को हटाएँ या उसका नाम बदलें; इसके बाद यहाँ “दर्ज करें” दिखेगा।"
+  },
+  "reportsSkillNotInstalled": {
+    "message": "इस कंप्यूटर पर इंस्टॉल नहीं है"
+  },
+  "reportsSkillRegister": {
+    "message": "दर्ज करें"
+  },
+  "reportsSkillReplace": {
+    "message": "बदलें"
+  },
+  "reportsSkillUnregister": {
+    "message": "दर्ज करना हटाएँ"
+  },
+  "reportsSkillFailed": {
+    "message": "बदला नहीं जा सका। कारण ऐप के लॉग में है।"
+  },
+  "reportsAttachmentsHeading": {
+    "message": "संलग्न फ़ाइलें"
+  },
+  "reportsAttachmentsKept": {
+    "message": "आप टिप्पणी में जो फ़ाइल जोड़ते हैं, उसकी एक प्रति Tomarigi भेजने के बाद 7 दिन तक रखता है ताकि एजेंट उसे पढ़ सके, फिर वह प्रति हटा देता है। आपकी अपनी फ़ाइलें कभी नहीं हटाई जातीं।"
+  },
+  "reportsAttachmentsClear": {
+    "message": "भेजी गई फ़ाइलें अभी हटाएँ"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "भेजी गई $COUNT$ रिपोर्ट की संलग्न फ़ाइलें हटा दी गईं।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "हटाने के लिए कोई भेजी गई फ़ाइल नहीं है।"
   }
 }

@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Os ficheiros anexados não chegaram à IA. São apagados quando esta janela é fechada."
+  },
+  "reportsSettingsHeading": {
+    "message": "Relatórios"
+  },
+  "reportsSettingsAbout": {
+    "message": "Um agente de IA pode enviar-lhe um relatório escrito em Markdown. O concierge avisa quando chega um; lê-o, comenta uma vez e os seus comentários voltam para esse agente."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Para usar, registe cada agente abaixo: o Tomarigi coloca a skill de relatórios na pasta de skills desse agente e não altera mais nada."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Para receber um relatório, peça a um agente registado, por exemplo «envie-me um relatório do que encontrou», e o agente envia-o."
+  },
+  "reportsSkillMissing": {
+    "message": "Não registada"
+  },
+  "reportsSkillOurs": {
+    "message": "Registada"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registada. O agente poderá usá-la a partir da próxima sessão."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Outro Tomarigi neste computador está registado aqui, por isso os relatórios vão para esse. Substitua para que cheguem a esta app."
+  },
+  "reportsSkillBroken": {
+    "message": "Um registo deixado por um Tomarigi que instalou antes já não funciona. Registe para o substituir."
+  },
+  "reportsSkillForeign": {
+    "message": "Já existe algo que não é do Tomarigi nesse local, por isso foi mantido como está. Para usar relatórios com este agente, mova ou mude o nome dessa pasta; depois «Registar» aparece aqui."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Não instalado neste computador"
+  },
+  "reportsSkillRegister": {
+    "message": "Registar"
+  },
+  "reportsSkillReplace": {
+    "message": "Substituir"
+  },
+  "reportsSkillUnregister": {
+    "message": "Remover registo"
+  },
+  "reportsSkillFailed": {
+    "message": "Não foi possível alterar. O motivo está no registo da app."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Ficheiros anexados"
+  },
+  "reportsAttachmentsKept": {
+    "message": "O Tomarigi guarda uma cópia de cada ficheiro que anexa a um comentário durante 7 dias após o envio, para que o agente o possa ler, e depois apaga a cópia. Os seus ficheiros originais nunca são apagados."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Apagar agora os ficheiros enviados"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Os ficheiros anexados de $COUNT$ relatórios enviados foram apagados.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Não há ficheiros enviados para apagar."
   }
 }

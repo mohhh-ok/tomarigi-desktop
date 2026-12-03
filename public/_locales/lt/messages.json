@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Pridėti failai nepasiekė DI. Jie ištrinami uždarius šį langą."
+  },
+  "reportsSettingsHeading": {
+    "message": "Ataskaitos"
+  },
+  "reportsSettingsAbout": {
+    "message": "DI agentas gali atsiųsti jums ataskaitą, parašytą Markdown formatu. Konsjeržas praneša, kai ji ateina; perskaitote, vieną kartą pakomentuojate, o jūsų komentarai grįžta tam agentui."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Norėdami naudotis, užregistruokite kiekvieną žemiau esantį agentą: Tomarigi įdeda ataskaitų skill į to agento skill aplanką ir nieko daugiau nekeičia."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Norėdami gauti ataskaitą, paprašykite jos užregistruoto agento, pavyzdžiui, „atsiųsk man ataskaitą apie tai, ką radai“, ir agentas ją atsiųs."
+  },
+  "reportsSkillMissing": {
+    "message": "Neužregistruota"
+  },
+  "reportsSkillOurs": {
+    "message": "Užregistruota"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Užregistruota. Agentas galės ja naudotis nuo kitos sesijos."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Kitas šio kompiuterio Tomarigi čia užregistruotas, todėl ataskaitos keliauja jam. Pakeiskite jį, kad ataskaitos ateitų į šią programą."
+  },
+  "reportsSkillBroken": {
+    "message": "Anksčiau įdiegto Tomarigi paliktas registravimas nebeveikia. Užregistruokite, kad jį pakeistumėte."
+  },
+  "reportsSkillForeign": {
+    "message": "Toje vietoje jau yra kažkas, kas nėra Tomarigi, todėl paliekama kaip yra. Norėdami su šiuo agentu naudoti ataskaitas, perkelkite arba pervadinkite tą aplanką; tada čia atsiras „Užregistruoti“."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Neįdiegta šiame kompiuteryje"
+  },
+  "reportsSkillRegister": {
+    "message": "Užregistruoti"
+  },
+  "reportsSkillReplace": {
+    "message": "Pakeisti"
+  },
+  "reportsSkillUnregister": {
+    "message": "Panaikinti registravimą"
+  },
+  "reportsSkillFailed": {
+    "message": "Nepavyko pakeisti. Priežastis yra programos žurnale."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Pridėti failai"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi 7 dienas po išsiuntimo saugo kiekvieno prie komentaro pridėto failo kopiją, kad agentas galėtų ją perskaityti, o tada kopiją ištrina. Jūsų pačių failai niekada netrinami."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Ištrinti išsiųstus failus dabar"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Ištrinti išsiųstų ataskaitų ($COUNT$) pridėti failai.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nėra išsiųstų failų, kuriuos reikėtų ištrinti."
   }
 }

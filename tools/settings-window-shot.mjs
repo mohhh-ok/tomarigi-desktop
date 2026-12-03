@@ -17,7 +17,18 @@ if (!DIST) throw new Error("DIST=<a vite build --outDir directory> is required")
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/settings-shots";
 const SIZES = (process.env.SIZES ?? "760x560,560x420").split(",").map((s) => s.split("x").map(Number));
 const LANGS = (process.env.LANGS ?? "en,ja").split(",");
-const SECTIONS = ["sound", "ai", "concierge", "folders", "icons", "window", "agent", "updates"];
+const SECTIONS = ["sound", "ai", "reports", "concierge", "folders", "icons", "window", "agent", "updates"];
+// `mockSkills` for each scene: Claude Code's state, Codex's (`none`: not installed)
+const REPORT_SCENES = [
+  ["missing", "missing,missing"],
+  ["registered", "ours,ours"],
+  ["registered-now", "missing,missing"],
+  ["other-build", "other-build,other-checkout"],
+  ["foreign", "foreign,missing"],
+  ["broken", "broken,missing"],
+  ["not-installed", "missing,none"],
+  ["cleared", "ours,none"],
+];
 const ORIGIN = "http://tomarigi.settings-shot";
 mkdirSync(OUT, { recursive: true });
 
@@ -56,6 +67,20 @@ try {
           await page.screenshot({ path: editing });
           console.log(editing);
           await page.keyboard.press("Escape");
+        }
+        // Reports: each state of the skill's rows (docs/design/reports.md "Registering the skill (RB2, RB8, RB10, RB11)"), right after
+        // registering, and after "Delete sent files now"
+        if (section === "reports") {
+          for (const [scene, skills] of REPORT_SCENES) {
+            await page.goto(`${ORIGIN}${mockPath(`view=settings&section=reports&mockSkills=${skills}`)}`);
+            await page.waitForSelector(".report-skill-row", { timeout: 15000 });
+            if (scene === "registered-now") await page.locator(".report-skill-register").first().click();
+            if (scene === "cleared") await page.locator(".report-attachments-clear button").click();
+            await page.waitForTimeout(200);
+            const shot = join(OUT, `${section}-${scene}-${lang}-${w}x${h}.png`);
+            await page.screenshot({ path: shot });
+            console.log(shot);
+          }
         }
         if (section === "icons" && (await page.locator(".icon-set-toggle").count()) > 0) {
           await page.locator(".settings-content").evaluate((e) => e.scrollTo(0, 0));

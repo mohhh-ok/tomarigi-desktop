@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "De bijgevoegde bestanden zijn niet bij de AI aangekomen. Ze worden verwijderd als dit venster sluit."
+  },
+  "reportsSettingsHeading": {
+    "message": "Rapporten"
+  },
+  "reportsSettingsAbout": {
+    "message": "Een AI-agent kan je een rapport sturen dat in Markdown is geschreven. De concierge laat het weten als er een binnenkomt; je leest het, reageert één keer en je opmerkingen gaan terug naar die agent."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Registreer om het te gebruiken elke agent hieronder: Tomarigi zet zijn rapportage-skill in de skillsmap van die agent en wijzigt verder niets."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Om een rapport te krijgen, vraag je er een aan een geregistreerde agent, bijvoorbeeld „stuur me een rapport van wat je hebt gevonden”, en de agent stuurt het."
+  },
+  "reportsSkillMissing": {
+    "message": "Niet geregistreerd"
+  },
+  "reportsSkillOurs": {
+    "message": "Geregistreerd"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Geregistreerd. De agent kan het gebruiken vanaf zijn volgende sessie."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Een andere Tomarigi op deze computer is hier geregistreerd, dus rapporten gaan naar die. Vervang het zodat ze in deze app aankomen."
+  },
+  "reportsSkillBroken": {
+    "message": "Een registratie die een eerder geïnstalleerde Tomarigi heeft achtergelaten, werkt niet meer. Registreer om die te vervangen."
+  },
+  "reportsSkillForeign": {
+    "message": "Op die plek staat al iets dat niet van Tomarigi is, dus het blijft zoals het is. Om rapporten met deze agent te gebruiken, verplaats of hernoem je die map; daarna verschijnt hier „Registreren”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Niet geïnstalleerd op deze computer"
+  },
+  "reportsSkillRegister": {
+    "message": "Registreren"
+  },
+  "reportsSkillReplace": {
+    "message": "Vervangen"
+  },
+  "reportsSkillUnregister": {
+    "message": "Registratie opheffen"
+  },
+  "reportsSkillFailed": {
+    "message": "Wijzigen is niet gelukt. De reden staat in het logboek van de app."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Bijgevoegde bestanden"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi bewaart na het verzenden 7 dagen een kopie van elk bestand dat je aan een opmerking toevoegt, zodat de agent het kan lezen, en verwijdert die kopie daarna. Je eigen bestanden worden nooit verwijderd."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Verzonden bestanden nu verwijderen"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "De bijgevoegde bestanden van $COUNT$ verzonden rapporten zijn verwijderd.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Er zijn geen verzonden bestanden om te verwijderen."
   }
 }

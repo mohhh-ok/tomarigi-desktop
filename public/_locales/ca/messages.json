@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Els fitxers adjunts no han arribat a la IA. S'esborren quan es tanca aquesta finestra."
+  },
+  "reportsSettingsHeading": {
+    "message": "Informes"
+  },
+  "reportsSettingsAbout": {
+    "message": "Un agent d'IA et pot enviar un informe escrit en Markdown. El conserge t'avisa quan en arriba un; el llegeixes, comentes una vegada i els teus comentaris tornen a aquell agent."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Per fer-ho servir, registra cada agent de sota: Tomarigi posa la skill d'informes a la carpeta de skills d'aquest agent i no canvia res més."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Per rebre un informe, demana'l a un agent registrat, per exemple «envia'm un informe del que has trobat», i l'agent l'enviarà."
+  },
+  "reportsSkillMissing": {
+    "message": "No registrada"
+  },
+  "reportsSkillOurs": {
+    "message": "Registrada"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registrada. L'agent la podrà fer servir a partir de la pròxima sessió."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Un altre Tomarigi d'aquest ordinador està registrat aquí, així que els informes hi van a parar. Reemplaça'l perquè arribin a aquesta app."
+  },
+  "reportsSkillBroken": {
+    "message": "Un registre que ha deixat un Tomarigi que vas instal·lar abans ja no funciona. Registra-la per substituir-lo."
+  },
+  "reportsSkillForeign": {
+    "message": "En aquest lloc ja hi ha una cosa que no és de Tomarigi, així que es deixa tal com està. Per fer servir informes amb aquest agent, mou o canvia el nom d'aquesta carpeta; llavors apareix «Registra» aquí."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "No instal·lat en aquest ordinador"
+  },
+  "reportsSkillRegister": {
+    "message": "Registra"
+  },
+  "reportsSkillReplace": {
+    "message": "Reemplaça"
+  },
+  "reportsSkillUnregister": {
+    "message": "Treu el registre"
+  },
+  "reportsSkillFailed": {
+    "message": "No s'ha pogut canviar. El motiu és al registre de l'app."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Fitxers adjunts"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi conserva una còpia de cada fitxer que adjuntes a un comentari durant 7 dies després d'enviar-lo perquè l'agent el pugui llegir, i després elimina la còpia. Els teus fitxers originals mai no s'eliminen."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Elimina ara els fitxers enviats"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "S'han eliminat els fitxers adjunts de $COUNT$ informes enviats.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "No hi ha cap fitxer enviat per eliminar."
   }
 }

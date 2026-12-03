@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Dołączone pliki nie dotarły do AI. Zostaną usunięte po zamknięciu tego okna."
+  },
+  "reportsSettingsHeading": {
+    "message": "Raporty"
+  },
+  "reportsSettingsAbout": {
+    "message": "Agent AI może wysłać Ci raport napisany w Markdown. Konsjerż powiadomi Cię, gdy jakiś przyjdzie; czytasz go, komentujesz raz, a Twoje komentarze wracają do tego agenta."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Aby z tego korzystać, zarejestruj każdego z poniższych agentów: Tomarigi umieszcza skill raportów w folderze skilli tego agenta i niczego więcej nie zmienia."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Aby dostać raport, poproś o niego zarejestrowanego agenta, na przykład „wyślij mi raport z tego, co znalazłeś”, a agent go wyśle."
+  },
+  "reportsSkillMissing": {
+    "message": "Niezarejestrowano"
+  },
+  "reportsSkillOurs": {
+    "message": "Zarejestrowano"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Zarejestrowano. Agent będzie mógł z niego korzystać od następnej sesji."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Inne Tomarigi na tym komputerze jest tu zarejestrowane, więc raporty trafiają do niego. Zastąp je, aby trafiały do tej aplikacji."
+  },
+  "reportsSkillBroken": {
+    "message": "Rejestracja pozostawiona przez wcześniej zainstalowane Tomarigi już nie działa. Zarejestruj, aby ją zastąpić."
+  },
+  "reportsSkillForeign": {
+    "message": "W tym miejscu jest już coś, co nie pochodzi od Tomarigi, więc zostaje bez zmian. Aby używać raportów z tym agentem, przenieś lub zmień nazwę tego folderu; wtedy pojawi się tu „Zarejestruj”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Nie zainstalowano na tym komputerze"
+  },
+  "reportsSkillRegister": {
+    "message": "Zarejestruj"
+  },
+  "reportsSkillReplace": {
+    "message": "Zastąp"
+  },
+  "reportsSkillUnregister": {
+    "message": "Wyrejestruj"
+  },
+  "reportsSkillFailed": {
+    "message": "Nie udało się zmienić. Powód jest w dzienniku aplikacji."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Załączone pliki"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi przechowuje kopię każdego pliku dołączonego do komentarza przez 7 dni od wysłania, aby agent mógł go przeczytać, a potem usuwa tę kopię. Twoje własne pliki nigdy nie są usuwane."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Usuń teraz wysłane pliki"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Usunięto załączone pliki z wysłanych raportów: $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nie ma wysłanych plików do usunięcia."
   }
 }

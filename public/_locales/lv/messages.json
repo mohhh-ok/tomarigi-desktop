@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Pievienotie faili nav nonākuši līdz MI. Tie tiek izdzēsti, kad šo logu aizver."
+  },
+  "reportsSettingsHeading": {
+    "message": "Ziņojumi"
+  },
+  "reportsSettingsAbout": {
+    "message": "MI aģents var atsūtīt jums ziņojumu, kas uzrakstīts Markdown formātā. Konsjeržs paziņo, kad tāds atnāk; jūs to izlasāt, vienreiz komentējat, un jūsu komentāri atgriežas pie šī aģenta."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Lai to izmantotu, reģistrējiet katru zemāk esošo aģentu: Tomarigi ievieto ziņojumu skill šī aģenta skill mapē un neko citu nemaina."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Lai saņemtu ziņojumu, palūdziet to reģistrētam aģentam, piemēram, „atsūti man ziņojumu par to, ko atradi”, un aģents to atsūtīs."
+  },
+  "reportsSkillMissing": {
+    "message": "Nav reģistrēts"
+  },
+  "reportsSkillOurs": {
+    "message": "Reģistrēts"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Reģistrēts. Aģents to varēs izmantot no nākamās sesijas."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Cits šī datora Tomarigi šeit ir reģistrēts, tāpēc ziņojumi nonāk tajā. Aizstājiet to, lai ziņojumi nonāktu šajā lietotnē."
+  },
+  "reportsSkillBroken": {
+    "message": "Iepriekš instalēta Tomarigi atstātā reģistrācija vairs nedarbojas. Reģistrējiet, lai to aizstātu."
+  },
+  "reportsSkillForeign": {
+    "message": "Šajā vietā jau ir kaut kas, kas nav no Tomarigi, tāpēc tas ir atstāts nemainīts. Lai ar šo aģentu izmantotu ziņojumus, pārvietojiet vai pārdēvējiet šo mapi; tad šeit parādīsies „Reģistrēt”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Nav instalēts šajā datorā"
+  },
+  "reportsSkillRegister": {
+    "message": "Reģistrēt"
+  },
+  "reportsSkillReplace": {
+    "message": "Aizstāt"
+  },
+  "reportsSkillUnregister": {
+    "message": "Atcelt reģistrāciju"
+  },
+  "reportsSkillFailed": {
+    "message": "Neizdevās mainīt. Iemesls ir lietotnes žurnālā."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Pievienotie faili"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi 7 dienas pēc nosūtīšanas glabā katra komentāram pievienotā faila kopiju, lai aģents to varētu izlasīt, un pēc tam kopiju izdzēš. Jūsu paša faili netiek dzēsti nekad."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Dzēst nosūtītos failus tūlīt"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Nosūtīto ziņojumu ($COUNT$) pievienotie faili ir izdzēsti.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nav nosūtītu failu, ko dzēst."
   }
 }

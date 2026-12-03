@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Fail yang dilampirkan tidak sampai kepada AI. Fail dipadam apabila tetingkap ini ditutup."
+  },
+  "reportsSettingsHeading": {
+    "message": "Laporan"
+  },
+  "reportsSettingsAbout": {
+    "message": "Ejen AI boleh menghantar laporan yang ditulis dalam Markdown kepada anda. Concierge memberitahu apabila ada yang tiba; anda membacanya, memberi komen sekali, dan komen anda dihantar semula kepada ejen itu."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Untuk menggunakannya, daftarkan setiap ejen di bawah: Tomarigi meletakkan skill laporannya dalam folder skill ejen itu dan tidak mengubah apa-apa yang lain."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Untuk mendapatkan laporan, mintalah daripada ejen yang telah didaftarkan, contohnya “hantar kepada saya laporan tentang apa yang awak jumpa”, dan ejen akan menghantarnya."
+  },
+  "reportsSkillMissing": {
+    "message": "Belum didaftarkan"
+  },
+  "reportsSkillOurs": {
+    "message": "Telah didaftarkan"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Telah didaftarkan. Ejen boleh menggunakannya mulai sesi seterusnya."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Tomarigi lain pada komputer ini didaftarkan di sini, jadi laporan dihantar ke sana. Gantikan supaya laporan sampai ke aplikasi ini."
+  },
+  "reportsSkillBroken": {
+    "message": "Pendaftaran yang ditinggalkan oleh Tomarigi yang pernah anda pasang tidak lagi berfungsi. Daftarkan untuk menggantikannya."
+  },
+  "reportsSkillForeign": {
+    "message": "Sudah ada sesuatu yang bukan milik Tomarigi di tempat itu, jadi ia dibiarkan seperti sedia ada. Untuk menggunakan laporan dengan ejen ini, alihkan atau tukar nama folder itu; selepas itu “Daftarkan” muncul di sini."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Tidak dipasang pada komputer ini"
+  },
+  "reportsSkillRegister": {
+    "message": "Daftarkan"
+  },
+  "reportsSkillReplace": {
+    "message": "Gantikan"
+  },
+  "reportsSkillUnregister": {
+    "message": "Batalkan pendaftaran"
+  },
+  "reportsSkillFailed": {
+    "message": "Tidak dapat mengubahnya. Sebabnya ada dalam log aplikasi."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Fail dilampirkan"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi menyimpan salinan setiap fail yang anda lampirkan pada komen selama 7 hari selepas dihantar supaya ejen boleh membacanya, kemudian memadam salinan itu. Fail asal anda tidak akan dipadam."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Padam fail yang telah dihantar sekarang"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Fail yang dilampirkan bagi $COUNT$ laporan yang dihantar telah dipadam.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Tiada fail yang dihantar untuk dipadam."
   }
 }

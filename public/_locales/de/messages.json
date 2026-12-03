@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Die angehängten Dateien sind nicht bei der KI angekommen. Sie werden gelöscht, wenn dieses Fenster geschlossen wird."
+  },
+  "reportsSettingsHeading": {
+    "message": "Berichte"
+  },
+  "reportsSettingsAbout": {
+    "message": "Ein KI-Agent kann Ihnen einen in Markdown geschriebenen Bericht schicken. Der Concierge sagt Ihnen Bescheid, wenn einer eintrifft; Sie lesen ihn, kommentieren einmal, und Ihre Kommentare gehen an diesen Agenten zurück."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Registrieren Sie dazu jeden Agenten unten: Tomarigi legt seine Berichts-Skill im Skill-Ordner dieses Agenten ab und ändert sonst nichts."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Um einen Bericht zu erhalten, bitten Sie einen registrierten Agenten darum, zum Beispiel „Schick mir einen Bericht über das, was du herausgefunden hast“, und der Agent schickt ihn."
+  },
+  "reportsSkillMissing": {
+    "message": "Nicht registriert"
+  },
+  "reportsSkillOurs": {
+    "message": "Registriert"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registriert. Der Agent kann sie ab seiner nächsten Sitzung nutzen."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Ein anderes Tomarigi auf diesem Computer ist hier registriert, daher gehen Berichte an dieses. Ersetzen Sie es, damit sie in dieser App ankommen."
+  },
+  "reportsSkillBroken": {
+    "message": "Eine Registrierung, die ein früher installiertes Tomarigi hinterlassen hat, funktioniert nicht mehr. Registrieren Sie neu, um sie zu ersetzen."
+  },
+  "reportsSkillForeign": {
+    "message": "An dieser Stelle liegt bereits etwas, das nicht von Tomarigi stammt, daher bleibt es unverändert. Um Berichte mit diesem Agenten zu nutzen, verschieben oder benennen Sie diesen Ordner um; dann erscheint hier „Registrieren“."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Auf diesem Computer nicht installiert"
+  },
+  "reportsSkillRegister": {
+    "message": "Registrieren"
+  },
+  "reportsSkillReplace": {
+    "message": "Ersetzen"
+  },
+  "reportsSkillUnregister": {
+    "message": "Registrierung aufheben"
+  },
+  "reportsSkillFailed": {
+    "message": "Die Änderung war nicht möglich. Den Grund finden Sie im Protokoll der App."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Angehängte Dateien"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi bewahrt von jeder Datei, die Sie an einen Kommentar anhängen, nach dem Senden 7 Tage lang eine Kopie auf, damit der Agent sie lesen kann, und löscht die Kopie dann. Ihre eigenen Dateien werden nie gelöscht."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Gesendete Dateien jetzt löschen"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Die angehängten Dateien von $COUNT$ gesendeten Berichten wurden gelöscht.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Es gibt keine gesendeten Dateien zum Löschen."
   }
 }

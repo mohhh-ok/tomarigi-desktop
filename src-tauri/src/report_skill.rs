@@ -1,0 +1,585 @@
+// Registering the report skill in the agents' skill folders (docs/design/reports.md "Registering the skill (RB2, RB8,
+// RB10, RB11)"): only when the user presses the settings' button, except the dev run, which links its checkout at
+// launch. A link to the skill inside the app on macOS and from a .deb; a copy carrying the program on Windows and in an
+// AppImage (no link without developer mode there; a new mount path on every launch here)
+use crate::settings_file::display_path;
+use crate::{append_log, expand, home};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::fs;
+use std::path::{Path, PathBuf};
+use tauri::{AppHandle, Manager};
+
+const SKILL_NAME: &str = report_core::SKILL_NAME;
+// The mark in the skill folder that it is this app's: `{ "app" }` in the bundled folder and the checkout, with
+// `identifier` and `version` in a copy
+const MARK: &str = "tomarigi-app.json";
+const DEV_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop.dev";
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum SkillState {
+    Missing,
+    Ours,
+    /// Another build's link or copy; `checkout` when it is a checkout of this repo (a dev run's)
+    OtherBuild { checkout: bool },
+    Broken,
+    Foreign,
+}
+
+/// How this build registers its skill
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum Own {
+    Link(PathBuf),
+    Copy { identifier: String, version: String },
+}
+
+#[derive(Debug, Default)]
+struct Mark {
+    app: String,
+    identifier: Option<String>,
+    version: Option<String>,
+}
+
+fn mark_of(folder: &Path) -> Option<Mark> {
+    let v: Value = serde_json::from_str(&fs::read_to_string(folder.join(MARK)).ok()?).ok()?;
+    Some(Mark {
+        app: v["app"].as_str()?.to_string(),
+        identifier: v["identifier"].as_str().map(str::to_string),
+        version: v["version"].as_str().map(str::to_string),
+    })
+}
+
+fn is_this_app(folder: &Path) -> bool {
+    mark_of(folder).is_some_and(|m| m.app == report_core::APP_IDENTIFIER)
+}
+
+/// A checkout of this repo's skill folder, also from before the mark was added
+fn is_checkout_skill(skill: &Path) -> bool {
+    let Some(repo) = skill.parent().and_then(Path::parent) else { return false };
+    skill.file_name().is_some_and(|n| n == SKILL_NAME)
+        && fs::read_to_string(repo.join("src-tauri").join("tauri.conf.json"))
+            .is_ok_and(|t| t.contains(&format!("\"{}\"", report_core::APP_IDENTIFIER)))
+}
+
+fn same_place(a: &Path, b: &Path) -> bool {
+    a == b || matches!((fs::canonicalize(a), fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y)
+}
+
+/// What `<skills folder>/tomarigi-report` is, for this build
+pub(crate) fn skill_state(path: &Path, own: &Own) -> SkillState {
+    let Ok(meta) = fs::symlink_metadata(path) else { return SkillState::Missing };
+    if meta.file_type().is_symlink() {
+        let Ok(to) = fs::read_link(path) else { return SkillState::Foreign };
+        let to = if to.is_relative() { path.parent().map(|p| p.join(&to)).unwrap_or(to) } else { to };
+        if let Own::Link(target) = own {
+            if same_place(&to, target) {
+                return SkillState::Ours;
+            }
+        }
+        if !path.exists() {
+            return SkillState::Broken;
+        }
+        if is_checkout_skill(&to) {
+            return SkillState::OtherBuild { checkout: true };
+        }
+        return if is_this_app(&to) { SkillState::OtherBuild { checkout: false } } else { SkillState::Foreign };
+    }
+    if !meta.is_dir() {
+        return SkillState::Foreign;
+    }
+    match mark_of(path) {
+        Some(m) if m.app == report_core::APP_IDENTIFIER => match (own, &m.identifier) {
+            (Own::Copy { identifier, .. }, Some(id)) if id == identifier => SkillState::Ours,
+            _ => SkillState::OtherBuild { checkout: false },
+        },
+        _ => SkillState::Foreign,
+    }
+}
+
+// ---- Changing the folder ----
+
+/// The program a copy carries: the app's own `externalBin`, beside the app's executable
+fn program_path() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?;
+    let name = if cfg!(windows) { "tomarigi-report-send.exe" } else { "tomarigi-report-send" };
+    Some(exe.parent()?.join(name))
+}
+
+fn copy_program_name() -> &'static str {
+    if cfg!(windows) {
+        "send.exe"
+    } else {
+        "send"
+    }
+}
+
+/// Moves what is at `path` out of the way and deletes it. A copy whose program still runs (a command waiting, on
+/// Windows) can't be deleted: it is left as `tomarigi-report.old-<pid>-<n>` without its SKILL.md, so no agent reads it
+/// as a skill, and the next launch deletes it
+fn retire(path: &Path) -> std::io::Result<()> {
+    let meta = fs::symlink_metadata(path)?;
+    if meta.file_type().is_symlink() || !meta.is_dir() {
+        return remove_link(path);
+    }
+    let dir = path.parent().unwrap_or(Path::new("."));
+    let aside = (0..100)
+        .map(|n| dir.join(format!("{SKILL_NAME}.old-{}-{n}", std::process::id())))
+        .find(|p| fs::symlink_metadata(p).is_err())
+        .ok_or_else(|| std::io::Error::other("no free name to move the old copy to"))?;
+    fs::rename(path, &aside)?;
+    fs::remove_file(aside.join("SKILL.md")).ok();
+    if let Err(e) = fs::remove_dir_all(&aside) {
+        append_log(&format!("[reports] left {} until the next launch: {e}", aside.display()));
+    }
+    Ok(())
+}
+
+fn remove_link(path: &Path) -> std::io::Result<()> {
+    // A directory link on Windows is removed as a directory
+    fs::remove_file(path).or_else(|e| if cfg!(windows) { fs::remove_dir(path) } else { Err(e) })
+}
+
+fn make_link(target: &Path, path: &Path) -> std::io::Result<()> {
+    #[cfg(unix)]
+    return std::os::unix::fs::symlink(target, path);
+    #[cfg(windows)]
+    return std::os::windows::fs::symlink_dir(target, path);
+}
+
+/// Writes this build's copy next to `path` and swaps it in
+fn write_copy(path: &Path, skill: &Path, program: &Path, identifier: &str, version: &str) -> std::io::Result<()> {
+    let dir = path.parent().unwrap_or(Path::new("."));
+    fs::create_dir_all(dir)?;
+    let tmp = dir.join(format!("{SKILL_NAME}.tmp-{}", std::process::id()));
+    fs::remove_dir_all(&tmp).ok();
+    fs::create_dir_all(&tmp)?;
+    let written = (|| {
+        fs::copy(skill.join("SKILL.md"), tmp.join("SKILL.md"))?;
+        let send = tmp.join(copy_program_name());
+        fs::copy(program, &send)?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&send, fs::Permissions::from_mode(0o755))?;
+        }
+        let mark = json!({ "app": report_core::APP_IDENTIFIER, "identifier": identifier, "version": version });
+        fs::write(tmp.join(MARK), mark.to_string())
+    })();
+    if let Err(e) = written {
+        fs::remove_dir_all(&tmp).ok();
+        return Err(e);
+    }
+    if fs::symlink_metadata(path).is_ok() {
+        retire(path)?;
+    }
+    fs::rename(&tmp, path)
+}
+
+fn register_at(path: &Path, own: &Own, skill: &Path) -> Result<(), String> {
+    let state = skill_state(path, own);
+    if state == SkillState::Foreign {
+        return Err(format!("{} isn't this app's; left as it is", path.display()));
+    }
+    let made = match own {
+        Own::Link(target) => {
+            if state == SkillState::Ours {
+                return Ok(());
+            }
+            (|| {
+                if let Some(dir) = path.parent() {
+                    fs::create_dir_all(dir)?;
+                }
+                if fs::symlink_metadata(path).is_ok() {
+                    retire(path)?;
+                }
+                make_link(target, path)
+            })()
+        }
+        Own::Copy { identifier, version } => {
+            let program = program_path().ok_or("the app's folder isn't known")?;
+            write_copy(path, skill, &program, identifier, version)
+        }
+    };
+    made.map_err(|e| format!("couldn't register {}: {e}", path.display()))?;
+    append_log(&format!("[reports] registered the skill at {}", path.display()));
+    Ok(())
+}
+
+fn unregister_at(path: &Path, own: &Own) -> Result<(), String> {
+    if skill_state(path, own) != SkillState::Ours {
+        return Ok(());
+    }
+    retire(path).map_err(|e| format!("couldn't remove {}: {e}", path.display()))?;
+    append_log(&format!("[reports] unregistered the skill at {}", path.display()));
+    Ok(())
+}
+
+/// Deletes what an earlier register or update left: half-written copies and old copies that were still in use
+fn clean_leftovers(skills: &Path) {
+    let Ok(names) = fs::read_dir(skills) else { return };
+    for e in names.flatten() {
+        let name = e.file_name().to_string_lossy().to_string();
+        let ours = [".old-", ".tmp-"].iter().any(|s| name.starts_with(&format!("{SKILL_NAME}{s}")));
+        if ours && fs::remove_dir_all(e.path()).is_ok() {
+            append_log(&format!("[reports] removed {name}"));
+        }
+    }
+}
+
+// ---- The agents' folders ----
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct AgentFolder {
+    pub(crate) id: String,
+    pub(crate) agent: &'static str,
+    /// The agent's own folder: missing means the agent isn't installed
+    pub(crate) home: PathBuf,
+    pub(crate) skills: PathBuf,
+}
+
+/// Claude Code's folders: `~/.claude` and the folder of every watched `…/projects` of Claude Code; Codex's
+/// `~/.agents/skills`. From the settings file and the defaults, never from the page (RB6)
+pub(crate) fn agent_folders(home: &Path, watched: &[Value], expand: impl Fn(&str) -> PathBuf) -> Vec<AgentFolder> {
+    let mut roots = vec![home.join(".claude")];
+    for f in watched {
+        if f["agent"].as_str() != Some("claude") {
+            continue;
+        }
+        let path = expand(f["path"].as_str().unwrap_or(""));
+        if path.file_name().is_some_and(|n| n == "projects") {
+            if let Some(root) = path.parent().map(Path::to_path_buf) {
+                if !roots.contains(&root) {
+                    roots.push(root);
+                }
+            }
+        }
+    }
+    let mut folders: Vec<AgentFolder> = roots
+        .into_iter()
+        .map(|root| AgentFolder {
+            id: format!("claude:{}", display_path(home, &root)),
+            agent: "claude",
+            skills: root.join("skills"),
+            home: root,
+        })
+        .collect();
+    folders.push(AgentFolder {
+        id: "codex".into(),
+        agent: "codex",
+        home: home.join(".codex"),
+        skills: home.join(".agents").join("skills"),
+    });
+    folders
+}
+
+/// The Claude Code folders whose transcripts tell which session sent a report
+pub(crate) fn claude_roots() -> Vec<PathBuf> {
+    folders_now().into_iter().filter(|f| f.agent == "claude").map(|f| f.home).collect()
+}
+
+fn folders_now() -> Vec<AgentFolder> {
+    let watched = crate::settings_file::settings_get("watchedFolders".into())
+        .and_then(|v| v.as_array().cloned())
+        .unwrap_or_default();
+    agent_folders(&home(), &watched, |p| expand(p))
+}
+
+fn is_appimage() -> bool {
+    cfg!(target_os = "linux") && std::env::var_os("APPIMAGE").is_some()
+}
+
+/// This build's way of registering, and the skill folder it registers
+fn own(app: &AppHandle) -> Option<(Own, PathBuf)> {
+    let identifier = app.config().identifier.clone();
+    if identifier == DEV_IDENTIFIER {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).parent()?.join("skills").join(SKILL_NAME);
+        return Some((Own::Link(checkout.clone()), checkout));
+    }
+    let skill = app.path().resource_dir().ok()?.join("skills").join(SKILL_NAME);
+    if cfg!(windows) || is_appimage() {
+        let version = app.package_info().version.to_string();
+        return Some((Own::Copy { identifier, version }, skill));
+    }
+    Some((Own::Link(skill.clone()), skill))
+}
+
+// ---- At launch ----
+
+/// Cleans leftovers, refreshes this build's copies after an update, and, in a dev run, links the checkout where
+/// nothing else of this app's is registered: missing, broken, or another checkout. A link to an installed build is left
+/// (RB10). Only the run handling the reports calls it
+pub(crate) fn at_launch(app: &AppHandle) {
+    let Some((own, skill)) = own(app) else { return };
+    let dev = app.config().identifier == DEV_IDENTIFIER;
+    for folder in folders_now() {
+        clean_leftovers(&folder.skills);
+        let path = folder.skills.join(SKILL_NAME);
+        let state = skill_state(&path, &own);
+        if let Own::Copy { version, .. } = &own {
+            let stale = state == SkillState::Ours && mark_of(&path).and_then(|m| m.version).as_deref() != Some(version);
+            if stale {
+                if let Err(e) = refresh(&path, &own, &skill) {
+                    append_log(&format!("[reports] {e}"));
+                }
+            }
+        }
+        if !dev {
+            continue;
+        }
+        let shown = display_path(&home(), &path);
+        match state {
+            SkillState::Missing | SkillState::Broken | SkillState::OtherBuild { checkout: true } => {
+                if let Err(e) = register_at(&path, &own, &skill) {
+                    append_log(&format!("[reports] {e}"));
+                }
+            }
+            SkillState::Ours => {}
+            SkillState::OtherBuild { checkout: false } => {
+                append_log(&format!("[reports] left {shown}: registered by an installed Tomarigi"))
+            }
+            SkillState::Foreign => append_log(&format!("[reports] left {shown}: not this app's skill")),
+        }
+    }
+}
+
+fn refresh(path: &Path, own: &Own, skill: &Path) -> Result<(), String> {
+    let Own::Copy { identifier, version } = own else { return Ok(()) };
+    let program = program_path().ok_or("the app's folder isn't known")?;
+    write_copy(path, skill, &program, identifier, version).map_err(|e| format!("couldn't refresh {}: {e}", path.display()))?;
+    append_log(&format!("[reports] refreshed the skill at {} for {version}", path.display()));
+    Ok(())
+}
+
+// ---- The settings' rows ----
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SkillRow {
+    id: String,
+    agent: &'static str,
+    /// The agent's folder as the user knows it (`~/.claude`), told apart when there are several
+    folder: String,
+    installed: bool,
+    /// missing | ours | other-build | other-checkout | broken | foreign
+    state: &'static str,
+    /// Where the skill is (`~/.claude/skills/tomarigi-report`), for the row's words
+    path: String,
+    /// The same place in full, for showing it in the file manager
+    absolute: String,
+}
+
+fn state_name(state: &SkillState) -> &'static str {
+    match state {
+        SkillState::Missing => "missing",
+        SkillState::Ours => "ours",
+        SkillState::OtherBuild { checkout: false } => "other-build",
+        SkillState::OtherBuild { checkout: true } => "other-checkout",
+        SkillState::Broken => "broken",
+        SkillState::Foreign => "foreign",
+    }
+}
+
+fn rows(app: &AppHandle) -> Vec<SkillRow> {
+    let Some((own, _)) = own(app) else { return Vec::new() };
+    let home = home();
+    folders_now()
+        .into_iter()
+        .map(|f| {
+            let path = f.skills.join(SKILL_NAME);
+            SkillRow {
+                state: state_name(&skill_state(&path, &own)),
+                installed: f.home.is_dir(),
+                folder: display_path(&home, &f.home),
+                path: display_path(&home, &path),
+                absolute: path.to_string_lossy().into_owned(),
+                agent: f.agent,
+                id: f.id,
+            }
+        })
+        .collect()
+}
+
+#[tauri::command]
+pub(crate) fn reports_skill_state(app: AppHandle) -> Vec<SkillRow> {
+    rows(&app)
+}
+
+/// Registers (`on`) or unregisters the skill for one row; the id names a row Rust made, so the page never sends a path
+#[tauri::command]
+pub(crate) fn reports_skill_set(app: AppHandle, id: String, on: bool) -> Result<Vec<SkillRow>, String> {
+    let (own, skill) = own(&app).ok_or("this build has no skill to register")?;
+    let folder = folders_now().into_iter().find(|f| f.id == id).ok_or("no such agent folder")?;
+    if !folder.home.is_dir() {
+        return Err("the agent isn't installed".into());
+    }
+    let path = folder.skills.join(SKILL_NAME);
+    let done = if on { register_at(&path, &own, &skill) } else { unregister_at(&path, &own) };
+    if let Err(e) = done {
+        append_log(&format!("[reports] {e}"));
+        return Err(e);
+    }
+    Ok(rows(&app))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("report-skill-{name}-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    fn skill_folder(at: &Path, mark: Option<Value>) -> PathBuf {
+        fs::create_dir_all(at).unwrap();
+        fs::write(at.join("SKILL.md"), "---\nname: tomarigi-report\n---\n").unwrap();
+        if let Some(m) = mark {
+            fs::write(at.join(MARK), m.to_string()).unwrap();
+        }
+        at.to_path_buf()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn each_thing_at_the_skills_place_has_its_state() {
+        use std::os::unix::fs::symlink;
+        let dir = tmp("state");
+        let app_mark = json!({ "app": report_core::APP_IDENTIFIER });
+        let mine = skill_folder(&dir.join("Mine.app/Contents/Resources/skills/tomarigi-report"), Some(app_mark.clone()));
+        let other = skill_folder(&dir.join("Other.app/Contents/Resources/skills/tomarigi-report"), Some(app_mark.clone()));
+        let repo = dir.join("repo");
+        fs::create_dir_all(repo.join("src-tauri")).unwrap();
+        fs::write(repo.join("src-tauri/tauri.conf.json"), r#"{"identifier": "net.mohtech.tomarigi-desktop"}"#).unwrap();
+        let checkout = skill_folder(&repo.join("skills/tomarigi-report"), None);
+        let users = skill_folder(&dir.join("users-own"), None);
+        let link = Own::Link(mine.clone());
+        let copy = Own::Copy { identifier: "net.mohtech.tomarigi-desktop".into(), version: "1.0.0".into() };
+
+        let at = |name: &str| dir.join("skills").join(name).join(SKILL_NAME);
+        let place = |name: &str| {
+            fs::create_dir_all(dir.join("skills").join(name)).unwrap();
+            at(name)
+        };
+        symlink(&mine, place("ours")).unwrap();
+        symlink(&other, place("other")).unwrap();
+        symlink(&checkout, place("checkout")).unwrap();
+        symlink(dir.join("gone"), place("broken")).unwrap();
+        symlink(&users, place("foreign-link")).unwrap();
+        skill_folder(&place("foreign-folder"), None);
+        skill_folder(&place("copy-ours"), Some(json!({ "app": report_core::APP_IDENTIFIER, "identifier": "net.mohtech.tomarigi-desktop", "version": "0.9.0" })));
+        skill_folder(&place("copy-verify"), Some(json!({ "app": report_core::APP_IDENTIFIER, "identifier": "net.mohtech.tomarigi-desktop.verify", "version": "1.0.0" })));
+        skill_folder(&place("copy-else"), Some(json!({ "app": "someone.else" })));
+        fs::create_dir_all(dir.join("skills/file")).unwrap();
+        fs::write(at("file"), "x").unwrap();
+
+        for (name, own, want) in [
+            ("none", &link, SkillState::Missing),
+            ("ours", &link, SkillState::Ours),
+            ("other", &link, SkillState::OtherBuild { checkout: false }),
+            ("checkout", &link, SkillState::OtherBuild { checkout: true }),
+            ("broken", &link, SkillState::Broken),
+            ("foreign-link", &link, SkillState::Foreign),
+            ("foreign-folder", &link, SkillState::Foreign),
+            ("file", &link, SkillState::Foreign),
+            ("copy-ours", &link, SkillState::OtherBuild { checkout: false }),
+            ("copy-ours", &copy, SkillState::Ours),
+            ("copy-verify", &copy, SkillState::OtherBuild { checkout: false }),
+            ("copy-else", &copy, SkillState::Foreign),
+            ("ours", &copy, SkillState::OtherBuild { checkout: false }),
+        ] {
+            assert_eq!(skill_state(&at(name), own), want, "{name}");
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn registering_replaces_only_this_apps_things_and_unregistering_removes_only_ours() {
+        use std::os::unix::fs::symlink;
+        let dir = tmp("register");
+        let mine = skill_folder(&dir.join("Mine.app/skills/tomarigi-report"), Some(json!({ "app": report_core::APP_IDENTIFIER })));
+        let other = skill_folder(&dir.join("Other.app/skills/tomarigi-report"), Some(json!({ "app": report_core::APP_IDENTIFIER })));
+        let own = Own::Link(mine.clone());
+        let path = dir.join("skills").join(SKILL_NAME);
+
+        register_at(&path, &own, &mine).unwrap();
+        assert_eq!(skill_state(&path, &own), SkillState::Ours, "made the skills folder and linked");
+        unregister_at(&path, &own).unwrap();
+        assert_eq!(skill_state(&path, &own), SkillState::Missing);
+
+        symlink(&other, &path).unwrap();
+        register_at(&path, &own, &mine).unwrap();
+        assert_eq!(skill_state(&path, &own), SkillState::Ours, "another build's link is replaced");
+        assert!(other.join("SKILL.md").exists(), "the other build's folder is untouched");
+
+        fs::remove_file(&path).unwrap();
+        symlink(&other, &path).unwrap();
+        unregister_at(&path, &own).unwrap();
+        assert_eq!(skill_state(&path, &own), SkillState::OtherBuild { checkout: false }, "unregister leaves another build's");
+
+        fs::remove_file(&path).unwrap();
+        let users = skill_folder(&path, None);
+        assert!(register_at(&path, &own, &mine).is_err());
+        unregister_at(&path, &own).unwrap();
+        assert!(users.join("SKILL.md").exists(), "the user's own folder is never touched");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn a_copy_carries_the_program_and_is_swapped_in() {
+        let dir = tmp("copy");
+        let skill = skill_folder(&dir.join("app/skills/tomarigi-report"), Some(json!({ "app": report_core::APP_IDENTIFIER })));
+        let program = dir.join("program");
+        fs::write(&program, "binary").unwrap();
+        let path = dir.join("skills").join(SKILL_NAME);
+        let own = Own::Copy { identifier: "net.mohtech.tomarigi-desktop".into(), version: "1.0.0".into() };
+
+        write_copy(&path, &skill, &program, "net.mohtech.tomarigi-desktop", "0.9.0").unwrap();
+        assert_eq!(skill_state(&path, &own), SkillState::Ours);
+        assert_eq!(fs::read_to_string(path.join(copy_program_name())).unwrap(), "binary");
+        assert_eq!(mark_of(&path).unwrap().version.as_deref(), Some("0.9.0"));
+
+        fs::write(&program, "binary 2").unwrap();
+        write_copy(&path, &skill, &program, "net.mohtech.tomarigi-desktop", "1.0.0").unwrap();
+        assert_eq!(fs::read_to_string(path.join(copy_program_name())).unwrap(), "binary 2");
+        assert_eq!(mark_of(&path).unwrap().version.as_deref(), Some("1.0.0"));
+        let left: Vec<String> = fs::read_dir(dir.join("skills")).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into()).collect();
+        assert_eq!(left, vec![SKILL_NAME.to_string()], "no .tmp or .old folder left");
+
+        unregister_at(&path, &own).unwrap();
+        assert_eq!(skill_state(&path, &own), SkillState::Missing);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn leftovers_are_cleaned_and_nothing_else() {
+        let dir = tmp("leftovers");
+        for name in ["tomarigi-report.old-12-0", "tomarigi-report.tmp-34", "tomarigi-report", "other-skill"] {
+            fs::create_dir_all(dir.join(name)).unwrap();
+        }
+        clean_leftovers(&dir);
+        let mut left: Vec<String> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into()).collect();
+        left.sort();
+        assert_eq!(left, vec!["other-skill".to_string(), "tomarigi-report".to_string()]);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_folders_come_from_the_watched_claude_folders() {
+        let home = Path::new("/h");
+        let watched = vec![
+            json!({ "agent": "claude", "path": "~/work/.claude/projects", "label": "w" }),
+            json!({ "agent": "claude", "path": "~/.claude/projects", "label": "dup" }),
+            json!({ "agent": "claude", "path": "~/odd/place", "label": "not a projects folder" }),
+            json!({ "agent": "codex", "path": "~/.codex/sessions", "label": "c" }),
+        ];
+        let folders = agent_folders(home, &watched, |p| PathBuf::from(p.replacen('~', "/h", 1)));
+        let ids: Vec<&str> = folders.iter().map(|f| f.id.as_str()).collect();
+        assert_eq!(ids, vec!["claude:~/.claude", "claude:~/work/.claude", "codex"]);
+        assert_eq!(folders[1].skills, Path::new("/h/work/.claude/skills"));
+        assert_eq!(folders[2].skills, Path::new("/h/.agents/skills"));
+        assert_eq!(folders[2].home, Path::new("/h/.codex"));
+    }
+}

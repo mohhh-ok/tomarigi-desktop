@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Fișierele atașate nu au ajuns la AI. Se șterg când se închide această fereastră."
+  },
+  "reportsSettingsHeading": {
+    "message": "Rapoarte"
+  },
+  "reportsSettingsAbout": {
+    "message": "Un agent AI vă poate trimite un raport scris în Markdown. Concierge vă anunță când sosește unul; îl citiți, comentați o singură dată, iar comentariile dvs. se întorc la acel agent."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Pentru a o folosi, înregistrați fiecare agent de mai jos: Tomarigi pune skill-ul de rapoarte în folderul de skill-uri al acelui agent și nu modifică nimic altceva."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Pentru a primi un raport, cereți unul unui agent înregistrat, de exemplu „trimite-mi un raport despre ce ai găsit”, iar agentul îl trimite."
+  },
+  "reportsSkillMissing": {
+    "message": "Neînregistrat"
+  },
+  "reportsSkillOurs": {
+    "message": "Înregistrat"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Înregistrat. Agentul îl poate folosi începând cu următoarea sesiune."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Un alt Tomarigi de pe acest computer este înregistrat aici, deci rapoartele merg la acela. Înlocuiți-l ca rapoartele să ajungă în această aplicație."
+  },
+  "reportsSkillBroken": {
+    "message": "O înregistrare rămasă de la un Tomarigi instalat anterior nu mai funcționează. Înregistrați pentru a o înlocui."
+  },
+  "reportsSkillForeign": {
+    "message": "În acel loc există deja ceva care nu este de la Tomarigi, așa că rămâne neschimbat. Pentru a folosi rapoarte cu acest agent, mutați sau redenumiți acel folder; apoi aici apare „Înregistrează”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Neinstalat pe acest computer"
+  },
+  "reportsSkillRegister": {
+    "message": "Înregistrează"
+  },
+  "reportsSkillReplace": {
+    "message": "Înlocuiește"
+  },
+  "reportsSkillUnregister": {
+    "message": "Anulează înregistrarea"
+  },
+  "reportsSkillFailed": {
+    "message": "Nu s-a putut modifica. Motivul este în jurnalul aplicației."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Fișiere atașate"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi păstrează o copie a fiecărui fișier atașat unui comentariu timp de 7 zile după trimitere, ca agentul să îl poată citi, apoi șterge copia. Fișierele dvs. originale nu sunt șterse niciodată."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Șterge acum fișierele trimise"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Fișierele atașate ale a $COUNT$ rapoarte trimise au fost șterse.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Nu există fișiere trimise de șters."
   }
 }

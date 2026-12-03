@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Прикачените файлове не са стигнали до ИИ. Изтриват се, когато този прозорец се затвори."
+  },
+  "reportsSettingsHeading": {
+    "message": "Доклади"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI агент може да ви изпрати доклад, написан в Markdown. Консиержът ви казва, когато пристигне такъв; четете го, коментирате веднъж и коментарите ви се връщат при този агент."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "За да го ползвате, регистрирайте всеки от агентите по-долу: Tomarigi поставя skill-а за доклади в папката със skill-ове на този агент и не променя нищо друго."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "За да получите доклад, поискайте го от регистриран агент, например „изпрати ми доклад за това, което откри“, и агентът ще го изпрати."
+  },
+  "reportsSkillMissing": {
+    "message": "Не е регистриран"
+  },
+  "reportsSkillOurs": {
+    "message": "Регистриран"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Регистриран. Агентът може да го използва от следващата си сесия."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Друго Tomarigi на този компютър е регистрирано тук, затова докладите отиват при него. Заменете го, за да идват в това приложение."
+  },
+  "reportsSkillBroken": {
+    "message": "Регистрация, оставена от Tomarigi, което сте инсталирали преди, вече не работи. Регистрирайте, за да я замените."
+  },
+  "reportsSkillForeign": {
+    "message": "На това място вече има нещо, което не е на Tomarigi, затова е оставено както е. За да ползвате доклади с този агент, преместете или преименувайте тази папка; тогава тук ще се появи „Регистрирай“."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Не е инсталирано на този компютър"
+  },
+  "reportsSkillRegister": {
+    "message": "Регистрирай"
+  },
+  "reportsSkillReplace": {
+    "message": "Замени"
+  },
+  "reportsSkillUnregister": {
+    "message": "Премахни регистрацията"
+  },
+  "reportsSkillFailed": {
+    "message": "Не можа да се промени. Причината е в дневника на приложението."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Прикачени файлове"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi пази копие на всеки файл, прикачен към коментар, 7 дни след изпращането, за да може агентът да го прочете, и после изтрива копието. Вашите собствени файлове никога не се изтриват."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Изтрий изпратените файлове сега"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Прикачените файлове на $COUNT$ изпратени доклада бяха изтрити.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Няма изпратени файлове за изтриване."
   }
 }

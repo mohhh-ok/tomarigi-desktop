@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "সংযুক্ত ফাইলগুলো AI-এর কাছে পৌঁছায়নি। এই উইন্ডো বন্ধ করলে মুছে যায়।"
+  },
+  "reportsSettingsHeading": {
+    "message": "রিপোর্ট"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI এজেন্ট আপনাকে Markdown-এ লেখা রিপোর্ট পাঠাতে পারে। রিপোর্ট এলে কনসিয়ার্জ আপনাকে জানায়; আপনি পড়েন, একবার মন্তব্য করেন, আর আপনার মন্তব্য সেই এজেন্টের কাছে ফিরে যায়।"
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "ব্যবহার করতে হলে নিচের প্রতিটি এজেন্ট নিবন্ধন করুন: Tomarigi সেই এজেন্টের skill ফোল্ডারে রিপোর্টের skill রাখে, আর অন্য কিছু বদলায় না।"
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "রিপোর্ট পেতে নিবন্ধিত এজেন্টকে চান, যেমন “যা খুঁজে পেয়েছ তার রিপোর্ট আমাকে পাঠাও”, আর এজেন্ট সেটি পাঠিয়ে দেবে।"
+  },
+  "reportsSkillMissing": {
+    "message": "নিবন্ধিত নয়"
+  },
+  "reportsSkillOurs": {
+    "message": "নিবন্ধিত"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "নিবন্ধিত হয়েছে। এজেন্ট তার পরের সেশন থেকে এটি ব্যবহার করতে পারবে।"
+  },
+  "reportsSkillOtherBuild": {
+    "message": "এই কম্পিউটারের Tomarigi-র অন্য একটি কপি এখানে নিবন্ধিত, তাই রিপোর্ট সেটির কাছে যায়। এটিতে বদলে দিন, যাতে রিপোর্ট এই অ্যাপে আসে।"
+  },
+  "reportsSkillBroken": {
+    "message": "আগে ইনস্টল করা Tomarigi-র রেখে যাওয়া নিবন্ধন আর কাজ করে না। এটি বদলাতে নিবন্ধন করুন।"
+  },
+  "reportsSkillForeign": {
+    "message": "সেই জায়গায় আগে থেকেই Tomarigi-র নয় এমন কিছু আছে, তাই সেটি যেমন আছে তেমনই রাখা হয়েছে। এই এজেন্টে রিপোর্ট ব্যবহার করতে সেই ফোল্ডারটি সরান বা নাম বদলান; তারপর এখানে “নিবন্ধন করুন” দেখা যাবে।"
+  },
+  "reportsSkillNotInstalled": {
+    "message": "এই কম্পিউটারে ইনস্টল করা নেই"
+  },
+  "reportsSkillRegister": {
+    "message": "নিবন্ধন করুন"
+  },
+  "reportsSkillReplace": {
+    "message": "বদলান"
+  },
+  "reportsSkillUnregister": {
+    "message": "নিবন্ধন সরান"
+  },
+  "reportsSkillFailed": {
+    "message": "বদলানো যায়নি। কারণটি অ্যাপের লগে আছে।"
+  },
+  "reportsAttachmentsHeading": {
+    "message": "সংযুক্ত ফাইল"
+  },
+  "reportsAttachmentsKept": {
+    "message": "মন্তব্যে আপনি যে ফাইল যুক্ত করেন, Tomarigi পাঠানোর পর ৭ দিন তার একটি কপি রাখে যাতে এজেন্ট সেটি পড়তে পারে, তারপর কপিটি মুছে ফেলে। আপনার নিজের ফাইল কখনও মোছা হয় না।"
+  },
+  "reportsAttachmentsClear": {
+    "message": "পাঠানো ফাইল এখনই মুছুন"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "পাঠানো $COUNT$টি রিপোর্টের সংযুক্ত ফাইল মুছে ফেলা হয়েছে।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "মুছে ফেলার মতো পাঠানো কোনো ফাইল নেই।"
   }
 }

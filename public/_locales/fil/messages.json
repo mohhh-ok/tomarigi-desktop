@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Hindi umabot sa AI ang mga in-attach na file. Mabubura ang mga ito kapag isinara ang window na ito."
+  },
+  "reportsSettingsHeading": {
+    "message": "Mga ulat"
+  },
+  "reportsSettingsAbout": {
+    "message": "Maaaring magpadala sa iyo ang isang AI agent ng ulat na nakasulat sa Markdown. Sasabihan ka ng Concierge kapag may dumating; babasahin mo ito, magkokomento ka nang minsanan, at babalik ang mga komento mo sa agent na iyon."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Para magamit ito, i-register ang bawat agent sa ibaba: ilalagay ng Tomarigi ang report skill nito sa skills folder ng agent na iyon at wala nang ibang babaguhin."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Para makakuha ng ulat, hilingin ito sa isang naka-register na agent, halimbawa “padalhan mo ako ng ulat tungkol sa mga natuklasan mo”, at ipapadala ito ng agent."
+  },
+  "reportsSkillMissing": {
+    "message": "Hindi naka-register"
+  },
+  "reportsSkillOurs": {
+    "message": "Naka-register"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Naka-register na. Magagamit ito ng agent simula sa susunod nitong session."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "May ibang Tomarigi sa computer na ito na naka-register dito, kaya sa isang iyon napupunta ang mga ulat. Palitan ito para sa app na ito na mapunta ang mga ulat."
+  },
+  "reportsSkillBroken": {
+    "message": "Hindi na gumagana ang rehistrasyong iniwan ng isang Tomarigi na na-install mo dati. I-register para palitan ito."
+  },
+  "reportsSkillForeign": {
+    "message": "May nasa lugar na iyon nang hindi galing sa Tomarigi, kaya iniwan ito kung ano ito. Para magamit ang mga ulat sa agent na ito, ilipat o palitan ang pangalan ng folder na iyon; pagkatapos ay lalabas dito ang “I-register”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Hindi naka-install sa computer na ito"
+  },
+  "reportsSkillRegister": {
+    "message": "I-register"
+  },
+  "reportsSkillReplace": {
+    "message": "Palitan"
+  },
+  "reportsSkillUnregister": {
+    "message": "Alisin ang registration"
+  },
+  "reportsSkillFailed": {
+    "message": "Hindi ito nabago. Nasa log ng app ang dahilan."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Mga naka-attach na file"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Itinatabi ng Tomarigi ang kopya ng bawat file na ina-attach mo sa komento nang 7 araw pagkatapos ipadala para mabasa ng agent, at saka binubura ang kopya. Hindi kailanman binubura ang sarili mong mga file."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Burahin na ngayon ang mga naipadalang file"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Nabura ang mga naka-attach na file ng $COUNT$ naipadalang ulat.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Walang naipadalang file na buburahin."
   }
 }

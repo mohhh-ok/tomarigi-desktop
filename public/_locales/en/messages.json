@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "The attached files haven't reached the AI. They are deleted when this window closes."
+  },
+  "reportsSettingsHeading": {
+    "message": "Reports"
+  },
+  "reportsSettingsAbout": {
+    "message": "An AI agent can send you a report written in Markdown. The concierge tells you when one comes; you read it, comment once, and your comments go back to that agent."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "To use it, register each agent below: Tomarigi puts its report skill in that agent's skills folder and changes nothing else."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "To get a report, ask a registered agent for one, for example “send me a report of what you found”, and the agent sends it."
+  },
+  "reportsSkillMissing": {
+    "message": "Not registered"
+  },
+  "reportsSkillOurs": {
+    "message": "Registered"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Registered. The agent can use it from its next session."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Another Tomarigi on this computer is registered here, so reports go to that one. Replace it to have them come to this app."
+  },
+  "reportsSkillBroken": {
+    "message": "A registration left by a Tomarigi you installed before no longer works. Register to replace it."
+  },
+  "reportsSkillForeign": {
+    "message": "Something that isn't Tomarigi's is already in that place, so it's left as it is. To use reports with this agent, move or rename that folder; the Register button then appears here."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Not installed on this computer"
+  },
+  "reportsSkillRegister": {
+    "message": "Register"
+  },
+  "reportsSkillReplace": {
+    "message": "Replace"
+  },
+  "reportsSkillUnregister": {
+    "message": "Unregister"
+  },
+  "reportsSkillFailed": {
+    "message": "Couldn't change it. The reason is in the app log."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Attached files"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi keeps a copy of each file you attach to a comment for 7 days after you send it, so the agent can read it, and then deletes the copy. Your own files are never deleted."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Delete sent files now"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Deleted the attached files of $COUNT$ sent reports.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "There are no sent files to delete."
   }
 }

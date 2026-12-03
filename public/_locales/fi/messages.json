@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Liitetyt tiedostot eivät ole menneet tekoälylle. Ne poistetaan, kun tämä ikkuna suljetaan."
+  },
+  "reportsSettingsHeading": {
+    "message": "Raportit"
+  },
+  "reportsSettingsAbout": {
+    "message": "Tekoälyagentti voi lähettää sinulle Markdownilla kirjoitetun raportin. Concierge ilmoittaa, kun sellainen saapuu; luet sen, kommentoit kerran ja kommenttisi palaavat kyseiselle agentille."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Käyttääksesi sitä rekisteröi jokainen alla oleva agentti: Tomarigi asettaa raportti-skillinsä kyseisen agentin skill-kansioon eikä muuta mitään muuta."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Saadaksesi raportin pyydä rekisteröityä agenttia lähettämään sellainen, esimerkiksi ”lähetä minulle raportti löydöistäsi”, ja agentti lähettää sen."
+  },
+  "reportsSkillMissing": {
+    "message": "Ei rekisteröity"
+  },
+  "reportsSkillOurs": {
+    "message": "Rekisteröity"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Rekisteröity. Agentti voi käyttää sitä seuraavasta istunnostaan alkaen."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Toinen tämän tietokoneen Tomarigi on rekisteröity tähän, joten raportit menevät sille. Korvaa se, jotta raportit tulevat tähän sovellukseen."
+  },
+  "reportsSkillBroken": {
+    "message": "Aiemmin asentamasi Tomarigin jättämä rekisteröinti ei enää toimi. Rekisteröi korvataksesi sen."
+  },
+  "reportsSkillForeign": {
+    "message": "Siinä paikassa on jo jotain, mikä ei ole Tomarigin, joten se jätetään ennalleen. Käyttääksesi raportteja tämän agentin kanssa siirrä tai nimeä uudelleen se kansio; sen jälkeen tähän ilmestyy ”Rekisteröi”."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Ei asennettu tälle tietokoneelle"
+  },
+  "reportsSkillRegister": {
+    "message": "Rekisteröi"
+  },
+  "reportsSkillReplace": {
+    "message": "Korvaa"
+  },
+  "reportsSkillUnregister": {
+    "message": "Poista rekisteröinti"
+  },
+  "reportsSkillFailed": {
+    "message": "Muuttaminen ei onnistunut. Syy on sovelluksen lokissa."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Liitetyt tiedostot"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi säilyttää kopion jokaisesta kommenttiin liittämästäsi tiedostosta 7 päivää lähettämisen jälkeen, jotta agentti voi lukea sen, ja poistaa sitten kopion. Omia tiedostojasi ei koskaan poisteta."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Poista lähetetyt tiedostot nyt"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Lähetettyjen raporttien ($COUNT$) liitetiedostot poistettiin.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Poistettavia lähetettyjä tiedostoja ei ole."
   }
 }

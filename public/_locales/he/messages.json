@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "הקבצים המצורפים לא הגיעו ל-AI. הם נמחקים כשהחלון הזה נסגר."
+  },
+  "reportsSettingsHeading": {
+    "message": "דוחות"
+  },
+  "reportsSettingsAbout": {
+    "message": "סוכן AI יכול לשלוח לך דוח שנכתב ב-Markdown. הקונסיירז׳ מודיע לך כשדוח מגיע; אתה קורא אותו, מגיב פעם אחת, והתגובות שלך חוזרות לאותו סוכן."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "כדי להשתמש בזה, רשום כל אחד מהסוכנים שלמטה: Tomarigi מניח את ה-skill של הדוחות בתיקיית ה-skills של אותו סוכן ולא משנה שום דבר אחר."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "כדי לקבל דוח, בקש אחד מסוכן רשום, למשל ״שלח לי דוח על מה שמצאת״, והסוכן ישלח אותו."
+  },
+  "reportsSkillMissing": {
+    "message": "לא רשום"
+  },
+  "reportsSkillOurs": {
+    "message": "רשום"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "נרשם. הסוכן יוכל להשתמש בזה מההפעלה הבאה שלו."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Tomarigi אחר במחשב הזה רשום כאן, ולכן הדוחות מגיעים אליו. החלף אותו כדי שהדוחות יגיעו לאפליקציה הזאת."
+  },
+  "reportsSkillBroken": {
+    "message": "רישום שנשאר מ-Tomarigi שהתקנת בעבר כבר לא עובד. רשום כדי להחליף אותו."
+  },
+  "reportsSkillForeign": {
+    "message": "במקום הזה כבר יש משהו שאינו של Tomarigi, ולכן הוא נשאר כמו שהוא. כדי להשתמש בדוחות עם הסוכן הזה, העבר את התיקייה הזאת או שנה את שמה; אז יופיע כאן ״רישום״."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "לא מותקן במחשב הזה"
+  },
+  "reportsSkillRegister": {
+    "message": "רישום"
+  },
+  "reportsSkillReplace": {
+    "message": "החלפה"
+  },
+  "reportsSkillUnregister": {
+    "message": "ביטול רישום"
+  },
+  "reportsSkillFailed": {
+    "message": "לא ניתן היה לשנות. הסיבה ביומן האפליקציה."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "קבצים מצורפים"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi שומר עותק של כל קובץ שצירפת לתגובה במשך 7 ימים לאחר השליחה, כדי שהסוכן יוכל לקרוא אותו, ואז מוחק את העותק. הקבצים המקוריים שלך לא נמחקים לעולם."
+  },
+  "reportsAttachmentsClear": {
+    "message": "מחק עכשיו את הקבצים שנשלחו"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "הקבצים המצורפים של $COUNT$ דוחות שנשלחו נמחקו.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "אין קבצים שנשלחו למחיקה."
   }
 }

@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "添付したファイルは AI に届いていません。この窓を閉じると消えます。"
+  },
+  "reportsSettingsHeading": {
+    "message": "報告"
+  },
+  "reportsSettingsAbout": {
+    "message": "AI エージェントが Markdown で書いた報告を送れます。届くとコンシェルジュが知らせます。読んでコメントを一度返すと、その AI エージェントに届きます。"
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "使うには、下のエージェントごとに登録します。そのエージェントの skill のフォルダに Tomarigi の報告の skill を置きます。ほかは何も変えません。"
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "報告がほしいときは、登録したエージェントに「調べた結果を報告して」のように頼むと、エージェントが送ってきます。"
+  },
+  "reportsSkillMissing": {
+    "message": "登録していません"
+  },
+  "reportsSkillOurs": {
+    "message": "登録済み"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "登録しました。エージェントの次のセッションから使えます。"
+  },
+  "reportsSkillOtherBuild": {
+    "message": "このコンピュータにある別の Tomarigi が登録されていて、報告はそちらに届きます。置き換えると、このアプリに届くようになります。"
+  },
+  "reportsSkillBroken": {
+    "message": "以前入れていた Tomarigi の登録が残っていて、使えない状態です。登録すると置き換えます。"
+  },
+  "reportsSkillForeign": {
+    "message": "その場所に Tomarigi のものではない別のものがあるため、そのままにしています。このエージェントで報告を使うには、そのフォルダを移すか名前を変えてください。変えると、ここに「登録する」が出ます。"
+  },
+  "reportsSkillNotInstalled": {
+    "message": "このコンピュータに入っていません"
+  },
+  "reportsSkillRegister": {
+    "message": "登録する"
+  },
+  "reportsSkillReplace": {
+    "message": "置き換える"
+  },
+  "reportsSkillUnregister": {
+    "message": "登録を外す"
+  },
+  "reportsSkillFailed": {
+    "message": "変更できませんでした。理由はアプリのログにあります。"
+  },
+  "reportsAttachmentsHeading": {
+    "message": "添付ファイル"
+  },
+  "reportsAttachmentsKept": {
+    "message": "コメントに付けたファイルは、Tomarigi がそのコピーを、エージェントが読めるよう送ってから 7 日間残し、その後に消します。元のファイルは消しません。"
+  },
+  "reportsAttachmentsClear": {
+    "message": "送った添付ファイルをいま消す"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "送った報告 $COUNT$ 件の添付ファイルを消しました。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "消す添付ファイルはありません。"
   }
 }

@@ -942,5 +942,70 @@
   },
   "reportAttachNotSent": {
     "message": "Các tệp đính kèm chưa đến được AI. Chúng sẽ bị xóa khi đóng cửa sổ này."
+  },
+  "reportsSettingsHeading": {
+    "message": "Báo cáo"
+  },
+  "reportsSettingsAbout": {
+    "message": "Tác tử AI có thể gửi cho bạn một báo cáo viết bằng Markdown. Concierge sẽ báo khi có báo cáo; bạn đọc, nhận xét một lần, và các nhận xét của bạn được gửi lại cho tác tử đó."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "Để dùng, hãy đăng ký từng tác tử bên dưới: Tomarigi đặt skill báo cáo vào thư mục skill của tác tử đó và không thay đổi gì khác."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "Muốn có báo cáo, hãy nhờ một tác tử đã đăng ký, ví dụ “gửi cho tôi báo cáo về những gì bạn tìm được”, và tác tử sẽ gửi tới."
+  },
+  "reportsSkillMissing": {
+    "message": "Chưa đăng ký"
+  },
+  "reportsSkillOurs": {
+    "message": "Đã đăng ký"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Đã đăng ký. Tác tử có thể dùng từ phiên làm việc tiếp theo."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Một Tomarigi khác trên máy tính này đang được đăng ký ở đây nên báo cáo gửi đến bản đó. Hãy thay thế để báo cáo đến ứng dụng này."
+  },
+  "reportsSkillBroken": {
+    "message": "Bản đăng ký do một Tomarigi bạn đã cài trước đây để lại không còn dùng được. Hãy đăng ký để thay thế."
+  },
+  "reportsSkillForeign": {
+    "message": "Đã có thứ không phải của Tomarigi ở vị trí đó nên được giữ nguyên. Để dùng báo cáo với tác tử này, hãy di chuyển hoặc đổi tên thư mục đó; sau đó “Đăng ký” sẽ xuất hiện ở đây."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Chưa cài trên máy tính này"
+  },
+  "reportsSkillRegister": {
+    "message": "Đăng ký"
+  },
+  "reportsSkillReplace": {
+    "message": "Thay thế"
+  },
+  "reportsSkillUnregister": {
+    "message": "Hủy đăng ký"
+  },
+  "reportsSkillFailed": {
+    "message": "Không thể thay đổi. Lý do nằm trong nhật ký của ứng dụng."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Tệp đính kèm"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Tomarigi giữ một bản sao của mỗi tệp bạn đính kèm vào nhận xét trong 7 ngày sau khi gửi để tác tử có thể đọc, rồi xóa bản sao đó. Tệp gốc của bạn không bao giờ bị xóa."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Xóa ngay các tệp đã gửi"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Đã xóa tệp đính kèm của $COUNT$ báo cáo đã gửi.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "Không có tệp đã gửi nào để xóa."
   }
 }

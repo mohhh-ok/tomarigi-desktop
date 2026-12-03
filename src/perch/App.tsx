@@ -391,7 +391,7 @@ export default function App({
   conciergeReadoutEventRef.current = concierge.readoutEvent;
   // Reports (docs/design/reports.md); the mock seeds `?reports=<n>`
   const mockReportCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("reports") ?? 0);
-  const reportsApi = useReports(true, mockReportCount, roots, displaySessions, voiceEnabledRef);
+  const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef);
   const reportsWaiting = reportLines(reportsApi.reports, Infinity).shown.length > 0;
   const reportLinesIn = (max: number, onMore?: () => void) => {
     if (!reportsWaiting) return undefined;
