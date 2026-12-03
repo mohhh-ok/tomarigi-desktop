@@ -11,6 +11,8 @@ import type { AttachmentsState } from "./use-report-attachments";
 // Long enough to be seen after looking up from the button (a user-reviewer's shot 1–2 s after the press found 1.5 s gone)
 const COPIED_MS = 3000;
 const COPY_FAILED_MS = 5000;
+const COPY_GAP = 6;
+const COPY_BOX_GAP = 12;
 
 export interface Box {
   id: string;
@@ -56,6 +58,7 @@ export function SelectionBox({
   const ref = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const side = useRef<"below" | "above" | null>(null);
+  const copyBtn = useRef<HTMLButtonElement>(null);
   // What the last Copy did, said for a moment in the line under the field
   const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
   const target = { comment: box.id };
@@ -70,15 +73,32 @@ export function SelectionBox({
       const host = body.getBoundingClientRect();
       const dy = host.top - body.scrollTop;
       const sel = { top: box.sel.top + dy, bottom: box.sel.bottom + dy, left: box.sel.left + host.left, right: box.sel.right + host.left };
-      const area = areaOf();
+      const a0 = areaOf();
+      const area = a0;
       el.style.width = `${boxPlace(sel, area, 0).width}px`;
       const h = el.offsetHeight;
-      const p = boxPlace(sel, area, h);
+      // The box keeps COPY_BOX_GAP clear of the Copy button, which sits at the selection's last line
+      const btn = copyBtn.current;
+      const rects = box.range.getClientRects();
+      const last = rects[rects.length - 1];
+      const btnTop = btn && last ? last.top + last.height / 2 - btn.offsetHeight / 2 : sel.bottom;
+      const btnBottom = btnTop + (btn?.offsetHeight ?? 0);
+      const belowTop = Math.max(sel.bottom + BOX_GAP, btnBottom + COPY_BOX_GAP);
+      const p = boxPlace(sel, area, h + (belowTop - sel.bottom - BOX_GAP));
       if (!side.current) side.current = p.side;
-      const top = side.current === "above" ? sel.top - BOX_GAP - h : sel.bottom + BOX_GAP;
+      const top = side.current === "above" ? Math.min(sel.top - BOX_GAP, btnTop - COPY_BOX_GAP) - h : belowTop;
       el.style.top = `${top - dy}px`;
       el.style.left = `${p.left - host.left}px`;
       el.style.visibility = "visible";
+      // Copy sits just right of the selected text's last line, or left of its start when the right has no room
+      if (btn && last) {
+        const w = Math.max(btn.offsetWidth, 120);
+        const fitsRight = last.right + COPY_GAP + w <= a0.right - 4;
+        const left = fitsRight ? last.right + COPY_GAP : last.left - COPY_GAP - btn.offsetWidth;
+        btn.style.left = `${left - host.left}px`;
+        btn.style.top = `${btnTop - dy}px`;
+        btn.style.visibility = "visible";
+      }
       return p.scroll;
     };
     const scroll = place();
@@ -86,6 +106,7 @@ export function SelectionBox({
     if (scroll) el.scrollIntoView({ block: "nearest" });
     const seen = new ResizeObserver(() => place());
     seen.observe(el);
+    if (copyBtn.current) seen.observe(copyBtn.current);
     return () => seen.disconnect();
     // The box is made again for each selection (keyed by its id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -112,6 +133,7 @@ export function SelectionBox({
 
   const dropping = attach.dragOver === `comment:${box.id}`;
   return (
+    <>
     <div
       ref={ref}
       className={`report-selection-box${dropping ? " report-drop-target" : ""}`}
@@ -160,19 +182,10 @@ export function SelectionBox({
       {/* That it copied takes this line's place for a moment: inside the box, nothing moves or is covered */}
       <span
         id={`report-box-keys-${box.id}`}
-        className={`report-note-keys${copied === "copied" ? " report-box-copied" : copied === "failed" ? " report-box-copy-failed" : ""}`}
+        className={`report-note-keys${copied === "failed" ? " report-box-copy-failed" : ""}`}
         role="status"
       >
-        {copied === "copied" ? (
-          <>
-            <MdCheck aria-hidden="true" />
-            {t("reportCopied")}
-          </>
-        ) : copied === "failed" ? (
-          t("reportBoxCopyFailed")
-        ) : (
-          t("reportBoxKeys")
-        )}
+        {copied === "failed" ? t("reportBoxCopyFailed") : t("reportBoxKeys")}
       </span>
       <AttachmentList
         attachments={comment?.attachments ?? []}
@@ -183,16 +196,23 @@ export function SelectionBox({
         onRemove={(att) => attach.remove(target, att)}
       />
       <div className="report-selection-box-tools">
-        {/* Its label stays, so the row keeps its width; that it copied is said in the line above */}
-        <button type="button" className="report-secondary report-small report-copy" onClick={() => void copy()}>
-          {copied === "copied" ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
-          {t("reportBoxCopy")}
-        </button>
         <AttachButton small onPick={onPick} />
         <button type="button" className="report-primary report-small report-selection-box-confirm" onClick={() => onClose("confirm")}>
           {t("reportBoxConfirm")}
         </button>
       </div>
     </div>
+    <button
+      ref={copyBtn}
+      type="button"
+      className="report-secondary report-small report-copy report-copy-by-selection"
+      style={{ visibility: "hidden" }}
+      aria-label={t("reportBoxCopy")}
+      onClick={() => void copy()}
+    >
+      {copied === "copied" ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
+      {copied === "copied" ? t("reportCopied") : t("reportBoxCopy")}
+    </button>
+    </>
   );
 }

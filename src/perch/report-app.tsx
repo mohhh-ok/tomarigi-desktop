@@ -342,7 +342,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   // Read after the event's default action, so a selection an engine sets while handling the mouseup (a double or triple
   // click's word or line) is there
   const onSelect = (e: React.SyntheticEvent) => {
-    if ((e.target as Element).closest?.(".report-selection-box")) return;
+    if ((e.target as Element).closest?.(".report-selection-box, .report-copy-by-selection")) return;
     setTimeout(openBox, 0);
   };
   const openBox = () => {
@@ -422,7 +422,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useEffect(() => {
     if (!box) return;
     const onDown = (e: MouseEvent) => {
-      if (!(e.target as Element).closest?.(".report-selection-box")) closeBoxRef.current("outside");
+      if (!(e.target as Element).closest?.(".report-selection-box, .report-copy-by-selection")) closeBoxRef.current("outside");
     };
     document.addEventListener("mousedown", onDown, true);
     return () => document.removeEventListener("mousedown", onDown, true);

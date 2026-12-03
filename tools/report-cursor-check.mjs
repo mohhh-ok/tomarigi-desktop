@@ -78,7 +78,7 @@ const SCENES = [
       ["the box by the selection", ".report-selection-box", "default"],
       ["its field", ".report-selection-box textarea", "text"],
       ["what Enter does there", ".report-selection-box .report-note-keys", "default"],
-      ["Copy", ".report-selection-box .report-copy", "pointer"],
+      ["Copy", ".report-copy-by-selection", "pointer"],
       ["attach button in the box", ".report-selection-box .report-attach", "pointer"],
       ["confirm", ".report-selection-box-confirm", "pointer"],
     ],

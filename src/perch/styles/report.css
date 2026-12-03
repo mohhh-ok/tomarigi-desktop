@@ -397,6 +397,14 @@ html[data-view="report"] button {
   gap: 4px;
 }
 
+.report-copy-by-selection {
+  position: absolute;
+  z-index: 3;
+  white-space: nowrap;
+  background: #22201a;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
 .report-copy svg {
   flex: none;
 }

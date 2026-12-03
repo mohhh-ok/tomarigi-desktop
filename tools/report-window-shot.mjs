@@ -89,7 +89,7 @@ try {
       if (BOX.includes(state)) {
         await selectCell(page, state === "selected-low");
         await page.waitForSelector(".report-selection-box");
-        if (state === "copied") await page.click(".report-selection-box .report-copy");
+        if (state === "copied") await page.click(".report-copy-by-selection");
         if (["editing", "confirmed", "all-deleted"].includes(state))
           await page.keyboard.type(LANG === "ja" ? "これは初回の読み込みを含みますか？" : "Does this include the first read?");
         if (state === "confirmed" || state === "all-deleted") await page.keyboard.press("Enter");
