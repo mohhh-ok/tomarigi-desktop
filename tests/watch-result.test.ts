@@ -1,5 +1,5 @@
-// A session watching another with a result to read (docs/design/concierge.md "Concierge", Order): tokyoaic watched its
-// measuring child noise-suppress (status shell) while it finished deleting a passphrase, and was hidden in 「ほか 4 件」 as working
+// A session watching another with a result to read (docs/design/concierge.md "Concierge", Order): a parent watched its
+// measuring child (status shell) while it finished other work it was asked for, and was hidden in 「ほか 4 件」 as working
 import { describe, expect, test } from "bun:test";
 import {
   askConcierge,
@@ -18,23 +18,23 @@ const SEC = 1000;
 const MIN = 60 * SEC;
 const T = 1_000 * MIN;
 
-const names: Record<string, string> = { "tokyoaic-noise-suppress": "N", "tokyoaic-stg-deploy": "D" };
+const names: Record<string, string> = { "child-job": "N", "other-job": "D" };
 const sessionOf = (trace: string) => names[trace];
 const turn = (startAt: number, sentTo: string[] = []): TurnSends => ({ startAt, sentTo: new Set(sentTo), messages: [] });
 
-// noise-suppress started at 14:30; the parent handed it work then, and its last turn began at 15:46:24 on its own
+// The child started 76 minutes before; the parent handed it work then, and its last turn began 12 seconds before on its own
 // background command's notification and sent nothing
 const CHILD = { sessionId: "N", startedAt: T - 76 * MIN };
-const HANDED = turn(T - 77 * MIN, ["tokyoaic-noise-suppress"]);
+const HANDED = turn(T - 77 * MIN, ["child-job"]);
 const LAST = turn(T - 12 * SEC);
 
 describe("turnAfterWatch: the reply's turn ended after the watching began", () => {
-  test("tokyoaic: the reply's turn started after the child, on a notification, and sent nothing", () => {
+  test("the watcher: the reply's turn started after the child, on a notification, and sent nothing", () => {
     expect(turnAfterWatch(T, [HANDED, LAST], [CHILD], sessionOf)).toBe(true);
   });
 
   test("the turn that handed the work (sent it to the watched session) isn't", () => {
-    expect(turnAfterWatch(T, [HANDED, turn(T - 12 * SEC, ["tokyoaic-noise-suppress"])], [CHILD], sessionOf)).toBe(false);
+    expect(turnAfterWatch(T, [HANDED, turn(T - 12 * SEC, ["child-job"])], [CHILD], sessionOf)).toBe(false);
   });
 
   test("the turn during which the watched session started isn't", () => {
@@ -50,7 +50,7 @@ describe("turnAfterWatch: the reply's turn ended after the watching began", () =
   });
 
   test("a send to a session it doesn't watch doesn't count", () => {
-    expect(turnAfterWatch(T, [HANDED, turn(T - 12 * SEC, ["tokyoaic-stg-deploy"])], [CHILD], sessionOf)).toBe(true);
+    expect(turnAfterWatch(T, [HANDED, turn(T - 12 * SEC, ["other-job"])], [CHILD], sessionOf)).toBe(true);
   });
 
   test("no ledger, a reply before any turn, or a turn whose start wasn't read: not known, so it isn't", () => {
@@ -74,29 +74,29 @@ const view = (id: string, patch: Partial<SessionView> = {}): SessionView => ({
   ...patch,
 });
 
-// tokyoaic as the scan sees it: dozing, watching its child that runs (1), its reply's turn after the watching began
-const TOKYOAIC = view("tokyoaic", {
+// The watcher as the scan sees it: dozing, watching its child that runs (1), its reply's turn after the watching began
+const WATCHER = view("watcher", {
   state: "dozing",
   sinceMs: 9 * MIN,
   watching: 1,
   turnAfterWatch: true,
-  reply: { at: T - 9 * MIN, text: "会話の記録から、staging の Basic 認証の合言葉を消し終えました。" },
+  reply: { at: T - 9 * MIN, text: "頼まれた件をまとめ終えました。" },
 });
 
 describe("withTurnVerdict: a result while watching", () => {
   test("the reply's verdict says the work doesn't go on: a result to read, still continuing from watching", () => {
-    const v = withTurnVerdict(TOKYOAIC, { continuing: false });
+    const v = withTurnVerdict(WATCHER, { continuing: false });
     expect(v.continuing).toBe(true);
     expect(v.resultWhileWatching).toBe(true);
   });
 
   test("the verdict says it goes on, or there is none: no result", () => {
-    expect(withTurnVerdict(TOKYOAIC, { continuing: true }).resultWhileWatching).toBeUndefined();
-    expect(withTurnVerdict(TOKYOAIC, undefined).resultWhileWatching).toBeUndefined();
+    expect(withTurnVerdict(WATCHER, { continuing: true }).resultWhileWatching).toBeUndefined();
+    expect(withTurnVerdict(WATCHER, undefined).resultWhileWatching).toBeUndefined();
   });
 
   test("the turn that handed the work, whose reply only says the child still works (verdict false): no result", () => {
-    const v = withTurnVerdict({ ...TOKYOAIC, turnAfterWatch: undefined }, { continuing: false });
+    const v = withTurnVerdict({ ...WATCHER, turnAfterWatch: undefined }, { continuing: false });
     expect(v.continuing).toBe(true);
     expect(v.resultWhileWatching).toBeUndefined();
   });
@@ -106,14 +106,14 @@ describe("the Concierge tab's state lines", () => {
   const bubbleOf = (v: SessionView) => v.summary;
   const working = Array.from({ length: 9 }, (_, i) => view(`w${i}`, { toolName: "Bash" }));
 
-  test("tokyoaic is done, with its time and the watching word, and isn't cut behind nine working sessions", () => {
-    const tokyoaic = withTurnVerdict(TOKYOAIC, { continuing: false, line: "合言葉を消し終えました" });
-    expect(conciergeStatusOf(tokyoaic)).toBe("done");
-    const { lines, more } = conciergeStatusLines([...working, tokyoaic], bubbleOf);
+  test("the watcher is done, with its time and the watching word, and isn't cut behind nine working sessions", () => {
+    const watcher = withTurnVerdict(WATCHER, { continuing: false, line: "まとめ終えました" });
+    expect(conciergeStatusOf(watcher)).toBe("done");
+    const { lines, more } = conciergeStatusLines([...working, watcher], bubbleOf);
     expect(lines[0]).toEqual({
-      sessionId: "tokyoaic",
-      name: "tokyoaic",
-      text: "合言葉を消し終えました",
+      sessionId: "watcher",
+      name: "watcher",
+      text: "まとめ終えました",
       status: "done",
       sinceMs: 9 * MIN,
       watching: true,
@@ -123,21 +123,21 @@ describe("the Concierge tab's state lines", () => {
   });
 
   test("the handing turn with a verdict of false stays working, and is cut first", () => {
-    const handing = withTurnVerdict({ ...TOKYOAIC, turnAfterWatch: undefined }, { continuing: false });
+    const handing = withTurnVerdict({ ...WATCHER, turnAfterWatch: undefined }, { continuing: false });
     expect(conciergeStatusOf(handing)).toBe("working");
     const { lines } = conciergeStatusLines([...working, handing], bubbleOf);
-    expect(lines.some((l) => l.sessionId === "tokyoaic")).toBe(false);
+    expect(lines.some((l) => l.sessionId === "watcher")).toBe(false);
   });
 });
 
 describe("suggestions may ask to check its result; the advice outside the tab doesn't", () => {
-  const payloadWith = (tokyoaic: SessionView) =>
+  const payloadWith = (watcher: SessionView) =>
     buildConciergePayload(
       [
-        { view: tokyoaic },
+        { view: watcher },
         {
-          view: view("noise", { project: "noise-suppress", state: "dozing", sinceMs: 8 * MIN, continuing: true }),
-          parentId: "tokyoaic",
+          view: view("child", { project: "child-job", state: "dozing", sinceMs: 8 * MIN, continuing: true }),
+          parentId: "watcher",
         },
       ],
       [],
@@ -145,13 +145,13 @@ describe("suggestions may ask to check its result; the advice outside the tab do
       T,
       "ja",
     );
-  const RESULT = withTurnVerdict(TOKYOAIC, { continuing: false });
-  const HANDING = withTurnVerdict({ ...TOKYOAIC, turnAfterWatch: undefined }, { continuing: false });
-  const check = [{ session_id: "tokyoaic", kind: "check_result", text: "合言葉を消した結果を確認" }];
+  const RESULT = withTurnVerdict(WATCHER, { continuing: false });
+  const HANDING = withTurnVerdict({ ...WATCHER, turnAfterWatch: undefined }, { continuing: false });
+  const check = [{ session_id: "watcher", kind: "check_result", text: "まとめた結果を確認" }];
 
-  test("the suggestion to check tokyoaic's result is kept", () => {
+  test("the suggestion to check the watcher's result is kept", () => {
     const { suggestions, dropped } = parseConciergeSuggestions(check, payloadWith(RESULT).sessions);
-    expect(suggestions).toEqual([{ sessionId: "tokyoaic", kind: "check_result", text: "合言葉を消した結果を確認" }]);
+    expect(suggestions).toEqual([{ sessionId: "watcher", kind: "check_result", text: "まとめた結果を確認" }]);
     expect(dropped).toEqual([]);
   });
 
@@ -162,7 +162,7 @@ describe("suggestions may ask to check its result; the advice outside the tab do
   });
 
   test("the advice to check it is dropped as before", () => {
-    const advice = { line: "tokyoaicの結果を確認", targetId: "tokyoaic" };
+    const advice = { line: "watcherの結果を確認", targetId: "watcher" };
     expect(dropReason(advice, "check_result", payloadWith(RESULT).sessions)).toBe("working");
   });
 
