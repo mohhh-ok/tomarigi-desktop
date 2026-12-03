@@ -53,9 +53,10 @@ case "$kind" in
     fi
     ;;
   deb)
-    listing=$(dpkg -c "$target")
-    for path in ./usr/bin/tomarigi-report-send ./usr/lib/tomarigi-desktop/skills/tomarigi-report/SKILL.md; do
-      echo "$listing" | grep -q -F " $path" || fail "$target doesn't list $path"
+    # Tauri writes the paths in data.tar without the "./" that dpkg-deb's own packages have, so compare without it
+    listing=$(dpkg -c "$target" | awk '{ sub(/^\.\//, "", $NF); print $NF }')
+    for path in usr/bin/tomarigi-report-send usr/lib/tomarigi-desktop/skills/tomarigi-report/SKILL.md; do
+      echo "$listing" | grep -q -x -F "$path" || fail "$target doesn't list $path"
     done
     dir=$(mktemp -d)
     dpkg-deb -x "$target" "$dir"
