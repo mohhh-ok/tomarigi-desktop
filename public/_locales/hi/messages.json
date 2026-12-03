@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "छवि शामिल नहीं हुई: फ़ाइल नहीं मिली"
+  },
+  "reportImageWhyNotImage": {
+    "message": "छवि शामिल नहीं हुई: यह छवि फ़ाइल नहीं है"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "छवि शामिल नहीं हुई: 10 MB से बड़ी है"
+  },
+  "reportImageWhyTotal": {
+    "message": "छवि शामिल नहीं हुई: रिपोर्ट की छवियाँ कुल 50 MB से ज़्यादा हो गईं"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "छवि शामिल नहीं हुई: डाउनलोड नहीं हो सका"
+  },
+  "reportImageWhyTimeout": {
+    "message": "छवि शामिल नहीं हुई: डाउनलोड में 15 सेकंड से ज़्यादा लगे"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "छवि शामिल नहीं हुई: इस तरह के पते से नहीं लाई जा सकती"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "छवि शामिल नहीं हुई: पढ़ी नहीं जा सकी"
+  },
   "reportGone": {
     "message": "यह रिपोर्ट अब यहाँ नहीं है।"
   }

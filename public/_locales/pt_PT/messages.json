@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Imagem não incluída: ficheiro não encontrado"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Imagem não incluída: não é um ficheiro de imagem"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Imagem não incluída: tem mais de 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Imagem não incluída: as imagens do relatório ultrapassaram 50 MB no total"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Imagem não incluída: a transferência falhou"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Imagem não incluída: a transferência demorou mais de 15 segundos"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Imagem não incluída: não é possível trazer deste tipo de endereço"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Imagem não incluída: não foi possível ler"
+  },
   "reportGone": {
     "message": "Este relatório já não existe."
   }

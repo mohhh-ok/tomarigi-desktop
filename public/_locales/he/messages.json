@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "התמונה לא נכללה: הקובץ לא נמצא"
+  },
+  "reportImageWhyNotImage": {
+    "message": "התמונה לא נכללה: זה לא קובץ תמונה"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "התמונה לא נכללה: גדול מ-10MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "התמונה לא נכללה: התמונות בדוח עברו יחד 50MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "התמונה לא נכללה: ההורדה נכשלה"
+  },
+  "reportImageWhyTimeout": {
+    "message": "התמונה לא נכללה: ההורדה ארכה יותר מ-15 שניות"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "התמונה לא נכללה: אי אפשר לקחת מכתובת מסוג זה"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "התמונה לא נכללה: לא ניתן היה לקרוא"
+  },
   "reportGone": {
     "message": "הדוח הזה כבר לא קיים."
   }

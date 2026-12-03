@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Görsel eklenemedi: dosya bulunamadı"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Görsel eklenemedi: görsel dosyası değil"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Görsel eklenemedi: 10 MB'tan büyük"
+  },
+  "reportImageWhyTotal": {
+    "message": "Görsel eklenemedi: rapordaki görseller toplamda 50 MB'ı aştı"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Görsel eklenemedi: indirme başarısız oldu"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Görsel eklenemedi: indirme 15 saniyeyi aştı"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Görsel eklenemedi: bu tür bir adresten alınamaz"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Görsel eklenemedi: okunamadı"
+  },
   "reportGone": {
     "message": "Bu rapor artık yok."
   }

@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "ছবি যোগ করা যায়নি: ফাইল পাওয়া যায়নি"
+  },
+  "reportImageWhyNotImage": {
+    "message": "ছবি যোগ করা যায়নি: এটি ছবির ফাইল নয়"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "ছবি যোগ করা যায়নি: 10 MB-এর বেশি"
+  },
+  "reportImageWhyTotal": {
+    "message": "ছবি যোগ করা যায়নি: রিপোর্টের ছবিগুলো মোট 50 MB ছাড়িয়েছে"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "ছবি যোগ করা যায়নি: ডাউনলোড ব্যর্থ হয়েছে"
+  },
+  "reportImageWhyTimeout": {
+    "message": "ছবি যোগ করা যায়নি: ডাউনলোডে 15 সেকেন্ডের বেশি লেগেছে"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "ছবি যোগ করা যায়নি: এই ধরনের ঠিকানা থেকে আনা যায় না"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "ছবি যোগ করা যায়নি: পড়া যায়নি"
+  },
   "reportGone": {
     "message": "এই রিপোর্টটি আর নেই।"
   }

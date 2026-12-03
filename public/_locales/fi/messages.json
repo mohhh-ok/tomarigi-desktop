@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Kuvaa ei otettu mukaan: tiedostoa ei löytynyt"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Kuvaa ei otettu mukaan: ei kuvatiedosto"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Kuvaa ei otettu mukaan: yli 10 Mt"
+  },
+  "reportImageWhyTotal": {
+    "message": "Kuvaa ei otettu mukaan: raportin kuvat ylittivät yhteensä 50 Mt"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Kuvaa ei otettu mukaan: lataus epäonnistui"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Kuvaa ei otettu mukaan: lataus kesti yli 15 sekuntia"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Kuvaa ei otettu mukaan: tällaisesta osoitteesta ei voi hakea"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Kuvaa ei otettu mukaan: ei voitu lukea"
+  },
   "reportGone": {
     "message": "Tätä raporttia ei enää ole."
   }

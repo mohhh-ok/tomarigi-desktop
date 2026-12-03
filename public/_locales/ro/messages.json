@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Imaginea nu a fost inclusă: fișierul nu a fost găsit"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Imaginea nu a fost inclusă: nu este un fișier imagine"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Imaginea nu a fost inclusă: depășește 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Imaginea nu a fost inclusă: imaginile raportului au depășit 50 MB în total"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Imaginea nu a fost inclusă: descărcarea a eșuat"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Imaginea nu a fost inclusă: descărcarea a durat peste 15 secunde"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Imaginea nu a fost inclusă: nu poate fi preluată de la acest tip de adresă"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Imaginea nu a fost inclusă: nu a putut fi citită"
+  },
   "reportGone": {
     "message": "Acest raport nu mai există."
   }

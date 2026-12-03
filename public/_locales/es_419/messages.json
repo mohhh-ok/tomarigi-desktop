@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Imagen no incluida: no se encontró el archivo"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Imagen no incluida: no es un archivo de imagen"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Imagen no incluida: supera los 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Imagen no incluida: las imágenes del informe superan los 50 MB en total"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Imagen no incluida: falló la descarga"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Imagen no incluida: la descarga tardó más de 15 segundos"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Imagen no incluida: no se puede tomar de este tipo de dirección"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Imagen no incluida: no se pudo leer"
+  },
   "reportGone": {
     "message": "Este informe ya no está aquí."
   }

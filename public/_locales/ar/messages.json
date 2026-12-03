@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "لم تُضمَّن الصورة: الملف غير موجود"
+  },
+  "reportImageWhyNotImage": {
+    "message": "لم تُضمَّن الصورة: ليس ملف صورة"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "لم تُضمَّن الصورة: أكبر من 10 ميغابايت"
+  },
+  "reportImageWhyTotal": {
+    "message": "لم تُضمَّن الصورة: تجاوزت صور التقرير 50 ميغابايت إجمالًا"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "لم تُضمَّن الصورة: فشل التنزيل"
+  },
+  "reportImageWhyTimeout": {
+    "message": "لم تُضمَّن الصورة: استغرق التنزيل أكثر من 15 ثانية"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "لم تُضمَّن الصورة: لا يمكن جلبها من هذا النوع من العناوين"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "لم تُضمَّن الصورة: تعذّرت قراءتها"
+  },
   "reportGone": {
     "message": "لم يعد هذا التقرير موجودًا."
   }

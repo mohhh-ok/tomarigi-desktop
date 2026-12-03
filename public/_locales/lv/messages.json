@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Attēls netika iekļauts: fails nav atrasts"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Attēls netika iekļauts: tas nav attēla fails"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Attēls netika iekļauts: lielāks par 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Attēls netika iekļauts: atskaites attēli kopā pārsniedza 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Attēls netika iekļauts: lejupielāde neizdevās"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Attēls netika iekļauts: lejupielāde ilga vairāk nekā 15 sekundes"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Attēls netika iekļauts: no šāda veida adreses to nevar paņemt"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Attēls netika iekļauts: neizdevās nolasīt"
+  },
   "reportGone": {
     "message": "Šī pārskata vairs nav."
   }

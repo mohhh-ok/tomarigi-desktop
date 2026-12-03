@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "A kép nem került bele: a fájl nem található"
+  },
+  "reportImageWhyNotImage": {
+    "message": "A kép nem került bele: nem képfájl"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "A kép nem került bele: 10 MB-nál nagyobb"
+  },
+  "reportImageWhyTotal": {
+    "message": "A kép nem került bele: a jelentés képei együtt meghaladták az 50 MB-ot"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "A kép nem került bele: a letöltés nem sikerült"
+  },
+  "reportImageWhyTimeout": {
+    "message": "A kép nem került bele: a letöltés több mint 15 másodpercig tartott"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "A kép nem került bele: ilyen címről nem vehető át"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "A kép nem került bele: nem sikerült beolvasni"
+  },
   "reportGone": {
     "message": "Ez a jelentés már nem létezik."
   }

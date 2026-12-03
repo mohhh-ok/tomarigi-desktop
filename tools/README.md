@@ -174,7 +174,7 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
   node tools/report-window-shot.mjs
 ```
 
-Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn`), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn,images`), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
@@ -193,6 +193,19 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
 
 `ENGINES` (default `chromium,webkit`). Exits 1 when any part differs. A part added to the window takes its cursor from
 the rules at the top of `styles/report.css` when it is a button, a link or has their role; add a row here for it.
+
+## report-csp-check.mjs
+
+Checks that the report window loads images only from blob URLs (docs/design/reports.md "Images (R13)"): the
+`img-src blob:` meta that `boot.tsx` adds for the report window is enforced although it is added by script. In the
+mock's report window it puts an image with a blob URL, a data URL and a URL on the page's own origin, and prints which
+loaded, in Chromium and WebKit. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-csp-check.mjs
+```
+
+`ENGINES` (default `chromium,webkit`). Exits 1 when anything but the blob loads, or the blob doesn't.
 
 ## release-binary-check.sh
 

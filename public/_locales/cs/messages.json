@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Obrázek nebyl připojen: soubor nebyl nalezen"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Obrázek nebyl připojen: nejde o obrázek"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Obrázek nebyl připojen: větší než 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Obrázek nebyl připojen: obrázky v hlášení přesáhly celkem 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Obrázek nebyl připojen: stažení se nezdařilo"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Obrázek nebyl připojen: stahování trvalo déle než 15 sekund"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Obrázek nebyl připojen: z tohoto druhu adresy ho nelze převzít"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Obrázek nebyl připojen: nepodařilo se načíst"
+  },
   "reportGone": {
     "message": "Toto hlášení už neexistuje."
   }

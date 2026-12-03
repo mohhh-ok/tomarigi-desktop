@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Bild nicht übernommen: Datei nicht gefunden"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Bild nicht übernommen: keine Bilddatei"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Bild nicht übernommen: größer als 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Bild nicht übernommen: die Bilder des Berichts sind zusammen größer als 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Bild nicht übernommen: Download fehlgeschlagen"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Bild nicht übernommen: der Download dauerte länger als 15 Sekunden"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Bild nicht übernommen: von dieser Art Adresse nicht übernehmbar"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Bild nicht übernommen: konnte nicht gelesen werden"
+  },
   "reportGone": {
     "message": "Dieser Bericht ist nicht mehr vorhanden."
   }

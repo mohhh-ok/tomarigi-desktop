@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Pilti ei lisatud: faili ei leitud"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Pilti ei lisatud: see pole pildifail"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Pilti ei lisatud: üle 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Pilti ei lisatud: aruande pildid ületasid kokku 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Pilti ei lisatud: allalaadimine ebaõnnestus"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Pilti ei lisatud: allalaadimine kestis üle 15 sekundi"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Pilti ei lisatud: sellist tüüpi aadressilt ei saa võtta"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Pilti ei lisatud: ei õnnestunud lugeda"
+  },
   "reportGone": {
     "message": "Seda aruannet enam ei ole."
   }

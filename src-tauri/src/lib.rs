@@ -389,6 +389,8 @@ pub fn run() {
             #[cfg(debug_assertions)]
             reports::reports_get,
             #[cfg(debug_assertions)]
+            reports::reports_image,
+            #[cfg(debug_assertions)]
             reports::reports_open,
             #[cfg(debug_assertions)]
             reports::reports_open_link,

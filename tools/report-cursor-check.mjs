@@ -32,6 +32,16 @@ const SCENES = [
     ],
   },
   {
+    name: "window, images",
+    query: "view=report&mockReport=images",
+    parts: [
+      ["image", ".report-markdown p > .report-image", "default"],
+      ["image inside a link", ".report-markdown a .report-image", "pointer"],
+      ["image not included, alt text", ".report-image-alt", "text"],
+      ["why it wasn't included", ".report-image-note", "text"],
+    ],
+  },
+  {
     name: "window, text selected",
     query: "view=report&mockReport=sample",
     select: true,

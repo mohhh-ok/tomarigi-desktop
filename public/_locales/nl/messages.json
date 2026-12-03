@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Afbeelding niet meegenomen: bestand niet gevonden"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Afbeelding niet meegenomen: geen afbeeldingsbestand"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Afbeelding niet meegenomen: groter dan 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Afbeelding niet meegenomen: de afbeeldingen van het rapport zijn samen groter dan 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Afbeelding niet meegenomen: downloaden mislukt"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Afbeelding niet meegenomen: downloaden duurde langer dan 15 seconden"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Afbeelding niet meegenomen: kan niet van dit soort adres worden opgehaald"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Afbeelding niet meegenomen: kon niet worden gelezen"
+  },
   "reportGone": {
     "message": "Dit rapport is er niet meer."
   }

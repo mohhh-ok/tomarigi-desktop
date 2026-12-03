@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "未能載入圖片：找不到檔案"
+  },
+  "reportImageWhyNotImage": {
+    "message": "未能載入圖片：不是圖片檔案"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "未能載入圖片：超過 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "未能載入圖片：報告中的圖片合計超過 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "未能載入圖片：下載失敗"
+  },
+  "reportImageWhyTimeout": {
+    "message": "未能載入圖片：下載超過 15 秒"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "未能載入圖片：無法從這類位址載入"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "未能載入圖片：無法讀取"
+  },
   "reportGone": {
     "message": "這份報告已不存在。"
   }

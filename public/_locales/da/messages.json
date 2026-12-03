@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Billedet kom ikke med: filen blev ikke fundet"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Billedet kom ikke med: ikke en billedfil"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Billedet kom ikke med: større end 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Billedet kom ikke med: rapportens billeder fyldte over 50 MB i alt"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Billedet kom ikke med: download mislykkedes"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Billedet kom ikke med: download tog over 15 sekunder"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Billedet kom ikke med: kan ikke hentes fra denne type adresse"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Billedet kom ikke med: kunne ikke læses"
+  },
   "reportGone": {
     "message": "Denne rapport findes ikke længere."
   }

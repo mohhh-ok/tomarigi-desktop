@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Slika ni vključena: datoteke ni mogoče najti"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Slika ni vključena: ni slikovna datoteka"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Slika ni vključena: večja od 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Slika ni vključena: slike poročila so skupaj presegle 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Slika ni vključena: prenos ni uspel"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Slika ni vključena: prenos je trajal več kot 15 sekund"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Slika ni vključena: s te vrste naslova je ni mogoče prevzeti"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Slika ni vključena: ni je bilo mogoče prebrati"
+  },
   "reportGone": {
     "message": "Tega poročila ni več."
   }
