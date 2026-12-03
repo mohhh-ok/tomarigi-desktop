@@ -46,7 +46,7 @@ fn sources_are_classified() {
                 continue;
             }
             let src = row["src"].as_str().unwrap();
-            let got = as_json(&classify(src, folders["reportDir"].as_str().unwrap(), folders["home"].as_str().unwrap(), windows));
+            let got = as_json(&classify(src, folders["reportDir"].as_str().unwrap(), folders["home"].as_str(), windows));
             if got != row["expect"] {
                 wrong.push(format!("{} (windows: {windows}): got {got}, want {}", row["name"], row["expect"]));
             }

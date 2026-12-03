@@ -67,7 +67,7 @@ struct State {
 
 pub(crate) fn reports_dir() -> PathBuf {
     let fallback = if cfg!(debug_assertions) { report_core::DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
-    report_core::reports_dir(IDENTIFIER.get().map(String::as_str).unwrap_or(fallback))
+    report_core::reports_dir(&crate::home(), IDENTIFIER.get().map(String::as_str).unwrap_or(fallback))
 }
 
 /// A report id as the command makes it (`YYYYMMDD-HHMMSS-<8 hex>`): anything else the page sends is refused before

@@ -65,6 +65,23 @@ describe("the report command", () => {
     expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "not-running" });
   });
 
+  // Without HOME the app's reports folder can't be found; the command says so instead of looking under `/`
+  test("no HOME: fails at once, saying why", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n");
+    const p = Bun.spawn([SEND, "r.md"], {
+      cwd: work,
+      env: { PATH: "/usr/bin:/bin", TOMARIGI_REPORTS_DIR: dir, CLAUDE_CODE_SESSION_ID: "sess-1" },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+    expect(await p.exited).toBe(1);
+    const out = JSON.parse(await new Response(p.stdout).text());
+    expect(out).toMatchObject({ status: "error", reason: "not-running" });
+    expect(out.message).toContain("HOME");
+    expect(reportFolders()).toEqual([]);
+  });
+
   // With bun and cargo on PATH `send` rebuilds the program first; cargo's lock makes the second wait, not fail
   test("two sends at once, each rebuilding first: both finish with one JSON", async () => {
     writeFileSync(join(work, "r.md"), "# R\n");

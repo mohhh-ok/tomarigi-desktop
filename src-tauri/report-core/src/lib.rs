@@ -21,10 +21,11 @@ pub fn handler_fresh(at_ms: u64, now_ms: u64) -> bool {
     now_ms.saturating_sub(at_ms) <= HANDLER_FRESH_MS
 }
 
-/// The home directory: HOME, or USERPROFILE on Windows (docs/design/platforms.md "Platforms"); `/` when it isn't set
-pub fn home() -> PathBuf {
+/// The home directory: HOME, or USERPROFILE on Windows (docs/design/platforms.md "Platforms"); None when it isn't set
+/// or is empty, so each side decides what to do without one (the command must not take `/` for the home)
+pub fn home() -> Option<PathBuf> {
     let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
-    std::env::var_os(var).map_or_else(|| PathBuf::from("/"), PathBuf::from)
+    std::env::var_os(var).filter(|v| !v.is_empty()).map(PathBuf::from)
 }
 
 pub fn now_ms() -> u64 {
@@ -42,13 +43,13 @@ pub fn dir_for(home: &Path, identifier: &str) -> PathBuf {
 
 /// The reports folder of the build with that identifier. `TOMARIGI_REPORTS_DIR` points a debug build elsewhere (the
 /// tests); a released build always uses its own folder
-pub fn reports_dir(identifier: &str) -> PathBuf {
+pub fn reports_dir(home: &Path, identifier: &str) -> PathBuf {
     if cfg!(debug_assertions) {
         if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
             return PathBuf::from(dir);
         }
     }
-    dir_for(&home(), identifier).join("reports")
+    dir_for(home, identifier).join("reports")
 }
 
 pub mod process {

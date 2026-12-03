@@ -59,7 +59,7 @@ fn new_folder() -> PathBuf {
 fn take(markdown: &str, limits: Limits) -> (Vec<Value>, PathBuf) {
     let w = work();
     let folder = new_folder();
-    let got = take_media(markdown, &w.work, &w.home, &folder, limits).unwrap();
+    let got = take_media(markdown, &w.work, Some(&w.home), &folder, limits).unwrap();
     (got.entries, folder)
 }
 
@@ -81,12 +81,29 @@ fn base64(bytes: &[u8]) -> String {
 fn the_report_folder_widens_nothing() {
     let home = std::env::temp_dir().join(format!("allowed-home-{}", std::process::id()));
     fs::create_dir_all(&home).unwrap();
-    let allowed = Allowed::new(&home);
+    let allowed = Allowed::new(Some(&home));
     assert!(!allowed.contains(&fs::canonicalize("/etc").unwrap()));
     assert!(allowed.contains(&fs::canonicalize(&home).unwrap().join("a.png")));
     let dir = tempdir_of(&home, "in-home");
     assert!(allowed.contains(&dir), "a report folder inside the home is still allowed");
     fs::remove_dir_all(&home).ok();
+}
+
+// Without HOME only the temporary folders are roots: `/` is never one, and `~/…` names no file
+#[cfg(unix)]
+#[test]
+fn without_a_home_only_the_temporary_folders() {
+    let allowed = Allowed::new(None);
+    assert!(!allowed.contains(Path::new("/")));
+    assert!(!allowed.contains(&fs::canonicalize("/etc").unwrap().join("hosts")));
+    assert!(!allowed.contains(&fs::canonicalize("/usr").unwrap()));
+    assert!(allowed.contains(&fs::canonicalize(std::env::temp_dir()).unwrap().join("a.png")));
+    let w = work();
+    let folder = w.work.join("out");
+    fs::create_dir_all(&folder).unwrap();
+    let got = take_media("![a](~/Pictures/c.png) ![b](img/a.png)", &w.work, None, &folder, TEST_LIMITS).unwrap();
+    assert_eq!(got.entries[0]["failed"], "unsupported", "{}", got.entries[0]);
+    assert_eq!(got.entries[1]["type"], "image/png", "{}", got.entries[1]);
 }
 
 fn tempdir_of(home: &Path, name: &str) -> PathBuf {

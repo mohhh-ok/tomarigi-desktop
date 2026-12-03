@@ -101,7 +101,7 @@ enum Os {
 fn webview_storage_is_own(os: Os, identifier: &str, exe: &std::path::Path) -> bool {
     match os {
         Os::Other => true,
-        Os::MacOs if identifier.ends_with(".dev") => true,
+        Os::MacOs if identifier == report_core::DEV_IDENTIFIER => true,
         Os::MacOs => {
             let macos_dir = exe.parent();
             let contents = macos_dir.and_then(|d| d.parent());
@@ -474,7 +474,7 @@ mod tests {
             // the keys it left there to the Keychain
             (Os::MacOs, DEV, "/Users/me/repo/src-tauri/target/debug/tomarigi-desktop", true),
             (Os::MacOs, DEV, "tomarigi-desktop", true),
-            // Only the .dev suffix counts
+            // Only the dev identifier counts
             (Os::MacOs, "net.mohtech.tomarigi-desktop.devtools", "/Users/me/repo/src-tauri/target/debug/tomarigi-desktop", false),
             // Looks like a bundle, but isn't one
             (Os::MacOs, EVERYDAY, "/tmp/tomarigi/Contents/MacOS/tomarigi-desktop", false),

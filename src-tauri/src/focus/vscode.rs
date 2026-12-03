@@ -29,7 +29,7 @@ pub(super) fn read_windows(dir: &Path) -> Vec<Window> {
         .flatten()
         .map(|i| i.path())
         .filter(|p| p.extension().and_then(|e| e.to_str()) == Some("json"))
-        .filter_map(|p| serde_json::from_str(&std::fs::read_to_string(p).ok()?).ok())
+        .filter_map(|p| crate::private_fs::read_json(&p).and_then(|v| serde_json::from_value(v).ok()))
         .collect()
 }
 
