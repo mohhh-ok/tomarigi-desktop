@@ -180,6 +180,7 @@ export const KEYS = [
   "conciergeSummarySuggestions",
   "conciergeSummaryNow",
   "conciergeSummaryGone",
+  "conciergeSummaryAlsoWatching",
   "conciergeSummaryMore",
   "conciergeSetupNeeds",
   "conciergeSetupFree",
@@ -344,6 +345,7 @@ export const PLACEHOLDERS = {
   conciergeOnlyWaiting: { count: "$1" },
   conciergeSummaryMore: { count: "$1" },
   conciergeSummaryNow: { state: "$1" },
+  conciergeSummaryAlsoWatching: { state: "$1" },
   requestSessionState: { state: "$1" },
   reportCame: { name: "$1" },
   reportImage: { alt: "$1" },
@@ -375,7 +377,7 @@ export const TRANSLATIONS = Object.fromEntries(
   ]),
 );
 
-function buildMessagesJson(locale) {
+export function buildMessagesJson(locale) {
   const messages = TRANSLATIONS[locale];
   if (!messages) throw new Error(`no translations for locale "${locale}"`);
   const out = {};
@@ -401,6 +403,11 @@ function buildMessagesJson(locale) {
   return out;
 }
 
+/** The text written to messages.json; tests/locales-generated.test.ts compares the committed files with it */
+export function messagesJsonText(json) {
+  return JSON.stringify(json, null, 2) + "\n";
+}
+
 // The only source of truth for strings is scripts/locales/*.mjs. messages.json under public/_locales/
 // is generated for every locale, so don't edit it directly (put edits in the group files and run gen:locales).
 function main() {
@@ -409,7 +416,7 @@ function main() {
     const json = buildMessagesJson(locale);
     const dir = path.join(OUT_DIR, locale);
     fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "messages.json"), JSON.stringify(json, null, 2) + "\n");
+    fs.writeFileSync(path.join(dir, "messages.json"), messagesJsonText(json));
   }
   console.log(`Generated ${locales.length} locales: ${locales.join(", ")}`);
 }

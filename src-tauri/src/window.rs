@@ -483,15 +483,8 @@ fn activate_later(app: &AppHandle) {
         let h = handle.clone();
         handle
             .run_on_main_thread(move || {
-                #[cfg(target_os = "macos")]
-                unsafe {
-                    use objc2::runtime::AnyObject;
-                    use objc2::{class, msg_send};
-                    let ns_app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
-                    let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
-                }
                 if let Some(w) = h.get_webview_window(crate::settings_window::LABEL).or_else(|| h.get_webview_window("main")) {
-                    w.set_focus().ok();
+                    crate::settings_window::focus(&w);
                 }
             })
             .ok();
