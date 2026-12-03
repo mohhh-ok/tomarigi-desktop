@@ -20,7 +20,7 @@ bun <this skill's folder>/send.ts <path to the report.md>
 ```
 
 - **Claude Code**: run it with `run_in_background: true` and go on with the conversation. You are told when it ends; then read its output.
-- **Codex**: run it in the foreground and keep waiting until it prints. While the user reads, this session is in the middle of its turn: the user can't talk to you without stopping it (Esc), which withdraws the report. While waiting you are called about once a minute; just keep waiting.
+- **Codex**: run it outside the sandbox (request escalated permissions, `sandbox_permissions: "require_escalated"`: it writes under `~/.tomarigi/` and checks processes, which the sandbox doesn't allow), in the foreground, and keep waiting until it prints. Depending on the approval settings, you are asked for permission each time you send. While the user reads, this session is in the middle of its turn: the user can't talk to you without stopping it (Esc), which withdraws the report. While waiting you are called about once a minute; just keep waiting.
 
 The command copies the report (editing the file afterwards changes nothing the user sees) and waits. Sending the same file again from this session replaces the waiting one; a different file waits beside it.
 
@@ -37,6 +37,6 @@ The command prints one line of JSON:
 - `sent`: answer each comment in the conversation, quoting what it is on (`startLine`/`endLine` are 1-based lines of the report as sent; they are missing when the place couldn't be told, e.g. a selection across table cells; `heading` is the nearest heading above). Answer the `note` too
 - `closed`: the user closed the report without comments. Say so in a line; don't send it again unasked
 - `replaced`: you sent the same file again; the newer one is waiting
-- `{"status":"error","reason":…,"message":…}` (exit 1): `no-dev-run` (no tomarigi dev run is up: tell the user, and show the report another way), `no-session`, `not-found`, `too-large` (over 1 MB). Say what happened to the user in a line
+- `{"status":"error","reason":…,"message":…}` (exit 1): `no-dev-run` (no tomarigi dev run is up: tell the user so, and show the report in the conversation instead), `no-session`, `not-found`, `too-large` (over 1 MB). Say what happened to the user in a line
 
 If the command stops before printing (the user stopped it, or the session ended), the report is withdrawn: the app shows the user what they had written so they can paste it into the conversation.

@@ -52,11 +52,49 @@ function readJson(path: string): Record<string, unknown> | undefined {
   }
 }
 
-function devRunIsUp(dir: string, now: number): boolean {
+/** Whether `ps` can be run here: Codex's sandbox doesn't allow it */
+const psWorks = () => processStart(process.pid) !== undefined;
+
+/** The dev run is up when handler.json is fresh and, where `ps` works, its process is the one that wrote it */
+export function devRunIsUp(dir: string, now: number, canPs = psWorks()): boolean {
   const handler = readJson(join(dir, "handler.json"));
   if (!handler || typeof handler.pid !== "number" || typeof handler.at !== "number") return false;
   if (now - handler.at > HANDLER_FRESH_MS) return false;
-  return processStart(handler.pid) === handler.startedAt;
+  return !canPs || processStart(handler.pid) === handler.startedAt;
+}
+
+type Agent = "claude" | "codex";
+
+/** The names of the process's ancestors, nearest first; undefined where `ps` can't be run */
+function ancestors(pid: number): string[] | undefined {
+  const names: string[] = [];
+  for (let at = pid, i = 0; at > 1 && i < 30; i++) {
+    const out = spawnSync("ps", ["-o", "ppid=,comm=", "-p", String(at)], { encoding: "utf8" });
+    if (out.status !== 0) return names.length > 0 ? names : undefined;
+    const m = /^\s*(\d+)\s+(.*)$/.exec(out.stdout.trim());
+    if (!m) break;
+    names.push(m[2]);
+    at = Number(m[1]);
+  }
+  return names;
+}
+
+/**
+ * Which agent runs the command. An agent started from another's shell keeps the other's variable too (Codex started in
+ * a Claude Code session has CLAUDE_CODE_SESSION_ID), so with both the nearer ancestor decides; without `ps` (Codex's
+ * sandbox) it is Codex
+ */
+export function agentOf(env: { claude?: string; codex?: string }, chain: string[] | undefined): Agent | undefined {
+  if (env.claude && !env.codex) return "claude";
+  if (env.codex && !env.claude) return "codex";
+  if (!env.claude || !env.codex) return undefined;
+  if (!chain) return "codex";
+  for (const name of chain) {
+    const base = name.split("/").pop()?.toLowerCase() ?? "";
+    if (base.includes("codex")) return "codex";
+    if (base.includes("claude")) return "claude";
+  }
+  return "codex";
 }
 
 function newId(now: Date): string {
@@ -70,8 +108,8 @@ function main() {
   if (!arg) fail("usage", "Usage: bun send.ts <report.md>");
   const claude = process.env.CLAUDE_CODE_SESSION_ID;
   const codex = process.env.CODEX_THREAD_ID;
-  const agent = claude ? "claude" : codex ? "codex" : undefined;
-  const sessionId = claude || codex;
+  const agent = agentOf({ claude, codex }, claude && codex ? ancestors(process.pid) : undefined);
+  const sessionId = agent === "claude" ? claude : agent === "codex" ? codex : undefined;
   if (!agent || !sessionId)
     fail("no-session", "Not run by a Claude Code or Codex session (no CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID).");
 
@@ -79,7 +117,7 @@ function main() {
   if (!devRunIsUp(dir, Date.now()))
     fail(
       "no-dev-run",
-      "No tomarigi dev run is up to show the report. Start `bun run dev` in the tomarigi-desktop repo, or show the report another way.",
+      "No tomarigi dev run is up to show the report. Tell the user so, and show the report in the conversation instead.",
     );
 
   const path = resolve(arg);

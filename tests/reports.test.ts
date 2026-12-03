@@ -1,6 +1,7 @@
 // Reports (docs/design/reports.md "Detailed design"): the concierge's lines, and where a comment's text is in the Markdown
 import { describe, expect, test } from "bun:test";
 import {
+  confirmsComment,
   copyAllText,
   narrowToQuote,
   reportLines,
@@ -136,6 +137,21 @@ const md = [
   "scan()", // 17
   "```", // 18
 ].join("\n");
+
+describe("Enter finishes a comment", () => {
+  const key = (key: string, shiftKey = false, nativeEvent: { isComposing?: boolean; keyCode?: number } = { keyCode: 13 }) => ({
+    key,
+    shiftKey,
+    nativeEvent,
+  });
+  test("Enter finishes it", () => expect(confirmsComment(key("Enter"))).toBe(true));
+  test("Shift+Enter is a new line", () => expect(confirmsComment(key("Enter", true))).toBe(false));
+  test("Enter confirming the IME's conversion doesn't (Chromium: isComposing)", () =>
+    expect(confirmsComment(key("Enter", false, { isComposing: true, keyCode: 229 }))).toBe(false));
+  test("nor in WebKit (isComposing false, keyCode 229)", () =>
+    expect(confirmsComment(key("Enter", false, { isComposing: false, keyCode: 229 }))).toBe(false));
+  test("other keys don't", () => expect(confirmsComment(key("a"))).toBe(false));
+});
 
 describe("laying out a report", () => {
   const html = renderReport(

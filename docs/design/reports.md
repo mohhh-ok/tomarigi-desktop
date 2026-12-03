@@ -87,8 +87,8 @@ Checked by running the agents (Claude Code 2.1.335, codex-cli 0.164.0):
 ### The command
 
 `bun <skill folder>/send.ts <report.md>`:
-1. The agent and session: `CLAUDE_CODE_SESSION_ID` → claude, else `CODEX_THREAD_ID` → codex, else fail (`no-session`)
-2. The dev run: `handler.json` under 10 s old and its pid alive with the same start time, else fail at once (`no-dev-run`, with "start `bun run dev` in this repo, or show the report another way") (R11)
+1. The agent and session: `CLAUDE_CODE_SESSION_ID` → claude, `CODEX_THREAD_ID` → codex, neither → fail (`no-session`). With both (one agent started from the other's shell keeps its variable: Codex started inside a Claude Code session has `CLAUDE_CODE_SESSION_ID`, found in the Checks), the nearer of the two in the command's process ancestors; Codex when `ps` can't be run (`agentOf`)
+2. The dev run: `handler.json` under 10 s old and, where `ps` can be run, its pid alive with the same start time; in Codex's sandbox, where `ps` can't be run, its freshness alone. Else fail at once (`no-dev-run`, with "tell the user so, and show the report in the conversation instead") (R11). A waiter that couldn't read its own start time writes none, and the app then checks its pid alone
 3. The file: missing → `not-found`; over 1 MB → `too-large`. The title is the first `# ` line, or the file name
 4. Replaces: only folders with the same agent, the same session and the same `realSource` get `result.json` `{ status: "replaced" }`; another file from the same session (another chick, say) is left waiting (R10)
 5. Copies the report and writes `meta.json` with its own pid and start time (`ps -o lstart= -p <pid>`; the app reads it the same way)
@@ -105,7 +105,7 @@ The JSON a waiting command prints (written in `SKILL.md`):
 
 ### `SKILL.md`
 
-Name `tomarigi-report`; description for agents: send the user a report written in Markdown that they read and comment on once in tomarigi (local dev run only). It says: write the conclusion right under the `#` title, then `##` sections; Claude Code runs the command with `run_in_background` and goes on, and reads the comments when it is told the command ended; Codex runs it in the foreground and keeps waiting until it prints (while the user reads, that Codex session is in the middle of its turn; stopping it with Esc withdraws the report; it calls the model about once a minute while it waits); answer each comment in the conversation, quoting what it is on; on `closed`, `replaced` or an error, say so to the user in a line and don't send the same report again unasked; to go on, send a new report.
+Name `tomarigi-report`; description for agents: send the user a report written in Markdown that they read and comment on once in tomarigi (local dev run only). It says: write the conclusion right under the `#` title, then `##` sections; Claude Code runs the command with `run_in_background` and goes on, and reads the comments when it is told the command ended; Codex runs it outside the sandbox (asking for escalated permissions: the sandbox can't write under `~/.tomarigi/` or run `ps`, found in the Checks; depending on the approval settings Codex asks the user's permission each time it sends), in the foreground, and keeps waiting until it prints (while the user reads, that Codex session is in the middle of its turn; stopping it with Esc withdraws the report; it calls the model about once a minute while it waits); answer each comment in the conversation, quoting what it is on; on `closed`, `replaced` or an error, say so to the user in a line and don't send the same report again unasked; to go on, send a new report.
 
 ### Linking the skill
 

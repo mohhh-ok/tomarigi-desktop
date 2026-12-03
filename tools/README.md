@@ -178,6 +178,22 @@ Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn`), `SIZES` (defau
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
+## report-cursor-check.mjs
+
+Checks the mouse cursor over each part of the reports' UI (docs/design/reports.md R6): the hand on what is pressed, the
+text cursor on the report and the fields to write in, not-allowed on "Send to AI" while it can't be pressed, the arrow
+on the rest. Reads the computed `cursor` of the app's own parts in the mock (the window in each state, the concierge's
+lines in the Garden and the Concierge tab), in Chromium and WebKit, and prints a table of expected and found. Same
+`DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/report-cursor-table.md \
+  node tools/report-cursor-check.mjs
+```
+
+`ENGINES` (default `chromium,webkit`). Exits 1 when any part differs. A part added to the window takes its cursor from
+the rules at the top of `styles/report.css` when it is a button, a link or has their role; add a row here for it.
+
 ## release-binary-check.sh
 
 Checks that a release binary has none of the local-dev-only reports (docs/design/reports.md "Release build"): no

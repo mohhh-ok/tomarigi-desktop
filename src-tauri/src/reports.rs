@@ -95,7 +95,8 @@ fn alive(pid: u32, started_at: &str) -> bool {
     if cfg!(windows) {
         return true;
     }
-    process_start(pid).is_some_and(|s| s == started_at)
+    // A command that couldn't run `ps` itself (in Codex's sandbox) wrote no start time: then the pid alone tells
+    process_start(pid).is_some_and(|s| started_at.is_empty() || s == started_at)
 }
 
 fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
