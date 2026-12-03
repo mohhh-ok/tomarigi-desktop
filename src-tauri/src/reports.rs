@@ -680,7 +680,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
     let url = format!("index.html?view=report&id={id}");
     let built = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(url.into()))
         .title(title)
-        .inner_size(880.0, 700.0)
+        .inner_size(960.0, 720.0)
         .min_inner_size(420.0, 360.0)
         .resizable(true)
         .theme(Some(tauri::Theme::Dark))
