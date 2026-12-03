@@ -869,10 +869,13 @@
     "message": "Не добавлено: файлы из этого места не добавляются"
   },
   "reportMediaWhyRedirect": {
-    "message": "Не добавлено: она была перенесена в другое место"
+    "message": "Не добавлено: она перенаправляла на другой сайт, поэтому для безопасности её не загружали"
   },
   "reportMediaWhySignIn": {
-    "message": "Не добавлено: требуется вход; попросите сохранить её как файл и прислать"
+    "message": "Не добавлено: требуется вход; откройте её в браузере или попросите ИИ добавить её в отчёт как файл"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Не добавлено: она вела не туда, куда было показано, поэтому её не загружали"
   },
   "reportMediaWhyUnreadable": {
     "message": "Не добавлено: не удалось прочитать"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Ничего не загружается, пока вы не нажмёте кнопку. После нажатия файлы загружаются с адресов ниже."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Откуда: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ и ещё $MORE$)",
+    "message": "Откуда: $HOSTS$ и ещё $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "На этом компьютере: $HOSTS$",
+    "message": "Службы на этом компьютере: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "В локальной сети: $HOSTS$",
+    "message": "Устройства в локальной сети: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Расположение неизвестно: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Показать"
+    "message": "Показать: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Загрузка… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Повторить"
+    "message": "Повторить: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Адреса, откуда будет загрузка"

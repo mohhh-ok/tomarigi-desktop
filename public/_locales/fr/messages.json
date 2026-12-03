@@ -869,10 +869,13 @@
     "message": "Non inclus : les fichiers de cet emplacement ne sont pas récupérés"
   },
   "reportMediaWhyRedirect": {
-    "message": "Non inclus : elle avait été déplacée ailleurs"
+    "message": "Non inclus : elle redirigeait vers un autre site, donc elle n'a pas été récupérée, par sécurité"
   },
   "reportMediaWhySignIn": {
-    "message": "Non inclus : elle nécessite une connexion ; demandez qu'elle soit enregistrée dans un fichier et envoyée"
+    "message": "Non inclus : elle nécessite une connexion ; ouvrez-la dans votre navigateur ou demandez à l'IA de l'ajouter au rapport sous forme de fichier"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Non inclus : elle pointait vers un autre endroit que celui affiché, donc elle n'a pas été récupérée"
   },
   "reportMediaWhyUnreadable": {
     "message": "Non inclus : impossible de la lire"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Rien n'est chargé tant que vous n'appuyez pas sur le bouton. Un appui les récupère depuis les adresses ci-dessous."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Depuis : $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ et $MORE$ autres)",
+    "message": "Depuis : $HOSTS$ et $MORE$ autres",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Sur cet ordinateur : $HOSTS$",
+    "message": "Services sur cet ordinateur : $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Sur votre réseau local : $HOSTS$",
+    "message": "Appareils de votre réseau local : $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Emplacement inconnu : $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Afficher"
+    "message": "Afficher $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Récupération… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Réessayer"
+    "message": "Réessayer $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adresses d'où récupérer"

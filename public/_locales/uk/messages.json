@@ -869,10 +869,13 @@
     "message": "Не додано: файли з цього місця не додаються"
   },
   "reportMediaWhyRedirect": {
-    "message": "Не додано: її перенесено в інше місце"
+    "message": "Не додано: вона перенаправляла на інший сайт, тому для безпеки її не завантажували"
   },
   "reportMediaWhySignIn": {
-    "message": "Не додано: потрібен вхід; попросіть зберегти її як файл і надіслати"
+    "message": "Не додано: потрібен вхід; відкрийте її в браузері або попросіть ШІ додати її до звіту як файл"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Не додано: вона вела не туди, куди було показано, тому її не завантажували"
   },
   "reportMediaWhyUnreadable": {
     "message": "Не додано: не вдалося прочитати"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Нічого не завантажується, доки ви не натиснете кнопку. Після натискання файли завантажуються з адрес нижче."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Звідки: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ та ще $MORE$)",
+    "message": "Звідки: $HOSTS$ та ще $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "На цьому комп’ютері: $HOSTS$",
+    "message": "Служби на цьому комп’ютері: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "У локальній мережі: $HOSTS$",
+    "message": "Пристрої в локальній мережі: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Розташування невідоме: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Показати"
+    "message": "Показати: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Завантаження… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Повторити"
+    "message": "Повторити: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Адреси, звідки буде завантаження"

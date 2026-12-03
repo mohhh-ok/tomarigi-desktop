@@ -869,10 +869,13 @@
     "message": "Netika iekļauts: faili no šīs vietas netiek ņemti"
   },
   "reportMediaWhyRedirect": {
-    "message": "Netika iekļauts: tas bija pārvietots uz citu vietu"
+    "message": "Netika iekļauts: tas tika pārsūtīts uz citu vietni, tāpēc drošības dēļ netika iegūts"
   },
   "reportMediaWhySignIn": {
-    "message": "Netika iekļauts: nepieciešama pierakstīšanās; palūdziet to saglabāt kā failu un nosūtīt"
+    "message": "Netika iekļauts: nepieciešama pierakstīšanās; atveriet to pārlūkā vai palūdziet MI to ievietot atskaitē kā failu"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Netika iekļauts: tas norādīja uz citu vietu nekā parādīts, tāpēc netika iegūts"
   },
   "reportMediaWhyUnreadable": {
     "message": "Netika iekļauts: neizdevās nolasīt"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Nekas netiek ielādēts, kamēr nenospiežat pogu. Pēc nospiešanas tie tiek iegūti no tālāk norādītajām adresēm."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "No: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ un vēl $MORE$)",
+    "message": "No: $HOSTS$ un vēl $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Šajā datorā: $HOSTS$",
+    "message": "Pakalpojumi šajā datorā: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Vietējā tīklā: $HOSTS$",
+    "message": "Vietējā tīkla ierīces: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Atrašanās vieta nav zināma: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Rādīt"
+    "message": "Rādīt $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Iegūst… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Mēģināt vēlreiz"
+    "message": "Mēģināt vēlreiz: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adreses, no kurām iegūs"

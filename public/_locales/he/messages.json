@@ -869,10 +869,13 @@
     "message": "לא נכלל: קבצים במקום הזה לא נלקחים"
   },
   "reportMediaWhyRedirect": {
-    "message": "לא נכלל: היא הועברה למקום אחר"
+    "message": "לא נכלל: היא הופנתה לאתר אחר, ולכן לא הובאה, לשם בטיחות"
   },
   "reportMediaWhySignIn": {
-    "message": "לא נכלל: היא דורשת התחברות; בקשו לשמור אותה כקובץ ולשלוח"
+    "message": "לא נכלל: היא דורשת התחברות; פתחו אותה בדפדפן או בקשו מה-AI להוסיף אותה לדוח כקובץ"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "לא נכלל: היא הצביעה למקום אחר ממה שהוצג, ולכן לא הובאה"
   },
   "reportMediaWhyUnreadable": {
     "message": "לא נכלל: לא ניתן היה לקרוא"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "שום דבר לא נטען עד שתלחצו על הכפתור. הלחיצה מביאה אותם מהכתובות שלמטה."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "מקור: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ ועוד $MORE$)",
+    "message": "מקור: $HOSTS$ ועוד $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "במחשב הזה: $HOSTS$",
+    "message": "שירותים במחשב הזה: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "ברשת המקומית: $HOSTS$",
+    "message": "מכשירים ברשת המקומית: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "המיקום לא ידוע: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "הצג"
+    "message": "הצג $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "מביא… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "נסה שוב"
+    "message": "נסה שוב $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "כתובות שמהן יובאו"

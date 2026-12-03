@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::future::Future;
 use std::io::Write;
-use std::net::{IpAddr, ToSocketAddrs};
+use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
@@ -36,7 +36,13 @@ pub(crate) enum Place {
     Local,
     Network,
     Public,
+    // A name not resolved within RESOLVE_LIMIT when the line was shown: only public addresses are fetched for it
+    Unknown,
 }
+
+// The place each host was shown with, by report, as reports_remote last told the window: a fetch goes only where the
+// line said (R13), so a name that resolves elsewhere by then (DNS changed in between) isn't fetched
+static SHOWN: Mutex<BTreeMap<String, HashMap<String, Place>>> = Mutex::new(BTreeMap::new());
 
 pub(crate) fn place_of_ip(ip: IpAddr) -> Place {
     match ip {
@@ -82,10 +88,21 @@ pub(crate) fn place_by_name(host: &str) -> Option<Place> {
 /// The nearest of a name's addresses: a name that resolves to a loopback address is on this computer, whatever else
 /// it resolves to
 fn place_of_addrs(ips: impl IntoIterator<Item = IpAddr>) -> Place {
-    ips.into_iter().map(place_of_ip).min().unwrap_or(Place::Public)
+    ips.into_iter().map(place_of_ip).min().unwrap_or(Place::Unknown)
 }
 
-/// Each host's place; names are resolved at once, all within RESOLVE_LIMIT, and one not resolved by then is public
+/// The addresses a fetch may connect to for a host shown at `shown`: those in that same place (public ones for a host
+/// shown as unknown). None left: the name now points elsewhere than the line said
+pub(crate) fn pinned_addrs(shown: Place, ips: &[IpAddr]) -> Vec<IpAddr> {
+    let want = if shown == Place::Unknown { Place::Public } else { shown };
+    ips.iter().copied().filter(|ip| place_of_ip(*ip) == want).collect()
+}
+
+fn resolve(host: &str) -> Vec<IpAddr> {
+    (host, 443).to_socket_addrs().map(|a| a.map(|s| s.ip()).collect()).unwrap_or_default()
+}
+
+/// Each host's place; names are resolved at once, all within RESOLVE_LIMIT, and one not resolved by then is unknown
 fn places(hosts: &[String]) -> HashMap<String, Place> {
     let mut out = HashMap::new();
     let (tx, rx) = mpsc::channel();
@@ -98,11 +115,11 @@ fn places(hosts: &[String]) -> HashMap<String, Place> {
             out.insert(h.clone(), p);
             continue;
         }
-        out.insert(h.clone(), Place::Public);
+        out.insert(h.clone(), Place::Unknown);
         asked += 1;
         let (tx, h) = (tx.clone(), h.clone());
         std::thread::spawn(move || {
-            let ips: Vec<IpAddr> = (h.as_str(), 443).to_socket_addrs().map(|a| a.map(|s| s.ip()).collect()).unwrap_or_default();
+            let ips = resolve(&h);
             tx.send((h, place_of_addrs(ips))).ok();
         });
     }
@@ -178,7 +195,7 @@ fn remote_of(folder: &Path, fetching: bool) -> Remote {
         .zip(hosts)
         .map(|(e, host)| RemoteItem {
             src: e["src"].as_str().unwrap_or("").to_string(),
-            place: found.get(&host).copied().unwrap_or(Place::Public),
+            place: found.get(&host).copied().unwrap_or(Place::Unknown),
             host,
             state: if is_waiting(e) {
                 "waiting"
@@ -202,7 +219,37 @@ pub(crate) async fn reports_remote(id: String) -> Option<Remote> {
     }
     let folder = reports_dir().join(&id);
     let fetching = RUNNING.lock().unwrap().contains_key(&id);
-    tauri::async_runtime::spawn_blocking(move || remote_of(&folder, fetching)).await.ok()
+    let remote = tauri::async_runtime::spawn_blocking(move || remote_of(&folder, fetching)).await.ok()?;
+    let shown = remote.items.iter().map(|i| (i.host.clone(), i.place)).collect();
+    SHOWN.lock().unwrap().insert(id, shown);
+    Some(remote)
+}
+
+/// Where a fetch may connect for each host of the entries to fetch: the addresses in the place the line showed. A host
+/// whose name no longer resolves there fails with `place-changed`, one that doesn't resolve at all as a fetch failing
+fn pins(urls: &[Option<Url>], shown: &HashMap<String, Place>) -> HashMap<String, Result<Vec<IpAddr>, (Failure, bool)>> {
+    let mut out = HashMap::new();
+    for host in urls.iter().flatten().filter_map(|u| u.host_str()) {
+        if out.contains_key(host) {
+            continue;
+        }
+        let bare = host.trim_start_matches('[').trim_end_matches(']');
+        let ips = match bare.parse::<IpAddr>() {
+            Ok(ip) => vec![ip],
+            Err(_) => resolve(host),
+        };
+        let expected = shown.get(host).copied().or_else(|| place_by_name(host)).unwrap_or(Place::Unknown);
+        let pinned = pinned_addrs(expected, &ips);
+        let got = if ips.is_empty() {
+            Err((Failure::DownloadFailed, true))
+        } else if pinned.is_empty() {
+            Err((Failure::PlaceChanged, false))
+        } else {
+            Ok(pinned)
+        };
+        out.insert(host.to_string(), got);
+    }
+    out
 }
 
 // ---- Fetching ----
@@ -241,13 +288,19 @@ fn without_credentials(mut url: Url) -> Url {
     url
 }
 
-fn client() -> reqwest::Client {
-    // No cookie store (reqwest's `cookies` feature is off), no redirects of its own (fetch_one follows them)
-    reqwest::Client::builder()
-        .redirect(reqwest::redirect::Policy::none())
-        .user_agent("Tomarigi")
-        .build()
-        .unwrap_or_default()
+/// No cookie store (reqwest's `cookies` feature is off), no redirects of its own (fetch_one follows them, to the same
+/// host only), and each name connected only to the addresses checked for it (`pins`): reqwest doesn't resolve it
+/// again. None when it can't be built: then nothing is fetched, rather than a client without the pins
+fn client(pins: &HashMap<String, Result<Vec<IpAddr>, (Failure, bool)>>) -> Option<reqwest::Client> {
+    let mut b = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).user_agent("Tomarigi");
+    for (host, got) in pins {
+        if let Ok(ips) = got {
+            // The port here is ignored: the address's own port is used
+            let addrs: Vec<SocketAddr> = ips.iter().map(|ip| SocketAddr::new(*ip, 0)).collect();
+            b = b.resolve_to_addrs(host, &addrs);
+        }
+    }
+    b.build().ok()
 }
 
 /// Fetches one address into `part`, cut past the size limits and times: 120 s from the start, 15 s once the first
@@ -353,6 +406,7 @@ pub(crate) async fn run(
     limits: Limits,
     stop: Arc<AtomicBool>,
     retry: bool,
+    shown: HashMap<String, Place>,
     on_start: impl FnOnce(usize),
     mut on_entry: impl FnMut(usize, usize, &Value),
 ) -> std::io::Result<()> {
@@ -382,23 +436,38 @@ pub(crate) async fn run(
         let n = e["file"].as_str().and_then(|f| f.split('.').next()).and_then(|n| n.parse::<usize>().ok()).unwrap_or(0);
         next = next.max(n + 1);
     }
-    let client = client();
+    let urls: Vec<Option<Url>> = todo
+        .iter()
+        .map(|&i| {
+            let url = Url::parse(media[i]["src"].as_str().unwrap_or("")).ok().map(without_credentials);
+            url.filter(|u| (u.scheme() == "https" || u.scheme() == "http") && u.host_str().is_some())
+        })
+        .collect();
+    let pins = {
+        let urls = urls.clone();
+        Arc::new(tauri::async_runtime::spawn_blocking(move || pins(&urls, &shown)).await.unwrap_or_default())
+    };
+    let client = client(&pins);
     let permits = Arc::new(tokio::sync::Semaphore::new(limits.downloads.max(1)));
     let part_of = |i: usize| dir.join(format!("fetch-{i}.part"));
     let handles: Vec<_> = todo
         .iter()
-        .map(|&i| {
-            let (client, permits, stop, part) = (client.clone(), permits.clone(), stop.clone(), part_of(i));
-            let url = Url::parse(media[i]["src"].as_str().unwrap_or("")).ok().map(without_credentials);
+        .zip(urls)
+        .map(|(&i, url)| {
+            let (client, pins, permits, stop, part) = (client.clone(), pins.clone(), permits.clone(), stop.clone(), part_of(i));
             tauri::async_runtime::spawn(async move {
+                let Some(url) = url else { return Got::Failed(Failure::Unsupported, false) };
+                match pins.get(url.host_str().unwrap_or("")) {
+                    Some(Ok(_)) => {}
+                    Some(Err((f, retry))) => return Got::Failed(*f, *retry),
+                    None => return Got::Failed(Failure::DownloadFailed, true),
+                }
+                let Some(client) = client else { return Got::Failed(Failure::DownloadFailed, false) };
                 let Ok(_permit) = permits.acquire().await else { return Got::Stopped };
                 if stop.load(Ordering::SeqCst) {
                     return Got::Stopped;
                 }
-                match url.filter(|u| u.scheme() == "https" || u.scheme() == "http") {
-                    Some(url) => fetch_one(&client, &url, &part, &limits, &stop).await,
-                    None => Got::Failed(Failure::Unsupported, false),
-                }
+                fetch_one(&client, &url, &part, &limits, &stop).await
             })
         })
         .collect();
@@ -482,6 +551,7 @@ pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static
     }
     let Some(stop) = begin(&id) else { return "busy" };
     let folder = reports_dir().join(&id);
+    let shown = SHOWN.lock().unwrap().get(&id).cloned().unwrap_or_default();
     tauri::async_runtime::spawn(async move {
         let label = window_label(&id);
         let log_id = id.clone();
@@ -490,6 +560,7 @@ pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static
             LIMITS,
             stop,
             retry,
+            shown,
             |n| append_log(&format!("[reports] {log_id}: fetching {n} from the network")),
             |done, total, entry| {
                 append_log(&format!("[reports] {id}: {}", log_line(entry)));
@@ -528,6 +599,7 @@ pub(crate) fn stop_and_wait(id: &str) {
     while RUNNING.lock().unwrap().contains_key(id) && Instant::now() < until {
         std::thread::sleep(Duration::from_millis(20));
     }
+    SHOWN.lock().unwrap().remove(id);
 }
 
 #[cfg(test)]

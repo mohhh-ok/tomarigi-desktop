@@ -869,10 +869,13 @@
     "message": "Non incluso: i file in questa posizione non vengono presi"
   },
   "reportMediaWhyRedirect": {
-    "message": "Non incluso: era stata spostata altrove"
+    "message": "Non incluso: è stata reindirizzata a un altro sito, quindi per sicurezza non è stata recuperata"
   },
   "reportMediaWhySignIn": {
-    "message": "Non incluso: richiede l'accesso; chiedi di salvarla come file e inviarla"
+    "message": "Non incluso: richiede l'accesso; aprila nel browser o chiedi all'IA di inserirla nel report come file"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Non incluso: puntava a un posto diverso da quello mostrato, quindi non è stata recuperata"
   },
   "reportMediaWhyUnreadable": {
     "message": "Non incluso: impossibile leggerla"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Non viene caricato nulla finché non premi il pulsante. Premendolo, vengono recuperati dagli indirizzi qui sotto."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Da: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ e altri $MORE$)",
+    "message": "Da: $HOSTS$ e altri $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Su questo computer: $HOSTS$",
+    "message": "Servizi su questo computer: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Nella rete locale: $HOSTS$",
+    "message": "Dispositivi nella rete locale: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Posizione sconosciuta: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Mostra"
+    "message": "Mostra $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Recupero in corso… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Riprova"
+    "message": "Riprova $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Indirizzi da cui recuperare"

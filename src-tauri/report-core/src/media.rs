@@ -83,6 +83,8 @@ pub enum Failure {
     // and a 401 or 403 (no cookies or sign-in are sent)
     Redirect,
     SignIn,
+    // The name pointed elsewhere (this computer, the local network, the internet) than the line had shown it
+    PlaceChanged,
 }
 
 pub fn too_large(s: Option<Sniffed>) -> Failure {

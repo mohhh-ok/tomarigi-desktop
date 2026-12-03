@@ -869,10 +869,13 @@
     "message": "Nem került bele: erről a helyről nem veszünk át fájlokat"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nem került bele: át lett helyezve máshová"
+    "message": "Nem került bele: másik webhelyre irányított át, ezért biztonsági okból nem töltöttük le"
   },
   "reportMediaWhySignIn": {
-    "message": "Nem került bele: bejelentkezés kell hozzá; kérje, hogy fájlként mentsék el és küldjék el"
+    "message": "Nem került bele: bejelentkezés kell hozzá; nyissa meg a böngészőben, vagy kérje meg az MI-t, hogy fájlként tegye be a jelentésbe"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Nem került bele: máshová mutatott, mint ami látszott, ezért nem töltöttük le"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nem került bele: nem sikerült beolvasni"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Semmi sem töltődik be, amíg meg nem nyomja a gombot. Megnyomás után az alábbi címekről töltjük le őket."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Honnan: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ és még $MORE$)",
+    "message": "Honnan: $HOSTS$ és még $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Ezen a számítógépen: $HOSTS$",
+    "message": "Szolgáltatások ezen a számítógépen: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "A helyi hálózaton: $HOSTS$",
+    "message": "Eszközök a helyi hálózaton: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Ismeretlen hely: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Megjelenítés"
+    "message": "$COUNT$ megjelenítése",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Letöltés… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Újra"
+    "message": "$COUNT$ újrapróbálása",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Letöltési címek"

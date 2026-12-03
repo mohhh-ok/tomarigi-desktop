@@ -869,10 +869,13 @@
     "message": "Nu a fost inclus: fișierele din acest loc nu sunt preluate"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nu a fost inclus: fusese mutată în alt loc"
+    "message": "Nu a fost inclus: a fost redirecționată către alt site, deci nu a fost preluată, din motive de siguranță"
   },
   "reportMediaWhySignIn": {
-    "message": "Nu a fost inclus: necesită autentificare; cere să fie salvată ca fișier și trimisă"
+    "message": "Nu a fost inclus: necesită autentificare; deschide-o în browser sau cere AI-ului să o pună în raport ca fișier"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Nu a fost inclus: indica alt loc decât cel afișat, deci nu a fost preluată"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nu a fost inclus: nu a putut fi citită"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Nu se încarcă nimic până nu apeși butonul. La apăsare, sunt preluate de la adresele de mai jos."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "De la: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ și încă $MORE$)",
+    "message": "De la: $HOSTS$ și încă $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Pe acest computer: $HOSTS$",
+    "message": "Servicii pe acest computer: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "În rețeaua locală: $HOSTS$",
+    "message": "Dispozitive din rețeaua locală: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Locație necunoscută: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Afișează"
+    "message": "Afișează $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Se preiau… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Încearcă din nou"
+    "message": "Încearcă din nou: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adrese de unde se preiau"

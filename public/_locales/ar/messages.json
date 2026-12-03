@@ -869,10 +869,13 @@
     "message": "لم يُضمَّن: لا تُجلب الملفات من هذا المكان"
   },
   "reportMediaWhyRedirect": {
-    "message": "لم يُضمَّن: تم نقلها إلى مكان آخر"
+    "message": "لم يُضمَّن: تمت إحالتها إلى موقع آخر، لذا لم تُجلب حفاظًا على الأمان"
   },
   "reportMediaWhySignIn": {
-    "message": "لم يُضمَّن: تتطلب تسجيل الدخول؛ اطلب حفظها كملف وإرسالها"
+    "message": "لم يُضمَّن: تتطلب تسجيل الدخول؛ افتحها في المتصفح أو اطلب من الذكاء الاصطناعي وضعها في التقرير كملف"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "لم يُضمَّن: كانت تشير إلى مكان غير المعروض، لذا لم تُجلب"
   },
   "reportMediaWhyUnreadable": {
     "message": "لم يُضمَّن: تعذّرت قراءتها"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "لا يُحمَّل شيء حتى تضغط الزر. عند الضغط عليه تُجلب من العناوين أدناه."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "من: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ و$MORE$ أخرى)",
+    "message": "من: $HOSTS$ و$MORE$ أخرى",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": "، "
   },
   "reportRemoteLocal": {
-    "message": "على هذا الكمبيوتر: $HOSTS$",
+    "message": "خدمات على هذا الكمبيوتر: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "على الشبكة المحلية: $HOSTS$",
+    "message": "أجهزة على الشبكة المحلية: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "الموقع غير معروف: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "عرض"
+    "message": "عرض $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "جارٍ الجلب… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "إعادة المحاولة"
+    "message": "إعادة محاولة $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "العناوين التي سيتم الجلب منها"

@@ -204,7 +204,7 @@ html[data-view="report"] button {
 
 /* Why an image isn't shown: a remark after its alt text, nothing that looks pressable */
 .report-image-note {
-  color: #8a857a;
+  color: #a39d90;
   font-size: 12px;
 }
 
@@ -226,16 +226,34 @@ html[data-view="report"] button {
   color: #d8d2c4;
 }
 
+/* The button stays at the first line's height in every state, so it doesn't move as the text above changes */
 .report-remote-line {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 
-.report-remote-line p {
+.report-remote-text {
   flex: 1;
   min-width: 0;
+}
+
+.report-remote-text p {
   margin: 0;
+}
+
+.report-remote-title {
+  font-weight: 600;
+}
+
+.report-remote-addresses li + li {
+  margin-top: 4px;
+}
+
+/* Why an address wasn't shown, on its own line under it */
+.report-remote-why {
+  display: block;
+  color: #d8d2c4;
 }
 
 .report-remote-line button {

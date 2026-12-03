@@ -869,10 +869,13 @@
     "message": "Neįtraukta: failai iš šios vietos neimami"
   },
   "reportMediaWhyRedirect": {
-    "message": "Neįtraukta: buvo perkeltas kitur"
+    "message": "Neįtraukta: buvo nukreiptas į kitą svetainę, todėl saugumo sumetimais nebuvo gautas"
   },
   "reportMediaWhySignIn": {
-    "message": "Neįtraukta: reikia prisijungti; paprašykite išsaugoti kaip failą ir atsiųsti"
+    "message": "Neįtraukta: reikia prisijungti; atidarykite naršyklėje arba paprašykite DI įdėti jį į ataskaitą kaip failą"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Neįtraukta: nurodė kitą vietą nei parodyta, todėl nebuvo gautas"
   },
   "reportMediaWhyUnreadable": {
     "message": "Neįtraukta: nepavyko nuskaityti"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Nieko nekraunama, kol nepaspaudžiate mygtuko. Paspaudus jie gaunami iš toliau nurodytų adresų."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Iš: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ ir dar $MORE$)",
+    "message": "Iš: $HOSTS$ ir dar $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Šiame kompiuteryje: $HOSTS$",
+    "message": "Šio kompiuterio paslaugos: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Vietiniame tinkle: $HOSTS$",
+    "message": "Vietinio tinklo įrenginiai: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Vieta nežinoma: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Rodyti"
+    "message": "Rodyti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Gaunama… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Bandyti dar kartą"
+    "message": "Bandyti dar kartą: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adresai, iš kurių bus gaunama"

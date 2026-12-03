@@ -869,10 +869,13 @@
     "message": "Nepripojené: súbory z tohto miesta sa nepreberajú"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nepripojené: bol presunutý inam"
+    "message": "Nepripojené: bol presmerovaný na inú stránku, preto sa z bezpečnostných dôvodov nestiahol"
   },
   "reportMediaWhySignIn": {
-    "message": "Nepripojené: vyžaduje prihlásenie; požiadajte, aby bol uložený ako súbor a poslaný"
+    "message": "Nepripojené: vyžaduje prihlásenie; otvorte ho v prehliadači alebo požiadajte AI, aby ho vložila do hlásenia ako súbor"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Nepripojené: ukazoval inam, než bolo zobrazené, preto sa nestiahol"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nepripojené: nepodarilo sa načítať"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Nič sa nenačíta, kým nestlačíte tlačidlo. Po stlačení sa stiahnu z adries nižšie."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Odkiaľ: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ a ďalších $MORE$)",
+    "message": "Odkiaľ: $HOSTS$ a ďalších $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Na tomto počítači: $HOSTS$",
+    "message": "Služby na tomto počítači: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "V miestnej sieti: $HOSTS$",
+    "message": "Zariadenia v miestnej sieti: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Umiestnenie neznáme: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Zobraziť"
+    "message": "Zobraziť $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Sťahovanie… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Skúsiť znova"
+    "message": "Skúsiť znova: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adresy, z ktorých sa sťahuje"

@@ -869,10 +869,13 @@
     "message": "未能载入：不会载入此位置的文件"
   },
   "reportMediaWhyRedirect": {
-    "message": "未能载入：已被转移到别处"
+    "message": "未能载入：已被转发到其他网站，为安全起见没有获取"
   },
   "reportMediaWhySignIn": {
-    "message": "未能载入：需要登录；请对方把它保存为文件后发送"
+    "message": "未能载入：需要登录；请在浏览器中打开，或让 AI 把它作为文件放进报告"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "未能载入：它指向的地方与显示的不同，所以没有获取"
   },
   "reportMediaWhyUnreadable": {
     "message": "未能载入：无法读取"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "按下按钮前不会加载任何内容。按下后，会从下面的地址获取。"
+  },
   "reportRemoteHosts": {
-    "message": "（$HOSTS$）",
+    "message": "来源：$HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": "（$HOSTS$ 等另外 $MORE$ 个）",
+    "message": "来源：$HOSTS$ 等另外 $MORE$ 个",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": "、"
   },
   "reportRemoteLocal": {
-    "message": "在这台电脑上：$HOSTS$",
+    "message": "这台电脑上的服务：$HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "在本地网络上：$HOSTS$",
+    "message": "本地网络中的设备：$HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "位置不明：$HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "显示"
+    "message": "显示 $COUNT$ 张",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "正在获取… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "重试"
+    "message": "重试 $COUNT$ 张",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "将从这些地址获取"

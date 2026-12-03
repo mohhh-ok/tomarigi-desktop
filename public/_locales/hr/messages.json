@@ -869,10 +869,13 @@
     "message": "Nije uključeno: datoteke s ovog mjesta se ne preuzimaju"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nije uključeno: premještena je na drugo mjesto"
+    "message": "Nije uključeno: preusmjerena je na drugu web-stranicu pa zbog sigurnosti nije preuzeta"
   },
   "reportMediaWhySignIn": {
-    "message": "Nije uključeno: zahtijeva prijavu; zatražite da se spremi kao datoteka i pošalje"
+    "message": "Nije uključeno: zahtijeva prijavu; otvorite je u pregledniku ili zatražite od AI-ja da je stavi u izvješće kao datoteku"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Nije uključeno: pokazivala je na drugo mjesto od prikazanog pa nije preuzeta"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nije uključeno: nije se moglo pročitati"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Ništa se ne učitava dok ne pritisnete gumb. Nakon pritiska preuzimaju se s adresa u nastavku."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Odakle: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ i još $MORE$)",
+    "message": "Odakle: $HOSTS$ i još $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Na ovom računalu: $HOSTS$",
+    "message": "Usluge na ovom računalu: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Na lokalnoj mreži: $HOSTS$",
+    "message": "Uređaji na lokalnoj mreži: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Lokacija nepoznata: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Prikaži"
+    "message": "Prikaži $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Preuzimanje… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Pokušaj ponovno"
+    "message": "Pokušaj ponovno: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adrese s kojih se preuzima"

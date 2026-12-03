@@ -869,10 +869,13 @@
     "message": "Eklenemedi: bu konumdaki dosyalar alınmaz"
   },
   "reportMediaWhyRedirect": {
-    "message": "Eklenemedi: başka bir yere taşınmış"
+    "message": "Eklenemedi: başka bir siteye yönlendirildiği için güvenlik amacıyla alınmadı"
   },
   "reportMediaWhySignIn": {
-    "message": "Eklenemedi: oturum açmak gerekiyor; dosya olarak kaydedip göndermesini isteyin"
+    "message": "Eklenemedi: oturum açmak gerekiyor; tarayıcınızda açın ya da yapay zekadan dosya olarak rapora eklemesini isteyin"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Eklenemedi: gösterilenden farklı bir yere işaret ettiği için alınmadı"
   },
   "reportMediaWhyUnreadable": {
     "message": "Eklenemedi: okunamadı"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Düğmeye basana kadar hiçbir şey yüklenmez. Bastığınızda aşağıdaki adreslerden alınır."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Kaynak: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ ve $MORE$ tane daha)",
+    "message": "Kaynak: $HOSTS$ ve $MORE$ tane daha",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Bu bilgisayarda: $HOSTS$",
+    "message": "Bu bilgisayardaki hizmetler: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Yerel ağda: $HOSTS$",
+    "message": "Yerel ağdaki cihazlar: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Konum bilinmiyor: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Göster"
+    "message": "$COUNT$ tanesini göster",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Alınıyor… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Tekrar dene"
+    "message": "$COUNT$ tanesini tekrar dene",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Alınacak adresler"

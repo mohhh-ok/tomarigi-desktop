@@ -869,10 +869,13 @@
     "message": "No incluido: no se toman archivos de este lugar"
   },
   "reportMediaWhyRedirect": {
-    "message": "No incluido: se había movido a otro lugar"
+    "message": "No incluido: se redirigió a otro sitio, así que no se obtuvo, por seguridad"
   },
   "reportMediaWhySignIn": {
-    "message": "No incluido: requiere iniciar sesión; pide que la guarden como archivo y la envíen"
+    "message": "No incluido: requiere iniciar sesión; ábrela en el navegador o pide a la IA que la ponga en el informe como archivo"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "No incluido: apuntaba a un lugar distinto del mostrado, así que no se obtuvo"
   },
   "reportMediaWhyUnreadable": {
     "message": "No incluido: no se pudo leer"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "No se carga nada hasta que pulses el botón. Al pulsarlo, se obtienen de las direcciones de abajo."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Desde: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ y $MORE$ más)",
+    "message": "Desde: $HOSTS$ y $MORE$ más",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "En este equipo: $HOSTS$",
+    "message": "Servicios en este equipo: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "En tu red local: $HOSTS$",
+    "message": "Dispositivos de tu red local: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Ubicación desconocida: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Mostrar"
+    "message": "Mostrar $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Obteniendo… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Reintentar"
+    "message": "Reintentar $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Direcciones de las que se obtendrá"

@@ -33,6 +33,7 @@ const WHY: Record<MediaFailure, MessageName> = {
   outside: "reportMediaWhyOutside",
   redirect: "reportMediaWhyRedirect",
   "sign-in": "reportMediaWhySignIn",
+  "place-changed": "reportMediaWhyPlaceChanged",
   unreadable: "reportMediaWhyUnreadable",
   unplayable: "reportMediaWhyUnplayable",
 };
@@ -41,10 +42,13 @@ function escape(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+/** Why a file isn't shown, in the user's language */
+export const whyText = (failed: MediaFailure): string => t(WHY[failed]);
+
 /** What stands for a file that isn't shown: its alt text, and why when it is known, or the host it waits to be fetched from */
 export function notShownHtml(alt: string, failed?: MediaFailure, host?: string): string {
   const text = `<span class="report-image-alt">${escape(t("reportImage", alt || "—"))}</span>`;
-  const note = failed ? t(WHY[failed]) : host;
+  const note = failed ? t(WHY[failed]) : (host ?? "");
   return failed || host ? `${text} <span class="report-image-note">(${escape(note)})</span>` : text;
 }
 

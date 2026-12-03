@@ -869,10 +869,13 @@
     "message": "যোগ করা যায়নি: এই জায়গার ফাইল আনা হয় না"
   },
   "reportMediaWhyRedirect": {
-    "message": "যোগ করা যায়নি: এটি অন্য জায়গায় সরানো হয়েছিল"
+    "message": "যোগ করা যায়নি: এটি অন্য সাইটে পাঠিয়ে দেওয়া হয়েছিল, তাই নিরাপত্তার জন্য আনা হয়নি"
   },
   "reportMediaWhySignIn": {
-    "message": "যোগ করা যায়নি: সাইন ইন লাগে; এটি ফাইল হিসেবে সেভ করে পাঠাতে বলুন"
+    "message": "যোগ করা যায়নি: সাইন ইন লাগে; এটি ব্রাউজারে খুলুন, অথবা AI-কে ফাইল বানিয়ে রিপোর্টে রাখতে বলুন"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "যোগ করা যায়নি: এটি দেখানো জায়গার বদলে অন্য জায়গা নির্দেশ করছিল, তাই আনা হয়নি"
   },
   "reportMediaWhyUnreadable": {
     "message": "যোগ করা যায়নি: পড়া যায়নি"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "বোতাম না চাপা পর্যন্ত কিছু লোড হয় না। চাপলে নিচের ঠিকানাগুলো থেকে আনা হয়।"
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "যেখান থেকে: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ ও আরও $MORE$টি)",
+    "message": "যেখান থেকে: $HOSTS$ ও আরও $MORE$টি",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "এই কম্পিউটারে: $HOSTS$",
+    "message": "এই কম্পিউটারে চলা সার্ভিস: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "লোকাল নেটওয়ার্কে: $HOSTS$",
+    "message": "লোকাল নেটওয়ার্কের ডিভাইস: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "অবস্থান জানা নেই: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "দেখান"
+    "message": "$COUNT$টি দেখান",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "আনা হচ্ছে… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "আবার চেষ্টা করুন"
+    "message": "$COUNT$টি আবার চেষ্টা করুন",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "যে ঠিকানা থেকে আনা হবে"

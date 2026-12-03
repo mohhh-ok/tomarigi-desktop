@@ -869,10 +869,13 @@
     "message": "Не е включено: файлове от това място не се вземат"
   },
   "reportMediaWhyRedirect": {
-    "message": "Не е включено: беше преместено на друго място"
+    "message": "Не е включено: беше пренасочено към друг сайт, затова не е изтеглено, за сигурност"
   },
   "reportMediaWhySignIn": {
-    "message": "Не е включено: изисква вход; поискайте да се запази като файл и да се изпрати"
+    "message": "Не е включено: изисква вход; отворете го в браузъра или поискайте от ИИ да го добави в отчета като файл"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Не е включено: сочеше на друго място от показаното, затова не е изтеглено"
   },
   "reportMediaWhyUnreadable": {
     "message": "Не е включено: не можа да се прочете"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Нищо не се зарежда, докато не натиснете бутона. След натискане се изтеглят от адресите по-долу."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "От: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ и още $MORE$)",
+    "message": "От: $HOSTS$ и още $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "На този компютър: $HOSTS$",
+    "message": "Услуги на този компютър: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "В локалната мрежа: $HOSTS$",
+    "message": "Устройства в локалната мрежа: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Местоположението е неизвестно: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Покажи"
+    "message": "Покажи $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Изтегляне… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Опитай отново"
+    "message": "Опитай отново: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Адреси за изтегляне"

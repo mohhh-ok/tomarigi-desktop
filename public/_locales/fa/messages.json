@@ -869,10 +869,13 @@
     "message": "گنجانده نشد: پرونده‌های این مکان آورده نمی‌شوند"
   },
   "reportMediaWhyRedirect": {
-    "message": "گنجانده نشد: به جای دیگری منتقل شده بود"
+    "message": "گنجانده نشد: به سایت دیگری هدایت شد، پس برای ایمنی دریافت نشد"
   },
   "reportMediaWhySignIn": {
-    "message": "گنجانده نشد: ورود به سیستم لازم دارد؛ بخواهید آن را به‌صورت فایل ذخیره و ارسال کنند"
+    "message": "گنجانده نشد: ورود به سیستم لازم دارد؛ آن را در مرورگر باز کنید یا از هوش مصنوعی بخواهید آن را به‌صورت فایل در گزارش بگذارد"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "گنجانده نشد: به جایی غیر از آنچه نشان داده شد اشاره می‌کرد، پس دریافت نشد"
   },
   "reportMediaWhyUnreadable": {
     "message": "گنجانده نشد: خوانده نشد"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "تا دکمه را نزنید چیزی بارگیری نمی‌شود. با زدن آن، از نشانی‌های زیر دریافت می‌شوند."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "از: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ و $MORE$ مورد دیگر)",
+    "message": "از: $HOSTS$ و $MORE$ مورد دیگر",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": "، "
   },
   "reportRemoteLocal": {
-    "message": "روی این رایانه: $HOSTS$",
+    "message": "سرویس‌های روی این رایانه: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "در شبکه محلی: $HOSTS$",
+    "message": "دستگاه‌های شبکه محلی: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "مکان نامشخص: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "نمایش"
+    "message": "نمایش $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "در حال دریافت… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "تلاش دوباره"
+    "message": "تلاش دوباره برای $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "نشانی‌هایی که از آن‌ها دریافت می‌شود"

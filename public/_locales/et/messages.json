@@ -869,10 +869,13 @@
     "message": "Ei lisatud: selle koha faile ei võeta"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ei lisatud: see oli viidud mujale"
+    "message": "Ei lisatud: see suunati teisele saidile, seega ei võetud seda turvalisuse huvides"
   },
   "reportMediaWhySignIn": {
-    "message": "Ei lisatud: vajab sisselogimist; paluge see failina salvestada ja saata"
+    "message": "Ei lisatud: vajab sisselogimist; avage see brauseris või paluge tehisintellektil see failina aruandesse panna"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Ei lisatud: see osutas mujale kui näidatud, seega ei võetud seda"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ei lisatud: ei õnnestunud lugeda"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Midagi ei laadita enne, kui nuppu vajutate. Vajutades võetakse need allolevatest aadressidest."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Kust: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ ja veel $MORE$)",
+    "message": "Kust: $HOSTS$ ja veel $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Selles arvutis: $HOSTS$",
+    "message": "Selle arvuti teenused: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Kohtvõrgus: $HOSTS$",
+    "message": "Kohtvõrgu seadmed: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Asukoht teadmata: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Näita"
+    "message": "Näita $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Hangin… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Proovi uuesti"
+    "message": "Proovi uuesti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Aadressid, kust võetakse"

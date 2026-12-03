@@ -869,10 +869,13 @@
     "message": "Δεν συμπεριλήφθηκε: τα αρχεία από αυτή τη θέση δεν λαμβάνονται"
   },
   "reportMediaWhyRedirect": {
-    "message": "Δεν συμπεριλήφθηκε: είχε μεταφερθεί αλλού"
+    "message": "Δεν συμπεριλήφθηκε: προωθήθηκε σε άλλον ιστότοπο, γι' αυτό δεν λήφθηκε, για ασφάλεια"
   },
   "reportMediaWhySignIn": {
-    "message": "Δεν συμπεριλήφθηκε: απαιτεί σύνδεση· ζητήστε να αποθηκευτεί ως αρχείο και να σταλεί"
+    "message": "Δεν συμπεριλήφθηκε: απαιτεί σύνδεση· ανοίξτε την στο πρόγραμμα περιήγησης ή ζητήστε από την AI να την βάλει στην αναφορά ως αρχείο"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Δεν συμπεριλήφθηκε: έδειχνε αλλού από ό,τι εμφανιζόταν, γι' αυτό δεν λήφθηκε"
   },
   "reportMediaWhyUnreadable": {
     "message": "Δεν συμπεριλήφθηκε: δεν ήταν δυνατή η ανάγνωση"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Τίποτα δεν φορτώνεται μέχρι να πατήσετε το κουμπί. Όταν το πατήσετε, λαμβάνονται από τις παρακάτω διευθύνσεις."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Από: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ και άλλα $MORE$)",
+    "message": "Από: $HOSTS$ και άλλα $MORE$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Σε αυτόν τον υπολογιστή: $HOSTS$",
+    "message": "Υπηρεσίες σε αυτόν τον υπολογιστή: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Στο τοπικό δίκτυο: $HOSTS$",
+    "message": "Συσκευές στο τοπικό δίκτυο: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Άγνωστη θέση: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Εμφάνιση"
+    "message": "Εμφάνιση $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Λήψη… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Δοκιμή ξανά"
+    "message": "Δοκιμή ξανά για $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Διευθύνσεις λήψης"

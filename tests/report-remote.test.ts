@@ -33,6 +33,7 @@ describe("remoteLine", () => {
       more: 2,
       local: ["localhost"],
       network: ["192.168.1.2"],
+      unknown: [],
       addresses: items.map((i) => i.src),
     });
   });
@@ -51,8 +52,21 @@ describe("remoteLine", () => {
     const signIn = item("https://a.example/1.png", "a.example", { state: "failed", failed: "sign-in" });
     const slow = item("https://b.example/2.png", "b.example", { state: "failed", failed: "timeout-image", retry: true });
     const shown = item("https://c.example/3.png", "c.example", { state: "shown" });
-    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, retry: false, addresses: [signIn.src] });
-    expect(remoteLine([signIn, slow, shown])).toEqual({ kind: "failed", count: 2, retry: true, addresses: [signIn.src, slow.src] });
+    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, retry: 0, failures: [{ src: signIn.src, failed: "sign-in" }] });
+    expect(remoteLine([signIn, slow, shown])).toEqual({
+      kind: "failed",
+      count: 2,
+      retry: 1,
+      failures: [
+        { src: signIn.src, failed: "sign-in" },
+        { src: slow.src, failed: "timeout-image" },
+      ],
+    });
+  });
+
+  test("a name not resolved when shown: its host is listed as of an unknown place", () => {
+    const line = remoteLine([item("https://slow-dns.example/1.png", "slow-dns.example", { place: "unknown" })]);
+    expect(line).toMatchObject({ kind: "before", unknown: ["slow-dns.example"], local: [], network: [] });
   });
 
   test("all shown: no line", () => {

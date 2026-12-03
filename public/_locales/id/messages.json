@@ -869,10 +869,13 @@
     "message": "Tidak disertakan: file di lokasi ini tidak diambil"
   },
   "reportMediaWhyRedirect": {
-    "message": "Tidak disertakan: dipindahkan ke tempat lain"
+    "message": "Tidak disertakan: dialihkan ke situs lain, jadi tidak diambil demi keamanan"
   },
   "reportMediaWhySignIn": {
-    "message": "Tidak disertakan: perlu masuk; minta agar disimpan sebagai berkas lalu dikirim"
+    "message": "Tidak disertakan: perlu masuk; buka di browser, atau minta AI memasukkannya ke laporan sebagai berkas"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Tidak disertakan: mengarah ke tempat yang berbeda dari yang ditampilkan, jadi tidak diambil"
   },
   "reportMediaWhyUnreadable": {
     "message": "Tidak disertakan: tidak bisa dibaca"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Tidak ada yang dimuat sampai Anda menekan tombol. Setelah ditekan, semuanya diambil dari alamat di bawah."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Dari: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ dan $MORE$ lainnya)",
+    "message": "Dari: $HOSTS$ dan $MORE$ lainnya",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Di komputer ini: $HOSTS$",
+    "message": "Layanan di komputer ini: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Di jaringan lokal: $HOSTS$",
+    "message": "Perangkat di jaringan lokal: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Lokasi tidak diketahui: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Tampilkan"
+    "message": "Tampilkan $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Mengambil… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Coba lagi"
+    "message": "Coba $COUNT$ lagi",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Alamat yang akan diambil"

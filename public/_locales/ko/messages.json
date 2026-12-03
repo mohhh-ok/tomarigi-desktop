@@ -869,10 +869,13 @@
     "message": "가져오지 못했어요: 이 위치의 파일은 가져오지 않아요"
   },
   "reportMediaWhyRedirect": {
-    "message": "가져오지 못했어요: 다른 곳으로 옮겨져 있었어요"
+    "message": "가져오지 못했어요: 다른 사이트로 전달되어 안전을 위해 가져오지 않았어요"
   },
   "reportMediaWhySignIn": {
-    "message": "가져오지 못했어요: 로그인이 필요해요. 파일로 저장해서 보내 달라고 요청하세요"
+    "message": "가져오지 못했어요: 로그인이 필요해요. 브라우저에서 열거나, AI에게 파일로 만들어 보고서에 넣어 달라고 하세요"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "가져오지 못했어요: 표시된 곳과 다른 곳을 가리키고 있어서 가져오지 않았어요"
   },
   "reportMediaWhyUnreadable": {
     "message": "가져오지 못했어요: 읽어 올 수 없었어요"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "버튼을 누르기 전에는 아무것도 불러오지 않아요. 누르면 아래 주소에서 가져와요."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "가져올 곳: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ 외 $MORE$곳)",
+    "message": "가져올 곳: $HOSTS$ 외 $MORE$곳",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "이 컴퓨터: $HOSTS$",
+    "message": "이 컴퓨터 안의 서비스: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "로컬 네트워크: $HOSTS$",
+    "message": "같은 네트워크의 기기: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "위치를 알 수 없음: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "표시"
+    "message": "$COUNT$개 표시",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "가져오는 중… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "다시 시도"
+    "message": "$COUNT$개 다시 시도",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "가져올 주소"

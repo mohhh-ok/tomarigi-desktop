@@ -134,10 +134,42 @@ fn remote(src: &str) -> Value {
 }
 
 fn fetch_in(folder: &Path, limits: Limits, retry: bool, stop: Arc<AtomicBool>) -> Vec<Value> {
+    fetch_shown(folder, limits, retry, stop, HashMap::new())
+}
+
+fn fetch_shown(folder: &Path, limits: Limits, retry: bool, stop: Arc<AtomicBool>, shown: HashMap<String, Place>) -> Vec<Value> {
     let mut events = Vec::new();
-    tauri::async_runtime::block_on(run(folder.to_path_buf(), limits, stop, retry, |_| {}, |d, t, e| events.push(json!([d, t, e]))))
+    tauri::async_runtime::block_on(run(folder.to_path_buf(), limits, stop, retry, shown, |_| {}, |d, t, e| events.push(json!([d, t, e]))))
         .unwrap();
     read_media(folder).unwrap()
+}
+
+// The fetch goes only to the place the line showed: `localhost` resolves to this computer, so shown there it is
+// fetched (connected to the checked address, on the address's own port), shown as public or unknown it isn't
+#[test]
+fn a_name_is_fetched_only_where_the_line_showed_it() {
+    let port = server().rsplit(':').next().unwrap().to_string();
+    let src = format!("http://localhost:{port}/ok.png");
+    let with = |place: Place| {
+        let folder = new_folder(json!([remote(&src)]));
+        let shown = HashMap::from([("localhost".to_string(), place)]);
+        fetch_shown(&folder, TEST_LIMITS, false, Arc::new(AtomicBool::new(false)), shown).remove(0)
+    };
+    assert_eq!(with(Place::Local)["type"], "image/png");
+    assert_eq!(with(Place::Public)["failed"], "place-changed");
+    assert_eq!(with(Place::Unknown)["failed"], "place-changed");
+    assert_eq!(with(Place::Network)["failed"], "place-changed");
+}
+
+#[test]
+fn the_addresses_kept_for_a_place() {
+    let ips: Vec<IpAddr> = ["8.8.8.8", "127.0.0.1", "192.168.1.2", "::1"].iter().map(|s| s.parse().unwrap()).collect();
+    let as_text = |v: Vec<IpAddr>| v.iter().map(|i| i.to_string()).collect::<Vec<_>>();
+    assert_eq!(as_text(pinned_addrs(Place::Public, &ips)), ["8.8.8.8"]);
+    assert_eq!(as_text(pinned_addrs(Place::Unknown, &ips)), ["8.8.8.8"]);
+    assert_eq!(as_text(pinned_addrs(Place::Local, &ips)), ["127.0.0.1", "::1"]);
+    assert_eq!(as_text(pinned_addrs(Place::Network, &ips)), ["192.168.1.2"]);
+    assert!(pinned_addrs(Place::Public, &ips[1..2]).is_empty());
 }
 
 fn fetch(media: Value, limits: Limits) -> (Vec<Value>, PathBuf) {
@@ -331,7 +363,7 @@ fn where_an_address_is() {
         assert_eq!(place_by_name(host), want, "{host}");
     }
     assert_eq!(place_of_addrs(["8.8.8.8".parse().unwrap(), "127.0.0.1".parse().unwrap()]), Place::Local);
-    assert_eq!(place_of_addrs([]), Place::Public);
+    assert_eq!(place_of_addrs([]), Place::Unknown);
 }
 
 #[test]

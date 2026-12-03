@@ -869,10 +869,13 @@
     "message": "Not included: files in this place aren't taken"
   },
   "reportMediaWhyRedirect": {
-    "message": "Not included: it had been moved to another place"
+    "message": "Not included: it was forwarded to another site, so it wasn't fetched, to be safe"
   },
   "reportMediaWhySignIn": {
-    "message": "Not included: it needs a sign-in; ask for it to be saved as a file and sent"
+    "message": "Not included: it needs a sign-in; open it in your browser, or ask the AI to put it in the report as a file"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Not included: it pointed somewhere other than shown, so it wasn't fetched"
   },
   "reportMediaWhyUnreadable": {
     "message": "Not included: its copy couldn't be read"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Nothing is loaded until you press the button. Pressing it fetches them from the addresses below."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "From: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ and $MORE$ more)",
+    "message": "From: $HOSTS$ and $MORE$ more",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "On this computer: $HOSTS$",
+    "message": "Services on this computer: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "On your local network: $HOSTS$",
+    "message": "Devices on your local network: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Location unknown: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Show"
+    "message": "Show $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Fetching… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Try again"
+    "message": "Try $COUNT$ again",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Addresses to fetch from"

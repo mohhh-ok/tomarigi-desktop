@@ -7,7 +7,8 @@
 // Env: STATES (comma-separated: sample, selected (text selected, the Comment button by it), editing (a new comment being
 // written), confirmed (that comment kept by Enter), all-deleted (that comment then deleted, its undo shown), draft (two
 // comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog
-// over a draft), withdrawn, images and media (shown and not included), attachments-one (one image on a comment),
+// over a draft), withdrawn, images and media (shown and not included), remote, remote-fetching and remote-failed
+// (images on the network: before the button, while fetching, some not shown), attachments-one (one image on a comment),
 // attachments (an image and a PDF on a comment, a folder and a copy running on the note, a refusal), attachments-drop
 // (files dragged over the note), attachments-withdrawn, many (eight comments, so the side list scrolls under the
 // note's block); default all), SIZES

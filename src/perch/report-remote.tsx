@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "@/lib/i18n";
-import type { ShownMedia } from "@/lib/report-markdown";
+import { whyText, type ShownMedia } from "@/lib/report-markdown";
 import type { MediaEntry } from "@/lib/report-media";
 import { afterFetch, remoteLine, type Progress, type RemoteItem, type RemoteLine } from "@/lib/report-remote";
 
@@ -70,48 +70,73 @@ export function useReportRemote(id: string, mock: RemoteMock | undefined, onEntr
 
 const joinHosts = (hosts: string[]) => hosts.join(t("reportRemoteHostSep"));
 
+function Button({ onClick, children }: { onClick: () => void; children: string }) {
+  return (
+    <button type="button" className="report-secondary report-small" onClick={onClick}>
+      {children}
+    </button>
+  );
+}
+
+/** Before the button the line says that nothing loads until it is pressed and where pressing goes (every whole address,
+ * and which hosts are this computer, the local network or of an unknown place); after, each address not shown with why */
 export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine; onShow: () => void; onStop: () => void; onRetry: () => void }) {
   if (line.kind === "none") return null;
+  const places: [string[], "reportRemoteLocal" | "reportRemoteNetwork" | "reportRemoteUnknown"][] =
+    line.kind === "before"
+      ? [
+          [line.local, "reportRemoteLocal"],
+          [line.network, "reportRemoteNetwork"],
+          [line.unknown, "reportRemoteUnknown"],
+        ]
+      : [];
   return (
     <section className="report-remote" aria-label={t("reportRemoteLabel")}>
       <div className="report-remote-line">
-        <p role="status">
+        <div className="report-remote-text" role="status">
+          <p className="report-remote-title">
+            {line.kind === "before" && t("reportRemoteCount", String(line.count))}
+            {line.kind === "fetching" && t("reportRemoteFetching", [String(line.done), String(line.total)])}
+            {line.kind === "failed" && t("reportRemoteFailed", String(line.count))}
+          </p>
           {line.kind === "before" && (
             <>
-              {t("reportRemoteCount", String(line.count))}
-              {line.more
-                ? t("reportRemoteHostsMore", [joinHosts(line.hosts), String(line.more)])
-                : t("reportRemoteHosts", joinHosts(line.hosts))}
-              {line.local.length > 0 && <span className="report-remote-place">{t("reportRemoteLocal", joinHosts(line.local))}</span>}
-              {line.network.length > 0 && <span className="report-remote-place">{t("reportRemoteNetwork", joinHosts(line.network))}</span>}
+              <p>{t("reportRemoteExplain")}</p>
+              <p className="report-remote-place">
+                {line.more ? t("reportRemoteHostsMore", [joinHosts(line.hosts), String(line.more)]) : t("reportRemoteHosts", joinHosts(line.hosts))}
+              </p>
+              {places.map(([hosts, key]) =>
+                hosts.length ? (
+                  <p key={key} className="report-remote-place">
+                    {t(key, joinHosts(hosts))}
+                  </p>
+                ) : null,
+              )}
             </>
           )}
-          {line.kind === "fetching" && t("reportRemoteFetching", [String(line.done), String(line.total)])}
-          {line.kind === "failed" && t("reportRemoteFailed", String(line.count))}
-        </p>
-        {line.kind === "before" && (
-          <button type="button" className="report-secondary report-small" onClick={onShow}>
-            {t("reportRemoteShow")}
-          </button>
-        )}
-        {line.kind === "fetching" && (
-          <button type="button" className="report-secondary report-small" onClick={onStop}>
-            {t("reportRemoteStop")}
-          </button>
-        )}
-        {line.kind === "failed" && line.retry && (
-          <button type="button" className="report-secondary report-small" onClick={onRetry}>
-            {t("reportRemoteRetry")}
-          </button>
-        )}
+        </div>
+        {line.kind === "before" && <Button onClick={onShow}>{t("reportRemoteShow", String(line.count))}</Button>}
+        {line.kind === "fetching" && <Button onClick={onStop}>{t("reportRemoteStop")}</Button>}
+        {line.kind === "failed" && line.retry > 0 && <Button onClick={onRetry}>{t("reportRemoteRetry", String(line.retry))}</Button>}
       </div>
-      {line.addresses.length > 0 && (
+      {line.kind !== "failed" && line.addresses.length > 0 && (
         <ul className="report-remote-addresses" aria-label={t("reportRemoteAddresses")}>
           {line.addresses.map((a) => (
             <li key={a}>{a}</li>
           ))}
         </ul>
       )}
+      {line.kind === "failed" && (
+        <ul className="report-remote-addresses" aria-label={t("reportRemoteAddresses")}>
+          {line.failures.map((f) => (
+            <li key={f.src}>
+              {f.src}
+              {f.failed && <span className="report-remote-why">{whyText(f.failed)}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
+

@@ -869,10 +869,13 @@
     "message": "นำมาไม่ได้: ไม่นำไฟล์จากตำแหน่งนี้มา"
   },
   "reportMediaWhyRedirect": {
-    "message": "นำมาไม่ได้: ถูกย้ายไปที่อื่นแล้ว"
+    "message": "นำมาไม่ได้: ถูกส่งต่อไปยังเว็บไซต์อื่น จึงไม่ได้ดึงมาเพื่อความปลอดภัย"
   },
   "reportMediaWhySignIn": {
-    "message": "นำมาไม่ได้: ต้องลงชื่อเข้าใช้ ขอให้บันทึกเป็นไฟล์แล้วส่งมา"
+    "message": "นำมาไม่ได้: ต้องลงชื่อเข้าใช้ เปิดในเบราว์เซอร์ หรือขอให้ AI ใส่ในรายงานเป็นไฟล์"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "นำมาไม่ได้: ชี้ไปที่อื่นต่างจากที่แสดง จึงไม่ได้ดึงมา"
   },
   "reportMediaWhyUnreadable": {
     "message": "นำมาไม่ได้: อ่านไม่ได้"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "จะไม่โหลดอะไรจนกว่าคุณจะกดปุ่ม เมื่อกดแล้ว จะดึงจากที่อยู่ด้านล่าง"
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "จาก: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ และอีก $MORE$ แห่ง)",
+    "message": "จาก: $HOSTS$ และอีก $MORE$ แห่ง",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "บนคอมพิวเตอร์เครื่องนี้: $HOSTS$",
+    "message": "บริการบนคอมพิวเตอร์เครื่องนี้: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "ในเครือข่ายภายใน: $HOSTS$",
+    "message": "อุปกรณ์ในเครือข่ายภายใน: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "ไม่ทราบตำแหน่ง: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "แสดง"
+    "message": "แสดง $COUNT$ รายการ",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "กำลังดึง… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "ลองอีกครั้ง"
+    "message": "ลอง $COUNT$ รายการอีกครั้ง",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "ที่อยู่ที่จะดึงข้อมูล"

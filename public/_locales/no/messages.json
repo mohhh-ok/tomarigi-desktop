@@ -869,10 +869,13 @@
     "message": "Ble ikke tatt med: filer på dette stedet hentes ikke"
   },
   "reportMediaWhyRedirect": {
-    "message": "Ble ikke tatt med: den var flyttet til et annet sted"
+    "message": "Ble ikke tatt med: den ble videresendt til et annet nettsted og ble derfor ikke hentet, for sikkerhets skyld"
   },
   "reportMediaWhySignIn": {
-    "message": "Ble ikke tatt med: den krever innlogging; be om at den lagres som fil og sendes"
+    "message": "Ble ikke tatt med: den krever innlogging; åpne den i nettleseren, eller be AI-en legge den i rapporten som fil"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Ble ikke tatt med: den pekte til et annet sted enn det som ble vist og ble derfor ikke hentet"
   },
   "reportMediaWhyUnreadable": {
     "message": "Ble ikke tatt med: kunne ikke leses"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Ingenting lastes før du trykker på knappen. Når du trykker, hentes de fra adressene nedenfor."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Fra: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ og $MORE$ til)",
+    "message": "Fra: $HOSTS$ og $MORE$ til",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "På denne datamaskinen: $HOSTS$",
+    "message": "Tjenester på denne datamaskinen: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "På det lokale nettverket: $HOSTS$",
+    "message": "Enheter på det lokale nettverket: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Ukjent sted: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Vis"
+    "message": "Vis $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Henter… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Prøv igjen"
+    "message": "Prøv $COUNT$ igjen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adresser det hentes fra"

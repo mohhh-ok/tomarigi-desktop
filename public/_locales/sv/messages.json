@@ -869,10 +869,13 @@
     "message": "Kom inte med: filer på den här platsen hämtas inte"
   },
   "reportMediaWhyRedirect": {
-    "message": "Kom inte med: den hade flyttats till en annan plats"
+    "message": "Kom inte med: den vidarebefordrades till en annan webbplats och hämtades därför inte, för säkerhets skull"
   },
   "reportMediaWhySignIn": {
-    "message": "Kom inte med: den kräver inloggning; be om att den sparas som fil och skickas"
+    "message": "Kom inte med: den kräver inloggning; öppna den i webbläsaren eller be AI:n lägga in den i rapporten som fil"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Kom inte med: den pekade på en annan plats än den som visades och hämtades därför inte"
   },
   "reportMediaWhyUnreadable": {
     "message": "Kom inte med: kunde inte läsas"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Inget laddas förrän du trycker på knappen. När du trycker hämtas de från adresserna nedan."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Från: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ och $MORE$ till)",
+    "message": "Från: $HOSTS$ och $MORE$ till",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "På den här datorn: $HOSTS$",
+    "message": "Tjänster på den här datorn: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "På det lokala nätverket: $HOSTS$",
+    "message": "Enheter på det lokala nätverket: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Okänd plats: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Visa"
+    "message": "Visa $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Hämtar… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Försök igen"
+    "message": "Försök med $COUNT$ igen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adresser som hämtas från"

@@ -19,6 +19,7 @@ export type MediaFailure =
   | "outside"
   | "redirect"
   | "sign-in"
+  | "place-changed"
   | "unreadable"
   | "unplayable";
 

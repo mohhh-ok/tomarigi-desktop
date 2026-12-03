@@ -166,11 +166,12 @@ const REMOTE = [
   { src: "http://localhost:5173/screenshots/settings.png", host: "localhost", place: "local" },
   { src: "https://cdn.example.org/diagrams/flow.svg", host: "cdn.example.org", place: "public" },
   { src: "http://192.168.1.20:8080/camera/latest.jpg", host: "192.168.1.20", place: "network" },
-  { src: "https://media.example.net/clips/demo.png", host: "media.example.net", place: "public" },
+  { src: "https://media.example.net/clips/demo.png", host: "media.example.net", place: "unknown" },
 ] as const;
 
 /** The mock window with images on the network (`mockReport=remote`, `remote-fetching`, `remote-failed`): before the
- * button, while fetching (2 / 5, one shown), and after with some not shown, for the screenshots and the reviews */
+ * button, while fetching (1 / 5, that one shown), and after with four not shown, each for another reason, for the
+ * screenshots and the reviews */
 export const MOCK_REMOTE_MARKDOWN = `# Images on the network
 
 A chart from this computer's files, shown at once:
@@ -197,9 +198,9 @@ export function mockRemote(kind: string): { items: RemoteItem[]; progress?: Prog
     kind === "remote-fetching"
       ? ["shown", "waiting", "waiting", "waiting", "waiting"]
       : kind === "remote-failed"
-        ? ["shown", "failed", "shown", "failed", "failed"]
+        ? ["shown", "failed", "failed", "failed", "failed"]
         : ["waiting", "waiting", "waiting", "waiting", "waiting"];
-  const failures: Record<number, MediaFailure> = { 1: "sign-in", 3: "timeout-image", 4: "redirect" };
+  const failures: Record<number, MediaFailure> = { 1: "sign-in", 2: "redirect", 3: "timeout-image", 4: "place-changed" };
   const items: RemoteItem[] = REMOTE.map((r, i) => ({
     ...r,
     state: states[i],

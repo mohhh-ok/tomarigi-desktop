@@ -869,10 +869,13 @@
     "message": "Nicht übernommen: Dateien von diesem Ort werden nicht übernommen"
   },
   "reportMediaWhyRedirect": {
-    "message": "Nicht übernommen: wurde an einen anderen Ort verschoben"
+    "message": "Nicht übernommen: wurde an eine andere Website weitergeleitet und deshalb aus Sicherheitsgründen nicht abgerufen"
   },
   "reportMediaWhySignIn": {
-    "message": "Nicht übernommen: erfordert eine Anmeldung; bitten Sie darum, sie als Datei zu speichern und zu schicken"
+    "message": "Nicht übernommen: erfordert eine Anmeldung; öffnen Sie sie im Browser oder bitten Sie die KI, sie als Datei in den Bericht zu legen"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Nicht übernommen: zeigte auf einen anderen Ort als angezeigt und wurde deshalb nicht abgerufen"
   },
   "reportMediaWhyUnreadable": {
     "message": "Nicht übernommen: konnte nicht gelesen werden"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Es wird nichts geladen, bis Sie auf die Schaltfläche drücken. Dann werden sie von den Adressen unten abgerufen."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Von: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ und $MORE$ weitere)",
+    "message": "Von: $HOSTS$ und $MORE$ weitere",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Auf diesem Computer: $HOSTS$",
+    "message": "Dienste auf diesem Computer: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Im lokalen Netzwerk: $HOSTS$",
+    "message": "Geräte im lokalen Netzwerk: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Standort unbekannt: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Anzeigen"
+    "message": "$COUNT$ anzeigen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Wird abgerufen… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Erneut versuchen"
+    "message": "$COUNT$ erneut versuchen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Adressen, von denen abgerufen wird"

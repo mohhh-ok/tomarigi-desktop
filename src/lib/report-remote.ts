@@ -3,7 +3,8 @@
 // tell. Nothing is fetched until the user presses its button. No DOM, no i18n
 import type { MediaEntry, MediaFailure } from "./report-media";
 
-export type Place = "local" | "network" | "public";
+// unknown: the name didn't resolve when the line was shown; only public addresses are fetched for it
+export type Place = "local" | "network" | "public" | "unknown";
 
 export type RemoteItem = {
   src: string;
@@ -18,9 +19,19 @@ export type Progress = { done: number; total: number };
 
 export type RemoteLine =
   | { kind: "none" }
-  | { kind: "before"; count: number; hosts: string[]; more: number; local: string[]; network: string[]; addresses: string[] }
+  | {
+      kind: "before";
+      count: number;
+      hosts: string[];
+      more: number;
+      local: string[];
+      network: string[];
+      unknown: string[];
+      addresses: string[];
+    }
   | { kind: "fetching"; done: number; total: number; addresses: string[] }
-  | { kind: "failed"; count: number; retry: boolean; addresses: string[] };
+  // Each address not shown with why, and how many of them can pass when tried again
+  | { kind: "failed"; count: number; retry: number; failures: { src: string; failed?: MediaFailure }[] };
 
 const SHOWN_HOSTS = 3;
 
@@ -41,11 +52,18 @@ export function remoteLine(items: RemoteItem[], progress?: Progress): RemoteLine
       more: Math.max(0, hosts.length - SHOWN_HOSTS),
       local: hostsOf(waiting.filter((i) => i.place === "local")),
       network: hostsOf(waiting.filter((i) => i.place === "network")),
+      unknown: hostsOf(waiting.filter((i) => i.place === "unknown")),
       addresses: waiting.map((i) => i.src),
     };
   }
   const failed = items.filter((i) => i.state === "failed");
-  if (failed.length) return { kind: "failed", count: failed.length, retry: failed.some((i) => i.retry), addresses: failed.map((i) => i.src) };
+  if (failed.length)
+    return {
+      kind: "failed",
+      count: failed.length,
+      retry: failed.filter((i) => i.retry).length,
+      failures: failed.map((i) => ({ src: i.src, failed: i.failed })),
+    };
   return { kind: "none" };
 }
 

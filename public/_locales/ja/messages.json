@@ -869,10 +869,13 @@
     "message": "取り込めませんでした: この場所のファイルは取り込みません"
   },
   "reportMediaWhyRedirect": {
-    "message": "取り込めませんでした: 別の場所に移されていました"
+    "message": "取り込めませんでした: 別のサイトへ転送されたため、安全のため取りに行きませんでした"
   },
   "reportMediaWhySignIn": {
-    "message": "取り込めませんでした: サインインが要る画像です。ファイルに保存して送ってもらってください"
+    "message": "取り込めませんでした: サインインが要る画像です。ブラウザで開くか、AI にファイルにして載せ直すよう頼んでください"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "取り込めませんでした: 表示したときと違う場所を指していたため、取りに行きませんでした"
   },
   "reportMediaWhyUnreadable": {
     "message": "取り込めませんでした: 写しを読めませんでした"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "ボタンを押すまで読み込みません。押すと、下のアドレスから取ってきます。"
+  },
   "reportRemoteHosts": {
-    "message": "（$HOSTS$）",
+    "message": "取ってくる先: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": "（$HOSTS$ ほか $MORE$ 件）",
+    "message": "取ってくる先: $HOSTS$ ほか $MORE$ 件",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": "、"
   },
   "reportRemoteLocal": {
-    "message": "このコンピュータ上: $HOSTS$",
+    "message": "このコンピュータの中のサービス: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "ローカルネットワーク上: $HOSTS$",
+    "message": "同じネットワーク内の機器: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "場所が分からない: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "表示する"
+    "message": "$COUNT$ 件を表示する",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "取得中… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "もう一度試す"
+    "message": "$COUNT$ 件をもう一度試す",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "取りに行くアドレス"

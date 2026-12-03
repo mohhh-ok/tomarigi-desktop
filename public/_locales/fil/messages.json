@@ -869,10 +869,13 @@
     "message": "Hindi naisama: hindi kinukuha ang mga file sa lugar na ito"
   },
   "reportMediaWhyRedirect": {
-    "message": "Hindi naisama: inilipat ito sa ibang lugar"
+    "message": "Hindi naisama: na-forward ito sa ibang site, kaya hindi kinuha para sa seguridad"
   },
   "reportMediaWhySignIn": {
-    "message": "Hindi naisama: kailangan ng sign-in; hilingin na i-save ito bilang file at ipadala"
+    "message": "Hindi naisama: kailangan ng sign-in; buksan ito sa browser, o hilingin sa AI na ilagay ito sa ulat bilang file"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Hindi naisama: tumuturo ito sa ibang lugar kaysa sa ipinakita, kaya hindi kinuha"
   },
   "reportMediaWhyUnreadable": {
     "message": "Hindi naisama: hindi mabasa"
@@ -891,8 +894,11 @@
       }
     }
   },
+  "reportRemoteExplain": {
+    "message": "Walang ilo-load hangga't hindi mo pinipindot ang button. Kapag pinindot, kukunin ang mga ito mula sa mga address sa ibaba."
+  },
   "reportRemoteHosts": {
-    "message": " ($HOSTS$)",
+    "message": "Mula sa: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -900,7 +906,7 @@
     }
   },
   "reportRemoteHostsMore": {
-    "message": " ($HOSTS$ at $MORE$ pa)",
+    "message": "Mula sa: $HOSTS$ at $MORE$ pa",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -914,7 +920,7 @@
     "message": ", "
   },
   "reportRemoteLocal": {
-    "message": "Sa computer na ito: $HOSTS$",
+    "message": "Mga serbisyo sa computer na ito: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -922,7 +928,15 @@
     }
   },
   "reportRemoteNetwork": {
-    "message": "Sa local network: $HOSTS$",
+    "message": "Mga device sa local network: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteUnknown": {
+    "message": "Hindi alam ang lokasyon: $HOSTS$",
     "placeholders": {
       "hosts": {
         "content": "$1"
@@ -930,7 +944,12 @@
     }
   },
   "reportRemoteShow": {
-    "message": "Ipakita"
+    "message": "Ipakita ang $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteFetching": {
     "message": "Kinukuha… $DONE$ / $TOTAL$",
@@ -955,7 +974,12 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Subukan muli"
+    "message": "Subukan muli ang $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "reportRemoteAddresses": {
     "message": "Mga address na pagkukunan"
