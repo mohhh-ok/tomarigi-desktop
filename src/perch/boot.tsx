@@ -38,7 +38,7 @@ if (REPORTS_ENABLED && isReport) {
     <React.StrictMode>
       <ReportApp
         id={params.get("id") ?? ""}
-        mock={isMock ? (mockReport === "draft" || mockReport === "withdrawn" ? mockReport : "sample") : undefined}
+        mock={isMock ? (mockReport === "draft" || mockReport === "asking" || mockReport === "withdrawn" ? mockReport : "sample") : undefined}
       />
     </React.StrictMode>,
   );

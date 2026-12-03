@@ -23,7 +23,7 @@ interface Loaded {
   draft?: ReportDraft;
 }
 
-type Mock = "sample" | "draft" | "withdrawn";
+type Mock = "sample" | "draft" | "asking" | "withdrawn";
 
 const SAVE_DELAY_MS = 300;
 
@@ -81,7 +81,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
   const [editing, setEditing] = useState<string | null>(null);
   const [floating, setFloating] = useState<{ top: number; left: number; range: Range } | null>(null);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(mock === "asking");
   const [copied, setCopied] = useState(false);
   const articleRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLElement>(null);
@@ -180,7 +180,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     before.setStart(article, 0);
     before.setEnd(floating.range.startContainer, floating.range.startOffset);
     const place = locate(article, floating.range, quote, lines);
-    const comment: ReportComment = { id: crypto.randomUUID(), quote, comment: "", order: before.toString().length, ...place };
+    const comment: ReportComment = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, quote, comment: "", order: before.toString().length, ...place };
     setDraft((d) => ({ ...d, comments: [...d.comments, comment] }));
     setEditing(comment.id);
     setFloating(null);

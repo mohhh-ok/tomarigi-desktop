@@ -79,7 +79,7 @@ Checked by running the agents (Claude Code 2.1.335, codex-cli 0.164.0):
   - `draft.json`: `{ comments, note, savedAt }`, written by the app 300 ms after the last change
   - `result.json`: written once, by the app (sent, closed) or by a newer command (replaced)
 
-### The command (`send.ts`)
+### The command
 
 `bun <skill folder>/send.ts <report.md>`:
 1. The agent and session: `CLAUDE_CODE_SESSION_ID` → claude, else `CODEX_THREAD_ID` → codex, else fail (`no-session`)
@@ -102,20 +102,20 @@ The JSON a waiting command prints (written in `SKILL.md`):
 
 Name `tomarigi-report`; description for agents: send the user a report written in Markdown that they read and comment on once in tomarigi (local dev run only). It says: write the conclusion right under the `#` title, then `##` sections; Claude Code runs the command with `run_in_background` and goes on, and reads the comments when it is told the command ended; Codex runs it in the foreground and keeps waiting until it prints (while the user reads, that Codex session is in the middle of its turn; stopping it with Esc withdraws the report; it calls the model about once a minute while it waits); answer each comment in the conversation, quoting what it is on; on `closed`, `replaced` or an error, say so to the user in a line and don't send the same report again unasked; to go on, send a new report.
 
-### Linking the skill (R2)
+### Linking the skill
 
 The page, once the watched folders are loaded, calls `reports_link_skill` with the Claude Code roots it watches (`~/.claude`, `~/.claude2`, …; each root's `skills/`); Codex is always `~/.agents/skills`. Only the dev run handling reports links (so two dev runs don't take turns). The target is `<checkout>/skills/tomarigi-report`, the checkout being `CARGO_MANIFEST_DIR/..` of the dev build. For each `<dir>/tomarigi-report`:
 - missing → link it (making `<dir>` if missing)
 - a link into a checkout of this repo (the target's `../../src-tauri/tauri.conf.json` names `net.mohtech.tomarigi-desktop`), or a link to nothing → link it again to this checkout
 - anything else (a folder, a file, a link elsewhere) → left, and `[reports] left <path>: not a link into this app's repo` in the app log
 
-### The dev run handling reports (R11, R12)
+### The dev run handling reports
 
 At launch and every 2 s: if `handler.json` is under 10 s old with a live pid (same start time) other than this one, this run doesn't handle reports and logs once `[reports] another dev run (pid <n>, <checkout>) shows the reports`; otherwise it writes `handler.json` and handles them. So the second dev run takes over within 10 s when the first quits.
 
 The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s checks each waiter (`ps -o lstart= -p`). It emits `reports-changed` with the list (`id, agent, sessionId, cwd, source, title, sentAt, withdrawn`). A report whose waiter is gone is withdrawn: with its window open it stays (the window says so); otherwise its folder is deleted. At launch, folders whose waiter is gone are deleted.
 
-### The concierge's lines (R3, R4, R5)
+### The concierge's lines
 
 - Owner (`reportOwner` in `reports.ts`): the bird on screen whose session id (`sessionIdOfViewId`, or `codexThreadIdOf` for Codex) and agent match. For Claude Code, the page also looks for the chick once: the newest `subagents/agent-*.jsonl` of that session written since `sentAt` whose Bash call has `tomarigi-report` and `source` in its command. Found → the chick's name (as the chick's bird); not yet found → the parent's name, looked again each second for 30 s. No bird → the last part of `cwd`
 - Lines: one per report, newest first, `reportCame` 「<name> から報告が来てます」 / "<name> sent a report", above the advice. `reportLines(reports, max)` gives the lines and the rest: Garden `max` 3 then 「ほか N 件」 (`conciergeSummaryMore`, the same words the state lines use; a link that opens the Concierge tab); the Concierge tab all
@@ -124,7 +124,7 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 - Readout: a report first seen by this run with `sentAt` under 60 s ago is read once through the concierge's readout queue when "Read aloud" is on (so a restart doesn't read old ones again)
 - Nothing of this goes into the concierge's prompt or the plugins' hook
 
-### The report window (R6–R9, R13)
+### The report window
 
 `report-<id>`, 760×680, at least 420×360, titled 「<name> — <title>」 (`reportWindowTitle`).
 - Laid out with `markdown-it` (`html: false`, so HTML shows as text; `linkify: false`). Images render as `[image: <alt>]` text; links keep their look and `href`, every click is cancelled and opens the URL with the opener only on a click on the link. No `<img>`, no fetch: nothing is loaded (R13)
@@ -141,7 +141,7 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 
 `bun run dev:web` is the browser mock (no Rust): `?mock=1&reports=<n>` seeds n reports from named sessions for the Garden and the Concierge tab; `?mock=1&view=report&mockReport=<sample|draft|withdrawn>` shows the window with a sample report. Clicks on lines log `[mock] report <id>`. Used for the screenshots in Chromium and WebKit.
 
-### Release build (R1)
+### Release build
 
 - Page: `tests/reports-release-build.test.ts`, as for the Requests tab, runs `vite build` into a temporary folder and checks the JS has none of: the commands and events (`reports_list`, `reports_open`, `reports_link_skill`, `reports-changed`, `report-close-requested`), the window's root class `report-app`, and the layout's `source_lines` rule; and that a dev-flavoured build has all of them. The window is imported statically in `boot.tsx` behind the switch: a dynamic `import()` in a dropped branch still left its chunk in the output (Rollup emits it before tree-shaking)
 - Rust: the module and its commands exist only under `debug_assertions`, and start only when the app's identifier is the dev one (`…tomarigi-desktop.dev`), since the verify build (`scripts/build-verify.sh`) is `tauri build --debug` too and isn't a dev run. The release workflow (`release.yml`), after `tauri-action`, checks the built binary has no `tomarigi-report` and no `[reports]` and fails otherwise; the same check is `tools/release-binary-check.sh <binary>`, run once by hand on a local `cargo build --release` in the Checks. A unit test can't see the release binary, so these are the checks

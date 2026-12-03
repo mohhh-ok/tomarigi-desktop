@@ -141,6 +141,11 @@ html[data-view="report"] button {
   color: #cfcabe;
 }
 
+.report-markdown blockquote > :last-child,
+.report-markdown li > :last-child {
+  margin-bottom: 0;
+}
+
 .report-markdown a {
   color: #8fb4e8;
   cursor: pointer;
