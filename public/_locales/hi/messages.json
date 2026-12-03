@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "टिप्पणी"
+  "reportBoxConfirm": {
+    "message": "टिप्पणी करें"
+  },
+  "reportBoxCopy": {
+    "message": "कॉपी करें"
+  },
+  "reportBoxKeys": {
+    "message": "पुष्टि के लिए Enter (नई पंक्ति के लिए Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "चुने गए पाठ पर टिप्पणी"
   },
   "reportCommentPlaceholder": {
     "message": "इस हिस्से पर टिप्पणी"
@@ -774,7 +783,7 @@
     "message": "टिप्पणियाँ"
   },
   "reportCommentsEmpty": {
-    "message": "रिपोर्ट में टेक्स्ट पर ड्रैग करके उसे चुनें, फिर उस पर टिप्पणी लिखने के लिए \"टिप्पणी\" दबाएँ।"
+    "message": "रिपोर्ट में टेक्स्ट पर ड्रैग करके उसे चुनें, ठीक बगल में टिप्पणी का खाना खुल जाएगा।"
   },
   "reportEdit": {
     "message": "संपादित करें"

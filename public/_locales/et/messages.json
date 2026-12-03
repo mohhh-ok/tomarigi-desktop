@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Kommenteeri"
+  },
+  "reportBoxCopy": {
+    "message": "Kopeeri"
+  },
+  "reportBoxKeys": {
+    "message": "Enter kinnitab (uus rida: Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "Kommentaar valitud tekstile"
   },
   "reportCommentPlaceholder": {
     "message": "Kommentaar selle osa kohta"
@@ -774,7 +783,7 @@
     "message": "Kommentaarid"
   },
   "reportCommentsEmpty": {
-    "message": "Lohistage aruandes teksti peal, et see valida, ja vajutage siis „Kommenteeri“, et kommentaar kirjutada."
+    "message": "Lohistage aruandes teksti peal, et see valida, ja kohe selle kõrval avaneb kommentaariväli."
   },
   "reportEdit": {
     "message": "Muuda"

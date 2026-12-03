@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Comentar"
+  },
+  "reportBoxCopy": {
+    "message": "Copiar"
+  },
+  "reportBoxKeys": {
+    "message": "Enter para confirmar (Mayús+Enter para una línea nueva)"
+  },
+  "reportBoxLabel": {
+    "message": "Comentario sobre el texto seleccionado"
   },
   "reportCommentPlaceholder": {
     "message": "Comenta esta parte"
@@ -774,7 +783,7 @@
     "message": "Comentarios"
   },
   "reportCommentsEmpty": {
-    "message": "Arrastra sobre un texto del informe para seleccionarlo y pulsa «Comentar» para comentarlo."
+    "message": "Arrastra sobre un texto del informe para seleccionarlo y se abrirá ahí mismo un campo para comentarlo."
   },
   "reportEdit": {
     "message": "Editar"

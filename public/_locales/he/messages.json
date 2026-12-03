@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "הערה"
+  "reportBoxConfirm": {
+    "message": "הוספת הערה"
+  },
+  "reportBoxCopy": {
+    "message": "העתקה"
+  },
+  "reportBoxKeys": {
+    "message": "Enter לאישור (Shift+Enter לשורה חדשה)"
+  },
+  "reportBoxLabel": {
+    "message": "הערה על הטקסט שנבחר"
   },
   "reportCommentPlaceholder": {
     "message": "הערה על החלק הזה"
@@ -774,7 +783,7 @@
     "message": "הערות"
   },
   "reportCommentsEmpty": {
-    "message": "גררו על טקסט בדוח כדי לסמן אותו, ואז לחצו על \"הערה\" כדי לכתוב עליו הערה."
+    "message": "גררו על טקסט בדוח כדי לסמן אותו, ושדה הערה ייפתח מיד לידו."
   },
   "reportEdit": {
     "message": "עריכה"

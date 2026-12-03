@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "মন্তব্য"
+  "reportBoxConfirm": {
+    "message": "মন্তব্য করুন"
+  },
+  "reportBoxCopy": {
+    "message": "কপি করুন"
+  },
+  "reportBoxKeys": {
+    "message": "নিশ্চিত করতে Enter (নতুন লাইনের জন্য Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "নির্বাচিত লেখার উপর মন্তব্য"
   },
   "reportCommentPlaceholder": {
     "message": "এই অংশে মন্তব্য"
@@ -774,7 +783,7 @@
     "message": "মন্তব্য"
   },
   "reportCommentsEmpty": {
-    "message": "রিপোর্টের লেখার ওপর টেনে সেটি নির্বাচন করুন, তারপর মন্তব্য লিখতে \"মন্তব্য\" চাপুন।"
+    "message": "রিপোর্টের লেখার ওপর টেনে সেটি নির্বাচন করুন, ঠিক পাশেই মন্তব্যের ঘর খুলে যাবে।"
   },
   "reportEdit": {
     "message": "সম্পাদনা"

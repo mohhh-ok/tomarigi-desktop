@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komentēt"
+  },
+  "reportBoxCopy": {
+    "message": "Kopēt"
+  },
+  "reportBoxKeys": {
+    "message": "Enter apstiprina (Shift+Enter jaunai rindai)"
+  },
+  "reportBoxLabel": {
+    "message": "Komentārs atlasītajam tekstam"
   },
   "reportCommentPlaceholder": {
     "message": "Komentārs par šo daļu"
@@ -774,7 +783,7 @@
     "message": "Komentāri"
   },
   "reportCommentsEmpty": {
-    "message": "Velciet pār pārskata tekstu, lai to atlasītu, un nospiediet “Komentēt”, lai uzrakstītu komentāru."
+    "message": "Velciet pār pārskata tekstu, lai to atlasītu, un tieši blakus atvērsies komentāra lauks."
   },
   "reportEdit": {
     "message": "Rediģēt"

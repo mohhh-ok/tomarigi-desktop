@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "Коментар"
+  "reportBoxConfirm": {
+    "message": "Коментирай"
+  },
+  "reportBoxCopy": {
+    "message": "Копирай"
+  },
+  "reportBoxKeys": {
+    "message": "Enter потвърждава (Shift+Enter за нов ред)"
+  },
+  "reportBoxLabel": {
+    "message": "Коментар към избрания текст"
   },
   "reportCommentPlaceholder": {
     "message": "Коментар към тази част"
@@ -774,7 +783,7 @@
     "message": "Коментари"
   },
   "reportCommentsEmpty": {
-    "message": "Плъзнете върху текст в доклада, за да го изберете, и натиснете „Коментар“, за да напишете коментар."
+    "message": "Плъзнете върху текст в доклада, за да го изберете, и точно до него се отваря поле за коментар."
   },
   "reportEdit": {
     "message": "Редактиране"

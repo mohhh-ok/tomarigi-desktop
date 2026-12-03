@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komentuoti"
+  },
+  "reportBoxCopy": {
+    "message": "Kopijuoti"
+  },
+  "reportBoxKeys": {
+    "message": "Enter – patvirtinti (Shift+Enter – nauja eilutė)"
+  },
+  "reportBoxLabel": {
+    "message": "Komentaras pažymėtam tekstui"
   },
   "reportCommentPlaceholder": {
     "message": "Komentaras apie šią dalį"
@@ -774,7 +783,7 @@
     "message": "Komentarai"
   },
   "reportCommentsEmpty": {
-    "message": "Pažymėkite ataskaitos tekstą vilkdami ir paspauskite „Komentuoti“, kad parašytumėte komentarą."
+    "message": "Pažymėkite ataskaitos tekstą vilkdami, ir šalia iškart atsivers komentaro laukelis."
   },
   "reportEdit": {
     "message": "Redaguoti"

@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komentovat"
+  },
+  "reportBoxCopy": {
+    "message": "Kopírovat"
+  },
+  "reportBoxKeys": {
+    "message": "Enter potvrdí (Shift+Enter pro nový řádek)"
+  },
+  "reportBoxLabel": {
+    "message": "Komentář k vybranému textu"
   },
   "reportCommentPlaceholder": {
     "message": "Komentář k této části"
@@ -774,7 +783,7 @@
     "message": "Komentáře"
   },
   "reportCommentsEmpty": {
-    "message": "Přetažením vyberte text v hlášení a pak stiskněte „Komentovat“, abyste k němu napsali komentář."
+    "message": "Přetažením vyberte text v hlášení a hned vedle se otevře pole pro komentář."
   },
   "reportEdit": {
     "message": "Upravit"

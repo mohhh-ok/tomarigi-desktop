@@ -55,7 +55,10 @@ for (const engine of ENGINES) {
     const cell = await page.locator(".report-markdown tbody td").nth(1).boundingBox();
     await page.mouse.move(cell.x + 4, cell.y + 4);
     await page.mouse.up();
-    await page.click(".report-comment-float");
+    // The box opens by the selection with the caret in its field; the comment is kept once something is written
+    await page.waitForSelector(".report-selection-box");
+    await page.keyboard.type("x");
+    await page.keyboard.press("Enter");
     const across = await page.$$eval("mark.report-mark.active", (ms) => ms.map((m) => [m.closest("td")?.cellIndex, m.textContent]));
     check(engine, "a selection across table cells is marked in each cell", JSON.stringify(across) === JSON.stringify([[0, "cold"], [1, "2.4 s"]]), JSON.stringify(across));
     const rowKept = await page.$eval(".report-markdown tbody tr", (tr) => tr.children.length);

@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "코멘트"
+  "reportBoxConfirm": {
+    "message": "코멘트 달기"
+  },
+  "reportBoxCopy": {
+    "message": "복사"
+  },
+  "reportBoxKeys": {
+    "message": "Enter로 확정(줄바꿈은 Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "선택한 글에 대한 코멘트"
   },
   "reportCommentPlaceholder": {
     "message": "이 부분에 대한 코멘트"
@@ -774,7 +783,7 @@
     "message": "코멘트"
   },
   "reportCommentsEmpty": {
-    "message": "보고서의 글을 드래그해 선택하면 '코멘트' 버튼이 나타나고, 그 글에 코멘트를 쓸 수 있어요."
+    "message": "보고서의 글을 드래그해 선택하면 바로 옆에 코멘트 입력란이 열려요."
   },
   "reportEdit": {
     "message": "편집"

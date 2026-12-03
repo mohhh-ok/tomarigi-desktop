@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Comment"
+  },
+  "reportBoxCopy": {
+    "message": "Copy"
+  },
+  "reportBoxKeys": {
+    "message": "Enter to confirm (Shift+Enter for a new line)"
+  },
+  "reportBoxLabel": {
+    "message": "Comment on the selected text"
   },
   "reportCommentPlaceholder": {
     "message": "Comment on this part"
@@ -774,7 +783,7 @@
     "message": "Comments"
   },
   "reportCommentsEmpty": {
-    "message": "Drag over text in the report to select it, then press Comment to write a comment on it."
+    "message": "Drag over text in the report to select it, and a comment field opens right there."
   },
   "reportEdit": {
     "message": "Edit"

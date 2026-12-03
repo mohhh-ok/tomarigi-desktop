@@ -204,11 +204,19 @@ export function noteKey(e: KeyPress, canSend: boolean): "send" | "nothing" | "ty
 }
 
 /**
- * Whether the line on how to comment shows (R6): while the list has no comment. A new comment's field counts, since
- * opening it means the user found how; one left empty is removed, and the line comes back
+ * Whether the line on how to comment shows (R6): while the list has no comment and no box by a selection is open.
+ * The box counts, since opening it means the user found how; one closed with nothing kept brings the line back
  */
-export function showsSelectHint(comments: readonly unknown[]): boolean {
-  return comments.length === 0;
+export function showsSelectHint(comments: readonly unknown[], boxOpen = false): boolean {
+  return comments.length === 0 && !boxOpen;
+}
+
+/**
+ * Whether a comment stays when its writing ends (the box by a selection closes, or its editing in the side list ends):
+ * something written, an attachment, or an attachment still copying, which would be lost with its comment
+ */
+export function keepsComment(c: Pick<ReportComment, "comment" | "attachments">, copying: number): boolean {
+  return c.comment.trim() !== "" || (c.attachments?.length ?? 0) > 0 || copying > 0;
 }
 
 /** Whether there is anything written that closing would throw away */

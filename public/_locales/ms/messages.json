@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komen"
+  },
+  "reportBoxCopy": {
+    "message": "Salin"
+  },
+  "reportBoxKeys": {
+    "message": "Enter untuk sahkan (Shift+Enter untuk baris baharu)"
+  },
+  "reportBoxLabel": {
+    "message": "Komen pada teks yang dipilih"
   },
   "reportCommentPlaceholder": {
     "message": "Komen tentang bahagian ini"
@@ -774,7 +783,7 @@
     "message": "Komen"
   },
   "reportCommentsEmpty": {
-    "message": "Seret pada teks dalam laporan untuk memilihnya, kemudian tekan \"Komen\" untuk menulis ulasan."
+    "message": "Seret pada teks dalam laporan untuk memilihnya, dan ruangan komen terbuka betul-betul di sebelahnya."
   },
   "reportEdit": {
     "message": "Edit"

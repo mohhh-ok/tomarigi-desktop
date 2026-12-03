@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Kommenter"
+  },
+  "reportBoxCopy": {
+    "message": "Kopier"
+  },
+  "reportBoxKeys": {
+    "message": "Enter bekrefter (Shift+Enter for ny linje)"
+  },
+  "reportBoxLabel": {
+    "message": "Kommentar til den merkede teksten"
   },
   "reportCommentPlaceholder": {
     "message": "Kommentar til denne delen"
@@ -774,7 +783,7 @@
     "message": "Kommentarer"
   },
   "reportCommentsEmpty": {
-    "message": "Dra over tekst i rapporten for å merke den, og trykk så på «Kommenter» for å kommentere den."
+    "message": "Dra over tekst i rapporten for å merke den, så åpnes et kommentarfelt rett ved siden av."
   },
   "reportEdit": {
     "message": "Rediger"

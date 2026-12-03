@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Kommentoi"
+  },
+  "reportBoxCopy": {
+    "message": "Kopioi"
+  },
+  "reportBoxKeys": {
+    "message": "Enter vahvistaa (Vaihto+Enter uudelle riville)"
+  },
+  "reportBoxLabel": {
+    "message": "Kommentti valittuun tekstiin"
   },
   "reportCommentPlaceholder": {
     "message": "Kommentti tähän kohtaan"
@@ -774,7 +783,7 @@
     "message": "Kommentit"
   },
   "reportCommentsEmpty": {
-    "message": "Valitse raportista teksti vetämällä ja paina sitten ”Kommentoi”, niin voit kirjoittaa siihen kommentin."
+    "message": "Valitse raportista teksti vetämällä, niin kommenttikenttä avautuu heti sen viereen."
   },
   "reportEdit": {
     "message": "Muokkaa"

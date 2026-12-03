@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Comentar"
+  },
+  "reportBoxCopy": {
+    "message": "Copiar"
+  },
+  "reportBoxKeys": {
+    "message": "Enter confirma (Shift+Enter para nova linha)"
+  },
+  "reportBoxLabel": {
+    "message": "Comentário sobre o texto selecionado"
   },
   "reportCommentPlaceholder": {
     "message": "Comente esta parte"
@@ -774,7 +783,7 @@
     "message": "Comentários"
   },
   "reportCommentsEmpty": {
-    "message": "Arraste sobre um trecho do relatório para selecioná-lo e clique em “Comentar” para comentá-lo."
+    "message": "Arraste sobre um trecho do relatório para selecioná-lo, e um campo de comentário se abre ali mesmo."
   },
   "reportEdit": {
     "message": "Editar"

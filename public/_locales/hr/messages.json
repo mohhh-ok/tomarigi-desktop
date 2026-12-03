@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komentiraj"
+  },
+  "reportBoxCopy": {
+    "message": "Kopiraj"
+  },
+  "reportBoxKeys": {
+    "message": "Enter potvrđuje (Shift+Enter za novi red)"
+  },
+  "reportBoxLabel": {
+    "message": "Komentar na odabrani tekst"
   },
   "reportCommentPlaceholder": {
     "message": "Komentar na ovaj dio"
@@ -774,7 +783,7 @@
     "message": "Komentari"
   },
   "reportCommentsEmpty": {
-    "message": "Povucite preko teksta u izvještaju da ga odaberete, a zatim pritisnite „Komentiraj” da napišete komentar."
+    "message": "Povucite preko teksta u izvještaju da ga odaberete i odmah pokraj otvorit će se polje za komentar."
   },
   "reportEdit": {
     "message": "Uredi"

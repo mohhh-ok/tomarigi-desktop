@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "แสดงความคิดเห็น"
+  },
+  "reportBoxCopy": {
+    "message": "คัดลอก"
+  },
+  "reportBoxKeys": {
+    "message": "กด Enter เพื่อยืนยัน (ขึ้นบรรทัดใหม่ด้วย Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "ความคิดเห็นต่อข้อความที่เลือก"
   },
   "reportCommentPlaceholder": {
     "message": "ความคิดเห็นสำหรับส่วนนี้"
@@ -774,7 +783,7 @@
     "message": "ความคิดเห็น"
   },
   "reportCommentsEmpty": {
-    "message": "ลากเลือกข้อความในรายงาน แล้วกด \"แสดงความคิดเห็น\" เพื่อเขียนความคิดเห็น"
+    "message": "ลากเลือกข้อความในรายงาน แล้วช่องแสดงความคิดเห็นจะเปิดขึ้นข้าง ๆ ทันที"
   },
   "reportEdit": {
     "message": "แก้ไข"

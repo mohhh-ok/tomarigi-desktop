@@ -12,6 +12,7 @@ import {
   attachmentsOf,
   hasWriting,
   showsSelectHint,
+  keepsComment,
   narrowToQuote,
   sentResult,
   type ReportComment,
@@ -36,6 +37,8 @@ import { markComments, markSelector } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { mockAttachments } from "./mock-attachments";
+import { SelectionBox, type Box, type BoxClose } from "./report-selection-box";
+import type { Rect } from "@/lib/report-box";
 import "./styles/report.css";
 
 interface Loaded {
@@ -160,7 +163,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
   const [sendFailed, setSendFailed] = useState(mock === "send-failed");
   const [editing, setEditing] = useState<string | null>(null);
-  const [floating, setFloating] = useState<{ top: number; left: number; range: Range } | null>(null);
+  const [box, setBox] = useState<Box | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
   const [copied, setCopied] = useState(false);
   // The comment shown on both sides: its marked text and its place in the list (R6)
@@ -311,10 +314,16 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     return () => article?.removeEventListener("error", onMediaError, true);
   }, [html]);
 
+  // The marks are made again only when the comments change: showing another comment only moves a class, so a selection
+  // being dragged in the report isn't cut by the text being wrapped again under it
+  useLayoutEffect(() => {
+    const article = articleRef.current;
+    if (article) markComments(article, draft.comments);
+  }, [html, draft.comments]);
   useLayoutEffect(() => {
     const article = articleRef.current;
     if (!article) return;
-    markComments(article, draft.comments);
+    for (const m of article.querySelectorAll("mark.report-mark.active")) m.classList.remove("active");
     if (active) for (const m of article.querySelectorAll(markSelector(active))) m.classList.add("active");
   }, [html, draft.comments, active]);
 
@@ -329,37 +338,117 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 
-  const onSelect = () => {
+  // A selection in the report opens the box by it (R6); what happens inside the box isn't a selection in the report
+  const onSelect = (e: React.SyntheticEvent) => {
+    if ((e.target as Element).closest?.(".report-selection-box")) return;
     const sel = window.getSelection();
     const article = articleRef.current;
     const body = bodyRef.current;
-    if (withdrawn || !sel || sel.isCollapsed || !article || !body || !sel.toString().trim()) return setFloating(null);
+    if (withdrawn || finishingRef.current || !sel || sel.isCollapsed || !article || !body || !sel.toString().trim()) return;
     const range = sel.getRangeAt(0);
-    if (!article.contains(range.commonAncestorContainer)) return setFloating(null);
-    const box = range.getBoundingClientRect();
+    if (!article.contains(range.commonAncestorContainer)) return;
+    const raw = range.toString();
+    const quote = raw.replace(/\s+/g, " ").trim();
+    const before = document.createRange();
+    before.setStart(article, 0);
+    before.setEnd(range.startContainer, range.startOffset);
+    const r = range.getBoundingClientRect();
     const host = body.getBoundingClientRect();
-    setFloating({
-      top: box.bottom - host.top + body.scrollTop + 6,
-      left: Math.max(0, Math.min(box.left - host.left, host.width - 120)),
+    const dy = host.top - body.scrollTop;
+    setBox({
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      quote,
+      raw,
+      order: before.toString().length,
+      ...locate(article, range, quote, lines),
+      sel: { top: r.top - dy, bottom: r.bottom - dy, left: r.left - host.left, right: r.right - host.left },
       range: range.cloneRange(),
     });
   };
 
-  const addComment = () => {
-    const article = articleRef.current;
-    if (!floating || !article) return;
-    const quote = floating.range.toString().replace(/\s+/g, " ").trim();
-    const before = document.createRange();
-    before.setStart(article, 0);
-    before.setEnd(floating.range.startContainer, floating.range.startOffset);
-    const place = locate(article, floating.range, quote, lines);
-    const comment: ReportComment = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, quote, comment: "", order: before.toString().length, ...place };
-    setDraft((d) => ({ ...d, comments: [...d.comments, comment] }));
+  const boxComment = box ? draft.comments.find((c) => c.id === box.id) : undefined;
+  // The box's comment goes into the draft when something is first written or attached in it
+  const boxText = (text: string | null) => {
+    if (!box) return;
     setDeleted(null);
-    setEditing(comment.id);
-    setActive(comment.id);
-    setFloating(null);
-    window.getSelection()?.removeAllRanges();
+    setActive(box.id);
+    setDraft((d) => {
+      if (d.comments.some((c) => c.id === box.id))
+        return text === null ? d : { ...d, comments: d.comments.map((c) => (c.id === box.id ? { ...c, comment: text } : c)) };
+      const { id, quote, order, heading, startLine, endLine } = box;
+      const c: ReportComment = { id, quote, comment: text ?? "", order, heading, startLine, endLine };
+      return { ...d, comments: [...d.comments, c] };
+    });
+  };
+  const dropOnBox = !!box && attach.dragOver === `comment:${box.id}`;
+  useEffect(() => {
+    if (dropOnBox) boxText(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dropOnBox]);
+
+  // A comment with nothing in it goes when its box closes; one with something stays, as the shown one in the side list
+  const dropIfEmpty = (cid: string) =>
+    setDraft((d) => {
+      const c = d.comments.find((x) => x.id === cid);
+      return !c || keepsComment(c, attach.copying({ comment: cid }).length)
+        ? d
+        : { ...d, comments: d.comments.filter((x) => x.id !== cid) };
+    });
+  const closeBox = (how: BoxClose | "outside" | "gone") => {
+    if (!box) return;
+    const cid = box.id;
+    setBox(null);
+    // A press outside may start a new selection or a click on the side list: the draft changes once it is over, so
+    // neither the text under the pointer nor the list is rewritten meanwhile
+    if (how === "outside") return document.addEventListener("mouseup", () => dropIfEmpty(cid), { once: true });
+    dropIfEmpty(cid);
+    const c = draftRef.current.comments.find((x) => x.id === cid);
+    if (how !== "gone" && c && keepsComment(c, attach.copying({ comment: cid }).length)) showComment(cid);
+  };
+  const closeBoxRef = useRef(closeBox);
+  closeBoxRef.current = closeBox;
+  useEffect(() => {
+    if (!box) return;
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as Element).closest?.(".report-selection-box")) closeBoxRef.current("outside");
+    };
+    document.addEventListener("mousedown", onDown, true);
+    return () => document.removeEventListener("mousedown", onDown, true);
+  }, [box]);
+  useEffect(() => {
+    if (withdrawn || finishing) closeBoxRef.current("gone");
+  }, [withdrawn, finishing]);
+
+  // The selected text stays shown while the box is open: the selection goes when the caret moves into the field. A
+  // highlight, not a mark, so nothing in the report is rewritten under the pointer; once the comment is in the draft
+  // its mark takes over
+  const pendingRange = box && !boxComment ? box.range : null;
+  useEffect(() => {
+    const highlights = typeof CSS !== "undefined" && "highlights" in CSS ? CSS.highlights : undefined;
+    if (!highlights || !pendingRange) return;
+    highlights.set("report-pending", new Highlight(pendingRange));
+    return () => void highlights.delete("report-pending");
+  }, [pendingRange]);
+
+  // The area of the window the report is seen in: narrow, above the band stuck to the bottom
+  const areaOf = (): Rect => {
+    const columns = columnsRef.current;
+    const body = bodyRef.current;
+    const narrow = window.matchMedia("(max-width: 719px)").matches;
+    const r = (narrow ? columns : body)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
+    const band = narrow ? (composeRef.current?.offsetHeight ?? 0) : 0;
+    return { top: r.top, bottom: Math.min(r.bottom, innerHeight - band), left: r.left, right: r.right };
+  };
+
+  const copyBox = async () => {
+    if (!box) return false;
+    if (mock) console.info("[mock] copy", box.raw);
+    try {
+      await navigator.clipboard.writeText(box.raw);
+      return true;
+    } catch {
+      return false;
+    }
   };
 
   const setComment = (cid: string, text: string) => {
@@ -379,7 +468,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     setDeleted(null);
   };
   const finishEditing = (c: ReportComment) => {
-    if (!c.comment.trim() && !c.attachments?.length) removeComment(c.id);
+    if (!keepsComment(c, attach.copying({ comment: c.id }).length)) removeComment(c.id);
     setEditing(null);
   };
 
@@ -387,7 +476,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const a = (e.target as Element).closest("a");
     const mark = (e.target as Element).closest<HTMLElement>("mark.report-mark");
     if (!a && mark?.dataset.comment) {
-      // A click that ended a selection is for the Comment button, not for showing the comment
+      // A click that ended a selection opens the box by it, not the comment
       if (window.getSelection()?.isCollapsed !== false) showComment(mark.dataset.comment);
       return;
     }
@@ -415,7 +504,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     : comments;
   const written = hasWriting(draft);
   const canSend = !withdrawn && written && !attach.busy && !finishing;
-  const selectHint = !withdrawn && showsSelectHint(draft.comments);
+  const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
 
   return (
     <div className="report-app">
@@ -434,16 +523,23 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             onAuxClick={(e) => (e.target as Element).closest("a") && e.preventDefault()}
             dangerouslySetInnerHTML={{ __html: html }}
           />
-          {floating && (
-            <button
-              type="button"
-              className="report-comment-float"
-              style={{ top: floating.top, left: floating.left }}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={addComment}
-            >
-              {t("reportCommentButton")}
-            </button>
+          {box && (
+            <SelectionBox
+              key={box.id}
+              box={box}
+              comment={boxComment}
+              attach={attach}
+              bodyRef={bodyRef}
+              areaOf={areaOf}
+              onText={boxText}
+              onPick={(kind) => {
+                boxText(null);
+                attach.pick({ comment: box.id }, kind);
+              }}
+              onPasteFiles={() => boxText(null)}
+              onCopy={copyBox}
+              onClose={closeBox}
+            />
           )}
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>

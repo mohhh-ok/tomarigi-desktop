@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "Σχόλιο"
+  "reportBoxConfirm": {
+    "message": "Σχολιασμός"
+  },
+  "reportBoxCopy": {
+    "message": "Αντιγραφή"
+  },
+  "reportBoxKeys": {
+    "message": "Enter για επιβεβαίωση (Shift+Enter για νέα γραμμή)"
+  },
+  "reportBoxLabel": {
+    "message": "Σχόλιο στο επιλεγμένο κείμενο"
   },
   "reportCommentPlaceholder": {
     "message": "Σχόλιο για αυτό το σημείο"
@@ -774,7 +783,7 @@
     "message": "Σχόλια"
   },
   "reportCommentsEmpty": {
-    "message": "Σύρετε πάνω σε κείμενο της αναφοράς για να το επιλέξετε και πατήστε «Σχόλιο» για να γράψετε σχόλιο."
+    "message": "Σύρετε πάνω σε κείμενο της αναφοράς για να το επιλέξετε και ακριβώς δίπλα ανοίγει πεδίο σχολίου."
   },
   "reportEdit": {
     "message": "Επεξεργασία"

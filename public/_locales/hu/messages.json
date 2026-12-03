@@ -764,8 +764,17 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "Megjegyzés"
+  "reportBoxConfirm": {
+    "message": "Megjegyzés hozzáadása"
+  },
+  "reportBoxCopy": {
+    "message": "Másolás"
+  },
+  "reportBoxKeys": {
+    "message": "Enter: jóváhagyás (új sorhoz Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "Megjegyzés a kijelölt szöveghez"
   },
   "reportCommentPlaceholder": {
     "message": "Megjegyzés ehhez a részhez"
@@ -774,7 +783,7 @@
     "message": "Megjegyzések"
   },
   "reportCommentsEmpty": {
-    "message": "Húzással jelölj ki szöveget a jelentésben, majd nyomd meg a „Megjegyzés” gombot, hogy megjegyzést írj hozzá."
+    "message": "Húzással jelölj ki szöveget a jelentésben, és rögtön mellette megnyílik egy megjegyzésmező."
   },
   "reportEdit": {
     "message": "Szerkesztés"
