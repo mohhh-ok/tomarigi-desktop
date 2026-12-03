@@ -1,0 +1,9 @@
+{
+  "version": "v0.19.6",
+  "query": "preset=concierge-watching&tab=concierge&concierge=&conciergeSuggestions=none",
+  "win": { "w": 260, "h": 300, "left": 296, "top": 0 },
+  "size": { "w": 560, "h": 315, "term": { "left": 14, "top": 86, "w": 500, "h": 320 }, "cmdGap": 10, "askGap": 8, "wall": true },
+  "fade": true,
+  "fit": true,
+  "ready": ".garden-concierge-only .speech-bubble-below"
+}

@@ -4,7 +4,7 @@ Tools for checking the app's behavior by hand or from an agent. Not part of the 
 
 ## Playwright
 
-The tools that open the mock in a browser (bubble-hit.mjs, heap-mock.mjs, and scripts/gallery/shoot.mjs) use
+The tools that open the mock in a browser (bubble-hit.mjs, heap-mock.mjs, scripts/gallery/shoot.mjs, and scripts/gallery/tweet.mjs) use
 Playwright, which isn't a dependency of this repo. Install it outside the repo and pass its path as `PLAYWRIGHT`:
 
 ```sh

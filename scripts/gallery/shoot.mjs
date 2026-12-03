@@ -11,8 +11,9 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { launch, mockPath, routeMock, saveGardenPositions } from "../../tools/mock-browser.mjs";
-import { STAGE, stage } from "./stage.mjs";
+import { launch } from "../../tools/mock-browser.mjs";
+import { shootScene } from "./shot.mjs";
+import { STAGE } from "./stage.mjs";
 
 const IMAGES = process.env.OUT ?? new URL("../../docs/images/", import.meta.url).pathname;
 const only = process.argv.slice(2);
@@ -57,8 +58,6 @@ const SCENES = [
     ready: ".garden-concierge-only .speech-bubble-below",
   },
 ];
-const ORIGIN = process.env.DIST ? "http://tomarigi.gallery" : "http://localhost:4842";
-const STAGE_URL = `${ORIGIN}/__stage.html`;
 const work = mkdtempSync(join(tmpdir(), "tomarigi-gallery-"));
 const browser = await launch();
 try {
@@ -67,56 +66,8 @@ try {
     const page = await ctx.newPage();
     for (const sc of SCENES) {
       if (only.length && !only.includes(sc.id)) continue;
-      const size = sc.size ?? STAGE;
-      const winW = Number(process.env.WIN_W) || undefined;
-      const fit = sc.fit && !winW;
-      const win = winW ? { ...sc.win, w: winW } : sc.win;
-      const html = stage({ lang, url: mockPath(sc.query), win, fade: sc.fade, size });
-      await page.setViewportSize({ width: size.w, height: size.h });
-      // Served from the dev server's origin: a cross-origin frame was drawn at 1x and scaled up
-      await page.unrouteAll();
-      await routeMock(page, ORIGIN, process.env.DIST);
-      await page.route(STAGE_URL, (r) => r.fulfill({ contentType: "text/html", body: html }));
-      // The Tauri calls fail in a browser; for fit, concierge_only_fit is kept so the frame can take its size
-      if (fit) {
-        await page.addInitScript(() => {
-          if (!location.search.includes("tab=concierge")) return;
-          window.__TAURI_INTERNALS__ = {
-            invoke: (cmd, args) => {
-              if (cmd === "concierge_only_fit") window.__fit = args;
-              return Promise.reject(new Error("no Tauri"));
-            },
-            transformCallback: () => 0,
-          };
-        });
-      }
-      await page.goto(STAGE_URL);
-      if (sc.positions) {
-        // Saved as a drag saves them, then load the stage again to use them
-        await saveGardenPositions(page, ORIGIN, sc.positions);
-        await page.goto(STAGE_URL);
-      }
-      const frame = page.frames().find((f) => f.url().includes("mock=1"));
-      await frame.waitForSelector(sc.ready, { timeout: 15000 });
-      // Fade until hovered at rest (set by the Rust side in the app)
-      if (sc.fade) await frame.evaluate(() => (document.documentElement.dataset.fade = "rest"));
-      // The frame takes the size the tab asks for until it stops changing (the tab measures again at the new size)
-      for (let i = 0; fit && i < 10; i++) {
-        await page.waitForTimeout(500);
-        const fit = await frame.evaluate(() => window.__fit);
-        if (!fit) continue;
-        const changed = await page.evaluate(({ width, height }) => {
-          const win = document.querySelector(".win");
-          if (win.offsetWidth === width && win.offsetHeight === height) return false;
-          Object.assign(win.style, { width: `${width}px`, height: `${height}px` });
-          return true;
-        }, fit);
-        if (!changed) break;
-      }
-      // Birds fly in when the garden opens; rows fade in
-      await page.waitForTimeout(3000);
       const png = join(work, `${sc.id}-${lang}.png`);
-      await page.screenshot({ path: png });
+      await shootScene(page, sc, lang, png, { winW: Number(process.env.WIN_W) || undefined });
       execFileSync("cwebp", ["-quiet", "-q", "86", png, "-o", join(IMAGES, `gallery-${sc.id}-${lang}.webp`)]);
       console.log(`gallery-${sc.id}-${lang}.webp`);
     }
