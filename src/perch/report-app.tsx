@@ -105,7 +105,7 @@ function mockLoaded(kind: Mock): Loaded {
       const heading = lines.slice(0, line).findLast((l) => l.startsWith("#"));
       return { id: `g${i + 1}`, quote, comment, heading, startLine: line, endLine: line, order: g.markdown.indexOf(quote) };
     });
-    return { entry: { ...entry, cwd: "~/Dev/blog", title: g.title }, markdown: g.markdown, draft: { comments, note: g.note } };
+    return { entry: { ...entry, cwd: "~/Dev/blog", title: g.title }, markdown: g.markdown, media: g.media, draft: { comments, note: g.note } };
   }
   const draft: ReportDraft | undefined =
     kind === "sample"

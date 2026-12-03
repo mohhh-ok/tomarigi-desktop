@@ -27,16 +27,19 @@ export function mockReports(n: number, sessions: SessionView[]): ReportEntry[] {
 const MOCK_TITLES = ["Speed of the session scan", "Which voice to read with", "Cost of the concierge"];
 
 /** The gallery's fifth image (`mockReport=gallery`, docs/design/download-page.md "Introducing reports (the release after
- * v0.19.6)"): the blog session of the other images reports on the plan in their terminal, with two comments and the note written, just before
- * sending. In the browser's language, as the gallery presets */
+ * v0.19.6)"): the blog session of the other images reports on the plan in their terminal, with a screenshot of a tag
+ * page, two comments and the note written, just before sending. In the browser's language, as the gallery presets */
 export function mockGalleryReport(ja: boolean): {
   title: string;
   markdown: string;
   comments: { quote: string; comment: string }[];
   note: string;
+  media: ShownMedia[];
 } {
+  const media = [{ src: "tag-page.png", kind: "image" as const, url: tagPageShot(ja) }];
   if (ja)
     return {
+      media,
       title: "タグのページを作りました",
       markdown: `# タグのページを作りました
 
@@ -48,14 +51,14 @@ export function mockGalleryReport(ja: boolean): {
 | --- | --- | --- |
 | astro | 12 | /tags/astro |
 | react | 9 | /tags/react |
-| css | 7 | /tags/css |
-| 設計 | 5 | /tags/設計 |
 
 ## 気になったこと
 
 - 「React」と「react」を小文字にそろえ、古い URL 3 件を新しい URL へ転送しました
 - ビルドの時間が 4.1 秒から 4.6 秒に伸びました
 - プルリクエスト #42 を作りました
+
+![タグ astro のページ](tag-page.png)
 `,
       comments: [
         { quote: "記事が 1 本だけのタグ 2 種類は、一覧ページのタグの欄から外しています", comment: "外したタグのページは残っていますか？" },
@@ -64,6 +67,7 @@ export function mockGalleryReport(ja: boolean): {
       note: "確認したらマージします",
     };
   return {
+    media,
     title: "Tag pages are done",
     markdown: `# Tag pages are done
 
@@ -75,14 +79,14 @@ Pages are made for 12 of the 14 tags. The 2 tags with only one post are left out
 | --- | --- | --- |
 | astro | 12 | /tags/astro |
 | react | 9 | /tags/react |
-| css | 7 | /tags/css |
-| design | 5 | /tags/design |
 
 ## Worth knowing
 
 - Lowercased “React” and “react”, and redirected the 3 old URLs to the new ones
 - The build went from 4.1 s to 4.6 s
 - Opened pull request #42
+
+![the page of the tag astro](tag-page.png)
 `,
     comments: [
       { quote: "The 2 tags with only one post are left out of the index page's tag list", comment: "Are the pages of the left-out tags still there?" },
@@ -90,6 +94,27 @@ Pages are made for 12 of the 14 tags. The 2 tags with only one post are left out
     ],
     note: "I'll merge it once I've checked",
   };
+}
+
+/** The screenshot in the gallery's report: the blog's page of the tag astro in a browser, drawn as an SVG in the page.
+ * Small, so the report fits the window above the note's block */
+function tagPageShot(ja: boolean): string {
+  const posts = ja
+    ? [["Astro でブログを作り直した", "11月28日"], ["画像を軽くする 3 つの設定", "11月12日"]]
+    : [["Rebuilding the blog with Astro", "Nov 28"], ["Three settings for lighter images", "Nov 12"]];
+  const heading = ja ? "タグ: astro（12 本）" : "Tag: astro (12 posts)";
+  const rows = posts
+    .map(([title, date], i) => {
+      const y = 70 + i * 18;
+      return `<text x="16" y="${y}" font-size="11" fill="#2d5fa8">${title}</text><text x="264" y="${y}" font-size="10" fill="#8a8f98" text-anchor="end">${date}</text>`;
+    })
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="100" viewBox="0 0 280 100" font-family="-apple-system,'Hiragino Sans',sans-serif">
+<rect width="280" height="100" rx="5" fill="#ffffff"/><rect width="280" height="20" rx="5" fill="#e9e7e3"/><rect y="15" width="280" height="5" fill="#e9e7e3"/>
+<circle cx="11" cy="10" r="3" fill="#ff5f57"/><circle cx="21" cy="10" r="3" fill="#febc2e"/><circle cx="31" cy="10" r="3" fill="#28c840"/>
+<rect x="48" y="4" width="200" height="12" rx="6" fill="#ffffff"/><text x="148" y="13.5" font-size="8.5" fill="#5b6068" text-anchor="middle">localhost:4321/tags/astro</text>
+<text x="16" y="44" font-size="14" font-weight="700" fill="#1d2027">${heading}</text>${rows}</svg>`;
+  return URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
 }
 
 /** The report the mock window shows (`?mock=1&view=report&mockReport=…`) */
