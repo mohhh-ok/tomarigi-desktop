@@ -814,36 +814,48 @@
     "message": "Sulje"
   },
   "reportImage": {
-    "message": "[kuva: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Kuvaa ei otettu mukaan: tiedostoa ei löytynyt"
+  "reportMediaWhyMissing": {
+    "message": "Ei otettu mukaan: tiedostoa ei löytynyt"
   },
-  "reportImageWhyNotImage": {
-    "message": "Kuvaa ei otettu mukaan: ei kuvatiedosto"
+  "reportMediaWhyNotMedia": {
+    "message": "Ei otettu mukaan: ei näytettävä kuva-, ääni- tai videotiedosto"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Kuvaa ei otettu mukaan: yli 10 Mt"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Ei otettu mukaan: yli 10 Mt"
   },
-  "reportImageWhyTotal": {
-    "message": "Kuvaa ei otettu mukaan: raportin kuvat ylittivät yhteensä 50 Mt"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Ei otettu mukaan: yli 200 Mt"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Kuvaa ei otettu mukaan: lataus epäonnistui"
+  "reportMediaWhyTotalImages": {
+    "message": "Ei otettu mukaan: raportin kuvat ylittivät yhteensä 50 Mt"
   },
-  "reportImageWhyTimeout": {
-    "message": "Kuvaa ei otettu mukaan: lataus kesti yli 15 sekuntia"
+  "reportMediaWhyTotal": {
+    "message": "Ei otettu mukaan: raportin tiedostot ylittivät yhteensä 500 Mt"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Kuvaa ei otettu mukaan: tällaisesta osoitteesta ei voi hakea"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Ei otettu mukaan: lataus epäonnistui"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Kuvaa ei otettu mukaan: ei voitu lukea"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Ei otettu mukaan: lataus kesti yli 15 sekuntia"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Ei otettu mukaan: lataus kesti yli 120 sekuntia"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Ei otettu mukaan: tällaisesta osoitteesta ei voi hakea"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Ei otettu mukaan: ei voitu lukea"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Ei otettu mukaan: tätä muotoa ei voi toistaa tässä"
   },
   "reportGone": {
     "message": "Tätä raporttia ei enää ole."

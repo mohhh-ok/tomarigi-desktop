@@ -814,36 +814,48 @@
     "message": "Zamknij"
   },
   "reportImage": {
-    "message": "[obraz: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Nie dołączono obrazu: nie znaleziono pliku"
+  "reportMediaWhyMissing": {
+    "message": "Nie dołączono: nie znaleziono pliku"
   },
-  "reportImageWhyNotImage": {
-    "message": "Nie dołączono obrazu: to nie jest plik obrazu"
+  "reportMediaWhyNotMedia": {
+    "message": "Nie dołączono: to nie jest obraz, dźwięk ani wideo, które można pokazać"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Nie dołączono obrazu: ponad 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Nie dołączono: ponad 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Nie dołączono obrazu: obrazy w raporcie przekroczyły łącznie 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Nie dołączono: ponad 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Nie dołączono obrazu: pobieranie nie powiodło się"
+  "reportMediaWhyTotalImages": {
+    "message": "Nie dołączono: obrazy w raporcie przekroczyły łącznie 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Nie dołączono obrazu: pobieranie trwało ponad 15 sekund"
+  "reportMediaWhyTotal": {
+    "message": "Nie dołączono: pliki w raporcie przekroczyły łącznie 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Nie dołączono obrazu: nie można pobrać z tego rodzaju adresu"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Nie dołączono: pobieranie nie powiodło się"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Nie dołączono obrazu: nie udało się odczytać"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Nie dołączono: pobieranie trwało ponad 15 sekund"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Nie dołączono: pobieranie trwało ponad 120 sekund"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Nie dołączono: nie można pobrać z tego rodzaju adresu"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Nie dołączono: nie udało się odczytać"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Nie dołączono: tego formatu nie można tu odtworzyć"
   },
   "reportGone": {
     "message": "Tego raportu już nie ma."

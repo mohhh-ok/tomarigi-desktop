@@ -37,8 +37,9 @@ html[data-view="report"] button {
   cursor: pointer;
 }
 
-/* An image in the report is neither text to select nor a thing to press, unless it is inside a link */
-.report-markdown img {
+/* An image or a player in the report is neither text to select nor a thing to press, unless it is inside a link; the
+   player's controls are drawn by the engine, which gives them their own cursor */
+.report-markdown :is(img, audio, video) {
   cursor: default;
 }
 
@@ -197,6 +198,20 @@ html[data-view="report"] button {
 
 .report-image-block {
   display: block;
+}
+
+.report-video {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  border-radius: 4px;
+  background: #000;
+}
+
+.report-audio {
+  display: block;
+  width: 100%;
+  max-width: 480px;
 }
 
 .report-image {

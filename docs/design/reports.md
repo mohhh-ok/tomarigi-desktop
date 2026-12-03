@@ -26,7 +26,7 @@ As "Requests" (`docs/design/requests.md`), the feature is on only in a local dev
   - Each report line starts with an icon that says it is a report, so a report line is told apart from the advice and the state lines at a glance (the user: 「報告はそれとわかるあいこんもつけてほしい」). The same icon in the Garden and the Concierge tab, readable at rest (faded) and in every icon set; it isn't read aloud. Basic design: one icon part used by both places; the icon is a document (Material's "Description", the set the app's other icons come from), chosen by the user among a document, a letter and a clipboard shown on screenshots (「あいこんはしょるいがいいな」)
 - R5. A report line looks clickable (as a link in the bubble), and clicking it opens that report's window. While the window is open the line stays, and clicking it again brings the window to the front. Clicking the concierge anywhere else jumps to the terminal pane as before. At rest (faded), the line is clickable as the rest of the concierge's bubble is ("Fade until hovered")
 - R6. In the window the user reads the report laid out (headings, lists, tables, code, quotes, links; raw HTML is shown as text, never run), selects any text and comments on it, edits or deletes a comment, writes one note about the whole report, and sends them all at once. A report is sent once (the user: 「いっかいきり」); after the send the window closes and the report is gone
-  - The mouse cursor fits each part it is over, in the report window and on the concierge's report lines (the user, of the report window: 「まうすかーそるちゃんとかくにんしてやそれぞれのこんぽーねんとにあたるまうすかーそる」): a pointing hand on what is pressed (buttons, links, report lines, 「ほか N 件」, a comment that opens for editing), a text cursor on the report's text and the comment and note fields, a not-allowed cursor on a disabled button ("Send to AI" with nothing written), and the plain arrow elsewhere (the side list's empty space, the notice of a withdrawn report). Checked on every part in WebKit and Chromium, by the cursor each part has, not by eye. The user then found the comment and note fields without a text cursor (「textarea,テキストカーソルが出てないからなおして」), fixed by setting the cursors in one place for every part
+  - The mouse cursor fits each part it is over, in the report window and on the concierge's report lines (the user, of the report window: 「まうすかーそるちゃんとかくにんしてやそれぞれのこんぽーねんとにあたるまうすかーそる」): a pointing hand on what is pressed (buttons, links, report lines, 「ほか N 件」, a comment that opens for editing), a text cursor on the report's text and the comment and note fields, a not-allowed cursor on a disabled button ("Send to AI" with nothing written), and the plain arrow elsewhere (the side list's empty space, the notice of a withdrawn report). Checked on every part in WebKit and Chromium, by the cursor each part has, not by eye. The user then found the comment and note fields without a text cursor (「textarea,テキストカーソルが出てないからなおして」). That was first read as the mouse cursor and fixed by setting the mouse cursors in one place for every part; the user then reported it again while typing in the note field (「このいまにゅうりょくしてるらんの、てきすとかーそるがひょうじされないからなおして」), and it is the caret, the bar where typed text goes: the comment and note fields show the caret while they have the focus, in WebKit (the macOS app) and Chromium
   - The text a comment is on stays marked in the report (a light highlight, a selection across table cells too), and a comment and its marked text lead to each other: clicking one shows the other. Next to "Send to AI", one line says what happens: before anything is written, that writing a comment lets it be sent; after, that sending closes the window and ends this report (Claude's own decisions, after a user-reviewer found the comments' places unmarked and the disabled button unexplained)
   - In a comment field, Enter confirms the comment and Shift+Enter starts a new line, as in common UIs; the Enter that confirms an IME conversion never confirms the comment (the user, in a note sent from a report: 「よくあるuiとおなじくenterで決定にしてコメントは imeは注意して」)
 - R7. The agent gets exactly what the user sent: each comment with the text it is on as shown, where in the Markdown that text is (its first and last line in the file, and the nearest heading above), and the note. When the place can't be told (a selection across a table's cells, say), the comment still goes with its text and the heading, and no line. Or the agent gets that the user closed the report without sending
@@ -169,6 +169,7 @@ Finding them. One module, `src/lib/report-images.ts` (pure, no i18n, no DOM), is
 Taking them (`take-images.ts` beside `send.ts`, called by it after the file checks and before the folder is made, so nothing waits half-written):
 - The limits: 10 MB an image, 50 MB for the report, 15 s a download (connect to the last byte, `AbortSignal.timeout`). A local file is checked by `stat` before it is read; a download stops as soon as it passes 10 MB (the `Content-Length` when given, the bytes counted otherwise)
 - At most 4 downloads at a time, and the results are kept in report order: image i is kept only if the total of the images kept before it plus its own size is within 50 MB, so which image is dropped for the total doesn't depend on which download ends first. A redirect is followed (up to fetch's default)
+- Any address is fetched, loopback and private ones included, with no check of the host: the command runs as the agent on the user's machine, the agent can fetch the same URL itself, and what is fetched goes only to the user's own window; an image on a local dev server (`http://localhost`) is meant to be taken (Claude's own decision, on an automated review's SSRF note; the parent session agreed)
 - Kept images are written to `<report id>/images/<n>.<ext>` (n from 1 in report order, ext from the sniffed type), 0600, and `images.json` beside `report.md`: `{ v: 1, images: [{ src, file, type, bytes } | { src, failed }] }`, `type` the MIME type, `failed` one of `missing` (no such file, or not a file), `not-image` (not one of the five kinds by its bytes), `too-large` (over 10 MB), `total` (past 50 MB for the report), `download-failed` (a network error or a status other than 2xx), `timeout` (over 15 s), `unsupported` (another scheme). Then `report.md`, then `meta.json` last as before
 - While taking, it prints `Taking <n> images…` to stderr when there are any remote ones; the send goes on whatever fails. The JSON the command prints when it ends is unchanged (the agent wasn't told before what the user saw; images that failed are seen by the user, and SKILL.md says nothing new)
 - `send.ts` imports `markdown-it` and `report-images.ts` from the checkout (`../../src/lib/report-images.ts`, `node_modules` of the checkout). The skill is a link into the checkout and bun resolves a linked script from its real path, so a dev run's checkout has them; checked from the link in the implementation
@@ -186,6 +187,70 @@ Showing them:
 How much is kept: a waiting report's folder holds up to 50 MB of images beside its Markdown, deleted with the folder when the result is taken, as before ("Basic design", "How much is kept": one folder per report waiting). Several reports waiting at once can hold 50 MB each.
 
 Mock: `?mock=1&view=report&mockReport=images` shows a sample with one kept image (a small PNG and an SVG made in the page), and one of each failure, for the screenshots and the cursor table.
+
+### Audio and video (R13)
+
+Written as an image (`![<alt>](<path or URL>)`), found, taken and failed the same way as images; what the bytes are decides image, audio or video. What differs from images, and what changes for images with it:
+
+Kinds taken, by their bytes (`sniffMedia`, beside `sniffImage`; neither extension nor `Content-Type` trusted):
+
+| Kind | Bytes | Shown as | MIME |
+|---|---|---|---|
+| MP4 | `ftyp` at 4, brand other than below | video | `video/mp4` |
+| QuickTime (`.mov`, macOS screen recordings) | `ftyp` at 4, brand `qt  ` | video | `video/quicktime` |
+| M4A | `ftyp` at 4, brand `M4A ` / `M4B ` | audio | `audio/mp4` |
+| WebM | EBML `1A 45 DF A3`, doctype `webm` | video | `video/webm` |
+| MP3 | `ID3`, or an MPEG audio frame sync | audio | `audio/mpeg` |
+| WAV | `RIFF…WAVE` | audio | `audio/wav` |
+| FLAC | `fLaC` | audio | `audio/flac` |
+| AAC (ADTS) | `FF F1` / `FF F9` | audio | `audio/aac` |
+| Ogg (Vorbis, Opus) | `OggS` | audio | `audio/ogg` |
+| WebM with audio only | as WebM, its TrackType elements (`83 81 xx`) all audio | audio | `audio/webm` |
+
+- The list is the candidates both engines are known to play in their usual builds (WebKit on macOS through AVFoundation: MP4/MOV with H.264 or HEVC, AAC, MP3, WAV, FLAC, WebM with VP8/VP9 and Opus; Chromium: the same except QuickTime and HEVC depend on the build). It is checked, not assumed, before it is settled: a sample of each (made with ffmpeg: H.264/AAC MP4, H.264 MOV, VP9/Opus WebM, Opus WebM audio, Vorbis and Opus Ogg, MP3, AAC M4A, ADTS AAC, WAV, FLAC) is played in the dev run's window (WKWebView) and in Google Chrome, and only a kind that doesn't play in the dev run is taken off the list (the parent session: nothing is left out beforehand). The results are the table "Played" below. Not candidates: Matroska (`.mkv`), AVI (neither engine plays them)
+- A container doesn't say its codec, so a file of a listed kind can still fail to play (a ProRes `.mov` in Chromium, say). The window listens for the player's `error` and shows the alt text with the reason `unplayable` instead (「この形式はここでは再生できません」); the agent doesn't learn of it, as with images
+- Played (checked on macOS 27.2 with the samples of `tools/report-media-samples.sh`; WKWebView: sent to the dev run, seen in the window and in the dev run's log of the scheme; Chrome: Google Chrome by `tools/report-media-play-check.mjs`; Playwright's WebKit is shown for comparison only, as its media parts are not Apple's). Nothing was taken off the list:
+
+  | Sample | WKWebView (the dev run) | Chrome | Playwright's WebKit |
+  |---|---|---|---|
+  | H.264/AAC MP4 | read whole (log) | plays | plays |
+  | H.264/AAC MOV | read whole (log) | plays | doesn't |
+  | HEVC MOV | plays (seen) | plays | doesn't |
+  | VP9/Opus WebM | plays (seen) | plays | plays |
+  | Opus WebM audio | plays (seen) | plays | plays |
+  | Vorbis Ogg | plays (seen) | plays | plays |
+  | Opus Ogg | plays (seen) | plays | plays |
+  | MP3 | read whole (log) | plays | plays |
+  | AAC M4A | read whole (log) | plays | doesn't |
+  | ADTS AAC | read whole (log) | plays | doesn't |
+  | WAV | plays (seen) | plays | plays |
+  | FLAC | plays (seen) | plays | plays |
+
+  "Read whole (log)": not on screen when the window was shot, but the window read the whole file through the scheme, which a player that fails to decode doesn't do; and the user, having played them, wrote 「いけてる」. A kind that fails in some build still turns into its alt text and `unplayable`
+- How WKWebView reads through the scheme (the dev run's log, a 184.5 MB H.264 MP4 with `moov` at the end): it asks `bytes=0-1` first, then the file's end for `moov`, then closed ranges of about 78 KB as it plays; it never asked without a range (only the WebM, 87 KB, came without one, and got `200` with the whole file), so the 4 MiB cap and the `206` to a request without a range never came into play. Seeking to 52 % (byte 95,978,229): the first part (111,782 bytes) was answered in 0 ms and the following ones within 70 ms. For that video, 2,516 answers and 64.3 MB read in all (35 % of the file), the largest 119,964 bytes, each answered within 6 ms
+- An MP4 with only audio and an `isom` brand is shown as a video player (a black strip with the audio's controls). Telling it apart needs the `moov` box, which can be at the file's end; not done (Claude's own decision)
+
+Limits (requirement): an image 10 MB, an audio or video file 200 MB, images 50 MB for the report as before, and everything 500 MB for the report. A download is cut at 120 s while its kind isn't known; once the first bytes say it is an image, its limits become the image ones (15 s from the start, 10 MB). New reasons: `too-large` says which limit by the kind (「10 MB を超えています」 for an image, 「200 MB を超えています」 for audio and video, two keys), `total` likewise (50 MB of images, 500 MB in all), `timeout` likewise (15 s, 120 s); `not-image` becomes 「画像・音声・動画として出せないファイルです」, and `unplayable` is new. All in every locale
+
+Taking, what changes for all kinds:
+- Written to the report's folder as they come, not held in memory: 4 downloads of up to 200 MB each can't be held at once. A local file is copied (`copyFileSync`), a download streamed to `<id>/media/<n>.part` and renamed when it ends; dropped ones are deleted. So the folder exists before `meta.json`; a folder without `meta.json` is already ignored by the dev run, and the command deletes it on any failure of its own. A folder left without `meta.json` (the command killed while taking) is deleted by the dev run when it is over an hour old (at launch and on each scan)
+- The folder is `<id>/media/` for every kind (images included; `images.json` becomes `media.json` with `kind: "image" | "audio" | "video"` on each entry). `reports_get` reads `images.json` too, for a report sent by the command before this change
+- The message `Taking <n> images…` becomes `Downloading <n> file(s)…`
+- The alt text of anything not shown is `[<alt>]` (it was `[image: <alt>]`; it may be audio or video now), and the reason's lead-in is 「取り込めませんでした」 / "Not included" for every kind. An image whose copy doesn't load in the window gets `unreadable`, a player that can't play `unplayable`, both by the element's `error` caught on the report
+- `SKILL.md` says images, audio and video are written as an image and taken when sent, with the kinds and limits, so the agent writes the alt text to say what the file showed
+
+Showing (the window), what changes for all kinds:
+- A file of 200 MB can't go through IPC as one message, and a player seeks by reading ranges. So the window reads the copies through a URI scheme of its own, `tomarigi-report` (`tomarigi-report://localhost/<id>/<file>` on macOS and Linux, `http://tomarigi-report.localhost/<id>/<file>` on Windows; `convertFileSrc` from `@tauri-apps/api/core` gives the right one), registered with `register_asynchronous_uri_scheme_protocol` on the builder under `#[cfg(debug_assertions)]` only, so the release build has no scheme. It serves only a report the dev run handling reports knows (in the verify build, where nothing is handled, every request is a 404), and only a file whose name matches `^[0-9]+\.(png|jpg|gif|webp|svg|mp4|mov|webm|m4a|mp3|wav|flac)$` in that report's `media/`, a plain file (not a link). With a `Range` header it answers `206` with `Content-Range`, at most 4 MiB a response for an open range (`bytes=n-`); without one, `200` with the whole file up to 10 MB and otherwise `206` with the first 4 MiB and `Accept-Ranges: bytes`; `HEAD` gets the headers and the length only; the `Content-Type` is the MIME from the file's extension. The file is read with a seek, so a 200 MB video is never in memory. Tauri 2.12's own asset protocol (`tauri/src/protocol/asset.rs`) answers ranges the same way, at most 1000 KiB a response, which is how it plays video on macOS; but it sends a whole file when no range is asked, which this scheme doesn't do past 10 MB. Whether WebKit's and Chromium's players accept a `206` to a request without a range is checked in the implementation (they ask with a range for media in practice); if not, such a request gets `200` with the whole file only up to 10 MB and `416` past it. Checked by playing every kind and seeking in a 200 MB video in the dev run
+- Images move to the same scheme, and `reports_image` and the blob URLs are dropped: one way of reading the folder for every kind, and an image no longer waits for all the others before the report shows (Claude's own decision, proposed here)
+- The CSP meta becomes `img-src tomarigi-report: http://tomarigi-report.localhost blob:; media-src tomarigi-report: http://tomarigi-report.localhost blob:` (`blob:` stays for the browser mock, whose copies are made in the page). `tools/report-csp-check.mjs` checks media too
+- Players: `<video controls preload="metadata" playsinline>` / `<audio controls preload="metadata">`, with the alt text as `aria-label` and `title`; no `autoplay`, and nothing in the page calls `play()`, so nothing sounds until the user presses play. `preload="metadata"` reads only the start (its length and first frame), not the whole file. A video is at most the report's width and 60 % of the window's height; an audio player is the report's width up to 480 px. Each is a block of its own, as an image alone in its paragraph
+- Cursor: the plain arrow on a player (`.report-markdown :is(video, audio)`, in the rules at the top of `report.css`); the controls inside are drawn by the engine, which gives them their own cursor. Rows added to `tools/report-cursor-check.mjs`
+
+How much is kept: a waiting report's folder can now hold up to 500 MB, deleted with the folder when the result is taken; several reports waiting can hold 500 MB each. That is disk only: the window reads at most 4 MiB a response.
+
+Mock: `mockReport=media` adds an audio and a video player (short files made in the page with `MediaRecorder` where the engine has it, otherwise the players' failed state) and the new failures.
+
+Tests: `sniffMedia` on each kind and near misses (a `ftyp` of each brand, Matroska, Ogg, a RIFF AVI); taking with the limits by kind (a sparse 201 MB file, the image limits applied once the first bytes say image, 500 MB in all, a download over the limit streamed and cut); the scheme's request handling as a pure function in Rust (`range_of(header, len)` and the file-name check: open range, closed range, past the end, no range, a bad name); in the dev run, every kind of the table played and a 200 MB video sought to its middle.
 
 ### Attachments (R14)
 
@@ -259,6 +324,11 @@ Mock: `?mock=1&view=report&mockReport=attachments` (a comment with an image and 
 | R13, taken at send, nothing loaded at read | taken before `meta.json` is written; the window reads only `reports_image(id, file)` (file name pattern, plain file, the report's folder); blob URLs; CSP meta `img-src blob:` as a second guard; HTML off |
 | R13, what can't be taken | `failed` reasons in `images.json` (missing, not an image, download failing, over 15 s, over 10 MB, past 50 MB), shown as alt text and a dimmed note in every locale; the send goes on |
 | R13, five kinds, SVG never inline | `sniffImage` from the bytes; SVG only as `<img>` |
+| R13, audio and video as players, written as an image | "Audio and video": `sniffMedia` decides image, audio or video by the bytes; `<audio>` / `<video>` with controls |
+| R13, audio and video taken at send, only copies played | the same taking into `<id>/media/`; the window reads it only through the `tomarigi-report` scheme (debug only, known reports, file-name pattern, ranges) |
+| R13, no sound until play is pressed | no `autoplay`, no `play()` in the page, `preload="metadata"` |
+| R13, formats both engines play | the table, checked by playing each kind in the dev run (WKWebView) and Chrome; `unplayable` when a file of a listed kind still fails |
+| R13, 200 MB, 500 MB, 120 s | limits by kind, the image limits once the first bytes say image; reasons by kind in every locale |
 | R13, links only on click | as before: clicks cancelled, opened with the opener |
 | Basic: files only, 0700 / 0600 | The folder |
 | Basic: 1 MB | the command's `too-large` |

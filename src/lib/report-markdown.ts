@@ -1,16 +1,44 @@
 // Lays out a report's Markdown for the report window (docs/design/reports.md "The report window"). An agent writes the
-// report and may carry text from outside, so nothing in it is run or loaded: raw HTML is text, an image is shown only
-// from the copy the command took when it sent (a blob URL made by the window, "Images (R13)"), and links only open on a
-// click (report-app.tsx). Each block carries its source lines for placing comments
+// report and may carry text from outside, so nothing in it is run or loaded: raw HTML is text, an image, audio or video
+// is shown only from the copy the command took when it sent (read through the tomarigi-report scheme, "Audio and video
+// (R13)"), and links only open on a click (report-app.tsx). Each block carries its source lines for placing comments
 import type MarkdownIt from "markdown-it";
 import { t, type MessageName } from "./i18n";
-import { reportMarkdown, type ImageFailure } from "./report-images";
+import { reportMarkdown, type MediaFailure, type MediaKind } from "./report-media";
 
-/** How the window has each image: a blob URL of its copy, or why there is none */
-export type ShownImage = { src: string; url: string } | { src: string; failed: ImageFailure };
+/** How the window has each file: the URL of its copy, or why there is none */
+export type ShownMedia = { src: string; url: string; kind: MediaKind } | { src: string; failed: MediaFailure };
+
+// The copies' URLs: the scheme on macOS and Linux, its http form on Windows, and blob for the browser mock
+const COPY_URL = /^(tomarigi-report:\/\/localhost\/|http:\/\/tomarigi-report\.localhost\/|blob:)/;
 
 let md: MarkdownIt | undefined;
-let shown: Map<string, ShownImage> | undefined;
+let shown: Map<string, ShownMedia> | undefined;
+
+const WHY: Record<MediaFailure, MessageName> = {
+  missing: "reportMediaWhyMissing",
+  "not-media": "reportMediaWhyNotMedia",
+  "too-large-image": "reportMediaWhyTooLargeImage",
+  "too-large-media": "reportMediaWhyTooLargeMedia",
+  "total-images": "reportMediaWhyTotalImages",
+  total: "reportMediaWhyTotal",
+  "download-failed": "reportMediaWhyDownloadFailed",
+  "timeout-image": "reportMediaWhyTimeoutImage",
+  "timeout-media": "reportMediaWhyTimeoutMedia",
+  unsupported: "reportMediaWhyUnsupported",
+  unreadable: "reportMediaWhyUnreadable",
+  unplayable: "reportMediaWhyUnplayable",
+};
+
+function escape(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** What stands for a file that isn't shown: its alt text, and why when it is known */
+export function notShownHtml(alt: string, failed?: MediaFailure): string {
+  const text = `<span class="report-image-alt">${escape(t("reportImage", alt || "—"))}</span>`;
+  return failed ? `${text} <span class="report-image-note">(${escape(t(WHY[failed]))})</span>` : text;
+}
 
 function renderer(): MarkdownIt {
   if (md) return md;
@@ -24,39 +52,30 @@ function renderer(): MarkdownIt {
   });
   md.renderer.rules.image = (tokens, idx) => {
     const token = tokens[idx];
-    const esc = md!.utils.escapeHtml;
-    const alt = token.content || "—";
-    const image = shown?.get(token.attrGet("src") ?? "");
-    if (image && "url" in image && image.url.startsWith("blob:")) {
-      const title = token.attrGet("title");
-      // Alone in its paragraph (a link around it aside), it stands as a block; with text around, it stays in the line
-      const alone = tokens.every(
-        (t, i) => i === idx || t.type === "link_open" || t.type === "link_close" || t.type === "softbreak" || (t.type === "text" && !t.content.trim()),
-      );
-      return `<img class="report-image${alone ? " report-image-block" : ""}" src="${esc(image.url)}" alt="${esc(token.content)}"${title ? ` title="${esc(title)}"` : ""}>`;
-    }
-    const text = `<span class="report-image-alt">${esc(t("reportImage", alt))}</span>`;
-    if (!image || !("failed" in image)) return text;
-    return `${text} <span class="report-image-note">(${esc(t(WHY[image.failed]))})</span>`;
+    const alt = token.content;
+    const file = shown?.get(token.attrGet("src") ?? "");
+    if (!file || "failed" in file || !COPY_URL.test(file.url)) return notShownHtml(alt, file && "failed" in file ? file.failed : undefined);
+    const title = token.attrGet("title");
+    const titled = title ? ` title="${escape(title)}"` : "";
+    const src = escape(file.url);
+    // Players have controls and never play by themselves; preload reads only the length and the first frame
+    if (file.kind === "video")
+      return `<video class="report-video" src="${src}" controls preload="metadata" playsinline aria-label="${escape(alt)}"${titled}></video>`;
+    if (file.kind === "audio")
+      return `<audio class="report-audio" src="${src}" controls preload="metadata" aria-label="${escape(alt)}"${titled}></audio>`;
+    // Alone in its paragraph (a link around it aside), an image stands as a block; with text around, it stays in the line
+    const alone = tokens.every(
+      (o, i) => i === idx || o.type === "link_open" || o.type === "link_close" || o.type === "softbreak" || (o.type === "text" && !o.content.trim()),
+    );
+    return `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}>`;
   };
   return md;
 }
 
-const WHY: Record<ImageFailure, MessageName> = {
-  missing: "reportImageWhyMissing",
-  "not-image": "reportImageWhyNotImage",
-  "too-large": "reportImageWhyTooLarge",
-  total: "reportImageWhyTotal",
-  "download-failed": "reportImageWhyDownloadFailed",
-  timeout: "reportImageWhyTimeout",
-  unsupported: "reportImageWhyUnsupported",
-  unreadable: "reportImageWhyUnreadable",
-};
-
-/** `images` undefined: the report was sent by a command that took no images, and each shows as its alt text alone */
-export function renderReport(markdown: string, images?: ShownImage[]): string {
+/** `media` undefined: the report was sent by a command that took nothing, and each shows as its alt text alone */
+export function renderReport(markdown: string, media?: ShownMedia[]): string {
   const r = renderer();
-  shown = images ? new Map(images.map((i) => [i.src, i])) : undefined;
+  shown = media ? new Map(media.map((m) => [m.src, m])) : undefined;
   try {
     return r.render(markdown);
   } finally {

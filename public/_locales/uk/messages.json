@@ -814,36 +814,48 @@
     "message": "Закрити"
   },
   "reportImage": {
-    "message": "[зображення: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Зображення не додано: файл не знайдено"
+  "reportMediaWhyMissing": {
+    "message": "Не додано: файл не знайдено"
   },
-  "reportImageWhyNotImage": {
-    "message": "Зображення не додано: це не файл зображення"
+  "reportMediaWhyNotMedia": {
+    "message": "Не додано: це не зображення, аудіо чи відео, яке можна показати"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Зображення не додано: понад 10 МБ"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Не додано: понад 10 МБ"
   },
-  "reportImageWhyTotal": {
-    "message": "Зображення не додано: зображення звіту разом перевищили 50 МБ"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Не додано: понад 200 МБ"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Зображення не додано: не вдалося завантажити"
+  "reportMediaWhyTotalImages": {
+    "message": "Не додано: зображення звіту разом перевищили 50 МБ"
   },
-  "reportImageWhyTimeout": {
-    "message": "Зображення не додано: завантаження тривало понад 15 секунд"
+  "reportMediaWhyTotal": {
+    "message": "Не додано: файли звіту разом перевищили 500 МБ"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Зображення не додано: з такої адреси додати не можна"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Не додано: не вдалося завантажити"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Зображення не додано: не вдалося прочитати"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Не додано: завантаження тривало понад 15 секунд"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Не додано: завантаження тривало понад 120 секунд"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Не додано: з такої адреси додати не можна"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Не додано: не вдалося прочитати"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Не додано: цей формат тут не відтворюється"
   },
   "reportGone": {
     "message": "Цього звіту більше немає."

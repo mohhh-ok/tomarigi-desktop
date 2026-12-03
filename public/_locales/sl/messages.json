@@ -814,36 +814,48 @@
     "message": "Zapri"
   },
   "reportImage": {
-    "message": "[slika: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Slika ni vključena: datoteke ni mogoče najti"
+  "reportMediaWhyMissing": {
+    "message": "Ni vključeno: datoteke ni mogoče najti"
   },
-  "reportImageWhyNotImage": {
-    "message": "Slika ni vključena: ni slikovna datoteka"
+  "reportMediaWhyNotMedia": {
+    "message": "Ni vključeno: ni slikovna, zvočna ali video datoteka, ki bi jo bilo mogoče prikazati"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Slika ni vključena: večja od 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Ni vključeno: večja od 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Slika ni vključena: slike poročila so skupaj presegle 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Ni vključeno: večja od 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Slika ni vključena: prenos ni uspel"
+  "reportMediaWhyTotalImages": {
+    "message": "Ni vključeno: slike poročila so skupaj presegle 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Slika ni vključena: prenos je trajal več kot 15 sekund"
+  "reportMediaWhyTotal": {
+    "message": "Ni vključeno: datoteke poročila so skupaj presegle 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Slika ni vključena: s te vrste naslova je ni mogoče prevzeti"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Ni vključeno: prenos ni uspel"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Slika ni vključena: ni je bilo mogoče prebrati"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Ni vključeno: prenos je trajal več kot 15 sekund"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Ni vključeno: prenos je trajal več kot 120 sekund"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Ni vključeno: s te vrste naslova je ni mogoče prevzeti"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Ni vključeno: ni je bilo mogoče prebrati"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Ni vključeno: te oblike tukaj ni mogoče predvajati"
   },
   "reportGone": {
     "message": "Tega poročila ni več."

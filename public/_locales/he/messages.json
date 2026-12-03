@@ -814,36 +814,48 @@
     "message": "סגירה"
   },
   "reportImage": {
-    "message": "[תמונה: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "התמונה לא נכללה: הקובץ לא נמצא"
+  "reportMediaWhyMissing": {
+    "message": "לא נכלל: הקובץ לא נמצא"
   },
-  "reportImageWhyNotImage": {
-    "message": "התמונה לא נכללה: זה לא קובץ תמונה"
+  "reportMediaWhyNotMedia": {
+    "message": "לא נכלל: זה לא קובץ תמונה, שמע או וידאו שאפשר להציג"
   },
-  "reportImageWhyTooLarge": {
-    "message": "התמונה לא נכללה: גדול מ-10MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "לא נכלל: גדול מ-10MB"
   },
-  "reportImageWhyTotal": {
-    "message": "התמונה לא נכללה: התמונות בדוח עברו יחד 50MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "לא נכלל: גדול מ-200MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "התמונה לא נכללה: ההורדה נכשלה"
+  "reportMediaWhyTotalImages": {
+    "message": "לא נכלל: התמונות בדוח עברו יחד 50MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "התמונה לא נכללה: ההורדה ארכה יותר מ-15 שניות"
+  "reportMediaWhyTotal": {
+    "message": "לא נכלל: הקבצים בדוח עברו יחד 500MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "התמונה לא נכללה: אי אפשר לקחת מכתובת מסוג זה"
+  "reportMediaWhyDownloadFailed": {
+    "message": "לא נכלל: ההורדה נכשלה"
   },
-  "reportImageWhyUnreadable": {
-    "message": "התמונה לא נכללה: לא ניתן היה לקרוא"
+  "reportMediaWhyTimeoutImage": {
+    "message": "לא נכלל: ההורדה ארכה יותר מ-15 שניות"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "לא נכלל: ההורדה ארכה יותר מ-120 שניות"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "לא נכלל: אי אפשר לקחת מכתובת מסוג זה"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "לא נכלל: לא ניתן היה לקרוא"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "לא נכלל: אי אפשר לנגן את הפורמט הזה כאן"
   },
   "reportGone": {
     "message": "הדוח הזה כבר לא קיים."

@@ -814,36 +814,48 @@
     "message": "Isara"
   },
   "reportImage": {
-    "message": "[larawan: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Hindi naisama ang larawan: hindi makita ang file"
+  "reportMediaWhyMissing": {
+    "message": "Hindi naisama: hindi makita ang file"
   },
-  "reportImageWhyNotImage": {
-    "message": "Hindi naisama ang larawan: hindi ito file ng larawan"
+  "reportMediaWhyNotMedia": {
+    "message": "Hindi naisama: hindi ito file ng larawan, audio o video na maipapakita"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Hindi naisama ang larawan: lampas sa 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Hindi naisama: lampas sa 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Hindi naisama ang larawan: lumampas sa 50 MB ang kabuuan ng mga larawan ng ulat"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Hindi naisama: lampas sa 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Hindi naisama ang larawan: nabigo ang pag-download"
+  "reportMediaWhyTotalImages": {
+    "message": "Hindi naisama: lumampas sa 50 MB ang kabuuan ng mga larawan ng ulat"
   },
-  "reportImageWhyTimeout": {
-    "message": "Hindi naisama ang larawan: lumampas sa 15 segundo ang pag-download"
+  "reportMediaWhyTotal": {
+    "message": "Hindi naisama: lumampas sa 500 MB ang kabuuan ng mga file ng ulat"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Hindi naisama ang larawan: hindi makukuha mula sa ganitong uri ng address"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Hindi naisama: nabigo ang pag-download"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Hindi naisama ang larawan: hindi mabasa"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Hindi naisama: lumampas sa 15 segundo ang pag-download"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Hindi naisama: lumampas sa 120 segundo ang pag-download"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Hindi naisama: hindi makukuha mula sa ganitong uri ng address"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Hindi naisama: hindi mabasa"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Hindi naisama: hindi mapapatugtog dito ang format na ito"
   },
   "reportGone": {
     "message": "Wala na ang ulat na ito."

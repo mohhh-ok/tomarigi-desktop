@@ -814,36 +814,48 @@
     "message": "닫기"
   },
   "reportImage": {
-    "message": "[이미지: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "이미지를 가져오지 못했어요: 파일을 찾을 수 없어요"
+  "reportMediaWhyMissing": {
+    "message": "가져오지 못했어요: 파일을 찾을 수 없어요"
   },
-  "reportImageWhyNotImage": {
-    "message": "이미지를 가져오지 못했어요: 이미지 파일이 아니에요"
+  "reportMediaWhyNotMedia": {
+    "message": "가져오지 못했어요: 표시할 수 있는 이미지·오디오·동영상 파일이 아니에요"
   },
-  "reportImageWhyTooLarge": {
-    "message": "이미지를 가져오지 못했어요: 10MB를 넘어요"
+  "reportMediaWhyTooLargeImage": {
+    "message": "가져오지 못했어요: 10MB를 넘어요"
   },
-  "reportImageWhyTotal": {
-    "message": "이미지를 가져오지 못했어요: 보고서의 이미지가 합계 50MB를 넘었어요"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "가져오지 못했어요: 200MB를 넘어요"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "이미지를 가져오지 못했어요: 다운로드에 실패했어요"
+  "reportMediaWhyTotalImages": {
+    "message": "가져오지 못했어요: 보고서의 이미지가 합계 50MB를 넘었어요"
   },
-  "reportImageWhyTimeout": {
-    "message": "이미지를 가져오지 못했어요: 다운로드가 15초를 넘었어요"
+  "reportMediaWhyTotal": {
+    "message": "가져오지 못했어요: 보고서의 파일이 합계 500MB를 넘었어요"
   },
-  "reportImageWhyUnsupported": {
-    "message": "이미지를 가져오지 못했어요: 이런 종류의 주소에서는 가져올 수 없어요"
+  "reportMediaWhyDownloadFailed": {
+    "message": "가져오지 못했어요: 다운로드에 실패했어요"
   },
-  "reportImageWhyUnreadable": {
-    "message": "이미지를 가져오지 못했어요: 읽어 올 수 없었어요"
+  "reportMediaWhyTimeoutImage": {
+    "message": "가져오지 못했어요: 다운로드가 15초를 넘었어요"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "가져오지 못했어요: 다운로드가 120초를 넘었어요"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "가져오지 못했어요: 이런 종류의 주소에서는 가져올 수 없어요"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "가져오지 못했어요: 읽어 올 수 없었어요"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "가져오지 못했어요: 이 형식은 여기서 재생할 수 없어요"
   },
   "reportGone": {
     "message": "이 보고서는 더 이상 없어요."

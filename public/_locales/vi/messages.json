@@ -814,36 +814,48 @@
     "message": "Đóng"
   },
   "reportImage": {
-    "message": "[hình ảnh: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Không đưa được hình ảnh vào: không tìm thấy tệp"
+  "reportMediaWhyMissing": {
+    "message": "Không đưa vào được: không tìm thấy tệp"
   },
-  "reportImageWhyNotImage": {
-    "message": "Không đưa được hình ảnh vào: không phải tệp hình ảnh"
+  "reportMediaWhyNotMedia": {
+    "message": "Không đưa vào được: không phải tệp hình ảnh, âm thanh hay video có thể hiển thị"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Không đưa được hình ảnh vào: lớn hơn 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Không đưa vào được: lớn hơn 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Không đưa được hình ảnh vào: tổng hình ảnh của báo cáo vượt quá 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Không đưa vào được: lớn hơn 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Không đưa được hình ảnh vào: tải xuống không thành công"
+  "reportMediaWhyTotalImages": {
+    "message": "Không đưa vào được: tổng hình ảnh của báo cáo vượt quá 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Không đưa được hình ảnh vào: tải xuống mất hơn 15 giây"
+  "reportMediaWhyTotal": {
+    "message": "Không đưa vào được: tổng tệp của báo cáo vượt quá 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Không đưa được hình ảnh vào: không lấy được từ loại địa chỉ này"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Không đưa vào được: tải xuống không thành công"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Không đưa được hình ảnh vào: không đọc được"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Không đưa vào được: tải xuống mất hơn 15 giây"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Không đưa vào được: tải xuống mất hơn 120 giây"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Không đưa vào được: không lấy được từ loại địa chỉ này"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Không đưa vào được: không đọc được"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Không đưa vào được: không phát được định dạng này ở đây"
   },
   "reportGone": {
     "message": "Báo cáo này không còn nữa."

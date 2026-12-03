@@ -814,36 +814,48 @@
     "message": "Stäng"
   },
   "reportImage": {
-    "message": "[bild: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Bilden kom inte med: filen hittades inte"
+  "reportMediaWhyMissing": {
+    "message": "Kom inte med: filen hittades inte"
   },
-  "reportImageWhyNotImage": {
-    "message": "Bilden kom inte med: inte en bildfil"
+  "reportMediaWhyNotMedia": {
+    "message": "Kom inte med: inte en bild-, ljud- eller videofil som kan visas"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Bilden kom inte med: större än 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Kom inte med: större än 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Bilden kom inte med: rapportens bilder blev över 50 MB sammanlagt"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Kom inte med: större än 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Bilden kom inte med: nedladdningen misslyckades"
+  "reportMediaWhyTotalImages": {
+    "message": "Kom inte med: rapportens bilder blev över 50 MB sammanlagt"
   },
-  "reportImageWhyTimeout": {
-    "message": "Bilden kom inte med: nedladdningen tog över 15 sekunder"
+  "reportMediaWhyTotal": {
+    "message": "Kom inte med: rapportens filer blev över 500 MB sammanlagt"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Bilden kom inte med: kan inte hämtas från den här sortens adress"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Kom inte med: nedladdningen misslyckades"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Bilden kom inte med: kunde inte läsas"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Kom inte med: nedladdningen tog över 15 sekunder"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Kom inte med: nedladdningen tog över 120 sekunder"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Kom inte med: kan inte hämtas från den här sortens adress"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Kom inte med: kunde inte läsas"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Kom inte med: det här formatet kan inte spelas upp här"
   },
   "reportGone": {
     "message": "Den här rapporten finns inte längre."

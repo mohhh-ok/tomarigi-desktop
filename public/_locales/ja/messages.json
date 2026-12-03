@@ -814,36 +814,48 @@
     "message": "閉じる"
   },
   "reportImage": {
-    "message": "[画像: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "画像を取り込めませんでした: ファイルが見つかりません"
+  "reportMediaWhyMissing": {
+    "message": "取り込めませんでした: ファイルが見つかりません"
   },
-  "reportImageWhyNotImage": {
-    "message": "画像を取り込めませんでした: 画像ではないファイルです"
+  "reportMediaWhyNotMedia": {
+    "message": "取り込めませんでした: 画像・音声・動画として出せないファイルです"
   },
-  "reportImageWhyTooLarge": {
-    "message": "画像を取り込めませんでした: 10 MB を超えています"
+  "reportMediaWhyTooLargeImage": {
+    "message": "取り込めませんでした: 10 MB を超えています"
   },
-  "reportImageWhyTotal": {
-    "message": "画像を取り込めませんでした: 報告の画像が合計 50 MB を超えました"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "取り込めませんでした: 200 MB を超えています"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "画像を取り込めませんでした: ダウンロードに失敗しました"
+  "reportMediaWhyTotalImages": {
+    "message": "取り込めませんでした: 報告の画像が合計 50 MB を超えました"
   },
-  "reportImageWhyTimeout": {
-    "message": "画像を取り込めませんでした: ダウンロードが 15 秒を超えました"
+  "reportMediaWhyTotal": {
+    "message": "取り込めませんでした: 報告のファイルが合計 500 MB を超えました"
   },
-  "reportImageWhyUnsupported": {
-    "message": "画像を取り込めませんでした: この種類の場所からは取り込めません"
+  "reportMediaWhyDownloadFailed": {
+    "message": "取り込めませんでした: ダウンロードに失敗しました"
   },
-  "reportImageWhyUnreadable": {
-    "message": "画像を取り込めませんでした: 写しを読めませんでした"
+  "reportMediaWhyTimeoutImage": {
+    "message": "取り込めませんでした: ダウンロードが 15 秒を超えました"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "取り込めませんでした: ダウンロードが 120 秒を超えました"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "取り込めませんでした: この種類の場所からは取り込めません"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "取り込めませんでした: 写しを読めませんでした"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "取り込めませんでした: この形式はここでは再生できません"
   },
   "reportGone": {
     "message": "この報告はもうありません。"

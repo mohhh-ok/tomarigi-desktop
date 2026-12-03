@@ -1,7 +1,7 @@
 // Reports for the browser mock (`?mock=1&reports=<n>`, docs/design/reports.md "dev:web and the mock"): n reports from
 // the sessions on screen, newest from the first, for the screenshots of the concierge's lines and the report window
 import type { ReportEntry } from "@/lib/reports";
-import type { ShownImage } from "@/lib/report-markdown";
+import type { ShownMedia } from "@/lib/report-markdown";
 import { sessionIdOfViewId } from "@/lib/session-liveness";
 import type { SessionView } from "@/lib/sessions";
 
@@ -77,7 +77,7 @@ The bird's outline, an SVG: ![outline](outline.svg) inside a line of text.
 - ![copy unreadable](gone.png)
 `;
 
-export function mockImages(): ShownImage[] {
+export function mockImages(): ShownMedia[] {
   const canvas = document.createElement("canvas");
   canvas.width = 480;
   canvas.height = 200;
@@ -93,15 +93,68 @@ export function mockImages(): ShownImage[] {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32"><ellipse cx="22" cy="18" rx="16" ry="11" fill="#8fb4e8"/><circle cx="36" cy="11" r="7" fill="#8fb4e8"/><path d="M42 11 l6 2 -6 2z" fill="#e8c27e"/></svg>`;
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   return [
-    { src: "chart.png", url: pngUrl },
-    { src: "outline.svg", url: svgUrl },
+    { src: "chart.png", kind: "image", url: pngUrl },
+    { src: "outline.svg", kind: "image", url: svgUrl },
     { src: "missing.png", failed: "missing" },
-    { src: "notes.txt", failed: "not-image" },
-    { src: "big.jpg", failed: "too-large" },
-    { src: "late.png", failed: "total" },
+    { src: "notes.txt", failed: "not-media" },
+    { src: "big.jpg", failed: "too-large-image" },
+    { src: "late.png", failed: "total-images" },
     { src: "https://example.com/404.png", failed: "download-failed" },
-    { src: "https://example.com/slow.png", failed: "timeout" },
+    { src: "https://example.com/slow.png", failed: "timeout-image" },
     { src: "ftp://example.com/a.png", failed: "unsupported" },
     { src: "gone.png", failed: "unreadable" },
+  ];
+}
+
+/** The mock window with audio and video (`mockReport=media`): both players on one second of a tone made in the page
+ * (the video player shows its controls over a black frame), and the failures only audio and video have */
+export const MOCK_MEDIA_MARKDOWN = `# Audio and video in a report
+
+The screen recording of the bug:
+
+![screen recording](recording.mov)
+
+What the voice sounds like now:
+
+![voice sample](voice.wav)
+
+## What couldn't be included
+
+- ![a long recording](long.mp4)
+- ![one past 500 MB](late.mp4)
+- ![a slow download](https://example.com/slow.mp4)
+- ![a ProRes movie](prores.mov)
+`;
+
+function toneWav(): Blob {
+  const rate = 8000;
+  const n = rate;
+  const view = new DataView(new ArrayBuffer(44 + n * 2));
+  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+  text(0, "RIFF");
+  view.setUint32(4, 36 + n * 2, true);
+  text(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true);
+  view.setUint32(28, rate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  text(36, "data");
+  view.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) view.setInt16(44 + i * 2, Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 8000), true);
+  return new Blob([view.buffer], { type: "audio/wav" });
+}
+
+export function mockMedia(): ShownMedia[] {
+  const tone = URL.createObjectURL(toneWav());
+  return [
+    { src: "recording.mov", kind: "video", url: tone },
+    { src: "voice.wav", kind: "audio", url: tone },
+    { src: "long.mp4", failed: "too-large-media" },
+    { src: "late.mp4", failed: "total" },
+    { src: "https://example.com/slow.mp4", failed: "timeout-media" },
+    { src: "prores.mov", failed: "unplayable" },
   ];
 }

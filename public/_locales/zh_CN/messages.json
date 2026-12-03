@@ -814,36 +814,48 @@
     "message": "关闭"
   },
   "reportImage": {
-    "message": "[图片：$ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "未能载入图片：找不到文件"
+  "reportMediaWhyMissing": {
+    "message": "未能载入：找不到文件"
   },
-  "reportImageWhyNotImage": {
-    "message": "未能载入图片：不是图片文件"
+  "reportMediaWhyNotMedia": {
+    "message": "未能载入：不是可显示的图片、音频或视频文件"
   },
-  "reportImageWhyTooLarge": {
-    "message": "未能载入图片：超过 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "未能载入：超过 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "未能载入图片：报告中的图片合计超过 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "未能载入：超过 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "未能载入图片：下载失败"
+  "reportMediaWhyTotalImages": {
+    "message": "未能载入：报告中的图片合计超过 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "未能载入图片：下载超过 15 秒"
+  "reportMediaWhyTotal": {
+    "message": "未能载入：报告中的文件合计超过 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "未能载入图片：无法从这类地址载入"
+  "reportMediaWhyDownloadFailed": {
+    "message": "未能载入：下载失败"
   },
-  "reportImageWhyUnreadable": {
-    "message": "未能载入图片：无法读取"
+  "reportMediaWhyTimeoutImage": {
+    "message": "未能载入：下载超过 15 秒"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "未能载入：下载超过 120 秒"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "未能载入：无法从这类地址载入"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "未能载入：无法读取"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "未能载入：此格式无法在这里播放"
   },
   "reportGone": {
     "message": "这份报告已不存在。"

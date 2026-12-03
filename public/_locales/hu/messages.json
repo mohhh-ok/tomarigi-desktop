@@ -814,36 +814,48 @@
     "message": "Bezárás"
   },
   "reportImage": {
-    "message": "[kép: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "A kép nem került bele: a fájl nem található"
+  "reportMediaWhyMissing": {
+    "message": "Nem került bele: a fájl nem található"
   },
-  "reportImageWhyNotImage": {
-    "message": "A kép nem került bele: nem képfájl"
+  "reportMediaWhyNotMedia": {
+    "message": "Nem került bele: nem megjeleníthető kép-, hang- vagy videofájl"
   },
-  "reportImageWhyTooLarge": {
-    "message": "A kép nem került bele: 10 MB-nál nagyobb"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Nem került bele: 10 MB-nál nagyobb"
   },
-  "reportImageWhyTotal": {
-    "message": "A kép nem került bele: a jelentés képei együtt meghaladták az 50 MB-ot"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Nem került bele: 200 MB-nál nagyobb"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "A kép nem került bele: a letöltés nem sikerült"
+  "reportMediaWhyTotalImages": {
+    "message": "Nem került bele: a jelentés képei együtt meghaladták az 50 MB-ot"
   },
-  "reportImageWhyTimeout": {
-    "message": "A kép nem került bele: a letöltés több mint 15 másodpercig tartott"
+  "reportMediaWhyTotal": {
+    "message": "Nem került bele: a jelentés fájljai együtt meghaladták az 500 MB-ot"
   },
-  "reportImageWhyUnsupported": {
-    "message": "A kép nem került bele: ilyen címről nem vehető át"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Nem került bele: a letöltés nem sikerült"
   },
-  "reportImageWhyUnreadable": {
-    "message": "A kép nem került bele: nem sikerült beolvasni"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Nem került bele: a letöltés több mint 15 másodpercig tartott"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Nem került bele: a letöltés több mint 120 másodpercig tartott"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Nem került bele: ilyen címről nem vehető át"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Nem került bele: nem sikerült beolvasni"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Nem került bele: ez a formátum itt nem játszható le"
   },
   "reportGone": {
     "message": "Ez a jelentés már nem létezik."

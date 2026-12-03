@@ -814,36 +814,48 @@
     "message": "بستن"
   },
   "reportImage": {
-    "message": "[تصویر: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "تصویر گنجانده نشد: فایل پیدا نشد"
+  "reportMediaWhyMissing": {
+    "message": "گنجانده نشد: فایل پیدا نشد"
   },
-  "reportImageWhyNotImage": {
-    "message": "تصویر گنجانده نشد: فایل تصویری نیست"
+  "reportMediaWhyNotMedia": {
+    "message": "گنجانده نشد: فایل تصویر، صدا یا ویدیویی نیست که بشود نشان داد"
   },
-  "reportImageWhyTooLarge": {
-    "message": "تصویر گنجانده نشد: بیش از ۱۰ مگابایت"
+  "reportMediaWhyTooLargeImage": {
+    "message": "گنجانده نشد: بیش از ۱۰ مگابایت"
   },
-  "reportImageWhyTotal": {
-    "message": "تصویر گنجانده نشد: مجموع تصاویر گزارش از ۵۰ مگابایت گذشت"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "گنجانده نشد: بیش از ۲۰۰ مگابایت"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "تصویر گنجانده نشد: دانلود ناموفق بود"
+  "reportMediaWhyTotalImages": {
+    "message": "گنجانده نشد: مجموع تصاویر گزارش از ۵۰ مگابایت گذشت"
   },
-  "reportImageWhyTimeout": {
-    "message": "تصویر گنجانده نشد: دانلود بیش از ۱۵ ثانیه طول کشید"
+  "reportMediaWhyTotal": {
+    "message": "گنجانده نشد: مجموع فایل‌های گزارش از ۵۰۰ مگابایت گذشت"
   },
-  "reportImageWhyUnsupported": {
-    "message": "تصویر گنجانده نشد: از این نوع نشانی نمی‌توان آورد"
+  "reportMediaWhyDownloadFailed": {
+    "message": "گنجانده نشد: دانلود ناموفق بود"
   },
-  "reportImageWhyUnreadable": {
-    "message": "تصویر گنجانده نشد: خوانده نشد"
+  "reportMediaWhyTimeoutImage": {
+    "message": "گنجانده نشد: دانلود بیش از ۱۵ ثانیه طول کشید"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "گنجانده نشد: دانلود بیش از ۱۲۰ ثانیه طول کشید"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "گنجانده نشد: از این نوع نشانی نمی‌توان آورد"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "گنجانده نشد: خوانده نشد"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "گنجانده نشد: این قالب اینجا پخش نمی‌شود"
   },
   "reportGone": {
     "message": "این گزارش دیگر وجود ندارد."

@@ -814,36 +814,48 @@
     "message": "ปิด"
   },
   "reportImage": {
-    "message": "[รูปภาพ: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "นำรูปภาพมาไม่ได้: ไม่พบไฟล์"
+  "reportMediaWhyMissing": {
+    "message": "นำมาไม่ได้: ไม่พบไฟล์"
   },
-  "reportImageWhyNotImage": {
-    "message": "นำรูปภาพมาไม่ได้: ไม่ใช่ไฟล์รูปภาพ"
+  "reportMediaWhyNotMedia": {
+    "message": "นำมาไม่ได้: ไม่ใช่ไฟล์รูปภาพ เสียง หรือวิดีโอที่แสดงได้"
   },
-  "reportImageWhyTooLarge": {
-    "message": "นำรูปภาพมาไม่ได้: เกิน 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "นำมาไม่ได้: เกิน 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "นำรูปภาพมาไม่ได้: รูปภาพในรายงานรวมกันเกิน 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "นำมาไม่ได้: เกิน 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "นำรูปภาพมาไม่ได้: ดาวน์โหลดไม่สำเร็จ"
+  "reportMediaWhyTotalImages": {
+    "message": "นำมาไม่ได้: รูปภาพในรายงานรวมกันเกิน 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "นำรูปภาพมาไม่ได้: ดาวน์โหลดนานเกิน 15 วินาที"
+  "reportMediaWhyTotal": {
+    "message": "นำมาไม่ได้: ไฟล์ในรายงานรวมกันเกิน 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "นำรูปภาพมาไม่ได้: นำมาจากที่อยู่ประเภทนี้ไม่ได้"
+  "reportMediaWhyDownloadFailed": {
+    "message": "นำมาไม่ได้: ดาวน์โหลดไม่สำเร็จ"
   },
-  "reportImageWhyUnreadable": {
-    "message": "นำรูปภาพมาไม่ได้: อ่านไม่ได้"
+  "reportMediaWhyTimeoutImage": {
+    "message": "นำมาไม่ได้: ดาวน์โหลดนานเกิน 15 วินาที"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "นำมาไม่ได้: ดาวน์โหลดนานเกิน 120 วินาที"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "นำมาไม่ได้: นำมาจากที่อยู่ประเภทนี้ไม่ได้"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "นำมาไม่ได้: อ่านไม่ได้"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "นำมาไม่ได้: รูปแบบนี้เล่นที่นี่ไม่ได้"
   },
   "reportGone": {
     "message": "ไม่มีรายงานนี้อีกแล้ว"
