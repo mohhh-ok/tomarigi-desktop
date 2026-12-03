@@ -223,11 +223,23 @@ the rules at the top of `styles/report.css` when it is a button, a link or has t
 
 Makes a sample of each audio and video kind a report can carry (docs/design/reports.md "Audio and video (R13)") with
 ffmpeg, and a `report.md` that shows them all and two that can't be taken, to send to a dev run with the report skill
-and see which ones the report window (WKWebView) plays. With `big`, also a video of about 190 MB whose `moov` is at the
+and see which ones the report window (WKWebView) plays. With `big`, also a video of about 185 MB whose `moov` is at the
 end, for the seek check (the dev run's app log has a line for each range the window asked for):
 
 ```sh
 sh tools/report-media-samples.sh /tmp/tomarigi-desktop/media-samples big
+```
+
+## report-media-play-check.mjs
+
+Plays each sample of `report-media-samples.sh` (under 20 MB) as a blob in an `<audio>` or `<video>` and prints whether
+it reads up to its length, as a Markdown table per engine. The report window's own engine is checked by sending the
+samples to a dev run; this covers Chrome (pass the installed one as `CHROME`, since Playwright's Chromium lacks the
+licensed codecs), and Playwright's WebKit for comparison:
+
+```sh
+SAMPLES=/tmp/tomarigi-desktop/media-samples CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+  PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-media-play-check.mjs
 ```
 
 ## report-csp-check.mjs
