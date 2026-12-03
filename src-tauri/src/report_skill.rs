@@ -2,6 +2,7 @@
 // RB10, RB11)"): only when the user presses the settings' button, except the dev run, which links its checkout at
 // launch. A link to the skill inside the app on macOS and from a .deb; a copy carrying the program on Windows and in an
 // AppImage (no link without developer mode there; a new mount path on every launch here)
+use crate::private_fs::remove_entry;
 use crate::settings_file::display_path;
 use crate::{append_log, expand, home};
 use serde::Serialize;
@@ -137,20 +138,32 @@ fn retire(path: &Path) -> std::io::Result<()> {
 /// use on Windows stops the deletion part way, and a folder left without its mark would never be known as this app's
 /// again, so `clean_leftovers` would leave it for good. `SKILL.md` goes first, so no agent reads what is left as a skill
 fn remove_marked(folder: &Path) -> std::io::Result<()> {
-    remove_marked_with(folder, remove_entry)
+    let listed = fs::read_dir(folder)?.map(|e| e.map(|e| e.path())).collect();
+    remove_marked_with(folder, listed, remove_entry)
 }
 
-fn remove_marked_with(folder: &Path, remove: impl Fn(&Path) -> std::io::Result<()>) -> std::io::Result<()> {
+/// `listed` is what reading the folder gave, an entry that couldn't be read included: that keeps the mark as one that
+/// couldn't be deleted does
+fn remove_marked_with(
+    folder: &Path,
+    listed: Vec<std::io::Result<PathBuf>>,
+    remove: impl Fn(&Path) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     let skill = folder.join("SKILL.md");
-    let mut rest: Vec<PathBuf> = fs::read_dir(folder)?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.file_name().is_some_and(|n| n != MARK && n != "SKILL.md"))
-        .collect();
+    let mut failed = None;
+    let mut rest = Vec::new();
+    for entry in listed {
+        match entry {
+            Ok(p) if p.file_name().is_some_and(|n| n != MARK && n != "SKILL.md") => rest.push(p),
+            Ok(_) => {}
+            Err(e) => {
+                failed.get_or_insert(e);
+            }
+        }
+    }
     if fs::symlink_metadata(&skill).is_ok() {
         rest.insert(0, skill);
     }
-    let mut failed = None;
     for p in &rest {
         if let Err(e) = remove(p) {
             failed.get_or_insert(e);
@@ -164,14 +177,6 @@ fn remove_marked_with(folder: &Path, remove: impl Fn(&Path) -> std::io::Result<(
         remove(&mark)?;
     }
     fs::remove_dir(folder)
-}
-
-fn remove_entry(path: &Path) -> std::io::Result<()> {
-    if fs::symlink_metadata(path)?.is_dir() {
-        fs::remove_dir_all(path)
-    } else {
-        fs::remove_file(path)
-    }
 }
 
 fn remove_link(path: &Path) -> std::io::Result<()> {
@@ -191,7 +196,7 @@ fn write_copy(path: &Path, skill: &Path, program: &Path, identifier: &str, versi
     let dir = path.parent().unwrap_or(Path::new("."));
     fs::create_dir_all(dir)?;
     let tmp = dir.join(format!("{SKILL_NAME}.tmp-{}", std::process::id()));
-    fs::remove_dir_all(&tmp).ok();
+    remove_marked(&tmp).ok();
     fs::create_dir_all(&tmp)?;
     let written = (|| {
         // The mark first, so a copy left half-written by a crash already says it is this app's and the next launch deletes it
@@ -208,7 +213,7 @@ fn write_copy(path: &Path, skill: &Path, program: &Path, identifier: &str, versi
         Ok(())
     })();
     if let Err(e) = written {
-        fs::remove_dir_all(&tmp).ok();
+        remove_marked(&tmp).ok();
         return Err(e);
     }
     if fs::symlink_metadata(path).is_ok() {
@@ -671,7 +676,7 @@ mod tests {
                 remove_entry(p)
             }
         };
-        assert!(remove_marked_with(&old, in_use).is_err());
+        assert!(remove_marked_with(&old, listing(&old), in_use).is_err());
         let tried = tried.into_inner();
         assert_eq!(tried[0], "SKILL.md");
         assert!(!tried.contains(&MARK.to_string()), "the mark isn't touched while something is left");
@@ -681,6 +686,25 @@ mod tests {
 
         clean_leftovers_with(&dir, |_| false);
         assert!(!old.exists());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    fn listing(folder: &Path) -> Vec<std::io::Result<PathBuf>> {
+        fs::read_dir(folder).unwrap().map(|e| e.map(|e| e.path())).collect()
+    }
+
+    // An entry the folder's reading couldn't give may be something left in it: the mark stays as for one that
+    // couldn't be deleted
+    #[test]
+    fn an_entry_that_cant_be_read_keeps_the_mark() {
+        let dir = tmp("unread-entry");
+        let old = dir.join("tomarigi-report.old-12-0");
+        skill_folder(&old, Some(json!({ "app": report_core::APP_IDENTIFIER, "identifier": "x", "version": "1" })));
+        let mut listed = listing(&old);
+        listed.push(Err(std::io::Error::other("unreadable")));
+        assert!(remove_marked_with(&old, listed, remove_entry).is_err());
+        assert!(old.join(MARK).is_file() && !old.join("SKILL.md").exists());
+        assert!(is_this_app(&old));
         fs::remove_dir_all(&dir).ok();
     }
 

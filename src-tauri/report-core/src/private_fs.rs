@@ -69,6 +69,15 @@ pub fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
     write_atomic(&path.with_extension("tmp"), path, text, IfModeFails::Fail)
 }
 
+/// Deletes a file, a link (never what it points to) or a folder with all in it
+pub fn remove_entry(path: &Path) -> std::io::Result<()> {
+    if fs::symlink_metadata(path)?.is_dir() {
+        fs::remove_dir_all(path)
+    } else {
+        fs::remove_file(path)
+    }
+}
+
 /// A JSON file; None when it is missing or not JSON
 pub fn read_json(path: &Path) -> Option<Value> {
     serde_json::from_str(&fs::read_to_string(path).ok()?).ok()
