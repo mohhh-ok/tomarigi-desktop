@@ -10,6 +10,8 @@ import { NO_BREAK_SPACE, PHRASE_BREAK } from "../src/lib/phrase-break.ts";
 import type { ShownSuggestion, StatusLine } from "../src/lib/concierge-status.ts";
 import type { SessionView } from "../src/lib/sessions.ts";
 import { ConciergeStatusReport } from "../src/perch/concierge-status-report.tsx";
+import type { ReportEntry } from "../src/lib/reports.ts";
+import { ReportLines } from "../src/perch/report-lines.tsx";
 
 const JA = JSON.parse(readFileSync(new URL("../public/_locales/ja/messages.json", import.meta.url), "utf8"));
 const g = globalThis as Record<string, unknown>;
@@ -69,6 +71,24 @@ describe("data-phrased", () => {
     const parts = phrasedParts(html);
     expect(parts).toContainEqual({ cls: "concierge-status-text", text: `: README${NO_BREAK_SPACE}を${PHRASE_BREAK}更新しました` });
     expect(parts.some((p) => p.text.startsWith("日本語の"))).toBe(true);
+  });
+
+  test("a report line: the words around the name, not the name (keep-all would stop it breaking after a hyphen)", () => {
+    const report: ReportEntry = {
+      id: "r1",
+      agent: "claude",
+      sessionId: "nobody",
+      cwd: "/work/tomarigi-desktop-advice-links",
+      source: "/work/r.md",
+      title: "r",
+      sentAt: 1,
+      withdrawn: false,
+    };
+    const html = renderToStaticMarkup(<ReportLines reports={[report]} more={0} sessions={[]} onOpen={() => {}} />);
+    expect(phrasedParts(html)).toEqual([{ cls: "", text: `から${PHRASE_BREAK}報告が${PHRASE_BREAK}来てます` }]);
+    // The space before 「から」 doesn't break, so 「から」 never starts a line alone
+    expect(html).toContain(`<span class="report-line-text">tomarigi-desktop-advice-links${NO_BREAK_SPACE}<span data-phrased="">`);
+    expect(html).toMatch(/<svg[^>]*class="report-line-icon"[^>]*aria-hidden="true"/);
   });
 
   test("English gets none, and stays as it is", () => {

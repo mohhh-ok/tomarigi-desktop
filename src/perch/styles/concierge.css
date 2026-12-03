@@ -379,12 +379,16 @@
 
 .report-line-link,
 .report-line-more {
-  text-decoration: underline;
-  text-decoration-color: rgba(38, 34, 26, 0.45);
-  text-underline-offset: 2px;
   border-radius: 2px;
   pointer-events: auto;
   cursor: pointer;
+}
+
+.report-line-text,
+.report-line-more {
+  text-decoration: underline;
+  text-decoration-color: rgba(38, 34, 26, 0.45);
+  text-underline-offset: 2px;
 }
 
 .report-line-more {
@@ -392,9 +396,28 @@
   color: #6b6456;
 }
 
+/* The icon hangs left of the first line, so a wrapped name lines up under its own start. Positioned against the line
+   rather than laid out with the link: an inline-flex link made the Garden's shrink-to-fit bubble wrap at every word */
+.report-line:has(.report-line-icon) {
+  position: relative;
+  padding-left: 18px;
+}
+
+.report-line-icon {
+  position: absolute;
+  left: 0;
+  top: calc((1.4em - 14px) / 2);
+  width: 14px;
+  height: 14px;
+}
+
 .report-line-link:hover,
 .report-line-more:hover {
   color: #8a5a12;
+}
+
+.report-line-link:hover .report-line-text,
+.report-line-more:hover {
   text-decoration-color: currentColor;
 }
 

@@ -2,7 +2,7 @@
 // bubble and the Requests tab draw their texts through it, so a text added later can't miss the attribute
 import type { Ref } from "react";
 import { uiLanguage } from "@/lib/i18n";
-import { hasPhrases, phraseBreaks } from "@/lib/phrase-break";
+import { hasPhrases, NO_BREAK_SPACE, phraseBreaks } from "@/lib/phrase-break";
 
 /** `text` after `prefix` (「: 」, a space) as drawn: a Japanese or Chinese text with U+200B between its phrases and U+00A0
     for a space inside one next to a kana or kanji, so a line breaks only between phrases in WebKit too
@@ -31,5 +31,29 @@ export function Phrase({
     <span ref={spanRef} className={className} data-phrased={phrases ? "" : undefined}>
       {drawn(text, prefix)}
     </span>
+  );
+}
+
+const CJK_EDGE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+const glued = (spaces: string, touchesCjk: boolean) => (touchesCjk ? NO_BREAK_SPACE.repeat(spaces.length) : spaces);
+
+/**
+ * A message with `name` put where `mark` is: the words around it break only between phrases, the name not (keep-all would
+ * stop a long name breaking after its hyphens in WebKit). Split off, the space between the name and a particle
+ * (「 から」) would start a phrase and so be breakable, leaving 「から」 alone at a line's start; it is kept from breaking
+ * when it touches a kana or kanji, as it would be with the whole message drawn as one
+ */
+export function PhraseAround({ text, mark, name }: { text: string; mark: string; name: string }) {
+  const [before, after = ""] = text.split(mark);
+  const [, beforeText = "", beforeSpaces = ""] = /^(.*?)(\s*)$/su.exec(before) ?? [];
+  const [, afterSpaces = "", afterText = ""] = /^(\s*)(.*)$/su.exec(after) ?? [];
+  return (
+    <>
+      {beforeText && <Phrase text={beforeText} />}
+      {glued(beforeSpaces, CJK_EDGE.test(beforeText.at(-1) ?? ""))}
+      {name}
+      {glued(afterSpaces, CJK_EDGE.test(afterText[0] ?? ""))}
+      {afterText && <Phrase text={afterText} />}
+    </>
   );
 }
