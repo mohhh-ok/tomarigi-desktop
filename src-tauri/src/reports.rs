@@ -647,7 +647,14 @@ enum Ending {
     Failed,
 }
 
-/// What the window is told of a send
+impl Ending {
+    /// Whether the report is over after it: a send or close that waited on it then does nothing and gives this outcome.
+    /// After the others it runs its own (docs/design/reports.md, "One ending at a time")
+    fn ends_report(self) -> bool {
+        matches!(self, Ending::Sent | Ending::Closed)
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum SendOutcome {
@@ -689,15 +696,17 @@ fn end_once(id: &str, work: impl FnOnce() -> Ending, done: impl FnOnce(Ending)) 
         };
         let (lock, cv) = &*other;
         let ended = *cv.wait_while(lock.lock().unwrap_or_else(|e| e.into_inner()), |e| e.is_none()).unwrap_or_else(|e| e.into_inner());
-        if let Some(e @ (Ending::Sent | Ending::Closed)) = ended {
+        if let Some(e) = ended.filter(|e| e.ends_report()) {
             return e;
         }
     };
     // Whatever happens in work or done, a panic too, the report leaves the table and the calls waiting on it wake
     let mut finish = Finish { id, slot: mine, ended: Ending::Failed };
     let ended = work();
-    done(ended);
+    // Recorded before done: when done panics, a call waiting on this one still sees what work did (a sent result.json
+    // it must not write over)
     finish.ended = ended;
+    done(ended);
     ended
 }
 
@@ -941,19 +950,8 @@ mod tests {
         fs::create_dir_all(dir.join(id)).unwrap();
         let meta = json!({ "agent": "codex", "title": "t", "sentAt": 1, "waiter": { "pid": 99_999_999, "startedAt": "" } });
         fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
-        let entry = ReportEntry {
-            id: id.into(),
-            agent: "codex".into(),
-            session_id: String::new(),
-            cwd: String::new(),
-            source: String::new(),
-            title: "t".into(),
-            sent_at: 1,
-            withdrawn: true,
-            chick_file: None,
-        };
         let before = STATE.lock().unwrap().take();
-        let known = Known { entry, waiter: Waiter { pid: 99_999_999, started_at: String::new() } };
+        let known = known_entry(id, 99_999_999, true);
         STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(id.into(), known);
         assert!(crate::report_fetch::begin(id).is_some(), "a fetch runs for the report");
 
@@ -988,21 +986,8 @@ mod tests {
         fs::create_dir_all(folders.reports.join(id)).unwrap();
         fs::create_dir_all(folders.attachments.join(id)).unwrap();
         fs::write(folders.attachments.join(id).join("a.png"), "png").unwrap();
-        let entry = ReportEntry {
-            id: id.into(),
-            agent: "codex".into(),
-            session_id: String::new(),
-            cwd: String::new(),
-            source: String::new(),
-            title: "t".into(),
-            sent_at: 1,
-            withdrawn: false,
-            chick_file: None,
-        };
         let before = STATE.lock().unwrap().take();
-        // This test's own process is the waiting command, so the agent still waits
-        let known = Known { entry, waiter: Waiter { pid: std::process::id(), started_at: String::new() } };
-        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(id.into(), known);
+        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(id.into(), waiting_entry(id));
         assert!(crate::report_fetch::begin(id).is_some(), "a fetch runs for the report");
 
         let folders = std::sync::Arc::new(folders);
@@ -1010,7 +995,7 @@ mod tests {
         let done = |ends: std::sync::Arc<Mutex<Vec<Ending>>>| {
             move |e: Ending| {
                 ends.lock().unwrap().push(e);
-                if matches!(e, Ending::Sent | Ending::Closed) {
+                if e.ends_report() {
                     STATE.lock().unwrap().as_mut().unwrap().reports.remove(id);
                 }
             }
@@ -1068,7 +1053,7 @@ mod tests {
         assert!(!sent);
     }
 
-    fn waiting_entry(id: &str) -> Known {
+    fn known_entry(id: &str, pid: u32, withdrawn: bool) -> Known {
         let entry = ReportEntry {
             id: id.into(),
             agent: "codex".into(),
@@ -1077,11 +1062,15 @@ mod tests {
             source: String::new(),
             title: "t".into(),
             sent_at: 1,
-            withdrawn: false,
+            withdrawn,
             chick_file: None,
         };
-        // This test's own process is the waiting command, so the agent still waits
-        Known { entry, waiter: Waiter { pid: std::process::id(), started_at: String::new() } }
+        Known { entry, waiter: Waiter { pid, started_at: String::new() } }
+    }
+
+    /// This test's own process is the waiting command, so the agent still waits
+    fn waiting_entry(id: &str) -> Known {
+        known_entry(id, std::process::id(), false)
     }
 
     // A result that can't be written leaves everything as it was: the agent still waits, and the attachments, those the
@@ -1148,6 +1137,76 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(1));
     }
 
+    /// Runs `first` as an ending of `id` and, while it runs, a second one whose work would give `second`. Gives what the
+    /// second returned and whether its work ran
+    fn second_after(
+        id: &'static str,
+        first: impl FnOnce() -> Ending + Send + 'static,
+        first_done: impl FnOnce(Ending) + Send + 'static,
+        second: Ending,
+    ) -> (Ending, bool) {
+        let (go, wait) = std::sync::mpsc::channel::<()>();
+        let running = std::thread::spawn(move || {
+            end_once(
+                id,
+                || {
+                    wait.recv().ok();
+                    first()
+                },
+                first_done,
+            )
+        });
+        while !is_ending(id) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let ran = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let second = {
+            let ran = ran.clone();
+            std::thread::spawn(move || {
+                end_once(
+                    id,
+                    || {
+                        ran.store(true, std::sync::atomic::Ordering::SeqCst);
+                        second
+                    },
+                    |_| {},
+                )
+            })
+        };
+        std::thread::sleep(Duration::from_millis(50));
+        assert!(!second.is_finished(), "it waits for the running one");
+        go.send(()).unwrap();
+        running.join().ok();
+        let got = second.join().unwrap();
+        assert!(!is_ending(id));
+        (got, ran.load(std::sync::atomic::Ordering::SeqCst))
+    }
+
+    // The table in docs/design/reports.md: after a send or close that ended the report, the one that waited does
+    // nothing; after one that didn't, it runs its own (a send after a failed one can send)
+    #[test]
+    fn a_waiting_ending_runs_only_when_the_first_left_the_report() {
+        let firsts = [(Ending::Sent, false), (Ending::Closed, false), (Ending::NotSent, true), (Ending::Failed, true)];
+        // A later send (its own work sends) and a later close
+        for (n, (first, runs)) in firsts.into_iter().enumerate() {
+            for (m, second) in [Ending::Sent, Ending::Closed].into_iter().enumerate() {
+                let id: &'static str = Box::leak(format!("20991231-0001{n}{m}-0badf00d").into_boxed_str());
+                let (got, ran) = second_after(id, move || first, |_| {}, second);
+                assert_eq!(ran, runs, "{first:?} then {second:?}");
+                assert_eq!(got, if runs { second } else { first }, "{first:?} then {second:?}");
+            }
+        }
+    }
+
+    // A send whose result is written but whose done (forgetting the report, telling the list) panics: a close that
+    // waited on it still sees it sent, so it writes no "closed" over the result and deletes no attachment
+    #[test]
+    fn a_close_after_a_send_whose_done_panics_does_nothing() {
+        let (got, ran) = second_after("20991231-000014-0badf00d", || Ending::Sent, |_| panic!("done broke"), Ending::Closed);
+        assert!(!ran, "the close's work didn't run");
+        assert_eq!(got, Ending::Sent);
+    }
+
     // A close from a window whose report this run doesn't know (gone meanwhile) still ends with closing the window
     #[test]
     fn a_close_of_an_unknown_report_still_closes_the_window() {
@@ -1179,22 +1238,10 @@ mod tests {
         }
         // A well-formed id this run hasn't seen names nothing, and nothing is known before reports start
         let unknown = "20261203-101500-ffffffff";
-        let waiter = Waiter { pid: 1, started_at: String::new() };
-        let entry = ReportEntry {
-            id: known.into(),
-            agent: "codex".into(),
-            session_id: String::new(),
-            cwd: String::new(),
-            source: String::new(),
-            title: String::new(),
-            sent_at: 0,
-            withdrawn: false,
-            chick_file: None,
-        };
         let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let before = STATE.lock().unwrap().take();
         assert!(!is_known(known));
-        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(known.into(), Known { entry, waiter });
+        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(known.into(), known_entry(known, 1, false));
         assert!(is_known(known));
         assert!(!is_known(unknown));
         assert!(!is_known("../x"));
