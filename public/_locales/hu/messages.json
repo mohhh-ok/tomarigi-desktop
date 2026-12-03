@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Másold ki, amit írtál, és illeszd be az AI-jal folytatott beszélgetésbe."
   },
+  "reportSendFailed": {
+    "message": "A küldés nem sikerült."
+  },
+  "reportSendFailedDetail": {
+    "message": "A megjegyzései és mellékletei megmaradtak. Próbálja újra a „Küldés az AI-nak” gombbal."
+  },
   "reportCopyAll": {
     "message": "Összes másolása"
   },

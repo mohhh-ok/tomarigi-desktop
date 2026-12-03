@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "আপনার লেখা কপি করে AI-এর সঙ্গে কথোপকথনে পেস্ট করুন।"
   },
+  "reportSendFailed": {
+    "message": "পাঠানো যায়নি।"
+  },
+  "reportSendFailedDetail": {
+    "message": "আপনার মন্তব্য ও সংযুক্তি এখানেই আছে। আবার চেষ্টা করতে “AI-কে পাঠান” চাপুন।"
+  },
   "reportCopyAll": {
     "message": "সব কপি করুন"
   },

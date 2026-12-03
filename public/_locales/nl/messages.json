@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopieer wat je hebt geschreven en plak het in het gesprek met de AI."
   },
+  "reportSendFailed": {
+    "message": "Versturen is mislukt."
+  },
+  "reportSendFailedDetail": {
+    "message": "Je opmerkingen en bijlagen staan er nog. Klik nogmaals op ‘Naar AI sturen’."
+  },
   "reportCopyAll": {
     "message": "Alles kopiëren"
   },

@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Copia el que has escrit i enganxa'l a la conversa amb la IA."
   },
+  "reportSendFailed": {
+    "message": "No s'ha pogut enviar."
+  },
+  "reportSendFailedDetail": {
+    "message": "Els teus comentaris i fitxers adjunts encara hi són. Prem «Envia a la IA» per tornar-ho a provar."
+  },
   "reportCopyAll": {
     "message": "Copia-ho tot"
   },

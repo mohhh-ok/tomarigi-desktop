@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "העתיקו את מה שכתבתם והדביקו אותו בשיחה עם ה-AI."
   },
+  "reportSendFailed": {
+    "message": "השליחה נכשלה."
+  },
+  "reportSendFailedDetail": {
+    "message": "ההערות והקבצים המצורפים עדיין כאן. לחצו על „שליחה ל-AI” כדי לנסות שוב."
+  },
   "reportCopyAll": {
     "message": "העתקת הכול"
   },

@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Скопируйте написанное и вставьте в разговор с ИИ."
   },
+  "reportSendFailed": {
+    "message": "Не удалось отправить."
+  },
+  "reportSendFailedDetail": {
+    "message": "Ваши комментарии и вложения на месте. Нажмите «Отправить ИИ» ещё раз."
+  },
   "reportCopyAll": {
     "message": "Копировать всё"
   },

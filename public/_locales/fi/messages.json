@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopioi kirjoittamasi ja liitä se keskusteluun AI:n kanssa."
   },
+  "reportSendFailed": {
+    "message": "Lähetys epäonnistui."
+  },
+  "reportSendFailedDetail": {
+    "message": "Kommenttisi ja liitteesi ovat yhä tallessa. Yritä uudelleen painamalla ”Lähetä AI:lle”."
+  },
   "reportCopyAll": {
     "message": "Kopioi kaikki"
   },

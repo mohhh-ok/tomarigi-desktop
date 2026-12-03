@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Copie o que escreveu e cole na conversa com a IA."
   },
+  "reportSendFailed": {
+    "message": "Não foi possível enviar."
+  },
+  "reportSendFailedDetail": {
+    "message": "Os seus comentários e anexos continuam aqui. Prima “Enviar para a IA” para tentar novamente."
+  },
   "reportCopyAll": {
     "message": "Copiar tudo"
   },

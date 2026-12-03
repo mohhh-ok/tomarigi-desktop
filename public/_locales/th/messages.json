@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "คัดลอกสิ่งที่คุณเขียนแล้ววางในบทสนทนากับ AI"
   },
+  "reportSendFailed": {
+    "message": "ส่งไม่สำเร็จ"
+  },
+  "reportSendFailedDetail": {
+    "message": "ความคิดเห็นและไฟล์แนบของคุณยังอยู่ครบ กด “ส่งให้ AI” เพื่อลองอีกครั้ง"
+  },
   "reportCopyAll": {
     "message": "คัดลอกทั้งหมด"
   },

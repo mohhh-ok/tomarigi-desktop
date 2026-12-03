@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "انسخ ما كتبته والصقه في المحادثة مع AI."
   },
+  "reportSendFailed": {
+    "message": "تعذّر الإرسال."
+  },
+  "reportSendFailedDetail": {
+    "message": "تعليقاتك ومرفقاتك ما زالت هنا. اضغط «إرسال إلى AI» للمحاولة مرة أخرى."
+  },
   "reportCopyAll": {
     "message": "نسخ الكل"
   },

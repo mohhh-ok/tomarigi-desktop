@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "जो आपने लिखा है उसे कॉपी करें और AI के साथ बातचीत में चिपका दें।"
   },
+  "reportSendFailed": {
+    "message": "भेजा नहीं जा सका।"
+  },
+  "reportSendFailedDetail": {
+    "message": "आपकी टिप्पणियाँ और अटैचमेंट यहीं हैं। फिर से कोशिश करने के लिए “AI को भेजें” दबाएँ।"
+  },
   "reportCopyAll": {
     "message": "सभी कॉपी करें"
   },

@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Скопіюйте написане й вставте в розмову зі ШІ."
   },
+  "reportSendFailed": {
+    "message": "Не вдалося надіслати."
+  },
+  "reportSendFailedDetail": {
+    "message": "Ваші коментарі та вкладення на місці. Натисніть «Надіслати ШІ» ще раз."
+  },
   "reportCopyAll": {
     "message": "Копіювати все"
   },

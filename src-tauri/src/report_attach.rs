@@ -80,11 +80,7 @@ pub(crate) fn attachments_dir() -> PathBuf {
 }
 
 fn remove_any(path: &Path) {
-    match fs::symlink_metadata(path) {
-        Ok(m) if m.is_dir() => drop(fs::remove_dir_all(path)),
-        Ok(_) => drop(fs::remove_file(path)),
-        Err(_) => {}
-    }
+    private_fs::remove_entry(path).ok();
 }
 
 // ---- Names ----
@@ -712,9 +708,10 @@ pub(crate) fn reports_attachment(id: String, att: String) -> Result<tauri::ipc::
 
 // ---- Sending, discarding, keeping ----
 
-/// Turns each attachment's `id` in the result into its absolute `path`, leaving out any that isn't there, records the
-/// send, and deletes what the result doesn't name (removed attachments, those of deleted comments)
-pub(crate) fn finish_send(folder: &Path, result: &mut Value, now: u64) {
+/// Turns each attachment's `id` in the result into its absolute `path`, leaving out any that isn't there, and gives the
+/// names it kept. Nothing is deleted: that waits for the result to be written (`prune_sent`), so a send that fails can
+/// be made again with the same attachments
+pub(crate) fn resolve_sent(folder: &Path, result: &mut Value) -> HashSet<String> {
     let mut named = HashSet::new();
     let mut resolve = |list: &mut Value| {
         let Some(items) = list.as_array_mut() else { return };
@@ -746,6 +743,12 @@ pub(crate) fn finish_send(folder: &Path, result: &mut Value, now: u64) {
         }
     }
     resolve_in(result, "noteAttachments");
+    named
+}
+
+/// Once the result is written: records the send, and deletes what the result doesn't name (removed attachments, those
+/// of deleted comments)
+pub(crate) fn prune_sent(folder: &Path, named: &HashSet<String>, now: u64) {
     if named.is_empty() {
         fs::remove_dir_all(folder).ok();
         return;
@@ -836,6 +839,11 @@ mod tests {
         fs::remove_dir_all(&dir).ok();
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    fn send_all(folder: &Path, result: &mut Value) {
+        let named = resolve_sent(folder, result);
+        prune_sent(folder, &named, 1000);
     }
 
     #[test]
@@ -1059,7 +1067,7 @@ mod tests {
             "note": "",
             "noteAttachments": [{ "id": "note.pdf", "name": "note.pdf", "bytes": 1, "type": "application/pdf" }]
         });
-        finish_send(&dir, &mut result, 1000);
+        send_all(&dir, &mut result);
         assert_eq!(result["comments"][0]["attachments"][0]["path"], json!(dir.join("kept.png").to_string_lossy()));
         assert!(result["comments"][0]["attachments"][0].get("id").is_none());
         assert_eq!(result["comments"][0]["attachments"].as_array().unwrap().len(), 1);
@@ -1071,7 +1079,7 @@ mod tests {
         let empty = tmp("send-empty");
         fs::write(empty.join("a.txt"), "x").unwrap();
         let mut none = json!({ "status": "sent", "comments": [], "note": "n" });
-        finish_send(&empty, &mut none, 1000);
+        send_all(&empty, &mut none);
         assert!(!empty.exists());
         assert!(none.get("noteAttachments").is_none());
         fs::remove_dir_all(&dir).ok();
@@ -1097,7 +1105,7 @@ mod tests {
         }
         let att = |id: &str| json!({ "id": id, "name": id, "bytes": 1 });
         let mut result = json!({ "status": "sent", "note": "", "noteAttachments": [att("x.part"), att("sent.json.part"), att(".copying (2)")] });
-        finish_send(&to, &mut result, 1000);
+        send_all(&to, &mut result);
         let paths: Vec<_> = result["noteAttachments"].as_array().unwrap().iter().map(|a| a["path"].as_str().unwrap().to_string()).collect();
         assert_eq!(paths.len(), 3);
         assert_eq!(fs::read_to_string(to.join("x.part")).unwrap(), "download");

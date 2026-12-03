@@ -288,6 +288,8 @@ export const KEYS = [
   "reportKeepWriting",
   "reportWithdrawn",
   "reportWithdrawnDetail",
+  "reportSendFailed",
+  "reportSendFailedDetail",
   "reportCopyAll",
   "reportCopied",
   "reportClose",

@@ -176,7 +176,7 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
   node tools/report-window-shot.mjs
 ```
 
-Env: `STATES` (`sample,selected,editing,draft,deleted,asking,withdrawn,images,media,attachments-one,attachments,attachments-drop,attachments-withdrawn`), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+Env: `STATES` (`sample,selected,editing,draft,deleted,asking,withdrawn,send-failed,images,media,attachments-one,attachments,attachments-drop,attachments-withdrawn`), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 

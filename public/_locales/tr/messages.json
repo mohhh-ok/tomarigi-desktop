@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Yazdıklarınızı kopyalayıp AI ile olan konuşmaya yapıştırın."
   },
+  "reportSendFailed": {
+    "message": "Gönderilemedi."
+  },
+  "reportSendFailedDetail": {
+    "message": "Yorumlarınız ve ekleriniz hâlâ burada. Yeniden denemek için “AI'ya gönder”e basın."
+  },
   "reportCopyAll": {
     "message": "Tümünü kopyala"
   },

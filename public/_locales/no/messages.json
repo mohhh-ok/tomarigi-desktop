@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopier det du skrev og lim det inn i samtalen med AI-en."
   },
+  "reportSendFailed": {
+    "message": "Kunne ikke sende."
+  },
+  "reportSendFailedDetail": {
+    "message": "Kommentarene og vedleggene dine er fortsatt her. Trykk på «Send til AI» for å prøve igjen."
+  },
   "reportCopyAll": {
     "message": "Kopier alle"
   },

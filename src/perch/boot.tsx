@@ -33,7 +33,7 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 if (isReport) {
   // The window's Content Security Policy is already in force (main.tsx, src/lib/report-csp.ts)
-  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "images", "media", "remote", "remote-fetching", "remote-failed", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many", "gallery"];
+  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "send-failed", "images", "media", "remote", "remote-fetching", "remote-failed", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many", "gallery"];
   const mockReport = params.get("mockReport");
   root.render(
     <React.StrictMode>

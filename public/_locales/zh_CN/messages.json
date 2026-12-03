@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "请复制你写的内容，粘贴到与 AI 的对话中。"
   },
+  "reportSendFailed": {
+    "message": "未能发送。"
+  },
+  "reportSendFailedDetail": {
+    "message": "你写的评论和附件都还在。请再点一次“发送给 AI”。"
+  },
   "reportCopyAll": {
     "message": "全部复制"
   },

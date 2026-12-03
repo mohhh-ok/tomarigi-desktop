@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "書いた内容をコピーして、AI との会話に貼ってください。"
   },
+  "reportSendFailed": {
+    "message": "送れませんでした。"
+  },
+  "reportSendFailedDetail": {
+    "message": "書いたコメントと添付はこのまま残っています。もう一度「AI に送る」を押してください。"
+  },
   "reportCopyAll": {
     "message": "すべてコピー"
   },

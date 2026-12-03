@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Copiază ce ai scris și lipește în conversația cu IA."
   },
+  "reportSendFailed": {
+    "message": "Trimiterea nu a reușit."
+  },
+  "reportSendFailedDetail": {
+    "message": "Comentariile și atașamentele tale sunt încă aici. Apasă „Trimite către IA” pentru a încerca din nou."
+  },
   "reportCopyAll": {
     "message": "Copiază tot"
   },

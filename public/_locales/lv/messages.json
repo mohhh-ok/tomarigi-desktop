@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Nokopējiet uzrakstīto un ielīmējiet sarunā ar AI."
   },
+  "reportSendFailed": {
+    "message": "Neizdevās nosūtīt."
+  },
+  "reportSendFailedDetail": {
+    "message": "Jūsu komentāri un pielikumi joprojām ir šeit. Nospiediet “Sūtīt AI”, lai mēģinātu vēlreiz."
+  },
   "reportCopyAll": {
     "message": "Kopēt visu"
   },

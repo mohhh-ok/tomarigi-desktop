@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Hãy sao chép nội dung bạn đã viết và dán vào cuộc trò chuyện với AI."
   },
+  "reportSendFailed": {
+    "message": "Không gửi được."
+  },
+  "reportSendFailedDetail": {
+    "message": "Bình luận và tệp đính kèm của bạn vẫn còn đây. Nhấn “Gửi cho AI” để thử lại."
+  },
   "reportCopyAll": {
     "message": "Sao chép tất cả"
   },

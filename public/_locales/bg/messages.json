@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Копирайте написаното и го поставете в разговора с AI."
   },
+  "reportSendFailed": {
+    "message": "Изпращането не бе успешно."
+  },
+  "reportSendFailedDetail": {
+    "message": "Коментарите и прикачените файлове са още тук. Натиснете „Изпрати до AI“, за да опитате отново."
+  },
   "reportCopyAll": {
     "message": "Копирай всичко"
   },

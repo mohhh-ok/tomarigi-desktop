@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopyahin ang isinulat mo at i-paste sa usapan ninyo ng AI."
   },
+  "reportSendFailed": {
+    "message": "Hindi naipadala."
+  },
+  "reportSendFailedDetail": {
+    "message": "Nandito pa rin ang mga komento at attachment mo. Pindutin ang “Ipadala sa AI” para subukan ulit."
+  },
   "reportCopyAll": {
     "message": "Kopyahin lahat"
   },

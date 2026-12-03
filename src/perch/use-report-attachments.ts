@@ -28,6 +28,7 @@ export function useReportAttachments({
   id,
   mock,
   withdrawn,
+  endingRef,
   draftRef,
   setDraft,
   mockState,
@@ -35,6 +36,8 @@ export function useReportAttachments({
   id: string;
   mock: boolean;
   withdrawn: boolean;
+  // A send or close is running: a file attached now would never reach the agent
+  endingRef: React.MutableRefObject<boolean>;
   draftRef: React.MutableRefObject<ReportDraft>;
   setDraft: React.Dispatch<React.SetStateAction<ReportDraft>>;
   mockState?: { copying?: Copying[]; refused?: Record<string, Refused[]>; dragOver?: string; thumbOf?: ThumbOf };
@@ -69,7 +72,7 @@ export function useReportAttachments({
 
   const attach = useCallback(
     async (target: AttachTarget, source: Source): Promise<Planned[]> => {
-      if (withdrawn) return [];
+      if (withdrawn || endingRef.current) return [];
       if (mock) {
         console.info("[mock] attach", targetKey(target), source);
         return [];
@@ -86,6 +89,7 @@ export function useReportAttachments({
 
   const attachBytes = useCallback(
     async (target: AttachTarget, file: File) => {
+      if (endingRef.current) return;
       const name = pastedName(file.type, new Date());
       const bytes = new Uint8Array(await file.arrayBuffer());
       const answer = await invoke<Planned[]>("reports_attach_bytes", bytes, {
@@ -140,7 +144,7 @@ export function useReportAttachments({
     if (mock) return;
     const off = listen<{ x?: number; y?: number; drop?: string; leave?: boolean }>("report-drag", (e) => {
       const { x, y, drop, leave } = e.payload;
-      if (leave || withdrawn || x === undefined || y === undefined) return setDragOver(null);
+      if (leave || withdrawn || endingRef.current || x === undefined || y === undefined) return setDragOver(null);
       const target = dropTarget(document.elementFromPoint(x, y));
       if (drop) {
         setDragOver(null);
@@ -159,6 +163,7 @@ export function useReportAttachments({
       const copiedFiles = files.length > 0 || /^file:\/\//m.test(e.clipboardData?.getData("text/uri-list") ?? "");
       if (!copiedFiles || withdrawn) return;
       e.preventDefault();
+      if (endingRef.current) return;
       const target = dropTarget(document.activeElement);
       void attach(target, { clipboard: true }).then((answer) => {
         if (answer.length > 0 || mock) return;

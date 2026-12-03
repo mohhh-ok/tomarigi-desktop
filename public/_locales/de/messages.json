@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopieren Sie Ihren Text und fügen Sie ihn in die Unterhaltung mit der KI ein."
   },
+  "reportSendFailed": {
+    "message": "Senden fehlgeschlagen."
+  },
+  "reportSendFailedDetail": {
+    "message": "Ihre Kommentare und Anhänge sind noch da. Klicken Sie erneut auf „An KI senden“."
+  },
   "reportCopyAll": {
     "message": "Alles kopieren"
   },

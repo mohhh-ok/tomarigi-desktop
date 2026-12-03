@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Salin tulisan Anda dan tempel ke percakapan dengan AI."
   },
+  "reportSendFailed": {
+    "message": "Gagal mengirim."
+  },
+  "reportSendFailedDetail": {
+    "message": "Komentar dan lampiran Anda masih ada. Tekan “Kirim ke AI” untuk mencoba lagi."
+  },
   "reportCopyAll": {
     "message": "Salin semua"
   },

@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Nukopijuokite tai, ką parašėte, ir įklijuokite į pokalbį su AI."
   },
+  "reportSendFailed": {
+    "message": "Nepavyko išsiųsti."
+  },
+  "reportSendFailedDetail": {
+    "message": "Jūsų komentarai ir priedai vis dar čia. Spustelėkite „Siųsti AI“ ir bandykite dar kartą."
+  },
   "reportCopyAll": {
     "message": "Kopijuoti viską"
   },

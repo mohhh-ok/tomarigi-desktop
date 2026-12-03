@@ -50,6 +50,7 @@ export type Mock =
   | "draft"
   | "asking"
   | "withdrawn"
+  | "send-failed"
   | "images"
   | "media"
   | "remote"
@@ -77,6 +78,9 @@ function onMediaError(e: Event) {
   holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable");
   el.replaceWith(...holder.childNodes);
 }
+
+// reports.rs SendOutcome
+type SendOutcome = "sent" | "withdrawn" | "failed";
 
 const SAVE_DELAY_MS = 300;
 // How long a deleted comment can be put back
@@ -154,6 +158,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(mock ? mockLoaded(mock) : undefined);
   const [draft, setDraft] = useState<ReportDraft>(loaded?.draft ?? { comments: [], note: "" });
   const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
+  const [sendFailed, setSendFailed] = useState(mock === "send-failed");
   const [editing, setEditing] = useState<string | null>(null);
   const [floating, setFloating] = useState<{ top: number; left: number; range: Range } | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
@@ -195,7 +200,12 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     [mock],
   );
   const remote = useReportRemote(id, remoteMock, fetched);
-  const attach = useReportAttachments({ id, mock: !!mock, withdrawn, draftRef, setDraft, mockState: mockAttachState });
+  // Sending or closing waits for the images' fetch to stop (up to 3 s): meanwhile nothing else ends the report, starts a
+  // fetch or attaches a file (one that came after the send would never reach the agent). The ref is read at once, so a
+  // second press before the next render does nothing too
+  const finishingRef = useRef(false);
+  const [finishing, setFinishing] = useState(false);
+  const attach = useReportAttachments({ id, mock: !!mock, withdrawn, endingRef: finishingRef, draftRef, setDraft, mockState: mockAttachState });
 
   useEffect(() => {
     if (mock) return;
@@ -240,22 +250,24 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     return () => clearTimeout(timer);
   }, [draft, id, mock, loaded]);
 
-  // Sending or closing waits for the images' fetch to stop (up to 3 s): meanwhile nothing else ends the report or
-  // starts a fetch. The ref is read at once, so a second press before the next render does nothing too
-  const finishingRef = useRef(false);
-  const [finishing, setFinishing] = useState(false);
   const beginEnd = useCallback(() => {
     if (finishingRef.current) return false;
     finishingRef.current = true;
     setFinishing(true);
     return true;
   }, []);
+  const endEnd = useCallback(() => {
+    finishingRef.current = false;
+    setFinishing(false);
+  }, []);
 
+  // The app closes the window once the close is done (reports.rs reports_discard); when the call itself fails, the
+  // window can be closed again
   const discard = useCallback(() => {
     if (mock) return console.info("[mock] report closed");
     if (!beginEnd()) return;
-    void invoke("reports_discard", { id });
-  }, [id, mock, beginEnd]);
+    invoke("reports_discard", { id }).catch(endEnd);
+  }, [id, mock, beginEnd, endEnd]);
 
   const send = useCallback(async () => {
     if (!loaded) return;
@@ -263,13 +275,20 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const result = sentResult(loaded.entry.title, loaded.entry.source, draftRef.current);
     if (mock) return console.info("[mock] report sent", result);
     if (!beginEnd()) return;
-    const ok = await invoke<boolean>("reports_send", { id, result });
-    if (ok) return;
+    setSendFailed(false);
+    let outcome: SendOutcome = "failed";
+    try {
+      outcome = await invoke<SendOutcome>("reports_send", { id, result });
+    } catch {
+      // As a send that couldn't be written: nothing was sent, and the user can send again
+    } finally {
+      if (outcome !== "sent") endEnd();
+    }
     // The agent no longer waits: the window stays, showing that, and can still be closed
-    setWithdrawn(true);
-    finishingRef.current = false;
-    setFinishing(false);
-  }, [id, loaded, mock, beginEnd]);
+    if (outcome === "withdrawn") setWithdrawn(true);
+    // Nothing was sent and nothing changed: the comments and attachments stay, and Send can be pressed again
+    if (outcome === "failed") setSendFailed(true);
+  }, [id, loaded, mock, beginEnd, endEnd]);
 
   // The user closes the window: with nothing written the report ends at once, otherwise ask first (R8). Quitting the
   // app doesn't come here (reports.rs)
@@ -407,6 +426,14 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             <Phrase text={t("reportWithdrawn")} />
           </strong>{" "}
           <Phrase text={t("reportWithdrawnDetail")} />
+        </div>
+      )}
+      {sendFailed && !withdrawn && (
+        <div className="report-notice" role="alert">
+          <strong>
+            <Phrase text={t("reportSendFailed")} />
+          </strong>{" "}
+          <Phrase text={t("reportSendFailedDetail")} />
         </div>
       )}
       <div className="report-columns" ref={columnsRef}>

@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopirajte ono što ste napisali i zalijepite u razgovor s AI-jem."
   },
+  "reportSendFailed": {
+    "message": "Slanje nije uspjelo."
+  },
+  "reportSendFailedDetail": {
+    "message": "Vaši komentari i privici još su tu. Pritisnite „Pošalji AI-ju” da biste pokušali ponovno."
+  },
   "reportCopyAll": {
     "message": "Kopiraj sve"
   },

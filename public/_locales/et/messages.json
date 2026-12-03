@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopeerige kirjutatu ja kleebige see vestlusesse AI-ga."
   },
+  "reportSendFailed": {
+    "message": "Saatmine ebaõnnestus."
+  },
+  "reportSendFailedDetail": {
+    "message": "Teie kommentaarid ja manused on alles. Proovimiseks uuesti vajutage „Saada AI-le”."
+  },
   "reportCopyAll": {
     "message": "Kopeeri kõik"
   },

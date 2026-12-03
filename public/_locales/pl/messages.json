@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Skopiuj swój tekst i wklej go do rozmowy z AI."
   },
+  "reportSendFailed": {
+    "message": "Nie udało się wysłać."
+  },
+  "reportSendFailedDetail": {
+    "message": "Twoje komentarze i załączniki nadal tu są. Naciśnij „Wyślij do AI”, aby spróbować ponownie."
+  },
   "reportCopyAll": {
     "message": "Kopiuj wszystko"
   },

@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Skopírujte, čo ste napísali, a vložte to do konverzácie s AI."
   },
+  "reportSendFailed": {
+    "message": "Odoslanie zlyhalo."
+  },
+  "reportSendFailedDetail": {
+    "message": "Vaše komentáre a prílohy tu stále sú. Skúste to znova tlačidlom „Odoslať AI“."
+  },
   "reportCopyAll": {
     "message": "Kopírovať všetko"
   },

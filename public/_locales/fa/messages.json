@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "آنچه نوشته‌اید را کپی کنید و در گفتگو با AI جای‌گذاری کنید."
   },
+  "reportSendFailed": {
+    "message": "ارسال نشد."
+  },
+  "reportSendFailedDetail": {
+    "message": "نظرها و پیوست‌های شما هنوز اینجاست. برای تلاش دوباره «ارسال به AI» را بزنید."
+  },
   "reportCopyAll": {
     "message": "کپی همه"
   },

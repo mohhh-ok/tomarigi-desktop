@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "작성한 내용을 복사해서 AI와의 대화에 붙여넣으세요."
   },
+  "reportSendFailed": {
+    "message": "보내지 못했어요."
+  },
+  "reportSendFailedDetail": {
+    "message": "작성한 코멘트와 첨부 파일은 그대로 있어요. “AI에게 보내기”를 다시 눌러 주세요."
+  },
   "reportCopyAll": {
     "message": "모두 복사"
   },

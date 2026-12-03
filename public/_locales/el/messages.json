@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Αντιγράψτε όσα γράψατε και επικολλήστε τα στη συνομιλία με το AI."
   },
+  "reportSendFailed": {
+    "message": "Η αποστολή απέτυχε."
+  },
+  "reportSendFailedDetail": {
+    "message": "Τα σχόλια και τα συνημμένα σας είναι ακόμα εδώ. Πατήστε «Αποστολή στο AI» για να δοκιμάσετε ξανά."
+  },
   "reportCopyAll": {
     "message": "Αντιγραφή όλων"
   },

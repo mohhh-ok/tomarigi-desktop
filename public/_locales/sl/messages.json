@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Kopirajte, kar ste napisali, in prilepite v pogovor z AI."
   },
+  "reportSendFailed": {
+    "message": "Pošiljanje ni uspelo."
+  },
+  "reportSendFailedDetail": {
+    "message": "Vaši komentarji in priponke so še vedno tu. Za ponoven poskus pritisnite »Pošlji AI«."
+  },
   "reportCopyAll": {
     "message": "Kopiraj vse"
   },

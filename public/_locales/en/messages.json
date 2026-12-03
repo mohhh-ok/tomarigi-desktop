@@ -818,6 +818,12 @@
   "reportWithdrawnDetail": {
     "message": "Copy what you wrote and paste it into the conversation with the AI."
   },
+  "reportSendFailed": {
+    "message": "Couldn't send."
+  },
+  "reportSendFailedDetail": {
+    "message": "Your comments and attachments are still here. Press “Send to AI” to try again."
+  },
   "reportCopyAll": {
     "message": "Copy all"
   },
