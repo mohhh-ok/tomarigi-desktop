@@ -72,7 +72,7 @@ export function stage({ lang, url, win, fade, size = STAGE }) {
   html{color-scheme:dark}html,body{margin:0;height:100%;overflow:hidden}
   body{background:#56636a;font-family:-apple-system,"Hiragino Sans",sans-serif}
   ${size.wall ? WALL : ""}
-  .term{position:absolute;left:${term.left}px;top:${term.top}px;width:${term.w}px;height:${term.h}px;background:#17191d;border-radius:10px;
+  .term{position:absolute;left:${term?.left}px;top:${term?.top}px;width:${term?.w}px;height:${term?.h}px;background:#17191d;border-radius:10px;
     box-shadow:0 18px 40px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.7);overflow:hidden}
   .bar{height:28px;display:flex;align-items:center;gap:8px;padding:0 12px;background:#202328}
   .bar i{width:12px;height:12px;border-radius:50%;display:block}
@@ -91,8 +91,13 @@ export function stage({ lang, url, win, fade, size = STAGE }) {
   .win.titled .bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 12px/1 -apple-system,"Hiragino Sans",sans-serif;color:#d6d9de}
   .win.titled iframe{top:28px;height:calc(100% - 28px);border-radius:0}
   </style></head><body>
-  <div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
-  <div class="tabs">${tabs}</div><div class="view">${pane(lang)}</div></div>
+  ${
+    // term: null puts the window alone on the wallpaper (the report window)
+    term
+      ? `<div class="term"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+  <div class="tabs">${tabs}</div><div class="view">${pane(lang)}</div></div>`
+      : ""
+  }
   ${
     // titled: an ordinary window with the title bar the system draws (the report window), not the floating glass
     win.title
