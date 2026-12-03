@@ -65,6 +65,25 @@ describe("the report command", () => {
     expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "not-running" });
   });
 
+  // With bun and cargo on PATH `send` rebuilds the program first; cargo's lock makes the second wait, not fail
+  test("two sends at once, each rebuilding first: both finish with one JSON", async () => {
+    writeFileSync(join(work, "r.md"), "# R\n");
+    const run = () =>
+      Bun.spawn([SEND, "r.md"], {
+        cwd: work,
+        env: { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? work, TOMARIGI_REPORTS_DIR: dir, CLAUDE_CODE_SESSION_ID: "sess-1" },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+    const results = await Promise.all(
+      [run(), run()].map(async (p) => ({ code: await p.exited, out: await new Response(p.stdout).text() })),
+    );
+    for (const r of results) {
+      expect(r.code).toBe(1);
+      expect(JSON.parse(r.out).reason).toBe("not-running");
+    }
+  }, 120_000);
+
   test("a stale dev run is no dev run", async () => {
     handlerUp(Date.now() - 20_000);
     writeFileSync(join(work, "r.md"), "# R\n");
