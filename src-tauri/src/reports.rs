@@ -744,35 +744,8 @@ pub(crate) fn reports_open_link(app: AppHandle, url: String) {
 /// Opens the report's window, or brings it to the front (R5)
 #[tauri::command]
 pub(crate) fn reports_open(app: AppHandle, id: String, title: String) {
-    append_log(&format!("[reports] timing open asked {id}"));
     let handle = app.clone();
     app.run_on_main_thread(move || open_window(&handle, &id, &title)).ok();
-}
-
-/// The caret didn't show in a newly opened report window. These lines time each step (open asked, window built, app
-/// active, window key, page shown, field focused) so the wait can be found in the app log
-#[cfg(target_os = "macos")]
-fn app_active() -> bool {
-    use objc2::runtime::AnyObject;
-    use objc2::{class, msg_send};
-    unsafe {
-        let ns_app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
-        msg_send![ns_app, isActive]
-    }
-}
-
-#[cfg(not(target_os = "macos"))]
-fn app_active() -> bool {
-    true
-}
-
-/// A line from the report page's timing (page shown, field focused), with the page's own clock
-#[tauri::command]
-pub(crate) fn reports_timing(id: String, step: String, at: u64) {
-    let ok = |s: &str| !s.is_empty() && s.len() <= 64 && s.bytes().all(|b| b.is_ascii_alphanumeric() || b"- =".contains(&b));
-    if ok(&id) && ok(&step) {
-        append_log(&format!("[reports] timing page {step} {id} page_at={at} active={}", app_active()));
-    }
 }
 
 /// In floating mode the app is an Accessory app whose panel never takes focus, and the report window is opened from
@@ -781,14 +754,12 @@ pub(crate) fn reports_timing(id: String, step: String, at: u64) {
 /// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window")
 fn open_window(app: &AppHandle, id: &str, title: &str) {
     let label = format!("{WINDOW_PREFIX}{id}");
-    append_log(&format!("[reports] timing open start {id} active={}", app_active()));
     if current_mode() == WindowMode::Floating {
         settings_window::remember_front_app();
     }
     if let Some(w) = app.get_webview_window(&label) {
         w.unminimize().ok();
         settings_window::focus(&w);
-        append_log(&format!("[reports] timing focused again {id} active={}", app_active()));
         return;
     }
     let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id));
@@ -812,16 +783,12 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
             return;
         }
     };
-    append_log(&format!("[reports] timing window built {id} active={}", app_active()));
     if let Some(state) = STATE.lock().unwrap().as_mut() {
         state.open_windows.insert(id.to_string());
     }
     let w = win.clone();
     let id = id.to_string();
     win.on_window_event(move |event| match event {
-        WindowEvent::Focused(key) => {
-            append_log(&format!("[reports] timing window key={key} {id} active={}", app_active()));
-        }
         // Closed by the user: the page decides (R8). Closed by quitting: nothing is written, so the report waits on and
         // its draft comes back with the next dev run (R9)
         WindowEvent::CloseRequested { api, .. } if !QUITTING.load(Ordering::SeqCst) => {
@@ -838,7 +805,6 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
         _ => {}
     });
     settings_window::focus(&win);
-    append_log(&format!("[reports] timing focus called {} active={}", label, app_active()));
     settings_window::focus_later(app, &label);
     append_log(&format!("[reports] opened {}", label));
 }

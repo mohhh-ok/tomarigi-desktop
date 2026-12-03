@@ -161,39 +161,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     if (loaded) document.title = loaded.entry.title;
   }, [loaded]);
 
-  // Times the steps up to the caret, next to the window's own lines in the app log (reports.rs reports_timing)
-  useEffect(() => {
-    if (mock) return;
-    const timing = (step: string) => void invoke("reports_timing", { id, step, at: Date.now() }).catch(() => {});
-    timing(`script start hasFocus=${document.hasFocus() ? 1 : 0}`);
-    const onFocus = () => timing("window focus");
-    const onBlur = () => timing("window blur");
-    const isField = (t: EventTarget | null) => t instanceof HTMLTextAreaElement || t instanceof HTMLInputElement;
-    const onDown = (e: PointerEvent) => {
-      if (isField(e.target)) timing(`field pressed hasFocus=${document.hasFocus() ? 1 : 0}`);
-    };
-    const onFocusIn = (e: FocusEvent) => {
-      if (isField(e.target)) timing(`field focused hasFocus=${document.hasFocus() ? 1 : 0}`);
-    };
-    window.addEventListener("focus", onFocus);
-    window.addEventListener("blur", onBlur);
-    document.addEventListener("pointerdown", onDown, true);
-    document.addEventListener("focusin", onFocusIn, true);
-    return () => {
-      window.removeEventListener("focus", onFocus);
-      window.removeEventListener("blur", onBlur);
-      document.removeEventListener("pointerdown", onDown, true);
-      document.removeEventListener("focusin", onFocusIn, true);
-    };
-  }, [id, mock]);
-
-  const shownLogged = useRef(false);
-  useEffect(() => {
-    if (mock || !loaded || shownLogged.current) return;
-    shownLogged.current = true;
-    requestAnimationFrame(() => void invoke("reports_timing", { id, step: "report shown", at: Date.now() }).catch(() => {}));
-  }, [id, loaded, mock]);
-
   // The agent stops waiting (interrupted, the session ended, a newer report of the same file): the window says so (R9)
   useEffect(() => {
     if (mock) return;

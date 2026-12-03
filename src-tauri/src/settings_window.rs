@@ -125,8 +125,6 @@ pub(crate) fn focus_later(app: &AppHandle, label: &str) {
             .run_on_main_thread(move || {
                 if let Some(w) = h.get_webview_window(&label) {
                     focus(&w);
-                    let tag = if label == LABEL { "[settings-window]" } else { "[reports]" };
-                    append_log(&format!("{tag} timing focus later called {label}"));
                 }
             })
             .ok();
@@ -184,7 +182,6 @@ fn key_when_active(win: &WebviewWindow) {
     ONCE.call_once(move || {
         let block = RcBlock::new(move |_: NonNull<NSNotification>| {
             let labels = std::mem::take(&mut *WAITING_FOR_ACTIVE.lock().unwrap());
-            append_log(&format!("[reports] timing app active, keying {}", labels.join(",")));
             for label in labels {
                 if let Some(w) = observed.get_webview_window(&label) {
                     show_and_key(&w);
@@ -215,7 +212,8 @@ fn key_when_active(win: &WebviewWindow) {
                 at.map(|i| waiting.remove(i)).is_some()
             };
             if still {
-                append_log(&format!("[reports] timing app not active after {ACTIVE_WAIT_MS} ms, showing {label}"));
+                // Without the app in front the caret and the mouse cursors don't show in this window
+                append_log(&format!("[window] app not in front after {ACTIVE_WAIT_MS} ms, showing {label} anyway"));
                 if let Some(w) = h.get_webview_window(&label) {
                     show_and_key(&w);
                 }
