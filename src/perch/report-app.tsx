@@ -1,5 +1,5 @@
 // The report window (docs/design/reports.md "The report window"), `?view=report&id=<id>`: the report laid out, comments on
-// selected text, a note about the whole report, and one send. A dev run only (boot.tsx loads it behind REPORTS_ENABLED)
+// selected text, a note about the whole report, and one send
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";

@@ -504,7 +504,7 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
 /// Stops a copy that is running; what it wrote is deleted. One already copied is left for the send to delete
 #[tauri::command]
 pub(crate) fn reports_attach_cancel(id: String, att: String) {
-    if is_attachment_id(&att) {
+    if crate::reports::is_known(&id) && is_attachment_id(&att) {
         CANCELLED.lock().unwrap().get_or_insert_with(HashSet::new).insert(cancel_key(&id, &att));
     }
 }

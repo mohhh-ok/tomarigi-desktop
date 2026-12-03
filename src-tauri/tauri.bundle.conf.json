@@ -1,0 +1,11 @@
+{
+  "build": {
+    "beforeBuildCommand": "bun scripts/build-report-send.ts --identifier net.mohtech.tomarigi-desktop && bun run build"
+  },
+  "bundle": {
+    "externalBin": ["binaries/tomarigi-report-send"],
+    "resources": {
+      "../skills/tomarigi-report/": "skills/tomarigi-report/"
+    }
+  }
+}

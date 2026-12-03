@@ -259,15 +259,15 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright n
 
 ## release-binary-check.sh
 
-Checks that a release binary has none of the local-dev-only reports (docs/design/reports.md "Release build"): no
-`tomarigi-report`, `[reports]` or `reports_link_skill` in it. The release workflow runs it on the universal binary;
+Checks that a release binary has the reports (docs/design/reports.md "In every build"): `tomarigi-report`,
+`[reports]`, `reports_attach` and `reports_send` are in it. The release workflow runs it on the universal binary;
 by hand, on a local release build:
 
 ```sh
 (cd src-tauri && cargo build --release) && sh tools/release-binary-check.sh src-tauri/target/release/tomarigi-desktop
 ```
 
-Exits 1 and names what it found, 2 without a binary.
+Exits 1 and names what is missing, 2 without a binary.
 
 ## webview-mem.sh
 

@@ -30,10 +30,6 @@ const TYPES: &[(&str, &str)] = &[
     ("ogg", "audio/ogg"),
 ];
 
-// What a report's command copies its media under (take-media.ts): the window plays only these
-const REPORT_MEDIA: &[&str] =
-    &["png", "jpg", "gif", "webp", "svg", "mp4", "mov", "webm", "weba", "m4a", "mp3", "aac", "wav", "flac", "ogg"];
-
 fn of_ext(ext: &str) -> Option<&'static str> {
     TYPES.iter().find(|(e, _)| *e == ext).map(|(_, t)| *t)
 }
@@ -43,14 +39,9 @@ pub(crate) fn of_name(name: &str) -> Option<&'static str> {
     of_ext(&name.rsplit_once('.')?.1.to_ascii_lowercase())
 }
 
-/// The type of a name the report's command writes a copy under (`<n>.<ext>`, the extension as it writes it); None
-/// for any other name, so nothing outside the report's own folder can be named
+/// The type of a name the report's command writes a copy under (report-core keeps the one list both sides use)
 pub(crate) fn of_report_media(name: &str) -> Option<&'static str> {
-    let (n, ext) = name.split_once('.')?;
-    if n.is_empty() || !n.bytes().all(|b| b.is_ascii_digit()) || !REPORT_MEDIA.contains(&ext) {
-        return None;
-    }
-    of_ext(ext)
+    report_core::media::of_copy_name(name)
 }
 
 #[cfg(test)]
@@ -59,9 +50,8 @@ mod tests {
 
     #[test]
     fn every_report_media_extension_has_a_type() {
-        for ext in REPORT_MEDIA {
-            let t = of_ext(ext).unwrap_or_else(|| panic!("{ext}"));
-            assert!(["image/", "video/", "audio/"].iter().any(|p| t.starts_with(p)), "{ext} {t}");
+        for (ext, mime) in report_core::media::MEDIA_TYPES {
+            assert!(["image/", "video/", "audio/"].iter().any(|p| mime.starts_with(p)), "{ext} {mime}");
         }
     }
 

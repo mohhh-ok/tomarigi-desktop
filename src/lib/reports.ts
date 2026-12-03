@@ -1,5 +1,4 @@
-// Reports (docs/design/reports.md): the pure parts the concierge's lines and the report window share. Everything that
-// uses this is behind REPORTS_ENABLED (reports-enabled.ts), so a released build has none of it
+// Reports (docs/design/reports.md): the pure parts the concierge's lines and the report window share
 import { basename } from "./paths";
 import { codexThreadIdOf } from "./codex-rollout";
 import { sessionIdOfViewId } from "./session-liveness";

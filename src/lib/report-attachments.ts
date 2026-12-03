@@ -1,5 +1,4 @@
-// A report's attachments (docs/design/reports.md "Attachments (R14)"): the pure parts the report window uses. Behind
-// REPORTS_ENABLED with the rest of the reports
+// A report's attachments (docs/design/reports.md "Attachments (R14)"): the pure parts the report window uses
 
 /** A file or folder attached to a comment or the note, as the dev run copied it. `id` is its name in the report's
  * attachments folder; the dev run turns it into the absolute path when the report is sent */

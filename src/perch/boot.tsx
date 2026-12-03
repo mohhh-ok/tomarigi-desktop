@@ -7,7 +7,6 @@ import "./perch.css";
 import { realSource } from "./source";
 import { getIdentifier } from "@tauri-apps/api/app";
 import { applyBirdColors } from "@/lib/bird-colors";
-import { REPORTS_ENABLED } from "@/lib/reports-enabled";
 import { ReportApp, type Mock } from "./report-app";
 
 // The bird colors the styles read (the "?" badge, the working glow, the bubble's ground), from their one place
@@ -26,13 +25,13 @@ const isMock = params.has("mock");
 // The settings window loads the same page with ?view=settings (docs/design/settings-window.md "Settings window")
 const isSettings = params.get("view") === "settings";
 if (isSettings) document.documentElement.dataset.view = "settings";
-// A report window (docs/design/reports.md "The report window"): a dev run only
-const isReport = REPORTS_ENABLED && params.get("view") === "report";
+// A report window (docs/design/reports.md "The report window")
+const isReport = params.get("view") === "report";
 if (isReport) document.documentElement.dataset.view = "report";
 
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
-if (REPORTS_ENABLED && isReport) {
+if (isReport) {
   // A second guard behind the layout, which puts only the report's own copies on an image or a player (R13): the
   // tomarigi-report scheme (its http form on Windows), and blob for the browser mock, whose copies are made in the page
   const COPIES = "tomarigi-report: http://tomarigi-report.localhost blob:";

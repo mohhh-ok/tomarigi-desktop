@@ -1,5 +1,5 @@
-// The reports waiting (docs/design/reports.md "The concierge's lines"), from the dev run handling them (reports.rs).
-// Only run behind REPORTS_ENABLED. Links the skill into the Claude Code roots the app watches, and reads a new report's
+// The reports waiting (docs/design/reports.md "The concierge's lines"), from the run handling them (reports.rs).
+// Links the skill into the Claude Code roots the app watches, and reads a new report's
 // line aloud once
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
