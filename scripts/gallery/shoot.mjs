@@ -64,8 +64,8 @@ const SCENES = [
     id: "5-report",
     query: "view=report&mockReport=gallery",
     // Tall enough for the whole report and both comments with the note's block, nothing scrolled out
-    win: { w: 740, h: 640, left: 24, top: 24, title: { ja: "blog — タグのページを作りました", en: "blog — Tag pages are done" } },
-    size: { w: 788, h: 688, term: null, wall: true },
+    win: { w: 740, h: 660, left: 24, top: 24, title: { ja: "blog — タグのページを作りました", en: "blog — Tag pages are done" } },
+    size: { w: 788, h: 708, term: null, wall: true },
     ready: "mark.report-mark",
   },
 ];
