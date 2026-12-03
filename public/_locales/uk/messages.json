@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Надіслати ШІ"
   },
+  "reportSendHintEmpty": {
+    "message": "Напишіть коментар або нотатку до всього звіту, щоб надіслати"
+  },
+  "reportSendHint": {
+    "message": "Після надсилання вікно закриється, а звіт завершиться"
+  },
+  "reportQuoteShow": {
+    "message": "Показати у звіті"
+  },
   "reportCloseAsk": {
     "message": "Надіслати коментарі перед закриттям?"
   },

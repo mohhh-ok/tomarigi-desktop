@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Gửi cho AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Viết bình luận hoặc ghi chú về cả báo cáo để gửi"
+  },
+  "reportSendHint": {
+    "message": "Gửi sẽ đóng cửa sổ và kết thúc báo cáo"
+  },
+  "reportQuoteShow": {
+    "message": "Xem trong báo cáo"
+  },
   "reportCloseAsk": {
     "message": "Gửi nhận xét trước khi đóng?"
   },

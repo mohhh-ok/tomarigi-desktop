@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "AI-কে পাঠান"
   },
+  "reportSendHintEmpty": {
+    "message": "পাঠাতে একটি মন্তব্য বা পুরো রিপোর্ট নিয়ে একটি নোট লিখুন"
+  },
+  "reportSendHint": {
+    "message": "পাঠালে উইন্ডো বন্ধ হবে এবং রিপোর্ট শেষ হবে"
+  },
+  "reportQuoteShow": {
+    "message": "রিপোর্টে দেখান"
+  },
   "reportCloseAsk": {
     "message": "বন্ধ করার আগে মন্তব্যগুলো পাঠাবেন?"
   },

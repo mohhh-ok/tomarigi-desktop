@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Изпрати до AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Напишете коментар или бележка за целия доклад, за да изпратите"
+  },
+  "reportSendHint": {
+    "message": "Изпращането затваря прозореца и приключва доклада"
+  },
+  "reportQuoteShow": {
+    "message": "Покажи в доклада"
+  },
   "reportCloseAsk": {
     "message": "Да изпратите ли коментарите преди затваряне?"
   },

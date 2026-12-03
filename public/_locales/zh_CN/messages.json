@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "发送给 AI"
   },
+  "reportSendHintEmpty": {
+    "message": "写下评论或对整份报告的意见后即可发送"
+  },
+  "reportSendHint": {
+    "message": "发送后窗口会关闭，此报告随之结束"
+  },
+  "reportQuoteShow": {
+    "message": "在正文中查看"
+  },
   "reportCloseAsk": {
     "message": "关闭前要发送评论吗？"
   },

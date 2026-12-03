@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Lähetä AI:lle"
   },
+  "reportSendHintEmpty": {
+    "message": "Kirjoita kommentti tai huomautus koko raportista lähettääksesi"
+  },
+  "reportSendHint": {
+    "message": "Lähettäminen sulkee ikkunan ja päättää raportin"
+  },
+  "reportQuoteShow": {
+    "message": "Näytä raportissa"
+  },
   "reportCloseAsk": {
     "message": "Lähetetäänkö kommentit ennen sulkemista?"
   },

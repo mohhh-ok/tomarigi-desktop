@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Send til AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Skriv en kommentar eller et notat om hele rapporten for å sende"
+  },
+  "reportSendHint": {
+    "message": "Når du sender, lukkes vinduet og rapporten avsluttes"
+  },
+  "reportQuoteShow": {
+    "message": "Vis i rapporten"
+  },
   "reportCloseAsk": {
     "message": "Sende kommentarene før du lukker?"
   },

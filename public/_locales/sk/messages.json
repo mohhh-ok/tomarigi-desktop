@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Odoslať AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Napíšte komentár alebo poznámku k celému hláseniu, aby ste mohli odoslať"
+  },
+  "reportSendHint": {
+    "message": "Odoslaním sa okno zatvorí a hlásenie skončí"
+  },
+  "reportQuoteShow": {
+    "message": "Zobraziť v hlásení"
+  },
   "reportCloseAsk": {
     "message": "Odoslať komentáre pred zatvorením?"
   },

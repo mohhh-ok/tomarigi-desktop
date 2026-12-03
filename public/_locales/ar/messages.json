@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "إرسال إلى AI"
   },
+  "reportSendHintEmpty": {
+    "message": "اكتب تعليقًا أو ملاحظة عن التقرير كله لتتمكن من الإرسال"
+  },
+  "reportSendHint": {
+    "message": "يؤدي الإرسال إلى إغلاق النافذة وإنهاء التقرير"
+  },
+  "reportQuoteShow": {
+    "message": "عرض في التقرير"
+  },
   "reportCloseAsk": {
     "message": "هل تريد إرسال تعليقاتك قبل الإغلاق؟"
   },

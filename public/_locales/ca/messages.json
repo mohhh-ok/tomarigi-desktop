@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Envia a la IA"
   },
+  "reportSendHintEmpty": {
+    "message": "Escriu un comentari o una nota sobre tot l'informe per enviar-lo"
+  },
+  "reportSendHint": {
+    "message": "En enviar, la finestra es tanca i l'informe acaba"
+  },
+  "reportQuoteShow": {
+    "message": "Mostra a l'informe"
+  },
   "reportCloseAsk": {
     "message": "Vols enviar els comentaris abans de tancar?"
   },

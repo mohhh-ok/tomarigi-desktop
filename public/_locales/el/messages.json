@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Αποστολή στο AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Γράψτε ένα σχόλιο ή μια σημείωση για όλη την αναφορά για να στείλετε"
+  },
+  "reportSendHint": {
+    "message": "Η αποστολή κλείνει το παράθυρο και τερματίζει την αναφορά"
+  },
+  "reportQuoteShow": {
+    "message": "Εμφάνιση στην αναφορά"
+  },
   "reportCloseAsk": {
     "message": "Να σταλούν τα σχόλιά σας πριν το κλείσιμο;"
   },

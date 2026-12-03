@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "AI को भेजें"
   },
+  "reportSendHintEmpty": {
+    "message": "भेजने के लिए एक टिप्पणी या पूरी रिपोर्ट पर एक नोट लिखें"
+  },
+  "reportSendHint": {
+    "message": "भेजने पर विंडो बंद हो जाएगी और रिपोर्ट समाप्त हो जाएगी"
+  },
+  "reportQuoteShow": {
+    "message": "रिपोर्ट में दिखाएँ"
+  },
   "reportCloseAsk": {
     "message": "बंद करने से पहले टिप्पणियाँ भेजें?"
   },

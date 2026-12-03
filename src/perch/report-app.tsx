@@ -17,6 +17,8 @@ import {
 import { notShownHtml, renderReport, type ShownMedia } from "@/lib/report-markdown";
 import { isTaken, type MediaEntry } from "@/lib/report-media";
 import { MOCK_IMAGES_MARKDOWN, MOCK_MEDIA_MARKDOWN, MOCK_REPORT_MARKDOWN, mockImages, mockMedia } from "./mock-reports";
+import { Phrase } from "./phrase";
+import { markComments, markSelector } from "./report-marks";
 import "./styles/report.css";
 
 interface Loaded {
@@ -108,7 +110,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [floating, setFloating] = useState<{ top: number; left: number; range: Range } | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
   const [copied, setCopied] = useState(false);
+  // The comment shown on both sides: its marked text and its place in the list (R6)
+  const [active, setActive] = useState<string | null>(null);
   const articleRef = useRef<HTMLElement>(null);
+  const sideRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLElement>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -190,6 +195,24 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     return () => article?.removeEventListener("error", onMediaError, true);
   }, [html]);
 
+  useLayoutEffect(() => {
+    const article = articleRef.current;
+    if (!article) return;
+    markComments(article, draft.comments);
+    if (active) for (const m of article.querySelectorAll(markSelector(active))) m.classList.add("active");
+  }, [html, draft.comments, active]);
+
+  const showMark = (cid: string) => {
+    setActive(cid);
+    articleRef.current?.querySelector(markSelector(cid))?.scrollIntoView({ block: "center", behavior: "smooth" });
+  };
+  const showComment = (cid: string) => {
+    setActive(cid);
+    sideRef.current
+      ?.querySelector(`[data-comment="${CSS.escape(cid)}"]`)
+      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+
   const onSelect = () => {
     const sel = window.getSelection();
     const article = articleRef.current;
@@ -217,6 +240,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const comment: ReportComment = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, quote, comment: "", order: before.toString().length, ...place };
     setDraft((d) => ({ ...d, comments: [...d.comments, comment] }));
     setEditing(comment.id);
+    setActive(comment.id);
     setFloating(null);
     window.getSelection()?.removeAllRanges();
   };
@@ -231,6 +255,12 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   const onArticleClick = (e: React.MouseEvent) => {
     const a = (e.target as Element).closest("a");
+    const mark = (e.target as Element).closest<HTMLElement>("mark.report-mark");
+    if (!a && mark?.dataset.comment) {
+      // A click that ended a selection is for the Comment button, not for showing the comment
+      if (window.getSelection()?.isCollapsed !== false) showComment(mark.dataset.comment);
+      return;
+    }
     if (!a) return;
     e.preventDefault();
     const href = a.getAttribute("href");
@@ -277,7 +307,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             </button>
           )}
         </main>
-        <aside className="report-side">
+        <aside className="report-side" ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
           {comments.length === 0 && <p className="report-hint">{t("reportCommentsEmpty")}</p>}
           <ol className="report-comments">
@@ -285,6 +315,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               <CommentItem
                 key={c.id}
                 comment={c}
+                active={active === c.id}
+                onShow={() => showMark(c.id)}
                 editing={editing === c.id && !withdrawn}
                 locked={withdrawn}
                 onEdit={() => setEditing(c.id)}
@@ -295,7 +327,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             ))}
           </ol>
           <label className="report-note">
-            <span className="report-note-label">{t("reportNoteLabel")}</span>
+            <span className="report-side-heading">{t("reportNoteLabel")}</span>
             <textarea
               value={draft.note}
               readOnly={withdrawn}
@@ -314,9 +346,14 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                 </button>
               </>
             ) : (
-              <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
-                {t("reportSend")}
-              </button>
+              <>
+                <p className="report-send-hint">
+                  <Phrase text={canSend ? t("reportSendHint") : t("reportSendHintEmpty")} />
+                </p>
+                <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
+                  {t("reportSend")}
+                </button>
+              </>
             )}
           </div>
         </aside>
@@ -348,6 +385,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
 function CommentItem({
   comment,
+  active,
+  onShow,
   editing,
   locked,
   onEdit,
@@ -356,6 +395,8 @@ function CommentItem({
   onDelete,
 }: {
   comment: ReportComment;
+  active: boolean;
+  onShow: () => void;
   editing: boolean;
   locked: boolean;
   onEdit: () => void;
@@ -368,8 +409,21 @@ function CommentItem({
     if (editing) ref.current?.focus();
   }, [editing]);
   return (
-    <li className="report-comment">
-      <blockquote className="report-quote">{comment.quote}</blockquote>
+    <li className={`report-comment${active ? " active" : ""}`} data-comment={comment.id}>
+      <blockquote
+        className="report-quote"
+        role="button"
+        tabIndex={0}
+        title={t("reportQuoteShow")}
+        onClick={onShow}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          onShow();
+        }}
+      >
+        {comment.quote}
+      </blockquote>
       {editing ? (
         <>
           <textarea
@@ -387,7 +441,7 @@ function CommentItem({
             }}
           />
           <div className="report-comment-tools">
-            <button type="button" className="report-text-button" onClick={onDelete}>
+            <button type="button" className="report-secondary report-small" onClick={onDelete}>
               {t("reportDelete")}
             </button>
             <button type="button" className="report-secondary report-small" onClick={onDone}>
@@ -416,10 +470,10 @@ function CommentItem({
           )}
           {!locked && (
             <div className="report-comment-tools">
-              <button type="button" className="report-text-button" onClick={onDelete}>
+              <button type="button" className="report-secondary report-small" onClick={onDelete}>
                 {t("reportDelete")}
               </button>
-              <button type="button" className="report-text-button" onClick={onEdit}>
+              <button type="button" className="report-secondary report-small" onClick={onEdit}>
                 {t("reportEdit")}
               </button>
             </div>

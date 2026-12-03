@@ -1,0 +1,68 @@
+// Checks that a comment's text stays marked in the report and that the mark and the comment lead to each other
+// (docs/design/reports.md R6), in the report window's mock. Headless, from a dev-flavoured `vite build`
+// (tools/README.md "report-window-shot.mjs"):
+//   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs
+// Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
+import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+
+const DIST = process.env.DIST;
+if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
+const ORIGIN = "http://tomarigi.report-marks";
+const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
+
+let failed = 0;
+const check = (engine, what, ok, detail = "") => {
+  if (!ok) failed++;
+  console.log(`${ok ? "OK" : "NG"} ${engine}: ${what}${detail ? ` (${detail})` : ""}`);
+};
+const inView = (page, selector) =>
+  page.locator(selector).first().evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight;
+  });
+
+for (const engine of ENGINES) {
+  const browser = await launch(engine);
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 760, height: 400 }, locale: "ja-JP" });
+    const page = await ctx.newPage();
+    await routeMock(page, ORIGIN, DIST);
+    await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
+    await page.waitForSelector(".report-comment");
+
+    const marked = await page.$$eval("mark.report-mark", (ms) => ms.map((m) => [m.dataset.comment, m.textContent]));
+    check(engine, "each comment's text is marked", JSON.stringify(marked) === JSON.stringify([["c1", "2.4 s"], ["c2", "keep the "], ["c2", "tail cache"], ["c2", " warm across polls"]]), JSON.stringify(marked));
+
+    await page.click('mark.report-mark[data-comment="c1"]');
+    await page.waitForTimeout(600);
+    check(engine, "clicking a mark shows its comment", await page.locator('.report-comment.active[data-comment="c1"]').count() === 1);
+    check(engine, "and marks it as shown", await page.locator('mark.report-mark.active[data-comment="c1"]').count() === 1);
+
+    await page.click('.report-comment[data-comment="c2"] .report-quote');
+    await page.waitForTimeout(800);
+    check(engine, "clicking a comment's quote shows its text, scrolled into view", await inView(page, 'mark.report-mark[data-comment="c2"]'));
+    check(engine, "and moves the shown one", (await page.locator("mark.report-mark.active").evaluateAll((ms) => [...new Set(ms.map((m) => m.dataset.comment))])).join() === "c2");
+
+    // A selection across a table's cells, commented, is marked cell by cell
+    await page.evaluate(() => {
+      const cells = document.querySelectorAll(".report-markdown tbody td");
+      const range = document.createRange();
+      range.setStart(cells[0].firstChild, 0);
+      range.setEnd(cells[1].firstChild, cells[1].firstChild.length);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+    });
+    const cell = await page.locator(".report-markdown tbody td").nth(1).boundingBox();
+    await page.mouse.move(cell.x + 4, cell.y + 4);
+    await page.mouse.up();
+    await page.click(".report-comment-float");
+    const across = await page.$$eval("mark.report-mark.active", (ms) => ms.map((m) => [m.closest("td")?.cellIndex, m.textContent]));
+    check(engine, "a selection across table cells is marked in each cell", JSON.stringify(across) === JSON.stringify([[0, "cold"], [1, "2.4 s"]]), JSON.stringify(across));
+    const rowKept = await page.$eval(".report-markdown tbody tr", (tr) => tr.children.length);
+    check(engine, "the table keeps its cells", rowKept === 3, String(rowKept));
+    await ctx.close();
+  } finally {
+    await browser.close();
+  }
+}
+if (failed) process.exit(1);
