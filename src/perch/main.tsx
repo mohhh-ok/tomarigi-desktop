@@ -1,4 +1,11 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
 import { initI18n } from "@/lib/i18n";
+import { applyReportCsp } from "@/lib/report-csp";
+
+// Before anything loads or renders (src/lib/report-csp.ts)
+applyReportCsp(document, location.search, import.meta.env.DEV, (line) => {
+  if (isTauri()) void invoke("log", { line }).catch(() => {});
+});
 
 // App.tsx and its dependencies (bird-glyph.tsx / event-kind.tsx / icon-sets.ts) call t() at module evaluation to
 // build display string tables (see BIRD/EVENT/ICON_SET_LABEL). The dictionary is fetched asynchronously

@@ -32,13 +32,7 @@ if (isReport) document.documentElement.dataset.view = "report";
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 if (isReport) {
-  // A second guard behind the layout, which puts only the report's own copies on an image or a player (R13): the
-  // tomarigi-report scheme (its http form on Windows), and blob for the browser mock, whose copies are made in the page
-  const COPIES = "tomarigi-report: http://tomarigi-report.localhost blob:";
-  const csp = document.createElement("meta");
-  csp.httpEquiv = "Content-Security-Policy";
-  csp.content = `img-src ${COPIES}; media-src ${COPIES}`;
-  document.head.prepend(csp);
+  // The window's Content Security Policy is already in force (main.tsx, src/lib/report-csp.ts)
   const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "images", "media", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many"];
   const mockReport = params.get("mockReport");
   root.render(
