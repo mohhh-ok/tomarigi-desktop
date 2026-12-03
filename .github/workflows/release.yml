@@ -82,6 +82,18 @@ jobs:
         if: github.event_name == 'push'
         run: sh tools/release-binary-check.sh src-tauri/target/universal-apple-darwin/release/tomarigi-desktop
 
+      # The nested command is signed by Tauri before the app, with the hardened runtime; Gatekeeper accepts the notarized app
+      - name: Check the report command's signature
+        if: github.event_name == 'push'
+        run: |
+          app=src-tauri/target/universal-apple-darwin/release/bundle/macos/tomarigi-desktop.app
+          codesign --verify --strict --verbose=2 "$app/Contents/MacOS/tomarigi-report-send"
+          codesign -dvv "$app/Contents/MacOS/tomarigi-report-send" 2>&1 | tee "$RUNNER_TEMP/send-sign.txt"
+          grep -q "^Authority=Developer ID Application" "$RUNNER_TEMP/send-sign.txt"
+          grep -q "flags=.*runtime" "$RUNNER_TEMP/send-sign.txt"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+
       # tauri-action notarizes only the .app inside. Notarize the .dmg too so the downloaded file itself passes Gatekeeper
       - name: Notarize and staple the .dmg
         if: github.event_name == 'push'
@@ -120,6 +132,11 @@ jobs:
           tauriScript: bun run tauri
           args: --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
           uploadWorkflowArtifacts: true
+
+      # The report command and the skill are inside the .app, the command is universal and runs with no bun or Node
+      # (docs/design/reports.md "The release build (RB7) and CI"). After both builds above, so a manual run checks too
+      - name: Check the bundle has the report command
+        run: sh tools/bundle-check.sh macos src-tauri/target/universal-apple-darwin/release/bundle/macos/tomarigi-desktop.app "x86_64 arm64"
 
   # Tomarigi's VS Code extension (vscode-extension/). Tests it inside a downloaded VS Code and attaches the .vsix to the
   # same draft release. Publishing to the Marketplace / Open VSX is done by hand (docs/release.md)
@@ -250,6 +267,19 @@ jobs:
           args: --bundles nsis --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
           uploadWorkflowArtifacts: true
 
+      # The installer, run silently into a folder of its own, puts the report command and the skill beside the app, and the
+      # command runs with no bun or Node (docs/design/reports.md "The release build (RB7) and CI")
+      - name: Install into a temporary folder
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe | Select-Object -First 1
+          $dir = Join-Path $env:RUNNER_TEMP "tomarigi-install"
+          Start-Process -Wait -FilePath $setup.FullName -ArgumentList "/S", "/D=$dir"
+
+      - name: Check the installed app has the report command
+        shell: bash
+        run: sh tools/bundle-check.sh windows "$(cygpath -u "$RUNNER_TEMP")/tomarigi-install"
+
   release-linux:
     permissions:
       contents: write
@@ -323,6 +353,13 @@ jobs:
           tauriScript: bun run tauri
           args: --bundles deb,appimage --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
           uploadWorkflowArtifacts: true
+
+      # The .deb puts the command in /usr/bin and the skill in /usr/lib/tomarigi-desktop, the AppImage has both, and the
+      # command runs with no bun or Node (docs/design/reports.md "The release build (RB7) and CI")
+      - name: Check the packages have the report command
+        run: |
+          sh tools/bundle-check.sh deb src-tauri/target/release/bundle/deb/*.deb
+          sh tools/bundle-check.sh appimage src-tauri/target/release/bundle/appimage/*.AppImage
 
   # latest.json for the updater, from the bundles and .sig files the three jobs above uploaded, in the shape tauri-action
   # writes it (scripts/updater-json.ts, tests/updater-json.test.ts). Fails if a platform is missing
