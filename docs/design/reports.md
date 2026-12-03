@@ -75,7 +75,7 @@ Checked by running the agents (Claude Code 2.1.335, codex-cli 0.164.0):
 - `handler.json`: `{ pid, startedAt, checkout, at }`, rewritten every 2 s by the dev run handling reports
 - `<report id>/`, the id `YYYYMMDD-HHMMSS-<8 hex>` (sorts by time, never reused):
   - `report.md`: the copy
-  - `meta.json`: `{ v: 1, id, agent: "claude" | "codex", sessionId, cwd, source, title, sentAt, waiter: { pid, startedAt } }`. `source` is the path argument as the agent typed it (used to find a chick). Written last: a folder without it isn't shown yet
+  - `meta.json`: `{ v: 1, id, agent: "claude" | "codex", sessionId, cwd, source, realSource, title, sentAt, waiter: { pid, startedAt } }`. `source` is the path argument as the agent typed it (used to find a chick); `realSource` is its real path (`realpath`), to tell the same file sent again (R10). Written last: a folder without it isn't shown yet
   - `draft.json`: `{ comments, note, savedAt }`, written by the app 300 ms after the last change
   - `result.json`: written once, by the app (sent, closed) or by a newer command (replaced)
 
@@ -85,7 +85,7 @@ Checked by running the agents (Claude Code 2.1.335, codex-cli 0.164.0):
 1. The agent and session: `CLAUDE_CODE_SESSION_ID` → claude, else `CODEX_THREAD_ID` → codex, else fail (`no-session`)
 2. The dev run: `handler.json` under 10 s old and its pid alive with the same start time, else fail at once (`no-dev-run`, with "start `bun run dev` in this repo, or show the report another way") (R11)
 3. The file: missing → `not-found`; over 1 MB → `too-large`. The title is the first `# ` line, or the file name
-4. Replaces: every folder of the same agent and session gets `result.json` `{ status: "replaced" }` (R10)
+4. Replaces: only folders with the same agent, the same session and the same `realSource` get `result.json` `{ status: "replaced" }`; another file from the same session (another chick, say) is left waiting (R10)
 5. Copies the report and writes `meta.json` with its own pid and start time (`ps -o lstart= -p <pid>`; the app reads it the same way)
 6. Prints `Waiting for the user's comments on "<title>"…` to stderr, then checks every 500 ms for `result.json`; when it's there, prints it as one line of JSON on stdout, deletes the folder, and exits 0. It doesn't stop when the dev run goes away: the report shows again when a dev run comes back (R9)
 7. Failures print one JSON line too, `{ "status": "error", "reason": "<above>", "message": "…" }`, and exit 1
@@ -131,9 +131,11 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 - Each block's `token.map` is put on its element as `data-lines="start end"` (table rows on `tr`), so a selection maps to the source: `locate(selection)` takes the blocks of its start and its end; across cells of one table → no lines; otherwise from the first block's first line to the last's last, narrowed to the lines that hold the quote when the quote is found in them (`narrowToQuote`, pure, tested on a table of cases: a heading, a cell, cells across, a list item, a paragraph over lines, code). The heading is the last heading element before the start
 - Selecting text shows a small "Comment" button by it; it opens a box under the quote in the side list; comments are listed in report order, each with its quote, editable and deletable. The note about the whole report is one field under the list. The side list is to the right from 720 px wide, below the report under that
 - "Send to AI" is the one primary button, at the bottom of the side list, enabled when there is a comment or a note. Send → `reports_send(id, result)`: Rust checks the waiter first; gone → the window turns to the withdrawn state, never "sent" (R9); alive → writes `result.json` and closes the window
-- Closing (the window's close button, ⌘W): Rust holds `CloseRequested` and asks the page. With nothing written it writes `closed` and closes; otherwise a dialog in the window: "Send" / "Discard" / "Keep writing" (R8)
+- Closing by the user (the window's close button, ⌘W): Rust holds `CloseRequested` and asks the page. With nothing written it writes `closed` and closes; otherwise a dialog in the window: "Send" / "Discard" / "Keep writing" (R8)
+- Quitting the app (the menu bar's Quit, the dev run stopped or restarted) closes the windows without asking and writes nothing: the report keeps waiting, its line comes back with the next dev run, and opening it brings the draft back (R9). Rust tells the two apart by marking the quit (`RunEvent::ExitRequested`) before the windows close, and asks the page only when not quitting
 - Drafts: every change saves `draft.json` (300 ms); opening the window loads it, so a restart or reopening brings them back (R9)
 - Withdrawn (the waiter is gone, or `replaced`): a notice at the top 「AI はもうこの報告を待っていません」, the comments and note kept as written but not editable, "Copy all" (the quotes, comments and note as Markdown, to paste into the conversation) as the primary button, and "Close". Closing deletes the folder
+- Every string of the lines (`reportCame`, `reportMore`) and of the window (its buttons, the comment box, the note, the close dialog, the withdrawn notice, "Copy all", the image's `[image: …]`) is translated in every locale, in `scripts/locales/reports.mjs`, checked by `verify:locales`
 
 ### dev:web and the mock
 
@@ -155,9 +157,9 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 | R5 | lines as links, `fade-target`, `stopPropagation`, `reports_open` brings an open window to the front |
 | R6 | `report-app.tsx`: markdown-it without HTML, comments on selections, edit / delete, note, one send |
 | R7 | `locate` / `narrowToQuote`, the JSON above (`closed` when closed without sending) |
-| R8 | `CloseRequested` held, dialog send / discard / keep writing |
-| R9 | `draft.json`; waiter checked every 3 s; withdrawn state with "Copy all"; `reports_send` checks the waiter first |
-| R10 | the command writes `replaced` into the same session's older folders |
+| R8 | `CloseRequested` held only when the user closes, dialog send / discard / keep writing |
+| R9 | `draft.json`; quitting writes nothing, so the report waits on; waiter checked every 3 s; withdrawn state with "Copy all"; `reports_send` checks the waiter first |
+| R10 | the command writes `replaced` only into older folders of the same agent, session and `realSource` |
 | R11 | `handler.json` freshness checked by the command, fails at once |
 | R12 | `handler.json` taken by the first dev run; the second logs and waits to take over |
 | R13 | no `<img>`, HTML off, links opened only on click |
@@ -170,10 +172,10 @@ The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s
 ### Tests
 
 - Unit (`tests/reports.test.ts`): `reportLines` (0, 1, 3, 5 reports: 3 lines and 「ほか 2 件」), `reportOwner` (bird, chick found, chick not yet found, no bird, Codex), `narrowToQuote` / the location cases above, the result JSON (`sent` with and without lines, `closed`), `copyAllText`
-- Command (`tests/reports-send.test.ts`, with a temporary reports folder via `TOMARIGI_REPORTS_DIR`, debug and test only): no dev run fails at once; a stale handler fails; too large; replaced; prints the result and deletes the folder
+- Command (`tests/reports-send.test.ts`, with a temporary reports folder via `TOMARIGI_REPORTS_DIR`, debug and test only): no dev run fails at once; a stale handler fails; too large; the same file again replaces, another file from the same session doesn't; prints the result and deletes the folder
 - Rust unit tests: the link decision (missing, our link, a link to nothing, a folder, a link elsewhere), the handler decision (none, stale, live other, self)
 - `tests/reports-release-build.test.ts` (above)
-- Checks with the real dev run, from Claude Code and Codex (the list in Requirements); screenshots with `tools/report-window-shot.mjs` (mock, every state, two widths, Chromium and WebKit)
+- Checks with the real dev run, from Claude Code and Codex (the list in Requirements), plus: quit the dev run with a report window open and comments written, and see the agent still waiting (nothing printed), the line back with the next dev run, and the comments back in the window; screenshots with `tools/report-window-shot.mjs` (mock, every state, two widths, Chromium and WebKit)
 
 ## Not in it (for now)
 
