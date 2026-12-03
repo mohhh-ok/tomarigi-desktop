@@ -12,7 +12,7 @@ describe("clampText", () => {
   });
 
   test("a text too long is cut to the longest start that fits with 「…」 after it", () => {
-    const question = "~/Dev/playground には GitHub のリモートがなく、手元にしか無い物があります。消し方をどうしますか？";
+    const question = "~/Dev/scratchpad には GitHub のリモートがなく、手元にしか無い物があります。消し方をどうしますか？";
     const out = clampText(question, upTo(20));
     expect(out.endsWith(ELLIPSIS)).toBe(true);
     expect(Array.from(out).length).toBe(20);

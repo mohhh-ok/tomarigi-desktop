@@ -6,7 +6,7 @@ const TABS = [
   ["blog", "claude"],
   ["tomarigi", "codex"],
   ["figma-adapter", "gemini"],
-  ["moh-tech-net", "opencode"],
+  ["site-a", "opencode"],
 ];
 
 // The blog session's conversation: an ordinary task, ending in the plan's question that the "?" bird's bubble asks.

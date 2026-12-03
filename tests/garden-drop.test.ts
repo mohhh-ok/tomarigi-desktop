@@ -8,7 +8,7 @@ import { PLACE_EDGE_PX, placeBoxes, type PlaceBox, type Point } from "../src/lib
 const W = 480;
 const H = 300;
 const FOOT = { w: 120, h: 113 };
-const ids = ["blog", "cloudflare-lab", "docs-migration", "figma-adapter", "moh-tech-net", "tomarigi"];
+const ids = ["blog", "cloudflare-lab", "docs-migration", "figma-adapter", "site-a", "tomarigi"];
 
 /** Places birds that all appear now, as garden.tsx does: by id, at the saved spot if any, else in a seeded cell; the
     ones the user placed (kept as is) after the rest */
@@ -58,7 +58,7 @@ describe("a bird dropped onto another stays where it was dropped, and nothing el
     expect(overflow).toEqual([]);
   });
 
-  test("the issue's garden (520×420 window, preset=bubble): moh-tech-net dropped onto blog", () => {
+  test("the issue's garden (520×420 window, preset=bubble): site-a dropped onto blog", () => {
     // The boxes garden.tsx placed (logged from the app): birds on screen, the drop, then docs-migration, which had no
     // free spot at this size and overlaps others, last
     const x = (center: number) => center - FOOT.w / 2;
@@ -71,11 +71,11 @@ describe("a bird dropped onto another stays where it was dropped, and nothing el
     ];
     const want = { x: 202.55, y: 18 };
     const { at } = placeBoxes(
-      [...shown, { id: "moh-tech-net", ...FOOT, want, byUser: true }, { id: "docs-migration", ...FOOT, at: { x: 64, y: 60.5 } }],
+      [...shown, { id: "site-a", ...FOOT, want, byUser: true }, { id: "docs-migration", ...FOOT, at: { x: 64, y: 60.5 } }],
       474,
       290,
     );
-    expect(at.get("moh-tech-net")).toEqual(want);
+    expect(at.get("site-a")).toEqual(want);
     for (const b of shown) expect(at.get(b.id)).toEqual(b.at!);
   });
 });
@@ -87,11 +87,11 @@ describe("after a drop, reopening puts every bird where it was right after the d
     expect(movedFrom(appear(saved), after)).toEqual([]);
   });
 
-  test("moh-tech-net saved over blog by the user opens over blog, and blog stays", () => {
+  test("site-a saved over blog by the user opens over blog, and blog stays", () => {
     const shown = new Map(first);
     const blog = first.get("blog")!;
-    shown.set("moh-tech-net", { x: blog.x + 20, y: blog.y + 10 });
-    const saved = positionsAfterDrop({ prev: {}, settled: centers(shown), byUser: new Set(["moh-tech-net"]), w: W, h: H });
+    shown.set("site-a", { x: blog.x + 20, y: blog.y + 10 });
+    const saved = positionsAfterDrop({ prev: {}, settled: centers(shown), byUser: new Set(["site-a"]), w: W, h: H });
     expect(movedFrom(appear(saved), shown)).toEqual([]);
   });
 

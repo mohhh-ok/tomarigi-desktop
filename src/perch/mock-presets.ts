@@ -152,7 +152,7 @@ export const PRESETS: Preset[] = [
       sessions: [
         { id: "mock/crowd/1", project: "tomarigi", slug: "tomarigi", state: "working", sinceMs: 2_000, toolName: "Edit" },
         { id: "mock/crowd/2", project: "blog", slug: "blog", state: "working", sinceMs: 12_000, toolName: "Read" },
-        { id: "mock/crowd/3", project: "moh-tech-net", slug: "moh-tech-net", state: "working", sinceMs: 40_000, toolName: "Bash" },
+        { id: "mock/crowd/3", project: "site-a", slug: "site-a", state: "working", sinceMs: 40_000, toolName: "Bash" },
         { id: "mock/crowd/4", project: "figma-adapter", slug: "figma-adapter", state: "working", sinceMs: 70_000, toolName: "WebFetch" },
         { id: "mock/crowd/5", project: "docs-migration", slug: "docs-migration", state: "done", sinceMs: 80_000 },
         { id: "mock/crowd/6", project: "cloudflare-lab", slug: "cloudflare-lab", state: "done", sinceMs: 3 * 60_000 },
@@ -160,7 +160,7 @@ export const PRESETS: Preset[] = [
       ],
       events: [
         { key: "cev1", sessionId: "s1", project: "tomarigi", type: "started", at: BASE - 30_000 },
-        { key: "cev2", sessionId: "s2", project: "moh-tech-net", type: "waiting", at: BASE - 60_000 },
+        { key: "cev2", sessionId: "s2", project: "site-a", type: "waiting", at: BASE - 60_000 },
       ],
     }),
   },
@@ -208,8 +208,8 @@ export const PRESETS: Preset[] = [
         },
         {
           id: "mock/asking/finished",
-          project: "moh-tech-net",
-          slug: "moh-tech-net",
+          project: "site-a",
+          slug: "site-a",
           state: "done",
           sinceMs: 2 * 60_000,
           snippet: "Typo in README",
@@ -245,7 +245,7 @@ export const PRESETS: Preset[] = [
         { key: "aev2", sessionId: "mock/asking/text", project: "blog", type: "done", at: BASE - 90_000 },
         { key: "aev4", sessionId: "mock/asking/review", project: "review-bot", type: "done", at: BASE - 45_000 },
         // Birds without a "?" still show marks underneath as before (for comparison)
-        { key: "aev3", sessionId: "mock/asking/finished", project: "moh-tech-net", type: "done", at: BASE - 2 * 60_000 },
+        { key: "aev3", sessionId: "mock/asking/finished", project: "site-a", type: "done", at: BASE - 2 * 60_000 },
       ],
     }),
   },
@@ -291,8 +291,8 @@ export const PRESETS: Preset[] = [
         },
         {
           id: "mock/anger/calm",
-          project: "moh-tech-net",
-          slug: "moh-tech-net",
+          project: "site-a",
+          slug: "site-a",
           state: "done",
           sinceMs: 2 * 60_000,
           snippet: "This is wrong again",
@@ -318,7 +318,7 @@ export const PRESETS: Preset[] = [
       events: [
         { key: "angev1", sessionId: "mock/anger/asking", project: "blog", type: "done", at: BASE - 50_000 },
         { key: "angev2", sessionId: "mock/anger/waiting", project: "review-bot", type: "waiting", at: BASE - 30_000 },
-        { key: "angev3", sessionId: "mock/anger/calm", project: "moh-tech-net", type: "done", at: BASE - 2 * 60_000 },
+        { key: "angev3", sessionId: "mock/anger/calm", project: "site-a", type: "done", at: BASE - 2 * 60_000 },
       ],
     }),
   },
@@ -359,8 +359,8 @@ export const PRESETS: Preset[] = [
         },
         {
           id: "mock/bubble/done",
-          project: "moh-tech-net",
-          slug: "moh-tech-net",
+          project: "site-a",
+          slug: "site-a",
           state: "done",
           sinceMs: 2 * 60_000,
           reply: { at: BASE - 2 * 60_000, text: "Fixed the typo in the README." },
@@ -389,7 +389,7 @@ export const PRESETS: Preset[] = [
       events: [
         { key: "bev1", sessionId: "mock/bubble/ask-tool", project: "tomarigi", type: "waiting", at: BASE - 30_000 },
         { key: "bev2", sessionId: "mock/bubble/ask-text", project: "figma-adapter", type: "done", at: BASE - 20_000 },
-        { key: "bev3", sessionId: "mock/bubble/done", project: "moh-tech-net", type: "done", at: BASE - 2 * 60_000 },
+        { key: "bev3", sessionId: "mock/bubble/done", project: "site-a", type: "done", at: BASE - 2 * 60_000 },
         { key: "bev4", sessionId: "mock/bubble/plan", project: "blog", type: "waiting", at: BASE - 70_000 },
       ],
     }),
@@ -404,7 +404,7 @@ export const PRESETS: Preset[] = [
         ["tomarigi", "Should the settings be grouped in the top right, or split into tabs at the bottom of the window?"],
         ["blog", "Rewrote the intro of the October post and moved the benchmark table below the summary"],
         ["figma-adapter", "I came up with 2 headline ideas for the landing page. Do you want A or B?"],
-        ["moh-tech-net", "Fixed the README typo"],
+        ["site-a", "Fixed the README typo"],
         ["cloudflare-lab", "Updated the Workers build config and pinned wrangler to the version the CI uses"],
       ].map(([slug, summary], i) => ({
         id: `mock/bubble-long/${slug}`,
@@ -426,15 +426,15 @@ export const PRESETS: Preset[] = [
     id: "bubble-long-watch",
     label: "Long speech bubbles (watching)",
     build: () => longWatch([
-      ["app-p", "Split the upload into chunks and retried the failed ones; the last 2 clips still need a check", [
-        ["app-q-api", "Rewrote the retry so a timed-out chunk is sent again from where it stopped"],
-        ["app-o", "Updated node and committed, watching bun and macOS"],
+      ["app-l", "Split the upload into chunks and retried the failed ones; the last 2 clips still need a check", [
+        ["app-m-api", "Rewrote the retry so a timed-out chunk is sent again from where it stopped"],
+        ["app-k", "Updated node and committed, watching bun and macOS"],
       ]],
       ["tomarigi-desktop", "Two sessions are fixing the garden's bubbles; I'll merge them when both are done", [
         ["bubbles", undefined],
         ["window", undefined],
       ]],
-      ["app-v", "The first batch is out. Approve the second one when you have checked the first", [["batch", undefined]]],
+      ["app-n", "The first batch is out. Approve the second one when you have checked the first", [["batch", undefined]]],
     ]),
   },
   {
@@ -846,8 +846,8 @@ export const PRESETS: Preset[] = [
       const raw: (Omit<SessionView, "project"> & { base: string; sessionName?: string })[] = [
         {
           id: "mock/same/bc-a",
-          base: "app-p",
-          slug: "app-p",
+          base: "app-l",
+          slug: "app-l",
           startedAt: BASE - 40 * 60_000,
           state: "waiting",
           sinceMs: 70_000,
@@ -855,8 +855,8 @@ export const PRESETS: Preset[] = [
         },
         {
           id: "mock/same/bc-b",
-          base: "app-p",
-          slug: "app-p",
+          base: "app-l",
+          slug: "app-l",
           startedAt: BASE - 20 * 60_000,
           state: "done",
           sinceMs: 2 * 60_000,
@@ -920,14 +920,14 @@ export const PRESETS: Preset[] = [
     build: () => ({
       sessions: [
         {
-          id: "mock/long/app-o",
-          project: "app-o",
-          slug: "app-o",
+          id: "mock/long/app-k",
+          project: "app-k",
+          slug: "app-k",
           state: "waiting",
           sinceMs: 5 * 60_000,
           question: tr(
-            "~/Dev/playground has no GitHub remote, so some things exist only here: 7 unpushed commits and 42 uncommitted or untracked files. The 42 include drafts like blog-m1-docker-remote.md and cloudflare-os-trial.md, trials like c2pa-poc (239MB), and a Remotion bug repro (repro-remotion-7172). cloudflare-os inside it is a clone of Cloudflare's repo with 3 local changes. How should these be removed?",
-            "~/Dev/playground には GitHub のリモートがなく（リモートなし）、手元にしか無い物があります。未 push のコミット 7 件と、未コミット・git 管理外の 42 件です。42 件には blog-m1-docker-remote.md・cloudflare-os-trial.md などの下書き、c2pa-poc（239MB）などの試作、Remotion の不具合の再現（repro-remotion-7172）が含まれます。中の cloudflare-os は cloudflare 社のリポの clone で、手元の変更が 3 件あります。消し方をどうしますか？",
+            "~/Dev/scratchpad has no GitHub remote, so some things exist only here: 7 unpushed commits and 42 uncommitted or untracked files. The 42 include drafts like draft-a.md and draft-b.md, trials like trial-a (239MB), and a library bug repro (repro-a). vendor-clone inside it is a clone of a vendor repo with 3 local changes. How should these be removed?",
+            "~/Dev/scratchpad には GitHub のリモートがなく（リモートなし）、手元にしか無い物があります。未 push のコミット 7 件と、未コミット・git 管理外の 42 件です。42 件には draft-a.md・draft-b.md などの下書き、trial-a（239MB）などの試作、ライブラリの不具合の再現（repro-a）が含まれます。中の vendor-clone は外部のリポの clone で、手元の変更が 3 件あります。消し方をどうしますか？",
           ),
         },
         {
@@ -940,8 +940,8 @@ export const PRESETS: Preset[] = [
         },
         {
           id: "mock/long/api",
-          project: "app-p",
-          slug: "app-p",
+          project: "app-l",
+          slug: "app-l",
           state: "done",
           ...finished(
             3 * 60_000,
@@ -1181,8 +1181,8 @@ const GALLERY: SessionView[] = [
   },
   {
     id: "gallery/dozing",
-    project: "moh-tech-net",
-    slug: "moh-tech-net",
+    project: "site-a",
+    slug: "site-a",
     state: "dozing",
     snippet: tr("Check the README", "README を見直して"),
     ...finished(48 * 60_000, "Fixed the README typo", "README の誤字を直した"),
