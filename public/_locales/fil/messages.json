@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Mga file…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Mga folder…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ file",
     "placeholders": {

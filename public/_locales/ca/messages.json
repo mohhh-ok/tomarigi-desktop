@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Fitxers…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Carpetes…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ fitxers",
     "placeholders": {

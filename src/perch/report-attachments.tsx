@@ -1,6 +1,8 @@
 // A report's attachments in the window (docs/design/reports.md "Attachments (R14)"): the list under a comment and under
 // the note (one part for both), and the button that opens the file picker
 import { useEffect, useState } from "react";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { Menu } from "@tauri-apps/api/menu";
 import { MdAttachFile, MdClose, MdFolder, MdInsertDriveFile } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { formatBytes, hasThumbnail, type Attachment, type Refused } from "@/lib/report-attachments";
@@ -122,9 +124,40 @@ export function DropHint({ text }: { text: string }) {
   );
 }
 
-export function AttachButton({ onClick, small }: { onClick: () => void; small?: boolean }) {
+/** What the picker is asked for: macOS's panel takes files and folders at once ("any"); Windows' and GTK's dialogs
+ * take one kind, so there the button pops up a menu of the two (docs/design/reports.md "What is macOS-only today (RB5)") */
+export type PickKind = "any" | "files" | "folders";
+
+const PICKS_BOTH = navigator.userAgent.includes("Mac");
+
+// The menu last popped up, closed when the next one is made. A native menu, as the Garden's, so it shows whole wherever
+// the button is (a comment at the top of the list, the note at the bottom)
+let shown: Menu | null = null;
+
+function popupPickMenu(onPick: (kind: PickKind) => void) {
+  Menu.new({
+    items: [
+      { id: "report-pick-files", text: t("reportAttachPickFiles"), action: () => onPick("files") },
+      { id: "report-pick-folders", text: t("reportAttachPickFolders"), action: () => onPick("folders") },
+    ],
+  })
+    .then((m) => {
+      void shown?.close().catch(() => {});
+      shown = m;
+      return m.popup();
+    })
+    .catch((e) => void invoke("log", { line: `[reports] picker menu failed: ${e}` }).catch(() => {}));
+}
+
+export function AttachButton({ onPick, small }: { onPick: (kind: PickKind) => void; small?: boolean }) {
+  const onClick = () => (PICKS_BOTH || !isTauri() ? onPick("any") : popupPickMenu(onPick));
   return (
-    <button type="button" className={`report-secondary report-attach${small ? " report-small" : ""}`} onClick={onClick}>
+    <button
+      type="button"
+      className={`report-secondary report-attach${small ? " report-small" : ""}`}
+      aria-haspopup={PICKS_BOTH ? undefined : "menu"}
+      onClick={onClick}
+    >
       <MdAttachFile aria-hidden="true" />
       {t("reportAttach")}
     </button>

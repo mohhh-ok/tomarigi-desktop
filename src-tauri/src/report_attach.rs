@@ -359,9 +359,28 @@ async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Sen
     tauri::async_runtime::spawn_blocking(move || rx.recv().ok()).await.ok().flatten()
 }
 
+/// What the picker button asks for: on macOS one panel takes both; elsewhere the page's menu asks for one kind
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum PickKind {
+    Any,
+    Files,
+    Folders,
+}
+
+impl PickKind {
+    fn of(source: &Value) -> Option<PickKind> {
+        match &source["pick"] {
+            Value::Bool(true) => Some(PickKind::Any),
+            Value::String(s) if s == "files" => Some(PickKind::Files),
+            Value::String(s) if s == "folders" => Some(PickKind::Folders),
+            _ => None,
+        }
+    }
+}
+
 /// The system's file picker, files and folders at once, several at a time (rfd can choose only one of the two)
 #[cfg(target_os = "macos")]
-async fn pick(app: &AppHandle) -> Vec<PathBuf> {
+async fn pick(app: &AppHandle, _kind: PickKind) -> Vec<PathBuf> {
     on_main(app, || {
         use objc2_app_kit::{NSModalResponseOK, NSOpenPanel};
         let Some(mtm) = objc2::MainThreadMarker::new() else { return Vec::new() };
@@ -378,13 +397,15 @@ async fn pick(app: &AppHandle) -> Vec<PathBuf> {
     .unwrap_or_default()
 }
 
+/// Windows' and GTK's dialogs pick files or folders, not both, so the page's menu says which ("Any" is files)
 #[cfg(not(target_os = "macos"))]
-async fn pick(_app: &AppHandle) -> Vec<PathBuf> {
-    rfd::AsyncFileDialog::new()
-        .pick_files()
-        .await
-        .map(|files| files.iter().map(|f| f.path().to_path_buf()).collect())
-        .unwrap_or_default()
+async fn pick(_app: &AppHandle, kind: PickKind) -> Vec<PathBuf> {
+    let dialog = rfd::AsyncFileDialog::new();
+    let picked = match kind {
+        PickKind::Folders => dialog.pick_folders().await,
+        PickKind::Any | PickKind::Files => dialog.pick_files().await,
+    };
+    picked.map(|files| files.iter().map(|f| f.path().to_path_buf()).collect()).unwrap_or_default()
 }
 
 /// Files copied in Finder, as paths: the page's paste event has them as nameless-path `File`s and a folder as an empty
@@ -413,9 +434,52 @@ async fn clipboard(app: &AppHandle) -> Vec<PathBuf> {
     .unwrap_or_default()
 }
 
-#[cfg(not(target_os = "macos"))]
-async fn clipboard(_app: &AppHandle) -> Vec<PathBuf> {
-    Vec::new()
+/// Files copied in Explorer: the clipboard's CF_HDROP, the same list a drop gives
+#[cfg(target_os = "windows")]
+async fn clipboard(app: &AppHandle) -> Vec<PathBuf> {
+    on_main(app, || {
+        use std::os::windows::ffi::OsStringExt;
+        use windows::Win32::System::DataExchange::{CloseClipboard, GetClipboardData, IsClipboardFormatAvailable, OpenClipboard};
+        use windows::Win32::System::Ole::CF_HDROP;
+        use windows::Win32::UI::Shell::{DragQueryFileW, HDROP};
+        let format = u32::from(CF_HDROP.0);
+        unsafe {
+            if IsClipboardFormatAvailable(format).is_err() || OpenClipboard(None).is_err() {
+                return Vec::new();
+            }
+            let mut paths = Vec::new();
+            if let Ok(handle) = GetClipboardData(format) {
+                let drop = HDROP(handle.0);
+                for i in 0..DragQueryFileW(drop, u32::MAX, None) {
+                    let len = DragQueryFileW(drop, i, None) as usize;
+                    let mut buf = vec![0u16; len + 1];
+                    let got = DragQueryFileW(drop, i, Some(&mut buf)) as usize;
+                    if got > 0 {
+                        paths.push(PathBuf::from(std::ffi::OsString::from_wide(&buf[..got])));
+                    }
+                }
+            }
+            CloseClipboard().ok();
+            paths
+        }
+    })
+    .await
+    .unwrap_or_default()
+}
+
+/// Files copied in the file manager: the clipboard's `text/uri-list` through GTK (X11 and Wayland alike), file URIs only
+#[cfg(target_os = "linux")]
+async fn clipboard(app: &AppHandle) -> Vec<PathBuf> {
+    on_main(app, || {
+        let clipboard = gtk::Clipboard::get(&gtk::gdk::SELECTION_CLIPBOARD);
+        clipboard
+            .wait_for_uris()
+            .iter()
+            .filter_map(|uri| gtk::glib::filename_from_uri(uri).ok().map(|(path, _)| path))
+            .collect()
+    })
+    .await
+    .unwrap_or_default()
 }
 
 // ---- Commands ----
@@ -435,8 +499,8 @@ pub(crate) async fn reports_attach(app: AppHandle, id: String, source: Value, so
             .filter(|(_, at)| at.elapsed() < DROP_TOKEN_LIFE)
             .map(|(p, _)| p)
             .unwrap_or_default()
-    } else if source["pick"].as_bool() == Some(true) {
-        pick(&app).await
+    } else if let Some(kind) = PickKind::of(&source) {
+        pick(&app, kind).await
     } else if source["clipboard"].as_bool() == Some(true) {
         clipboard(&app).await
     } else {
@@ -670,6 +734,16 @@ mod tests {
         fs::remove_dir_all(&dir).ok();
         fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn the_picker_kind_comes_from_the_source() {
+        assert_eq!(PickKind::of(&json!({ "pick": true })), Some(PickKind::Any));
+        assert_eq!(PickKind::of(&json!({ "pick": "files" })), Some(PickKind::Files));
+        assert_eq!(PickKind::of(&json!({ "pick": "folders" })), Some(PickKind::Folders));
+        assert_eq!(PickKind::of(&json!({ "pick": "/etc" })), None);
+        assert_eq!(PickKind::of(&json!({ "pick": false })), None);
+        assert_eq!(PickKind::of(&json!({ "clipboard": true })), None);
     }
 
     #[test]

@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Tệp…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Thư mục…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ tệp",
     "placeholders": {

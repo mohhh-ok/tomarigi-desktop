@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Fail…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Folder…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ fail",
     "placeholders": {

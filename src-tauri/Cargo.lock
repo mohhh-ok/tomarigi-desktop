@@ -5023,6 +5023,7 @@ name = "tomarigi-desktop"
 version = "0.19.6"
 dependencies = [
  "block2",
+ "gtk",
  "keyring",
  "objc2",
  "objc2-app-kit",

@@ -485,7 +485,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                     text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
                   />
                 </p>
-                <AttachButton small onClick={() => attach.pick("note")} />
+                <AttachButton small onPick={(kind) => attach.pick("note", kind)} />
                 {/* Its label stays the same while attachments copy, so the row keeps its width; the line above says why */}
                 <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
                   {t("reportSend")}
@@ -559,7 +559,7 @@ function CommentItem({
       onRemove={(att) => attach.remove(target, att)}
     />
   );
-  const attachButton = <AttachButton small onClick={() => attach.pick(target)} />;
+  const attachButton = <AttachButton small onPick={(kind) => attach.pick(target, kind)} />;
   const dropping = attach.dragOver === `comment:${comment.id}`;
   return (
     <li

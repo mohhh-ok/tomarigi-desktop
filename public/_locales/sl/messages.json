@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Datoteke…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Mape…"
+  },
   "reportAttachFiles": {
     "message": "Datotek: $COUNT$",
     "placeholders": {

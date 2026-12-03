@@ -1,7 +1,7 @@
 // A report's attachments (docs/design/reports.md "Attachments (R14)"): the pure parts the report window uses
 
-/** A file or folder attached to a comment or the note, as the dev run copied it. `id` is its name in the report's
- * attachments folder; the dev run turns it into the absolute path when the report is sent */
+/** A file or folder attached to a comment or the note, as the app copied it. `id` is its name in the report's
+ * attachments folder; the app turns it into the absolute path when the report is sent */
 export interface Attachment {
   id: string;
   name: string;
@@ -14,7 +14,7 @@ export type AttachFailure = "too-large" | "total" | "unreadable";
 
 export type Refused = { name: string; failed: AttachFailure };
 
-/** What the dev run answers for each thing asked to be attached */
+/** What the app answers for each thing asked to be attached */
 export type Planned = Attachment | Refused;
 
 export const isRefused = (p: Planned): p is Refused => "failed" in p;

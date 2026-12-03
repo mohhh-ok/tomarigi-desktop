@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "檔案…"
+  },
+  "reportAttachPickFolders": {
+    "message": "資料夾…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ 個檔案",
     "placeholders": {

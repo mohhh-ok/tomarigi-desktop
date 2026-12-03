@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Fájlok…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Mappák…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ fájl",
     "placeholders": {

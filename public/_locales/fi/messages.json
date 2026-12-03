@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Tiedostot…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Kansiot…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ tiedostoa",
     "placeholders": {

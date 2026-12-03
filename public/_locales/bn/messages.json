@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "ফাইল…"
+  },
+  "reportAttachPickFolders": {
+    "message": "ফোল্ডার…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$টি ফাইল",
     "placeholders": {

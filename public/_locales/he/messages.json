@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "קבצים…"
+  },
+  "reportAttachPickFolders": {
+    "message": "תיקיות…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ קבצים",
     "placeholders": {

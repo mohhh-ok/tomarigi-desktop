@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Failai…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Aplankai…"
+  },
   "reportAttachFiles": {
     "message": "Failų: $COUNT$",
     "placeholders": {

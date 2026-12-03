@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Файлове…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Папки…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ файла",
     "placeholders": {

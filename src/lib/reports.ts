@@ -7,7 +7,7 @@ import type { Attachment, AttachTarget } from "./report-attachments";
 
 export type ReportAgent = "claude" | "codex";
 
-/** A report waiting, as the dev run handling reports lists it (reports.rs `ReportEntry`) */
+/** A report waiting, as the app handling reports lists it (reports.rs `ReportEntry`) */
 export interface ReportEntry {
   id: string;
   agent: ReportAgent;
@@ -126,7 +126,7 @@ export function sentResult(title: string, source: string, draft: ReportDraft) {
   };
 }
 
-// The dev run turns `id` into the absolute path when it writes the result (report_attach.rs finish_send)
+// The app turns `id` into the absolute path when it writes the result (report_attach.rs finish_send)
 function sentAttachment(a: Attachment) {
   return { id: a.id, name: a.name, bytes: a.bytes, ...(a.type && { type: a.type }), ...(a.dir && { files: a.dir.files }) };
 }

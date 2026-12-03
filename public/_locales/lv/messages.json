@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Faili…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Mapes…"
+  },
   "reportAttachFiles": {
     "message": "Failu skaits: $COUNT$",
     "placeholders": {

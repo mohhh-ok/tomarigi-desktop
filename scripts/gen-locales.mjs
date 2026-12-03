@@ -309,6 +309,8 @@ export const KEYS = [
   "reportNoteEnterSends",
   "reportAttach",
   "reportAttachRemove",
+  "reportAttachPickFiles",
+  "reportAttachPickFolders",
   "reportAttachFiles",
   "reportAttachCopying",
   "reportAttachTooLarge",

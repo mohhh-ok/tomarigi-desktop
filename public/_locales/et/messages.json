@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Failid…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Kaustad…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ faili",
     "placeholders": {

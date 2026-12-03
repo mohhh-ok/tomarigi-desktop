@@ -1,4 +1,4 @@
-// The report window's book of attachments being copied (docs/design/reports.md "Attachments (R14)"). The dev run says
+// The report window's book of attachments being copied (docs/design/reports.md "Attachments (R14)"). The app says
 // a copy has ended by an event, which can come before the answer that names the copy: the book keeps such ends until
 // the copy is known. Pure, so the window and the tests run the same steps
 
@@ -20,7 +20,7 @@ export type Effect = { attach: { target: AttachTarget; attachment: Attachment } 
 
 export const emptyBook = (copying: Copying[] = []): CopyBook => ({ copying, endedEarly: {} });
 
-/** The dev run's answer to an attach: refused ones are said; each accepted one is copying, unless its end came first */
+/** The app's answer to an attach: refused ones are said; each accepted one is copying, unless its end came first */
 export function planned(book: CopyBook, target: AttachTarget, answer: Planned[]): { book: CopyBook; effects: Effect[] } {
   const effects: Effect[] = answer.filter(isRefused).map((refused) => ({ refuse: { target, refused } }));
   const endedEarly = { ...book.endedEarly };
@@ -36,7 +36,7 @@ export function planned(book: CopyBook, target: AttachTarget, answer: Planned[])
   return { book: { copying, endedEarly }, effects };
 }
 
-/** A copy ended (an event, or the dev run asked where it is): done puts it in place, a failure says why */
+/** A copy ended (an event, or the app was asked where it is): done puts it in place, a failure says why */
 export function ended(book: CopyBook, id: string, end: "done" | AttachFailure): { book: CopyBook; effects: Effect[] } {
   const c = book.copying.find((x) => x.id === id);
   if (!c) return { book: { ...book, endedEarly: { ...book.endedEarly, [id]: end } }, effects: [] };

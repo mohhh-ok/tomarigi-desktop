@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Soubory…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Složky…"
+  },
   "reportAttachFiles": {
     "message": "Souborů: $COUNT$",
     "placeholders": {

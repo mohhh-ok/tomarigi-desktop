@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Filer…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Mappar…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ filer",
     "placeholders": {

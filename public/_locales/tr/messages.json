@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Dosyalar…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Klasörler…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ dosya",
     "placeholders": {

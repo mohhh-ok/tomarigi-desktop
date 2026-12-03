@@ -1,5 +1,5 @@
-// Attaching files in the report window (docs/design/reports.md "Attachments (R14)"): a drop (its place told by the dev
-// run, as Tauri takes every drag before the page), the picker button, and pasting. The copies are made by the dev run;
+// Attaching files in the report window (docs/design/reports.md "Attachments (R14)"): a drop (its place told by the app,
+// as Tauri takes every drag before the page), the picker button, and pasting. The copies are made by the app;
 // here the window keeps which comment or the note each belongs to, and how far each copy has got
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
@@ -7,11 +7,11 @@ import { listen } from "@tauri-apps/api/event";
 import { attachmentsOf, withAttachment, withoutAttachment, type ReportDraft } from "@/lib/reports";
 import { dropTarget, isRefused, pastedName, targetKey, type AttachFailure, type AttachTarget, type Planned, type Refused } from "@/lib/report-attachments";
 import { emptyBook, ended, planned as plannedStep, progressed, removed, type Copying, type CopyBook, type Effect } from "@/lib/report-copies";
-import type { ThumbOf } from "./report-attachments";
+import type { PickKind, ThumbOf } from "./report-attachments";
 
-type Source = { drop: string } | { pick: true } | { clipboard: true };
+type Source = { drop: string } | { pick: true | "files" | "folders" } | { clipboard: true };
 
-// While copies run, how often the dev run is asked where each is
+// While copies run, how often the app is asked where each is
 const STATUS_EVERY_MS = 1000;
 
 export interface AttachmentsState {
@@ -19,7 +19,7 @@ export interface AttachmentsState {
   refused: (target: AttachTarget) => Refused[];
   busy: boolean;
   dragOver: string | null;
-  pick: (target: AttachTarget) => void;
+  pick: (target: AttachTarget, kind: PickKind) => void;
   remove: (target: AttachTarget, id: string) => void;
   thumbOf: ThumbOf;
 }
@@ -117,7 +117,7 @@ export function useReportAttachments({
     return () => offs.forEach((off) => void off.then((f) => f()));
   }, [mock, step]);
 
-  // While copies run, and only then, the dev run is asked where each is, so one whose end was missed doesn't stay
+  // While copies run, and only then, the app is asked where each is, so one whose end was missed doesn't stay
   // "copying" (reports_attach_status)
   const running = copying.length > 0;
   useEffect(() => {
@@ -150,12 +150,14 @@ export function useReportAttachments({
     return () => void off.then((f) => f());
   }, [attach, mock, withdrawn]);
 
-  // Pasting: text pastes as before; files copied in Finder are read by the dev run as paths, and an image with no file
+  // Pasting: text pastes as before; files copied in the file manager are read by the app as paths, and an image with no file
   // behind it (a screenshot) is sent as bytes. In a comment's field it goes to that comment, anywhere else to the note
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const files = [...(e.clipboardData?.files ?? [])];
-      if (files.length === 0 || withdrawn) return;
+      // WebKitGTK may give files copied in the file manager only as their file:// URIs, not as File objects
+      const copiedFiles = files.length > 0 || /^file:\/\//m.test(e.clipboardData?.getData("text/uri-list") ?? "");
+      if (!copiedFiles || withdrawn) return;
       e.preventDefault();
       const target = dropTarget(document.activeElement);
       void attach(target, { clipboard: true }).then((answer) => {
@@ -168,7 +170,10 @@ export function useReportAttachments({
     return () => document.removeEventListener("paste", onPaste);
   }, [attach, attachBytes, mock, withdrawn]);
 
-  const pick = useCallback((target: AttachTarget) => void attach(target, { pick: true }), [attach]);
+  const pick = useCallback(
+    (target: AttachTarget, kind: PickKind) => void attach(target, { pick: kind === "any" ? true : kind }),
+    [attach],
+  );
 
   const remove = useCallback(
     (target: AttachTarget, att: string) => {

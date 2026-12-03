@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Αρχεία…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Φάκελοι…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ αρχεία",
     "placeholders": {

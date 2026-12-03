@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "파일…"
+  },
+  "reportAttachPickFolders": {
+    "message": "폴더…"
+  },
   "reportAttachFiles": {
     "message": "파일 $COUNT$개",
     "placeholders": {

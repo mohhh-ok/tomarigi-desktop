@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "ファイル…"
+  },
+  "reportAttachPickFolders": {
+    "message": "フォルダ…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ 個のファイル",
     "placeholders": {

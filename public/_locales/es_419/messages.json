@@ -891,6 +891,12 @@
       }
     }
   },
+  "reportAttachPickFiles": {
+    "message": "Archivos…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Carpetas…"
+  },
   "reportAttachFiles": {
     "message": "$COUNT$ archivos",
     "placeholders": {
