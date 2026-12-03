@@ -729,27 +729,8 @@ pub(crate) fn reports_open(app: AppHandle, id: String, title: String) {
     app.run_on_main_thread(move || open_window(&handle, &id, &title)).ok();
 }
 
-/// The caret took a while to show in a newly opened report window. These lines time each step (open asked, window
-/// built, app active, window key, page shown, field focused) so the wait can be found in the app log
-#[cfg(target_os = "macos")]
-fn watch_activation() {
-    use block2::RcBlock;
-    use objc2_foundation::{NSNotification, NSNotificationCenter, NSString};
-    use std::ptr::NonNull;
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        let block = RcBlock::new(|_: NonNull<NSNotification>| append_log("[reports] timing app active"));
-        let name = NSString::from_str("NSApplicationDidBecomeActiveNotification");
-        let observer =
-            unsafe { NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(Some(&name), None, None, &block) };
-        // Kept for the app's life
-        std::mem::forget(observer);
-    });
-}
-
-#[cfg(not(target_os = "macos"))]
-fn watch_activation() {}
-
+/// The caret didn't show in a newly opened report window. These lines time each step (open asked, window built, app
+/// active, window key, page shown, field focused) so the wait can be found in the app log
 #[cfg(target_os = "macos")]
 fn app_active() -> bool {
     use objc2::runtime::AnyObject;
@@ -780,7 +761,6 @@ pub(crate) fn reports_timing(id: String, step: String, at: u64) {
 /// (docs/design/settings-window.md "Settings window")
 fn open_window(app: &AppHandle, id: &str, title: &str) {
     let label = format!("{WINDOW_PREFIX}{id}");
-    watch_activation();
     append_log(&format!("[reports] timing open start {id} active={}", app_active()));
     if current_mode() == WindowMode::Floating {
         settings_window::remember_front_app();

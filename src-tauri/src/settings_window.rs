@@ -139,6 +139,8 @@ pub(crate) fn focus_later(app: &AppHandle, label: &str) {
 /// activation policy isn't changed, so no Dock icon shows (checked on macOS; docs/design/settings-window.md "Settings window")
 pub(crate) fn focus(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
+    rekey_on_activation(win.app_handle());
+    #[cfg(target_os = "macos")]
     unsafe {
         use objc2::runtime::AnyObject;
         use objc2::{class, msg_send};
@@ -146,6 +148,43 @@ pub(crate) fn focus(win: &WebviewWindow) {
         let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
     }
     win.set_focus().ok();
+}
+
+/// WebKit reads whether its window is active (`isKeyWindow`) only when the window becomes or resigns key, not when the
+/// app becomes active. Activation is asynchronous, so the window often becomes key a moment before the app is active
+/// (observed: key, then active 1 ms later); WebKit then keeps the page inactive, and fields take typing but draw no
+/// caret and `document.hasFocus()` stays false. So once the app is active, the key window (settings or a report) is
+/// announced as key again and WebKit reads it anew (WebKit's WebViewImpl::windowDidBecomeKey, PageClientImpl::isViewWindowActive)
+#[cfg(target_os = "macos")]
+fn rekey_on_activation(app: &AppHandle) {
+    use block2::RcBlock;
+    use objc2_foundation::{NSNotification, NSNotificationCenter, NSString};
+    use std::ptr::NonNull;
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    let app = app.clone();
+    ONCE.call_once(move || {
+        let block = RcBlock::new(move |_: NonNull<NSNotification>| {
+            append_log("[reports] timing app active");
+            for (label, win) in app.webview_windows() {
+                if label != LABEL && !label.starts_with("report-") {
+                    continue;
+                }
+                let Some(ns) = crate::window::ns_window(&win) else { continue };
+                if !ns.isKeyWindow() {
+                    continue;
+                }
+                let name = NSString::from_str("NSWindowDidBecomeKeyNotification");
+                unsafe { NSNotificationCenter::defaultCenter().postNotificationName_object(&name, Some(ns)) };
+                append_log(&format!("[reports] timing app active, key announced again {label}"));
+            }
+        });
+        let name = NSString::from_str("NSApplicationDidBecomeActiveNotification");
+        let observer = unsafe {
+            NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(Some(&name), None, None, &block)
+        };
+        // Kept for the app's life
+        std::mem::forget(observer);
+    });
 }
 
 #[cfg(target_os = "macos")]
