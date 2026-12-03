@@ -30,7 +30,7 @@ Decision: the feature is in released builds too (the user: 「ろーかるげん
 ## The user's first minutes
 
 1. The user starts `bun run dev`. The skill (in this repo) is linked into the agents' skill folders, so every Claude Code and Codex session started from then on can use it
-2. In a session, the user asks the agent for a report, or the agent decides to send one (a measurement, an investigation, a comparison). The agent writes it in Markdown and sends it with the skill's command, which then waits in the background for the user's comments
+2. In a session, the user asks the agent for a report, or the agent decides to send one (on any subject; the skill's description lists no kinds, so agents don't read it as limited to some. The user: 「その、なにをするか、の羅列、げんていされそうやな」). The agent writes it in Markdown and sends it with the skill's command, which then waits in the background for the user's comments
 3. Within a few seconds the concierge's bubble says 「<session name> から報告が来てます」, in the Garden and in the Concierge tab, and it is read aloud when "Read aloud" is on
 4. The user clicks that line. A report window opens with the report laid out
 5. The user selects text and writes a comment on it, as many as they like, writes a note about the whole report if they want, and presses "Send to AI" (ja: AI に送る). The window closes, and the line leaves the concierge's bubble
