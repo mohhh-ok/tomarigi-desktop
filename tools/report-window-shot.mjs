@@ -8,7 +8,8 @@
 // written), draft (two comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog
 // over a draft), withdrawn, images and media (shown and not included), attachments-one (one image on a comment),
 // attachments (an image and a PDF on a comment, a folder and a copy running on the note, a refusal), attachments-drop
-// (files dragged over the note), attachments-withdrawn; default all), SIZES
+// (files dragged over the note), attachments-withdrawn, many (eight comments, so the side list scrolls under the
+// note's block); default all), SIZES
 // (WxH, comma-separated, default 760x680,480x640), SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR
 // (default 2), END=1 (scrolled to the end). Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
@@ -19,7 +20,7 @@ const DIST = process.env.DIST;
 if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-shots";
 const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "attachments-withdrawn"];
-const ALL = ["sample", "selected", "editing", "draft", "deleted", "asking", "withdrawn", "images", "media", ...ATTACHMENTS];
+const ALL = ["sample", "selected", "editing", "draft", "deleted", "asking", "withdrawn", "images", "media", "many", ...ATTACHMENTS];
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -57,7 +58,7 @@ try {
       const mockReport =
         state === "deleted"
           ? "draft"
-          : ["draft", "asking", "withdrawn", "images", "media", ...ATTACHMENTS].includes(state)
+          : ["draft", "asking", "withdrawn", "images", "media", "many", ...ATTACHMENTS].includes(state)
             ? state
             : "sample";
       await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);

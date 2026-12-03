@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Aquest informe ja no hi és."
   },
+  "reportNoteEnterSends": {
+    "message": "Retorn envia a la IA (Maj+Retorn per a una línia nova)"
+  },
   "reportAttach": {
     "message": "Adjunta fitxers"
   },

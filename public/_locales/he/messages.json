@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "הדוח הזה כבר לא קיים."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter שולח ל-AI (Shift+Enter לשורה חדשה)"
+  },
   "reportAttach": {
     "message": "צירוף קבצים"
   },

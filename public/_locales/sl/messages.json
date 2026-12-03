@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Tega poročila ni več."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter pošlje UI (Shift+Enter za novo vrstico)"
+  },
   "reportAttach": {
     "message": "Priloži datoteke"
   },

@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Wala na ang ulat na ito."
   },
+  "reportNoteEnterSends": {
+    "message": "Ipinapadala ng Enter sa AI (Shift+Enter para sa bagong linya)"
+  },
   "reportAttach": {
     "message": "Mag-attach ng file"
   },

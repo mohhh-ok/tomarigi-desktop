@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Ez a jelentés már nem létezik."
   },
+  "reportNoteEnterSends": {
+    "message": "Az Enter elküldi az MI-nek (új sorhoz Shift+Enter)"
+  },
   "reportAttach": {
     "message": "Fájlok csatolása"
   },

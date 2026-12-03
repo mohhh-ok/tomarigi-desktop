@@ -182,17 +182,25 @@ export function attachmentsOf(draft: ReportDraft): Attachment[] {
   return [...draft.comments.flatMap((c) => c.attachments ?? []), ...(draft.noteAttachments ?? [])];
 }
 
+type KeyPress = { key: string; shiftKey: boolean; nativeEvent: { isComposing?: boolean; keyCode?: number } };
+
 /**
- * Whether a key finishes the comment being written: Enter, as in most apps; Shift+Enter is a new line. An Enter that
- * confirms the IME's conversion doesn't: WebKit reports it with isComposing false but keyCode 229, so both are checked
- * (the user: 「よくあるuiとおなじくenterで決定にしてコメントは imeは注意して」)
+ * Whether a key confirms what is being written in a comment or the note: Enter, as in most apps; Shift+Enter is a new
+ * line. An Enter that confirms the IME's conversion doesn't: WebKit reports it with isComposing false but keyCode 229,
+ * so both are checked (the user: 「よくあるuiとおなじくenterで決定にしてコメントは imeは注意して」)
  */
-export function confirmsComment(e: {
-  key: string;
-  shiftKey: boolean;
-  nativeEvent: { isComposing?: boolean; keyCode?: number };
-}): boolean {
+export function confirmsByEnter(e: KeyPress): boolean {
   return e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && e.nativeEvent.keyCode !== 229;
+}
+
+/**
+ * What a key does in the note about the whole report: Enter is "Send to AI", only when it can be pressed; when it
+ * can't (nothing written, attachments copying) Enter does nothing, not a new line either, since sending ends the report
+ * (the user: 「このテキストボックスは、enterでAIにおくると同等にしてよ。ime注意」). Anything else types as usual
+ */
+export function noteKey(e: KeyPress, canSend: boolean): "send" | "nothing" | "type" {
+  if (!confirmsByEnter(e)) return "type";
+  return canSend ? "send" : "nothing";
 }
 
 /** Whether there is anything written that closing would throw away */

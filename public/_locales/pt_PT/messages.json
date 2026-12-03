@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Este relatório já não existe."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter envia para a IA (Shift+Enter para nova linha)"
+  },
   "reportAttach": {
     "message": "Anexar ficheiros"
   },

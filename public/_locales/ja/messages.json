@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "この報告はもうありません。"
   },
+  "reportNoteEnterSends": {
+    "message": "Enter で AI に送ります（改行は Shift+Enter）"
+  },
   "reportAttach": {
     "message": "ファイルを添付"
   },

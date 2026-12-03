@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Цього звіту більше немає."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter надсилає ШІ (Shift+Enter — новий рядок)"
+  },
   "reportAttach": {
     "message": "Прикріпити файли"
   },

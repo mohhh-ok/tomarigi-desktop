@@ -5,7 +5,8 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "@/lib/i18n";
 import {
-  confirmsComment,
+  confirmsByEnter,
+  noteKey,
   copyAllText,
   attachmentsOf,
   hasWriting,
@@ -42,7 +43,8 @@ export type Mock =
   | "attachments"
   | "attachments-one"
   | "attachments-drop"
-  | "attachments-withdrawn";
+  | "attachments-withdrawn"
+  | "many";
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -92,6 +94,12 @@ function mockLoaded(kind: Mock): Loaded {
           ],
           note: "Looks right. Go ahead with the cache.",
         };
+  // Many comments, so the side list scrolls under the note's block
+  if (kind === "many" && draft) {
+    const quotes = ["cold", "warm", "40", "read each tail once per poll", "leave the 1 MiB read back as it is", "scanSessions"];
+    for (const [i, quote] of quotes.entries())
+      draft.comments.push({ id: `m${i}`, quote, comment: `Comment ${i + 3} on “${quote}”, long enough to wrap onto a second line.`, order: 300 + i * 10 });
+  }
   return { entry, markdown: MOCK_REPORT_MARKDOWN, draft };
 }
 
@@ -137,6 +145,18 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   }, [deleted]);
   const articleRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
+  const columnsRef = useRef<HTMLDivElement>(null);
+  const composeRef = useRef<HTMLDivElement>(null);
+  // Narrow, the note and "Send to AI" are a band fixed to the window's bottom whose height changes with what is
+  // attached: the page ends with that much room, so the end of the comments scrolls out from under it
+  useEffect(() => {
+    const compose = composeRef.current;
+    const columns = columnsRef.current;
+    if (!compose || !columns) return;
+    const seen = new ResizeObserver(() => columns.style.setProperty("--report-compose-h", `${compose.offsetHeight}px`));
+    seen.observe(compose);
+    return () => seen.disconnect();
+  }, [loaded]);
   const bodyRef = useRef<HTMLElement>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -336,7 +356,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           <Phrase text={t("reportWithdrawnDetail")} />
         </div>
       )}
-      <div className="report-columns">
+      <div className="report-columns" ref={columnsRef}>
         <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
           <article
             ref={articleRef}
@@ -388,6 +408,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               ),
             )}
           </ol>
+          {/* The note and "Send to AI" are one block, stuck under the comments (R6) */}
+          <div className="report-compose" ref={composeRef}>
           <div
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
@@ -407,11 +429,22 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                 <textarea
                   value={draft.note}
                   rows={3}
+                  aria-describedby="report-note-keys"
                   onChange={(e) => {
                     setDeleted(null);
                     setDraft((d) => ({ ...d, note: e.target.value }));
                   }}
+                  onKeyDown={(e) => {
+                    const does = noteKey(e, canSend);
+                    if (does === "type") return;
+                    e.preventDefault();
+                    if (does === "send") void send();
+                  }}
                 />
+                {/* Always shown, not a placeholder: Enter ends the report, and a placeholder goes once something is written */}
+                <span id="report-note-keys" className="report-note-keys">
+                  {t("reportNoteEnterSends")}
+                </span>
               </label>
             )}
             <AttachmentList
@@ -422,11 +455,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               thumbOf={attach.thumbOf}
               onRemove={(att) => attach.remove("note", att)}
             />
-            {!withdrawn && (
-              <div className="report-note-tools">
-                <AttachButton small onClick={() => attach.pick("note")} />
-              </div>
-            )}
             {withdrawn && attachmentsOf(draft).length > 0 && (
               <p className="report-hint">
                 <Phrase text={t("reportAttachNotSent")} />
@@ -445,6 +473,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               </>
             ) : (
               <>
+                {/* The line has the block's width, so it doesn't fold into a narrow column beside the button */}
                 <p className="report-send-hint">
                   {/* Under 720px the side list's own hint is below the report, out of sight at first */}
                   {!written && (
@@ -452,13 +481,18 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                       <Phrase text={t("reportCommentsEmpty")} />
                     </span>
                   )}
-                  <Phrase text={written ? t("reportSendHint") : t("reportSendHintEmpty")} />
+                  <Phrase
+                    text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
+                  />
                 </p>
+                <AttachButton small onClick={() => attach.pick("note")} />
+                {/* Its label stays the same while attachments copy, so the row keeps its width; the line above says why */}
                 <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
-                  {attach.busy ? t("reportAttachCopying") : t("reportSend")}
+                  {t("reportSend")}
                 </button>
               </>
             )}
+          </div>
           </div>
         </aside>
       </div>
@@ -558,7 +592,7 @@ function CommentItem({
             rows={3}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
-              if (confirmsComment(e)) {
+              if (confirmsByEnter(e)) {
                 e.preventDefault();
                 onDone();
               }

@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Dit rapport is er niet meer."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter verstuurt naar de AI (Shift+Enter voor een nieuwe regel)"
+  },
   "reportAttach": {
     "message": "Bestanden bijvoegen"
   },

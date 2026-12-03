@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Ovaj izvještaj više ne postoji."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter šalje AI-ju (Shift+Enter za novi red)"
+  },
   "reportAttach": {
     "message": "Priloži datoteke"
   },

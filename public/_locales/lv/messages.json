@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Šī pārskata vairs nav."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter nosūta MI (Shift+Enter jaunai rindai)"
+  },
   "reportAttach": {
     "message": "Pievienot failus"
   },

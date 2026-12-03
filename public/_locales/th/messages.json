@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "ไม่มีรายงานนี้อีกแล้ว"
   },
+  "reportNoteEnterSends": {
+    "message": "กด Enter เพื่อส่งให้ AI (ขึ้นบรรทัดใหม่ด้วย Shift+Enter)"
+  },
   "reportAttach": {
     "message": "แนบไฟล์"
   },

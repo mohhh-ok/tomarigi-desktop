@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Báo cáo này không còn nữa."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter để gửi cho AI (Shift+Enter để xuống dòng)"
+  },
   "reportAttach": {
     "message": "Đính kèm tệp"
   },

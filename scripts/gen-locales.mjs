@@ -306,6 +306,7 @@ export const KEYS = [
   "reportMediaWhyUnreadable",
   "reportMediaWhyUnplayable",
   "reportGone",
+  "reportNoteEnterSends",
   "reportAttach",
   "reportAttachRemove",
   "reportAttachFiles",

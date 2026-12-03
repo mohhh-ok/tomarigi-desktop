@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Seda aruannet enam ei ole."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter saadab tehisintellektile (uus rida: Shift+Enter)"
+  },
   "reportAttach": {
     "message": "Lisa faile"
   },

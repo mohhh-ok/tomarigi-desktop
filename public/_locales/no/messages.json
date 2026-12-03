@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Denne rapporten finnes ikke lenger."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter sender til KI-en (Shift+Enter for ny linje)"
+  },
   "reportAttach": {
     "message": "Legg ved filer"
   },

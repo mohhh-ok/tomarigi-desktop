@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Toto hlásenie už neexistuje."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter odošle AI (Shift+Enter pre nový riadok)"
+  },
   "reportAttach": {
     "message": "Priložiť súbory"
   },

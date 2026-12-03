@@ -39,7 +39,7 @@ if (isReport) {
   csp.httpEquiv = "Content-Security-Policy";
   csp.content = `img-src ${COPIES}; media-src ${COPIES}`;
   document.head.prepend(csp);
-  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "images", "media", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn"];
+  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "images", "media", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many"];
   const mockReport = params.get("mockReport");
   root.render(
     <React.StrictMode>

@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Den här rapporten finns inte längre."
   },
+  "reportNoteEnterSends": {
+    "message": "Retur skickar till AI:n (Skift+Retur för ny rad)"
+  },
   "reportAttach": {
     "message": "Bifoga filer"
   },

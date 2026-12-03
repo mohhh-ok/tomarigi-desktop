@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Tätä raporttia ei enää ole."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter lähettää tekoälylle (Vaihto+Enter uudelle riville)"
+  },
   "reportAttach": {
     "message": "Liitä tiedostoja"
   },

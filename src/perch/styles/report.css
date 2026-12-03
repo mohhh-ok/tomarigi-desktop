@@ -250,7 +250,8 @@ html[data-view="report"] button {
   gap: 12px;
   min-height: 0;
   overflow-y: auto;
-  padding: 18px 16px 16px;
+  /* No bottom padding: the note's block is stuck to the very bottom (.report-compose), with its own */
+  padding: 18px 16px 0;
   background: #1c1b17;
   border-left: 1px solid #2a2922;
 }
@@ -383,10 +384,6 @@ html[data-view="report"] button {
   margin-right: auto;
 }
 
-.report-note-tools {
-  display: flex;
-}
-
 .report-attachments ul {
   list-style: none;
   margin: 6px 0 0;
@@ -515,14 +512,14 @@ html[data-view="report"] button {
 }
 
 .report-note {
-  padding: 8px;
+  padding: 8px 0;
   margin: -8px 0;
   border-radius: 8px;
 }
 
 .report-drop-target {
   outline: 2px dashed #d9b06a;
-  outline-offset: -2px;
+  outline-offset: 4px;
   background: rgba(217, 176, 106, 0.06);
 }
 
@@ -590,45 +587,88 @@ html[data-view="report"] button {
 
 /* What sending does, beside the button: a note, never a thing to press */
 .report-send-hint {
-  flex: 1;
+  flex: 1 0 100%;
   margin: 0;
-  align-self: center;
   font-size: 12px;
   line-height: 1.4;
   color: #8f897b;
-  text-align: right;
 }
 
 .report-send-hint-select {
   display: none;
 }
 
+/* The line on sending on a row of its own, then the note's attach button at the left and "Send to AI" at the right */
 .report-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 4px;
 }
 
-/* Under 720px the side list is under the report, so the window's main action stays at the window's bottom; the page
-   ends with room for it, so the last of the side list (the note, its attachments) scrolls out from under it */
+.report-actions .report-attach {
+  margin-right: auto;
+}
+
+/* The note about the whole report, its attachments, the line on sending and "Send to AI", as one block (R6): stuck to
+   the bottom of the side list while the comments above scroll, so the button is right under the note */
+.report-compose {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0 16px;
+  background: #1c1b17;
+  border-top: 1px solid #2a2922;
+  /* A soft shadow over the comments scrolling under it, so the block reads as lying on top */
+  box-shadow: 0 -10px 12px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* What Enter does in the note: a remark under the field, never a thing to press */
+.report-note-keys {
+  margin-top: -2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #8f897b;
+}
+
+/* Many attachments on the note scroll inside the block, so it never takes the side list's whole height */
+.report-compose .report-attachments ul {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+/* Under 720px the side list is under the report, so the same block is a band at the window's bottom; the page ends
+   with the band's height as room (--report-compose-h, measured by the window), so the comments scroll out from under it */
 @media (max-width: 719px) {
-  .report-actions {
+  .report-compose {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 5;
-    margin: 0;
+    max-height: 60vh;
+    overflow-y: auto;
     padding: 10px 16px;
-    background: #1c1b17;
-    border-top: 1px solid #2a2922;
   }
 
-  .report-columns {
-    /* The bar's height with a three-line note beside the button (12px × 1.4 × 3 + its padding), and a little more */
-    padding-bottom: 84px;
+  /* Narrow, the band takes from the height left to read in: the field starts at two lines (it can be pulled taller),
+     and the note's attachments show two whole rows, scrolling for the rest (a row cut in its middle read as broken) */
+  .report-compose textarea {
+    height: calc(2 * 1.5em + 14px);
+  }
+
+  .report-compose .report-attachments ul {
+    max-height: 96px;
+  }
+
+  /* On the side list, not the page, so the room under the last comment has the side list's ground */
+  .report-side {
+    padding-bottom: calc(var(--report-compose-h, 200px) + 12px);
   }
 
   .report-send-hint-select {
@@ -663,7 +703,8 @@ html[data-view="report"] button {
 }
 
 .report-primary:disabled {
-  opacity: 0.45;
+  /* Still readable: the button says why it can't be pressed (attachments copying) */
+  opacity: 0.65;
 }
 
 .report-dialog-backdrop {

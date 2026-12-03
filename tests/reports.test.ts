@@ -1,7 +1,8 @@
 // Reports (docs/design/reports.md "Detailed design"): the concierge's lines, and where a comment's text is in the Markdown
 import { describe, expect, test } from "bun:test";
 import {
-  confirmsComment,
+  confirmsByEnter,
+  noteKey,
   copyAllText,
   narrowToQuote,
   reportLines,
@@ -144,13 +145,30 @@ describe("Enter finishes a comment", () => {
     shiftKey,
     nativeEvent,
   });
-  test("Enter finishes it", () => expect(confirmsComment(key("Enter"))).toBe(true));
-  test("Shift+Enter is a new line", () => expect(confirmsComment(key("Enter", true))).toBe(false));
+  test("Enter finishes it", () => expect(confirmsByEnter(key("Enter"))).toBe(true));
+  test("Shift+Enter is a new line", () => expect(confirmsByEnter(key("Enter", true))).toBe(false));
   test("Enter confirming the IME's conversion doesn't (Chromium: isComposing)", () =>
-    expect(confirmsComment(key("Enter", false, { isComposing: true, keyCode: 229 }))).toBe(false));
+    expect(confirmsByEnter(key("Enter", false, { isComposing: true, keyCode: 229 }))).toBe(false));
   test("nor in WebKit (isComposing false, keyCode 229)", () =>
-    expect(confirmsComment(key("Enter", false, { isComposing: false, keyCode: 229 }))).toBe(false));
-  test("other keys don't", () => expect(confirmsComment(key("a"))).toBe(false));
+    expect(confirmsByEnter(key("Enter", false, { isComposing: false, keyCode: 229 }))).toBe(false));
+  test("other keys don't", () => expect(confirmsByEnter(key("a"))).toBe(false));
+});
+
+describe("Enter in the note sends to the AI", () => {
+  const key = (key: string, shiftKey = false, nativeEvent: { isComposing?: boolean; keyCode?: number } = { keyCode: 13 }) => ({
+    key,
+    shiftKey,
+    nativeEvent,
+  });
+  const cases: [string, ReturnType<typeof key>, boolean, "send" | "nothing" | "type"][] = [
+    ["Enter, can send", key("Enter"), true, "send"],
+    ["Enter, can't send (nothing written, or copying)", key("Enter"), false, "nothing"],
+    ["Shift+Enter is a new line", key("Enter", true), true, "type"],
+    ["Enter confirming the IME (Chromium)", key("Enter", false, { isComposing: true, keyCode: 229 }), true, "type"],
+    ["Enter confirming the IME (WebKit)", key("Enter", false, { isComposing: false, keyCode: 229 }), true, "type"],
+    ["another key", key("a"), true, "type"],
+  ];
+  for (const [name, e, canSend, does] of cases) test(name, () => expect(noteKey(e, canSend)).toBe(does));
 });
 
 describe("laying out a report", () => {

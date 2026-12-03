@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "यह रिपोर्ट अब यहाँ नहीं है।"
   },
+  "reportNoteEnterSends": {
+    "message": "Enter से AI को भेजें (नई पंक्ति के लिए Shift+Enter)"
+  },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"
   },
