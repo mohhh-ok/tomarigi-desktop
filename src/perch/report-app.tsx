@@ -286,7 +286,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     }
     // The agent no longer waits: the window stays, showing that, and can still be closed
     if (outcome === "withdrawn") setWithdrawn(true);
-    // Nothing was sent and nothing changed: the comments and attachments stay, and Send can be pressed again
     if (outcome === "failed") setSendFailed(true);
   }, [id, loaded, mock, beginEnd, endEnd]);
 
@@ -420,21 +419,9 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   return (
     <div className="report-app">
-      {withdrawn && (
-        <div className="report-notice" role="status">
-          <strong>
-            <Phrase text={t("reportWithdrawn")} />
-          </strong>{" "}
-          <Phrase text={t("reportWithdrawnDetail")} />
-        </div>
-      )}
+      {withdrawn && <Notice role="status" title={t("reportWithdrawn")} detail={t("reportWithdrawnDetail")} />}
       {sendFailed && !withdrawn && (
-        <div className="report-notice" role="alert">
-          <strong>
-            <Phrase text={t("reportSendFailed")} />
-          </strong>{" "}
-          <Phrase text={t("reportSendFailedDetail")} />
-        </div>
+        <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />
       )}
       <div className="report-columns" ref={columnsRef}>
         <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
@@ -596,6 +583,17 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function Notice({ role, title, detail }: { role: "status" | "alert"; title: string; detail: string }) {
+  return (
+    <div className="report-notice" role={role}>
+      <strong>
+        <Phrase text={title} />
+      </strong>{" "}
+      <Phrase text={detail} />
     </div>
   );
 }

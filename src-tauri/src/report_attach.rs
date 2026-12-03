@@ -746,8 +746,7 @@ pub(crate) fn resolve_sent(folder: &Path, result: &mut Value) -> HashSet<String>
     named
 }
 
-/// Once the result is written: records the send, and deletes what the result doesn't name (removed attachments, those
-/// of deleted comments)
+/// Only once the result is written
 pub(crate) fn prune_sent(folder: &Path, named: &HashSet<String>, now: u64) {
     if named.is_empty() {
         fs::remove_dir_all(folder).ok();

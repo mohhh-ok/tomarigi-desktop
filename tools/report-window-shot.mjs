@@ -6,14 +6,14 @@
 //     node tools/report-window-shot.mjs
 // Env: STATES (comma-separated: sample, selected (text selected, the Comment button by it), editing (a new comment being
 // written), confirmed (that comment kept by Enter), all-deleted (that comment then deleted, its undo shown), draft (two
-// comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog
-// over a draft), withdrawn, send-failed (a draft whose send couldn't be written), images and media (shown and not included), remote, remote-fetching and remote-failed
-// (images on the network: before the button, while fetching, some not shown), attachments-one (one image on a comment),
-// attachments (an image and a PDF on a comment, a folder and a copy running on the note, a refusal), attachments-drop
-// (files dragged over the note), attachments-withdrawn, many (eight comments, so the side list scrolls under the
-// note's block); default all), SIZES
-// (WxH, comma-separated, default 760x680,480x640), SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR
-// (default 2), END=1 (scrolled to the end). Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
+// comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog over a draft),
+// withdrawn, send-failed (a draft whose send couldn't be written), images and media (shown and not included), remote,
+// remote-fetching and remote-failed (images on the network: before the button, while fetching, some not shown),
+// attachments-one (one image on a comment), attachments (an image and a PDF on a comment, a folder and a copy running on
+// the note, a refusal), attachments-drop (files dragged over the note), attachments-withdrawn, many (eight comments, so
+// the side list scrolls under the note's block); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
+// SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR (default 2), END=1 (scrolled to the end).
+// Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
 import { launch, mockPath, routeMock } from "./mock-browser.mjs";
