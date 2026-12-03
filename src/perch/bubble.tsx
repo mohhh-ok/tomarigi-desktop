@@ -18,6 +18,19 @@ export function bubbleText(s: SessionView): string | undefined {
   return undefined;
 }
 
+export type BirdBubble = { text: string; content?: ReactNode };
+
+/**
+ * A Garden bird's bubble, undefined when it has none. The Garden's order, the room kept for it and the drawing all go
+ * by this, so they never disagree. content is shown in place of the text (the concierge's report lines), so a
+ * concierge without a summary provider still has a bubble. An empty text is no bubble: it would draw an empty box
+ */
+export function birdBubble(s: SessionView, content?: ReactNode): BirdBubble | undefined {
+  const text = bubbleText(s) ?? "";
+  if (text === "" && content === undefined) return undefined;
+  return { text, content };
+}
+
 /** placement: row is within a row in Perch / Recent activity. Under the icon in the Garden is GardenBubble below */
 export function SpeechBubble({
   text,

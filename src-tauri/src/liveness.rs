@@ -941,10 +941,7 @@ fn tty_processes_blocking() -> ProcessScan {
     if !out.status.success() {
         return ProcessScan { processes: Vec::new(), reliable: false };
     }
-    let now_ms = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as f64)
-        .unwrap_or(0.0);
+    let now_ms = crate::now_ms() as f64;
     let processes = String::from_utf8_lossy(&out.stdout)
         .lines()
         .filter_map(|line| parse_ps_line(line, now_ms))

@@ -277,9 +277,7 @@ pub(crate) async fn desktop_side_chats(ids: Vec<String>) -> SideChatScan {
 /// The proposal cards of the given sessions that the user started (started_cards)
 #[tauri::command]
 pub(crate) async fn desktop_started_cards(parents: Vec<CardParent>, since_ms: u64) -> CardScan {
-    let now_ms = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_millis() as u64);
+    let now_ms = crate::now_ms();
     let unreadable = CardScan { hosts: Vec::new(), spawned: Vec::new(), read: 0, read_at_ms: now_ms, reliable: false };
     tauri::async_runtime::spawn_blocking(move || match sessions_dir() {
         Some(dir) => started_cards(&dir, &parents, since_ms, now_ms),
@@ -400,7 +398,7 @@ mod tests {
         assert_eq!((&first.spawned, first.hosts.is_empty(), first.reliable, first.read_at_ms), (&started, true, true, 7));
         assert_eq!(first.read, 6, "the first read goes through every record written since the card");
         // The next read asks only for records written since the last one: none were
-        let later_ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64 + 60_000;
+        let later_ms = crate::now_ms() + 60_000;
         let next = started_cards(&dir, &known, later_ms, 8);
         assert_eq!((next.read, next.spawned.len()), (0, 0));
         // A since too far in the future doesn't overflow the clock

@@ -2,7 +2,8 @@
 // attaches in the report window are copied at once into ~/.tomarigi/dev/attachments/<report id>/, so a file moved or
 // deleted afterwards still reaches the agent. Paths never come from the page: a drop's paths stay here behind a token,
 // and the picker and the clipboard are read here
-use crate::append_log;
+use crate::private_fs::{self, make_dir as make_private_dir, set_mode, DIR_MODE, FILE_MODE};
+use crate::{append_log, now_ms};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
@@ -10,7 +11,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, DragDropEvent, Emitter, WebviewWindow};
 
 #[derive(Clone, Copy, Debug)]
@@ -37,26 +38,8 @@ static CANCELLED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 static NAMING: Mutex<()> = Mutex::new(());
 static LAST_CLEAN_MS: Mutex<u64> = Mutex::new(0);
 
-fn now_ms() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
-}
-
 pub(crate) fn attachments_dir() -> PathBuf {
     crate::reports::reports_dir().with_file_name("attachments")
-}
-
-#[cfg(unix)]
-fn set_mode(path: &Path, mode: u32) {
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(path, fs::Permissions::from_mode(mode)).ok();
-}
-#[cfg(not(unix))]
-fn set_mode(_path: &Path, _mode: u32) {}
-
-fn make_private_dir(dir: &Path) -> std::io::Result<()> {
-    fs::create_dir_all(dir)?;
-    set_mode(dir, 0o700);
-    Ok(())
 }
 
 fn remove_any(path: &Path) {
@@ -97,32 +80,6 @@ pub(crate) fn is_attachment_id(id: &str) -> bool {
     !id.is_empty() && id != "." && id != ".." && id != SENT_FILE && !id.contains(['/', '\\']) && !id.ends_with(PART)
 }
 
-/// The MIME type from the name's extension, for the agent; None when unknown
-pub(crate) fn mime_of(name: &str) -> Option<&'static str> {
-    let ext = name.rsplit_once('.')?.1.to_ascii_lowercase();
-    Some(match ext.as_str() {
-        "png" => "image/png",
-        "jpg" | "jpeg" => "image/jpeg",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "svg" => "image/svg+xml",
-        "heic" => "image/heic",
-        "pdf" => "application/pdf",
-        "txt" | "log" => "text/plain",
-        "md" => "text/markdown",
-        "csv" => "text/csv",
-        "json" => "application/json",
-        "html" | "htm" => "text/html",
-        "zip" => "application/zip",
-        "mp4" => "video/mp4",
-        "mov" => "video/quicktime",
-        "webm" => "video/webm",
-        "mp3" => "audio/mpeg",
-        "m4a" => "audio/mp4",
-        "wav" => "audio/wav",
-        _ => return None,
-    })
-}
 
 // ---- Measuring before copying ----
 
@@ -235,7 +192,7 @@ pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits
             continue;
         }
         total += m.bytes;
-        let kind = if m.dir { Some("inode/directory".into()) } else { mime_of(&name).map(str::to_string) };
+        let kind = if m.dir { Some("inode/directory".into()) } else { crate::mime::of_name(&name).map(str::to_string) };
         planned.push(Planned::Accepted {
             id: name.clone(),
             name: name.clone(),
@@ -281,7 +238,7 @@ pub(crate) fn copy_tree(
     if !dst.is_dir() {
         fs::create_dir(dst).map_err(|_| "unreadable")?;
     }
-    set_mode(dst, 0o700);
+    set_mode(dst, DIR_MODE).map_err(|_| "unreadable")?;
     for e in fs::read_dir(src).map_err(|_| "unreadable")? {
         let e = e.map_err(|_| "unreadable")?;
         let Ok(child) = fs::metadata(e.path()) else { continue };
@@ -294,15 +251,9 @@ pub(crate) fn copy_tree(
 
 fn copy_file(src: &Path, dst: &Path, cancel: &dyn Fn() -> bool, progress: &mut dyn FnMut(u64)) -> Result<(), &'static str> {
     let mut from = fs::File::open(src).map_err(|_| "unreadable")?;
-    let mut options = fs::OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut to = options.open(dst).map_err(|_| "unreadable")?;
-    set_mode(dst, 0o600);
+    let mut to = private_fs::create_options().write(true).truncate(true).open(dst).map_err(|_| "unreadable")?;
+    // An existing file keeps its mode through open
+    set_mode(dst, FILE_MODE).map_err(|_| "unreadable")?;
     let mut buf = vec![0u8; PIECE];
     loop {
         if cancel() {
@@ -533,15 +484,12 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
     let name = unique_name(wanted, |n| n == SENT_FILE || folder.join(n).exists() || folder.join(format!("{n}{PART}")).exists());
     let part = folder.join(format!("{name}{PART}"));
     // The folder is 0700, so the moment before the file's own mode is set doesn't show it to others
-    let written = make_private_dir(folder)
-        .and_then(|()| fs::write(&part, bytes))
-        .map(|()| set_mode(&part, 0o600))
-        .and_then(|()| fs::rename(&part, folder.join(&name)));
+    let written = make_private_dir(folder).and_then(|()| private_fs::write_atomic(&part, &folder.join(&name), bytes));
     if written.is_err() {
         remove_any(&part);
         return Planned::Refused { name: wanted.into(), failed: "unreadable" };
     }
-    let kind = if kind.is_empty() { mime_of(&name).map(str::to_string) } else { Some(kind.to_string()) };
+    let kind = if kind.is_empty() { crate::mime::of_name(&name).map(str::to_string) } else { Some(kind.to_string()) };
     Planned::Accepted { id: name.clone(), name, bytes: len, kind, dir: None }
 }
 
@@ -633,10 +581,8 @@ pub(crate) fn finish_send(folder: &Path, result: &mut Value, now: u64) {
             }
         }
     }
-    let sent = folder.join(SENT_FILE);
-    if fs::write(&sent, json!({ "sentAt": now }).to_string()).is_ok() {
-        set_mode(&sent, 0o600);
-    }
+    let tmp = folder.join(format!("{SENT_FILE}{PART}"));
+    private_fs::write_atomic(&tmp, &folder.join(SENT_FILE), json!({ "sentAt": now }).to_string()).ok();
 }
 
 /// A report's attachments, when it ends unsent (closed, discarded, withdrawn and closed)
@@ -717,15 +663,6 @@ mod tests {
         for bad in ["", ".", "..", "../x", "a/b", "a\\b", "sent.json", "a.png.part"] {
             assert!(!is_attachment_id(bad), "{bad}");
         }
-    }
-
-    #[test]
-    fn kinds_come_from_the_extension() {
-        assert_eq!(mime_of("Shot.PNG"), Some("image/png"));
-        assert_eq!(mime_of("a.log"), Some("text/plain"));
-        assert_eq!(mime_of("a.mov"), Some("video/quicktime"));
-        assert_eq!(mime_of("a.unknown"), None);
-        assert_eq!(mime_of("Makefile"), None);
     }
 
     #[cfg(unix)]

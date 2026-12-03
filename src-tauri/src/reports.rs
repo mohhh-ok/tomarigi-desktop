@@ -3,7 +3,7 @@
 // waiting command (skills/tomarigi-report/send.ts) by files in ~/.tomarigi/dev/reports/
 use crate::settings_window;
 use crate::window::{current_mode, WindowMode};
-use crate::{append_log, home};
+use crate::{append_log, home, now_ms, private_fs};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
@@ -64,10 +64,6 @@ struct State {
     last_waiter_ms: u64,
 }
 
-fn now_ms() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
-}
-
 pub(crate) fn reports_dir() -> PathBuf {
     if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
         return PathBuf::from(dir);
@@ -102,23 +98,7 @@ fn alive(pid: u32, started_at: &str) -> bool {
 }
 
 fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
-    let tmp = path.with_extension("tmp");
-    fs::write(&tmp, text)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(&tmp, fs::Permissions::from_mode(0o600))?;
-    }
-    fs::rename(&tmp, path)
-}
-
-fn ensure_dir(dir: &Path) {
-    fs::create_dir_all(dir).ok();
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(dir, fs::Permissions::from_mode(0o700)).ok();
-    }
+    private_fs::write_atomic(&path.with_extension("tmp"), path, text)
 }
 
 fn read_json(path: &Path) -> Option<Value> {
@@ -265,11 +245,11 @@ fn tick(app: &AppHandle) {
         let own = std::process::id();
         match choose_handler(read_json(&dir.join("handler.json")).as_ref(), own, now, alive) {
             HandlerChoice::Handle => {
-                ensure_dir(&dir);
                 let first = !state.handling;
                 let own_start = process_start(own).unwrap_or_default();
                 let body = json!({ "pid": own, "startedAt": own_start, "checkout": checkout(), "at": now });
-                if write_private(&dir.join("handler.json"), &body.to_string()).is_ok() && first {
+                let written = private_fs::make_dir(&dir).and_then(|()| write_private(&dir.join("handler.json"), &body.to_string()));
+                if written.is_ok() && first {
                     state.handling = true;
                     append_log("[reports] this dev run shows the reports");
                     remove_gone(&dir, &HashSet::new());
@@ -330,6 +310,7 @@ fn remove_gone(dir: &Path, open: &HashSet<String>) {
 
 fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
     let mut seen = HashSet::new();
+    let mut answered = HashSet::new();
     if let Ok(names) = fs::read_dir(dir) {
         for e in names.flatten() {
             let path = e.path();
@@ -339,6 +320,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
             let id = e.file_name().to_string_lossy().to_string();
             // Answered (sent, closed or replaced): the command is about to print it and delete the folder
             if path.join("result.json").exists() {
+                answered.insert(id);
                 continue;
             }
             seen.insert(id.clone());
@@ -378,7 +360,11 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
             append_log(&format!("[reports] {id} withdrawn: the agent no longer waits"));
         }
         if known.entry.withdrawn && !open.contains(id) {
-            fs::remove_dir_all(dir.join(id)).ok();
+            // A command still polling for its result.json (one replaced by a newer send) would wait for ever if its
+            // folder went first: it deletes the folder itself once it has read the file
+            if !answered.contains(id) || !alive(known.waiter.pid, &known.waiter.started_at) {
+                fs::remove_dir_all(dir.join(id)).ok();
+            }
             crate::report_attach::remove(id);
             return false;
         }
@@ -464,33 +450,6 @@ const PART_BYTES: u64 = 4 * 1024 * 1024;
 // A request without a range gets the whole file up to this size (an image); past it, the first part
 const WHOLE_BYTES: u64 = 10 * 1024 * 1024;
 
-/// The MIME type of a name the command writes a copy under (`<n>.<ext>`, take-media.ts); None for any other name, so
-/// nothing outside the report's own folder can be named
-pub(crate) fn media_mime(name: &str) -> Option<&'static str> {
-    let (n, ext) = name.split_once('.')?;
-    if n.is_empty() || !n.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    Some(match ext {
-        "png" => "image/png",
-        "jpg" => "image/jpeg",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "svg" => "image/svg+xml",
-        "mp4" => "video/mp4",
-        "mov" => "video/quicktime",
-        "webm" => "video/webm",
-        "weba" => "audio/webm",
-        "m4a" => "audio/mp4",
-        "mp3" => "audio/mpeg",
-        "aac" => "audio/aac",
-        "wav" => "audio/wav",
-        "flac" => "audio/flac",
-        "ogg" => "audio/ogg",
-        _ => return None,
-    })
-}
-
 #[derive(Debug, PartialEq)]
 pub(crate) enum Part {
     Whole,
@@ -544,7 +503,7 @@ pub(crate) fn percent_decode(text: &str) -> String {
 pub(crate) fn id_and_file(path: &str) -> Option<(String, String)> {
     let decoded = percent_decode(path.trim_start_matches('/'));
     let (id, file) = decoded.split_once('/')?;
-    if id.is_empty() || id.contains(['/', '\\', '.']) || media_mime(file).is_none() {
+    if id.is_empty() || id.contains(['/', '\\', '.']) || crate::mime::of_report_media(file).is_none() {
         return None;
     }
     Some((id.to_string(), file.to_string()))
@@ -567,7 +526,7 @@ fn scheme_response(request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Resp
     let Some(path) = path else { return empty(StatusCode::NOT_FOUND) };
     let Ok(mut f) = fs::File::open(&path) else { return empty(StatusCode::NOT_FOUND) };
     let len = f.metadata().map(|m| m.len()).unwrap_or(0);
-    let mime = media_mime(&file).unwrap_or("application/octet-stream");
+    let mime = crate::mime::of_report_media(&file).unwrap_or("application/octet-stream");
     let range = request.headers().get(header::RANGE).and_then(|v| v.to_str().ok());
     let part = part_of(range, len);
     let builder = Response::builder().header(header::CONTENT_TYPE, mime).header(header::ACCEPT_RANGES, "bytes");
@@ -817,6 +776,35 @@ mod tests {
         json!({ "pid": pid, "startedAt": "Mon", "checkout": "/a", "at": at })
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn an_answered_folder_is_left_to_its_waiting_command() {
+        let dir = std::env::temp_dir().join(format!("reports-answered-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        let own = std::process::id();
+        let waiting = format!("answered-waiting-{own}");
+        let gone = format!("answered-gone-{own}");
+        // No running process has this pid, so its command is gone
+        for (id, pid) in [(&waiting, own), (&gone, 99_999_999)] {
+            fs::create_dir_all(dir.join(id)).unwrap();
+            let meta = json!({ "agent": "codex", "title": id, "sentAt": 1, "waiter": { "pid": pid, "startedAt": "" } });
+            fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
+        }
+        let mut state = State::default();
+        scan(&dir, &mut state, 2, false);
+        assert!(state.reports.contains_key(&waiting) && state.reports.contains_key(&gone));
+
+        // A newer send of the same file answers the older ones with "replaced" (send.ts)
+        for id in [&waiting, &gone] {
+            fs::write(dir.join(id).join("result.json"), r#"{"status":"replaced"}"#).unwrap();
+        }
+        scan(&dir, &mut state, 3, false);
+        assert!(state.reports.is_empty(), "both leave the list");
+        assert!(dir.join(&waiting).join("result.json").exists(), "the waiting command still reads its result");
+        assert!(!dir.join(&gone).exists(), "nobody reads the result of a command that is gone");
+        fs::remove_dir_all(&dir).ok();
+    }
+
     #[test]
     fn the_first_live_dev_run_keeps_the_reports() {
         let live = |_: u32, _: &str| true;
@@ -834,10 +822,10 @@ mod tests {
     #[test]
     fn the_window_reads_only_the_names_the_command_writes() {
         for ok in ["1.png", "12.jpg", "3.gif", "4.webp", "5.svg", "6.mp4", "7.mov", "8.webm", "9.weba", "10.m4a", "11.mp3", "12.aac", "13.wav", "14.flac", "15.ogg"] {
-            assert!(media_mime(ok).is_some(), "{ok}");
+            assert!(crate::mime::of_report_media(ok).is_some(), "{ok}");
         }
         for bad in ["", "../1.png", "a/1.png", "1.exe", "1.png.tmp", "1.part", ".png", "x.png", "1", "/1.png"] {
-            assert!(media_mime(bad).is_none(), "{bad}");
+            assert!(crate::mime::of_report_media(bad).is_none(), "{bad}");
         }
         assert_eq!(id_and_file("/20261203-154137-1bd8118e%2F2.mp4"), Some(("20261203-154137-1bd8118e".into(), "2.mp4".into())));
         assert_eq!(id_and_file("/20261203-154137-1bd8118e/2.mp4"), Some(("20261203-154137-1bd8118e".into(), "2.mp4".into())));

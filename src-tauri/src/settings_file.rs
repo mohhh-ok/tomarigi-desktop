@@ -15,6 +15,7 @@ use serde_json::{Map, Value};
 use tauri::{AppHandle, Emitter, Manager};
 
 use crate::append_log;
+use crate::private_fs;
 use crate::window::WindowMode;
 
 /// The settings the file holds, by their file key. src/lib/settings-file.ts has the same list (a unit test there reads
@@ -143,23 +144,12 @@ pub(crate) fn pretty(doc: &Map<String, Value>) -> String {
     text
 }
 
-#[cfg(unix)]
-fn owner_only(path: &Path, mode: u32) {
-    use std::os::unix::fs::PermissionsExt;
-    let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(mode));
-}
-#[cfg(not(unix))]
-fn owner_only(_path: &Path, _mode: u32) {}
-
-/// A new file renamed over the old one, so an agent or an editor never reads a half-written file (rename replaces
-/// on Windows too)
+/// So an agent or an editor never reads a half-written file
 fn write_atomic(tmp: &Path, path: &Path, text: &str) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    std::fs::write(tmp, text)?;
-    owner_only(tmp, 0o600);
-    std::fs::rename(tmp, path)
+    private_fs::write_atomic(tmp, path, text)
 }
 
 pub(crate) enum Read {
@@ -261,7 +251,7 @@ impl State {
         if self.applied_dirty {
             self.applied_dirty = false;
             let _ = write_atomic(&paths.applied.with_extension("json.tmp"), &paths.applied, &pretty(&self.applied));
-            owner_only(&paths.applied, 0o600);
+            let _ = private_fs::set_mode(&paths.applied, private_fs::FILE_MODE);
         }
         events
     }
@@ -421,7 +411,7 @@ pub(crate) fn init(app: &AppHandle, fallback_mode: impl FnOnce() -> Option<Windo
         let made = !dir.exists();
         let _ = std::fs::create_dir_all(dir);
         if made {
-            owner_only(dir, 0o700);
+            let _ = private_fs::set_mode(dir, private_fs::DIR_MODE);
         }
     }
     let _ = std::fs::write(&paths.readme, fill_template(README_TEXT, &home, &paths));

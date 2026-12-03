@@ -23,7 +23,10 @@ mod focus;
 mod garden_grow;
 mod keys;
 mod liveness;
+#[cfg(debug_assertions)]
+mod mime;
 mod opencode;
+mod private_fs;
 // Reports: a local dev run only (docs/design/reports.md "Local dev only")
 #[cfg(debug_assertions)]
 mod report_attach;
@@ -69,15 +72,16 @@ pub(crate) fn log_dir() -> PathBuf {
 /// The app log's size limit: past it the file becomes app-log.1.txt, so about twice this is kept (docs/design/other.md)
 const LOG_LIMIT: u64 = 10 * 1024 * 1024;
 
+pub(crate) fn now_ms() -> u64 {
+    std::time::SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
+}
+
 pub(crate) fn append_log(line: &str) {
     // Unit tests run the code that logs; their lines would land in the user's own log, shared with every build
     if cfg!(test) {
         return;
     }
-    let ts = std::time::SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_millis())
-        .unwrap_or(0);
+    let ts = now_ms();
     let dir = log_dir();
     // Once per run, before the first line: logs written by older builds were readable by others
     static TIGHTEN: std::sync::Once = std::sync::Once::new();
@@ -90,20 +94,12 @@ pub(crate) fn append_log(line: &str) {
 /// over; a rename that loses a race to another build is ignored. The folder and files are the user's only (0700 and
 /// 0600; docs/design/other.md), since the log holds advice text. Windows: %TEMP% is already the user's own folder
 fn append_log_in(dir: &Path, text: &str, limit: u64) {
-    let mut folder = std::fs::DirBuilder::new();
-    folder.recursive(true);
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut folder, 0o700);
-    let _ = folder.create(dir);
+    let _ = private_fs::dir_builder().create(dir);
     let path = dir.join("app-log.txt");
     if std::fs::metadata(&path).is_ok_and(|m| m.len() > 0 && m.len() + text.len() as u64 > limit) {
         let _ = std::fs::rename(&path, dir.join("app-log.1.txt"));
     }
-    let mut options = std::fs::OpenOptions::new();
-    options.create(true).append(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    if let Ok(mut f) = options.open(&path) {
+    if let Ok(mut f) = private_fs::create_options().append(true).open(&path) {
         let _ = f.write_all(text.as_bytes());
     }
 }
@@ -115,13 +111,13 @@ fn tighten_log_permissions(dir: &Path) {
     {
         use std::os::unix::fs::PermissionsExt;
         for (path, mode) in [
-            (dir.to_path_buf(), 0o700),
-            (dir.join("app-log.txt"), 0o600),
-            (dir.join("app-log.1.txt"), 0o600),
+            (dir.to_path_buf(), private_fs::DIR_MODE),
+            (dir.join("app-log.txt"), private_fs::FILE_MODE),
+            (dir.join("app-log.1.txt"), private_fs::FILE_MODE),
         ] {
             let Ok(meta) = std::fs::symlink_metadata(&path) else { continue };
             if !meta.file_type().is_symlink() && meta.permissions().mode() & 0o077 != 0 {
-                let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(mode));
+                let _ = private_fs::set_mode(&path, mode);
             }
         }
     }

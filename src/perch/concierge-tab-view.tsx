@@ -9,7 +9,7 @@ import { conciergeStatusLines, type ShownSuggestion } from "@/lib/concierge-stat
 import { PLACE_EDGE_PX } from "@/lib/garden-place";
 import type { SessionView } from "@/lib/sessions";
 import { CONCIERGE_ID } from "./concierge";
-import { bubbleText } from "./bubble";
+import { birdBubble, bubbleText } from "./bubble";
 import { ConciergeStatusReport } from "./concierge-status-report";
 import { conciergeTabWindowSize, type ConciergeTabContent } from "./concierge-tab";
 import { ConciergeSetupNote } from "./concierge-setup-note";
@@ -206,7 +206,8 @@ export function ConciergeTabView({
           concierge={look}
           dragMovesWindow
           showName={false}
-          bubbleContent={
+          bubble={birdBubble(
+            session,
             reports ? (
               <>
                 {reports}
@@ -214,8 +215,8 @@ export function ConciergeTabView({
               </>
             ) : (
               report
-            )
-          }
+            ),
+          )}
         />
       )}
     </div>

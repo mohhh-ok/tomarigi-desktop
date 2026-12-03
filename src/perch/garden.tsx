@@ -42,7 +42,7 @@ import { currentWindowMode } from "./window-mode";
 import { hasQuestion, isAngry, needsAnswer } from "@/lib/turn-verdict";
 import { createPortal } from "react-dom";
 import { MdLink } from "react-icons/md";
-import { bubbleText, GardenBubble } from "./bubble";
+import { birdBubble, type BirdBubble, GardenBubble } from "./bubble";
 import { BirdGlyph } from "./bird-glyph";
 import { StatusParts } from "./bird-status";
 import { CONCIERGE_ID, ConciergeGlyph } from "./concierge";
@@ -337,8 +337,19 @@ export function Garden({
   const [bubbleLayer, setBubbleLayer] = useState<HTMLDivElement | null>(null);
   // Dragging a watching group (docs/design/watching.md "Watching": dragging moves the whole block)
   const [groupDrag, setGroupDrag] = useState<GroupDrag | null>(null);
-  // The concierge's bubble with only report lines has no text (no provider), and still is a bubble
-  const hasBubble = (s: SessionView) => bubbleText(s) !== undefined || (s.id === CONCIERGE_ID && Boolean(conciergeReports));
+  const bubbles = new Map(
+    sessions.map((s) => {
+      const reports =
+        s.id === CONCIERGE_ID && conciergeReports ? (
+          <>
+            {conciergeReports}
+            {conciergeAdvice?.line && <span className="report-advice">{conciergeAdvice.line}</span>}
+          </>
+        ) : undefined;
+      return [s.id, birdBubble(s, reports)] as const;
+    }),
+  );
+  const hasBubble = (s: SessionView) => bubbles.get(s.id) !== undefined;
   const bubbleOrder = bubbleOrders(sessions, hasBubble);
 
   // Decide the glyph size from the number of birds and the container's actual size. At zero width (tab hidden),
@@ -944,14 +955,7 @@ export function Garden({
             focusable={Boolean(onFocus && focusId && canFocus?.(focusId))}
             onClick={() => focusId && onFocus?.(focusId)}
             concierge={isConcierge ? concierge?.look : undefined}
-            bubbleContent={
-              isConcierge && conciergeReports ? (
-                <>
-                  {conciergeReports}
-                  {conciergeAdvice?.line && <span className="report-advice">{conciergeAdvice.line}</span>}
-                </>
-              ) : undefined
-            }
+            bubble={bubbles.get(s.id)}
           />
         );
       })}
@@ -967,6 +971,7 @@ export function Garden({
           iconSet={resolveIconSet(iconSetAssignments, entry.session.slug)}
           onDragEnd={() => {}}
           concierge={id === CONCIERGE_ID ? conciergeLookRef.current : undefined}
+          bubble={birdBubble(entry.session)}
           exiting
           onExited={handleExited}
         />
@@ -1001,7 +1006,7 @@ export function GardenNode({
   concierge,
   dragMovesWindow = false,
   showName = true,
-  bubbleContent,
+  bubble,
 }: {
   session: SessionView;
   // px: the bird's center and top edge
@@ -1044,15 +1049,14 @@ export function GardenNode({
   // The name above the icon. The Concierge tab leaves it out, since the label under the handle already says it
   // (docs/design/concierge.md "Concierge"); without it the bubble's placement goes by the icon's top
   showName?: boolean;
-  // What the bubble shows in place of its text (the Concierge tab: the suggestions and every session's line)
-  bubbleContent?: ReactNode;
+  // Its speech bubble (birdBubble); none when undefined
+  bubble?: BirdBubble;
 }) {
   // Whether this bird needs a reply (switches the state word / tool name) and whether to show the "?" (only birds
   // actually asking)
   const asking = needsAnswer(session.state, session.ask);
   const question = hasQuestion(session);
-  const bubble = bubbleText(session);
-  const hasBubble = bubbleContent !== undefined || Boolean(bubble);
+  const hasBubble = bubble !== undefined;
   const nodeRef = useRef<HTMLDivElement>(null);
   const glyphRef = useRef<HTMLSpanElement>(null);
   // Birds in a watching group may reserve bubble space even without a speech bubble (WatchPlace.bubbleRoom)
@@ -1403,7 +1407,7 @@ export function GardenNode({
           the user dragged, beside the layer in the garden, just above the bird: gardenStack), and appears right below
           the icon's bottom edge (--bubble-top), in the space before the name (.garden-bubble-room). The distance from
           the icon is the same for every bird */}
-      {hasBubble &&
+      {bubble &&
         bubbleLayer &&
         bubbleParent &&
         !exiting &&
@@ -1426,8 +1430,8 @@ export function GardenNode({
             }
           >
             <GardenBubble
-              text={bubble ?? ""}
-              content={bubbleContent}
+              text={bubble.text}
+              content={bubble.content}
               concierge={Boolean(concierge)}
               style={bubbleStyle}
             />
