@@ -1,13 +1,9 @@
 // The MIME types the app tells by a file's extension: the type of an attachment for the agent (report_attach) and of a
 // report's media copy for the window (reports)
 
-const TYPES: &[(&str, &str)] = &[
-    ("png", "image/png"),
-    ("jpg", "image/jpeg"),
+// The types of the extensions a report's media copy can have are report-core's (MEDIA_TYPES); these are the others
+const OTHER_TYPES: &[(&str, &str)] = &[
     ("jpeg", "image/jpeg"),
-    ("gif", "image/gif"),
-    ("webp", "image/webp"),
-    ("svg", "image/svg+xml"),
     ("heic", "image/heic"),
     ("pdf", "application/pdf"),
     ("txt", "text/plain"),
@@ -18,20 +14,10 @@ const TYPES: &[(&str, &str)] = &[
     ("html", "text/html"),
     ("htm", "text/html"),
     ("zip", "application/zip"),
-    ("mp4", "video/mp4"),
-    ("mov", "video/quicktime"),
-    ("webm", "video/webm"),
-    ("weba", "audio/webm"),
-    ("mp3", "audio/mpeg"),
-    ("m4a", "audio/mp4"),
-    ("aac", "audio/aac"),
-    ("wav", "audio/wav"),
-    ("flac", "audio/flac"),
-    ("ogg", "audio/ogg"),
 ];
 
 fn of_ext(ext: &str) -> Option<&'static str> {
-    TYPES.iter().find(|(e, _)| *e == ext).map(|(_, t)| *t)
+    report_core::media::MEDIA_TYPES.iter().chain(OTHER_TYPES).find(|(e, _)| *e == ext).map(|(_, t)| *t)
 }
 
 /// The type from the name's last extension in any case; None when unknown
@@ -52,6 +38,25 @@ mod tests {
     fn every_report_media_extension_has_a_type() {
         for (ext, mime) in report_core::media::MEDIA_TYPES {
             assert!(["image/", "video/", "audio/"].iter().any(|p| mime.starts_with(p)), "{ext} {mime}");
+        }
+    }
+
+    // Every extension the app knew before the media types moved to report-core, with the type it gave
+    #[test]
+    fn every_extension_keeps_its_type() {
+        for (ext, want) in [
+            ("png", "image/png"), ("jpg", "image/jpeg"), ("jpeg", "image/jpeg"), ("gif", "image/gif"),
+            ("webp", "image/webp"), ("svg", "image/svg+xml"), ("heic", "image/heic"), ("pdf", "application/pdf"),
+            ("txt", "text/plain"), ("log", "text/plain"), ("md", "text/markdown"), ("csv", "text/csv"),
+            ("json", "application/json"), ("html", "text/html"), ("htm", "text/html"), ("zip", "application/zip"),
+            ("mp4", "video/mp4"), ("mov", "video/quicktime"), ("webm", "video/webm"), ("weba", "audio/webm"),
+            ("mp3", "audio/mpeg"), ("m4a", "audio/mp4"), ("aac", "audio/aac"), ("wav", "audio/wav"),
+            ("flac", "audio/flac"), ("ogg", "audio/ogg"),
+        ] {
+            assert_eq!(of_name(&format!("a.{ext}")), Some(want), "{ext}");
+        }
+        for (ext, _) in OTHER_TYPES {
+            assert!(report_core::media::MEDIA_TYPES.iter().all(|(e, _)| e != ext), "{ext} is in both tables");
         }
     }
 
