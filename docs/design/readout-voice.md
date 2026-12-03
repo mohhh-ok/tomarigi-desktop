@@ -111,3 +111,16 @@ Tests:
 - `tests/readout-voice.test.ts`: `routeOf` for each case, loading broken saved data, the default-URL swap when changing the kind, `fetchTtsVoices` parsing of both list shapes
 - `tests/voice-utterances.test.ts` (kept): the system path queues exactly as before
 - Rust tests in `tts.rs` (above)
+
+## Louder than the system voice allows
+
+The readout is quieter than other apps' sound even at the readout volume's top, 100% (the user: 「コンシェルジュのよみあげのおとがちいさいんやが」, then, asked what it is quieter than, 「他のアプリの音より小さい」). Measured: the system voice (Kyoko) at volume 1 is about -25 LUFS with peaks near -10 dBFS; the concierge's lines and the birds' readouts go the same way and differ by 1–2 dB. The system voice can't go above 1 (`SpeechSynthesisUtterance.volume`, `AVSpeechUtterance.volume`, WinRT `AudioVolume` are all 0–1).
+
+Requirements (the slider and the range are Claude's own decisions; how loud is the user's, by ear):
+- The readout volume slider in the settings goes above 100%, up to 300%. A saved value keeps meaning what it does now (100% stays today's loudness)
+- Above 100%, every readout gets louder: the system voice on macOS and Windows, and a TTS server's voice. Where the system voice can't be made louder (Linux's WebView voice), the setting says it stops at 100% there
+- Loud settings don't crack: a limiter after the gain keeps the output from clipping
+- The readout starts about as soon as now: no waiting for a whole sentence to be written to a file first. The voice is the same as now (same voice chosen for the language)
+- The chirp volume is unaffected
+
+Basic design: the system voice is synthesized into audio buffers in memory (macOS `AVSpeechSynthesizer` `writeUtterance:toBufferCallback:`; Windows WinRT `SpeechSynthesizer.SynthesizeTextToStreamAsync`) and played through the same `playAudio` path as a TTS server's voice, whose `GainNode` takes values above 1, followed by a `DynamicsCompressorNode` set as a limiter. Before the design is final, the session that builds it checks on the real thing: that buffers come in pieces soon enough to keep the start delay small, that the voice is the same one speechSynthesis uses now, that a WinRT synthesizer works from this desktop app, and the gain and limiter on a recorded output. Where one of these fails, it returns with the facts rather than narrowing silently
