@@ -50,6 +50,12 @@ fn drive(path: &str) -> Option<&str> {
     (b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':').then(|| &path[..2])
 }
 
+/// `C:\…`, `C:/…` or `C:` alone: a whole path from a drive's root. `C:x` is relative to that drive's current
+/// folder, which the app doesn't know
+fn drive_root(path: &str) -> bool {
+    drive(path).is_some() && (path.len() == 2 || path[2..].starts_with(['/', '\\']))
+}
+
 /// Joins `rel` to `dir` and drops `.` and `..`, the way a path is read: `/a/b` on Unix, `C:\a\b` on Windows
 fn join(dir: &str, rel: &str, windows: bool) -> String {
     let (prefix, dir) = if windows {
@@ -93,9 +99,10 @@ fn windows_file_url(src: &str) -> Source {
         }
     }
     let path = path.trim_start_matches(is_sep);
-    match drive(path) {
-        Some(_) if path.len() == 2 || path[2..].starts_with(is_sep) => Source::Local(join(path, "", true)),
-        _ => Source::Unsupported,
+    if drive_root(path) {
+        Source::Local(join(path, "", true))
+    } else {
+        Source::Unsupported
     }
 }
 
@@ -142,7 +149,7 @@ pub fn classify(src: &str, report_dir: &str, home: Option<&str>, windows: bool) 
             return Source::Unsupported;
         }
         if drive(&path).is_some() {
-            return Source::Local(join(&path, "", true));
+            return if drive_root(&path) { Source::Local(join(&path, "", true)) } else { Source::Unsupported };
         }
         if path.starts_with(['/', '\\']) {
             return Source::Unsupported;

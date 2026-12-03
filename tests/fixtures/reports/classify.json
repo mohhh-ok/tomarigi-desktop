@@ -243,6 +243,14 @@
    }
   },
   {
+   "name": "Windows: a drive letter without a separator is relative to that drive's current folder",
+   "os": "windows",
+   "src": "C:x.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
    "name": "Windows: home",
    "os": "windows",
    "src": "~/Pictures/a.png",

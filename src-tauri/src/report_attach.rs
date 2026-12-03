@@ -246,7 +246,7 @@ pub(crate) enum Planned {
 }
 
 /// Measures every path in order against the limits (`so_far`: what the window already has) and, for those accepted,
-/// takes a name in `folder` and leaves an empty `<name>.part` there so the name stays taken until the copy ends
+/// takes a name in `folder` and leaves an empty `.copying/<name>` there so the name stays taken until the copy ends
 pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits) -> (Vec<Planned>, Vec<(PathBuf, String)>) {
     let _naming = NAMING.lock().unwrap();
     let mut planned = Vec::new();
@@ -375,7 +375,7 @@ fn start_copies(app: &AppHandle, report: &str, folder: PathBuf, jobs: Vec<(PathB
     });
 }
 
-/// Copies one planned path into its `<name>.part` (made by `plan`, so one still waiting its turn reads as copying)
+/// Copies one planned path into its `.copying/<name>` (made by `plan`, so one still waiting its turn reads as copying)
 /// and renames it into place, telling `emit` how far it has got and how it ended
 fn copy_one(report: &str, folder: &Path, src: &Path, name: &str, emit: &mut dyn FnMut(&str, Value)) {
     let key = cancel_key(report, name);
@@ -647,10 +647,15 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
         return Planned::Refused { name: wanted.into(), failed: "total" };
     }
     let _naming = NAMING.lock().unwrap();
+    // `.copying` is made before the name is chosen, as in `plan`: on a case-insensitive disk a pasted `.COPYING` then
+    // reads as taken and gets another name
+    if make_private_dir(&folder.join(COPYING)).is_err() {
+        return Planned::Refused { name: wanted.into(), failed: "unreadable" };
+    }
     let name = unique_name(wanted, |n| is_taken(folder, n));
     let part = copying(folder, &name);
     // The folder is 0700, so the moment before the file's own mode is set doesn't show it to others
-    let written = make_private_dir(&folder.join(COPYING)).and_then(|()| private_fs::write_atomic(&part, &folder.join(&name), bytes, IfModeFails::Fail));
+    let written = private_fs::write_atomic(&part, &folder.join(&name), bytes, IfModeFails::Fail);
     if written.is_err() {
         remove_any(&part);
         return Planned::Refused { name: wanted.into(), failed: "unreadable" };
@@ -669,7 +674,7 @@ pub(crate) fn reports_attach_cancel(id: String, att: String) {
 }
 
 /// Where each copy the window still shows as copying is: `done` (the copy is in place), `copying` (being written,
-/// or waiting its turn: `<name>.part` is there from `plan` on) or `gone` (it failed or was
+/// or waiting its turn: `.copying/<name>` is there from `plan` on) or `gone` (it failed or was
 /// cancelled). The window asks this while copies run, so a copy whose end it missed (the event can come before the
 /// window knows the copy's name) doesn't stay "copying"
 #[tauri::command]
@@ -1098,6 +1103,20 @@ mod tests {
         assert_eq!(fs::read_to_string(to.join("x.part")).unwrap(), "download");
         assert_eq!(fs::read_to_string(to.join("sent.json.part")).unwrap(), "mine");
         assert!(to.join("sent.json").is_file() && !to.join(COPYING).exists());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    // On a case-insensitive disk `.COPYING` is the copies' own folder, so a pasted one gets another name
+    #[test]
+    fn a_pasted_file_named_like_the_copies_folder_is_kept() {
+        let dir = tmp("pasted-copying");
+        for wanted in [".COPYING", ".copying"] {
+            let to = dir.join(if wanted == ".COPYING" { "upper" } else { "lower" });
+            let Planned::Accepted { name, .. } = write_bytes(&to, wanted, "", b"dot", 0, LIMITS) else { panic!("{wanted} refused") };
+            assert_ne!(name, COPYING);
+            assert!(to.join(COPYING).is_dir());
+            assert_eq!(fs::read_to_string(to.join(&name)).unwrap(), "dot");
+        }
         fs::remove_dir_all(&dir).ok();
     }
 
