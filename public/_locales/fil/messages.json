@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Ipadala sa AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Sumulat ng komento o tala sa buong ulat para maipadala"
+  },
+  "reportSendHint": {
+    "message": "Kapag ipinadala, magsasara ang window at matatapos ang ulat"
+  },
+  "reportQuoteShow": {
+    "message": "Ipakita sa ulat"
+  },
   "reportCloseAsk": {
     "message": "Ipadala ang mga komento bago isara?"
   },

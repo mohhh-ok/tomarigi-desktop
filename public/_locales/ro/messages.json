@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Trimite către IA"
   },
+  "reportSendHintEmpty": {
+    "message": "Scrieți un comentariu sau o notă despre tot raportul pentru a trimite"
+  },
+  "reportSendHint": {
+    "message": "Trimiterea închide fereastra și încheie raportul"
+  },
+  "reportQuoteShow": {
+    "message": "Arată în raport"
+  },
   "reportCloseAsk": {
     "message": "Trimiți comentariile înainte de a închide?"
   },

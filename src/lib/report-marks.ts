@@ -1,0 +1,55 @@
+// Where a comment's text is in the report as laid out (docs/design/reports.md R6: the commented text stays marked). A
+// comment keeps its quote with each run of whitespace made one space and trimmed, and `order`, the length of the text
+// before where the selection started; the window's text is the article's text nodes joined (what Range.toString gives)
+
+const isSpace = (c: string) => /\s/.test(c);
+
+/** The quote matched at `from`, whitespace leading the selection skipped, a space in the quote taking one or more
+    whitespace characters of the text. The end is exclusive */
+function matchAt(text: string, from: number, quote: string): { start: number; end: number } | undefined {
+  let i = from;
+  while (i < text.length && isSpace(text[i]) && !isSpace(quote[0] ?? "")) i++;
+  const start = i;
+  for (const q of quote) {
+    if (q === " ") {
+      if (!isSpace(text[i] ?? "")) return undefined;
+      while (i < text.length && isSpace(text[i])) i++;
+    } else {
+      if (text[i] !== q) return undefined;
+      i++;
+    }
+  }
+  return { start, end: i };
+}
+
+/** The span of `quote` in `text`: at `order` when it is still there, else its first place anywhere (the text being the
+    same report, this is only when `order` is off), else none */
+export function quoteSpan(text: string, order: number, quote: string): { start: number; end: number } | undefined {
+  if (!quote) return undefined;
+  const at = matchAt(text, order, quote);
+  if (at) return at;
+  for (let from = 0; from < text.length; from++) {
+    if (text[from] !== quote[0]) continue;
+    const found = matchAt(text, from, quote);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/** The pieces of each text node (by its start in the whole text and its length) a span covers, as [node index, from,
+    to] within that node; a piece of only whitespace is left out, as wrapping it could put an element between table
+    rows */
+export function piecesOf(
+  nodes: { start: number; text: string }[],
+  span: { start: number; end: number },
+): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  nodes.forEach((n, i) => {
+    const from = Math.max(span.start, n.start) - n.start;
+    const to = Math.min(span.end, n.start + n.text.length) - n.start;
+    if (to <= from) return;
+    if (!n.text.slice(from, to).trim()) return;
+    out.push([i, from, to]);
+  });
+  return out;
+}

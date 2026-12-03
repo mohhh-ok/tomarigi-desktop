@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Siųsti AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Parašykite komentarą arba pastabą apie visą ataskaitą, kad galėtumėte siųsti"
+  },
+  "reportSendHint": {
+    "message": "Išsiuntus langas užsidarys ir ataskaita baigsis"
+  },
+  "reportQuoteShow": {
+    "message": "Rodyti ataskaitoje"
+  },
   "reportCloseAsk": {
     "message": "Išsiųsti komentarus prieš uždarant?"
   },

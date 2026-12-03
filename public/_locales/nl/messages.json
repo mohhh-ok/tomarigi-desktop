@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Naar AI sturen"
   },
+  "reportSendHintEmpty": {
+    "message": "Schrijf een opmerking of een notitie over het hele rapport om te versturen"
+  },
+  "reportSendHint": {
+    "message": "Versturen sluit het venster en beëindigt het rapport"
+  },
+  "reportQuoteShow": {
+    "message": "Tonen in het rapport"
+  },
   "reportCloseAsk": {
     "message": "Opmerkingen versturen voor het sluiten?"
   },

@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Hantar kepada AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Tulis ulasan atau nota tentang keseluruhan laporan untuk menghantar"
+  },
+  "reportSendHint": {
+    "message": "Menghantar akan menutup tetingkap dan menamatkan laporan"
+  },
+  "reportQuoteShow": {
+    "message": "Tunjukkan dalam laporan"
+  },
   "reportCloseAsk": {
     "message": "Hantar komen sebelum menutup?"
   },

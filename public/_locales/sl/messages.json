@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Pošlji AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Napišite komentar ali opombo o celotnem poročilu za pošiljanje"
+  },
+  "reportSendHint": {
+    "message": "Pošiljanje zapre okno in konča poročilo"
+  },
+  "reportQuoteShow": {
+    "message": "Prikaži v poročilu"
+  },
   "reportCloseAsk": {
     "message": "Želite poslati komentarje pred zaprtjem?"
   },

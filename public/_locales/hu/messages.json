@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Küldés az AI-nak"
   },
+  "reportSendHintEmpty": {
+    "message": "Írjon megjegyzést vagy jegyzetet az egész jelentéshez a küldéshez"
+  },
+  "reportSendHint": {
+    "message": "A küldés bezárja az ablakot, és lezárja a jelentést"
+  },
+  "reportQuoteShow": {
+    "message": "Megjelenítés a jelentésben"
+  },
   "reportCloseAsk": {
     "message": "Elküldöd a megjegyzéseidet bezárás előtt?"
   },

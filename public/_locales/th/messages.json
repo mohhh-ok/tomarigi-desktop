@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "ส่งให้ AI"
   },
+  "reportSendHintEmpty": {
+    "message": "เขียนความคิดเห็นหรือหมายเหตุถึงทั้งรายงานเพื่อส่ง"
+  },
+  "reportSendHint": {
+    "message": "เมื่อส่ง หน้าต่างจะปิดและรายงานนี้จะสิ้นสุด"
+  },
+  "reportQuoteShow": {
+    "message": "แสดงในรายงาน"
+  },
   "reportCloseAsk": {
     "message": "ส่งความคิดเห็นก่อนปิดไหม"
   },

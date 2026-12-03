@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "שליחה ל-AI"
   },
+  "reportSendHintEmpty": {
+    "message": "כתבו הערה או הערה על הדוח כולו כדי לשלוח"
+  },
+  "reportSendHint": {
+    "message": "השליחה סוגרת את החלון ומסיימת את הדוח"
+  },
+  "reportQuoteShow": {
+    "message": "הצגה בדוח"
+  },
   "reportCloseAsk": {
     "message": "לשלוח את ההערות לפני הסגירה?"
   },

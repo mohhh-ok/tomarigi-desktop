@@ -777,6 +777,15 @@
   "reportSend": {
     "message": "Skicka till AI"
   },
+  "reportSendHintEmpty": {
+    "message": "Skriv en kommentar eller en anteckning om hela rapporten för att skicka"
+  },
+  "reportSendHint": {
+    "message": "När du skickar stängs fönstret och rapporten avslutas"
+  },
+  "reportQuoteShow": {
+    "message": "Visa i rapporten"
+  },
   "reportCloseAsk": {
     "message": "Skicka kommentarerna innan du stänger?"
   },

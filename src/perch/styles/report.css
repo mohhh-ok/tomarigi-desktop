@@ -32,6 +32,11 @@ html[data-view="report"] button {
   cursor: text;
 }
 
+/* A comment's marked text is pressed to show its comment */
+.report-markdown mark.report-mark {
+  cursor: pointer;
+}
+
 /* An image in the report is neither text to select nor a thing to press, unless it is inside a link */
 .report-markdown img {
   cursor: default;
@@ -338,30 +343,47 @@ html[data-view="report"] button {
   margin-top: 6px;
 }
 
-/* Edit / Delete: quiet text buttons, so the comments read first */
-.report-text-button {
-  padding: 2px 6px;
-  font-size: 12px;
-  border: none;
-  background: none;
-  color: #a8a294;
-}
-
-.report-text-button:hover {
-  background: #2f2d25;
-  color: #e9e6de;
-}
-
 .report-note {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.report-note-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #cfcabe;
+/* A comment's text in the report (report-marks.ts): a light amber under the text, stronger for the comment shown on
+   both sides; the text keeps its own color, so it reads as before */
+.report-mark {
+  color: inherit;
+  background: rgba(217, 176, 106, 0.24);
+  border-radius: 2px;
+  box-shadow: 0 2px 0 rgba(217, 176, 106, 0.75);
+}
+
+.report-mark.active {
+  background: rgba(217, 176, 106, 0.42);
+}
+
+.report-comment.active {
+  border-color: #8a7550;
+}
+
+.report-quote[role="button"]:hover {
+  color: #e9e6de;
+}
+
+.report-quote[role="button"]:focus-visible {
+  outline: 2px solid #8a7550;
+  outline-offset: 2px;
+}
+
+/* What sending does, beside the button: a note, never a thing to press */
+.report-send-hint {
+  flex: 1;
+  margin: 0;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #8f897b;
+  text-align: right;
 }
 
 .report-actions {
