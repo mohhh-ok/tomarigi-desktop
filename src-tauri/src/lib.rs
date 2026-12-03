@@ -396,7 +396,7 @@ pub fn run() {
             report_attach::reports_attach_status,
             report_attach::reports_attachment
         ])
-        .build(tauri::generate_context!())
+        .build(context())
         .expect("error while running tauri application")
         .run(|_, event| match event {
             tauri::RunEvent::Exit => settings_file::flush(),
@@ -430,6 +430,89 @@ fn url_with_launch_query(current: &tauri::Url, mock: bool, launch_query: Option<
     }
     url.set_query(Some(&parts.join("&")));
     Some(url)
+}
+
+/// The app's configuration, assets and access control, made once (`generate_context!` embeds the Info.plist, which can
+/// be done only once in a binary) for the app and for the access control's test
+fn context<R: tauri::Runtime>() -> tauri::Context<R> {
+    tauri::generate_context!()
+}
+
+#[cfg(test)]
+mod app_commands {
+    include!("../app-commands.rs");
+
+    /// The commands of `generate_handler!` in this file, by their function names
+    fn registered() -> Vec<String> {
+        let src = include_str!("lib.rs");
+        let start = src.find("generate_handler![").expect("generate_handler!") + "generate_handler![".len();
+        let end = start + src[start..].find(']').expect("end of generate_handler!");
+        src[start..end]
+            .split(',')
+            .map(|c| c.trim().rsplit("::").next().unwrap_or("").to_string())
+            .filter(|c| !c.is_empty())
+            .collect()
+    }
+
+    #[test]
+    fn every_registered_command_has_a_permission() {
+        let mut registered = registered();
+        let mut listed: Vec<String> = APP_COMMANDS.iter().map(|c| c.to_string()).collect();
+        registered.sort();
+        listed.sort();
+        assert_eq!(registered, listed, "app-commands.rs must list exactly the commands of generate_handler!");
+    }
+
+    #[test]
+    fn a_report_window_reaches_only_its_report_and_the_log() {
+        for c in REPORT_WINDOW_COMMANDS {
+            assert!(APP_COMMANDS.contains(c), "{c} isn't an app command");
+            assert!(*c == "log" || c.starts_with("reports_"), "{c} isn't a report command");
+        }
+        for c in ["reports_skill_set", "reports_skill_state", "reports_attachments_clear", "reports_list", "reports_open"] {
+            assert!(!REPORT_WINDOW_COMMANDS.contains(&c), "a report window must not call {c}");
+        }
+    }
+
+    #[test]
+    fn the_sets_are_granted() {
+        let default: serde_json::Value = serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
+        assert!(default["permissions"].as_array().unwrap().iter().any(|p| p == "app-windows"));
+        assert!(include_str!("reports.rs").contains(".permission(\"report-window\")"));
+    }
+
+    fn ask(w: &tauri::WebviewWindow<tauri::test::MockRuntime>, cmd: &str) -> Result<(), serde_json::Value> {
+        let request = tauri::webview::InvokeRequest {
+            cmd: cmd.into(),
+            callback: tauri::ipc::CallbackFn(0),
+            error: tauri::ipc::CallbackFn(1),
+            url: "tauri://localhost".parse().unwrap(),
+            body: tauri::ipc::InvokeBody::Json(serde_json::json!({ "line": "" })),
+            headers: Default::default(),
+            invoke_key: tauri::test::INVOKE_KEY.into(),
+        };
+        tauri::test::get_ipc_response(w, request).map(drop)
+    }
+
+    // The real configuration and capabilities (default.json, the report window's added at run time), through Tauri's
+    // own access check: a report window is refused a command the other windows use, and both may call the log
+    #[test]
+    fn a_report_window_is_refused_what_the_other_windows_may_call() {
+        use tauri::Manager;
+        let app = tauri::test::mock_builder()
+            .invoke_handler(tauri::generate_handler![crate::log, crate::window::get_window_mode])
+            .build(crate::context())
+            .unwrap();
+        app.add_capability(crate::reports::window_capability()).unwrap();
+        let main = tauri::WebviewWindowBuilder::new(&app, "main", Default::default()).build().unwrap();
+        let settings = tauri::WebviewWindowBuilder::new(&app, "settings", Default::default()).build().unwrap();
+        let report = tauri::WebviewWindowBuilder::new(&app, "report-20261203-120000-0123abcd", Default::default()).build().unwrap();
+        assert_eq!(ask(&main, "get_window_mode"), Ok(()));
+        assert_eq!(ask(&settings, "get_window_mode"), Ok(()));
+        assert_eq!(ask(&main, "log"), Ok(()));
+        assert_eq!(ask(&report, "log"), Ok(()));
+        assert!(ask(&report, "get_window_mode").is_err(), "a report window must be refused the other windows' commands");
+    }
 }
 
 #[cfg(test)]

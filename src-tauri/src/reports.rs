@@ -131,15 +131,21 @@ pub(crate) fn choose_handler(handler: Option<&Value>, own_pid: u32, now: u64, li
 
 // ---- The loop ----
 
-pub(crate) fn start(app: &AppHandle) {
-    IDENTIFIER.set(app.config().identifier.clone()).ok();
-    STATE.lock().unwrap().get_or_insert_with(State::default);
-    let capability = tauri::ipc::CapabilityBuilder::new("reports")
+/// What every report window may call: the core's defaults and closing and titling itself, and only its own report's
+/// commands (app-commands.rs), not the files, keys or settings the other windows use
+pub(crate) fn window_capability() -> tauri::ipc::CapabilityBuilder {
+    tauri::ipc::CapabilityBuilder::new("reports")
         .window(format!("{WINDOW_PREFIX}*"))
         .permission("core:default")
         .permission("core:window:allow-close")
-        .permission("core:window:allow-set-title");
-    if let Err(e) = app.add_capability(capability) {
+        .permission("core:window:allow-set-title")
+        .permission("report-window")
+}
+
+pub(crate) fn start(app: &AppHandle) {
+    IDENTIFIER.set(app.config().identifier.clone()).ok();
+    STATE.lock().unwrap().get_or_insert_with(State::default);
+    if let Err(e) = app.add_capability(window_capability()) {
         append_log(&format!("[reports] couldn't add the window's capability: {e}"));
     }
     let handle = app.clone();
