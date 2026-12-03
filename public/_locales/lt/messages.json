@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ nebėra"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "daugiau: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Ištrinti"
+  },
+  "reportDeleted": {
+    "message": "Komentaras ištrintas"
+  },
+  "reportUndo": {
+    "message": "Anuliuoti"
   },
   "reportDone": {
     "message": "Atlikta"

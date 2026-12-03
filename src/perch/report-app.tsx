@@ -64,6 +64,8 @@ function onMediaError(e: Event) {
 }
 
 const SAVE_DELAY_MS = 300;
+// How long a deleted comment can be put back
+const UNDO_MS = 6000;
 
 function mockLoaded(kind: Mock): Loaded {
   const entry: ReportEntry = {
@@ -126,6 +128,12 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [copied, setCopied] = useState(false);
   // The comment shown on both sides: its marked text and its place in the list (R6)
   const [active, setActive] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState<ReportComment | null>(null);
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = setTimeout(() => setDeleted(null), UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [deleted]);
   const articleRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLElement>(null);
@@ -152,6 +160,39 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useEffect(() => {
     if (loaded) document.title = loaded.entry.title;
   }, [loaded]);
+
+  // Times the steps up to the caret, next to the window's own lines in the app log (reports.rs reports_timing)
+  useEffect(() => {
+    if (mock) return;
+    const timing = (step: string) => void invoke("reports_timing", { id, step, at: Date.now() }).catch(() => {});
+    timing(`script start hasFocus=${document.hasFocus() ? 1 : 0}`);
+    const onFocus = () => timing("window focus");
+    const onBlur = () => timing("window blur");
+    const isField = (t: EventTarget | null) => t instanceof HTMLTextAreaElement || t instanceof HTMLInputElement;
+    const onDown = (e: PointerEvent) => {
+      if (isField(e.target)) timing(`field pressed hasFocus=${document.hasFocus() ? 1 : 0}`);
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      if (isField(e.target)) timing(`field focused hasFocus=${document.hasFocus() ? 1 : 0}`);
+    };
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("focusin", onFocusIn, true);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("focusin", onFocusIn, true);
+    };
+  }, [id, mock]);
+
+  const shownLogged = useRef(false);
+  useEffect(() => {
+    if (mock || !loaded || shownLogged.current) return;
+    shownLogged.current = true;
+    requestAnimationFrame(() => void invoke("reports_timing", { id, step: "report shown", at: Date.now() }).catch(() => {}));
+  }, [id, loaded, mock]);
 
   // The agent stops waiting (interrupted, the session ended, a newer report of the same file): the window says so (R9)
   useEffect(() => {
@@ -256,15 +297,29 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const place = locate(article, floating.range, quote, lines);
     const comment: ReportComment = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, quote, comment: "", order: before.toString().length, ...place };
     setDraft((d) => ({ ...d, comments: [...d.comments, comment] }));
+    setDeleted(null);
     setEditing(comment.id);
     setActive(comment.id);
     setFloating(null);
     window.getSelection()?.removeAllRanges();
   };
 
-  const setComment = (cid: string, text: string) =>
+  const setComment = (cid: string, text: string) => {
+    setDeleted(null);
     setDraft((d) => ({ ...d, comments: d.comments.map((c) => (c.id === cid ? { ...c, comment: text } : c)) }));
+  };
   const removeComment = (cid: string) => setDraft((d) => ({ ...d, comments: d.comments.filter((c) => c.id !== cid) }));
+  // Delete sits by Edit, so a comment deleted by mistake can be put back once, until the next change or UNDO_MS (R9)
+  const deleteComment = (c: ReportComment) => {
+    removeComment(c.id);
+    setEditing(null);
+    setDeleted(c.comment.trim() || c.attachments?.length ? c : null);
+  };
+  const undoDelete = () => {
+    if (!deleted) return;
+    setDraft((d) => ({ ...d, comments: [...d.comments, deleted] }));
+    setDeleted(null);
+  };
   const finishEditing = (c: ReportComment) => {
     if (!c.comment.trim() && !c.attachments?.length) removeComment(c.id);
     setEditing(null);
@@ -296,13 +351,21 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   if (loaded === null) return <div className="report-app report-gone">{t("reportGone")}</div>;
   if (!loaded) return <div className="report-app" />;
   const comments = [...draft.comments].sort((a, b) => a.order - b.order);
-  const canSend = !withdrawn && hasWriting(draft) && !attach.busy;
+  // The deleted comment's notice stands where it was in the list
+  const listed: (ReportComment & { gone?: true })[] = deleted
+    ? [...comments, { ...deleted, gone: true as const }].sort((a, b) => a.order - b.order)
+    : comments;
+  const written = hasWriting(draft);
+  const canSend = !withdrawn && written && !attach.busy;
 
   return (
     <div className="report-app">
       {withdrawn && (
         <div className="report-notice" role="status">
-          <strong>{t("reportWithdrawn")}</strong> {t("reportWithdrawnDetail")}
+          <strong>
+            <Phrase text={t("reportWithdrawn")} />
+          </strong>{" "}
+          <Phrase text={t("reportWithdrawnDetail")} />
         </div>
       )}
       <div className="report-columns">
@@ -327,37 +390,61 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
         </main>
         <aside className="report-side" ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
-          {comments.length === 0 && <p className="report-hint">{t("reportCommentsEmpty")}</p>}
+          {listed.length === 0 && <p className="report-hint">{t("reportCommentsEmpty")}</p>}
           <ol className="report-comments">
-            {comments.map((c) => (
-              <CommentItem
-                key={c.id}
-                comment={c}
-                attach={attach}
-                active={active === c.id}
-                onShow={() => showMark(c.id)}
-                editing={editing === c.id && !withdrawn}
-                locked={withdrawn}
-                onEdit={() => setEditing(c.id)}
-                onChange={(text) => setComment(c.id, text)}
-                onDone={() => finishEditing(c)}
-                onDelete={() => removeComment(c.id)}
-              />
-            ))}
+            {listed.map((c) =>
+              c.gone ? (
+                <li key={`gone-${c.id}`} className="report-comment-deleted" role="status">
+                  <span>{t("reportDeleted")}</span>
+                  <button type="button" className="report-secondary report-small" onClick={undoDelete}>
+                    {t("reportUndo")}
+                  </button>
+                </li>
+              ) : (
+                <CommentItem
+                  key={c.id}
+                  comment={c}
+                  attach={attach}
+                  active={active === c.id}
+                  onShow={() => showMark(c.id)}
+                  editing={editing === c.id && !withdrawn}
+                  locked={withdrawn}
+                  onEdit={() => {
+                    setDeleted(null);
+                    setEditing(c.id);
+                  }}
+                  onChange={(text) => setComment(c.id, text)}
+                  onDone={() => finishEditing(c)}
+                  onDelete={() => deleteComment(c)}
+                />
+              ),
+            )}
           </ol>
           <div
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
           >
-            <label className="report-note-field">
-              <span className="report-side-heading">{t("reportNoteLabel")}</span>
-              <textarea
-                value={draft.note}
-                readOnly={withdrawn}
-                rows={3}
-                onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
-              />
-            </label>
+            {withdrawn ? (
+              // Locked as the comments are: read, not a field
+              (draft.note.trim() || (draft.noteAttachments?.length ?? 0) > 0) && (
+                <>
+                  <span className="report-side-heading">{t("reportNoteLabel")}</span>
+                  {draft.note.trim() && <p className="report-comment-text">{draft.note}</p>}
+                </>
+              )
+            ) : (
+              <label className="report-note-field">
+                <span className="report-side-heading">{t("reportNoteLabel")}</span>
+                <textarea
+                  value={draft.note}
+                  rows={3}
+                  onChange={(e) => {
+                    setDeleted(null);
+                    setDraft((d) => ({ ...d, note: e.target.value }));
+                  }}
+                />
+              </label>
+            )}
             <AttachmentList
               attachments={draft.noteAttachments ?? []}
               copying={attach.copying("note")}
@@ -385,7 +472,13 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             ) : (
               <>
                 <p className="report-send-hint">
-                  <Phrase text={hasWriting(draft) ? t("reportSendHint") : t("reportSendHintEmpty")} />
+                  {/* Under 720px the side list's own hint is below the report, out of sight at first */}
+                  {!written && (
+                    <span className="report-send-hint-select">
+                      <Phrase text={t("reportCommentsEmpty")} />
+                    </span>
+                  )}
+                  <Phrase text={written ? t("reportSendHint") : t("reportSendHintEmpty")} />
                 </p>
                 <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
                   {attach.busy ? t("reportAttachCopying") : t("reportSend")}
@@ -499,7 +592,7 @@ function CommentItem({
           {attachments}
           <div className="report-comment-tools">
             {attachButton}
-            <button type="button" className="report-secondary report-small" onClick={onDelete}>
+            <button type="button" className="report-secondary report-small report-comment-delete" onClick={onDelete}>
               {t("reportDelete")}
             </button>
             <button type="button" className="report-secondary report-small" onClick={onDone}>
@@ -530,7 +623,7 @@ function CommentItem({
           {!locked && (
             <div className="report-comment-tools">
               {attachButton}
-              <button type="button" className="report-secondary report-small" onClick={onDelete}>
+              <button type="button" className="report-secondary report-small report-comment-delete" onClick={onDelete}>
                 {t("reportDelete")}
               </button>
               <button type="button" className="report-secondary report-small" onClick={onEdit}>

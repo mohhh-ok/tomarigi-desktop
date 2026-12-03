@@ -1029,6 +1029,41 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
+    // A session watching its measuring child that finished other work it was asked for, among more working sessions
+    // than the bubble shows (docs/design/concierge.md "Concierge", Order): it is in the finished group as
+    // 「完了 · 9分（見守り中）」, not cut into 「ほか N 件」
+    id: "concierge-watch-result",
+    label: "Concierge: a result while watching",
+    build: () => ({
+      sessions: [
+        { id: "mock/wr/app-a", project: "app-a", slug: "app-a", state: "done", ...finished(60_000, "Explained the stand options.", "スタンドの形による違いを説明しました") },
+        {
+          id: "mock/wr/app-b",
+          project: "app-b",
+          slug: "app-b",
+          state: "dozing",
+          ...finished(9 * 60_000, "Removed the passphrase from the transcripts.", "会話の記録から合言葉を消し終えました"),
+          continuing: true,
+          watching: 1,
+          resultWhileWatching: true,
+        },
+        ...["app-c", "app-d", "app-e", "app-f", "app-g", "app-h"].map(
+          (name): SessionView => ({ id: `mock/wr/${name}`, project: name, slug: name, state: "working", sinceMs: 3_000, toolName: "Bash" }),
+        ),
+        {
+          id: "mock/wr/app-b-child",
+          project: "app-b-child",
+          slug: "app-b-child",
+          child: true,
+          state: "dozing",
+          ...finished(8 * 60_000, "The measurement runs until 16:15.", "計測を流しています。16:15 ごろに終わります"),
+          continuing: true,
+        },
+      ],
+      events: [],
+    }),
+  },
+  {
     // A Japanese line with a long run of English words in it (docs/design/concierge.md "Concierge", a space inside a phrase): it
     // wraps between the English words, not inside one
     id: "concierge-mixed",

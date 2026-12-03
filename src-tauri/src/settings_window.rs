@@ -81,7 +81,7 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
             win.emit_to(LABEL, "settings-section", s).ok();
         }
         focus(&win);
-        focus_later(app);
+        focus_later(app, LABEL);
         return;
     }
     let mock = std::env::var("TOMARIGI_MOCK").is_ok_and(|v| v == "1");
@@ -111,21 +111,24 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
     });
     win.show().ok();
     focus(&win);
-    focus_later(app);
+    focus_later(app, LABEL);
     append_log("[settings-window] opened");
 }
 
 /// Focuses the window again once it is on screen and its page has started: right after building, macOS sometimes left
 /// the key window where it was (observed with the self-test)
-fn focus_later(app: &AppHandle) {
+pub(crate) fn focus_later(app: &AppHandle, label: &str) {
     let handle = app.clone();
+    let label = label.to_string();
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(250));
         let h = handle.clone();
         handle
             .run_on_main_thread(move || {
-                if let Some(w) = h.get_webview_window(LABEL) {
+                if let Some(w) = h.get_webview_window(&label) {
                     focus(&w);
+                    let tag = if label == LABEL { "[settings-window]" } else { "[reports]" };
+                    append_log(&format!("{tag} timing focus later called {label}"));
                 }
             })
             .ok();
@@ -134,7 +137,7 @@ fn focus_later(app: &AppHandle) {
 
 /// Makes the window the key window. In floating mode (Accessory) the app isn't active, so it is activated first; the
 /// activation policy isn't changed, so no Dock icon shows (checked on macOS; docs/design/settings-window.md "Settings window")
-fn focus(win: &WebviewWindow) {
+pub(crate) fn focus(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
     unsafe {
         use objc2::runtime::AnyObject;
@@ -146,7 +149,7 @@ fn focus(win: &WebviewWindow) {
 }
 
 #[cfg(target_os = "macos")]
-fn remember_front_app() {
+pub(crate) fn remember_front_app() {
     use objc2_app_kit::NSWorkspace;
     let front = NSWorkspace::sharedWorkspace().frontmostApplication().map(|a| a.processIdentifier());
     let own = std::process::id() as i32;
@@ -158,11 +161,11 @@ fn remember_front_app() {
 }
 
 #[cfg(not(target_os = "macos"))]
-fn remember_front_app() {}
+pub(crate) fn remember_front_app() {}
 
 /// When the window closes in floating mode, the app that was in front before comes back. In standard mode the app has
 /// its own window in front, so nothing is done (and nothing was remembered)
-fn give_front_back() {
+pub(crate) fn give_front_back() {
     let Some(pid) = PREVIOUS_APP.lock().unwrap().take() else { return };
     if current_mode() != WindowMode::Floating {
         return;

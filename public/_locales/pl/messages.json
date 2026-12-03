@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ zniknęła"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "więcej: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Usuń"
+  },
+  "reportDeleted": {
+    "message": "Usunięto komentarz"
+  },
+  "reportUndo": {
+    "message": "Cofnij"
   },
   "reportDone": {
     "message": "Gotowe"

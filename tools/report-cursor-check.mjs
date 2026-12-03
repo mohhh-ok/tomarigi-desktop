@@ -3,7 +3,9 @@
 // rest. Reads the computed `cursor` of the app's own parts in the mock, in Chromium and WebKit, and prints a table of
 // expected and found. Headless, from a dev-flavoured `vite build` (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-cursor-check.mjs
-// Env: ENGINES (default chromium,webkit), OUT (also writes the table there as Markdown). Exits 1 when any part differs
+// Also checks the caret in the note and comment fields once focused (computed caret-color, focus). Env: ENGINES (default
+// chromium,webkit), OUT (also writes the table there as Markdown), CARET_SHOTS (a folder for a shot of each field with its
+// caret). Exits 1 when any part differs
 import { writeFileSync } from "node:fs";
 import { launch, mockPath, routeMock } from "./mock-browser.mjs";
 
@@ -163,11 +165,36 @@ for (const engine of ENGINES) {
       }
       await ctx.close();
     }
+    // The caret (the line where typed text goes) in each field once focused and typed into: its computed color isn't
+    // transparent, and the field is focused. A shot of each with the caret shown goes to CARET_SHOTS when set
+    for (const [what, query, click, field] of [
+      ["note field", "view=report&mockReport=sample", null, ".report-note textarea"],
+      ["comment field", "view=report&mockReport=draft", ".report-comment-text", ".report-comment-input"],
+    ]) {
+      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP", deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await routeMock(page, ORIGIN, DIST);
+      await page.goto(`${ORIGIN}${mockPath(query)}`);
+      if (click) await page.click(click);
+      await page.click(field);
+      await page.keyboard.press("End");
+      await page.keyboard.type("ab");
+      const s = await page.$eval(field, (e) => ({ focused: document.activeElement === e, caret: getComputedStyle(e).caretColor }));
+      const ok = s.focused && !/transparent|rgba\(.*, 0\)$/.test(s.caret);
+      if (!ok) failed++;
+      rows.push(`| ${engine} | caret | ${what} | focused, visible color | ${s.focused ? "focused" : "not focused"}, ${s.caret} | ${ok ? "OK" : "NG"} |`);
+      if (process.env.CARET_SHOTS) {
+        const box = await page.locator(field).boundingBox();
+        const file = `${process.env.CARET_SHOTS}/caret-${engine}-${what.replace(" ", "-")}.png`;
+        await page.screenshot({ path: file, clip: { x: box.x, y: box.y, width: box.width, height: Math.min(box.height, 60) }, caret: "initial" });
+      }
+      await ctx.close();
+    }
   } finally {
     await browser.close();
   }
 }
-const table = ["| engine | scene | part | expected | found | |", "|---|---|---|---|---|---|", ...rows].join("\n");
+const table =["| engine | scene | part | expected | found | |", "|---|---|---|---|---|---|", ...rows].join("\n");
 console.log(table);
 if (process.env.OUT) writeFileSync(process.env.OUT, `${table}\n`);
 process.exit(failed ? 1 : 0);

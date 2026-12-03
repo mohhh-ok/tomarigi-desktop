@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ έφυγε"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "ακόμη: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Διαγραφή"
+  },
+  "reportDeleted": {
+    "message": "Το σχόλιο διαγράφηκε"
+  },
+  "reportUndo": {
+    "message": "Αναίρεση"
   },
   "reportDone": {
     "message": "Τέλος"

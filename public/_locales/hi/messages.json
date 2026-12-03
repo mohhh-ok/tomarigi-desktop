@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ अब नहीं है"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "और: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "हटाएँ"
+  },
+  "reportDeleted": {
+    "message": "टिप्पणी हटाई गई"
+  },
+  "reportUndo": {
+    "message": "पूर्ववत करें"
   },
   "reportDone": {
     "message": "हो गया"

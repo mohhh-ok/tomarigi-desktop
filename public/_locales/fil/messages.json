@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ wala na"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "iba pa: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Burahin"
+  },
+  "reportDeleted": {
+    "message": "Nabura ang komento"
+  },
+  "reportUndo": {
+    "message": "I-undo"
   },
   "reportDone": {
     "message": "Tapos na"

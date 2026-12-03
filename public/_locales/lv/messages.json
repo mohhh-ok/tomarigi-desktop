@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ vairs nav"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "vēl: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Dzēst"
+  },
+  "reportDeleted": {
+    "message": "Komentārs izdzēsts"
+  },
+  "reportUndo": {
+    "message": "Atsaukt"
   },
   "reportDone": {
     "message": "Gatavs"

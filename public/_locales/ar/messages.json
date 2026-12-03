@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "← لم تعد موجودة"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "المزيد: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "حذف"
+  },
+  "reportDeleted": {
+    "message": "تم حذف التعليق"
+  },
+  "reportUndo": {
+    "message": "تراجع"
   },
   "reportDone": {
     "message": "تم"

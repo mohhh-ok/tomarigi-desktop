@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ ไม่อยู่แล้ว"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "อีก $COUNT$ รายการ",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "ลบ"
+  },
+  "reportDeleted": {
+    "message": "ลบความคิดเห็นแล้ว"
+  },
+  "reportUndo": {
+    "message": "เลิกทำ"
   },
   "reportDone": {
     "message": "เสร็จสิ้น"

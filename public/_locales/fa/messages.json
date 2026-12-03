@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "← دیگر نیست"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "بیشتر: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "حذف"
+  },
+  "reportDeleted": {
+    "message": "نظر حذف شد"
+  },
+  "reportUndo": {
+    "message": "واگرد"
   },
   "reportDone": {
     "message": "تمام"

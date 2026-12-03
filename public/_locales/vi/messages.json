@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ đã rời đi"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "thêm $COUNT$ mục",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Xóa"
+  },
+  "reportDeleted": {
+    "message": "Đã xóa bình luận"
+  },
+  "reportUndo": {
+    "message": "Hoàn tác"
   },
   "reportDone": {
     "message": "Xong"

@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ artık yok"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "diğer: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Sil"
+  },
+  "reportDeleted": {
+    "message": "Yorum silindi"
+  },
+  "reportUndo": {
+    "message": "Geri al"
   },
   "reportDone": {
     "message": "Bitti"

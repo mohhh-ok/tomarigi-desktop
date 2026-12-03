@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "← כבר לא כאן"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "עוד: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "מחיקה"
+  },
+  "reportDeleted": {
+    "message": "ההערה נמחקה"
+  },
+  "reportUndo": {
+    "message": "ביטול"
   },
   "reportDone": {
     "message": "סיום"

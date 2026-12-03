@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ 사라졌습니다"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "그 외 $COUNT$건",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "삭제"
+  },
+  "reportDeleted": {
+    "message": "코멘트를 삭제했습니다"
+  },
+  "reportUndo": {
+    "message": "되돌리기"
   },
   "reportDone": {
     "message": "완료"

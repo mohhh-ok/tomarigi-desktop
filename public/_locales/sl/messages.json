@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ ni več"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "še: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Izbriši"
+  },
+  "reportDeleted": {
+    "message": "Komentar je izbrisan"
+  },
+  "reportUndo": {
+    "message": "Razveljavi"
   },
   "reportDone": {
     "message": "Končano"

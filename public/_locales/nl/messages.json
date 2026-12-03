@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ verdwenen"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "meer: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Verwijderen"
+  },
+  "reportDeleted": {
+    "message": "Opmerking verwijderd"
+  },
+  "reportUndo": {
+    "message": "Ongedaan maken"
   },
   "reportDone": {
     "message": "Klaar"

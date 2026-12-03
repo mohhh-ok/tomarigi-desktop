@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ исчезла"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "ещё: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Удалить"
+  },
+  "reportDeleted": {
+    "message": "Комментарий удалён"
+  },
+  "reportUndo": {
+    "message": "Отменить"
   },
   "reportDone": {
     "message": "Готово"

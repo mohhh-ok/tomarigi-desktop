@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ nicht mehr da"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "weitere: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Löschen"
+  },
+  "reportDeleted": {
+    "message": "Kommentar gelöscht"
+  },
+  "reportUndo": {
+    "message": "Rückgängig"
   },
   "reportDone": {
     "message": "Fertig"

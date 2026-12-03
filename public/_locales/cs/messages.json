@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ zmizela"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "další: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Smazat"
+  },
+  "reportDeleted": {
+    "message": "Komentář byl smazán"
+  },
+  "reportUndo": {
+    "message": "Zpět"
   },
   "reportDone": {
     "message": "Hotovo"

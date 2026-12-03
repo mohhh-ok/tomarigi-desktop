@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ 已离开"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": "（$STATE$）",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "另有 $COUNT$ 项",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "删除"
+  },
+  "reportDeleted": {
+    "message": "已删除评论"
+  },
+  "reportUndo": {
+    "message": "撤销"
   },
   "reportDone": {
     "message": "完成"

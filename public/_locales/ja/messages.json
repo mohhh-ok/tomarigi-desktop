@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ いなくなりました"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": "（$STATE$）",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "ほか $COUNT$ 件",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "削除"
+  },
+  "reportDeleted": {
+    "message": "コメントを削除しました"
+  },
+  "reportUndo": {
+    "message": "元に戻す"
   },
   "reportDone": {
     "message": "完了"

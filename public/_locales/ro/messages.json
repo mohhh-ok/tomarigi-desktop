@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ a dispărut"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "încă: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Șterge"
+  },
+  "reportDeleted": {
+    "message": "Comentariu șters"
+  },
+  "reportUndo": {
+    "message": "Anulează"
   },
   "reportDone": {
     "message": "Gata"

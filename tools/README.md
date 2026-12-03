@@ -176,7 +176,7 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
   node tools/report-window-shot.mjs
 ```
 
-Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn,images,media,attachments-one,attachments,attachments-drop,attachments-withdrawn`), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+Env: `STATES` (`sample,selected,editing,draft,deleted,asking,withdrawn,images,media,attachments-one,attachments,attachments-drop,attachments-withdrawn`), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
@@ -197,7 +197,7 @@ Writes `<OUT>/<garden|tab>-<case>-<width>.png` and prints each path; each shot's
 
 That a comment's text stays marked in the report window and that the mark and the comment lead to each other
 (docs/design/reports.md R6), in Chromium and WebKit: the draft mock's marks, clicking a mark and a quote, and a new comment
-on a selection across table cells. Same `DIST` as `report-window-shot.mjs`:
+on a selection across table cells; deleting a comment and undoing it; and under 720px, Send to AI fixed at the bottom with the side list's end scrolling out from under it. Same `DIST` as `report-window-shot.mjs`:
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs

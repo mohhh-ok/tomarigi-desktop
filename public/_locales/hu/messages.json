@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ már nincs itt"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "további $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Törlés"
+  },
+  "reportDeleted": {
+    "message": "Megjegyzés törölve"
+  },
+  "reportUndo": {
+    "message": "Visszavonás"
   },
   "reportDone": {
     "message": "Kész"

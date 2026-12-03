@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ borta"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "fler: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Ta bort"
+  },
+  "reportDeleted": {
+    "message": "Kommentaren har tagits bort"
+  },
+  "reportUndo": {
+    "message": "Ångra"
   },
   "reportDone": {
     "message": "Klar"

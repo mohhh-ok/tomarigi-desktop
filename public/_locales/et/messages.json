@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ kadunud"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "veel: $COUNT$",
     "placeholders": {
@@ -767,6 +775,12 @@
   },
   "reportDelete": {
     "message": "Kustuta"
+  },
+  "reportDeleted": {
+    "message": "Kommentaar kustutati"
+  },
+  "reportUndo": {
+    "message": "Võta tagasi"
   },
   "reportDone": {
     "message": "Valmis"
