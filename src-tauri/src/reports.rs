@@ -1,6 +1,8 @@
 // Reports (docs/design/reports.md "Detailed design"): a dev run only. Declared under cfg(debug_assertions) in lib.rs
 // and started only with the dev identifier, so a released build and the verify build have none of it. Talks to the
 // waiting command (skills/tomarigi-report/send.ts) by files in ~/.tomarigi/dev/reports/
+use crate::settings_window;
+use crate::window::{current_mode, WindowMode};
 use crate::{append_log, home};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -726,12 +728,19 @@ pub(crate) fn reports_open(app: AppHandle, id: String, title: String) {
     app.run_on_main_thread(move || open_window(&handle, &id, &title)).ok();
 }
 
+/// In floating mode the app is an Accessory app whose panel never takes focus, and the report window is opened from
+/// that panel: set_focus alone made it key with the app inactive, so typing reached the fields but WebKit drew no caret
+/// in them (R6). So it is activated as the settings window is, and closing gives the front back
+/// (docs/design/settings-window.md "Settings window")
 fn open_window(app: &AppHandle, id: &str, title: &str) {
     let label = format!("{WINDOW_PREFIX}{id}");
+    if current_mode() == WindowMode::Floating {
+        settings_window::remember_front_app();
+    }
     if let Some(w) = app.get_webview_window(&label) {
         w.unminimize().ok();
         w.show().ok();
-        w.set_focus().ok();
+        settings_window::focus(&w);
         return;
     }
     let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id));
@@ -770,10 +779,12 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
             if let Some(state) = STATE.lock().unwrap().as_mut() {
                 state.open_windows.remove(&id);
             }
+            settings_window::give_front_back();
         }
         _ => {}
     });
-    win.set_focus().ok();
+    settings_window::focus(&win);
+    settings_window::focus_later(app, &label);
     append_log(&format!("[reports] opened {}", label));
 }
 
