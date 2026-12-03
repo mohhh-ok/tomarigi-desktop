@@ -1,0 +1,142 @@
+// Reports (docs/design/reports.md): the pure parts the concierge's lines and the report window share. Everything that
+// uses this is behind REPORTS_ENABLED (reports-enabled.ts), so a released build has none of it
+import { basename } from "./paths";
+import { codexThreadIdOf } from "./codex-rollout";
+import { sessionIdOfViewId } from "./session-liveness";
+import type { SessionView } from "./session-types";
+
+export type ReportAgent = "claude" | "codex";
+
+/** A report waiting, as the dev run handling reports lists it (reports.rs `ReportEntry`) */
+export interface ReportEntry {
+  id: string;
+  agent: ReportAgent;
+  sessionId: string;
+  cwd: string;
+  source: string;
+  title: string;
+  sentAt: number;
+  withdrawn: boolean;
+  // The chick's transcript file name (`agent-<id>.jsonl`) once found in the session's subagents/
+  chickFile?: string;
+}
+
+export interface ReportComment {
+  id: string;
+  quote: string;
+  comment: string;
+  heading?: string;
+  startLine?: number;
+  endLine?: number;
+  // Where the quote starts in the laid-out text, to list comments in report order
+  order: number;
+}
+
+export interface ReportDraft {
+  comments: ReportComment[];
+  note: string;
+}
+
+/** The lines to show, newest first, and how many more there are past max. A withdrawn report has no line */
+export function reportLines(reports: ReportEntry[], max: number): { shown: ReportEntry[]; more: number } {
+  const waiting = reports.filter((r) => !r.withdrawn).sort((a, b) => b.sentAt - a.sentAt);
+  const shown = waiting.slice(0, max);
+  return { shown, more: waiting.length - shown.length };
+}
+
+function isCodexView(view: SessionView): boolean {
+  return view.slug.startsWith("codex:");
+}
+
+/**
+ * Whose report it is: the bird whose session it came from, or that bird's chick once the chick's transcript has the
+ * send in it (a chick has its parent's session id, docs/design/reports.md "Checked before designing"), or with no bird,
+ * the folder it was sent from
+ */
+export function reportOwner(report: ReportEntry, views: SessionView[]): { name: string; viewId?: string } {
+  const view = views.find((v) =>
+    report.agent === "codex"
+      ? isCodexView(v) && codexThreadIdOf(basename(v.id)) === report.sessionId
+      : !isCodexView(v) && sessionIdOfViewId(v.id) === report.sessionId,
+  );
+  if (!view) return { name: basename(report.cwd) };
+  if (report.chickFile) {
+    const chick = view.chicks?.find((c) => c.id === `${view.id}/${report.chickFile}`);
+    if (chick) return { name: chick.name, viewId: chick.id };
+  }
+  return { name: view.project, viewId: view.id };
+}
+
+// What a line of Markdown reads as once laid out, roughly: block markers, table pipes, emphasis, code marks and link
+// targets taken away. Only used to find which source lines hold a quote, so close is enough
+function plainOf(line: string): string {
+  return line
+    .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, "")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[|`]/g, " ")
+    .replace(/(\*\*|__|\*|~~)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * The lines of a block (1-based, inclusive) that hold the quote: the fewest lines in a row whose text has it. The block
+ * as it is when the quote isn't found in its lines (text the layout made, a quote across odd markup)
+ */
+export function narrowToQuote(
+  lines: string[],
+  block: { start: number; end: number },
+  quote: string,
+): { start: number; end: number } {
+  const q = normalize(quote);
+  if (!q) return block;
+  const plain = lines.map(plainOf);
+  for (let size = 1; size <= block.end - block.start + 1; size++) {
+    for (let start = block.start; start + size - 1 <= block.end; start++) {
+      const text = plain.slice(start - 1, start - 1 + size).join(" ");
+      if (normalize(text).includes(q)) return { start, end: start + size - 1 };
+    }
+  }
+  return block;
+}
+
+/** What the window sends: the comments in report order, each with its place when known, and the note */
+export function sentResult(title: string, source: string, draft: ReportDraft) {
+  return {
+    status: "sent" as const,
+    title,
+    file: source,
+    comments: [...draft.comments]
+      .sort((a, b) => a.order - b.order)
+      .map((c) => ({
+        quote: c.quote,
+        comment: c.comment,
+        ...(c.heading !== undefined && { heading: c.heading }),
+        ...(c.startLine !== undefined && c.endLine !== undefined && { startLine: c.startLine, endLine: c.endLine }),
+      })),
+    note: draft.note,
+  };
+}
+
+/** Everything written, as Markdown to paste into the conversation when the agent no longer waits */
+export function copyAllText(title: string, draft: ReportDraft): string {
+  const parts = [`# ${title}`];
+  for (const c of [...draft.comments].sort((a, b) => a.order - b.order)) {
+    const quote = c.quote
+      .split("\n")
+      .map((l) => `> ${l}`)
+      .join("\n");
+    const place = c.startLine !== undefined ? ` (${c.startLine === c.endLine ? `L${c.startLine}` : `L${c.startLine}-${c.endLine}`})` : "";
+    parts.push(`${quote}${place}\n\n${c.comment}`);
+  }
+  if (draft.note.trim()) parts.push(draft.note.trim());
+  return parts.join("\n\n");
+}
+
+/** Whether there is anything written that closing would throw away */
+export function hasWriting(draft: ReportDraft): boolean {
+  return draft.comments.some((c) => c.comment.trim() !== "") || draft.note.trim() !== "";
+}

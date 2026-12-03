@@ -1,0 +1,42 @@
+---
+name: tomarigi-report
+description: Send the user a report written in Markdown (a measurement, an investigation, a comparison, an estimate) that they read in the tomarigi desktop app, comment on, and send back to you once. Only while a tomarigi dev run (`bun run dev`) is up. Use it when the user asks for a report, or when what you found is best read as a document rather than a chat message.
+---
+
+# Sending a report to tomarigi
+
+The tomarigi desktop app's concierge tells the user a report has come; the user opens it in a window, comments on any text, and sends the comments back to you. A report is used once: the user reacts to it once, then it is gone. To go on, send a new report.
+
+## 1. Write the report
+
+A Markdown file. Put the conclusion right under the `#` title, then `##` sections with the details. Tables, lists, code and links are laid out; raw HTML shows as text and images show as their alt text, so don't rely on either.
+
+## 2. Send it
+
+Run the command in this skill's folder with bun, giving the report's path:
+
+```
+bun <this skill's folder>/send.ts <path to the report.md>
+```
+
+- **Claude Code**: run it with `run_in_background: true` and go on with the conversation. You are told when it ends; then read its output.
+- **Codex**: run it in the foreground and keep waiting until it prints. While the user reads, this session is in the middle of its turn: the user can't talk to you without stopping it (Esc), which withdraws the report. While waiting you are called about once a minute; just keep waiting.
+
+The command copies the report (editing the file afterwards changes nothing the user sees) and waits. Sending the same file again from this session replaces the waiting one; a different file waits beside it.
+
+## 3. Read what comes back
+
+The command prints one line of JSON:
+
+```json
+{ "status": "sent", "title": "…", "file": "<the path you gave>",
+  "comments": [{ "quote": "the text the comment is on", "comment": "…", "heading": "## Results", "startLine": 12, "endLine": 14 }],
+  "note": "about the whole report, or empty" }
+```
+
+- `sent`: answer each comment in the conversation, quoting what it is on (`startLine`/`endLine` are 1-based lines of the report as sent; they are missing when the place couldn't be told, e.g. a selection across table cells; `heading` is the nearest heading above). Answer the `note` too
+- `closed`: the user closed the report without comments. Say so in a line; don't send it again unasked
+- `replaced`: you sent the same file again; the newer one is waiting
+- `{"status":"error","reason":…,"message":…}` (exit 1): `no-dev-run` (no tomarigi dev run is up: tell the user, and show the report another way), `no-session`, `not-found`, `too-large` (over 1 MB). Say what happened to the user in a line
+
+If the command stops before printing (the user stopped it, or the session ended), the report is withdrawn: the app shows the user what they had written so they can paste it into the conversation.
