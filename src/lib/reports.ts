@@ -4,6 +4,7 @@ import { basename } from "./paths";
 import { codexThreadIdOf } from "./codex-rollout";
 import { sessionIdOfViewId } from "./session-liveness";
 import type { SessionView } from "./session-types";
+import type { Attachment, AttachTarget } from "./report-attachments";
 
 export type ReportAgent = "claude" | "codex";
 
@@ -30,11 +31,14 @@ export interface ReportComment {
   endLine?: number;
   // Where the quote starts in the laid-out text, to list comments in report order
   order: number;
+  // Kept in the comment, so deleting it and bringing it back takes its attachments along (R14)
+  attachments?: Attachment[];
 }
 
 export interface ReportDraft {
   comments: ReportComment[];
   note: string;
+  noteAttachments?: Attachment[];
 }
 
 /** The lines to show, newest first, and how many more there are past max. A withdrawn report has no line */
@@ -116,24 +120,67 @@ export function sentResult(title: string, source: string, draft: ReportDraft) {
         comment: c.comment,
         ...(c.heading !== undefined && { heading: c.heading }),
         ...(c.startLine !== undefined && c.endLine !== undefined && { startLine: c.startLine, endLine: c.endLine }),
+        ...(c.attachments?.length ? { attachments: c.attachments.map(sentAttachment) } : {}),
       })),
     note: draft.note,
+    ...(draft.noteAttachments?.length ? { noteAttachments: draft.noteAttachments.map(sentAttachment) } : {}),
   };
 }
 
-/** Everything written, as Markdown to paste into the conversation when the agent no longer waits */
-export function copyAllText(title: string, draft: ReportDraft): string {
+// The dev run turns `id` into the absolute path when it writes the result (report_attach.rs finish_send)
+function sentAttachment(a: Attachment) {
+  return { id: a.id, name: a.name, bytes: a.bytes, ...(a.type && { type: a.type }), ...(a.dir && { files: a.dir.files }) };
+}
+
+/** The words "Copy all" adds for attachments, in the UI's language */
+export interface CopyAllWords {
+  attachments: (names: string) => string;
+  gone: string;
+}
+
+/** Everything written, as Markdown to paste into the conversation when the agent no longer waits. Attachments go by
+ * name only, with a line saying they are deleted when the window closes */
+export function copyAllText(title: string, draft: ReportDraft, words?: CopyAllWords): string {
   const parts = [`# ${title}`];
+  const names = (list?: Attachment[]) =>
+    words && list?.length ? `\n\n${words.attachments(list.map((a) => (a.dir ? `${a.name}/` : a.name)).join(", "))}` : "";
   for (const c of [...draft.comments].sort((a, b) => a.order - b.order)) {
     const quote = c.quote
       .split("\n")
       .map((l) => `> ${l}`)
       .join("\n");
     const place = c.startLine !== undefined ? ` (${c.startLine === c.endLine ? `L${c.startLine}` : `L${c.startLine}-${c.endLine}`})` : "";
-    parts.push(`${quote}${place}\n\n${c.comment}`);
+    parts.push(`${quote}${place}\n\n${c.comment}${names(c.attachments)}`.trimEnd());
   }
-  if (draft.note.trim()) parts.push(draft.note.trim());
+  const note = `${draft.note.trim()}${names(draft.noteAttachments)}`.trim();
+  if (note) parts.push(note);
+  if (words && attachmentsOf(draft).length > 0) parts.push(words.gone);
   return parts.join("\n\n");
+}
+
+/** Puts an attachment into its comment or the note */
+export function withAttachment(draft: ReportDraft, target: AttachTarget, a: Attachment): ReportDraft {
+  if (target === "note") return { ...draft, noteAttachments: [...(draft.noteAttachments ?? []), a] };
+  return {
+    ...draft,
+    comments: draft.comments.map((c) => (c.id === target.comment ? { ...c, attachments: [...(c.attachments ?? []), a] } : c)),
+  };
+}
+
+/** Takes an attachment out of its comment or the note; the file goes when the report is sent (report_attach.rs) */
+export function withoutAttachment(draft: ReportDraft, target: AttachTarget, id: string): ReportDraft {
+  if (target === "note") return { ...draft, noteAttachments: (draft.noteAttachments ?? []).filter((a) => a.id !== id) };
+  return {
+    ...draft,
+    comments: draft.comments.map((c) =>
+      c.id === target.comment ? { ...c, attachments: (c.attachments ?? []).filter((a) => a.id !== id) } : c,
+    ),
+  };
+}
+
+/** Every attachment of the draft, the comments' and the note's */
+export function attachmentsOf(draft: ReportDraft): Attachment[] {
+  return [...draft.comments.flatMap((c) => c.attachments ?? []), ...(draft.noteAttachments ?? [])];
 }
 
 /**
@@ -151,5 +198,5 @@ export function confirmsComment(e: {
 
 /** Whether there is anything written that closing would throw away */
 export function hasWriting(draft: ReportDraft): boolean {
-  return draft.comments.some((c) => c.comment.trim() !== "") || draft.note.trim() !== "";
+  return draft.comments.some((c) => c.comment.trim() !== "") || draft.note.trim() !== "" || attachmentsOf(draft).length > 0;
 }

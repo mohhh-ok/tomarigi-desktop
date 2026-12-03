@@ -778,7 +778,7 @@
     "message": "Gửi cho AI"
   },
   "reportSendHintEmpty": {
-    "message": "Viết bình luận hoặc ghi chú về cả báo cáo để gửi"
+    "message": "Viết bình luận hoặc ghi chú về cả báo cáo, hoặc đính kèm tệp, để gửi"
   },
   "reportSendHint": {
     "message": "Gửi sẽ đóng cửa sổ và kết thúc báo cáo"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Báo cáo này không còn nữa."
+  },
+  "reportAttach": {
+    "message": "Đính kèm tệp"
+  },
+  "reportAttachRemove": {
+    "message": "Bỏ $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ tệp",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Đang sao chép tệp đính kèm…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Không thể đính kèm $NAME$: vượt quá 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Không thể đính kèm $NAME$: tổng tệp đính kèm của báo cáo sẽ vượt quá 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Không thể đính kèm $NAME$: không đọc được",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Tệp đính kèm: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Các tệp đính kèm sẽ bị xóa khi đóng cửa sổ này."
   }
 }

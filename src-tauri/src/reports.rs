@@ -271,6 +271,7 @@ fn tick(app: &AppHandle) {
                     state.handling = true;
                     append_log("[reports] this dev run shows the reports");
                     remove_gone(&dir, &HashSet::new());
+                    crate::report_attach::clean_now_and_then(true);
                     if let Some(roots) = &state.claude_roots {
                         link_all(roots);
                     }
@@ -297,6 +298,7 @@ fn tick(app: &AppHandle) {
     if check_waiters {
         state.last_waiter_ms = now;
         remove_unsent(&dir);
+        crate::report_attach::clean_now_and_then(false);
     }
     let before: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
     scan(&dir, state, now, check_waiters);
@@ -318,6 +320,7 @@ fn remove_gone(dir: &Path, open: &HashSet<String>) {
         let pid = meta["waiter"]["pid"].as_u64().unwrap_or(0) as u32;
         if !alive(pid, meta["waiter"]["startedAt"].as_str().unwrap_or("")) {
             fs::remove_dir_all(e.path()).ok();
+            crate::report_attach::remove(&id);
             append_log(&format!("[reports] removed {id}: its command is gone"));
         }
     }
@@ -374,6 +377,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
         }
         if known.entry.withdrawn && !open.contains(id) {
             fs::remove_dir_all(dir.join(id)).ok();
+            crate::report_attach::remove(id);
             return false;
         }
         if known.entry.agent == "claude"
@@ -515,7 +519,7 @@ pub(crate) fn part_of(range: Option<&str>, len: u64) -> Part {
     Part::Range { start, end: end.min(start + PART_BYTES - 1) }
 }
 
-fn percent_decode(text: &str) -> String {
+pub(crate) fn percent_decode(text: &str) -> String {
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -637,9 +641,23 @@ fn remove_unsent(dir: &Path) {
 pub(crate) fn reports_save_draft(id: String, draft: Value) {
     let folder = reports_dir().join(&id);
     if folder.is_dir() {
-        let body = json!({ "comments": draft["comments"], "note": draft["note"], "savedAt": now_ms() });
+        let body = json!({
+            "comments": draft["comments"],
+            "note": draft["note"],
+            "noteAttachments": draft["noteAttachments"],
+            "savedAt": now_ms()
+        });
         write_private(&folder.join("draft.json"), &body.to_string()).ok();
     }
+}
+
+pub(crate) fn is_known(id: &str) -> bool {
+    STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id))
+}
+
+/// A report the agent still waits for, as this run last saw it: files can be attached to it
+pub(crate) fn is_waiting(id: &str) -> bool {
+    STATE.lock().unwrap().as_ref().and_then(|s| s.reports.get(id)).is_some_and(|k| !k.entry.withdrawn)
 }
 
 fn waiter_alive(id: &str) -> bool {
@@ -659,11 +677,12 @@ fn close_window(app: &AppHandle, id: &str) {
 /// Writes the user's comments for the waiting command. false when the agent no longer waits: the window shows that
 /// instead, never "sent" (R9)
 #[tauri::command]
-pub(crate) fn reports_send(app: AppHandle, id: String, result: Value) -> bool {
+pub(crate) fn reports_send(app: AppHandle, id: String, mut result: Value) -> bool {
     if !waiter_alive(&id) {
         mark_withdrawn(&app, &id);
         return false;
     }
+    crate::report_attach::finish_send(&crate::report_attach::attachments_dir().join(&id), &mut result, now_ms());
     let ok = write_private(&reports_dir().join(&id).join("result.json"), &result.to_string()).is_ok();
     if ok {
         append_log(&format!("[reports] {id} sent"));
@@ -682,6 +701,7 @@ pub(crate) fn reports_discard(app: AppHandle, id: String) {
     } else {
         fs::remove_dir_all(reports_dir().join(&id)).ok();
     }
+    crate::report_attach::remove(&id);
     forget(&app, &id);
 }
 
@@ -766,6 +786,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
             api.prevent_close();
             w.emit_to(w.label(), "report-close-requested", ()).ok();
         }
+        WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
         WindowEvent::Destroyed => {
             if let Some(state) = STATE.lock().unwrap().as_mut() {
                 state.open_windows.remove(&id);

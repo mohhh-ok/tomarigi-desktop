@@ -778,7 +778,7 @@
     "message": "Send til AI"
   },
   "reportSendHintEmpty": {
-    "message": "Skriv en kommentar eller et notat om hele rapporten for å sende"
+    "message": "Skriv en kommentar eller et notat om hele rapporten, eller legg ved en fil, for å sende"
   },
   "reportSendHint": {
     "message": "Når du sender, lukkes vinduet og rapporten avsluttes"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Denne rapporten finnes ikke lenger."
+  },
+  "reportAttach": {
+    "message": "Legg ved filer"
+  },
+  "reportAttachRemove": {
+    "message": "Fjern $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ filer",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopierer vedlegg…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Kunne ikke legge ved $NAME$: over 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Kunne ikke legge ved $NAME$: rapportens vedlegg ville blitt over 2 GB til sammen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Kunne ikke legge ved $NAME$: kan ikke leses",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Vedlegg: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "De vedlagte filene slettes når dette vinduet lukkes."
   }
 }

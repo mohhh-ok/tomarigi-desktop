@@ -778,7 +778,7 @@
     "message": "傳送給 AI"
   },
   "reportSendHintEmpty": {
-    "message": "寫下留言或對整份報告的意見後即可傳送"
+    "message": "寫下留言或對整份報告的意見，或加入附件後即可傳送"
   },
   "reportSendHint": {
     "message": "傳送後視窗會關閉，此報告隨之結束"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "這份報告已不存在。"
+  },
+  "reportAttach": {
+    "message": "加入附件"
+  },
+  "reportAttachRemove": {
+    "message": "移除 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ 個檔案",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "正在複製附件…"
+  },
+  "reportAttachTooLarge": {
+    "message": "無法加入 $NAME$：超過 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "無法加入 $NAME$：報告的附件合計將超過 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "無法加入 $NAME$：無法讀取",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "附件：$NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "關閉此視窗後，附件會被刪除。"
   }
 }

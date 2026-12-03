@@ -43,8 +43,10 @@ strip = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # NSRunningApplication + libc: finds the terminal app that owns an agent and activates it by pid (focus/). NSWorkspace +
-# block2: brings an app forward through LaunchServices (open_app in focus/sb.rs)
-objc2-app-kit = { version = "0.3", features = ["NSWindow", "NSResponder", "NSGraphics", "NSRunningApplication", "libc", "NSWorkspace", "block2"] }
+# block2: brings an app forward through LaunchServices (open_app in focus/sb.rs). NSOpenPanel (and the panels it is
+# made of, NSApplication for runModal) picks files and folders at once, NSPasteboard reads files copied in Finder, both
+# for a report's attachments (report_attach.rs)
+objc2-app-kit = { version = "0.3", features = ["NSWindow", "NSResponder", "NSGraphics", "NSRunningApplication", "libc", "NSWorkspace", "block2", "NSOpenPanel", "NSSavePanel", "NSPanel", "NSApplication", "NSPasteboard"] }
 objc2 = "0.6"
 # The frosted glass behind the window (set_backdrop in window.rs) uses NSString and NSRect
 # NSValue (NSNumber) sets Terminal.app window properties through ScriptingBridge (focus/terminal_app.rs); NSURL gives the

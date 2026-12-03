@@ -26,6 +26,8 @@ mod liveness;
 mod opencode;
 // Reports: a local dev run only (docs/design/reports.md "Local dev only")
 #[cfg(debug_assertions)]
+mod report_attach;
+#[cfg(debug_assertions)]
 mod reports;
 mod settings_file;
 mod settings_window;
@@ -402,7 +404,15 @@ pub fn run() {
             #[cfg(debug_assertions)]
             reports::reports_discard,
             #[cfg(debug_assertions)]
-            reports::reports_link_skill
+            reports::reports_link_skill,
+            #[cfg(debug_assertions)]
+            report_attach::reports_attach,
+            #[cfg(debug_assertions)]
+            report_attach::reports_attach_bytes,
+            #[cfg(debug_assertions)]
+            report_attach::reports_attach_cancel,
+            #[cfg(debug_assertions)]
+            report_attach::reports_attachment
         ])
         .build(tauri::generate_context!())
         .expect("error while running tauri application")

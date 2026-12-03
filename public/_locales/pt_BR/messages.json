@@ -778,7 +778,7 @@
     "message": "Enviar para a IA"
   },
   "reportSendHintEmpty": {
-    "message": "Escreva um comentário ou uma nota sobre o relatório todo para enviar"
+    "message": "Escreva um comentário ou uma nota sobre o relatório todo, ou anexe um arquivo, para enviar"
   },
   "reportSendHint": {
     "message": "Ao enviar, a janela fecha e o relatório termina"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Este relatório não existe mais."
+  },
+  "reportAttach": {
+    "message": "Anexar arquivos"
+  },
+  "reportAttachRemove": {
+    "message": "Remover $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ arquivos",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Copiando anexos…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Não foi possível anexar $NAME$: passa de 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Não foi possível anexar $NAME$: os anexos do relatório passariam de 2 GB no total",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Não foi possível anexar $NAME$: não dá para ler",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Anexos: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Os arquivos anexados são apagados quando esta janela é fechada."
   }
 }

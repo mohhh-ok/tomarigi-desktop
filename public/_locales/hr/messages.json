@@ -778,7 +778,7 @@
     "message": "Pošalji AI-ju"
   },
   "reportSendHintEmpty": {
-    "message": "Napišite komentar ili bilješku o cijelom izvješću za slanje"
+    "message": "Napišite komentar ili bilješku o cijelom izvješću, ili priložite datoteku, za slanje"
   },
   "reportSendHint": {
     "message": "Slanjem se prozor zatvara i izvješće završava"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Ovaj izvještaj više ne postoji."
+  },
+  "reportAttach": {
+    "message": "Priloži datoteke"
+  },
+  "reportAttachRemove": {
+    "message": "Ukloni $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Datoteka: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopiranje privitaka…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ nije moguće priložiti: veće od 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ nije moguće priložiti: privici izvješća ukupno bi prešli 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ nije moguće priložiti: ne može se pročitati",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Privici: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Priložene datoteke brišu se kad se ovaj prozor zatvori."
   }
 }

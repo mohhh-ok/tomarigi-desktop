@@ -778,7 +778,7 @@
     "message": "AI को भेजें"
   },
   "reportSendHintEmpty": {
-    "message": "भेजने के लिए एक टिप्पणी या पूरी रिपोर्ट पर एक नोट लिखें"
+    "message": "भेजने के लिए एक टिप्पणी या पूरी रिपोर्ट पर एक नोट लिखें, या कोई फ़ाइल संलग्न करें"
   },
   "reportSendHint": {
     "message": "भेजने पर विंडो बंद हो जाएगी और रिपोर्ट समाप्त हो जाएगी"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "यह रिपोर्ट अब यहाँ नहीं है।"
+  },
+  "reportAttach": {
+    "message": "फ़ाइलें संलग्न करें"
+  },
+  "reportAttachRemove": {
+    "message": "$NAME$ हटाएँ",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ फ़ाइलें",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "संलग्न फ़ाइलें कॉपी हो रही हैं…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ संलग्न नहीं हो सकी: 1 GB से बड़ी है",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ संलग्न नहीं हो सकी: रिपोर्ट की संलग्न फ़ाइलें कुल 2 GB से ज़्यादा हो जाएँगी",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ संलग्न नहीं हो सकी: पढ़ी नहीं जा सकती",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "संलग्न: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "यह विंडो बंद होने पर संलग्न फ़ाइलें मिट जाती हैं।"
   }
 }

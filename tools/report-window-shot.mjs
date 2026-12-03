@@ -6,7 +6,8 @@
 //     node tools/report-window-shot.mjs
 // Env: STATES (comma-separated: sample, selected (text selected, the Comment button by it), editing (a new comment being
 // written), draft (two comments and a note), asking (the close dialog over a draft), withdrawn, images and media (shown and not
-// included); default all), SIZES
+// included), attachments-one (one image on a comment), attachments (an image and a PDF on a comment, a folder and a copy
+// running on the note, a refusal), attachments-drop (files dragged over the note), attachments-withdrawn; default all), SIZES
 // (WxH, comma-separated, default 760x680,480x640), SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR
 // (default 2). Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>.png and prints each path
 import { join } from "node:path";
@@ -16,7 +17,8 @@ import { launch, mockPath, routeMock } from "./mock-browser.mjs";
 const DIST = process.env.DIST;
 if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-shots";
-const ALL = ["sample", "selected", "editing", "draft", "asking", "withdrawn", "images", "media"];
+const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "attachments-withdrawn"];
+const ALL = ["sample", "selected", "editing", "draft", "asking", "withdrawn", "images", "media", ...ATTACHMENTS];
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -51,7 +53,7 @@ try {
       });
       const page = await ctx.newPage();
       await routeMock(page, ORIGIN, DIST);
-      const mockReport = ["draft", "asking", "withdrawn", "images", "media"].includes(state) ? state : "sample";
+      const mockReport = ["draft", "asking", "withdrawn", "images", "media", ...ATTACHMENTS].includes(state) ? state : "sample";
       await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);
       await page.waitForSelector(".report-markdown h1", { timeout: 15000 });
       if (state === "selected" || state === "editing") {
@@ -62,6 +64,9 @@ try {
           await page.keyboard.type(LANG === "ja" ? "これは初回の読み込みを含みますか？" : "Does this include the first read?");
         }
       }
+      // Narrow, the side list is under the report: the attachments are what these states are shot for
+      if (ATTACHMENTS.includes(state) && w < 720)
+        await page.evaluate(() => document.querySelector(".report-side")?.scrollIntoView({ block: "start" }));
       await page.waitForTimeout(300);
       const file = join(OUT, `report-${ENGINE}-${LANG}-${state}-${w}x${h}.png`);
       await page.screenshot({ path: file });

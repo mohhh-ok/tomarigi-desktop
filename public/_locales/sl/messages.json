@@ -778,7 +778,7 @@
     "message": "Pošlji AI"
   },
   "reportSendHintEmpty": {
-    "message": "Napišite komentar ali opombo o celotnem poročilu za pošiljanje"
+    "message": "Napišite komentar ali opombo o celotnem poročilu ali priložite datoteko za pošiljanje"
   },
   "reportSendHint": {
     "message": "Pošiljanje zapre okno in konča poročilo"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Tega poročila ni več."
+  },
+  "reportAttach": {
+    "message": "Priloži datoteke"
+  },
+  "reportAttachRemove": {
+    "message": "Odstrani $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Datotek: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopiranje prilog…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ ni bilo mogoče priložiti: več kot 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ ni bilo mogoče priložiti: priloge poročila bi skupaj presegle 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ ni bilo mogoče priložiti: ni ga mogoče prebrati",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Priloge: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Priložene datoteke se izbrišejo, ko se to okno zapre."
   }
 }

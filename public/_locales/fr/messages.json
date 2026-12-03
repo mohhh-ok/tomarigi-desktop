@@ -778,7 +778,7 @@
     "message": "Envoyer à l'IA"
   },
   "reportSendHintEmpty": {
-    "message": "Écrivez un commentaire ou une note sur tout le rapport pour l'envoyer"
+    "message": "Écrivez un commentaire ou une note sur tout le rapport, ou joignez un fichier, pour l'envoyer"
   },
   "reportSendHint": {
     "message": "L'envoi ferme la fenêtre et termine le rapport"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Ce rapport n'existe plus."
+  },
+  "reportAttach": {
+    "message": "Joindre des fichiers"
+  },
+  "reportAttachRemove": {
+    "message": "Retirer $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ fichiers",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Copie des pièces jointes…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Impossible de joindre $NAME$ : plus de 1 Go",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Impossible de joindre $NAME$ : les pièces jointes du rapport dépasseraient 2 Go au total",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Impossible de joindre $NAME$ : illisible",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Pièces jointes : $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Les fichiers joints sont supprimés à la fermeture de cette fenêtre."
   }
 }

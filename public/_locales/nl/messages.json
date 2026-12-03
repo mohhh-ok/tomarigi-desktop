@@ -778,7 +778,7 @@
     "message": "Naar AI sturen"
   },
   "reportSendHintEmpty": {
-    "message": "Schrijf een opmerking of een notitie over het hele rapport om te versturen"
+    "message": "Schrijf een opmerking of een notitie over het hele rapport, of voeg een bestand bij, om te versturen"
   },
   "reportSendHint": {
     "message": "Versturen sluit het venster en beëindigt het rapport"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Dit rapport is er niet meer."
+  },
+  "reportAttach": {
+    "message": "Bestanden bijvoegen"
+  },
+  "reportAttachRemove": {
+    "message": "$NAME$ verwijderen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ bestanden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Bijlagen kopiëren…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ kon niet worden bijgevoegd: groter dan 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ kon niet worden bijgevoegd: de bijlagen van het rapport zouden samen meer dan 2 GB zijn",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ kon niet worden bijgevoegd: niet leesbaar",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Bijlagen: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "De bijgevoegde bestanden worden verwijderd als dit venster sluit."
   }
 }

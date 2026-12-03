@@ -778,7 +778,7 @@
     "message": "Siųsti AI"
   },
   "reportSendHintEmpty": {
-    "message": "Parašykite komentarą arba pastabą apie visą ataskaitą, kad galėtumėte siųsti"
+    "message": "Parašykite komentarą arba pastabą apie visą ataskaitą arba pridėkite failą, kad galėtumėte siųsti"
   },
   "reportSendHint": {
     "message": "Išsiuntus langas užsidarys ir ataskaita baigsis"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Šios ataskaitos nebėra."
+  },
+  "reportAttach": {
+    "message": "Pridėti failų"
+  },
+  "reportAttachRemove": {
+    "message": "Pašalinti $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Failų: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopijuojami priedai…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Nepavyko pridėti $NAME$: daugiau nei 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Nepavyko pridėti $NAME$: ataskaitos priedai iš viso viršytų 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Nepavyko pridėti $NAME$: nepavyksta perskaityti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Priedai: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Pridėti failai ištrinami uždarius šį langą."
   }
 }

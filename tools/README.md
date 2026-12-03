@@ -165,7 +165,9 @@ bun run test:llm -- --baseline /tmp/tomarigi-desktop/llm/llm-regression-<label>.
 
 Shoots the mock's report window (docs/design/reports.md "dev:web and the mock") in each state, for a UI check: the
 report alone, text selected with the Comment button by it, a new comment being written, two comments and a note, the
-close dialog, and the AI no longer waiting. Reports are in dev runs only, so it needs a dev-flavoured build
+close dialog, the AI no longer waiting, and attachments (one image on a comment; images, a PDF, a folder, a copy running
+and a refusal; files dragged over the note; the AI no longer waiting with attachments, docs/design/reports.md
+"Attachments (R14)"; narrow, these are shot scrolled to the side list). Reports are in dev runs only, so it needs a dev-flavoured build
 (`NODE_ENV=development`) as `DIST`, and Playwright ("Playwright" above); no dev server or port.
 
 ```sh
@@ -174,7 +176,7 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
   node tools/report-window-shot.mjs
 ```
 
-Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn,images,media`), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn,images,media,attachments-one,attachments,attachments-drop,attachments-withdrawn`), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 

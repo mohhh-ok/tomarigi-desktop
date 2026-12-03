@@ -778,7 +778,7 @@
     "message": "שליחה ל-AI"
   },
   "reportSendHintEmpty": {
-    "message": "כתבו הערה או הערה על הדוח כולו כדי לשלוח"
+    "message": "כתבו הערה או הערה על הדוח כולו, או צרפו קובץ, כדי לשלוח"
   },
   "reportSendHint": {
     "message": "השליחה סוגרת את החלון ומסיימת את הדוח"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "הדוח הזה כבר לא קיים."
+  },
+  "reportAttach": {
+    "message": "צירוף קבצים"
+  },
+  "reportAttachRemove": {
+    "message": "הסרת $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ קבצים",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "מעתיק קבצים מצורפים…"
+  },
+  "reportAttachTooLarge": {
+    "message": "לא ניתן היה לצרף את $NAME$: יותר מ-1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "לא ניתן היה לצרף את $NAME$: הקבצים המצורפים לדוח יעברו 2 GB בסך הכול",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "לא ניתן היה לצרף את $NAME$: אי אפשר לקרוא אותו",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "קבצים מצורפים: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "הקבצים המצורפים נמחקים כשהחלון הזה נסגר."
   }
 }

@@ -1,0 +1,828 @@
+// A report's attachments (docs/design/reports.md "Attachments (R14)"): a dev run only, as reports.rs. Files the user
+// attaches in the report window are copied at once into ~/.tomarigi/dev/attachments/<report id>/, so a file moved or
+// deleted afterwards still reaches the agent. Paths never come from the page: a drop's paths stay here behind a token,
+// and the picker and the clipboard are read here
+use crate::append_log;
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use tauri::{AppHandle, DragDropEvent, Emitter, WebviewWindow};
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Limits {
+    pub file: u64,
+    pub report: u64,
+}
+
+pub(crate) const LIMITS: Limits = Limits { file: 1 << 30, report: 2 << 30 };
+const KEEP_SENT_MS: u64 = 7 * 24 * 60 * 60 * 1000;
+const CLEAN_EVERY_MS: u64 = 60 * 60 * 1000;
+const DROP_TOKEN_LIFE: Duration = Duration::from_secs(30);
+const PIECE: usize = 4 * 1024 * 1024;
+const PROGRESS_EVERY: Duration = Duration::from_millis(200);
+const THUMB_MAX: u64 = 20 * 1024 * 1024;
+const SENT_FILE: &str = "sent.json";
+const PART: &str = ".part";
+
+// A drop's paths by its token, with when they came
+type Drops = HashMap<String, (Vec<PathBuf>, Instant)>;
+static DROPS: Mutex<Option<Drops>> = Mutex::new(None);
+static CANCELLED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+// Held while a name is chosen and its placeholder made, so two attaches at once never take the same name
+static NAMING: Mutex<()> = Mutex::new(());
+static LAST_CLEAN_MS: Mutex<u64> = Mutex::new(0);
+
+fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
+}
+
+pub(crate) fn attachments_dir() -> PathBuf {
+    crate::reports::reports_dir().with_file_name("attachments")
+}
+
+#[cfg(unix)]
+fn set_mode(path: &Path, mode: u32) {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(path, fs::Permissions::from_mode(mode)).ok();
+}
+#[cfg(not(unix))]
+fn set_mode(_path: &Path, _mode: u32) {}
+
+fn make_private_dir(dir: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(dir)?;
+    set_mode(dir, 0o700);
+    Ok(())
+}
+
+fn remove_any(path: &Path) {
+    match fs::symlink_metadata(path) {
+        Ok(m) if m.is_dir() => drop(fs::remove_dir_all(path)),
+        Ok(_) => drop(fs::remove_file(path)),
+        Err(_) => {}
+    }
+}
+
+// ---- Names ----
+
+/// The name a copy is kept under: the last part of what the user attached, `file` when that is no name at all
+pub(crate) fn safe_name(raw: &str) -> String {
+    let last = raw.rsplit(['/', '\\']).next().unwrap_or("").trim();
+    if last.is_empty() || last == "." || last == ".." {
+        "file".into()
+    } else {
+        last.into()
+    }
+}
+
+/// `wanted`, or with ` (2)`, ` (3)`… before its extension when `taken` says the name is in use
+pub(crate) fn unique_name(wanted: &str, taken: impl Fn(&str) -> bool) -> String {
+    if !taken(wanted) {
+        return wanted.into();
+    }
+    // A dotfile (`.env`) is all stem
+    let (stem, ext) = match wanted.rfind('.') {
+        Some(i) if i > 0 => wanted.split_at(i),
+        _ => (wanted, ""),
+    };
+    (2..).map(|n| format!("{stem} ({n}){ext}")).find(|c| !taken(c)).unwrap_or_else(|| wanted.into())
+}
+
+/// An attachment's id is its name in the report's folder: one name, no separators, so nothing outside can be named
+pub(crate) fn is_attachment_id(id: &str) -> bool {
+    !id.is_empty() && id != "." && id != ".." && id != SENT_FILE && !id.contains(['/', '\\']) && !id.ends_with(PART)
+}
+
+/// The MIME type from the name's extension, for the agent; None when unknown
+pub(crate) fn mime_of(name: &str) -> Option<&'static str> {
+    let ext = name.rsplit_once('.')?.1.to_ascii_lowercase();
+    Some(match ext.as_str() {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        "heic" => "image/heic",
+        "pdf" => "application/pdf",
+        "txt" | "log" => "text/plain",
+        "md" => "text/markdown",
+        "csv" => "text/csv",
+        "json" => "application/json",
+        "html" | "htm" => "text/html",
+        "zip" => "application/zip",
+        "mp4" => "video/mp4",
+        "mov" => "video/quicktime",
+        "webm" => "video/webm",
+        "mp3" => "audio/mpeg",
+        "m4a" => "audio/mp4",
+        "wav" => "audio/wav",
+        _ => return None,
+    })
+}
+
+// ---- Measuring before copying ----
+
+#[derive(Debug, PartialEq)]
+pub(crate) struct Measured {
+    pub bytes: u64,
+    pub files: u64,
+    pub dir: bool,
+}
+
+/// The size of what a path points to (links followed), refused when a file is over the file limit, a folder past the
+/// report limit by itself, or it can't be read. A folder is walked with each real folder entered once (a link loop
+/// ends), and what is neither a file nor a folder (a socket, a pipe, a link to nothing) is left out
+pub(crate) fn measure(path: &Path, limits: Limits) -> Result<Measured, &'static str> {
+    let meta = fs::metadata(path).map_err(|_| "unreadable")?;
+    if meta.is_file() {
+        if meta.len() > limits.file {
+            return Err("too-large");
+        }
+        fs::File::open(path).map_err(|_| "unreadable")?;
+        return Ok(Measured { bytes: meta.len(), files: 1, dir: false });
+    }
+    if !meta.is_dir() {
+        return Err("unreadable");
+    }
+    let mut m = Measured { bytes: 0, files: 0, dir: true };
+    walk(path, &mut HashSet::new(), &mut m, limits)?;
+    Ok(m)
+}
+
+fn walk(dir: &Path, seen: &mut HashSet<PathBuf>, m: &mut Measured, limits: Limits) -> Result<(), &'static str> {
+    let real = fs::canonicalize(dir).map_err(|_| "unreadable")?;
+    if !seen.insert(real) {
+        return Ok(());
+    }
+    for e in fs::read_dir(dir).map_err(|_| "unreadable")? {
+        let path = e.map_err(|_| "unreadable")?.path();
+        let Ok(meta) = fs::metadata(&path) else { continue };
+        if meta.is_file() {
+            if meta.len() > limits.file {
+                return Err("too-large");
+            }
+            m.bytes += meta.len();
+            m.files += 1;
+            if m.bytes > limits.report {
+                return Err("total");
+            }
+        } else if meta.is_dir() {
+            walk(&path, seen, m, limits)?;
+        }
+    }
+    Ok(())
+}
+
+#[derive(Serialize, Debug, PartialEq)]
+pub(crate) struct DirInfo {
+    files: u64,
+}
+
+/// What the window is told for each thing it asked to attach
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(untagged)]
+pub(crate) enum Planned {
+    Accepted {
+        id: String,
+        name: String,
+        bytes: u64,
+        #[serde(rename = "type", skip_serializing_if = "Option::is_none")]
+        kind: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        dir: Option<DirInfo>,
+    },
+    Refused {
+        name: String,
+        failed: &'static str,
+    },
+}
+
+/// Measures every path in order against the limits (`so_far`: what the window already has) and, for those accepted,
+/// takes a name in `folder` and leaves an empty `<name>.part` there so the name stays taken until the copy ends
+pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits) -> (Vec<Planned>, Vec<(PathBuf, String)>) {
+    let _naming = NAMING.lock().unwrap();
+    let mut planned = Vec::new();
+    let mut jobs = Vec::new();
+    let mut total = so_far;
+    for path in paths {
+        let wanted = safe_name(&path.to_string_lossy());
+        let m = match measure(path, limits) {
+            Ok(m) if total + m.bytes > limits.report => Err("total"),
+            other => other,
+        };
+        let m = match m {
+            Ok(m) => m,
+            Err(failed) => {
+                planned.push(Planned::Refused { name: wanted, failed });
+                continue;
+            }
+        };
+        if make_private_dir(folder).is_err() {
+            planned.push(Planned::Refused { name: wanted, failed: "unreadable" });
+            continue;
+        }
+        let name = unique_name(&wanted, |n| {
+            n == SENT_FILE || folder.join(n).exists() || folder.join(format!("{n}{PART}")).exists()
+        });
+        let part = folder.join(format!("{name}{PART}"));
+        let made = if m.dir { fs::create_dir(&part) } else { fs::File::create(&part).map(drop) };
+        if made.is_err() {
+            planned.push(Planned::Refused { name: wanted, failed: "unreadable" });
+            continue;
+        }
+        total += m.bytes;
+        let kind = if m.dir { Some("inode/directory".into()) } else { mime_of(&name).map(str::to_string) };
+        planned.push(Planned::Accepted {
+            id: name.clone(),
+            name: name.clone(),
+            bytes: m.bytes,
+            kind,
+            dir: m.dir.then_some(DirInfo { files: m.files }),
+        });
+        jobs.push((path.clone(), name));
+    }
+    (planned, jobs)
+}
+
+// ---- Copying ----
+
+fn cancel_key(report: &str, name: &str) -> String {
+    format!("{report}/{name}")
+}
+
+fn is_cancelled(key: &str) -> bool {
+    CANCELLED.lock().unwrap().as_ref().is_some_and(|s| s.contains(key))
+}
+
+/// Copies `src` (a file, or a folder with links followed and each real folder entered once) to `dst`, files 0600 and
+/// folders 0700, calling `progress` with the bytes written and stopping with `cancelled` when `cancel` says so
+pub(crate) fn copy_tree(
+    src: &Path,
+    dst: &Path,
+    seen: &mut HashSet<PathBuf>,
+    cancel: &dyn Fn() -> bool,
+    progress: &mut dyn FnMut(u64),
+) -> Result<(), &'static str> {
+    let meta = fs::metadata(src).map_err(|_| "unreadable")?;
+    if meta.is_file() {
+        return copy_file(src, dst, cancel, progress);
+    }
+    if !meta.is_dir() {
+        return Ok(());
+    }
+    let real = fs::canonicalize(src).map_err(|_| "unreadable")?;
+    if !seen.insert(real) {
+        return Ok(());
+    }
+    if !dst.is_dir() {
+        fs::create_dir(dst).map_err(|_| "unreadable")?;
+    }
+    set_mode(dst, 0o700);
+    for e in fs::read_dir(src).map_err(|_| "unreadable")? {
+        let e = e.map_err(|_| "unreadable")?;
+        let Ok(child) = fs::metadata(e.path()) else { continue };
+        if child.is_file() || child.is_dir() {
+            copy_tree(&e.path(), &dst.join(e.file_name()), seen, cancel, progress)?;
+        }
+    }
+    Ok(())
+}
+
+fn copy_file(src: &Path, dst: &Path, cancel: &dyn Fn() -> bool, progress: &mut dyn FnMut(u64)) -> Result<(), &'static str> {
+    let mut from = fs::File::open(src).map_err(|_| "unreadable")?;
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create(true).truncate(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut to = options.open(dst).map_err(|_| "unreadable")?;
+    set_mode(dst, 0o600);
+    let mut buf = vec![0u8; PIECE];
+    loop {
+        if cancel() {
+            return Err("cancelled");
+        }
+        let n = from.read(&mut buf).map_err(|_| "unreadable")?;
+        if n == 0 {
+            break;
+        }
+        to.write_all(&buf[..n]).map_err(|_| "unreadable")?;
+        progress(n as u64);
+    }
+    to.flush().map_err(|_| "unreadable")
+}
+
+/// Copies each accepted path on a thread of its own, telling the window how far it has got
+fn start_copies(app: &AppHandle, report: &str, folder: PathBuf, jobs: Vec<(PathBuf, String)>) {
+    if jobs.is_empty() {
+        return;
+    }
+    let app = app.clone();
+    let report = report.to_string();
+    let label = format!("report-{report}");
+    std::thread::spawn(move || {
+        for (src, name) in jobs {
+            let key = cancel_key(&report, &name);
+            let part = folder.join(format!("{name}{PART}"));
+            let mut copied = 0u64;
+            let mut last = Instant::now();
+            let result = copy_tree(&src, &part, &mut HashSet::new(), &|| is_cancelled(&key), &mut |n| {
+                copied += n;
+                if last.elapsed() >= PROGRESS_EVERY {
+                    last = Instant::now();
+                    app.emit_to(label.as_str(), "report-attach-progress", json!({ "id": name, "copied": copied })).ok();
+                }
+            });
+            let renamed = result.and_then(|()| fs::rename(&part, folder.join(&name)).map_err(|_| "unreadable"));
+            match renamed {
+                Ok(()) => {
+                    app.emit_to(label.as_str(), "report-attach-done", json!({ "id": name })).ok();
+                }
+                Err(reason) => {
+                    remove_any(&part);
+                    if reason != "cancelled" {
+                        append_log(&format!("[reports] {report}: couldn't attach {name}"));
+                        app.emit_to(label.as_str(), "report-attach-failed", json!({ "id": name, "reason": reason })).ok();
+                    }
+                }
+            }
+            if let Some(s) = CANCELLED.lock().unwrap().as_mut() {
+                s.remove(&key);
+            }
+        }
+    });
+}
+
+// ---- Where the paths come from ----
+
+/// The report window's drag and drop (Tauri's native handler, which takes every drag, so the page gets no HTML drag
+/// events): the place goes to the page in CSS pixels, and a drop's paths stay here behind a token
+pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
+    // wry gives macOS's place in the web view's points, which are CSS pixels; elsewhere in physical pixels
+    let place = |p: &tauri::PhysicalPosition<f64>| {
+        if cfg!(target_os = "macos") {
+            (p.x, p.y)
+        } else {
+            let s = w.scale_factor().unwrap_or(1.0);
+            (p.x / s, p.y / s)
+        }
+    };
+    let payload = match event {
+        DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => {
+            let (x, y) = place(position);
+            json!({ "x": x, "y": y })
+        }
+        DragDropEvent::Drop { paths, position } => {
+            let (x, y) = place(position);
+            let token = format!("{:x}", now_ms() ^ (paths.len() as u64) << 48 ^ std::process::id() as u64);
+            let mut drops = DROPS.lock().unwrap();
+            let drops = drops.get_or_insert_with(HashMap::new);
+            drops.retain(|_, (_, at)| at.elapsed() < DROP_TOKEN_LIFE);
+            drops.insert(token.clone(), (paths.clone(), Instant::now()));
+            json!({ "x": x, "y": y, "drop": token })
+        }
+        DragDropEvent::Leave => json!({ "leave": true }),
+        _ => return,
+    };
+    w.emit_to(w.label(), "report-drag", payload).ok();
+}
+
+async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+    let (tx, rx) = std::sync::mpsc::channel();
+    app.run_on_main_thread(move || drop(tx.send(f()))).ok()?;
+    tauri::async_runtime::spawn_blocking(move || rx.recv().ok()).await.ok().flatten()
+}
+
+/// The system's file picker, files and folders at once, several at a time (rfd can choose only one of the two)
+#[cfg(target_os = "macos")]
+async fn pick(app: &AppHandle) -> Vec<PathBuf> {
+    on_main(app, || {
+        use objc2_app_kit::{NSModalResponseOK, NSOpenPanel};
+        let Some(mtm) = objc2::MainThreadMarker::new() else { return Vec::new() };
+        let panel = NSOpenPanel::openPanel(mtm);
+        panel.setCanChooseFiles(true);
+        panel.setCanChooseDirectories(true);
+        panel.setAllowsMultipleSelection(true);
+        if panel.runModal() != NSModalResponseOK {
+            return Vec::new();
+        }
+        panel.URLs().iter().filter_map(|u| u.path()).map(|p| PathBuf::from(p.to_string())).collect()
+    })
+    .await
+    .unwrap_or_default()
+}
+
+#[cfg(not(target_os = "macos"))]
+async fn pick(_app: &AppHandle) -> Vec<PathBuf> {
+    rfd::AsyncFileDialog::new()
+        .pick_files()
+        .await
+        .map(|files| files.iter().map(|f| f.path().to_path_buf()).collect())
+        .unwrap_or_default()
+}
+
+/// Files copied in Finder, as paths: the page's paste event has them as nameless-path `File`s and a folder as an empty
+/// one, so they are read from the pasteboard here
+#[cfg(target_os = "macos")]
+async fn clipboard(app: &AppHandle) -> Vec<PathBuf> {
+    on_main(app, || {
+        use objc2::ClassType;
+        use objc2_app_kit::NSPasteboard;
+        use objc2_foundation::{NSArray, NSURL};
+        let pb = NSPasteboard::generalPasteboard();
+        let classes = NSArray::from_slice(&[NSURL::class()]);
+        let Some(items) = (unsafe { pb.readObjectsForClasses_options(&classes, None) }) else { return Vec::new() };
+        items
+            .iter()
+            .filter_map(|item| {
+                let url = item.downcast_ref::<NSURL>()?;
+                if !url.isFileURL() {
+                    return None;
+                }
+                url.filePathURL()?.path().map(|p| PathBuf::from(p.to_string()))
+            })
+            .collect()
+    })
+    .await
+    .unwrap_or_default()
+}
+
+#[cfg(not(target_os = "macos"))]
+async fn clipboard(_app: &AppHandle) -> Vec<PathBuf> {
+    Vec::new()
+}
+
+// ---- Commands ----
+
+/// Attaches what was dropped (`{ drop: token }`), picked (`{ pick: true }`) or copied in Finder (`{ clipboard: true }`)
+/// to the report. Returns each thing's id or why it wasn't attached; copies go on in the background
+#[tauri::command]
+pub(crate) async fn reports_attach(app: AppHandle, id: String, source: Value, so_far: u64) -> Vec<Planned> {
+    if !crate::reports::is_waiting(&id) {
+        return Vec::new();
+    }
+    let paths = if let Some(token) = source["drop"].as_str() {
+        let mut drops = DROPS.lock().unwrap();
+        drops
+            .as_mut()
+            .and_then(|d| d.remove(token))
+            .filter(|(_, at)| at.elapsed() < DROP_TOKEN_LIFE)
+            .map(|(p, _)| p)
+            .unwrap_or_default()
+    } else if source["pick"].as_bool() == Some(true) {
+        pick(&app).await
+    } else if source["clipboard"].as_bool() == Some(true) {
+        clipboard(&app).await
+    } else {
+        Vec::new()
+    };
+    let folder = attachments_dir().join(&id);
+    let (planned, jobs) = plan(&folder, &paths, so_far, LIMITS);
+    start_copies(&app, &id, folder, jobs);
+    planned
+}
+
+fn header(request: &tauri::ipc::Request<'_>, name: &str) -> String {
+    let raw = request.headers().get(name).and_then(|v| v.to_str().ok()).unwrap_or("");
+    crate::reports::percent_decode(raw)
+}
+
+/// A pasted image with no file behind it (a screenshot), sent by the page as bytes: the body is the bytes, the report,
+/// name, type and what the window already has are in headers
+#[tauri::command]
+pub(crate) fn reports_attach_bytes(request: tauri::ipc::Request<'_>) -> Vec<Planned> {
+    let id = header(&request, "x-report");
+    let wanted = safe_name(&header(&request, "x-name"));
+    let kind = header(&request, "x-type");
+    let so_far: u64 = header(&request, "x-so-far").parse().unwrap_or(0);
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else { return Vec::new() };
+    if !crate::reports::is_waiting(&id) {
+        return Vec::new();
+    }
+    vec![write_bytes(&attachments_dir().join(&id), &wanted, &kind, bytes, so_far, LIMITS)]
+}
+
+pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8], so_far: u64, limits: Limits) -> Planned {
+    let len = bytes.len() as u64;
+    if len > limits.file {
+        return Planned::Refused { name: wanted.into(), failed: "too-large" };
+    }
+    if so_far + len > limits.report {
+        return Planned::Refused { name: wanted.into(), failed: "total" };
+    }
+    let _naming = NAMING.lock().unwrap();
+    let name = unique_name(wanted, |n| n == SENT_FILE || folder.join(n).exists() || folder.join(format!("{n}{PART}")).exists());
+    let part = folder.join(format!("{name}{PART}"));
+    // The folder is 0700, so the moment before the file's own mode is set doesn't show it to others
+    let written = make_private_dir(folder)
+        .and_then(|()| fs::write(&part, bytes))
+        .map(|()| set_mode(&part, 0o600))
+        .and_then(|()| fs::rename(&part, folder.join(&name)));
+    if written.is_err() {
+        remove_any(&part);
+        return Planned::Refused { name: wanted.into(), failed: "unreadable" };
+    }
+    let kind = if kind.is_empty() { mime_of(&name).map(str::to_string) } else { Some(kind.to_string()) };
+    Planned::Accepted { id: name.clone(), name, bytes: len, kind, dir: None }
+}
+
+/// Stops a copy that is running; what it wrote is deleted. One already copied is left for the send to delete
+#[tauri::command]
+pub(crate) fn reports_attach_cancel(id: String, att: String) {
+    if is_attachment_id(&att) {
+        CANCELLED.lock().unwrap().get_or_insert_with(HashSet::new).insert(cancel_key(&id, &att));
+    }
+}
+
+/// An attached image's bytes for its thumbnail
+#[tauri::command]
+pub(crate) fn reports_attachment(id: String, att: String) -> Result<tauri::ipc::Response, String> {
+    if !crate::reports::is_known(&id) || !is_attachment_id(&att) {
+        return Err("no such attachment".into());
+    }
+    let path = attachments_dir().join(&id).join(&att);
+    let meta = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
+    if !meta.file_type().is_file() || meta.len() > THUMB_MAX {
+        return Err("no such attachment".into());
+    }
+    fs::read(&path).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
+}
+
+// ---- Sending, discarding, keeping ----
+
+/// Turns each attachment's `id` in the result into its absolute `path`, leaving out any that isn't there, records the
+/// send, and deletes what the result doesn't name (removed attachments, those of deleted comments)
+pub(crate) fn finish_send(folder: &Path, result: &mut Value, now: u64) {
+    let mut named = HashSet::new();
+    let mut resolve = |list: &mut Value| {
+        let Some(items) = list.as_array_mut() else { return };
+        items.retain_mut(|item| {
+            let id = item["id"].as_str().unwrap_or("").to_string();
+            let path = folder.join(&id);
+            if !is_attachment_id(&id) || fs::symlink_metadata(&path).is_err() {
+                return false;
+            }
+            let Some(obj) = item.as_object_mut() else { return false };
+            obj.remove("id");
+            obj.insert("path".into(), Value::String(path.to_string_lossy().into()));
+            named.insert(id);
+            true
+        });
+    };
+    // Indexing a missing key of a JSON object puts a null there, so each list is taken out and put back only when it has any
+    let mut resolve_in = |obj: &mut Value, key: &str| {
+        let Some(map) = obj.as_object_mut() else { return };
+        let Some(mut list) = map.remove(key) else { return };
+        resolve(&mut list);
+        if list.as_array().is_some_and(|l| !l.is_empty()) {
+            map.insert(key.into(), list);
+        }
+    };
+    if let Some(comments) = result.get_mut("comments").and_then(Value::as_array_mut) {
+        for c in comments.iter_mut() {
+            resolve_in(c, "attachments");
+        }
+    }
+    resolve_in(result, "noteAttachments");
+    if named.is_empty() {
+        fs::remove_dir_all(folder).ok();
+        return;
+    }
+    if let Ok(entries) = fs::read_dir(folder) {
+        for e in entries.flatten() {
+            if !named.contains(e.file_name().to_string_lossy().as_ref()) {
+                remove_any(&e.path());
+            }
+        }
+    }
+    let sent = folder.join(SENT_FILE);
+    if fs::write(&sent, json!({ "sentAt": now }).to_string()).is_ok() {
+        set_mode(&sent, 0o600);
+    }
+}
+
+/// A report's attachments, when it ends unsent (closed, discarded, withdrawn and closed)
+pub(crate) fn remove(report: &str) {
+    if !report.is_empty() && !report.contains(['/', '\\']) && report != "." && report != ".." {
+        fs::remove_dir_all(attachments_dir().join(report)).ok();
+    }
+}
+
+/// Deletes sent attachments over 7 days old, and folders with no send record and no report (left by a crash)
+pub(crate) fn clean(attachments: &Path, reports: &Path, now: u64) {
+    let Ok(entries) = fs::read_dir(attachments) else { return };
+    for e in entries.flatten() {
+        let path = e.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let name = e.file_name().to_string_lossy().to_string();
+        let sent_at = fs::read_to_string(path.join(SENT_FILE))
+            .ok()
+            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+            .and_then(|v| v["sentAt"].as_u64());
+        let remove = match sent_at {
+            Some(at) => now.saturating_sub(at) > KEEP_SENT_MS,
+            None => !reports.join(&name).is_dir(),
+        };
+        if remove {
+            fs::remove_dir_all(&path).ok();
+            append_log(&format!("[reports] removed the attachments of {name}"));
+        }
+    }
+}
+
+/// At the first call and then hourly, by the dev run handling reports
+pub(crate) fn clean_now_and_then(force: bool) {
+    let now = now_ms();
+    {
+        let mut last = LAST_CLEAN_MS.lock().unwrap();
+        if !force && now.saturating_sub(*last) < CLEAN_EVERY_MS {
+            return;
+        }
+        *last = now;
+    }
+    clean(&attachments_dir(), &crate::reports::reports_dir(), now);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("report-attach-{name}-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn names_clash_with_a_number_before_the_extension() {
+        let taken = |set: &'static [&'static str]| move |n: &str| set.contains(&n);
+        assert_eq!(unique_name("a.png", taken(&[])), "a.png");
+        assert_eq!(unique_name("a.png", taken(&["a.png"])), "a (2).png");
+        assert_eq!(unique_name("a.png", taken(&["a.png", "a (2).png"])), "a (3).png");
+        assert_eq!(unique_name("logs", taken(&["logs"])), "logs (2)");
+        assert_eq!(unique_name(".env", taken(&[".env"])), ".env (2)");
+        assert_eq!(unique_name("a.tar.gz", taken(&["a.tar.gz"])), "a.tar (2).gz");
+        assert_eq!(safe_name("/x/y/shot.png"), "shot.png");
+        assert_eq!(safe_name(".."), "file");
+        assert_eq!(safe_name(""), "file");
+        assert_eq!(safe_name("a/b"), "b");
+    }
+
+    #[test]
+    fn only_a_name_in_the_folder_is_an_id() {
+        for ok in ["a.png", "a (2).png", "logs", ".env"] {
+            assert!(is_attachment_id(ok), "{ok}");
+        }
+        for bad in ["", ".", "..", "../x", "a/b", "a\\b", "sent.json", "a.png.part"] {
+            assert!(!is_attachment_id(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn kinds_come_from_the_extension() {
+        assert_eq!(mime_of("Shot.PNG"), Some("image/png"));
+        assert_eq!(mime_of("a.log"), Some("text/plain"));
+        assert_eq!(mime_of("a.mov"), Some("video/quicktime"));
+        assert_eq!(mime_of("a.unknown"), None);
+        assert_eq!(mime_of("Makefile"), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn what_is_attached_is_measured_before_it_is_copied() {
+        let dir = tmp("measure");
+        let small = Limits { file: 10, report: 25 };
+        fs::write(dir.join("a.txt"), "12345").unwrap();
+        fs::write(dir.join("big.bin"), "12345678901").unwrap();
+        let folder = dir.join("folder");
+        fs::create_dir_all(folder.join("sub")).unwrap();
+        fs::write(folder.join("x.txt"), "123").unwrap();
+        fs::write(folder.join("sub/y.txt"), "4567").unwrap();
+        std::os::unix::fs::symlink(&folder, folder.join("sub/loop")).unwrap();
+        std::os::unix::fs::symlink(dir.join("a.txt"), folder.join("link.txt")).unwrap();
+        std::os::unix::fs::symlink(dir.join("nothing"), folder.join("dangling")).unwrap();
+        let _socket = std::os::unix::net::UnixListener::bind(folder.join("s.sock")).unwrap();
+
+        assert_eq!(measure(&dir.join("a.txt"), small), Ok(Measured { bytes: 5, files: 1, dir: false }));
+        assert_eq!(measure(&dir.join("big.bin"), small), Err("too-large"));
+        assert_eq!(measure(&dir.join("missing"), small), Err("unreadable"));
+        assert_eq!(measure(&folder, small), Ok(Measured { bytes: 12, files: 3, dir: true }));
+        assert_eq!(measure(&folder, Limits { file: 10, report: 8 }), Err("total"));
+
+        let to = dir.join("to");
+        let (planned, jobs) = plan(&to, &[dir.join("a.txt"), dir.join("a.txt"), dir.join("big.bin"), folder.clone()], 10, small);
+        assert_eq!(
+            planned,
+            vec![
+                Planned::Accepted { id: "a.txt".into(), name: "a.txt".into(), bytes: 5, kind: Some("text/plain".into()), dir: None },
+                Planned::Accepted { id: "a (2).txt".into(), name: "a (2).txt".into(), bytes: 5, kind: Some("text/plain".into()), dir: None },
+                Planned::Refused { name: "big.bin".into(), failed: "too-large" },
+                Planned::Refused { name: "folder".into(), failed: "total" },
+            ]
+        );
+        assert_eq!(jobs.len(), 2);
+        assert!(to.join("a.txt.part").exists() && to.join("a (2).txt.part").exists());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_folder_is_copied_whole_and_a_cancelled_copy_stops() {
+        let dir = tmp("copy");
+        let folder = dir.join("folder");
+        fs::create_dir_all(folder.join("sub")).unwrap();
+        fs::write(folder.join("x.txt"), "123").unwrap();
+        fs::write(folder.join("sub/y.txt"), "4567").unwrap();
+        std::os::unix::fs::symlink(&folder, folder.join("sub/loop")).unwrap();
+        let dst = dir.join("dst");
+        let mut copied = 0;
+        copy_tree(&folder, &dst, &mut HashSet::new(), &|| false, &mut |n| copied += n).unwrap();
+        assert_eq!(copied, 7);
+        assert_eq!(fs::read_to_string(dst.join("sub/y.txt")).unwrap(), "4567");
+        assert!(!dst.join("sub/loop").exists());
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(fs::metadata(dst.join("x.txt")).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(fs::metadata(&dst).unwrap().permissions().mode() & 0o777, 0o700);
+        let stopped = copy_tree(&folder.join("x.txt"), &dir.join("c.txt"), &mut HashSet::new(), &|| true, &mut |_| {});
+        assert_eq!(stopped, Err("cancelled"));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn pasted_bytes_are_written_under_a_free_name() {
+        let dir = tmp("bytes");
+        let small = Limits { file: 10, report: 12 };
+        let first = write_bytes(&dir, "pasted.png", "image/png", b"12345", 0, small);
+        let again = write_bytes(&dir, "pasted.png", "", b"12345", 5, small);
+        assert_eq!(first, Planned::Accepted { id: "pasted.png".into(), name: "pasted.png".into(), bytes: 5, kind: Some("image/png".into()), dir: None });
+        assert!(matches!(again, Planned::Accepted { ref id, .. } if id == "pasted (2).png"));
+        assert_eq!(write_bytes(&dir, "a", "", b"12345678901", 0, small), Planned::Refused { name: "a".into(), failed: "too-large" });
+        assert_eq!(write_bytes(&dir, "a", "", b"12345", 10, small), Planned::Refused { name: "a".into(), failed: "total" });
+        assert_eq!(fs::read(dir.join("pasted (2).png")).unwrap(), b"12345");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_send_gives_paths_and_deletes_what_it_does_not_name() {
+        let dir = tmp("send");
+        for n in ["kept.png", "removed.txt", "note.pdf"] {
+            fs::write(dir.join(n), "x").unwrap();
+        }
+        let mut result = json!({
+            "status": "sent",
+            "comments": [
+                { "quote": "q", "comment": "c", "attachments": [{ "id": "kept.png", "name": "kept.png", "bytes": 1 }, { "id": "../evil", "name": "x", "bytes": 1 }] },
+                { "quote": "q2", "comment": "c2", "attachments": [{ "id": "gone.png", "name": "gone.png", "bytes": 1 }] }
+            ],
+            "note": "",
+            "noteAttachments": [{ "id": "note.pdf", "name": "note.pdf", "bytes": 1, "type": "application/pdf" }]
+        });
+        finish_send(&dir, &mut result, 1000);
+        assert_eq!(result["comments"][0]["attachments"][0]["path"], json!(dir.join("kept.png").to_string_lossy()));
+        assert!(result["comments"][0]["attachments"][0].get("id").is_none());
+        assert_eq!(result["comments"][0]["attachments"].as_array().unwrap().len(), 1);
+        assert!(result["comments"][1].get("attachments").is_none());
+        assert_eq!(result["noteAttachments"][0]["type"], "application/pdf");
+        assert!(!dir.join("removed.txt").exists());
+        assert!(dir.join("sent.json").exists() && dir.join("kept.png").exists());
+
+        let empty = tmp("send-empty");
+        fs::write(empty.join("a.txt"), "x").unwrap();
+        let mut none = json!({ "status": "sent", "comments": [], "note": "n" });
+        finish_send(&empty, &mut none, 1000);
+        assert!(!empty.exists());
+        assert!(none.get("noteAttachments").is_none());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn sent_attachments_are_kept_seven_days() {
+        let root = tmp("clean");
+        let attachments = root.join("attachments");
+        let reports = root.join("reports");
+        let day = 24 * 60 * 60 * 1000;
+        let now = 100 * day;
+        for (name, sent) in [("old", Some(now - 8 * day)), ("new", Some(now - 6 * day)), ("waiting", None), ("crashed", None)] {
+            fs::create_dir_all(attachments.join(name)).unwrap();
+            if let Some(at) = sent {
+                fs::write(attachments.join(name).join(SENT_FILE), json!({ "sentAt": at }).to_string()).unwrap();
+            }
+        }
+        fs::create_dir_all(reports.join("waiting")).unwrap();
+        clean(&attachments, &reports, now);
+        assert!(!attachments.join("old").exists());
+        assert!(attachments.join("new").exists());
+        assert!(attachments.join("waiting").exists());
+        assert!(!attachments.join("crashed").exists());
+        fs::remove_dir_all(&root).ok();
+    }
+}

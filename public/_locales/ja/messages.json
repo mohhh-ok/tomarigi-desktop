@@ -778,7 +778,7 @@
     "message": "AI に送る"
   },
   "reportSendHintEmpty": {
-    "message": "コメントか報告全体へのひとことを書くと送れます"
+    "message": "コメントか報告全体へのひとことを書くか、ファイルを添付すると送れます"
   },
   "reportSendHint": {
     "message": "送ると窓が閉じ、この報告は終わります"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "この報告はもうありません。"
+  },
+  "reportAttach": {
+    "message": "ファイルを添付"
+  },
+  "reportAttachRemove": {
+    "message": "$NAME$ を外す",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ 個のファイル",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "添付をコピー中…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ は添付できませんでした: 1 GB を超えています",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ は添付できませんでした: 報告の添付が合計 2 GB を超えます",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ は添付できませんでした: 読み込めません",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "添付: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "添付したファイルは、この窓を閉じると消えます。"
   }
 }

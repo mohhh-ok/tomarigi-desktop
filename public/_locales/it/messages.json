@@ -778,7 +778,7 @@
     "message": "Invia all'IA"
   },
   "reportSendHintEmpty": {
-    "message": "Scrivi un commento o una nota sull'intero report per inviarlo"
+    "message": "Scrivi un commento o una nota sull'intero report, o allega un file, per inviarlo"
   },
   "reportSendHint": {
     "message": "L'invio chiude la finestra e termina il report"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Questo report non c'è più."
+  },
+  "reportAttach": {
+    "message": "Allega file"
+  },
+  "reportAttachRemove": {
+    "message": "Rimuovi $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ file",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Copia degli allegati…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Impossibile allegare $NAME$: supera 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Impossibile allegare $NAME$: gli allegati del report supererebbero 2 GB in totale",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Impossibile allegare $NAME$: non leggibile",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Allegati: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "I file allegati vengono eliminati alla chiusura di questa finestra."
   }
 }

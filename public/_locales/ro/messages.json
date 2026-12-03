@@ -778,7 +778,7 @@
     "message": "Trimite către IA"
   },
   "reportSendHintEmpty": {
-    "message": "Scrieți un comentariu sau o notă despre tot raportul pentru a trimite"
+    "message": "Scrieți un comentariu sau o notă despre tot raportul, ori atașați un fișier, pentru a trimite"
   },
   "reportSendHint": {
     "message": "Trimiterea închide fereastra și încheie raportul"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Acest raport nu mai există."
+  },
+  "reportAttach": {
+    "message": "Atașează fișiere"
+  },
+  "reportAttachRemove": {
+    "message": "Elimină $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Fișiere: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Se copiază atașamentele…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Nu s-a putut atașa $NAME$: depășește 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Nu s-a putut atașa $NAME$: atașamentele raportului ar depăși în total 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Nu s-a putut atașa $NAME$: nu poate fi citit",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Atașamente: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Fișierele atașate se șterg când se închide această fereastră."
   }
 }

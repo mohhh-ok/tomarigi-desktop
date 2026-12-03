@@ -778,7 +778,7 @@
     "message": "Odeslat AI"
   },
   "reportSendHintEmpty": {
-    "message": "Napište komentář nebo poznámku k celému hlášení, abyste mohli odeslat"
+    "message": "Napište komentář nebo poznámku k celému hlášení, nebo přiložte soubor, abyste mohli odeslat"
   },
   "reportSendHint": {
     "message": "Odesláním se okno zavře a hlášení skončí"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Toto hlášení už neexistuje."
+  },
+  "reportAttach": {
+    "message": "Přiložit soubory"
+  },
+  "reportAttachRemove": {
+    "message": "Odebrat $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Souborů: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopírování příloh…"
+  },
+  "reportAttachTooLarge": {
+    "message": "$NAME$ nelze přiložit: přes 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "$NAME$ nelze přiložit: přílohy hlášení by celkem přesáhly 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "$NAME$ nelze přiložit: nelze přečíst",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Přílohy: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Přiložené soubory se po zavření tohoto okna smažou."
   }
 }

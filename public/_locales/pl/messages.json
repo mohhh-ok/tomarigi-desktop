@@ -778,7 +778,7 @@
     "message": "Wyślij do AI"
   },
   "reportSendHintEmpty": {
-    "message": "Napisz komentarz lub uwagę do całego raportu, aby wysłać"
+    "message": "Napisz komentarz lub uwagę do całego raportu albo dołącz plik, aby wysłać"
   },
   "reportSendHint": {
     "message": "Wysłanie zamknie okno i zakończy raport"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Tego raportu już nie ma."
+  },
+  "reportAttach": {
+    "message": "Dołącz pliki"
+  },
+  "reportAttachRemove": {
+    "message": "Usuń $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "Plików: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Kopiowanie załączników…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Nie udało się dołączyć $NAME$: ponad 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Nie udało się dołączyć $NAME$: załączniki raportu przekroczyłyby łącznie 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Nie udało się dołączyć $NAME$: nie można odczytać",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Załączniki: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Dołączone pliki zostaną usunięte po zamknięciu tego okna."
   }
 }

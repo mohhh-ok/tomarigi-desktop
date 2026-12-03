@@ -778,7 +778,7 @@
     "message": "Αποστολή στο AI"
   },
   "reportSendHintEmpty": {
-    "message": "Γράψτε ένα σχόλιο ή μια σημείωση για όλη την αναφορά για να στείλετε"
+    "message": "Γράψτε ένα σχόλιο ή μια σημείωση για όλη την αναφορά, ή επισυνάψτε ένα αρχείο, για να στείλετε"
   },
   "reportSendHint": {
     "message": "Η αποστολή κλείνει το παράθυρο και τερματίζει την αναφορά"
@@ -859,5 +859,62 @@
   },
   "reportGone": {
     "message": "Αυτή η αναφορά δεν υπάρχει πλέον."
+  },
+  "reportAttach": {
+    "message": "Επισύναψη αρχείων"
+  },
+  "reportAttachRemove": {
+    "message": "Αφαίρεση $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ αρχεία",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Αντιγραφή συνημμένων…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Δεν ήταν δυνατή η επισύναψη του $NAME$: πάνω από 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Δεν ήταν δυνατή η επισύναψη του $NAME$: τα συνημμένα της αναφοράς θα ξεπερνούσαν συνολικά τα 2 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Δεν ήταν δυνατή η επισύναψη του $NAME$: δεν διαβάζεται",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Συνημμένα: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "Τα συνημμένα αρχεία διαγράφονται όταν κλείσει αυτό το παράθυρο."
   }
 }
