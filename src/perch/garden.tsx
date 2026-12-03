@@ -36,7 +36,7 @@ import { resolveIconSet } from "./icon-sets";
 import { dragGrowAt, dragGrowEnd, gardenGrowAnchor } from "./garden-grow";
 import { arrangeKept, arrangeSettled, newKept, type Kept } from "./garden-arrange";
 import { GARDEN_ARRANGE_EVENT, popupGardenMenu } from "./garden-menu";
-import { gardenStack } from "./garden-stack";
+import { bubbleOrders, gardenStack } from "./garden-stack";
 import { onFadeHandlePointerDown } from "./garden-fade";
 import { currentWindowMode } from "./window-mode";
 import { hasQuestion, isAngry, needsAnswer } from "@/lib/turn-verdict";
@@ -337,13 +337,9 @@ export function Garden({
   const [bubbleLayer, setBubbleLayer] = useState<HTMLDivElement | null>(null);
   // Dragging a watching group (docs/design/watching.md "Watching": dragging moves the whole block)
   const [groupDrag, setGroupDrag] = useState<GroupDrag | null>(null);
-  // When speech bubbles overlap, stack birds whose turn ended more recently (smaller sinceMs) on top
-  const bubbleOrder = new Map(
-    sessions
-      .filter((s) => bubbleText(s) !== undefined)
-      .sort((a, b) => b.sinceMs - a.sinceMs)
-      .map((s, i) => [s.id, i + 1] as const),
-  );
+  // The concierge's bubble with only report lines has no text (no provider), and still is a bubble
+  const hasBubble = (s: SessionView) => bubbleText(s) !== undefined || (s.id === CONCIERGE_ID && Boolean(conciergeReports));
+  const bubbleOrder = bubbleOrders(sessions, hasBubble);
 
   // Decide the glyph size from the number of birds and the container's actual size. At zero width (tab hidden),
   // skip the computation and keep the previous value (held in a ref)
@@ -853,7 +849,7 @@ export function Garden({
   const roomFor = bubbleRoomFor(
     sessions.flatMap((s) => {
       const p = positionOf(s.id);
-      return p ? [{ id: s.id, x: p.x, y: p.y, bubble: bubbleText(s) !== undefined, inBlock: shapeOf.has(s.id) }] : [];
+      return p ? [{ id: s.id, x: p.x, y: p.y, bubble: hasBubble(s), inBlock: shapeOf.has(s.id) }] : [];
     }),
   );
   return (

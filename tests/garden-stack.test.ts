@@ -3,7 +3,29 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { frontRanks, positionsAfterDrop, type GardenPosition } from "../src/lib/garden-layout.ts";
-import { BUBBLE_LAYER_Z, gardenStack } from "../src/perch/garden-stack.ts";
+import { BUBBLE_LAYER_Z, bubbleOrders, gardenStack } from "../src/perch/garden-stack.ts";
+
+describe("the order of bubbles", () => {
+  const birds = [
+    { id: "old", sinceMs: 9000, text: true },
+    { id: "new", sinceMs: 1000, text: true },
+    { id: "quiet", sinceMs: 500, text: false },
+    { id: "concierge", sinceMs: -1, text: false, reports: true },
+  ];
+
+  test("newer turns on top, and the concierge with only report lines (no text) above every bird's bubble", () => {
+    const order = bubbleOrders(birds, (b) => b.text || Boolean(b.reports));
+    expect([...order.entries()]).toEqual([
+      ["old", 1],
+      ["new", 2],
+      ["concierge", 3],
+    ]);
+  });
+
+  test("a bird with no bubble gets no rank", () => {
+    expect(bubbleOrders(birds, (b) => b.text).has("quiet")).toBe(false);
+  });
+});
 
 const at = (x: number, y: number) => ({ x, y });
 
