@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "گنجانده نشد: پرونده‌های این مکان آورده نمی‌شوند"
   },
+  "reportMediaWhyRedirect": {
+    "message": "گنجانده نشد: به جای دیگری منتقل شده بود"
+  },
+  "reportMediaWhySignIn": {
+    "message": "گنجانده نشد: ورود به سیستم لازم دارد؛ بخواهید آن را به‌صورت فایل ذخیره و ارسال کنند"
+  },
   "reportMediaWhyUnreadable": {
     "message": "گنجانده نشد: خوانده نشد"
   },
   "reportMediaWhyUnplayable": {
     "message": "گنجانده نشد: این قالب اینجا پخش نمی‌شود"
+  },
+  "reportRemoteLabel": {
+    "message": "تصاویر روی شبکه"
+  },
+  "reportRemoteCount": {
+    "message": "تصاویر روی شبکه: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ و $MORE$ مورد دیگر)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": "، "
+  },
+  "reportRemoteLocal": {
+    "message": "روی این رایانه: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "در شبکه محلی: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "نمایش"
+  },
+  "reportRemoteFetching": {
+    "message": "در حال دریافت… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "توقف"
+  },
+  "reportRemoteFailed": {
+    "message": "تصاویر شبکه که نشان داده نشدند: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "تلاش دوباره"
+  },
+  "reportRemoteAddresses": {
+    "message": "نشانی‌هایی که از آن‌ها دریافت می‌شود"
   },
   "reportGone": {
     "message": "این گزارش دیگر وجود ندارد."

@@ -20,8 +20,9 @@ import { launch, mockPath, routeMock } from "./mock-browser.mjs";
 const DIST = process.env.DIST;
 if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-shots";
+const REMOTE = ["remote", "remote-fetching", "remote-failed"];
 const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "attachments-withdrawn"];
-const ALL = ["sample", "selected", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", "images", "media", "many", ...ATTACHMENTS];
+const ALL = ["sample", "selected", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", "images", "media", ...REMOTE, "many", ...ATTACHMENTS];
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -59,7 +60,7 @@ try {
       const mockReport =
         state === "deleted"
           ? "draft"
-          : ["draft", "asking", "withdrawn", "images", "media", "many", ...ATTACHMENTS].includes(state)
+          : ["draft", "asking", "withdrawn", "images", "media", ...REMOTE, "many", ...ATTACHMENTS].includes(state)
             ? state
             : "sample";
       await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);

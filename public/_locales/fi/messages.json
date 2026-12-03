@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Ei otettu mukaan: tämän sijainnin tiedostoja ei haeta"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Ei otettu mukaan: se oli siirretty toiseen paikkaan"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Ei otettu mukaan: se vaatii kirjautumisen; pyydä tallentamaan se tiedostoksi ja lähettämään"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Ei otettu mukaan: ei voitu lukea"
   },
   "reportMediaWhyUnplayable": {
     "message": "Ei otettu mukaan: tätä muotoa ei voi toistaa tässä"
+  },
+  "reportRemoteLabel": {
+    "message": "Verkossa olevat kuvat"
+  },
+  "reportRemoteCount": {
+    "message": "Verkossa olevat kuvat: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ ja $MORE$ muuta)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Tällä tietokoneella: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Paikallisverkossa: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Näytä"
+  },
+  "reportRemoteFetching": {
+    "message": "Haetaan… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Pysäytä"
+  },
+  "reportRemoteFailed": {
+    "message": "Verkon kuvia, joita ei voitu näyttää: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Yritä uudelleen"
+  },
+  "reportRemoteAddresses": {
+    "message": "Osoitteet, joista haetaan"
   },
   "reportGone": {
     "message": "Tätä raporttia ei enää ole."

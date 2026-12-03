@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "取り込めませんでした: この場所のファイルは取り込みません"
   },
+  "reportMediaWhyRedirect": {
+    "message": "取り込めませんでした: 別の場所に移されていました"
+  },
+  "reportMediaWhySignIn": {
+    "message": "取り込めませんでした: サインインが要る画像です。ファイルに保存して送ってもらってください"
+  },
   "reportMediaWhyUnreadable": {
     "message": "取り込めませんでした: 写しを読めませんでした"
   },
   "reportMediaWhyUnplayable": {
     "message": "取り込めませんでした: この形式はここでは再生できません"
+  },
+  "reportRemoteLabel": {
+    "message": "ネット上の画像"
+  },
+  "reportRemoteCount": {
+    "message": "ネット上の画像が $COUNT$ 件あります",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": "（$HOSTS$）",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": "（$HOSTS$ ほか $MORE$ 件）",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": "、"
+  },
+  "reportRemoteLocal": {
+    "message": "このコンピュータ上: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "ローカルネットワーク上: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "表示する"
+  },
+  "reportRemoteFetching": {
+    "message": "取得中… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "止める"
+  },
+  "reportRemoteFailed": {
+    "message": "ネット上の画像 $COUNT$ 件を表示できませんでした",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "もう一度試す"
+  },
+  "reportRemoteAddresses": {
+    "message": "取りに行くアドレス"
   },
   "reportGone": {
     "message": "この報告はもうありません。"

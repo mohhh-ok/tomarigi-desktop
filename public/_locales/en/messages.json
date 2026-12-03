@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Not included: files in this place aren't taken"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Not included: it had been moved to another place"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Not included: it needs a sign-in; ask for it to be saved as a file and sent"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Not included: its copy couldn't be read"
   },
   "reportMediaWhyUnplayable": {
     "message": "Not included: this format can't be played here"
+  },
+  "reportRemoteLabel": {
+    "message": "Images on the network"
+  },
+  "reportRemoteCount": {
+    "message": "$COUNT$ images on the network",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ and $MORE$ more)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "On this computer: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "On your local network: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Show"
+  },
+  "reportRemoteFetching": {
+    "message": "Fetching… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Stop"
+  },
+  "reportRemoteFailed": {
+    "message": "$COUNT$ images on the network couldn't be shown",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Try again"
+  },
+  "reportRemoteAddresses": {
+    "message": "Addresses to fetch from"
   },
   "reportGone": {
     "message": "This report is no longer here."

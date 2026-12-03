@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Không đưa vào được: không lấy tệp ở vị trí này"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Không đưa vào được: đã được chuyển sang nơi khác"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Không đưa vào được: cần đăng nhập; hãy nhờ lưu thành tệp rồi gửi"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Không đưa vào được: không đọc được"
   },
   "reportMediaWhyUnplayable": {
     "message": "Không đưa vào được: không phát được định dạng này ở đây"
+  },
+  "reportRemoteLabel": {
+    "message": "Hình ảnh trên mạng"
+  },
+  "reportRemoteCount": {
+    "message": "Hình ảnh trên mạng: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ và $MORE$ nơi khác)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Trên máy tính này: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Trên mạng cục bộ: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Hiển thị"
+  },
+  "reportRemoteFetching": {
+    "message": "Đang lấy… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Dừng"
+  },
+  "reportRemoteFailed": {
+    "message": "Hình ảnh trên mạng không hiển thị được: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Thử lại"
+  },
+  "reportRemoteAddresses": {
+    "message": "Địa chỉ sẽ lấy về"
   },
   "reportGone": {
     "message": "Báo cáo này không còn nữa."

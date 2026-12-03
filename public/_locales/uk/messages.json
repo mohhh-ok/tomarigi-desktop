@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Не додано: файли з цього місця не додаються"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Не додано: її перенесено в інше місце"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Не додано: потрібен вхід; попросіть зберегти її як файл і надіслати"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Не додано: не вдалося прочитати"
   },
   "reportMediaWhyUnplayable": {
     "message": "Не додано: цей формат тут не відтворюється"
+  },
+  "reportRemoteLabel": {
+    "message": "Зображення в мережі"
+  },
+  "reportRemoteCount": {
+    "message": "Зображення в мережі: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ та ще $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "На цьому комп’ютері: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "У локальній мережі: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Показати"
+  },
+  "reportRemoteFetching": {
+    "message": "Завантаження… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Зупинити"
+  },
+  "reportRemoteFailed": {
+    "message": "Не вдалося показати зображення з мережі: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Повторити"
+  },
+  "reportRemoteAddresses": {
+    "message": "Адреси, звідки буде завантаження"
   },
   "reportGone": {
     "message": "Цього звіту більше немає."

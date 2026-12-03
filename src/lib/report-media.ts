@@ -17,12 +17,16 @@ export type MediaFailure =
   | "timeout-media"
   | "unsupported"
   | "outside"
+  | "redirect"
+  | "sign-in"
   | "unreadable"
   | "unplayable";
 
-export type TakenMedia = { src: string; file: string; kind: MediaKind; type: string; bytes: number };
-export type FailedMedia = { src: string; failed: MediaFailure };
-export type MediaEntry = TakenMedia | FailedMedia;
+// remote: on the network, fetched by the app on the window's button; with neither file nor failed it waits for it
+export type TakenMedia = { src: string; file: string; kind: MediaKind; type: string; bytes: number; remote?: true };
+export type FailedMedia = { src: string; failed: MediaFailure; remote?: true; retry?: true };
+export type WaitingMedia = { src: string; remote: true };
+export type MediaEntry = TakenMedia | FailedMedia | WaitingMedia;
 
 // markdown-it's default, except that `file:` and SVG data are let through so they come out as images: the window never
 // loads a src, it only looks the src up among the copies the command took

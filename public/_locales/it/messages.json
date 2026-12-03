@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Non incluso: i file in questa posizione non vengono presi"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Non incluso: era stata spostata altrove"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Non incluso: richiede l'accesso; chiedi di salvarla come file e inviarla"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Non incluso: impossibile leggerla"
   },
   "reportMediaWhyUnplayable": {
     "message": "Non incluso: questo formato non si può riprodurre qui"
+  },
+  "reportRemoteLabel": {
+    "message": "Immagini in rete"
+  },
+  "reportRemoteCount": {
+    "message": "Immagini in rete: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ e altri $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Su questo computer: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Nella rete locale: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Mostra"
+  },
+  "reportRemoteFetching": {
+    "message": "Recupero in corso… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Interrompi"
+  },
+  "reportRemoteFailed": {
+    "message": "Immagini in rete non mostrate: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Riprova"
+  },
+  "reportRemoteAddresses": {
+    "message": "Indirizzi da cui recuperare"
   },
   "reportGone": {
     "message": "Questo report non c'è più."

@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "لم يُضمَّن: لا تُجلب الملفات من هذا المكان"
   },
+  "reportMediaWhyRedirect": {
+    "message": "لم يُضمَّن: تم نقلها إلى مكان آخر"
+  },
+  "reportMediaWhySignIn": {
+    "message": "لم يُضمَّن: تتطلب تسجيل الدخول؛ اطلب حفظها كملف وإرسالها"
+  },
   "reportMediaWhyUnreadable": {
     "message": "لم يُضمَّن: تعذّرت قراءتها"
   },
   "reportMediaWhyUnplayable": {
     "message": "لم يُضمَّن: لا يمكن تشغيل هذا التنسيق هنا"
+  },
+  "reportRemoteLabel": {
+    "message": "الصور على الشبكة"
+  },
+  "reportRemoteCount": {
+    "message": "الصور على الشبكة: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ و$MORE$ أخرى)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": "، "
+  },
+  "reportRemoteLocal": {
+    "message": "على هذا الكمبيوتر: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "على الشبكة المحلية: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "عرض"
+  },
+  "reportRemoteFetching": {
+    "message": "جارٍ الجلب… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "إيقاف"
+  },
+  "reportRemoteFailed": {
+    "message": "تعذّر عرض صور من الشبكة: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "إعادة المحاولة"
+  },
+  "reportRemoteAddresses": {
+    "message": "العناوين التي سيتم الجلب منها"
   },
   "reportGone": {
     "message": "لم يعد هذا التقرير موجودًا."

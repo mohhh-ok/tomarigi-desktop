@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Ble ikke tatt med: filer på dette stedet hentes ikke"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Ble ikke tatt med: den var flyttet til et annet sted"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Ble ikke tatt med: den krever innlogging; be om at den lagres som fil og sendes"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Ble ikke tatt med: kunne ikke leses"
   },
   "reportMediaWhyUnplayable": {
     "message": "Ble ikke tatt med: dette formatet kan ikke spilles av her"
+  },
+  "reportRemoteLabel": {
+    "message": "Bilder på nettverket"
+  },
+  "reportRemoteCount": {
+    "message": "Bilder på nettverket: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ og $MORE$ til)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "På denne datamaskinen: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "På det lokale nettverket: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Vis"
+  },
+  "reportRemoteFetching": {
+    "message": "Henter… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Stopp"
+  },
+  "reportRemoteFailed": {
+    "message": "Bilder fra nettverket som ikke kunne vises: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Prøv igjen"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adresser det hentes fra"
   },
   "reportGone": {
     "message": "Denne rapporten finnes ikke lenger."

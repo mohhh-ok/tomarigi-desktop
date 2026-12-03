@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "לא נכלל: קבצים במקום הזה לא נלקחים"
   },
+  "reportMediaWhyRedirect": {
+    "message": "לא נכלל: היא הועברה למקום אחר"
+  },
+  "reportMediaWhySignIn": {
+    "message": "לא נכלל: היא דורשת התחברות; בקשו לשמור אותה כקובץ ולשלוח"
+  },
   "reportMediaWhyUnreadable": {
     "message": "לא נכלל: לא ניתן היה לקרוא"
   },
   "reportMediaWhyUnplayable": {
     "message": "לא נכלל: אי אפשר לנגן את הפורמט הזה כאן"
+  },
+  "reportRemoteLabel": {
+    "message": "תמונות ברשת"
+  },
+  "reportRemoteCount": {
+    "message": "תמונות ברשת: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ ועוד $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "במחשב הזה: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "ברשת המקומית: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "הצג"
+  },
+  "reportRemoteFetching": {
+    "message": "מביא… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "עצור"
+  },
+  "reportRemoteFailed": {
+    "message": "לא ניתן היה להציג תמונות מהרשת: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "נסה שוב"
+  },
+  "reportRemoteAddresses": {
+    "message": "כתובות שמהן יובאו"
   },
   "reportGone": {
     "message": "הדוח הזה כבר לא קיים."

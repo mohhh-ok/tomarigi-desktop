@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Não incluído: arquivos deste local não são trazidos"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Não incluído: foi movida para outro lugar"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Não incluído: exige login; peça que seja salva como arquivo e enviada"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Não incluído: não foi possível ler"
   },
   "reportMediaWhyUnplayable": {
     "message": "Não incluído: este formato não pode ser reproduzido aqui"
+  },
+  "reportRemoteLabel": {
+    "message": "Imagens na rede"
+  },
+  "reportRemoteCount": {
+    "message": "Imagens na rede: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ e mais $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Neste computador: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Na sua rede local: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Mostrar"
+  },
+  "reportRemoteFetching": {
+    "message": "Buscando… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Parar"
+  },
+  "reportRemoteFailed": {
+    "message": "Não foi possível mostrar imagens da rede: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Tentar novamente"
+  },
+  "reportRemoteAddresses": {
+    "message": "Endereços de onde serão buscadas"
   },
   "reportGone": {
     "message": "Este relatório não existe mais."

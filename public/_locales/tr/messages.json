@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Eklenemedi: bu konumdaki dosyalar alınmaz"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Eklenemedi: başka bir yere taşınmış"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Eklenemedi: oturum açmak gerekiyor; dosya olarak kaydedip göndermesini isteyin"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Eklenemedi: okunamadı"
   },
   "reportMediaWhyUnplayable": {
     "message": "Eklenemedi: bu biçim burada oynatılamıyor"
+  },
+  "reportRemoteLabel": {
+    "message": "Ağdaki görseller"
+  },
+  "reportRemoteCount": {
+    "message": "Ağdaki görseller: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ ve $MORE$ tane daha)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Bu bilgisayarda: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Yerel ağda: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Göster"
+  },
+  "reportRemoteFetching": {
+    "message": "Alınıyor… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Durdur"
+  },
+  "reportRemoteFailed": {
+    "message": "Ağdaki görsellerden gösterilemeyen: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Tekrar dene"
+  },
+  "reportRemoteAddresses": {
+    "message": "Alınacak adresler"
   },
   "reportGone": {
     "message": "Bu rapor artık yok."

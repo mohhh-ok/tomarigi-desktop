@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "未能载入：不会载入此位置的文件"
   },
+  "reportMediaWhyRedirect": {
+    "message": "未能载入：已被转移到别处"
+  },
+  "reportMediaWhySignIn": {
+    "message": "未能载入：需要登录；请对方把它保存为文件后发送"
+  },
   "reportMediaWhyUnreadable": {
     "message": "未能载入：无法读取"
   },
   "reportMediaWhyUnplayable": {
     "message": "未能载入：此格式无法在这里播放"
+  },
+  "reportRemoteLabel": {
+    "message": "网络上的图片"
+  },
+  "reportRemoteCount": {
+    "message": "网络上的图片共 $COUNT$ 张",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": "（$HOSTS$）",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": "（$HOSTS$ 等另外 $MORE$ 个）",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": "、"
+  },
+  "reportRemoteLocal": {
+    "message": "在这台电脑上：$HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "在本地网络上：$HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "显示"
+  },
+  "reportRemoteFetching": {
+    "message": "正在获取… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "停止"
+  },
+  "reportRemoteFailed": {
+    "message": "有 $COUNT$ 张网络图片无法显示",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "重试"
+  },
+  "reportRemoteAddresses": {
+    "message": "将从这些地址获取"
   },
   "reportGone": {
     "message": "这份报告已不存在。"

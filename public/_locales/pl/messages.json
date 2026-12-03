@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Nie dołączono: pliki z tego miejsca nie są pobierane"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Nie dołączono: została przeniesiona w inne miejsce"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Nie dołączono: wymaga zalogowania; poproś o zapisanie jej jako pliku i przesłanie"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nie dołączono: nie udało się odczytać"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nie dołączono: tego formatu nie można tu odtworzyć"
+  },
+  "reportRemoteLabel": {
+    "message": "Obrazy w sieci"
+  },
+  "reportRemoteCount": {
+    "message": "Obrazy w sieci: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ i $MORE$ więcej)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Na tym komputerze: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "W sieci lokalnej: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Pokaż"
+  },
+  "reportRemoteFetching": {
+    "message": "Pobieranie… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Zatrzymaj"
+  },
+  "reportRemoteFailed": {
+    "message": "Nie udało się pokazać obrazów z sieci: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Spróbuj ponownie"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adresy, z których pobrane będą pliki"
   },
   "reportGone": {
     "message": "Tego raportu już nie ma."

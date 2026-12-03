@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Не добавлено: файлы из этого места не добавляются"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Не добавлено: она была перенесена в другое место"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Не добавлено: требуется вход; попросите сохранить её как файл и прислать"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Не добавлено: не удалось прочитать"
   },
   "reportMediaWhyUnplayable": {
     "message": "Не добавлено: этот формат здесь не воспроизводится"
+  },
+  "reportRemoteLabel": {
+    "message": "Изображения в сети"
+  },
+  "reportRemoteCount": {
+    "message": "Изображения в сети: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ и ещё $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "На этом компьютере: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "В локальной сети: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Показать"
+  },
+  "reportRemoteFetching": {
+    "message": "Загрузка… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Остановить"
+  },
+  "reportRemoteFailed": {
+    "message": "Не удалось показать изображения из сети: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Повторить"
+  },
+  "reportRemoteAddresses": {
+    "message": "Адреса, откуда будет загрузка"
   },
   "reportGone": {
     "message": "Этого отчёта больше нет."

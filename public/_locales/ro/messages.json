@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Nu a fost inclus: fișierele din acest loc nu sunt preluate"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Nu a fost inclus: fusese mutată în alt loc"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Nu a fost inclus: necesită autentificare; cere să fie salvată ca fișier și trimisă"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nu a fost inclus: nu a putut fi citită"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nu a fost inclus: acest format nu poate fi redat aici"
+  },
+  "reportRemoteLabel": {
+    "message": "Imagini în rețea"
+  },
+  "reportRemoteCount": {
+    "message": "Imagini în rețea: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ și încă $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Pe acest computer: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "În rețeaua locală: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Afișează"
+  },
+  "reportRemoteFetching": {
+    "message": "Se preiau… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Oprește"
+  },
+  "reportRemoteFailed": {
+    "message": "Imagini din rețea care nu au putut fi afișate: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Încearcă din nou"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adrese de unde se preiau"
   },
   "reportGone": {
     "message": "Acest raport nu mai există."

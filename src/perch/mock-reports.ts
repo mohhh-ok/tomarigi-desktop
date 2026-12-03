@@ -2,6 +2,8 @@
 // the sessions on screen, newest from the first, for the screenshots of the concierge's lines and the report window
 import type { ReportEntry } from "@/lib/reports";
 import type { ShownMedia } from "@/lib/report-markdown";
+import type { MediaFailure } from "@/lib/report-media";
+import type { Progress, RemoteItem } from "@/lib/report-remote";
 import { sessionIdOfViewId } from "@/lib/session-liveness";
 import type { SessionView } from "@/lib/sessions";
 
@@ -157,4 +159,58 @@ export function mockMedia(): ShownMedia[] {
     { src: "https://example.com/slow.mp4", failed: "timeout-media" },
     { src: "prores.mov", failed: "unplayable" },
   ];
+}
+
+const REMOTE = [
+  { src: "https://images.example.com/weekly/scan-time.png?week=48", host: "images.example.com", place: "public" },
+  { src: "http://localhost:5173/screenshots/settings.png", host: "localhost", place: "local" },
+  { src: "https://cdn.example.org/diagrams/flow.svg", host: "cdn.example.org", place: "public" },
+  { src: "http://192.168.1.20:8080/camera/latest.jpg", host: "192.168.1.20", place: "network" },
+  { src: "https://media.example.net/clips/demo.png", host: "media.example.net", place: "public" },
+] as const;
+
+/** The mock window with images on the network (`mockReport=remote`, `remote-fetching`, `remote-failed`): before the
+ * button, while fetching (2 / 5, one shown), and after with some not shown, for the screenshots and the reviews */
+export const MOCK_REMOTE_MARKDOWN = `# Images on the network
+
+A chart from this computer's files, shown at once:
+
+![scan time, local copy](chart.png)
+
+And five from the network, shown only after the button above:
+
+![scan time by week](${REMOTE[0].src})
+
+![the settings screen](${REMOTE[1].src})
+
+![the flow](${REMOTE[2].src})
+
+![the camera](${REMOTE[3].src})
+
+![the demo](${REMOTE[4].src})
+`;
+
+export function mockRemote(kind: string): { items: RemoteItem[]; progress?: Progress; media: ShownMedia[] } {
+  const [chart] = mockImages();
+  const shown = (i: number): ShownMedia => ({ src: REMOTE[i].src, kind: "image", url: (chart as { url: string }).url });
+  const states: RemoteItem["state"][] =
+    kind === "remote-fetching"
+      ? ["shown", "waiting", "waiting", "waiting", "waiting"]
+      : kind === "remote-failed"
+        ? ["shown", "failed", "shown", "failed", "failed"]
+        : ["waiting", "waiting", "waiting", "waiting", "waiting"];
+  const failures: Record<number, MediaFailure> = { 1: "sign-in", 3: "timeout-image", 4: "redirect" };
+  const items: RemoteItem[] = REMOTE.map((r, i) => ({
+    ...r,
+    state: states[i],
+    failed: states[i] === "failed" ? failures[i] : undefined,
+    retry: states[i] === "failed" && failures[i] === "timeout-image",
+  }));
+  const media: ShownMedia[] = [
+    chart,
+    ...items.map((item, i): ShownMedia =>
+      item.state === "shown" ? shown(i) : item.failed ? { src: item.src, failed: item.failed } : { src: item.src, waiting: item.host },
+    ),
+  ];
+  return { items, progress: kind === "remote-fetching" ? { done: 1, total: 5 } : undefined, media };
 }

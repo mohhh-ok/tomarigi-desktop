@@ -32,6 +32,16 @@ html[data-view="report"] button {
   cursor: text;
 }
 
+/* The band about images on the network sits in the report's column but isn't the report: only its addresses are text
+   to select (to copy one), not to comment on */
+.report-remote {
+  cursor: default;
+}
+
+.report-remote-addresses {
+  cursor: text;
+}
+
 /* A comment's marked text is pressed to show its comment */
 .report-markdown mark.report-mark {
   cursor: pointer;
@@ -200,6 +210,57 @@ html[data-view="report"] button {
 
 .report-image-block {
   display: block;
+}
+
+/* Images on the network (R13): a band at the top of the report with the one button that fetches them, and every whole
+   address under it, so the user sees where each fetch goes before pressing. Not the window's main action (that stays
+   Send to AI), so its button is a secondary one */
+.report-remote {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px solid #3a3a44;
+  border-radius: 6px;
+  background: #202028;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d8d2c4;
+}
+
+.report-remote-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.report-remote-line p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.report-remote-line button {
+  flex: none;
+}
+
+.report-remote-place {
+  display: block;
+  font-size: 12px;
+  color: #a8a294;
+}
+
+/* At most six addresses show; more scroll. Selectable, to copy one */
+.report-remote-addresses {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  max-height: calc(6 * 1.5em + 12px);
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 4px;
+  background: #18181e;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a8a294;
+  overflow-wrap: anywhere;
 }
 
 /* A player spans the report's width, as an image wider than it does; a short video keeps its shape, letterboxed */

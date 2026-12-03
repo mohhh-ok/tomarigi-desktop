@@ -1,7 +1,7 @@
 // The report window (docs/design/reports.md "The report window"), `?view=report&id=<id>`: the report laid out, comments on
 // selected text, a note about the whole report, and one send
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { MdOutlineComment } from "react-icons/md";
 import { t } from "@/lib/i18n";
@@ -19,8 +19,17 @@ import {
   type ReportEntry,
 } from "@/lib/reports";
 import { notShownHtml, renderReport, type ShownMedia } from "@/lib/report-markdown";
-import { isTaken, type MediaEntry } from "@/lib/report-media";
-import { MOCK_IMAGES_MARKDOWN, MOCK_MEDIA_MARKDOWN, MOCK_REPORT_MARKDOWN, mockImages, mockMedia } from "./mock-reports";
+import type { MediaEntry } from "@/lib/report-media";
+import {
+  MOCK_IMAGES_MARKDOWN,
+  MOCK_MEDIA_MARKDOWN,
+  MOCK_REMOTE_MARKDOWN,
+  MOCK_REPORT_MARKDOWN,
+  mockImages,
+  mockMedia,
+  mockRemote,
+} from "./mock-reports";
+import { RemoteBar, shownOf, useReportRemote, type RemoteMock } from "./report-remote";
 import { Phrase } from "./phrase";
 import { markComments, markSelector } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
@@ -42,6 +51,9 @@ export type Mock =
   | "withdrawn"
   | "images"
   | "media"
+  | "remote"
+  | "remote-fetching"
+  | "remote-failed"
   | "attachments"
   | "attachments-one"
   | "attachments-drop"
@@ -51,11 +63,7 @@ export type Mock =
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
 function shownMedia(id: string, entries: MediaEntry[]): ShownMedia[] {
-  return entries.map((e) =>
-    isTaken(e)
-      ? { src: e.src, kind: e.kind ?? "image", url: convertFileSrc(`${id}/${e.file}`, "tomarigi-report") }
-      : { src: e.src, failed: e.failed },
-  );
+  return entries.map((e) => shownOf(id, e));
 }
 
 /** A copy that doesn't load (an image) or play (audio, video) turns into its alt text and why */
@@ -86,6 +94,7 @@ function mockLoaded(kind: Mock): Loaded {
   if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
   if (kind === "images") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
+  if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   const draft: ReportDraft | undefined =
     kind === "sample"
       ? undefined
@@ -163,6 +172,16 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const draftRef = useRef(draft);
   draftRef.current = draft;
   const mockAttachState = useMemo(() => (mock?.startsWith("attachments") ? mockAttachments(mock).state : undefined), [mock]);
+  // A copy fetched from the network takes the place of what stood for it
+  const fetched = useCallback(
+    (shown: ShownMedia) => setLoaded((l) => (l?.media ? { ...l, media: l.media.map((m) => (m.src === shown.src ? shown : m)) } : l)),
+    [],
+  );
+  const remoteMock = useMemo<RemoteMock | undefined>(
+    () => (mock?.startsWith("remote") ? mockRemote(mock) : mock ? { items: [] } : undefined),
+    [mock],
+  );
+  const remote = useReportRemote(id, remoteMock, fetched);
   const attach = useReportAttachments({ id, mock: !!mock, withdrawn, draftRef, setDraft, mockState: mockAttachState });
 
   useEffect(() => {
@@ -361,6 +380,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       )}
       <div className="report-columns" ref={columnsRef}>
         <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
+          <RemoteBar line={remote.line} onShow={remote.show} onStop={remote.stop} onRetry={remote.retry} />
           <article
             ref={articleRef}
             className="report-markdown"

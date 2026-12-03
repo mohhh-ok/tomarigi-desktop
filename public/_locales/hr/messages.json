@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Nije uključeno: datoteke s ovog mjesta se ne preuzimaju"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Nije uključeno: premještena je na drugo mjesto"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Nije uključeno: zahtijeva prijavu; zatražite da se spremi kao datoteka i pošalje"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nije uključeno: nije se moglo pročitati"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nije uključeno: ovaj se format ovdje ne može reproducirati"
+  },
+  "reportRemoteLabel": {
+    "message": "Slike na mreži"
+  },
+  "reportRemoteCount": {
+    "message": "Slike na mreži: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ i još $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Na ovom računalu: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Na lokalnoj mreži: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Prikaži"
+  },
+  "reportRemoteFetching": {
+    "message": "Preuzimanje… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Zaustavi"
+  },
+  "reportRemoteFailed": {
+    "message": "Slike s mreže koje nisu prikazane: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Pokušaj ponovno"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adrese s kojih se preuzima"
   },
   "reportGone": {
     "message": "Ovaj izvještaj više ne postoji."

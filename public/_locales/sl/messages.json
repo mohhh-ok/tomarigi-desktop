@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Ni vključeno: datotek s tega mesta ne prevzamemo"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Ni vključeno: premaknjena je bila drugam"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Ni vključeno: zahteva prijavo; prosite, naj se shrani kot datoteka in pošlje"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Ni vključeno: ni je bilo mogoče prebrati"
   },
   "reportMediaWhyUnplayable": {
     "message": "Ni vključeno: te oblike tukaj ni mogoče predvajati"
+  },
+  "reportRemoteLabel": {
+    "message": "Slike v omrežju"
+  },
+  "reportRemoteCount": {
+    "message": "Slike v omrežju: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ in še $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "V tem računalu: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "V lokalnem omrežju: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Prikaži"
+  },
+  "reportRemoteFetching": {
+    "message": "Prenašanje… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Ustavi"
+  },
+  "reportRemoteFailed": {
+    "message": "Slike iz omrežja, ki jih ni bilo mogoče prikazati: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Poskusi znova"
+  },
+  "reportRemoteAddresses": {
+    "message": "Naslovi, s katerih se prenaša"
   },
   "reportGone": {
     "message": "Tega poročila ni več."

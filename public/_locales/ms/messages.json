@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Tidak disertakan: fail di lokasi ini tidak diambil"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Tidak disertakan: telah dipindahkan ke tempat lain"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Tidak disertakan: memerlukan log masuk; minta ia disimpan sebagai fail dan dihantar"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Tidak disertakan: tidak dapat dibaca"
   },
   "reportMediaWhyUnplayable": {
     "message": "Tidak disertakan: format ini tidak boleh dimainkan di sini"
+  },
+  "reportRemoteLabel": {
+    "message": "Imej di rangkaian"
+  },
+  "reportRemoteCount": {
+    "message": "Imej di rangkaian: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ dan $MORE$ lagi)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Pada komputer ini: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Pada rangkaian setempat: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Papar"
+  },
+  "reportRemoteFetching": {
+    "message": "Mengambil… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Berhenti"
+  },
+  "reportRemoteFailed": {
+    "message": "Imej dari rangkaian yang tidak dapat dipaparkan: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Cuba lagi"
+  },
+  "reportRemoteAddresses": {
+    "message": "Alamat untuk diambil"
   },
   "reportGone": {
     "message": "Laporan ini sudah tiada."

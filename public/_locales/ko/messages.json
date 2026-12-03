@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "가져오지 못했어요: 이 위치의 파일은 가져오지 않아요"
   },
+  "reportMediaWhyRedirect": {
+    "message": "가져오지 못했어요: 다른 곳으로 옮겨져 있었어요"
+  },
+  "reportMediaWhySignIn": {
+    "message": "가져오지 못했어요: 로그인이 필요해요. 파일로 저장해서 보내 달라고 요청하세요"
+  },
   "reportMediaWhyUnreadable": {
     "message": "가져오지 못했어요: 읽어 올 수 없었어요"
   },
   "reportMediaWhyUnplayable": {
     "message": "가져오지 못했어요: 이 형식은 여기서 재생할 수 없어요"
+  },
+  "reportRemoteLabel": {
+    "message": "네트워크의 이미지"
+  },
+  "reportRemoteCount": {
+    "message": "네트워크의 이미지 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ 외 $MORE$곳)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "이 컴퓨터: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "로컬 네트워크: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "표시"
+  },
+  "reportRemoteFetching": {
+    "message": "가져오는 중… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "중지"
+  },
+  "reportRemoteFailed": {
+    "message": "네트워크 이미지 $COUNT$개를 표시하지 못했어요",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "다시 시도"
+  },
+  "reportRemoteAddresses": {
+    "message": "가져올 주소"
   },
   "reportGone": {
     "message": "이 보고서는 더 이상 없어요."

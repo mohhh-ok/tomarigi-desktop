@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "นำมาไม่ได้: ไม่นำไฟล์จากตำแหน่งนี้มา"
   },
+  "reportMediaWhyRedirect": {
+    "message": "นำมาไม่ได้: ถูกย้ายไปที่อื่นแล้ว"
+  },
+  "reportMediaWhySignIn": {
+    "message": "นำมาไม่ได้: ต้องลงชื่อเข้าใช้ ขอให้บันทึกเป็นไฟล์แล้วส่งมา"
+  },
   "reportMediaWhyUnreadable": {
     "message": "นำมาไม่ได้: อ่านไม่ได้"
   },
   "reportMediaWhyUnplayable": {
     "message": "นำมาไม่ได้: รูปแบบนี้เล่นที่นี่ไม่ได้"
+  },
+  "reportRemoteLabel": {
+    "message": "รูปภาพบนเครือข่าย"
+  },
+  "reportRemoteCount": {
+    "message": "รูปภาพบนเครือข่าย: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ และอีก $MORE$ แห่ง)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "บนคอมพิวเตอร์เครื่องนี้: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "ในเครือข่ายภายใน: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "แสดง"
+  },
+  "reportRemoteFetching": {
+    "message": "กำลังดึง… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "หยุด"
+  },
+  "reportRemoteFailed": {
+    "message": "รูปภาพจากเครือข่ายที่แสดงไม่ได้: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "ลองอีกครั้ง"
+  },
+  "reportRemoteAddresses": {
+    "message": "ที่อยู่ที่จะดึงข้อมูล"
   },
   "reportGone": {
     "message": "ไม่มีรายงานนี้อีกแล้ว"

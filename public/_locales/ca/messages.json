@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "No inclòs: no s'agafen fitxers d'aquest lloc"
   },
+  "reportMediaWhyRedirect": {
+    "message": "No inclòs: s'havia mogut a un altre lloc"
+  },
+  "reportMediaWhySignIn": {
+    "message": "No inclòs: cal iniciar sessió; demana que es desi com a fitxer i s'enviï"
+  },
   "reportMediaWhyUnreadable": {
     "message": "No inclòs: no s'ha pogut llegir"
   },
   "reportMediaWhyUnplayable": {
     "message": "No inclòs: aquest format no es pot reproduir aquí"
+  },
+  "reportRemoteLabel": {
+    "message": "Imatges a la xarxa"
+  },
+  "reportRemoteCount": {
+    "message": "Imatges a la xarxa: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ i $MORE$ més)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "En aquest ordinador: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "A la xarxa local: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Mostra"
+  },
+  "reportRemoteFetching": {
+    "message": "S'estan obtenint… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Atura"
+  },
+  "reportRemoteFailed": {
+    "message": "Imatges de la xarxa que no s'han pogut mostrar: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Torna-ho a provar"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adreces d'on s'obtindrà"
   },
   "reportGone": {
     "message": "Aquest informe ja no hi és."

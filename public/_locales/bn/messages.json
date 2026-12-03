@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "যোগ করা যায়নি: এই জায়গার ফাইল আনা হয় না"
   },
+  "reportMediaWhyRedirect": {
+    "message": "যোগ করা যায়নি: এটি অন্য জায়গায় সরানো হয়েছিল"
+  },
+  "reportMediaWhySignIn": {
+    "message": "যোগ করা যায়নি: সাইন ইন লাগে; এটি ফাইল হিসেবে সেভ করে পাঠাতে বলুন"
+  },
   "reportMediaWhyUnreadable": {
     "message": "যোগ করা যায়নি: পড়া যায়নি"
   },
   "reportMediaWhyUnplayable": {
     "message": "যোগ করা যায়নি: এই ফরম্যাট এখানে চালানো যায় না"
+  },
+  "reportRemoteLabel": {
+    "message": "নেটওয়ার্কে থাকা ছবি"
+  },
+  "reportRemoteCount": {
+    "message": "নেটওয়ার্কে থাকা ছবি: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ ও আরও $MORE$টি)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "এই কম্পিউটারে: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "লোকাল নেটওয়ার্কে: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "দেখান"
+  },
+  "reportRemoteFetching": {
+    "message": "আনা হচ্ছে… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "থামান"
+  },
+  "reportRemoteFailed": {
+    "message": "নেটওয়ার্কের যে ছবি দেখানো যায়নি: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "আবার চেষ্টা করুন"
+  },
+  "reportRemoteAddresses": {
+    "message": "যে ঠিকানা থেকে আনা হবে"
   },
   "reportGone": {
     "message": "এই রিপোর্টটি আর নেই।"

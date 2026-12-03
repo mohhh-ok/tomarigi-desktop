@@ -7,7 +7,11 @@ import { t, type MessageName } from "./i18n";
 import { reportMarkdown, type MediaFailure, type MediaKind } from "./report-media";
 
 /** How the window has each file: the URL of its copy, or why there is none */
-export type ShownMedia = { src: string; url: string; kind: MediaKind } | { src: string; failed: MediaFailure };
+export type ShownMedia =
+  | { src: string; url: string; kind: MediaKind }
+  | { src: string; failed: MediaFailure }
+  // On the network and not fetched yet: its host stands in its place until the user presses the window's button
+  | { src: string; waiting: string };
 
 // The copies' URLs: the scheme on macOS and Linux, its http form on Windows, and blob for the browser mock
 const COPY_URL = /^(tomarigi-report:\/\/localhost\/|http:\/\/tomarigi-report\.localhost\/|blob:)/;
@@ -27,6 +31,8 @@ const WHY: Record<MediaFailure, MessageName> = {
   "timeout-media": "reportMediaWhyTimeoutMedia",
   unsupported: "reportMediaWhyUnsupported",
   outside: "reportMediaWhyOutside",
+  redirect: "reportMediaWhyRedirect",
+  "sign-in": "reportMediaWhySignIn",
   unreadable: "reportMediaWhyUnreadable",
   unplayable: "reportMediaWhyUnplayable",
 };
@@ -35,10 +41,11 @@ function escape(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
-/** What stands for a file that isn't shown: its alt text, and why when it is known */
-export function notShownHtml(alt: string, failed?: MediaFailure): string {
+/** What stands for a file that isn't shown: its alt text, and why when it is known, or the host it waits to be fetched from */
+export function notShownHtml(alt: string, failed?: MediaFailure, host?: string): string {
   const text = `<span class="report-image-alt">${escape(t("reportImage", alt || "—"))}</span>`;
-  return failed ? `${text} <span class="report-image-note">(${escape(t(WHY[failed]))})</span>` : text;
+  const note = failed ? t(WHY[failed]) : host;
+  return failed || host ? `${text} <span class="report-image-note">(${escape(note)})</span>` : text;
 }
 
 function renderer(): MarkdownIt {
@@ -55,6 +62,7 @@ function renderer(): MarkdownIt {
     const token = tokens[idx];
     const alt = token.content;
     const file = shown?.get(token.attrGet("src") ?? "");
+    if (file && "waiting" in file) return notShownHtml(alt, undefined, file.waiting);
     if (!file || "failed" in file || !COPY_URL.test(file.url)) return notShownHtml(alt, file && "failed" in file ? file.failed : undefined);
     const title = token.attrGet("title");
     const titled = title ? ` title="${escape(title)}"` : "";

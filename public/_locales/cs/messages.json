@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Nepřipojeno: soubory z tohoto místa se nepřebírají"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Nepřipojeno: byl přesunut jinam"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Nepřipojeno: vyžaduje přihlášení; požádejte, aby byl uložen jako soubor a poslán"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nepřipojeno: nepodařilo se načíst"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nepřipojeno: tento formát tu nelze přehrát"
+  },
+  "reportRemoteLabel": {
+    "message": "Obrázky v síti"
+  },
+  "reportRemoteCount": {
+    "message": "Obrázky v síti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ a dalších $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Na tomto počítači: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "V místní síti: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Zobrazit"
+  },
+  "reportRemoteFetching": {
+    "message": "Stahování… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Zastavit"
+  },
+  "reportRemoteFailed": {
+    "message": "Obrázky ze sítě, které se nepodařilo zobrazit: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Zkusit znovu"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adresy, ze kterých se stahuje"
   },
   "reportGone": {
     "message": "Toto hlášení už neexistuje."

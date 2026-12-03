@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Neįtraukta: failai iš šios vietos neimami"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Neįtraukta: buvo perkeltas kitur"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Neįtraukta: reikia prisijungti; paprašykite išsaugoti kaip failą ir atsiųsti"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Neįtraukta: nepavyko nuskaityti"
   },
   "reportMediaWhyUnplayable": {
     "message": "Neįtraukta: šio formato čia paleisti negalima"
+  },
+  "reportRemoteLabel": {
+    "message": "Vaizdai tinkle"
+  },
+  "reportRemoteCount": {
+    "message": "Vaizdai tinkle: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ ir dar $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Šiame kompiuteryje: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Vietiniame tinkle: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Rodyti"
+  },
+  "reportRemoteFetching": {
+    "message": "Gaunama… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Sustabdyti"
+  },
+  "reportRemoteFailed": {
+    "message": "Tinklo vaizdai, kurių nepavyko parodyti: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Bandyti dar kartą"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adresai, iš kurių bus gaunama"
   },
   "reportGone": {
     "message": "Šios ataskaitos nebėra."

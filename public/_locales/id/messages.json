@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Tidak disertakan: file di lokasi ini tidak diambil"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Tidak disertakan: dipindahkan ke tempat lain"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Tidak disertakan: perlu masuk; minta agar disimpan sebagai berkas lalu dikirim"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Tidak disertakan: tidak bisa dibaca"
   },
   "reportMediaWhyUnplayable": {
     "message": "Tidak disertakan: format ini tidak bisa diputar di sini"
+  },
+  "reportRemoteLabel": {
+    "message": "Gambar di jaringan"
+  },
+  "reportRemoteCount": {
+    "message": "Gambar di jaringan: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ dan $MORE$ lainnya)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Di komputer ini: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Di jaringan lokal: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Tampilkan"
+  },
+  "reportRemoteFetching": {
+    "message": "Mengambil… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Hentikan"
+  },
+  "reportRemoteFailed": {
+    "message": "Gambar dari jaringan yang tidak bisa ditampilkan: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Coba lagi"
+  },
+  "reportRemoteAddresses": {
+    "message": "Alamat yang akan diambil"
   },
   "reportGone": {
     "message": "Laporan ini sudah tidak ada."

@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Niet meegenomen: bestanden op deze plek worden niet opgehaald"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Niet meegenomen: is naar een andere plek verplaatst"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Niet meegenomen: vereist inloggen; vraag om het als bestand op te slaan en te sturen"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Niet meegenomen: kon niet worden gelezen"
   },
   "reportMediaWhyUnplayable": {
     "message": "Niet meegenomen: dit formaat kan hier niet worden afgespeeld"
+  },
+  "reportRemoteLabel": {
+    "message": "Afbeeldingen op het netwerk"
+  },
+  "reportRemoteCount": {
+    "message": "Afbeeldingen op het netwerk: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ en $MORE$ meer)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Op deze computer: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Op het lokale netwerk: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Tonen"
+  },
+  "reportRemoteFetching": {
+    "message": "Ophalen… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Stoppen"
+  },
+  "reportRemoteFailed": {
+    "message": "Niet getoonde afbeeldingen van het netwerk: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Opnieuw proberen"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adressen om van op te halen"
   },
   "reportGone": {
     "message": "Dit rapport is er niet meer."

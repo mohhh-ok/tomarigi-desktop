@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Δεν συμπεριλήφθηκε: τα αρχεία από αυτή τη θέση δεν λαμβάνονται"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Δεν συμπεριλήφθηκε: είχε μεταφερθεί αλλού"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Δεν συμπεριλήφθηκε: απαιτεί σύνδεση· ζητήστε να αποθηκευτεί ως αρχείο και να σταλεί"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Δεν συμπεριλήφθηκε: δεν ήταν δυνατή η ανάγνωση"
   },
   "reportMediaWhyUnplayable": {
     "message": "Δεν συμπεριλήφθηκε: αυτή η μορφή δεν μπορεί να αναπαραχθεί εδώ"
+  },
+  "reportRemoteLabel": {
+    "message": "Εικόνες στο δίκτυο"
+  },
+  "reportRemoteCount": {
+    "message": "Εικόνες στο δίκτυο: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ και άλλα $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Σε αυτόν τον υπολογιστή: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Στο τοπικό δίκτυο: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Εμφάνιση"
+  },
+  "reportRemoteFetching": {
+    "message": "Λήψη… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Διακοπή"
+  },
+  "reportRemoteFailed": {
+    "message": "Εικόνες δικτύου που δεν εμφανίστηκαν: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Δοκιμή ξανά"
+  },
+  "reportRemoteAddresses": {
+    "message": "Διευθύνσεις λήψης"
   },
   "reportGone": {
     "message": "Αυτή η αναφορά δεν υπάρχει πλέον."

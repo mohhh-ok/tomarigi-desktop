@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "शामिल नहीं हुआ: इस जगह की फ़ाइलें नहीं लाई जातीं"
   },
+  "reportMediaWhyRedirect": {
+    "message": "शामिल नहीं हुआ: वह किसी दूसरी जगह ले जाई गई थी"
+  },
+  "reportMediaWhySignIn": {
+    "message": "शामिल नहीं हुआ: इसके लिए साइन इन चाहिए; इसे फ़ाइल के रूप में सहेजकर भेजने के लिए कहें"
+  },
   "reportMediaWhyUnreadable": {
     "message": "शामिल नहीं हुआ: पढ़ी नहीं जा सकी"
   },
   "reportMediaWhyUnplayable": {
     "message": "शामिल नहीं हुआ: यह फ़ॉर्मैट यहाँ नहीं चल सकता"
+  },
+  "reportRemoteLabel": {
+    "message": "नेटवर्क पर मौजूद छवियाँ"
+  },
+  "reportRemoteCount": {
+    "message": "नेटवर्क पर मौजूद छवियाँ: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ और $MORE$ अन्य)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "इस कंप्यूटर पर: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "लोकल नेटवर्क पर: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "दिखाएँ"
+  },
+  "reportRemoteFetching": {
+    "message": "ला रहे हैं… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "रोकें"
+  },
+  "reportRemoteFailed": {
+    "message": "नेटवर्क की जो छवियाँ नहीं दिखाई जा सकीं: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "फिर से कोशिश करें"
+  },
+  "reportRemoteAddresses": {
+    "message": "जिन पतों से लाया जाएगा"
   },
   "reportGone": {
     "message": "यह रिपोर्ट अब यहाँ नहीं है।"

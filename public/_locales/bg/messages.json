@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Не е включено: файлове от това място не се вземат"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Не е включено: беше преместено на друго място"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Не е включено: изисква вход; поискайте да се запази като файл и да се изпрати"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Не е включено: не можа да се прочете"
   },
   "reportMediaWhyUnplayable": {
     "message": "Не е включено: този формат не може да се възпроизведе тук"
+  },
+  "reportRemoteLabel": {
+    "message": "Изображения в мрежата"
+  },
+  "reportRemoteCount": {
+    "message": "Изображения в мрежата: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ и още $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "На този компютър: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "В локалната мрежа: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Покажи"
+  },
+  "reportRemoteFetching": {
+    "message": "Изтегляне… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Спри"
+  },
+  "reportRemoteFailed": {
+    "message": "Изображения от мрежата, които не можаха да се покажат: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Опитай отново"
+  },
+  "reportRemoteAddresses": {
+    "message": "Адреси за изтегляне"
   },
   "reportGone": {
     "message": "Този доклад вече не съществува."

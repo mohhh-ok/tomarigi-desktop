@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Ei lisatud: selle koha faile ei võeta"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Ei lisatud: see oli viidud mujale"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Ei lisatud: vajab sisselogimist; paluge see failina salvestada ja saata"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Ei lisatud: ei õnnestunud lugeda"
   },
   "reportMediaWhyUnplayable": {
     "message": "Ei lisatud: seda vormingut ei saa siin esitada"
+  },
+  "reportRemoteLabel": {
+    "message": "Pildid võrgus"
+  },
+  "reportRemoteCount": {
+    "message": "Pildid võrgus: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ ja veel $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Selles arvutis: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Kohtvõrgus: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Näita"
+  },
+  "reportRemoteFetching": {
+    "message": "Hangin… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Peata"
+  },
+  "reportRemoteFailed": {
+    "message": "Võrgu pildid, mida ei saanud näidata: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Proovi uuesti"
+  },
+  "reportRemoteAddresses": {
+    "message": "Aadressid, kust võetakse"
   },
   "reportGone": {
     "message": "Seda aruannet enam ei ole."

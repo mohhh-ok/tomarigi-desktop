@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Kom ikke med: filer på dette sted hentes ikke"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Kom ikke med: den var flyttet til et andet sted"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Kom ikke med: den kræver login; bed om at få den gemt som fil og sendt"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Kom ikke med: kunne ikke læses"
   },
   "reportMediaWhyUnplayable": {
     "message": "Kom ikke med: dette format kan ikke afspilles her"
+  },
+  "reportRemoteLabel": {
+    "message": "Billeder på netværket"
+  },
+  "reportRemoteCount": {
+    "message": "Billeder på netværket: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ og $MORE$ flere)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "På denne computer: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "På det lokale netværk: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Vis"
+  },
+  "reportRemoteFetching": {
+    "message": "Henter… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Stop"
+  },
+  "reportRemoteFailed": {
+    "message": "Billeder fra netværket, som ikke kunne vises: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Prøv igen"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adresser, der hentes fra"
   },
   "reportGone": {
     "message": "Denne rapport findes ikke længere."

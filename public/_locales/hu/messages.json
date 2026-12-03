@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Nem került bele: erről a helyről nem veszünk át fájlokat"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Nem került bele: át lett helyezve máshová"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Nem került bele: bejelentkezés kell hozzá; kérje, hogy fájlként mentsék el és küldjék el"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nem került bele: nem sikerült beolvasni"
   },
   "reportMediaWhyUnplayable": {
     "message": "Nem került bele: ez a formátum itt nem játszható le"
+  },
+  "reportRemoteLabel": {
+    "message": "Képek a hálózaton"
+  },
+  "reportRemoteCount": {
+    "message": "Képek a hálózaton: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ és még $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Ezen a számítógépen: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "A helyi hálózaton: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Megjelenítés"
+  },
+  "reportRemoteFetching": {
+    "message": "Letöltés… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Leállítás"
+  },
+  "reportRemoteFailed": {
+    "message": "Nem megjeleníthető hálózati képek: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Újra"
+  },
+  "reportRemoteAddresses": {
+    "message": "Letöltési címek"
   },
   "reportGone": {
     "message": "Ez a jelentés már nem létezik."

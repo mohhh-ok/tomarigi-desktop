@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Kom inte med: filer på den här platsen hämtas inte"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Kom inte med: den hade flyttats till en annan plats"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Kom inte med: den kräver inloggning; be om att den sparas som fil och skickas"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Kom inte med: kunde inte läsas"
   },
   "reportMediaWhyUnplayable": {
     "message": "Kom inte med: det här formatet kan inte spelas upp här"
+  },
+  "reportRemoteLabel": {
+    "message": "Bilder på nätverket"
+  },
+  "reportRemoteCount": {
+    "message": "Bilder på nätverket: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ och $MORE$ till)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "På den här datorn: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "På det lokala nätverket: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Visa"
+  },
+  "reportRemoteFetching": {
+    "message": "Hämtar… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Stoppa"
+  },
+  "reportRemoteFailed": {
+    "message": "Bilder från nätverket som inte kunde visas: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Försök igen"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adresser som hämtas från"
   },
   "reportGone": {
     "message": "Den här rapporten finns inte längre."

@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Hindi naisama: hindi kinukuha ang mga file sa lugar na ito"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Hindi naisama: inilipat ito sa ibang lugar"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Hindi naisama: kailangan ng sign-in; hilingin na i-save ito bilang file at ipadala"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Hindi naisama: hindi mabasa"
   },
   "reportMediaWhyUnplayable": {
     "message": "Hindi naisama: hindi mapapatugtog dito ang format na ito"
+  },
+  "reportRemoteLabel": {
+    "message": "Mga larawan sa network"
+  },
+  "reportRemoteCount": {
+    "message": "Mga larawan sa network: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ at $MORE$ pa)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Sa computer na ito: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Sa local network: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Ipakita"
+  },
+  "reportRemoteFetching": {
+    "message": "Kinukuha… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Ihinto"
+  },
+  "reportRemoteFailed": {
+    "message": "Mga larawan sa network na hindi maipakita: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Subukan muli"
+  },
+  "reportRemoteAddresses": {
+    "message": "Mga address na pagkukunan"
   },
   "reportGone": {
     "message": "Wala na ang ulat na ito."

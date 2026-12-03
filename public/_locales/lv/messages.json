@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Netika iekļauts: faili no šīs vietas netiek ņemti"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Netika iekļauts: tas bija pārvietots uz citu vietu"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Netika iekļauts: nepieciešama pierakstīšanās; palūdziet to saglabāt kā failu un nosūtīt"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Netika iekļauts: neizdevās nolasīt"
   },
   "reportMediaWhyUnplayable": {
     "message": "Netika iekļauts: šo formātu šeit nevar atskaņot"
+  },
+  "reportRemoteLabel": {
+    "message": "Attēli tīklā"
+  },
+  "reportRemoteCount": {
+    "message": "Attēli tīklā: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ un vēl $MORE$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Šajā datorā: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Vietējā tīklā: $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Rādīt"
+  },
+  "reportRemoteFetching": {
+    "message": "Iegūst… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Apturēt"
+  },
+  "reportRemoteFailed": {
+    "message": "Tīkla attēli, kurus neizdevās parādīt: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Mēģināt vēlreiz"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adreses, no kurām iegūs"
   },
   "reportGone": {
     "message": "Šī pārskata vairs nav."

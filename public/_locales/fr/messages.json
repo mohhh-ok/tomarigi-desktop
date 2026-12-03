@@ -868,11 +868,97 @@
   "reportMediaWhyOutside": {
     "message": "Non inclus : les fichiers de cet emplacement ne sont pas récupérés"
   },
+  "reportMediaWhyRedirect": {
+    "message": "Non inclus : elle avait été déplacée ailleurs"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Non inclus : elle nécessite une connexion ; demandez qu'elle soit enregistrée dans un fichier et envoyée"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Non inclus : impossible de la lire"
   },
   "reportMediaWhyUnplayable": {
     "message": "Non inclus : ce format ne peut pas être lu ici"
+  },
+  "reportRemoteLabel": {
+    "message": "Images sur le réseau"
+  },
+  "reportRemoteCount": {
+    "message": "Images sur le réseau : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHosts": {
+    "message": " ($HOSTS$)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteHostsMore": {
+    "message": " ($HOSTS$ et $MORE$ autres)",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      },
+      "more": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Sur cet ordinateur : $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteNetwork": {
+    "message": "Sur votre réseau local : $HOSTS$",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteShow": {
+    "message": "Afficher"
+  },
+  "reportRemoteFetching": {
+    "message": "Récupération… $DONE$ / $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Arrêter"
+  },
+  "reportRemoteFailed": {
+    "message": "Images du réseau non affichées : $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Réessayer"
+  },
+  "reportRemoteAddresses": {
+    "message": "Adresses d'où récupérer"
   },
   "reportGone": {
     "message": "Ce rapport n'existe plus."
