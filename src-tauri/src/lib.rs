@@ -398,8 +398,6 @@ pub fn run() {
             #[cfg(debug_assertions)]
             reports::reports_open_link,
             #[cfg(debug_assertions)]
-            reports::reports_timing,
-            #[cfg(debug_assertions)]
             reports::reports_save_draft,
             #[cfg(debug_assertions)]
             reports::reports_send,
