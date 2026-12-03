@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ saiu"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "mais: $COUNT$",
     "placeholders": {

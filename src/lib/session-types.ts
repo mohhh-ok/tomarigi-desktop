@@ -155,6 +155,12 @@ export interface SessionView {
   // For a grace period after the peers stop (WATCH_GRACE_MS in lib/watching.ts) it is 0 and stays watching.
   // Absent when not watching
   watching?: number;
+  // Watching, and the reply's turn ended after the watching began: it started after every watched session and sent
+  // none of them a message (turnAfterWatch in lib/watching.ts; docs/design/concierge.md "Concierge", Order)
+  turnAfterWatch?: true;
+  // turnAfterWatch, and the reply's turn verdict says the work doesn't go on: a result to read although continuing
+  // (from watching) stays true. Puts it in the Concierge tab's finished group. Set by withTurnVerdict
+  resultWhileWatching?: true;
   // A parent takes this session's results and questions: it was started by another session, the user hasn't typed in
   // it since its first prompt, and it is linked to a parent (a session that started before it and either wasn't started
   // by another session or is linked to one older than itself; takenOverByParent in lib/watching.ts; docs/design/watching.md

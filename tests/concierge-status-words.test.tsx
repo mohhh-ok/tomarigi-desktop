@@ -84,9 +84,16 @@ describe("one word picker for the bird and the concierge", () => {
     for (const status of ["reply", "done", "working"] as const) {
       for (const watching of [undefined, true] as const) {
         const html = render([{ sessionId: "s", name: "s", status, ...(watching && { watching }) }]);
-        expect(html).toContain(`data-status="${status}"> ${watching ? "birdWatchingLabel[]" : want[status]}</span>`);
+        // A done line that watches says the done word, then the watching word in parentheses (after its time, when given)
+        const word = !watching ? want[status] : status === "done" ? "eventDoneLabel[]conciergeSummaryAlsoWatching[birdWatchingLabel[]]" : "birdWatchingLabel[]";
+        expect(html).toContain(`data-status="${status}"> ${word}</span>`);
       }
     }
+  });
+
+  test("a done line with a result while watching: the done word, its time, then the watching word in parentheses", () => {
+    const html = render([{ sessionId: "s", name: "s", status: "done", sinceMs: 60_000, watching: true }]);
+    expect(html).toMatch(/data-status="done"> eventDoneLabel\[\][^<]*·[^<]*conciergeSummaryAlsoWatching\[birdWatchingLabel\[\]\]<\/span>/);
   });
 
   test("a bird: asking says the needs-reply word over watching, watching over its state", () => {
