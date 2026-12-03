@@ -768,7 +768,7 @@
     "message": "评论"
   },
   "reportCommentsEmpty": {
-    "message": "选中报告中的文字即可评论。"
+    "message": "在报告中拖动选中文字，会出现“评论”按钮，点击即可对这段文字发表评论。"
   },
   "reportEdit": {
     "message": "编辑"

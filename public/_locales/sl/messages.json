@@ -768,7 +768,7 @@
     "message": "Komentarji"
   },
   "reportCommentsEmpty": {
-    "message": "Izberite besedilo v poročilu, da ga komentirate."
+    "message": "Povlecite čez besedilo v poročilu, da ga izberete, nato pritisnite »Komentiraj«, da napišete komentar."
   },
   "reportEdit": {
     "message": "Uredi"

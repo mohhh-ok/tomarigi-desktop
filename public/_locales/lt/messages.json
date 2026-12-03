@@ -768,7 +768,7 @@
     "message": "Komentarai"
   },
   "reportCommentsEmpty": {
-    "message": "Pažymėkite ataskaitos tekstą, kad galėtumėte jį komentuoti."
+    "message": "Pažymėkite ataskaitos tekstą vilkdami ir paspauskite „Komentuoti“, kad parašytumėte komentarą."
   },
   "reportEdit": {
     "message": "Redaguoti"

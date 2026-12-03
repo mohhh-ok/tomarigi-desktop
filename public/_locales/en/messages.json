@@ -768,7 +768,7 @@
     "message": "Comments"
   },
   "reportCommentsEmpty": {
-    "message": "Select text in the report to comment on it."
+    "message": "Drag over text in the report to select it, then press Comment to write a comment on it."
   },
   "reportEdit": {
     "message": "Edit"

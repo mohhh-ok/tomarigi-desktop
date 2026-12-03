@@ -768,7 +768,7 @@
     "message": "Komentar"
   },
   "reportCommentsEmpty": {
-    "message": "Pilih teks di laporan untuk mengomentarinya."
+    "message": "Seret pada teks di laporan untuk memilihnya, lalu tekan \"Komentari\" untuk menulis komentar."
   },
   "reportEdit": {
     "message": "Edit"

@@ -203,6 +203,14 @@ export function noteKey(e: KeyPress, canSend: boolean): "send" | "nothing" | "ty
   return canSend ? "send" : "nothing";
 }
 
+/**
+ * Whether the line on how to comment shows (R6): while the list has no comment. A new comment's field counts, since
+ * opening it means the user found how; one left empty is removed, and the line comes back
+ */
+export function showsSelectHint(comments: readonly unknown[]): boolean {
+  return comments.length === 0;
+}
+
 /** Whether there is anything written that closing would throw away */
 export function hasWriting(draft: ReportDraft): boolean {
   return draft.comments.some((c) => c.comment.trim() !== "") || draft.note.trim() !== "" || attachmentsOf(draft).length > 0;

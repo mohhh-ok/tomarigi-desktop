@@ -768,7 +768,7 @@
     "message": "Komentáře"
   },
   "reportCommentsEmpty": {
-    "message": "Vyberte text v hlášení a můžete ho komentovat."
+    "message": "Přetažením vyberte text v hlášení a pak stiskněte „Komentovat“, abyste k němu napsali komentář."
   },
   "reportEdit": {
     "message": "Upravit"

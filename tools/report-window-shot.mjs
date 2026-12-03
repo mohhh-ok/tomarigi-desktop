@@ -5,7 +5,8 @@
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/report-shots \
 //     node tools/report-window-shot.mjs
 // Env: STATES (comma-separated: sample, selected (text selected, the Comment button by it), editing (a new comment being
-// written), draft (two comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog
+// written), confirmed (that comment kept by Enter), all-deleted (that comment then deleted, its undo shown), draft (two
+// comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog
 // over a draft), withdrawn, images and media (shown and not included), attachments-one (one image on a comment),
 // attachments (an image and a PDF on a comment, a folder and a copy running on the note, a refusal), attachments-drop
 // (files dragged over the note), attachments-withdrawn, many (eight comments, so the side list scrolls under the
@@ -20,7 +21,7 @@ const DIST = process.env.DIST;
 if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-shots";
 const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "attachments-withdrawn"];
-const ALL = ["sample", "selected", "editing", "draft", "deleted", "asking", "withdrawn", "images", "media", "many", ...ATTACHMENTS];
+const ALL = ["sample", "selected", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", "images", "media", "many", ...ATTACHMENTS];
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -63,13 +64,15 @@ try {
             : "sample";
       await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);
       await page.waitForSelector(".report-markdown h1", { timeout: 15000 });
-      if (state === "selected" || state === "editing") {
+      if (["selected", "editing", "confirmed", "all-deleted"].includes(state)) {
         await selectCell(page);
         await page.waitForSelector(".report-comment-float");
-        if (state === "editing") {
+        if (state !== "selected") {
           await page.click(".report-comment-float");
           await page.keyboard.type(LANG === "ja" ? "これは初回の読み込みを含みますか？" : "Does this include the first read?");
         }
+        if (state === "confirmed" || state === "all-deleted") await page.keyboard.press("Enter");
+        if (state === "all-deleted") await page.click(".report-comment .report-comment-delete");
       }
       if (state === "deleted") await page.click('.report-comment[data-comment="c1"] .report-comment-delete');
       // Narrow, the side list is under the report: the attachments are what these states are shot for

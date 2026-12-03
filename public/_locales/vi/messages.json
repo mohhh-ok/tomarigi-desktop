@@ -768,7 +768,7 @@
     "message": "Nhận xét"
   },
   "reportCommentsEmpty": {
-    "message": "Chọn văn bản trong báo cáo để nhận xét."
+    "message": "Kéo chọn văn bản trong báo cáo, rồi nhấn \"Nhận xét\" để viết nhận xét cho đoạn đó."
   },
   "reportEdit": {
     "message": "Sửa"

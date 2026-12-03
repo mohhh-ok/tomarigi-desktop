@@ -82,6 +82,8 @@ html[data-view="report"] button {
   .report-columns {
     display: block;
     overflow-y: auto;
+    /* A comment scrolled to (or its field focused) stops above the band at the bottom, not under it */
+    scroll-padding-bottom: calc(var(--report-compose-h, 200px) + 12px);
   }
 }
 
@@ -276,6 +278,53 @@ html[data-view="report"] button {
   font-size: 12px;
   line-height: 1.5;
   color: #8f897c;
+}
+
+/* How to comment (R6): an explanation where the first comment will be, dashed so it doesn't read as a card or a button */
+.report-select-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #cfcabe;
+}
+
+.report-select-hint-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: #8f897c;
+}
+
+.report-select-hint-list {
+  padding: 12px 12px;
+  border: 1px dashed #4a463a;
+  border-radius: 8px;
+}
+
+.report-select-hint-band {
+  display: none;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.report-select-hint-band .report-select-hint-icon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 719px) {
+  .report-select-hint-list {
+    display: none;
+  }
+
+  .report-select-hint-band {
+    display: flex;
+  }
 }
 
 .report-comments {
@@ -594,10 +643,6 @@ html[data-view="report"] button {
   color: #8f897b;
 }
 
-.report-send-hint-select {
-  display: none;
-}
-
 /* The line on sending on a row of its own, then the note's attach button at the left and "Send to AI" at the right */
 .report-actions {
   display: flex;
@@ -669,10 +714,6 @@ html[data-view="report"] button {
   /* On the side list, not the page, so the room under the last comment has the side list's ground */
   .report-side {
     padding-bottom: calc(var(--report-compose-h, 200px) + 12px);
-  }
-
-  .report-send-hint-select {
-    display: block;
   }
 }
 

@@ -768,7 +768,7 @@
     "message": "코멘트"
   },
   "reportCommentsEmpty": {
-    "message": "보고서의 글을 선택하면 코멘트를 남길 수 있어요."
+    "message": "보고서의 글을 드래그해 선택하면 '코멘트' 버튼이 나타나고, 그 글에 코멘트를 쓸 수 있어요."
   },
   "reportEdit": {
     "message": "편집"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { MdOutlineComment } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import {
   confirmsByEnter,
@@ -10,6 +11,7 @@ import {
   copyAllText,
   attachmentsOf,
   hasWriting,
+  showsSelectHint,
   narrowToQuote,
   sentResult,
   type ReportComment,
@@ -345,6 +347,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     : comments;
   const written = hasWriting(draft);
   const canSend = !withdrawn && written && !attach.busy;
+  const selectHint = !withdrawn && showsSelectHint(draft.comments);
 
   return (
     <div className="report-app">
@@ -380,7 +383,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
         </main>
         <aside className="report-side" ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
-          {listed.length === 0 && <p className="report-hint">{t("reportCommentsEmpty")}</p>}
+          {selectHint && <SelectHint where="list" />}
           <ol className="report-comments">
             {listed.map((c) =>
               c.gone ? (
@@ -412,6 +415,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           </ol>
           {/* The note and "Send to AI" are one block, stuck under the comments (R6) */}
           <div className="report-compose" ref={composeRef}>
+          {/* Under 720px the side list is under the report, out of sight at first, so the band says it (R6) */}
+          {selectHint && <SelectHint where="band" />}
           <div
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
@@ -477,12 +482,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               <>
                 {/* The line has the block's width, so it doesn't fold into a narrow column beside the button */}
                 <p className="report-send-hint">
-                  {/* Under 720px the side list's own hint is below the report, out of sight at first */}
-                  {!written && (
-                    <span className="report-send-hint-select">
-                      <Phrase text={t("reportCommentsEmpty")} />
-                    </span>
-                  )}
                   <Phrase
                     text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
                   />
@@ -520,6 +519,17 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
         </div>
       )}
     </div>
+  );
+}
+
+function SelectHint({ where }: { where: "list" | "band" }) {
+  return (
+    <p className={`report-select-hint report-select-hint-${where}`}>
+      <MdOutlineComment aria-hidden className="report-select-hint-icon" />
+      <span>
+        <Phrase text={t("reportCommentsEmpty")} />
+      </span>
+    </p>
   );
 }
 

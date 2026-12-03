@@ -8,6 +8,7 @@ import {
   reportLines,
   reportOwner,
   sentResult,
+  showsSelectHint,
   type ReportDraft,
   type ReportEntry,
 } from "../src/lib/reports.ts";
@@ -204,6 +205,22 @@ describe("where a comment's text is", () => {
   for (const [name, block, quote, want] of cases) {
     test(name, () => {
       expect(narrowToQuote(md.split("\n"), block, quote)).toEqual(want);
+    });
+  }
+});
+
+// R6: the line on how to comment shows while the list has no comment, and leaves once a new comment's field opens
+describe("showsSelectHint", () => {
+  const cases: [string, { id: string }[], boolean][] = [
+    ["a report opened with no comments", [], true],
+    ["the field of the first comment open", [{ id: "a" }], false],
+    ["a draft brought back with a comment", [{ id: "a" }], false],
+    ["the first comment's field left empty (removed)", [], true],
+    ["the last comment deleted", [], true],
+  ];
+  for (const [name, comments, want] of cases) {
+    test(name, () => {
+      expect(showsSelectHint(comments)).toBe(want);
     });
   }
 });
