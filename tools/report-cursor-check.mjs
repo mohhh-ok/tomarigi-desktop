@@ -30,6 +30,7 @@ const SCENES = [
       ["hint", ".report-hint", "default"],
       ["note label", ".report-note .report-side-heading", "default"],
       ["note field", ".report-note textarea", "text"],
+      ["what Enter does in the note", ".report-note-keys", "default"],
       ["what sending needs", ".report-send-hint", "default"],
       ["Send to AI, nothing written", ".report-primary", "not-allowed"],
     ],
@@ -58,7 +59,7 @@ const SCENES = [
     query: "view=report&mockReport=attachments",
     parts: [
       ["attach button on a comment", ".report-comment .report-attach", "pointer"],
-      ["attach button under the note", ".report-note-tools .report-attach", "pointer"],
+      ["attach button by Send to AI (the note's)", ".report-actions .report-attach", "pointer"],
       ["attachment row", ".report-attachment", "default"],
       ["attachment thumbnail", ".report-attachment-icon", "default"],
       ["attachment name", ".report-attachment-name", "default"],

@@ -429,7 +429,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                 <textarea
                   value={draft.note}
                   rows={3}
-                  placeholder={t("reportNoteEnterSends")}
+                  aria-describedby="report-note-keys"
                   onChange={(e) => {
                     setDeleted(null);
                     setDraft((d) => ({ ...d, note: e.target.value }));
@@ -441,6 +441,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                     if (does === "send") void send();
                   }}
                 />
+                {/* Always shown, not a placeholder: Enter ends the report, and a placeholder goes once something is written */}
+                <span id="report-note-keys" className="report-note-keys">
+                  {t("reportNoteEnterSends")}
+                </span>
               </label>
             )}
             <AttachmentList
@@ -451,11 +455,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               thumbOf={attach.thumbOf}
               onRemove={(att) => attach.remove("note", att)}
             />
-            {!withdrawn && (
-              <div className="report-note-tools">
-                <AttachButton small onClick={() => attach.pick("note")} />
-              </div>
-            )}
             {withdrawn && attachmentsOf(draft).length > 0 && (
               <p className="report-hint">
                 <Phrase text={t("reportAttachNotSent")} />
@@ -474,6 +473,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               </>
             ) : (
               <>
+                {/* The line has the block's width, so it doesn't fold into a narrow column beside the button */}
                 <p className="report-send-hint">
                   {/* Under 720px the side list's own hint is below the report, out of sight at first */}
                   {!written && (
@@ -481,10 +481,14 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                       <Phrase text={t("reportCommentsEmpty")} />
                     </span>
                   )}
-                  <Phrase text={written ? t("reportSendHint") : t("reportSendHintEmpty")} />
+                  <Phrase
+                    text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
+                  />
                 </p>
+                <AttachButton small onClick={() => attach.pick("note")} />
+                {/* Its label stays the same while attachments copy, so the row keeps its width; the line above says why */}
                 <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
-                  {attach.busy ? t("reportAttachCopying") : t("reportSend")}
+                  {t("reportSend")}
                 </button>
               </>
             )}

@@ -384,10 +384,6 @@ html[data-view="report"] button {
   margin-right: auto;
 }
 
-.report-note-tools {
-  display: flex;
-}
-
 .report-attachments ul {
   list-style: none;
   margin: 6px 0 0;
@@ -516,14 +512,14 @@ html[data-view="report"] button {
 }
 
 .report-note {
-  padding: 8px;
+  padding: 8px 0;
   margin: -8px 0;
   border-radius: 8px;
 }
 
 .report-drop-target {
   outline: 2px dashed #d9b06a;
-  outline-offset: -2px;
+  outline-offset: 4px;
   background: rgba(217, 176, 106, 0.06);
 }
 
@@ -591,23 +587,28 @@ html[data-view="report"] button {
 
 /* What sending does, beside the button: a note, never a thing to press */
 .report-send-hint {
-  flex: 1;
+  flex: 1 0 100%;
   margin: 0;
-  align-self: center;
   font-size: 12px;
   line-height: 1.4;
   color: #8f897b;
-  text-align: right;
 }
 
 .report-send-hint-select {
   display: none;
 }
 
+/* The line on sending on a row of its own, then the note's attach button at the left and "Send to AI" at the right */
 .report-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
   gap: 8px;
+}
+
+.report-actions .report-attach {
+  margin-right: auto;
 }
 
 /* The note about the whole report, its attachments, the line on sending and "Send to AI", as one block (R6): stuck to
@@ -623,6 +624,16 @@ html[data-view="report"] button {
   padding: 12px 0 16px;
   background: #1c1b17;
   border-top: 1px solid #2a2922;
+  /* A soft shadow over the comments scrolling under it, so the block reads as lying on top */
+  box-shadow: 0 -10px 12px -10px rgba(0, 0, 0, 0.6);
+}
+
+/* What Enter does in the note: a remark under the field, never a thing to press */
+.report-note-keys {
+  margin-top: -2px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #8f897b;
 }
 
 /* Many attachments on the note scroll inside the block, so it never takes the side list's whole height */
@@ -643,6 +654,12 @@ html[data-view="report"] button {
     max-height: 60vh;
     overflow-y: auto;
     padding: 10px 16px;
+  }
+
+  /* Narrow, the band takes from the height left to read in: the field starts at two lines (it can be pulled taller),
+     and the note's attachments show two whole rows, scrolling for the rest (a row cut in its middle read as broken) */
+  .report-compose textarea {
+    height: calc(2 * 1.5em + 14px);
   }
 
   .report-compose .report-attachments ul {
@@ -686,7 +703,8 @@ html[data-view="report"] button {
 }
 
 .report-primary:disabled {
-  opacity: 0.45;
+  /* Still readable: the button says why it can't be pressed (attachments copying) */
+  opacity: 0.65;
 }
 
 .report-dialog-backdrop {

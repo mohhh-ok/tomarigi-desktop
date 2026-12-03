@@ -1362,7 +1362,7 @@ export default {
     sl: "Tega poročila ni več.",
     ca: "Aquest informe ja no hi és.",
   },
-  // The note field's placeholder: Enter there sends, which ends the report, so it says so before the first Enter
+  // Under the note field, always: Enter there sends, which ends the report, so it says so before the first Enter
   reportNoteEnterSends: {
     en: "Enter sends to the AI (Shift+Enter for a new line)",
     ja: "Enter で AI に送ります（改行は Shift+Enter）",
