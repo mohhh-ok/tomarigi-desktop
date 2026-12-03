@@ -980,7 +980,7 @@
     "message": "Stopp"
   },
   "reportRemoteStopNote": {
-    "message": "Stopper du, beholdes det som allerede er hentet; resten kan vises senere."
+    "message": "Stopper du, beholdes det som allerede er hentet; resten kan hentes senere med «Vis»-knappen som kommer tilbake her."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ av $TOTAL$ bilder fra nettverket kunne ikke vises",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Prøv de $COUNT$ som er merket ↻ igjen",
+    "message": "Prøv $HOSTS$ igjen",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Knappen prøver på nytt; da kan den vises"
   },
   "reportRemoteAskHow": {
-    "message": "Hvis du vil be AI om noe, skriv det i en kommentar eller i «Om hele rapporten», og trykk på «Send til AI»."
+    "message": "Hvis du vil be AI om noe, skriv det i en kommentar eller i «Om hele rapporten» (for eksempel: «Ta med flow.svg i rapporten som en fil»), og trykk på «Send til AI»."
   },
   "reportRemoteAddresses": {
     "message": "Adresser det hentes fra"

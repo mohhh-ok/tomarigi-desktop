@@ -980,7 +980,7 @@
     "message": "Zatrzymaj"
   },
   "reportRemoteStopNote": {
-    "message": "Zatrzymanie zachowuje to, co już pobrano; resztę można pokazać później."
+    "message": "Zatrzymanie zachowuje to, co już pobrano; resztę można pobrać później przyciskiem „Pokaż”, który wróci w tym miejscu."
   },
   "reportRemoteFailed": {
     "message": "Nie udało się pokazać $COUNT$ z $TOTAL$ obrazów z sieci",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Spróbuj ponownie: $COUNT$ oznaczonych ↻",
+    "message": "Spróbuj ponownie: $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Przycisk spróbuje ponownie; wtedy może się wyświetlić"
   },
   "reportRemoteAskHow": {
-    "message": "Aby poprosić AI, napisz to w komentarzu lub w polu „O całym raporcie” i kliknij „Wyślij do AI”."
+    "message": "Aby poprosić AI, napisz to w komentarzu lub w polu „O całym raporcie” (na przykład: „Dodaj flow.svg do raportu jako plik”) i kliknij „Wyślij do AI”."
   },
   "reportRemoteAddresses": {
     "message": "Adresy, z których pobrane będą pliki"

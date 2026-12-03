@@ -980,7 +980,7 @@
     "message": "Pysäytä"
   },
   "reportRemoteStopNote": {
-    "message": "Pysäytys säilyttää jo haetut; loput voi näyttää myöhemmin."
+    "message": "Pysäytys säilyttää jo haetut; loput voi hakea myöhemmin tähän palaavalla ”Näytä”-painikkeella."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ verkon $TOTAL$ kuvasta ei voitu näyttää",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Yritä uudelleen ↻-merkittyjä: $COUNT$",
+    "message": "Yritä uudelleen: $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Painike yrittää uudelleen; silloin se voi tulla näkyviin"
   },
   "reportRemoteAskHow": {
-    "message": "Jos haluat pyytää tekoälyä tekemään jotain, kirjoita se kommenttiin tai kohtaan ”Koko raportista” ja paina ”Lähetä AI:lle”."
+    "message": "Jos haluat pyytää tekoälyä tekemään jotain, kirjoita se kommenttiin tai kohtaan ”Koko raportista” (esimerkiksi: ”Lisää flow.svg raporttiin tiedostona”) ja paina ”Lähetä AI:lle”."
   },
   "reportRemoteAddresses": {
     "message": "Osoitteet, joista haetaan"

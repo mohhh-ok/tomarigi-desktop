@@ -980,7 +980,7 @@
     "message": "Arrêter"
   },
   "reportRemoteStopNote": {
-    "message": "Arrêter conserve ce qui est déjà récupéré ; le reste pourra être affiché plus tard."
+    "message": "Arrêter conserve ce qui est déjà récupéré ; le reste pourra être récupéré plus tard avec le bouton « Afficher » qui réapparaît ici."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ images du réseau sur $TOTAL$ n'ont pas pu être affichées",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Réessayer les $COUNT$ marquées ↻",
+    "message": "Réessayer $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Le bouton la réessaiera ; elle pourra alors s'afficher"
   },
   "reportRemoteAskHow": {
-    "message": "Pour le demander à l'IA, écrivez-le dans un commentaire ou dans « À propos de tout le rapport », puis cliquez sur « Envoyer à l'IA »."
+    "message": "Pour le demander à l'IA, écrivez-le dans un commentaire ou dans « À propos de tout le rapport » (par exemple : « Mets flow.svg dans le rapport sous forme de fichier »), puis cliquez sur « Envoyer à l'IA »."
   },
   "reportRemoteAddresses": {
     "message": "Adresses d'où récupérer"

@@ -980,7 +980,7 @@
     "message": "Peata"
   },
   "reportRemoteStopNote": {
-    "message": "Peatamine jätab juba võetu alles; ülejäänut saab näidata hiljem."
+    "message": "Peatamine jätab juba võetu alles; ülejäänut saab hiljem võtta siia tagasi tuleva nupuga „Näita“."
   },
   "reportRemoteFailed": {
     "message": "$TOTAL$ võrgu pildist ei saanud $COUNT$ näidata",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Proovi uuesti $COUNT$ ↻-märgisega",
+    "message": "Proovi uuesti $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Nupp proovib uuesti; siis võib see nähtavale tulla"
   },
   "reportRemoteAskHow": {
-    "message": "AI-lt midagi paludes kirjutage see kommentaari või lahtrisse „Kogu aruande kohta“ ja vajutage „Saada AI-le“."
+    "message": "AI-lt midagi paludes kirjutage see kommentaari või lahtrisse „Kogu aruande kohta“ (näiteks: „Lisa flow.svg aruandesse failina“) ja vajutage „Saada AI-le“."
   },
   "reportRemoteAddresses": {
     "message": "Aadressid, kust võetakse"

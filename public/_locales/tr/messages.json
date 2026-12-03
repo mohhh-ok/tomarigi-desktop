@@ -980,7 +980,7 @@
     "message": "Durdur"
   },
   "reportRemoteStopNote": {
-    "message": "Durdurmak, alınmış olanları korur; geri kalanlar sonra gösterilebilir."
+    "message": "Durdurmak, alınmış olanları korur; geri kalanlar daha sonra buraya geri gelen “göster” düğmesiyle alınabilir."
   },
   "reportRemoteFailed": {
     "message": "Ağdaki $TOTAL$ görselden $COUNT$ tanesi gösterilemedi",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "↻ işaretli $COUNT$ tanesini tekrar dene",
+    "message": "$HOSTS$ için tekrar dene",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Düğme yeniden dener; o zaman görünebilir"
   },
   "reportRemoteAskHow": {
-    "message": "Yapay zekadan istemek için bunu bir yoruma veya “Raporun tamamı hakkında” alanına yazın, ardından “AI'ya gönder” düğmesine basın."
+    "message": "Yapay zekadan istemek için bunu bir yoruma veya “Raporun tamamı hakkında” alanına yazın (örneğin: “flow.svg dosyasını rapora dosya olarak ekle”), ardından “AI'ya gönder” düğmesine basın."
   },
   "reportRemoteAddresses": {
     "message": "Alınacak adresler"

@@ -980,7 +980,7 @@
     "message": "Parar"
   },
   "reportRemoteStopNote": {
-    "message": "Parar mantém o que já foi obtido; o restante pode ser mostrado mais tarde."
+    "message": "Parar mantém o que já foi obtido; o restante pode ser obtido mais tarde com o botão «Mostrar» que volta a aparecer aqui."
   },
   "reportRemoteFailed": {
     "message": "Não foi possível mostrar $COUNT$ de $TOTAL$ imagens da rede",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Tentar novamente os $COUNT$ marcados com ↻",
+    "message": "Tentar novamente $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "O botão tenta de novo; pode ser que ela apareça"
   },
   "reportRemoteAskHow": {
-    "message": "Para pedir à IA, escreva num comentário ou em «Sobre todo o relatório» e clique em «Enviar para a IA»."
+    "message": "Para pedir à IA, escreva num comentário ou em «Sobre todo o relatório» (por exemplo: «Inclua o flow.svg no relatório como ficheiro») e clique em «Enviar para a IA»."
   },
   "reportRemoteAddresses": {
     "message": "Endereços de onde serão obtidas"

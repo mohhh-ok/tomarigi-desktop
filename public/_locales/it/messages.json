@@ -980,7 +980,7 @@
     "message": "Interrompi"
   },
   "reportRemoteStopNote": {
-    "message": "Interrompendo, ciò che è già stato recuperato resta; il resto si potrà mostrare più tardi."
+    "message": "Interrompendo, ciò che è già stato recuperato resta; il resto si potrà recuperare più tardi con il pulsante «Mostra» che ricompare qui."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ immagini in rete su $TOTAL$ non sono state mostrate",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Riprova i $COUNT$ contrassegnati con ↻",
+    "message": "Riprova $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Il pulsante riproverà; a quel punto potrebbe essere mostrata"
   },
   "reportRemoteAskHow": {
-    "message": "Per chiederlo all'IA, scrivilo in un commento o in «Sull'intero report» e premi «Invia all'IA»."
+    "message": "Per chiederlo all'IA, scrivilo in un commento o in «Sull'intero report» (per esempio: «Inserisci flow.svg nel report come file») e premi «Invia all'IA»."
   },
   "reportRemoteAddresses": {
     "message": "Indirizzi da cui recuperare"

@@ -980,7 +980,7 @@
     "message": "Zastavit"
   },
   "reportRemoteStopNote": {
-    "message": "Zastavením se zachová to, co už je stažené; zbytek lze zobrazit později."
+    "message": "Zastavením se zachová to, co už je stažené; zbytek lze stáhnout později tlačítkem „Zobrazit“, které se sem vrátí."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ z $TOTAL$ obrázků ze sítě se nepodařilo zobrazit",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Zkusit znovu $COUNT$ označených ↻",
+    "message": "Zkusit znovu $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Tlačítko to zkusí znovu; pak se může zobrazit"
   },
   "reportRemoteAskHow": {
-    "message": "Chcete-li o něco požádat AI, napište to do komentáře nebo do pole „K celému hlášení“ a stiskněte „Odeslat AI“."
+    "message": "Chcete-li o něco požádat AI, napište to do komentáře nebo do pole „K celému hlášení“ (například: „Vlož flow.svg do hlášení jako soubor“) a stiskněte „Odeslat AI“."
   },
   "reportRemoteAddresses": {
     "message": "Adresy, ze kterých se stahuje"

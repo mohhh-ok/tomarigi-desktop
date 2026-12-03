@@ -980,7 +980,7 @@
     "message": "Oprește"
   },
   "reportRemoteStopNote": {
-    "message": "Oprirea păstrează ce a fost deja preluat; restul poate fi afișat mai târziu."
+    "message": "Oprirea păstrează ce a fost deja preluat; restul poate fi preluat mai târziu cu butonul „Afișează” care revine aici."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ din $TOTAL$ imagini din rețea nu au putut fi afișate",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Încearcă din nou cele $COUNT$ marcate cu ↻",
+    "message": "Încearcă din nou $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Butonul va încerca din nou; atunci ar putea fi afișată"
   },
   "reportRemoteAskHow": {
-    "message": "Ca să-i ceri IA ceva, scrie în comentariu sau în „Despre întregul raport”, apoi apasă „Trimite către IA”."
+    "message": "Ca să-i ceri IA ceva, scrie în comentariu sau în „Despre întregul raport” (de exemplu: „Pune flow.svg în raport ca fișier”), apoi apasă „Trimite către IA”."
   },
   "reportRemoteAddresses": {
     "message": "Adrese de unde se preiau"

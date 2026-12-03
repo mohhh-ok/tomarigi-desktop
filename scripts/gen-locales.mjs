@@ -411,7 +411,7 @@ export const PLACEHOLDERS = {
   reportImage: { alt: "$1" },
   reportRemoteCount: { count: "$1" },
   reportRemoteShow: { count: "$1" },
-  reportRemoteRetry: { count: "$1" },
+  reportRemoteRetry: { hosts: "$1" },
   reportRemoteFetching: { done: "$1", total: "$2" },
   reportRemoteFailed: { count: "$1", total: "$2" },
   reportAttachRemove: { name: "$1" },

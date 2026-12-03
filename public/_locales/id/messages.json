@@ -980,7 +980,7 @@
     "message": "Hentikan"
   },
   "reportRemoteStopNote": {
-    "message": "Menghentikan tetap menyimpan yang sudah diambil; sisanya bisa ditampilkan nanti."
+    "message": "Menghentikan tetap menyimpan yang sudah diambil; sisanya bisa diambil nanti dengan tombol “Tampilkan” yang muncul kembali di sini."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ dari $TOTAL$ gambar dari jaringan tidak bisa ditampilkan",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Coba lagi $COUNT$ yang bertanda ↻",
+    "message": "Coba lagi $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Tombol akan mencobanya lagi; mungkin nanti bisa ditampilkan"
   },
   "reportRemoteAskHow": {
-    "message": "Untuk meminta AI, tulis di komentar atau di “Tentang seluruh laporan”, lalu tekan “Kirim ke AI”."
+    "message": "Untuk meminta AI, tulis di komentar atau di “Tentang seluruh laporan” (misalnya: “Masukkan flow.svg ke laporan sebagai berkas”), lalu tekan “Kirim ke AI”."
   },
   "reportRemoteAddresses": {
     "message": "Alamat yang akan diambil"

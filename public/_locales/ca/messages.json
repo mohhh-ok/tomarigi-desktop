@@ -980,7 +980,7 @@
     "message": "Atura"
   },
   "reportRemoteStopNote": {
-    "message": "Aturar conserva el que ja s'ha obtingut; la resta es pot mostrar més tard."
+    "message": "Aturar conserva el que ja s'ha obtingut; la resta es pot obtenir més tard amb el botó «Mostra» que torna a aparèixer aquí."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ de $TOTAL$ imatges de la xarxa no s'han pogut mostrar",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Torna a provar els $COUNT$ marcats amb ↻",
+    "message": "Torna a provar $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "El botó ho tornarà a provar; llavors pot mostrar-se"
   },
   "reportRemoteAskHow": {
-    "message": "Per demanar-ho a la IA, escriu-ho en un comentari o a «Sobre tot l'informe» i prem «Envia a la IA»."
+    "message": "Per demanar-ho a la IA, escriu-ho en un comentari o a «Sobre tot l'informe» (per exemple: «Posa flow.svg a l'informe com a fitxer») i prem «Envia a la IA»."
   },
   "reportRemoteAddresses": {
     "message": "Adreces d'on s'obtindrà"

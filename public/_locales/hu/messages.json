@@ -980,7 +980,7 @@
     "message": "Leállítás"
   },
   "reportRemoteStopNote": {
-    "message": "A leállítás megtartja a már letöltötteket; a többi később megjeleníthető."
+    "message": "A leállítás megtartja a már letöltötteket; a többit később le lehet tölteni az ide visszatérő „megjelenítése” gombbal."
   },
   "reportRemoteFailed": {
     "message": "$TOTAL$ hálózati képből $COUNT$ nem jeleníthető meg",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "A ↻ jelölésű $COUNT$ újrapróbálása",
+    "message": "$HOSTS$ újrapróbálása",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "A gomb újra megpróbálja; akkor megjelenhet"
   },
   "reportRemoteAskHow": {
-    "message": "Ha kérni szeretnél valamit az AI-tól, írd egy megjegyzésbe vagy a „A teljes jelentésről” mezőbe, majd nyomd meg a „Küldés az AI-nak” gombot."
+    "message": "Ha kérni szeretnél valamit az AI-tól, írd egy megjegyzésbe vagy a „A teljes jelentésről” mezőbe (például: „Tedd a flow.svg fájlt a jelentésbe fájlként”), majd nyomd meg a „Küldés az AI-nak” gombot."
   },
   "reportRemoteAddresses": {
     "message": "Letöltési címek"

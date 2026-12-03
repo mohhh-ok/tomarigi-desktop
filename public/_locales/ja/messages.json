@@ -980,7 +980,7 @@
     "message": "止める"
   },
   "reportRemoteStopNote": {
-    "message": "止めても、取得済みの物は残ります。残りは後で表示できます。"
+    "message": "止めても、取得済みの物は残ります。残りは、ここに戻る「表示する」ボタンで後から取得できます。"
   },
   "reportRemoteFailed": {
     "message": "ネット上の画像 $TOTAL$ 件のうち $COUNT$ 件を表示できませんでした",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "↻ の付いた $COUNT$ 件をもう一度試す",
+    "message": "$HOSTS$ をもう一度試す",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "もう一度試す対象です。表示できることがあります"
   },
   "reportRemoteAskHow": {
-    "message": "AI に頼むときは、コメントか「報告全体について」の欄に書いて、「AI に送る」を押してください。"
+    "message": "AI に頼むときは、コメントか「報告全体について」の欄に、してほしいことを書いて（例:「flow.svg をファイルにして載せ直して」）、「AI に送る」を押してください。"
   },
   "reportRemoteAddresses": {
     "message": "取りに行くアドレス"

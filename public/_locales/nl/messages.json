@@ -980,7 +980,7 @@
     "message": "Stoppen"
   },
   "reportRemoteStopNote": {
-    "message": "Stoppen behoudt wat al is opgehaald; de rest kan later worden getoond."
+    "message": "Stoppen behoudt wat al is opgehaald; de rest kan later worden opgehaald met de knop ‘Tonen’ die hier terugkomt."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ van $TOTAL$ afbeeldingen van het netwerk kon niet worden getoond",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "De $COUNT$ met ↻ gemarkeerde opnieuw proberen",
+    "message": "$HOSTS$ opnieuw proberen",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "De knop probeert het opnieuw; dan wordt ze misschien getoond"
   },
   "reportRemoteAskHow": {
-    "message": "Om het de AI te vragen, schrijf je het in een opmerking of bij ‘Over het hele rapport’ en druk je op ‘Naar AI sturen’."
+    "message": "Om het de AI te vragen, schrijf je het in een opmerking of bij ‘Over het hele rapport’ (bijvoorbeeld: ‘Neem flow.svg als bestand op in het rapport’) en druk je op ‘Naar AI sturen’."
   },
   "reportRemoteAddresses": {
     "message": "Adressen om van op te halen"

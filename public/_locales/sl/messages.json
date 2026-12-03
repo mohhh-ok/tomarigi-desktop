@@ -980,7 +980,7 @@
     "message": "Ustavi"
   },
   "reportRemoteStopNote": {
-    "message": "Ustavitev ohrani že preneseno; preostalo lahko prikažete pozneje."
+    "message": "Ustavitev ohrani že preneseno; preostalo lahko pozneje prenesete z gumbom „Prikaži“, ki se vrne sem."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ od $TOTAL$ slik iz omrežja ni bilo mogoče prikazati",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Poskusi znova $COUNT$ z oznako ↻",
+    "message": "Poskusi znova $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Gumb bo poskusil znova; takrat se lahko prikaže"
   },
   "reportRemoteAskHow": {
-    "message": "Če želite umetno inteligenco za kaj prositi, to napišite v komentar ali v polje „O celotnem poročilu“ in pritisnite „Pošlji AI“."
+    "message": "Če želite umetno inteligenco za kaj prositi, to napišite v komentar ali v polje „O celotnem poročilu“ (na primer: „Dodaj flow.svg v poročilo kot datoteko“) in pritisnite „Pošlji AI“."
   },
   "reportRemoteAddresses": {
     "message": "Naslovi, s katerih se prenaša"

@@ -980,7 +980,7 @@
     "message": "Apturēt"
   },
   "reportRemoteStopNote": {
-    "message": "Apturēšana saglabā jau iegūto; atlikušo var parādīt vēlāk."
+    "message": "Apturēšana saglabā jau iegūto; atlikušo var iegūt vēlāk ar pogu „Rādīt“, kas atgriezīsies šeit."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ no $TOTAL$ tīkla attēliem neizdevās parādīt",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Mēģināt vēlreiz $COUNT$ ar zīmi ↻",
+    "message": "Mēģināt vēlreiz $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Poga mēģinās vēlreiz; tad tā var tikt parādīta"
   },
   "reportRemoteAskHow": {
-    "message": "Lai kaut ko lūgtu AI, uzrakstiet to komentārā vai laukā „Par visu pārskatu“ un nospiediet „Sūtīt AI“."
+    "message": "Lai kaut ko lūgtu AI, uzrakstiet to komentārā vai laukā „Par visu pārskatu“ (piemēram: „Pievieno flow.svg pārskatam kā failu“) un nospiediet „Sūtīt AI“."
   },
   "reportRemoteAddresses": {
     "message": "Adreses, no kurām iegūs"

@@ -980,7 +980,7 @@
     "message": "Ihinto"
   },
   "reportRemoteStopNote": {
-    "message": "Kapag itinigil, mananatili ang mga nakuha na; maipapakita ang natitira sa ibang pagkakataon."
+    "message": "Kapag itinigil, mananatili ang mga nakuha na; makukuha ang natitira sa ibang pagkakataon gamit ang button na “Ipakita” na babalik dito."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ sa $TOTAL$ larawan sa network ang hindi maipakita",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Subukan muli ang $COUNT$ na may markang ↻",
+    "message": "Subukan muli ang $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Susubukan itong muli ng button; maaaring maipakita ito noon"
   },
   "reportRemoteAskHow": {
-    "message": "Para hilingin ito sa AI, isulat ito sa isang komento o sa “Tungkol sa buong ulat”, tapos pindutin ang “Ipadala sa AI”."
+    "message": "Para hilingin ito sa AI, isulat ito sa isang komento o sa “Tungkol sa buong ulat” (halimbawa: “Ilagay ang flow.svg sa ulat bilang file”), tapos pindutin ang “Ipadala sa AI”."
   },
   "reportRemoteAddresses": {
     "message": "Mga address na pagkukunan"

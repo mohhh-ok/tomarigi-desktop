@@ -29,7 +29,7 @@ export type RemoteLine =
     }
   | { kind: "fetching"; done: number; total: number; addresses: string[] }
   // Each address not shown with why, of how many on the network, and how many of them can pass when tried again
-  | { kind: "failed"; count: number; total: number; retry: number; failures: { src: string; failed?: MediaFailure; retry: boolean }[] };
+  | { kind: "failed"; count: number; total: number; retry: number; retryHosts: string[]; failures: { src: string; failed?: MediaFailure; retry: boolean }[] };
 
 function hostsOf(items: RemoteItem[]): string[] {
   return [...new Set(items.map((i) => i.host).filter(Boolean))];
@@ -56,6 +56,7 @@ export function remoteLine(items: RemoteItem[], progress?: Progress): RemoteLine
       count: failed.length,
       total: items.length,
       retry: failed.filter((i) => i.retry).length,
+      retryHosts: hostsOf(failed.filter((i) => i.retry)),
       failures: failed.map((i) => ({ src: i.src, failed: i.failed, retry: i.retry })),
     };
   return { kind: "none" };

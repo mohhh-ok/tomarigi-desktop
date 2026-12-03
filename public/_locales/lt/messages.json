@@ -980,7 +980,7 @@
     "message": "Sustabdyti"
   },
   "reportRemoteStopNote": {
-    "message": "Sustabdžius išlieka jau gauta; likusią dalį galima parodyti vėliau."
+    "message": "Sustabdžius išlieka jau gauta; likusią dalį galima gauti vėliau mygtuku „Rodyti“, kuris sugrįš čia."
   },
   "reportRemoteFailed": {
     "message": "Nepavyko parodyti $COUNT$ iš $TOTAL$ tinklo vaizdų",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Bandyti dar kartą $COUNT$ su ženklu ↻",
+    "message": "Bandyti dar kartą $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Mygtukas bandys dar kartą; tada ją gali pavykti parodyti"
   },
   "reportRemoteAskHow": {
-    "message": "Norėdami ko nors paprašyti AI, parašykite komentare arba lauke „Apie visą ataskaitą“ ir paspauskite „Siųsti AI“."
+    "message": "Norėdami ko nors paprašyti AI, parašykite komentare arba lauke „Apie visą ataskaitą“ (pavyzdžiui: „Įdėk flow.svg į ataskaitą kaip failą“) ir paspauskite „Siųsti AI“."
   },
   "reportRemoteAddresses": {
     "message": "Adresai, iš kurių bus gaunama"

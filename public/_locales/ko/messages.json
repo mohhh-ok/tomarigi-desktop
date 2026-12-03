@@ -980,7 +980,7 @@
     "message": "중지"
   },
   "reportRemoteStopNote": {
-    "message": "중지해도 이미 가져온 것은 남아요. 나머지는 나중에 표시할 수 있어요."
+    "message": "중지해도 이미 가져온 것은 남아요. 나머지는 여기로 돌아오는 “표시” 버튼으로 나중에 가져올 수 있어요."
   },
   "reportRemoteFailed": {
     "message": "네트워크 이미지 $TOTAL$개 중 $COUNT$개를 표시하지 못했어요",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "↻ 표시된 $COUNT$개 다시 시도",
+    "message": "$HOSTS$ 다시 시도",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "다시 시도 버튼으로 다시 시도해요. 그러면 표시될 수도 있어요"
   },
   "reportRemoteAskHow": {
-    "message": "AI에게 부탁하려면 코멘트나 “보고서 전체에 대해” 칸에 적고 “AI에게 보내기”를 눌러 주세요."
+    "message": "AI에게 부탁하려면 코멘트나 “보고서 전체에 대해” 칸에 적고(예: “flow.svg를 파일로 보고서에 다시 실어 줘”) “AI에게 보내기”를 눌러 주세요."
   },
   "reportRemoteAddresses": {
     "message": "가져올 주소"

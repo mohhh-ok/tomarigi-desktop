@@ -980,7 +980,7 @@
     "message": "Zaustavi"
   },
   "reportRemoteStopNote": {
-    "message": "Zaustavljanje zadržava ono što je već preuzeto; ostalo se može prikazati kasnije."
+    "message": "Zaustavljanje zadržava ono što je već preuzeto; ostalo se može preuzeti kasnije gumbom „Prikaži“ koji se vraća ovdje."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ od $TOTAL$ slika s mreže nije prikazano",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Pokušaj ponovno $COUNT$ označenih ↻",
+    "message": "Pokušaj ponovno $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Gumb će pokušati ponovno; tada bi se mogla prikazati"
   },
   "reportRemoteAskHow": {
-    "message": "Da biste nešto zatražili od AI-ja, napišite to u komentar ili u „O cijelom izvještaju“ i pritisnite „Pošalji AI-ju“."
+    "message": "Da biste nešto zatražili od AI-ja, napišite to u komentar ili u „O cijelom izvještaju“ (na primjer: „Dodaj flow.svg u izvještaj kao datoteku“) i pritisnite „Pošalji AI-ju“."
   },
   "reportRemoteAddresses": {
     "message": "Adrese s kojih se preuzima"

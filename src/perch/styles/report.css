@@ -304,10 +304,6 @@ html[data-view="report"] button {
   color: #ece6d8;
 }
 
-.report-remote-mark {
-  margin-inline-end: 0.35em;
-}
-
 /* At most six addresses show; more scroll. Selectable, to copy one */
 .report-remote-addresses {
   margin: 8px 0 0;

@@ -980,7 +980,7 @@
     "message": "Dừng"
   },
   "reportRemoteStopNote": {
-    "message": "Dừng lại vẫn giữ những gì đã lấy về; phần còn lại có thể hiển thị sau."
+    "message": "Dừng lại vẫn giữ những gì đã lấy về; phần còn lại có thể lấy sau bằng nút “Hiển thị” quay lại ở đây."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ trong số $TOTAL$ hình ảnh trên mạng không hiển thị được",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Thử lại $COUNT$ mục có dấu ↻",
+    "message": "Thử lại $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Nút sẽ thử lại; khi đó có thể sẽ hiển thị được"
   },
   "reportRemoteAskHow": {
-    "message": "Để nhờ AI, hãy viết vào một nhận xét hoặc vào mục “Về toàn bộ báo cáo”, rồi nhấn “Gửi cho AI”."
+    "message": "Để nhờ AI, hãy viết vào một nhận xét hoặc vào mục “Về toàn bộ báo cáo” (ví dụ: “Đưa flow.svg vào báo cáo dưới dạng tệp”), rồi nhấn “Gửi cho AI”."
   },
   "reportRemoteAddresses": {
     "message": "Địa chỉ sẽ lấy về"

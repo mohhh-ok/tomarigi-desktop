@@ -980,7 +980,7 @@
     "message": "Stopp"
   },
   "reportRemoteStopNote": {
-    "message": "Beim Stoppen bleibt das bereits Abgerufene erhalten; der Rest lässt sich später anzeigen."
+    "message": "Beim Stoppen bleibt das bereits Abgerufene erhalten; der Rest lässt sich später mit der Schaltfläche „Anzeigen“ abrufen, die hier wieder erscheint."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ von $TOTAL$ Bildern aus dem Netzwerk konnten nicht angezeigt werden",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Die $COUNT$ mit ↻ markierten erneut versuchen",
+    "message": "$HOSTS$ erneut versuchen",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "Die Schaltfläche versucht es erneut; dann wird sie vielleicht angezeigt"
   },
   "reportRemoteAskHow": {
-    "message": "Um die KI zu beauftragen, schreiben Sie es in einen Kommentar oder in „Zum gesamten Bericht“ und klicken Sie auf „An KI senden“."
+    "message": "Um die KI zu beauftragen, schreiben Sie es in einen Kommentar oder in „Zum gesamten Bericht“ (zum Beispiel: „Nimm flow.svg als Datei in den Bericht auf“) und klicken Sie auf „An KI senden“."
   },
   "reportRemoteAddresses": {
     "message": "Adressen, von denen abgerufen wird"

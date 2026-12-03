@@ -980,7 +980,7 @@
     "message": "停止"
   },
   "reportRemoteStopNote": {
-    "message": "停止後，已取得的會保留；其餘的之後還可以再顯示。"
+    "message": "停止後，已取得的會保留；其餘的可以之後透過回到這裡的「顯示」按鈕再取得。"
   },
   "reportRemoteFailed": {
     "message": "網路圖片共 $TOTAL$ 張，其中 $COUNT$ 張無法顯示",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "重試有 ↻ 標記的 $COUNT$ 張",
+    "message": "重試 $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "重試按鈕會再試一次，之後可能就能顯示"
   },
   "reportRemoteAskHow": {
-    "message": "要請 AI 處理，請寫在評論或「關於整份報告」欄位，然後按「傳送給 AI」。"
+    "message": "要請 AI 處理，請寫在評論或「關於整份報告」欄位（例如：「把 flow.svg 作為檔案放進報告」），然後按「傳送給 AI」。"
   },
   "reportRemoteAddresses": {
     "message": "將從這些位址取得"

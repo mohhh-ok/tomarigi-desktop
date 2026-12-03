@@ -980,7 +980,7 @@
     "message": "Detener"
   },
   "reportRemoteStopNote": {
-    "message": "Al detener, se conserva lo ya obtenido; el resto se puede mostrar más tarde."
+    "message": "Al detener, se conserva lo ya obtenido; el resto se puede obtener más tarde con el botón «Mostrar» que vuelve a aparecer aquí."
   },
   "reportRemoteFailed": {
     "message": "$COUNT$ de $TOTAL$ imágenes de la red no se pudieron mostrar",
@@ -994,9 +994,9 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Reintentar los $COUNT$ marcados con ↻",
+    "message": "Reintentar $HOSTS$",
     "placeholders": {
-      "count": {
+      "hosts": {
         "content": "$1"
       }
     }
@@ -1005,7 +1005,7 @@
     "message": "El botón lo volverá a intentar; puede que entonces se muestre"
   },
   "reportRemoteAskHow": {
-    "message": "Para pedírselo a la IA, escríbelo en un comentario o en «Sobre todo el informe» y presiona «Enviar a la IA»."
+    "message": "Para pedírselo a la IA, escríbelo en un comentario o en «Sobre todo el informe» (por ejemplo: «Incluye flow.svg en el informe como archivo») y presiona «Enviar a la IA»."
   },
   "reportRemoteAddresses": {
     "message": "Direcciones de las que se obtendrá"

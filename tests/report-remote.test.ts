@@ -50,12 +50,13 @@ describe("remoteLine", () => {
     const signIn = item("https://a.example/1.png", "a.example", { state: "failed", failed: "sign-in" });
     const slow = item("https://b.example/2.png", "b.example", { state: "failed", failed: "timeout-image", retry: true });
     const shown = item("https://c.example/3.png", "c.example", { state: "shown" });
-    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, total: 2, retry: 0, failures: [{ src: signIn.src, failed: "sign-in", retry: false }] });
+    expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, total: 2, retry: 0, retryHosts: [], failures: [{ src: signIn.src, failed: "sign-in", retry: false }] });
     expect(remoteLine([signIn, slow, shown])).toEqual({
       kind: "failed",
       count: 2,
       total: 3,
       retry: 1,
+      retryHosts: ["b.example"],
       failures: [
         { src: signIn.src, failed: "sign-in", retry: false },
         { src: slow.src, failed: "timeout-image", retry: true },
