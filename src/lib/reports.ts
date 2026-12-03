@@ -204,11 +204,11 @@ export function noteKey(e: KeyPress, canSend: boolean): "send" | "nothing" | "ty
 }
 
 /**
- * Whether the line on how to comment shows (R6): while no comment is confirmed. `fresh` is the comment just added from
- * a selection, not yet kept by Enter or by leaving its field
+ * Whether the line on how to comment shows (R6): while the list has no comment. A new comment's field counts, since
+ * opening it means the user found how; one left empty is removed, and the line comes back
  */
-export function showsSelectHint(comments: readonly { id: string }[], fresh: string | null): boolean {
-  return comments.every((c) => c.id === fresh);
+export function showsSelectHint(comments: readonly unknown[]): boolean {
+  return comments.length === 0;
 }
 
 /** Whether there is anything written that closing would throw away */

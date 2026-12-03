@@ -209,19 +209,18 @@ describe("where a comment's text is", () => {
   }
 });
 
-// R6: the line on how to comment shows while no comment is confirmed
+// R6: the line on how to comment shows while the list has no comment, and leaves once a new comment's field opens
 describe("showsSelectHint", () => {
-  const cases: [string, { id: string }[], string | null, boolean][] = [
-    ["a report opened with no comments", [], null, true],
-    ["the first comment being written", [{ id: "a" }], "a", true],
-    ["the first comment confirmed", [{ id: "a" }], null, false],
-    ["a draft brought back with a comment", [{ id: "a" }], null, false],
-    ["a second comment being written after a confirmed one", [{ id: "a" }, { id: "b" }], "b", false],
-    ["the last comment deleted", [], null, true],
+  const cases: [string, { id: string }[], boolean][] = [
+    ["a report opened with no comments", [], true],
+    ["the field of the first comment open", [{ id: "a" }], false],
+    ["a draft brought back with a comment", [{ id: "a" }], false],
+    ["the first comment's field left empty (removed)", [], true],
+    ["the last comment deleted", [], true],
   ];
-  for (const [name, comments, fresh, want] of cases) {
+  for (const [name, comments, want] of cases) {
     test(name, () => {
-      expect(showsSelectHint(comments, fresh)).toBe(want);
+      expect(showsSelectHint(comments)).toBe(want);
     });
   }
 });

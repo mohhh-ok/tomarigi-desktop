@@ -134,8 +134,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [draft, setDraft] = useState<ReportDraft>(loaded?.draft ?? { comments: [], note: "" });
   const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
   const [editing, setEditing] = useState<string | null>(null);
-  // The comment just added from a selection, until Enter or leaving its field keeps it (R6)
-  const [fresh, setFresh] = useState<string | null>(null);
   const [floating, setFloating] = useState<{ top: number; left: number; range: Range } | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
   const [copied, setCopied] = useState(false);
@@ -291,7 +289,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     setDraft((d) => ({ ...d, comments: [...d.comments, comment] }));
     setDeleted(null);
     setEditing(comment.id);
-    setFresh(comment.id);
     setActive(comment.id);
     setFloating(null);
     window.getSelection()?.removeAllRanges();
@@ -306,7 +303,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const deleteComment = (c: ReportComment) => {
     removeComment(c.id);
     setEditing(null);
-    setFresh(null);
     setDeleted(c.comment.trim() || c.attachments?.length ? c : null);
   };
   const undoDelete = () => {
@@ -317,7 +313,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const finishEditing = (c: ReportComment) => {
     if (!c.comment.trim() && !c.attachments?.length) removeComment(c.id);
     setEditing(null);
-    setFresh(null);
   };
 
   const onArticleClick = (e: React.MouseEvent) => {
@@ -352,7 +347,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     : comments;
   const written = hasWriting(draft);
   const canSend = !withdrawn && written && !attach.busy;
-  const selectHint = !withdrawn && showsSelectHint(draft.comments, fresh);
+  const selectHint = !withdrawn && showsSelectHint(draft.comments);
 
   return (
     <div className="report-app">
