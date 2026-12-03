@@ -22,7 +22,7 @@ The GitHub Release lists about 11 files (the installers plus the updater's signa
 
 ## Introducing reports (the release after v0.19.6)
 
-Status: done — README.md and README.ja.md (the Features / 機能 line, README.ja.md's section, the gallery's fifth row), the gallery's fifth image (`docs/images/gallery-5-report-<en|ja>.webp`), and the download page in Japanese and English (committed on moh-tech-net's branch `reports-pages`). Left: pushing the moh-tech.net changes once the release that carries reports is published
+Status: done — README.md and README.ja.md (the Features / 機能 line, README.ja.md's section, the gallery's fifth row), the gallery's fifth image (`docs/images/gallery-5-report-<en|ja>.webp`), and the download page in Japanese and English. Left: pushing the moh-tech.net changes once the release that carries reports is published
 
 The release after v0.19.6 is the first to carry reports (docs/design/reports.md) in released builds. The pages that introduce the app are updated for it (the user: 「今回tomarigi-boardをついかしたから、紹介ページとかもこうしんしてほしいんだよ」)
 

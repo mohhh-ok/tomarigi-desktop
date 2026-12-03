@@ -169,8 +169,7 @@ export function mockImages(): ShownMedia[] {
     g.fillStyle = "#c58b3a";
     [120, 150, 90, 60, 40].forEach((h, i) => g.fillRect(40 + i * 85, 180 - h, 50, h));
   }
-  const png = atob(canvas.toDataURL("image/png").split(",")[1]);
-  const pngUrl = URL.createObjectURL(new Blob([Uint8Array.from(png, (c) => c.charCodeAt(0))], { type: "image/png" }));
+  const pngUrl = blobOf(canvas.toDataURL("image/png"));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32"><ellipse cx="22" cy="18" rx="16" ry="11" fill="#8fb4e8"/><circle cx="36" cy="11" r="7" fill="#8fb4e8"/><path d="M42 11 l6 2 -6 2z" fill="#e8c27e"/></svg>`;
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   return [
