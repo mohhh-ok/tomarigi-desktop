@@ -98,7 +98,7 @@ fn alive(pid: u32, started_at: &str) -> bool {
 }
 
 fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
-    private_fs::write_atomic(&path.with_extension("tmp"), path, text)
+    private_fs::write_atomic(&path.with_extension("tmp"), path, text, private_fs::IfModeFails::Fail)
 }
 
 fn read_json(path: &Path) -> Option<Value> {

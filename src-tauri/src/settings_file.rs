@@ -149,7 +149,7 @@ fn write_atomic(tmp: &Path, path: &Path, text: &str) -> std::io::Result<()> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;
     }
-    private_fs::write_atomic(tmp, path, text)
+    private_fs::write_atomic(tmp, path, text, private_fs::IfModeFails::Write)
 }
 
 pub(crate) enum Read {

@@ -2,7 +2,7 @@
 // attaches in the report window are copied at once into ~/.tomarigi/dev/attachments/<report id>/, so a file moved or
 // deleted afterwards still reaches the agent. Paths never come from the page: a drop's paths stay here behind a token,
 // and the picker and the clipboard are read here
-use crate::private_fs::{self, make_dir as make_private_dir, set_mode, DIR_MODE, FILE_MODE};
+use crate::private_fs::{self, make_dir as make_private_dir, set_mode, IfModeFails, DIR_MODE, FILE_MODE};
 use crate::{append_log, now_ms};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -279,36 +279,44 @@ fn start_copies(app: &AppHandle, report: &str, folder: PathBuf, jobs: Vec<(PathB
     let label = format!("report-{report}");
     std::thread::spawn(move || {
         for (src, name) in jobs {
-            let key = cancel_key(&report, &name);
-            let part = folder.join(format!("{name}{PART}"));
-            let mut copied = 0u64;
-            let mut last = Instant::now();
-            let result = copy_tree(&src, &part, &mut HashSet::new(), &|| is_cancelled(&key), &mut |n| {
-                copied += n;
-                if last.elapsed() >= PROGRESS_EVERY {
-                    last = Instant::now();
-                    app.emit_to(label.as_str(), "report-attach-progress", json!({ "id": name, "copied": copied })).ok();
-                }
+            copy_one(&report, &folder, &src, &name, &mut |event, payload| {
+                app.emit_to(label.as_str(), event, payload).ok();
             });
-            let renamed = result.and_then(|()| fs::rename(&part, folder.join(&name)).map_err(|_| "unreadable"));
-            match renamed {
-                Ok(()) => {
-                    append_log(&format!("[reports] {report}: attached {name} ({copied} bytes)"));
-                    app.emit_to(label.as_str(), "report-attach-done", json!({ "id": name })).ok();
-                }
-                Err(reason) => {
-                    remove_any(&part);
-                    if reason != "cancelled" {
-                        append_log(&format!("[reports] {report}: couldn't attach {name}"));
-                        app.emit_to(label.as_str(), "report-attach-failed", json!({ "id": name, "reason": reason })).ok();
-                    }
-                }
-            }
-            if let Some(s) = CANCELLED.lock().unwrap().as_mut() {
-                s.remove(&key);
-            }
         }
     });
+}
+
+/// Copies one planned path into its `<name>.part` (made by `plan`, so one still waiting its turn reads as copying)
+/// and renames it into place, telling `emit` how far it has got and how it ended
+fn copy_one(report: &str, folder: &Path, src: &Path, name: &str, emit: &mut dyn FnMut(&str, Value)) {
+    let key = cancel_key(report, name);
+    let part = folder.join(format!("{name}{PART}"));
+    let mut copied = 0u64;
+    let mut last = Instant::now();
+    let result = copy_tree(src, &part, &mut HashSet::new(), &|| is_cancelled(&key), &mut |n| {
+        copied += n;
+        if last.elapsed() >= PROGRESS_EVERY {
+            last = Instant::now();
+            emit("report-attach-progress", json!({ "id": name, "copied": copied }));
+        }
+    });
+    let renamed = result.and_then(|()| fs::rename(&part, folder.join(name)).map_err(|_| "unreadable"));
+    match renamed {
+        Ok(()) => {
+            append_log(&format!("[reports] {report}: attached {name} ({copied} bytes)"));
+            emit("report-attach-done", json!({ "id": name }));
+        }
+        Err(reason) => {
+            remove_any(&part);
+            if reason != "cancelled" {
+                append_log(&format!("[reports] {report}: couldn't attach {name}"));
+                emit("report-attach-failed", json!({ "id": name, "reason": reason }));
+            }
+        }
+    }
+    if let Some(s) = CANCELLED.lock().unwrap().as_mut() {
+        s.remove(&key);
+    }
 }
 
 // ---- Where the paths come from ----
@@ -484,7 +492,7 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
     let name = unique_name(wanted, |n| n == SENT_FILE || folder.join(n).exists() || folder.join(format!("{n}{PART}")).exists());
     let part = folder.join(format!("{name}{PART}"));
     // The folder is 0700, so the moment before the file's own mode is set doesn't show it to others
-    let written = make_private_dir(folder).and_then(|()| private_fs::write_atomic(&part, &folder.join(&name), bytes));
+    let written = make_private_dir(folder).and_then(|()| private_fs::write_atomic(&part, &folder.join(&name), bytes, IfModeFails::Fail));
     if written.is_err() {
         remove_any(&part);
         return Planned::Refused { name: wanted.into(), failed: "unreadable" };
@@ -501,11 +509,15 @@ pub(crate) fn reports_attach_cancel(id: String, att: String) {
     }
 }
 
-/// Where each copy the window still shows as copying is: `done` (the copy is in place), `copying` (still being written)
-/// or `gone` (it failed or was cancelled). The window asks this while copies run, so a copy whose end it missed (the
-/// event can come before the window knows the copy's name) doesn't stay "copying"
+/// Where each copy the window still shows as copying is: `done` (the copy is in place), `copying` (being written,
+/// or waiting its turn: `<name>.part` is there from `plan` on) or `gone` (it failed or was
+/// cancelled). The window asks this while copies run, so a copy whose end it missed (the event can come before the
+/// window knows the copy's name) doesn't stay "copying"
 #[tauri::command]
 pub(crate) fn reports_attach_status(id: String, atts: Vec<String>) -> HashMap<String, &'static str> {
+    if !crate::reports::is_known(&id) {
+        return HashMap::new();
+    }
     let folder = attachments_dir().join(&id);
     atts.into_iter().filter(|a| is_attachment_id(a)).map(|a| (a.clone(), copy_state(&folder, &a))).collect()
 }
@@ -582,7 +594,7 @@ pub(crate) fn finish_send(folder: &Path, result: &mut Value, now: u64) {
         }
     }
     let tmp = folder.join(format!("{SENT_FILE}{PART}"));
-    private_fs::write_atomic(&tmp, &folder.join(SENT_FILE), json!({ "sentAt": now }).to_string()).ok();
+    private_fs::write_atomic(&tmp, &folder.join(SENT_FILE), json!({ "sentAt": now }).to_string(), IfModeFails::Fail).ok();
 }
 
 /// A report's attachments, when it ends unsent (closed, discarded, withdrawn and closed)
@@ -700,6 +712,38 @@ mod tests {
         );
         assert_eq!(jobs.len(), 2);
         assert!(to.join("a.txt.part").exists() && to.join("a (2).txt.part").exists());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    // Several files attached at once are copied one after another on one thread; the window asks every second how
+    // each is, and must not take one still waiting its turn as failed
+    #[cfg(unix)]
+    #[test]
+    fn a_copy_waiting_its_turn_reads_as_copying() {
+        let dir = tmp("queue");
+        let folder = dir.join("folder");
+        fs::create_dir_all(folder.join("sub")).unwrap();
+        fs::write(folder.join("sub/x.txt"), "123").unwrap();
+        fs::write(dir.join("b.txt"), "45").unwrap();
+        let to = dir.join("to");
+        let (_, jobs) = plan(&to, &[folder.clone(), dir.join("b.txt")], 0, LIMITS);
+        assert_eq!(jobs.iter().map(|(_, n)| n.as_str()).collect::<Vec<_>>(), ["folder", "b.txt"]);
+        let states = || (copy_state(&to, "folder"), copy_state(&to, "b.txt"));
+        assert_eq!(states(), ("copying", "copying"), "before the thread starts");
+
+        let mut events = Vec::new();
+        let (src, name) = &jobs[0];
+        copy_one("r", &to, src, name, &mut |e, p| events.push((e.to_string(), p)));
+        assert_eq!(states(), ("done", "copying"), "the second still waits its turn");
+        let (src, name) = &jobs[1];
+        copy_one("r", &to, src, name, &mut |e, p| events.push((e.to_string(), p)));
+        assert_eq!(states(), ("done", "done"));
+        let ends: Vec<_> = events.iter().filter(|(e, _)| e != "report-attach-progress").collect();
+        assert_eq!(
+            ends,
+            [&("report-attach-done".to_string(), json!({ "id": "folder" })), &("report-attach-done".to_string(), json!({ "id": "b.txt" }))]
+        );
+        assert_eq!(fs::read_to_string(to.join("folder/sub/x.txt")).unwrap(), "123");
         fs::remove_dir_all(&dir).ok();
     }
 

@@ -2,7 +2,7 @@
 // access). Where a block goes is decided with the birds by placeBoxes in lib/garden-place.ts (garden.tsx)
 import { PLACE_GAP_PX } from "@/lib/garden-place";
 import type { SessionView } from "@/lib/sessions";
-import { bubbleText } from "./bubble";
+import { birdBubble } from "./bubble";
 import { relativeLabel } from "./watch-links";
 
 // Width of a garden node (.garden-node in styles/garden.css)
@@ -237,7 +237,7 @@ export function watchShapes(
     const rowH = glyphSize + NODE_TEXT_PX + NODE_MARKS_PX + STATUS_SUB_PX + WATCH_COUNT_PX + BUBBLE_ROOM_PX;
     const top = WATCH_PAD;
     const rowBubble = Array.from({ length: rows }, (_, r) =>
-      members.some((m) => grid.get(m.id)!.row - minRow === r && bubbleText(m) !== undefined),
+      members.some((m) => grid.get(m.id)!.row - minRow === r && birdBubble(m) !== undefined),
     );
     // Wide enough for a speech bubble inside the block, bubble or not (so the width doesn't change with bubbles)
     const width = Math.max(cols * WATCH_CELL_W, BUBBLE_MAX_PX) + 2 * WATCH_PAD;

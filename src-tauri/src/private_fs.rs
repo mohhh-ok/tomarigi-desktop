@@ -23,12 +23,21 @@ pub(crate) fn make_dir(dir: &Path) -> std::io::Result<()> {
     set_mode(dir, DIR_MODE)
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum IfModeFails {
+    Fail,
+    // A file system without modes (FAT, some network mounts) refuses chmod; the settings must still be written there
+    Write,
+}
+
 /// Writes tmp, then renames it over path, so a reader never sees a half-written file (rename replaces on Windows too)
-pub(crate) fn write_atomic(tmp: &Path, path: &Path, contents: impl AsRef<[u8]>) -> std::io::Result<()> {
+pub(crate) fn write_atomic(tmp: &Path, path: &Path, contents: impl AsRef<[u8]>, if_mode_fails: IfModeFails) -> std::io::Result<()> {
     fs::write(tmp, contents)?;
     if let Err(e) = set_mode(tmp, FILE_MODE) {
-        fs::remove_file(tmp).ok();
-        return Err(e);
+        if if_mode_fails == IfModeFails::Fail {
+            fs::remove_file(tmp).ok();
+            return Err(e);
+        }
     }
     fs::rename(tmp, path)
 }
@@ -67,7 +76,7 @@ mod tests {
         make_dir(&dir).unwrap();
         assert_eq!(mode(&dir), DIR_MODE);
         let path = dir.join("x.json");
-        write_atomic(&dir.join("x.tmp"), &path, "{}").unwrap();
+        write_atomic(&dir.join("x.tmp"), &path, "{}", IfModeFails::Fail).unwrap();
         assert_eq!((fs::read_to_string(&path).unwrap().as_str(), mode(&path)), ("{}", FILE_MODE));
         assert!(!dir.join("x.tmp").exists());
         fs::remove_dir_all(&root).ok();
@@ -76,7 +85,7 @@ mod tests {
     #[test]
     fn a_missing_folder_is_an_error() {
         let gone = std::env::temp_dir().join(format!("tomarigi-private-fs-gone-{}", std::process::id()));
-        assert!(write_atomic(&gone.join("x.tmp"), &gone.join("x.json"), "{}").is_err());
+        assert!(write_atomic(&gone.join("x.tmp"), &gone.join("x.json"), "{}", IfModeFails::Write).is_err());
         assert!(set_mode(&gone, DIR_MODE).is_err());
     }
 }
