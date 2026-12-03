@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ ไม่อยู่แล้ว"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "อีก $COUNT$ รายการ",
     "placeholders": {

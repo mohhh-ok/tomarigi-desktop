@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ parti"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "autres : $COUNT$",
     "placeholders": {

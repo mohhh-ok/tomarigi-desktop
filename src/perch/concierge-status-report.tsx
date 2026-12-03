@@ -104,12 +104,14 @@ export function ConciergeStatusReport({
     );
   // The state with, for a finished line, the time since it finished, as the bird's status line shows it. One nowrap
   // part, so a line too wide wraps before it and the time is never cut off on its own
-  // A watching session is working but says the bird's watching word (docs/design/concierge.md "Concierge")
+  // A watching session is working but says the bird's watching word; a done one with a result while watching says it in
+  // parentheses after its time (docs/design/concierge.md "Concierge")
   const state = (status: ConciergeStatus, sinceMs?: number, watching?: true) => (
     <span className="concierge-status-state" data-status={status}>
       {" "}
-      {conciergeStateLabel(status, watching)}
+      {conciergeStateLabel(status, status === "done" ? undefined : watching)}
       {sinceMs !== undefined && sinceAfterState(sinceMs)}
+      {status === "done" && watching && t("conciergeSummaryAlsoWatching", [t("birdWatchingLabel")])}
     </span>
   );
   // The state lines' width: a change (the window resized) renders again, which cuts their texts again

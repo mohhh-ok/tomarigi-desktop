@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ ja no hi és"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "més: $COUNT$",
     "placeholders": {

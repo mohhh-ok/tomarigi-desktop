@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ wala na"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "iba pa: $COUNT$",
     "placeholders": {

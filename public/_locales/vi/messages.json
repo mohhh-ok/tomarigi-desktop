@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ đã rời đi"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "thêm $COUNT$ mục",
     "placeholders": {

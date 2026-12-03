@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ zniknęła"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "więcej: $COUNT$",
     "placeholders": {

@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ poistunut"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "lisää: $COUNT$",
     "placeholders": {

@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ nebėra"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "daugiau: $COUNT$",
     "placeholders": {

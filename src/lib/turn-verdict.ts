@@ -99,12 +99,16 @@ export function withTurnVerdict(
   const { continuing } = derived;
   const expired = derived.expired ? { continuingExpired: { forMs: derived.expiredForMs } } : {};
   if (!s.reply) return continuing === undefined ? s : { ...s, continuing, ...expired };
+  // Watching keeps continuing true, but a turn that ended after the watching began and whose verdict says nothing goes
+  // on has a result to read (docs/design/concierge.md "Concierge", Order)
+  const result = s.turnAfterWatch && turn?.continuing === false ? { resultWhileWatching: true as const } : {};
   return {
     ...s,
     ask: s.ask ?? turn?.ask,
     summary: s.summary ?? turn?.line,
     continuing,
     ...expired,
+    ...result,
   };
 }
 
