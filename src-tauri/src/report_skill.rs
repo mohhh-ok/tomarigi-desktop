@@ -118,8 +118,8 @@ fn copy_program_name() -> &'static str {
 /// Windows) can't be deleted: it is left as `tomarigi-report.old-<pid>-<n>` without its SKILL.md, so no agent reads it
 /// as a skill, and the next launch deletes it
 fn retire(path: &Path) -> std::io::Result<()> {
-    if !fs::symlink_metadata(path)?.is_dir() {
-        return remove_entry(path);
+    if removed_unless_folder(path)? {
+        return Ok(());
     }
     let dir = path.parent().unwrap_or(Path::new("."));
     let aside = (0..100)
@@ -137,12 +137,21 @@ fn retire(path: &Path) -> std::io::Result<()> {
 /// use on Windows stops the deletion part way, and a folder left without its mark would never be known as this app's
 /// again, so `clean_leftovers` would leave it for good. `SKILL.md` goes first, so no agent reads what is left as a skill
 fn remove_marked(folder: &Path) -> std::io::Result<()> {
-    // Not a folder (a link to one too): only it goes, never what a link points to
-    if !fs::symlink_metadata(folder)?.is_dir() {
-        return remove_entry(folder);
+    if removed_unless_folder(folder)? {
+        return Ok(());
     }
     let listed = fs::read_dir(folder)?.map(|e| e.map(|e| e.path())).collect();
     remove_marked_with(folder, listed, remove_entry)
+}
+
+/// Deletes what is at `path` when it is not a folder (a link to one too: only it goes, never what a link points to),
+/// and says whether it did
+fn removed_unless_folder(path: &Path) -> std::io::Result<bool> {
+    if fs::symlink_metadata(path)?.is_dir() {
+        return Ok(false);
+    }
+    remove_entry(path)?;
+    Ok(true)
 }
 
 /// `listed` is what reading the folder gave, an entry that couldn't be read included: that keeps the mark as one that
