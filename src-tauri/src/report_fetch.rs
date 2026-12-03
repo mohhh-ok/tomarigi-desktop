@@ -598,13 +598,20 @@ pub(crate) fn is_running(id: &str) -> bool {
 
 /// Starts fetching the report's entries on the network, at the user's press of the window's button. Returns at once:
 /// `report-fetch` events to the report's window tell each entry as it ends, then `{ id, finished: true }`.
-/// "started", "busy" (a fetch for it runs) or "unknown"
+/// "started", "busy" (a fetch for it runs) or "unknown" (also while the report is being sent or closed: its folder is
+/// about to be answered or deleted)
 #[tauri::command]
 pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static str {
     if !is_known(&id) {
         return "unknown";
     }
     let Some(stop) = begin(&id) else { return "busy" };
+    // Looked at after the fetch is marked running: a send or close that began earlier has its mark up by now, and one
+    // that begins later stops this fetch and waits for it
+    if crate::reports::is_ending(&id) {
+        end(&id);
+        return "unknown";
+    }
     let folder = reports_dir().join(&id);
     let shown = SHOWN.lock().unwrap().get(&id).cloned().unwrap_or_default();
     tauri::async_runtime::spawn(async move {

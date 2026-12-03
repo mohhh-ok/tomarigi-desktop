@@ -70,9 +70,9 @@ export function useReportRemote(id: string, mock: RemoteMock | undefined, onEntr
 
 const joinHosts = (hosts: string[]) => hosts.join(t("reportRemoteHostSep"));
 
-function Button({ onClick, children }: { onClick: () => void; children: string }) {
+function Button({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: string }) {
   return (
-    <button type="button" className="report-secondary report-small" onClick={onClick}>
+    <button type="button" className="report-secondary report-small" disabled={disabled} onClick={onClick}>
       {children}
     </button>
   );
@@ -81,7 +81,20 @@ function Button({ onClick, children }: { onClick: () => void; children: string }
 /** Before the button the line says that nothing loads until it is pressed, what pressing does and where it goes (every
  * whole address, and which hosts are this computer, the local network or of an unknown place); while fetching, what
  * stopping keeps; after, each address not shown with why. Only the heading shares its row with the button */
-export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine; onShow: () => void; onStop: () => void; onRetry: () => void }) {
+export function RemoteBar({
+  line,
+  onShow,
+  onStop,
+  onRetry,
+  disabled,
+}: {
+  line: RemoteLine;
+  onShow: () => void;
+  onStop: () => void;
+  onRetry: () => void;
+  /** While the report is being sent or closed */
+  disabled?: boolean;
+}) {
   if (line.kind === "none") return null;
   const places: [string[], "reportRemoteLocal" | "reportRemoteNetwork" | "reportRemoteUnknown"][] =
     line.kind === "before"
@@ -99,9 +112,9 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
           {line.kind === "fetching" && t("reportRemoteFetching", [String(line.done), String(line.total)])}
           {line.kind === "failed" && t("reportRemoteFailed", [String(line.count), String(line.total)])}
         </p>
-        {line.kind === "before" && <Button onClick={onShow}>{t("reportRemoteShow", String(line.count))}</Button>}
-        {line.kind === "fetching" && <Button onClick={onStop}>{t("reportRemoteStop")}</Button>}
-        {line.kind === "failed" && line.retry > 0 && <Button onClick={onRetry}>{t("reportRemoteRetry", joinHosts(line.retryHosts))}</Button>}
+        {line.kind === "before" && <Button disabled={disabled} onClick={onShow}>{t("reportRemoteShow", String(line.count))}</Button>}
+        {line.kind === "fetching" && <Button disabled={disabled} onClick={onStop}>{t("reportRemoteStop")}</Button>}
+        {line.kind === "failed" && line.retry > 0 && <Button disabled={disabled} onClick={onRetry}>{t("reportRemoteRetry", joinHosts(line.retryHosts))}</Button>}
       </div>
       {line.kind === "before" && (
         <div className="report-remote-text">

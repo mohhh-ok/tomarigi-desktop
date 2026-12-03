@@ -595,45 +595,134 @@ fn close_window(app: &AppHandle, id: &str) {
 // so the UI doesn't stop meanwhile (a command that isn't async runs on the main thread)
 #[tauri::command]
 pub(crate) async fn reports_send(app: AppHandle, id: String, result: Value) -> bool {
-    tauri::async_runtime::spawn_blocking(move || send(app, id, result)).await.unwrap_or(false)
-}
-
-fn send(app: AppHandle, id: String, mut result: Value) -> bool {
-    if !waiter_alive(&id) {
-        mark_withdrawn(&app, &id);
-        return false;
-    }
-    // The command deletes the folder once it reads result.json
-    crate::report_fetch::stop_and_wait(&id);
-    crate::report_attach::finish_send(&crate::report_attach::attachments_dir().join(&id), &mut result, now_ms());
-    let ok = write_private(&reports_dir().join(&id).join("result.json"), &result.to_string()).is_ok();
-    if ok {
-        append_log(&format!("[reports] {id} sent"));
-        forget(&app, &id);
-    }
-    ok
+    tauri::async_runtime::spawn_blocking(move || {
+        let folders = Folders::of_this_build();
+        send(&folders, &id, result, |ended| after_end(&app, &id, ended))
+    })
+    .await
+    .unwrap_or(false)
 }
 
 /// The user closed the report without sending: the agent is told it was closed, or, when it no longer waits, the
 /// folder is deleted
 #[tauri::command]
 pub(crate) async fn reports_discard(app: AppHandle, id: String) {
-    tauri::async_runtime::spawn_blocking(move || discard(app, id)).await.ok();
+    tauri::async_runtime::spawn_blocking(move || {
+        let folders = Folders::of_this_build();
+        discard(&folders, &id, |ended| after_end(&app, &id, ended));
+    })
+    .await
+    .ok();
 }
 
-fn discard(app: AppHandle, id: String) {
-    if !is_known(&id) {
+struct Folders {
+    reports: PathBuf,
+    attachments: PathBuf,
+}
+
+impl Folders {
+    fn of_this_build() -> Self {
+        Folders { reports: reports_dir(), attachments: crate::report_attach::attachments_dir() }
+    }
+}
+
+/// How a send or a close of a report came out
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Ending {
+    Sent,
+    Closed,
+    /// The agent no longer waits: nothing was written, the report stays as withdrawn
+    NotSent,
+}
+
+fn after_end(app: &AppHandle, id: &str, ended: Ending) {
+    match ended {
+        Ending::Sent | Ending::Closed => forget(app, id),
+        Ending::NotSent => mark_withdrawn(app, id),
+    }
+}
+
+// A send or a close waits for the report's fetch to stop (up to 3 s) and the window can be used meanwhile: one ending at
+// a time per report, so a second press of Send or a close beside it never writes result.json over the first, nor
+// deletes the attachments a sent result names
+type Slot = std::sync::Arc<(Mutex<Option<Ending>>, std::sync::Condvar)>;
+static ENDING: Mutex<Option<std::collections::HashMap<String, Slot>>> = Mutex::new(None);
+
+/// Runs `work` as the report's ending, unless another one runs: then waits for it and does nothing when it ended the
+/// report (sent or closed), giving its outcome. `done` (forgetting the report, closing its window) runs inside, so the
+/// report is gone from the list before a waiting call returns
+fn end_once(id: &str, work: impl FnOnce() -> Ending, done: impl FnOnce(Ending)) -> Ending {
+    let mine = loop {
+        let other = {
+            let mut guard = ENDING.lock().unwrap();
+            let slots = guard.get_or_insert_with(Default::default);
+            match slots.get(id) {
+                Some(slot) => slot.clone(),
+                None => {
+                    let slot = Slot::default();
+                    slots.insert(id.to_string(), slot.clone());
+                    break slot;
+                }
+            }
+        };
+        let (lock, cv) = &*other;
+        let ended = *cv.wait_while(lock.lock().unwrap(), |e| e.is_none()).unwrap();
+        if ended.is_some_and(|e| e != Ending::NotSent) {
+            return ended.unwrap();
+        }
+    };
+    let ended = work();
+    done(ended);
+    let mut guard = ENDING.lock().unwrap();
+    if let Some(slots) = guard.as_mut() {
+        slots.remove(id);
+    }
+    let (lock, cv) = &*mine;
+    *lock.lock().unwrap() = Some(ended);
+    cv.notify_all();
+    ended
+}
+
+/// Whether a send or a close of the report is running: a fetch isn't started then, as the folder is about to be
+/// answered or deleted
+pub(crate) fn is_ending(id: &str) -> bool {
+    ENDING.lock().unwrap().as_ref().is_some_and(|s| s.contains_key(id))
+}
+
+fn send(folders: &Folders, id: &str, mut result: Value, done: impl FnOnce(Ending)) -> bool {
+    let work = || {
+        if !waiter_alive(id) {
+            return Ending::NotSent;
+        }
+        // The command deletes the folder once it reads result.json
+        crate::report_fetch::stop_and_wait(id);
+        crate::report_attach::finish_send(&folders.attachments.join(id), &mut result, now_ms());
+        if write_private(&folders.reports.join(id).join("result.json"), &result.to_string()).is_err() {
+            // The window shows the agent as gone rather than sent
+            return Ending::NotSent;
+        }
+        append_log(&format!("[reports] {id} sent"));
+        Ending::Sent
+    };
+    end_once(id, work, done) == Ending::Sent
+}
+
+fn discard(folders: &Folders, id: &str, done: impl FnOnce(Ending)) {
+    if !is_known(id) {
         return;
     }
-    crate::report_fetch::stop_and_wait(&id);
-    if waiter_alive(&id) {
-        write_private(&reports_dir().join(&id).join("result.json"), &json!({ "status": "closed" }).to_string()).ok();
-        append_log(&format!("[reports] {id} closed without sending"));
-    } else {
-        fs::remove_dir_all(reports_dir().join(&id)).ok();
-    }
-    crate::report_attach::remove(&id);
-    forget(&app, &id);
+    let work = || {
+        crate::report_fetch::stop_and_wait(id);
+        if waiter_alive(id) {
+            write_private(&folders.reports.join(id).join("result.json"), &json!({ "status": "closed" }).to_string()).ok();
+            append_log(&format!("[reports] {id} closed without sending"));
+        } else {
+            fs::remove_dir_all(folders.reports.join(id)).ok();
+        }
+        fs::remove_dir_all(folders.attachments.join(id)).ok();
+        Ending::Closed
+    };
+    end_once(id, work, done);
 }
 
 fn mark_withdrawn(app: &AppHandle, id: &str) {
@@ -839,6 +928,96 @@ mod tests {
         assert!(!dir.join(id).exists(), "the folder is deleted once the fetch has stopped");
         *STATE.lock().unwrap() = before;
         fs::remove_dir_all(&dir).ok();
+    }
+
+    // Send and close wait for the fetch to stop while the window can still be used: whichever starts second does
+    // nothing, so it writes no result over the first and deletes no attachment the first sent
+    fn race(name: &str, id: &'static str, send_first: bool) -> (Option<Value>, bool, Vec<Ending>, bool) {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = std::env::temp_dir().join(format!("reports-{name}-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
+        fs::create_dir_all(folders.reports.join(id)).unwrap();
+        fs::create_dir_all(folders.attachments.join(id)).unwrap();
+        fs::write(folders.attachments.join(id).join("a.png"), "png").unwrap();
+        let entry = ReportEntry {
+            id: id.into(),
+            agent: "codex".into(),
+            session_id: String::new(),
+            cwd: String::new(),
+            source: String::new(),
+            title: "t".into(),
+            sent_at: 1,
+            withdrawn: false,
+            chick_file: None,
+        };
+        let before = STATE.lock().unwrap().take();
+        // This test's own process is the waiting command, so the agent still waits
+        let known = Known { entry, waiter: Waiter { pid: std::process::id(), started_at: String::new() } };
+        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(id.into(), known);
+        assert!(crate::report_fetch::begin(id).is_some(), "a fetch runs for the report");
+
+        let folders = std::sync::Arc::new(folders);
+        let ends = std::sync::Arc::new(Mutex::new(Vec::new()));
+        let done = |ends: std::sync::Arc<Mutex<Vec<Ending>>>| {
+            move |e: Ending| {
+                ends.lock().unwrap().push(e);
+                if e != Ending::NotSent {
+                    STATE.lock().unwrap().as_mut().unwrap().reports.remove(id);
+                }
+            }
+        };
+        let result = json!({ "status": "sent", "note": "", "noteAttachments": [{ "id": "a.png", "name": "a.png", "bytes": 3 }] });
+        let sending = {
+            let (f, d, r) = (folders.clone(), done(ends.clone()), result.clone());
+            move || send(&f, id, r, d)
+        };
+        let closing = {
+            let (f, d) = (folders.clone(), done(ends.clone()));
+            move || {
+                discard(&f, id, d);
+                false
+            }
+        };
+        let (first, second): (Box<dyn FnOnce() -> bool + Send>, Box<dyn FnOnce() -> bool + Send>) =
+            if send_first { (Box::new(sending), Box::new(closing)) } else { (Box::new(closing), Box::new(sending)) };
+        let first = std::thread::spawn(first);
+        while !is_ending(id) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let second = std::thread::spawn(second);
+        std::thread::sleep(Duration::from_millis(100));
+        assert!(!first.is_finished() && !second.is_finished(), "both wait for the fetch to stop");
+        crate::report_fetch::end(id);
+        let (a, b) = (first.join().unwrap(), second.join().unwrap());
+        let sent = if send_first { a } else { b };
+        let written = fs::read_to_string(folders.reports.join(id).join("result.json")).ok().map(|t| serde_json::from_str(&t).unwrap());
+        let kept = folders.attachments.join(id).join("a.png").is_file();
+        let ends = ends.lock().unwrap().clone();
+        assert!(!is_ending(id));
+        *STATE.lock().unwrap() = before;
+        fs::remove_dir_all(&dir).ok();
+        (written, kept, ends, sent)
+    }
+
+    #[test]
+    fn a_close_while_sending_leaves_the_sent_result() {
+        let (written, kept, ends, sent) = race("send-then-close", "20991231-000001-0badf00d", true);
+        let written = written.expect("result.json");
+        assert_eq!(written["status"], "sent");
+        assert!(written["noteAttachments"][0]["path"].as_str().is_some_and(|p| p.ends_with("a.png")));
+        assert!(kept, "the attachment the agent is given stays");
+        assert_eq!(ends, [Ending::Sent], "the close did nothing");
+        assert!(sent);
+    }
+
+    #[test]
+    fn a_send_while_closing_is_not_sent() {
+        let (written, kept, ends, sent) = race("close-then-send", "20991231-000002-0badf00d", false);
+        assert_eq!(written.expect("result.json"), json!({ "status": "closed" }));
+        assert!(!kept);
+        assert_eq!(ends, [Ending::Closed], "the send did nothing; the close's own end closes the window");
+        assert!(!sent);
     }
 
     #[test]

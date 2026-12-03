@@ -240,25 +240,43 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     return () => clearTimeout(timer);
   }, [draft, id, mock, loaded]);
 
+  // Sending or closing waits for the images' fetch to stop (up to 3 s): meanwhile nothing else ends the report or
+  // starts a fetch. The ref is read at once, so a second press before the next render does nothing too
+  const finishingRef = useRef(false);
+  const [finishing, setFinishing] = useState(false);
+  const beginEnd = useCallback(() => {
+    if (finishingRef.current) return false;
+    finishingRef.current = true;
+    setFinishing(true);
+    return true;
+  }, []);
+
   const discard = useCallback(() => {
     if (mock) return console.info("[mock] report closed");
+    if (!beginEnd()) return;
     void invoke("reports_discard", { id });
-  }, [id, mock]);
+  }, [id, mock, beginEnd]);
 
   const send = useCallback(async () => {
     if (!loaded) return;
     setAsking(false);
     const result = sentResult(loaded.entry.title, loaded.entry.source, draftRef.current);
     if (mock) return console.info("[mock] report sent", result);
+    if (!beginEnd()) return;
     const ok = await invoke<boolean>("reports_send", { id, result });
-    if (!ok) setWithdrawn(true);
-  }, [id, loaded, mock]);
+    if (ok) return;
+    // The agent no longer waits: the window stays, showing that, and can still be closed
+    setWithdrawn(true);
+    finishingRef.current = false;
+    setFinishing(false);
+  }, [id, loaded, mock, beginEnd]);
 
   // The user closes the window: with nothing written the report ends at once, otherwise ask first (R8). Quitting the
   // app doesn't come here (reports.rs)
   useEffect(() => {
     if (mock) return;
     const off = listen("report-close-requested", () => {
+      if (finishingRef.current) return;
       if (withdrawn || !hasWriting(draftRef.current)) discard();
       else setAsking(true);
     });
@@ -378,7 +396,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     ? [...comments, { ...deleted, gone: true as const }].sort((a, b) => a.order - b.order)
     : comments;
   const written = hasWriting(draft);
-  const canSend = !withdrawn && written && !attach.busy;
+  const canSend = !withdrawn && written && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments);
 
   return (
@@ -393,7 +411,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       )}
       <div className="report-columns" ref={columnsRef}>
         <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
-          <RemoteBar line={remote.line} onShow={remote.show} onStop={remote.stop} onRetry={remote.retry} />
+          <RemoteBar line={remote.line} onShow={remote.show} onStop={remote.stop} onRetry={remote.retry} disabled={finishing} />
           <article
             ref={articleRef}
             className="report-markdown"
@@ -538,13 +556,13 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             </p>
             <p className="report-dialog-detail">{t("reportCloseAskDetail")}</p>
             <div className="report-dialog-actions">
-              <button type="button" className="report-secondary" onClick={() => setAsking(false)}>
+              <button type="button" className="report-secondary" disabled={finishing} onClick={() => setAsking(false)}>
                 {t("reportKeepWriting")}
               </button>
-              <button type="button" className="report-secondary" onClick={discard}>
+              <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
                 {t("reportDiscard")}
               </button>
-              <button type="button" className="report-primary" onClick={() => void send()}>
+              <button type="button" className="report-primary" disabled={finishing} onClick={() => void send()}>
                 {t("reportSend")}
               </button>
             </div>
