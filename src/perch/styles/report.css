@@ -200,10 +200,13 @@ html[data-view="report"] button {
   display: block;
 }
 
+/* A player spans the report's width, as an image wider than it does; a short video keeps its shape, letterboxed */
 .report-video {
   display: block;
-  max-width: 100%;
+  width: 100%;
+  height: auto;
   max-height: 60vh;
+  object-fit: contain;
   border-radius: 4px;
   background: #000;
 }
@@ -211,7 +214,6 @@ html[data-view="report"] button {
 .report-audio {
   display: block;
   width: 100%;
-  max-width: 480px;
 }
 
 .report-image {
@@ -414,6 +416,10 @@ html[data-view="report"] button {
   text-align: right;
 }
 
+.report-send-hint-select {
+  display: none;
+}
+
 .report-actions {
   display: flex;
   justify-content: flex-end;
@@ -438,8 +444,12 @@ html[data-view="report"] button {
   }
 
   .report-columns {
-    /* The bar's height with a two-line note beside the button (12px × 1.4 × 2 + its padding), and a little more */
-    padding-bottom: 64px;
+    /* The bar's height with a three-line note beside the button (12px × 1.4 × 3 + its padding), and a little more */
+    padding-bottom: 84px;
+  }
+
+  .report-send-hint-select {
+    display: block;
   }
 }
 

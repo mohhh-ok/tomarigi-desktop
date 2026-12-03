@@ -367,18 +367,27 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               ),
             )}
           </ol>
-          <label className="report-note">
-            <span className="report-side-heading">{t("reportNoteLabel")}</span>
-            <textarea
-              value={draft.note}
-              readOnly={withdrawn}
-              rows={3}
-              onChange={(e) => {
-                setDeleted(null);
-                setDraft((d) => ({ ...d, note: e.target.value }));
-              }}
-            />
-          </label>
+          {withdrawn ? (
+            // Locked as the comments are: read, not a field
+            draft.note.trim() && (
+              <div className="report-note">
+                <span className="report-side-heading">{t("reportNoteLabel")}</span>
+                <p className="report-comment-text">{draft.note}</p>
+              </div>
+            )
+          ) : (
+            <label className="report-note">
+              <span className="report-side-heading">{t("reportNoteLabel")}</span>
+              <textarea
+                value={draft.note}
+                rows={3}
+                onChange={(e) => {
+                  setDeleted(null);
+                  setDraft((d) => ({ ...d, note: e.target.value }));
+                }}
+              />
+            </label>
+          )}
           <div className="report-actions">
             {withdrawn ? (
               <>
@@ -392,6 +401,12 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             ) : (
               <>
                 <p className="report-send-hint">
+                  {/* Under 720px the side list's own hint is below the report, out of sight at first */}
+                  {!canSend && (
+                    <span className="report-send-hint-select">
+                      <Phrase text={t("reportCommentsEmpty")} />
+                    </span>
+                  )}
                   <Phrase text={canSend ? t("reportSendHint") : t("reportSendHintEmpty")} />
                 </p>
                 <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
