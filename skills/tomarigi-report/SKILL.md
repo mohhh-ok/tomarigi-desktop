@@ -58,6 +58,6 @@ The command prints one line of JSON:
   - An image in a format you can't read as an image (HEIC from an iPhone, say): turn a copy into PNG on macOS with `sips -s format png <path> --out <a PNG of your own, outside the attachments folder>` and look at that
 - `closed`: the user closed the report without comments. Say so in a line; don't send it again unasked
 - `replaced`: you sent the same file again; the newer one is waiting
-- `{"status":"error","reason":…,"message":…}` (exit 1): `not-running` (Tomarigi isn't running: tell the user to start it, and show the report in the conversation instead), `not-installed` (the command is missing: tell the user, and show the report in the conversation instead), `no-session`, `not-found`, `too-large` (over 1 MB). Say what happened to the user in a line
+- `{"status":"error","reason":…,"message":…}` (exit 1): `not-running` (Tomarigi isn't running: tell the user to start it, and show the report in the conversation instead; when its `message` says `HOME` isn't set, starting Tomarigi won't help: tell the user that, and show the report in the conversation), `not-installed` (the command is missing: tell the user, and show the report in the conversation instead), `no-session`, `not-found`, `too-large` (over 1 MB). Say what happened to the user in a line
 
 If the command stops before printing (the user stopped it, or the session ended), the report is withdrawn: the app shows the user what they had written so they can paste it into the conversation.
