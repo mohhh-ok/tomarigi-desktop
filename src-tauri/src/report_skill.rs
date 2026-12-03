@@ -127,11 +127,51 @@ fn retire(path: &Path) -> std::io::Result<()> {
         .find(|p| fs::symlink_metadata(p).is_err())
         .ok_or_else(|| std::io::Error::other("no free name to move the old copy to"))?;
     fs::rename(path, &aside)?;
-    fs::remove_file(aside.join("SKILL.md")).ok();
-    if let Err(e) = fs::remove_dir_all(&aside) {
+    if let Err(e) = remove_marked(&aside) {
         append_log(&format!("[reports] left {} until the next launch: {e}", aside.display()));
     }
     Ok(())
+}
+
+/// Deletes a folder of this app's (a copy moved aside, a half-written one) keeping its mark to the last: a program in
+/// use on Windows stops the deletion part way, and a folder left without its mark would never be known as this app's
+/// again, so `clean_leftovers` would leave it for good. `SKILL.md` goes first, so no agent reads what is left as a skill
+fn remove_marked(folder: &Path) -> std::io::Result<()> {
+    remove_marked_with(folder, remove_entry)
+}
+
+fn remove_marked_with(folder: &Path, remove: impl Fn(&Path) -> std::io::Result<()>) -> std::io::Result<()> {
+    let skill = folder.join("SKILL.md");
+    let mut rest: Vec<PathBuf> = fs::read_dir(folder)?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.file_name().is_some_and(|n| n != MARK && n != "SKILL.md"))
+        .collect();
+    if fs::symlink_metadata(&skill).is_ok() {
+        rest.insert(0, skill);
+    }
+    let mut failed = None;
+    for p in &rest {
+        if let Err(e) = remove(p) {
+            failed.get_or_insert(e);
+        }
+    }
+    if let Some(e) = failed {
+        return Err(e);
+    }
+    let mark = folder.join(MARK);
+    if fs::symlink_metadata(&mark).is_ok() {
+        remove(&mark)?;
+    }
+    fs::remove_dir(folder)
+}
+
+fn remove_entry(path: &Path) -> std::io::Result<()> {
+    if fs::symlink_metadata(path)?.is_dir() {
+        fs::remove_dir_all(path)
+    } else {
+        fs::remove_file(path)
+    }
 }
 
 fn remove_link(path: &Path) -> std::io::Result<()> {
@@ -240,7 +280,7 @@ fn clean_leftovers_with(skills: &Path, running: impl Fn(u32) -> bool) {
         } else {
             false
         };
-        if ours && fs::remove_dir_all(&path).is_ok() {
+        if ours && remove_marked(&path).is_ok() {
             append_log(&format!("[reports] removed {name}"));
         }
     }
@@ -609,6 +649,38 @@ mod tests {
             "tomarigi-report.tmp-notapid",
         ];
         assert_eq!(left, want);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    // A program still in use on Windows can't be deleted: the rest goes, SKILL.md first, and the mark stays, so the
+    // next launch still knows the folder as this app's and deletes it
+    #[test]
+    fn a_copy_that_cant_all_be_deleted_keeps_its_mark() {
+        let dir = tmp("keeps-mark");
+        let old = dir.join("tomarigi-report.old-12-0");
+        skill_folder(&old, Some(json!({ "app": report_core::APP_IDENTIFIER, "identifier": "x", "version": "1" })));
+        fs::write(old.join("send.exe"), "in use").unwrap();
+        fs::create_dir_all(old.join("z")).unwrap();
+        let tried = std::cell::RefCell::new(Vec::new());
+        let in_use = |p: &Path| {
+            let name = p.file_name().unwrap().to_string_lossy().to_string();
+            tried.borrow_mut().push(name.clone());
+            if name == "send.exe" {
+                Err(std::io::Error::other("in use"))
+            } else {
+                remove_entry(p)
+            }
+        };
+        assert!(remove_marked_with(&old, in_use).is_err());
+        let tried = tried.into_inner();
+        assert_eq!(tried[0], "SKILL.md");
+        assert!(!tried.contains(&MARK.to_string()), "the mark isn't touched while something is left");
+        assert!(old.join(MARK).is_file() && old.join("send.exe").is_file());
+        assert!(!old.join("SKILL.md").exists() && !old.join("z").exists());
+        assert!(is_this_app(&old));
+
+        clean_leftovers_with(&dir, |_| false);
+        assert!(!old.exists());
         fs::remove_dir_all(&dir).ok();
     }
 
