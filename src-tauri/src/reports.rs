@@ -681,8 +681,8 @@ fn after_end_with(ended: Ending, forget: impl FnOnce(), withdraw: impl FnOnce())
 type Slot = std::sync::Arc<(Mutex<Option<Ending>>, std::sync::Condvar)>;
 static ENDING: Mutex<Option<std::collections::HashMap<String, Slot>>> = Mutex::new(None);
 
-/// Runs `work` as the report's ending, unless another one runs: then waits for it and does nothing when it ended the
-/// report (sent or closed), giving its outcome. `done` (forgetting the report, closing its window) runs inside, so the
+/// Runs `work` as the report's ending, unless another one runs: then waits for it, and gives its outcome without running
+/// when it `ends_report`. `done` (forgetting the report, closing its window) runs inside, so the
 /// report is gone from the list before a waiting call returns
 fn end_once(id: &str, work: impl FnOnce() -> Ending, done: impl FnOnce(Ending)) -> Ending {
     let mine = loop {
@@ -787,27 +787,33 @@ fn discard(folders: &Folders, id: &str, done: impl FnOnce(Ending)) {
 }
 
 fn mark_withdrawn(app: &AppHandle, id: &str) {
-    let list = {
-        let mut guard = STATE.lock().unwrap();
-        let Some(state) = guard.as_mut() else { return };
-        if let Some(k) = state.reports.get_mut(id) {
-            k.entry.withdrawn = true;
-        }
-        state.reports.values().map(|k| k.entry.clone()).collect::<Vec<_>>()
-    };
+    let Some(list) = mark_withdrawn_in_state(id) else { return };
     app.emit("reports-changed", list).ok();
 }
 
+/// The list after the change, or None when there is no state yet
+fn mark_withdrawn_in_state(id: &str) -> Option<Vec<ReportEntry>> {
+    let mut guard = STATE.lock().unwrap();
+    let state = guard.as_mut()?;
+    if let Some(k) = state.reports.get_mut(id) {
+        k.entry.withdrawn = true;
+    }
+    Some(state.reports.values().map(|k| k.entry.clone()).collect())
+}
+
 fn forget(app: &AppHandle, id: &str) {
-    let list = {
-        let mut guard = STATE.lock().unwrap();
-        let Some(state) = guard.as_mut() else { return };
-        state.reports.remove(id);
-        state.open_windows.remove(id);
-        state.reports.values().map(|k| k.entry.clone()).collect::<Vec<_>>()
-    };
+    let Some(list) = forget_in_state(id) else { return };
     app.emit("reports-changed", list).ok();
     close_window(app, id);
+}
+
+/// The list after the change, or None when there is no state yet
+fn forget_in_state(id: &str) -> Option<Vec<ReportEntry>> {
+    let mut guard = STATE.lock().unwrap();
+    let state = guard.as_mut()?;
+    state.reports.remove(id);
+    state.open_windows.remove(id);
+    Some(state.reports.values().map(|k| k.entry.clone()).collect())
 }
 
 /// Opens a link from a report in the default browser, only on the user's click (R13)
@@ -999,13 +1005,14 @@ mod tests {
         let done = |ends: std::sync::Arc<Mutex<Vec<Ending>>>| {
             move |e: Ending| {
                 ends.lock().unwrap().push(e);
-                let state = || STATE.lock().unwrap();
                 after_end_with(
                     e,
                     || {
-                        state().as_mut().unwrap().reports.remove(id);
+                        forget_in_state(id).unwrap();
                     },
-                    || state().as_mut().unwrap().reports.get_mut(id).unwrap().entry.withdrawn = true,
+                    || {
+                        mark_withdrawn_in_state(id).unwrap();
+                    },
                 );
             }
         };
