@@ -1042,7 +1042,7 @@ export const PRESETS: Preset[] = [
           project: "app-b",
           slug: "app-b",
           state: "dozing",
-          ...finished(9 * 60_000, "Removed the passphrase from the transcripts.", "会話の記録から合言葉を消し終えました"),
+          ...finished(9 * 60_000, "Finished the summary it was asked for.", "頼まれた件をまとめ終えました"),
           continuing: true,
           watching: 1,
           resultWhileWatching: true,
