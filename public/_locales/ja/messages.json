@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "コメント"
+  "reportBoxConfirm": {
+    "message": "コメントする"
+  },
+  "reportBoxCopy": {
+    "message": "コピー"
+  },
+  "reportBoxCopyFailed": {
+    "message": "コピーできませんでした"
+  },
+  "reportBoxKeys": {
+    "message": "Enter で確定（改行は Shift+Enter）"
+  },
+  "reportBoxLabel": {
+    "message": "選んだ文へのコメント"
   },
   "reportCommentPlaceholder": {
     "message": "この部分へのコメント"
@@ -774,7 +786,7 @@
     "message": "コメント"
   },
   "reportCommentsEmpty": {
-    "message": "報告の文をドラッグして選ぶと「コメント」ボタンが出て、その文にコメントを書けます。"
+    "message": "報告の文をドラッグして選ぶと、そのすぐそばにコメント欄が開きます。"
   },
   "reportEdit": {
     "message": "編集"

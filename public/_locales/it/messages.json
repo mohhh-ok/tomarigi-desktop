@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Commenta"
+  },
+  "reportBoxCopy": {
+    "message": "Copia"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Impossibile copiare"
+  },
+  "reportBoxKeys": {
+    "message": "Invio per confermare (Maiusc+Invio per andare a capo)"
+  },
+  "reportBoxLabel": {
+    "message": "Commento sul testo selezionato"
   },
   "reportCommentPlaceholder": {
     "message": "Commenta questa parte"
@@ -774,7 +786,7 @@
     "message": "Commenti"
   },
   "reportCommentsEmpty": {
-    "message": "Trascina su un testo del report per selezionarlo, poi premi «Commenta» per commentarlo."
+    "message": "Trascina su un testo del report per selezionarlo: lì accanto si apre un campo per commentarlo."
   },
   "reportEdit": {
     "message": "Modifica"

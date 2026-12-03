@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komentiraj"
+  },
+  "reportBoxCopy": {
+    "message": "Kopiraj"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Kopiranje ni uspelo"
+  },
+  "reportBoxKeys": {
+    "message": "Enter potrdi (Shift+Enter za novo vrstico)"
+  },
+  "reportBoxLabel": {
+    "message": "Komentar k izbranemu besedilu"
   },
   "reportCommentPlaceholder": {
     "message": "Komentar k temu delu"
@@ -774,7 +786,7 @@
     "message": "Komentarji"
   },
   "reportCommentsEmpty": {
-    "message": "Povlecite čez besedilo v poročilu, da ga izberete, nato pritisnite »Komentiraj«, da napišete komentar."
+    "message": "Povlecite čez besedilo v poročilu, da ga izberete, in tik ob njem se odpre polje za komentar."
   },
   "reportEdit": {
     "message": "Uredi"

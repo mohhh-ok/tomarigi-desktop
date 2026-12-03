@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "Opmerking"
+  "reportBoxConfirm": {
+    "message": "Opmerking plaatsen"
+  },
+  "reportBoxCopy": {
+    "message": "Kopiëren"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Kopiëren is niet gelukt"
+  },
+  "reportBoxKeys": {
+    "message": "Enter om te bevestigen (Shift+Enter voor een nieuwe regel)"
+  },
+  "reportBoxLabel": {
+    "message": "Opmerking bij de geselecteerde tekst"
   },
   "reportCommentPlaceholder": {
     "message": "Opmerking bij dit deel"
@@ -774,7 +786,7 @@
     "message": "Opmerkingen"
   },
   "reportCommentsEmpty": {
-    "message": "Sleep over tekst in het rapport om die te selecteren en klik dan op ‘Opmerking’ om er een opmerking bij te schrijven."
+    "message": "Sleep over tekst in het rapport om die te selecteren; er opent direct een veld voor een opmerking."
   },
   "reportEdit": {
     "message": "Bewerken"

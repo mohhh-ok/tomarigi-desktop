@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Magkomento"
+  },
+  "reportBoxCopy": {
+    "message": "Kopyahin"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Hindi makopya"
+  },
+  "reportBoxKeys": {
+    "message": "Enter para kumpirmahin (Shift+Enter para sa bagong linya)"
+  },
+  "reportBoxLabel": {
+    "message": "Komento sa napiling teksto"
   },
   "reportCommentPlaceholder": {
     "message": "Magkomento sa bahaging ito"
@@ -774,7 +786,7 @@
     "message": "Mga komento"
   },
   "reportCommentsEmpty": {
-    "message": "I-drag sa teksto sa ulat para piliin ito, pagkatapos ay pindutin ang \"Magkomento\" para magsulat ng komento rito."
+    "message": "I-drag sa teksto sa ulat para piliin ito, at may bubukas na lugar para sa komento sa tabi mismo nito."
   },
   "reportEdit": {
     "message": "I-edit"

@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komentuj"
+  },
+  "reportBoxCopy": {
+    "message": "Kopiuj"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Nie udało się skopiować"
+  },
+  "reportBoxKeys": {
+    "message": "Enter zatwierdza (Shift+Enter, aby zacząć nowy wiersz)"
+  },
+  "reportBoxLabel": {
+    "message": "Komentarz do zaznaczonego tekstu"
   },
   "reportCommentPlaceholder": {
     "message": "Komentarz do tego fragmentu"
@@ -774,7 +786,7 @@
     "message": "Komentarze"
   },
   "reportCommentsEmpty": {
-    "message": "Przeciągnij po tekście w raporcie, aby go zaznaczyć, a potem kliknij „Komentuj”, aby go skomentować."
+    "message": "Przeciągnij po tekście w raporcie, aby go zaznaczyć – tuż obok otworzy się pole komentarza."
   },
   "reportEdit": {
     "message": "Edytuj"

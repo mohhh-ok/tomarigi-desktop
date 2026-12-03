@@ -38,6 +38,11 @@ html[data-view="report"] button {
   cursor: default;
 }
 
+/* The box by a selection floats over the report but isn't its text: the arrow, but for its field and buttons */
+.report-selection-box {
+  cursor: default;
+}
+
 .report-remote-addresses {
   cursor: text;
 }
@@ -344,23 +349,75 @@ html[data-view="report"] button {
   background: #23221d;
 }
 
-/* The small button by the selected text: what to press to comment on it */
-.report-comment-float {
+/* The box by the selected text (report-selection-box.tsx): a comment card floating over the report. Placed by script */
+.report-selection-box {
   position: absolute;
-  z-index: 2;
-  padding: 4px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 6px;
-  border-color: #8a7550;
-  background: #3a3226;
-  color: #e8c27e;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #4a4334;
+  border-radius: 8px;
+  background: #22201a;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   user-select: none;
+  -webkit-user-select: none;
+  font-size: 13px;
 }
 
-.report-comment-float:hover {
-  background: #4a3f2e;
+.report-selection-box .report-selection-box-field {
+  margin: 0;
+  min-height: 0;
+  max-height: calc(6 * 1.5em + 14px);
+  overflow-y: auto;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.report-selection-box .report-note-keys {
+  margin-top: -2px;
+}
+
+.report-selection-box-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.report-selection-box-confirm {
+  margin-left: auto;
+}
+
+.report-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.report-copy svg {
+  flex: none;
+}
+
+/* The line under the box's field for a moment after Copy: the text the amber of the marks, a remark, not a button */
+.report-selection-box .report-box-copied {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #e8c27e;
+  font-weight: 600;
+}
+
+.report-selection-box .report-box-copy-failed {
+  color: #e8a08a;
+  font-weight: 600;
+}
+
+/* The selected text while its box is open: the selection itself goes once the caret is in the box's field */
+::highlight(report-pending) {
+  background-color: rgba(217, 176, 106, 0.42);
 }
 
 .report-side {
@@ -732,8 +789,10 @@ html[data-view="report"] button {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px;
-  border: 1px dashed #3a372e;
+  /* Solid, so it isn't read as the dashed line on how to comment that can stand right under it */
+  border: 1px solid #3a372e;
   border-radius: 8px;
+  background: #1d1c17;
   font-size: 12px;
   color: #a8a294;
 }
@@ -866,6 +925,11 @@ html[data-view="report"] button {
   border-color: #8a7550;
   background: rgba(217, 176, 106, 0.18);
   color: #e8c27e;
+}
+
+.report-primary.report-small {
+  padding: 3px 12px;
+  font-size: 12px;
 }
 
 .report-primary:hover:not(:disabled) {

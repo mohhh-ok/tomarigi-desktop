@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "تعليق"
+  "reportBoxConfirm": {
+    "message": "علّق"
+  },
+  "reportBoxCopy": {
+    "message": "نسخ"
+  },
+  "reportBoxCopyFailed": {
+    "message": "تعذّر النسخ"
+  },
+  "reportBoxKeys": {
+    "message": "Enter للتأكيد (Shift+Enter لسطر جديد)"
+  },
+  "reportBoxLabel": {
+    "message": "تعليق على النص المحدد"
   },
   "reportCommentPlaceholder": {
     "message": "تعليق على هذا الجزء"
@@ -774,7 +786,7 @@
     "message": "التعليقات"
   },
   "reportCommentsEmpty": {
-    "message": "اسحب فوق نص في التقرير لتحديده، ثم اضغط «تعليق» لكتابة تعليق عليه."
+    "message": "اسحب فوق نص في التقرير لتحديده، فيُفتح حقل للتعليق بجانبه مباشرة."
   },
   "reportEdit": {
     "message": "تعديل"

@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Comenta"
+  },
+  "reportBoxCopy": {
+    "message": "Copia"
+  },
+  "reportBoxCopyFailed": {
+    "message": "No s'ha pogut copiar"
+  },
+  "reportBoxKeys": {
+    "message": "Retorn per confirmar (Maj+Retorn per a una línia nova)"
+  },
+  "reportBoxLabel": {
+    "message": "Comentari sobre el text seleccionat"
   },
   "reportCommentPlaceholder": {
     "message": "Comentari sobre aquesta part"
@@ -774,7 +786,7 @@
     "message": "Comentaris"
   },
   "reportCommentsEmpty": {
-    "message": "Arrossega sobre un text de l'informe per seleccionar-lo i prem «Comenta» per comentar-lo."
+    "message": "Arrossega sobre un text de l'informe per seleccionar-lo i just al costat s'obrirà un camp per comentar-lo."
   },
   "reportEdit": {
     "message": "Edita"

@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Yorum yap"
+  },
+  "reportBoxCopy": {
+    "message": "Kopyala"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Kopyalanamadı"
+  },
+  "reportBoxKeys": {
+    "message": "Onaylamak için Enter (yeni satır için Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "Seçili metne yorum"
   },
   "reportCommentPlaceholder": {
     "message": "Bu bölüm hakkında yorum"
@@ -774,7 +786,7 @@
     "message": "Yorumlar"
   },
   "reportCommentsEmpty": {
-    "message": "Rapordaki metni sürükleyerek seçin, ardından yorum yazmak için \"Yorum yap\" düğmesine basın."
+    "message": "Rapordaki metni sürükleyerek seçin; hemen yanında bir yorum alanı açılır."
   },
   "reportEdit": {
     "message": "Düzenle"

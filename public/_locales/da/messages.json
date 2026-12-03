@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Kommenter"
+  },
+  "reportBoxCopy": {
+    "message": "Kopiér"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Kunne ikke kopiere"
+  },
+  "reportBoxKeys": {
+    "message": "Enter bekræfter (Shift+Enter for ny linje)"
+  },
+  "reportBoxLabel": {
+    "message": "Kommentar til den markerede tekst"
   },
   "reportCommentPlaceholder": {
     "message": "Kommentar til denne del"
@@ -774,7 +786,7 @@
     "message": "Kommentarer"
   },
   "reportCommentsEmpty": {
-    "message": "Træk hen over tekst i rapporten for at markere den, og tryk så på »Kommenter« for at kommentere den."
+    "message": "Træk hen over tekst i rapporten for at markere den, så åbner et kommentarfelt lige ved siden af."
   },
   "reportEdit": {
     "message": "Rediger"

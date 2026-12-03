@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Kommentera"
+  },
+  "reportBoxCopy": {
+    "message": "Kopiera"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Det gick inte att kopiera"
+  },
+  "reportBoxKeys": {
+    "message": "Retur bekräftar (Skift+Retur för ny rad)"
+  },
+  "reportBoxLabel": {
+    "message": "Kommentar till den markerade texten"
   },
   "reportCommentPlaceholder": {
     "message": "Kommentar till den här delen"
@@ -774,7 +786,7 @@
     "message": "Kommentarer"
   },
   "reportCommentsEmpty": {
-    "message": "Dra över text i rapporten för att markera den och tryck sedan på ”Kommentera” för att kommentera den."
+    "message": "Dra över text i rapporten för att markera den, så öppnas ett kommentarsfält precis intill."
   },
   "reportEdit": {
     "message": "Redigera"

@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Nhận xét"
+  },
+  "reportBoxCopy": {
+    "message": "Sao chép"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Không sao chép được"
+  },
+  "reportBoxKeys": {
+    "message": "Enter để xác nhận (Shift+Enter để xuống dòng)"
+  },
+  "reportBoxLabel": {
+    "message": "Nhận xét về đoạn văn đã chọn"
   },
   "reportCommentPlaceholder": {
     "message": "Nhận xét về phần này"
@@ -774,7 +786,7 @@
     "message": "Nhận xét"
   },
   "reportCommentsEmpty": {
-    "message": "Kéo chọn văn bản trong báo cáo, rồi nhấn \"Nhận xét\" để viết nhận xét cho đoạn đó."
+    "message": "Kéo chọn văn bản trong báo cáo, ô nhận xét sẽ mở ngay bên cạnh."
   },
   "reportEdit": {
     "message": "Sửa"

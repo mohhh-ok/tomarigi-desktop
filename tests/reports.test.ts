@@ -9,11 +9,13 @@ import {
   reportOwner,
   sentResult,
   showsSelectHint,
+  keepsComment,
   type ReportDraft,
   type ReportEntry,
 } from "../src/lib/reports.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
 import { renderReport } from "../src/lib/report-markdown.ts";
+import { boxPlace } from "../src/lib/report-box.ts";
 
 const view = (id: string, project: string, patch: Partial<SessionView> = {}): SessionView => ({
   id,
@@ -209,18 +211,57 @@ describe("where a comment's text is", () => {
   }
 });
 
-// R6: the line on how to comment shows while the list has no comment, and leaves once a new comment's field opens
+// R6: the line on how to comment shows while the list has no comment, and leaves once the box by a selection opens
 describe("showsSelectHint", () => {
-  const cases: [string, { id: string }[], boolean][] = [
-    ["a report opened with no comments", [], true],
-    ["the field of the first comment open", [{ id: "a" }], false],
-    ["a draft brought back with a comment", [{ id: "a" }], false],
-    ["the first comment's field left empty (removed)", [], true],
-    ["the last comment deleted", [], true],
+  const cases: [string, { id: string }[], boolean, boolean][] = [
+    ["a report opened with no comments", [], false, true],
+    ["the box opened on the first selection", [], true, false],
+    ["the box with something written (in the draft)", [{ id: "a" }], true, false],
+    ["a draft brought back with a comment", [{ id: "a" }], false, false],
+    ["the box closed with nothing kept", [], false, true],
+    ["the last comment deleted", [], false, true],
   ];
-  for (const [name, comments, want] of cases) {
+  for (const [name, comments, boxOpen, want] of cases) {
     test(name, () => {
-      expect(showsSelectHint(comments)).toBe(want);
+      expect(showsSelectHint(comments, boxOpen)).toBe(want);
+    });
+  }
+});
+
+// R6: a comment whose writing ends stays only with something in it, an attachment still copying included
+describe("keepsComment", () => {
+  const att = { id: "a.png", name: "a.png", bytes: 1 };
+  const cases: [string, { comment: string; attachments?: (typeof att)[] }, number, boolean][] = [
+    ["nothing written", { comment: "" }, 0, false],
+    ["only spaces and new lines", { comment: "  \n " }, 0, false],
+    ["text", { comment: "why?" }, 0, true],
+    ["an attachment only", { comment: "", attachments: [att] }, 0, true],
+    ["an attachment still copying only", { comment: "" }, 1, true],
+  ];
+  for (const [name, c, copying, want] of cases) {
+    test(name, () => {
+      expect(keepsComment(c, copying)).toBe(want);
+    });
+  }
+});
+
+// R6: the box goes under the selection if it fits, else above, never over it; inside the area by 8 px
+describe("boxPlace", () => {
+  const area = { top: 0, bottom: 700, left: 0, right: 900 };
+  const sel = (top: number, bottom: number, left = 100) => ({ top, bottom, left, right: left + 50 });
+  const cases: [string, ReturnType<typeof sel>, typeof area, number, Partial<ReturnType<typeof boxPlace>>][] = [
+    ["room below", sel(100, 120), area, 150, { top: 126, left: 100, width: 340, side: "below", scroll: false }],
+    ["no room below, room above", sel(600, 620), area, 150, { top: 444, side: "above", scroll: false }],
+    ["room on neither side", sel(100, 650), area, 150, { top: 656, side: "below", scroll: true }],
+    ["at the right edge: moved left to stay 8 px inside", sel(100, 120, 800), area, 150, { left: 552 }],
+    ["left of the area: kept 8 px inside", sel(100, 120, -20), area, 150, { left: 8 }],
+    ["a narrow area: the width shrinks", sel(100, 120, 10), { ...area, right: 300 }, 150, { left: 8, width: 284 }],
+    ["fits below with 8 px to spare", sel(100, 120), area, 566, { side: "below", scroll: false }],
+    ["the band at the bottom (narrow) takes the room below", sel(400, 420), { ...area, bottom: 500 }, 150, { side: "above", top: 244 }],
+  ];
+  for (const [name, s, a, h, want] of cases) {
+    test(name, () => {
+      expect(boxPlace(s, a, h)).toMatchObject(want);
     });
   }
 });

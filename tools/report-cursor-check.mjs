@@ -27,7 +27,7 @@ const SCENES = [
       ["link in the report", ".report-markdown a", "pointer"],
       ["image as alt text", ".report-image-alt", "text"],
       ["Comments heading", ".report-side-heading", "default"],
-      ["hint", ".report-hint", "default"],
+      ["how to comment (no comment yet)", ".report-select-hint-list", "default"],
       ["note label", ".report-note .report-side-heading", "default"],
       ["note field", ".report-note textarea", "text"],
       ["what Enter does in the note", ".report-note-keys", "default"],
@@ -74,7 +74,14 @@ const SCENES = [
     name: "window, text selected",
     query: "view=report&mockReport=sample",
     select: true,
-    parts: [["Comment button by the selection", ".report-comment-float", "pointer"]],
+    parts: [
+      ["the box by the selection", ".report-selection-box", "default"],
+      ["its field", ".report-selection-box textarea", "text"],
+      ["what Enter does there", ".report-selection-box .report-note-keys", "default"],
+      ["Copy", ".report-selection-box .report-copy", "pointer"],
+      ["attach button in the box", ".report-selection-box .report-attach", "pointer"],
+      ["confirm", ".report-selection-box-confirm", "pointer"],
+    ],
   },
   {
     name: "window, comments written",
@@ -189,6 +196,30 @@ for (const engine of ENGINES) {
         const file = `${process.env.CARET_SHOTS}/caret-${engine}-${what.replace(" ", "-")}.png`;
         await page.screenshot({ path: file, clip: { x: box.x, y: box.y, width: box.width, height: Math.min(box.height, 60) }, caret: "initial" });
       }
+      await ctx.close();
+    }
+    // The box by a selection has the caret in its field as it opens, with nothing clicked (R6)
+    {
+      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP", deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await routeMock(page, ORIGIN, DIST);
+      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
+      await page.waitForSelector(".report-markdown td");
+      await page.evaluate(() => {
+        const range = document.createRange();
+        range.selectNodeContents(document.querySelector(".report-markdown td"));
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+      });
+      const cell = await page.locator(".report-markdown td").first().boundingBox();
+      await page.mouse.move(cell.x + 4, cell.y + 4);
+      await page.mouse.up();
+      const field = ".report-selection-box textarea";
+      await page.waitForSelector(field);
+      const s = await page.$eval(field, (e) => ({ focused: document.activeElement === e, caret: getComputedStyle(e).caretColor }));
+      const ok = s.focused && !/transparent|rgba\(.*, 0\)$/.test(s.caret);
+      if (!ok) failed++;
+      rows.push(`| ${engine} | caret | the box's field, as it opens | focused, visible color | ${s.focused ? "focused" : "not focused"}, ${s.caret} | ${ok ? "OK" : "NG"} |`);
       await ctx.close();
     }
   } finally {

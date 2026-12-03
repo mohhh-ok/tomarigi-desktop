@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Commenter"
+  },
+  "reportBoxCopy": {
+    "message": "Copier"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Impossible de copier"
+  },
+  "reportBoxKeys": {
+    "message": "Entrée pour valider (Maj+Entrée pour aller à la ligne)"
+  },
+  "reportBoxLabel": {
+    "message": "Commentaire sur le texte sélectionné"
   },
   "reportCommentPlaceholder": {
     "message": "Commentez ce passage"
@@ -774,7 +786,7 @@
     "message": "Commentaires"
   },
   "reportCommentsEmpty": {
-    "message": "Faites glisser sur du texte du rapport pour le sélectionner, puis appuyez sur « Commenter » pour le commenter."
+    "message": "Faites glisser sur du texte du rapport pour le sélectionner : un champ de commentaire s'ouvre juste à côté."
   },
   "reportEdit": {
     "message": "Modifier"

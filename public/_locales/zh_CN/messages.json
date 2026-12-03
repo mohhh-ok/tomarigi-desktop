@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "评论"
+  },
+  "reportBoxCopy": {
+    "message": "复制"
+  },
+  "reportBoxCopyFailed": {
+    "message": "无法复制"
+  },
+  "reportBoxKeys": {
+    "message": "按 Enter 确定（Shift+Enter 换行）"
+  },
+  "reportBoxLabel": {
+    "message": "对所选文字的评论"
   },
   "reportCommentPlaceholder": {
     "message": "对这部分发表评论"
@@ -774,7 +786,7 @@
     "message": "评论"
   },
   "reportCommentsEmpty": {
-    "message": "在报告中拖动选中文字，会出现“评论”按钮，点击即可对这段文字发表评论。"
+    "message": "在报告中拖动选中文字，旁边就会打开评论框。"
   },
   "reportEdit": {
     "message": "编辑"

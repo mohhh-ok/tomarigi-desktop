@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Comentează"
+  },
+  "reportBoxCopy": {
+    "message": "Copiază"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Nu s-a putut copia"
+  },
+  "reportBoxKeys": {
+    "message": "Enter confirmă (Shift+Enter pentru rând nou)"
+  },
+  "reportBoxLabel": {
+    "message": "Comentariu la textul selectat"
   },
   "reportCommentPlaceholder": {
     "message": "Comentariu la această parte"
@@ -774,7 +786,7 @@
     "message": "Comentarii"
   },
   "reportCommentsEmpty": {
-    "message": "Trage peste un text din raport ca să-l selectezi, apoi apasă „Comentează” ca să-l comentezi."
+    "message": "Trage peste un text din raport ca să-l selectezi și chiar lângă el se deschide un câmp de comentariu."
   },
   "reportEdit": {
     "message": "Editează"

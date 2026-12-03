@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Комментировать"
+  },
+  "reportBoxCopy": {
+    "message": "Копировать"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Не удалось скопировать"
+  },
+  "reportBoxKeys": {
+    "message": "Enter — подтвердить (Shift+Enter — новая строка)"
+  },
+  "reportBoxLabel": {
+    "message": "Комментарий к выделенному тексту"
   },
   "reportCommentPlaceholder": {
     "message": "Комментарий к этой части"
@@ -774,7 +786,7 @@
     "message": "Комментарии"
   },
   "reportCommentsEmpty": {
-    "message": "Выделите текст в отчёте мышью и нажмите «Комментировать», чтобы написать к нему комментарий."
+    "message": "Выделите текст в отчёте мышью — рядом сразу откроется поле для комментария."
   },
   "reportEdit": {
     "message": "Изменить"

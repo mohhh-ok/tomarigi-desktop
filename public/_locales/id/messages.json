@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Komentari"
+  },
+  "reportBoxCopy": {
+    "message": "Salin"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Tidak dapat menyalin"
+  },
+  "reportBoxKeys": {
+    "message": "Enter untuk konfirmasi (Shift+Enter untuk baris baru)"
+  },
+  "reportBoxLabel": {
+    "message": "Komentar pada teks yang dipilih"
   },
   "reportCommentPlaceholder": {
     "message": "Komentari bagian ini"
@@ -774,7 +786,7 @@
     "message": "Komentar"
   },
   "reportCommentsEmpty": {
-    "message": "Seret pada teks di laporan untuk memilihnya, lalu tekan \"Komentari\" untuk menulis komentar."
+    "message": "Seret pada teks di laporan untuk memilihnya, dan kolom komentar langsung terbuka di sebelahnya."
   },
   "reportEdit": {
     "message": "Edit"

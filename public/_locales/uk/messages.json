@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "Коментувати"
+  },
+  "reportBoxCopy": {
+    "message": "Копіювати"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Не вдалося скопіювати"
+  },
+  "reportBoxKeys": {
+    "message": "Enter — підтвердити (Shift+Enter — новий рядок)"
+  },
+  "reportBoxLabel": {
+    "message": "Коментар до виділеного тексту"
   },
   "reportCommentPlaceholder": {
     "message": "Коментар до цієї частини"
@@ -774,7 +786,7 @@
     "message": "Коментарі"
   },
   "reportCommentsEmpty": {
-    "message": "Виділіть текст у звіті мишею й натисніть «Коментувати», щоб написати до нього коментар."
+    "message": "Виділіть текст у звіті мишею — поруч одразу відкриється поле для коментаря."
   },
   "reportEdit": {
     "message": "Редагувати"

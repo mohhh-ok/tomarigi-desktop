@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
+  "reportBoxConfirm": {
     "message": "評論"
+  },
+  "reportBoxCopy": {
+    "message": "複製"
+  },
+  "reportBoxCopyFailed": {
+    "message": "無法複製"
+  },
+  "reportBoxKeys": {
+    "message": "按 Enter 確定（Shift+Enter 換行）"
+  },
+  "reportBoxLabel": {
+    "message": "對所選文字的評論"
   },
   "reportCommentPlaceholder": {
     "message": "對這個部分發表評論"
@@ -774,7 +786,7 @@
     "message": "評論"
   },
   "reportCommentsEmpty": {
-    "message": "在報告中拖曳選取文字，會出現「評論」按鈕，按下即可對這段文字發表評論。"
+    "message": "在報告中拖曳選取文字，旁邊就會開啟評論框。"
   },
   "reportEdit": {
     "message": "編輯"

@@ -764,8 +764,20 @@
       }
     }
   },
-  "reportCommentButton": {
-    "message": "نظر"
+  "reportBoxConfirm": {
+    "message": "ثبت نظر"
+  },
+  "reportBoxCopy": {
+    "message": "کپی"
+  },
+  "reportBoxCopyFailed": {
+    "message": "کپی نشد"
+  },
+  "reportBoxKeys": {
+    "message": "Enter برای ثبت (برای خط تازه Shift+Enter)"
+  },
+  "reportBoxLabel": {
+    "message": "نظر درباره متن انتخاب‌شده"
   },
   "reportCommentPlaceholder": {
     "message": "نظر درباره این بخش"
@@ -774,7 +786,7 @@
     "message": "نظرها"
   },
   "reportCommentsEmpty": {
-    "message": "روی متنی در گزارش بکشید تا انتخاب شود، سپس «نظر» را بزنید تا درباره‌اش نظر بنویسید."
+    "message": "روی متنی در گزارش بکشید تا انتخاب شود؛ کادر نظر درست کنارش باز می‌شود."
   },
   "reportEdit": {
     "message": "ویرایش"
