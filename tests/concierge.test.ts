@@ -224,7 +224,7 @@ test("watch links come from the caller; a linked session that needs a reply does
 
 test("a watching parent whose turn ended with continuing no isn't held up, and an advice naming it is dropped for every provider", async () => {
   // The user's case: app-k finished its daily, said no decision was needed and left app-l to ask in its own
-  // pane; the concierge said 「app-lのWEB-46対応方法を選び、app-kの作業を進めてください」
+  // pane; the concierge said 「app-lのISSUE-1対応方法を選び、app-kの作業を進めてください」
   const payload = buildConciergePayload(
     [
       {
@@ -263,7 +263,7 @@ test("a watching parent whose turn ended with continuing no isn't held up, and a
     verdict: answer as V,
   });
   for (const provider of ["openai", "anthropic", "local"] as const) {
-    const mixed = { advice: "app-lのWEB-46対応方法を選び、app-kの作業を進めてください", session_id: "1aeffcbc", action: "reply" };
+    const mixed = { advice: "app-lのISSUE-1対応方法を選び、app-kの作業を進めてください", session_id: "1aeffcbc", action: "reply" };
     expect(await askConcierge(provider, payload, answering(mixed))).toEqual({
       ok: true,
       verdict: null,
@@ -272,7 +272,7 @@ test("a watching parent whose turn ended with continuing no isn't held up, and a
       answer: mixed,
     });
     // Another session with the same name doesn't count
-    const own = { advice: "app-lにWEB-46の対応方法を選んで返信してください", session_id: "1aeffcbc", action: "reply" };
+    const own = { advice: "app-lにISSUE-1の対応方法を選んで返信してください", session_id: "1aeffcbc", action: "reply" };
     expect(await askConcierge(provider, payload, answering(own))).toMatchObject({
       verdict: { line: own.advice, targetId: "1aeffcbc" },
     });
