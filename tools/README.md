@@ -174,7 +174,7 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
   node tools/report-window-shot.mjs
 ```
 
-Env: `STATES` (`sample,selected,editing,draft,deleted,asking,withdrawn,images`), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+Env: `STATES` (`sample,selected,editing,draft,deleted,asking,withdrawn,images,media`), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
@@ -218,6 +218,17 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
 
 `ENGINES` (default `chromium,webkit`). Exits 1 when any part differs. A part added to the window takes its cursor from
 the rules at the top of `styles/report.css` when it is a button, a link or has their role; add a row here for it.
+
+## report-media-samples.sh
+
+Makes a sample of each audio and video kind a report can carry (docs/design/reports.md "Audio and video (R13)") with
+ffmpeg, and a `report.md` that shows them all and two that can't be taken, to send to a dev run with the report skill
+and see which ones the report window (WKWebView) plays. With `big`, also a video of about 190 MB whose `moov` is at the
+end, for the seek check (the dev run's app log has a line for each range the window asked for):
+
+```sh
+sh tools/report-media-samples.sh /tmp/tomarigi-desktop/media-samples big
+```
 
 ## report-csp-check.mjs
 

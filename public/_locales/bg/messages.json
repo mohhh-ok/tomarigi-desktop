@@ -820,36 +820,48 @@
     "message": "Затвори"
   },
   "reportImage": {
-    "message": "[изображение: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Изображението не е включено: файлът не е намерен"
+  "reportMediaWhyMissing": {
+    "message": "Не е включено: файлът не е намерен"
   },
-  "reportImageWhyNotImage": {
-    "message": "Изображението не е включено: не е файл с изображение"
+  "reportMediaWhyNotMedia": {
+    "message": "Не е включено: не е файл с изображение, звук или видео, който може да се покаже"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Изображението не е включено: над 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Не е включено: над 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Изображението не е включено: изображенията в отчета надхвърлиха общо 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Не е включено: над 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Изображението не е включено: изтеглянето не успя"
+  "reportMediaWhyTotalImages": {
+    "message": "Не е включено: изображенията в отчета надхвърлиха общо 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Изображението не е включено: изтеглянето отне над 15 секунди"
+  "reportMediaWhyTotal": {
+    "message": "Не е включено: файловете в отчета надхвърлиха общо 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Изображението не е включено: не може да се вземе от такъв вид адрес"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Не е включено: изтеглянето не успя"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Изображението не е включено: не можа да се прочете"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Не е включено: изтеглянето отне над 15 секунди"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Не е включено: изтеглянето отне над 120 секунди"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Не е включено: не може да се вземе от такъв вид адрес"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Не е включено: не можа да се прочете"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Не е включено: този формат не може да се възпроизведе тук"
   },
   "reportGone": {
     "message": "Този доклад вече не съществува."

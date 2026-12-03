@@ -1,7 +1,7 @@
 // The report window (docs/design/reports.md "The report window"), `?view=report&id=<id>`: the report laid out, comments on
 // selected text, a note about the whole report, and one send. A dev run only (boot.tsx loads it behind REPORTS_ENABLED)
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "@/lib/i18n";
 import {
@@ -14,9 +14,9 @@ import {
   type ReportDraft,
   type ReportEntry,
 } from "@/lib/reports";
-import { renderReport, type ShownImage } from "@/lib/report-markdown";
-import { isTaken, type ImageEntry } from "@/lib/report-images";
-import { MOCK_IMAGES_MARKDOWN, MOCK_REPORT_MARKDOWN, mockImages } from "./mock-reports";
+import { notShownHtml, renderReport, type ShownMedia } from "@/lib/report-markdown";
+import { isTaken, type MediaEntry } from "@/lib/report-media";
+import { MOCK_IMAGES_MARKDOWN, MOCK_MEDIA_MARKDOWN, MOCK_REPORT_MARKDOWN, mockImages, mockMedia } from "./mock-reports";
 import { Phrase } from "./phrase";
 import { markComments, markSelector } from "./report-marks";
 import "./styles/report.css";
@@ -25,24 +25,29 @@ interface Loaded {
   entry: ReportEntry;
   markdown: string;
   draft?: ReportDraft;
-  images?: ShownImage[];
+  media?: ShownMedia[];
 }
 
-export type Mock = "sample" | "draft" | "asking" | "withdrawn" | "images";
+export type Mock = "sample" | "draft" | "asking" | "withdrawn" | "images" | "media";
 
-/** Each image's copy as a blob URL: the window reads the report's own folder and nothing else (R13) */
-async function showImages(id: string, entries: ImageEntry[]): Promise<ShownImage[]> {
-  return Promise.all(
-    entries.map(async (e): Promise<ShownImage> => {
-      if (!isTaken(e)) return { src: e.src, failed: e.failed };
-      try {
-        const bytes = await invoke<ArrayBuffer>("reports_image", { id, file: e.file });
-        return { src: e.src, url: URL.createObjectURL(new Blob([bytes], { type: e.type })) };
-      } catch {
-        return { src: e.src, failed: "unreadable" };
-      }
-    }),
+/** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
+ * An entry from a command before audio and video has no kind: it is an image */
+function shownMedia(id: string, entries: MediaEntry[]): ShownMedia[] {
+  return entries.map((e) =>
+    isTaken(e)
+      ? { src: e.src, kind: e.kind ?? "image", url: convertFileSrc(`${id}/${e.file}`, "tomarigi-report") }
+      : { src: e.src, failed: e.failed },
   );
+}
+
+/** A copy that doesn't load (an image) or play (audio, video) turns into its alt text and why */
+function onMediaError(e: Event) {
+  const el = e.target;
+  if (!(el instanceof HTMLImageElement || el instanceof HTMLMediaElement) || !el.closest(".report-markdown")) return;
+  const alt = el instanceof HTMLImageElement ? el.alt : (el.getAttribute("aria-label") ?? "");
+  const holder = document.createElement("span");
+  holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable");
+  el.replaceWith(...holder.childNodes);
 }
 
 const SAVE_DELAY_MS = 300;
@@ -60,7 +65,8 @@ function mockLoaded(kind: Mock): Loaded {
     sentAt: Date.now(),
     withdrawn: kind === "withdrawn",
   };
-  if (kind === "images") return { entry, markdown: MOCK_IMAGES_MARKDOWN, images: mockImages() };
+  if (kind === "images") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
+  if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
   const draft: ReportDraft | undefined =
     kind === "sample"
       ? undefined
@@ -122,24 +128,16 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   useEffect(() => {
     if (mock) return;
-    let urls: string[] = [];
-    let gone = false;
-    void invoke<{ entry: ReportEntry; markdown: string; draft?: ReportDraft | null; images?: ImageEntry[] | null } | null>(
+    void invoke<{ entry: ReportEntry; markdown: string; draft?: ReportDraft | null; media?: MediaEntry[] | null } | null>(
       "reports_get",
       { id },
-    ).then(async (got) => {
+    ).then((got) => {
       if (!got) return setLoaded(null);
-      const images = got.images ? await showImages(id, got.images) : undefined;
-      urls = images?.flatMap((i) => ("url" in i ? [i.url] : [])) ?? [];
-      if (gone) return urls.forEach((u) => URL.revokeObjectURL(u));
-      setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined, images });
+      const media = got.media ? shownMedia(id, got.media) : undefined;
+      setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined, media });
       if (got.draft) setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "" });
       setWithdrawn(got.entry.withdrawn);
     });
-    return () => {
-      gone = true;
-      urls.forEach((u) => URL.revokeObjectURL(u));
-    };
   }, [id, mock]);
 
   useEffect(() => {
@@ -195,8 +193,15 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     return () => void off.then((f) => f());
   }, [discard, mock, withdrawn]);
 
-  const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.images) : ""), [loaded]);
+  const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media) : ""), [loaded]);
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
+
+  // `error` doesn't bubble, so it is caught on its way down
+  useEffect(() => {
+    const article = articleRef.current;
+    article?.addEventListener("error", onMediaError, true);
+    return () => article?.removeEventListener("error", onMediaError, true);
+  }, [html]);
 
   useLayoutEffect(() => {
     const article = articleRef.current;

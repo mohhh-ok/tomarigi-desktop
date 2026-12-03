@@ -820,36 +820,48 @@
     "message": "Schließen"
   },
   "reportImage": {
-    "message": "[Bild: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Bild nicht übernommen: Datei nicht gefunden"
+  "reportMediaWhyMissing": {
+    "message": "Nicht übernommen: Datei nicht gefunden"
   },
-  "reportImageWhyNotImage": {
-    "message": "Bild nicht übernommen: keine Bilddatei"
+  "reportMediaWhyNotMedia": {
+    "message": "Nicht übernommen: keine anzeigbare Bild-, Audio- oder Videodatei"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Bild nicht übernommen: größer als 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Nicht übernommen: größer als 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Bild nicht übernommen: die Bilder des Berichts sind zusammen größer als 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Nicht übernommen: größer als 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Bild nicht übernommen: Download fehlgeschlagen"
+  "reportMediaWhyTotalImages": {
+    "message": "Nicht übernommen: die Bilder des Berichts sind zusammen größer als 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Bild nicht übernommen: der Download dauerte länger als 15 Sekunden"
+  "reportMediaWhyTotal": {
+    "message": "Nicht übernommen: die Dateien des Berichts sind zusammen größer als 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Bild nicht übernommen: von dieser Art Adresse nicht übernehmbar"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Nicht übernommen: Download fehlgeschlagen"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Bild nicht übernommen: konnte nicht gelesen werden"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Nicht übernommen: der Download dauerte länger als 15 Sekunden"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Nicht übernommen: der Download dauerte länger als 120 Sekunden"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Nicht übernommen: von dieser Art Adresse nicht übernehmbar"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Nicht übernommen: konnte nicht gelesen werden"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Nicht übernommen: dieses Format kann hier nicht abgespielt werden"
   },
   "reportGone": {
     "message": "Dieser Bericht ist nicht mehr vorhanden."

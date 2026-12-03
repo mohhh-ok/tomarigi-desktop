@@ -296,6 +296,7 @@ fn tick(app: &AppHandle) {
     let check_waiters = now.saturating_sub(state.last_waiter_ms) >= WAITER_EVERY_MS;
     if check_waiters {
         state.last_waiter_ms = now;
+        remove_unsent(&dir);
     }
     let before: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
     scan(&dir, state, now, check_waiters);
@@ -427,8 +428,9 @@ pub(crate) struct ReportContent {
     entry: ReportEntry,
     markdown: String,
     draft: Option<Value>,
-    // images.json's list, as the command wrote it; None for a report sent before images were taken
-    images: Option<Value>,
+    // media.json's list as the command wrote it (images.json from a command before audio and video); None for a report
+    // sent before anything was taken
+    media: Option<Value>,
 }
 
 #[tauri::command]
@@ -442,32 +444,193 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
         entry,
         markdown: fs::read_to_string(folder.join("report.md")).unwrap_or_default(),
         draft: read_json(&folder.join("draft.json")),
-        images: read_json(&folder.join("images.json")).map(|v| v["images"].clone()),
+        media: read_json(&folder.join("media.json"))
+            .map(|v| v["media"].clone())
+            .or_else(|| read_json(&folder.join("images.json")).map(|v| v["images"].clone())),
     })
 }
 
-const IMAGE_MAX_BYTES: u64 = 10 * 1024 * 1024;
+// ---- The tomarigi-report scheme: the window reads the report's own copies, and nothing else (R13) ----
 
-/// A name the command writes a kept image under (`<n>.<ext>`, take-images.ts): no separators, so nothing outside the
-/// report's `images/` can be named
-pub(crate) fn is_image_file_name(name: &str) -> bool {
-    let Some((n, ext)) = name.split_once('.') else { return false };
-    !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) && matches!(ext, "png" | "jpg" | "gif" | "webp" | "svg")
+pub(crate) const SCHEME: &str = "tomarigi-report";
+// At most this much a response, so a 200 MB video is read a piece at a time as the player asks
+const PART_BYTES: u64 = 4 * 1024 * 1024;
+// A request without a range gets the whole file up to this size (an image); past it, the first part
+const WHOLE_BYTES: u64 = 10 * 1024 * 1024;
+
+/// The MIME type of a name the command writes a copy under (`<n>.<ext>`, take-media.ts); None for any other name, so
+/// nothing outside the report's own folder can be named
+pub(crate) fn media_mime(name: &str) -> Option<&'static str> {
+    let (n, ext) = name.split_once('.')?;
+    if n.is_empty() || !n.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    Some(match ext {
+        "png" => "image/png",
+        "jpg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "svg" => "image/svg+xml",
+        "mp4" => "video/mp4",
+        "mov" => "video/quicktime",
+        "webm" => "video/webm",
+        "weba" => "audio/webm",
+        "m4a" => "audio/mp4",
+        "mp3" => "audio/mpeg",
+        "aac" => "audio/aac",
+        "wav" => "audio/wav",
+        "flac" => "audio/flac",
+        "ogg" => "audio/ogg",
+        _ => return None,
+    })
 }
 
-/// One kept image's bytes, for the window to show as a blob: the window reads nothing but the report's own copies (R13)
-#[tauri::command]
-pub(crate) fn reports_image(id: String, file: String) -> Result<tauri::ipc::Response, String> {
+#[derive(Debug, PartialEq)]
+pub(crate) enum Part {
+    Whole,
+    Range { start: u64, end: u64 },
+    Unsatisfiable,
+}
+
+/// Which bytes to answer a request with: the first range asked (at most PART_BYTES), the whole file when no range is
+/// asked and it is small, otherwise its first part. A malformed range is ignored, as RFC 9110 lets a server do
+pub(crate) fn part_of(range: Option<&str>, len: u64) -> Part {
+    let first_part = |start: u64| Part::Range { start, end: (start + PART_BYTES).min(len) - 1 };
+    let unasked = if len <= WHOLE_BYTES { Part::Whole } else { first_part(0) };
+    let Some(spec) = range.and_then(|r| r.trim().strip_prefix("bytes=")) else { return unasked };
+    let Some((a, b)) = spec.split(',').next().unwrap_or("").trim().split_once('-') else { return unasked };
+    let (a, b) = (a.trim(), b.trim());
+    if len == 0 {
+        return Part::Unsatisfiable;
+    }
+    let (start, end) = match (a.parse::<u64>().ok(), b.parse::<u64>().ok()) {
+        (Some(s), Some(e)) if s <= e => (s, e.min(len - 1)),
+        (Some(s), None) if b.is_empty() => (s, len - 1),
+        (None, Some(n)) if a.is_empty() && n > 0 => (len - n.min(len), len - 1),
+        _ => return unasked,
+    };
+    if start >= len {
+        return Part::Unsatisfiable;
+    }
+    Part::Range { start, end: end.min(start + PART_BYTES - 1) }
+}
+
+fn percent_decode(text: &str) -> String {
+    let bytes = text.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    let hex = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let (Some(h), Some(l)) = (hex(bytes[i + 1]), hex(bytes[i + 2])) {
+                out.push(h * 16 + l);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// `<id>/<file>` from the request's path (`convertFileSrc` encodes the slash between them)
+pub(crate) fn id_and_file(path: &str) -> Option<(String, String)> {
+    let decoded = percent_decode(path.trim_start_matches('/'));
+    let (id, file) = decoded.split_once('/')?;
+    if id.is_empty() || id.contains(['/', '\\', '.']) || media_mime(file).is_none() {
+        return None;
+    }
+    Some((id.to_string(), file.to_string()))
+}
+
+fn scheme_response(request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Response<Vec<u8>> {
+    use std::io::{Read, Seek, SeekFrom};
+    use tauri::http::{header, Response, StatusCode};
+    let empty = |status: StatusCode| Response::builder().status(status).body(Vec::new()).unwrap();
+    let Some((id, file)) = id_and_file(request.uri().path()) else { return empty(StatusCode::NOT_FOUND) };
     let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(&id));
-    if !known || !is_image_file_name(&file) {
-        return Err("no such image".into());
+    if !known {
+        return empty(StatusCode::NOT_FOUND);
     }
-    let path = reports_dir().join(&id).join("images").join(&file);
-    let meta = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
-    if !meta.file_type().is_file() || meta.len() > IMAGE_MAX_BYTES {
-        return Err("no such image".into());
+    let folder = reports_dir().join(&id);
+    // images/ is where a command before audio and video put them
+    let path = [folder.join("media").join(&file), folder.join("images").join(&file)]
+        .into_iter()
+        .find(|p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file()));
+    let Some(path) = path else { return empty(StatusCode::NOT_FOUND) };
+    let Ok(mut f) = fs::File::open(&path) else { return empty(StatusCode::NOT_FOUND) };
+    let len = f.metadata().map(|m| m.len()).unwrap_or(0);
+    let mime = media_mime(&file).unwrap_or("application/octet-stream");
+    let range = request.headers().get(header::RANGE).and_then(|v| v.to_str().ok());
+    let part = part_of(range, len);
+    let builder = Response::builder().header(header::CONTENT_TYPE, mime).header(header::ACCEPT_RANGES, "bytes");
+    let (builder, start, count) = match part {
+        Part::Unsatisfiable => {
+            return Response::builder()
+                .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                .header(header::CONTENT_RANGE, format!("bytes */{len}"))
+                .body(Vec::new())
+                .unwrap()
+        }
+        Part::Whole => (builder.status(StatusCode::OK), 0, len),
+        Part::Range { start, end } => (
+            builder.status(StatusCode::PARTIAL_CONTENT).header(header::CONTENT_RANGE, format!("bytes {start}-{end}/{len}")),
+            start,
+            end - start + 1,
+        ),
+    };
+    let builder = builder.header(header::CONTENT_LENGTH, count);
+    if request.method() == tauri::http::Method::HEAD {
+        return builder.body(Vec::new()).unwrap();
     }
-    fs::read(&path).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
+    let mut body = vec![0; count as usize];
+    if f.seek(SeekFrom::Start(start)).and_then(|_| f.read_exact(&mut body)).is_err() {
+        return empty(StatusCode::INTERNAL_SERVER_ERROR);
+    }
+    builder.body(body).unwrap()
+}
+
+/// The scheme's handler, registered on the builder in a debug build only (lib.rs). Answers on a thread of its own, as
+/// a read can take a moment
+pub(crate) fn serve<R: tauri::Runtime>(
+    _ctx: tauri::UriSchemeContext<'_, R>,
+    request: tauri::http::Request<Vec<u8>>,
+    responder: tauri::UriSchemeResponder,
+) {
+    std::thread::spawn(move || {
+        let started = std::time::Instant::now();
+        let response = scheme_response(&request);
+        // What each player asked for and got, for checking how the engines read a big video (a dev run only)
+        let asked = request.headers().get(tauri::http::header::RANGE).and_then(|v| v.to_str().ok()).unwrap_or("-");
+        append_log(&format!(
+            "[reports] {} {} range {asked} -> {} {} bytes in {} ms",
+            request.method(),
+            request.uri().path(),
+            response.status().as_u16(),
+            response.body().len(),
+            started.elapsed().as_millis()
+        ));
+        responder.respond(response);
+    });
+}
+
+// A folder the command was still taking files into when it was killed: no meta.json, left over an hour
+const UNSENT_KEEP: Duration = Duration::from_secs(60 * 60);
+
+fn remove_unsent(dir: &Path) {
+    let Ok(names) = fs::read_dir(dir) else { return };
+    for e in names.flatten() {
+        let path = e.path();
+        if !path.is_dir() || path.join("meta.json").exists() {
+            continue;
+        }
+        let old = e.metadata().and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|age| age > UNSENT_KEEP);
+        if old {
+            fs::remove_dir_all(&path).ok();
+            append_log(&format!("[reports] removed {}: never sent", e.file_name().to_string_lossy()));
+        }
+    }
 }
 
 #[tauri::command]
@@ -638,12 +801,44 @@ mod tests {
 
     #[test]
     fn the_window_reads_only_the_names_the_command_writes() {
-        for ok in ["1.png", "12.jpg", "3.gif", "4.webp", "5.svg"] {
-            assert!(is_image_file_name(ok), "{ok}");
+        for ok in ["1.png", "12.jpg", "3.gif", "4.webp", "5.svg", "6.mp4", "7.mov", "8.webm", "9.weba", "10.m4a", "11.mp3", "12.aac", "13.wav", "14.flac", "15.ogg"] {
+            assert!(media_mime(ok).is_some(), "{ok}");
         }
-        for bad in ["", "../1.png", "a/1.png", "1.exe", "1.png.tmp", ".png", "x.png", "1", "/1.png"] {
-            assert!(!is_image_file_name(bad), "{bad}");
+        for bad in ["", "../1.png", "a/1.png", "1.exe", "1.png.tmp", "1.part", ".png", "x.png", "1", "/1.png"] {
+            assert!(media_mime(bad).is_none(), "{bad}");
         }
+        assert_eq!(id_and_file("/20261203-154137-1bd8118e%2F2.mp4"), Some(("20261203-154137-1bd8118e".into(), "2.mp4".into())));
+        assert_eq!(id_and_file("/20261203-154137-1bd8118e/2.mp4"), Some(("20261203-154137-1bd8118e".into(), "2.mp4".into())));
+        for bad in ["/..%2F1.png", "/a%2F..%2F1.png", "/a%2Fb%2F1.png", "/%2F1.png", "/a", "/a%2F1.part"] {
+            assert_eq!(id_and_file(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_player_reads_a_part_at_a_time() {
+        const M: u64 = 1024 * 1024;
+        let r = |start, end| Part::Range { start, end };
+        // No range: an image whole, a big video its first part
+        assert_eq!(part_of(None, 3 * M), Part::Whole);
+        assert_eq!(part_of(None, 200 * M), r(0, 4 * M - 1));
+        // An open range, from the start and from the middle (a seek), and near the end
+        assert_eq!(part_of(Some("bytes=0-"), 200 * M), r(0, 4 * M - 1));
+        assert_eq!(part_of(Some("bytes=104857600-"), 200 * M), r(100 * M, 104 * M - 1));
+        assert_eq!(part_of(Some("bytes=0-"), 100), r(0, 99));
+        // A closed range, kept within the file and the part
+        assert_eq!(part_of(Some("bytes=0-1"), 100), r(0, 1));
+        assert_eq!(part_of(Some("bytes=10-1000"), 100), r(10, 99));
+        assert_eq!(part_of(Some("bytes=0-209715199"), 200 * M), r(0, 4 * M - 1));
+        // The last bytes
+        assert_eq!(part_of(Some("bytes=-10"), 100), r(90, 99));
+        assert_eq!(part_of(Some("bytes=-1000"), 100), r(0, 99));
+        // Past the end
+        assert_eq!(part_of(Some("bytes=100-"), 100), Part::Unsatisfiable);
+        // Several ranges: the first; malformed: as if none
+        assert_eq!(part_of(Some("bytes=0-9, 20-29"), 100), r(0, 9));
+        assert_eq!(part_of(Some("bytes=9-0"), 100), Part::Whole);
+        assert_eq!(part_of(Some("items=0-9"), 100), Part::Whole);
+        assert_eq!(part_of(Some("bytes=x-"), 100), Part::Whole);
     }
 
     #[cfg(unix)]

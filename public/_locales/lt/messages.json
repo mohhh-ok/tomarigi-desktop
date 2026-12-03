@@ -820,36 +820,48 @@
     "message": "Uždaryti"
   },
   "reportImage": {
-    "message": "[vaizdas: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Vaizdas neįtrauktas: failas nerastas"
+  "reportMediaWhyMissing": {
+    "message": "Neįtraukta: failas nerastas"
   },
-  "reportImageWhyNotImage": {
-    "message": "Vaizdas neįtrauktas: tai ne vaizdo failas"
+  "reportMediaWhyNotMedia": {
+    "message": "Neįtraukta: tai ne vaizdo, garso ar vaizdo įrašo failas, kurį galima parodyti"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Vaizdas neįtrauktas: didesnis nei 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Neįtraukta: didesnis nei 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Vaizdas neįtrauktas: ataskaitos vaizdai kartu viršijo 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Neįtraukta: didesnis nei 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Vaizdas neįtrauktas: nepavyko atsisiųsti"
+  "reportMediaWhyTotalImages": {
+    "message": "Neįtraukta: ataskaitos vaizdai kartu viršijo 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Vaizdas neįtrauktas: atsisiuntimas truko ilgiau nei 15 sekundžių"
+  "reportMediaWhyTotal": {
+    "message": "Neįtraukta: ataskaitos failai kartu viršijo 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Vaizdas neįtrauktas: iš tokio adreso paimti negalima"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Neįtraukta: nepavyko atsisiųsti"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Vaizdas neįtrauktas: nepavyko nuskaityti"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Neįtraukta: atsisiuntimas truko ilgiau nei 15 sekundžių"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Neįtraukta: atsisiuntimas truko ilgiau nei 120 sekundžių"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Neįtraukta: iš tokio adreso paimti negalima"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Neįtraukta: nepavyko nuskaityti"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Neįtraukta: šio formato čia paleisti negalima"
   },
   "reportGone": {
     "message": "Šios ataskaitos nebėra."

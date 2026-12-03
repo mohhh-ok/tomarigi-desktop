@@ -820,36 +820,48 @@
     "message": "Zavřít"
   },
   "reportImage": {
-    "message": "[obrázek: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Obrázek nebyl připojen: soubor nebyl nalezen"
+  "reportMediaWhyMissing": {
+    "message": "Nepřipojeno: soubor nebyl nalezen"
   },
-  "reportImageWhyNotImage": {
-    "message": "Obrázek nebyl připojen: nejde o obrázek"
+  "reportMediaWhyNotMedia": {
+    "message": "Nepřipojeno: nejde o obrázek, zvuk ani video, které lze zobrazit"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Obrázek nebyl připojen: větší než 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Nepřipojeno: větší než 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Obrázek nebyl připojen: obrázky v hlášení přesáhly celkem 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Nepřipojeno: větší než 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Obrázek nebyl připojen: stažení se nezdařilo"
+  "reportMediaWhyTotalImages": {
+    "message": "Nepřipojeno: obrázky v hlášení přesáhly celkem 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Obrázek nebyl připojen: stahování trvalo déle než 15 sekund"
+  "reportMediaWhyTotal": {
+    "message": "Nepřipojeno: soubory v hlášení přesáhly celkem 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Obrázek nebyl připojen: z tohoto druhu adresy ho nelze převzít"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Nepřipojeno: stažení se nezdařilo"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Obrázek nebyl připojen: nepodařilo se načíst"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Nepřipojeno: stahování trvalo déle než 15 sekund"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Nepřipojeno: stahování trvalo déle než 120 sekund"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Nepřipojeno: z tohoto druhu adresy ho nelze převzít"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Nepřipojeno: nepodařilo se načíst"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Nepřipojeno: tento formát tu nelze přehrát"
   },
   "reportGone": {
     "message": "Toto hlášení už neexistuje."

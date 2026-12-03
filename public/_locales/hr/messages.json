@@ -820,36 +820,48 @@
     "message": "Zatvori"
   },
   "reportImage": {
-    "message": "[slika: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Slika nije uključena: datoteka nije pronađena"
+  "reportMediaWhyMissing": {
+    "message": "Nije uključeno: datoteka nije pronađena"
   },
-  "reportImageWhyNotImage": {
-    "message": "Slika nije uključena: nije slikovna datoteka"
+  "reportMediaWhyNotMedia": {
+    "message": "Nije uključeno: nije slikovna, zvučna ni video datoteka koja se može prikazati"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Slika nije uključena: veća od 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Nije uključeno: veća od 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Slika nije uključena: slike izvješća ukupno su premašile 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Nije uključeno: veća od 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Slika nije uključena: preuzimanje nije uspjelo"
+  "reportMediaWhyTotalImages": {
+    "message": "Nije uključeno: slike izvješća ukupno su premašile 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Slika nije uključena: preuzimanje je trajalo dulje od 15 sekundi"
+  "reportMediaWhyTotal": {
+    "message": "Nije uključeno: datoteke izvješća ukupno su premašile 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Slika nije uključena: ne može se preuzeti s ove vrste adrese"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Nije uključeno: preuzimanje nije uspjelo"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Slika nije uključena: nije se moglo pročitati"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Nije uključeno: preuzimanje je trajalo dulje od 15 sekundi"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Nije uključeno: preuzimanje je trajalo dulje od 120 sekundi"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Nije uključeno: ne može se preuzeti s ove vrste adrese"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Nije uključeno: nije se moglo pročitati"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Nije uključeno: ovaj se format ovdje ne može reproducirati"
   },
   "reportGone": {
     "message": "Ovaj izvještaj više ne postoji."

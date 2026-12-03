@@ -820,36 +820,48 @@
     "message": "Sulge"
   },
   "reportImage": {
-    "message": "[pilt: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Pilti ei lisatud: faili ei leitud"
+  "reportMediaWhyMissing": {
+    "message": "Ei lisatud: faili ei leitud"
   },
-  "reportImageWhyNotImage": {
-    "message": "Pilti ei lisatud: see pole pildifail"
+  "reportMediaWhyNotMedia": {
+    "message": "Ei lisatud: see pole pildi-, heli- ega videofail, mida saab näidata"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Pilti ei lisatud: üle 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Ei lisatud: üle 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Pilti ei lisatud: aruande pildid ületasid kokku 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Ei lisatud: üle 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Pilti ei lisatud: allalaadimine ebaõnnestus"
+  "reportMediaWhyTotalImages": {
+    "message": "Ei lisatud: aruande pildid ületasid kokku 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Pilti ei lisatud: allalaadimine kestis üle 15 sekundi"
+  "reportMediaWhyTotal": {
+    "message": "Ei lisatud: aruande failid ületasid kokku 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Pilti ei lisatud: sellist tüüpi aadressilt ei saa võtta"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Ei lisatud: allalaadimine ebaõnnestus"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Pilti ei lisatud: ei õnnestunud lugeda"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Ei lisatud: allalaadimine kestis üle 15 sekundi"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Ei lisatud: allalaadimine kestis üle 120 sekundi"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Ei lisatud: sellist tüüpi aadressilt ei saa võtta"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Ei lisatud: ei õnnestunud lugeda"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Ei lisatud: seda vormingut ei saa siin esitada"
   },
   "reportGone": {
     "message": "Seda aruannet enam ei ole."

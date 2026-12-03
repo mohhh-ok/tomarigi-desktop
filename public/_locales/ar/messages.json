@@ -820,36 +820,48 @@
     "message": "إغلاق"
   },
   "reportImage": {
-    "message": "[صورة: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "لم تُضمَّن الصورة: الملف غير موجود"
+  "reportMediaWhyMissing": {
+    "message": "لم يُضمَّن: الملف غير موجود"
   },
-  "reportImageWhyNotImage": {
-    "message": "لم تُضمَّن الصورة: ليس ملف صورة"
+  "reportMediaWhyNotMedia": {
+    "message": "لم يُضمَّن: ليس ملف صورة أو صوت أو فيديو يمكن عرضه"
   },
-  "reportImageWhyTooLarge": {
-    "message": "لم تُضمَّن الصورة: أكبر من 10 ميغابايت"
+  "reportMediaWhyTooLargeImage": {
+    "message": "لم يُضمَّن: أكبر من 10 ميغابايت"
   },
-  "reportImageWhyTotal": {
-    "message": "لم تُضمَّن الصورة: تجاوزت صور التقرير 50 ميغابايت إجمالًا"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "لم يُضمَّن: أكبر من 200 ميغابايت"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "لم تُضمَّن الصورة: فشل التنزيل"
+  "reportMediaWhyTotalImages": {
+    "message": "لم يُضمَّن: تجاوزت صور التقرير 50 ميغابايت إجمالًا"
   },
-  "reportImageWhyTimeout": {
-    "message": "لم تُضمَّن الصورة: استغرق التنزيل أكثر من 15 ثانية"
+  "reportMediaWhyTotal": {
+    "message": "لم يُضمَّن: تجاوزت ملفات التقرير 500 ميغابايت إجمالًا"
   },
-  "reportImageWhyUnsupported": {
-    "message": "لم تُضمَّن الصورة: لا يمكن جلبها من هذا النوع من العناوين"
+  "reportMediaWhyDownloadFailed": {
+    "message": "لم يُضمَّن: فشل التنزيل"
   },
-  "reportImageWhyUnreadable": {
-    "message": "لم تُضمَّن الصورة: تعذّرت قراءتها"
+  "reportMediaWhyTimeoutImage": {
+    "message": "لم يُضمَّن: استغرق التنزيل أكثر من 15 ثانية"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "لم يُضمَّن: استغرق التنزيل أكثر من 120 ثانية"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "لم يُضمَّن: لا يمكن جلبها من هذا النوع من العناوين"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "لم يُضمَّن: تعذّرت قراءتها"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "لم يُضمَّن: لا يمكن تشغيل هذا التنسيق هنا"
   },
   "reportGone": {
     "message": "لم يعد هذا التقرير موجودًا."

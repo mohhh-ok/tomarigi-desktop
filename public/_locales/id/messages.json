@@ -820,36 +820,48 @@
     "message": "Tutup"
   },
   "reportImage": {
-    "message": "[gambar: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Gambar tidak disertakan: berkas tidak ditemukan"
+  "reportMediaWhyMissing": {
+    "message": "Tidak disertakan: berkas tidak ditemukan"
   },
-  "reportImageWhyNotImage": {
-    "message": "Gambar tidak disertakan: bukan berkas gambar"
+  "reportMediaWhyNotMedia": {
+    "message": "Tidak disertakan: bukan berkas gambar, audio, atau video yang bisa ditampilkan"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Gambar tidak disertakan: lebih dari 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Tidak disertakan: lebih dari 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Gambar tidak disertakan: total gambar laporan melebihi 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Tidak disertakan: lebih dari 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Gambar tidak disertakan: unduhan gagal"
+  "reportMediaWhyTotalImages": {
+    "message": "Tidak disertakan: total gambar laporan melebihi 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Gambar tidak disertakan: unduhan lebih dari 15 detik"
+  "reportMediaWhyTotal": {
+    "message": "Tidak disertakan: total berkas laporan melebihi 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Gambar tidak disertakan: tidak bisa diambil dari jenis alamat ini"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Tidak disertakan: unduhan gagal"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Gambar tidak disertakan: tidak bisa dibaca"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Tidak disertakan: unduhan lebih dari 15 detik"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Tidak disertakan: unduhan lebih dari 120 detik"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Tidak disertakan: tidak bisa diambil dari jenis alamat ini"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Tidak disertakan: tidak bisa dibaca"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Tidak disertakan: format ini tidak bisa diputar di sini"
   },
   "reportGone": {
     "message": "Laporan ini sudah tidak ada."

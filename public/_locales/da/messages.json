@@ -820,36 +820,48 @@
     "message": "Luk"
   },
   "reportImage": {
-    "message": "[billede: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Billedet kom ikke med: filen blev ikke fundet"
+  "reportMediaWhyMissing": {
+    "message": "Kom ikke med: filen blev ikke fundet"
   },
-  "reportImageWhyNotImage": {
-    "message": "Billedet kom ikke med: ikke en billedfil"
+  "reportMediaWhyNotMedia": {
+    "message": "Kom ikke med: ikke en billed-, lyd- eller videofil, der kan vises"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Billedet kom ikke med: større end 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Kom ikke med: større end 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Billedet kom ikke med: rapportens billeder fyldte over 50 MB i alt"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Kom ikke med: større end 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Billedet kom ikke med: download mislykkedes"
+  "reportMediaWhyTotalImages": {
+    "message": "Kom ikke med: rapportens billeder fyldte over 50 MB i alt"
   },
-  "reportImageWhyTimeout": {
-    "message": "Billedet kom ikke med: download tog over 15 sekunder"
+  "reportMediaWhyTotal": {
+    "message": "Kom ikke med: rapportens filer fyldte over 500 MB i alt"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Billedet kom ikke med: kan ikke hentes fra denne type adresse"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Kom ikke med: download mislykkedes"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Billedet kom ikke med: kunne ikke læses"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Kom ikke med: download tog over 15 sekunder"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Kom ikke med: download tog over 120 sekunder"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Kom ikke med: kan ikke hentes fra denne type adresse"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Kom ikke med: kunne ikke læses"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Kom ikke med: dette format kan ikke afspilles her"
   },
   "reportGone": {
     "message": "Denne rapport findes ikke længere."

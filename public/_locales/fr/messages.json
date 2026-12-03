@@ -820,36 +820,48 @@
     "message": "Fermer"
   },
   "reportImage": {
-    "message": "[image : $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Image non incluse : fichier introuvable"
+  "reportMediaWhyMissing": {
+    "message": "Non inclus : fichier introuvable"
   },
-  "reportImageWhyNotImage": {
-    "message": "Image non incluse : ce n'est pas une image"
+  "reportMediaWhyNotMedia": {
+    "message": "Non inclus : ce n'est pas une image, un son ou une vidéo affichable"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Image non incluse : plus de 10 Mo"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Non inclus : plus de 10 Mo"
   },
-  "reportImageWhyTotal": {
-    "message": "Image non incluse : les images du rapport dépassent 50 Mo au total"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Non inclus : plus de 200 Mo"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Image non incluse : le téléchargement a échoué"
+  "reportMediaWhyTotalImages": {
+    "message": "Non inclus : les images du rapport dépassent 50 Mo au total"
   },
-  "reportImageWhyTimeout": {
-    "message": "Image non incluse : le téléchargement a pris plus de 15 secondes"
+  "reportMediaWhyTotal": {
+    "message": "Non inclus : les fichiers du rapport dépassent 500 Mo au total"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Image non incluse : impossible de la récupérer depuis ce type d'adresse"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Non inclus : le téléchargement a échoué"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Image non incluse : impossible de la lire"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Non inclus : le téléchargement a pris plus de 15 secondes"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Non inclus : le téléchargement a pris plus de 120 secondes"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Non inclus : impossible de la récupérer depuis ce type d'adresse"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Non inclus : impossible de la lire"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Non inclus : ce format ne peut pas être lu ici"
   },
   "reportGone": {
     "message": "Ce rapport n'existe plus."

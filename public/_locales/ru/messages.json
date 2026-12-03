@@ -820,36 +820,48 @@
     "message": "Закрыть"
   },
   "reportImage": {
-    "message": "[изображение: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Изображение не добавлено: файл не найден"
+  "reportMediaWhyMissing": {
+    "message": "Не добавлено: файл не найден"
   },
-  "reportImageWhyNotImage": {
-    "message": "Изображение не добавлено: это не файл изображения"
+  "reportMediaWhyNotMedia": {
+    "message": "Не добавлено: это не изображение, аудио или видео, которое можно показать"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Изображение не добавлено: больше 10 МБ"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Не добавлено: больше 10 МБ"
   },
-  "reportImageWhyTotal": {
-    "message": "Изображение не добавлено: изображения отчёта в сумме больше 50 МБ"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Не добавлено: больше 200 МБ"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Изображение не добавлено: не удалось скачать"
+  "reportMediaWhyTotalImages": {
+    "message": "Не добавлено: изображения отчёта в сумме больше 50 МБ"
   },
-  "reportImageWhyTimeout": {
-    "message": "Изображение не добавлено: скачивание заняло больше 15 секунд"
+  "reportMediaWhyTotal": {
+    "message": "Не добавлено: файлы отчёта в сумме больше 500 МБ"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Изображение не добавлено: с такого адреса добавить нельзя"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Не добавлено: не удалось скачать"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Изображение не добавлено: не удалось прочитать"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Не добавлено: скачивание заняло больше 15 секунд"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Не добавлено: скачивание заняло больше 120 секунд"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Не добавлено: с такого адреса добавить нельзя"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Не добавлено: не удалось прочитать"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Не добавлено: этот формат здесь не воспроизводится"
   },
   "reportGone": {
     "message": "Этого отчёта больше нет."

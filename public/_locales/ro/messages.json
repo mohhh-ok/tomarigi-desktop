@@ -820,36 +820,48 @@
     "message": "Închide"
   },
   "reportImage": {
-    "message": "[imagine: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Imaginea nu a fost inclusă: fișierul nu a fost găsit"
+  "reportMediaWhyMissing": {
+    "message": "Nu a fost inclus: fișierul nu a fost găsit"
   },
-  "reportImageWhyNotImage": {
-    "message": "Imaginea nu a fost inclusă: nu este un fișier imagine"
+  "reportMediaWhyNotMedia": {
+    "message": "Nu a fost inclus: nu este un fișier imagine, audio sau video care poate fi afișat"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Imaginea nu a fost inclusă: depășește 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Nu a fost inclus: depășește 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Imaginea nu a fost inclusă: imaginile raportului au depășit 50 MB în total"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Nu a fost inclus: depășește 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Imaginea nu a fost inclusă: descărcarea a eșuat"
+  "reportMediaWhyTotalImages": {
+    "message": "Nu a fost inclus: imaginile raportului au depășit 50 MB în total"
   },
-  "reportImageWhyTimeout": {
-    "message": "Imaginea nu a fost inclusă: descărcarea a durat peste 15 secunde"
+  "reportMediaWhyTotal": {
+    "message": "Nu a fost inclus: fișierele raportului au depășit 500 MB în total"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Imaginea nu a fost inclusă: nu poate fi preluată de la acest tip de adresă"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Nu a fost inclus: descărcarea a eșuat"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Imaginea nu a fost inclusă: nu a putut fi citită"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Nu a fost inclus: descărcarea a durat peste 15 secunde"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Nu a fost inclus: descărcarea a durat peste 120 secunde"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Nu a fost inclus: nu poate fi preluată de la acest tip de adresă"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Nu a fost inclus: nu a putut fi citită"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Nu a fost inclus: acest format nu poate fi redat aici"
   },
   "reportGone": {
     "message": "Acest raport nu mai există."

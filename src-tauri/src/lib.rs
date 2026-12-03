@@ -182,6 +182,9 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build());
     #[cfg(target_os = "macos")]
     let builder = builder.plugin(tauri_nspanel::init());
+    // The report window reads the report's own copies through this scheme (docs/design/reports.md "Audio and video")
+    #[cfg(debug_assertions)]
+    let builder = builder.register_asynchronous_uri_scheme_protocol(reports::SCHEME, reports::serve);
     builder
         .setup(|app| {
             // Decide the BYOK key store from the identifier (docs/design/byok-api-keys.md "BYOK API keys")
@@ -388,8 +391,6 @@ pub fn run() {
             reports::reports_list,
             #[cfg(debug_assertions)]
             reports::reports_get,
-            #[cfg(debug_assertions)]
-            reports::reports_image,
             #[cfg(debug_assertions)]
             reports::reports_open,
             #[cfg(debug_assertions)]

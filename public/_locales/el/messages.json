@@ -820,36 +820,48 @@
     "message": "Κλείσιμο"
   },
   "reportImage": {
-    "message": "[εικόνα: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: το αρχείο δεν βρέθηκε"
+  "reportMediaWhyMissing": {
+    "message": "Δεν συμπεριλήφθηκε: το αρχείο δεν βρέθηκε"
   },
-  "reportImageWhyNotImage": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: δεν είναι αρχείο εικόνας"
+  "reportMediaWhyNotMedia": {
+    "message": "Δεν συμπεριλήφθηκε: δεν είναι αρχείο εικόνας, ήχου ή βίντεο που μπορεί να εμφανιστεί"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: πάνω από 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Δεν συμπεριλήφθηκε: πάνω από 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: οι εικόνες της αναφοράς ξεπέρασαν συνολικά τα 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Δεν συμπεριλήφθηκε: πάνω από 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: η λήψη απέτυχε"
+  "reportMediaWhyTotalImages": {
+    "message": "Δεν συμπεριλήφθηκε: οι εικόνες της αναφοράς ξεπέρασαν συνολικά τα 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: η λήψη κράτησε πάνω από 15 δευτερόλεπτα"
+  "reportMediaWhyTotal": {
+    "message": "Δεν συμπεριλήφθηκε: τα αρχεία της αναφοράς ξεπέρασαν συνολικά τα 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: δεν μπορεί να ληφθεί από τέτοια διεύθυνση"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Δεν συμπεριλήφθηκε: η λήψη απέτυχε"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Η εικόνα δεν συμπεριλήφθηκε: δεν ήταν δυνατή η ανάγνωση"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Δεν συμπεριλήφθηκε: η λήψη κράτησε πάνω από 15 δευτερόλεπτα"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Δεν συμπεριλήφθηκε: η λήψη κράτησε πάνω από 120 δευτερόλεπτα"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Δεν συμπεριλήφθηκε: δεν μπορεί να ληφθεί από τέτοια διεύθυνση"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Δεν συμπεριλήφθηκε: δεν ήταν δυνατή η ανάγνωση"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Δεν συμπεριλήφθηκε: αυτή η μορφή δεν μπορεί να αναπαραχθεί εδώ"
   },
   "reportGone": {
     "message": "Αυτή η αναφορά δεν υπάρχει πλέον."
