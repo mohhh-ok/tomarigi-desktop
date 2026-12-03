@@ -339,8 +339,14 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   };
 
   // A selection in the report opens the box by it (R6); what happens inside the box isn't a selection in the report
+  // Read after the event's default action, so a selection an engine sets while handling the mouseup (a double or triple
+  // click's word or line) is there
   const onSelect = (e: React.SyntheticEvent) => {
     if ((e.target as Element).closest?.(".report-selection-box")) return;
+    setTimeout(openBox, 0);
+  };
+  const openBox = () => {
+    if (boxOpenRef.current) return;
     const sel = window.getSelection();
     const article = articleRef.current;
     const body = bodyRef.current;
@@ -366,6 +372,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     });
   };
 
+  const boxOpenRef = useRef(false);
+  boxOpenRef.current = !!box;
   const boxComment = box ? draft.comments.find((c) => c.id === box.id) : undefined;
   // The box's comment goes into the draft when something is first written or attached in it
   const boxText = (text: string | null) => {

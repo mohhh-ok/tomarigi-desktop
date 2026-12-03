@@ -26,8 +26,8 @@ export function boxPlace(selection: Rect, area: Rect, height: number): BoxPlace 
   const width = Math.max(0, Math.min(BOX_WIDTH, area.right - area.left - BOX_MARGIN * 2));
   const left = Math.max(area.left + BOX_MARGIN, Math.min(selection.left, area.right - BOX_MARGIN - width));
   const below = selection.bottom + BOX_GAP;
-  if (below + height <= area.bottom) return { top: below, left, width, side: "below", scroll: false };
+  if (below + height <= area.bottom - BOX_MARGIN) return { top: below, left, width, side: "below", scroll: false };
   const above = selection.top - BOX_GAP - height;
-  if (above >= area.top) return { top: above, left, width, side: "above", scroll: false };
+  if (above >= area.top + BOX_MARGIN) return { top: above, left, width, side: "above", scroll: false };
   return { top: below, left, width, side: "below", scroll: true };
 }

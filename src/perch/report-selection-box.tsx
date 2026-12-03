@@ -153,8 +153,16 @@ export function SelectionBox({
           }
         }}
       />
-      <span id={`report-box-keys-${box.id}`} className="report-note-keys">
-        {t("reportBoxKeys")}
+      {/* That it copied takes this line's place for a moment: inside the box, nothing moves or is covered */}
+      <span id={`report-box-keys-${box.id}`} className={`report-note-keys${copied ? " report-box-copied" : ""}`} role="status">
+        {copied ? (
+          <>
+            <MdCheck aria-hidden="true" />
+            {t("reportCopied")}
+          </>
+        ) : (
+          t("reportBoxKeys")
+        )}
       </span>
       <AttachmentList
         attachments={comment?.attachments ?? []}
@@ -165,16 +173,10 @@ export function SelectionBox({
         onRemove={(att) => attach.remove(target, att)}
       />
       <div className="report-selection-box-tools">
-        {/* Its label stays, so the row keeps its width; that it copied shows as a tip over the button */}
+        {/* Its label stays, so the row keeps its width; that it copied is said in the line above */}
         <button type="button" className="report-secondary report-small report-copy" onClick={() => void copy()}>
           {copied ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
           {t("reportBoxCopy")}
-          {copied && (
-            <span className="report-copied-tip" role="status">
-              <MdCheck aria-hidden="true" />
-              {t("reportCopied")}
-            </span>
-          )}
         </button>
         <AttachButton small onPick={onPick} />
         <button type="button" className="report-primary report-small report-selection-box-confirm" onClick={() => onClose("confirm")}>

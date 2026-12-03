@@ -256,7 +256,7 @@ describe("boxPlace", () => {
     ["at the right edge: moved left to stay 8 px inside", sel(100, 120, 800), area, 150, { left: 552 }],
     ["left of the area: kept 8 px inside", sel(100, 120, -20), area, 150, { left: 8 }],
     ["a narrow area: the width shrinks", sel(100, 120, 10), { ...area, right: 300 }, 150, { left: 8, width: 284 }],
-    ["fits exactly below", sel(100, 120), area, 574, { side: "below", scroll: false }],
+    ["fits below with 8 px to spare", sel(100, 120), area, 566, { side: "below", scroll: false }],
     ["the band at the bottom (narrow) takes the room below", sel(400, 420), { ...area, bottom: 500 }, 150, { side: "above", top: 244 }],
   ];
   for (const [name, s, a, h, want] of cases) {

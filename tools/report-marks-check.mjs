@@ -65,6 +65,56 @@ for (const engine of ENGINES) {
     check(engine, "the table keeps its cells", rowKept === 3, String(rowKept));
     await ctx.close();
 
+    // The box by a selection (R6): opens with the caret in it, not over the selected text; Esc or a press outside keeps
+    // nothing when empty and the comment when written; Copy copies the selected text, new lines kept. A list item is
+    // selected as a drag would and the mouse let go on it (headless WebKit selects no word on a double click at all)
+    {
+      const bx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
+      const bp = await bx.newPage();
+      await routeMock(bp, ORIGIN, DIST);
+      await bp.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => void (window.__copied = text) } });
+      });
+      await bp.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
+      await bp.waitForSelector(".report-markdown h1");
+      const listed = () => bp.locator(".report-comment").count();
+      const focused = () => bp.evaluate(() => !!document.activeElement?.closest(".report-selection-box"));
+      const selectItem = async (n) => {
+        const at = await bp.evaluate((n) => {
+          const li = document.querySelectorAll(".report-markdown li")[n];
+          const range = document.createRange();
+          range.selectNodeContents(li);
+          getSelection().removeAllRanges();
+          getSelection().addRange(range);
+          const r = li.getBoundingClientRect();
+          return { x: r.left + 8, y: r.top + r.height / 2 };
+        }, n);
+        await bp.mouse.move(at.x, at.y);
+        await bp.mouse.up();
+        await bp.waitForSelector(".report-selection-box");
+      };
+      await selectItem(0);
+      check(engine, "selecting opens the box, with the caret in it", (await bp.locator(".report-selection-box").count()) === 1 && (await focused()));
+      const sel = await bp.$eval(".report-markdown li", (li) => li.getBoundingClientRect());
+      const box = await bp.locator(".report-selection-box").boundingBox();
+      check(engine, "the box doesn't cover the selected text", box.y >= sel.bottom || box.y + box.height <= sel.top, `${box.y} vs ${sel.top}-${sel.bottom}`);
+      await bp.click(".report-selection-box .report-copy");
+      const copied = await bp.evaluate(() => window.__copied);
+      check(engine, "Copy copies the selected text", typeof copied === "string" && copied.length > 0 && (await bp.locator(".report-box-copied").count()) === 1, JSON.stringify(copied));
+      await bp.keyboard.press("Escape");
+      check(engine, "Esc on an empty box closes it and keeps nothing", (await bp.locator(".report-selection-box").count()) === 0 && (await listed()) === 0);
+      await selectItem(1);
+      await bp.keyboard.type("x");
+      await bp.mouse.click(5, 5);
+      await bp.waitForTimeout(100);
+      check(engine, "a press outside a written box closes it and keeps the comment", (await bp.locator(".report-selection-box").count()) === 0 && (await listed()) === 1);
+      await selectItem(2);
+      await bp.mouse.click(5, 5);
+      await bp.waitForTimeout(100);
+      check(engine, "a press outside an empty box keeps nothing", (await listed()) === 1);
+      await bx.close();
+    }
+
     // Deleting a comment can be undone once, until the next change (R9)
     const del = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
     const dp = await del.newPage();

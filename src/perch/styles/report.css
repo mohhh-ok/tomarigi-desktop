@@ -397,33 +397,17 @@ html[data-view="report"] button {
   gap: 4px;
 }
 
-.report-copy {
-  position: relative;
-}
-
 .report-copy svg {
   flex: none;
 }
 
-/* Over the Copy button for a moment after it copied: laid over, so nothing in the box moves */
-.report-copied-tip {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  transform: translateX(-50%);
+/* The line under the box's field for a moment after Copy: the text the amber of the marks, a remark, not a button */
+.report-selection-box .report-box-copied {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: #d9b06a;
-  color: #18181e;
-  font-size: 12px;
+  color: #e8c27e;
   font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
-  pointer-events: none;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 /* The selected text while its box is open: the selection itself goes once the caret is in the box's field */
@@ -800,8 +784,10 @@ html[data-view="report"] button {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 10px;
-  border: 1px dashed #3a372e;
+  /* Solid, so it isn't read as the dashed line on how to comment that can stand right under it */
+  border: 1px solid #3a372e;
   border-radius: 8px;
+  background: #1d1c17;
   font-size: 12px;
   color: #a8a294;
 }
