@@ -15,6 +15,7 @@
 #![forbid(unsafe_code)]
 #![warn(clippy::manual_assert)]
 #![warn(clippy::semicolon_if_nothing_returned)]
+#![allow(mismatched_lifetime_syntaxes)]
 
 #[doc(hidden)]
 // not part of official API, see comments in that module
