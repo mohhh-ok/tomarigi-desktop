@@ -3,7 +3,7 @@
 // by files there
 use crate::settings_window;
 use crate::window::{current_mode, WindowMode};
-use crate::{append_log, home, now_ms, private_fs};
+use crate::{append_log, now_ms, private_fs};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
@@ -15,11 +15,8 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 use report_core::SKILL_NAME;
-const DEV_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop.dev";
 // The app's identifier, set when reports start (setup); the reports folder is this build's
 static IDENTIFIER: OnceLock<String> = OnceLock::new();
-// The command takes the dev run as up while handler.json is younger than this (HANDLER_FRESH_MS in report-send)
-const HANDLER_FRESH_MS: u64 = 10_000;
 const HANDLER_EVERY_MS: u64 = 2_000;
 const WAITER_EVERY_MS: u64 = 3_000;
 // A chick's Bash call reaches its transcript once the background command has returned; looked for this long
@@ -69,14 +66,8 @@ struct State {
 }
 
 pub(crate) fn reports_dir() -> PathBuf {
-    // Tests point a debug build elsewhere; a released build always uses its own folder
-    #[cfg(debug_assertions)]
-    if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
-        return PathBuf::from(dir);
-    }
-    let fallback = if cfg!(debug_assertions) { DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
-    let identifier = IDENTIFIER.get().map(String::as_str).unwrap_or(fallback);
-    report_core::dir_for(&home(), identifier).join("reports")
+    let fallback = if cfg!(debug_assertions) { report_core::DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
+    report_core::reports_dir(IDENTIFIER.get().map(String::as_str).unwrap_or(fallback))
 }
 
 /// A report id as the command makes it (`YYYYMMDD-HHMMSS-<8 hex>`): anything else the page sends is refused before
@@ -105,13 +96,7 @@ fn alive(pid: u32, started_at: &str) -> bool {
     report_core::process::alive(pid, started_at)
 }
 
-fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
-    private_fs::write_atomic(&path.with_extension("tmp"), path, text, private_fs::IfModeFails::Fail)
-}
-
-fn read_json(path: &Path) -> Option<Value> {
-    serde_json::from_str(&fs::read_to_string(path).ok()?).ok()
-}
+use private_fs::{read_json, write_private};
 
 // ---- Who handles reports (R11, R12) ----
 
@@ -127,7 +112,7 @@ pub(crate) fn choose_handler(handler: Option<&Value>, own_pid: u32, now: u64, li
     let pid = h["pid"].as_u64().unwrap_or(0) as u32;
     let at = h["at"].as_u64().unwrap_or(0);
     let started = h["startedAt"].as_str().unwrap_or("");
-    if pid == own_pid || now.saturating_sub(at) > HANDLER_FRESH_MS || !live(pid, started) {
+    if pid == own_pid || !report_core::handler_fresh(at, now) || !live(pid, started) {
         return HandlerChoice::Handle;
     }
     HandlerChoice::Other { pid, checkout: h["checkout"].as_str().unwrap_or("").to_string() }

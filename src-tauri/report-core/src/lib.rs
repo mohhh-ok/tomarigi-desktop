@@ -2,12 +2,34 @@
 // in the Markdown, the folders and how a process is told apart (docs/design/reports.md "In every build")
 pub mod classify;
 pub mod media;
+pub mod private_fs;
 pub mod sources;
 
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const SKILL_NAME: &str = "tomarigi-report";
 pub const APP_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop";
+/// The dev run's identifier (tauri.dev.conf.json)
+pub const DEV_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop.dev";
+
+/// The app rewrites handler.json every 2 s; older than this, the app that wrote it is taken as gone, by the command
+/// (the app is up) and by another run of the app (who handles reports)
+pub const HANDLER_FRESH_MS: u64 = 10_000;
+
+pub fn handler_fresh(at_ms: u64, now_ms: u64) -> bool {
+    now_ms.saturating_sub(at_ms) <= HANDLER_FRESH_MS
+}
+
+/// The home directory: HOME, or USERPROFILE on Windows (docs/design/platforms.md "Platforms"); `/` when it isn't set
+pub fn home() -> PathBuf {
+    let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    std::env::var_os(var).map_or_else(|| PathBuf::from("/"), PathBuf::from)
+}
+
+pub fn now_ms() -> u64 {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
+}
 
 /// A build's data folder: `~/.tomarigi` for the everyday build, `~/.tomarigi/<suffix>` for `<identifier>.<suffix>`
 pub fn dir_for(home: &Path, identifier: &str) -> PathBuf {
@@ -16,6 +38,17 @@ pub fn dir_for(home: &Path, identifier: &str) -> PathBuf {
         Some("") | None => base,
         Some(rest) => base.join(rest.trim_start_matches('.')),
     }
+}
+
+/// The reports folder of the build with that identifier. `TOMARIGI_REPORTS_DIR` points a debug build elsewhere (the
+/// tests); a released build always uses its own folder
+pub fn reports_dir(identifier: &str) -> PathBuf {
+    if cfg!(debug_assertions) {
+        if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
+            return PathBuf::from(dir);
+        }
+    }
+    dir_for(&home(), identifier).join("reports")
 }
 
 pub mod process {

@@ -4,12 +4,13 @@
 mod take;
 
 use report_core::media::LIMITS;
+use report_core::private_fs::{make_dir, read_json, write_private};
 use report_core::process;
+use report_core::{home, now_ms};
 use serde_json::{json, Value};
 use std::collections::hash_map::RandomState;
 use std::fs;
 use std::hash::{BuildHasher, Hasher};
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -20,8 +21,6 @@ const IDENTIFIER: &str = match option_env!("TOMARIGI_IDENTIFIER") {
     None => report_core::APP_IDENTIFIER,
 };
 const MAX_BYTES: u64 = 1024 * 1024;
-// The app rewrites handler.json every 2 s; older than this, it is taken as gone
-const HANDLER_FRESH_MS: u64 = 10_000;
 const POLL: Duration = Duration::from_millis(500);
 
 fn fail(reason: &str, message: &str) -> ! {
@@ -29,43 +28,12 @@ fn fail(reason: &str, message: &str) -> ! {
     std::process::exit(1);
 }
 
-fn home() -> PathBuf {
-    let var = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
-    std::env::var_os(var).map(PathBuf::from).unwrap_or_default()
-}
-
-fn reports_dir() -> PathBuf {
-    if cfg!(debug_assertions) {
-        if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
-            return PathBuf::from(dir);
-        }
-    }
-    report_core::dir_for(&home(), IDENTIFIER).join("reports")
-}
-
-fn now_ms() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0)
-}
-
-fn read_json(path: &Path) -> Option<Value> {
-    serde_json::from_str(&fs::read_to_string(path).ok()?).ok()
-}
-
-fn write_atomic(path: &Path, text: &str) -> std::io::Result<()> {
-    let tmp = path.with_extension("tmp");
-    let mut o = fs::OpenOptions::new();
-    o.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut o, 0o600);
-    o.open(&tmp)?.write_all(text.as_bytes())?;
-    fs::rename(&tmp, path)
-}
 
 /// Tomarigi is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
 pub fn app_is_up(handler: Option<&Value>, now: u64, can_see: bool) -> bool {
     let Some(h) = handler else { return false };
     let (Some(pid), Some(at)) = (h["pid"].as_u64(), h["at"].as_u64()) else { return false };
-    if now.saturating_sub(at) > HANDLER_FRESH_MS {
+    if !report_core::handler_fresh(at, now) {
         return false;
     }
     !can_see || process::start_time(pid as u32).as_deref() == h["startedAt"].as_str()
@@ -189,7 +157,7 @@ fn main() {
         fail("no-session", "Not run by a Claude Code or Codex session (no CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID).")
     };
 
-    let dir = reports_dir();
+    let dir = report_core::reports_dir(IDENTIFIER);
     let can_see = process::start_time(std::process::id()).is_some();
     if !app_is_up(read_json(&dir.join("handler.json")).as_ref(), now_ms(), can_see) {
         let start = if IDENTIFIER.ends_with(".dev") { "start `bun run dev`" } else { "start Tomarigi" };
@@ -214,7 +182,7 @@ fn main() {
     // command stops while taking, the folder goes with it (or, killed, the app removes it later)
     let id = new_id(SystemTime::now());
     let folder = dir.join(&id);
-    if take::make_private_dir(&folder).is_err() {
+    if make_dir(&folder).is_err() {
         fail("not-running", &format!("Can't write the report into {}.", dir.display()));
     }
     *TAKING.lock().unwrap() = Some(folder.clone());
@@ -228,7 +196,7 @@ fn main() {
         }
     };
     *TAKING.lock().unwrap() = None;
-    write_atomic(&folder.join("media.json"), &json!({ "v": 1, "media": entries }).to_string()).ok();
+    write_private(&folder.join("media.json"), &json!({ "v": 1, "media": entries }).to_string()).ok();
 
     // The same file sent again from the same session replaces the older one; another file waits beside it (R10)
     if let Ok(names) = fs::read_dir(&dir) {
@@ -244,11 +212,11 @@ fn main() {
             if e.path().join("result.json").exists() {
                 continue;
             }
-            write_atomic(&e.path().join("result.json"), &json!({ "status": "replaced" }).to_string()).ok();
+            write_private(&e.path().join("result.json"), &json!({ "status": "replaced" }).to_string()).ok();
         }
     }
 
-    write_atomic(&folder.join("report.md"), &markdown).ok();
+    write_private(&folder.join("report.md"), &markdown).ok();
     let mut waiter = json!({ "pid": std::process::id() });
     if let Some(started) = process::start_time(std::process::id()) {
         waiter["startedAt"] = json!(started);
@@ -266,7 +234,7 @@ fn main() {
         "sentAt": now_ms(),
         "waiter": waiter,
     });
-    if write_atomic(&folder.join("meta.json"), &meta.to_string()).is_err() {
+    if write_private(&folder.join("meta.json"), &meta.to_string()).is_err() {
         fs::remove_dir_all(&folder).ok();
         fail("not-running", &format!("Can't write the report into {}.", dir.display()));
     }

@@ -147,7 +147,7 @@ pub(crate) fn redirect_allowed(from: &Url, to: &Url, hops: usize) -> bool {
 // ---- media.json ----
 
 fn read_media(folder: &Path) -> Option<Vec<Value>> {
-    let v: Value = serde_json::from_str(&fs::read_to_string(folder.join("media.json")).ok()?).ok()?;
+    let v = private_fs::read_json(&folder.join("media.json"))?;
     v["media"].as_array().cloned()
 }
 

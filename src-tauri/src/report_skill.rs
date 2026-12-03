@@ -14,7 +14,7 @@ const SKILL_NAME: &str = report_core::SKILL_NAME;
 // The mark in the skill folder that it is this app's: `{ "app" }` in the bundled folder and the checkout, with
 // `identifier` and `version` in a copy
 const MARK: &str = "tomarigi-app.json";
-const DEV_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop.dev";
+use report_core::DEV_IDENTIFIER;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum SkillState {
@@ -41,7 +41,7 @@ struct Mark {
 }
 
 fn mark_of(folder: &Path) -> Option<Mark> {
-    let v: Value = serde_json::from_str(&fs::read_to_string(folder.join(MARK)).ok()?).ok()?;
+    let v = crate::private_fs::read_json(&folder.join(MARK))?;
     Some(Mark {
         app: v["app"].as_str()?.to_string(),
         identifier: v["identifier"].as_str().map(str::to_string),

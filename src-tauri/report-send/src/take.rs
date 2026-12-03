@@ -2,6 +2,7 @@
 // (R13)"): copies the local ones and decodes `data:` ones into the report's `media/`, so the window shows only copies
 // in the report's folder; one on the network is left for the app to fetch on the user's button. Files are written as they come, never held whole in memory
 use report_core::classify::{classify, decode, Source};
+use report_core::private_fs::{create_options, make_dir};
 use report_core::media::{limit_of, sniff_media, too_large, Failure, Kind, Limits, Sniffed, HEAD_BYTES};
 use report_core::sources::media_sources;
 use serde_json::{json, Value};
@@ -43,11 +44,7 @@ impl Allowed {
 }
 
 fn private_file(path: &Path) -> std::io::Result<fs::File> {
-    let mut o = fs::OpenOptions::new();
-    o.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut o, 0o600);
-    o.open(path)
+    create_options().write(true).truncate(true).open(path)
 }
 
 fn read_head(path: &Path) -> std::io::Result<Vec<u8>> {
@@ -170,7 +167,7 @@ pub fn take_media(markdown: &str, report_dir: &Path, home: &Path, folder: &Path,
     let report_dir_s = report_dir.to_string_lossy().into_owned();
     let home_s = home.to_string_lossy().into_owned();
     let dir = folder.join("media");
-    make_private_dir(&dir)?;
+    make_dir(&dir)?;
     let ctx = Ctx { dir: dir.clone(), report_dir: report_dir_s, home: home_s, limits, allowed: Allowed::new(home) };
     let (mut images, mut total, mut kept) = (0u64, 0u64, 0usize);
     for (i, src) in sources.iter().enumerate() {
@@ -213,20 +210,6 @@ pub fn take_media(markdown: &str, report_dir: &Path, home: &Path, folder: &Path,
         taken.entries.push(json!({ "src": src, "file": file, "kind": sniffed.kind, "type": sniffed.mime, "bytes": bytes }));
     }
     Ok(taken)
-}
-
-pub fn make_private_dir(dir: &Path) -> std::io::Result<()> {
-    let mut b = fs::DirBuilder::new();
-    b.recursive(true);
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut b, 0o700);
-    b.create(dir)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(dir, fs::Permissions::from_mode(0o700))?;
-    }
-    Ok(())
 }
 
 #[cfg(test)]

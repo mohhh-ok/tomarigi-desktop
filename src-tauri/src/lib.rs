@@ -41,7 +41,6 @@ mod xconn;
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::time::UNIX_EPOCH;
 use tauri::{AppHandle, Manager, WindowEvent};
 
 use focus::{focus_pid, focus_session, focus_tty_sync};
@@ -70,9 +69,7 @@ pub(crate) fn log_dir() -> PathBuf {
 /// The app log's size limit: past it the file becomes app-log.1.txt, so about twice this is kept (docs/design/other.md)
 const LOG_LIMIT: u64 = 10 * 1024 * 1024;
 
-pub(crate) fn now_ms() -> u64 {
-    std::time::SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
-}
+pub(crate) use report_core::now_ms;
 
 pub(crate) fn append_log(line: &str) {
     // Unit tests run the code that logs; their lines would land in the user's own log, shared with every build
@@ -128,15 +125,8 @@ fn log(line: &str) {
     append_log(line);
 }
 
-/// The home directory: HOME, or USERPROFILE on Windows (agent folders are under it on every OS; docs/design/platforms.md
-/// "Platforms")
-pub(crate) fn home() -> PathBuf {
-    #[cfg(windows)]
-    let var = "USERPROFILE";
-    #[cfg(not(windows))]
-    let var = "HOME";
-    PathBuf::from(std::env::var(var).unwrap_or_else(|_| "/".into()))
-}
+// The home directory (agent folders are under it on every OS), the same as the report command's
+pub(crate) use report_core::home;
 
 /// The Claude desktop app's session id, `local_` and then hex digits and `-` (its sessions are addressed by it;
 /// docs/design/watching.md "Watching"). Same rule as HOST_SESSION_ID in src/lib/transcript.ts
