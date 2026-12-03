@@ -23,14 +23,10 @@ mod focus;
 mod garden_grow;
 mod keys;
 mod liveness;
-#[cfg(debug_assertions)]
 mod mime;
 mod opencode;
 mod private_fs;
-// Reports: a local dev run only (docs/design/reports.md "Local dev only")
-#[cfg(debug_assertions)]
 mod report_attach;
-#[cfg(debug_assertions)]
 mod reports;
 mod settings_file;
 mod settings_window;
@@ -181,7 +177,6 @@ pub fn run() {
     #[cfg(target_os = "macos")]
     let builder = builder.plugin(tauri_nspanel::init());
     // The report window reads the report's own copies through this scheme (docs/design/reports.md "Audio and video")
-    #[cfg(debug_assertions)]
     let builder = builder.register_asynchronous_uri_scheme_protocol(reports::SCHEME, reports::serve);
     builder
         .setup(|app| {
@@ -320,7 +315,6 @@ pub fn run() {
                 });
             }
             settings_window::start_self_test(app.handle());
-            #[cfg(debug_assertions)]
             reports::start(app.handle());
             append_log("[app] started");
             Ok(())
@@ -385,31 +379,18 @@ pub fn run() {
             settings_file::settings_set,
             settings_file::settings_accept,
             settings_file::settings_file_paths,
-            #[cfg(debug_assertions)]
             reports::reports_list,
-            #[cfg(debug_assertions)]
             reports::reports_get,
-            #[cfg(debug_assertions)]
             reports::reports_open,
-            #[cfg(debug_assertions)]
             reports::reports_open_link,
-            #[cfg(debug_assertions)]
             reports::reports_save_draft,
-            #[cfg(debug_assertions)]
             reports::reports_send,
-            #[cfg(debug_assertions)]
             reports::reports_discard,
-            #[cfg(debug_assertions)]
             reports::reports_link_skill,
-            #[cfg(debug_assertions)]
             report_attach::reports_attach,
-            #[cfg(debug_assertions)]
             report_attach::reports_attach_bytes,
-            #[cfg(debug_assertions)]
             report_attach::reports_attach_cancel,
-            #[cfg(debug_assertions)]
             report_attach::reports_attach_status,
-            #[cfg(debug_assertions)]
             report_attach::reports_attachment
         ])
         .build(tauri::generate_context!())
@@ -417,7 +398,6 @@ pub fn run() {
         .run(|_, event| match event {
             tauri::RunEvent::Exit => settings_file::flush(),
             // Before the windows close, so a report window closed by quitting isn't taken as closed by the user
-            #[cfg(debug_assertions)]
             tauri::RunEvent::ExitRequested { .. } => reports::mark_quitting(),
             _ => {}
         });

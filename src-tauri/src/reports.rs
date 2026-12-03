@@ -1,6 +1,6 @@
-// Reports (docs/design/reports.md "Detailed design"): a dev run only. Declared under cfg(debug_assertions) in lib.rs
-// and started only with the dev identifier, so a released build and the verify build have none of it. Talks to the
-// waiting command (src-tauri/report-send) by files in ~/.tomarigi/dev/reports/
+// Reports (docs/design/reports.md "Detailed design", "In every build"): every build handles the reports in its own
+// folder (`<build folder>/reports/`, report_core::dir_for), and talks to the waiting command (src-tauri/report-send)
+// by files there
 use crate::settings_window;
 use crate::window::{current_mode, WindowMode};
 use crate::{append_log, home, now_ms, private_fs};
@@ -10,12 +10,14 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 pub(crate) const SKILL_NAME: &str = "tomarigi-report";
 const DEV_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop.dev";
+// The app's identifier, set when reports start (setup); the reports folder is this build's
+static IDENTIFIER: OnceLock<String> = OnceLock::new();
 // The command takes the dev run as up while handler.json is younger than this (HANDLER_FRESH_MS in report-send)
 const HANDLER_FRESH_MS: u64 = 10_000;
 const HANDLER_EVERY_MS: u64 = 2_000;
@@ -65,10 +67,30 @@ struct State {
 }
 
 pub(crate) fn reports_dir() -> PathBuf {
+    // Tests point a debug build elsewhere; a released build always uses its own folder
+    #[cfg(debug_assertions)]
     if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
         return PathBuf::from(dir);
     }
-    crate::settings_file::dir_for(&home(), DEV_IDENTIFIER).join("reports")
+    let fallback = if cfg!(debug_assertions) { DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
+    let identifier = IDENTIFIER.get().map(String::as_str).unwrap_or(fallback);
+    report_core::dir_for(&home(), identifier).join("reports")
+}
+
+fn is_dev_run() -> bool {
+    IDENTIFIER.get().is_some_and(|i| i == DEV_IDENTIFIER)
+}
+
+/// A report id as the command makes it (`YYYYMMDD-HHMMSS-<8 hex>`): anything else the page sends is refused before
+/// it names a folder (RB6)
+pub(crate) fn is_report_id(id: &str) -> bool {
+    let b = id.as_bytes();
+    b.len() == 24
+        && b[..8].iter().all(u8::is_ascii_digit)
+        && b[8] == b'-'
+        && b[9..15].iter().all(u8::is_ascii_digit)
+        && b[15] == b'-'
+        && b[16..].iter().all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(c))
 }
 
 fn checkout() -> PathBuf {
@@ -184,7 +206,7 @@ pub(crate) fn reports_link_skill(claude_roots: Vec<String>) {
         state.handling
     };
     append_log(&format!("[reports] Claude Code roots from the page: {} (linking now: {handling})", roots.len()));
-    if handling {
+    if handling && is_dev_run() {
         link_all(&roots);
     }
 }
@@ -200,9 +222,7 @@ fn link_all(claude_roots: &[PathBuf]) {
 // ---- The loop ----
 
 pub(crate) fn start(app: &AppHandle) {
-    if app.config().identifier != DEV_IDENTIFIER {
-        return;
-    }
+    IDENTIFIER.set(app.config().identifier.clone()).ok();
     STATE.lock().unwrap().get_or_insert_with(State::default);
     let capability = tauri::ipc::CapabilityBuilder::new("reports")
         .window(format!("{WINDOW_PREFIX}*"))
@@ -239,10 +259,12 @@ fn tick(app: &AppHandle) {
                 let written = private_fs::make_dir(&dir).and_then(|()| write_private(&dir.join("handler.json"), &body.to_string()));
                 if written.is_ok() && first {
                     state.handling = true;
-                    append_log("[reports] this dev run shows the reports");
+                    append_log("[reports] this run shows the reports");
                     remove_gone(&dir, &HashSet::new());
                     crate::report_attach::clean_now_and_then(true);
-                    if let Some(roots) = &state.claude_roots {
+                    // Until the settings register the skill (docs/design/reports.md "In every build"), only a
+                    // dev run links it, to its checkout
+                    if let Some(roots) = state.claude_roots.as_ref().filter(|_| is_dev_run()) {
                         link_all(roots);
                     }
                 }
@@ -250,7 +272,7 @@ fn tick(app: &AppHandle) {
             HandlerChoice::Other { pid, checkout } => {
                 if !state.logged_other {
                     state.logged_other = true;
-                    append_log(&format!("[reports] another dev run (pid {pid}, {checkout}) shows the reports"));
+                    append_log(&format!("[reports] another run (pid {pid}, {checkout}) shows the reports"));
                 }
                 if state.handling {
                     state.handling = false;
@@ -544,7 +566,7 @@ fn scheme_response(request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Resp
     builder.body(body).unwrap()
 }
 
-/// The scheme's handler, registered on the builder in a debug build only (lib.rs). Answers on a thread of its own, as
+/// The scheme's handler (lib.rs). Answers on a thread of its own, as
 /// a read can take a moment
 pub(crate) fn serve<R: tauri::Runtime>(
     _ctx: tauri::UriSchemeContext<'_, R>,
@@ -554,7 +576,7 @@ pub(crate) fn serve<R: tauri::Runtime>(
     std::thread::spawn(move || {
         let started = std::time::Instant::now();
         let response = scheme_response(&request);
-        // What each player asked for and got, for checking how the engines read a big video (a dev run only)
+        // What each player asked for and got, for checking how the engines read a big video
         let asked = request.headers().get(tauri::http::header::RANGE).and_then(|v| v.to_str().ok()).unwrap_or("-");
         append_log(&format!(
             "[reports] {} {} range {asked} -> {} {} bytes in {} ms",
@@ -588,6 +610,9 @@ fn remove_unsent(dir: &Path) {
 
 #[tauri::command]
 pub(crate) fn reports_save_draft(id: String, draft: Value) {
+    if !is_known(&id) {
+        return;
+    }
     let folder = reports_dir().join(&id);
     if folder.is_dir() {
         let body = json!({
@@ -601,12 +626,12 @@ pub(crate) fn reports_save_draft(id: String, draft: Value) {
 }
 
 pub(crate) fn is_known(id: &str) -> bool {
-    STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id))
+    is_report_id(id) && STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id))
 }
 
 /// A report the agent still waits for, as this run last saw it: files can be attached to it
 pub(crate) fn is_waiting(id: &str) -> bool {
-    STATE.lock().unwrap().as_ref().and_then(|s| s.reports.get(id)).is_some_and(|k| !k.entry.withdrawn)
+    is_report_id(id) && STATE.lock().unwrap().as_ref().and_then(|s| s.reports.get(id)).is_some_and(|k| !k.entry.withdrawn)
 }
 
 fn waiter_alive(id: &str) -> bool {
@@ -644,6 +669,9 @@ pub(crate) fn reports_send(app: AppHandle, id: String, mut result: Value) -> boo
 /// folder is deleted
 #[tauri::command]
 pub(crate) fn reports_discard(app: AppHandle, id: String) {
+    if !is_known(&id) {
+        return;
+    }
     if waiter_alive(&id) {
         write_private(&reports_dir().join(&id).join("result.json"), &json!({ "status": "closed" }).to_string()).ok();
         append_log(&format!("[reports] {id} closed without sending"));
@@ -691,6 +719,9 @@ pub(crate) fn reports_open_link(app: AppHandle, url: String) {
 /// Opens the report's window, or brings it to the front (R5)
 #[tauri::command]
 pub(crate) fn reports_open(app: AppHandle, id: String, title: String) {
+    if !is_known(&id) {
+        return;
+    }
     let handle = app.clone();
     app.run_on_main_thread(move || open_window(&handle, &id, &title)).ok();
 }
@@ -791,6 +822,45 @@ mod tests {
         assert!(dir.join(&waiting).join("result.json").exists(), "the waiting command still reads its result");
         assert!(!dir.join(&gone).exists(), "nobody reads the result of a command that is gone");
         fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_commands_take_only_a_report_id_this_run_knows() {
+        let known = "20261203-101500-0a1b2c3d";
+        for (id, want) in [
+            (known, true),
+            ("20261203-101500-0A1B2C3D", false),
+            ("20261203-101500-0a1b2c3", false),
+            ("20261203-101500-0a1b2c3d0", false),
+            ("2026120x-101500-0a1b2c3d", false),
+            ("20261203_101500-0a1b2c3d", false),
+            ("../../../../etc/passwd", false),
+            ("20261203-101500-0a1b/../", false),
+            ("", false),
+        ] {
+            assert_eq!(is_report_id(id), want, "{id}");
+        }
+        // A well-formed id this run hasn't seen names nothing, and nothing is known before reports start
+        let unknown = "20261203-101500-ffffffff";
+        let waiter = Waiter { pid: 1, started_at: String::new() };
+        let entry = ReportEntry {
+            id: known.into(),
+            agent: "codex".into(),
+            session_id: String::new(),
+            cwd: String::new(),
+            source: String::new(),
+            title: String::new(),
+            sent_at: 0,
+            withdrawn: false,
+            chick_file: None,
+        };
+        let before = STATE.lock().unwrap().take();
+        assert!(!is_known(known));
+        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(known.into(), Known { entry, waiter });
+        assert!(is_known(known));
+        assert!(!is_known(unknown));
+        assert!(!is_known("../x"));
+        *STATE.lock().unwrap() = before;
     }
 
     #[test]

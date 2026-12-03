@@ -71,14 +71,14 @@ jobs:
           tauriScript: bun run tauri
           # The .app.tar.gz for the updater comes with the app bundle; the updater-json job lists it as both
           # darwin-aarch64 and darwin-x86_64 (it is universal)
-          args: --target universal-apple-darwin --bundles app,dmg
+          args: --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.bundle.conf.json
           tagName: ${{ github.ref_name }}
           releaseName: tomarigi-desktop ${{ github.ref_name }}
           releaseDraft: true
           uploadUpdaterJson: false
 
-      # Reports are for local dev runs only (docs/design/reports.md "Release build"): the release binary has none of them
-      - name: Check the release binary has no reports
+      # Reports are in every build (docs/design/reports.md "In every build"): the release binary has them
+      - name: Check the release binary has the reports
         if: github.event_name == 'push'
         run: sh tools/release-binary-check.sh src-tauri/target/universal-apple-darwin/release/tomarigi-desktop
 
@@ -118,7 +118,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         with:
           tauriScript: bun run tauri
-          args: --target universal-apple-darwin --bundles app,dmg --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          args: --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
           uploadWorkflowArtifacts: true
 
   # Tomarigi's VS Code extension (vscode-extension/). Tests it inside a downloaded VS Code and attaches the .vsix to the
@@ -223,7 +223,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tauriScript: bun run tauri
-          args: --bundles nsis
+          args: --bundles nsis --config src-tauri/tauri.bundle.conf.json
           tagName: ${{ github.ref_name }}
           releaseName: tomarigi-desktop ${{ github.ref_name }}
           releaseDraft: true
@@ -247,7 +247,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         with:
           tauriScript: bun run tauri
-          args: --bundles nsis --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          args: --bundles nsis --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
           uploadWorkflowArtifacts: true
 
   release-linux:
@@ -285,7 +285,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tauriScript: bun run tauri
-          args: --bundles deb,appimage
+          args: --bundles deb,appimage --config src-tauri/tauri.bundle.conf.json
           tagName: ${{ github.ref_name }}
           releaseName: tomarigi-desktop ${{ github.ref_name }}
           releaseDraft: true
@@ -321,7 +321,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         with:
           tauriScript: bun run tauri
-          args: --bundles deb,appimage --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          args: --bundles deb,appimage --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
           uploadWorkflowArtifacts: true
 
   # latest.json for the updater, from the bundles and .sig files the three jobs above uploaded, in the shape tauri-action

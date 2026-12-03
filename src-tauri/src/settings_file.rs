@@ -72,11 +72,7 @@ impl Paths {
 /// The folder of a build, from its identifier: the everyday build `~/.tomarigi/`, `.dev` → `~/.tomarigi/dev/`,
 /// `.verify` → `~/.tomarigi/verify/`, any other suffix → `~/.tomarigi/<suffix>/`
 pub(crate) fn dir_for(home: &Path, identifier: &str) -> PathBuf {
-    let base = home.join(".tomarigi");
-    match identifier.strip_prefix("net.mohtech.tomarigi-desktop") {
-        Some("") | None => base,
-        Some(rest) => base.join(rest.trim_start_matches('.')),
-    }
+    report_core::dir_for(home, identifier)
 }
 
 /// `~/…` with forward slashes, as users and agents are told the path
