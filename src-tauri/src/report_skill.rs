@@ -118,9 +118,8 @@ fn copy_program_name() -> &'static str {
 /// Windows) can't be deleted: it is left as `tomarigi-report.old-<pid>-<n>` without its SKILL.md, so no agent reads it
 /// as a skill, and the next launch deletes it
 fn retire(path: &Path) -> std::io::Result<()> {
-    let meta = fs::symlink_metadata(path)?;
-    if meta.file_type().is_symlink() || !meta.is_dir() {
-        return remove_link(path);
+    if !fs::symlink_metadata(path)?.is_dir() {
+        return remove_entry(path);
     }
     let dir = path.parent().unwrap_or(Path::new("."));
     let aside = (0..100)
@@ -140,7 +139,7 @@ fn retire(path: &Path) -> std::io::Result<()> {
 fn remove_marked(folder: &Path) -> std::io::Result<()> {
     // Not a folder (a link to one too): only it goes, never what a link points to
     if !fs::symlink_metadata(folder)?.is_dir() {
-        return remove_link(folder);
+        return remove_entry(folder);
     }
     let listed = fs::read_dir(folder)?.map(|e| e.map(|e| e.path())).collect();
     remove_marked_with(folder, listed, remove_entry)
@@ -181,11 +180,6 @@ fn remove_marked_with(
         remove(&mark)?;
     }
     fs::remove_dir(folder)
-}
-
-fn remove_link(path: &Path) -> std::io::Result<()> {
-    // A directory link on Windows is removed as a directory
-    fs::remove_file(path).or_else(|e| if cfg!(windows) { fs::remove_dir(path) } else { Err(e) })
 }
 
 fn make_link(target: &Path, path: &Path) -> std::io::Result<()> {

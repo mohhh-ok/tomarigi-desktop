@@ -74,7 +74,8 @@ pub fn remove_entry(path: &Path) -> std::io::Result<()> {
     if fs::symlink_metadata(path)?.is_dir() {
         fs::remove_dir_all(path)
     } else {
-        fs::remove_file(path)
+        // A link to a directory on Windows is removed as a directory
+        fs::remove_file(path).or_else(|e| if cfg!(windows) { fs::remove_dir(path) } else { Err(e) })
     }
 }
 
