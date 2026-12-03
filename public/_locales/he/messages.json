@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "מחיקה"
   },
+  "reportDeleted": {
+    "message": "ההערה נמחקה"
+  },
+  "reportUndo": {
+    "message": "ביטול"
+  },
   "reportDone": {
     "message": "סיום"
   },

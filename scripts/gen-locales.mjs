@@ -271,6 +271,8 @@ export const KEYS = [
   "reportCommentsEmpty",
   "reportEdit",
   "reportDelete",
+  "reportDeleted",
+  "reportUndo",
   "reportDone",
   "reportNoteLabel",
   "reportSend",

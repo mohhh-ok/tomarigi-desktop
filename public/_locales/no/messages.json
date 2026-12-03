@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Slett"
   },
+  "reportDeleted": {
+    "message": "Kommentaren er slettet"
+  },
+  "reportUndo": {
+    "message": "Angre"
+  },
   "reportDone": {
     "message": "Ferdig"
   },

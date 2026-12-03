@@ -362,6 +362,19 @@ html[data-view="report"] button {
   background: rgba(217, 176, 106, 0.42);
 }
 
+/* Where a deleted comment was, for a few seconds: a quiet line, not a card, with its one way back */
+.report-comment-deleted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px dashed #3a372e;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #a8a294;
+}
+
 .report-comment.active {
   border-color: #8a7550;
 }
@@ -392,6 +405,27 @@ html[data-view="report"] button {
   gap: 8px;
   margin-top: auto;
   padding-top: 4px;
+}
+
+/* Under 720px the side list is under the report, so the window's main action stays at the window's bottom; the page
+   ends with room for it, so the last of the side list (the note, its attachments) scrolls out from under it */
+@media (max-width: 719px) {
+  .report-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 10px 16px;
+    background: #1c1b17;
+    border-top: 1px solid #2a2922;
+  }
+
+  .report-columns {
+    /* The bar's height with a two-line note beside the button (12px × 1.4 × 2 + its padding), and a little more */
+    padding-bottom: 64px;
+  }
 }
 
 .report-secondary {

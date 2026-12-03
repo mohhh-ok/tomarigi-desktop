@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Törlés"
   },
+  "reportDeleted": {
+    "message": "Megjegyzés törölve"
+  },
+  "reportUndo": {
+    "message": "Visszavonás"
+  },
   "reportDone": {
     "message": "Kész"
   },

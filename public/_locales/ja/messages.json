@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "削除"
   },
+  "reportDeleted": {
+    "message": "コメントを削除しました"
+  },
+  "reportUndo": {
+    "message": "元に戻す"
+  },
   "reportDone": {
     "message": "完了"
   },

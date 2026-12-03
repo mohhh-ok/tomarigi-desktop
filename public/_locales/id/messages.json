@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Hapus"
   },
+  "reportDeleted": {
+    "message": "Komentar dihapus"
+  },
+  "reportUndo": {
+    "message": "Urungkan"
+  },
   "reportDone": {
     "message": "Selesai"
   },

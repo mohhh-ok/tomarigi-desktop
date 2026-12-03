@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Ištrinti"
   },
+  "reportDeleted": {
+    "message": "Komentaras ištrintas"
+  },
+  "reportUndo": {
+    "message": "Anuliuoti"
+  },
   "reportDone": {
     "message": "Atlikta"
   },

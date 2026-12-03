@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Eliminar"
   },
+  "reportDeleted": {
+    "message": "Comentario eliminado"
+  },
+  "reportUndo": {
+    "message": "Deshacer"
+  },
   "reportDone": {
     "message": "Listo"
   },

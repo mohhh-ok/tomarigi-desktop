@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "삭제"
   },
+  "reportDeleted": {
+    "message": "코멘트를 삭제했습니다"
+  },
+  "reportUndo": {
+    "message": "되돌리기"
+  },
   "reportDone": {
     "message": "완료"
   },

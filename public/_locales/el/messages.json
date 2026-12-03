@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Διαγραφή"
   },
+  "reportDeleted": {
+    "message": "Το σχόλιο διαγράφηκε"
+  },
+  "reportUndo": {
+    "message": "Αναίρεση"
+  },
   "reportDone": {
     "message": "Τέλος"
   },

@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "刪除"
   },
+  "reportDeleted": {
+    "message": "已刪除留言"
+  },
+  "reportUndo": {
+    "message": "復原"
+  },
   "reportDone": {
     "message": "完成"
   },

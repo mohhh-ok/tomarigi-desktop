@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "ลบ"
   },
+  "reportDeleted": {
+    "message": "ลบความคิดเห็นแล้ว"
+  },
+  "reportUndo": {
+    "message": "เลิกทำ"
+  },
   "reportDone": {
     "message": "เสร็จสิ้น"
   },

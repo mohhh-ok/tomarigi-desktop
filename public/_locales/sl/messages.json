@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Izbriši"
   },
+  "reportDeleted": {
+    "message": "Komentar je izbrisan"
+  },
+  "reportUndo": {
+    "message": "Razveljavi"
+  },
   "reportDone": {
     "message": "Končano"
   },

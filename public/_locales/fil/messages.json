@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Burahin"
   },
+  "reportDeleted": {
+    "message": "Nabura ang komento"
+  },
+  "reportUndo": {
+    "message": "I-undo"
+  },
   "reportDone": {
     "message": "Tapos na"
   },

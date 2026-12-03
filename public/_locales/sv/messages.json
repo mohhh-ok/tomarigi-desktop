@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Ta bort"
   },
+  "reportDeleted": {
+    "message": "Kommentaren har tagits bort"
+  },
+  "reportUndo": {
+    "message": "Ångra"
+  },
   "reportDone": {
     "message": "Klar"
   },

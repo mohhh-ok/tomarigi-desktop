@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Șterge"
   },
+  "reportDeleted": {
+    "message": "Comentariu șters"
+  },
+  "reportUndo": {
+    "message": "Anulează"
+  },
   "reportDone": {
     "message": "Gata"
   },

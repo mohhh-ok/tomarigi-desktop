@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "حذف"
   },
+  "reportDeleted": {
+    "message": "نظر حذف شد"
+  },
+  "reportUndo": {
+    "message": "واگرد"
+  },
   "reportDone": {
     "message": "تمام"
   },

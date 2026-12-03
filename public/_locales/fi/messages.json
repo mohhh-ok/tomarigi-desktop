@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Poista"
   },
+  "reportDeleted": {
+    "message": "Kommentti poistettiin"
+  },
+  "reportUndo": {
+    "message": "Kumoa"
+  },
   "reportDone": {
     "message": "Valmis"
   },

@@ -61,6 +61,36 @@ for (const engine of ENGINES) {
     const rowKept = await page.$eval(".report-markdown tbody tr", (tr) => tr.children.length);
     check(engine, "the table keeps its cells", rowKept === 3, String(rowKept));
     await ctx.close();
+
+    // Deleting a comment can be undone once, until the next change (R9)
+    const del = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
+    const dp = await del.newPage();
+    await routeMock(dp, ORIGIN, DIST);
+    await dp.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
+    await dp.waitForSelector(".report-comment");
+    const ids = () => dp.$$eval(".report-comment", (cs) => cs.map((c) => c.dataset.comment).join());
+    await dp.click('.report-comment[data-comment="c1"] .report-comment-tools button');
+    check(engine, "deleting a comment leaves an undo where it was", (await dp.locator(".report-comments > li").first().getAttribute("class")) === "report-comment-deleted" && (await ids()) === "c2");
+    await dp.click(".report-comment-deleted button");
+    check(engine, "undo puts it back, marked again", (await ids()) === "c1,c2" && (await dp.locator('mark.report-mark[data-comment="c1"]').count()) === 1);
+    await dp.click('.report-comment[data-comment="c1"] .report-comment-tools button');
+    await dp.fill(".report-note textarea", "a change");
+    check(engine, "the next change takes the undo away", (await dp.locator(".report-comment-deleted").count()) === 0);
+    await del.close();
+
+    // Under 720px the main action stays at the window's bottom, and the side list's end scrolls out from under it
+    const narrow = await browser.newContext({ viewport: { width: 480, height: 640 }, locale: "ja-JP" });
+    const np = await narrow.newPage();
+    await routeMock(np, ORIGIN, DIST);
+    await np.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
+    await np.waitForSelector(".report-comment");
+    const bar = await np.locator(".report-actions").boundingBox();
+    check(engine, "narrow: Send to AI is in view at the start", bar !== null && bar.y + bar.height <= 640 && (await inView(np, ".report-primary")), JSON.stringify(bar));
+    await np.locator(".report-columns").evaluate((e) => (e.scrollTop = e.scrollHeight));
+    await np.waitForTimeout(200);
+    const note = await np.locator(".report-note textarea").boundingBox();
+    check(engine, "narrow: scrolled to the end, the note is above the bar", note !== null && bar !== null && note.y + note.height <= bar.y, `${note?.y + note?.height} <= ${bar?.y}`);
+    await narrow.close();
   } finally {
     await browser.close();
   }

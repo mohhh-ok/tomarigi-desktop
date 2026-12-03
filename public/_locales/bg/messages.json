@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Изтриване"
   },
+  "reportDeleted": {
+    "message": "Коментарът е изтрит"
+  },
+  "reportUndo": {
+    "message": "Отмяна"
+  },
   "reportDone": {
     "message": "Готово"
   },

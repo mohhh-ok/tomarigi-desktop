@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "हटाएँ"
   },
+  "reportDeleted": {
+    "message": "टिप्पणी हटाई गई"
+  },
+  "reportUndo": {
+    "message": "पूर्ववत करें"
+  },
   "reportDone": {
     "message": "हो गया"
   },

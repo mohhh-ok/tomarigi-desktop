@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Smazat"
   },
+  "reportDeleted": {
+    "message": "Komentář byl smazán"
+  },
+  "reportUndo": {
+    "message": "Zpět"
+  },
   "reportDone": {
     "message": "Hotovo"
   },

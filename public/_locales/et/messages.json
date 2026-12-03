@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Kustuta"
   },
+  "reportDeleted": {
+    "message": "Kommentaar kustutati"
+  },
+  "reportUndo": {
+    "message": "Võta tagasi"
+  },
   "reportDone": {
     "message": "Valmis"
   },

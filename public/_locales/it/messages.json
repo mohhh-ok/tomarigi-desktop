@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Elimina"
   },
+  "reportDeleted": {
+    "message": "Commento eliminato"
+  },
+  "reportUndo": {
+    "message": "Annulla"
+  },
   "reportDone": {
     "message": "Fine"
   },

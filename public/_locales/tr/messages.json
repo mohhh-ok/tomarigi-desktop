@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Sil"
   },
+  "reportDeleted": {
+    "message": "Yorum silindi"
+  },
+  "reportUndo": {
+    "message": "Geri al"
+  },
   "reportDone": {
     "message": "Bitti"
   },

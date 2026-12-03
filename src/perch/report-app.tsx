@@ -46,6 +46,8 @@ async function showImages(id: string, entries: ImageEntry[]): Promise<ShownImage
 }
 
 const SAVE_DELAY_MS = 300;
+// How long a deleted comment can be put back
+const UNDO_MS = 6000;
 
 function mockLoaded(kind: Mock): Loaded {
   const entry: ReportEntry = {
@@ -106,6 +108,12 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [copied, setCopied] = useState(false);
   // The comment shown on both sides: its marked text and its place in the list (R6)
   const [active, setActive] = useState<string | null>(null);
+  const [deleted, setDeleted] = useState<ReportComment | null>(null);
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = setTimeout(() => setDeleted(null), UNDO_MS);
+    return () => clearTimeout(timer);
+  }, [deleted]);
   const articleRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLElement>(null);
@@ -234,15 +242,29 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const place = locate(article, floating.range, quote, lines);
     const comment: ReportComment = { id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, quote, comment: "", order: before.toString().length, ...place };
     setDraft((d) => ({ ...d, comments: [...d.comments, comment] }));
+    setDeleted(null);
     setEditing(comment.id);
     setActive(comment.id);
     setFloating(null);
     window.getSelection()?.removeAllRanges();
   };
 
-  const setComment = (cid: string, text: string) =>
+  const setComment = (cid: string, text: string) => {
+    setDeleted(null);
     setDraft((d) => ({ ...d, comments: d.comments.map((c) => (c.id === cid ? { ...c, comment: text } : c)) }));
+  };
   const removeComment = (cid: string) => setDraft((d) => ({ ...d, comments: d.comments.filter((c) => c.id !== cid) }));
+  // Delete sits by Edit, so a comment deleted by mistake can be put back once, until the next change or UNDO_MS (R9)
+  const deleteComment = (c: ReportComment) => {
+    removeComment(c.id);
+    setEditing(null);
+    setDeleted(c.comment.trim() ? c : null);
+  };
+  const undoDelete = () => {
+    if (!deleted) return;
+    setDraft((d) => ({ ...d, comments: [...d.comments, deleted] }));
+    setDeleted(null);
+  };
   const finishEditing = (c: ReportComment) => {
     if (!c.comment.trim()) removeComment(c.id);
     setEditing(null);
@@ -273,13 +295,20 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   if (loaded === null) return <div className="report-app report-gone">{t("reportGone")}</div>;
   if (!loaded) return <div className="report-app" />;
   const comments = [...draft.comments].sort((a, b) => a.order - b.order);
+  // The deleted comment's notice stands where it was in the list
+  const listed: (ReportComment & { gone?: true })[] = deleted
+    ? [...comments, { ...deleted, gone: true as const }].sort((a, b) => a.order - b.order)
+    : comments;
   const canSend = !withdrawn && hasWriting(draft);
 
   return (
     <div className="report-app">
       {withdrawn && (
         <div className="report-notice" role="status">
-          <strong>{t("reportWithdrawn")}</strong> {t("reportWithdrawnDetail")}
+          <strong>
+            <Phrase text={t("reportWithdrawn")} />
+          </strong>{" "}
+          <Phrase text={t("reportWithdrawnDetail")} />
         </div>
       )}
       <div className="report-columns">
@@ -304,22 +333,34 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
         </main>
         <aside className="report-side" ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
-          {comments.length === 0 && <p className="report-hint">{t("reportCommentsEmpty")}</p>}
+          {listed.length === 0 && <p className="report-hint">{t("reportCommentsEmpty")}</p>}
           <ol className="report-comments">
-            {comments.map((c) => (
-              <CommentItem
-                key={c.id}
-                comment={c}
-                active={active === c.id}
-                onShow={() => showMark(c.id)}
-                editing={editing === c.id && !withdrawn}
-                locked={withdrawn}
-                onEdit={() => setEditing(c.id)}
-                onChange={(text) => setComment(c.id, text)}
-                onDone={() => finishEditing(c)}
-                onDelete={() => removeComment(c.id)}
-              />
-            ))}
+            {listed.map((c) =>
+              c.gone ? (
+                <li key={`gone-${c.id}`} className="report-comment-deleted" role="status">
+                  <span>{t("reportDeleted")}</span>
+                  <button type="button" className="report-secondary report-small" onClick={undoDelete}>
+                    {t("reportUndo")}
+                  </button>
+                </li>
+              ) : (
+                <CommentItem
+                  key={c.id}
+                  comment={c}
+                  active={active === c.id}
+                  onShow={() => showMark(c.id)}
+                  editing={editing === c.id && !withdrawn}
+                  locked={withdrawn}
+                  onEdit={() => {
+                    setDeleted(null);
+                    setEditing(c.id);
+                  }}
+                  onChange={(text) => setComment(c.id, text)}
+                  onDone={() => finishEditing(c)}
+                  onDelete={() => deleteComment(c)}
+                />
+              ),
+            )}
           </ol>
           <label className="report-note">
             <span className="report-side-heading">{t("reportNoteLabel")}</span>
@@ -327,7 +368,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               value={draft.note}
               readOnly={withdrawn}
               rows={3}
-              onChange={(e) => setDraft((d) => ({ ...d, note: e.target.value }))}
+              onChange={(e) => {
+                setDeleted(null);
+                setDraft((d) => ({ ...d, note: e.target.value }));
+              }}
             />
           </label>
           <div className="report-actions">

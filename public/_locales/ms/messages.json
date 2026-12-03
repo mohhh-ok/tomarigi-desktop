@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Padam"
   },
+  "reportDeleted": {
+    "message": "Ulasan dipadam"
+  },
+  "reportUndo": {
+    "message": "Buat asal"
+  },
   "reportDone": {
     "message": "Selesai"
   },

@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Xóa"
   },
+  "reportDeleted": {
+    "message": "Đã xóa bình luận"
+  },
+  "reportUndo": {
+    "message": "Hoàn tác"
+  },
   "reportDone": {
     "message": "Xong"
   },

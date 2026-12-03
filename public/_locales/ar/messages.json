@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "حذف"
   },
+  "reportDeleted": {
+    "message": "تم حذف التعليق"
+  },
+  "reportUndo": {
+    "message": "تراجع"
+  },
   "reportDone": {
     "message": "تم"
   },

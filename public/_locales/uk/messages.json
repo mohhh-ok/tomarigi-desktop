@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "Видалити"
   },
+  "reportDeleted": {
+    "message": "Коментар видалено"
+  },
+  "reportUndo": {
+    "message": "Скасувати"
+  },
   "reportDone": {
     "message": "Готово"
   },

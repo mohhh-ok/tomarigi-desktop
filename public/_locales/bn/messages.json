@@ -768,6 +768,12 @@
   "reportDelete": {
     "message": "মুছুন"
   },
+  "reportDeleted": {
+    "message": "মন্তব্য মুছে ফেলা হয়েছে"
+  },
+  "reportUndo": {
+    "message": "পূর্বাবস্থায় ফেরান"
+  },
   "reportDone": {
     "message": "হয়েছে"
   },
