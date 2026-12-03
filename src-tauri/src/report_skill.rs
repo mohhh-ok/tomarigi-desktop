@@ -154,6 +154,9 @@ fn write_copy(path: &Path, skill: &Path, program: &Path, identifier: &str, versi
     fs::remove_dir_all(&tmp).ok();
     fs::create_dir_all(&tmp)?;
     let written = (|| {
+        // The mark first, so a copy left half-written by a crash already says it is this app's and the next launch deletes it
+        let mark = json!({ "app": report_core::APP_IDENTIFIER, "identifier": identifier, "version": version });
+        fs::write(tmp.join(MARK), mark.to_string())?;
         fs::copy(skill.join("SKILL.md"), tmp.join("SKILL.md"))?;
         let send = tmp.join(copy_program_name());
         fs::copy(program, &send)?;
@@ -162,8 +165,7 @@ fn write_copy(path: &Path, skill: &Path, program: &Path, identifier: &str, versi
             use std::os::unix::fs::PermissionsExt;
             fs::set_permissions(&send, fs::Permissions::from_mode(0o755))?;
         }
-        let mark = json!({ "app": report_core::APP_IDENTIFIER, "identifier": identifier, "version": version });
-        fs::write(tmp.join(MARK), mark.to_string())
+        Ok(())
     })();
     if let Err(e) = written {
         fs::remove_dir_all(&tmp).ok();
@@ -214,13 +216,31 @@ fn unregister_at(path: &Path, own: &Own) -> Result<(), String> {
     Ok(())
 }
 
-/// Deletes what an earlier register or update left: half-written copies and old copies that were still in use
+/// Deletes what an earlier register or update left: half-written copies and old copies that were still in use. Only
+/// those with this app's mark (any build's), or a half-written one still empty; never one being written now by a run
+/// that is alive, and never a folder of the user's that only has such a name
 fn clean_leftovers(skills: &Path) {
+    clean_leftovers_with(skills, |pid| report_core::process::alive(pid, ""));
+}
+
+fn clean_leftovers_with(skills: &Path, running: impl Fn(u32) -> bool) {
     let Ok(names) = fs::read_dir(skills) else { return };
     for e in names.flatten() {
         let name = e.file_name().to_string_lossy().to_string();
-        let ours = [".old-", ".tmp-"].iter().any(|s| name.starts_with(&format!("{SKILL_NAME}{s}")));
-        if ours && fs::remove_dir_all(e.path()).is_ok() {
+        let path = e.path();
+        if !fs::symlink_metadata(&path).is_ok_and(|m| m.is_dir()) {
+            continue;
+        }
+        let ours = if name.starts_with(&format!("{SKILL_NAME}.old-")) {
+            is_this_app(&path)
+        } else if let Some(pid) = name.strip_prefix(&format!("{SKILL_NAME}.tmp-")) {
+            let Ok(pid) = pid.parse::<u32>() else { continue };
+            let empty = fs::read_dir(&path).is_ok_and(|mut d| d.next().is_none());
+            !running(pid) && (empty || is_this_app(&path))
+        } else {
+            false
+        };
+        if ours && fs::remove_dir_all(&path).is_ok() {
             append_log(&format!("[reports] removed {name}"));
         }
     }
@@ -556,13 +576,39 @@ mod tests {
     #[test]
     fn leftovers_are_cleaned_and_nothing_else() {
         let dir = tmp("leftovers");
-        for name in ["tomarigi-report.old-12-0", "tomarigi-report.tmp-34", "tomarigi-report", "other-skill"] {
+        let ours = json!({ "app": report_core::APP_IDENTIFIER, "identifier": "x", "version": "1" });
+        let theirs = json!({ "app": "someone.else", "identifier": "x", "version": "1" });
+        // An old copy: its SKILL.md was removed when it was moved aside, its mark kept
+        let mark_only = |name: &str, mark: &Value| {
             fs::create_dir_all(dir.join(name)).unwrap();
-        }
-        clean_leftovers(&dir);
+            fs::write(dir.join(name).join(MARK), mark.to_string()).unwrap();
+        };
+        mark_only("tomarigi-report.old-12-0", &ours);
+        mark_only("tomarigi-report.tmp-34", &ours);
+        fs::create_dir_all(dir.join("tomarigi-report.tmp-35")).unwrap();
+        mark_only("tomarigi-report.tmp-36", &ours);
+        mark_only("tomarigi-report.old-12-1", &theirs);
+        fs::create_dir_all(dir.join("tomarigi-report.old-mine")).unwrap();
+        fs::write(dir.join("tomarigi-report.old-mine").join("notes.md"), "x").unwrap();
+        fs::create_dir_all(dir.join("tomarigi-report.tmp-37")).unwrap();
+        fs::write(dir.join("tomarigi-report.tmp-37").join("notes.md"), "x").unwrap();
+        fs::create_dir_all(dir.join("tomarigi-report.tmp-notapid")).unwrap();
+        skill_folder(&dir.join("tomarigi-report"), Some(ours.clone()));
+        fs::create_dir_all(dir.join("other-skill")).unwrap();
+        // 36 is a run writing its copy now
+        clean_leftovers_with(&dir, |pid| pid == 36);
         let mut left: Vec<String> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into()).collect();
         left.sort();
-        assert_eq!(left, vec!["other-skill".to_string(), "tomarigi-report".to_string()]);
+        let want = [
+            "other-skill",
+            "tomarigi-report",
+            "tomarigi-report.old-12-1",
+            "tomarigi-report.old-mine",
+            "tomarigi-report.tmp-36",
+            "tomarigi-report.tmp-37",
+            "tomarigi-report.tmp-notapid",
+        ];
+        assert_eq!(left, want);
         fs::remove_dir_all(&dir).ok();
     }
 

@@ -28,7 +28,22 @@ const PIECE: usize = 4 * 1024 * 1024;
 const PROGRESS_EVERY: Duration = Duration::from_millis(200);
 const THUMB_MAX: u64 = 20 * 1024 * 1024;
 const SENT_FILE: &str = "sent.json";
-const PART: &str = ".part";
+// Inside a report's folder: copies being written, before they are renamed into place. A folder rather than a suffix of
+// the name, so any name a user's file has (`x.part`) is an attachment like any other
+const COPYING: &str = ".copying";
+
+fn copying(folder: &Path, name: &str) -> PathBuf {
+    folder.join(COPYING).join(name)
+}
+
+/// A name in the report's folder that is the folder's own, never an attachment
+fn is_reserved(name: &str) -> bool {
+    name == SENT_FILE || name == COPYING
+}
+
+fn is_taken(folder: &Path, name: &str) -> bool {
+    is_reserved(name) || folder.join(name).exists() || copying(folder, name).exists()
+}
 
 // A drop's paths by its token, with when they came
 type Drops = HashMap<String, (Vec<PathBuf>, Instant)>;
@@ -52,7 +67,7 @@ fn kept(folder: &Path) -> u64 {
     kept.iter()
         .filter(|(path, _)| path.parent() == Some(folder))
         .filter(|(path, _)| {
-            let part = path.with_file_name(format!("{}{PART}", path.file_name().unwrap_or_default().to_string_lossy()));
+            let part = copying(folder, &path.file_name().unwrap_or_default().to_string_lossy());
             fs::symlink_metadata(path).is_ok() || fs::symlink_metadata(part).is_ok()
         })
         .map(|(_, bytes)| bytes)
@@ -113,9 +128,8 @@ pub(crate) fn is_attachment_id(id: &str) -> bool {
     !id.is_empty()
         && id != "."
         && id != ".."
-        && id != SENT_FILE
+        && !is_reserved(id)
         && !id.contains(['/', '\\', ':', '\0'])
-        && !id.ends_with(PART)
         && !is_device_name(id)
 }
 
@@ -251,14 +265,12 @@ pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits
                 continue;
             }
         };
-        if make_private_dir(folder).is_err() {
+        if make_private_dir(&folder.join(COPYING)).is_err() {
             planned.push(Planned::Refused { name: wanted, failed: "unreadable" });
             continue;
         }
-        let name = unique_name(&wanted, |n| {
-            n == SENT_FILE || folder.join(n).exists() || folder.join(format!("{n}{PART}")).exists()
-        });
-        let part = folder.join(format!("{name}{PART}"));
+        let name = unique_name(&wanted, |n| is_taken(folder, n));
+        let part = copying(folder, &name);
         let made = if m.dir { fs::create_dir(&part) } else { fs::File::create(&part).map(drop) };
         if made.is_err() {
             planned.push(Planned::Refused { name: wanted, failed: "unreadable" });
@@ -367,7 +379,7 @@ fn start_copies(app: &AppHandle, report: &str, folder: PathBuf, jobs: Vec<(PathB
 /// and renames it into place, telling `emit` how far it has got and how it ended
 fn copy_one(report: &str, folder: &Path, src: &Path, name: &str, emit: &mut dyn FnMut(&str, Value)) {
     let key = cancel_key(report, name);
-    let part = folder.join(format!("{name}{PART}"));
+    let part = copying(folder, name);
     let mut copied = 0u64;
     let mut last = Instant::now();
     let result = copy_tree(src, &part, &mut Seen::default(), &|| is_cancelled(&key), &mut |n| {
@@ -635,10 +647,10 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
         return Planned::Refused { name: wanted.into(), failed: "total" };
     }
     let _naming = NAMING.lock().unwrap();
-    let name = unique_name(wanted, |n| n == SENT_FILE || folder.join(n).exists() || folder.join(format!("{n}{PART}")).exists());
-    let part = folder.join(format!("{name}{PART}"));
+    let name = unique_name(wanted, |n| is_taken(folder, n));
+    let part = copying(folder, &name);
     // The folder is 0700, so the moment before the file's own mode is set doesn't show it to others
-    let written = make_private_dir(folder).and_then(|()| private_fs::write_atomic(&part, &folder.join(&name), bytes, IfModeFails::Fail));
+    let written = make_private_dir(&folder.join(COPYING)).and_then(|()| private_fs::write_atomic(&part, &folder.join(&name), bytes, IfModeFails::Fail));
     if written.is_err() {
         remove_any(&part);
         return Planned::Refused { name: wanted.into(), failed: "unreadable" };
@@ -670,7 +682,7 @@ pub(crate) fn reports_attach_status(id: String, atts: Vec<String>) -> HashMap<St
 }
 
 pub(crate) fn copy_state(folder: &Path, att: &str) -> &'static str {
-    if fs::symlink_metadata(folder.join(format!("{att}{PART}"))).is_ok() {
+    if fs::symlink_metadata(copying(folder, att)).is_ok() {
         "copying"
     } else if fs::symlink_metadata(folder.join(att)).is_ok() {
         "done"
@@ -740,8 +752,10 @@ pub(crate) fn finish_send(folder: &Path, result: &mut Value, now: u64) {
             }
         }
     }
-    let tmp = folder.join(format!("{SENT_FILE}{PART}"));
+    let tmp = copying(folder, SENT_FILE);
+    make_private_dir(&folder.join(COPYING)).ok();
     private_fs::write_atomic(&tmp, &folder.join(SENT_FILE), json!({ "sentAt": now }).to_string(), IfModeFails::Fail).ok();
+    fs::remove_dir(folder.join(COPYING)).ok();
 }
 
 /// A report's attachments, when it ends unsent (closed, discarded, withdrawn and closed)
@@ -875,10 +889,10 @@ mod tests {
 
     #[test]
     fn only_a_name_in_the_folder_is_an_id() {
-        for ok in ["a.png", "a (2).png", "logs", ".env"] {
+        for ok in ["a.png", "a (2).png", "logs", ".env", "a.png.part", "sent.json.part"] {
             assert!(is_attachment_id(ok), "{ok}");
         }
-        for bad in ["", ".", "..", "../x", "a/b", "a\\b", "sent.json", "a.png.part", "C:x", "a:b", "CON", "lpt1.txt", "a\0b"] {
+        for bad in ["", ".", "..", "../x", "a/b", "a\\b", "sent.json", ".copying", "C:x", "a:b", "CON", "lpt1.txt", "a\0b"] {
             assert!(!is_attachment_id(bad), "{bad}");
         }
     }
@@ -921,7 +935,7 @@ mod tests {
             ]
         );
         assert_eq!(jobs.len(), 2);
-        assert!(to.join("a.txt.part").exists() && to.join("a (2).txt.part").exists());
+        assert!(to.join(".copying/a.txt").exists() && to.join(".copying/a (2).txt").exists());
         fs::remove_dir_all(&dir).ok();
     }
 
@@ -998,13 +1012,16 @@ mod tests {
     #[test]
     fn the_window_can_ask_where_a_copy_is() {
         let dir = tmp("state");
-        fs::write(dir.join("a.png.part"), "").unwrap();
+        fs::create_dir(dir.join(".copying")).unwrap();
+        fs::write(dir.join(".copying/a.png"), "").unwrap();
+        fs::write(dir.join("d.png.part"), "x").unwrap();
         fs::write(dir.join("b.png"), "x").unwrap();
         fs::create_dir(dir.join("logs")).unwrap();
         assert_eq!(copy_state(&dir, "a.png"), "copying");
         assert_eq!(copy_state(&dir, "b.png"), "done");
         assert_eq!(copy_state(&dir, "logs"), "done");
         assert_eq!(copy_state(&dir, "c.png"), "gone");
+        assert_eq!(copy_state(&dir, "d.png.part"), "done");
         fs::remove_dir_all(&dir).ok();
     }
 
@@ -1052,6 +1069,35 @@ mod tests {
         finish_send(&empty, &mut none, 1000);
         assert!(!empty.exists());
         assert!(none.get("noteAttachments").is_none());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    // A browser's unfinished download is `x.part`; it reaches the agent like any other file, and the send's own
+    // temporary file never writes over a file of the user's
+    #[test]
+    fn a_file_named_like_a_temporary_one_reaches_the_agent() {
+        let dir = tmp("part-name");
+        fs::write(dir.join("x.part"), "download").unwrap();
+        fs::write(dir.join("sent.json.part"), "mine").unwrap();
+        fs::write(dir.join(".copying"), "dot").unwrap();
+        let to = dir.join("to");
+        let srcs = [dir.join("x.part"), dir.join("sent.json.part"), dir.join(".copying")];
+        let (planned, jobs) = plan(&to, &srcs, 0, LIMITS);
+        let ids: Vec<_> = planned.iter().map(|p| match p { Planned::Accepted { id, .. } => id.as_str(), _ => "refused" }).collect();
+        assert_eq!(ids, ["x.part", "sent.json.part", ".copying (2)"]);
+        for (src, name) in &jobs {
+            assert_eq!(copy_state(&to, name), "copying");
+            copy_one("r", &to, src, name, &mut |_, _| {});
+            assert_eq!(copy_state(&to, name), "done");
+        }
+        let att = |id: &str| json!({ "id": id, "name": id, "bytes": 1 });
+        let mut result = json!({ "status": "sent", "note": "", "noteAttachments": [att("x.part"), att("sent.json.part"), att(".copying (2)")] });
+        finish_send(&to, &mut result, 1000);
+        let paths: Vec<_> = result["noteAttachments"].as_array().unwrap().iter().map(|a| a["path"].as_str().unwrap().to_string()).collect();
+        assert_eq!(paths.len(), 3);
+        assert_eq!(fs::read_to_string(to.join("x.part")).unwrap(), "download");
+        assert_eq!(fs::read_to_string(to.join("sent.json.part")).unwrap(), "mine");
+        assert!(to.join("sent.json").is_file() && !to.join(COPYING).exists());
         fs::remove_dir_all(&dir).ok();
     }
 

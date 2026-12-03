@@ -139,9 +139,15 @@ fn places(hosts: &[String]) -> HashMap<String, Place> {
     out
 }
 
-/// A redirect is followed only to https on the host the report named, so where the user was shown is where it goes
+/// A redirect is followed only to https on the host and port the report named, so where the user was shown is where it
+/// goes. `port()` is None for the scheme's own port, so `http://a/` to `https://a/` (the usual move to https) is
+/// followed, and `https://a/` to `https://a:8443/` (another service on the host) is not
 pub(crate) fn redirect_allowed(from: &Url, to: &Url, hops: usize) -> bool {
-    hops <= MAX_REDIRECTS && to.scheme() == "https" && to.host_str().is_some() && to.host_str() == from.host_str()
+    hops <= MAX_REDIRECTS
+        && to.scheme() == "https"
+        && to.host_str().is_some()
+        && to.host_str() == from.host_str()
+        && to.port() == from.port()
 }
 
 // ---- media.json ----
@@ -571,7 +577,7 @@ pub(crate) async fn run(
 }
 
 /// Marks the report as being fetched; None when a fetch for it already runs
-fn begin(id: &str) -> Option<Arc<AtomicBool>> {
+pub(crate) fn begin(id: &str) -> Option<Arc<AtomicBool>> {
     let mut running = RUNNING.lock().unwrap();
     if running.contains_key(id) {
         return None;
@@ -581,8 +587,13 @@ fn begin(id: &str) -> Option<Arc<AtomicBool>> {
     Some(stop)
 }
 
-fn end(id: &str) {
+pub(crate) fn end(id: &str) {
     RUNNING.lock().unwrap().remove(id);
+}
+
+#[cfg(test)]
+pub(crate) fn is_running(id: &str) -> bool {
+    RUNNING.lock().unwrap().contains_key(id)
 }
 
 /// Starts fetching the report's entries on the network, at the user's press of the window's button. Returns at once:
