@@ -30,3 +30,18 @@ export function gardenStack(args: { dragging: boolean; front?: number; bubbleOrd
   }
   return { node: bubbleOrder ?? 0, bubble: bubbleOrder ?? 0, bubbleInLayer: true, inFront: false };
 }
+
+/** Each bubble's rank among bubbles, for gardenStack's bubbleOrder: birds whose turn ended more recently (smaller
+    sinceMs) on top; the concierge, whose sinceMs is -1, above every session bird. hasBubble says which birds have one:
+    not only those with a text, as the concierge's bubble with only report lines has none */
+export function bubbleOrders<T extends { id: string; sinceMs: number }>(
+  birds: T[],
+  hasBubble: (bird: T) => boolean,
+): Map<string, number> {
+  return new Map(
+    birds
+      .filter(hasBubble)
+      .sort((a, b) => b.sinceMs - a.sinceMs)
+      .map((b, i) => [b.id, i + 1] as const),
+  );
+}
