@@ -138,6 +138,10 @@ fn retire(path: &Path) -> std::io::Result<()> {
 /// use on Windows stops the deletion part way, and a folder left without its mark would never be known as this app's
 /// again, so `clean_leftovers` would leave it for good. `SKILL.md` goes first, so no agent reads what is left as a skill
 fn remove_marked(folder: &Path) -> std::io::Result<()> {
+    // Not a folder (a link to one too): only it goes, never what a link points to
+    if !fs::symlink_metadata(folder)?.is_dir() {
+        return remove_link(folder);
+    }
     let listed = fs::read_dir(folder)?.map(|e| e.map(|e| e.path())).collect();
     remove_marked_with(folder, listed, remove_entry)
 }
@@ -686,6 +690,20 @@ mod tests {
 
         clean_leftovers_with(&dir, |_| false);
         assert!(!old.exists());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    // A link where a copy is cleared (the half-written copy's name) goes alone: what it points to stays
+    #[cfg(unix)]
+    #[test]
+    fn clearing_a_link_leaves_what_it_points_to() {
+        let dir = tmp("clear-link");
+        let other = skill_folder(&dir.join("elsewhere"), Some(json!({ "app": report_core::APP_IDENTIFIER, "identifier": "x", "version": "1" })));
+        let link = dir.join("tomarigi-report.tmp-12");
+        make_link(&other, &link).unwrap();
+        remove_marked(&link).unwrap();
+        assert!(fs::symlink_metadata(&link).is_err());
+        assert!(other.join("SKILL.md").is_file() && other.join(MARK).is_file());
         fs::remove_dir_all(&dir).ok();
     }
 
