@@ -76,7 +76,6 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
     }
     if let Some(win) = app.get_webview_window(LABEL) {
         win.unminimize().ok();
-        win.show().ok();
         if let Some(s) = section.filter(|s| valid_section(s)) {
             win.emit_to(LABEL, "settings-section", s).ok();
         }
@@ -109,7 +108,6 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
         WindowEvent::Destroyed => give_front_back(),
         _ => {}
     });
-    win.show().ok();
     focus(&win);
     focus_later(app, LABEL);
     append_log("[settings-window] opened");
@@ -135,47 +133,62 @@ pub(crate) fn focus_later(app: &AppHandle, label: &str) {
     });
 }
 
-/// Makes the window the key window. In floating mode (Accessory) the app isn't active, so it is activated first; the
-/// activation policy isn't changed, so no Dock icon shows (checked on macOS; docs/design/settings-window.md "Settings window")
+/// Shows the window and makes it the key window. Call on the main thread, instead of `show()` and `set_focus()`.
+/// In floating mode (Accessory) the app isn't active, so it is activated first; the activation policy isn't changed,
+/// so no Dock icon shows (checked on macOS; docs/design/settings-window.md "Settings window").
+/// The window is shown and made key only once the app is active. WebKit reads whether its window is active only when
+/// the window becomes or resigns key, not when the app becomes active; activation is asynchronous, and a window made key
+/// before it (observed: key, then active 1 ms later) kept its page inactive: fields took typing but drew no caret, and
+/// `document.hasFocus()` stayed false (docs/design/reports.md, the report window). `show()` makes the window key too, so
+/// it waits as well
 pub(crate) fn focus(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
-    rekey_on_activation(win.app_handle());
-    #[cfg(target_os = "macos")]
-    unsafe {
+    {
         use objc2::runtime::AnyObject;
         use objc2::{class, msg_send};
-        let ns_app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
-        let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
+        let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
+        let active: bool = unsafe { msg_send![ns_app, isActive] };
+        if !active {
+            key_when_active(win);
+            let _: () = unsafe { msg_send![ns_app, activateIgnoringOtherApps: true] };
+            return;
+        }
     }
-    win.set_focus().ok();
+    show_and_key(win);
 }
 
-/// WebKit reads whether its window is active (`isKeyWindow`) only when the window becomes or resigns key, not when the
-/// app becomes active. Activation is asynchronous, so the window often becomes key a moment before the app is active
-/// (observed: key, then active 1 ms later); WebKit then keeps the page inactive, and fields take typing but draw no
-/// caret and `document.hasFocus()` stays false. So once the app is active, the key window (settings or a report) is
-/// announced as key again and WebKit reads it anew (WebKit's WebViewImpl::windowDidBecomeKey, PageClientImpl::isViewWindowActive)
+/// A window built hidden doesn't give its page the keyboard (wry does that only for a window built visible), so the
+/// page is made the first responder too
+fn show_and_key(win: &WebviewWindow) {
+    win.show().ok();
+    win.set_focus().ok();
+    AsRef::<tauri::Webview>::as_ref(win).set_focus().ok();
+}
+
+/// Windows waiting for the app to become active before they are shown and made key (labels)
 #[cfg(target_os = "macos")]
-fn rekey_on_activation(app: &AppHandle) {
+static WAITING_FOR_ACTIVE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+/// macOS may refuse to bring the app forward (no user action, or the user is typing in another app); the window is
+/// shown then anyway, so it never stays hidden
+#[cfg(target_os = "macos")]
+const ACTIVE_WAIT_MS: u64 = 500;
+
+#[cfg(target_os = "macos")]
+fn key_when_active(win: &WebviewWindow) {
     use block2::RcBlock;
     use objc2_foundation::{NSNotification, NSNotificationCenter, NSString};
     use std::ptr::NonNull;
+    let app = win.app_handle().clone();
     static ONCE: std::sync::Once = std::sync::Once::new();
-    let app = app.clone();
+    let observed = app.clone();
     ONCE.call_once(move || {
         let block = RcBlock::new(move |_: NonNull<NSNotification>| {
-            append_log("[reports] timing app active");
-            for (label, win) in app.webview_windows() {
-                if label != LABEL && !label.starts_with("report-") {
-                    continue;
+            let labels = std::mem::take(&mut *WAITING_FOR_ACTIVE.lock().unwrap());
+            append_log(&format!("[reports] timing app active, keying {}", labels.join(",")));
+            for label in labels {
+                if let Some(w) = observed.get_webview_window(&label) {
+                    show_and_key(&w);
                 }
-                let Some(ns) = crate::window::ns_window(&win) else { continue };
-                if !ns.isKeyWindow() {
-                    continue;
-                }
-                let name = NSString::from_str("NSWindowDidBecomeKeyNotification");
-                unsafe { NSNotificationCenter::defaultCenter().postNotificationName_object(&name, Some(ns)) };
-                append_log(&format!("[reports] timing app active, key announced again {label}"));
             }
         });
         let name = NSString::from_str("NSApplicationDidBecomeActiveNotification");
@@ -184,6 +197,31 @@ fn rekey_on_activation(app: &AppHandle) {
         };
         // Kept for the app's life
         std::mem::forget(observer);
+    });
+    let label = win.label().to_string();
+    {
+        let mut waiting = WAITING_FOR_ACTIVE.lock().unwrap();
+        if !waiting.contains(&label) {
+            waiting.push(label.clone());
+        }
+    }
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(ACTIVE_WAIT_MS));
+        let h = app.clone();
+        app.run_on_main_thread(move || {
+            let still = {
+                let mut waiting = WAITING_FOR_ACTIVE.lock().unwrap();
+                let at = waiting.iter().position(|l| *l == label);
+                at.map(|i| waiting.remove(i)).is_some()
+            };
+            if still {
+                append_log(&format!("[reports] timing app not active after {ACTIVE_WAIT_MS} ms, showing {label}"));
+                if let Some(w) = h.get_webview_window(&label) {
+                    show_and_key(&w);
+                }
+            }
+        })
+        .ok();
     });
 }
 

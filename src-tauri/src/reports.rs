@@ -757,8 +757,8 @@ pub(crate) fn reports_timing(id: String, step: String, at: u64) {
 
 /// In floating mode the app is an Accessory app whose panel never takes focus, and the report window is opened from
 /// that panel: set_focus alone made it key with the app inactive, so typing reached the fields but WebKit drew no caret
-/// in them (R6). So it is activated as the settings window is, and closing gives the front back
-/// (docs/design/settings-window.md "Settings window")
+/// in them (R6). So it is built hidden and shown by `settings_window::focus`, which activates the app and makes the
+/// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window")
 fn open_window(app: &AppHandle, id: &str, title: &str) {
     let label = format!("{WINDOW_PREFIX}{id}");
     append_log(&format!("[reports] timing open start {id} active={}", app_active()));
@@ -767,7 +767,6 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
     }
     if let Some(w) = app.get_webview_window(&label) {
         w.unminimize().ok();
-        w.show().ok();
         settings_window::focus(&w);
         append_log(&format!("[reports] timing focused again {id} active={}", app_active()));
         return;
@@ -784,6 +783,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
         .resizable(true)
         .theme(Some(tauri::Theme::Dark))
         .background_color(tauri::window::Color(24, 24, 30, 255))
+        .visible(false)
         .build();
     let win = match built {
         Ok(w) => w,
