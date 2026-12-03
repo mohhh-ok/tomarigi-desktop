@@ -131,6 +131,14 @@ pub(crate) fn choose_handler(handler: Option<&Value>, own_pid: u32, now: u64, li
 
 // ---- The loop ----
 
+/// A session id from `meta.json`, which the command wrote from the agent's environment: it is joined into paths under
+/// the agent's folders (`find_chick`), so anything but a plain id (letters, digits, `-`, `_`) is dropped (the
+/// feature's security review)
+fn session_id(raw: &str) -> String {
+    let plain = !raw.is_empty() && raw.len() <= 128 && raw.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+    if plain { raw.to_string() } else { String::new() }
+}
+
 /// What every report window may call: the core's defaults and closing and titling itself, and only its own report's
 /// commands (app-commands.rs), not the files, keys or settings the other windows use
 pub(crate) fn window_capability() -> tauri::ipc::CapabilityBuilder {
@@ -258,7 +266,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
                     entry: ReportEntry {
                         id: id.clone(),
                         agent: s("agent"),
-                        session_id: s("sessionId"),
+                        session_id: session_id(&s("sessionId")),
                         cwd: s("cwd"),
                         source: s("source"),
                         title: s("title"),
@@ -304,6 +312,9 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
 /// The chick (subagent) that sent it: the newest `subagents/agent-*.jsonl` of the session written since the send whose
 /// Bash call ran the skill's command on the same file. A chick has its parent's CLAUDE_CODE_SESSION_ID
 fn find_chick(roots: &[PathBuf], entry: &ReportEntry) -> Option<String> {
+    if entry.session_id.is_empty() {
+        return None;
+    }
     let since = UNIX_EPOCH + Duration::from_millis(entry.sent_at.saturating_sub(5_000));
     let mut best: Option<(SystemTime, String)> = None;
     for root in roots {
@@ -666,6 +677,8 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
         .theme(Some(tauri::Theme::Dark))
         .background_color(tauri::window::Color(24, 24, 30, 255))
         .visible(false)
+        // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
+        .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
         .build();
     let win = match built {
         Ok(w) => w,
@@ -703,6 +716,14 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_plain_session_id_is_kept() {
+        assert_eq!(session_id("0b6a1c2e-1f2d-4c3b-9a8e-7d6c5b4a3f21"), "0b6a1c2e-1f2d-4c3b-9a8e-7d6c5b4a3f21");
+        for bad in ["", "..", "../x", "a/b", "a\\b", "C:x", "a b"] {
+            assert_eq!(session_id(bad), "", "{bad}");
+        }
+    }
 
     fn handler(pid: u32, at: u64) -> Value {
         json!({ "pid": pid, "startedAt": "Mon", "checkout": "/a", "at": at })

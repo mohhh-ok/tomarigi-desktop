@@ -36,6 +36,28 @@ static DROPS: Mutex<Option<Drops>> = Mutex::new(None);
 static CANCELLED: Mutex<Option<HashSet<String>>> = Mutex::new(None);
 // Held while a name is chosen and its placeholder made, so two attaches at once never take the same name
 static NAMING: Mutex<()> = Mutex::new(());
+// What this run accepted into each attachments folder, by the copy's path, so the report's limit is counted here and
+// not only from what the page says it has (the feature's security review)
+static KEPT: Mutex<Option<HashMap<PathBuf, u64>>> = Mutex::new(None);
+
+fn keep(folder: &Path, name: &str, bytes: u64) {
+    KEPT.lock().unwrap().get_or_insert_with(HashMap::new).insert(folder.join(name), bytes);
+}
+
+/// The bytes accepted into `folder` that are still there (copied or being copied); one removed from the page but
+/// still on disk counts, as it still takes the room
+fn kept(folder: &Path) -> u64 {
+    let kept = KEPT.lock().unwrap();
+    let Some(kept) = kept.as_ref() else { return 0 };
+    kept.iter()
+        .filter(|(path, _)| path.parent() == Some(folder))
+        .filter(|(path, _)| {
+            let part = path.with_file_name(format!("{}{PART}", path.file_name().unwrap_or_default().to_string_lossy()));
+            fs::symlink_metadata(path).is_ok() || fs::symlink_metadata(part).is_ok()
+        })
+        .map(|(_, bytes)| bytes)
+        .sum()
+}
 static LAST_CLEAN_MS: Mutex<u64> = Mutex::new(0);
 
 pub(crate) fn attachments_dir() -> PathBuf {
@@ -52,13 +74,24 @@ fn remove_any(path: &Path) {
 
 // ---- Names ----
 
-/// The name a copy is kept under: the last part of what the user attached, `file` when that is no name at all
+/// Windows' device names, which name a device in any folder whatever the extension (`CON`, `nul.txt`)
+fn is_device_name(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or("").trim_end_matches([' ', '.']).to_ascii_uppercase();
+    matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
+        || ((stem.starts_with("COM") || stem.starts_with("LPT")) && stem.len() == 4 && stem.as_bytes()[3].is_ascii_digit())
+}
+
+/// The name a copy is kept under: the last part of what the user attached, `file` when that is no name at all. On
+/// Windows `C:x` joined to a folder is a path on drive C and `a:b` writes a stream of `a`, so `:` becomes `_`, and a
+/// device name gets `_` before it (the feature's security review)
 pub(crate) fn safe_name(raw: &str) -> String {
-    let last = raw.rsplit(['/', '\\']).next().unwrap_or("").trim();
+    let last = raw.rsplit(['/', '\\']).next().unwrap_or("").trim().replace([':', '\0'], "_");
     if last.is_empty() || last == "." || last == ".." {
         "file".into()
+    } else if is_device_name(&last) {
+        format!("_{last}")
     } else {
-        last.into()
+        last
     }
 }
 
@@ -77,7 +110,13 @@ pub(crate) fn unique_name(wanted: &str, taken: impl Fn(&str) -> bool) -> String 
 
 /// An attachment's id is its name in the report's folder: one name, no separators, so nothing outside can be named
 pub(crate) fn is_attachment_id(id: &str) -> bool {
-    !id.is_empty() && id != "." && id != ".." && id != SENT_FILE && !id.contains(['/', '\\']) && !id.ends_with(PART)
+    !id.is_empty()
+        && id != "."
+        && id != ".."
+        && id != SENT_FILE
+        && !id.contains(['/', '\\', ':', '\0'])
+        && !id.ends_with(PART)
+        && !is_device_name(id)
 }
 
 
@@ -90,9 +129,40 @@ pub(crate) struct Measured {
     pub dir: bool,
 }
 
-/// The size of what a path points to (links followed), refused when a file is over the file limit, a folder past the
-/// report limit by itself, or it can't be read. A folder is walked with each real folder entered once (a link loop
-/// ends), and what is neither a file nor a folder (a socket, a pipe, a link to nothing) is left out
+/// The folders a walk has entered, by their real paths, and the real path of the folder it started from. Inside an
+/// attached folder a link is followed only when it leads somewhere inside that folder: a folder from an untrusted
+/// checkout with `docs -> ~/.ssh` in it must not bring the user's keys along (the feature's security review). A link
+/// attached by itself is still followed (R14)
+#[derive(Default)]
+pub(crate) struct Seen {
+    root: Option<PathBuf>,
+    dirs: HashSet<PathBuf>,
+}
+
+impl Seen {
+    /// Enters a folder; false when it was entered before (a loop)
+    fn enter(&mut self, real: PathBuf) -> bool {
+        self.root.get_or_insert_with(|| real.clone());
+        self.dirs.insert(real)
+    }
+
+    /// Whether an entry of a folder being walked is taken: not a link, or a link whose target is inside the root
+    fn takes(&self, entry: &Path) -> bool {
+        match fs::symlink_metadata(entry) {
+            Ok(m) if m.file_type().is_symlink() => {
+                let Some(root) = &self.root else { return false };
+                fs::canonicalize(entry).is_ok_and(|real| real.starts_with(root))
+            }
+            Ok(_) => true,
+            Err(_) => false,
+        }
+    }
+}
+
+/// The size of what a path points to (a link attached itself is followed), refused when a file is over the file limit,
+/// a folder past the report limit by itself, or it can't be read. A folder is walked with each real folder entered once
+/// (a link loop ends), links inside it only within it (`Seen`), and what is neither a file nor a folder (a socket, a
+/// pipe, a link to nothing) is left out
 pub(crate) fn measure(path: &Path, limits: Limits) -> Result<Measured, &'static str> {
     let meta = fs::metadata(path).map_err(|_| "unreadable")?;
     if meta.is_file() {
@@ -106,17 +176,20 @@ pub(crate) fn measure(path: &Path, limits: Limits) -> Result<Measured, &'static 
         return Err("unreadable");
     }
     let mut m = Measured { bytes: 0, files: 0, dir: true };
-    walk(path, &mut HashSet::new(), &mut m, limits)?;
+    walk(path, &mut Seen::default(), &mut m, limits)?;
     Ok(m)
 }
 
-fn walk(dir: &Path, seen: &mut HashSet<PathBuf>, m: &mut Measured, limits: Limits) -> Result<(), &'static str> {
+fn walk(dir: &Path, seen: &mut Seen, m: &mut Measured, limits: Limits) -> Result<(), &'static str> {
     let real = fs::canonicalize(dir).map_err(|_| "unreadable")?;
-    if !seen.insert(real) {
+    if !seen.enter(real) {
         return Ok(());
     }
     for e in fs::read_dir(dir).map_err(|_| "unreadable")? {
         let path = e.map_err(|_| "unreadable")?.path();
+        if !seen.takes(&path) {
+            continue;
+        }
         let Ok(meta) = fs::metadata(&path) else { continue };
         if meta.is_file() {
             if meta.len() > limits.file {
@@ -164,7 +237,7 @@ pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits
     let _naming = NAMING.lock().unwrap();
     let mut planned = Vec::new();
     let mut jobs = Vec::new();
-    let mut total = so_far;
+    let mut total = so_far.max(kept(folder));
     for path in paths {
         let wanted = safe_name(&path.to_string_lossy());
         let m = match measure(path, limits) {
@@ -192,6 +265,7 @@ pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits
             continue;
         }
         total += m.bytes;
+        keep(folder, &name, m.bytes);
         let kind = if m.dir { Some("inode/directory".into()) } else { crate::mime::of_name(&name).map(str::to_string) };
         planned.push(Planned::Accepted {
             id: name.clone(),
@@ -215,12 +289,12 @@ fn is_cancelled(key: &str) -> bool {
     CANCELLED.lock().unwrap().as_ref().is_some_and(|s| s.contains(key))
 }
 
-/// Copies `src` (a file, or a folder with links followed and each real folder entered once) to `dst`, files 0600 and
+/// Copies `src` (a file, or a folder with each real folder entered once and links inside it followed only within it) to `dst`, files 0600 and
 /// folders 0700, calling `progress` with the bytes written and stopping with `cancelled` when `cancel` says so
 pub(crate) fn copy_tree(
     src: &Path,
     dst: &Path,
-    seen: &mut HashSet<PathBuf>,
+    seen: &mut Seen,
     cancel: &dyn Fn() -> bool,
     progress: &mut dyn FnMut(u64),
 ) -> Result<(), &'static str> {
@@ -232,7 +306,7 @@ pub(crate) fn copy_tree(
         return Ok(());
     }
     let real = fs::canonicalize(src).map_err(|_| "unreadable")?;
-    if !seen.insert(real) {
+    if !seen.enter(real) {
         return Ok(());
     }
     if !dst.is_dir() {
@@ -241,6 +315,9 @@ pub(crate) fn copy_tree(
     set_mode(dst, DIR_MODE).map_err(|_| "unreadable")?;
     for e in fs::read_dir(src).map_err(|_| "unreadable")? {
         let e = e.map_err(|_| "unreadable")?;
+        if !seen.takes(&e.path()) {
+            continue;
+        }
         let Ok(child) = fs::metadata(e.path()) else { continue };
         if child.is_file() || child.is_dir() {
             copy_tree(&e.path(), &dst.join(e.file_name()), seen, cancel, progress)?;
@@ -293,7 +370,7 @@ fn copy_one(report: &str, folder: &Path, src: &Path, name: &str, emit: &mut dyn 
     let part = folder.join(format!("{name}{PART}"));
     let mut copied = 0u64;
     let mut last = Instant::now();
-    let result = copy_tree(src, &part, &mut HashSet::new(), &|| is_cancelled(&key), &mut |n| {
+    let result = copy_tree(src, &part, &mut Seen::default(), &|| is_cancelled(&key), &mut |n| {
         copied += n;
         if last.elapsed() >= PROGRESS_EVERY {
             last = Instant::now();
@@ -549,7 +626,7 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
     if len > limits.file {
         return Planned::Refused { name: wanted.into(), failed: "too-large" };
     }
-    if so_far + len > limits.report {
+    if so_far.max(kept(folder)) + len > limits.report {
         return Planned::Refused { name: wanted.into(), failed: "total" };
     }
     let _naming = NAMING.lock().unwrap();
@@ -561,6 +638,7 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
         remove_any(&part);
         return Planned::Refused { name: wanted.into(), failed: "unreadable" };
     }
+    keep(folder, &name, len);
     let kind = if kind.is_empty() { crate::mime::of_name(&name).map(str::to_string) } else { Some(kind.to_string()) };
     Planned::Accepted { id: name.clone(), name, bytes: len, kind, dir: None }
 }
@@ -759,6 +837,30 @@ mod tests {
         assert_eq!(safe_name(".."), "file");
         assert_eq!(safe_name(""), "file");
         assert_eq!(safe_name("a/b"), "b");
+        assert_eq!(safe_name("C:x.png"), "C_x.png");
+        assert_eq!(safe_name("a.txt:stream"), "a.txt_stream");
+        assert_eq!(safe_name("CON"), "_CON");
+        assert_eq!(safe_name("nul.txt"), "_nul.txt");
+        assert_eq!(safe_name("com1.log"), "_com1.log");
+        assert_eq!(safe_name("console.log"), "console.log");
+        assert_eq!(safe_name("com10.log"), "com10.log");
+    }
+
+    // The report's limit is counted from what this run accepted too, not only from what the page says it has
+    #[test]
+    fn the_limit_counts_what_was_accepted_whatever_the_page_says() {
+        let dir = tmp("kept");
+        let small = Limits { file: 10, report: 12 };
+        assert!(matches!(write_bytes(&dir, "a.png", "image/png", b"12345678", 0, small), Planned::Accepted { .. }));
+        // The page says it has nothing: still refused, 8 are kept
+        assert_eq!(write_bytes(&dir, "b.png", "image/png", b"12345", 0, small), Planned::Refused { name: "b.png".into(), failed: "total" });
+        fs::write(dir.join("c.txt"), "12345").unwrap();
+        let (planned, _) = plan(&dir.join("to"), &[dir.join("c.txt")], 0, small);
+        assert!(matches!(planned[0], Planned::Accepted { .. }), "another folder has its own count");
+        // Gone from the folder, it no longer counts
+        fs::remove_file(dir.join("a.png")).unwrap();
+        assert!(matches!(write_bytes(&dir, "b.png", "image/png", b"12345", 0, small), Planned::Accepted { .. }));
+        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -766,7 +868,7 @@ mod tests {
         for ok in ["a.png", "a (2).png", "logs", ".env"] {
             assert!(is_attachment_id(ok), "{ok}");
         }
-        for bad in ["", ".", "..", "../x", "a/b", "a\\b", "sent.json", "a.png.part"] {
+        for bad in ["", ".", "..", "../x", "a/b", "a\\b", "sent.json", "a.png.part", "C:x", "a:b", "CON", "lpt1.txt", "a\0b"] {
             assert!(!is_attachment_id(bad), "{bad}");
         }
     }
@@ -785,16 +887,20 @@ mod tests {
         std::os::unix::fs::symlink(&folder, folder.join("sub/loop")).unwrap();
         std::os::unix::fs::symlink(dir.join("a.txt"), folder.join("link.txt")).unwrap();
         std::os::unix::fs::symlink(dir.join("nothing"), folder.join("dangling")).unwrap();
+        // Links inside the folder are followed only when they lead inside it: link.txt (to a.txt beside the folder) is
+        // left out, these two are counted
+        std::os::unix::fs::symlink(folder.join("x.txt"), folder.join("inside.txt")).unwrap();
+        std::os::unix::fs::symlink(folder.join("sub"), folder.join("inside-dir")).unwrap();
         let _socket = std::os::unix::net::UnixListener::bind(folder.join("s.sock")).unwrap();
 
         assert_eq!(measure(&dir.join("a.txt"), small), Ok(Measured { bytes: 5, files: 1, dir: false }));
         assert_eq!(measure(&dir.join("big.bin"), small), Err("too-large"));
         assert_eq!(measure(&dir.join("missing"), small), Err("unreadable"));
-        assert_eq!(measure(&folder, small), Ok(Measured { bytes: 12, files: 3, dir: true }));
+        assert_eq!(measure(&folder, small), Ok(Measured { bytes: 10, files: 3, dir: true }));
         assert_eq!(measure(&folder, Limits { file: 10, report: 8 }), Err("total"));
 
         let to = dir.join("to");
-        let (planned, jobs) = plan(&to, &[dir.join("a.txt"), dir.join("a.txt"), dir.join("big.bin"), folder.clone()], 10, small);
+        let (planned, jobs) = plan(&to, &[dir.join("a.txt"), dir.join("a.txt"), dir.join("big.bin"), folder.clone()], 15, small);
         assert_eq!(
             planned,
             vec![
@@ -852,14 +958,29 @@ mod tests {
         std::os::unix::fs::symlink(&folder, folder.join("sub/loop")).unwrap();
         let dst = dir.join("dst");
         let mut copied = 0;
-        copy_tree(&folder, &dst, &mut HashSet::new(), &|| false, &mut |n| copied += n).unwrap();
+        copy_tree(&folder, &dst, &mut Seen::default(), &|| false, &mut |n| copied += n).unwrap();
         assert_eq!(copied, 7);
         assert_eq!(fs::read_to_string(dst.join("sub/y.txt")).unwrap(), "4567");
         assert!(!dst.join("sub/loop").exists());
+        fs::remove_dir_all(&dst).ok();
+
+        // A link inside the folder to somewhere outside it is not copied (a checkout with `docs -> ~/.ssh`)
+        let secrets = dir.join("secrets");
+        fs::create_dir_all(&secrets).unwrap();
+        fs::write(secrets.join("key"), "private").unwrap();
+        std::os::unix::fs::symlink(&secrets, folder.join("docs")).unwrap();
+        std::os::unix::fs::symlink(secrets.join("key"), folder.join("key")).unwrap();
+        copy_tree(&folder, &dst, &mut Seen::default(), &|| false, &mut |_| {}).unwrap();
+        assert!(!dst.join("docs").exists() && !dst.join("key").exists());
+        assert_eq!(fs::read_to_string(dst.join("x.txt")).unwrap(), "123");
+        // Attached by itself, a link is still followed (R14)
+        let mut seen = Seen::default();
+        copy_tree(&folder.join("docs"), &dir.join("docs-copy"), &mut seen, &|| false, &mut |_| {}).unwrap();
+        assert_eq!(fs::read_to_string(dir.join("docs-copy/key")).unwrap(), "private");
         use std::os::unix::fs::PermissionsExt;
         assert_eq!(fs::metadata(dst.join("x.txt")).unwrap().permissions().mode() & 0o777, 0o600);
         assert_eq!(fs::metadata(&dst).unwrap().permissions().mode() & 0o777, 0o700);
-        let stopped = copy_tree(&folder.join("x.txt"), &dir.join("c.txt"), &mut HashSet::new(), &|| true, &mut |_| {});
+        let stopped = copy_tree(&folder.join("x.txt"), &dir.join("c.txt"), &mut Seen::default(), &|| true, &mut |_| {});
         assert_eq!(stopped, Err("cancelled"));
         fs::remove_dir_all(&dir).ok();
     }

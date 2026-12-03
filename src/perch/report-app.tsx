@@ -362,6 +362,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             ref={articleRef}
             className="report-markdown"
             onClick={onArticleClick}
+            // A middle click isn't a click: without this the web view would open the link itself
+            onAuxClick={(e) => (e.target as Element).closest("a") && e.preventDefault()}
             dangerouslySetInnerHTML={{ __html: html }}
           />
           {floating && (
