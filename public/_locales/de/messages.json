@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Dieses System hat keine Sprachausgabe, daher funktioniert Vorlesen nur über einen lokalen Sprachserver."
   },
+  "voiceVolumeCapped": {
+    "message": "Auf diesem Computer kann die Systemstimme nicht über 100 % gehen. Für mehr Lautstärke einen lokalen Sprachserver wählen."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Schreiben Sie eine ganze Zahl von 0 bis 100 (Prozent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Schreiben Sie eine ganze Zahl von 0 bis 300 (Prozent)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Geben Sie den Ordner als absoluten Pfad ohne \"..\" an."

@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Ten system nie ma syntezatora mowy, więc czytanie na głos działa tylko przez lokalny serwer mowy."
   },
+  "voiceVolumeCapped": {
+    "message": "Na tym komputerze głos systemowy nie może przekroczyć 100%. Aby był głośniejszy, wybierz lokalny serwer mowy."
+  },
   "conciergeName": {
     "message": "Konsjerż"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Wpisz liczbę całkowitą od 0 do 100 (procent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Wpisz liczbę całkowitą od 0 do 300 (procent)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Podaj folder jako ścieżkę bezwzględną bez \"..\"."

@@ -20,6 +20,7 @@ import {
   checkTypedRootPath,
   checkVoiceInList,
   checkVolume,
+  MAX_VOICE_VOLUME,
   type SettingsProblem,
 } from "./settings-checks";
 import {
@@ -249,7 +250,7 @@ export async function applyFileDoc(
       }
       case "chirpVolume":
       case "readAloudVolume": {
-        const problem = typeof raw === "number" ? checkVolume(raw) : "wrong-type";
+        const problem = typeof raw === "number" ? checkVolume(raw, field === "readAloudVolume" ? MAX_VOICE_VOLUME * 100 : 100) : "wrong-type";
         if (problem) refuse(problem);
         else accept(raw, [{ setting: name, from: pct(applied[field]), to: pct(raw) }]);
         break;

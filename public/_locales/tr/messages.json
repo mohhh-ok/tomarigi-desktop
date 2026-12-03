@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Bu sistemde konuşma motoru olmadığı için sesli okuma yalnızca yerel bir ses sunucusuyla çalışır."
   },
+  "voiceVolumeCapped": {
+    "message": "Bu bilgisayarda sistem sesi %100’ün üzerine çıkamaz. Daha yüksek ses için yerel bir konuşma sunucusu seçin."
+  },
   "conciergeName": {
     "message": "Konsiyerj"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "0 ile 100 arasında bir tam sayı (yüzde) yazın."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "0 ile 300 arasında bir tam sayı (yüzde) yazın."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Klasörü \"..\" içermeyen mutlak bir yol olarak yazın."

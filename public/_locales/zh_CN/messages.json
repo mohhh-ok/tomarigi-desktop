@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "此系统没有语音合成功能，因此只有选择本地朗读服务器时才能朗读。"
   },
+  "voiceVolumeCapped": {
+    "message": "在这台电脑上，系统语音无法超过 100%。如需更大声，请选择本地朗读服务器。"
+  },
   "conciergeName": {
     "message": "礼宾员"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "请写 0 到 100 之间的整数（百分比）。"
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "请写 0 到 300 之间的整数（百分比）。"
   },
   "settingsProblemPathNotAbsolute": {
     "message": "请用不含 \"..\" 的绝对路径写出文件夹。"

@@ -602,14 +602,14 @@ mod tests {
     #[test]
     fn a_save_replaces_only_its_key_and_keeps_the_rest_of_the_text() {
         let paths = temp_paths("save");
-        std::fs::write(&paths.settings, r#"{"chirps": true, "readAloudVolume": 300, "mine": 1}"#).unwrap();
+        std::fs::write(&paths.settings, r#"{"chirps": true, "readAloudVolume": 301, "mine": 1}"#).unwrap();
         let mut s = ready(json!({"chirps": true, "readAloudVolume": 100}));
         assert!(matches!(s.read(&paths), Read::Ok(_)));
         s.dirty.clear();
         s.set("chirps", json!(false));
         assert!(s.tick(&paths, Instant::now()).is_empty());
         // The refused volume and the unknown key are left as the user wrote them
-        assert_eq!(disk(&paths), json!({"$schema": SCHEMA_REF, "chirps": false, "readAloudVolume": 300, "mine": 1}));
+        assert_eq!(disk(&paths), json!({"$schema": SCHEMA_REF, "chirps": false, "readAloudVolume": 301, "mine": 1}));
         // The app's own write is not an edit
         assert!(s.tick(&paths, Instant::now() + TICK).is_empty());
     }

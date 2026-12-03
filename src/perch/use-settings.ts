@@ -53,7 +53,14 @@ import {
 import { testJudgeConnection } from "@/lib/judge";
 import { testOpenAiConnection } from "@/lib/openai-judge";
 import { testLocalConnection } from "@/lib/local-judge";
-import { cancelSpeech, setReadoutVoice, setVoiceVolume, testReadoutVoice, type ReadoutTestResult } from "@/lib/voice";
+import {
+  cancelSpeech,
+  initSystemVoiceBoost,
+  setReadoutVoice,
+  setVoiceVolume,
+  testReadoutVoice,
+  type ReadoutTestResult,
+} from "@/lib/voice";
 import {
   KEY_READOUT_VOICE,
   loadReadoutVoice,
@@ -79,6 +86,8 @@ export function useSettings(role: SettingsRole) {
   const [chirpVolume, setChirpVolumeState] = useState(1);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [voiceVolume, setVoiceVolumeState] = useState(1);
+  // Whether the system voice can go above 100% here (lib/voice.ts initSystemVoiceBoost)
+  const [systemVoiceBoost, setSystemVoiceBoost] = useState(false);
   // API keys are a setting shared by the done readout summary (speakDoneEvent) and the connection test, so the name isn't limited to judge
   // false on a computer without a key store (Linux without Secret Service); the settings say keys can't be saved
   const [keyStoreAvailable, setKeyStoreAvailable] = useState(true);
@@ -139,6 +148,7 @@ export function useSettings(role: SettingsRole) {
     readoutVoiceRef.current = readout;
     setReadoutVoiceState(readout);
     setReadoutVoice(readout);
+    setSystemVoiceBoost(await initSystemVoiceBoost());
     if (role === "owner") {
       // Where the system has no speech engine, the menu item's "available" depends on the voice just set
       reportVoiceMenu(voice);
@@ -463,6 +473,7 @@ export function useSettings(role: SettingsRole) {
     voiceEnabled,
     voiceEnabledRef,
     voiceVolume,
+    systemVoiceBoost,
     readoutVoice,
     changeReadoutSource,
     saveLocalTts,

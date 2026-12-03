@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Järjestelmässä ei ole puhesyntetisaattoria, joten ääneen lukeminen toimii vain paikallisen puhepalvelimen kautta."
   },
+  "voiceVolumeCapped": {
+    "message": "Tällä tietokoneella järjestelmän ääni ei voi ylittää 100 %. Valitse paikallinen puhepalvelin, jos haluat sen kovemmaksi."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Kirjoita kokonaisluku väliltä 0–100 (prosenttia)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Kirjoita kokonaisluku väliltä 0–300 (prosenttia)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Anna kansio absoluuttisena polkuna ilman \"..\"."

@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Šai sistēmai nav runas sintēzes, tāpēc lasīšana ar balsi darbojas tikai caur vietējo runas serveri."
   },
+  "voiceVolumeCapped": {
+    "message": "Šajā datorā sistēmas balss nevar pārsniegt 100 %. Lai būtu skaļāk, izvēlieties vietējo runas serveri."
+  },
   "conciergeName": {
     "message": "Konsjeržs"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Ierakstiet veselu skaitli no 0 līdz 100 (procenti)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Ierakstiet veselu skaitli no 0 līdz 300 (procenti)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Norādiet mapi kā absolūtu ceļu bez \"..\"."

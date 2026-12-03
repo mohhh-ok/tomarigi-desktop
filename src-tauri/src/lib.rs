@@ -33,6 +33,7 @@ mod reports;
 mod settings_file;
 mod settings_window;
 mod tray;
+mod system_voice;
 mod tts;
 mod updater;
 mod window;
@@ -177,6 +178,8 @@ pub fn run() {
             // Decide the BYOK key store from the identifier (docs/design/byok-api-keys.md "BYOK API keys")
             init_key_store(&app.config().identifier);
             import_key_from_stdin(app.handle());
+            #[cfg(debug_assertions)]
+            system_voice::check_from_env();
             let win = app.get_webview_window("main").expect("main window");
             // TOMARIGI_MOCK=1 enables mock mode (adds ?mock=1 to the page URL, read in src/perch/boot.tsx).
             // TOMARIGI_QUERY="tab=perch&settings=1" etc. sets the screen at launch (for screenshot checks; see the
@@ -351,6 +354,8 @@ pub fn run() {
             tts::tts_speech,
             tts::tts_list,
             tts::local_tts_import,
+            system_voice::system_voice_audio,
+            system_voice::system_voice_boost_available,
             keys::key_backend,
             keys::key_webview_storage_own,
             keys::key_status,

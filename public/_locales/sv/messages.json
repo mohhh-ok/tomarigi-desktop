@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Systemet saknar talsyntes, så uppläsning fungerar bara via en lokal talserver."
   },
+  "voiceVolumeCapped": {
+    "message": "På den här datorn kan systemrösten inte gå över 100 %. Välj en lokal talserver för att göra den starkare."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Skriv ett heltal från 0 till 100 (procent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Skriv ett heltal från 0 till 300 (procent)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Ange mappen som en absolut sökväg utan \"..\"."

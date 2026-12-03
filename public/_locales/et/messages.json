@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Selles süsteemis pole kõnesünteesi, seega töötab häälega ettelugemine ainult kohaliku kõneserveri kaudu."
   },
+  "voiceVolumeCapped": {
+    "message": "Selles arvutis ei saa süsteemi hääl olla üle 100%. Valjemaks valige kohalik kõneserver."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Kirjutage täisarv 0 kuni 100 (protsent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Kirjutage täisarv 0 kuni 300 (protsent)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Märkige kaust absoluutse teena ilma \"..\"-ta."

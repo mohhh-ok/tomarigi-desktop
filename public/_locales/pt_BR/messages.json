@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Este sistema não tem mecanismo de voz, então a leitura em voz alta só funciona com um servidor de voz local."
   },
+  "voiceVolumeCapped": {
+    "message": "Neste computador a voz do sistema não passa de 100%. Para deixá-la mais alta, escolha um servidor de voz local."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Escreva um número inteiro de 0 a 100 (porcentagem)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Escreva um número inteiro de 0 a 300 (porcentagem)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Informe a pasta como um caminho absoluto sem \"..\"."

@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Dit systeem heeft geen spraakengine, dus voorlezen werkt alleen via een lokale spraakserver."
   },
+  "voiceVolumeCapped": {
+    "message": "Op deze computer kan de systeemstem niet boven 100% gaan. Kies een lokale spraakserver om hem luider te maken."
+  },
   "conciergeName": {
     "message": "Conciërge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Schrijf een geheel getal van 0 tot 100 (procent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Schrijf een geheel getal van 0 tot 300 (procent)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Geef de map op als absoluut pad zonder \"..\"."

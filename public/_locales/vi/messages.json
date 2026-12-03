@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Hệ thống này không có công cụ tổng hợp giọng nói, nên việc đọc bằng giọng nói chỉ hoạt động qua máy chủ đọc giọng nói cục bộ."
   },
+  "voiceVolumeCapped": {
+    "message": "Trên máy tính này, giọng hệ thống không thể vượt quá 100%. Để to hơn, hãy chọn máy chủ đọc cục bộ."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Hãy ghi một số nguyên từ 0 đến 100 (phần trăm)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Hãy ghi một số nguyên từ 0 đến 300 (phần trăm)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Ghi thư mục bằng đường dẫn tuyệt đối không có \"..\"."

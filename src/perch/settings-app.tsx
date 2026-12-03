@@ -162,6 +162,7 @@ export default function SettingsApp({ source }: { source: PerchSource }) {
               chirpVolume={settings.chirpVolume}
               voiceEnabled={settings.voiceEnabled}
               voiceVolume={settings.voiceVolume}
+              systemVoiceBoost={settings.systemVoiceBoost}
               readoutVoice={settings.readoutVoice}
               onToggleMuted={settings.toggleMuted}
               onChirpVolume={settings.changeChirpVolume}

@@ -11,6 +11,7 @@ import {
   checkTypedRootPath,
   checkVoiceInList,
   checkVolume,
+  MAX_VOICE_VOLUME,
 } from "../src/lib/settings-checks";
 
 test("Local AI: the URL first, then the model", () => {
@@ -51,6 +52,13 @@ test("a volume is an integer percent", () => {
   expect(checkVolume(101)).toBe("volume-range");
   expect(checkVolume(-1)).toBe("volume-range");
   expect(checkVolume(50.5)).toBe("volume-range");
+});
+
+test("the readout volume goes to 300%", () => {
+  expect(checkVolume(300, MAX_VOICE_VOLUME * 100)).toBeUndefined();
+  expect(checkVolume(150, MAX_VOICE_VOLUME * 100)).toBeUndefined();
+  expect(checkVolume(301, MAX_VOICE_VOLUME * 100)).toBe("voice-volume-range");
+  expect(checkVolume(-1, MAX_VOICE_VOLUME * 100)).toBe("voice-volume-range");
 });
 
 test("a new watched folder: absolute with no .., not watched yet", () => {

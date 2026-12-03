@@ -17,7 +17,8 @@ export interface ReadoutDeps {
   route(lang: string): ReadoutRoute;
   /** The server kind, for the log line */
   serverKind(): TtsKind | undefined;
-  synthesize(text: string, lang: string): Promise<SynthesisResult>;
+  /** The audio of one utterance: from the TTS server (route "server") or the app's system voice ("system-audio") */
+  synthesize(text: string, lang: string, route: "server" | "system-audio"): Promise<SynthesisResult>;
   /** Resolves when the audio has played (or failed to), or at once when `signal` aborts (it must then play nothing, even
       if it is still waiting to decode). Throws when it can't be played at all */
   playAudio(audio: ArrayBuffer, volume: number, signal: AbortSignal): Promise<void>;
@@ -61,14 +62,14 @@ export class ReadoutQueue {
     if (route === "system") {
       this.items.push({ text, lang, settled: Promise.resolve({ use: "system" }) });
     } else {
-      this.items.push(this.serverItem(text, lang, tag));
+      this.items.push(this.serverItem(text, lang, tag, route));
     }
     void this.drain();
   }
 
-  private serverItem(text: string, lang: string, tag: ReadoutTag): Item {
+  private serverItem(text: string, lang: string, tag: ReadoutTag, route: "server" | "system-audio"): Item {
     const sentAt = this.deps.now();
-    const kind = this.deps.serverKind() ?? "server";
+    const kind = route === "system-audio" ? "system" : (this.deps.serverKind() ?? "server");
     const item: Item = { text, lang, settled: Promise.resolve({ use: "none" }) };
     // ms is how long the server took to answer (or the wait to run out), not counting the time spent queued behind
     // other readouts before playing
@@ -95,7 +96,7 @@ export class ReadoutQueue {
         else log(value.use, error);
         resolve(value);
       };
-      this.deps.synthesize(text, lang).then(
+      this.deps.synthesize(text, lang, route).then(
         (result) => (result.ok ? settle({ use: "server", audio: result.audio }) : settle(fallback(), errorKind(result.error))),
         (e) => settle(fallback(), errorKind(String(e))),
       );
@@ -138,7 +139,7 @@ export class ReadoutQueue {
         if (!fallback) return;
       }
     }
-    await this.deps.speakSystem(item.text, item.lang, this.deps.volume());
+    await this.deps.speakSystem(item.text, item.lang, Math.min(this.deps.volume(), 1));
   }
 
   /** Stops what is playing and drops what is queued; answers still on their way are dropped too */

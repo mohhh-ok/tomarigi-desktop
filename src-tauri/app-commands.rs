@@ -42,6 +42,8 @@ pub const APP_COMMANDS: &[&str] = &[
     "tts_speech",
     "tts_list",
     "local_tts_import",
+    "system_voice_audio",
+    "system_voice_boost_available",
     "key_backend",
     "key_webview_storage_own",
     "key_status",

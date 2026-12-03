@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Questo sistema non ha un motore vocale, quindi la lettura ad alta voce funziona solo con un server vocale locale."
   },
+  "voiceVolumeCapped": {
+    "message": "Su questo computer la voce di sistema non può superare il 100%. Per alzarla, scegli un server vocale locale."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Scrivi un numero intero da 0 a 100 (percentuale)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Scrivi un numero intero da 0 a 300 (percentuale)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Indica la cartella con un percorso assoluto senza \"..\"."

@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Tento systém nemá rečový modul, takže čítanie nahlas funguje iba cez lokálny rečový server."
   },
+  "voiceVolumeCapped": {
+    "message": "Na tomto počítači nemôže systémový hlas prekročiť 100 %. Pre hlasnejší zvoľte lokálny rečový server."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Napíšte celé číslo od 0 do 100 (percentá)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Napíšte celé číslo od 0 do 300 (percentá)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Zadajte priečinok ako absolútnu cestu bez \"..\"."

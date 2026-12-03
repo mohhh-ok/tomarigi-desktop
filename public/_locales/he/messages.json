@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "אין במערכת הזו מנוע דיבור, ולכן הקראה בקול פועלת רק דרך שרת הקראה מקומי."
   },
+  "voiceVolumeCapped": {
+    "message": "במחשב הזה אי אפשר להגביר את קול המערכת מעל 100%. כדי להגביר, בחרו שרת דיבור מקומי."
+  },
   "conciergeName": {
     "message": "קונסיירז׳"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "כתבו מספר שלם בין 0 ל-100 (אחוזים)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "כתבו מספר שלם בין 0 ל-300 (אחוזים)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "ציינו את התיקייה בנתיב מוחלט בלי \"..\"."

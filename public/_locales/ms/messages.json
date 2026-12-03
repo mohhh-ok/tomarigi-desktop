@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Sistem ini tiada enjin pertuturan, jadi bacaan dengan suara hanya berfungsi melalui pelayan suara tempatan."
   },
+  "voiceVolumeCapped": {
+    "message": "Pada komputer ini suara sistem tidak boleh melebihi 100%. Untuk lebih kuat, pilih pelayan suara setempat."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Tulis nombor bulat dari 0 hingga 100 (peratus)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Tulis nombor bulat dari 0 hingga 300 (peratus)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Tulis folder sebagai laluan mutlak tanpa \"..\"."

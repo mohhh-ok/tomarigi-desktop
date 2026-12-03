@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Systemet mangler talesyntese, så opplesing fungerer bare via en lokal taletjener."
   },
+  "voiceVolumeCapped": {
+    "message": "På denne datamaskinen kan systemstemmen ikke gå over 100 %. Velg en lokal taleserver for å gjøre den høyere."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Skriv et heltall fra 0 til 100 (prosent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Skriv et heltall fra 0 til 300 (prosent)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Oppgi mappen som en absolutt bane uten \"..\"."

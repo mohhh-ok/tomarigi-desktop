@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "इस सिस्टम में स्पीच इंजन नहीं है, इसलिए आवाज़ से पढ़ना केवल लोकल आवाज़ सर्वर के ज़रिए काम करता है।"
   },
+  "voiceVolumeCapped": {
+    "message": "इस कंप्यूटर पर सिस्टम की आवाज़ 100% से ऊपर नहीं जा सकती। और तेज़ करने के लिए स्थानीय वाचन सर्वर चुनें।"
+  },
   "conciergeName": {
     "message": "कंसीयर्ज"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "0 से 100 तक की पूर्ण संख्या (प्रतिशत) लिखें।"
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "0 से 300 तक की पूर्ण संख्या (प्रतिशत) लिखें।"
   },
   "settingsProblemPathNotAbsolute": {
     "message": "फ़ोल्डर को \"..\" के बिना पूर्ण पथ के रूप में लिखें।"

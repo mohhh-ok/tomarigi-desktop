@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "此系統沒有語音合成功能，因此只有選擇本機朗讀伺服器時才能朗讀。"
   },
+  "voiceVolumeCapped": {
+    "message": "在這台電腦上，系統語音無法超過 100%。如需更大聲，請選擇本機朗讀伺服器。"
+  },
   "conciergeName": {
     "message": "禮賓員"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "請寫 0 到 100 之間的整數（百分比）。"
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "請寫 0 到 300 之間的整數（百分比）。"
   },
   "settingsProblemPathNotAbsolute": {
     "message": "請用不含 \"..\" 的絕對路徑寫出資料夾。"

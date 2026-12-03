@@ -159,6 +159,13 @@ describe("applyFileDoc", () => {
     expect(r.refused[1]).toMatchObject({ value: '{"baseUrl":"localhost:11434","model":"q"}', previous: "settingsFileNotSet" });
   });
 
+  test("the readout volume takes up to 300 (the chirps stay at 100)", async () => {
+    const ok = await applyFileDoc(edit({ readAloudVolume: 300 }), APPLIED, APPLIED, deps());
+    expect(ok.accepted).toEqual([{ field: "readAloudVolume", value: 300 }]);
+    const over = await applyFileDoc(edit({ readAloudVolume: 301 }), APPLIED, APPLIED, deps());
+    expect(over.refused.map((x) => [x.field, x.problem])).toEqual([["readAloudVolume", "voice-volume-range"]]);
+  });
+
   test("any host is fine for a server URL, as on the screen", async () => {
     const r = await applyFileDoc(edit({ localAi: { baseUrl: "https://ai.example.com/v1", model: "m" } }), APPLIED, APPLIED, deps());
     expect(r.accepted).toEqual([{ field: "localAi", value: { baseUrl: "https://ai.example.com/v1", model: "m" } }]);

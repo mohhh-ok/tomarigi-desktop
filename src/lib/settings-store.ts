@@ -5,7 +5,7 @@ import { kvGet, kvPut } from "./kv";
 import { isReadableDir, NativeDirectoryHandle } from "./native-fs";
 import { AGENTS, agentOf, type AgentKind } from "./agents";
 import { pathKey } from "./paths";
-import { checkNewRoot } from "./settings-checks";
+import { checkNewRoot, MAX_VOICE_VOLUME } from "./settings-checks";
 import { CONCIERGE_LOOKS, DEFAULT_CONCIERGE_LOOK, type ConciergeLook } from "./concierge-look";
 
 export const KEY_ROOTS = "roots";
@@ -181,13 +181,13 @@ export async function saveOpenTab(tab: string): Promise<void> {
  * loadMuted/loadVoiceEnabled this defaults to full instead of off). A saved value that is not a number, is NaN, or
  * is out of range (below 0 or above 1) is treated as broken and falls back to 1.
  */
-async function loadVolume(key: string): Promise<number> {
+async function loadVolume(key: string, max = 1): Promise<number> {
   const saved = await kvGet(key);
-  if (typeof saved !== "number" || Number.isNaN(saved) || saved < 0 || saved > 1) return 1;
+  if (typeof saved !== "number" || Number.isNaN(saved) || saved < 0 || saved > max) return 1;
   return saved;
 }
 
-export const loadVoiceVolume = () => loadVolume(KEY_VOICE_VOLUME);
+export const loadVoiceVolume = () => loadVolume(KEY_VOICE_VOLUME, MAX_VOICE_VOLUME);
 export const saveVoiceVolume = (volume: number) => kvPut(KEY_VOICE_VOLUME, volume);
 export const loadChirpVolume = () => loadVolume(KEY_CHIRP_VOLUME);
 export const saveChirpVolume = (volume: number) => kvPut(KEY_CHIRP_VOLUME, volume);

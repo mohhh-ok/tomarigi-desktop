@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Walang speech engine ang system na ito, kaya gumagana lang ang pagbasa nang malakas sa pamamagitan ng local na server ng boses."
   },
+  "voiceVolumeCapped": {
+    "message": "Sa computer na ito, hindi lalampas sa 100% ang boses ng system. Para lumakas pa, pumili ng lokal na speech server."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Isulat ang buong bilang mula 0 hanggang 100 (porsiyento)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Isulat ang buong bilang mula 0 hanggang 300 (porsiyento)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Ilagay ang folder bilang absolute path na walang \"..\"."

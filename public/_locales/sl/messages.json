@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Ta sistem nima govornega pogona, zato branje z glasom deluje samo prek lokalnega govornega strežnika."
   },
+  "voiceVolumeCapped": {
+    "message": "Na tem računalniku sistemski glas ne more preseči 100 %. Za glasnejše izberite lokalni govorni strežnik."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Vpišite celo število od 0 do 100 (odstotek)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Vpišite celo število od 0 do 300 (odstotek)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Navedite mapo kot absolutno pot brez \"..\"."

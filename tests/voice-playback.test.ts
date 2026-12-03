@@ -11,12 +11,18 @@ g.location = { search: "" };
 let decode: Promise<void> = Promise.resolve();
 const started: string[] = [];
 const stopped: string[] = [];
+const shapers: { curve: Float32Array | null; oversample: string }[] = [];
 g.AudioContext = class {
   state = "running";
   destination = {};
   resume = async () => {};
   createGain() {
     return { gain: { value: 1 }, connect() {} };
+  }
+  createWaveShaper() {
+    const shaper = { curve: null as Float32Array | null, oversample: "none", connect() {} };
+    shapers.push(shaper);
+    return shaper;
   }
   decodeAudioData = async () => {
     await decode;
@@ -40,7 +46,7 @@ g.AudioContext = class {
   }
 };
 
-const { playAudio } = await import("../src/lib/voice.ts");
+const { limiterCurve, playAudio } = await import("../src/lib/voice.ts");
 const { primeAudio } = await import("../src/lib/chirp.ts");
 primeAudio();
 
@@ -50,6 +56,7 @@ const bytes = new ArrayBuffer(1);
 beforeEach(() => {
   started.length = 0;
   stopped.length = 0;
+  shapers.length = 0;
   decode = Promise.resolve();
 });
 
@@ -96,5 +103,39 @@ describe("playAudio", () => {
     trial.abort();
     await testDone;
     expect(stopped).toEqual(["source0", "source1"]);
+  });
+});
+
+// docs/design/readout-voice.md "Louder than the system voice allows"
+describe("above 100%", () => {
+  test("at 100% and below nothing is added after the gain; above it, the limiter is", async () => {
+    const quiet = new AbortController();
+    const one = playAudio(bytes, 1, quiet.signal);
+    await flush();
+    quiet.abort();
+    await one;
+    expect(shapers).toEqual([]);
+    const loud = new AbortController();
+    const three = playAudio(bytes, 3, loud.signal);
+    await flush();
+    loud.abort();
+    await three;
+    expect(shapers.length).toBe(1);
+    expect(shapers[0].oversample).toBe("2x");
+    expect(shapers[0].curve?.length).toBe(4097);
+  });
+
+  test("the limiter's curve: untouched up to 0.8, never past 0.95, rising, the same both ways", () => {
+    const curve = limiterCurve();
+    const span = 4;
+    const at = (x: number) => curve[Math.round(((x / span + 1) / 2) * (curve.length - 1))];
+    expect(at(0)).toBeCloseTo(0, 6);
+    expect(at(0.5)).toBeCloseTo(0.5, 2);
+    expect(at(0.8)).toBeCloseTo(0.8, 2);
+    expect(at(-0.5)).toBeCloseTo(-0.5, 2);
+    for (let i = 1; i < curve.length; i++) expect(curve[i]).toBeGreaterThanOrEqual(curve[i - 1]);
+    for (const y of curve) expect(Math.abs(y)).toBeLessThanOrEqual(0.95);
+    expect(at(4)).toBeGreaterThan(0.94);
+    expect(at(-4)).toBeCloseTo(-at(4), 6);
   });
 });

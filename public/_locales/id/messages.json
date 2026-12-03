@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Sistem ini tidak memiliki mesin suara, jadi pembacaan dengan suara hanya berfungsi lewat server suara lokal."
   },
+  "voiceVolumeCapped": {
+    "message": "Di komputer ini suara sistem tidak bisa melebihi 100%. Untuk lebih keras, pilih server suara lokal."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Tulis bilangan bulat dari 0 sampai 100 (persen)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Tulis bilangan bulat dari 0 sampai 300 (persen)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Tulis folder sebagai jalur absolut tanpa \"..\"."

@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "このシステムには音声合成の機能が無いため、読み上げはローカルの読み上げサーバーを選んだときだけ使えます。"
   },
+  "voiceVolumeCapped": {
+    "message": "このパソコンでは OS の声を 100% より大きくできません。もっと大きくするには、ローカルの読み上げサーバーを選んでください。"
+  },
   "conciergeName": {
     "message": "コンシェルジュ"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "0 から 100 までの整数（パーセント）で書いてください。"
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "0 から 300 までの整数（パーセント）で書いてください。"
   },
   "settingsProblemPathNotAbsolute": {
     "message": "フォルダは \"..\" を含まない絶対パスで書いてください。"

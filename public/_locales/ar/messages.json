@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "لا يحتوي هذا النظام على محرك نطق، لذا تعمل القراءة بصوت عالٍ فقط عبر خادم نطق محلي."
   },
+  "voiceVolumeCapped": {
+    "message": "لا يمكن رفع صوت النظام فوق 100% على هذا الحاسوب. لرفعه أكثر، اختر خادم صوت محليًا."
+  },
   "conciergeName": {
     "message": "الكونسيرج"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "اكتب عددًا صحيحًا من 0 إلى 100 (نسبة مئوية)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "اكتب عددًا صحيحًا من 0 إلى 300 (نسبة مئوية)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "اكتب المجلد بمسار مطلق بدون \"..\"."

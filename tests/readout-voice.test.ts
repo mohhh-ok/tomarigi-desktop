@@ -37,6 +37,12 @@ describe("routeOf", () => {
   test("local chosen but not set up reads with the system voice", () => {
     expect(routeOf({ source: "local" }, "ja", true)).toBe("system");
   });
+  test("above 100% where the app can synthesize the system voice, the system voice goes as audio", () => {
+    expect(routeOf({ source: "system" }, "ja", true, true)).toBe("system-audio");
+    expect(routeOf(voicevox, "en", true, true)).toBe("system-audio");
+    expect(routeOf(voicevox, "ja", true, true)).toBe("server");
+    expect(routeOf({ source: "local" }, "ja", true, true)).toBe("system-audio");
+  });
 });
 
 describe("parseReadoutVoice", () => {

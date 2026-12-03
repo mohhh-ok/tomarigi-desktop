@@ -72,6 +72,8 @@ objc2 = "0.6"
 # NSNotification + NSOperation + block2: the settings and report windows are made key once the app is active (key_when_active in settings_window.rs)
 objc2-foundation = { version = "0.3", features = ["NSString", "NSGeometry", "NSArray", "NSValue", "NSURL", "NSNotification", "NSOperation", "block2"] }
 block2 = "0.6"
+# The system voice synthesized into memory, so the readout can play louder than speechSynthesis allows (system_voice.rs)
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVSpeechSynthesis", "AVAudioBuffer", "AVAudioFormat", "AVAudioTypes", "block2"] }
 # Stores BYOK API keys in the macOS Keychain (KeyStore in keys.rs)
 security-framework = "3"
 tauri-nspanel = "2.1"

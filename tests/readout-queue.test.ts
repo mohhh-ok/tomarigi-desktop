@@ -22,7 +22,10 @@ function audioOf(text: string): ArrayBuffer {
 }
 
 /** A queue whose server answers, waits, and playback are driven by the test. played: what was heard, in order */
-function scene(options: { voice?: ReadoutVoice; systemAvailable?: boolean } = {}) {
+function scene(options: { voice?: ReadoutVoice; systemAvailable?: boolean; boost?: boolean; volume?: number } = {}) {
+  const volume = options.volume ?? 1;
+  const synthesized: string[] = [];
+  const volumes: number[] = [];
   const voice = options.voice ?? VOICEVOX;
   const systemAvailable = options.systemAvailable ?? true;
   const requests = new Map<string, ReturnType<typeof deferred<SynthesisResult>>>();
@@ -46,19 +49,24 @@ function scene(options: { voice?: ReadoutVoice; systemAvailable?: boolean } = {}
       };
     });
   const deps: ReadoutDeps = {
-    route: (lang) => routeOf(voice, lang, systemAvailable),
+    route: (lang) => routeOf(voice, lang, systemAvailable, options.boost ?? false),
     serverKind: () => voice.local?.kind,
-    synthesize: (text) => {
+    synthesize: (text, _lang, route) => {
+      synthesized.push(`${route}:${text}`);
       const d = deferred<SynthesisResult>();
       requests.set(text, d);
       return d.promise;
     },
-    playAudio: (audio, _volume, signal) => {
+    playAudio: (audio, v, signal) => {
+      volumes.push(v);
       const p = start(`server:${new TextDecoder().decode(audio)}`);
       signal.addEventListener("abort", () => playing?.end(), { once: true });
       return p;
     },
-    speakSystem: (text) => start(`system:${text}`),
+    speakSystem: (text, _lang, v) => {
+      volumes.push(v);
+      return start(`system:${text}`);
+    },
     stopSystem: () => playing?.end(),
     systemAvailable: () => systemAvailable,
     wait: (ms) => {
@@ -66,7 +74,7 @@ function scene(options: { voice?: ReadoutVoice; systemAvailable?: boolean } = {}
       return new Promise((resolve) => waits.push(resolve));
     },
     now: () => clock,
-    volume: () => 1,
+    volume: () => volume,
     log: (line) => log.push(line),
   };
   const queue = new ReadoutQueue(deps);
@@ -74,6 +82,8 @@ function scene(options: { voice?: ReadoutVoice; systemAvailable?: boolean } = {}
     queue,
     played,
     log,
+    synthesized,
+    volumes,
     get overlap() {
       return overlap;
     },
@@ -317,5 +327,39 @@ describe("ReadoutQueue", () => {
     await flush();
     await flush();
     expect(signals.map((s) => s.aborted)).toEqual([true, false]);
+  });
+});
+
+// docs/design/readout-voice.md "Louder than the system voice allows"
+describe("ReadoutQueue, the system voice above 100%", () => {
+  test("the system voice's audio from the app plays at the volume above 1, logged as server=system", async () => {
+    const s = scene({ voice: { source: "system" }, boost: true, volume: 2.5 });
+    s.queue.enqueue("app", "ja", "concierge");
+    expect(s.synthesized).toEqual(["system-audio:app"]);
+    await s.answer("app", 40);
+    expect(s.played).toEqual(["server:app"]);
+    await s.end();
+    expect(s.volumes).toEqual([2.5]);
+    expect(s.log).toEqual(["[voice] for=concierge server=system ms=40 used=server"]);
+  });
+
+  test("it fails: speechSynthesis reads it at 100%, not above", async () => {
+    const s = scene({ voice: { source: "system" }, boost: true, volume: 3 });
+    s.queue.enqueue("app", "ja", "done");
+    await s.fail("app", "timeout");
+    expect(s.played).toEqual(["system:app"]);
+    expect(s.volumes).toEqual([1]);
+  });
+
+  test("a TTS server that reads the language still comes first", async () => {
+    const s = scene({ boost: true, volume: 2 });
+    s.queue.enqueue("app", "ja", "done");
+    expect(s.synthesized).toEqual(["server:app"]);
+  });
+
+  test("without boost the system voice is not sent to the queue's synthesizer", () => {
+    expect(routeOf({ source: "system" }, "ja", true, false)).toBe("system");
+    expect(routeOf({ source: "system" }, "ja", true, true)).toBe("system-audio");
+    expect(routeOf({ source: "system" }, "ja", false, true)).toBe("system-audio");
   });
 });

@@ -10,7 +10,7 @@ import { loadActiveAiProvider } from "./api-keys";
 import { summarizeDoneEvent } from "./summarize";
 import { audioContext, primeAudio } from "./chirp";
 import { routeOf, SYSTEM_VOICE, type LocalTtsConfig, type ReadoutVoice } from "./readout-voice";
-import { ReadoutQueue, TTS_WAIT_MS, type ReadoutTag } from "./readout-queue";
+import { ReadoutQueue, TTS_WAIT_MS, type ReadoutTag, type SynthesisResult } from "./readout-queue";
 import { synthesize } from "./tts-server";
 import type { SessionEvent } from "./sessions";
 
@@ -67,10 +67,82 @@ const SNIPPET_MAX_CHARS = 100;
 // time, so changes made while waiting are applied. Default is 1 (full, same default as loadVoiceVolume).
 let voiceVolume = 1;
 
-/** Called from settings (App.tsx). Assumes out-of-range values were already rejected by the caller (loadVoiceVolume). */
+/** Called from settings (App.tsx). Assumes out-of-range values were already rejected by the caller (loadVoiceVolume).
+    0 to MAX_VOICE_VOLUME; above 1 only a TTS server's voice and, where boostable, the system voice get louder */
 export function setVoiceVolume(volume: number): void {
   voiceVolume = volume;
+  warmSystemVoice();
 }
+
+// Whether the system voice can be synthesized into audio by the app (macOS 10.15+; docs/design/readout-voice.md "Louder
+// than the system voice allows"). Asked once (initSystemVoiceBoost); false until it answers
+let systemBoost = false;
+let systemBoostAsked: Promise<boolean> | undefined;
+
+/** Asks once whether the system voice can go above 100% here. Called with the settings load (use-settings.ts) */
+export function initSystemVoiceBoost(): Promise<boolean> {
+  systemBoostAsked ??= invoke<boolean>("system_voice_boost_available").then(
+    (available) => {
+      systemBoost = available === true;
+      warmSystemVoice();
+      return systemBoost;
+    },
+    () => false,
+  );
+  return systemBoostAsked;
+}
+
+/** Whether the readout volume can go above 100% for this voice: a TTS server's voice always, the system voice where the
+    app can synthesize it */
+export function volumeBoostAvailable(voice: ReadoutVoice, systemBoostAvailable: boolean): boolean {
+  return (voice.source === "local" && voice.local !== undefined) || systemBoostAvailable;
+}
+
+/** Whether utterances of the system voice go through the app's synthesizer now */
+function boosting(): boolean {
+  return systemBoost && voiceVolume > 1;
+}
+
+// The first synthesis in the app's life loads the voice (0.8 to 1.2 s measured), so one throwaway character is
+// synthesized as soon as the volume goes above 100%, once per language, to keep that off a readout
+const warmedLanguages = new Set<string>();
+function warmSystemVoice(): void {
+  if (!boosting()) return;
+  const lang = uiLanguage();
+  if (warmedLanguages.has(lang)) return;
+  warmedLanguages.add(lang);
+  void synthesizeSystemVoice("あ", lang);
+}
+
+function synthesizeSystemVoice(text: string, lang: string): Promise<SynthesisResult> {
+  return invoke<ArrayBuffer>("system_voice_audio", { text, lang, timeoutMs: TTS_WAIT_MS }).then(
+    (audio) => ({ ok: true as const, audio }),
+    (e) => ({ ok: false as const, error: String(e) }),
+  );
+}
+
+// The soft limiter used above 100% (docs/design/readout-voice.md "Louder than the system voice allows"): samples up to
+// LIMITER_KNEE pass untouched, louder ones bend toward LIMITER_CEILING and never reach full scale. The curve spans
+// ±LIMITER_SPAN, with a gain of 1/LIMITER_SPAN in front, since a WaveShaperNode reads its curve over -1..1. Not a
+// DynamicsCompressorNode: WebKit's raises the loudness even at gain 1 (measured +1.7 to +3.4 dB)
+const LIMITER_KNEE = 0.8;
+const LIMITER_CEILING = 0.95;
+const LIMITER_SPAN = 4;
+const LIMITER_POINTS = 4097;
+
+/** The limiter's curve: the output for inputs evenly spaced over -LIMITER_SPAN..LIMITER_SPAN */
+export function limiterCurve(): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(LIMITER_POINTS);
+  const room = LIMITER_CEILING - LIMITER_KNEE;
+  for (let i = 0; i < LIMITER_POINTS; i++) {
+    const x = ((i / (LIMITER_POINTS - 1)) * 2 - 1) * LIMITER_SPAN;
+    const a = Math.abs(x);
+    curve[i] = a <= LIMITER_KNEE ? x : Math.sign(x) * (LIMITER_KNEE + room * Math.tanh((a - LIMITER_KNEE) / room));
+  }
+  return curve;
+}
+
+let limiterCurveCache: Float32Array<ArrayBuffer> | undefined;
 
 // The chosen voice. A module variable for the same reason as voiceVolume: a change while a done waits for its summary
 // applies to that readout
@@ -110,7 +182,18 @@ export async function playAudio(audio: ArrayBuffer, volume: number, signal: Abor
   gain.gain.value = volume;
   source.buffer = buffer;
   source.connect(gain);
-  gain.connect(ctx.destination);
+  if (volume > 1) {
+    const scale = ctx.createGain();
+    scale.gain.value = 1 / LIMITER_SPAN;
+    const limiter = ctx.createWaveShaper();
+    limiter.curve = limiterCurveCache ??= limiterCurve();
+    limiter.oversample = "2x";
+    gain.connect(scale);
+    scale.connect(limiter);
+    limiter.connect(ctx.destination);
+  } else {
+    gain.connect(ctx.destination);
+  }
   await new Promise<void>((resolve) => {
     const onAbort = () => {
       try {
@@ -138,7 +221,7 @@ function speakSystem(text: string, lang: string, volume: number): Promise<void> 
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
-    utterance.volume = volume;
+    utterance.volume = Math.min(volume, 1);
     const timer = setTimeout(resolve, SYSTEM_SPEAK_BASE_MS + text.length * SYSTEM_SPEAK_PER_CHAR_MS);
     const finish = () => {
       clearTimeout(timer);
@@ -151,10 +234,12 @@ function speakSystem(text: string, lang: string, volume: number): Promise<void> 
 }
 
 const readoutQueue = new ReadoutQueue({
-  route: (lang) => routeOf(readoutVoice, lang, speechAvailable()),
+  route: (lang) => routeOf(readoutVoice, lang, speechAvailable(), boosting()),
   serverKind: () => readoutVoice.local?.kind,
-  synthesize: (text) =>
-    readoutVoice.local
+  synthesize: (text, lang, route) =>
+    route === "system-audio"
+      ? synthesizeSystemVoice(text, lang)
+      : readoutVoice.local
       ? synthesize(readoutVoice.local, text, TTS_WAIT_MS + 1_000)
       : Promise.resolve({ ok: false, error: "not-set-up" }),
   playAudio,
@@ -250,14 +335,14 @@ function sanitizeProjectForSpeech(raw: string): string {
 // speechSynthesis's native queue and uses the gap between utterances as the separator (see the
 // comment in speakEvent for why)
 function enqueueUtterance(text: string, lang: string, tag: ReadoutTag): void {
-  if (readoutVoice.source === "local") {
+  if (readoutVoice.source === "local" || routeOf(readoutVoice, lang, speechAvailable(), boosting()) === "system-audio") {
     readoutQueue.enqueue(text, lang, tag);
     return;
   }
   if (!speechAvailable()) return;
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = lang;
-  utterance.volume = voiceVolume;
+  utterance.volume = Math.min(voiceVolume, 1);
   speechSynthesis.speak(utterance);
 }
 

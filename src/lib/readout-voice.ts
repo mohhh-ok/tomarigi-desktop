@@ -73,11 +73,17 @@ export function serverReadsLanguage(kind: TtsKind, lang: string): boolean {
   return kind === "openai" || lang.toLowerCase().startsWith("ja");
 }
 
-export type ReadoutRoute = "server" | "system" | "none";
+/** "system-audio": the system voice synthesized into audio by the app and played louder than speechSynthesis can
+    (docs/design/readout-voice.md "Louder than the system voice allows") */
+export type ReadoutRoute = "server" | "system-audio" | "system" | "none";
 
-/** How one utterance in `lang` is read: through the server, with the system voice, or not at all */
-export function routeOf(voice: ReadoutVoice, lang: string, systemAvailable: boolean): ReadoutRoute {
+/**
+ * How one utterance in `lang` is read: through the server, with the system voice (as audio when `boost`: the volume is
+ * above 100% and this platform can synthesize the system voice into audio), or not at all
+ */
+export function routeOf(voice: ReadoutVoice, lang: string, systemAvailable: boolean, boost = false): ReadoutRoute {
   if (voice.source === "local" && voice.local && serverReadsLanguage(voice.local.kind, lang)) return "server";
+  if (boost) return "system-audio";
   return systemAvailable ? "system" : "none";
 }
 

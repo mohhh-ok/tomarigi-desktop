@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Acest sistem nu are motor de vorbire, așa că citirea cu voce funcționează doar printr-un server de voce local."
   },
+  "voiceVolumeCapped": {
+    "message": "Pe acest computer vocea sistemului nu poate depăși 100%. Pentru mai tare, alegeți un server de voce local."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Scrieți un număr întreg de la 0 la 100 (procente)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Scrieți un număr întreg de la 0 la 300 (procente)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Indicați dosarul ca o cale absolută fără \"..\"."

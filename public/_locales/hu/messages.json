@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Ezen a rendszeren nincs beszédmotor, ezért a felolvasás csak helyi beszédkiszolgálóval működik."
   },
+  "voiceVolumeCapped": {
+    "message": "Ezen a számítógépen a rendszerhang nem lehet 100% fölött. A hangosabbhoz válasszon helyi beszédkiszolgálót."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Írjon egy 0 és 100 közötti egész számot (százalék)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Írjon egy 0 és 300 közötti egész számot (százalék)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "A mappát \"..\" nélküli abszolút útvonalként adja meg."

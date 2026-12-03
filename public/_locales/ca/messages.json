@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Aquest sistema no té motor de veu, així que la lectura en veu alta només funciona amb un servidor de veu local."
   },
+  "voiceVolumeCapped": {
+    "message": "En aquest ordinador la veu del sistema no pot superar el 100 %. Per fer-la més forta, tria un servidor de veu local."
+  },
   "conciergeName": {
     "message": "Conserge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Escriu un nombre enter de 0 a 100 (percentatge)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Escriu un nombre enter de 0 a 300 (percentatge)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Indica la carpeta amb un camí absolut sense \"..\"."

@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "This system has no speech engine, so reading aloud works only through a local speech server."
   },
+  "voiceVolumeCapped": {
+    "message": "On this computer the system voice can't go above 100%. To make it louder, choose a local speech server."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Write a whole number from 0 to 100 (percent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Write a whole number from 0 to 300 (percent)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Give the folder as an absolute path without \"..\"."

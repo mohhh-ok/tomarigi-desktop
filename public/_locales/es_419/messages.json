@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Este sistema no tiene motor de voz, así que la lectura en voz alta solo funciona con un servidor de voz local."
   },
+  "voiceVolumeCapped": {
+    "message": "En esta computadora la voz del sistema no puede superar el 100 %. Para subirla más, elige un servidor de voz local."
+  },
   "conciergeName": {
     "message": "Conserje"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Escribe un número entero de 0 a 100 (porcentaje)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Escribe un número entero de 0 a 300 (porcentaje)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Indica la carpeta con una ruta absoluta sin \"..\"."

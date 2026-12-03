@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Системата няма синтезатор на реч, затова четенето на глас работи само чрез локален гласов сървър."
   },
+  "voiceVolumeCapped": {
+    "message": "На този компютър гласът на системата не може да е над 100%. За по-силно изберете локален гласов сървър."
+  },
   "conciergeName": {
     "message": "Консиерж"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Напишете цяло число от 0 до 100 (процент)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Напишете цяло число от 0 до 300 (процент)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Посочете папката като абсолютен път без \"..\"."

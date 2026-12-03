@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "این سیستم موتور گفتار ندارد، بنابراین خواندن با صدا فقط از طریق سرور گفتار محلی کار می‌کند."
   },
+  "voiceVolumeCapped": {
+    "message": "در این رایانه صدای سیستم را نمی‌توان از ۱۰۰٪ بلندتر کرد. برای بلندتر کردن، یک سرور صوتی محلی انتخاب کنید."
+  },
   "conciergeName": {
     "message": "کانسیرژ"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "یک عدد صحیح از 0 تا 100 (درصد) بنویسید."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "یک عدد صحیح از 0 تا 300 (درصد) بنویسید."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "پوشه را با مسیر مطلق و بدون \"..\" بنویسید."

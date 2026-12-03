@@ -14,6 +14,7 @@ export type SettingsProblem =
   | "no-key"
   | "local-not-set-up"
   | "volume-range"
+  | "voice-volume-range"
   | "duplicate"
   | "path-not-absolute"
   | "network-path"
@@ -35,6 +36,7 @@ const PROBLEM_MESSAGE: Record<SettingsProblem, MessageName> = {
   "no-key": "settingsProblemNoKey",
   "local-not-set-up": "settingsProblemLocalNotSetUp",
   "volume-range": "settingsProblemVolumeRange",
+  "voice-volume-range": "settingsProblemVoiceVolumeRange",
   "path-not-absolute": "settingsProblemPathNotAbsolute",
   "network-path": "settingsProblemNetworkPath",
   "not-readable": "settingsProblemNotReadable",
@@ -101,9 +103,14 @@ export function checkProviderChoice(
   return provider === "local" ? "local-not-set-up" : "no-key";
 }
 
-/** A volume in percent, as the sliders show it */
-export function checkVolume(percent: number): SettingsProblem | undefined {
-  return Number.isInteger(percent) && percent >= 0 && percent <= 100 ? undefined : "volume-range";
+/** The readout volume's top: 300%. Above 1 only voices the app plays itself get louder (docs/design/readout-voice.md
+    "Louder than the system voice allows"); the chirp volume stays 0 to 1 */
+export const MAX_VOICE_VOLUME = 3;
+
+/** A volume in percent: whole, 0 to 100 for the chirps, 0 to 300 for the readout (MAX_VOICE_VOLUME) */
+export function checkVolume(percent: number, max = 100): SettingsProblem | undefined {
+  if (Number.isInteger(percent) && percent >= 0 && percent <= max) return undefined;
+  return max === 100 ? "volume-range" : "voice-volume-range";
 }
 
 /** A folder to watch: absolute with no `..`, not already watched (defaults included). The folder picker's choice

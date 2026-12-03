@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Šioje sistemoje nėra kalbos sintezatoriaus, todėl skaitymas balsu veikia tik per vietinį kalbos serverį."
   },
+  "voiceVolumeCapped": {
+    "message": "Šiame kompiuteryje sistemos balsas negali viršyti 100 %. Norėdami garsiau, pasirinkite vietinį kalbos serverį."
+  },
   "conciergeName": {
     "message": "Konsjeržas"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Įrašykite sveikąjį skaičių nuo 0 iki 100 (procentai)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Įrašykite sveikąjį skaičių nuo 0 iki 300 (procentai)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Nurodykite aplanką kaip absoliutų kelią be \"..\"."

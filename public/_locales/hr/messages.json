@@ -302,6 +302,9 @@
   "voiceUnavailable": {
     "message": "Ovaj sustav nema pogon za govor, pa čitanje naglas radi samo preko lokalnog poslužitelja za govor."
   },
+  "voiceVolumeCapped": {
+    "message": "Na ovom računalu glas sustava ne može prijeći 100 %. Za glasnije odaberite lokalni poslužitelj za govor."
+  },
   "conciergeName": {
     "message": "Concierge"
   },
@@ -663,6 +666,9 @@
   },
   "settingsProblemVolumeRange": {
     "message": "Upišite cijeli broj od 0 do 100 (postotak)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Upišite cijeli broj od 0 do 300 (postotak)."
   },
   "settingsProblemPathNotAbsolute": {
     "message": "Navedite mapu kao apsolutnu putanju bez \"..\"."

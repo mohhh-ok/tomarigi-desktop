@@ -8,7 +8,7 @@
     "chirps": { "type": "boolean", "description": "Play a short sound when a session needs the user or finishes." },
     "chirpVolume": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Volume of the chirps, in percent." },
     "readAloud": { "type": "boolean", "description": "Read events aloud (a session needs the user, finishes, a summary)." },
-    "readAloudVolume": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Volume of the readout, in percent." },
+    "readAloudVolume": { "type": "integer", "minimum": 0, "maximum": 300, "description": "Volume of the readout, in percent. Above 100 the readout gets louder with a TTS server's voice, and with the system voice on macOS." },
     "readoutVoice": {
       "type": "object",
       "description": "Which voice reads aloud: the system's voice, or a TTS server. The server is kept when source goes back to system.",
