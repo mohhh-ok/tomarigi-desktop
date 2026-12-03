@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$님이 보고서를 보냈어요",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "코멘트"
+  },
+  "reportCommentPlaceholder": {
+    "message": "이 부분에 대한 코멘트"
+  },
+  "reportCommentsHeading": {
+    "message": "코멘트"
+  },
+  "reportCommentsEmpty": {
+    "message": "보고서의 글을 선택하면 코멘트를 남길 수 있어요."
+  },
+  "reportEdit": {
+    "message": "편집"
+  },
+  "reportDelete": {
+    "message": "삭제"
+  },
+  "reportDone": {
+    "message": "완료"
+  },
+  "reportNoteLabel": {
+    "message": "보고서 전체에 대해"
+  },
+  "reportSend": {
+    "message": "AI에게 보내기"
+  },
+  "reportCloseAsk": {
+    "message": "닫기 전에 코멘트를 보낼까요?"
+  },
+  "reportCloseAskDetail": {
+    "message": "닫으면 이 보고서는 끝납니다. 보내지 않으면 작성한 내용이 AI에게 전달되지 않아요."
+  },
+  "reportDiscard": {
+    "message": "버리고 닫기"
+  },
+  "reportKeepWriting": {
+    "message": "계속 쓰기"
+  },
+  "reportWithdrawn": {
+    "message": "AI는 더 이상 이 보고서를 기다리지 않아요."
+  },
+  "reportWithdrawnDetail": {
+    "message": "작성한 내용을 복사해서 AI와의 대화에 붙여넣으세요."
+  },
+  "reportCopyAll": {
+    "message": "모두 복사"
+  },
+  "reportCopied": {
+    "message": "복사됨"
+  },
+  "reportClose": {
+    "message": "닫기"
+  },
+  "reportImage": {
+    "message": "[이미지: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "이 보고서는 더 이상 없어요."
   }
 }

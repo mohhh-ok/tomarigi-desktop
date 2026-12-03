@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ đã gửi một báo cáo",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Nhận xét"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Nhận xét về phần này"
+  },
+  "reportCommentsHeading": {
+    "message": "Nhận xét"
+  },
+  "reportCommentsEmpty": {
+    "message": "Chọn văn bản trong báo cáo để nhận xét."
+  },
+  "reportEdit": {
+    "message": "Sửa"
+  },
+  "reportDelete": {
+    "message": "Xóa"
+  },
+  "reportDone": {
+    "message": "Xong"
+  },
+  "reportNoteLabel": {
+    "message": "Về toàn bộ báo cáo"
+  },
+  "reportSend": {
+    "message": "Gửi cho AI"
+  },
+  "reportCloseAsk": {
+    "message": "Gửi nhận xét trước khi đóng?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Đóng sẽ kết thúc báo cáo này. AI sẽ không nhận được nội dung bạn viết nếu bạn không gửi."
+  },
+  "reportDiscard": {
+    "message": "Bỏ và đóng"
+  },
+  "reportKeepWriting": {
+    "message": "Tiếp tục viết"
+  },
+  "reportWithdrawn": {
+    "message": "AI không còn chờ báo cáo này nữa."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Hãy sao chép nội dung bạn đã viết và dán vào cuộc trò chuyện với AI."
+  },
+  "reportCopyAll": {
+    "message": "Sao chép tất cả"
+  },
+  "reportCopied": {
+    "message": "Đã sao chép"
+  },
+  "reportClose": {
+    "message": "Đóng"
+  },
+  "reportImage": {
+    "message": "[hình ảnh: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Báo cáo này không còn nữa."
   }
 }

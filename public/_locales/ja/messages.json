@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ から報告が来てます",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "コメント"
+  },
+  "reportCommentPlaceholder": {
+    "message": "この部分へのコメント"
+  },
+  "reportCommentsHeading": {
+    "message": "コメント"
+  },
+  "reportCommentsEmpty": {
+    "message": "報告の文を選ぶと、そこにコメントできます。"
+  },
+  "reportEdit": {
+    "message": "編集"
+  },
+  "reportDelete": {
+    "message": "削除"
+  },
+  "reportDone": {
+    "message": "完了"
+  },
+  "reportNoteLabel": {
+    "message": "報告全体について"
+  },
+  "reportSend": {
+    "message": "AI に送る"
+  },
+  "reportCloseAsk": {
+    "message": "閉じる前にコメントを送りますか？"
+  },
+  "reportCloseAskDetail": {
+    "message": "閉じるとこの報告は終わります。送らなければ、書いた内容は AI に届きません。"
+  },
+  "reportDiscard": {
+    "message": "捨てて閉じる"
+  },
+  "reportKeepWriting": {
+    "message": "書き続ける"
+  },
+  "reportWithdrawn": {
+    "message": "AI はもうこの報告を待っていません。"
+  },
+  "reportWithdrawnDetail": {
+    "message": "書いた内容をコピーして、AI との会話に貼ってください。"
+  },
+  "reportCopyAll": {
+    "message": "すべてコピー"
+  },
+  "reportCopied": {
+    "message": "コピーしました"
+  },
+  "reportClose": {
+    "message": "閉じる"
+  },
+  "reportImage": {
+    "message": "[画像: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "この報告はもうありません。"
   }
 }

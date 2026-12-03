@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ har sendt en rapport",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Kommenter"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Kommentar til denne del"
+  },
+  "reportCommentsHeading": {
+    "message": "Kommentarer"
+  },
+  "reportCommentsEmpty": {
+    "message": "Markér tekst i rapporten for at kommentere den."
+  },
+  "reportEdit": {
+    "message": "Rediger"
+  },
+  "reportDelete": {
+    "message": "Slet"
+  },
+  "reportDone": {
+    "message": "Færdig"
+  },
+  "reportNoteLabel": {
+    "message": "Om hele rapporten"
+  },
+  "reportSend": {
+    "message": "Send til AI"
+  },
+  "reportCloseAsk": {
+    "message": "Send kommentarerne, før du lukker?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Når du lukker, afsluttes denne rapport. AI'en får ikke det, du skrev, medmindre du sender det."
+  },
+  "reportDiscard": {
+    "message": "Kassér og luk"
+  },
+  "reportKeepWriting": {
+    "message": "Skriv videre"
+  },
+  "reportWithdrawn": {
+    "message": "AI'en venter ikke længere på denne rapport."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopiér det, du skrev, og indsæt det i samtalen med AI'en."
+  },
+  "reportCopyAll": {
+    "message": "Kopiér alle"
+  },
+  "reportCopied": {
+    "message": "Kopieret"
+  },
+  "reportClose": {
+    "message": "Luk"
+  },
+  "reportImage": {
+    "message": "[billede: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Denne rapport findes ikke længere."
   }
 }

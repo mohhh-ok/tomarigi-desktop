@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ изпрати доклад",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Коментар"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Коментар към тази част"
+  },
+  "reportCommentsHeading": {
+    "message": "Коментари"
+  },
+  "reportCommentsEmpty": {
+    "message": "Изберете текст в доклада, за да го коментирате."
+  },
+  "reportEdit": {
+    "message": "Редактиране"
+  },
+  "reportDelete": {
+    "message": "Изтриване"
+  },
+  "reportDone": {
+    "message": "Готово"
+  },
+  "reportNoteLabel": {
+    "message": "За целия доклад"
+  },
+  "reportSend": {
+    "message": "Изпрати до AI"
+  },
+  "reportCloseAsk": {
+    "message": "Да изпратите ли коментарите преди затваряне?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Затварянето приключва този доклад. AI няма да получи написаното, ако не го изпратите."
+  },
+  "reportDiscard": {
+    "message": "Отхвърли и затвори"
+  },
+  "reportKeepWriting": {
+    "message": "Продължи да пишеш"
+  },
+  "reportWithdrawn": {
+    "message": "AI вече не чака този доклад."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Копирайте написаното и го поставете в разговора с AI."
+  },
+  "reportCopyAll": {
+    "message": "Копирай всичко"
+  },
+  "reportCopied": {
+    "message": "Копирано"
+  },
+  "reportClose": {
+    "message": "Затвори"
+  },
+  "reportImage": {
+    "message": "[изображение: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Този доклад вече не съществува."
   }
 }

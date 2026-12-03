@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ lähetti raportin",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Kommentoi"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Kommentti tähän kohtaan"
+  },
+  "reportCommentsHeading": {
+    "message": "Kommentit"
+  },
+  "reportCommentsEmpty": {
+    "message": "Valitse raportista teksti, niin voit kommentoida sitä."
+  },
+  "reportEdit": {
+    "message": "Muokkaa"
+  },
+  "reportDelete": {
+    "message": "Poista"
+  },
+  "reportDone": {
+    "message": "Valmis"
+  },
+  "reportNoteLabel": {
+    "message": "Koko raportista"
+  },
+  "reportSend": {
+    "message": "Lähetä AI:lle"
+  },
+  "reportCloseAsk": {
+    "message": "Lähetetäänkö kommentit ennen sulkemista?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Sulkeminen päättää tämän raportin. AI ei saa kirjoittamaasi, ellet lähetä sitä."
+  },
+  "reportDiscard": {
+    "message": "Hylkää ja sulje"
+  },
+  "reportKeepWriting": {
+    "message": "Jatka kirjoittamista"
+  },
+  "reportWithdrawn": {
+    "message": "AI ei enää odota tätä raporttia."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopioi kirjoittamasi ja liitä se keskusteluun AI:n kanssa."
+  },
+  "reportCopyAll": {
+    "message": "Kopioi kaikki"
+  },
+  "reportCopied": {
+    "message": "Kopioitu"
+  },
+  "reportClose": {
+    "message": "Sulje"
+  },
+  "reportImage": {
+    "message": "[kuva: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Tätä raporttia ei enää ole."
   }
 }

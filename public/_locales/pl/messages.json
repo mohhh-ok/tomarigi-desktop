@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "Nowy raport od $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Komentuj"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Komentarz do tego fragmentu"
+  },
+  "reportCommentsHeading": {
+    "message": "Komentarze"
+  },
+  "reportCommentsEmpty": {
+    "message": "Zaznacz tekst w raporcie, aby go skomentować."
+  },
+  "reportEdit": {
+    "message": "Edytuj"
+  },
+  "reportDelete": {
+    "message": "Usuń"
+  },
+  "reportDone": {
+    "message": "Gotowe"
+  },
+  "reportNoteLabel": {
+    "message": "O całym raporcie"
+  },
+  "reportSend": {
+    "message": "Wyślij do AI"
+  },
+  "reportCloseAsk": {
+    "message": "Wysłać komentarze przed zamknięciem?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Zamknięcie kończy ten raport. Jeśli nie wyślesz napisanych uwag, AI ich nie dostanie."
+  },
+  "reportDiscard": {
+    "message": "Odrzuć i zamknij"
+  },
+  "reportKeepWriting": {
+    "message": "Pisz dalej"
+  },
+  "reportWithdrawn": {
+    "message": "AI już nie czeka na ten raport."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Skopiuj swój tekst i wklej go do rozmowy z AI."
+  },
+  "reportCopyAll": {
+    "message": "Kopiuj wszystko"
+  },
+  "reportCopied": {
+    "message": "Skopiowano"
+  },
+  "reportClose": {
+    "message": "Zamknij"
+  },
+  "reportImage": {
+    "message": "[obraz: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Tego raportu już nie ma."
   }
 }

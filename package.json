@@ -24,6 +24,7 @@
     "@tauri-apps/plugin-opener": "^2",
     "budoux": "0.10.4",
     "idb": "^8.0.4",
+    "markdown-it": "14",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -31,6 +32,7 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.6",
+    "@types/markdown-it": "14",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.3.0",

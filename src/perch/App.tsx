@@ -44,6 +44,13 @@ import {
 import { ConciergeTabView } from "./concierge-tab-view";
 import { loadOpenTab, saveOpenTab, type RootEntry } from "@/lib/settings-store";
 import { recordJump } from "@/lib/concierge";
+import { REPORTS_ENABLED } from "@/lib/reports-enabled";
+import { reportLines } from "@/lib/reports";
+import { useReports } from "./use-reports";
+import { ReportLines } from "./report-lines";
+
+// The Garden's concierge shows this many report lines, then 「ほか N 件」 (docs/design/reports.md "Requirements" R4)
+const GARDEN_REPORT_LINES = 3;
 
 const POLL_MS = 3_000;
 
@@ -383,6 +390,23 @@ export default function App({
     conciergeReadoutSink,
   );
   conciergeReadoutEventRef.current = concierge.readoutEvent;
+  // Reports (docs/design/reports.md): a dev run only; the mock seeds `?reports=<n>`
+  const mockReportCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("reports") ?? 0);
+  // REPORTS_ENABLED is a build-time constant, so the hook is called on every render of a build or on none, and
+  // `vite build` drops it with everything it uses
+  const reportsApi = REPORTS_ENABLED
+    ? useReports(true, mockReportCount, roots, displaySessions, voiceEnabledRef)
+    : undefined;
+  const reportsWaiting = reportsApi !== undefined && reportLines(reportsApi.reports, Infinity).shown.length > 0;
+  const reportLinesIn = REPORTS_ENABLED
+    ? (max: number, onMore?: () => void) => {
+        if (!reportsApi || !reportsWaiting) return undefined;
+        const { shown, more } = reportLines(reportsApi.reports, max);
+        return (
+          <ReportLines reports={shown} more={more} sessions={displaySessions} onOpen={reportsApi.open} onMore={onMore} />
+        );
+      }
+    : () => undefined;
 
   const grantedCount = roots.filter((r) => perms[r.id] === "granted").length;
   // The mock source doesn't use roots/perms, so grantedCount is always 0, but that isn't the
@@ -597,7 +621,10 @@ export default function App({
               {/* The birds are only hidden: the Garden stays mounted and paused, so they come back as they were */}
               <Garden
                 sessions={displaySessions}
-                concierge={concierge.shown ? { advice: concierge.advice, look: conciergeLook } : undefined}
+                concierge={
+                  concierge.shown || reportsWaiting ? { advice: concierge.advice, look: conciergeLook } : undefined
+                }
+                conciergeReports={reportLinesIn(GARDEN_REPORT_LINES, () => setTab("concierge"))}
                 hasGranted={hasGranted}
                 iconSetAssignments={iconSetAssignments}
                 onFocus={onFocusSession}
@@ -620,6 +647,7 @@ export default function App({
                   canFocus={canFocus}
                   onSize={conciergeTab.fit}
                   sessions={displaySessions}
+                  reports={reportLinesIn(Infinity)}
                 />
               )}
             </div>

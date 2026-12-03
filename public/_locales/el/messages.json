@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "Ήρθε αναφορά από $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Σχόλιο"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Σχόλιο για αυτό το σημείο"
+  },
+  "reportCommentsHeading": {
+    "message": "Σχόλια"
+  },
+  "reportCommentsEmpty": {
+    "message": "Επιλέξτε κείμενο στην αναφορά για να το σχολιάσετε."
+  },
+  "reportEdit": {
+    "message": "Επεξεργασία"
+  },
+  "reportDelete": {
+    "message": "Διαγραφή"
+  },
+  "reportDone": {
+    "message": "Τέλος"
+  },
+  "reportNoteLabel": {
+    "message": "Για ολόκληρη την αναφορά"
+  },
+  "reportSend": {
+    "message": "Αποστολή στο AI"
+  },
+  "reportCloseAsk": {
+    "message": "Να σταλούν τα σχόλιά σας πριν το κλείσιμο;"
+  },
+  "reportCloseAskDetail": {
+    "message": "Το κλείσιμο ολοκληρώνει αυτή την αναφορά. Το AI δεν θα λάβει όσα γράψατε, αν δεν τα στείλετε."
+  },
+  "reportDiscard": {
+    "message": "Απόρριψη και κλείσιμο"
+  },
+  "reportKeepWriting": {
+    "message": "Συνέχεια γραφής"
+  },
+  "reportWithdrawn": {
+    "message": "Το AI δεν περιμένει πλέον αυτή την αναφορά."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Αντιγράψτε όσα γράψατε και επικολλήστε τα στη συνομιλία με το AI."
+  },
+  "reportCopyAll": {
+    "message": "Αντιγραφή όλων"
+  },
+  "reportCopied": {
+    "message": "Αντιγράφηκε"
+  },
+  "reportClose": {
+    "message": "Κλείσιμο"
+  },
+  "reportImage": {
+    "message": "[εικόνα: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Αυτή η αναφορά δεν υπάρχει πλέον."
   }
 }

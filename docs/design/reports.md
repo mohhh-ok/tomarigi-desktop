@@ -2,7 +2,7 @@
 
 An agent sends the user a report written in Markdown; the concierge says that it has come, and a click opens it in a window where the user comments on it and sends the comments back to that agent (the user: 「ろーかるdevのみでゆうこうで、report-boardみたいなきのうをつけたい。skillをsymlinkでとうろくして、コンシェルジュが「xxからほうこくがきてます」っていううの。それくりっくするとreport-boardみたいなかんじのがたちああって、こめんとしたりできるの」). A report is used once: it is sent, read, commented on and answered once, then it is gone (the user: 「いまのreportboardとはちがって、いっかいきりのつかいすてね」, said of a Markdown report window the user already uses, where the agent edits the report, the window reloads it, and comments are sent again and again; then 「つまりただのaiにたいするはんのうとしてだから、いっかいきりってことね」: the comments are the user's reaction to what the agent reported, sent once). To go on, the agent sends a new report.
 
-Status: not built. Requirements and basic design only; the detailed design is written by the session that builds it.
+Status: not built. Requirements, basic design, and the detailed design (by the session that builds it).
 
 ## Local dev only
 
@@ -49,6 +49,133 @@ As "Requests" (`docs/design/requests.md`), the feature is on only in a local dev
 - How much is kept: one folder per report waiting (the Markdown copy and a few small JSON files). It is deleted when the result is taken, and a folder whose waiting process is gone is deleted when the user closes its window or, with no window open, when found and at the dev run's launch, so nothing is left over weeks of use
 - The concierge's report lines never go through the AI and aren't sent to it. They don't change when the AI is asked, and don't fire the plugins' hook ("Plugins")
 - The report window is a window of its own (not inside the floating window, which is small and fades), opened by the app, titled with the session's name and the report's title. One window per report. Its UI text is translated in every locale like the rest of the app
+
+## Detailed design
+
+Claude's own decisions, by the session that implements it; may be changed.
+
+### Checked before designing
+
+Checked by running the agents (Claude Code 2.1.335, codex-cli 0.164.0):
+- Codex reads a skill linked as `~/.agents/skills/<name>` (a symlink to a folder elsewhere): `codex exec` opened the linked `SKILL.md` and used it. Its docs list `$HOME/.agents/skills` as the user's skill folder and say symlinked folders are followed
+- Codex isn't woken when a command it ran in the background ends: in the TUI, with `sleep 40` left as a background terminal and the turn ended, nothing more came after the command ended. Run in the foreground, it waits to the end, calling `wait` with `yield_time_ms` 60000 about once a minute. Hence "How the agent waits" above
+- Claude Code, the session and a subagent alike, is woken when a background Bash ends
+- `CLAUDE_CODE_SESSION_ID` is the transcript's file name (`<projects>/<dir>/<id>.jsonl`), the id the app reads a bird's session by (`sessionIdOfViewId`). After `/clear` it is the new session's id (the new transcript's name); after `--resume` it is the resumed id. `CODEX_THREAD_ID` is the thread id at the end of the rollout's name (`codexThreadIdOf`)
+- A subagent (a chick) has the parent's `CLAUDE_CODE_SESSION_ID` and no variable of its own. Its Bash call is in its own transcript (`<id>/subagents/agent-<agent id>.jsonl`) once a background Bash has returned (checked by the subagent's next call), not while a foreground one runs. So a chick is told apart after the send, from that file (below)
+
+### Pieces
+
+- `skills/tomarigi-report/`: `SKILL.md` and `send.ts`, the command, run with `bun` (a dev run needs bun, so it is there). Nothing in the app imports it
+- Rust: `src-tauri/src/reports.rs`, declared `#[cfg(debug_assertions)] mod reports;`, and its commands registered under the same `cfg`. It owns the folder: the handler file, watching, the waiting processes, writing drafts and results, the windows, linking the skill. The window label `report-<id>` gets its capability (`core:default`, `opener:default`, `core:window:allow-close`, `core:window:allow-set-title`) at run time with `add_capability`, so `capabilities/` is unchanged
+- Page: `src/lib/reports-enabled.ts` with `REPORTS_ENABLED = import.meta.env.DEV === true`, the same mechanism as `REQUESTS_ENABLED`, a constant of its own so each feature's release test names its own. `src/lib/reports.ts` (the pure parts: the lines, owners, locations, the result), `src/perch/use-reports.ts` (the list from Rust, readout), `src/perch/report-lines.tsx` (the concierge's lines), `src/perch/report-app.tsx` (the window, `?view=report&id=<id>`), `markdown-it` (new dependency) for laying the report out. Every use is behind `REPORTS_ENABLED`, so `vite build` drops them and the library
+
+### The folder
+
+`~/.tomarigi/dev/reports/` (`dir_for` of the dev identifier + `reports`), 0700; every file 0600, written to a `.tmp` beside it and renamed.
+- `handler.json`: `{ pid, startedAt, checkout, at }`, rewritten every 2 s by the dev run handling reports
+- `<report id>/`, the id `YYYYMMDD-HHMMSS-<8 hex>` (sorts by time, never reused):
+  - `report.md`: the copy
+  - `meta.json`: `{ v: 1, id, agent: "claude" | "codex", sessionId, cwd, source, realSource, title, sentAt, waiter: { pid, startedAt } }`. `source` is the path argument as the agent typed it (used to find a chick); `realSource` is its real path (`realpath`), to tell the same file sent again (R10). Written last: a folder without it isn't shown yet
+  - `draft.json`: `{ comments, note, savedAt }`, written by the app 300 ms after the last change
+  - `result.json`: written once, by the app (sent, closed) or by a newer command (replaced)
+
+### The command
+
+`bun <skill folder>/send.ts <report.md>`:
+1. The agent and session: `CLAUDE_CODE_SESSION_ID` → claude, else `CODEX_THREAD_ID` → codex, else fail (`no-session`)
+2. The dev run: `handler.json` under 10 s old and its pid alive with the same start time, else fail at once (`no-dev-run`, with "start `bun run dev` in this repo, or show the report another way") (R11)
+3. The file: missing → `not-found`; over 1 MB → `too-large`. The title is the first `# ` line, or the file name
+4. Replaces: only folders with the same agent, the same session and the same `realSource` get `result.json` `{ status: "replaced" }`; another file from the same session (another chick, say) is left waiting (R10)
+5. Copies the report and writes `meta.json` with its own pid and start time (`ps -o lstart= -p <pid>`; the app reads it the same way)
+6. Prints `Waiting for the user's comments on "<title>"…` to stderr, then checks every 500 ms for `result.json`; when it's there, prints it as one line of JSON on stdout, deletes the folder, and exits 0. It doesn't stop when the dev run goes away: the report shows again when a dev run comes back (R9)
+7. Failures print one JSON line too, `{ "status": "error", "reason": "<above>", "message": "…" }`, and exit 1
+
+The JSON a waiting command prints (written in `SKILL.md`):
+```json
+{ "status": "sent", "title": "…", "file": "<the path given>",
+  "comments": [{ "quote": "the text it is on, as shown", "comment": "…", "heading": "## Results", "startLine": 12, "endLine": 14 }],
+  "note": "about the whole report, or empty" }
+```
+`status` is `sent`, `closed` (no `comments` or `note`) or `replaced`. `startLine` / `endLine` are 1-based lines of the report as sent, and both are left out when the place can't be told (R7). `heading` is the nearest heading above, with its `#`s, or left out above the first.
+
+### `SKILL.md`
+
+Name `tomarigi-report`; description for agents: send the user a report written in Markdown that they read and comment on once in tomarigi (local dev run only). It says: write the conclusion right under the `#` title, then `##` sections; Claude Code runs the command with `run_in_background` and goes on, and reads the comments when it is told the command ended; Codex runs it in the foreground and keeps waiting until it prints (while the user reads, that Codex session is in the middle of its turn; stopping it with Esc withdraws the report; it calls the model about once a minute while it waits); answer each comment in the conversation, quoting what it is on; on `closed`, `replaced` or an error, say so to the user in a line and don't send the same report again unasked; to go on, send a new report.
+
+### Linking the skill
+
+The page, once the watched folders are loaded, calls `reports_link_skill` with the Claude Code roots it watches (`~/.claude`, `~/.claude2`, …; each root's `skills/`); Codex is always `~/.agents/skills`. Only the dev run handling reports links (so two dev runs don't take turns). The target is `<checkout>/skills/tomarigi-report`, the checkout being `CARGO_MANIFEST_DIR/..` of the dev build. For each `<dir>/tomarigi-report`:
+- missing → link it (making `<dir>` if missing)
+- a link into a checkout of this repo (the target's `../../src-tauri/tauri.conf.json` names `net.mohtech.tomarigi-desktop`), or a link to nothing → link it again to this checkout
+- anything else (a folder, a file, a link elsewhere) → left, and `[reports] left <path>: not a link into this app's repo` in the app log
+
+### The dev run handling reports
+
+At launch and every 2 s: if `handler.json` is under 10 s old with a live pid (same start time) other than this one, this run doesn't handle reports and logs once `[reports] another dev run (pid <n>, <checkout>) shows the reports`; otherwise it writes `handler.json` and handles them. So the second dev run takes over within 10 s when the first quits.
+
+The handler, every 1 s: lists the folders, reads new `meta.json`s, and every 3 s checks each waiter (`ps -o lstart= -p`). It emits `reports-changed` with the list (`id, agent, sessionId, cwd, source, title, sentAt, withdrawn`). A report whose waiter is gone is withdrawn: with its window open it stays (the window says so); otherwise its folder is deleted. At launch, folders whose waiter is gone are deleted.
+
+### The concierge's lines
+
+- Owner (`reportOwner` in `reports.ts`): the bird on screen whose session id (`sessionIdOfViewId`, or `codexThreadIdOf` for Codex) and agent match. For Claude Code, the page also looks for the chick once: the newest `subagents/agent-*.jsonl` of that session written since `sentAt` whose Bash call has `tomarigi-report` and `source` in its command. Found → the chick's name (as the chick's bird); not yet found → the parent's name, looked again each second for 30 s. No bird → the last part of `cwd`
+- Lines: one per report, newest first, `reportCame` 「<name> から報告が来てます」 / "<name> sent a report", above the advice. `reportLines(reports, max)` gives the lines and the rest: Garden `max` 3 then 「ほか N 件」 (`conciergeSummaryMore`, the same words the state lines use; a link that opens the Concierge tab); the Concierge tab all
+- The Garden shows the concierge while a report waits even without a provider (`concierge.shown || reports.length > 0`), the lines in its bubble (`bubbleContent`) above the advice line. The Concierge tab shows them above the status report, or above the setup note without a provider
+- Each line is a link (role link, underlined, `fade-target`, so it takes clicks at rest as "Fade until hovered" says); `stopPropagation` keeps the click from jumping to a pane. Click → `reports_open(id)`: makes the window or brings it to the front
+- Readout: a report first seen by this run with `sentAt` under 60 s ago is read once through the concierge's readout queue when "Read aloud" is on (so a restart doesn't read old ones again)
+- Nothing of this goes into the concierge's prompt or the plugins' hook
+
+### The report window
+
+`report-<id>`, 760×680, at least 420×360, titled 「<name> — <title>」 (`reportWindowTitle`).
+- Laid out with `markdown-it` (`html: false`, so HTML shows as text; `linkify: false`). Images render as `[image: <alt>]` text; links keep their look and `href`, every click is cancelled and opens the URL with the opener only on a click on the link. No `<img>`, no fetch: nothing is loaded (R13)
+- Each block's `token.map` is put on its element as `data-lines="start end"` (table rows on `tr`), so a selection maps to the source: `locate(selection)` takes the blocks of its start and its end; across cells of one table → no lines; otherwise from the first block's first line to the last's last, narrowed to the lines that hold the quote when the quote is found in them (`narrowToQuote`, pure, tested on a table of cases: a heading, a cell, cells across, a list item, a paragraph over lines, code). The heading is the last heading element before the start
+- Selecting text shows a small "Comment" button by it; it opens a box under the quote in the side list; comments are listed in report order, each with its quote, editable and deletable. The note about the whole report is one field under the list. The side list is to the right from 720 px wide, below the report under that
+- "Send to AI" is the one primary button, at the bottom of the side list, enabled when there is a comment or a note. Send → `reports_send(id, result)`: Rust checks the waiter first; gone → the window turns to the withdrawn state, never "sent" (R9); alive → writes `result.json` and closes the window
+- Closing by the user (the window's close button, ⌘W): Rust holds `CloseRequested` and asks the page. With nothing written it writes `closed` and closes; otherwise a dialog in the window: "Send" / "Discard" / "Keep writing" (R8)
+- Quitting the app (the menu bar's Quit, the dev run stopped or restarted) closes the windows without asking and writes nothing: the report keeps waiting, its line comes back with the next dev run, and opening it brings the draft back (R9). Rust tells the two apart by marking the quit (`RunEvent::ExitRequested`) before the windows close, and asks the page only when not quitting
+- Drafts: every change saves `draft.json` (300 ms); opening the window loads it, so a restart or reopening brings them back (R9)
+- Withdrawn (the waiter is gone, or `replaced`): a notice at the top 「AI はもうこの報告を待っていません」, the comments and note kept as written but not editable, "Copy all" (the quotes, comments and note as Markdown, to paste into the conversation) as the primary button, and "Close". Closing deletes the folder
+- Every string of the lines (`reportCame`; 「ほか N 件」 is the existing `conciergeSummaryMore`) and of the window (its buttons, the comment box, the note, the close dialog, the withdrawn notice, "Copy all", the image's `[image: …]`) is translated in every locale, in `scripts/locales/reports.mjs`, checked by `verify:locales`
+
+### dev:web and the mock
+
+`bun run dev:web` is the browser mock (no Rust): `?mock=1&reports=<n>` seeds n reports from named sessions for the Garden and the Concierge tab; `?mock=1&view=report&mockReport=<sample|draft|withdrawn>` shows the window with a sample report. Clicks on lines log `[mock] report <id>`. Used for the screenshots in Chromium and WebKit.
+
+### Release build
+
+- Page: `tests/reports-release-build.test.ts`, as for the Requests tab, runs `vite build` into a temporary folder and checks the JS has none of: the commands and events (`reports_list`, `reports_open`, `reports_link_skill`, `reports-changed`, `report-close-requested`), the window's root class `report-app`, and the layout's `source_lines` rule; and that a dev-flavoured build has all of them. The window is imported statically in `boot.tsx` behind the switch: a dynamic `import()` in a dropped branch still left its chunk in the output (Rollup emits it before tree-shaking)
+- Rust: the module and its commands exist only under `debug_assertions`, and start only when the app's identifier is the dev one (`…tomarigi-desktop.dev`), since the verify build (`scripts/build-verify.sh`) is `tauri build --debug` too and isn't a dev run. The release workflow (`release.yml`), after `tauri-action`, checks the built binary has no `tomarigi-report` and no `[reports]` and fails otherwise; the same check is `tools/release-binary-check.sh <binary>`, run once by hand on a local `cargo build --release` in the Checks. A unit test can't see the release binary, so these are the checks
+
+### Where each requirement is met
+
+| Req | Where |
+|---|---|
+| R1 | `REPORTS_ENABLED` (page), `#[cfg(debug_assertions)]` (Rust), the two release checks above |
+| R2 | `reports_link_skill` (Linking the skill), Claude Code roots the app watches + `~/.agents/skills` |
+| R3 | `meta.json`'s agent and session id; `reportOwner` (bird, chick from its transcript, else folder) |
+| R4 | `reportLines` and `report-lines.tsx` in the Garden (3 + 「ほか N 件」) and the Concierge tab (all); shown without a provider; readout once |
+| R5 | lines as links, `fade-target`, `stopPropagation`, `reports_open` brings an open window to the front |
+| R6 | `report-app.tsx`: markdown-it without HTML, comments on selections, edit / delete, note, one send |
+| R7 | `locate` / `narrowToQuote`, the JSON above (`closed` when closed without sending) |
+| R8 | `CloseRequested` held only when the user closes, dialog send / discard / keep writing |
+| R9 | `draft.json`; quitting writes nothing, so the report waits on; waiter checked every 3 s; withdrawn state with "Copy all"; `reports_send` checks the waiter first |
+| R10 | the command writes `replaced` only into older folders of the same agent, session and `realSource` |
+| R11 | `handler.json` freshness checked by the command, fails at once |
+| R12 | `handler.json` taken by the first dev run; the second logs and waits to take over |
+| R13 | no `<img>`, HTML off, links opened only on click |
+| Basic: files only, 0700 / 0600 | The folder |
+| Basic: 1 MB | the command's `too-large` |
+| Basic: how much is kept | folders deleted on result, on withdrawal with no window, and at launch |
+| Basic: not through the AI | lines built by the app, not in the concierge's input |
+| Basic: how the agent waits | `SKILL.md` |
+
+### Tests
+
+- Unit (`tests/reports.test.ts`): `reportLines` (0, 1, 3, 5 reports: 3 lines and 「ほか 2 件」), `reportOwner` (bird, chick found, chick not yet found, no bird, Codex), `narrowToQuote` / the location cases above, the result JSON (`sent` with and without lines, `closed`), `copyAllText`
+- Command (`tests/reports-send.test.ts`, with a temporary reports folder via `TOMARIGI_REPORTS_DIR`, debug and test only): no dev run fails at once; a stale handler fails; too large; the same file again replaces, another file from the same session doesn't; prints the result and deletes the folder
+- Rust unit tests: the link decision (missing, our link, a link to nothing, a folder, a link elsewhere), the handler decision (none, stale, live other, self)
+- `tests/reports-release-build.test.ts` (above)
+- Checks with the real dev run, from Claude Code and Codex (the list in Requirements), plus: quit the dev run with a report window open and comments written, and see the agent still waiting (nothing printed), the line back with the next dev run, and the comments back in the window; screenshots with `tools/report-window-shot.mjs` (mock, every state, two widths, Chromium and WebKit)
 
 ## Not in it (for now)
 

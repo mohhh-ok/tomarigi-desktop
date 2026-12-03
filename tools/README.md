@@ -161,6 +161,35 @@ bun run test:llm -- --baseline /tmp/tomarigi-desktop/llm/llm-regression-<label>.
   and untracked files count too
 - `run.ts` exits 1 when a scene is NG, when no provider ran, or when a provider in `--baseline` didn't run this time
 
+## report-window-shot.mjs
+
+Shoots the mock's report window (docs/design/reports.md "dev:web and the mock") in each state, for a UI check: the
+report alone, text selected with the Comment button by it, a new comment being written, two comments and a note, the
+close dialog, and the AI no longer waiting. Reports are in dev runs only, so it needs a dev-flavoured build
+(`NODE_ENV=development`) as `DIST`, and Playwright ("Playwright" above); no dev server or port.
+
+```sh
+NODE_ENV=development bunx vite build --outDir /tmp/tomarigi-desktop/dist-dev
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/report-shots \
+  node tools/report-window-shot.mjs
+```
+
+Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn`), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+`ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
+`reports=<n>` in `QUERY`.
+
+## release-binary-check.sh
+
+Checks that a release binary has none of the local-dev-only reports (docs/design/reports.md "Release build"): no
+`tomarigi-report`, `[reports]` or `reports_link_skill` in it. The release workflow runs it on the universal binary;
+by hand, on a local release build:
+
+```sh
+(cd src-tauri && cargo build --release) && sh tools/release-binary-check.sh src-tauri/target/release/tomarigi-desktop
+```
+
+Exits 1 and names what it found, 2 without a binary.
+
 ## webview-mem.sh
 
 Records the memory of one process with a timestamp, one line per sample: footprint (KB), the "WebKit malloc" line of

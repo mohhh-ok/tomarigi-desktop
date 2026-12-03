@@ -148,6 +148,7 @@ interface GroupDrag {
 export function Garden({
   sessions: sessionViews,
   concierge,
+  conciergeReports,
   hasGranted,
   iconSetAssignments = {},
   onFocus,
@@ -159,6 +160,9 @@ export function Garden({
   sessions: SessionView[];
   // The concierge bird (docs/design/concierge.md "Concierge"): absent when it isn't shown, advice null when it has none
   concierge?: { advice: ConciergeAdvice | null; look: ConciergeLook };
+  // The lines that reports have come (docs/design/reports.md), shown in the concierge's bubble above its advice. A dev
+  // run only
+  conciergeReports?: ReactNode;
   hasGranted: boolean;
   // slug → assignment map (same meaning as in Perch in perch-list.tsx; passed from App.tsx)
   iconSetAssignments?: IconSetAssignments;
@@ -944,6 +948,14 @@ export function Garden({
             focusable={Boolean(onFocus && focusId && canFocus?.(focusId))}
             onClick={() => focusId && onFocus?.(focusId)}
             concierge={isConcierge ? concierge?.look : undefined}
+            bubbleContent={
+              isConcierge && conciergeReports ? (
+                <>
+                  {conciergeReports}
+                  {conciergeAdvice?.line && <span className="report-advice">{conciergeAdvice.line}</span>}
+                </>
+              ) : undefined
+            }
           />
         );
       })}

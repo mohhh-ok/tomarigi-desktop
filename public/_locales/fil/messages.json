@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "Nagpadala ng ulat si $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Magkomento"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Magkomento sa bahaging ito"
+  },
+  "reportCommentsHeading": {
+    "message": "Mga komento"
+  },
+  "reportCommentsEmpty": {
+    "message": "Pumili ng teksto sa ulat para magkomento rito."
+  },
+  "reportEdit": {
+    "message": "I-edit"
+  },
+  "reportDelete": {
+    "message": "Burahin"
+  },
+  "reportDone": {
+    "message": "Tapos na"
+  },
+  "reportNoteLabel": {
+    "message": "Tungkol sa buong ulat"
+  },
+  "reportSend": {
+    "message": "Ipadala sa AI"
+  },
+  "reportCloseAsk": {
+    "message": "Ipadala ang mga komento bago isara?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Tatapusin ng pagsara ang ulat na ito. Hindi matatanggap ng AI ang isinulat mo kung hindi mo ito ipapadala."
+  },
+  "reportDiscard": {
+    "message": "Itapon at isara"
+  },
+  "reportKeepWriting": {
+    "message": "Ituloy ang pagsusulat"
+  },
+  "reportWithdrawn": {
+    "message": "Hindi na naghihintay ang AI sa ulat na ito."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopyahin ang isinulat mo at i-paste sa usapan ninyo ng AI."
+  },
+  "reportCopyAll": {
+    "message": "Kopyahin lahat"
+  },
+  "reportCopied": {
+    "message": "Nakopya na"
+  },
+  "reportClose": {
+    "message": "Isara"
+  },
+  "reportImage": {
+    "message": "[larawan: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Wala na ang ulat na ito."
   }
 }

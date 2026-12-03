@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ jelentést küldött",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Megjegyzés"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Megjegyzés ehhez a részhez"
+  },
+  "reportCommentsHeading": {
+    "message": "Megjegyzések"
+  },
+  "reportCommentsEmpty": {
+    "message": "Jelölj ki szöveget a jelentésben, hogy megjegyzést fűzz hozzá."
+  },
+  "reportEdit": {
+    "message": "Szerkesztés"
+  },
+  "reportDelete": {
+    "message": "Törlés"
+  },
+  "reportDone": {
+    "message": "Kész"
+  },
+  "reportNoteLabel": {
+    "message": "A teljes jelentésről"
+  },
+  "reportSend": {
+    "message": "Küldés az AI-nak"
+  },
+  "reportCloseAsk": {
+    "message": "Elküldöd a megjegyzéseidet bezárás előtt?"
+  },
+  "reportCloseAskDetail": {
+    "message": "A bezárással ez a jelentés véget ér. Az AI nem kapja meg, amit írtál, ha nem küldöd el."
+  },
+  "reportDiscard": {
+    "message": "Elvetés és bezárás"
+  },
+  "reportKeepWriting": {
+    "message": "Írás folytatása"
+  },
+  "reportWithdrawn": {
+    "message": "Az AI már nem várja ezt a jelentést."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Másold ki, amit írtál, és illeszd be az AI-jal folytatott beszélgetésbe."
+  },
+  "reportCopyAll": {
+    "message": "Összes másolása"
+  },
+  "reportCopied": {
+    "message": "Másolva"
+  },
+  "reportClose": {
+    "message": "Bezárás"
+  },
+  "reportImage": {
+    "message": "[kép: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Ez a jelentés már nem létezik."
   }
 }

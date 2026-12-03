@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ hat einen Bericht geschickt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Kommentieren"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Kommentar zu dieser Stelle"
+  },
+  "reportCommentsHeading": {
+    "message": "Kommentare"
+  },
+  "reportCommentsEmpty": {
+    "message": "Wählen Sie Text im Bericht aus, um ihn zu kommentieren."
+  },
+  "reportEdit": {
+    "message": "Bearbeiten"
+  },
+  "reportDelete": {
+    "message": "Löschen"
+  },
+  "reportDone": {
+    "message": "Fertig"
+  },
+  "reportNoteLabel": {
+    "message": "Zum gesamten Bericht"
+  },
+  "reportSend": {
+    "message": "An KI senden"
+  },
+  "reportCloseAsk": {
+    "message": "Kommentare vor dem Schließen senden?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Mit dem Schließen endet dieser Bericht. Die KI erhält Ihre Eingaben nur, wenn Sie sie senden."
+  },
+  "reportDiscard": {
+    "message": "Verwerfen und schließen"
+  },
+  "reportKeepWriting": {
+    "message": "Weiterschreiben"
+  },
+  "reportWithdrawn": {
+    "message": "Die KI wartet nicht mehr auf diesen Bericht."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Kopieren Sie Ihren Text und fügen Sie ihn in die Unterhaltung mit der KI ein."
+  },
+  "reportCopyAll": {
+    "message": "Alles kopieren"
+  },
+  "reportCopied": {
+    "message": "Kopiert"
+  },
+  "reportClose": {
+    "message": "Schließen"
+  },
+  "reportImage": {
+    "message": "[Bild: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Dieser Bericht ist nicht mehr vorhanden."
   }
 }

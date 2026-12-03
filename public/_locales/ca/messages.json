@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ ha enviat un informe",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Comenta"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Comentari sobre aquesta part"
+  },
+  "reportCommentsHeading": {
+    "message": "Comentaris"
+  },
+  "reportCommentsEmpty": {
+    "message": "Selecciona text de l'informe per comentar-lo."
+  },
+  "reportEdit": {
+    "message": "Edita"
+  },
+  "reportDelete": {
+    "message": "Elimina"
+  },
+  "reportDone": {
+    "message": "Fet"
+  },
+  "reportNoteLabel": {
+    "message": "Sobre tot l'informe"
+  },
+  "reportSend": {
+    "message": "Envia a la IA"
+  },
+  "reportCloseAsk": {
+    "message": "Vols enviar els comentaris abans de tancar?"
+  },
+  "reportCloseAskDetail": {
+    "message": "En tancar, aquest informe s'acaba. La IA no rebrà el que has escrit si no ho envies."
+  },
+  "reportDiscard": {
+    "message": "Descarta i tanca"
+  },
+  "reportKeepWriting": {
+    "message": "Continua escrivint"
+  },
+  "reportWithdrawn": {
+    "message": "La IA ja no espera aquest informe."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Copia el que has escrit i enganxa'l a la conversa amb la IA."
+  },
+  "reportCopyAll": {
+    "message": "Copia-ho tot"
+  },
+  "reportCopied": {
+    "message": "Copiat"
+  },
+  "reportClose": {
+    "message": "Tanca"
+  },
+  "reportImage": {
+    "message": "[imatge: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Aquest informe ja no hi és."
   }
 }

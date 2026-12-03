@@ -1,0 +1,105 @@
+// The report command (docs/design/reports.md "The command"), run as an agent runs it, against a reports folder of its own
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { processStart } from "../skills/tomarigi-report/send.ts";
+
+const SEND = join(import.meta.dir, "..", "skills", "tomarigi-report", "send.ts");
+
+let dir: string;
+let work: string;
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "reports-dir-"));
+  work = mkdtempSync(join(tmpdir(), "reports-work-"));
+});
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true });
+  rmSync(work, { recursive: true, force: true });
+});
+
+function handlerUp(at = Date.now()) {
+  writeFileSync(
+    join(dir, "handler.json"),
+    JSON.stringify({ pid: process.pid, startedAt: processStart(process.pid), checkout: "/x", at }),
+  );
+}
+
+function send(file: string, session = "sess-1") {
+  return Bun.spawn(["bun", SEND, file], {
+    cwd: work,
+    env: { PATH: process.env.PATH ?? "", HOME: work, TOMARIGI_REPORTS_DIR: dir, CLAUDE_CODE_SESSION_ID: session },
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+}
+
+const reportFolders = () => readdirSync(dir).filter((n) => n !== "handler.json");
+const metaOf = (name: string) => JSON.parse(readFileSync(join(dir, name, "meta.json"), "utf8"));
+
+async function waitFor(check: () => boolean, ms = 5000) {
+  const until = Date.now() + ms;
+  while (!check()) {
+    if (Date.now() > until) throw new Error("timed out");
+    await Bun.sleep(50);
+  }
+}
+
+describe("the report command", () => {
+  test("no dev run: fails at once", async () => {
+    writeFileSync(join(work, "r.md"), "# R\n");
+    const p = send("r.md");
+    expect(await p.exited).toBe(1);
+    expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "no-dev-run" });
+  });
+
+  test("a stale dev run is no dev run", async () => {
+    handlerUp(Date.now() - 20_000);
+    writeFileSync(join(work, "r.md"), "# R\n");
+    const p = send("r.md");
+    expect(await p.exited).toBe(1);
+    expect(JSON.parse(await new Response(p.stdout).text()).reason).toBe("no-dev-run");
+  });
+
+  test("over 1 MB is refused", async () => {
+    handlerUp();
+    writeFileSync(join(work, "big.md"), "#".repeat(1024 * 1024 + 1));
+    const p = send("big.md");
+    expect(await p.exited).toBe(1);
+    expect(JSON.parse(await new Response(p.stdout).text()).reason).toBe("too-large");
+  });
+
+  test("prints the result once it is written, and deletes the folder", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "intro\n# Speed of the scan\n\nbody\n");
+    const p = send("r.md");
+    await waitFor(() => reportFolders().length === 1 && existsSync(join(dir, reportFolders()[0], "meta.json")));
+    const name = reportFolders()[0];
+    expect(metaOf(name)).toMatchObject({ v: 1, agent: "claude", sessionId: "sess-1", source: "r.md", title: "Speed of the scan" });
+    expect(readFileSync(join(dir, name, "report.md"), "utf8")).toBe("intro\n# Speed of the scan\n\nbody\n");
+    const result = { status: "sent", title: "Speed of the scan", file: "r.md", comments: [], note: "ok" };
+    writeFileSync(join(dir, name, "result.json"), JSON.stringify(result));
+    expect(await p.exited).toBe(0);
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual(result);
+    expect(existsSync(join(dir, name))).toBe(false);
+  });
+
+  test("the same file again from the session replaces it; another file waits beside it", async () => {
+    handlerUp();
+    writeFileSync(join(work, "a.md"), "# A\n");
+    writeFileSync(join(work, "b.md"), "# B\n");
+    const first = send("a.md");
+    await waitFor(() => reportFolders().length === 1 && existsSync(join(dir, reportFolders()[0], "meta.json")));
+    const other = send("b.md");
+    await waitFor(() => reportFolders().filter((n) => existsSync(join(dir, n, "meta.json"))).length === 2);
+    const again = send("./a.md");
+    expect(await first.exited).toBe(0);
+    expect(JSON.parse(await new Response(first.stdout).text())).toEqual({ status: "replaced" });
+    await waitFor(() => reportFolders().filter((n) => existsSync(join(dir, n, "meta.json"))).length === 2);
+    const titles = reportFolders().map((n) => metaOf(n).title).sort();
+    expect(titles).toEqual(["A", "B"]);
+    other.kill();
+    again.kill();
+  });
+});

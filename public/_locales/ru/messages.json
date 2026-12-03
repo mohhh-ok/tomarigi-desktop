@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ прислал отчёт",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Комментировать"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Комментарий к этой части"
+  },
+  "reportCommentsHeading": {
+    "message": "Комментарии"
+  },
+  "reportCommentsEmpty": {
+    "message": "Выделите текст в отчёте, чтобы прокомментировать его."
+  },
+  "reportEdit": {
+    "message": "Изменить"
+  },
+  "reportDelete": {
+    "message": "Удалить"
+  },
+  "reportDone": {
+    "message": "Готово"
+  },
+  "reportNoteLabel": {
+    "message": "Обо всём отчёте"
+  },
+  "reportSend": {
+    "message": "Отправить ИИ"
+  },
+  "reportCloseAsk": {
+    "message": "Отправить комментарии перед закрытием?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Закрытие завершит этот отчёт. ИИ не получит написанное, если вы его не отправите."
+  },
+  "reportDiscard": {
+    "message": "Отбросить и закрыть"
+  },
+  "reportKeepWriting": {
+    "message": "Продолжить писать"
+  },
+  "reportWithdrawn": {
+    "message": "ИИ больше не ждёт этот отчёт."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Скопируйте написанное и вставьте в разговор с ИИ."
+  },
+  "reportCopyAll": {
+    "message": "Копировать всё"
+  },
+  "reportCopied": {
+    "message": "Скопировано"
+  },
+  "reportClose": {
+    "message": "Закрыть"
+  },
+  "reportImage": {
+    "message": "[изображение: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Этого отчёта больше нет."
   }
 }

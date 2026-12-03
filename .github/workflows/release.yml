@@ -77,6 +77,11 @@ jobs:
           releaseDraft: true
           uploadUpdaterJson: false
 
+      # Reports are for local dev runs only (docs/design/reports.md "Release build"): the release binary has none of them
+      - name: Check the release binary has no reports
+        if: github.event_name == 'push'
+        run: sh tools/release-binary-check.sh src-tauri/target/universal-apple-darwin/release/tomarigi-desktop
+
       # tauri-action notarizes only the .app inside. Notarize the .dmg too so the downloaded file itself passes Gatekeeper
       - name: Notarize and staple the .dmg
         if: github.event_name == 'push'

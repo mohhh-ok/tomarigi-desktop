@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ שלח דוח",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "הערה"
+  },
+  "reportCommentPlaceholder": {
+    "message": "הערה על החלק הזה"
+  },
+  "reportCommentsHeading": {
+    "message": "הערות"
+  },
+  "reportCommentsEmpty": {
+    "message": "סמנו טקסט בדוח כדי להגיב עליו."
+  },
+  "reportEdit": {
+    "message": "עריכה"
+  },
+  "reportDelete": {
+    "message": "מחיקה"
+  },
+  "reportDone": {
+    "message": "סיום"
+  },
+  "reportNoteLabel": {
+    "message": "על הדוח כולו"
+  },
+  "reportSend": {
+    "message": "שליחה ל-AI"
+  },
+  "reportCloseAsk": {
+    "message": "לשלוח את ההערות לפני הסגירה?"
+  },
+  "reportCloseAskDetail": {
+    "message": "סגירה מסיימת את הדוח הזה. ה-AI לא יקבל את מה שכתבתם אם לא תשלחו אותו."
+  },
+  "reportDiscard": {
+    "message": "ביטול וסגירה"
+  },
+  "reportKeepWriting": {
+    "message": "להמשיך לכתוב"
+  },
+  "reportWithdrawn": {
+    "message": "ה-AI כבר לא ממתין לדוח הזה."
+  },
+  "reportWithdrawnDetail": {
+    "message": "העתיקו את מה שכתבתם והדביקו אותו בשיחה עם ה-AI."
+  },
+  "reportCopyAll": {
+    "message": "העתקת הכול"
+  },
+  "reportCopied": {
+    "message": "הועתק"
+  },
+  "reportClose": {
+    "message": "סגירה"
+  },
+  "reportImage": {
+    "message": "[תמונה: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "הדוח הזה כבר לא קיים."
   }
 }

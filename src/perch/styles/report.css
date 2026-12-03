@@ -1,0 +1,383 @@
+/* The report window (report-app.tsx, docs/design/reports.md "The report window"). The floating window's page is
+   transparent and not selectable (base.css); this window is opaque, and the report's text is selectable to comment on.
+   The colors are the settings window's: the same ground, borders, and amber for the one main action */
+
+html[data-view="report"],
+html[data-view="report"] body {
+  background: #18181e;
+}
+
+html[data-view="report"] button {
+  font-family: inherit;
+}
+
+.report-app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+.report-gone {
+  align-items: center;
+  justify-content: center;
+  color: #a8a294;
+}
+
+.report-notice {
+  flex: none;
+  padding: 10px 16px;
+  background: #3a2a1c;
+  border-bottom: 1px solid #7a5a3a;
+  color: #f0dcc0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.report-columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+/* Under 720px the comments go under the report, and the whole page scrolls as one */
+@media (max-width: 719px) {
+  .report-columns {
+    display: block;
+    overflow-y: auto;
+  }
+}
+
+.report-body {
+  position: relative;
+  overflow-y: auto;
+  padding: 20px 28px 40px;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+@media (max-width: 719px) {
+  .report-body {
+    overflow: visible;
+    padding: 16px 18px 24px;
+  }
+}
+
+.report-markdown {
+  max-width: 720px;
+  line-height: 1.65;
+  color: #e9e6de;
+}
+
+.report-markdown h1 {
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.report-markdown h2 {
+  font-size: 17px;
+  margin: 28px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #2a2922;
+}
+
+.report-markdown h3 {
+  font-size: 15px;
+  margin: 20px 0 6px;
+}
+
+.report-markdown p,
+.report-markdown ul,
+.report-markdown ol,
+.report-markdown table,
+.report-markdown pre,
+.report-markdown blockquote {
+  margin: 0 0 12px;
+}
+
+.report-markdown table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.report-markdown th,
+.report-markdown td {
+  border: 1px solid #3a372c;
+  padding: 5px 10px;
+  text-align: left;
+}
+
+.report-markdown th {
+  background: #22201a;
+}
+
+.report-markdown code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  background: #24231d;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.report-markdown pre {
+  background: #1e1d17;
+  border: 1px solid #2a2922;
+  border-radius: 6px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+
+.report-markdown pre code {
+  background: none;
+  padding: 0;
+}
+
+.report-markdown blockquote {
+  padding: 4px 12px;
+  background: #1e1d17;
+  border-radius: 6px;
+  color: #cfcabe;
+}
+
+.report-markdown blockquote > :last-child,
+.report-markdown li > :last-child {
+  margin-bottom: 0;
+}
+
+.report-markdown a {
+  color: #8fb4e8;
+  cursor: pointer;
+}
+
+.report-image-alt {
+  color: #a8a294;
+  font-style: italic;
+}
+
+/* The small button by the selected text: what to press to comment on it */
+.report-comment-float {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border-color: #8a7550;
+  background: #3a3226;
+  color: #e8c27e;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  user-select: none;
+}
+
+.report-comment-float:hover {
+  background: #4a3f2e;
+}
+
+.report-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 16px 16px;
+  background: #1c1b17;
+  border-left: 1px solid #2a2922;
+}
+
+@media (max-width: 719px) {
+  .report-side {
+    overflow: visible;
+    border-left: none;
+    border-top: 1px solid #2a2922;
+  }
+}
+
+.report-side-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cfcabe;
+}
+
+.report-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #8f897c;
+}
+
+.report-comments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-comment {
+  padding: 8px 10px;
+  border: 1px solid #2f2d25;
+  border-radius: 8px;
+  background: #22201a;
+}
+
+.report-quote {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #a8a294;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.report-quote::before {
+  content: "“";
+}
+
+.report-quote::after {
+  content: "”";
+}
+
+.report-comment-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.report-comment-input,
+.report-note textarea {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 6px 8px;
+  color: #e9e6de;
+  background: #18181e;
+  border: 1px solid #4a463c;
+  border-radius: 6px;
+}
+
+.report-comment-input:focus,
+.report-note textarea:focus {
+  outline: 2px solid #8a7550;
+  outline-offset: 0;
+}
+
+.report-comment-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+/* Edit / Delete: quiet text buttons, so the comments read first */
+.report-text-button {
+  padding: 2px 6px;
+  font-size: 12px;
+  border: none;
+  background: none;
+  color: #a8a294;
+}
+
+.report-text-button:hover {
+  background: #2f2d25;
+  color: #e9e6de;
+}
+
+.report-note {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-note-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #cfcabe;
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.report-secondary {
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 6px;
+}
+
+.report-small {
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+/* The window's one main action (Send to AI, or Copy all once the AI no longer waits): the settings window's amber */
+.report-primary {
+  padding: 7px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  border-color: #8a7550;
+  background: rgba(217, 176, 106, 0.18);
+  color: #e8c27e;
+}
+
+.report-primary:hover:not(:disabled) {
+  background: rgba(217, 176, 106, 0.26);
+}
+
+.report-primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.report-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.report-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 18px 20px 16px;
+  border: 1px solid #4a463c;
+  border-radius: 10px;
+  background: #22201a;
+}
+
+.report-dialog-title {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.report-dialog-detail {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfcabe;
+}
+
+.report-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

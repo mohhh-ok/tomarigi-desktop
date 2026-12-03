@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ enviou um relatório",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Comentar"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Comente esta parte"
+  },
+  "reportCommentsHeading": {
+    "message": "Comentários"
+  },
+  "reportCommentsEmpty": {
+    "message": "Selecione um trecho do relatório para comentar."
+  },
+  "reportEdit": {
+    "message": "Editar"
+  },
+  "reportDelete": {
+    "message": "Excluir"
+  },
+  "reportDone": {
+    "message": "Concluir"
+  },
+  "reportNoteLabel": {
+    "message": "Sobre o relatório inteiro"
+  },
+  "reportSend": {
+    "message": "Enviar para a IA"
+  },
+  "reportCloseAsk": {
+    "message": "Enviar seus comentários antes de fechar?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Ao fechar, este relatório termina. A IA não receberá o que você escreveu se você não enviar."
+  },
+  "reportDiscard": {
+    "message": "Descartar e fechar"
+  },
+  "reportKeepWriting": {
+    "message": "Continuar escrevendo"
+  },
+  "reportWithdrawn": {
+    "message": "A IA não está mais esperando este relatório."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Copie o que você escreveu e cole na conversa com a IA."
+  },
+  "reportCopyAll": {
+    "message": "Copiar tudo"
+  },
+  "reportCopied": {
+    "message": "Copiado"
+  },
+  "reportClose": {
+    "message": "Fechar"
+  },
+  "reportImage": {
+    "message": "[imagem: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Este relatório não existe mais."
   }
 }

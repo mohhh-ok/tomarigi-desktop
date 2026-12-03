@@ -741,5 +741,78 @@
         "content": "$1"
       }
     }
+  },
+  "reportCame": {
+    "message": "$NAME$ atsiuntė ataskaitą",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCommentButton": {
+    "message": "Komentuoti"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Komentaras apie šią dalį"
+  },
+  "reportCommentsHeading": {
+    "message": "Komentarai"
+  },
+  "reportCommentsEmpty": {
+    "message": "Pažymėkite ataskaitos tekstą, kad galėtumėte jį komentuoti."
+  },
+  "reportEdit": {
+    "message": "Redaguoti"
+  },
+  "reportDelete": {
+    "message": "Ištrinti"
+  },
+  "reportDone": {
+    "message": "Atlikta"
+  },
+  "reportNoteLabel": {
+    "message": "Apie visą ataskaitą"
+  },
+  "reportSend": {
+    "message": "Siųsti AI"
+  },
+  "reportCloseAsk": {
+    "message": "Išsiųsti komentarus prieš uždarant?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Uždarius ši ataskaita baigiasi. AI negaus to, ką parašėte, jei neišsiųsite."
+  },
+  "reportDiscard": {
+    "message": "Atmesti ir uždaryti"
+  },
+  "reportKeepWriting": {
+    "message": "Rašyti toliau"
+  },
+  "reportWithdrawn": {
+    "message": "AI šios ataskaitos daugiau nelaukia."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Nukopijuokite tai, ką parašėte, ir įklijuokite į pokalbį su AI."
+  },
+  "reportCopyAll": {
+    "message": "Kopijuoti viską"
+  },
+  "reportCopied": {
+    "message": "Nukopijuota"
+  },
+  "reportClose": {
+    "message": "Uždaryti"
+  },
+  "reportImage": {
+    "message": "[vaizdas: $ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportGone": {
+    "message": "Šios ataskaitos nebėra."
   }
 }
