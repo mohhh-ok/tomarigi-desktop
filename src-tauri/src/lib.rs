@@ -414,6 +414,8 @@ pub fn run() {
             #[cfg(debug_assertions)]
             report_attach::reports_attach_cancel,
             #[cfg(debug_assertions)]
+            report_attach::reports_attach_status,
+            #[cfg(debug_assertions)]
             report_attach::reports_attachment
         ])
         .build(tauri::generate_context!())

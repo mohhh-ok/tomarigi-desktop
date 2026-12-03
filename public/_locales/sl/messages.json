@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Priložene datoteke se izbrišejo, ko se to okno zapre."
+  },
+  "reportAttachDropComment": {
+    "message": "Spustite tukaj, da priložite temu komentarju"
+  },
+  "reportAttachDropNote": {
+    "message": "Spustite tukaj, da priložite opombi o celotnem poročilu"
+  },
+  "reportAttachNotSent": {
+    "message": "Priložene datoteke niso prišle do UI. Izbrišejo se, ko se to okno zapre."
   }
 }

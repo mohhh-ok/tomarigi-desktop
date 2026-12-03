@@ -5,24 +5,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { attachmentsOf, withAttachment, withoutAttachment, type ReportDraft } from "@/lib/reports";
-import {
-  dropTarget,
-  isRefused,
-  pastedName,
-  targetKey,
-  type Attachment,
-  type AttachTarget,
-  type Planned,
-  type Refused,
-} from "@/lib/report-attachments";
-import type { Copying, ThumbOf } from "./report-attachments";
+import { dropTarget, isRefused, pastedName, targetKey, type AttachFailure, type AttachTarget, type Planned, type Refused } from "@/lib/report-attachments";
+import { emptyBook, ended, planned as plannedStep, progressed, removed, type Copying, type CopyBook, type Effect } from "@/lib/report-copies";
+import type { ThumbOf } from "./report-attachments";
 
 type Source = { drop: string } | { pick: true } | { clipboard: true };
 
-interface CopyingAt extends Copying {
-  target: AttachTarget;
-  type?: string;
-}
+// While copies run, how often the dev run is asked where each is
+const STATUS_EVERY_MS = 1000;
 
 export interface AttachmentsState {
   copying: (target: AttachTarget) => Copying[];
@@ -47,42 +37,35 @@ export function useReportAttachments({
   withdrawn: boolean;
   draftRef: React.MutableRefObject<ReportDraft>;
   setDraft: React.Dispatch<React.SetStateAction<ReportDraft>>;
-  mockState?: { copying?: CopyingAt[]; refused?: Record<string, Refused[]>; dragOver?: string; thumbOf?: ThumbOf };
+  mockState?: { copying?: Copying[]; refused?: Record<string, Refused[]>; dragOver?: string; thumbOf?: ThumbOf };
 }): AttachmentsState {
-  const [copying, setCopying] = useState<CopyingAt[]>(mockState?.copying ?? []);
+  const [copying, setCopying] = useState<Copying[]>(mockState?.copying ?? []);
   const [refused, setRefused] = useState<Record<string, Refused[]>>(mockState?.refused ?? {});
   const [dragOver, setDragOver] = useState<string | null>(mockState?.dragOver ?? null);
-  const copyingRef = useRef(copying);
-  copyingRef.current = copying;
-  // A copy can end before the answer that named it comes back
-  const doneEarly = useRef(new Set<string>());
-  const failedEarly = useRef(new Map<string, Refused["failed"]>());
+  // Changed at once, not at the next render: a copy's end can come between the answer that names it and that render
+  const book = useRef<CopyBook>(emptyBook(mockState?.copying));
 
-  const soFar = () =>
-    attachmentsOf(draftRef.current).reduce((n, a) => n + a.bytes, 0) + copyingRef.current.reduce((n, c) => n + c.bytes, 0);
-
-  const take = useCallback(
-    (target: AttachTarget, planned: Planned[]) => {
-      const key = targetKey(target);
-      const refusedNow = planned.filter(isRefused);
-      const accepted = planned.filter((p): p is Attachment => !isRefused(p));
-      setRefused((r) => ({ ...r, [key]: refusedNow }));
-      const ready: Attachment[] = [];
-      const failed: Refused[] = [];
-      const running: Attachment[] = [];
-      for (const a of accepted) {
-        const why = failedEarly.current.get(a.id);
-        if (doneEarly.current.delete(a.id)) ready.push(a);
-        else if (why && failedEarly.current.delete(a.id)) failed.push({ name: a.name, failed: why });
-        else running.push(a);
+  const step = useCallback(
+    (next: { book: CopyBook; effects: Effect[] } | CopyBook) => {
+      const result = "book" in next ? next : { book: next, effects: [] };
+      book.current = result.book;
+      setCopying(result.book.copying);
+      for (const e of result.effects) {
+        if ("attach" in e) setDraft((d) => withAttachment(d, e.attach.target, e.attach.attachment));
+        else {
+          const key = targetKey(e.refuse.target);
+          setRefused((r) => ({ ...r, [key]: [...(r[key] ?? []), e.refuse.refused] }));
+        }
       }
-      if (ready.length > 0) setDraft((d) => ready.reduce((acc, a) => withAttachment(acc, target, a), d));
-      if (failed.length > 0) setRefused((r) => ({ ...r, [key]: [...(r[key] ?? []), ...failed] }));
-      if (running.length > 0)
-        setCopying((c) => [...c, ...running.map((a) => ({ ...a, copied: 0, target }))]);
     },
     [setDraft],
   );
+
+  const soFar = () =>
+    attachmentsOf(draftRef.current).reduce((n, a) => n + a.bytes, 0) + book.current.copying.reduce((n, c) => n + c.bytes, 0);
+
+  // The why-lines under a place are those of its latest attach
+  const clearRefused = (target: AttachTarget) => setRefused((r) => ({ ...r, [targetKey(target)]: [] }));
 
   const attach = useCallback(
     async (target: AttachTarget, source: Source): Promise<Planned[]> => {
@@ -91,29 +74,32 @@ export function useReportAttachments({
         console.info("[mock] attach", targetKey(target), source);
         return [];
       }
-      const planned = await invoke<Planned[]>("reports_attach", { id, source, soFar: soFar() });
-      take(target, planned);
-      return planned;
+      const answer = await invoke<Planned[]>("reports_attach", { id, source, soFar: soFar() });
+      if (answer.length > 0) clearRefused(target);
+      step(plannedStep(book.current, target, answer));
+      return answer;
     },
     // soFar reads refs
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [id, mock, take, withdrawn],
+    [id, mock, step, withdrawn],
   );
 
   const attachBytes = useCallback(
     async (target: AttachTarget, file: File) => {
       const name = pastedName(file.type, new Date());
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const planned = await invoke<Planned[]>("reports_attach_bytes", bytes, {
+      const answer = await invoke<Planned[]>("reports_attach_bytes", bytes, {
         headers: { "x-report": id, "x-name": encodeURIComponent(name), "x-type": file.type, "x-so-far": String(soFar()) },
       });
-      const key = targetKey(target);
-      setRefused((r) => ({ ...r, [key]: planned.filter(isRefused) }));
-      const accepted = planned.filter((p): p is Attachment => !isRefused(p));
-      if (accepted.length > 0) setDraft((d) => accepted.reduce((acc, a) => withAttachment(acc, target, a), d));
+      clearRefused(target);
+      // Written before the answer, so each accepted one is in place already
+      const effects: Effect[] = answer.map((a) =>
+        isRefused(a) ? { refuse: { target, refused: a } } : { attach: { target, attachment: a } },
+      );
+      step({ book: book.current, effects });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [id, setDraft],
+    [id, step],
   );
 
   // The copies' progress, end and failure (report_attach.rs start_copies)
@@ -121,25 +107,33 @@ export function useReportAttachments({
     if (mock) return;
     const offs = [
       listen<{ id: string; copied: number }>("report-attach-progress", (e) =>
-        setCopying((c) => c.map((x) => (x.id === e.payload.id ? { ...x, copied: e.payload.copied } : x))),
+        step(progressed(book.current, e.payload.id, e.payload.copied)),
       ),
-      listen<{ id: string }>("report-attach-done", (e) => {
-        const c = copyingRef.current.find((x) => x.id === e.payload.id);
-        if (!c) return void doneEarly.current.add(e.payload.id);
-        const { target, copied: _copied, ...rest } = c;
-        setCopying((list) => list.filter((x) => x.id !== c.id));
-        setDraft((d) => withAttachment(d, target, rest));
-      }),
-      listen<{ id: string; reason: Refused["failed"] }>("report-attach-failed", (e) => {
-        const c = copyingRef.current.find((x) => x.id === e.payload.id);
-        if (!c) return void failedEarly.current.set(e.payload.id, e.payload.reason);
-        const key = targetKey(c.target);
-        setCopying((list) => list.filter((x) => x.id !== c.id));
-        setRefused((r) => ({ ...r, [key]: [...(r[key] ?? []), { name: c.name, failed: e.payload.reason }] }));
-      }),
+      listen<{ id: string }>("report-attach-done", (e) => step(ended(book.current, e.payload.id, "done"))),
+      listen<{ id: string; reason: AttachFailure }>("report-attach-failed", (e) =>
+        step(ended(book.current, e.payload.id, e.payload.reason)),
+      ),
     ];
     return () => offs.forEach((off) => void off.then((f) => f()));
-  }, [mock, setDraft]);
+  }, [mock, step]);
+
+  // While copies run, and only then, the dev run is asked where each is, so one whose end was missed doesn't stay
+  // "copying" (reports_attach_status)
+  const running = copying.length > 0;
+  useEffect(() => {
+    if (mock || !running) return;
+    const timer = setInterval(() => {
+      const atts = book.current.copying.map((c) => c.id);
+      if (atts.length === 0) return;
+      void invoke<Record<string, "done" | "copying" | "gone">>("reports_attach_status", { id, atts }).then((states) => {
+        for (const [att, state] of Object.entries(states)) {
+          if (state === "done") step(ended(book.current, att, "done"));
+          else if (state === "gone") step(ended(book.current, att, "unreadable"));
+        }
+      });
+    }, STATUS_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [id, mock, running, step]);
 
   // Dragging files over the window and dropping them (report_attach.rs on_drag): the place is in CSS pixels
   useEffect(() => {
@@ -164,8 +158,8 @@ export function useReportAttachments({
       if (files.length === 0 || withdrawn) return;
       e.preventDefault();
       const target = dropTarget(document.activeElement);
-      void attach(target, { clipboard: true }).then((planned) => {
-        if (planned.length > 0 || mock) return;
+      void attach(target, { clipboard: true }).then((answer) => {
+        if (answer.length > 0 || mock) return;
         const image = files.find((f) => f.type.startsWith("image/"));
         if (image) void attachBytes(target, image);
       });
@@ -178,14 +172,14 @@ export function useReportAttachments({
 
   const remove = useCallback(
     (target: AttachTarget, att: string) => {
-      if (copyingRef.current.some((c) => c.id === att)) {
+      if (book.current.copying.some((c) => c.id === att)) {
         if (!mock) void invoke("reports_attach_cancel", { id, att });
-        setCopying((list) => list.filter((x) => x.id !== att));
+        step(removed(book.current, att));
         return;
       }
       setDraft((d) => withoutAttachment(d, target, att));
     },
-    [id, mock, setDraft],
+    [id, mock, setDraft, step],
   );
 
   const thumbOf = useMemo<ThumbOf>(

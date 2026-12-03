@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "關閉此視窗後，附件會被刪除。"
+  },
+  "reportAttachDropComment": {
+    "message": "放到這裡即可加入這則留言"
+  },
+  "reportAttachDropNote": {
+    "message": "放到這裡即可加入對整份報告的意見"
+  },
+  "reportAttachNotSent": {
+    "message": "附件沒有送到 AI。關閉此視窗後會被刪除。"
   }
 }

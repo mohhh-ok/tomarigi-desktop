@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Fail yang dilampirkan dipadam apabila tetingkap ini ditutup."
+  },
+  "reportAttachDropComment": {
+    "message": "Lepaskan di sini untuk melampirkan pada ulasan ini"
+  },
+  "reportAttachDropNote": {
+    "message": "Lepaskan di sini untuk melampirkan pada nota keseluruhan laporan"
+  },
+  "reportAttachNotSent": {
+    "message": "Fail yang dilampirkan tidak sampai kepada AI. Fail dipadam apabila tetingkap ini ditutup."
   }
 }

@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Los archivos adjuntos se borran al cerrar esta ventana."
+  },
+  "reportAttachDropComment": {
+    "message": "Suelta aquí para adjuntar a este comentario"
+  },
+  "reportAttachDropNote": {
+    "message": "Suelta aquí para adjuntar a la nota sobre todo el informe"
+  },
+  "reportAttachNotSent": {
+    "message": "Los archivos adjuntos no llegaron a la IA. Se borran al cerrar esta ventana."
   }
 }

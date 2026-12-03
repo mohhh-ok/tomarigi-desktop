@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Pievienotie faili tiek izdzēsti, kad šo logu aizver."
+  },
+  "reportAttachDropComment": {
+    "message": "Nometiet šeit, lai pievienotu šim komentāram"
+  },
+  "reportAttachDropNote": {
+    "message": "Nometiet šeit, lai pievienotu piezīmei par visu ziņojumu"
+  },
+  "reportAttachNotSent": {
+    "message": "Pievienotie faili nav nonākuši līdz MI. Tie tiek izdzēsti, kad šo logu aizver."
   }
 }

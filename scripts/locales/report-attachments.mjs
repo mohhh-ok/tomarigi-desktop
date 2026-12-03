@@ -189,7 +189,7 @@ export default {
   // Why a file wasn't attached, under the list it was meant for
   reportAttachTooLarge: {
     en: "Couldn't attach $NAME$: it is over 1 GB",
-    ja: "$NAME$ は添付できませんでした: 1 GB を超えています",
+    ja: "$NAME$ は添付できませんでした。1 GB を超えています",
     zh_CN: "无法添加 $NAME$：超过 1 GB",
     zh_TW: "無法加入 $NAME$：超過 1 GB",
     ko: "$NAME$ 파일을 첨부하지 못했어요: 1GB를 넘습니다",
@@ -234,7 +234,7 @@ export default {
   },
   reportAttachTotal: {
     en: "Couldn't attach $NAME$: the report's attachments would be over 2 GB in all",
-    ja: "$NAME$ は添付できませんでした: 報告の添付が合計 2 GB を超えます",
+    ja: "$NAME$ は添付できませんでした。報告の添付が合計 2 GB を超えます",
     zh_CN: "无法添加 $NAME$：报告的附件合计将超过 2 GB",
     zh_TW: "無法加入 $NAME$：報告的附件合計將超過 2 GB",
     ko: "$NAME$ 파일을 첨부하지 못했어요: 보고서 첨부가 합계 2GB를 넘습니다",
@@ -279,7 +279,7 @@ export default {
   },
   reportAttachUnreadable: {
     en: "Couldn't attach $NAME$: it can't be read",
-    ja: "$NAME$ は添付できませんでした: 読み込めません",
+    ja: "$NAME$ は添付できませんでした。読み込めません",
     zh_CN: "无法添加 $NAME$：无法读取",
     zh_TW: "無法加入 $NAME$：無法讀取",
     ko: "$NAME$ 파일을 첨부하지 못했어요: 읽을 수 없습니다",

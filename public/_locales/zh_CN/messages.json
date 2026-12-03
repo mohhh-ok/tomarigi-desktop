@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "关闭此窗口后，附件会被删除。"
+  },
+  "reportAttachDropComment": {
+    "message": "放到这里即可添加到这条评论"
+  },
+  "reportAttachDropNote": {
+    "message": "放到这里即可添加到对整份报告的意见"
+  },
+  "reportAttachNotSent": {
+    "message": "附件没有送到 AI。关闭此窗口后会被删除。"
   }
 }

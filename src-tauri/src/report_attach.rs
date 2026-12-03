@@ -342,6 +342,7 @@ fn start_copies(app: &AppHandle, report: &str, folder: PathBuf, jobs: Vec<(PathB
             let renamed = result.and_then(|()| fs::rename(&part, folder.join(&name)).map_err(|_| "unreadable"));
             match renamed {
                 Ok(()) => {
+                    append_log(&format!("[reports] {report}: attached {name} ({copied} bytes)"));
                     app.emit_to(label.as_str(), "report-attach-done", json!({ "id": name })).ok();
                 }
                 Err(reason) => {
@@ -484,6 +485,13 @@ pub(crate) async fn reports_attach(app: AppHandle, id: String, source: Value, so
     };
     let folder = attachments_dir().join(&id);
     let (planned, jobs) = plan(&folder, &paths, so_far, LIMITS);
+    let how = if source.get("drop").is_some() { "drop" } else if source.get("pick").is_some() { "picker" } else { "clipboard" };
+    for p in &planned {
+        match p {
+            Planned::Accepted { id: att, bytes, .. } => append_log(&format!("[reports] {id}: from the {how}, copying {att} ({bytes} bytes)")),
+            Planned::Refused { name, failed } => append_log(&format!("[reports] {id}: from the {how}, not attached {name}: {failed}")),
+        }
+    }
     start_copies(&app, &id, folder, jobs);
     planned
 }
@@ -501,11 +509,16 @@ pub(crate) fn reports_attach_bytes(request: tauri::ipc::Request<'_>) -> Vec<Plan
     let wanted = safe_name(&header(&request, "x-name"));
     let kind = header(&request, "x-type");
     let so_far: u64 = header(&request, "x-so-far").parse().unwrap_or(0);
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else { return Vec::new() };
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        append_log(&format!("[reports] {id}: a pasted image came without its bytes"));
+        return Vec::new();
+    };
     if !crate::reports::is_waiting(&id) {
         return Vec::new();
     }
-    vec![write_bytes(&attachments_dir().join(&id), &wanted, &kind, bytes, so_far, LIMITS)]
+    let planned = write_bytes(&attachments_dir().join(&id), &wanted, &kind, bytes, so_far, LIMITS);
+    append_log(&format!("[reports] {id}: pasted image {wanted} ({} bytes): {planned:?}", bytes.len()));
+    vec![planned]
 }
 
 pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8], so_far: u64, limits: Limits) -> Planned {
@@ -537,6 +550,25 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
 pub(crate) fn reports_attach_cancel(id: String, att: String) {
     if is_attachment_id(&att) {
         CANCELLED.lock().unwrap().get_or_insert_with(HashSet::new).insert(cancel_key(&id, &att));
+    }
+}
+
+/// Where each copy the window still shows as copying is: `done` (the copy is in place), `copying` (still being written)
+/// or `gone` (it failed or was cancelled). The window asks this while copies run, so a copy whose end it missed (the
+/// event can come before the window knows the copy's name) doesn't stay "copying"
+#[tauri::command]
+pub(crate) fn reports_attach_status(id: String, atts: Vec<String>) -> HashMap<String, &'static str> {
+    let folder = attachments_dir().join(&id);
+    atts.into_iter().filter(|a| is_attachment_id(a)).map(|a| (a.clone(), copy_state(&folder, &a))).collect()
+}
+
+pub(crate) fn copy_state(folder: &Path, att: &str) -> &'static str {
+    if fs::symlink_metadata(folder.join(format!("{att}{PART}"))).is_ok() {
+        "copying"
+    } else if fs::symlink_metadata(folder.join(att)).is_ok() {
+        "done"
+    } else {
+        "gone"
     }
 }
 
@@ -754,6 +786,19 @@ mod tests {
         assert_eq!(fs::metadata(&dst).unwrap().permissions().mode() & 0o777, 0o700);
         let stopped = copy_tree(&folder.join("x.txt"), &dir.join("c.txt"), &mut HashSet::new(), &|| true, &mut |_| {});
         assert_eq!(stopped, Err("cancelled"));
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn the_window_can_ask_where_a_copy_is() {
+        let dir = tmp("state");
+        fs::write(dir.join("a.png.part"), "").unwrap();
+        fs::write(dir.join("b.png"), "x").unwrap();
+        fs::create_dir(dir.join("logs")).unwrap();
+        assert_eq!(copy_state(&dir, "a.png"), "copying");
+        assert_eq!(copy_state(&dir, "b.png"), "done");
+        assert_eq!(copy_state(&dir, "logs"), "done");
+        assert_eq!(copy_state(&dir, "c.png"), "gone");
         fs::remove_dir_all(&dir).ok();
     }
 

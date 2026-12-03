@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Els fitxers adjunts s'esborren quan es tanca aquesta finestra."
+  },
+  "reportAttachDropComment": {
+    "message": "Deixa anar aquí per adjuntar-ho a aquest comentari"
+  },
+  "reportAttachDropNote": {
+    "message": "Deixa anar aquí per adjuntar-ho a la nota sobre tot l'informe"
+  },
+  "reportAttachNotSent": {
+    "message": "Els fitxers adjunts no han arribat a la IA. S'esborren quan es tanca aquesta finestra."
   }
 }

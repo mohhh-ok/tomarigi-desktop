@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Lisatud failid kustutatakse, kui see aken suletakse."
+  },
+  "reportAttachDropComment": {
+    "message": "Lohistage siia, et lisada see kommentaarile"
+  },
+  "reportAttachDropNote": {
+    "message": "Lohistage siia, et lisada see kogu aruande märkusele"
+  },
+  "reportAttachNotSent": {
+    "message": "Lisatud failid ei jõudnud tehisintellektini. Need kustutatakse, kui see aken suletakse."
   }
 }

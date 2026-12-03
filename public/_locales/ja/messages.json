@@ -897,7 +897,7 @@
     "message": "添付をコピー中…"
   },
   "reportAttachTooLarge": {
-    "message": "$NAME$ は添付できませんでした: 1 GB を超えています",
+    "message": "$NAME$ は添付できませんでした。1 GB を超えています",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -905,7 +905,7 @@
     }
   },
   "reportAttachTotal": {
-    "message": "$NAME$ は添付できませんでした: 報告の添付が合計 2 GB を超えます",
+    "message": "$NAME$ は添付できませんでした。報告の添付が合計 2 GB を超えます",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -913,7 +913,7 @@
     }
   },
   "reportAttachUnreadable": {
-    "message": "$NAME$ は添付できませんでした: 読み込めません",
+    "message": "$NAME$ は添付できませんでした。読み込めません",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "添付したファイルは、この窓を閉じると消えます。"
+  },
+  "reportAttachDropComment": {
+    "message": "ここに落とすと、このコメントに添付します"
+  },
+  "reportAttachDropNote": {
+    "message": "ここに落とすと、報告全体へのひとことに添付します"
+  },
+  "reportAttachNotSent": {
+    "message": "添付したファイルは AI に届いていません。この窓を閉じると消えます。"
   }
 }

@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Priložené súbory sa po zatvorení tohto okna vymažú."
+  },
+  "reportAttachDropComment": {
+    "message": "Pustite sem a priloží sa k tomuto komentáru"
+  },
+  "reportAttachDropNote": {
+    "message": "Pustite sem a priloží sa k poznámke k celému hláseniu"
+  },
+  "reportAttachNotSent": {
+    "message": "Priložené súbory sa k AI nedostali. Po zatvorení tohto okna sa vymažú."
   }
 }

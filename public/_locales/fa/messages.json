@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "فایل‌های پیوست‌شده با بستن این پنجره پاک می‌شوند."
+  },
+  "reportAttachDropComment": {
+    "message": "اینجا رها کنید تا به این نظر پیوست شود"
+  },
+  "reportAttachDropNote": {
+    "message": "اینجا رها کنید تا به یادداشت دربارهٔ کل گزارش پیوست شود"
+  },
+  "reportAttachNotSent": {
+    "message": "فایل‌های پیوست‌شده به هوش مصنوعی نرسیده‌اند. با بستن این پنجره پاک می‌شوند."
   }
 }

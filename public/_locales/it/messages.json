@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "I file allegati vengono eliminati alla chiusura di questa finestra."
+  },
+  "reportAttachDropComment": {
+    "message": "Rilascia qui per allegare a questo commento"
+  },
+  "reportAttachDropNote": {
+    "message": "Rilascia qui per allegare alla nota sull'intero report"
+  },
+  "reportAttachNotSent": {
+    "message": "I file allegati non sono arrivati all'IA. Vengono eliminati alla chiusura di questa finestra."
   }
 }

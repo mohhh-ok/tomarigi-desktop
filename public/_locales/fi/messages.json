@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Liitetyt tiedostot poistetaan, kun tämä ikkuna suljetaan."
+  },
+  "reportAttachDropComment": {
+    "message": "Pudota tähän liittääksesi tähän kommenttiin"
+  },
+  "reportAttachDropNote": {
+    "message": "Pudota tähän liittääksesi koko raportin huomautukseen"
+  },
+  "reportAttachNotSent": {
+    "message": "Liitetyt tiedostot eivät ole menneet tekoälylle. Ne poistetaan, kun tämä ikkuna suljetaan."
   }
 }

@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "File lampiran dihapus saat jendela ini ditutup."
+  },
+  "reportAttachDropComment": {
+    "message": "Lepas di sini untuk melampirkan ke komentar ini"
+  },
+  "reportAttachDropNote": {
+    "message": "Lepas di sini untuk melampirkan ke catatan seluruh laporan"
+  },
+  "reportAttachNotSent": {
+    "message": "File lampiran belum sampai ke AI. File dihapus saat jendela ini ditutup."
   }
 }

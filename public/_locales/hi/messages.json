@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "यह विंडो बंद होने पर संलग्न फ़ाइलें मिट जाती हैं।"
+  },
+  "reportAttachDropComment": {
+    "message": "इस टिप्पणी में संलग्न करने के लिए यहाँ छोड़ें"
+  },
+  "reportAttachDropNote": {
+    "message": "पूरी रिपोर्ट के नोट में संलग्न करने के लिए यहाँ छोड़ें"
+  },
+  "reportAttachNotSent": {
+    "message": "संलग्न फ़ाइलें AI तक नहीं पहुँचीं। यह विंडो बंद होने पर वे मिट जाती हैं।"
   }
 }

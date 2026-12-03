@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Os arquivos anexados são apagados quando esta janela é fechada."
+  },
+  "reportAttachDropComment": {
+    "message": "Solte aqui para anexar a este comentário"
+  },
+  "reportAttachDropNote": {
+    "message": "Solte aqui para anexar à nota sobre o relatório todo"
+  },
+  "reportAttachNotSent": {
+    "message": "Os arquivos anexados não chegaram à IA. Eles são apagados quando esta janela é fechada."
   }
 }

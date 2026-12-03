@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "تُحذف الملفات المرفقة عند إغلاق هذه النافذة."
+  },
+  "reportAttachDropComment": {
+    "message": "أفلِت هنا لإرفاقه بهذا التعليق"
+  },
+  "reportAttachDropNote": {
+    "message": "أفلِت هنا لإرفاقه بالملاحظة عن التقرير كله"
+  },
+  "reportAttachNotSent": {
+    "message": "لم تصل الملفات المرفقة إلى الذكاء الاصطناعي. تُحذف عند إغلاق هذه النافذة."
   }
 }

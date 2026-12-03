@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Pridėti failai ištrinami uždarius šį langą."
+  },
+  "reportAttachDropComment": {
+    "message": "Paleiskite čia, kad pridėtumėte prie šio komentaro"
+  },
+  "reportAttachDropNote": {
+    "message": "Paleiskite čia, kad pridėtumėte prie pastabos apie visą ataskaitą"
+  },
+  "reportAttachNotSent": {
+    "message": "Pridėti failai nepasiekė DI. Jie ištrinami uždarius šį langą."
   }
 }

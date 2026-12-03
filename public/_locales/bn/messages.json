@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "এই উইন্ডো বন্ধ করলে সংযুক্ত ফাইলগুলো মুছে যায়।"
+  },
+  "reportAttachDropComment": {
+    "message": "এই মন্তব্যে সংযুক্ত করতে এখানে ছাড়ুন"
+  },
+  "reportAttachDropNote": {
+    "message": "পুরো রিপোর্টের নোটে সংযুক্ত করতে এখানে ছাড়ুন"
+  },
+  "reportAttachNotSent": {
+    "message": "সংযুক্ত ফাইলগুলো AI-এর কাছে পৌঁছায়নি। এই উইন্ডো বন্ধ করলে মুছে যায়।"
   }
 }

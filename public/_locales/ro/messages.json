@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Fișierele atașate se șterg când se închide această fereastră."
+  },
+  "reportAttachDropComment": {
+    "message": "Plasați aici pentru a atașa la acest comentariu"
+  },
+  "reportAttachDropNote": {
+    "message": "Plasați aici pentru a atașa la nota despre tot raportul"
+  },
+  "reportAttachNotSent": {
+    "message": "Fișierele atașate nu au ajuns la AI. Se șterg când se închide această fereastră."
   }
 }

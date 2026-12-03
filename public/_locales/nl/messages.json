@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "De bijgevoegde bestanden worden verwijderd als dit venster sluit."
+  },
+  "reportAttachDropComment": {
+    "message": "Laat hier los om bij deze opmerking te voegen"
+  },
+  "reportAttachDropNote": {
+    "message": "Laat hier los om bij de notitie over het hele rapport te voegen"
+  },
+  "reportAttachNotSent": {
+    "message": "De bijgevoegde bestanden zijn niet bij de AI aangekomen. Ze worden verwijderd als dit venster sluit."
   }
 }

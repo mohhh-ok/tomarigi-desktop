@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Dołączone pliki zostaną usunięte po zamknięciu tego okna."
+  },
+  "reportAttachDropComment": {
+    "message": "Upuść tutaj, aby dołączyć do tego komentarza"
+  },
+  "reportAttachDropNote": {
+    "message": "Upuść tutaj, aby dołączyć do uwagi o całym raporcie"
+  },
+  "reportAttachNotSent": {
+    "message": "Dołączone pliki nie dotarły do AI. Zostaną usunięte po zamknięciu tego okna."
   }
 }

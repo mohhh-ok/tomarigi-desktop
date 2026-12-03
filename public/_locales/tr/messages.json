@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Eklenen dosyalar bu pencere kapanınca silinir."
+  },
+  "reportAttachDropComment": {
+    "message": "Bu yoruma eklemek için buraya bırakın"
+  },
+  "reportAttachDropNote": {
+    "message": "Raporun tamamına yazılan nota eklemek için buraya bırakın"
+  },
+  "reportAttachNotSent": {
+    "message": "Eklenen dosyalar yapay zekâya ulaşmadı. Bu pencere kapanınca silinir."
   }
 }

@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "A csatolt fájlok törlődnek, amikor ez az ablak bezárul."
+  },
+  "reportAttachDropComment": {
+    "message": "Engedje el itt, és ehhez a megjegyzéshez csatolódik"
+  },
+  "reportAttachDropNote": {
+    "message": "Engedje el itt, és az egész jelentés jegyzetéhez csatolódik"
+  },
+  "reportAttachNotSent": {
+    "message": "A csatolt fájlok nem jutottak el az MI-hez. Törlődnek, amikor ez az ablak bezárul."
   }
 }

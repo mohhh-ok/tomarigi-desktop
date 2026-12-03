@@ -4,16 +4,9 @@ import { useEffect, useState } from "react";
 import { MdAttachFile, MdClose, MdFolder, MdInsertDriveFile } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { formatBytes, hasThumbnail, type Attachment, type Refused } from "@/lib/report-attachments";
+import type { Copying } from "@/lib/report-copies";
 import { Phrase } from "./phrase";
 
-/** An attachment still being copied, shown with how far it has got */
-export interface Copying {
-  id: string;
-  name: string;
-  bytes: number;
-  copied: number;
-  dir?: { files: number };
-}
 
 /** Gives an image attachment's thumbnail as an object URL, or nothing */
 export type ThumbOf = (a: Attachment) => Promise<string | undefined>;

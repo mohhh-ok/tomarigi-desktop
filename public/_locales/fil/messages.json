@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Mabubura ang mga in-attach na file kapag isinara ang window na ito."
+  },
+  "reportAttachDropComment": {
+    "message": "Bitawan dito para i-attach sa komentong ito"
+  },
+  "reportAttachDropNote": {
+    "message": "Bitawan dito para i-attach sa tala sa buong ulat"
+  },
+  "reportAttachNotSent": {
+    "message": "Hindi umabot sa AI ang mga in-attach na file. Mabubura ang mga ito kapag isinara ang window na ito."
   }
 }

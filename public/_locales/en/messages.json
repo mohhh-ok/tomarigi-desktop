@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "The attached files are deleted when this window closes."
+  },
+  "reportAttachDropComment": {
+    "message": "Drop to attach to this comment"
+  },
+  "reportAttachDropNote": {
+    "message": "Drop to attach to the note on the whole report"
+  },
+  "reportAttachNotSent": {
+    "message": "The attached files haven't reached the AI. They are deleted when this window closes."
   }
 }

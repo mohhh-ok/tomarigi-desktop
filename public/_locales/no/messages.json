@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "De vedlagte filene slettes når dette vinduet lukkes."
+  },
+  "reportAttachDropComment": {
+    "message": "Slipp her for å legge ved denne kommentaren"
+  },
+  "reportAttachDropNote": {
+    "message": "Slipp her for å legge ved notatet om hele rapporten"
+  },
+  "reportAttachNotSent": {
+    "message": "De vedlagte filene har ikke nådd KI-en. De slettes når dette vinduet lukkes."
   }
 }

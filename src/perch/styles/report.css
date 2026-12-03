@@ -516,7 +516,7 @@ html[data-view="report"] button {
 
 .report-note {
   padding: 8px;
-  margin: -8px;
+  margin: -8px 0;
   border-radius: 8px;
 }
 

@@ -930,5 +930,14 @@
   },
   "reportCopyAllAttachmentsGone": {
     "message": "Les fichiers joints sont supprimés à la fermeture de cette fenêtre."
+  },
+  "reportAttachDropComment": {
+    "message": "Déposez ici pour joindre à ce commentaire"
+  },
+  "reportAttachDropNote": {
+    "message": "Déposez ici pour joindre à la note sur tout le rapport"
+  },
+  "reportAttachNotSent": {
+    "message": "Les fichiers joints ne sont pas parvenus à l'IA. Ils sont supprimés à la fermeture de cette fenêtre."
   }
 }

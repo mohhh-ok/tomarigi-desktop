@@ -2,8 +2,9 @@
 // (R14)"): one image; an image, a PDF, a folder, one copying and a refusal; the same while files are dragged over the
 // note; and the withdrawn window with them
 import type { ReportDraft } from "@/lib/reports";
-import type { Attachment, AttachTarget, Refused } from "@/lib/report-attachments";
-import type { Copying, ThumbOf } from "./report-attachments";
+import type { Attachment, Refused } from "@/lib/report-attachments";
+import type { Copying } from "@/lib/report-copies";
+import type { ThumbOf } from "./report-attachments";
 
 const IMAGE: Attachment = { id: "pasted-20261203-161204.png", name: "pasted-20261203-161204.png", bytes: 182_344, type: "image/png" };
 const PDF: Attachment = { id: "scan timings (cold cache).pdf", name: "scan timings (cold cache).pdf", bytes: 1_843_200, type: "application/pdf" };
@@ -28,7 +29,7 @@ const mockThumb: ThumbOf = async () => {
 
 export function mockAttachments(kind: string): {
   draft: ReportDraft;
-  state: { copying?: (Copying & { target: AttachTarget })[]; refused?: Record<string, Refused[]>; dragOver?: string; thumbOf: ThumbOf };
+  state: { copying?: Copying[]; refused?: Record<string, Refused[]>; dragOver?: string; thumbOf: ThumbOf };
 } {
   const one = kind === "attachments-one";
   const draft: ReportDraft = {
