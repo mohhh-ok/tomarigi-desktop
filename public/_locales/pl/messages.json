@@ -768,7 +768,7 @@
     "message": "Komentarze"
   },
   "reportCommentsEmpty": {
-    "message": "Zaznacz tekst w raporcie, aby go skomentować."
+    "message": "Przeciągnij po tekście w raporcie, aby go zaznaczyć, a potem kliknij „Komentuj”, aby go skomentować."
   },
   "reportEdit": {
     "message": "Edytuj"

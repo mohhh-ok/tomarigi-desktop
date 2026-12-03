@@ -768,7 +768,7 @@
     "message": "Mga komento"
   },
   "reportCommentsEmpty": {
-    "message": "Pumili ng teksto sa ulat para magkomento rito."
+    "message": "I-drag sa teksto sa ulat para piliin ito, pagkatapos ay pindutin ang \"Magkomento\" para magsulat ng komento rito."
   },
   "reportEdit": {
     "message": "I-edit"

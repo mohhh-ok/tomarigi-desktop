@@ -768,7 +768,7 @@
     "message": "Megjegyzések"
   },
   "reportCommentsEmpty": {
-    "message": "Jelölj ki szöveget a jelentésben, hogy megjegyzést fűzz hozzá."
+    "message": "Húzással jelölj ki szöveget a jelentésben, majd nyomd meg a „Megjegyzés” gombot, hogy megjegyzést írj hozzá."
   },
   "reportEdit": {
     "message": "Szerkesztés"

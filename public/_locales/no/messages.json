@@ -768,7 +768,7 @@
     "message": "Kommentarer"
   },
   "reportCommentsEmpty": {
-    "message": "Merk tekst i rapporten for å kommentere den."
+    "message": "Dra over tekst i rapporten for å merke den, og trykk så på «Kommenter» for å kommentere den."
   },
   "reportEdit": {
     "message": "Rediger"

@@ -768,7 +768,7 @@
     "message": "Kommentit"
   },
   "reportCommentsEmpty": {
-    "message": "Valitse raportista teksti, niin voit kommentoida sitä."
+    "message": "Valitse raportista teksti vetämällä ja paina sitten ”Kommentoi”, niin voit kirjoittaa siihen kommentin."
   },
   "reportEdit": {
     "message": "Muokkaa"

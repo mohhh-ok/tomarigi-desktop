@@ -8,6 +8,7 @@ import {
   reportLines,
   reportOwner,
   sentResult,
+  showsSelectHint,
   type ReportDraft,
   type ReportEntry,
 } from "../src/lib/reports.ts";
@@ -204,6 +205,23 @@ describe("where a comment's text is", () => {
   for (const [name, block, quote, want] of cases) {
     test(name, () => {
       expect(narrowToQuote(md.split("\n"), block, quote)).toEqual(want);
+    });
+  }
+});
+
+// R6: the line on how to comment shows while no comment is confirmed
+describe("showsSelectHint", () => {
+  const cases: [string, { id: string }[], string | null, boolean][] = [
+    ["a report opened with no comments", [], null, true],
+    ["the first comment being written", [{ id: "a" }], "a", true],
+    ["the first comment confirmed", [{ id: "a" }], null, false],
+    ["a draft brought back with a comment", [{ id: "a" }], null, false],
+    ["a second comment being written after a confirmed one", [{ id: "a" }, { id: "b" }], "b", false],
+    ["the last comment deleted", [], null, true],
+  ];
+  for (const [name, comments, fresh, want] of cases) {
+    test(name, () => {
+      expect(showsSelectHint(comments, fresh)).toBe(want);
     });
   }
 });

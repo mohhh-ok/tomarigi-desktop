@@ -768,7 +768,7 @@
     "message": "Comentários"
   },
   "reportCommentsEmpty": {
-    "message": "Selecione um trecho do relatório para comentar."
+    "message": "Arraste sobre um trecho do relatório para selecioná-lo e clique em “Comentar” para comentá-lo."
   },
   "reportEdit": {
     "message": "Editar"

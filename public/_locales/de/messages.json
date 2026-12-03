@@ -768,7 +768,7 @@
     "message": "Kommentare"
   },
   "reportCommentsEmpty": {
-    "message": "Wählen Sie Text im Bericht aus, um ihn zu kommentieren."
+    "message": "Ziehen Sie über Text im Bericht, um ihn auszuwählen, und klicken Sie dann auf „Kommentieren“, um ihn zu kommentieren."
   },
   "reportEdit": {
     "message": "Bearbeiten"

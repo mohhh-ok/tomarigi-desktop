@@ -768,7 +768,7 @@
     "message": "Yorumlar"
   },
   "reportCommentsEmpty": {
-    "message": "Yorum yapmak için rapordaki metni seçin."
+    "message": "Rapordaki metni sürükleyerek seçin, ardından yorum yazmak için \"Yorum yap\" düğmesine basın."
   },
   "reportEdit": {
     "message": "Düzenle"

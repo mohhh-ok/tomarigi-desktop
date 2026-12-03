@@ -768,7 +768,7 @@
     "message": "Opmerkingen"
   },
   "reportCommentsEmpty": {
-    "message": "Selecteer tekst in het rapport om erop te reageren."
+    "message": "Sleep over tekst in het rapport om die te selecteren en klik dan op ‘Opmerking’ om er een opmerking bij te schrijven."
   },
   "reportEdit": {
     "message": "Bewerken"

@@ -768,7 +768,7 @@
     "message": "Commentaires"
   },
   "reportCommentsEmpty": {
-    "message": "Sélectionnez du texte dans le rapport pour le commenter."
+    "message": "Faites glisser sur du texte du rapport pour le sélectionner, puis appuyez sur « Commenter » pour le commenter."
   },
   "reportEdit": {
     "message": "Modifier"

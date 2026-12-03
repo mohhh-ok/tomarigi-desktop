@@ -203,6 +203,14 @@ export function noteKey(e: KeyPress, canSend: boolean): "send" | "nothing" | "ty
   return canSend ? "send" : "nothing";
 }
 
+/**
+ * Whether the line on how to comment shows (R6): while no comment is confirmed. `fresh` is the comment just added from
+ * a selection, not yet kept by Enter or by leaving its field
+ */
+export function showsSelectHint(comments: readonly { id: string }[], fresh: string | null): boolean {
+  return comments.every((c) => c.id === fresh);
+}
+
 /** Whether there is anything written that closing would throw away */
 export function hasWriting(draft: ReportDraft): boolean {
   return draft.comments.some((c) => c.comment.trim() !== "") || draft.note.trim() !== "" || attachmentsOf(draft).length > 0;

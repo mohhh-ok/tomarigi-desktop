@@ -768,7 +768,7 @@
     "message": "Comentarii"
   },
   "reportCommentsEmpty": {
-    "message": "Selectează text din raport pentru a-l comenta."
+    "message": "Trage peste un text din raport ca să-l selectezi, apoi apasă „Comentează” ca să-l comentezi."
   },
   "reportEdit": {
     "message": "Editează"

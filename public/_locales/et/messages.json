@@ -768,7 +768,7 @@
     "message": "Kommentaarid"
   },
   "reportCommentsEmpty": {
-    "message": "Valige aruandes tekst, et seda kommenteerida."
+    "message": "Lohistage aruandes teksti peal, et see valida, ja vajutage siis „Kommenteeri“, et kommentaar kirjutada."
   },
   "reportEdit": {
     "message": "Muuda"

@@ -768,7 +768,7 @@
     "message": "評論"
   },
   "reportCommentsEmpty": {
-    "message": "選取報告中的文字即可評論。"
+    "message": "在報告中拖曳選取文字，會出現「評論」按鈕，按下即可對這段文字發表評論。"
   },
   "reportEdit": {
     "message": "編輯"
