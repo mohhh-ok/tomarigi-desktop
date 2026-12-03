@@ -8,7 +8,8 @@ import { confirmsByEnter, type ReportComment } from "@/lib/reports";
 import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-attachments";
 import type { AttachmentsState } from "./use-report-attachments";
 
-const COPIED_MS = 1500;
+// Long enough to be seen after looking up from the button (a user-reviewer's shot 1–2 s after the press found 1.5 s gone)
+const COPIED_MS = 3000;
 const COPY_FAILED_MS = 5000;
 
 export interface Box {

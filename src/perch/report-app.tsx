@@ -411,7 +411,11 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     if (how === "outside") return document.addEventListener("mouseup", () => dropIfEmpty(cid), { once: true });
     dropIfEmpty(cid);
     const c = draftRef.current.comments.find((x) => x.id === cid);
-    if (how !== "gone" && c && keepsComment(c, attach.copying({ comment: cid }).length)) showComment(cid);
+    if (how === "gone" || !c || !keepsComment(c, attach.copying({ comment: cid }).length)) return;
+    // Narrow, the list is under the report: scrolling to it would take the text just commented on out of sight, so the
+    // page stays where it is and only the mark shows which comment it is
+    if (window.matchMedia("(max-width: 719px)").matches) setActive(cid);
+    else showComment(cid);
   };
   const closeBoxRef = useRef(closeBox);
   closeBoxRef.current = closeBox;

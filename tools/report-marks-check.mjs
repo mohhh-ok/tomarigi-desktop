@@ -114,6 +114,37 @@ for (const engine of ENGINES) {
       check(engine, "a press outside an empty box keeps nothing", (await listed()) === 1);
       await bx.close();
     }
+    // Narrow, a comment confirmed in the box leaves the page where it is: the text just commented on stays in view
+    {
+      const nx = await browser.newContext({ viewport: { width: 480, height: 640 }, locale: "ja-JP" });
+      const np = await nx.newPage();
+      await routeMock(np, ORIGIN, DIST);
+      await np.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
+      await np.waitForSelector(".report-markdown td");
+      const at = await np.evaluate(() => {
+        const td = document.querySelector(".report-markdown td");
+        const range = document.createRange();
+        range.selectNodeContents(td);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        const r = td.getBoundingClientRect();
+        return { x: r.left + 8, y: r.top + r.height / 2 };
+      });
+      await np.mouse.move(at.x, at.y);
+      await np.mouse.up();
+      await np.waitForSelector(".report-selection-box");
+      await np.keyboard.type("x");
+      await np.keyboard.press("Enter");
+      await np.waitForTimeout(600);
+      const seen = await np.locator("mark.report-mark.active").first().evaluate((m) => {
+        const r = m.getBoundingClientRect();
+        const band = document.querySelector(".report-compose").getBoundingClientRect().top;
+        return r.top >= 0 && r.bottom <= band;
+      });
+      check(engine, "narrow: after Enter in the box, the text just commented on is still in view", seen);
+      await nx.close();
+    }
+
     // A browser that refuses the Clipboard API (it asks for permission first) still copies, through a field
     {
       const rx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
