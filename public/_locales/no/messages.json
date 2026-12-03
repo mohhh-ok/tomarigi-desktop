@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Bildet ble ikke tatt med: fant ikke filen"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Bildet ble ikke tatt med: ikke en bildefil"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Bildet ble ikke tatt med: større enn 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Bildet ble ikke tatt med: bildene i rapporten ble over 50 MB til sammen"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Bildet ble ikke tatt med: nedlastingen mislyktes"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Bildet ble ikke tatt med: nedlastingen tok over 15 sekunder"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Bildet ble ikke tatt med: kan ikke hentes fra denne typen adresse"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Bildet ble ikke tatt med: kunne ikke leses"
+  },
   "reportGone": {
     "message": "Denne rapporten finnes ikke lenger."
   }

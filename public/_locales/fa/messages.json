@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "تصویر گنجانده نشد: فایل پیدا نشد"
+  },
+  "reportImageWhyNotImage": {
+    "message": "تصویر گنجانده نشد: فایل تصویری نیست"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "تصویر گنجانده نشد: بیش از ۱۰ مگابایت"
+  },
+  "reportImageWhyTotal": {
+    "message": "تصویر گنجانده نشد: مجموع تصاویر گزارش از ۵۰ مگابایت گذشت"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "تصویر گنجانده نشد: دانلود ناموفق بود"
+  },
+  "reportImageWhyTimeout": {
+    "message": "تصویر گنجانده نشد: دانلود بیش از ۱۵ ثانیه طول کشید"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "تصویر گنجانده نشد: از این نوع نشانی نمی‌توان آورد"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "تصویر گنجانده نشد: خوانده نشد"
+  },
   "reportGone": {
     "message": "این گزارش دیگر وجود ندارد."
   }

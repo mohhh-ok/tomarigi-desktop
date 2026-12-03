@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Gambar tidak disertakan: berkas tidak ditemukan"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Gambar tidak disertakan: bukan berkas gambar"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Gambar tidak disertakan: lebih dari 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Gambar tidak disertakan: total gambar laporan melebihi 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Gambar tidak disertakan: unduhan gagal"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Gambar tidak disertakan: unduhan lebih dari 15 detik"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Gambar tidak disertakan: tidak bisa diambil dari jenis alamat ini"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Gambar tidak disertakan: tidak bisa dibaca"
+  },
   "reportGone": {
     "message": "Laporan ini sudah tidak ada."
   }

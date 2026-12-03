@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Không đưa được hình ảnh vào: không tìm thấy tệp"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Không đưa được hình ảnh vào: không phải tệp hình ảnh"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Không đưa được hình ảnh vào: lớn hơn 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Không đưa được hình ảnh vào: tổng hình ảnh của báo cáo vượt quá 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Không đưa được hình ảnh vào: tải xuống không thành công"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Không đưa được hình ảnh vào: tải xuống mất hơn 15 giây"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Không đưa được hình ảnh vào: không lấy được từ loại địa chỉ này"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Không đưa được hình ảnh vào: không đọc được"
+  },
   "reportGone": {
     "message": "Báo cáo này không còn nữa."
   }

@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "이미지를 가져오지 못했어요: 파일을 찾을 수 없어요"
+  },
+  "reportImageWhyNotImage": {
+    "message": "이미지를 가져오지 못했어요: 이미지 파일이 아니에요"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "이미지를 가져오지 못했어요: 10MB를 넘어요"
+  },
+  "reportImageWhyTotal": {
+    "message": "이미지를 가져오지 못했어요: 보고서의 이미지가 합계 50MB를 넘었어요"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "이미지를 가져오지 못했어요: 다운로드에 실패했어요"
+  },
+  "reportImageWhyTimeout": {
+    "message": "이미지를 가져오지 못했어요: 다운로드가 15초를 넘었어요"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "이미지를 가져오지 못했어요: 이런 종류의 주소에서는 가져올 수 없어요"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "이미지를 가져오지 못했어요: 읽어 올 수 없었어요"
+  },
   "reportGone": {
     "message": "이 보고서는 더 이상 없어요."
   }

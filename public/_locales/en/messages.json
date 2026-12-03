@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Image not included: file not found"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Image not included: not an image file"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Image not included: over 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Image not included: the report's images passed 50 MB in all"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Image not included: download failed"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Image not included: the download took over 15 seconds"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Image not included: it can't be taken from this kind of address"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Image not included: its copy couldn't be read"
+  },
   "reportGone": {
     "message": "This report is no longer here."
   }

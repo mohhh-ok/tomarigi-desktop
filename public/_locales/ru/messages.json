@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Изображение не добавлено: файл не найден"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Изображение не добавлено: это не файл изображения"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Изображение не добавлено: больше 10 МБ"
+  },
+  "reportImageWhyTotal": {
+    "message": "Изображение не добавлено: изображения отчёта в сумме больше 50 МБ"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Изображение не добавлено: не удалось скачать"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Изображение не добавлено: скачивание заняло больше 15 секунд"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Изображение не добавлено: с такого адреса добавить нельзя"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Изображение не добавлено: не удалось прочитать"
+  },
   "reportGone": {
     "message": "Этого отчёта больше нет."
   }

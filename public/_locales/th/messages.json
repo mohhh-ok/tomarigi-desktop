@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "นำรูปภาพมาไม่ได้: ไม่พบไฟล์"
+  },
+  "reportImageWhyNotImage": {
+    "message": "นำรูปภาพมาไม่ได้: ไม่ใช่ไฟล์รูปภาพ"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "นำรูปภาพมาไม่ได้: เกิน 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "นำรูปภาพมาไม่ได้: รูปภาพในรายงานรวมกันเกิน 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "นำรูปภาพมาไม่ได้: ดาวน์โหลดไม่สำเร็จ"
+  },
+  "reportImageWhyTimeout": {
+    "message": "นำรูปภาพมาไม่ได้: ดาวน์โหลดนานเกิน 15 วินาที"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "นำรูปภาพมาไม่ได้: นำมาจากที่อยู่ประเภทนี้ไม่ได้"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "นำรูปภาพมาไม่ได้: อ่านไม่ได้"
+  },
   "reportGone": {
     "message": "ไม่มีรายงานนี้อีกแล้ว"
   }

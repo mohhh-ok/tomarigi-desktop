@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: το αρχείο δεν βρέθηκε"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: δεν είναι αρχείο εικόνας"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: πάνω από 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: οι εικόνες της αναφοράς ξεπέρασαν συνολικά τα 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: η λήψη απέτυχε"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: η λήψη κράτησε πάνω από 15 δευτερόλεπτα"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: δεν μπορεί να ληφθεί από τέτοια διεύθυνση"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Η εικόνα δεν συμπεριλήφθηκε: δεν ήταν δυνατή η ανάγνωση"
+  },
   "reportGone": {
     "message": "Αυτή η αναφορά δεν υπάρχει πλέον."
   }

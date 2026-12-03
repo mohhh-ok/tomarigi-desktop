@@ -14,8 +14,9 @@ import {
   writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { takeImages, type Taken } from "./take-images.ts";
 
 const MAX_BYTES = 1024 * 1024;
 // The dev run rewrites handler.json every 2 s; older than this, it is taken as gone
@@ -103,7 +104,21 @@ function newId(now: Date): string {
   return `${stamp}-${randomBytes(4).toString("hex")}`;
 }
 
-function main() {
+/** The images taken, beside the report: `images/<n>.<ext>` and `images.json`, all written before meta.json */
+export function writeImages(folder: string, images: Taken) {
+  if (images.files.length > 0) {
+    mkdirSync(join(folder, "images"), { mode: 0o700 });
+    chmodSync(join(folder, "images"), 0o700);
+    for (const f of images.files) {
+      const path = join(folder, "images", f.name);
+      writeFileSync(`${path}.tmp`, f.bytes, { mode: 0o600 });
+      renameSync(`${path}.tmp`, path);
+    }
+  }
+  writeAtomic(join(folder, "images.json"), JSON.stringify({ v: 1, images: images.entries }));
+}
+
+async function main() {
   const arg = process.argv[2];
   if (!arg) fail("usage", "Usage: bun send.ts <report.md>");
   const claude = process.env.CLAUDE_CODE_SESSION_ID;
@@ -126,6 +141,9 @@ function main() {
   const markdown = readFileSync(path, "utf8");
   const realSource = realpathSync(path);
   const title = /^#\s+(.+?)\s*#*\s*$/m.exec(markdown)?.[1] ?? basename(path);
+  const images = await takeImages(markdown, dirname(path), homedir(), undefined, (n) =>
+    console.error(`Taking ${n} images…`),
+  );
 
   // The same file sent again from the same session replaces the older one; another file waits beside it (R10)
   for (const name of readdirSync(dir)) {
@@ -141,6 +159,7 @@ function main() {
   mkdirSync(folder, { mode: 0o700 });
   chmodSync(folder, 0o700);
   writeAtomic(join(folder, "report.md"), markdown);
+  writeImages(folder, images);
   const waiterStart = processStart(process.pid);
   writeAtomic(
     join(folder, "meta.json"),
@@ -170,4 +189,4 @@ function main() {
   }, POLL_MS);
 }
 
-if (import.meta.main) main();
+if (import.meta.main) void main();

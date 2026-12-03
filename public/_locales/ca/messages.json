@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Imatge no inclosa: no s'ha trobat el fitxer"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Imatge no inclosa: no és un fitxer d'imatge"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Imatge no inclosa: supera els 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Imatge no inclosa: les imatges de l'informe superen els 50 MB en total"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Imatge no inclosa: la baixada ha fallat"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Imatge no inclosa: la baixada ha trigat més de 15 segons"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Imatge no inclosa: no es pot agafar d'aquest tipus d'adreça"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Imatge no inclosa: no s'ha pogut llegir"
+  },
   "reportGone": {
     "message": "Aquest informe ja no hi és."
   }

@@ -284,6 +284,14 @@ export const KEYS = [
   "reportCopied",
   "reportClose",
   "reportImage",
+  "reportImageWhyMissing",
+  "reportImageWhyNotImage",
+  "reportImageWhyTooLarge",
+  "reportImageWhyTotal",
+  "reportImageWhyDownloadFailed",
+  "reportImageWhyTimeout",
+  "reportImageWhyUnsupported",
+  "reportImageWhyUnreadable",
   "reportGone",
 ];
 

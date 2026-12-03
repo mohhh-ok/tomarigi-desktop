@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Bilden kom inte med: filen hittades inte"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Bilden kom inte med: inte en bildfil"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Bilden kom inte med: större än 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Bilden kom inte med: rapportens bilder blev över 50 MB sammanlagt"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Bilden kom inte med: nedladdningen misslyckades"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Bilden kom inte med: nedladdningen tog över 15 sekunder"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Bilden kom inte med: kan inte hämtas från den här sortens adress"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Bilden kom inte med: kunde inte läsas"
+  },
   "reportGone": {
     "message": "Den här rapporten finns inte längre."
   }

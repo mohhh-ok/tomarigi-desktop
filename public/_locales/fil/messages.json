@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Hindi naisama ang larawan: hindi makita ang file"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Hindi naisama ang larawan: hindi ito file ng larawan"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Hindi naisama ang larawan: lampas sa 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Hindi naisama ang larawan: lumampas sa 50 MB ang kabuuan ng mga larawan ng ulat"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Hindi naisama ang larawan: nabigo ang pag-download"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Hindi naisama ang larawan: lumampas sa 15 segundo ang pag-download"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Hindi naisama ang larawan: hindi makukuha mula sa ganitong uri ng address"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Hindi naisama ang larawan: hindi mabasa"
+  },
   "reportGone": {
     "message": "Wala na ang ulat na ito."
   }

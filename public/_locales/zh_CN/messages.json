@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "未能载入图片：找不到文件"
+  },
+  "reportImageWhyNotImage": {
+    "message": "未能载入图片：不是图片文件"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "未能载入图片：超过 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "未能载入图片：报告中的图片合计超过 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "未能载入图片：下载失败"
+  },
+  "reportImageWhyTimeout": {
+    "message": "未能载入图片：下载超过 15 秒"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "未能载入图片：无法从这类地址载入"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "未能载入图片：无法读取"
+  },
   "reportGone": {
     "message": "这份报告已不存在。"
   }

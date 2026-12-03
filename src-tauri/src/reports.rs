@@ -427,6 +427,8 @@ pub(crate) struct ReportContent {
     entry: ReportEntry,
     markdown: String,
     draft: Option<Value>,
+    // images.json's list, as the command wrote it; None for a report sent before images were taken
+    images: Option<Value>,
 }
 
 #[tauri::command]
@@ -440,7 +442,32 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
         entry,
         markdown: fs::read_to_string(folder.join("report.md")).unwrap_or_default(),
         draft: read_json(&folder.join("draft.json")),
+        images: read_json(&folder.join("images.json")).map(|v| v["images"].clone()),
     })
+}
+
+const IMAGE_MAX_BYTES: u64 = 10 * 1024 * 1024;
+
+/// A name the command writes a kept image under (`<n>.<ext>`, take-images.ts): no separators, so nothing outside the
+/// report's `images/` can be named
+pub(crate) fn is_image_file_name(name: &str) -> bool {
+    let Some((n, ext)) = name.split_once('.') else { return false };
+    !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()) && matches!(ext, "png" | "jpg" | "gif" | "webp" | "svg")
+}
+
+/// One kept image's bytes, for the window to show as a blob: the window reads nothing but the report's own copies (R13)
+#[tauri::command]
+pub(crate) fn reports_image(id: String, file: String) -> Result<tauri::ipc::Response, String> {
+    let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(&id));
+    if !known || !is_image_file_name(&file) {
+        return Err("no such image".into());
+    }
+    let path = reports_dir().join(&id).join("images").join(&file);
+    let meta = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
+    if !meta.file_type().is_file() || meta.len() > IMAGE_MAX_BYTES {
+        return Err("no such image".into());
+    }
+    fs::read(&path).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -607,6 +634,16 @@ mod tests {
             choose_handler(Some(&handler(2, 99_000)), 1, 100_000, live),
             HandlerChoice::Other { pid: 2, checkout: "/a".into() }
         );
+    }
+
+    #[test]
+    fn the_window_reads_only_the_names_the_command_writes() {
+        for ok in ["1.png", "12.jpg", "3.gif", "4.webp", "5.svg"] {
+            assert!(is_image_file_name(ok), "{ok}");
+        }
+        for bad in ["", "../1.png", "a/1.png", "1.exe", "1.png.tmp", ".png", "x.png", "1", "/1.png"] {
+            assert!(!is_image_file_name(bad), "{bad}");
+        }
     }
 
     #[cfg(unix)]

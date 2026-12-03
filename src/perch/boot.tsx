@@ -8,7 +8,7 @@ import { realSource } from "./source";
 import { getIdentifier } from "@tauri-apps/api/app";
 import { applyBirdColors } from "@/lib/bird-colors";
 import { REPORTS_ENABLED } from "@/lib/reports-enabled";
-import { ReportApp } from "./report-app";
+import { ReportApp, type Mock } from "./report-app";
 
 // The bird colors the styles read (the "?" badge, the working glow, the bubble's ground), from their one place
 applyBirdColors(document.documentElement);
@@ -33,12 +33,18 @@ if (isReport) document.documentElement.dataset.view = "report";
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 if (REPORTS_ENABLED && isReport) {
+  // A second guard behind the layout, which puts only blob URLs of the report's own copies on an <img> (R13)
+  const csp = document.createElement("meta");
+  csp.httpEquiv = "Content-Security-Policy";
+  csp.content = "img-src blob:";
+  document.head.prepend(csp);
+  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "images"];
   const mockReport = params.get("mockReport");
   root.render(
     <React.StrictMode>
       <ReportApp
         id={params.get("id") ?? ""}
-        mock={isMock ? (mockReport === "draft" || mockReport === "asking" || mockReport === "withdrawn" ? mockReport : "sample") : undefined}
+        mock={isMock ? (MOCKS.includes(mockReport as Mock) ? (mockReport as Mock) : "sample") : undefined}
       />
     </React.StrictMode>,
   );

@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Vaizdas neįtrauktas: failas nerastas"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Vaizdas neįtrauktas: tai ne vaizdo failas"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Vaizdas neįtrauktas: didesnis nei 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Vaizdas neįtrauktas: ataskaitos vaizdai kartu viršijo 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Vaizdas neįtrauktas: nepavyko atsisiųsti"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Vaizdas neįtrauktas: atsisiuntimas truko ilgiau nei 15 sekundžių"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Vaizdas neįtrauktas: iš tokio adreso paimti negalima"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Vaizdas neįtrauktas: nepavyko nuskaityti"
+  },
   "reportGone": {
     "message": "Šios ataskaitos nebėra."
   }

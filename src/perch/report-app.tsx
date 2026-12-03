@@ -14,17 +14,34 @@ import {
   type ReportDraft,
   type ReportEntry,
 } from "@/lib/reports";
-import { renderReport } from "@/lib/report-markdown";
-import { MOCK_REPORT_MARKDOWN } from "./mock-reports";
+import { renderReport, type ShownImage } from "@/lib/report-markdown";
+import { isTaken, type ImageEntry } from "@/lib/report-images";
+import { MOCK_IMAGES_MARKDOWN, MOCK_REPORT_MARKDOWN, mockImages } from "./mock-reports";
 import "./styles/report.css";
 
 interface Loaded {
   entry: ReportEntry;
   markdown: string;
   draft?: ReportDraft;
+  images?: ShownImage[];
 }
 
-type Mock = "sample" | "draft" | "asking" | "withdrawn";
+export type Mock = "sample" | "draft" | "asking" | "withdrawn" | "images";
+
+/** Each image's copy as a blob URL: the window reads the report's own folder and nothing else (R13) */
+async function showImages(id: string, entries: ImageEntry[]): Promise<ShownImage[]> {
+  return Promise.all(
+    entries.map(async (e): Promise<ShownImage> => {
+      if (!isTaken(e)) return { src: e.src, failed: e.failed };
+      try {
+        const bytes = await invoke<ArrayBuffer>("reports_image", { id, file: e.file });
+        return { src: e.src, url: URL.createObjectURL(new Blob([bytes], { type: e.type })) };
+      } catch {
+        return { src: e.src, failed: "unreadable" };
+      }
+    }),
+  );
+}
 
 const SAVE_DELAY_MS = 300;
 
@@ -39,6 +56,7 @@ function mockLoaded(kind: Mock): Loaded {
     sentAt: Date.now(),
     withdrawn: kind === "withdrawn",
   };
+  if (kind === "images") return { entry, markdown: MOCK_IMAGES_MARKDOWN, images: mockImages() };
   const draft: ReportDraft | undefined =
     kind === "sample"
       ? undefined
@@ -91,14 +109,24 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   useEffect(() => {
     if (mock) return;
-    void invoke<{ entry: ReportEntry; markdown: string; draft?: ReportDraft | null } | null>("reports_get", { id }).then(
-      (got) => {
-        if (!got) return setLoaded(null);
-        setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined });
-        if (got.draft) setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "" });
-        setWithdrawn(got.entry.withdrawn);
-      },
-    );
+    let urls: string[] = [];
+    let gone = false;
+    void invoke<{ entry: ReportEntry; markdown: string; draft?: ReportDraft | null; images?: ImageEntry[] | null } | null>(
+      "reports_get",
+      { id },
+    ).then(async (got) => {
+      if (!got) return setLoaded(null);
+      const images = got.images ? await showImages(id, got.images) : undefined;
+      urls = images?.flatMap((i) => ("url" in i ? [i.url] : [])) ?? [];
+      if (gone) return urls.forEach((u) => URL.revokeObjectURL(u));
+      setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined, images });
+      if (got.draft) setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "" });
+      setWithdrawn(got.entry.withdrawn);
+    });
+    return () => {
+      gone = true;
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    };
   }, [id, mock]);
 
   useEffect(() => {
@@ -154,7 +182,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     return () => void off.then((f) => f());
   }, [discard, mock, withdrawn]);
 
-  const html = useMemo(() => (loaded ? renderReport(loaded.markdown) : ""), [loaded]);
+  const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.images) : ""), [loaded]);
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
 
   const onSelect = () => {

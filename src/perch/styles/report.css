@@ -32,6 +32,15 @@ html[data-view="report"] button {
   cursor: text;
 }
 
+/* An image in the report is neither text to select nor a thing to press, unless it is inside a link */
+.report-markdown img {
+  cursor: default;
+}
+
+.report-markdown a[href] img {
+  cursor: pointer;
+}
+
 .report-app {
   height: 100%;
   display: flex;
@@ -173,6 +182,25 @@ html[data-view="report"] button {
 .report-image-alt {
   color: #a8a294;
   font-style: italic;
+}
+
+/* Why an image isn't shown: a remark after its alt text, nothing that looks pressable */
+.report-image-note {
+  color: #8a857a;
+  font-size: 12px;
+}
+
+.report-image-block {
+  display: block;
+}
+
+.report-image {
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+  border: 1px solid #3a372c;
+  border-radius: 4px;
+  background: #23221d;
 }
 
 /* The small button by the selected text: what to press to comment on it */

@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Image non incluse : fichier introuvable"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Image non incluse : ce n'est pas une image"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Image non incluse : plus de 10 Mo"
+  },
+  "reportImageWhyTotal": {
+    "message": "Image non incluse : les images du rapport dépassent 50 Mo au total"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Image non incluse : le téléchargement a échoué"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Image non incluse : le téléchargement a pris plus de 15 secondes"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Image non incluse : impossible de la récupérer depuis ce type d'adresse"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Image non incluse : impossible de la lire"
+  },
   "reportGone": {
     "message": "Ce rapport n'existe plus."
   }

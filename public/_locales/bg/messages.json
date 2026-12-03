@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Изображението не е включено: файлът не е намерен"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Изображението не е включено: не е файл с изображение"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Изображението не е включено: над 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Изображението не е включено: изображенията в отчета надхвърлиха общо 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Изображението не е включено: изтеглянето не успя"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Изображението не е включено: изтеглянето отне над 15 секунди"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Изображението не е включено: не може да се вземе от такъв вид адрес"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Изображението не е включено: не можа да се прочете"
+  },
   "reportGone": {
     "message": "Този доклад вече не съществува."
   }

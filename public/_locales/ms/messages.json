@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Imej tidak disertakan: fail tidak dijumpai"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Imej tidak disertakan: bukan fail imej"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Imej tidak disertakan: melebihi 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Imej tidak disertakan: jumlah imej laporan melebihi 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Imej tidak disertakan: muat turun gagal"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Imej tidak disertakan: muat turun mengambil masa lebih 15 saat"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Imej tidak disertakan: tidak boleh diambil dari jenis alamat ini"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Imej tidak disertakan: tidak dapat dibaca"
+  },
   "reportGone": {
     "message": "Laporan ini sudah tiada."
   }

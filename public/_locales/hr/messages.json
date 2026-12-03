@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Slika nije uključena: datoteka nije pronađena"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Slika nije uključena: nije slikovna datoteka"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Slika nije uključena: veća od 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Slika nije uključena: slike izvješća ukupno su premašile 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Slika nije uključena: preuzimanje nije uspjelo"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Slika nije uključena: preuzimanje je trajalo dulje od 15 sekundi"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Slika nije uključena: ne može se preuzeti s ove vrste adrese"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Slika nije uključena: nije se moglo pročitati"
+  },
   "reportGone": {
     "message": "Ovaj izvještaj više ne postoji."
   }

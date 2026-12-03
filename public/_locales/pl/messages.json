@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "Nie dołączono obrazu: nie znaleziono pliku"
+  },
+  "reportImageWhyNotImage": {
+    "message": "Nie dołączono obrazu: to nie jest plik obrazu"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "Nie dołączono obrazu: ponad 10 MB"
+  },
+  "reportImageWhyTotal": {
+    "message": "Nie dołączono obrazu: obrazy w raporcie przekroczyły łącznie 50 MB"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "Nie dołączono obrazu: pobieranie nie powiodło się"
+  },
+  "reportImageWhyTimeout": {
+    "message": "Nie dołączono obrazu: pobieranie trwało ponad 15 sekund"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "Nie dołączono obrazu: nie można pobrać z tego rodzaju adresu"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "Nie dołączono obrazu: nie udało się odczytać"
+  },
   "reportGone": {
     "message": "Tego raportu już nie ma."
   }

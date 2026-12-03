@@ -812,6 +812,30 @@
       }
     }
   },
+  "reportImageWhyMissing": {
+    "message": "画像を取り込めませんでした: ファイルが見つかりません"
+  },
+  "reportImageWhyNotImage": {
+    "message": "画像を取り込めませんでした: 画像ではないファイルです"
+  },
+  "reportImageWhyTooLarge": {
+    "message": "画像を取り込めませんでした: 10 MB を超えています"
+  },
+  "reportImageWhyTotal": {
+    "message": "画像を取り込めませんでした: 報告の画像が合計 50 MB を超えました"
+  },
+  "reportImageWhyDownloadFailed": {
+    "message": "画像を取り込めませんでした: ダウンロードに失敗しました"
+  },
+  "reportImageWhyTimeout": {
+    "message": "画像を取り込めませんでした: ダウンロードが 15 秒を超えました"
+  },
+  "reportImageWhyUnsupported": {
+    "message": "画像を取り込めませんでした: この種類の場所からは取り込めません"
+  },
+  "reportImageWhyUnreadable": {
+    "message": "画像を取り込めませんでした: 写しを読めませんでした"
+  },
   "reportGone": {
     "message": "この報告はもうありません。"
   }
