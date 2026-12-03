@@ -246,6 +246,10 @@ pub(crate) struct TurnSends {
     /// Timestamp of the prompt that started the turn
     start_at: String,
     sent_to: Vec<String>,
+    /// Who started it (turn_starter); None for the first prompt's turn. A turn started by a watched session's message
+    /// isn't a result read while watching (turnAfterWatch in lib/watching.ts)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    starter: Option<TurnStarter>,
 }
 
 /// Drops the display " [ref]" from a SendMessage recipient. "main" (the parent conversation) is not a link between
@@ -502,11 +506,11 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
                     continue;
                 }
                 if let Some(starter) = turn_starter(&entry) {
-                    last_turn_starter = Some(starter);
+                    last_turn_starter = Some(starter.clone());
                     turn_peers.clear();
                     turn_started = true;
                     if let Some(at) = entry.get("timestamp").and_then(|t| t.as_str()) {
-                        turn_sends.push(TurnSends { start_at: at.to_string(), sent_to: Vec::new() });
+                        turn_sends.push(TurnSends { start_at: at.to_string(), sent_to: Vec::new(), starter: Some(starter.clone()) });
                     }
                 } else if typed_midwork(&entry) {
                     last_turn_starter = Some(TurnStarter::Typed);
@@ -529,7 +533,7 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
                             names.push((id, first.at.clone()));
                         }
                     }
-                    turn_sends.push(TurnSends { start_at: first.at.clone(), sent_to: Vec::new() });
+                    turn_sends.push(TurnSends { start_at: first.at.clone(), sent_to: Vec::new(), starter: None });
                     first_prompt = Some(first);
                     looking_for_first = false;
                 }
@@ -1404,12 +1408,24 @@ mod tests {
         let path = dir.join("0.jsonl");
         std::fs::write(&path, lines.join("\n") + "\n").unwrap();
         let p = path.to_str().unwrap();
-        let turn = |at: &str, sent: &[&str]| TurnSends { start_at: at.into(), sent_to: sent.iter().map(|s| s.to_string()).collect() };
+        let turn = |at: &str, sent: &[&str], starter: Option<TurnStarter>| TurnSends {
+            start_at: at.into(),
+            sent_to: sent.iter().map(|s| s.to_string()).collect(),
+            starter,
+        };
+        // The turn the first prompt starts has no starter; one started by a message names its sender
+        let hub = || {
+            Some(TurnStarter::Peer(PeerRef {
+                name: Some("hub-19".into()),
+                pid: Some(111),
+                from: Some("uds:/tmp/cc-socks/111.sock".into()),
+            }))
+        };
         let top = scan_peer_names(p, 0).unwrap();
-        assert_eq!(top.turn_sends, vec![turn("2026-01-01T00:00:00.000Z", &["hub-19"]), turn("2026-01-01T00:03:15.000Z", &[])]);
+        assert_eq!(top.turn_sends, vec![turn("2026-01-01T00:00:00.000Z", &["hub-19"], None), turn("2026-01-01T00:03:15.000Z", &[], hub())]);
         assert!(top.sent_before_turn.is_empty());
         let later = scan_peer_names(p, (FIRST.len() + 1) as u64).unwrap();
-        assert_eq!(later.turn_sends, vec![turn("2026-01-01T00:03:15.000Z", &[])]);
+        assert_eq!(later.turn_sends, vec![turn("2026-01-01T00:03:15.000Z", &[], hub())]);
         assert_eq!(later.sent_before_turn, vec!["hub-19".to_string()]);
         std::fs::remove_dir_all(&dir).unwrap();
     }

@@ -58,6 +58,8 @@ export interface SessionEvent {
   ask?: AskJudgement;
   abusive?: boolean;
   continuing?: boolean;
+  // Whether the turn finished work of its own (finished_own_work); absent when the request failed or the answer lacked it
+  finishedOwnWork?: boolean;
   // Whether this session's bird has the anger mark now. App sets it only for display; it is not written to the
   // persistent log
   angry?: boolean;

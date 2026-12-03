@@ -114,7 +114,7 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
         // Local AI), recorded as such in the app log and the debug log screen
         const noMatchingJson = !result.ok && result.noMatchingJson === true;
         const head = result.ok
-          ? `ok len=${outcome.line?.length ?? 0} asking=${result.verdict.asking} abusive=${result.verdict.abusive} continuing=${result.verdict.continuing}`
+          ? `ok len=${outcome.line?.length ?? 0} asking=${result.verdict.asking} abusive=${result.verdict.abusive} continuing=${result.verdict.continuing} finished_own_work=${result.verdict.finishedOwnWork ?? "-"}`
           : noMatchingJson
             ? "no summary no-matching-json"
             : `error=${result.kind}`;
@@ -127,7 +127,7 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
             text: `no summary (answer didn't match the schema) ${project}`,
           });
         }
-        recordTurnVerdict(id, reply.at, outcome.ask, outcome.abusive, outcome.continuing);
+        recordTurnVerdict(id, reply.at, outcome.ask, outcome.abusive, outcome.continuing, outcome.finishedOwnWork);
         // Only an answer is kept: a failed request is asked again after a reload or a restart
         if (result.ok) keepVerdict(key, outcome);
         setTurns((current) => (requestedRef.current.has(key) ? { ...current, [key]: outcome } : current));

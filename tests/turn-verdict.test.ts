@@ -24,15 +24,16 @@ import type { TailEvent } from "../src/lib/transcript.ts";
 
 const PROVIDERS = ["openai", "anthropic", "local"] as const;
 
-test("the schema is a line and three booleans, all required, the same for every provider", () => {
+test("the schema is a line and four booleans, all required, the same for every provider", () => {
   const expected = {
     properties: {
       line: { type: "string", description: SUMMARIZE_TURN_TASK.outputFields.line.description },
       asking: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.asking.description },
       abusive: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.abusive.description },
       continuing: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.continuing.description },
+      finished_own_work: { type: "boolean", description: SUMMARIZE_TURN_TASK.outputFields.finished_own_work.description },
     },
-    required: ["line", "asking", "abusive", "continuing"],
+    required: ["line", "asking", "abusive", "continuing", "finished_own_work"],
   };
   // Anthropic's tool input_schema and OpenAI's Structured Outputs schema are both verdictSchema (lib/judge.ts)
   expect(verdictSchema(SUMMARIZE_TURN_TASK)).toEqual(expected);
@@ -242,6 +243,16 @@ test("an empty line is no bubble but still a verdict", () => {
     abusive: true,
     continuing: false,
   });
+});
+
+test("finished_own_work is carried when it is a boolean, and its absence doesn't fail the verdict", () => {
+  const base = { line: "x", asking: false, abusive: false, continuing: true };
+  expect(parseTurnVerdict({ ...base, finished_own_work: true })?.finishedOwnWork).toBe(true);
+  expect(parseTurnVerdict({ ...base, finished_own_work: false })?.finishedOwnWork).toBe(false);
+  expect(parseTurnVerdict(base)).toEqual(base);
+  expect(parseTurnVerdict({ ...base, finished_own_work: "yes" })).toEqual(base);
+  expect(turnOutcome({ ok: true, verdict: { ...base, finishedOwnWork: true } }).finishedOwnWork).toBe(true);
+  expect(turnOutcome({ ok: true, verdict: base })).not.toHaveProperty("finishedOwnWork");
 });
 
 test("the ? shows for waiting, and for done / dozing only when the verdict is asking", () => {

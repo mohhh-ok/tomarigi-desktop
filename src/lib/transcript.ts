@@ -3,7 +3,7 @@ import { isAbsolutePath } from "./paths";
 import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
 import { collectChickSignals, handBackOf, trackTools } from "./transcript-chicks";
 import { collectWakes } from "./transcript-wakes";
-import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, startsTurn } from "./transcript-peers";
+import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, turnStarterOf } from "./transcript-peers";
 import { desktopAskOf, proposalResultsOf, settledProposalOf, START_SESSION_TOOL } from "./transcript-desktop";
 import type { TurnSendsRead } from "./turn-sends";
 import { typedMessageOf, type TypedMessage } from "./typed-messages";
@@ -381,8 +381,9 @@ async function readWindow(
         peerNames.set(name, Math.max(peerNames.get(name) ?? 0, at));
       }
     }
-    if (startsTurn(entry)) {
-      if (at !== null) turnSends.turns.push({ startAt: at, sentTo: [] });
+    const starter = turnStarterOf(entry);
+    if (starter) {
+      if (at !== null) turnSends.turns.push({ startAt: at, sentTo: [], starter });
     } else if (!(entry.isSidechain && !includeSidechain)) {
       const sent = sentOf(entry);
       if (sent.names.length > 0) (turnSends.turns.at(-1)?.sentTo ?? turnSends.sentBefore).push(...sent.names);

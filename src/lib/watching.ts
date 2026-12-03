@@ -6,7 +6,7 @@ import type { WatchLinks } from "./session-watch";
 import { parentCanAnswer } from "./turn-verdict";
 import { writtenByApp } from "./transcript-peers";
 import type { TurnSends } from "./turn-sends";
-import { latestTurnBy, type TurnBy } from "./watching-turns";
+import { latestTurnBy, turnStarterSession, type PeerRef, type TurnBy } from "./watching-turns";
 
 /** For this long after the linked session last moved, it stays watching */
 export const WATCH_GRACE_MS = 5 * 60_000;
@@ -48,20 +48,25 @@ export function watchingCount(
 
 /**
  * Whether the reply's turn (the last turn starting at or before replyAt in the ledger) ended after the watching began:
- * its start is known, every watched session started before it, and it sent none of them a message. A send whose name
- * doesn't resolve counts as one to a watched session, and an unknown start as one during the turn, so the turn that
- * handed the work never counts (docs/design/concierge.md "Concierge", Order)
+ * its start is known, every watched session started before it, it sent none of them a message, and none of them started
+ * it. A send whose name doesn't resolve counts as one to a watched session, an unknown start as one during the turn, and
+ * a message whose sender can't be told, or a turn whose starter wasn't read, as started by a watched session, so the turn
+ * that handed the work, or one that only answers the child's report, never counts (docs/design/concierge.md "Concierge",
+ * Order)
  */
 export function turnAfterWatch(
   replyAt: number | undefined,
   ledger: readonly TurnSends[] | undefined,
   watched: readonly Pick<PeerLink, "sessionId" | "startedAt">[],
-  sessionOf: (trace: string) => string | undefined,
+  world: Pick<LinkWorld, "sessionOf" | "senderIs">,
 ): boolean {
   if (replyAt === undefined || !ledger || watched.length === 0) return false;
   const turn = ledger.findLast((t) => t.startAt <= replyAt);
-  if (!turn || !Number.isFinite(turn.startAt)) return false;
+  if (!turn || !Number.isFinite(turn.startAt) || !turn.starter) return false;
   if (watched.some((w) => w.startedAt === undefined || w.startedAt >= turn.startAt)) return false;
+  const starter = turn.starter;
+  if (starter.kind === "peer" && watched.some((w) => world.senderIs(starter, w.sessionId) !== "other")) return false;
+  const sessionOf = world.sessionOf;
   const ids = new Set(watched.map((w) => w.sessionId));
   return [...turn.sentTo].every((name) => {
     const id = sessionOf(name);
@@ -197,6 +202,8 @@ export interface LinkWorld {
   sessionOf: (trace: string) => string | undefined;
   /** The time of the first trace between two linked sessions, in either one's transcript; undefined when it isn't known */
   firstLinkedAt: (a: string, b: string) => number | undefined;
+  /** Whether a message's sender is the session sessionId (turnStarterSession) */
+  senderIs: (ref: PeerRef, sessionId: string) => "self" | "other" | "unknown";
 }
 
 /**
@@ -220,6 +227,8 @@ export function takenOverWorld(
     startedAt: (sessionId) => watch.liveBySessionId.get(sessionId)?.startedAt,
     sessionOf: (trace) => lookup(trace)?.sessionId,
     firstLinkedAt: watch.firstLinkedAt,
+    senderIs: (ref, sessionId) =>
+      turnStarterSession(ref, { sessionId, pid: watch.liveBySessionId.get(sessionId)?.pid }, lookup),
     startedBySession: (sessionId) => {
       const viewId = watch.viewIdBySessionId.get(sessionId);
       return viewId !== undefined && watch.startedBySessionOf(viewId);

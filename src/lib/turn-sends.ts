@@ -4,11 +4,16 @@
 // after the reply. A long turn's prompt falls out of the tail window, so the ledger is fed by the whole-file read
 // (scan_peer_names in src-tauri) as well as by the tail window. Doesn't depend on UI components or Tauri
 
+import type { TurnStarter } from "./watching-turns";
+
 /** One turn in the ledger. startAt is the time of the prompt that started it; -Infinity for a turn whose start wasn't
  * read (the sends read before any start the ledger knows) */
 export interface TurnSends {
   startAt: number;
   sentTo: Set<string>;
+  /** Who started it (turn_starter in src-tauri, turnStarterOf); absent for the first prompt's turn and where no read gave it.
+   * A turn started by a watched session's message isn't a result read while watching (turnAfterWatch in lib/watching.ts) */
+  starter?: TurnStarter;
   /** The texts sent, oldest first; only from the tail window (scan_peer_names doesn't read bodies), so a send read
    * only by the whole-file read has a name in sentTo and no text here */
   messages: SentMessage[];
@@ -24,7 +29,7 @@ export interface SentMessage {
 /** What one read of a transcript says of its turns' sends, in the names the messages give (peerNames) */
 export interface TurnSendsRead {
   /** Each prompt that starts a turn in the part read, in order, with the sessions messaged after it in that part */
-  turns: { startAt: number; sentTo: string[]; messages?: SentMessage[] }[];
+  turns: { startAt: number; sentTo: string[]; messages?: SentMessage[]; starter?: TurnStarter }[];
   /** The sessions messaged in the part read before its first turn start: they belong to the turn that ran then */
   sentBefore: string[];
   sentBeforeMessages?: SentMessage[];
@@ -66,7 +71,9 @@ export function rememberTurnSends(
   if (opts?.replace) {
     for (const turn of read.turns) {
       const old = previous.find((t) => t.startAt === turn.startAt);
-      if (old && old.messages.length > 0) ledger.push({ startAt: turn.startAt, sentTo: new Set(), messages: [...old.messages] });
+      if (old && (old.messages.length > 0 || old.starter)) {
+        ledger.push({ startAt: turn.startAt, sentTo: new Set(), messages: [...old.messages], ...(old.starter && { starter: old.starter }) });
+      }
     }
   }
   if (read.sentBefore.length > 0) {
@@ -87,6 +94,7 @@ export function rememberTurnSends(
       ledger.splice(i === -1 ? ledger.length : i, 0, known);
     }
     for (const name of turn.sentTo) known.sentTo.add(name);
+    if (turn.starter && !known.starter) known.starter = turn.starter;
     addMessages(known, turn.messages);
   }
   if (ledger.length > TURN_SENDS_KEPT) ledger.splice(0, ledger.length - TURN_SENDS_KEPT);
@@ -132,7 +140,7 @@ export function firstMessagesTo(
 
 /** What scan_peer_names in src-tauri returns of the turns' sends: the times as the transcript writes them */
 export interface TurnSendsScan {
-  turnSends?: { startAt: string; sentTo: string[] }[] | null;
+  turnSends?: { startAt: string; sentTo: string[]; starter?: TurnStarter | null }[] | null;
   sentBeforeTurn?: string[] | null;
 }
 
@@ -140,7 +148,7 @@ export interface TurnSendsScan {
 export function turnSendsOfScan(scan: TurnSendsScan): TurnSendsRead {
   const turns = (scan.turnSends ?? []).flatMap((t) => {
     const startAt = Date.parse(t.startAt);
-    return Number.isFinite(startAt) ? [{ startAt, sentTo: t.sentTo }] : [];
+    return Number.isFinite(startAt) ? [{ startAt, sentTo: t.sentTo, ...(t.starter && { starter: t.starter }) }] : [];
   });
   return { turns, sentBefore: scan.sentBeforeTurn ?? [] };
 }
