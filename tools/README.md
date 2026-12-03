@@ -178,6 +178,19 @@ Env: `STATES` (`sample,selected,editing,draft,asking,withdrawn,images`), `SIZES`
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
+## report-lines-shots.sh
+
+The concierge's report lines in every state a UI check looks at, through `concierge-tab-shot.mjs`: the Garden and the
+Concierge tab, 5 reports without a provider and 1 with, at rest, in English, in WebKit and Chromium. Same `DIST` as
+`report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/report-shots \
+  sh tools/report-lines-shots.sh
+```
+
+Writes `<OUT>/<garden|tab>-<case>-<width>.png` and prints each path; each shot's output goes to `<OUT>/<name>.log`.
+
 ## report-cursor-check.mjs
 
 Checks the mouse cursor over each part of the reports' UI (docs/design/reports.md R6): the hand on what is pressed, the
