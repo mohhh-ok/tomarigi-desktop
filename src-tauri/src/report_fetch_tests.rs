@@ -1,0 +1,376 @@
+// Fetching a report's sources on the network on the window's button (docs/design/reports.md "Images on the network,
+// fetched by the app on the button (R13)"), against a fake server on 127.0.0.1 started here (never the network). Times
+// and limits that would take long to reach are passed smaller
+use super::*;
+use std::io::{BufRead, BufReader};
+use std::net::TcpListener;
+use std::sync::OnceLock;
+
+const MB: u64 = 1024 * 1024;
+const PNG: &[u8] = &[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4];
+const SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>"#;
+const MP4: &[u8] = &[0, 0, 0, 0x18, b'f', b't', b'y', b'p', b'i', b's', b'o', b'm', 0, 0, 0, 0];
+const TEST_LIMITS: Limits = Limits { image_download_ms: 300, media_download_ms: 1_500, ..LIMITS };
+
+fn sized(head: &[u8], size: usize) -> Vec<u8> {
+    let mut b = vec![0; size];
+    b[..head.len()].copy_from_slice(head);
+    b
+}
+
+struct Seen {
+    // How many times each path was asked for, and whether any request carried an Authorization or a Cookie
+    asked: HashMap<String, usize>,
+    credentials: bool,
+}
+
+fn seen() -> &'static Mutex<Seen> {
+    static SEEN: OnceLock<Mutex<Seen>> = OnceLock::new();
+    SEEN.get_or_init(|| Mutex::new(Seen { asked: HashMap::new(), credentials: false }))
+}
+
+fn asked(path: &str) -> usize {
+    seen().lock().unwrap().asked.get(path).copied().unwrap_or(0)
+}
+
+fn respond(stream: &mut std::net::TcpStream, path: &str, base: &str) {
+    let ok = |s: &mut std::net::TcpStream, body: &[u8], extra: &str| {
+        let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\n{extra}Connection: close\r\n\r\n", body.len());
+        s.write_all(head.as_bytes()).ok();
+        s.write_all(body).ok();
+    };
+    let status = |s: &mut std::net::TcpStream, line: &str, extra: &str| {
+        let head = format!("HTTP/1.1 {line}\r\n{extra}Content-Length: 0\r\nConnection: close\r\n\r\n");
+        s.write_all(head.as_bytes()).ok();
+    };
+    let streamed = |s: &mut std::net::TcpStream, first: &[u8], rest: u64, wait_ms: u64| {
+        s.write_all(b"HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n").ok();
+        s.write_all(first).ok();
+        std::thread::sleep(Duration::from_millis(wait_ms));
+        let piece = vec![0u8; MB as usize];
+        let mut sent = 0;
+        while sent < rest {
+            let n = (rest - sent).min(MB) as usize;
+            if s.write_all(&piece[..n]).is_err() {
+                return;
+            }
+            sent += n as u64;
+        }
+    };
+    match path {
+        "/ok.png" | "/ok-2.png" => ok(stream, PNG, ""),
+        "/ok.svg" => ok(stream, SVG.as_bytes(), "Content-Type: text/plain\r\n"),
+        "/ok.mp4" => ok(stream, &sized(MP4, 64 * 1024), ""),
+        // The test server is plain http, so a redirect to it is refused like any redirect off https
+        "/moved.png" => status(stream, "302 Found", &format!("Location: {base}/ok.png\r\n")),
+        "/away.png" => status(stream, "302 Found", "Location: https://elsewhere.invalid/ok.png\r\n"),
+        "/login.png" | "/login-again.png" => status(stream, "401 Unauthorized", ""),
+        "/forbidden.png" => status(stream, "403 Forbidden", ""),
+        "/broken.png" | "/broken-again.png" => status(stream, "503 Service Unavailable", ""),
+        "/text.png" => ok(stream, b"<html>not found</html>", "Content-Type: image/png\r\n"),
+        "/slow-answer" => {
+            std::thread::sleep(Duration::from_millis(3_000));
+            ok(stream, PNG, "");
+        }
+        "/slow-image.png" => streamed(stream, &sized(PNG, 5_000), 10, 3_000),
+        "/late-video.mp4" => streamed(stream, &sized(MP4, 5_000), 10, 600),
+        "/big-length.png" => ok(stream, &sized(PNG, (TEST_LIMITS.image_bytes + 1) as usize), ""),
+        "/big-stream.png" => streamed(stream, &sized(PNG, 5_000), TEST_LIMITS.image_bytes, 0),
+        "/big-stream.mp4" => streamed(stream, &sized(MP4, 5_000), 2 * MB, 0),
+        "/big-length.mp4" => ok(stream, &sized(MP4, (2 * MB) as usize), ""),
+        "/nine.png" => ok(stream, &sized(PNG, (9 * MB) as usize), ""),
+        _ => status(stream, "404 Not Found", ""),
+    }
+}
+
+fn server() -> &'static str {
+    static BASE: OnceLock<String> = OnceLock::new();
+    BASE.get_or_init(|| {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let b = base.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let b = b.clone();
+                std::thread::spawn(move || {
+                    let mut stream = stream;
+                    let mut line = String::new();
+                    let mut reader = BufReader::new(stream.try_clone().unwrap());
+                    reader.read_line(&mut line).ok();
+                    let mut credentials = false;
+                    loop {
+                        let mut h = String::new();
+                        if reader.read_line(&mut h).unwrap_or(0) == 0 || h == "\r\n" {
+                            break;
+                        }
+                        let lower = h.to_ascii_lowercase();
+                        credentials |= lower.starts_with("authorization:") || lower.starts_with("cookie:");
+                    }
+                    let path = line.split_whitespace().nth(1).unwrap_or("/").to_string();
+                    {
+                        let mut s = seen().lock().unwrap();
+                        *s.asked.entry(path.clone()).or_default() += 1;
+                        s.credentials |= credentials;
+                    }
+                    respond(&mut stream, &path, &b);
+                });
+            }
+        });
+        base
+    })
+}
+
+fn new_folder(media: Value) -> PathBuf {
+    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = N.fetch_add(1, Ordering::SeqCst);
+    let f = std::env::temp_dir().join(format!("report-fetch-{}-{n}", std::process::id()));
+    fs::create_dir_all(f.join("media")).unwrap();
+    fs::write(f.join("media.json"), json!({ "v": 1, "media": media }).to_string()).unwrap();
+    f
+}
+
+fn remote(src: &str) -> Value {
+    json!({ "src": src, "remote": true })
+}
+
+fn fetch_in(folder: &Path, limits: Limits, retry: bool, stop: Arc<AtomicBool>) -> Vec<Value> {
+    let mut events = Vec::new();
+    tauri::async_runtime::block_on(run(folder.to_path_buf(), limits, stop, retry, |_| {}, |d, t, e| events.push(json!([d, t, e]))))
+        .unwrap();
+    read_media(folder).unwrap()
+}
+
+fn fetch(media: Value, limits: Limits) -> (Vec<Value>, PathBuf) {
+    let folder = new_folder(media);
+    let got = fetch_in(&folder, limits, false, Arc::new(AtomicBool::new(false)));
+    (got, folder)
+}
+
+fn parts_left(folder: &Path) -> bool {
+    fs::read_dir(folder.join("media")).unwrap().any(|e| e.unwrap().file_name().to_string_lossy().ends_with(".part"))
+}
+
+#[test]
+fn fetching_one_address() {
+    let base = server();
+    let small = Limits { media_bytes: MB, ..TEST_LIMITS };
+    let cases: Vec<(&str, String, Value, Limits)> = vec![
+        ("an image", format!("{base}/ok.png"), json!({ "kind": "image", "type": "image/png", "file": "1.png", "remote": true }), TEST_LIMITS),
+        ("an SVG served as text", format!("{base}/ok.svg"), json!({ "type": "image/svg+xml" }), TEST_LIMITS),
+        ("a video", format!("{base}/ok.mp4"), json!({ "kind": "video", "type": "video/mp4" }), TEST_LIMITS),
+        ("a redirect to http", format!("{base}/moved.png"), json!({ "failed": "redirect", "retry": null }), TEST_LIMITS),
+        ("a redirect to another host", format!("{base}/away.png"), json!({ "failed": "redirect" }), TEST_LIMITS),
+        ("a 401", format!("{base}/login.png"), json!({ "failed": "sign-in", "retry": null }), TEST_LIMITS),
+        ("a 403", format!("{base}/forbidden.png"), json!({ "failed": "sign-in" }), TEST_LIMITS),
+        ("a 404, not tried again", format!("{base}/missing.png"), json!({ "failed": "download-failed", "retry": null }), TEST_LIMITS),
+        ("a 503, tried again", format!("{base}/broken.png"), json!({ "failed": "download-failed", "retry": true }), TEST_LIMITS),
+        ("nothing listening", "http://127.0.0.1:9/a.png".into(), json!({ "failed": "download-failed", "retry": true }), TEST_LIMITS),
+        ("a body that isn't media", format!("{base}/text.png"), json!({ "failed": "not-media", "retry": null }), TEST_LIMITS),
+        ("no answer within the video time", format!("{base}/slow-answer"), json!({ "failed": "timeout-media", "retry": true }), TEST_LIMITS),
+        ("an image too slow to end", format!("{base}/slow-image.png"), json!({ "failed": "timeout-image", "retry": true }), TEST_LIMITS),
+        ("a video late but within its time", format!("{base}/late-video.mp4"), json!({ "kind": "video" }), TEST_LIMITS),
+        ("an image over 10 MB by Content-Length", format!("{base}/big-length.png"), json!({ "failed": "too-large-image" }), TEST_LIMITS),
+        ("an image over 10 MB without Content-Length", format!("{base}/big-stream.png"), json!({ "failed": "too-large-image" }), TEST_LIMITS),
+        ("a video over its limit by Content-Length", format!("{base}/big-length.mp4"), json!({ "failed": "too-large-media" }), small),
+        ("a video over its limit without Content-Length", format!("{base}/big-stream.mp4"), json!({ "failed": "too-large-media" }), small),
+    ];
+    let wrong: Vec<String> = std::thread::scope(|s| {
+        let runs: Vec<_> = cases
+            .iter()
+            .map(|(name, src, want, limits)| {
+                s.spawn(move || {
+                    let (got, folder) = fetch(json!([remote(src)]), *limits);
+                    let got = &got[0];
+                    let fits = want.as_object().unwrap().iter().all(|(k, v)| &got[k] == v) && !parts_left(&folder);
+                    (!fits).then(|| format!("{name}: got {got}, want {want}"))
+                })
+            })
+            .collect();
+        runs.into_iter().filter_map(|r| r.join().unwrap()).collect()
+    });
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn nothing_that_signs_in_is_sent() {
+    let base = server();
+    let with_user = base.replace("http://", "http://someone:secret@");
+    let (got, _) = fetch(json!([remote(&format!("{with_user}/ok-2.png"))]), TEST_LIMITS);
+    assert_eq!(got[0]["type"], "image/png");
+    assert!(!seen().lock().unwrap().credentials, "no Authorization or Cookie header");
+}
+
+#[test]
+fn the_others_are_kept_and_numbering_continues_after_the_local_copies() {
+    let base = server();
+    let media = json!([
+        { "src": "a.png", "file": "1.png", "kind": "image", "type": "image/png", "bytes": 12 },
+        remote(&format!("{base}/ok.mp4")),
+        { "src": "gone.png", "failed": "missing" },
+        { "src": "v.mp4", "file": "2.mp4", "kind": "video", "type": "video/mp4", "bytes": 16 },
+        remote(&format!("{base}/ok.png")),
+    ]);
+    let (got, folder) = fetch(media.clone(), TEST_LIMITS);
+    assert_eq!(got[0], media[0]);
+    assert_eq!(got[2], media[2]);
+    assert_eq!(got[3], media[3]);
+    assert_eq!(got[1]["file"], "3.mp4");
+    assert_eq!(got[4]["file"], "4.png");
+    assert!(folder.join("media/4.png").is_file());
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(fs::metadata(folder.join("media/4.png")).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(fs::metadata(folder.join("media.json")).unwrap().permissions().mode() & 0o777, 0o600);
+    }
+}
+
+#[test]
+fn the_totals_count_the_local_copies_first_in_report_order() {
+    let base = server();
+    let media = json!([
+        { "src": "a.png", "file": "1.png", "kind": "image", "type": "image/png", "bytes": 42 * MB },
+        remote(&format!("{base}/nine.png")),
+        remote(&format!("{base}/ok.png")),
+    ]);
+    let (got, _) = fetch(media, TEST_LIMITS);
+    assert_eq!(got[1]["failed"], "total-images");
+    assert_eq!(got[2]["type"], "image/png");
+}
+
+#[test]
+fn stopping_leaves_the_rest_waiting_and_no_part() {
+    let base = server();
+    let folder = new_folder(json!([remote(&format!("{base}/ok.png")), remote(&format!("{base}/slow-answer"))]));
+    let stop = Arc::new(AtomicBool::new(false));
+    let flag = stop.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(400));
+        flag.store(true, Ordering::SeqCst);
+    });
+    let started = Instant::now();
+    let got = fetch_in(&folder, TEST_LIMITS, false, stop);
+    assert!(started.elapsed() < Duration::from_millis(1_200), "stopped within a stop check, not at the time limit");
+    assert_eq!(got[0]["type"], "image/png", "a fetched entry stays");
+    assert_eq!(got[1], remote(&format!("{base}/slow-answer")));
+    assert!(!parts_left(&folder));
+}
+
+#[test]
+fn trying_again_fetches_only_what_can_pass() {
+    let base = server();
+    let broken = format!("{base}/broken-again.png");
+    let login = format!("{base}/login-again.png");
+    let folder = new_folder(json!([
+        { "src": broken, "remote": true, "failed": "download-failed", "retry": true },
+        { "src": login, "remote": true, "failed": "sign-in" },
+    ]));
+    let (b, l) = (asked("/broken-again.png"), asked("/login-again.png"));
+    let got = fetch_in(&folder, TEST_LIMITS, true, Arc::new(AtomicBool::new(false)));
+    assert_eq!(asked("/broken-again.png"), b + 1);
+    assert_eq!(asked("/login-again.png"), l);
+    assert_eq!(got[1]["failed"], "sign-in");
+    // Without retry, a failure isn't fetched again
+    fetch_in(&folder, TEST_LIMITS, false, Arc::new(AtomicBool::new(false)));
+    assert_eq!(asked("/broken-again.png"), b + 1);
+}
+
+#[test]
+fn one_fetch_per_report() {
+    let id = "20261203-120000-0000beef";
+    let first = begin(id);
+    assert!(first.is_some());
+    assert!(begin(id).is_none(), "a second press while one runs starts nothing");
+    end(id);
+    assert!(begin(id).is_some(), "after it ends, the button fetches again");
+    end(id);
+}
+
+#[test]
+fn stop_and_wait_returns_once_the_fetch_ends() {
+    let id = "20261203-120000-0000cafe";
+    let stop = begin(id).unwrap();
+    std::thread::spawn(move || {
+        while !stop.load(Ordering::SeqCst) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        std::thread::sleep(Duration::from_millis(50));
+        end("20261203-120000-0000cafe");
+    });
+    let started = Instant::now();
+    stop_and_wait(id);
+    assert!(!RUNNING.lock().unwrap().contains_key(id));
+    assert!(started.elapsed() < Duration::from_secs(1));
+}
+
+#[test]
+fn where_an_address_is() {
+    let cases = [
+        ("localhost", Some(Place::Local)),
+        ("app.localhost", Some(Place::Local)),
+        ("127.0.0.1", Some(Place::Local)),
+        ("127.8.0.1", Some(Place::Local)),
+        ("[::1]", Some(Place::Local)),
+        ("0.0.0.0", Some(Place::Local)),
+        ("[::ffff:127.0.0.1]", Some(Place::Local)),
+        ("10.0.0.5", Some(Place::Network)),
+        ("172.16.3.4", Some(Place::Network)),
+        ("172.32.0.1", Some(Place::Public)),
+        ("192.168.1.10", Some(Place::Network)),
+        ("169.254.0.1", Some(Place::Network)),
+        ("100.64.0.1", Some(Place::Network)),
+        ("100.128.0.1", Some(Place::Public)),
+        ("[fd00::1]", Some(Place::Network)),
+        ("[fe80::1]", Some(Place::Network)),
+        ("printer.local", Some(Place::Network)),
+        ("8.8.8.8", Some(Place::Public)),
+        ("[2001:db8::1]", Some(Place::Public)),
+        ("example.com", None),
+    ];
+    for (host, want) in cases {
+        assert_eq!(place_by_name(host), want, "{host}");
+    }
+    assert_eq!(place_of_addrs(["8.8.8.8".parse().unwrap(), "127.0.0.1".parse().unwrap()]), Place::Local);
+    assert_eq!(place_of_addrs([]), Place::Public);
+}
+
+#[test]
+fn which_redirects_are_followed() {
+    let u = |s: &str| Url::parse(s).unwrap();
+    let from = u("https://img.example.com/a.png");
+    let cases = [
+        ("https://img.example.com/b.png", 1, true),
+        ("https://img.example.com:8443/b.png", 1, true),
+        ("https://img.example.com/b.png", 10, true),
+        ("https://img.example.com/b.png", 11, false),
+        ("http://img.example.com/b.png", 1, false),
+        ("https://cdn.example.com/b.png", 1, false),
+        ("https://example.com/b.png", 1, false),
+    ];
+    for (to, hops, want) in cases {
+        assert_eq!(redirect_allowed(&from, &u(to), hops), want, "{to} after {hops}");
+    }
+    assert!(redirect_allowed(&u("http://localhost:5173/a.png"), &u("https://localhost/a.png"), 1));
+}
+
+#[test]
+fn the_window_is_told_each_entry_and_its_state() {
+    let base = server();
+    let folder = new_folder(json!([
+        { "src": "a.png", "file": "1.png", "kind": "image", "type": "image/png", "bytes": 12 },
+        remote(&format!("{base}/ok.png")),
+        remote("http://localhost:5173/shot.png"),
+        { "src": format!("{base}/login.png"), "remote": true, "failed": "sign-in" },
+    ]));
+    let r = remote_of(&folder, false);
+    let got: Vec<(String, Place, &str)> = r.items.iter().map(|i| (i.host.clone(), i.place, i.state)).collect();
+    assert_eq!(
+        got,
+        [
+            ("127.0.0.1".to_string(), Place::Local, "waiting"),
+            ("localhost".to_string(), Place::Local, "waiting"),
+            ("127.0.0.1".to_string(), Place::Local, "failed"),
+        ]
+    );
+    assert_eq!(r.items[2].failed, Some(json!("sign-in")));
+}

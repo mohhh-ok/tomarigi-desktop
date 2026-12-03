@@ -26,6 +26,10 @@ const WAITER_EVERY_MS: u64 = 3_000;
 const CHICK_LOOK_MS: u64 = 30_000;
 const WINDOW_PREFIX: &str = "report-";
 
+pub(crate) fn window_label(id: &str) -> String {
+    format!("{WINDOW_PREFIX}{id}")
+}
+
 static QUITTING: AtomicBool = AtomicBool::new(false);
 static STATE: Mutex<Option<State>> = Mutex::new(None);
 
@@ -232,6 +236,7 @@ fn remove_gone(dir: &Path, open: &HashSet<String>) {
         let Some(meta) = read_json(&e.path().join("meta.json")) else { continue };
         let pid = meta["waiter"]["pid"].as_u64().unwrap_or(0) as u32;
         if !alive(pid, meta["waiter"]["startedAt"].as_str().unwrap_or("")) {
+            crate::report_fetch::stop_and_wait(&id);
             fs::remove_dir_all(e.path()).ok();
             crate::report_attach::remove(&id);
             append_log(&format!("[reports] removed {id}: its command is gone"));
@@ -294,6 +299,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
             // A command still polling for its result.json (one replaced by a newer send) would wait for ever if its
             // folder went first: it deletes the folder itself once it has read the file
             if !answered.contains(id) || !alive(known.waiter.pid, &known.waiter.started_at) {
+                crate::report_fetch::stop_and_wait(id);
                 fs::remove_dir_all(dir.join(id)).ok();
             }
             crate::report_attach::remove(id);
@@ -567,7 +573,7 @@ fn waiter_alive(id: &str) -> bool {
 }
 
 fn close_window(app: &AppHandle, id: &str) {
-    if let Some(w) = app.get_webview_window(&format!("{WINDOW_PREFIX}{id}")) {
+    if let Some(w) = app.get_webview_window(&window_label(id)) {
         w.destroy().ok();
     }
 }
@@ -580,6 +586,8 @@ pub(crate) fn reports_send(app: AppHandle, id: String, mut result: Value) -> boo
         mark_withdrawn(&app, &id);
         return false;
     }
+    // The command deletes the folder once it reads result.json
+    crate::report_fetch::stop_and_wait(&id);
     crate::report_attach::finish_send(&crate::report_attach::attachments_dir().join(&id), &mut result, now_ms());
     let ok = write_private(&reports_dir().join(&id).join("result.json"), &result.to_string()).is_ok();
     if ok {
@@ -596,6 +604,7 @@ pub(crate) fn reports_discard(app: AppHandle, id: String) {
     if !is_known(&id) {
         return;
     }
+    crate::report_fetch::stop_and_wait(&id);
     if waiter_alive(&id) {
         write_private(&reports_dir().join(&id).join("result.json"), &json!({ "status": "closed" }).to_string()).ok();
         append_log(&format!("[reports] {id} closed without sending"));
@@ -655,7 +664,7 @@ pub(crate) fn reports_open(app: AppHandle, id: String, title: String) {
 /// in them (R6). So it is built hidden and shown by `settings_window::focus`, which activates the app and makes the
 /// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window")
 fn open_window(app: &AppHandle, id: &str, title: &str) {
-    let label = format!("{WINDOW_PREFIX}{id}");
+    let label = window_label(id);
     if current_mode() == WindowMode::Floating {
         settings_window::remember_front_app();
     }
@@ -701,6 +710,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
         }
         WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
         WindowEvent::Destroyed => {
+            crate::report_fetch::stop(&id);
             if let Some(state) = STATE.lock().unwrap().as_mut() {
                 state.open_windows.remove(&id);
             }

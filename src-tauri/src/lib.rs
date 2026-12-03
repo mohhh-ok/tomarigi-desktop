@@ -27,6 +27,7 @@ mod mime;
 mod opencode;
 mod private_fs;
 mod report_attach;
+mod report_fetch;
 mod report_skill;
 mod reports;
 mod settings_file;
@@ -387,6 +388,9 @@ pub fn run() {
             reports::reports_save_draft,
             reports::reports_send,
             reports::reports_discard,
+            report_fetch::reports_remote,
+            report_fetch::reports_fetch,
+            report_fetch::reports_fetch_stop,
             report_skill::reports_skill_state,
             report_skill::reports_skill_set,
             report_attach::reports_attachments_clear,

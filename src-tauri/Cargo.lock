@@ -5045,6 +5045,7 @@ dependencies = [
  "tauri-runtime",
  "tauri-runtime-wry",
  "tauri-utils",
+ "tokio",
  "tomarigi-report-core",
  "windows",
  "x11rb",

@@ -1,0 +1,535 @@
+// A report's images, audio and video on the network, fetched by the app only after the user presses the report window's
+// button (docs/design/reports.md "Images on the network, fetched by the app on the button (R13)"). The command never
+// fetches and the page loads nothing from the network: this writes copies into the report's folder, which the window
+// reads through the tomarigi-report scheme as it reads the local ones
+use crate::reports::{is_known, reports_dir, window_label};
+use crate::{append_log, private_fs};
+use report_core::media::{limit_of, sniff_image, sniff_media, too_large, Failure, Kind, Limits, Sniffed, HEAD_BYTES, LIMITS};
+use reqwest::Url;
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, HashMap};
+use std::fs;
+use std::future::Future;
+use std::io::Write;
+use std::net::{IpAddr, ToSocketAddrs};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{mpsc, Arc, Mutex};
+use std::time::{Duration, Instant};
+use tauri::{AppHandle, Emitter};
+
+const MAX_REDIRECTS: usize = 10;
+const RESOLVE_LIMIT: Duration = Duration::from_secs(2);
+// How often a fetch waiting on the network looks at its stop flag: deleting a report's folder waits about this long
+const STOP_CHECK: Duration = Duration::from_millis(250);
+const STOP_WAIT: Duration = Duration::from_secs(3);
+
+// The reports being fetched, each with its stop flag: one fetch per report at a time
+static RUNNING: Mutex<BTreeMap<String, Arc<AtomicBool>>> = Mutex::new(BTreeMap::new());
+
+// ---- Where an address is ----
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub(crate) enum Place {
+    Local,
+    Network,
+    Public,
+}
+
+pub(crate) fn place_of_ip(ip: IpAddr) -> Place {
+    match ip {
+        IpAddr::V4(v4) => {
+            let o = v4.octets();
+            if v4.is_loopback() || v4.is_unspecified() {
+                Place::Local
+            } else if v4.is_private() || v4.is_link_local() || (o[0] == 100 && (o[1] & 0xc0) == 64) {
+                Place::Network
+            } else {
+                Place::Public
+            }
+        }
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return place_of_ip(IpAddr::V4(v4));
+            }
+            let s = v6.segments();
+            if v6.is_loopback() || v6.is_unspecified() {
+                Place::Local
+            } else if (s[0] & 0xfe00) == 0xfc00 || (s[0] & 0xffc0) == 0xfe80 {
+                Place::Network
+            } else {
+                Place::Public
+            }
+        }
+    }
+}
+
+/// What the host alone says, without resolving it: an address, `localhost`, a `.local` name
+pub(crate) fn place_by_name(host: &str) -> Option<Place> {
+    let bare = host.trim_start_matches('[').trim_end_matches(']');
+    if let Ok(ip) = bare.parse::<IpAddr>() {
+        return Some(place_of_ip(ip));
+    }
+    let lower = host.trim_end_matches('.').to_ascii_lowercase();
+    if lower == "localhost" || lower.ends_with(".localhost") {
+        return Some(Place::Local);
+    }
+    lower.ends_with(".local").then_some(Place::Network)
+}
+
+/// The nearest of a name's addresses: a name that resolves to a loopback address is on this computer, whatever else
+/// it resolves to
+fn place_of_addrs(ips: impl IntoIterator<Item = IpAddr>) -> Place {
+    ips.into_iter().map(place_of_ip).min().unwrap_or(Place::Public)
+}
+
+/// Each host's place; names are resolved at once, all within RESOLVE_LIMIT, and one not resolved by then is public
+fn places(hosts: &[String]) -> HashMap<String, Place> {
+    let mut out = HashMap::new();
+    let (tx, rx) = mpsc::channel();
+    let mut asked = 0;
+    for h in hosts {
+        if h.is_empty() || out.contains_key(h) {
+            continue;
+        }
+        if let Some(p) = place_by_name(h) {
+            out.insert(h.clone(), p);
+            continue;
+        }
+        out.insert(h.clone(), Place::Public);
+        asked += 1;
+        let (tx, h) = (tx.clone(), h.clone());
+        std::thread::spawn(move || {
+            let ips: Vec<IpAddr> = (h.as_str(), 443).to_socket_addrs().map(|a| a.map(|s| s.ip()).collect()).unwrap_or_default();
+            tx.send((h, place_of_addrs(ips))).ok();
+        });
+    }
+    let deadline = Instant::now() + RESOLVE_LIMIT;
+    for _ in 0..asked {
+        let Some(left) = deadline.checked_duration_since(Instant::now()) else { break };
+        match rx.recv_timeout(left) {
+            Ok((h, p)) => {
+                out.insert(h, p);
+            }
+            Err(_) => break,
+        }
+    }
+    out
+}
+
+/// A redirect is followed only to https on the host the report named, so where the user was shown is where it goes
+pub(crate) fn redirect_allowed(from: &Url, to: &Url, hops: usize) -> bool {
+    hops <= MAX_REDIRECTS && to.scheme() == "https" && to.host_str().is_some() && to.host_str() == from.host_str()
+}
+
+// ---- media.json ----
+
+fn read_media(folder: &Path) -> Option<Vec<Value>> {
+    let v: Value = serde_json::from_str(&fs::read_to_string(folder.join("media.json")).ok()?).ok()?;
+    v["media"].as_array().cloned()
+}
+
+/// Written whole and renamed over, so the window and a later read see the old list or the new one
+fn write_media(folder: &Path, media: &[Value]) -> std::io::Result<()> {
+    let body = json!({ "v": 1, "media": media }).to_string();
+    private_fs::write_atomic(&folder.join("media.json.tmp"), &folder.join("media.json"), body, private_fs::IfModeFails::Fail)
+}
+
+fn is_remote(e: &Value) -> bool {
+    e["remote"] == true
+}
+
+fn is_waiting(e: &Value) -> bool {
+    is_remote(e) && e.get("file").is_none() && e.get("failed").is_none()
+}
+
+fn host_of(src: &str) -> String {
+    Url::parse(src).ok().and_then(|u| u.host_str().map(str::to_string)).unwrap_or_default()
+}
+
+// ---- What the window shows above the report ----
+
+#[derive(Debug, Serialize)]
+pub(crate) struct RemoteItem {
+    src: String,
+    host: String,
+    place: Place,
+    // waiting (not fetched yet), shown (fetched), failed
+    state: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    failed: Option<Value>,
+    retry: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub(crate) struct Remote {
+    items: Vec<RemoteItem>,
+    fetching: bool,
+}
+
+fn remote_of(folder: &Path, fetching: bool) -> Remote {
+    let media: Vec<Value> = read_media(folder).unwrap_or_default().into_iter().filter(is_remote).collect();
+    let hosts: Vec<String> = media.iter().map(|e| host_of(e["src"].as_str().unwrap_or(""))).collect();
+    let found = places(&hosts);
+    let items = media
+        .iter()
+        .zip(hosts)
+        .map(|(e, host)| RemoteItem {
+            src: e["src"].as_str().unwrap_or("").to_string(),
+            place: found.get(&host).copied().unwrap_or(Place::Public),
+            host,
+            state: if is_waiting(e) {
+                "waiting"
+            } else if e.get("file").is_some() {
+                "shown"
+            } else {
+                "failed"
+            },
+            failed: e.get("failed").cloned(),
+            retry: e["retry"] == true,
+        })
+        .collect();
+    Remote { items, fetching }
+}
+
+/// The report's sources on the network, as media.json in its folder says: the page never sends an address
+#[tauri::command]
+pub(crate) async fn reports_remote(id: String) -> Option<Remote> {
+    if !is_known(&id) {
+        return None;
+    }
+    let folder = reports_dir().join(&id);
+    let fetching = RUNNING.lock().unwrap().contains_key(&id);
+    tauri::async_runtime::spawn_blocking(move || remote_of(&folder, fetching)).await.ok()
+}
+
+// ---- Fetching ----
+
+enum Got {
+    Ok { bytes: u64, sniffed: Sniffed },
+    Failed(Failure, bool),
+    Stopped,
+}
+
+enum Halt {
+    Stopped,
+    Late,
+}
+
+/// Waits for `fut` until the deadline, looking at the stop flag every STOP_CHECK
+async fn wait_for<F: Future>(fut: F, deadline: Instant, stop: &AtomicBool) -> Result<F::Output, Halt> {
+    let mut fut = std::pin::pin!(fut);
+    loop {
+        if stop.load(Ordering::SeqCst) {
+            return Err(Halt::Stopped);
+        }
+        let Some(left) = deadline.checked_duration_since(Instant::now()).filter(|d| !d.is_zero()) else {
+            return Err(Halt::Late);
+        };
+        if let Ok(v) = tokio::time::timeout(left.min(STOP_CHECK), &mut fut).await {
+            return Ok(v);
+        }
+    }
+}
+
+/// No user and password from the address: nothing that signs in is sent
+fn without_credentials(mut url: Url) -> Url {
+    url.set_username("").ok();
+    url.set_password(None).ok();
+    url
+}
+
+fn client() -> reqwest::Client {
+    // No cookie store (reqwest's `cookies` feature is off), no redirects of its own (fetch_one follows them)
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .user_agent("Tomarigi")
+        .build()
+        .unwrap_or_default()
+}
+
+/// Fetches one address into `part`, cut past the size limits and times: 120 s from the start, 15 s once the first
+/// bytes say image
+async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits: &Limits, stop: &AtomicBool) -> Got {
+    let started = Instant::now();
+    let media_deadline = started + Duration::from_millis(limits.media_download_ms);
+    let image_deadline = started + Duration::from_millis(limits.image_download_ms);
+    let late = |image: bool| Got::Failed(if image { Failure::TimeoutImage } else { Failure::TimeoutMedia }, true);
+    let mut url = original.clone();
+    let mut hops = 0;
+    let mut res = loop {
+        let sent = match wait_for(client.get(url.clone()).send(), media_deadline, stop).await {
+            Err(Halt::Stopped) => return Got::Stopped,
+            Err(Halt::Late) => return late(false),
+            Ok(Err(_)) => return Got::Failed(Failure::DownloadFailed, true),
+            Ok(Ok(r)) => r,
+        };
+        let status = sent.status();
+        if status.is_redirection() {
+            hops += 1;
+            let location = sent.headers().get(reqwest::header::LOCATION).and_then(|v| v.to_str().ok());
+            match location.and_then(|l| url.join(l).ok()) {
+                Some(next) if redirect_allowed(original, &next, hops) => {
+                    url = without_credentials(next);
+                    continue;
+                }
+                Some(_) => return Got::Failed(Failure::Redirect, false),
+                None => return Got::Failed(Failure::DownloadFailed, false),
+            }
+        }
+        if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
+            return Got::Failed(Failure::SignIn, false);
+        }
+        if !status.is_success() {
+            return Got::Failed(Failure::DownloadFailed, status.is_server_error());
+        }
+        break sent;
+    };
+    let length = res.content_length();
+    if length.is_some_and(|l| l > limits.media_bytes) {
+        return Got::Failed(Failure::TooLargeMedia, false);
+    }
+    let Ok(mut file) = private_fs::create_options().write(true).truncate(true).open(part) else {
+        return Got::Failed(Failure::DownloadFailed, false);
+    };
+    let (mut head, mut total, mut image, mut kind_known) = (Vec::new(), 0u64, false, false);
+    loop {
+        let deadline = if image { image_deadline } else { media_deadline };
+        let chunk = match wait_for(res.chunk(), deadline, stop).await {
+            Err(Halt::Stopped) => return Got::Stopped,
+            Err(Halt::Late) => return late(image),
+            Ok(Err(_)) => return Got::Failed(Failure::DownloadFailed, true),
+            Ok(Ok(None)) => break,
+            Ok(Ok(Some(c))) => c,
+        };
+        if head.len() < HEAD_BYTES {
+            head.extend_from_slice(&chunk[..chunk.len().min(HEAD_BYTES - head.len())]);
+        }
+        if !kind_known && head.len() >= 4096 {
+            kind_known = true;
+            image = sniff_image(&head).is_some();
+        }
+        total += chunk.len() as u64;
+        let limit = if image { limits.image_bytes } else { limits.media_bytes };
+        if total > limit || (image && length.is_some_and(|l| l > limits.image_bytes)) {
+            return Got::Failed(if image { Failure::TooLargeImage } else { Failure::TooLargeMedia }, false);
+        }
+        if file.write_all(&chunk).is_err() {
+            return Got::Failed(Failure::DownloadFailed, false);
+        }
+    }
+    let Some(sniffed) = sniff_media(&head) else { return Got::Failed(Failure::NotMedia, false) };
+    if total > limit_of(sniffed, limits) {
+        return Got::Failed(too_large(Some(sniffed)), false);
+    }
+    Got::Ok { bytes: total, sniffed }
+}
+
+fn failed_entry(src: &Value, f: Failure, retry: bool) -> Value {
+    let mut e = json!({ "src": src, "remote": true, "failed": f });
+    if retry {
+        e["retry"] = json!(true);
+    }
+    e
+}
+
+/// What one entry ended as, for the log: its host and size or reason, never the whole address (it can carry what the
+/// agent put in it)
+fn log_line(entry: &Value) -> String {
+    let host = host_of(entry["src"].as_str().unwrap_or(""));
+    match entry.get("failed") {
+        Some(f) => format!("{host}: {}", f.as_str().unwrap_or("failed")),
+        None => format!("{host}: {} bytes", entry["bytes"]),
+    }
+}
+
+/// Fetches every entry of the report's media.json still waiting (with `retry`, the failures that can pass first), at
+/// most `limits.downloads` at a time, kept in report order with the copies already there counted in the totals.
+/// media.json is rewritten after each entry. Stopped: the entries not fetched stay waiting, with no `.part` left
+pub(crate) async fn run(
+    folder: PathBuf,
+    limits: Limits,
+    stop: Arc<AtomicBool>,
+    retry: bool,
+    on_start: impl FnOnce(usize),
+    mut on_entry: impl FnMut(usize, usize, &Value),
+) -> std::io::Result<()> {
+    let Some(mut media) = read_media(&folder) else { return Ok(()) };
+    if retry {
+        for e in media.iter_mut().filter(|e| is_remote(e) && e["retry"] == true && e.get("failed").is_some()) {
+            *e = json!({ "src": e["src"], "remote": true });
+        }
+        write_media(&folder, &media)?;
+    }
+    let todo: Vec<usize> = (0..media.len()).filter(|&i| is_waiting(&media[i])).collect();
+    on_start(todo.len());
+    if todo.is_empty() {
+        return Ok(());
+    }
+    let dir = folder.join("media");
+    private_fs::make_dir(&dir)?;
+    let kept = media.iter().filter(|e| e.get("file").is_some());
+    let (mut images, mut all) = (0u64, 0u64);
+    let mut next = 1;
+    for e in kept {
+        let bytes = e["bytes"].as_u64().unwrap_or(0);
+        if e["kind"].as_str().unwrap_or("image") == "image" {
+            images += bytes;
+        }
+        all += bytes;
+        let n = e["file"].as_str().and_then(|f| f.split('.').next()).and_then(|n| n.parse::<usize>().ok()).unwrap_or(0);
+        next = next.max(n + 1);
+    }
+    let client = client();
+    let permits = Arc::new(tokio::sync::Semaphore::new(limits.downloads.max(1)));
+    let part_of = |i: usize| dir.join(format!("fetch-{i}.part"));
+    let handles: Vec<_> = todo
+        .iter()
+        .map(|&i| {
+            let (client, permits, stop, part) = (client.clone(), permits.clone(), stop.clone(), part_of(i));
+            let url = Url::parse(media[i]["src"].as_str().unwrap_or("")).ok().map(without_credentials);
+            tauri::async_runtime::spawn(async move {
+                let Ok(_permit) = permits.acquire().await else { return Got::Stopped };
+                if stop.load(Ordering::SeqCst) {
+                    return Got::Stopped;
+                }
+                match url.filter(|u| u.scheme() == "https" || u.scheme() == "http") {
+                    Some(url) => fetch_one(&client, &url, &part, &limits, &stop).await,
+                    None => Got::Failed(Failure::Unsupported, false),
+                }
+            })
+        })
+        .collect();
+    let (total, mut done, mut broken) = (todo.len(), 0, None);
+    for (&i, handle) in todo.iter().zip(handles) {
+        let got = handle.await.unwrap_or(Got::Failed(Failure::DownloadFailed, true));
+        let part = part_of(i);
+        if broken.is_some() {
+            fs::remove_file(&part).ok();
+            continue;
+        }
+        let src = media[i]["src"].clone();
+        let entry = match got {
+            Got::Stopped => {
+                fs::remove_file(&part).ok();
+                continue;
+            }
+            Got::Failed(f, r) => {
+                fs::remove_file(&part).ok();
+                failed_entry(&src, f, r)
+            }
+            Got::Ok { bytes, sniffed } => {
+                let image = sniffed.kind == Kind::Image;
+                if image && images + bytes > limits.images_total_bytes {
+                    fs::remove_file(&part).ok();
+                    failed_entry(&src, Failure::TotalImages, false)
+                } else if all + bytes > limits.total_bytes {
+                    fs::remove_file(&part).ok();
+                    failed_entry(&src, Failure::Total, false)
+                } else {
+                    let file = format!("{next}.{}", sniffed.ext);
+                    match fs::rename(&part, dir.join(&file)) {
+                        Ok(()) => {
+                            next += 1;
+                            if image {
+                                images += bytes;
+                            }
+                            all += bytes;
+                            json!({ "src": src, "file": file, "kind": sniffed.kind, "type": sniffed.mime, "bytes": bytes, "remote": true })
+                        }
+                        Err(_) => failed_entry(&src, Failure::DownloadFailed, true),
+                    }
+                }
+            }
+        };
+        media[i] = entry;
+        if let Err(e) = write_media(&folder, &media) {
+            // The folder went (the report was deleted): the rest is stopped and nothing more is written
+            stop.store(true, Ordering::SeqCst);
+            broken = Some(e);
+            continue;
+        }
+        done += 1;
+        on_entry(done, total, &media[i]);
+    }
+    broken.map_or(Ok(()), Err)
+}
+
+/// Marks the report as being fetched; None when a fetch for it already runs
+fn begin(id: &str) -> Option<Arc<AtomicBool>> {
+    let mut running = RUNNING.lock().unwrap();
+    if running.contains_key(id) {
+        return None;
+    }
+    let stop = Arc::new(AtomicBool::new(false));
+    running.insert(id.to_string(), stop.clone());
+    Some(stop)
+}
+
+fn end(id: &str) {
+    RUNNING.lock().unwrap().remove(id);
+}
+
+/// Starts fetching the report's entries on the network, at the user's press of the window's button. Returns at once:
+/// `report-fetch` events to the report's window tell each entry as it ends, then `{ id, finished: true }`.
+/// "started", "busy" (a fetch for it runs) or "unknown"
+#[tauri::command]
+pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static str {
+    if !is_known(&id) {
+        return "unknown";
+    }
+    let Some(stop) = begin(&id) else { return "busy" };
+    let folder = reports_dir().join(&id);
+    tauri::async_runtime::spawn(async move {
+        let label = window_label(&id);
+        let log_id = id.clone();
+        let result = run(
+            folder,
+            LIMITS,
+            stop,
+            retry,
+            |n| append_log(&format!("[reports] {log_id}: fetching {n} from the network")),
+            |done, total, entry| {
+                append_log(&format!("[reports] {id}: {}", log_line(entry)));
+                app.emit_to(label.as_str(), "report-fetch", json!({ "id": id, "done": done, "total": total, "entry": entry })).ok();
+            },
+        )
+        .await;
+        if let Err(e) = result {
+            append_log(&format!("[reports] {id}: fetch ended: {e}"));
+        }
+        end(&id);
+        app.emit_to(label.as_str(), "report-fetch", json!({ "id": id, "finished": true })).ok();
+    });
+    "started"
+}
+
+/// Stops the report's fetch: the entries not fetched yet stay waiting, the fetched ones stay
+#[tauri::command]
+pub(crate) fn reports_fetch_stop(id: String) {
+    if is_known(&id) {
+        stop(&id);
+    }
+}
+
+pub(crate) fn stop(id: &str) {
+    if let Some(flag) = RUNNING.lock().unwrap().get(id) {
+        flag.store(true, Ordering::SeqCst);
+    }
+}
+
+/// Stops the report's fetch and waits for it to end, before its folder is deleted or answered, so no file is written
+/// into a folder that is gone
+pub(crate) fn stop_and_wait(id: &str) {
+    stop(id);
+    let until = Instant::now() + STOP_WAIT;
+    while RUNNING.lock().unwrap().contains_key(id) && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+}
+
+#[cfg(test)]
+#[path = "report_fetch_tests.rs"]
+mod tests;

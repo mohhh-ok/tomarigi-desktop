@@ -79,6 +79,10 @@ pub enum Failure {
     TimeoutMedia,
     Unsupported,
     Outside,
+    // Only the app's fetch on the window's button gives these: a redirect away from the report's host or off https,
+    // and a 401 or 403 (no cookies or sign-in are sent)
+    Redirect,
+    SignIn,
 }
 
 pub fn too_large(s: Option<Sniffed>) -> Failure {
