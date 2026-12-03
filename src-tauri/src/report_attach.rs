@@ -597,8 +597,13 @@ pub(crate) async fn reports_attach(app: AppHandle, id: String, source: Value, so
 }
 
 fn header(request: &tauri::ipc::Request<'_>, name: &str) -> String {
-    let raw = request.headers().get(name).and_then(|v| v.to_str().ok()).unwrap_or("");
-    crate::reports::percent_decode(raw)
+    header_text(request.headers().get(name).and_then(|v| v.to_str().ok()).unwrap_or(""))
+}
+
+/// The page sends each header through encodeURIComponent; anything else (a broken escape, bytes that aren't UTF-8) is
+/// kept as it came, and a name goes through safe_name after
+fn header_text(raw: &str) -> String {
+    report_core::classify::decode(raw)
 }
 
 /// A pasted image with no file behind it (a screenshot), sent by the page as bytes: the body is the bytes, the report,
@@ -844,6 +849,11 @@ mod tests {
         assert_eq!(safe_name("com1.log"), "_com1.log");
         assert_eq!(safe_name("console.log"), "console.log");
         assert_eq!(safe_name("com10.log"), "com10.log");
+        assert_eq!(header_text("%E3%81%82.png"), "あ.png");
+        assert_eq!(header_text("a%2Fb.png"), "a/b.png");
+        assert_eq!(header_text("%E3%81%82%zz.png"), "%E3%81%82%zz.png");
+        assert_eq!(header_text("a%ff.png"), "a%ff.png");
+        assert_eq!(header_text("a%"), "a%");
     }
 
     // The report's limit is counted from what this run accepted too, not only from what the page says it has

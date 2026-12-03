@@ -405,28 +405,9 @@ pub(crate) fn part_of(range: Option<&str>, len: u64) -> Part {
     Part::Range { start, end: end.min(start + PART_BYTES - 1) }
 }
 
-pub(crate) fn percent_decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    let hex = |b: u8| (b as char).to_digit(16).map(|d| d as u8);
-    while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let (Some(h), Some(l)) = (hex(bytes[i + 1]), hex(bytes[i + 2])) {
-                out.push(h * 16 + l);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
-}
-
 /// `<id>/<file>` from the request's path (`convertFileSrc` encodes the slash between them)
 pub(crate) fn id_and_file(path: &str) -> Option<(String, String)> {
-    let decoded = percent_decode(path.trim_start_matches('/'));
+    let decoded = report_core::classify::decode(path.trim_start_matches('/'));
     let (id, file) = decoded.split_once('/')?;
     if id.is_empty() || id.contains(['/', '\\', '.']) || crate::mime::of_report_media(file).is_none() {
         return None;
@@ -816,7 +797,8 @@ mod tests {
         }
         assert_eq!(id_and_file("/20261203-154137-1bd8118e%2F2.mp4"), Some(("20261203-154137-1bd8118e".into(), "2.mp4".into())));
         assert_eq!(id_and_file("/20261203-154137-1bd8118e/2.mp4"), Some(("20261203-154137-1bd8118e".into(), "2.mp4".into())));
-        for bad in ["/..%2F1.png", "/a%2F..%2F1.png", "/a%2Fb%2F1.png", "/%2F1.png", "/a", "/a%2F1.part"] {
+        // A broken escape or bytes that aren't UTF-8 leave the whole path undecoded, so the file is never a copy's name
+        for bad in ["/..%2F1.png", "/a%2F..%2F1.png", "/a%2Fb%2F1.png", "/%2F1.png", "/a", "/a%2F1.part", "/a%2F1.png%", "/a%2F1.png%zz", "/a%ff%2F1.png"] {
             assert_eq!(id_and_file(bad), None, "{bad}");
         }
     }
