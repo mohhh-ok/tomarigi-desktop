@@ -18,6 +18,14 @@
 - 写すのは、その告知で書く更新の画面（ユーザーの選択「更新した所のスクショ」）。例: 「返事待ち」と出るようになった版なら、「返事待ち」と出ている鳥
 - 撮り方は README のギャラリーと同じく、モックで更新後の画面を再現し、`scripts/gallery/shoot.mjs` の舞台（デスクトップの背景にモックの窓を重ねる）で撮る。X のタイムラインで切れない横長（16:9）にし、`~/Downloads` に置く（Claude の判断）
 - 告知文に箇条書きが複数あれば、いちばん大きい変化を 1 枚に写す（Claude の判断）
+- 詳細設計（Claude の判断。実装するセッションが書いた。変えてよい）:
+  - 道具は `scripts/gallery/tweet.mjs <場面のファイル>`。場面は版ごとに `scripts/gallery/tweet/<版>.json` に書いてコミットし、`shoot.mjs` の場面の一覧（ギャラリー）には足さない。前の版のファイルが次の版の書き方の見本になる
+  - 場面のファイルの中身は `shoot.mjs` の SCENES の 1 件と同じ項目（`query`・`win`・`size`・`fade`・`fit`・`ready`・`positions`）に、`version`（ファイル名に入れる）と `langs`（既定 `["ja"]`。告知文が日本語なので）を足したもの。`size` は 16:9（例 800×450 CSS px）にし、16:9 でなければ道具が止まる
+  - 1 枚の撮り方（舞台の HTML を返す・モックを返す・鳥の位置を保存して読み直す・ready を待つ・「ホバーまで薄く」の休みにする・コンシェルジュのタブの大きさに窓を合わせる・3 秒待って撮る）は `shoot.mjs` から `scripts/gallery/shot.mjs` の `shootScene` に切り出し、ギャラリーと告知の両方がそれを呼ぶ。ギャラリーの出来上がりは変えない
+  - 出力は `~/Downloads/tomarigi-<版>-tweet-<言語>.png`（PNG。X に WebP より確実に上がる）。`OUT=<ディレクトリ>` で出し先を替えられる。`docs/images` の下には書かない（道具が止まる）。倍率は 3（800×450 なら 2400×1350）
+  - 流し方は `shoot.mjs` と同じ（`bun run dev:web` か `DIST=`、`PLAYWRIGHT=`。tools/README.md「Playwright」）:
+    `PLAYWRIGHT=/tmp/pw/node_modules/playwright node scripts/gallery/tweet.mjs scripts/gallery/tweet/<版>.json`
+  - 毎回の手順: (1) `git describe --tags --abbrev=0` の版と前のタグとの差分から、告知に書く一番大きい変化を選ぶ (2) その画面が出るモックの preset（`src/perch/mock-presets.ts`）を探し、無ければ足す (3) 前の版の場面のファイルを写して `query`・`win`・`ready` を替える (4) 撮って、画像を開いて変化が写っているかを見る
 
 ## リンク
 - 告知に貼るのはダウンロードページ: https://moh-tech.net/tomarigi/desktop/ （ユーザー発言「リンクはだうんろーどぺーじにして」）
