@@ -2,7 +2,7 @@
 # Makes a sample of each audio and video kind a report can carry (docs/design/reports.md "Audio and video (R13)"), and a
 # report that shows them all, for checking which ones the report window (WKWebView) and Chrome play. Needs ffmpeg.
 #   sh tools/report-media-samples.sh <out folder> [big]
-# With `big`, also a video of about 190 MB (moov at the end, so a player has to ask for ranges) for the seek check
+# With `big`, also a video of about 185 MB (moov at the end, so a player has to ask for ranges) for the seek check
 set -eu
 OUT="${1:?usage: sh tools/report-media-samples.sh <out folder> [big]}"
 mkdir -p "$OUT"
@@ -15,7 +15,8 @@ ff $V $A -t 3 -c:v libx264 -pix_fmt yuv420p -c:a aac "$OUT/h264-aac.mov"
 ff $V -t 3 -c:v hevc_videotoolbox -tag:v hvc1 "$OUT/hevc.mov"
 ff $V $A -t 3 -c:v libvpx-vp9 -b:v 200k -c:a libopus "$OUT/vp9-opus.webm"
 ff $A -t 3 -c:a libopus "$OUT/opus-audio.webm"
-ff $A -t 3 -c:a libvorbis "$OUT/vorbis.ogg"
+# This ffmpeg may lack libvorbis; its own encoder is marked experimental
+ff $A -t 3 -ac 2 -c:a vorbis -strict -2 "$OUT/vorbis.ogg"
 ff $A -t 3 -c:a libopus "$OUT/opus.ogg"
 ff $A -t 3 -c:a libmp3lame "$OUT/sine.mp3"
 ff $A -t 3 -c:a aac "$OUT/aac.m4a"
@@ -23,7 +24,7 @@ ff $A -t 3 -c:a aac -f adts "$OUT/adts.aac"
 ff $A -t 3 "$OUT/pcm.wav"
 ff $A -t 3 -c:a flac "$OUT/sine.flac"
 if [ "${2:-}" = big ]; then
-  ff -f lavfi -i testsrc2=size=1280x720:rate=30 $A -t 60 -c:v libx264 -preset ultrafast -b:v 24M -maxrate 24M -bufsize 48M \
+  ff -f lavfi -i testsrc2=size=1280x720:rate=30 $A -t 80 -c:v libx264 -preset ultrafast -b:v 24M -maxrate 24M -bufsize 48M \
     -pix_fmt yuv420p -c:a aac "$OUT/big.mp4"
 fi
 
@@ -39,7 +40,7 @@ fi
     echo
   done
   if [ -f "$OUT/big.mp4" ]; then
-    echo "## 190 MB の動画（途中へ飛ばして確かめる）"
+    echo "## 185 MB の動画（途中へ飛ばして確かめる）"
     echo
     echo "![big.mp4](big.mp4)"
     echo

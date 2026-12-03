@@ -208,6 +208,25 @@ Kinds taken, by their bytes (`sniffMedia`, beside `sniffImage`; neither extensio
 
 - The list is the candidates both engines are known to play in their usual builds (WebKit on macOS through AVFoundation: MP4/MOV with H.264 or HEVC, AAC, MP3, WAV, FLAC, WebM with VP8/VP9 and Opus; Chromium: the same except QuickTime and HEVC depend on the build). It is checked, not assumed, before it is settled: a sample of each (made with ffmpeg: H.264/AAC MP4, H.264 MOV, VP9/Opus WebM, Opus WebM audio, Vorbis and Opus Ogg, MP3, AAC M4A, ADTS AAC, WAV, FLAC) is played in the dev run's window (WKWebView) and in Google Chrome, and only a kind that doesn't play in the dev run is taken off the list (the parent session: nothing is left out beforehand). The results are the table "Played" below. Not candidates: Matroska (`.mkv`), AVI (neither engine plays them)
 - A container doesn't say its codec, so a file of a listed kind can still fail to play (a ProRes `.mov` in Chromium, say). The window listens for the player's `error` and shows the alt text with the reason `unplayable` instead (「この形式はここでは再生できません」); the agent doesn't learn of it, as with images
+- Played (checked on macOS 27.2 with the samples of `tools/report-media-samples.sh`; WKWebView: sent to the dev run, seen in the window and in the dev run's log of the scheme; Chrome: Google Chrome by `tools/report-media-play-check.mjs`; Playwright's WebKit is shown for comparison only, as its media parts are not Apple's). Nothing was taken off the list:
+
+  | Sample | WKWebView (the dev run) | Chrome | Playwright's WebKit |
+  |---|---|---|---|
+  | H.264/AAC MP4 | read whole (log) | plays | plays |
+  | H.264/AAC MOV | read whole (log) | plays | doesn't |
+  | HEVC MOV | plays (seen) | plays | doesn't |
+  | VP9/Opus WebM | plays (seen) | plays | plays |
+  | Opus WebM audio | plays (seen) | plays | plays |
+  | Vorbis Ogg | plays (seen) | plays | plays |
+  | Opus Ogg | plays (seen) | plays | plays |
+  | MP3 | read whole (log) | plays | plays |
+  | AAC M4A | read whole (log) | plays | doesn't |
+  | ADTS AAC | read whole (log) | plays | doesn't |
+  | WAV | plays (seen) | plays | plays |
+  | FLAC | plays (seen) | plays | plays |
+
+  "Read whole (log)": not on screen when the window was shot, but the window read the whole file through the scheme, which a player that fails to decode doesn't do; and the user, having played them, wrote 「いけてる」. A kind that fails in some build still turns into its alt text and `unplayable`
+- How WKWebView reads through the scheme (the dev run's log, a 184.5 MB H.264 MP4 with `moov` at the end): it asks `bytes=0-1` first, then the file's end for `moov`, then closed ranges of about 78 KB as it plays; it never asked without a range (only the WebM, 87 KB, came without one, and got `200` with the whole file), so the 4 MiB cap and the `206` to a request without a range never came into play. Seeking to 52 % (byte 95,978,229): the first part (111,782 bytes) was answered in 0 ms and the following ones within 70 ms. For that video, 2,516 answers and 64.3 MB read in all (35 % of the file), the largest 119,964 bytes, each answered within 6 ms
 - An MP4 with only audio and an `isom` brand is shown as a video player (a black strip with the audio's controls). Telling it apart needs the `moov` box, which can be at the file's end; not done (Claude's own decision)
 
 Limits (requirement): an image 10 MB, an audio or video file 200 MB, images 50 MB for the report as before, and everything 500 MB for the report. A download is cut at 120 s while its kind isn't known; once the first bytes say it is an image, its limits become the image ones (15 s from the start, 10 MB). New reasons: `too-large` says which limit by the kind (「10 MB を超えています」 for an image, 「200 MB を超えています」 for audio and video, two keys), `total` likewise (50 MB of images, 500 MB in all), `timeout` likewise (15 s, 120 s); `not-image` becomes 「画像・音声・動画として出せないファイルです」, and `unplayable` is new. All in every locale
