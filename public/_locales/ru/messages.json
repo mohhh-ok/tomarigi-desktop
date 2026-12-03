@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Этого отчёта больше нет."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter отправляет ИИ (Shift+Enter — новая строка)"
+  },
   "reportAttach": {
     "message": "Прикрепить файлы"
   },

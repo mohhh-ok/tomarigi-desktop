@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Bu rapor artık yok."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter yapay zekâya gönderir (yeni satır için Shift+Enter)"
+  },
   "reportAttach": {
     "message": "Dosya ekle"
   },

@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Šios ataskaitos nebėra."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter siunčia DI (Shift+Enter – nauja eilutė)"
+  },
   "reportAttach": {
     "message": "Pridėti failų"
   },

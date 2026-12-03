@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "이 보고서는 더 이상 없어요."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter로 AI에 보냅니다(줄바꿈은 Shift+Enter)"
+  },
   "reportAttach": {
     "message": "파일 첨부"
   },

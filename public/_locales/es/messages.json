@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Este informe ya no está aquí."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter envía a la IA (Mayús+Enter para una línea nueva)"
+  },
   "reportAttach": {
     "message": "Adjuntar archivos"
   },

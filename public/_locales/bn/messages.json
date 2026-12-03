@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "এই রিপোর্টটি আর নেই।"
   },
+  "reportNoteEnterSends": {
+    "message": "Enter চাপলে AI-কে পাঠানো হয় (নতুন লাইনের জন্য Shift+Enter)"
+  },
   "reportAttach": {
     "message": "ফাইল সংযুক্ত করুন"
   },

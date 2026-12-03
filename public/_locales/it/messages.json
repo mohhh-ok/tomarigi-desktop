@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Questo report non c'è più."
   },
+  "reportNoteEnterSends": {
+    "message": "Invio manda all'IA (Maiusc+Invio per andare a capo)"
+  },
   "reportAttach": {
     "message": "Allega file"
   },

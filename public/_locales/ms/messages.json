@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Laporan ini sudah tiada."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter menghantar kepada AI (Shift+Enter untuk baris baharu)"
+  },
   "reportAttach": {
     "message": "Lampirkan fail"
   },

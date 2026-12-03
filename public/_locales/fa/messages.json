@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "این گزارش دیگر وجود ندارد."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter به هوش مصنوعی می‌فرستد (برای خط تازه Shift+Enter)"
+  },
   "reportAttach": {
     "message": "پیوست کردن فایل"
   },

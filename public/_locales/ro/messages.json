@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Acest raport nu mai există."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter trimite la AI (Shift+Enter pentru rând nou)"
+  },
   "reportAttach": {
     "message": "Atașează fișiere"
   },

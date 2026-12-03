@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Този доклад вече не съществува."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter изпраща на ИИ (Shift+Enter за нов ред)"
+  },
   "reportAttach": {
     "message": "Прикачване на файлове"
   },

@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Denne rapport findes ikke længere."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter sender til AI'en (Shift+Enter for ny linje)"
+  },
   "reportAttach": {
     "message": "Vedhæft filer"
   },

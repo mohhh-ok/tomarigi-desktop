@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Αυτή η αναφορά δεν υπάρχει πλέον."
   },
+  "reportNoteEnterSends": {
+    "message": "Το Enter στέλνει στην ΤΝ (Shift+Enter για νέα γραμμή)"
+  },
   "reportAttach": {
     "message": "Επισύναψη αρχείων"
   },

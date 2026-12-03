@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "لم يعد هذا التقرير موجودًا."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter يرسل إلى الذكاء الاصطناعي (Shift+Enter لسطر جديد)"
+  },
   "reportAttach": {
     "message": "إرفاق ملفات"
   },

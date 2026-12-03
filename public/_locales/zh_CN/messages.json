@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "这份报告已不存在。"
   },
+  "reportNoteEnterSends": {
+    "message": "按 Enter 发送给 AI（Shift+Enter 换行）"
+  },
   "reportAttach": {
     "message": "添加附件"
   },

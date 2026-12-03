@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "This report is no longer here."
   },
+  "reportNoteEnterSends": {
+    "message": "Enter sends to the AI (Shift+Enter for a new line)"
+  },
   "reportAttach": {
     "message": "Attach files"
   },

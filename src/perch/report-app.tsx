@@ -5,7 +5,8 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { t } from "@/lib/i18n";
 import {
-  confirmsComment,
+  confirmsByEnter,
+  noteKey,
   copyAllText,
   attachmentsOf,
   hasWriting,
@@ -428,9 +429,16 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                 <textarea
                   value={draft.note}
                   rows={3}
+                  placeholder={t("reportNoteEnterSends")}
                   onChange={(e) => {
                     setDeleted(null);
                     setDraft((d) => ({ ...d, note: e.target.value }));
+                  }}
+                  onKeyDown={(e) => {
+                    const does = noteKey(e, canSend);
+                    if (does === "type") return;
+                    e.preventDefault();
+                    if (does === "send") void send();
                   }}
                 />
               </label>
@@ -580,7 +588,7 @@ function CommentItem({
             rows={3}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={(e) => {
-              if (confirmsComment(e)) {
+              if (confirmsByEnter(e)) {
                 e.preventDefault();
                 onDone();
               }

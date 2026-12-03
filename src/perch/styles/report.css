@@ -649,7 +649,8 @@ html[data-view="report"] button {
     max-height: 96px;
   }
 
-  .report-columns {
+  /* On the side list, not the page, so the room under the last comment has the side list's ground */
+  .report-side {
     padding-bottom: calc(var(--report-compose-h, 200px) + 12px);
   }
 

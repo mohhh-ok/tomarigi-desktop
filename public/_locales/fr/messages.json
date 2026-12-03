@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Ce rapport n'existe plus."
   },
+  "reportNoteEnterSends": {
+    "message": "Entrée envoie à l'IA (Maj+Entrée pour aller à la ligne)"
+  },
   "reportAttach": {
     "message": "Joindre des fichiers"
   },

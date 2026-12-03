@@ -877,6 +877,9 @@
   "reportGone": {
     "message": "Dieser Bericht ist nicht mehr vorhanden."
   },
+  "reportNoteEnterSends": {
+    "message": "Eingabe sendet an die KI (Umschalt+Eingabe für eine neue Zeile)"
+  },
   "reportAttach": {
     "message": "Dateien anhängen"
   },
