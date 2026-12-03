@@ -78,18 +78,41 @@ for (const engine of ENGINES) {
     check(engine, "the next change takes the undo away", (await dp.locator(".report-comment-deleted").count()) === 0);
     await del.close();
 
-    // Under 720px the main action stays at the window's bottom, and the side list's end scrolls out from under it
+    // The note's block (the note, its attachments, the line and Send to AI) stays at the bottom with the button right
+    // under the note (R6): stuck under the side list's comments when wide, a band at the window's bottom when narrow
+    const wide = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
+    const wp = await wide.newPage();
+    await routeMock(wp, ORIGIN, DIST);
+    await wp.goto(`${ORIGIN}${mockPath("view=report&mockReport=many")}`);
+    await wp.waitForSelector(".report-comment");
+    for (const end of ["top", "end"]) {
+      await wp.locator(".report-side").evaluate((e, at) => (e.scrollTop = at === "top" ? 0 : e.scrollHeight), end);
+      await wp.waitForTimeout(200);
+      const note = await wp.locator(".report-note textarea").boundingBox();
+      const send = await wp.locator(".report-primary").boundingBox();
+      check(
+        engine,
+        `wide, many comments, side list at its ${end}: the note and Send to AI are in view, the button right under the note`,
+        note !== null && send !== null && send.y + send.height <= 680 && note.y >= 0 && send.y > note.y + note.height && send.y - (note.y + note.height) < 160,
+        JSON.stringify({ note, send }),
+      );
+    }
+    const lastComment = await wp.locator(".report-comment").last().boundingBox();
+    const compose = await wp.locator(".report-compose").boundingBox();
+    check(engine, "wide, scrolled to the end: the last comment is above the note's block", lastComment !== null && compose !== null && lastComment.y + lastComment.height <= compose.y + 1, `${lastComment?.y + lastComment?.height} <= ${compose?.y}`);
+    await wide.close();
+
     const narrow = await browser.newContext({ viewport: { width: 480, height: 640 }, locale: "ja-JP" });
     const np = await narrow.newPage();
     await routeMock(np, ORIGIN, DIST);
     await np.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
     await np.waitForSelector(".report-comment");
-    const bar = await np.locator(".report-actions").boundingBox();
-    check(engine, "narrow: Send to AI is in view at the start", bar !== null && bar.y + bar.height <= 640 && (await inView(np, ".report-primary")), JSON.stringify(bar));
+    const band = await np.locator(".report-compose").boundingBox();
+    check(engine, "narrow: the note and Send to AI are in view at the start", band !== null && band.y + band.height <= 641 && (await inView(np, ".report-primary")) && (await inView(np, ".report-note textarea")), JSON.stringify(band));
     await np.locator(".report-columns").evaluate((e) => (e.scrollTop = e.scrollHeight));
     await np.waitForTimeout(200);
-    const note = await np.locator(".report-note textarea").boundingBox();
-    check(engine, "narrow: scrolled to the end, the note is above the bar", note !== null && bar !== null && note.y + note.height <= bar.y, `${note?.y + note?.height} <= ${bar?.y}`);
+    const last = await np.locator(".report-comment").last().boundingBox();
+    check(engine, "narrow: scrolled to the end, the last comment is above the band", last !== null && band !== null && last.y + last.height <= band.y, `${last?.y + last?.height} <= ${band?.y}`);
     await narrow.close();
   } finally {
     await browser.close();

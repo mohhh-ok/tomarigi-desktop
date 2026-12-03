@@ -42,7 +42,8 @@ export type Mock =
   | "attachments"
   | "attachments-one"
   | "attachments-drop"
-  | "attachments-withdrawn";
+  | "attachments-withdrawn"
+  | "many";
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -92,6 +93,12 @@ function mockLoaded(kind: Mock): Loaded {
           ],
           note: "Looks right. Go ahead with the cache.",
         };
+  // Many comments, so the side list scrolls under the note's block
+  if (kind === "many" && draft) {
+    const quotes = ["cold", "warm", "40", "read each tail once per poll", "leave the 1 MiB read back as it is", "scanSessions"];
+    for (const [i, quote] of quotes.entries())
+      draft.comments.push({ id: `m${i}`, quote, comment: `Comment ${i + 3} on “${quote}”, long enough to wrap onto a second line.`, order: 300 + i * 10 });
+  }
   return { entry, markdown: MOCK_REPORT_MARKDOWN, draft };
 }
 
@@ -137,6 +144,18 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   }, [deleted]);
   const articleRef = useRef<HTMLElement>(null);
   const sideRef = useRef<HTMLElement>(null);
+  const columnsRef = useRef<HTMLDivElement>(null);
+  const composeRef = useRef<HTMLDivElement>(null);
+  // Narrow, the note and "Send to AI" are a band fixed to the window's bottom whose height changes with what is
+  // attached: the page ends with that much room, so the end of the comments scrolls out from under it
+  useEffect(() => {
+    const compose = composeRef.current;
+    const columns = columnsRef.current;
+    if (!compose || !columns) return;
+    const seen = new ResizeObserver(() => columns.style.setProperty("--report-compose-h", `${compose.offsetHeight}px`));
+    seen.observe(compose);
+    return () => seen.disconnect();
+  }, [loaded]);
   const bodyRef = useRef<HTMLElement>(null);
   const draftRef = useRef(draft);
   draftRef.current = draft;
@@ -336,7 +355,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           <Phrase text={t("reportWithdrawnDetail")} />
         </div>
       )}
-      <div className="report-columns">
+      <div className="report-columns" ref={columnsRef}>
         <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
           <article
             ref={articleRef}
@@ -388,6 +407,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               ),
             )}
           </ol>
+          {/* The note and "Send to AI" are one block, stuck under the comments (R6) */}
+          <div className="report-compose" ref={composeRef}>
           <div
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
@@ -459,6 +480,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                 </button>
               </>
             )}
+          </div>
           </div>
         </aside>
       </div>

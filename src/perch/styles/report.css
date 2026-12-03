@@ -250,7 +250,8 @@ html[data-view="report"] button {
   gap: 12px;
   min-height: 0;
   overflow-y: auto;
-  padding: 18px 16px 16px;
+  /* No bottom padding: the note's block is stuck to the very bottom (.report-compose), with its own */
+  padding: 18px 16px 0;
   background: #1c1b17;
   border-left: 1px solid #2a2922;
 }
@@ -607,28 +608,49 @@ html[data-view="report"] button {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 4px;
 }
 
-/* Under 720px the side list is under the report, so the window's main action stays at the window's bottom; the page
-   ends with room for it, so the last of the side list (the note, its attachments) scrolls out from under it */
+/* The note about the whole report, its attachments, the line on sending and "Send to AI", as one block (R6): stuck to
+   the bottom of the side list while the comments above scroll, so the button is right under the note */
+.report-compose {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 0 16px;
+  background: #1c1b17;
+  border-top: 1px solid #2a2922;
+}
+
+/* Many attachments on the note scroll inside the block, so it never takes the side list's whole height */
+.report-compose .report-attachments ul {
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+/* Under 720px the side list is under the report, so the same block is a band at the window's bottom; the page ends
+   with the band's height as room (--report-compose-h, measured by the window), so the comments scroll out from under it */
 @media (max-width: 719px) {
-  .report-actions {
+  .report-compose {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 5;
-    margin: 0;
+    max-height: 60vh;
+    overflow-y: auto;
     padding: 10px 16px;
-    background: #1c1b17;
-    border-top: 1px solid #2a2922;
+  }
+
+  .report-compose .report-attachments ul {
+    max-height: 96px;
   }
 
   .report-columns {
-    /* The bar's height with a three-line note beside the button (12px × 1.4 × 3 + its padding), and a little more */
-    padding-bottom: 84px;
+    padding-bottom: calc(var(--report-compose-h, 200px) + 12px);
   }
 
   .report-send-hint-select {
