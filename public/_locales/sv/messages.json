@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ borta"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "fler: $COUNT$",
     "placeholders": {

@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ više nije tu"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "još: $COUNT$",
     "placeholders": {

@@ -71,6 +71,10 @@ interface PayloadSession {
   /** The turn verdict of a stopped turn: whether the session's work goes on in the background after it (docs/design/turn-verdicts.md
    * "Turn verdicts") */
   continuing?: boolean;
+  /** Continuing only because it watches a linked session, but its last turn, after the watching began, finished the work
+   * asked of it: a result to check (SessionView.resultWhileWatching). Sent only with suggestions, and only suggestions may
+   * ask to check it (docs/design/concierge.md "Concierge", Order) */
+  result_while_watching?: true;
   /** The last CONCIERGE_REPLY_TAIL_CHARS of the last reply, when the session is done */
   last_reply_tail?: string;
   watch_parent?: string;
@@ -214,6 +218,7 @@ export function buildConciergePayload(
       ...(view.state === "waiting" && view.question && { question: clip(view.question) }),
       ...(ask && (ask.status === "asking" || ask.status === "not_asking") && { asking: ask.status === "asking" }),
       ...(view.continuing !== undefined && { continuing: view.continuing }),
+      ...(view.resultWhileWatching && { result_while_watching: true as const }),
       // A finished session gets it, so one that only waits on its own background work isn't taken as finished.
       // Dozing doesn't: it has been stopped long enough not to be news (docs/design/concierge.md "Concierge")
       ...(view.state === "done" && view.reply && { last_reply_tail: tail(view.reply.text) }),
@@ -379,7 +384,8 @@ export const CONCIERGE_TASK_WITH_SUGGESTIONS: JudgeTaskDefinition = {
     "first, and the slots left may suggest checking the result of a session that finished; " +
     "never suggest a working session, the result of a session with continuing true, the result of a session with " +
     "watch_parent, or the " +
-    "result of a session whose watch_children still work; never put another session's name or id in a text. At " +
+    "result of a session whose watch_children still work, except that a session with result_while_watching true may " +
+    "be suggested to check its result: its last turn finished work asked of it while it watches another session; never put another session's name or id in a text. At " +
     "most one suggestion per session. Each text is only the action, like the advice: no reason (no ので, ため, " +
     "because) and no state (no 待ち, 待っています, 待機中); e.g. 結果を確認, not 直しが入ったので結果を確認. Each text is about 30 full-width characters (or about 60 Latin characters), " +
     "one line, plain text, no markdown, no quotation marks, in the language given by ui_language. When no session " +
@@ -534,6 +540,7 @@ export function dropReason(
   ownName = true,
   elapsed: ReadonlySet<string> = new Set(),
   waitingFirst = true,
+  resultWhileWatching = false,
 ): DroppedConciergeAdvice["reason"] | undefined {
   // Only waiting is not advice, with a target or without (the prompt alone didn't hold)
   if (action === "none") return "nothing_to_do";
@@ -544,14 +551,16 @@ export function dropReason(
   // The facts say it is working, or the turn verdict says its work goes on in the background, so its result isn't
   // ready to check (the prompt alone didn't hold)
   if (target.state === "working") return "working";
-  if (action === "check_result" && target.continuing) return "working";
+  // A suggestion may ask to check the result a watching session finished (docs/design/concierge.md "Concierge", Order)
+  const resultReady = resultWhileWatching && action === "check_result" && target.result_while_watching === true;
+  if (action === "check_result" && target.continuing && !resultReady) return "working";
   // Watch links (the prompt alone didn't hold): the watching parent takes a child's result, and a parent watching a
   // child that still works isn't finished
   if (action === "check_result" && (target.watch_parent || target.parent_takes_over)) return "watched";
   // Its parent takes what it can answer (a reply that asks in a turn that sent the parent a message, a wrap_up's ask),
   // but not a question tool or a permission prompt, which keep needs_reply (the prompt alone may not hold)
   if (action === "reply" && target.parent_takes_over && !target.needs_reply) return "parent_takes_over";
-  if (action === "check_result" && watchesWorkingChild(target, sessions)) return "child_working";
+  if (action === "check_result" && !resultReady && watchesWorkingChild(target, sessions)) return "child_working";
   // Replying is asked only of a session that needs a reply now: a question tool, a permission prompt, or the turn
   // verdict asking (the prompt alone didn't hold)
   if (action === "reply" && !target.needs_reply) return "no_reply_needed";
@@ -612,7 +621,7 @@ export function parseConciergeSuggestions(
     else if (!text) drop("no_text");
     else if (passed.some((s) => s.sessionId === id)) drop("duplicate");
     else {
-      const reason = dropReason({ line: text, targetId: id }, kind, sessions, false, elapsed, false);
+      const reason = dropReason({ line: text, targetId: id }, kind, sessions, false, elapsed, false, true);
       if (reason) drop(reason);
       else passed.push({ sessionId: id, kind, text });
     }
@@ -699,6 +708,7 @@ export function conciergeRequestLogLines(
         `parent_takes_over=${s.parent_takes_over ?? false}`,
         `asked_parent=${askedParent.has(s.id)}`,
         `chicks_working=${s.chicks_working ?? 0}`,
+        ...(s.result_while_watching ? ["result_while_watching=true"] : []),
       ].join(" "),
     ),
     // A chick is logged without its name, which is text from the session
@@ -729,6 +739,12 @@ export function conciergeResultLogLine(c: ConciergeLogContext, result: Concierge
   ].join(" ");
 }
 
+/** The advice-only request is sent as it was: result_while_watching is for the suggestions only */
+function withoutResultWhileWatching(payload: ConciergePayload): ConciergePayload {
+  if (!payload.sessions.some((s) => s.result_while_watching)) return payload;
+  return { ...payload, sessions: payload.sessions.map(({ result_while_watching: _, ...s }) => s) };
+}
+
 /**
  * Asks the concierge once. Errors are returned as a JudgeResult, not thrown. answer is the verdict as the AI gave it
  * (including an id that is ignored), for the debug log screen. An advice about a session that doesn't contain its
@@ -751,7 +767,7 @@ export async function askConcierge(
         CONCIERGE_TASK_WITH_SUGGESTIONS,
         withRefs(payload, (id) => refs.get(id) ?? id),
       )
-    : await run<ConciergeVerdict & { suggestions?: unknown }>(CONCIERGE_TASK, payload);
+    : await run<ConciergeVerdict & { suggestions?: unknown }>(CONCIERGE_TASK, withoutResultWhileWatching(payload));
   // A local model's answer that isn't JSON matching the schema is no advice, not an error (docs/design/byok-api-keys.md "BYOK API
   // keys", Local AI)
   if (!result.ok && result.kind === "malformed" && result.message === LOCAL_NO_MATCHING_JSON) {

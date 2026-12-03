@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "← כבר לא כאן"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "עוד: $COUNT$",
     "placeholders": {

@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ अब नहीं है"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "और: $COUNT$",
     "placeholders": {

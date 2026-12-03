@@ -5,6 +5,7 @@ import type { ChickView, LiveSession, PeerLink, SessionEvent } from "./session-t
 import type { WatchLinks } from "./session-watch";
 import { parentCanAnswer } from "./turn-verdict";
 import { writtenByApp } from "./transcript-peers";
+import type { TurnSends } from "./turn-sends";
 import { latestTurnBy, type TurnBy } from "./watching-turns";
 
 /** For this long after the linked session last moved, it stays watching */
@@ -43,6 +44,29 @@ export function watchingCount(
     return undefined;
   }
   return 0;
+}
+
+/**
+ * Whether the reply's turn (the last turn starting at or before replyAt in the ledger) ended after the watching began:
+ * its start is known, every watched session started before it, and it sent none of them a message. A send whose name
+ * doesn't resolve counts as one to a watched session, and an unknown start as one during the turn, so the turn that
+ * handed the work never counts (docs/design/concierge.md "Concierge", Order)
+ */
+export function turnAfterWatch(
+  replyAt: number | undefined,
+  ledger: readonly TurnSends[] | undefined,
+  watched: readonly Pick<PeerLink, "sessionId" | "startedAt">[],
+  sessionOf: (trace: string) => string | undefined,
+): boolean {
+  if (replyAt === undefined || !ledger || watched.length === 0) return false;
+  const turn = ledger.findLast((t) => t.startAt <= replyAt);
+  if (!turn || !Number.isFinite(turn.startAt)) return false;
+  if (watched.some((w) => w.startedAt === undefined || w.startedAt >= turn.startAt)) return false;
+  const ids = new Set(watched.map((w) => w.sessionId));
+  return [...turn.sentTo].every((name) => {
+    const id = sessionOf(name);
+    return id !== undefined && !ids.has(id);
+  });
 }
 
 /** How a linked session moves, as watchingCount reads it */

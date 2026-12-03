@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ έφυγε"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "ακόμη: $COUNT$",
     "placeholders": {

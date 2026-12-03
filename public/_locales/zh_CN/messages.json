@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ 已离开"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": "（$STATE$）",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "另有 $COUNT$ 项",
     "placeholders": {

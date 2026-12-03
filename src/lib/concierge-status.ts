@@ -15,7 +15,8 @@ export type ConciergeStatus = "reply" | "done" | "working";
 
 export function conciergeStatusOf(view: SessionView): ConciergeStatus {
   if (waitsOnDeveloper(view)) return "reply";
-  return (view.state === "done" || view.state === "dozing") && !view.continuing ? "done" : "working";
+  const stopped = view.state === "done" || view.state === "dozing";
+  return stopped && (!view.continuing || view.resultWhileWatching) ? "done" : "working";
 }
 
 /** A line of the bubble: the session, its name, its text (absent when the app has none for it), its state, and for a
@@ -29,7 +30,8 @@ export interface StatusLine {
   sinceMs?: number;
   /** A child session (SessionView.child): its dot is ◎ (docs/design/concierge.md "Concierge") */
   child?: true;
-  /** A working line of a watching session (SessionView.watching, the grace period too): it says the bird's watching word */
+  /** A working line of a watching session (SessionView.watching, the grace period too): it says the bird's watching word.
+      A done line with a result while watching (resultWhileWatching) says it in parentheses after its time */
   watching?: true;
 }
 
@@ -59,7 +61,10 @@ export function conciergeStatusLines(
       status,
       ...(status === "done" && { sinceMs: v.sinceMs }),
       ...(v.child && { child: true as const }),
-      ...(status === "working" && v.watching !== undefined && { watching: true as const }),
+      // A done one with a result while watching keeps the watching word after its time
+      ...(((status === "working" && v.watching !== undefined) || (status === "done" && v.resultWhileWatching)) && {
+        watching: true as const,
+      }),
     };
     return { line, at: place(v, status) };
   });

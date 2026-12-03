@@ -435,6 +435,14 @@
   "conciergeSummaryGone": {
     "message": "→ már nincs itt"
   },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
   "conciergeSummaryMore": {
     "message": "további $COUNT$",
     "placeholders": {
