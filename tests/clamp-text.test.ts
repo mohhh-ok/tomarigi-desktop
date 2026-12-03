@@ -24,7 +24,7 @@ describe("clampText", () => {
   });
 
   test("English is cut at a word's start, not inside the word", () => {
-    // 「retries thre…」 was what a UI check found at 260px
+    // Cut inside the word, this read 「retries thre…」 at 260px
     expect(clampText("the job now retries three times", upTo(20))).toBe("the job now retries…");
     expect(clampText("don't stop", upTo(4))).toBe("don…");
     // One word longer than the room: cut inside it, since there is nothing before it

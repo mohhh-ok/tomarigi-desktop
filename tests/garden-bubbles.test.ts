@@ -374,7 +374,7 @@ describe("layoutBubbles: above the name", () => {
     expect(out.get("t")!.above).toBe(false);
   });
 
-  test("the user-reviewer's 749x442 bubble-long: the pair's bubble goes above only if it fits above the name", () => {
+  test("749x442 with long bubbles: the pair's bubble goes above only if it fits above the name", () => {
     const list = [bird("a", 300, 400, 150), bird("b", 310, 400, 150)].map((b) => ({ ...b, nameTop: 4 }));
     const out = lay(list);
     const up = list.find((b) => out.get(b.id)!.above)!;
