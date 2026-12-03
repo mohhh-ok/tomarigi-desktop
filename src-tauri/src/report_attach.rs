@@ -1,5 +1,5 @@
-// A report's attachments (docs/design/reports.md "Attachments (R14)"): a dev run only, as reports.rs. Files the user
-// attaches in the report window are copied at once into ~/.tomarigi/dev/attachments/<report id>/, so a file moved or
+// A report's attachments (docs/design/reports.md "Attachments (R14)"), in every build as reports.rs. Files the user
+// attaches in the report window are copied at once into <build folder>/attachments/<report id>/, so a file moved or
 // deleted afterwards still reaches the agent. Paths never come from the page: a drop's paths stay here behind a token,
 // and the picker and the clipboard are read here
 use crate::private_fs::{self, make_dir as make_private_dir, set_mode, IfModeFails, DIR_MODE, FILE_MODE};
