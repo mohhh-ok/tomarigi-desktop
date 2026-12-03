@@ -30,3 +30,59 @@ The release after v0.19.6 is the first to carry reports (docs/design/reports.md)
 - A screenshot of the report window is added to the gallery as the fifth image, in Japanese and English, shot with `scripts/gallery/shoot.mjs` from the mock, and shown on the download page and in README with the other four (Claude's own decision: the page shows the app's features as screenshots)
   On the download page it is copied into moh-tech-net's `public/tomarigi/desktop/shots/` with the other eight
 - The pages go live with the release that carries reports, not before: a visitor downloading before it would get v0.19.6, which has no reports. The moh-tech.net changes are pushed after that release is published, and this section's heading then names that version (Claude's own decision). README goes to main as soon as it is done: README.md already describes reports on main, and README follows main rather than the latest release (Claude's own decision)
+
+### Detailed design
+
+Claude's own decisions, by the session that does it (reports-pages); the parent session checks them against the section above before the work starts. The numbers of the stage are first values, changed if the shot doesn't read at the page's width.
+
+Download page, `public/tomarigi/desktop/index.html` and `public/en/tomarigi/desktop/index.html`:
+- A new `<section class="shots">` right after the Concierge section ("コンシェルジュ" / "The Concierge") and before the session list and history: the concierge is what tells you a report has come, so the two read together. Inside it the `h2`, two paragraphs (`<p>`, the body's 680px, like `.byok`'s), then the image as one figure in `.shot-grid.shot-one` (680px, as the Concierge image: at half width the report's text can't be read), whole, not cropped (`--iw/--w/--h` the image's size, as `.whole-concierge`)
+- Japanese:
+  - h2 「エージェントからの報告」
+  - 「Claude Code と Codex は、調べた結果や測った数字を Markdown で書いた報告にして、あなたに送れます。届くとコンシェルジュが「blog から報告が来てます」のように知らせ、その行を押すと報告が窓で開きます。文を選んでコメントを付け、「AI に送る」を押すと、コメントがまとめてそのエージェントに返ります。」
+  - 「使うには、設定の「報告」で、使うエージェントごとに「登録する」を押します。Tomarigi の報告の skill がそのエージェントの skill のフォルダに置かれ、エージェントの次のセッションから使えます。「登録を外す」で元に戻せます。API キーが無くても使えます。」
+- English:
+  - h2 "Reports from your agents"
+  - "Claude Code and Codex can send you what they found or measured as a report written in Markdown. When one comes, the concierge tells you (“blog sent a report”), and clicking that line opens the report in a window. Select text to comment on it, press “Send to AI”, and your comments go back to that agent together."
+  - "To use it, open settings → “Reports” and press “Register” for each agent you use. Tomarigi puts its report skill in that agent's skill folder, and the agent can use it from its next session. “Unregister” takes it out again. It works without an API key."
+- The words in quotes are the app's own, checked in the locale files: the settings section 報告 / Reports and its buttons 登録する / Register, 登録を外す / Unregister (`scripts/locales/reports-settings.mjs`); the concierge's line 「<name> から報告が来てます」 / "<name> sent a report" and the button AI に送る / Send to AI (`scripts/locales/reports.mjs`); the settings window 設定 / settings
+- Caption and alt, the same text (as the other figures; the figcaption `aria-hidden`):
+  - ja 「報告: エージェントが Markdown で書いた報告を窓で読み、選んだ文にコメントを付けて、まとめて 1 回返す」
+  - en "Reports: read the report an agent wrote in Markdown, comment on the text you select, and send the comments back once"
+- The image: `/tomarigi/desktop/shots/gallery-5-report-<ja|en>.webp`, with `width` / `height` of the file, `loading="lazy"`, the link to the full size as the others
+
+README:
+- The gallery table gets a third row with the fifth image and its caption (the same text as the page's) in the left cell and an empty right cell, in both READMEs
+- README.md, Features, a line after the BYOK line: "Reports: Claude Code and Codex can send you a report written in Markdown; the concierge tells you it has come, and you comment on its lines and send the comments back to that agent once (see “Reports from your agents” below)"
+- README.ja.md, 機能, the same place: 「報告: Claude Code と Codex が Markdown で書いた報告をあなたに送れます。届くとコンシェルジュが知らせ、文にコメントを付けて、まとめて 1 回そのエージェントに返します（下の「エージェントからの報告」）」
+- README.ja.md gets 「### エージェントからの報告」 where README.md has its section (after 設定ファイル, before Windows と Linux), the three paragraphs of README.md's section in Japanese, with the app's words above (設定 →「報告」、「登録する」「登録を外す」「置き換える」 and the attachments' button, each checked in the locale file)
+
+The fifth image (`gallery-5-report-<en|ja>.webp`, `scripts/gallery/shoot.mjs`):
+- What it tells: a report from an agent is read in a window and answered with comments on its lines. The window has two comments on the report's text (marked in the text, one of them the shown one) and the note about the whole report filled in, so "Send to AI" is enabled; it is the report window as a user has it just before sending
+- The mock: a new `mockReport=gallery` (`src/perch/mock-reports.ts`, `report-app.tsx`), in the browser's language (ja or en, as the other gallery presets), from the blog session of the other images (Claude Code, `cwd` `~/Dev/blog`, title 「タグのページを作りました」 / "Tag pages are done"). Its report follows the plan in the terminal of the other images:
+  - ja:
+    ```
+    # タグのページを作りました
+
+    14 種類のタグのうち 12 種類にページを作りました。記事が 1 本だけのタグ 2 種類は、一覧ページのタグの欄から外しています。
+
+    ## タグごとの記事の数
+
+    | タグ | 記事 | ページ |
+    | --- | --- | --- |
+    | astro | 12 | /tags/astro |
+    | react | 9 | /tags/react |
+    | css | 7 | /tags/css |
+    | 設計 | 5 | /tags/設計 |
+
+    ## 気になったこと
+
+    - 「React」と「react」を小文字にそろえ、古い URL 3 件を新しい URL へ転送しました
+    - ビルドの時間が 4.1 秒から 4.6 秒に伸びました
+    - プルリクエスト #42 を作りました
+    ```
+    Comments: on 「記事が 1 本だけのタグ 2 種類は、一覧ページのタグの欄から外しています」 → 「外したタグのページは残っていますか？」; on 「4.1 秒から 4.6 秒に伸びました」 → 「このくらいなら気にしなくて大丈夫です」 (the shown one). Note: 「確認したらマージします」
+  - en: the same in English ("# Tag pages are done", "Pages are made for 12 of the 14 tags. The 2 tags with only one post are left out of the index page's tag list.", the table with 設計 as `design`, "Lowercased “React” and “react”, and redirected the 3 old URLs to the new ones", "The build went from 4.1 s to 4.6 s", "Opened pull request #42"). Comments: "Are the pages of the left-out tags still there?", "That much is fine, don't worry about it". Note: "I'll merge it once I've checked"
+- The stage: the report window is an ordinary window with a title bar (not the floating glass), so the stage gets an option to draw a macOS title bar over the frame, with the title the app gives it (`reportWindowTitle`: 「blog — タグのページを作りました」), and no glass or fade. The window over the same terminal as the other images, the terminal showing at its left and top edges so it reads as a window on the desktop. Stage 800×580 CSS px (2667×1933 at the gallery's 3.33 scale), the window 740×520 at (44, 40): from 720px the side list is beside the report (`docs/design/reports.md` "The report window"), and at 740 the report's text shows at about 85 % of its size where the page shows the image 680px wide
+- `docs/design/window-and-menu-bar.md` "Gallery images" gets the fifth image in its list (what it tells, the scene), and the count "four" there becomes "five"
+- Copied to moh-tech-net `public/tomarigi/desktop/shots/` with the other eight
