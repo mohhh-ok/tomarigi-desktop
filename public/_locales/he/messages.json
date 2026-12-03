@@ -955,7 +955,7 @@
     "message": "מתחבר למכשיר ברשת הביתית או הארגונית שלכם:"
   },
   "reportRemoteUnknown": {
-    "message": "לא ניתן היה לבדוק איפה אלה נמצאים; רק כאלה שבאינטרנט יובאו:"
+    "message": "לא ניתן היה לבדוק לאן אלה מתחברים; מתחבר רק אם הם באינטרנט:"
   },
   "reportRemoteShow": {
     "message": "הצג $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "נסה שוב $COUNT$",
+    "message": "נסה שוב את $COUNT$ המסומנים ב-↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "הכפתור ינסה שוב; ייתכן שאז היא תוצג"
+  },
+  "reportRemoteAskHow": {
+    "message": "כדי לבקש מה-AI, כתבו זאת בהערה או בשדה “על הדוח כולו” ולחצו על “שליחה ל-AI”."
   },
   "reportRemoteAddresses": {
     "message": "כתובות שמהן יובאו"

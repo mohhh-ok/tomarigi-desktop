@@ -955,7 +955,7 @@
     "message": "Povezuje se s uređajem na vašoj kućnoj ili uredskoj mreži:"
   },
   "reportRemoteUnknown": {
-    "message": "Nije se moglo provjeriti gdje se nalaze; preuzet će se samo oni na internetu:"
+    "message": "Nije se moglo provjeriti kamo se povezuju; povezuje se samo ako su na internetu:"
   },
   "reportRemoteShow": {
     "message": "Prikaži $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Pokušaj ponovno: $COUNT$",
+    "message": "Pokušaj ponovno $COUNT$ označenih ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Gumb će pokušati ponovno; tada bi se mogla prikazati"
+  },
+  "reportRemoteAskHow": {
+    "message": "Da biste nešto zatražili od AI-ja, napišite to u komentar ili u „O cijelom izvještaju“ i pritisnite „Pošalji AI-ju“."
   },
   "reportRemoteAddresses": {
     "message": "Adrese s kojih se preuzima"

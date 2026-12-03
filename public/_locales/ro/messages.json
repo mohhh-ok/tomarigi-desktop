@@ -955,7 +955,7 @@
     "message": "Se conectează la un dispozitiv din rețeaua ta de acasă sau de la birou:"
   },
   "reportRemoteUnknown": {
-    "message": "Nu s-a putut verifica unde se află; vor fi preluate doar cele de pe internet:"
+    "message": "Nu s-a putut verifica unde se conectează; se conectează doar dacă sunt pe internet:"
   },
   "reportRemoteShow": {
     "message": "Afișează $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Încearcă din nou: $COUNT$",
+    "message": "Încearcă din nou cele $COUNT$ marcate cu ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Butonul va încerca din nou; atunci ar putea fi afișată"
+  },
+  "reportRemoteAskHow": {
+    "message": "Ca să-i ceri IA ceva, scrie în comentariu sau în „Despre întregul raport”, apoi apasă „Trimite către IA”."
   },
   "reportRemoteAddresses": {
     "message": "Adrese de unde se preiau"

@@ -955,7 +955,7 @@
     "message": "Se connecte à un appareil de votre réseau domestique ou professionnel :"
   },
   "reportRemoteUnknown": {
-    "message": "Impossible de vérifier où elles se trouvent ; seules celles sur internet seront récupérées :"
+    "message": "Impossible de vérifier où elles mènent ; se connecte seulement si elles sont sur internet :"
   },
   "reportRemoteShow": {
     "message": "Afficher $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Réessayer $COUNT$",
+    "message": "Réessayer les $COUNT$ marquées ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Le bouton la réessaiera ; elle pourra alors s'afficher"
+  },
+  "reportRemoteAskHow": {
+    "message": "Pour le demander à l'IA, écrivez-le dans un commentaire ou dans « À propos de tout le rapport », puis cliquez sur « Envoyer à l'IA »."
   },
   "reportRemoteAddresses": {
     "message": "Adresses d'où récupérer"

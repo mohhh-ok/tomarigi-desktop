@@ -955,7 +955,7 @@
     "message": "Kumokonekta sa isang device sa network ninyo sa bahay o opisina:"
   },
   "reportRemoteUnknown": {
-    "message": "Hindi nasuri kung nasaan ang mga ito; ang nasa internet lang ang kukunin:"
+    "message": "Hindi nasuri kung saan kumokonekta ang mga ito; kumokonekta lang kung nasa internet:"
   },
   "reportRemoteShow": {
     "message": "Ipakita ang $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Subukan muli ang $COUNT$",
+    "message": "Subukan muli ang $COUNT$ na may markang ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Susubukan itong muli ng button; maaaring maipakita ito noon"
+  },
+  "reportRemoteAskHow": {
+    "message": "Para hilingin ito sa AI, isulat ito sa isang komento o sa “Tungkol sa buong ulat”, tapos pindutin ang “Ipadala sa AI”."
   },
   "reportRemoteAddresses": {
     "message": "Mga address na pagkukunan"

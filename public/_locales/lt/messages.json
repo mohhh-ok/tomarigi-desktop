@@ -955,7 +955,7 @@
     "message": "Jungiasi prie įrenginio jūsų namų ar biuro tinkle:"
   },
   "reportRemoteUnknown": {
-    "message": "Nepavyko patikrinti, kur jie yra; bus gauti tik esantys internete:"
+    "message": "Nepavyko patikrinti, kur jie jungiasi; jungiasi tik jei yra internete:"
   },
   "reportRemoteShow": {
     "message": "Rodyti: $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Bandyti dar kartą: $COUNT$",
+    "message": "Bandyti dar kartą $COUNT$ su ženklu ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Mygtukas bandys dar kartą; tada ją gali pavykti parodyti"
+  },
+  "reportRemoteAskHow": {
+    "message": "Norėdami ko nors paprašyti AI, parašykite komentare arba lauke „Apie visą ataskaitą“ ir paspauskite „Siųsti AI“."
   },
   "reportRemoteAddresses": {
     "message": "Adresai, iš kurių bus gaunama"

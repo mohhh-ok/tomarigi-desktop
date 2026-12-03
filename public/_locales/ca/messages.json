@@ -955,7 +955,7 @@
     "message": "Es connecta a un dispositiu de la xarxa de casa o de l'oficina:"
   },
   "reportRemoteUnknown": {
-    "message": "No s'ha pogut comprovar on són; només s'obtindran els que són a internet:"
+    "message": "No s'ha pogut comprovar on es connecten; només es connecta si són a internet:"
   },
   "reportRemoteShow": {
     "message": "Mostra $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Torna-ho a provar: $COUNT$",
+    "message": "Torna a provar els $COUNT$ marcats amb ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "El botó ho tornarà a provar; llavors pot mostrar-se"
+  },
+  "reportRemoteAskHow": {
+    "message": "Per demanar-ho a la IA, escriu-ho en un comentari o a «Sobre tot l'informe» i prem «Envia a la IA»."
   },
   "reportRemoteAddresses": {
     "message": "Adreces d'on s'obtindrà"

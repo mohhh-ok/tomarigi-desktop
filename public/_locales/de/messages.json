@@ -955,7 +955,7 @@
     "message": "Verbindet sich mit einem Gerät in Ihrem Heim- oder Firmennetzwerk:"
   },
   "reportRemoteUnknown": {
-    "message": "Es ließ sich nicht prüfen, wo diese liegen; nur Adressen im Internet werden abgerufen:"
+    "message": "Es ließ sich nicht prüfen, wohin diese verbinden; verbindet sich nur, wenn sie im Internet liegen:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ anzeigen",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "$COUNT$ erneut versuchen",
+    "message": "Die $COUNT$ mit ↻ markierten erneut versuchen",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Die Schaltfläche versucht es erneut; dann wird sie vielleicht angezeigt"
+  },
+  "reportRemoteAskHow": {
+    "message": "Um die KI zu beauftragen, schreiben Sie es in einen Kommentar oder in „Zum gesamten Bericht“ und klicken Sie auf „An KI senden“."
   },
   "reportRemoteAddresses": {
     "message": "Adressen, von denen abgerufen wird"

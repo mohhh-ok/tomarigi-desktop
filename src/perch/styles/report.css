@@ -227,10 +227,13 @@ html[data-view="report"] button {
 }
 
 /* The button stays at the first line's height in every state, so it doesn't move as the text above changes */
+/* The button goes under the heading when both don't fit on one row: beside a long button ("Try again") at 480px the
+   heading broke inside words */
 .report-remote-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: 12px;
+  gap: 6px 12px;
 }
 
 /* Under the heading's row, the whole width of the box: at 480px wide beside the button it broke inside words */
@@ -242,9 +245,14 @@ html[data-view="report"] button {
   margin: 0;
 }
 
+.report-remote-addresses + .report-remote-text {
+  margin-top: 8px;
+}
+
 .report-remote-title {
-  flex: 1;
+  flex: 1 1 20em;
   min-width: 0;
+  word-break: auto-phrase;
   margin: 0;
   font-weight: 600;
   text-wrap: balance;
@@ -258,15 +266,18 @@ html[data-view="report"] button {
    them, not scrolled, with space between one address and the next */
 .report-remote-addresses.report-remote-failures {
   max-height: none;
+  color: #d8d2c4;
 }
 
 .report-remote-addresses.report-remote-failures li + li {
   margin-top: 8px;
 }
 
+/* The address leads its item (brighter, above), the reason under it a step dimmer, as the hosts lead their labels
+   before fetching */
 .report-remote-why {
   display: block;
-  color: #d8d2c4;
+  color: #a8a294;
 }
 
 .report-remote-retryable {

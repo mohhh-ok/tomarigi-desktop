@@ -955,7 +955,7 @@
     "message": "Kết nối tới một thiết bị trong mạng gia đình hoặc văn phòng của bạn:"
   },
   "reportRemoteUnknown": {
-    "message": "Không kiểm tra được những địa chỉ này nằm ở đâu; chỉ những địa chỉ trên internet mới được lấy về:"
+    "message": "Không kiểm tra được những địa chỉ này kết nối tới đâu; chỉ kết nối nếu chúng ở trên internet:"
   },
   "reportRemoteShow": {
     "message": "Hiển thị $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Thử lại $COUNT$",
+    "message": "Thử lại $COUNT$ mục có dấu ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Nút sẽ thử lại; khi đó có thể sẽ hiển thị được"
+  },
+  "reportRemoteAskHow": {
+    "message": "Để nhờ AI, hãy viết vào một nhận xét hoặc vào mục “Về toàn bộ báo cáo”, rồi nhấn “Gửi cho AI”."
   },
   "reportRemoteAddresses": {
     "message": "Địa chỉ sẽ lấy về"

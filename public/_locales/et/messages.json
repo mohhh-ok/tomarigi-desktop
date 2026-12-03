@@ -955,7 +955,7 @@
     "message": "Ühendub teie kodu- või kontorivõrgu seadmega:"
   },
   "reportRemoteUnknown": {
-    "message": "Ei õnnestunud kontrollida, kus need asuvad; võetakse ainult internetis olevad:"
+    "message": "Ei õnnestunud kontrollida, kuhu need ühenduvad; ühendub ainult siis, kui need on internetis:"
   },
   "reportRemoteShow": {
     "message": "Näita $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Proovi uuesti: $COUNT$",
+    "message": "Proovi uuesti $COUNT$ ↻-märgisega",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Nupp proovib uuesti; siis võib see nähtavale tulla"
+  },
+  "reportRemoteAskHow": {
+    "message": "AI-lt midagi paludes kirjutage see kommentaari või lahtrisse „Kogu aruande kohta“ ja vajutage „Saada AI-le“."
   },
   "reportRemoteAddresses": {
     "message": "Aadressid, kust võetakse"

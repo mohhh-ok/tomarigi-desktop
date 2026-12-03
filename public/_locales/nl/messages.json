@@ -955,7 +955,7 @@
     "message": "Maakt verbinding met een apparaat op je thuis- of kantoornetwerk:"
   },
   "reportRemoteUnknown": {
-    "message": "Kon niet controleren waar deze zijn; alleen die op internet worden opgehaald:"
+    "message": "Kon niet controleren waar deze naartoe verwijzen; maakt alleen verbinding als ze op internet staan:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ tonen",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "$COUNT$ opnieuw proberen",
+    "message": "De $COUNT$ met ↻ gemarkeerde opnieuw proberen",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "De knop probeert het opnieuw; dan wordt ze misschien getoond"
+  },
+  "reportRemoteAskHow": {
+    "message": "Om het de AI te vragen, schrijf je het in een opmerking of bij ‘Over het hele rapport’ en druk je op ‘Naar AI sturen’."
   },
   "reportRemoteAddresses": {
     "message": "Adressen om van op te halen"

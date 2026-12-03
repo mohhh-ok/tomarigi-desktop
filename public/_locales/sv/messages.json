@@ -955,7 +955,7 @@
     "message": "Ansluter till en enhet i ditt hem- eller kontorsnätverk:"
   },
   "reportRemoteUnknown": {
-    "message": "Det gick inte att kontrollera var dessa finns; bara de på internet hämtas:"
+    "message": "Det gick inte att kontrollera vart dessa ansluter; ansluter bara om de finns på internet:"
   },
   "reportRemoteShow": {
     "message": "Visa $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Försök med $COUNT$ igen",
+    "message": "Försök igen med de $COUNT$ som är markerade med ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Knappen försöker igen; då kan den visas"
+  },
+  "reportRemoteAskHow": {
+    "message": "Om du vill be AI om något, skriv det i en kommentar eller i ”Om hela rapporten” och tryck på ”Skicka till AI”."
   },
   "reportRemoteAddresses": {
     "message": "Adresser som hämtas från"

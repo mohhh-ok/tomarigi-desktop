@@ -955,7 +955,7 @@
     "message": "Csatlakozik egy eszközhöz az otthoni vagy irodai hálózaton:"
   },
   "reportRemoteUnknown": {
-    "message": "Nem sikerült ellenőrizni, hol vannak; csak az interneten lévők kerülnek letöltésre:"
+    "message": "Nem sikerült ellenőrizni, hová csatlakoznak; csak akkor csatlakozik, ha az interneten vannak:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ megjelenítése",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "$COUNT$ újrapróbálása",
+    "message": "A ↻ jelölésű $COUNT$ újrapróbálása",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "A gomb újra megpróbálja; akkor megjelenhet"
+  },
+  "reportRemoteAskHow": {
+    "message": "Ha kérni szeretnél valamit az AI-tól, írd egy megjegyzésbe vagy a „A teljes jelentésről” mezőbe, majd nyomd meg a „Küldés az AI-nak” gombot."
   },
   "reportRemoteAddresses": {
     "message": "Letöltési címek"

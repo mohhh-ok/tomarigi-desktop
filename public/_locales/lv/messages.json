@@ -955,7 +955,7 @@
     "message": "Savienojas ar ierīci jūsu mājas vai biroja tīklā:"
   },
   "reportRemoteUnknown": {
-    "message": "Neizdevās pārbaudīt, kur tie atrodas; tiks iegūti tikai tie, kas ir internetā:"
+    "message": "Neizdevās pārbaudīt, kur tie savienojas; savienojas tikai tad, ja tie ir internetā:"
   },
   "reportRemoteShow": {
     "message": "Rādīt $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Mēģināt vēlreiz: $COUNT$",
+    "message": "Mēģināt vēlreiz $COUNT$ ar zīmi ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Poga mēģinās vēlreiz; tad tā var tikt parādīta"
+  },
+  "reportRemoteAskHow": {
+    "message": "Lai kaut ko lūgtu AI, uzrakstiet to komentārā vai laukā „Par visu pārskatu“ un nospiediet „Sūtīt AI“."
   },
   "reportRemoteAddresses": {
     "message": "Adreses, no kurām iegūs"

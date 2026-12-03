@@ -955,7 +955,7 @@
     "message": "Liga-se a um dispositivo da sua rede doméstica ou do escritório:"
   },
   "reportRemoteUnknown": {
-    "message": "Não foi possível verificar onde estão; só serão obtidas as da internet:"
+    "message": "Não foi possível verificar a que se ligam; liga-se apenas se estiverem na internet:"
   },
   "reportRemoteShow": {
     "message": "Mostrar $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Tentar $COUNT$ novamente",
+    "message": "Tentar novamente os $COUNT$ marcados com ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "O botão tenta de novo; pode ser que ela apareça"
+  },
+  "reportRemoteAskHow": {
+    "message": "Para pedir à IA, escreva num comentário ou em «Sobre todo o relatório» e clique em «Enviar para a IA»."
   },
   "reportRemoteAddresses": {
     "message": "Endereços de onde serão obtidas"

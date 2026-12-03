@@ -955,7 +955,7 @@
     "message": "Yhdistää kodin tai toimiston verkon laitteeseen:"
   },
   "reportRemoteUnknown": {
-    "message": "Näiden sijaintia ei voitu tarkistaa; vain internetissä olevat haetaan:"
+    "message": "Näiden yhteyskohdetta ei voitu tarkistaa; yhdistää vain, jos ne ovat internetissä:"
   },
   "reportRemoteShow": {
     "message": "Näytä $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Yritä uudelleen: $COUNT$",
+    "message": "Yritä uudelleen ↻-merkittyjä: $COUNT$",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Painike yrittää uudelleen; silloin se voi tulla näkyviin"
+  },
+  "reportRemoteAskHow": {
+    "message": "Jos haluat pyytää tekoälyä tekemään jotain, kirjoita se kommenttiin tai kohtaan ”Koko raportista” ja paina ”Lähetä AI:lle”."
   },
   "reportRemoteAddresses": {
     "message": "Osoitteet, joista haetaan"

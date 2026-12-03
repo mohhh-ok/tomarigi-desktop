@@ -70,17 +70,12 @@ export function useReportRemote(id: string, mock: RemoteMock | undefined, onEntr
 
 const joinHosts = (hosts: string[]) => hosts.join(t("reportRemoteHostSep"));
 
-// The retry button and each address it tries again carry the same mark, so which ones it tries is seen
+// Each address the retry button tries again carries the mark its words name (reportRemoteRetry), so which ones it tries is seen
 const RETRY_MARK = "↻";
 
-function Button({ onClick, children, mark }: { onClick: () => void; children: string; mark?: string }) {
+function Button({ onClick, children }: { onClick: () => void; children: string }) {
   return (
     <button type="button" className="report-secondary report-small" onClick={onClick}>
-      {mark && (
-        <span className="report-remote-mark" aria-hidden="true">
-          {mark}
-        </span>
-      )}
       {children}
     </button>
   );
@@ -110,9 +105,7 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
         {line.kind === "before" && <Button onClick={onShow}>{t("reportRemoteShow", String(line.count))}</Button>}
         {line.kind === "fetching" && <Button onClick={onStop}>{t("reportRemoteStop")}</Button>}
         {line.kind === "failed" && line.retry > 0 && (
-          <Button onClick={onRetry} mark={RETRY_MARK}>
-            {t("reportRemoteRetry", String(line.retry))}
-          </Button>
+          <Button onClick={onRetry}>{t("reportRemoteRetry", String(line.retry))}</Button>
         )}
       </div>
       {line.kind === "before" && (
@@ -153,6 +146,7 @@ export function RemoteBar({ line, onShow, onStop, onRetry }: { line: RemoteLine;
           ))}
         </ul>
       )}
+      {line.kind === "failed" && <p className="report-remote-text">{t("reportRemoteAskHow")}</p>}
     </section>
   );
 }

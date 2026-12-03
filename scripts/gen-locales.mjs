@@ -338,6 +338,7 @@ export const KEYS = [
   "reportRemoteFailed",
   "reportRemoteRetry",
   "reportRemoteRetryable",
+  "reportRemoteAskHow",
   "reportRemoteAddresses",
   "reportGone",
   "reportNoteEnterSends",

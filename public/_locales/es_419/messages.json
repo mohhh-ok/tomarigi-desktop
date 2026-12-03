@@ -955,7 +955,7 @@
     "message": "Se conecta a un dispositivo de tu red doméstica o de oficina:"
   },
   "reportRemoteUnknown": {
-    "message": "No se pudo revisar dónde están; solo se obtendrán las de internet:"
+    "message": "No se pudo revisar a dónde se conectan; solo se conecta a las que están en internet:"
   },
   "reportRemoteShow": {
     "message": "Mostrar $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Reintentar $COUNT$",
+    "message": "Reintentar los $COUNT$ marcados con ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "El botón lo volverá a intentar; puede que entonces se muestre"
+  },
+  "reportRemoteAskHow": {
+    "message": "Para pedírselo a la IA, escríbelo en un comentario o en «Sobre todo el informe» y presiona «Enviar a la IA»."
   },
   "reportRemoteAddresses": {
     "message": "Direcciones de las que se obtendrá"

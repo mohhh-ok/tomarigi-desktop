@@ -955,7 +955,7 @@
     "message": "连接到家庭或办公网络中的设备："
   },
   "reportRemoteUnknown": {
-    "message": "无法确认这些地址在哪里；只会获取互联网上的："
+    "message": "无法查明连接目标在哪里；只会连接互联网上的："
   },
   "reportRemoteShow": {
     "message": "显示 $COUNT$ 张",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "重试 $COUNT$ 张",
+    "message": "重试带 ↻ 标记的 $COUNT$ 张",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "重试按钮会再试一次，之后可能就能显示"
+  },
+  "reportRemoteAskHow": {
+    "message": "要让 AI 处理，请写在评论或“关于整份报告”栏里，然后点“发送给 AI”。"
   },
   "reportRemoteAddresses": {
     "message": "将从这些地址获取"

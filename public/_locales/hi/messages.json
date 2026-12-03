@@ -955,7 +955,7 @@
     "message": "आपके घर या दफ़्तर के नेटवर्क के डिवाइस से जुड़ता है:"
   },
   "reportRemoteUnknown": {
-    "message": "यह जाँचा नहीं जा सका कि ये कहाँ हैं; सिर्फ़ इंटरनेट वाले लाए जाएँगे:"
+    "message": "यह जाँचा नहीं जा सका कि ये कहाँ जुड़ते हैं; सिर्फ़ इंटरनेट पर होने पर ही जुड़ता है:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ दिखाएँ",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "$COUNT$ फिर से आज़माएँ",
+    "message": "↻ वाले $COUNT$ फिर से आज़माएँ",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "बटन इसे फिर से आज़माएगा; तब यह दिख सकती है"
+  },
+  "reportRemoteAskHow": {
+    "message": "AI से कुछ करवाने के लिए उसे किसी टिप्पणी में या “पूरी रिपोर्ट के बारे में” में लिखें, फिर “AI को भेजें” दबाएँ।"
   },
   "reportRemoteAddresses": {
     "message": "जिन पतों से लाया जाएगा"

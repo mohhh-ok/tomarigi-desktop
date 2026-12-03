@@ -955,7 +955,7 @@
     "message": "Si collega a un dispositivo della tua rete domestica o aziendale:"
   },
   "reportRemoteUnknown": {
-    "message": "Non è stato possibile verificare dove si trovano; verranno recuperati solo quelli su internet:"
+    "message": "Non è stato possibile verificare dove puntano; si collega solo se sono su internet:"
   },
   "reportRemoteShow": {
     "message": "Mostra $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Riprova $COUNT$",
+    "message": "Riprova i $COUNT$ contrassegnati con ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Il pulsante riproverà; a quel punto potrebbe essere mostrata"
+  },
+  "reportRemoteAskHow": {
+    "message": "Per chiederlo all'IA, scrivilo in un commento o in «Sull'intero report» e premi «Invia all'IA»."
   },
   "reportRemoteAddresses": {
     "message": "Indirizzi da cui recuperare"

@@ -955,7 +955,7 @@
     "message": "Connects to a device on your home or office network:"
   },
   "reportRemoteUnknown": {
-    "message": "Couldn't check where these are; only ones on the internet will be fetched:"
+    "message": "Couldn't look up where these connect; connects only if they are on the internet:"
   },
   "reportRemoteShow": {
     "message": "Show $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Try $COUNT$ again",
+    "message": "Try the $COUNT$ marked ↻ again",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Tried again by the button; it may show then"
+  },
+  "reportRemoteAskHow": {
+    "message": "To ask the AI, write it in a comment or in \"About the whole report\", then press Send to AI."
   },
   "reportRemoteAddresses": {
     "message": "Addresses to fetch from"

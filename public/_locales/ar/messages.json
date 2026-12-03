@@ -955,7 +955,7 @@
     "message": "يتصل بجهاز على شبكة منزلك أو مكتبك:"
   },
   "reportRemoteUnknown": {
-    "message": "تعذّر التحقق من مكان هذه؛ ستُجلب فقط تلك الموجودة على الإنترنت:"
+    "message": "تعذّر التحقق من وجهة هذه العناوين؛ يتصل فقط إذا كانت على الإنترنت:"
   },
   "reportRemoteShow": {
     "message": "عرض $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "إعادة محاولة $COUNT$",
+    "message": "إعادة محاولة $COUNT$ المعلّمة بـ ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "سيعيد الزر المحاولة؛ وقد تُعرض عندها"
+  },
+  "reportRemoteAskHow": {
+    "message": "لطلب ذلك من الذكاء الاصطناعي، اكتبه في تعليق أو في «حول التقرير بأكمله» ثم اضغط «إرسال إلى AI»."
   },
   "reportRemoteAddresses": {
     "message": "العناوين التي سيتم الجلب منها"

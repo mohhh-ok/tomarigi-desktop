@@ -955,7 +955,7 @@
     "message": "Terhubung ke perangkat di jaringan rumah atau kantor Anda:"
   },
   "reportRemoteUnknown": {
-    "message": "Tidak bisa memeriksa lokasinya; hanya yang ada di internet yang akan diambil:"
+    "message": "Tidak bisa memeriksa tujuan sambungannya; hanya terhubung jika ada di internet:"
   },
   "reportRemoteShow": {
     "message": "Tampilkan $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Coba $COUNT$ lagi",
+    "message": "Coba lagi $COUNT$ yang bertanda ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Tombol akan mencobanya lagi; mungkin nanti bisa ditampilkan"
+  },
+  "reportRemoteAskHow": {
+    "message": "Untuk meminta AI, tulis di komentar atau di “Tentang seluruh laporan”, lalu tekan “Kirim ke AI”."
   },
   "reportRemoteAddresses": {
     "message": "Alamat yang akan diambil"

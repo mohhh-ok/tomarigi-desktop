@@ -955,7 +955,7 @@
     "message": "Opretter forbindelse til en enhed på dit hjemme- eller kontornetværk:"
   },
   "reportRemoteUnknown": {
-    "message": "Kunne ikke tjekke, hvor disse er; kun dem på internettet hentes:"
+    "message": "Kunne ikke tjekke, hvor disse opretter forbindelse til; opretter kun forbindelse, hvis de er på internettet:"
   },
   "reportRemoteShow": {
     "message": "Vis $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Prøv $COUNT$ igen",
+    "message": "Prøv de $COUNT$ markeret med ↻ igen",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Knappen prøver igen; så kan den måske blive vist"
+  },
+  "reportRemoteAskHow": {
+    "message": "Hvis du vil bede AI om noget, skriv det i en kommentar eller i »Om hele rapporten«, og tryk på »Send til AI«."
   },
   "reportRemoteAddresses": {
     "message": "Adresser, der hentes fra"

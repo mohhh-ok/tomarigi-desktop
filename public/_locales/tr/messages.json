@@ -955,7 +955,7 @@
     "message": "Ev veya ofis ağınızdaki bir cihaza bağlanır:"
   },
   "reportRemoteUnknown": {
-    "message": "Bunların nerede olduğu kontrol edilemedi; yalnızca internetteki olanlar alınır:"
+    "message": "Bunların nereye bağlandığı kontrol edilemedi; yalnızca internetteyseler bağlanır:"
   },
   "reportRemoteShow": {
     "message": "$COUNT$ tanesini göster",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "$COUNT$ tanesini tekrar dene",
+    "message": "↻ işaretli $COUNT$ tanesini tekrar dene",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Düğme yeniden dener; o zaman görünebilir"
+  },
+  "reportRemoteAskHow": {
+    "message": "Yapay zekadan istemek için bunu bir yoruma veya “Raporun tamamı hakkında” alanına yazın, ardından “AI'ya gönder” düğmesine basın."
   },
   "reportRemoteAddresses": {
     "message": "Alınacak adresler"

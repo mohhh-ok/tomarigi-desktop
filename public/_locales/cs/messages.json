@@ -955,7 +955,7 @@
     "message": "Připojuje se k zařízení ve vaší domácí nebo firemní síti:"
   },
   "reportRemoteUnknown": {
-    "message": "Nepodařilo se ověřit, kde se nacházejí; stáhnou se jen ty na internetu:"
+    "message": "Nepodařilo se ověřit, kam se tyto adresy připojují; připojuje se jen tehdy, jsou-li na internetu:"
   },
   "reportRemoteShow": {
     "message": "Zobrazit $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Zkusit znovu: $COUNT$",
+    "message": "Zkusit znovu $COUNT$ označených ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Tlačítko to zkusí znovu; pak se může zobrazit"
+  },
+  "reportRemoteAskHow": {
+    "message": "Chcete-li o něco požádat AI, napište to do komentáře nebo do pole „K celému hlášení“ a stiskněte „Odeslat AI“."
   },
   "reportRemoteAddresses": {
     "message": "Adresy, ze kterých se stahuje"

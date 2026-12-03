@@ -955,7 +955,7 @@
     "message": "Łączy się z urządzeniem w sieci domowej lub firmowej:"
   },
   "reportRemoteUnknown": {
-    "message": "Nie udało się sprawdzić, gdzie one są; pobrane zostaną tylko te w internecie:"
+    "message": "Nie udało się sprawdzić, dokąd prowadzą; łączy się tylko wtedy, gdy są w internecie:"
   },
   "reportRemoteShow": {
     "message": "Pokaż $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Spróbuj ponownie: $COUNT$",
+    "message": "Spróbuj ponownie: $COUNT$ oznaczonych ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Przycisk spróbuje ponownie; wtedy może się wyświetlić"
+  },
+  "reportRemoteAskHow": {
+    "message": "Aby poprosić AI, napisz to w komentarzu lub w polu „O całym raporcie” i kliknij „Wyślij do AI”."
   },
   "reportRemoteAddresses": {
     "message": "Adresy, z których pobrane będą pliki"

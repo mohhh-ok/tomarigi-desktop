@@ -955,7 +955,7 @@
     "message": "Menyambung ke peranti pada rangkaian rumah atau pejabat anda:"
   },
   "reportRemoteUnknown": {
-    "message": "Tidak dapat menyemak lokasinya; hanya yang ada di internet akan diambil:"
+    "message": "Tidak dapat menyemak destinasi sambungannya; hanya menyambung jika ada di internet:"
   },
   "reportRemoteShow": {
     "message": "Papar $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Cuba $COUNT$ lagi",
+    "message": "Cuba lagi $COUNT$ yang bertanda ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Butang akan mencubanya lagi; mungkin ia boleh dipaparkan nanti"
+  },
+  "reportRemoteAskHow": {
+    "message": "Untuk meminta AI, tulis dalam komen atau dalam “Tentang keseluruhan laporan”, kemudian tekan “Hantar kepada AI”."
   },
   "reportRemoteAddresses": {
     "message": "Alamat untuk diambil"

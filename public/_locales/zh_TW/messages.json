@@ -955,7 +955,7 @@
     "message": "連線到家中或公司網路中的裝置："
   },
   "reportRemoteUnknown": {
-    "message": "無法確認這些位址在哪裡；只會取得網際網路上的："
+    "message": "無法查明連線目標在哪裡；只會連線到網際網路上的："
   },
   "reportRemoteShow": {
     "message": "顯示 $COUNT$ 張",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "重試 $COUNT$ 張",
+    "message": "重試有 ↻ 標記的 $COUNT$ 張",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "重試按鈕會再試一次，之後可能就能顯示"
+  },
+  "reportRemoteAskHow": {
+    "message": "要請 AI 處理，請寫在評論或「關於整份報告」欄位，然後按「傳送給 AI」。"
   },
   "reportRemoteAddresses": {
     "message": "將從這些位址取得"

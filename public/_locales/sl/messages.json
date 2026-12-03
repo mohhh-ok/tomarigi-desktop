@@ -955,7 +955,7 @@
     "message": "Se poveže z napravo v vašem domačem ali pisarniškem omrežju:"
   },
   "reportRemoteUnknown": {
-    "message": "Ni bilo mogoče preveriti, kje so; prenesli bomo samo tiste na internetu:"
+    "message": "Ni bilo mogoče preveriti, kam se povezujejo; poveže se samo, če so na internetu:"
   },
   "reportRemoteShow": {
     "message": "Prikaži $COUNT$",
@@ -994,7 +994,7 @@
     }
   },
   "reportRemoteRetry": {
-    "message": "Poskusi znova: $COUNT$",
+    "message": "Poskusi znova $COUNT$ z oznako ↻",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1003,6 +1003,9 @@
   },
   "reportRemoteRetryable": {
     "message": "Gumb bo poskusil znova; takrat se lahko prikaže"
+  },
+  "reportRemoteAskHow": {
+    "message": "Če želite umetno inteligenco za kaj prositi, to napišite v komentar ali v polje „O celotnem poročilu“ in pritisnite „Pošlji AI“."
   },
   "reportRemoteAddresses": {
     "message": "Naslovi, s katerih se prenaša"
