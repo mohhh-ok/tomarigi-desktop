@@ -112,7 +112,7 @@ describe("the report command", () => {
     expect(existsSync(join(dir, name))).toBe(false);
   });
 
-  test("the images are taken beside the report, private, before meta.json", async () => {
+  test("the files are taken beside the report, private, before meta.json", async () => {
     handlerUp();
     mkdirSync(join(work, "img"));
     writeFileSync(join(work, "img", "a.png"), new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]));
@@ -120,17 +120,36 @@ describe("the report command", () => {
     const p = send("r.md");
     await waitFor(() => reportFolders().length === 1 && existsSync(join(dir, reportFolders()[0], "meta.json")));
     const folder = join(dir, reportFolders()[0]);
-    expect(JSON.parse(readFileSync(join(folder, "images.json"), "utf8"))).toEqual({
+    expect(JSON.parse(readFileSync(join(folder, "media.json"), "utf8"))).toEqual({
       v: 1,
-      images: [
-        { src: "img/a.png", file: "1.png", type: "image/png", bytes: 9 },
+      media: [
+        { src: "img/a.png", file: "1.png", kind: "image", type: "image/png", bytes: 9 },
         { src: "gone.png", failed: "missing" },
       ],
     });
-    expect(statSync(join(folder, "images", "1.png")).mode & 0o777).toBe(0o600);
-    expect(statSync(join(folder, "images")).mode & 0o777).toBe(0o700);
-    expect(statSync(join(folder, "images.json")).mode & 0o777).toBe(0o600);
+    expect(statSync(join(folder, "media", "1.png")).mode & 0o777).toBe(0o600);
+    expect(statSync(join(folder, "media")).mode & 0o777).toBe(0o700);
+    expect(statSync(join(folder, "media.json")).mode & 0o777).toBe(0o600);
     p.kill();
+  });
+
+  test("stopped while downloading: the half-made folder goes with it", async () => {
+    handlerUp();
+    const slow = Bun.serve({
+      hostname: "127.0.0.1",
+      port: 0,
+      async fetch() {
+        await Bun.sleep(10_000);
+        return new Response("late");
+      },
+    });
+    writeFileSync(join(work, "r.md"), `# R\n\n![slow](http://127.0.0.1:${slow.port}/a.png)\n`);
+    const p = send("r.md");
+    await waitFor(() => reportFolders().length === 1);
+    p.kill("SIGINT");
+    await p.exited;
+    expect(reportFolders()).toEqual([]);
+    slow.stop(true);
   });
 
   test("the same file again from the session replaces it; another file waits beside it", async () => {

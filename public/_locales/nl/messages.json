@@ -805,36 +805,48 @@
     "message": "Sluiten"
   },
   "reportImage": {
-    "message": "[afbeelding: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Afbeelding niet meegenomen: bestand niet gevonden"
+  "reportMediaWhyMissing": {
+    "message": "Niet meegenomen: bestand niet gevonden"
   },
-  "reportImageWhyNotImage": {
-    "message": "Afbeelding niet meegenomen: geen afbeeldingsbestand"
+  "reportMediaWhyNotMedia": {
+    "message": "Niet meegenomen: geen afbeelding, audio of video die hier kan worden getoond"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Afbeelding niet meegenomen: groter dan 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Niet meegenomen: groter dan 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Afbeelding niet meegenomen: de afbeeldingen van het rapport zijn samen groter dan 50 MB"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Niet meegenomen: groter dan 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Afbeelding niet meegenomen: downloaden mislukt"
+  "reportMediaWhyTotalImages": {
+    "message": "Niet meegenomen: de afbeeldingen van het rapport zijn samen groter dan 50 MB"
   },
-  "reportImageWhyTimeout": {
-    "message": "Afbeelding niet meegenomen: downloaden duurde langer dan 15 seconden"
+  "reportMediaWhyTotal": {
+    "message": "Niet meegenomen: de bestanden van het rapport zijn samen groter dan 500 MB"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Afbeelding niet meegenomen: kan niet van dit soort adres worden opgehaald"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Niet meegenomen: downloaden mislukt"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Afbeelding niet meegenomen: kon niet worden gelezen"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Niet meegenomen: downloaden duurde langer dan 15 seconden"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Niet meegenomen: downloaden duurde langer dan 120 seconden"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Niet meegenomen: kan niet van dit soort adres worden opgehaald"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Niet meegenomen: kon niet worden gelezen"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Niet meegenomen: dit formaat kan hier niet worden afgespeeld"
   },
   "reportGone": {
     "message": "Dit rapport is er niet meer."

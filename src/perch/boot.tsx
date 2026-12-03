@@ -33,12 +33,14 @@ if (isReport) document.documentElement.dataset.view = "report";
 const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 if (REPORTS_ENABLED && isReport) {
-  // A second guard behind the layout, which puts only blob URLs of the report's own copies on an <img> (R13)
+  // A second guard behind the layout, which puts only the report's own copies on an image or a player (R13): the
+  // tomarigi-report scheme (its http form on Windows), and blob for the browser mock, whose copies are made in the page
+  const COPIES = "tomarigi-report: http://tomarigi-report.localhost blob:";
   const csp = document.createElement("meta");
   csp.httpEquiv = "Content-Security-Policy";
-  csp.content = "img-src blob:";
+  csp.content = `img-src ${COPIES}; media-src ${COPIES}`;
   document.head.prepend(csp);
-  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "images"];
+  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "images", "media"];
   const mockReport = params.get("mockReport");
   root.render(
     <React.StrictMode>

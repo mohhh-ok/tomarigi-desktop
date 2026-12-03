@@ -805,36 +805,48 @@
     "message": "Lukk"
   },
   "reportImage": {
-    "message": "[bilde: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Bildet ble ikke tatt med: fant ikke filen"
+  "reportMediaWhyMissing": {
+    "message": "Ble ikke tatt med: fant ikke filen"
   },
-  "reportImageWhyNotImage": {
-    "message": "Bildet ble ikke tatt med: ikke en bildefil"
+  "reportMediaWhyNotMedia": {
+    "message": "Ble ikke tatt med: ikke en bilde-, lyd- eller videofil som kan vises"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Bildet ble ikke tatt med: større enn 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Ble ikke tatt med: større enn 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Bildet ble ikke tatt med: bildene i rapporten ble over 50 MB til sammen"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Ble ikke tatt med: større enn 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Bildet ble ikke tatt med: nedlastingen mislyktes"
+  "reportMediaWhyTotalImages": {
+    "message": "Ble ikke tatt med: bildene i rapporten ble over 50 MB til sammen"
   },
-  "reportImageWhyTimeout": {
-    "message": "Bildet ble ikke tatt med: nedlastingen tok over 15 sekunder"
+  "reportMediaWhyTotal": {
+    "message": "Ble ikke tatt med: filene i rapporten ble over 500 MB til sammen"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Bildet ble ikke tatt med: kan ikke hentes fra denne typen adresse"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Ble ikke tatt med: nedlastingen mislyktes"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Bildet ble ikke tatt med: kunne ikke leses"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Ble ikke tatt med: nedlastingen tok over 15 sekunder"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Ble ikke tatt med: nedlastingen tok over 120 sekunder"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Ble ikke tatt med: kan ikke hentes fra denne typen adresse"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Ble ikke tatt med: kunne ikke leses"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Ble ikke tatt med: dette formatet kan ikke spilles av her"
   },
   "reportGone": {
     "message": "Denne rapporten finnes ikke lenger."

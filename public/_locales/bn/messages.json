@@ -805,36 +805,48 @@
     "message": "বন্ধ করুন"
   },
   "reportImage": {
-    "message": "[ছবি: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "ছবি যোগ করা যায়নি: ফাইল পাওয়া যায়নি"
+  "reportMediaWhyMissing": {
+    "message": "যোগ করা যায়নি: ফাইল পাওয়া যায়নি"
   },
-  "reportImageWhyNotImage": {
-    "message": "ছবি যোগ করা যায়নি: এটি ছবির ফাইল নয়"
+  "reportMediaWhyNotMedia": {
+    "message": "যোগ করা যায়নি: এটি দেখানোর মতো ছবি, অডিও বা ভিডিও ফাইল নয়"
   },
-  "reportImageWhyTooLarge": {
-    "message": "ছবি যোগ করা যায়নি: 10 MB-এর বেশি"
+  "reportMediaWhyTooLargeImage": {
+    "message": "যোগ করা যায়নি: 10 MB-এর বেশি"
   },
-  "reportImageWhyTotal": {
-    "message": "ছবি যোগ করা যায়নি: রিপোর্টের ছবিগুলো মোট 50 MB ছাড়িয়েছে"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "যোগ করা যায়নি: 200 MB-এর বেশি"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "ছবি যোগ করা যায়নি: ডাউনলোড ব্যর্থ হয়েছে"
+  "reportMediaWhyTotalImages": {
+    "message": "যোগ করা যায়নি: রিপোর্টের ছবিগুলো মোট 50 MB ছাড়িয়েছে"
   },
-  "reportImageWhyTimeout": {
-    "message": "ছবি যোগ করা যায়নি: ডাউনলোডে 15 সেকেন্ডের বেশি লেগেছে"
+  "reportMediaWhyTotal": {
+    "message": "যোগ করা যায়নি: রিপোর্টের ফাইলগুলো মোট 500 MB ছাড়িয়েছে"
   },
-  "reportImageWhyUnsupported": {
-    "message": "ছবি যোগ করা যায়নি: এই ধরনের ঠিকানা থেকে আনা যায় না"
+  "reportMediaWhyDownloadFailed": {
+    "message": "যোগ করা যায়নি: ডাউনলোড ব্যর্থ হয়েছে"
   },
-  "reportImageWhyUnreadable": {
-    "message": "ছবি যোগ করা যায়নি: পড়া যায়নি"
+  "reportMediaWhyTimeoutImage": {
+    "message": "যোগ করা যায়নি: ডাউনলোডে 15 সেকেন্ডের বেশি লেগেছে"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "যোগ করা যায়নি: ডাউনলোডে 120 সেকেন্ডের বেশি লেগেছে"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "যোগ করা যায়নি: এই ধরনের ঠিকানা থেকে আনা যায় না"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "যোগ করা যায়নি: পড়া যায়নি"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "যোগ করা যায়নি: এই ফরম্যাট এখানে চালানো যায় না"
   },
   "reportGone": {
     "message": "এই রিপোর্টটি আর নেই।"

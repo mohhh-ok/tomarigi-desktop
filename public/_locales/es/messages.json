@@ -805,36 +805,48 @@
     "message": "Cerrar"
   },
   "reportImage": {
-    "message": "[imagen: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Imagen no incluida: no se encontró el archivo"
+  "reportMediaWhyMissing": {
+    "message": "No incluido: no se encontró el archivo"
   },
-  "reportImageWhyNotImage": {
-    "message": "Imagen no incluida: no es un archivo de imagen"
+  "reportMediaWhyNotMedia": {
+    "message": "No incluido: no es un archivo de imagen, audio o vídeo que se pueda mostrar"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Imagen no incluida: supera los 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "No incluido: supera los 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Imagen no incluida: las imágenes del informe superan los 50 MB en total"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "No incluido: supera los 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Imagen no incluida: falló la descarga"
+  "reportMediaWhyTotalImages": {
+    "message": "No incluido: las imágenes del informe superan los 50 MB en total"
   },
-  "reportImageWhyTimeout": {
-    "message": "Imagen no incluida: la descarga tardó más de 15 segundos"
+  "reportMediaWhyTotal": {
+    "message": "No incluido: los archivos del informe superan los 500 MB en total"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Imagen no incluida: no se puede tomar de este tipo de dirección"
+  "reportMediaWhyDownloadFailed": {
+    "message": "No incluido: falló la descarga"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Imagen no incluida: no se pudo leer"
+  "reportMediaWhyTimeoutImage": {
+    "message": "No incluido: la descarga tardó más de 15 segundos"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "No incluido: la descarga tardó más de 120 segundos"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "No incluido: no se puede tomar de este tipo de dirección"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "No incluido: no se pudo leer"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "No incluido: este formato no se puede reproducir aquí"
   },
   "reportGone": {
     "message": "Este informe ya no está aquí."

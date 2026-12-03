@@ -805,36 +805,48 @@
     "message": "Fechar"
   },
   "reportImage": {
-    "message": "[imagem: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Imagem não incluída: ficheiro não encontrado"
+  "reportMediaWhyMissing": {
+    "message": "Não incluído: ficheiro não encontrado"
   },
-  "reportImageWhyNotImage": {
-    "message": "Imagem não incluída: não é um ficheiro de imagem"
+  "reportMediaWhyNotMedia": {
+    "message": "Não incluído: não é um ficheiro de imagem, áudio ou vídeo que possa ser mostrado"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Imagem não incluída: tem mais de 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Não incluído: tem mais de 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Imagem não incluída: as imagens do relatório ultrapassaram 50 MB no total"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Não incluído: tem mais de 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Imagem não incluída: a transferência falhou"
+  "reportMediaWhyTotalImages": {
+    "message": "Não incluído: as imagens do relatório ultrapassaram 50 MB no total"
   },
-  "reportImageWhyTimeout": {
-    "message": "Imagem não incluída: a transferência demorou mais de 15 segundos"
+  "reportMediaWhyTotal": {
+    "message": "Não incluído: os ficheiros do relatório ultrapassaram 500 MB no total"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Imagem não incluída: não é possível trazer deste tipo de endereço"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Não incluído: a transferência falhou"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Imagem não incluída: não foi possível ler"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Não incluído: a transferência demorou mais de 15 segundos"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Não incluído: a transferência demorou mais de 120 segundos"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Não incluído: não é possível trazer deste tipo de endereço"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Não incluído: não foi possível ler"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Não incluído: este formato não pode ser reproduzido aqui"
   },
   "reportGone": {
     "message": "Este relatório já não existe."

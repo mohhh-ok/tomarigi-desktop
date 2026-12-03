@@ -805,36 +805,48 @@
     "message": "Kapat"
   },
   "reportImage": {
-    "message": "[görsel: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Görsel eklenemedi: dosya bulunamadı"
+  "reportMediaWhyMissing": {
+    "message": "Eklenemedi: dosya bulunamadı"
   },
-  "reportImageWhyNotImage": {
-    "message": "Görsel eklenemedi: görsel dosyası değil"
+  "reportMediaWhyNotMedia": {
+    "message": "Eklenemedi: gösterilebilecek bir görsel, ses veya video dosyası değil"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Görsel eklenemedi: 10 MB'tan büyük"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Eklenemedi: 10 MB'tan büyük"
   },
-  "reportImageWhyTotal": {
-    "message": "Görsel eklenemedi: rapordaki görseller toplamda 50 MB'ı aştı"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Eklenemedi: 200 MB'tan büyük"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Görsel eklenemedi: indirme başarısız oldu"
+  "reportMediaWhyTotalImages": {
+    "message": "Eklenemedi: rapordaki görseller toplamda 50 MB'ı aştı"
   },
-  "reportImageWhyTimeout": {
-    "message": "Görsel eklenemedi: indirme 15 saniyeyi aştı"
+  "reportMediaWhyTotal": {
+    "message": "Eklenemedi: rapordaki dosyalar toplamda 500 MB'ı aştı"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Görsel eklenemedi: bu tür bir adresten alınamaz"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Eklenemedi: indirme başarısız oldu"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Görsel eklenemedi: okunamadı"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Eklenemedi: indirme 15 saniyeyi aştı"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Eklenemedi: indirme 120 saniyeyi aştı"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Eklenemedi: bu tür bir adresten alınamaz"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Eklenemedi: okunamadı"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Eklenemedi: bu biçim burada oynatılamıyor"
   },
   "reportGone": {
     "message": "Bu rapor artık yok."

@@ -805,36 +805,48 @@
     "message": "Tanca"
   },
   "reportImage": {
-    "message": "[imatge: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Imatge no inclosa: no s'ha trobat el fitxer"
+  "reportMediaWhyMissing": {
+    "message": "No inclòs: no s'ha trobat el fitxer"
   },
-  "reportImageWhyNotImage": {
-    "message": "Imatge no inclosa: no és un fitxer d'imatge"
+  "reportMediaWhyNotMedia": {
+    "message": "No inclòs: no és un fitxer d'imatge, àudio o vídeo que es pugui mostrar"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Imatge no inclosa: supera els 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "No inclòs: supera els 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Imatge no inclosa: les imatges de l'informe superen els 50 MB en total"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "No inclòs: supera els 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Imatge no inclosa: la baixada ha fallat"
+  "reportMediaWhyTotalImages": {
+    "message": "No inclòs: les imatges de l'informe superen els 50 MB en total"
   },
-  "reportImageWhyTimeout": {
-    "message": "Imatge no inclosa: la baixada ha trigat més de 15 segons"
+  "reportMediaWhyTotal": {
+    "message": "No inclòs: els fitxers de l'informe superen els 500 MB en total"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Imatge no inclosa: no es pot agafar d'aquest tipus d'adreça"
+  "reportMediaWhyDownloadFailed": {
+    "message": "No inclòs: la baixada ha fallat"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Imatge no inclosa: no s'ha pogut llegir"
+  "reportMediaWhyTimeoutImage": {
+    "message": "No inclòs: la baixada ha trigat més de 15 segons"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "No inclòs: la baixada ha trigat més de 120 segons"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "No inclòs: no es pot agafar d'aquest tipus d'adreça"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "No inclòs: no s'ha pogut llegir"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "No inclòs: aquest format no es pot reproduir aquí"
   },
   "reportGone": {
     "message": "Aquest informe ja no hi és."

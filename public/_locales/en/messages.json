@@ -805,36 +805,48 @@
     "message": "Close"
   },
   "reportImage": {
-    "message": "[image: $ALT$]",
+    "message": "[$ALT$]",
     "placeholders": {
       "alt": {
         "content": "$1"
       }
     }
   },
-  "reportImageWhyMissing": {
-    "message": "Image not included: file not found"
+  "reportMediaWhyMissing": {
+    "message": "Not included: file not found"
   },
-  "reportImageWhyNotImage": {
-    "message": "Image not included: not an image file"
+  "reportMediaWhyNotMedia": {
+    "message": "Not included: not an image, audio or video file this window can show"
   },
-  "reportImageWhyTooLarge": {
-    "message": "Image not included: over 10 MB"
+  "reportMediaWhyTooLargeImage": {
+    "message": "Not included: over 10 MB"
   },
-  "reportImageWhyTotal": {
-    "message": "Image not included: the report's images passed 50 MB in all"
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Not included: over 200 MB"
   },
-  "reportImageWhyDownloadFailed": {
-    "message": "Image not included: download failed"
+  "reportMediaWhyTotalImages": {
+    "message": "Not included: the report's images passed 50 MB in all"
   },
-  "reportImageWhyTimeout": {
-    "message": "Image not included: the download took over 15 seconds"
+  "reportMediaWhyTotal": {
+    "message": "Not included: the report's files passed 500 MB in all"
   },
-  "reportImageWhyUnsupported": {
-    "message": "Image not included: it can't be taken from this kind of address"
+  "reportMediaWhyDownloadFailed": {
+    "message": "Not included: download failed"
   },
-  "reportImageWhyUnreadable": {
-    "message": "Image not included: its copy couldn't be read"
+  "reportMediaWhyTimeoutImage": {
+    "message": "Not included: the download took over 15 seconds"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Not included: the download took over 120 seconds"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Not included: it can't be taken from this kind of address"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Not included: its copy couldn't be read"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Not included: this format can't be played here"
   },
   "reportGone": {
     "message": "This report is no longer here."

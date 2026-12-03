@@ -16,7 +16,7 @@ import {
 import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { takeImages, type Taken } from "./take-images.ts";
+import { takeMedia, type Taken } from "./take-media.ts";
 
 const MAX_BYTES = 1024 * 1024;
 // The dev run rewrites handler.json every 2 s; older than this, it is taken as gone
@@ -104,20 +104,6 @@ function newId(now: Date): string {
   return `${stamp}-${randomBytes(4).toString("hex")}`;
 }
 
-/** The images taken, beside the report: `images/<n>.<ext>` and `images.json`, all written before meta.json */
-export function writeImages(folder: string, images: Taken) {
-  if (images.files.length > 0) {
-    mkdirSync(join(folder, "images"), { mode: 0o700 });
-    chmodSync(join(folder, "images"), 0o700);
-    for (const f of images.files) {
-      const path = join(folder, "images", f.name);
-      writeFileSync(`${path}.tmp`, f.bytes, { mode: 0o600 });
-      renameSync(`${path}.tmp`, path);
-    }
-  }
-  writeAtomic(join(folder, "images.json"), JSON.stringify({ v: 1, images: images.entries }));
-}
-
 async function main() {
   const arg = process.argv[2];
   if (!arg) fail("usage", "Usage: bun send.ts <report.md>");
@@ -141,12 +127,34 @@ async function main() {
   const markdown = readFileSync(path, "utf8");
   const realSource = realpathSync(path);
   const title = /^#\s+(.+?)\s*#*\s*$/m.exec(markdown)?.[1] ?? basename(path);
-  const images = await takeImages(markdown, dirname(path), homedir(), undefined, (n) =>
-    console.error(`Taking ${n} images…`),
-  );
+
+  // The files are taken into the report's folder before meta.json is written, so the dev run doesn't show it yet; if
+  // the command stops while taking, the folder goes with it (or, killed, the dev run removes it later)
+  const id = newId(new Date());
+  const folder = join(dir, id);
+  mkdirSync(folder, { mode: 0o700 });
+  chmodSync(folder, 0o700);
+  const unsent = () => rmSync(folder, { recursive: true, force: true });
+  const stop = () => {
+    unsent();
+    process.exit(130);
+  };
+  process.once("SIGINT", stop).once("SIGTERM", stop);
+  let media: Taken;
+  try {
+    media = await takeMedia(markdown, dirname(path), homedir(), folder, undefined, (n) =>
+      console.error(`Downloading ${n} file${n === 1 ? "" : "s"}…`),
+    );
+  } catch (e) {
+    unsent();
+    throw e;
+  }
+  process.off("SIGINT", stop).off("SIGTERM", stop);
+  writeAtomic(join(folder, "media.json"), JSON.stringify({ v: 1, media: media.entries }));
 
   // The same file sent again from the same session replaces the older one; another file waits beside it (R10)
   for (const name of readdirSync(dir)) {
+    if (name === id) continue;
     const meta = readJson(join(dir, name, "meta.json"));
     if (!meta || meta.agent !== agent || meta.sessionId !== sessionId || meta.realSource !== realSource) continue;
     if (existsSync(join(dir, name, "result.json"))) continue;
@@ -154,12 +162,7 @@ async function main() {
   }
 
   const now = new Date();
-  const id = newId(now);
-  const folder = join(dir, id);
-  mkdirSync(folder, { mode: 0o700 });
-  chmodSync(folder, 0o700);
   writeAtomic(join(folder, "report.md"), markdown);
-  writeImages(folder, images);
   const waiterStart = processStart(process.pid);
   writeAtomic(
     join(folder, "meta.json"),

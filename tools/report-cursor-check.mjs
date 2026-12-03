@@ -42,6 +42,15 @@ const SCENES = [
     ],
   },
   {
+    name: "window, audio and video",
+    query: "view=report&mockReport=media",
+    parts: [
+      ["video player", ".report-video", "default"],
+      ["audio player", ".report-audio", "default"],
+      ["why it wasn't included", ".report-image-note", "text"],
+    ],
+  },
+  {
     name: "window, text selected",
     query: "view=report&mockReport=sample",
     select: true,
