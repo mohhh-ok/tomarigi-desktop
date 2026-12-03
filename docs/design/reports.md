@@ -4,9 +4,18 @@ An agent sends the user a report written in Markdown; the concierge says that it
 
 Status: not built. Requirements, basic design, and the detailed design (by the session that builds it).
 
-## Local dev only
+## In every build (was local dev only)
 
-As "Requests" (`docs/design/requests.md`), the feature is on only in a local dev run (`bun run dev`, `bun run dev:web`), not in a released build (the user). In a released build no skill is linked, nothing is read from or written to the reports folder, the concierge never says a report has come, and there is no report window. Both sides are switched off: the page by the same switch as the Requests tab (a `vite build` drops it), the Rust side by being a debug build only (Claude's own decision), each with a test on the release build's output.
+Decision: the feature is in released builds too (the user: 「ろーかるげんていのせいげんははずして」). Before, it was on only in a local dev run, as "Requests" still is (the Requests tab stays dev only; the user's words were about this feature). Status: requirements below; not built yet. The detailed design and the sections below that describe the dev-only switch ("Release build", the dev identifier checks, the release binary check) are rewritten by the session that builds it.
+
+- RB1. A released build has everything a dev run has: the concierge's lines, the report window, images, audio and video, attachments, Claude Code and Codex
+- RB2. The skill is bundled inside the app (the .app's Resources; the install folder's resources on Windows and Linux), so the skill and the app update together. The app registers it only when the user turns it on with a button in the settings, never by itself (the user: 「うん、それはおれもおもってた。明示的に使用する人がボタンを押す形で、あってる」). The settings show whether it is registered, for Claude Code and for Codex, and the button turns it off again (the link is removed; anything at that path that isn't the app's link is left, and the settings say so). A dev run keeps linking its own checkout at launch as now (Claude's own decision: the developer's own run). Registering from one build replaces a link to another build of this app or a checkout of this repo, and leaves anything else
+- RB3. The command runs on a machine that has only the agent installed: no bun, no Node. It is bundled as a ready-to-run program for each platform (Claude's own decision: a released user can't be asked to install bun)
+- RB4. Each build keeps its reports and attachments in its own data folder (`~/.tomarigi/reports/` and `~/.tomarigi/attachments/` for the everyday build; `dev/` and `verify/` as now), and the command finds the build that is running. If several are running, the one whose skill was used gets the report; if that one isn't running, the command fails at once as R11 says (Claude's own decision)
+- RB5. All three platforms. What is macOS-only today (the file picker that takes files and folders at once, pasting files copied in the file manager, bringing the app to the front before the window takes keys) gets each platform's own way; where a platform has none, the detailed design returns it with the reason, and nothing is narrowed silently
+- RB6. Before it ships, every command the report window can call checks what the page sends: a report id must be a known report's (a missing check was found in `reports_discard` and `reports_save_draft`), and roots for linking come from the app's own settings, not from the page. The scheme serving a report's copies keeps its checks. A security review of the whole feature runs before the release
+- RB7. The tests that checked a release build has none of it are replaced by tests that it has it and that the checks in RB6 hold
+- Local dev only (as built today, until RB1–RB7 are built): the page is switched by `REPORTS_ENABLED` (`import.meta.env.DEV`, as the Requests tab), the Rust side by being a debug build with the dev identifier, each with a test on the release build's output
 
 ## The user's first minutes
 
