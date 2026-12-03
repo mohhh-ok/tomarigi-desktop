@@ -57,3 +57,31 @@ export async function routeMock(page, origin, dist) {
  */
 export const saveGardenPositions = (page, origin, positions) =>
   page.evaluate(async ([url, positions]) => (await import(url)).saveGardenPositions(positions), [`${origin}${GARDEN_LAYOUT}`, positions]);
+
+/**
+ * Selects text in the page as a drag over it would and lets the mouse go on it, which opens the report window's box
+ * (docs/design/reports.md R6): all of the `nth` element matching `selector`, or with `chars` ([from, to]) that span of
+ * its first text node. Returns the selection's rectangle
+ */
+export async function selectText(page, selector, { nth = 0, chars } = {}) {
+  const at = await page.evaluate(
+    ([selector, nth, chars]) => {
+      const el = document.querySelectorAll(selector)[nth];
+      const range = document.createRange();
+      if (chars) {
+        const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+        range.setStart(text, chars[0]);
+        range.setEnd(text, chars[1]);
+      } else range.selectNodeContents(el);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      const first = range.getClientRects()[0];
+      const r = range.getBoundingClientRect();
+      return { x: first.left + 4, y: first.top + first.height / 2, rect: { top: r.top, bottom: r.bottom, left: r.left, right: r.right } };
+    },
+    [selector, nth, chars ?? null],
+  );
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.up();
+  return at.rect;
+}

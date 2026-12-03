@@ -164,7 +164,9 @@ bun run test:llm -- --baseline /tmp/tomarigi-desktop/llm/llm-regression-<label>.
 ## report-window-shot.mjs
 
 Shoots the mock's report window (docs/design/reports.md "dev:web and the mock") in each state, for a UI check: the
-report alone, text selected with the Comment button by it, a new comment being written, two comments and a note, the
+report alone, text selected with the box by it (docs/design/reports.md "The box by the selection": the comment field,
+attach and confirm, and the Copy button beside the selected text), the same near the bottom with the box above it, Copy
+pressed, a new comment being written in the box and then confirmed, that comment deleted, two comments and a note, the
 close dialog, the AI no longer waiting, and attachments (one image on a comment; images, a PDF, a folder, a copy running
 and a refusal; files dragged over the note; the AI no longer waiting with attachments, docs/design/reports.md
 "Attachments (R14)"; narrow, these are shot scrolled to the side list). Reports are in dev runs only, so it needs a dev-flavoured build
@@ -176,7 +178,7 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
   node tools/report-window-shot.mjs
 ```
 
-Env: `STATES` (`sample,selected,editing,draft,deleted,asking,withdrawn,send-failed,images,media,attachments-one,attachments,attachments-drop,attachments-withdrawn`), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-deleted,draft,deleted,asking,withdrawn,send-failed,images,media,remote,remote-fetching,remote-failed,many,attachments-one,attachments,attachments-drop,attachments-withdrawn`; each is described at the top of the tool), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
@@ -197,7 +199,10 @@ Writes `<OUT>/<garden|tab>-<case>-<width>.png` and prints each path; each shot's
 
 That a comment's text stays marked in the report window and that the mark and the comment lead to each other
 (docs/design/reports.md R6), in Chromium and WebKit: the draft mock's marks, clicking a mark and a quote, and a new comment
-on a selection across table cells; deleting a comment and undoing it; and under 720px, Send to AI fixed at the bottom with the side list's end scrolling out from under it. Same `DIST` as `report-window-shot.mjs`:
+on a selection across table cells; the box by a selection (it opens with the caret in it and off the selected text,
+Copy beside the text and off the box, Copy copying and through a field when the Clipboard API refuses, Esc and a press
+outside, the box and Copy not moving as the comment is typed, Esc after a press on the box's padding); deleting a
+comment and undoing it; and under 720px, Send to AI fixed at the bottom with the side list's end scrolling out from under it. Same `DIST` as `report-window-shot.mjs`:
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs

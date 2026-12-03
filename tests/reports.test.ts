@@ -15,7 +15,7 @@ import {
 } from "../src/lib/reports.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
 import { renderReport } from "../src/lib/report-markdown.ts";
-import { boxPlace } from "../src/lib/report-box.ts";
+import { boxPlace, copyPlace } from "../src/lib/report-box.ts";
 
 const view = (id: string, project: string, patch: Partial<SessionView> = {}): SessionView => ({
   id,
@@ -249,19 +249,38 @@ describe("keepsComment", () => {
 describe("boxPlace", () => {
   const area = { top: 0, bottom: 700, left: 0, right: 900 };
   const sel = (top: number, bottom: number, left = 100) => ({ top, bottom, left, right: left + 50 });
-  const cases: [string, ReturnType<typeof sel>, typeof area, number, Partial<ReturnType<typeof boxPlace>>][] = [
-    ["room below", sel(100, 120), area, 150, { top: 126, left: 100, width: 340, side: "below", scroll: false }],
-    ["no room below, room above", sel(600, 620), area, 150, { top: 444, side: "above", scroll: false }],
-    ["room on neither side", sel(100, 650), area, 150, { top: 656, side: "below", scroll: true }],
-    ["at the right edge: moved left to stay 8 px inside", sel(100, 120, 800), area, 150, { left: 552 }],
-    ["left of the area: kept 8 px inside", sel(100, 120, -20), area, 150, { left: 8 }],
-    ["a narrow area: the width shrinks", sel(100, 120, 10), { ...area, right: 300 }, 150, { left: 8, width: 284 }],
-    ["fits below with 8 px to spare", sel(100, 120), area, 566, { side: "below", scroll: false }],
-    ["the band at the bottom (narrow) takes the room below", sel(400, 420), { ...area, bottom: 500 }, 150, { side: "above", top: 244 }],
+  // The Copy button by the selection's last line, which the box keeps 12 px clear of
+  const copy = (top: number, bottom: number) => ({ top, bottom, left: 160, right: 230 });
+  type Case = [string, ReturnType<typeof sel>, typeof area, number, ReturnType<typeof copy> | undefined, Partial<ReturnType<typeof boxPlace>>];
+  const cases: Case[] = [
+    ["room below", sel(100, 120), area, 150, undefined, { top: 126, left: 100, width: 340, side: "below", scroll: false }],
+    ["no room below, room above", sel(600, 620), area, 150, undefined, { top: 444, side: "above", scroll: false }],
+    ["room on neither side", sel(100, 650), area, 150, undefined, { top: 656, side: "below", scroll: true }],
+    ["at the right edge: moved left to stay 8 px inside", sel(100, 120, 800), area, 150, undefined, { left: 552 }],
+    ["left of the area: kept 8 px inside", sel(100, 120, -20), area, 150, undefined, { left: 8 }],
+    ["a narrow area: the width shrinks", sel(100, 120, 10), { ...area, right: 300 }, 150, undefined, { left: 8, width: 284 }],
+    ["fits below with 8 px to spare", sel(100, 120), area, 566, undefined, { side: "below", scroll: false }],
+    ["the band at the bottom (narrow) takes the room below", sel(400, 420), { ...area, bottom: 500 }, 150, undefined, { side: "above", top: 244 }],
+    ["below, 12 px under Copy when it reaches lower than the gap", sel(100, 120), area, 150, copy(104, 128), { top: 140, side: "below", scroll: false }],
+    ["below, Copy within the gap moves nothing", sel(100, 120), area, 150, copy(102, 112), { top: 126 }],
+    ["Copy's room counts below: it fits without Copy, not with it, so scrolled", sel(100, 530), area, 150, copy(518, 542), { top: 554, side: "below", scroll: true }],
+    ["above, 12 px over Copy when it reaches higher than the gap", sel(600, 620), area, 150, copy(590, 614), { top: 428, side: "above" }],
+    ["above with Copy, judged with it: 8 px from the area's top would be broken, so below and scrolled", sel(170, 690), area, 150, copy(166, 190), { side: "below", scroll: true }],
   ];
-  for (const [name, s, a, h, want] of cases) {
+  for (const [name, s, a, h, avoid, want] of cases) {
     test(name, () => {
-      expect(boxPlace(s, a, h)).toMatchObject(want);
+      expect(boxPlace(s, a, h, avoid)).toMatchObject(want);
     });
   }
+});
+
+// R6: Copy sits 6 px right of the selection's last line, centred on it, or left of that line when the right has no room
+// (judged at 120 px at least, so the longer label after a press doesn't change sides)
+describe("copyPlace", () => {
+  const area = { top: 0, bottom: 700, left: 0, right: 900 };
+  const last = (left: number, right: number) => ({ top: 100, bottom: 120, left, right });
+  test("room on the right", () => expect(copyPlace(last(100, 300), area, 70, 24)).toEqual({ top: 98, bottom: 122, left: 306, right: 376 }));
+  test("no room on the right: left of the line", () => expect(copyPlace(last(100, 800), area, 70, 24)).toMatchObject({ left: 24, right: 94 }));
+  test("a narrow button still needs 120 px on the right", () => expect(copyPlace(last(100, 770), area, 70, 24)).toMatchObject({ left: 776 }));
+  test("one px less and it goes left", () => expect(copyPlace(last(100, 771), area, 70, 24)).toMatchObject({ left: 24 }));
 });

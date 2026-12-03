@@ -20,14 +20,34 @@ export interface BoxPlace {
 export const BOX_GAP = 6;
 export const BOX_MARGIN = 8;
 export const BOX_WIDTH = 340;
+/** Between the box and what it keeps clear of besides the selection (the Copy button by it) */
+export const AVOID_GAP = 12;
+export const COPY_GAP = 6;
+/** Copy's room to the right is judged at this width at least, so it doesn't change sides when its label gets longer */
+export const COPY_ROOM = 120;
 
-/** In the same coordinates as its arguments (the viewport's) */
-export function boxPlace(selection: Rect, area: Rect, height: number): BoxPlace {
+/** In the same coordinates as its arguments (the viewport's). `avoid`: also kept AVOID_GAP clear of, above or below */
+export function boxPlace(selection: Rect, area: Rect, height: number, avoid?: Rect): BoxPlace {
   const width = Math.max(0, Math.min(BOX_WIDTH, area.right - area.left - BOX_MARGIN * 2));
   const left = Math.max(area.left + BOX_MARGIN, Math.min(selection.left, area.right - BOX_MARGIN - width));
-  const below = selection.bottom + BOX_GAP;
+  const below = boxTop(selection, height, "below", avoid);
   if (below + height <= area.bottom - BOX_MARGIN) return { top: below, left, width, side: "below", scroll: false };
-  const above = selection.top - BOX_GAP - height;
+  const above = boxTop(selection, height, "above", avoid);
   if (above >= area.top + BOX_MARGIN) return { top: above, left, width, side: "above", scroll: false };
   return { top: below, left, width, side: "below", scroll: true };
+}
+
+/** The box's top on the side chosen when it opened, kept as it grows: above, it grows upwards */
+export function boxTop(selection: Rect, height: number, side: BoxPlace["side"], avoid?: Rect): number {
+  return side === "below"
+    ? Math.max(selection.bottom + BOX_GAP, avoid ? avoid.bottom + AVOID_GAP : -Infinity)
+    : Math.min(selection.top - BOX_GAP, avoid ? avoid.top - AVOID_GAP : Infinity) - height;
+}
+
+/** The Copy button: just right of the selection's last line, centred on it, or left of that line when the right has no room */
+export function copyPlace(last: Rect, area: Rect, width: number, height: number): Rect {
+  const top = (last.top + last.bottom) / 2 - height / 2;
+  const fitsRight = last.right + COPY_GAP + Math.max(width, COPY_ROOM) <= area.right - 4;
+  const left = fitsRight ? last.right + COPY_GAP : last.left - COPY_GAP - width;
+  return { top, bottom: top + height, left, right: left + width };
 }

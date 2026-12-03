@@ -3,16 +3,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdCheck, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
-import { boxPlace, BOX_GAP, type Rect } from "@/lib/report-box";
+import { boxPlace, boxTop, copyPlace, type Rect } from "@/lib/report-box";
 import { confirmsByEnter, type ReportComment } from "@/lib/reports";
 import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-attachments";
 import type { AttachmentsState } from "./use-report-attachments";
 
-// Long enough to be seen after looking up from the button (a user-reviewer's shot 1–2 s after the press found 1.5 s gone)
+// Long enough to be seen after looking up from the button: 1.5 s was gone 1–2 s after the press
 const COPIED_MS = 3000;
 const COPY_FAILED_MS = 5000;
-const COPY_GAP = 6;
-const COPY_BOX_GAP = 12;
+const BY_SELECTION_COPY = "report-copy-by-selection";
+/** The box and its Copy button: a press or a selection in them isn't one in the report */
+export const BY_SELECTION = `.report-selection-box, .${BY_SELECTION_COPY}`;
 
 export interface Box {
   id: string;
@@ -25,6 +26,9 @@ export interface Box {
   endLine?: number;
   /** The selection's rectangle in the report body's content (scrolled with it) */
   sel: Rect;
+  /** Its last line's, the same way: taken when it is selected, since marking the comment's text rewrites the text
+   * nodes under `range` */
+  last: Rect;
   range: Range;
 }
 
@@ -72,33 +76,23 @@ export function SelectionBox({
     const place = () => {
       const host = body.getBoundingClientRect();
       const dy = host.top - body.scrollTop;
-      const sel = { top: box.sel.top + dy, bottom: box.sel.bottom + dy, left: box.sel.left + host.left, right: box.sel.right + host.left };
-      const a0 = areaOf();
-      const area = a0;
-      el.style.width = `${boxPlace(sel, area, 0).width}px`;
-      const h = el.offsetHeight;
-      // The box keeps COPY_BOX_GAP clear of the Copy button, which sits at the selection's last line
+      const toView = (r: Rect) => ({ top: r.top + dy, bottom: r.bottom + dy, left: r.left + host.left, right: r.right + host.left });
+      const sel = toView(box.sel);
+      const area = areaOf();
       const btn = copyBtn.current;
-      const rects = box.range.getClientRects();
-      const last = rects[rects.length - 1];
-      const btnTop = btn && last ? last.top + last.height / 2 - btn.offsetHeight / 2 : sel.bottom;
-      const btnBottom = btnTop + (btn?.offsetHeight ?? 0);
-      const belowTop = Math.max(sel.bottom + BOX_GAP, btnBottom + COPY_BOX_GAP);
-      const p = boxPlace(sel, area, h + (belowTop - sel.bottom - BOX_GAP));
-      if (!side.current) side.current = p.side;
-      const top = side.current === "above" ? Math.min(sel.top - BOX_GAP, btnTop - COPY_BOX_GAP) - h : belowTop;
-      el.style.top = `${top - dy}px`;
-      el.style.left = `${p.left - host.left}px`;
-      el.style.visibility = "visible";
-      // Copy sits just right of the selected text's last line, or left of its start when the right has no room
-      if (btn && last) {
-        const w = Math.max(btn.offsetWidth, 120);
-        const fitsRight = last.right + COPY_GAP + w <= a0.right - 4;
-        const left = fitsRight ? last.right + COPY_GAP : last.left - COPY_GAP - btn.offsetWidth;
-        btn.style.left = `${left - host.left}px`;
-        btn.style.top = `${btnTop - dy}px`;
+      const copy = btn ? copyPlace(toView(box.last), area, btn.offsetWidth, btn.offsetHeight) : undefined;
+      if (btn && copy) {
+        btn.style.left = `${copy.left - host.left}px`;
+        btn.style.top = `${copy.top - dy}px`;
         btn.style.visibility = "visible";
       }
+      el.style.width = `${boxPlace(sel, area, 0).width}px`;
+      const h = el.offsetHeight;
+      const p = boxPlace(sel, area, h, copy);
+      side.current ??= p.side;
+      el.style.top = `${boxTop(sel, h, side.current, copy) - dy}px`;
+      el.style.left = `${p.left - host.left}px`;
+      el.style.visibility = "visible";
       return p.scroll;
     };
     const scroll = place();
@@ -110,6 +104,19 @@ export function SelectionBox({
     return () => seen.disconnect();
     // The box is made again for each selection (keyed by its id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Esc closes the box wherever the focus is in the window: a press on the box's padding leaves it on the body
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing) return;
+      e.preventDefault();
+      closeRef.current("esc");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   useEffect(() => {
@@ -134,85 +141,80 @@ export function SelectionBox({
   const dropping = attach.dragOver === `comment:${box.id}`;
   return (
     <>
-    <div
-      ref={ref}
-      className={`report-selection-box${dropping ? " report-drop-target" : ""}`}
-      role="group"
-      aria-label={t("reportBoxLabel")}
-      data-attach-target={`comment:${box.id}`}
-      style={{ visibility: "hidden" }}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || e.nativeEvent.isComposing) return;
-        e.preventDefault();
-        onClose("esc");
-      }}
-    >
-      {dropping && <DropHint text={t("reportAttachDropComment")} />}
-      <textarea
-        ref={field}
-        className="report-comment-input report-selection-box-field"
-        value={comment?.comment ?? ""}
-        placeholder={t("reportCommentPlaceholder")}
-        rows={2}
-        aria-describedby={`report-box-keys-${box.id}`}
-        onChange={(e) => {
-          onText(e.target.value);
-          grow();
-        }}
-        onPaste={(e) => {
-          // The window's paste handler attaches files to this box's comment, which must be in the draft by then
-          if ((e.clipboardData?.files.length ?? 0) > 0 || /^file:\/\//m.test(e.clipboardData?.getData("text/uri-list") ?? ""))
-            onPasteFiles();
-        }}
-        onKeyDown={(e) => {
-          if (confirmsByEnter(e)) {
-            e.preventDefault();
-            onClose("confirm");
-            return;
-          }
-          // The caret moved here from the report, so ⌘C with nothing selected in the field copies the selected text, as
-          // it would have before the box opened
-          const f = e.currentTarget;
-          if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "c" && f.selectionStart === f.selectionEnd) {
-            e.preventDefault();
-            void copy();
-          }
-        }}
-      />
-      {/* That it copied takes this line's place for a moment: inside the box, nothing moves or is covered */}
-      <span
-        id={`report-box-keys-${box.id}`}
-        className={`report-note-keys${copied === "failed" ? " report-box-copy-failed" : ""}`}
-        role="status"
+      <div
+        ref={ref}
+        className={`report-selection-box${dropping ? " report-drop-target" : ""}`}
+        role="group"
+        aria-label={t("reportBoxLabel")}
+        data-attach-target={`comment:${box.id}`}
+        style={{ visibility: "hidden" }}
       >
-        {copied === "failed" ? t("reportBoxCopyFailed") : t("reportBoxKeys")}
-      </span>
-      <AttachmentList
-        attachments={comment?.attachments ?? []}
-        copying={attach.copying(target)}
-        refused={attach.refused(target)}
-        locked={false}
-        thumbOf={attach.thumbOf}
-        onRemove={(att) => attach.remove(target, att)}
-      />
-      <div className="report-selection-box-tools">
-        <AttachButton small onPick={onPick} />
-        <button type="button" className="report-primary report-small report-selection-box-confirm" onClick={() => onClose("confirm")}>
-          {t("reportBoxConfirm")}
-        </button>
+        {dropping && <DropHint text={t("reportAttachDropComment")} />}
+        <textarea
+          ref={field}
+          className="report-comment-input report-selection-box-field"
+          value={comment?.comment ?? ""}
+          placeholder={t("reportCommentPlaceholder")}
+          rows={2}
+          aria-describedby={`report-box-keys-${box.id}`}
+          onChange={(e) => {
+            onText(e.target.value);
+            grow();
+          }}
+          onPaste={(e) => {
+            // The window's paste handler attaches files to this box's comment, which must be in the draft by then
+            if ((e.clipboardData?.files.length ?? 0) > 0 || /^file:\/\//m.test(e.clipboardData?.getData("text/uri-list") ?? ""))
+              onPasteFiles();
+          }}
+          onKeyDown={(e) => {
+            if (confirmsByEnter(e)) {
+              e.preventDefault();
+              onClose("confirm");
+              return;
+            }
+            // The caret moved here from the report, so ⌘C with nothing selected in the field copies the selected text,
+            // as it would have before the box opened
+            const f = e.currentTarget;
+            if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "c" && f.selectionStart === f.selectionEnd) {
+              e.preventDefault();
+              void copy();
+            }
+          }}
+        />
+        {/* A failed Copy takes this line's place for a moment: inside the box, nothing moves or is covered */}
+        <span
+          id={`report-box-keys-${box.id}`}
+          className={`report-note-keys${copied === "failed" ? " report-box-copy-failed" : ""}`}
+          role="status"
+        >
+          {copied === "failed" ? t("reportBoxCopyFailed") : t("reportBoxKeys")}
+        </span>
+        <AttachmentList
+          attachments={comment?.attachments ?? []}
+          copying={attach.copying(target)}
+          refused={attach.refused(target)}
+          locked={false}
+          thumbOf={attach.thumbOf}
+          onRemove={(att) => attach.remove(target, att)}
+        />
+        <div className="report-selection-box-tools">
+          <AttachButton small onPick={onPick} />
+          <button type="button" className="report-primary report-small report-selection-box-confirm" onClick={() => onClose("confirm")}>
+            {t("reportBoxConfirm")}
+          </button>
+        </div>
       </div>
-    </div>
-    <button
-      ref={copyBtn}
-      type="button"
-      className="report-secondary report-small report-copy report-copy-by-selection"
-      style={{ visibility: "hidden" }}
-      aria-label={t("reportBoxCopy")}
-      onClick={() => void copy()}
-    >
-      {copied === "copied" ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
-      {copied === "copied" ? t("reportCopied") : t("reportBoxCopy")}
-    </button>
+      <button
+        ref={copyBtn}
+        type="button"
+        className={`report-secondary report-small report-copy ${BY_SELECTION_COPY}`}
+        style={{ visibility: "hidden" }}
+        aria-label={t("reportBoxCopy")}
+        onClick={() => void copy()}
+      >
+        {copied === "copied" ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
+        {copied === "copied" ? t("reportCopied") : t("reportBoxCopy")}
+      </button>
     </>
   );
 }

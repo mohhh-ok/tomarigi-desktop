@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MdCheckCircle, MdClose, MdContentCopy, MdFolderOpen } from "react-icons/md";
 import { t, type MessageName } from "@/lib/i18n";
+import { copyText } from "@/lib/clipboard";
 import type { FileNoteLine } from "../use-settings-file";
 
 export interface SettingsFilePaths {
@@ -100,18 +101,17 @@ function CopyButton({ text, label, main = false }: { text: string; label: string
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1_500);
-    } catch (error) {
-      console.warn("[tomarigi] failed to copy", error);
-    }
+  const copy = async (doc: Document) => {
+    if (!(await copyText(text, doc))) return console.warn("[tomarigi] failed to copy");
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 1_500);
   };
   return (
-    <button className={main ? "small settings-file-copy settings-file-copy-main" : "small settings-file-copy"} onClick={() => void copy()}>
+    <button
+      className={main ? "small settings-file-copy settings-file-copy-main" : "small settings-file-copy"}
+      onClick={(e) => void copy(e.currentTarget.ownerDocument)}
+    >
       {copied ? <MdCheckCircle size={14} aria-hidden="true" /> : <MdContentCopy size={14} aria-hidden="true" />}
       {copied ? t("settingsFileCopied") : label}
     </button>

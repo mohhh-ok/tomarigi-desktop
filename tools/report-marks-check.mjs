@@ -3,7 +3,7 @@
 // (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs
 // Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, routeMock, selectText } from "./mock-browser.mjs";
 
 const DIST = process.env.DIST;
 if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
@@ -80,17 +80,7 @@ for (const engine of ENGINES) {
       const listed = () => bp.locator(".report-comment").count();
       const focused = () => bp.evaluate(() => !!document.activeElement?.closest(".report-selection-box"));
       const selectItem = async (n) => {
-        const at = await bp.evaluate((n) => {
-          const li = document.querySelectorAll(".report-markdown li")[n];
-          const range = document.createRange();
-          range.selectNodeContents(li);
-          getSelection().removeAllRanges();
-          getSelection().addRange(range);
-          const r = li.getBoundingClientRect();
-          return { x: r.left + 8, y: r.top + r.height / 2 };
-        }, n);
-        await bp.mouse.move(at.x, at.y);
-        await bp.mouse.up();
+        await selectText(bp, ".report-markdown li", { nth: n });
         await bp.waitForSelector(".report-selection-box");
       };
       await selectItem(0);
@@ -121,6 +111,38 @@ for (const engine of ENGINES) {
       await bp.mouse.click(5, 5);
       await bp.waitForTimeout(100);
       check(engine, "a press outside an empty box keeps nothing", (await listed()) === 1);
+      // Each letter puts the comment in the draft again and its text is marked again, the text nodes rewritten under the
+      // selection: the box and Copy stay where they were, then too as the field grows a line
+      await selectText(bp, ".report-markdown p", { chars: [2, 14] });
+      await bp.waitForSelector(".report-selection-box");
+      const tops = () =>
+        bp.evaluate(() =>
+          [".report-selection-box", ".report-copy-by-selection"]
+            .flatMap((s) => {
+              const r = document.querySelector(s).getBoundingClientRect();
+              return [Math.round(r.top), Math.round(r.left)];
+            })
+            .join(),
+        );
+      const opened = await tops();
+      const pad0 = await bp.locator(".report-selection-box").boundingBox();
+      await bp.keyboard.type("x");
+      await bp.waitForTimeout(100);
+      const typed = await tops();
+      // The field shows two lines before it grows
+      for (const more of ["y", "z"]) {
+        await bp.keyboard.press("Shift+Enter");
+        await bp.keyboard.type(more);
+      }
+      await bp.waitForTimeout(100);
+      const grown = await tops();
+      const tall = await bp.locator(".report-selection-box").boundingBox();
+      check(engine, "the first letter and the field growing move neither the box nor Copy", opened === typed && typed === grown && tall.height > pad0.height, `${opened} / ${typed} / ${grown}, ${pad0.height} → ${tall.height}`);
+      // Esc closes the box wherever in the window the focus is, as after a press on the box's padding
+      const pad = await bp.locator(".report-selection-box").boundingBox();
+      await bp.mouse.click(pad.x + 2, pad.y + 2);
+      await bp.keyboard.press("Escape");
+      check(engine, "Esc after a press on the box's padding closes it", (await bp.locator(".report-selection-box").count()) === 0);
       await bx.close();
     }
     // Narrow, a comment confirmed in the box leaves the page where it is: the text just commented on stays in view
@@ -130,17 +152,7 @@ for (const engine of ENGINES) {
       await routeMock(np, ORIGIN, DIST);
       await np.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
       await np.waitForSelector(".report-markdown td");
-      const at = await np.evaluate(() => {
-        const td = document.querySelector(".report-markdown td");
-        const range = document.createRange();
-        range.selectNodeContents(td);
-        getSelection().removeAllRanges();
-        getSelection().addRange(range);
-        const r = td.getBoundingClientRect();
-        return { x: r.left + 8, y: r.top + r.height / 2 };
-      });
-      await np.mouse.move(at.x, at.y);
-      await np.mouse.up();
+      await selectText(np, ".report-markdown td");
       await np.waitForSelector(".report-selection-box");
       await np.keyboard.type("x");
       await np.keyboard.press("Enter");
@@ -166,17 +178,7 @@ for (const engine of ENGINES) {
       });
       await rp.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
       await rp.waitForSelector(".report-markdown li");
-      const at = await rp.evaluate(() => {
-        const li = document.querySelector(".report-markdown li");
-        const range = document.createRange();
-        range.selectNodeContents(li);
-        getSelection().removeAllRanges();
-        getSelection().addRange(range);
-        const r = li.getBoundingClientRect();
-        return { x: r.left + 8, y: r.top + r.height / 2 };
-      });
-      await rp.mouse.move(at.x, at.y);
-      await rp.mouse.up();
+      await selectText(rp, ".report-markdown li");
       await rp.click(".report-copy-by-selection");
       const said = await rp.locator(".report-selection-box .report-note-keys").getAttribute("class");
       const label = await rp.locator(".report-copy-by-selection").innerText();

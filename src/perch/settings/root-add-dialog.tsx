@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { MdCheckCircle, MdClose, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
+import { copyText } from "@/lib/clipboard";
 import type { RootKind } from "@/lib/settings-store";
 import { AGENTS } from "@/lib/agents";
 
@@ -48,14 +49,11 @@ export function RootAddDialog({
   );
 
   const copyPath = async (choice: RootChoice) => {
-    try {
-      await navigator.clipboard.writeText(choice.path);
-      setCopiedKind(choice.kind);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopiedKind(null), 1_500);
-    } catch (error) {
-      console.warn("[tomarigi] failed to copy the path to the clipboard", error);
-    }
+    if (!(await copyText(choice.path, overlayRef.current?.ownerDocument)))
+      return console.warn("[tomarigi] failed to copy the path to the clipboard");
+    setCopiedKind(choice.kind);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedKind(null), 1_500);
   };
 
   return (

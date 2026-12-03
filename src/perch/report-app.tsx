@@ -37,9 +37,14 @@ import { markComments, markSelector } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { mockAttachments } from "./mock-attachments";
-import { SelectionBox, type Box, type BoxClose } from "./report-selection-box";
+import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
+import { copyText } from "@/lib/clipboard";
 import type { Rect } from "@/lib/report-box";
 import "./styles/report.css";
+
+// Under 720px the side list goes under the report and the note's block is a band at the bottom: the same width as
+// report.css's `@media (max-width: 719px)`
+const isNarrow = () => window.matchMedia("(max-width: 719px)").matches;
 
 interface Loaded {
   entry: ReportEntry;
@@ -165,7 +170,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
   // The comment shown on both sides: its marked text and its place in the list (R6)
   // The gallery's shot shows its second comment as the shown one
   const [active, setActive] = useState<string | null>(mock === "gallery" ? "g2" : null);
@@ -342,7 +347,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   // Read after the event's default action, so a selection an engine sets while handling the mouseup (a double or triple
   // click's word or line) is there
   const onSelect = (e: React.SyntheticEvent) => {
-    if ((e.target as Element).closest?.(".report-selection-box, .report-copy-by-selection")) return;
+    if ((e.target as Element).closest?.(BY_SELECTION)) return;
     setTimeout(openBox, 0);
   };
   const openBox = () => {
@@ -359,15 +364,19 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     before.setStart(article, 0);
     before.setEnd(range.startContainer, range.startOffset);
     const r = range.getBoundingClientRect();
+    const rects = range.getClientRects();
+    const last = rects[rects.length - 1] ?? r;
     const host = body.getBoundingClientRect();
     const dy = host.top - body.scrollTop;
+    const inBody = (r: Rect) => ({ top: r.top - dy, bottom: r.bottom - dy, left: r.left - host.left, right: r.right - host.left });
     setBox({
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       quote,
       raw,
       order: before.toString().length,
       ...locate(article, range, quote, lines),
-      sel: { top: r.top - dy, bottom: r.bottom - dy, left: r.left - host.left, right: r.right - host.left },
+      sel: inBody(r),
+      last: inBody(last),
       range: range.cloneRange(),
     });
   };
@@ -414,7 +423,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     if (how === "gone" || !c || !keepsComment(c, attach.copying({ comment: cid }).length)) return;
     // Narrow, the list is under the report: scrolling to it would take the text just commented on out of sight, so the
     // page stays where it is and only the mark shows which comment it is
-    if (window.matchMedia("(max-width: 719px)").matches) setActive(cid);
+    if (isNarrow()) setActive(cid);
     else showComment(cid);
   };
   const closeBoxRef = useRef(closeBox);
@@ -422,7 +431,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useEffect(() => {
     if (!box) return;
     const onDown = (e: MouseEvent) => {
-      if (!(e.target as Element).closest?.(".report-selection-box, .report-copy-by-selection")) closeBoxRef.current("outside");
+      if (!(e.target as Element).closest?.(BY_SELECTION)) closeBoxRef.current("outside");
     };
     document.addEventListener("mousedown", onDown, true);
     return () => document.removeEventListener("mousedown", onDown, true);
@@ -446,7 +455,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const areaOf = (): Rect => {
     const columns = columnsRef.current;
     const body = bodyRef.current;
-    const narrow = window.matchMedia("(max-width: 719px)").matches;
+    const narrow = isNarrow();
     const r = (narrow ? columns : body)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
     const band = narrow ? (composeRef.current?.offsetHeight ?? 0) : 0;
     return { top: r.top, bottom: Math.min(r.bottom, innerHeight - band), left: r.left, right: r.right };
@@ -455,12 +464,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const copyBox = async () => {
     if (!box) return false;
     if (mock) console.info("[mock] copy", box.raw);
-    try {
-      await navigator.clipboard.writeText(box.raw);
-      return true;
-    } catch {
-      return copyThroughField(box.raw);
-    }
+    return copyText(box.raw);
   };
 
   const setComment = (cid: string, text: string) => {
@@ -472,7 +476,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const deleteComment = (c: ReportComment) => {
     removeComment(c.id);
     setEditing(null);
-    setDeleted(c.comment.trim() || c.attachments?.length ? c : null);
+    setDeleted(keepsComment(c, 0) ? c : null);
   };
   const undoDelete = () => {
     if (!deleted) return;
@@ -503,8 +507,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const copyAll = async () => {
     if (!loaded) return;
     const words = { attachments: (names: string) => t("reportCopyAllAttachments", names), gone: t("reportCopyAllAttachmentsGone") };
-    await navigator.clipboard.writeText(copyAllText(loaded.entry.title, draftRef.current, words)).catch(() => {});
-    setCopied(true);
+    setCopied((await copyText(copyAllText(loaded.entry.title, draftRef.current, words))) ? "copied" : "failed");
   };
 
   if (loaded === null) return <div className="report-app report-gone">{t("reportGone")}</div>;
@@ -648,7 +651,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                   {t("reportClose")}
                 </button>
                 <button type="button" className="report-primary" onClick={() => void copyAll()}>
-                  {copied ? t("reportCopied") : t("reportCopyAll")}
+                  {copied === "copied" ? t("reportCopied") : copied === "failed" ? t("reportBoxCopyFailed") : t("reportCopyAll")}
                 </button>
               </>
             ) : (
@@ -704,25 +707,6 @@ function Notice({ role, title, detail }: { role: "status" | "alert"; title: stri
       <Phrase text={detail} />
     </div>
   );
-}
-
-/** When the Clipboard API is refused (a browser that asks for permission first), the older copy of a field's selection,
- * which a press on a button is allowed to do */
-function copyThroughField(text: string): boolean {
-  const field = document.createElement("textarea");
-  field.value = text;
-  field.setAttribute("readonly", "");
-  field.style.position = "fixed";
-  field.style.opacity = "0";
-  document.body.append(field);
-  field.select();
-  try {
-    return document.execCommand("copy");
-  } catch {
-    return false;
-  } finally {
-    field.remove();
-  }
 }
 
 function SelectHint({ where }: { where: "list" | "band" }) {

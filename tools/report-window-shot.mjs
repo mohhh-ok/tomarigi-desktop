@@ -17,7 +17,7 @@
 // Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, routeMock, selectText } from "./mock-browser.mjs";
 
 const DIST = process.env.DIST;
 if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
@@ -37,7 +37,7 @@ mkdirSync(OUT, { recursive: true });
 // Selects the text of the first table cell holding "2.4 s", as a user's drag would. low: the lowest block of the report
 // still in sight (above the band, narrow) instead, so the box has no room under it
 async function selectCell(page, low = false) {
-  const at = await page.evaluate((low) => {
+  await page.evaluate((low) => {
     let el = [...document.querySelectorAll(".report-markdown td")].find((td) => td.textContent === "2.4 s");
     if (low) {
       const narrow = matchMedia("(max-width: 719px)").matches;
@@ -49,16 +49,9 @@ async function selectCell(page, low = false) {
       );
       el = seen.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
     }
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-    const r = range.getClientRects()[0];
-    return { x: r.left + 4, y: r.top + r.height / 2 };
+    el.dataset.shotSelect = "";
   }, low);
-  await page.mouse.move(at.x, at.y);
-  await page.mouse.up();
+  await selectText(page, "[data-shot-select]");
 }
 
 const browser = await launch(ENGINE);

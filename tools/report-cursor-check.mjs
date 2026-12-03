@@ -7,7 +7,7 @@
 // chromium,webkit), OUT (also writes the table there as Markdown), CARET_SHOTS (a folder for a shot of each field with its
 // caret). Exits 1 when any part differs
 import { writeFileSync } from "node:fs";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, routeMock, selectText } from "./mock-browser.mjs";
 
 const DIST = process.env.DIST;
 if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
@@ -150,18 +150,7 @@ for (const engine of ENGINES) {
       await routeMock(page, ORIGIN, DIST);
       await page.goto(`${ORIGIN}${mockPath(scene.query)}`);
       await page.waitForSelector(scene.parts[0][1].split(" ")[0], { timeout: 15000 }).catch(() => {});
-      if (scene.select) {
-        await page.evaluate(() => {
-          const cell = document.querySelector(".report-markdown td");
-          const range = document.createRange();
-          range.selectNodeContents(cell);
-          getSelection().removeAllRanges();
-          getSelection().addRange(range);
-        });
-        const box = await page.locator(".report-markdown td").first().boundingBox();
-        await page.mouse.move(box.x + 4, box.y + 4);
-        await page.mouse.up();
-      }
+      if (scene.select) await selectText(page, ".report-markdown td");
       if (scene.click) await page.click(scene.click);
       for (const [what, selector, want] of scene.parts) {
         const el = page.locator(selector).first();
@@ -205,15 +194,7 @@ for (const engine of ENGINES) {
       await routeMock(page, ORIGIN, DIST);
       await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
       await page.waitForSelector(".report-markdown td");
-      await page.evaluate(() => {
-        const range = document.createRange();
-        range.selectNodeContents(document.querySelector(".report-markdown td"));
-        getSelection().removeAllRanges();
-        getSelection().addRange(range);
-      });
-      const cell = await page.locator(".report-markdown td").first().boundingBox();
-      await page.mouse.move(cell.x + 4, cell.y + 4);
-      await page.mouse.up();
+      await selectText(page, ".report-markdown td");
       const field = ".report-selection-box textarea";
       await page.waitForSelector(field);
       const s = await page.$eval(field, (e) => ({ focused: document.activeElement === e, caret: getComputedStyle(e).caretColor }));

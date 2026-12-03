@@ -92,7 +92,8 @@ html[data-view="report"] button {
   grid-template-columns: minmax(0, 1fr) 280px;
 }
 
-/* Under 720px the comments go under the report, and the whole page scrolls as one */
+/* Under 720px the comments go under the report, and the whole page scrolls as one. report-app.tsx's isNarrow() uses
+   the same width */
 @media (max-width: 719px) {
   .report-columns {
     display: block;
@@ -409,14 +410,6 @@ html[data-view="report"] button {
   flex: none;
 }
 
-/* The line under the box's field for a moment after Copy: the text the amber of the marks, a remark, not a button */
-.report-selection-box .report-box-copied {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: #e8c27e;
-  font-weight: 600;
-}
 
 .report-selection-box .report-box-copy-failed {
   color: #e8a08a;
