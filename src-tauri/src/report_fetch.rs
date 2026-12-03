@@ -20,6 +20,9 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter};
 
 const MAX_REDIRECTS: usize = 10;
+// Some servers refuse a request without one (upload.wikimedia.org answers 403). The app and its version only: nothing
+// about the user or the computer
+const USER_AGENT: &str = concat!("Tomarigi/", env!("CARGO_PKG_VERSION"));
 const RESOLVE_LIMIT: Duration = Duration::from_secs(2);
 // How often a fetch waiting on the network looks at its stop flag: deleting a report's folder waits about this long
 const STOP_CHECK: Duration = Duration::from_millis(250);
@@ -254,10 +257,37 @@ fn pins(urls: &[Option<Url>], shown: &HashMap<String, Place>) -> HashMap<String,
 
 // ---- Fetching ----
 
+// A failure carries, for the log only, what happened beyond its reason (the HTTP status, the error), never the address
 enum Got {
     Ok { bytes: u64, sniffed: Sniffed },
-    Failed(Failure, bool),
+    Failed(Failure, bool, String),
     Stopped,
+}
+
+fn failed(f: Failure, retry: bool) -> Got {
+    Got::Failed(f, retry, String::new())
+}
+
+/// A network error for the log: its kind and the errors under it. reqwest's own text has the whole address, so it isn't used
+fn error_text(e: &reqwest::Error) -> String {
+    let kind = if e.is_timeout() {
+        "timeout"
+    } else if e.is_connect() {
+        "connect"
+    } else if e.is_body() || e.is_decode() {
+        "body"
+    } else if e.is_request() {
+        "request"
+    } else {
+        "error"
+    };
+    let mut parts = vec![kind.to_string()];
+    let mut under = std::error::Error::source(e);
+    while let Some(s) = under {
+        parts.push(s.to_string());
+        under = s.source();
+    }
+    parts.join(": ")
 }
 
 enum Halt {
@@ -292,7 +322,7 @@ fn without_credentials(mut url: Url) -> Url {
 /// host only), and each name connected only to the addresses checked for it (`pins`): reqwest doesn't resolve it
 /// again. None when it can't be built: then nothing is fetched, rather than a client without the pins
 fn client(pins: &HashMap<String, Result<Vec<IpAddr>, (Failure, bool)>>) -> Option<reqwest::Client> {
-    let mut b = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).user_agent("Tomarigi");
+    let mut b = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none()).user_agent(USER_AGENT);
     for (host, got) in pins {
         if let Ok(ips) = got {
             // The port here is ignored: the address's own port is used
@@ -309,14 +339,14 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
     let started = Instant::now();
     let media_deadline = started + Duration::from_millis(limits.media_download_ms);
     let image_deadline = started + Duration::from_millis(limits.image_download_ms);
-    let late = |image: bool| Got::Failed(if image { Failure::TimeoutImage } else { Failure::TimeoutMedia }, true);
+    let late = |image: bool| failed(if image { Failure::TimeoutImage } else { Failure::TimeoutMedia }, true);
     let mut url = original.clone();
     let mut hops = 0;
     let mut res = loop {
         let sent = match wait_for(client.get(url.clone()).send(), media_deadline, stop).await {
             Err(Halt::Stopped) => return Got::Stopped,
             Err(Halt::Late) => return late(false),
-            Ok(Err(_)) => return Got::Failed(Failure::DownloadFailed, true),
+            Ok(Err(e)) => return Got::Failed(Failure::DownloadFailed, true, error_text(&e)),
             Ok(Ok(r)) => r,
         };
         let status = sent.status();
@@ -328,24 +358,25 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
                     url = without_credentials(next);
                     continue;
                 }
-                Some(_) => return Got::Failed(Failure::Redirect, false),
-                None => return Got::Failed(Failure::DownloadFailed, false),
+                Some(_) => return Got::Failed(Failure::Redirect, false, format!("HTTP {}", status.as_u16())),
+                None => return Got::Failed(Failure::DownloadFailed, false, format!("HTTP {} without a place to go", status.as_u16())),
             }
         }
         if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
-            return Got::Failed(Failure::SignIn, false);
+            return Got::Failed(Failure::SignIn, false, format!("HTTP {}", status.as_u16()));
         }
         if !status.is_success() {
-            return Got::Failed(Failure::DownloadFailed, status.is_server_error());
+            return Got::Failed(Failure::DownloadFailed, status.is_server_error(), format!("HTTP {}", status.as_u16()));
         }
         break sent;
     };
     let length = res.content_length();
     if length.is_some_and(|l| l > limits.media_bytes) {
-        return Got::Failed(Failure::TooLargeMedia, false);
+        return failed(Failure::TooLargeMedia, false);
     }
-    let Ok(mut file) = private_fs::create_options().write(true).truncate(true).open(part) else {
-        return Got::Failed(Failure::DownloadFailed, false);
+    let mut file = match private_fs::create_options().write(true).truncate(true).open(part) {
+        Ok(f) => f,
+        Err(e) => return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}")),
     };
     let (mut head, mut total, mut image, mut kind_known) = (Vec::new(), 0u64, false, false);
     loop {
@@ -353,7 +384,7 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
         let chunk = match wait_for(res.chunk(), deadline, stop).await {
             Err(Halt::Stopped) => return Got::Stopped,
             Err(Halt::Late) => return late(image),
-            Ok(Err(_)) => return Got::Failed(Failure::DownloadFailed, true),
+            Ok(Err(e)) => return Got::Failed(Failure::DownloadFailed, true, error_text(&e)),
             Ok(Ok(None)) => break,
             Ok(Ok(Some(c))) => c,
         };
@@ -367,15 +398,15 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
         total += chunk.len() as u64;
         let limit = if image { limits.image_bytes } else { limits.media_bytes };
         if total > limit || (image && length.is_some_and(|l| l > limits.image_bytes)) {
-            return Got::Failed(if image { Failure::TooLargeImage } else { Failure::TooLargeMedia }, false);
+            return failed(if image { Failure::TooLargeImage } else { Failure::TooLargeMedia }, false);
         }
-        if file.write_all(&chunk).is_err() {
-            return Got::Failed(Failure::DownloadFailed, false);
+        if let Err(e) = file.write_all(&chunk) {
+            return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}"));
         }
     }
-    let Some(sniffed) = sniff_media(&head) else { return Got::Failed(Failure::NotMedia, false) };
+    let Some(sniffed) = sniff_media(&head) else { return failed(Failure::NotMedia, false) };
     if total > limit_of(sniffed, limits) {
-        return Got::Failed(too_large(Some(sniffed)), false);
+        return failed(too_large(Some(sniffed)), false);
     }
     Got::Ok { bytes: total, sniffed }
 }
@@ -388,12 +419,13 @@ fn failed_entry(src: &Value, f: Failure, retry: bool) -> Value {
     e
 }
 
-/// What one entry ended as, for the log: its host and size or reason, never the whole address (it can carry what the
-/// agent put in it)
-fn log_line(entry: &Value) -> String {
+/// What one entry ended as, for the log: its host and size, or its reason and what happened (the HTTP status, the
+/// error), never the whole address (it can carry what the agent put in it)
+fn log_line(entry: &Value, detail: &str) -> String {
     let host = host_of(entry["src"].as_str().unwrap_or(""));
     match entry.get("failed") {
-        Some(f) => format!("{host}: {}", f.as_str().unwrap_or("failed")),
+        Some(f) if detail.is_empty() => format!("{host}: {}", f.as_str().unwrap_or("failed")),
+        Some(f) => format!("{host}: {} ({detail})", f.as_str().unwrap_or("failed")),
         None => format!("{host}: {} bytes", entry["bytes"]),
     }
 }
@@ -408,7 +440,7 @@ pub(crate) async fn run(
     retry: bool,
     shown: HashMap<String, Place>,
     on_start: impl FnOnce(usize),
-    mut on_entry: impl FnMut(usize, usize, &Value),
+    mut on_entry: impl FnMut(usize, usize, &Value, &str),
 ) -> std::io::Result<()> {
     let Some(mut media) = read_media(&folder) else { return Ok(()) };
     if retry {
@@ -456,13 +488,18 @@ pub(crate) async fn run(
         .map(|(&i, url)| {
             let (client, pins, permits, stop, part) = (client.clone(), pins.clone(), permits.clone(), stop.clone(), part_of(i));
             tauri::async_runtime::spawn(async move {
-                let Some(url) = url else { return Got::Failed(Failure::Unsupported, false) };
+                let Some(url) = url else { return failed(Failure::Unsupported, false) };
                 match pins.get(url.host_str().unwrap_or("")) {
                     Some(Ok(_)) => {}
-                    Some(Err((f, retry))) => return Got::Failed(*f, *retry),
-                    None => return Got::Failed(Failure::DownloadFailed, true),
+                    Some(Err((Failure::PlaceChanged, retry))) => {
+                        return Got::Failed(Failure::PlaceChanged, *retry, "the name resolves elsewhere now".into())
+                    }
+                    Some(Err((f, retry))) => return Got::Failed(*f, *retry, "the name didn't resolve".into()),
+                    None => return Got::Failed(Failure::DownloadFailed, true, "the name wasn't looked up".into()),
                 }
-                let Some(client) = client else { return Got::Failed(Failure::DownloadFailed, false) };
+                let Some(client) = client else {
+                    return Got::Failed(Failure::DownloadFailed, false, "the client couldn't be made".into());
+                };
                 let Ok(_permit) = permits.acquire().await else { return Got::Stopped };
                 if stop.load(Ordering::SeqCst) {
                     return Got::Stopped;
@@ -473,20 +510,22 @@ pub(crate) async fn run(
         .collect();
     let (total, mut done, mut broken) = (todo.len(), 0, None);
     for (&i, handle) in todo.iter().zip(handles) {
-        let got = handle.await.unwrap_or(Got::Failed(Failure::DownloadFailed, true));
+        let got = handle.await.unwrap_or_else(|e| Got::Failed(Failure::DownloadFailed, true, format!("the fetch ended: {e}")));
         let part = part_of(i);
         if broken.is_some() {
             fs::remove_file(&part).ok();
             continue;
         }
         let src = media[i]["src"].clone();
+        let mut detail = String::new();
         let entry = match got {
             Got::Stopped => {
                 fs::remove_file(&part).ok();
                 continue;
             }
-            Got::Failed(f, r) => {
+            Got::Failed(f, r, why) => {
                 fs::remove_file(&part).ok();
+                detail = why;
                 failed_entry(&src, f, r)
             }
             Got::Ok { bytes, sniffed } => {
@@ -508,7 +547,10 @@ pub(crate) async fn run(
                             all += bytes;
                             json!({ "src": src, "file": file, "kind": sniffed.kind, "type": sniffed.mime, "bytes": bytes, "remote": true })
                         }
-                        Err(_) => failed_entry(&src, Failure::DownloadFailed, true),
+                        Err(e) => {
+                            detail = format!("the copy's file: {e}");
+                            failed_entry(&src, Failure::DownloadFailed, true)
+                        }
                     }
                 }
             }
@@ -521,7 +563,7 @@ pub(crate) async fn run(
             continue;
         }
         done += 1;
-        on_entry(done, total, &media[i]);
+        on_entry(done, total, &media[i], &detail);
     }
     broken.map_or(Ok(()), Err)
 }
@@ -562,8 +604,8 @@ pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static
             retry,
             shown,
             |n| append_log(&format!("[reports] {log_id}: fetching {n} from the network")),
-            |done, total, entry| {
-                append_log(&format!("[reports] {id}: {}", log_line(entry)));
+            |done, total, entry, detail| {
+                append_log(&format!("[reports] {id}: {}", log_line(entry, detail)));
                 app.emit_to(label.as_str(), "report-fetch", json!({ "id": id, "done": done, "total": total, "entry": entry })).ok();
             },
         )

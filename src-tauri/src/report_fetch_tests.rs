@@ -22,11 +22,13 @@ struct Seen {
     // How many times each path was asked for, and whether any request carried an Authorization or a Cookie
     asked: HashMap<String, usize>,
     credentials: bool,
+    // The User-Agent each path was asked with
+    agents: HashMap<String, String>,
 }
 
 fn seen() -> &'static Mutex<Seen> {
     static SEEN: OnceLock<Mutex<Seen>> = OnceLock::new();
-    SEEN.get_or_init(|| Mutex::new(Seen { asked: HashMap::new(), credentials: false }))
+    SEEN.get_or_init(|| Mutex::new(Seen { asked: HashMap::new(), credentials: false, agents: HashMap::new() }))
 }
 
 fn asked(path: &str) -> usize {
@@ -58,7 +60,9 @@ fn respond(stream: &mut std::net::TcpStream, path: &str, base: &str) {
         }
     };
     match path {
-        "/ok.png" | "/ok-2.png" => ok(stream, PNG, ""),
+        "/ok.png" | "/ok-2.png" | "/agent.png" => ok(stream, PNG, ""),
+        "/forbidden-logged.png" => status(stream, "403 Forbidden", ""),
+        "/missing-logged.png" => status(stream, "404 Not Found", ""),
         "/ok.svg" => ok(stream, SVG.as_bytes(), "Content-Type: text/plain\r\n"),
         "/ok.mp4" => ok(stream, &sized(MP4, 64 * 1024), ""),
         // The test server is plain http, so a redirect to it is refused like any redirect off https
@@ -97,7 +101,7 @@ fn server() -> &'static str {
                     let mut line = String::new();
                     let mut reader = BufReader::new(stream.try_clone().unwrap());
                     reader.read_line(&mut line).ok();
-                    let mut credentials = false;
+                    let (mut credentials, mut agent) = (false, String::new());
                     loop {
                         let mut h = String::new();
                         if reader.read_line(&mut h).unwrap_or(0) == 0 || h == "\r\n" {
@@ -105,12 +109,16 @@ fn server() -> &'static str {
                         }
                         let lower = h.to_ascii_lowercase();
                         credentials |= lower.starts_with("authorization:") || lower.starts_with("cookie:");
+                        if lower.starts_with("user-agent:") {
+                            agent = h["user-agent:".len()..].trim().to_string();
+                        }
                     }
                     let path = line.split_whitespace().nth(1).unwrap_or("/").to_string();
                     {
                         let mut s = seen().lock().unwrap();
                         *s.asked.entry(path.clone()).or_default() += 1;
                         s.credentials |= credentials;
+                        s.agents.insert(path.clone(), agent);
                     }
                     respond(&mut stream, &path, &b);
                 });
@@ -139,7 +147,7 @@ fn fetch_in(folder: &Path, limits: Limits, retry: bool, stop: Arc<AtomicBool>) -
 
 fn fetch_shown(folder: &Path, limits: Limits, retry: bool, stop: Arc<AtomicBool>, shown: HashMap<String, Place>) -> Vec<Value> {
     let mut events = Vec::new();
-    tauri::async_runtime::block_on(run(folder.to_path_buf(), limits, stop, retry, shown, |_| {}, |d, t, e| events.push(json!([d, t, e]))))
+    tauri::async_runtime::block_on(run(folder.to_path_buf(), limits, stop, retry, shown, |_| {}, |d, t, e, _| events.push(json!([d, t, e]))))
         .unwrap();
     read_media(folder).unwrap()
 }
@@ -221,6 +229,38 @@ fn fetching_one_address() {
         runs.into_iter().filter_map(|r| r.join().unwrap()).collect()
     });
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+// Some servers refuse a request without a User-Agent (upload.wikimedia.org answers 403)
+#[test]
+fn the_app_and_its_version_are_sent_as_the_user_agent() {
+    let base = server();
+    let (got, _) = fetch(json!([remote(&format!("{base}/agent.png"))]), TEST_LIMITS);
+    assert_eq!(got[0]["type"], "image/png");
+    let agent = seen().lock().unwrap().agents.get("/agent.png").cloned();
+    assert_eq!(agent.as_deref(), Some(concat!("Tomarigi/", env!("CARGO_PKG_VERSION"))));
+}
+
+// The log says what the server answered or what failed, beside the reason, and the host only
+#[test]
+fn the_log_says_the_status_or_the_error() {
+    let base = server();
+    let line = |src: String| {
+        let folder = new_folder(json!([remote(&src)]));
+        let mut lines = Vec::new();
+        let stop = Arc::new(AtomicBool::new(false));
+        tauri::async_runtime::block_on(run(folder, TEST_LIMITS, stop, false, HashMap::new(), |_| {}, |_, _, e, w| {
+            lines.push(log_line(e, w))
+        }))
+        .unwrap();
+        lines.remove(0)
+    };
+    assert_eq!(line(format!("{base}/forbidden-logged.png")), "127.0.0.1: sign-in (HTTP 403)");
+    assert_eq!(line(format!("{base}/missing-logged.png")), "127.0.0.1: download-failed (HTTP 404)");
+    assert_eq!(line(format!("{base}/ok.png")), "127.0.0.1: 12 bytes");
+    let refused = line("http://127.0.0.1:9/a.png".into());
+    assert!(refused.starts_with("127.0.0.1: download-failed (connect: "), "{refused}");
+    assert!(!refused.contains("a.png"), "{refused}");
 }
 
 #[test]
