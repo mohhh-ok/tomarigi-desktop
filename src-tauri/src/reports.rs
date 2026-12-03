@@ -56,7 +56,8 @@ struct State {
     logged_other: bool,
     reports: BTreeMap<String, Known>,
     open_windows: HashSet<String>,
-    claude_roots: Vec<PathBuf>,
+    // None until the page has said which Claude Code roots it watches
+    claude_roots: Option<Vec<PathBuf>>,
     last_handler_ms: u64,
     last_waiter_ms: u64,
 }
@@ -199,21 +200,27 @@ fn link_into(dir: &Path, target: &Path) {
     }
 }
 
-/// The page passes the Claude Code roots it watches; Codex reads `~/.agents/skills`. Only the run handling reports links
+/// The page passes the Claude Code roots it watches; Codex reads `~/.agents/skills`. Only the run handling reports links.
+/// The page can call this before setup has started reports (Tauri makes the config's window before setup) or before
+/// this run takes the reports, so the roots are kept and linked when it does
 #[tauri::command]
 pub(crate) fn reports_link_skill(claude_roots: Vec<String>) {
     let roots: Vec<PathBuf> = claude_roots.iter().map(|r| crate::expand(r)).collect();
     let handling = {
         let mut guard = STATE.lock().unwrap();
-        let Some(state) = guard.as_mut() else { return };
-        state.claude_roots = roots.clone();
+        let state = guard.get_or_insert_with(State::default);
+        state.claude_roots = Some(roots.clone());
         state.handling
     };
-    if !handling {
-        return;
+    append_log(&format!("[reports] Claude Code roots from the page: {} (linking now: {handling})", roots.len()));
+    if handling {
+        link_all(&roots);
     }
+}
+
+fn link_all(claude_roots: &[PathBuf]) {
     let target = checkout().join("skills").join(SKILL_NAME);
-    for root in &roots {
+    for root in claude_roots {
         link_into(&root.join("skills"), &target);
     }
     link_into(&home().join(".agents").join("skills"), &target);
@@ -225,7 +232,7 @@ pub(crate) fn start(app: &AppHandle) {
     if app.config().identifier != DEV_IDENTIFIER {
         return;
     }
-    *STATE.lock().unwrap() = Some(State::default());
+    STATE.lock().unwrap().get_or_insert_with(State::default);
     let capability = tauri::ipc::CapabilityBuilder::new("reports")
         .window(format!("{WINDOW_PREFIX}*"))
         .permission("core:default")
@@ -263,6 +270,9 @@ fn tick(app: &AppHandle) {
                     state.handling = true;
                     append_log("[reports] this dev run shows the reports");
                     remove_gone(&dir, &HashSet::new());
+                    if let Some(roots) = &state.claude_roots {
+                        link_all(roots);
+                    }
                 }
             }
             HandlerChoice::Other { pid, checkout } => {
@@ -352,7 +362,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) {
             );
         }
     }
-    let roots = state.claude_roots.clone();
+    let roots = state.claude_roots.clone().unwrap_or_default();
     let open = state.open_windows.clone();
     state.reports.retain(|id, known| {
         let gone = !seen.contains(id) || (check_waiters && !alive(known.waiter.pid, &known.waiter.started_at));
