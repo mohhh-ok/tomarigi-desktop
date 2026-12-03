@@ -418,14 +418,29 @@ Shared tables, JSON files under `tests/fixtures/reports/`, read by both a `bun t
 |---|---|---|
 | The `markdown-it` crate gives markdown-it's `src` in every row of `sources.json` | first step of the build | this session |
 | The program's size per platform | the build, then the CI artifacts | this session |
-| Developer ID signing and notarization of the nested program; `spctl` accepts it | the first tagged release with it, before the draft is published (`release` skill) | the parent session, from CI's log |
+| Developer ID signing and notarization of the nested program; `spctl` accepts the app | the first tagged release with it, before the draft is published (`release` skill) | the parent session, from CI's log |
 | Where a .deb puts `externalBin` (`/usr/bin`) and resources; the AppImage's contents | the Linux job's checks above | CI |
-| The installer has the program and it runs without bun | the Windows job's checks above | CI |
+| The installer has the program and it runs without bun; NSIS's `/D=` installs into the given folder | the Windows job's checks above | CI |
+| The Windows-only code compiles | `ci.yml`'s `windows` job, on the first push | CI |
 | Claude Code and Codex on Windows: running `send.exe` from Git Bash and PowerShell, Codex outside its sandbox writing `~/.tomarigi/`, `sysinfo` seeing processes, reading an attachment inside the `mxc` sandbox | a Windows machine | the user (RB14), with a checklist this session writes |
 | An update while a command waits (the copy keeps running, the installer replaces the app's folder) | a Windows machine | the user |
 | Linux: the same flows from a .deb and from an AppImage, bubblewrap reading an attachment, pasting files from the file manager on X11 and Wayland | a Linux machine | the user |
 | Windows / Linux: the caret and cursors in the report window, the file menu, pasting files | the same machines | the user |
-| `allowed-tools` listing each build's attachments folder (`~/.tomarigi/attachments/**`, `dev/`, `verify/`) lets Claude Code read them | macOS, by running Claude Code | this session |
+| `allowed-tools` listing each build's attachments folder (`~/.tomarigi/attachments/**`, `dev/`, `verify/`) lets Claude Code read them | macOS, by running Claude Code | checked: `claude -p --permission-mode default --setting-sources project --allowedTools Skill` read a file in `~/.tomarigi/attachments/` and in `dev/attachments/` with no prompt in the turn the skill was invoked (without `Skill` allowed, the skill isn't loaded and both are refused) |
+
+#### Checks on Windows and Linux machines (RB14)
+
+For the user, with a released build (or a manual run's artifacts), on machines this session doesn't have. Only what can't be checked here or in CI. Each step says what should happen; anything else, with the app log (`%TEMP%\tomarigi-desktop\app-log.txt` on Windows, `~/.local/state/tomarigi-desktop/app-log.txt` on Linux; README) and the agent's output, comes back to be fixed.
+
+On Windows (the installer), and on Linux from the .deb and again from the AppImage:
+1. Settings → Reports: the Claude Code and Codex rows say "not registered" (or "not installed" for an agent that isn't). Press Register on each: the row says registered. On Windows and in the AppImage, `~/.claude/skills/tomarigi-report/` is a folder with `send.exe` (Windows) or `send` and `tomarigi-app.json`; from the .deb it is a link to `/usr/lib/tomarigi-desktop/skills/tomarigi-report`
+2. In a new Claude Code session, ask for a short report with an image (a screenshot path). Windows: once in Git Bash, once in PowerShell (Claude Code without Git for Windows). Within a few seconds the concierge says the report has come; the window shows the image
+3. In the report window: the caret shows in the comment and the note fields, and typing goes there; the attach button opens the menu "Files… / Folders…" and each opens the system dialog, several at once; copy a file in Explorer / the file manager and paste it into a comment: it is attached (Linux: on X11 and on Wayland). Send to AI
+4. The agent prints the comments and reads the attached file without being asked to allow it (Claude Code), or reads it in its sandbox (Codex)
+5. The same from Codex (2–4). Codex in its sandbox can't see processes: the report still comes, from "Codex"
+6. Windows only: send a report, leave it waiting, update the app (an older build, then the updater): the waiting command still prints the result after the update; the settings row stays registered, and `~/.claude/skills/` has no `tomarigi-report.old-*` left after the next launch
+7. Run a dev checkout at the same time (if there is one on that machine): each shows only its own reports
+8. Unregister both rows: the skill folders are gone. Register again, then remove the app without unregistering. From the .deb (`sudo apt remove tomarigi-desktop`): the link is left pointing at nothing, and a reinstalled build shows the row as no longer working, and Register replaces it. On Windows (Settings → Apps) and with the AppImage deleted: the copy is left and still runs, and a report sent from it fails at once saying Tomarigi isn't running; a reinstalled build shows the row as registered
 
 #### Where each RB is met
 
