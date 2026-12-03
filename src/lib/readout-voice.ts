@@ -87,6 +87,11 @@ export function routeOf(voice: ReadoutVoice, lang: string, systemAvailable: bool
   return systemAvailable ? "system" : "none";
 }
 
+/** The volume handed to speechSynthesis: SpeechSynthesisUtterance.volume stops at 1, so above 100% it reads at 100% */
+export function speechSynthesisVolume(volume: number): number {
+  return Math.min(volume, 1);
+}
+
 /**
  * The base URL to show after the kind is changed in the form: the new kind's default when the field still holds the
  * previous kind's default or is empty; a URL the user typed stays

@@ -9,7 +9,7 @@ import { t, uiLanguage } from "./i18n";
 import { loadActiveAiProvider } from "./api-keys";
 import { summarizeDoneEvent } from "./summarize";
 import { audioContext, primeAudio } from "./chirp";
-import { routeOf, SYSTEM_VOICE, type LocalTtsConfig, type ReadoutVoice } from "./readout-voice";
+import { routeOf, speechSynthesisVolume, SYSTEM_VOICE, type LocalTtsConfig, type ReadoutVoice } from "./readout-voice";
 import { ReadoutQueue, TTS_WAIT_MS, type ReadoutTag, type SynthesisResult } from "./readout-queue";
 import { synthesize } from "./tts-server";
 import type { SessionEvent } from "./sessions";
@@ -60,7 +60,7 @@ export function isReadAloudEvent(event: Pick<SessionEvent, "type" | "silent">): 
 // snippet can be long, so cut it at an easy-to-follow length (spec: about 100 characters)
 const SNIPPET_MAX_CHARS = 100;
 
-// Readout volume (SpeechSynthesisUtterance.volume, 0 to 1). Why it is a module-level variable:
+// Readout volume (0 to MAX_VOLUME.voice; speechSynthesis gets it capped at 1). Why it is a module-level variable:
 // speakDoneEvent awaits the summary before speaking, so if the volume were passed as an argument at
 // call time, changing the volume in settings during the await would still speak at the old value.
 // enqueueUtterance reads the latest value set by setVoiceVolume "at the moment of speaking" every
@@ -68,7 +68,7 @@ const SNIPPET_MAX_CHARS = 100;
 let voiceVolume = 1;
 
 /** Called from settings (App.tsx). Assumes out-of-range values were already rejected by the caller (loadVoiceVolume).
-    0 to MAX_VOICE_VOLUME; above 1 only a TTS server's voice and, where boostable, the system voice get louder */
+    0 to MAX_VOLUME.voice; above 1 only a TTS server's voice and, where boostable, the system voice get louder */
 export function setVoiceVolume(volume: number): void {
   voiceVolume = volume;
   warmSystemVoice();
@@ -216,12 +216,18 @@ export async function playAudio(audio: ArrayBuffer, volume: number, signal: Abor
 const SYSTEM_SPEAK_BASE_MS = 2_000;
 const SYSTEM_SPEAK_PER_CHAR_MS = 250;
 
+/** Every utterance handed to speechSynthesis is made here */
+function systemUtterance(text: string, lang: string, volume: number): SpeechSynthesisUtterance {
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = lang;
+  utterance.volume = speechSynthesisVolume(volume);
+  return utterance;
+}
+
 /** One system-voice utterance inside ReadoutQueue, awaited to its end so the next one doesn't play over it */
 function speakSystem(text: string, lang: string, volume: number): Promise<void> {
   return new Promise((resolve) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.volume = Math.min(volume, 1);
+    const utterance = systemUtterance(text, lang, volume);
     const timer = setTimeout(resolve, SYSTEM_SPEAK_BASE_MS + text.length * SYSTEM_SPEAK_PER_CHAR_MS);
     const finish = () => {
       clearTimeout(timer);
@@ -340,10 +346,7 @@ function enqueueUtterance(text: string, lang: string, tag: ReadoutTag): void {
     return;
   }
   if (!speechAvailable()) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang;
-  utterance.volume = Math.min(voiceVolume, 1);
-  speechSynthesis.speak(utterance);
+  speechSynthesis.speak(systemUtterance(text, lang, voiceVolume));
 }
 
 const READOUT_LOG_CHARS = 60;

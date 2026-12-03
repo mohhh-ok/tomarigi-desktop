@@ -3,8 +3,8 @@ import { MdVolumeUp } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { chirpDone, chirpWaiting, primeAudio } from "@/lib/chirp";
 import { readoutAvailable, speechAvailable, volumeBoostAvailable, type ReadoutTestResult } from "@/lib/voice";
-import { MAX_VOICE_VOLUME } from "@/lib/settings-checks";
-import type { LocalTtsConfig, ReadoutVoice } from "@/lib/readout-voice";
+import { maxVolumePercent } from "@/lib/settings-checks";
+import { speechSynthesisVolume, type LocalTtsConfig, type ReadoutVoice } from "@/lib/readout-voice";
 import { EVENT, EventIcon } from "../event-kind";
 import { ReadoutVoiceSettings } from "./readout-voice-settings";
 
@@ -34,8 +34,8 @@ export function SoundSettings({
   chirpVolume: number;
   voiceEnabled: boolean;
   voiceVolume: number;
-  /** Whether the system voice can go above 100% here */
-  systemVoiceBoost: boolean;
+  /** Whether the system voice can go above 100% here; undefined until the app has asked */
+  systemVoiceBoost: boolean | undefined;
   readoutVoice: ReadoutVoice;
   onToggleMuted: () => void;
   onChirpVolume: (volume: number) => void;
@@ -50,8 +50,10 @@ export function SoundSettings({
   const canSpeak = readoutAvailable();
   const systemCanSpeak = speechAvailable();
   // Above 100% only where the chosen voice can get louder; elsewhere a saved value above it shows and plays as 100%
-  const boostable = volumeBoostAvailable(readoutVoice, systemVoiceBoost);
-  const shownVoiceVolume = Math.round((boostable ? voiceVolume : Math.min(voiceVolume, 1)) * 100);
+  const boostable = volumeBoostAvailable(readoutVoice, systemVoiceBoost === true);
+  // Before the app has asked, the note isn't shown: it would flash on where the answer is yes
+  const capped = !boostable && systemVoiceBoost !== undefined;
+  const shownVoiceVolume = Math.round((boostable ? voiceVolume : speechSynthesisVolume(voiceVolume)) * 100);
   // Preview the chirps one by one (played in a row, you can't tell which sound is which state)
   const preview = useCallback((chirp: () => void) => {
     primeAudio();
@@ -70,7 +72,7 @@ export function SoundSettings({
           type="range"
           className="volume-slider"
           min={0}
-          max={100}
+          max={maxVolumePercent("chirp")}
           value={Math.round(chirpVolume * 100)}
           onChange={(e) => onChirpVolume(Number(e.target.value) / 100)}
         />
@@ -100,14 +102,14 @@ export function SoundSettings({
           type="range"
           className="volume-slider"
           min={0}
-          max={boostable ? MAX_VOICE_VOLUME * 100 : 100}
+          max={boostable ? maxVolumePercent("voice") : 100}
           value={shownVoiceVolume}
           disabled={!voiceEnabled || !canSpeak}
           onChange={(e) => onVoiceVolume(Number(e.target.value) / 100)}
         />
         <span className="volume-value">{shownVoiceVolume}%</span>
       </label>
-      {canSpeak && !boostable && <p className="settings-subrow settings-note">{t("voiceVolumeCapped")}</p>}
+      {canSpeak && capped && <p className="settings-subrow settings-note">{t("voiceVolumeCapped")}</p>}
       {/* Not dimmed while "Read aloud" is off: the sample can be played before turning it on, and where the system has
           no speech engine, choosing a local server is what lets it be turned on */}
       <ReadoutVoiceSettings

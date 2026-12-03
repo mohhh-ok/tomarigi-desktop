@@ -20,7 +20,7 @@ import {
   checkTypedRootPath,
   checkVoiceInList,
   checkVolume,
-  MAX_VOICE_VOLUME,
+  type VolumeKind,
   type SettingsProblem,
 } from "./settings-checks";
 import {
@@ -93,6 +93,7 @@ const ICON_SET_TEXT: Record<IconSetId, MessageName> = {
 };
 const LOOK_TEXT: Record<ConciergeLook, MessageName> = { owl: "conciergeLookOwl", penguin: "conciergeLookPenguin" };
 const WINDOW_TEXT: Record<WindowMode, MessageName> = { floating: "windowModeFloating", normal: "windowModeNormal" };
+const VOLUME_KIND_OF: Record<"chirpVolume" | "readAloudVolume", VolumeKind> = { chirpVolume: "chirp", readAloudVolume: "voice" };
 
 /** The setting each key is, as the screen names it: the words a user sees on the way to it, outermost first */
 export const FIELD_NAME: Record<FileField, MessageName[]> = {
@@ -250,7 +251,7 @@ export async function applyFileDoc(
       }
       case "chirpVolume":
       case "readAloudVolume": {
-        const problem = typeof raw === "number" ? checkVolume(raw, field === "readAloudVolume" ? MAX_VOICE_VOLUME * 100 : 100) : "wrong-type";
+        const problem = typeof raw === "number" ? checkVolume(raw, VOLUME_KIND_OF[field]) : "wrong-type";
         if (problem) refuse(problem);
         else accept(raw, [{ setting: name, from: pct(applied[field]), to: pct(raw) }]);
         break;

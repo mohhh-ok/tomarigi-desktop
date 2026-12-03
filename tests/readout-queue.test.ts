@@ -2,7 +2,7 @@
 // reads instead, and that the order is kept (docs/design/readout-voice.md "Readout voice (local TTS server)")
 import { describe, expect, test } from "bun:test";
 import { ReadoutQueue, TTS_WAIT_MS, type ReadoutDeps, type SynthesisResult } from "../src/lib/readout-queue.ts";
-import { routeOf, type ReadoutVoice } from "../src/lib/readout-voice.ts";
+import { routeOf, speechSynthesisVolume, type ReadoutVoice } from "../src/lib/readout-voice.ts";
 
 const VOICEVOX: ReadoutVoice = {
   source: "local",
@@ -343,12 +343,16 @@ describe("ReadoutQueue, the system voice above 100%", () => {
     expect(s.log).toEqual(["[voice] for=concierge server=system ms=40 used=server"]);
   });
 
-  test("it fails: speechSynthesis reads it at 100%, not above", async () => {
+  test("it fails: the system voice reads it, and speechSynthesis gets 100%, not above", async () => {
     const s = scene({ voice: { source: "system" }, boost: true, volume: 3 });
     s.queue.enqueue("app", "ja", "done");
     await s.fail("app", "timeout");
     expect(s.played).toEqual(["system:app"]);
-    expect(s.volumes).toEqual([1]);
+    expect(s.volumes.map(speechSynthesisVolume)).toEqual([1]);
+  });
+
+  test("speechSynthesis gets the volume as is up to 100% and 100% above it", () => {
+    expect([0, 0.4, 1, 1.01, 3].map(speechSynthesisVolume)).toEqual([0, 0.4, 1, 1, 1]);
   });
 
   test("a TTS server that reads the language still comes first", async () => {

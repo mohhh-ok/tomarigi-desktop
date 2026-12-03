@@ -11,7 +11,7 @@ import {
   checkTypedRootPath,
   checkVoiceInList,
   checkVolume,
-  MAX_VOICE_VOLUME,
+  maxVolumePercent,
 } from "../src/lib/settings-checks";
 
 test("Local AI: the URL first, then the model", () => {
@@ -47,18 +47,23 @@ test("the summary provider needs its key, or Local set up", () => {
 });
 
 test("a volume is an integer percent", () => {
-  expect(checkVolume(0)).toBeUndefined();
-  expect(checkVolume(100)).toBeUndefined();
-  expect(checkVolume(101)).toBe("volume-range");
-  expect(checkVolume(-1)).toBe("volume-range");
-  expect(checkVolume(50.5)).toBe("volume-range");
+  expect(checkVolume(0, "chirp")).toBeUndefined();
+  expect(checkVolume(100, "chirp")).toBeUndefined();
+  expect(checkVolume(101, "chirp")).toBe("volume-range");
+  expect(checkVolume(-1, "chirp")).toBe("volume-range");
+  expect(checkVolume(50.5, "chirp")).toBe("volume-range");
 });
 
 test("the readout volume goes to 300%", () => {
-  expect(checkVolume(300, MAX_VOICE_VOLUME * 100)).toBeUndefined();
-  expect(checkVolume(150, MAX_VOICE_VOLUME * 100)).toBeUndefined();
-  expect(checkVolume(301, MAX_VOICE_VOLUME * 100)).toBe("voice-volume-range");
-  expect(checkVolume(-1, MAX_VOICE_VOLUME * 100)).toBe("voice-volume-range");
+  expect(checkVolume(300, "voice")).toBeUndefined();
+  expect(checkVolume(150, "voice")).toBeUndefined();
+  expect(checkVolume(301, "voice")).toBe("voice-volume-range");
+  expect(checkVolume(-1, "voice")).toBe("voice-volume-range");
+});
+
+test("the tops come from one place: 100% for the chirps, 300% for the readout", () => {
+  expect(maxVolumePercent("chirp")).toBe(100);
+  expect(maxVolumePercent("voice")).toBe(300);
 });
 
 test("a new watched folder: absolute with no .., not watched yet", () => {

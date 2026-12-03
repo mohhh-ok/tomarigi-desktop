@@ -139,7 +139,7 @@ export class ReadoutQueue {
         if (!fallback) return;
       }
     }
-    await this.deps.speakSystem(item.text, item.lang, Math.min(this.deps.volume(), 1));
+    await this.deps.speakSystem(item.text, item.lang, this.deps.volume());
   }
 
   /** Stops what is playing and drops what is queued; answers still on their way are dropped too */

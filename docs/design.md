@@ -20,7 +20,7 @@ Each topic is in its own file under `docs/design/`; read the file of the topic y
 - [Layout](design/layout.md): when changing placement in the Garden, footprints, dragging, or how the window grows
 - [Jumping to the terminal pane](design/jumping-to-terminal.md): when changing the jump from a bird to its terminal pane, per terminal app or editor
 - [Agents](design/agents.md): when adding an agent or changing one agent's adapter
-- [Readout voice (local TTS server)](design/readout-voice.md): when changing the readout through a local TTS server
+- [Readout voice (local TTS server)](design/readout-voice.md): when changing the readout through a local TTS server, or the readout volume above 100% (the system voice included)
 - [Settings file](design/settings-file.md): when changing the settings JSON file, its keys, or how edits to it are applied
 - [Platforms](design/platforms.md): when writing code that differs on macOS, Windows, or Linux
 - [The "?" for sessions waiting on you](design/waiting-question-mark.md): when changing when the "?" is put on or taken off a bird

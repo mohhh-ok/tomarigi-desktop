@@ -103,14 +103,18 @@ export function checkProviderChoice(
   return provider === "local" ? "local-not-set-up" : "no-key";
 }
 
-/** The readout volume's top: 300%. Above 1 only voices the app plays itself get louder (docs/design/readout-voice.md
-    "Louder than the system voice allows"); the chirp volume stays 0 to 1 */
-export const MAX_VOICE_VOLUME = 3;
+export type VolumeKind = "voice" | "chirp";
 
-/** A volume in percent: whole, 0 to 100 for the chirps, 0 to 300 for the readout (MAX_VOICE_VOLUME) */
-export function checkVolume(percent: number, max = 100): SettingsProblem | undefined {
-  if (Number.isInteger(percent) && percent >= 0 && percent <= max) return undefined;
-  return max === 100 ? "volume-range" : "voice-volume-range";
+/** Each volume's top, 1 being 100%. The readout goes to 300%: above 1 only voices the app plays itself get louder
+    (docs/design/readout-voice.md "Louder than the system voice allows") */
+export const MAX_VOLUME: Record<VolumeKind, number> = { voice: 3, chirp: 1 };
+
+export const maxVolumePercent = (kind: VolumeKind): number => Math.round(MAX_VOLUME[kind] * 100);
+
+/** A volume in percent: whole, 0 to maxVolumePercent(kind) */
+export function checkVolume(percent: number, kind: VolumeKind): SettingsProblem | undefined {
+  if (Number.isInteger(percent) && percent >= 0 && percent <= maxVolumePercent(kind)) return undefined;
+  return kind === "voice" ? "voice-volume-range" : "volume-range";
 }
 
 /** A folder to watch: absolute with no `..`, not already watched (defaults included). The folder picker's choice

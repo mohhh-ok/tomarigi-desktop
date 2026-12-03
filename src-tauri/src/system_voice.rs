@@ -3,7 +3,17 @@
 // voice, rate and pitch WebKit's speechSynthesis picks, so it is the same voice. Windows and Linux answer `unsupported`.
 // Nothing is written to a file.
 
+/// The longest wait for one utterance a caller can ask for: the worker takes requests one at a time, so a huge timeout
+/// would hold every later readout behind it (Claude's own decision)
+const MAX_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn timeout_of(timeout_ms: u64) -> std::time::Duration {
+    std::time::Duration::from_millis(timeout_ms).min(MAX_TIMEOUT)
+}
+
 /// A WAV file (RIFF, 16-bit PCM, mono) in memory
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) fn wav_mono_i16(samples: &[i16], sample_rate: u32) -> Vec<u8> {
     let data_len = (samples.len() * 2) as u32;
     let mut out = Vec::with_capacity(44 + data_len as usize);
@@ -26,6 +36,7 @@ pub(crate) fn wav_mono_i16(samples: &[i16], sample_rate: u32) -> Vec<u8> {
 }
 
 /// A float sample as 16-bit PCM
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn f32_to_i16(x: f32) -> i16 {
     (x.clamp(-1.0, 1.0) * i16::MAX as f32).round() as i16
 }
@@ -222,12 +233,12 @@ pub(crate) fn system_voice_boost_available() -> bool {
 }
 
 /// One utterance of the system voice as a WAV in memory (raw bytes, not a JSON array). Errors: `unsupported`,
-/// `timeout`, `empty`, `worker`
+/// `timeout`, `empty`, `worker`. `timeout_ms` above MAX_TIMEOUT waits MAX_TIMEOUT
 #[tauri::command]
 pub(crate) async fn system_voice_audio(text: String, lang: String, timeout_ms: u64) -> Result<tauri::ipc::Response, String> {
     #[cfg(target_os = "macos")]
     {
-        let timeout = std::time::Duration::from_millis(timeout_ms);
+        let timeout = timeout_of(timeout_ms);
         let audio = tauri::async_runtime::spawn_blocking(move || mac::synthesize_blocking(text, lang, timeout))
             .await
             .map_err(|_| "worker".to_string())??;
@@ -266,5 +277,12 @@ mod tests {
         assert_eq!(f32_to_i16(2.0), i16::MAX);
         assert_eq!(f32_to_i16(-2.0), -i16::MAX);
         assert_eq!(f32_to_i16(0.0), 0);
+    }
+
+    #[test]
+    fn timeout_is_capped() {
+        assert_eq!(timeout_of(5_000), std::time::Duration::from_millis(5_000));
+        assert_eq!(timeout_of(30_000), MAX_TIMEOUT);
+        assert_eq!(timeout_of(u64::MAX), MAX_TIMEOUT);
     }
 }

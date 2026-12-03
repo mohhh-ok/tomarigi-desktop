@@ -85,7 +85,7 @@ Written by the implementing session; Claude's own decisions unless said otherwis
 | `chirps` | boolean | `muted` (inverted) | boolean |
 | `chirpVolume` | integer 0–100 (percent, as the slider) | `chirpVolume` (0–1) | `checkVolume` |
 | `readAloud` | boolean | `voiceEnabled` | boolean |
-| `readAloudVolume` | integer 0–300 | `voiceVolume` (0–3; docs/design/readout-voice.md "Louder than the system voice allows") | `checkVolume` with `MAX_VOICE_VOLUME` |
+| `readAloudVolume` | integer 0–300 | `voiceVolume` (0–3; docs/design/readout-voice.md "Louder than the system voice allows") | `checkVolume(percent, "voice")` (top from `MAX_VOLUME.voice`) |
 | `readoutVoice` | `{ source: "system" \| "local", server?: { kind: "voicevox" \| "openai", baseUrl, voice, model? } }` | `readoutVoice` | `checkOption`, `checkLocalTts`, `checkVoiceInList` against the server's list when it can be read |
 | `summaryProvider` | `"anthropic" \| "openai" \| "local"` or `null` | `aiProvider` | `checkOption`, `checkProviderChoice` |
 | `localAi` | `{ baseUrl, model }` or `null` | `localAi` | `checkLocalAi` |

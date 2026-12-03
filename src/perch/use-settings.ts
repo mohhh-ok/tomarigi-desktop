@@ -86,8 +86,8 @@ export function useSettings(role: SettingsRole) {
   const [chirpVolume, setChirpVolumeState] = useState(1);
   const [voiceEnabled, setVoiceEnabled] = useState(false);
   const [voiceVolume, setVoiceVolumeState] = useState(1);
-  // Whether the system voice can go above 100% here (lib/voice.ts initSystemVoiceBoost)
-  const [systemVoiceBoost, setSystemVoiceBoost] = useState(false);
+  // Whether the system voice can go above 100% here (lib/voice.ts initSystemVoiceBoost); undefined until it answers
+  const [systemVoiceBoost, setSystemVoiceBoost] = useState<boolean | undefined>(undefined);
   // API keys are a setting shared by the done readout summary (speakDoneEvent) and the connection test, so the name isn't limited to judge
   // false on a computer without a key store (Linux without Secret Service); the settings say keys can't be saved
   const [keyStoreAvailable, setKeyStoreAvailable] = useState(true);
@@ -137,18 +137,21 @@ export function useSettings(role: SettingsRole) {
   /** "Read aloud", its volume and the voice. Applied to this window's module values too (lib/voice.ts), so a sample
    * played in the settings window uses them. Only the owner reports to the menu bar item and stops speech */
   const loadReadout = useCallback(async () => {
+    // The boost answer is set in the same render as the volume, so the slider's top and the 100% note don't flip
+    const boost = initSystemVoiceBoost();
     const voice = await loadVoiceEnabled();
     const wasOn = voiceEnabledRef.current;
     voiceEnabledRef.current = voice;
     setVoiceEnabled(voice);
     const volume = await loadVoiceVolume();
+    const readout = await loadReadoutVoice();
+    const systemBoost = await boost;
     setVoiceVolumeState(volume);
     setVoiceVolume(volume);
-    const readout = await loadReadoutVoice();
     readoutVoiceRef.current = readout;
     setReadoutVoiceState(readout);
     setReadoutVoice(readout);
-    setSystemVoiceBoost(await initSystemVoiceBoost());
+    setSystemVoiceBoost(systemBoost);
     if (role === "owner") {
       // Where the system has no speech engine, the menu item's "available" depends on the voice just set
       reportVoiceMenu(voice);
