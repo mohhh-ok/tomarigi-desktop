@@ -78,6 +78,27 @@ fn join(dir: &str, rel: &str, windows: bool) -> String {
     }
 }
 
+/// A `file:` URL on Windows, read as the WHATWG URL parser does: `\` is `/`, and a drive after `file:`, `file:/`,
+/// `file://` or `file:///` is the start of the path, so `file://C:/a.png` and `file:C:\a.png` are `file:///C:/a.png`.
+/// Anything without a drive (a host, `file:///tmp/…`) is `Unsupported`
+fn windows_file_url(src: &str) -> Source {
+    let rest = decode(before_query(&src[5..]));
+    let is_sep = |c: char| c == '/' || c == '\\';
+    let mut path = rest.as_str();
+    if path.starts_with("//") || path.starts_with("\\\\") || path.starts_with("/\\") || path.starts_with("\\/") {
+        path = &path[2..];
+        let host_end = path.find(is_sep).unwrap_or(path.len());
+        if path[..host_end].eq_ignore_ascii_case("localhost") {
+            path = &path[host_end..];
+        }
+    }
+    let path = path.trim_start_matches(is_sep);
+    match drive(path) {
+        Some(_) if path.len() == 2 || path[2..].starts_with(is_sep) => Source::Local(join(path, "", true)),
+        _ => Source::Unsupported,
+    }
+}
+
 /// Where a file comes from. `report_dir` is the folder of the report file as given, `home` the user's home; without
 /// one, `~/…` names no file and is `Unsupported`
 pub fn classify(src: &str, report_dir: &str, home: Option<&str>, windows: bool) -> Source {
@@ -95,6 +116,7 @@ pub fn classify(src: &str, report_dir: &str, home: Option<&str>, windows: bool) 
             let base64 = head[mime.len()..].to_ascii_lowercase().contains(";base64");
             return Source::Data { mime: mime.to_ascii_lowercase(), base64, payload: payload.to_string() };
         }
+        Some("file") if windows => return windows_file_url(src),
         Some("file") => {
             let lower = src.to_ascii_lowercase();
             let skip = if lower.starts_with("file://localhost") {
@@ -107,12 +129,6 @@ pub fn classify(src: &str, report_dir: &str, home: Option<&str>, windows: bool) 
             let path = decode(before_query(&src[skip..]));
             if !path.starts_with('/') {
                 return Source::Unsupported;
-            }
-            if windows {
-                return match drive(&path[1..]) {
-                    Some(_) => Source::Local(join(&path[1..], "", true)),
-                    None => Source::Unsupported,
-                };
             }
             return Source::Local(path);
         }

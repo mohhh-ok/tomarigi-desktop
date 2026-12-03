@@ -116,26 +116,32 @@ fn tempdir_of(home: &Path, name: &str) -> PathBuf {
 fn taking_one_file() {
     let w = work();
     let a = w.work.join("img/a.png").to_string_lossy().into_owned();
-    let cases: Vec<(&str, String, Value, Limits)> = vec![
+    let file_url = if cfg!(windows) { format!("file:///{}", a.replace('\\', "/")) } else { format!("file://{a}") };
+    // Exists, and is neither in the home nor a temporary folder
+    let outside = if cfg!(windows) { r"C:\Windows\System32\drivers\etc\hosts" } else { "/etc/hosts" };
+    let mut cases: Vec<(&str, String, Value, Limits)> = vec![
         ("a local relative PNG", "img/a.png".into(), json!({ "kind": "image", "type": "image/png" }), TEST_LIMITS),
         ("a local SVG", "b.svg".into(), json!({ "kind": "image", "type": "image/svg+xml" }), TEST_LIMITS),
         ("a local WAV", "voice.wav".into(), json!({ "kind": "audio", "type": "audio/wav" }), TEST_LIMITS),
         ("a video over the image limit", "fifteen.mp4".into(), json!({ "kind": "video", "bytes": 15 * MB }), TEST_LIMITS),
         ("absolute", a.clone(), json!({ "type": "image/png" }), TEST_LIMITS),
         ("home", "~/Pictures/c.png".into(), json!({ "type": "image/png" }), TEST_LIMITS),
-        ("file://", format!("file://{a}"), json!({ "type": "image/png" }), TEST_LIMITS),
+        ("file://", file_url, json!({ "type": "image/png" }), TEST_LIMITS),
         ("missing", "nope.png".into(), json!({ "failed": "missing" }), TEST_LIMITS),
         ("a folder", "img".into(), json!({ "failed": "missing" }), TEST_LIMITS),
         ("not an image, audio or video", "notes.txt".into(), json!({ "failed": "not-media" }), TEST_LIMITS),
         ("an image over 10 MB", "over.png".into(), json!({ "failed": "too-large-image" }), TEST_LIMITS),
         ("a video over 200 MB", "over.mp4".into(), json!({ "failed": "too-large-media" }), TEST_LIMITS),
-        ("outside the allowed folders", "/etc/hosts".into(), json!({ "failed": "outside" }), TEST_LIMITS),
+        ("outside the allowed folders", outside.into(), json!({ "failed": "outside" }), TEST_LIMITS),
         ("an SVG data URL", format!("data:image/svg+xml;base64,{}", base64(SVG.as_bytes())), json!({ "type": "image/svg+xml" }), TEST_LIMITS),
         ("a WAV data URL", format!("data:audio/wav;base64,{}", base64(WAV)), json!({ "kind": "audio" }), TEST_LIMITS),
         ("ftp", "ftp://127.0.0.1/a.png".into(), json!({ "failed": "unsupported" }), TEST_LIMITS),
         ("on the network: left for the app", "https://example.com/a.png".into(), json!({ "remote": true }), TEST_LIMITS),
         ("on the network over http", "http://localhost:5173/a.png".into(), json!({ "remote": true }), TEST_LIMITS),
     ];
+    if cfg!(windows) {
+        cases.push(("file:// put before a Windows path", format!("file://{a}"), json!({ "type": "image/png" }), TEST_LIMITS));
+    }
     let wrong: Vec<String> = std::thread::scope(|s| {
         let runs: Vec<_> = cases
             .iter()
