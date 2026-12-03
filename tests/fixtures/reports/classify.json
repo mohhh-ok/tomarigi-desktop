@@ -270,6 +270,66 @@
    }
   },
   {
+   "name": "Windows: file://C:/ (two slashes, as a URL parser reads it)",
+   "os": "windows",
+   "src": "file://C:/Users/u/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\a.png"
+   }
+  },
+  {
+   "name": "Windows: file://C:\\ with backslashes",
+   "os": "windows",
+   "src": "file://C:%5CUsers%5Cu%5Ca.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\a.png"
+   }
+  },
+  {
+   "name": "Windows: file:C:/ without slashes",
+   "os": "windows",
+   "src": "file:C:/Users/u/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\a.png"
+   }
+  },
+  {
+   "name": "Windows: file://localhost/C:/",
+   "os": "windows",
+   "src": "file://localhost/C:/Users/u/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\a.png"
+   }
+  },
+  {
+   "name": "Windows: a drive after a host",
+   "os": "windows",
+   "src": "file://server/C:/a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "Windows: a drive letter not followed by a separator",
+   "os": "windows",
+   "src": "file:///C:a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "Unix: file://C:/ names a host, not a path",
+   "os": "unix",
+   "src": "file://C:/Users/u/a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
    "name": "Windows: file:// without a drive",
    "os": "windows",
    "src": "file:///tmp/a.png",

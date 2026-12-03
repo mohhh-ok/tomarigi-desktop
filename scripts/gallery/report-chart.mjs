@@ -1,6 +1,6 @@
 // Makes the PNG chart that the gallery's report window carries (mockReport=gallery, src/perch/mock-assets/), English and
 // Japanese: the blog's build time before and after the tag pages, as a plotting library draws it. A raster image, so it
-// reads as an image put in the report, not as part of the report's text (the user: 「画像はちゃんと画像とわかるがぞうにして」)
+// reads as an image put in the report, not as part of the report's text
 //   PLAYWRIGHT=/tmp/pw/node_modules/playwright node scripts/gallery/report-chart.mjs
 import { join } from "node:path";
 import { launch } from "../../tools/mock-browser.mjs";
