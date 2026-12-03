@@ -293,7 +293,7 @@ function buildViews(
       peers: peers.length > 0 ? peers : undefined,
       watching,
       ...(watching !== undefined &&
-        turnAfterWatch(reply?.at, turnSendsCache.get(id), watched, linkWorld.sessionOf) && { turnAfterWatch: true as const }),
+        turnAfterWatch(reply?.at, turnSendsCache.get(id), watched, linkWorld) && { turnAfterWatch: true as const }),
       ...(takenOver && { parentTakesOver: true as const }),
       ...(sentToParent && { askSentToParent: true as const }),
       ...(parentMessages.length > 0 && { parentMessages }),

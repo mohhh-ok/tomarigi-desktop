@@ -270,14 +270,22 @@ export interface TurnOutcome {
   abusive?: boolean;
   /** Whether the session's work goes on in the background after the turn (a fact for the concierge). Absent on failure */
   continuing?: boolean;
+  /** Whether the turn finished work of its own (finished_own_work). Absent on failure or when the answer lacked it */
+  finishedOwnWork?: boolean;
 }
 
 export type TurnResult = JudgeResult<TurnVerdict> & { noMatchingJson?: true };
 
 export function turnOutcome(result: TurnResult): TurnOutcome {
   if (!result.ok) return { ask: { status: "error", errorKind: result.noMatchingJson ? "no-matching-json" : result.kind } };
-  const { line, asking, abusive, continuing } = result.verdict;
-  return { ...(line && { line }), ask: { status: asking ? "asking" : "not_asking" }, abusive, continuing };
+  const { line, asking, abusive, continuing, finishedOwnWork } = result.verdict;
+  return {
+    ...(line && { line }),
+    ask: { status: asking ? "asking" : "not_asking" },
+    abusive,
+    continuing,
+    ...(finishedOwnWork !== undefined && { finishedOwnWork }),
+  };
 }
 
 /** Whether the anger mark shows after a turn's outcome: the outcome's abusive, or the mark as it was when absent */

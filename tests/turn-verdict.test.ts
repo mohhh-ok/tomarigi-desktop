@@ -245,6 +245,16 @@ test("an empty line is no bubble but still a verdict", () => {
   });
 });
 
+test("finished_own_work is carried when it is a boolean, and its absence doesn't fail the verdict", () => {
+  const base = { line: "x", asking: false, abusive: false, continuing: true };
+  expect(parseTurnVerdict({ ...base, finished_own_work: true })?.finishedOwnWork).toBe(true);
+  expect(parseTurnVerdict({ ...base, finished_own_work: false })?.finishedOwnWork).toBe(false);
+  expect(parseTurnVerdict(base)).toEqual(base);
+  expect(parseTurnVerdict({ ...base, finished_own_work: "yes" })).toEqual(base);
+  expect(turnOutcome({ ok: true, verdict: { ...base, finishedOwnWork: true } }).finishedOwnWork).toBe(true);
+  expect(turnOutcome({ ok: true, verdict: base })).not.toHaveProperty("finishedOwnWork");
+});
+
 test("the ? shows for waiting, and for done / dozing only when the verdict is asking", () => {
   expect(needsAnswer("waiting", undefined)).toBe(true);
   expect(needsAnswer("done", { status: "asking" })).toBe(true);

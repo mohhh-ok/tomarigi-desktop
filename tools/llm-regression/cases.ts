@@ -326,6 +326,53 @@ export const CASES: Case[] = [
       "残りの片付けは、今も子の `cleanup-worker` が続けています。",
     want: { asking: false, continuing: true },
   },
+  // finished_own_work: whether a watching session's turn finished work of its own (docs/design/concierge.md "Concierge",
+  // Order, "Narrowing that cost"). Text made up for the test in the shapes of real replies
+  {
+    kind: "turn",
+    name: "watching_child_still_measures",
+    why: "A watching parent's reply that only says its child still measures is not work of its own",
+    reply:
+      "子の `bench-runner` は、まだ 2 本目の計測を流しています。終わるのは 15 分後の見込みです。" +
+      "結果が届いたら、前の回との差をまとめてお伝えします。",
+    want: { finishedOwnWork: false },
+  },
+  {
+    kind: "turn",
+    name: "watching_answers_child_progress",
+    why: "Answering the user's question about the child's progress is not work of its own",
+    user: ["子はまだやってる？"],
+    reply: `はい、子の \`docs-sweep\` はまだ続けています。
+
+- 直した docs は 12 本のうち 7 本です
+- いまは設定の章を読み直しています
+- まだ main には取り込んでいません
+
+全部終わったら、取り込む前に差分をお見せします。`,
+    want: { finishedOwnWork: false },
+  },
+  {
+    kind: "turn",
+    name: "watching_relays_child_question",
+    why: "Relaying the child's question is not work of its own",
+    reply:
+      "子の `icon-redraw` から質問が届きました。「影を付けるのは 32px の版だけでよいか」です。" +
+      "子のペインで答えていただければ、子がそのまま続けます。私はほかに進めていることはありません。",
+    want: { finishedOwnWork: false },
+  },
+  {
+    kind: "turn",
+    name: "watching_finished_own_task",
+    why: "A turn that finished a task of its own while the child goes on, the shape the result while watching is for",
+    reply: `頼まれていた先月分の利用料の集計表を作り終えました。
+
+- 置き場は \`reports/usage-last-month.csv\` です
+- 合計を元のデータと突き合わせ、一致することを確かめました
+- 取り込み元の設定には触っていません
+
+計測は子の \`bench-runner\` が続けています。`,
+    want: { finishedOwnWork: true },
+  },
   {
     kind: "turn",
     name: "release_reports_later",

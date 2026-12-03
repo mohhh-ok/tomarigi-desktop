@@ -124,6 +124,7 @@ export function recordTurnVerdict(
   ask: AskJudgement,
   abusive?: boolean,
   continuing?: boolean,
+  finishedOwnWork?: boolean,
 ): void {
   const key = `${sessionId}:${at}:done`;
   const logged = eventLogState.entries.find((e) => e.key === key);
@@ -133,6 +134,8 @@ export function recordTurnVerdict(
   else logged.abusive = abusive;
   if (continuing === undefined) delete logged.continuing;
   else logged.continuing = continuing;
+  if (finishedOwnWork === undefined) delete logged.finishedOwnWork;
+  else logged.finishedOwnWork = finishedOwnWork;
   eventLogState.dirty = true;
 }
 

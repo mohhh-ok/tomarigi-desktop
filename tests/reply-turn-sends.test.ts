@@ -15,6 +15,7 @@ import type { LiveSession } from "../src/lib/session-types.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
 import { askSentToParent, peerLookup, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import { turnStarterOf } from "../src/lib/transcript-peers.ts";
 import { DESKTOP_CHILD, DESKTOP_USER, takenOverChildView, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
 
@@ -219,5 +220,33 @@ describe("the first message sent to each linked session (the Requests tab's requ
   test("a send to a session not linked, or to no live session, gives nothing", () => {
     expect(firstMessagesTo([{ sessionId: "w3" }], ledger, sessionOf)).toBeUndefined();
     expect(firstMessagesTo([{ sessionId: "w1" }], [{ startAt: 0, sentTo: new Set(), messages: [{ to: "gone", text: "x", at: 1 }] }], sessionOf)).toBeUndefined();
+  });
+});
+
+describe("who started each turn is kept in the ledger (docs/design/concierge.md \"Concierge\", Order)", () => {
+  const peer = { kind: "peer" as const, name: "child-job", pid: 42 };
+  const at = Date.parse("2026-01-01T00:00:10.000Z");
+  test("a scan's starter is kept, and a whole-file read without it keeps the one read before", () => {
+    const ledgers = new Map<string, TurnSends[]>();
+    rememberTurnSends(ledgers, "v", turnSendsOfScan({ turnSends: [{ startAt: "2026-01-01T00:00:10.000Z", sentTo: [], starter: peer }] }));
+    expect(ledgers.get("v")?.[0].starter).toEqual(peer);
+    rememberTurnSends(ledgers, "v", { turns: [{ startAt: at, sentTo: [] }], sentBefore: [] }, { replace: true });
+    expect(ledgers.get("v")?.[0].starter).toEqual(peer);
+  });
+
+  test("turnStarterOf reads a typed prompt, another session's message, and a notification as turn_starter does", () => {
+    const typed = { type: "user", turnOrigin: "human", message: { content: "x" } };
+    const fromPeer = {
+      type: "user",
+      isMeta: true,
+      turnOrigin: "peer",
+      origin: { kind: "peer", name: "child-job", verifiedPeerPid: 42, from: "uds:/tmp/cc-socks/42.sock" },
+      message: { content: "x" },
+    };
+    const notified = { type: "user", turnOrigin: "task_notification", message: { content: "x" } };
+    expect(turnStarterOf(typed as never)).toEqual({ kind: "typed" });
+    expect(turnStarterOf(fromPeer as never)).toEqual({ kind: "peer", name: "child-job", pid: 42, from: "uds:/tmp/cc-socks/42.sock" });
+    expect(turnStarterOf(notified as never)).toEqual({ kind: "other" });
+    expect(turnStarterOf({ type: "assistant", message: { content: [] } } as never)).toBeUndefined();
   });
 });

@@ -90,7 +90,7 @@ export function sessionContinuing(
  */
 export function withTurnVerdict(
   s: SessionView,
-  turn: { ask?: AskJudgement; line?: string; continuing?: boolean } | undefined,
+  turn: { ask?: AskJudgement; line?: string; continuing?: boolean; finishedOwnWork?: boolean } | undefined,
 ): SessionView {
   const derived: ReturnType<typeof sessionContinuing> =
     s.continuing !== undefined
@@ -99,9 +99,9 @@ export function withTurnVerdict(
   const { continuing } = derived;
   const expired = derived.expired ? { continuingExpired: { forMs: derived.expiredForMs } } : {};
   if (!s.reply) return continuing === undefined ? s : { ...s, continuing, ...expired };
-  // Watching keeps continuing true, but a turn that ended after the watching began and whose verdict says nothing goes
-  // on has a result to read (docs/design/concierge.md "Concierge", Order)
-  const result = s.turnAfterWatch && turn?.continuing === false ? { resultWhileWatching: true as const } : {};
+  // Watching keeps continuing true, but a turn that ended after the watching began and whose verdict says it finished
+  // work of its own has a result to read (docs/design/concierge.md "Concierge", Order)
+  const result = s.turnAfterWatch && turn?.finishedOwnWork === true ? { resultWhileWatching: true as const } : {};
   return {
     ...s,
     ask: s.ask ?? turn?.ask,
