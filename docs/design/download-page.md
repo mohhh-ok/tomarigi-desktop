@@ -19,3 +19,12 @@ The GitHub Release lists about 11 files (the installers plus the updater's signa
   - claude agents: the row says, from its official page, that background sessions run under a supervisor process and keep running after the terminal is closed until they are stopped. The "who Tomarigi suits" paragraph adds, as the author's own experience and apart from the facts in the table, that background sessions that keep living on (the user: 「claude agentsはエージェントがゾンビ化するのが嫌だったんだよおれのけいけんから」) didn't suit the author; Tomarigi only reads the sessions you run in your own terminal and keeps no process alive (Claude's proposal, the user: 「おk」)
   - What the other tools do and Tomarigi doesn't (approving or replying from the overlay, usage and cost, worktrees and PRs, SSH, mobile) is stated too, and the section says who Tomarigi suits
 - It is aimed at the v0.10.0 release (Claude's own decision)
+
+## Introducing reports (the release after v0.19.6)
+
+The release after v0.19.6 is the first to carry reports (docs/design/reports.md) in released builds. The pages that introduce the app are updated for it (the user: 「今回tomarigi-boardをついかしたから、紹介ページとかもこうしんしてほしいんだよ」; Claude read "tomarigi-board" as this feature, since no other feature or repo goes by that name, and told the user so)
+
+- Pages: the download page in Japanese and English (the paragraph on reports that RB8 already asks for, which it didn't have yet), README.md and README.ja.md (the Features list; README.ja.md also gets the "Reports from your agents" section that only README.md has), and the moh-tech.net top page's Tomarigi card if its text lists what the app does (Claude's own decision)
+- What it says, for a first-time visitor: an agent (Claude Code, Codex) sends you a report written in Markdown; the concierge tells you it has come; you read it in a window, comment on the lines, and send the comments back to that agent once; each agent is turned on with "Register" in settings → Reports. Names follow the app's own words (ja 報告, en Reports) (Claude's own decision)
+- A screenshot of the report window is added to the gallery as the fifth image, in Japanese and English, shot with `scripts/gallery/shoot.mjs` from the mock, and shown on the download page and in README with the other four (Claude's own decision: the page shows the app's features as screenshots)
+- The pages go live with the release that carries reports, not before: a visitor downloading before it would get v0.19.6, which has no reports. The moh-tech.net changes are pushed after that release is published (Claude's own decision)
