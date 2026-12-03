@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Kom inte med: kan inte hämtas från den här sortens adress"
   },
+  "reportMediaWhyOutside": {
+    "message": "Kom inte med: filer på den här platsen hämtas inte"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Kom inte med: kunde inte läsas"
   },

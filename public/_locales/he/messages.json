@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "לא נכלל: אי אפשר לקחת מכתובת מסוג זה"
   },
+  "reportMediaWhyOutside": {
+    "message": "לא נכלל: קבצים במקום הזה לא נלקחים"
+  },
   "reportMediaWhyUnreadable": {
     "message": "לא נכלל: לא ניתן היה לקרוא"
   },

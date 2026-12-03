@@ -301,6 +301,7 @@ export const KEYS = [
   "reportMediaWhyTimeoutImage",
   "reportMediaWhyTimeoutMedia",
   "reportMediaWhyUnsupported",
+  "reportMediaWhyOutside",
   "reportMediaWhyUnreadable",
   "reportMediaWhyUnplayable",
   "reportGone",

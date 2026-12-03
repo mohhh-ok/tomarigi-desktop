@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Ni vključeno: s te vrste naslova je ni mogoče prevzeti"
   },
+  "reportMediaWhyOutside": {
+    "message": "Ni vključeno: datotek s tega mesta ne prevzamemo"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Ni vključeno: ni je bilo mogoče prebrati"
   },

@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "گنجانده نشد: از این نوع نشانی نمی‌توان آورد"
   },
+  "reportMediaWhyOutside": {
+    "message": "گنجانده نشد: پرونده‌های این مکان آورده نمی‌شوند"
+  },
   "reportMediaWhyUnreadable": {
     "message": "گنجانده نشد: خوانده نشد"
   },

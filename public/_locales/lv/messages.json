@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Netika iekļauts: no šāda veida adreses to nevar paņemt"
   },
+  "reportMediaWhyOutside": {
+    "message": "Netika iekļauts: faili no šīs vietas netiek ņemti"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Netika iekļauts: neizdevās nolasīt"
   },

@@ -1,4 +1,7 @@
 {
   "productName": "tomarigi-desktop (dev)",
-  "identifier": "net.mohtech.tomarigi-desktop.dev"
+  "identifier": "net.mohtech.tomarigi-desktop.dev",
+  "build": {
+    "beforeDevCommand": "bun scripts/build-report-send.ts --dev && bun run dev:web"
+  }
 }

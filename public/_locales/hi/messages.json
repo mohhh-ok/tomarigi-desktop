@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "शामिल नहीं हुआ: इस तरह के पते से नहीं लाई जा सकती"
   },
+  "reportMediaWhyOutside": {
+    "message": "शामिल नहीं हुआ: इस जगह की फ़ाइलें नहीं लाई जातीं"
+  },
   "reportMediaWhyUnreadable": {
     "message": "शामिल नहीं हुआ: पढ़ी नहीं जा सकी"
   },

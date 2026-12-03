@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Не е включено: не може да се вземе от такъв вид адрес"
   },
+  "reportMediaWhyOutside": {
+    "message": "Не е включено: файлове от това място не се вземат"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Не е включено: не можа да се прочете"
   },

@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Не додано: з такої адреси додати не можна"
   },
+  "reportMediaWhyOutside": {
+    "message": "Не додано: файли з цього місця не додаються"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Не додано: не вдалося прочитати"
   },

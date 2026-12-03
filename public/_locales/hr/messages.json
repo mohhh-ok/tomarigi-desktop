@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Nije uključeno: ne može se preuzeti s ove vrste adrese"
   },
+  "reportMediaWhyOutside": {
+    "message": "Nije uključeno: datoteke s ovog mjesta se ne preuzimaju"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nije uključeno: nije se moglo pročitati"
   },

@@ -1,0 +1,297 @@
+{
+ "unix": {
+  "reportDir": "/work/reports",
+  "home": "/Users/u"
+ },
+ "windows": {
+  "reportDir": "C:\\work\\reports",
+  "home": "C:\\Users\\u"
+ },
+ "rows": [
+  {
+   "name": "relative",
+   "os": "unix",
+   "src": "img/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "/work/reports/img/a.png"
+   }
+  },
+  {
+   "name": "relative upward",
+   "os": "unix",
+   "src": "../a.png",
+   "expect": {
+    "kind": "local",
+    "path": "/work/a.png"
+   }
+  },
+  {
+   "name": "dot segments",
+   "os": "unix",
+   "src": "./x/../a.png",
+   "expect": {
+    "kind": "local",
+    "path": "/work/reports/a.png"
+   }
+  },
+  {
+   "name": "absolute",
+   "os": "unix",
+   "src": "/tmp/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "/tmp/a.png"
+   }
+  },
+  {
+   "name": "home",
+   "os": "unix",
+   "src": "~/Movies/a.mov",
+   "expect": {
+    "kind": "local",
+    "path": "/Users/u/Movies/a.mov"
+   }
+  },
+  {
+   "name": "file://",
+   "os": "unix",
+   "src": "file:///tmp/a%20b.png",
+   "expect": {
+    "kind": "local",
+    "path": "/tmp/a b.png"
+   }
+  },
+  {
+   "name": "file://localhost",
+   "os": "unix",
+   "src": "file://localhost/tmp/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "/tmp/a.png"
+   }
+  },
+  {
+   "name": "percent-escapes",
+   "os": "unix",
+   "src": "my%20chart.png",
+   "expect": {
+    "kind": "local",
+    "path": "/work/reports/my chart.png"
+   }
+  },
+  {
+   "name": "non-ASCII, as markdown-it gives it",
+   "os": "unix",
+   "src": "%E6%97%A5%E6%9C%AC.png",
+   "expect": {
+    "kind": "local",
+    "path": "/work/reports/日本.png"
+   }
+  },
+  {
+   "name": "a malformed escape leaves it as written",
+   "os": "unix",
+   "src": "100%.png",
+   "expect": {
+    "kind": "local",
+    "path": "/work/reports/100%.png"
+   }
+  },
+  {
+   "name": "a query is dropped from a path",
+   "os": "unix",
+   "src": "a.png?v=2",
+   "expect": {
+    "kind": "local",
+    "path": "/work/reports/a.png"
+   }
+  },
+  {
+   "name": "https",
+   "os": "any",
+   "src": "https://x.example/a.png",
+   "expect": {
+    "kind": "remote",
+    "url": "https://x.example/a.png"
+   }
+  },
+  {
+   "name": "http",
+   "os": "any",
+   "src": "http://localhost:5173/a.png",
+   "expect": {
+    "kind": "remote",
+    "url": "http://localhost:5173/a.png"
+   }
+  },
+  {
+   "name": "upper-case https",
+   "os": "any",
+   "src": "HTTPS://X.example/A.png",
+   "expect": {
+    "kind": "remote",
+    "url": "HTTPS://X.example/A.png"
+   }
+  },
+  {
+   "name": "data, base64",
+   "os": "any",
+   "src": "data:image/png;base64,iVBO",
+   "expect": {
+    "kind": "data",
+    "mime": "image/png",
+    "base64": true,
+    "payload": "iVBO"
+   }
+  },
+  {
+   "name": "data, not base64",
+   "os": "any",
+   "src": "data:image/svg+xml,%3Csvg%3E",
+   "expect": {
+    "kind": "data",
+    "mime": "image/svg+xml",
+    "base64": false,
+    "payload": "%3Csvg%3E"
+   }
+  },
+  {
+   "name": "data without a type",
+   "os": "any",
+   "src": "data:,abc",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "ftp",
+   "os": "any",
+   "src": "ftp://x.example/a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "file: without a path",
+   "os": "any",
+   "src": "file:a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "file:// to a host",
+   "os": "any",
+   "src": "file://server/share/a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "a drive letter on Unix is a relative name",
+   "os": "unix",
+   "src": "C:%5Cx.png",
+   "expect": {
+    "kind": "local",
+    "path": "/work/reports/C:\\x.png"
+   }
+  },
+  {
+   "name": "Windows: relative",
+   "os": "windows",
+   "src": "img/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\work\\reports\\img\\a.png"
+   }
+  },
+  {
+   "name": "Windows: relative with backslashes",
+   "os": "windows",
+   "src": "img%5Ca.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\work\\reports\\img\\a.png"
+   }
+  },
+  {
+   "name": "Windows: upward",
+   "os": "windows",
+   "src": "../a.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\work\\a.png"
+   }
+  },
+  {
+   "name": "Windows: a drive letter",
+   "os": "windows",
+   "src": "C:%5CUsers%5Cu%5Ca.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\a.png"
+   }
+  },
+  {
+   "name": "Windows: a drive letter with slashes",
+   "os": "windows",
+   "src": "D:/shots/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "D:\\shots\\a.png"
+   }
+  },
+  {
+   "name": "Windows: home",
+   "os": "windows",
+   "src": "~/Pictures/a.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\Pictures\\a.png"
+   }
+  },
+  {
+   "name": "Windows: home with a backslash",
+   "os": "windows",
+   "src": "~%5CPictures%5Ca.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\Pictures\\a.png"
+   }
+  },
+  {
+   "name": "Windows: file:///C:/",
+   "os": "windows",
+   "src": "file:///C:/Users/u/a%20b.png",
+   "expect": {
+    "kind": "local",
+    "path": "C:\\Users\\u\\a b.png"
+   }
+  },
+  {
+   "name": "Windows: file:// without a drive",
+   "os": "windows",
+   "src": "file:///tmp/a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "Windows: UNC",
+   "os": "windows",
+   "src": "%5C%5Cserver%5Cshare%5Ca.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  },
+  {
+   "name": "Windows: a root without a drive",
+   "os": "windows",
+   "src": "/a.png",
+   "expect": {
+    "kind": "unsupported"
+   }
+  }
+ ]
+}

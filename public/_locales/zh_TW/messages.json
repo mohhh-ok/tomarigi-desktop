@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "未能載入：無法從這類位址載入"
   },
+  "reportMediaWhyOutside": {
+    "message": "未能載入：不會載入此位置的檔案"
+  },
   "reportMediaWhyUnreadable": {
     "message": "未能載入：無法讀取"
   },

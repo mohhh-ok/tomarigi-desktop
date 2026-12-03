@@ -1,6 +1,6 @@
 // Reports (docs/design/reports.md "Detailed design"): a dev run only. Declared under cfg(debug_assertions) in lib.rs
 // and started only with the dev identifier, so a released build and the verify build have none of it. Talks to the
-// waiting command (skills/tomarigi-report/send.ts) by files in ~/.tomarigi/dev/reports/
+// waiting command (src-tauri/report-send) by files in ~/.tomarigi/dev/reports/
 use crate::settings_window;
 use crate::window::{current_mode, WindowMode};
 use crate::{append_log, home, now_ms, private_fs};
@@ -16,7 +16,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, Windo
 
 pub(crate) const SKILL_NAME: &str = "tomarigi-report";
 const DEV_IDENTIFIER: &str = "net.mohtech.tomarigi-desktop.dev";
-// The command takes the dev run as up while handler.json is younger than this (send.ts HANDLER_FRESH_MS)
+// The command takes the dev run as up while handler.json is younger than this (HANDLER_FRESH_MS in report-send)
 const HANDLER_FRESH_MS: u64 = 10_000;
 const HANDLER_EVERY_MS: u64 = 2_000;
 const WAITER_EVERY_MS: u64 = 3_000;
@@ -75,26 +75,14 @@ fn checkout() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).parent().map(Path::to_path_buf).unwrap_or_default()
 }
 
-/// The process's start time as `ps` prints it (send.ts processStart does the same), None when it isn't running
-#[cfg(not(windows))]
+/// The process's start time, the same value the command writes (report-core), None when it isn't running
 fn process_start(pid: u32) -> Option<String> {
-    let out = std::process::Command::new("ps").args(["-o", "lstart=", "-p", &pid.to_string()]).output().ok()?;
-    let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
-    (out.status.success() && !text.is_empty()).then_some(text)
+    report_core::process::start_time(pid)
 }
 
-// The command needs `ps`; on Windows a waiter is taken as alive (reports aren't checked there)
-#[cfg(windows)]
-fn process_start(_pid: u32) -> Option<String> {
-    None
-}
-
+/// A command that couldn't see processes itself (in Codex's sandbox) wrote no start time: then the pid alone tells
 fn alive(pid: u32, started_at: &str) -> bool {
-    if cfg!(windows) {
-        return true;
-    }
-    // A command that couldn't run `ps` itself (in Codex's sandbox) wrote no start time: then the pid alone tells
-    process_start(pid).is_some_and(|s| started_at.is_empty() || s == started_at)
+    report_core::process::alive(pid, started_at)
 }
 
 fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
@@ -794,7 +782,7 @@ mod tests {
         scan(&dir, &mut state, 2, false);
         assert!(state.reports.contains_key(&waiting) && state.reports.contains_key(&gone));
 
-        // A newer send of the same file answers the older ones with "replaced" (send.ts)
+        // A newer send of the same file answers the older ones with "replaced" (report-send)
         for id in [&waiting, &gone] {
             fs::write(dir.join(id).join("result.json"), r#"{"status":"replaced"}"#).unwrap();
         }

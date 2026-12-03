@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Não incluído: não é possível trazer deste tipo de endereço"
   },
+  "reportMediaWhyOutside": {
+    "message": "Não incluído: arquivos deste local não são trazidos"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Não incluído: não foi possível ler"
   },

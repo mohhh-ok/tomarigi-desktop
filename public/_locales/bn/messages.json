@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "যোগ করা যায়নি: এই ধরনের ঠিকানা থেকে আনা যায় না"
   },
+  "reportMediaWhyOutside": {
+    "message": "যোগ করা যায়নি: এই জায়গার ফাইল আনা হয় না"
+  },
   "reportMediaWhyUnreadable": {
     "message": "যোগ করা যায়নি: পড়া যায়নি"
   },

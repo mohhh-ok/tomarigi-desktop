@@ -1,11 +1,22 @@
-// The report command (docs/design/reports.md "The command"), run as an agent runs it, against a reports folder of its own
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+// The report command (docs/design/reports.md "The command"), run as an agent runs it, through the skill's `send` script
+// with no bun or Node on its PATH, against a reports folder of its own. The program is the dev build of
+// src-tauri/report-send (its own unit tests cover which agent sends and the handler's freshness)
+import { afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { agentOf, devRunIsUp, processStart } from "../skills/tomarigi-report/send.ts";
 
-const SEND = join(import.meta.dir, "..", "skills", "tomarigi-report", "send.ts");
+const ROOT = join(import.meta.dir, "..");
+const SEND = join(ROOT, "skills", "tomarigi-report", "send");
+const PROGRAM = join(ROOT, "src-tauri", "target", "debug", "tomarigi-report-send");
+
+beforeAll(() => {
+  const built = spawnSync("bun", [join(ROOT, "scripts", "build-report-send.ts"), "--dev"], { stdio: "inherit" });
+  if (built.status !== 0) throw new Error("couldn't build the report command");
+}, 300_000);
+
+const processStart = (pid: number) => spawnSync(PROGRAM, ["--start-time", String(pid)], { encoding: "utf8" }).stdout.trim();
 
 let dir: string;
 let work: string;
@@ -27,9 +38,9 @@ function handlerUp(at = Date.now()) {
 }
 
 function send(file: string, session = "sess-1") {
-  return Bun.spawn(["bun", SEND, file], {
+  return Bun.spawn([SEND, file], {
     cwd: work,
-    env: { PATH: process.env.PATH ?? "", HOME: work, TOMARIGI_REPORTS_DIR: dir, CLAUDE_CODE_SESSION_ID: session },
+    env: { PATH: "/usr/bin:/bin", HOME: work, TOMARIGI_REPORTS_DIR: dir, CLAUDE_CODE_SESSION_ID: session },
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -46,39 +57,12 @@ async function waitFor(check: () => boolean, ms = 5000) {
   }
 }
 
-describe("which agent sends", () => {
-  test("one variable: that agent", () => {
-    expect(agentOf({ claude: "c" }, undefined)).toBe("claude");
-    expect(agentOf({ codex: "x" }, undefined)).toBe("codex");
-    expect(agentOf({}, undefined)).toBeUndefined();
-  });
-  test("both (one agent started from the other's shell): the nearer ancestor", () => {
-    expect(agentOf({ claude: "c", codex: "x" }, ["zsh", "/opt/homebrew/bin/codex", "claude"])).toBe("codex");
-    expect(agentOf({ claude: "c", codex: "x" }, ["zsh", "node", "/Users/u/.local/bin/claude", "codex"])).toBe("claude");
-  });
-  test("both without ps (Codex's sandbox): Codex", () => {
-    expect(agentOf({ claude: "c", codex: "x" }, undefined)).toBe("codex");
-  });
-});
-
-describe("the dev run without ps (Codex's sandbox)", () => {
-  test("a fresh handler.json is enough", () => {
-    writeFileSync(join(dir, "handler.json"), JSON.stringify({ pid: 999999, startedAt: "x", at: Date.now() }));
-    expect(devRunIsUp(dir, Date.now(), false)).toBe(true);
-    expect(devRunIsUp(dir, Date.now(), true)).toBe(false);
-  });
-  test("a stale one is not", () => {
-    writeFileSync(join(dir, "handler.json"), JSON.stringify({ pid: 999999, startedAt: "x", at: Date.now() - 20_000 }));
-    expect(devRunIsUp(dir, Date.now(), false)).toBe(false);
-  });
-});
-
 describe("the report command", () => {
   test("no dev run: fails at once", async () => {
     writeFileSync(join(work, "r.md"), "# R\n");
     const p = send("r.md");
     expect(await p.exited).toBe(1);
-    expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "no-dev-run" });
+    expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "not-running" });
   });
 
   test("a stale dev run is no dev run", async () => {
@@ -86,7 +70,7 @@ describe("the report command", () => {
     writeFileSync(join(work, "r.md"), "# R\n");
     const p = send("r.md");
     expect(await p.exited).toBe(1);
-    expect(JSON.parse(await new Response(p.stdout).text()).reason).toBe("no-dev-run");
+    expect(JSON.parse(await new Response(p.stdout).text()).reason).toBe("not-running");
   });
 
   test("over 1 MB is refused", async () => {
@@ -168,5 +152,15 @@ describe("the report command", () => {
     expect(titles).toEqual(["A", "B"]);
     other.kill();
     again.kill();
+  });
+
+  test("a local file outside the home, the report's folder and the temporary folders isn't taken (RB13)", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n\n![hosts](/etc/hosts)\n");
+    const p = send("r.md");
+    await waitFor(() => reportFolders().length === 1 && existsSync(join(dir, reportFolders()[0], "meta.json")));
+    const folder = join(dir, reportFolders()[0]);
+    expect(JSON.parse(readFileSync(join(folder, "media.json"), "utf8")).media).toEqual([{ src: "/etc/hosts", failed: "outside" }]);
+    p.kill();
   });
 });

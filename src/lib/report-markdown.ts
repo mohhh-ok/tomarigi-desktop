@@ -26,6 +26,7 @@ const WHY: Record<MediaFailure, MessageName> = {
   "timeout-image": "reportMediaWhyTimeoutImage",
   "timeout-media": "reportMediaWhyTimeoutMedia",
   unsupported: "reportMediaWhyUnsupported",
+  outside: "reportMediaWhyOutside",
   unreadable: "reportMediaWhyUnreadable",
   unplayable: "reportMediaWhyUnplayable",
 };

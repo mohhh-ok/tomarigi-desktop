@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Không đưa vào được: không lấy được từ loại địa chỉ này"
   },
+  "reportMediaWhyOutside": {
+    "message": "Không đưa vào được: không lấy tệp ở vị trí này"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Không đưa vào được: không đọc được"
   },

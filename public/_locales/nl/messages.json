@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Niet meegenomen: kan niet van dit soort adres worden opgehaald"
   },
+  "reportMediaWhyOutside": {
+    "message": "Niet meegenomen: bestanden op deze plek worden niet opgehaald"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Niet meegenomen: kon niet worden gelezen"
   },

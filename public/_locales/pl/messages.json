@@ -865,6 +865,9 @@
   "reportMediaWhyUnsupported": {
     "message": "Nie dołączono: nie można pobrać z tego rodzaju adresu"
   },
+  "reportMediaWhyOutside": {
+    "message": "Nie dołączono: pliki z tego miejsca nie są pobierane"
+  },
   "reportMediaWhyUnreadable": {
     "message": "Nie dołączono: nie udało się odczytać"
   },

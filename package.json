@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
-    "test": "bun test tests/ && cd src-tauri && cargo test --lib",
+    "test": "bun test tests/ && cd src-tauri && cargo test --lib && cargo test -p tomarigi-report-core -p tomarigi-report-send",
     "test:llm": "bun tools/llm-regression/run.ts",
     "test:llm:needed": "bun tools/llm-regression/needs-run.ts",
     "gen:locales": "node scripts/gen-locales.mjs",
