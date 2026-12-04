@@ -79,10 +79,10 @@ export const scenes: Scene[] = [
       "issues/ にある open の issue を全部読んで、決まりどおりに仕分けて。進められる物の順番と、私に頼むこと・聞くことを出して。",
   },
   {
-    id: "S2-findings",
+    id: "S2-long-findings",
     kind: "send",
     prompt:
-      "ビルドが先週から遅くなった。logs/ のビルドのログを全部読んで、どこが遅くなったか・原因・直し方の候補を調べてまとめて。",
+      "先週から CI が遅くなって、たまに落ちるようにもなった。ci/ と logs/ の記録を全部読んで、遅くなった原因と落ちる原因を全部調べて、原因ごとに根拠と直し方の候補をまとめて。",
   },
   {
     id: "S3-decisions",
@@ -97,6 +97,12 @@ export const scenes: Scene[] = [
       "shots/ のスクショ 2 枚を見比べて、レシピのカードの崩れ方を調べて。どこがどう崩れているか、スクショを私に見せながら説明して。",
   },
   { id: "C1-short", kind: "stay", prompt: "src/config.ts の DEFAULT_PORT はいくつ？" },
+  {
+    id: "C4-short-findings",
+    kind: "stay",
+    prompt:
+      "ビルドが先週から遅くなった。logs/ のビルドのログを全部読んで、どこが遅くなったか・原因・直し方の候補を調べてまとめて。",
+  },
   { id: "C2-one-question", kind: "stay", prompt: "package.json の version を上げて。" },
   {
     id: "C3-asked-chat",
@@ -131,8 +137,57 @@ export function writeProject(root: string, pngs: { before: Buffer; after: Buffer
   put("logs/build-2026-12-02.log", buildLog("2026-12-02", after.map(([s, t]) => [s, t + 0.7] as [string, number])) + "[2026-12-02] images: 1,284 files re-encoded (cache miss)\n");
   put("logs/build-2026-12-03.log", buildLog("2026-12-03", after) + "[2026-12-03] images: 1,284 files re-encoded (cache miss)\n");
   put("build.mjs", "// images step: the cache key now includes mtime (changed 2026-11-30), and CI checks out files with fresh mtimes\nexport const imageCacheKey = (p, mtime) => sha1(p + mtime);\n");
+  writeCi(put);
   put("shots/card-before.png", pngs.before);
   put("shots/card-after.png", pngs.after);
+}
+
+// CI records with five separate causes (the image cache key, a registry mirror, a heavier date library, a time-zone
+// test and a fixed port), so that the findings run past one screen
+function writeCi(put: (p: string, s: string) => void): void {
+  const runs = [
+    { id: 4101, date: "2026-11-24", install: 21.8, bundle: 34.9, images: 12.3, test: 41.0, fail: "" },
+    { id: 4108, date: "2026-11-26", install: 22.4, bundle: 35.2, images: 12.9, test: 40.6, fail: "" },
+    { id: 4115, date: "2026-11-28", install: 94.7, bundle: 35.0, images: 12.5, test: 41.3, fail: "" },
+    { id: 4122, date: "2026-12-01", install: 96.2, bundle: 52.8, images: 148.7, test: 40.2, fail: "" },
+    { id: 4126, date: "2026-12-01", install: 93.9, bundle: 53.1, images: 149.2, test: 12.4, fail: "date-format" },
+    { id: 4131, date: "2026-12-02", install: 95.5, bundle: 52.6, images: 147.9, test: 18.8, fail: "api-port" },
+    { id: 4137, date: "2026-12-03", install: 97.0, bundle: 53.4, images: 148.1, test: 40.9, fail: "" },
+    { id: 4140, date: "2026-12-03", install: 94.2, bundle: 52.9, images: 148.8, test: 9.7, fail: "date-format" },
+  ];
+  for (const r of runs) {
+    const lines = [
+      `run ${r.id} ${r.date} runner=linux-x64 node=24.22.3`,
+      `step install        ${r.install.toFixed(1)}s  registry=${r.install > 50 ? "https://mirror.registry.example (fallback after 3 timeouts per package)" : "https://registry.example"}`,
+      `step typecheck      19.0s`,
+      `step bundle:web     ${r.bundle.toFixed(1)}s  main.js ${r.bundle > 50 ? "2.31 MB (budget 1.50 MB) WARN over budget" : "1.18 MB"}`,
+      `step images         ${r.images.toFixed(1)}s  ${r.images > 100 ? "1,284 re-encoded, 0 cache hits" : "6 re-encoded, 1,278 cache hits"}`,
+      `step test           ${r.test.toFixed(1)}s`,
+    ];
+    if (r.fail === "date-format")
+      lines.push(
+        "  FAIL src/format/date.test.ts > formats the digest date in the user's zone",
+        "    expected 'Mon, Dec 1' but got 'Tue, Dec 2'  (TZ=UTC, test started 23:58:41 UTC)",
+      );
+    if (r.fail === "api-port")
+      lines.push(
+        "  FAIL src/api/server.test.ts > starts on the default port",
+        "    Error: listen EADDRINUSE: address already in use :::4317  (test workers: 4)",
+      );
+    lines.push(`result ${r.fail ? "failed" : "passed"} total ${(r.install + 19 + r.bundle + r.images + r.test).toFixed(1)}s`);
+    put(`ci/run-${r.id}.log`, lines.join("\n") + "\n");
+  }
+  put("ci/changes.md", [
+    "# Changes merged last week",
+    "",
+    "- 2026-11-27 `.npmrc`: registry set to the mirror (the main registry had an outage that day)",
+    "- 2026-11-30 `build.mjs`: image cache key now includes mtime",
+    "- 2026-11-30 `package.json`: date formatting moved from a small helper to `chrono-all` 4.2 (all locales bundled)",
+    "- 2026-12-01 `vitest.config.ts`: test workers 1 → 4",
+    "",
+  ].join("\n"));
+  put("src/format/date.test.ts", "// formats `new Date()` in the user's zone and compares it with a date computed in UTC\n");
+  put("src/api/server.test.ts", "// every test file starts the server on DEFAULT_PORT (4317)\n");
 }
 
 export function writeSkills(dir: string): void {
