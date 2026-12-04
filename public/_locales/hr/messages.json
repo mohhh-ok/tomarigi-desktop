@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nema poslanih datoteka za brisanje."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Otvori prozor izvješća kad stigne"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Prozor se otvara bez klika na redak; ono što tipkate i dalje ide u aplikaciju u kojoj ste."
   }
 }

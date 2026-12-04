@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nincs törölhető elküldött fájl."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "A jelentés ablakának megnyitása, amikor megérkezik"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Az ablak a sorára kattintás nélkül megnyílik; amit gépel, továbbra is abba az alkalmazásba kerül, amelyben van."
   }
 }

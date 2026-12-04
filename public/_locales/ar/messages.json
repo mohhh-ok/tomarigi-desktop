@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "لا توجد ملفات مرسلة لحذفها."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "افتح نافذة التقرير عند وصوله"
+  },
+  "reportsAutoOpenNote": {
+    "message": "تُفتح نافذته من دون النقر على سطره؛ وما تكتبه يظل يذهب إلى التطبيق الذي تستخدمه."
   }
 }

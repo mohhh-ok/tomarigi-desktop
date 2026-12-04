@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nu există fișiere trimise de șters."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Deschide fereastra raportului când sosește"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Fereastra se deschide fără să dați clic pe rând; ce tastați merge în continuare în aplicația în care sunteți."
   }
 }

@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Poistettavia lähetettyjä tiedostoja ei ole."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Avaa raportin ikkuna, kun se saapuu"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Ikkuna avautuu napsauttamatta riviä; kirjoittamasi teksti menee edelleen sovellukseen, jossa olet."
   }
 }

@@ -56,6 +56,7 @@ const APPLIED: FileDoc = {
   iconSets: {},
   watchedFolders: [{ agent: "claude", path: "/Users/x/.claude-work/projects", label: "Work", id: "f1" }],
   defaultFolderLabels: {},
+  openReportsOnArrival: false,
 };
 
 /** A value saved for every store key the file stands for */
@@ -74,6 +75,7 @@ const STORE: Record<string, unknown> = {
   projectIconSets: { "-Users-x-app": { set: "cat", label: "app" } },
   roots: [{ id: "f1", kind: "codex", label: "Codex work", path: "/Users/x/.codex-work" }],
   defaultRootLabels: { claude: "Mine" },
+  reportsAutoOpen: true,
 };
 
 const edit = (over: FileDoc) => ({ ...APPLIED, ...over });

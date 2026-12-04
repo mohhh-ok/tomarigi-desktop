@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { reportOwner, type ReportEntry } from "@/lib/reports";
+import { autoOpenIds, reportOwner, type ReportEntry } from "@/lib/reports";
+import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen } from "@/lib/settings-store";
+import { onSettingsChanged } from "@/lib/settings-sync";
 import type { SessionView } from "@/lib/sessions";
 import { speakReportCame } from "@/lib/voice";
 import { mockReports } from "./mock-reports";
@@ -58,13 +60,32 @@ export function useReports(
     }
   }, [reports, mock, voiceEnabledRef]);
 
-  const open = (report: ReportEntry) => {
+  // R17: null until the setting is read, so the first list (at launch) is judged with it
+  const [autoOpen, setAutoOpen] = useState<boolean | null>(null);
+  const tried = useRef(new Set<string>());
+  useEffect(() => {
+    if (!enabled || mock !== undefined) return;
+    const load = () => void loadReportsAutoOpen().then(setAutoOpen, () => setAutoOpen(false));
+    load();
+    return onSettingsChanged([KEY_REPORTS_AUTO_OPEN], load);
+  }, [enabled, mock]);
+
+  useEffect(() => {
+    if (autoOpen === null || mock !== undefined) return;
+    for (const id of autoOpenIds(reports, tried.current, autoOpen)) {
+      const report = reports.find((r) => r.id === id);
+      if (report) openReport(report, true);
+    }
+  }, [reports, autoOpen, mock]);
+
+  const openReport = (report: ReportEntry, auto: boolean) => {
     const name = reportOwner(report, sessionsRef.current).name;
     if (mock !== undefined) {
       console.info(`[mock] report ${report.id}`);
       return;
     }
-    void invoke("reports_open", { id: report.id, title: `${name} — ${report.title}` });
+    void invoke("reports_open", { id: report.id, title: `${name} — ${report.title}`, auto });
   };
+  const open = (report: ReportEntry) => openReport(report, false);
   return { reports, open };
 }

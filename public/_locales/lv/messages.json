@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nav nosūtītu failu, ko dzēst."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Atvērt ziņojuma logu, kad tas atnāk"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Logs atveras, neklikšķinot uz rindas; tas, ko rakstāt, turpina nonākt lietotnē, kurā esat."
   }
 }

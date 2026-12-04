@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Tiada fail yang dihantar untuk dipadam."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Buka tetingkap laporan apabila ia tiba"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Tetingkapnya dibuka tanpa mengklik barisnya; apa yang anda taip terus masuk ke apl yang sedang anda guna."
   }
 }

@@ -20,7 +20,7 @@ use crate::window::WindowMode;
 
 /// The settings the file holds, by their file key. src/lib/settings-file.ts has the same list (a unit test there reads
 /// this one)
-pub(crate) const FIELDS: [&str; 12] = [
+pub(crate) const FIELDS: [&str; 13] = [
     "chirps",
     "chirpVolume",
     "readAloud",
@@ -33,6 +33,7 @@ pub(crate) const FIELDS: [&str; 12] = [
     "iconSets",
     "watchedFolders",
     "defaultFolderLabels",
+    "openReportsOnArrival",
 ];
 
 const SCHEMA_REF: &str = "./settings.schema.json";

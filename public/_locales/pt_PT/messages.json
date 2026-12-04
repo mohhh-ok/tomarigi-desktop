@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Não há ficheiros enviados para apagar."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Abrir a janela do relatório quando ele chegar"
+  },
+  "reportsAutoOpenNote": {
+    "message": "A janela abre sem clicar na linha; o que está a escrever continua a ir para a app em que está."
   }
 }

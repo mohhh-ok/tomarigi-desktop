@@ -14,6 +14,7 @@ export const KEY_VOICE_ENABLED = "voiceEnabled";
 export const KEY_VOICE_VOLUME = "voiceVolume";
 export const KEY_CHIRP_VOLUME = "chirpVolume";
 export const KEY_CONCIERGE_LOOK = "conciergeLook";
+export const KEY_REPORTS_AUTO_OPEN = "reportsAutoOpen";
 const KEY_OPEN_TAB = "openTab";
 
 // The store itself (and kvDelete) is lib/kv.ts; re-exported for the callers that read settings from here
@@ -152,6 +153,15 @@ export async function loadVoiceEnabled(): Promise<boolean> {
 
 export async function saveVoiceEnabled(enabled: boolean): Promise<void> {
   await kvPut(KEY_VOICE_ENABLED, enabled);
+}
+
+/** A report's window opens by itself when it comes (docs/design/reports.md R17). Off by default */
+export async function loadReportsAutoOpen(): Promise<boolean> {
+  return (await kvGet(KEY_REPORTS_AUTO_OPEN)) === true;
+}
+
+export async function saveReportsAutoOpen(on: boolean): Promise<void> {
+  await kvPut(KEY_REPORTS_AUTO_OPEN, on);
 }
 
 /** The concierge's look (docs/design/concierge.md "Concierge"). A saved value that isn't one of the looks falls back to the default */

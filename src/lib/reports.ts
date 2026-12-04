@@ -21,6 +21,22 @@ export interface ReportEntry {
   withdrawn: boolean;
   // The chick's transcript file name (`agent-<id>.jsonl`) once found in the session's subagents/
   chickFile?: string;
+  // Its window has been opened once, by a click or by itself (R17)
+  opened?: boolean;
+}
+
+/**
+ * The reports to open by themselves now (R17): with the setting on, those neither withdrawn, opened once nor tried this
+ * run. `tried` gets every report of the list while the setting is off, so turning it on doesn't open those already waiting
+ */
+export function autoOpenIds(list: readonly ReportEntry[], tried: Set<string>, on: boolean): string[] {
+  const ids: string[] = [];
+  for (const r of list) {
+    if (tried.has(r.id)) continue;
+    tried.add(r.id);
+    if (on && !r.withdrawn && !r.opened) ids.push(r.id);
+  }
+  return ids;
 }
 
 export interface ReportComment {
