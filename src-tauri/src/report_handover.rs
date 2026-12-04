@@ -174,15 +174,25 @@ fn copy_in(v: Valid, to: &Path, start_of: &dyn Fn(u32) -> Option<String>) -> std
 }
 
 /// The same file sent again from the same session replaces the older one (R10), as the command does for a send it
-/// writes into the reports folder itself
+/// writes into the reports folder itself. Only an older report that came through a hand-over folder too: a sandboxed
+/// agent can read the reports folder, and must not be able to end another session's report sent the usual way by
+/// copying its fields; an empty session or file never matches
 fn replace_older(reports: &Path, id: &str, meta: &Value) {
+    let named = |v: &Value| v.as_str().is_some_and(|s| !s.is_empty());
+    if !named(&meta["sessionId"]) || !named(&meta["realSource"]) {
+        return;
+    }
     let Ok(names) = fs::read_dir(reports) else { return };
     for e in names.flatten() {
         if e.file_name().to_string_lossy() == id {
             continue;
         }
         let Some(m) = read_json(&e.path().join("meta.json")) else { continue };
-        if m["agent"] != meta["agent"] || m["sessionId"] != meta["sessionId"] || m["realSource"] != meta["realSource"] {
+        if m["handover"] != true
+            || m["agent"] != meta["agent"]
+            || m["sessionId"] != meta["sessionId"]
+            || m["realSource"] != meta["realSource"]
+        {
             continue;
         }
         if e.path().join("result.json").exists() {

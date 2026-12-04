@@ -65,16 +65,39 @@ fn a_report_is_taken_in_with_its_waiters_start_time() {
 }
 
 #[test]
-fn the_same_file_from_the_same_session_replaces_the_older() {
+fn the_same_file_from_the_same_session_replaces_the_older_hand_over() {
     let d = dirs("replace");
     let older = "20991231-000000-00000001";
     fs::create_dir_all(d.reports.join(older)).unwrap();
-    let mut m = meta(older);
-    m.as_object_mut().unwrap().remove("handover");
-    fs::write(d.reports.join(older).join("meta.json"), m.to_string()).unwrap();
+    fs::write(d.reports.join(older).join("meta.json"), meta(older).to_string()).unwrap();
     put(&d, ID, &meta(ID));
     run(&d, true);
     assert_eq!(result_of(&d, older), Some(json!({ "status": "replaced" })));
+}
+
+// A sandboxed agent can read the reports folder: copying a usual report's fields must not end it
+#[test]
+fn a_hand_over_never_replaces_a_usual_report_nor_matches_an_empty_session() {
+    let d = dirs("replace-not");
+    let usual = "20991231-000000-00000001";
+    fs::create_dir_all(d.reports.join(usual)).unwrap();
+    let mut m = meta(usual);
+    m.as_object_mut().unwrap().remove("handover");
+    fs::write(d.reports.join(usual).join("meta.json"), m.to_string()).unwrap();
+    let empty = "20991231-000000-00000003";
+    let mut e = meta(empty);
+    e["sessionId"] = json!("");
+    fs::create_dir_all(d.reports.join(empty)).unwrap();
+    fs::write(d.reports.join(empty).join("meta.json"), e.to_string()).unwrap();
+    put(&d, ID, &meta(ID));
+    run(&d, true);
+    assert_eq!(result_of(&d, usual), None);
+    let id2 = "20991231-000000-00000004";
+    let mut m2 = meta(id2);
+    m2["sessionId"] = json!("");
+    put(&d, id2, &m2);
+    run(&d, true);
+    assert_eq!(result_of(&d, empty), None, "an empty session matches nothing");
 }
 
 fn dropped_and_refused(d: &Dirs, why_has: &str) {
