@@ -23,5 +23,5 @@ sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 serde_json = "1"
 
 [target."cfg(unix)".dependencies]
-# The user's uid and, on macOS, the per-user temp folder (confstr) for the hand-over folders
+# The user's uid and, on macOS, the per-user temp folder (confstr) for the handover folders
 libc = "0.2"

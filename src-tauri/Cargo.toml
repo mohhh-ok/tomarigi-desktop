@@ -92,7 +92,7 @@ keyring = "4.2"
 sys-locale = "0.3"
 
 [target.'cfg(unix)'.dependencies]
-# Opening what a hand-over folder holds without following a link or blocking on a FIFO (O_NOFOLLOW | O_NONBLOCK,
+# Opening what a handover folder holds without following a link or blocking on a FIFO (O_NOFOLLOW | O_NONBLOCK,
 # report_handover.rs)
 libc = "0.2"
 

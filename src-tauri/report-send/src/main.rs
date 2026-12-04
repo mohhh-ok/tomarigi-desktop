@@ -33,7 +33,7 @@ fn fail(reason: &str, message: &str) -> ! {
 /// review weighs (a file in the user's own folder, nothing leaving the computer), the same in `SKILL.md`
 pub const JUSTIFICATION: &str = "Writes this report into the Tomarigi app's folder in the user's home on this computer (readable only by this user), where the Tomarigi desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace.";
 
-/// Neither the reports folder nor a hand-over folder could be written. In Codex's sandbox (Codex sets `CODEX_SANDBOX`
+/// Neither the reports folder nor a handover folder could be written. In Codex's sandbox (Codex sets `CODEX_SANDBOX`
 /// for the commands it runs there; on Linux and Windows, unchecked, any Codex run) the agent is told to run the command again
 /// outside it; else it is said as it is, never as Tomarigi being down
 fn fail_write(reports: &str, handover: &str, in_sandbox: bool) -> ! {
@@ -48,13 +48,13 @@ fn fail_write(reports: &str, handover: &str, in_sandbox: bool) -> ! {
     fail(
         "cant-write",
         &format!(
-            "Couldn't write the report into Tomarigi's reports folder ({reports}) or a hand-over folder ({handover}). Tell the user so in one line, and write the reply in the conversation."
+            "Couldn't write the report into Tomarigi's reports folder ({reports}) or a handover folder ({handover}). Tell the user so in one line, and write the reply in the conversation."
         ),
     )
 }
 
-/// A folder for the report in the first hand-over folder that passes the check; why none could be used otherwise
-/// (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)")
+/// A folder for the report in the first handover folder that passes the check; why none could be used otherwise
+/// (docs/design/reports.md "Sending from inside Codex's sandbox (the handover folder)")
 fn handover_folder(id: &str) -> Result<PathBuf, String> {
     let mut why = Vec::new();
     for c in report_core::handover::candidates(IDENTIFIER) {
@@ -167,7 +167,7 @@ fn real_path(path: &Path) -> String {
 
 // The folder being filled, deleted if the command is stopped before it is sent
 static TAKING: Mutex<Option<PathBuf>> = Mutex::new(None);
-// The report's folder in the hand-over folder, deleted when the command is stopped before the app took it in
+// The report's folder in the handover folder, deleted when the command is stopped before the app took it in
 static HANDED: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 fn main() {
@@ -233,7 +233,7 @@ fn main() {
 
     // The files are taken into the report's folder before meta.json is written, so the app doesn't show it yet; if the
     // command stops while taking, the folder goes with it (or, killed, the app removes it later). When the reports
-    // folder can't be written (Codex's sandbox), the report goes to a hand-over folder the app takes it in from
+    // folder can't be written (Codex's sandbox), the report goes to a handover folder the app takes it in from
     let id = new_id(SystemTime::now());
     let reports_folder = dir.join(&id);
     let in_sandbox = agent == "codex"
@@ -251,7 +251,7 @@ fn main() {
     }
 
     // The same file sent again from the same session replaces the older one; another file waits beside it (R10). A
-    // hand-over send can't write there: the app does it when it takes the report in
+    // handover send can't write there: the app does it when it takes the report in
     if !handover {
         let sender = Sender { agent, session: &session, real_source: &real_source };
         replace_older(&dir, &id, &sender, |_| true);
@@ -284,7 +284,7 @@ fn main() {
     }
     eprintln!("Waiting for the user's comments on \"{title}\"…");
 
-    // A hand-over send waits in the reports folder too, which the sandbox can read; the app deletes that folder when
+    // A handover send waits in the reports folder too, which the sandbox can read; the app deletes that folder when
     // the command can't
     let result_path = reports_folder.join("result.json");
     loop {
@@ -297,10 +297,10 @@ fn main() {
             }
             std::process::exit(0);
         }
-        // The OS cleared the hand-over folder before a dev run took the report in: written again the same way
+        // The OS cleared the handover folder before a dev run took the report in: written again the same way
         if handover && !folder.exists() && !reports_folder.exists() {
             if let Ok(again) = handover_folder(&id) {
-                // Ctrl-C and the end delete the folder written now, which may be in another hand-over folder
+                // Ctrl-C and the end delete the folder written now, which may be in another handover folder
                 folder = again;
                 *HANDED.lock().unwrap() = Some(folder.clone());
                 if fill(&folder, &markdown, &report_dir, &home).is_ok() {

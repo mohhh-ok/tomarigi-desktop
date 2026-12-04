@@ -1,6 +1,6 @@
-// Taking reports in from the hand-over folders: the command writes there when Codex's sandbox can't write the reports
+// Taking reports in from the handover folders: the command writes there when Codex's sandbox can't write the reports
 // folder. Everything found there is untrusted input: another process of the user, or a sandboxed agent, can write it
-// (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)")
+// (docs/design/reports.md "Sending from inside Codex's sandbox (the handover folder)")
 use crate::private_fs::{self, read_json, write_private};
 use report_core::media::{check_one, of_copy_name, read_head, Failure, Totals, LIMITS};
 use report_core::replace::Sender;
@@ -207,7 +207,7 @@ fn copy_in(v: Valid, to: &Path, start_of: &dyn Fn(u32) -> Option<String>) -> std
 }
 
 /// The same file sent again from the same session replaces the older one (R10), as the command does for a send it
-/// writes into the reports folder itself. Only an older report that came through a hand-over folder too: a sandboxed
+/// writes into the reports folder itself. Only an older report that came through a handover folder too: a sandboxed
 /// agent can read the reports folder, and must not be able to end another session's report sent the usual way by
 /// copying its fields; an empty session or file never matches
 fn replace_older(reports: &Path, id: &str, meta: &Value) {
@@ -237,8 +237,8 @@ fn refuse(reports: &Path, id: &str, why: &str, waiter: Option<(u32, String)>, no
     ok
 }
 
-/// Takes in what is in one hand-over folder: each report checked, copied into the reports folder with its waiter's start
-/// time, and removed from the hand-over folder; what fails or whose command looks gone is removed too, and answered
+/// Takes in what is in one handover folder: each report checked, copied into the reports folder with its waiter's start
+/// time, and removed from the handover folder; what fails or whose command looks gone is removed too, and answered
 /// `refused` first, so the command never sees neither and writes it again
 pub(crate) fn take_in(
     handover: &Path,
@@ -310,7 +310,7 @@ pub(crate) fn take_in(
     out
 }
 
-/// Whether an answered report that came through a hand-over folder can be deleted: its command can't delete it, so the
+/// Whether an answered report that came through a handover folder can be deleted: its command can't delete it, so the
 /// app does once the command has gone (and, refused, not before a while has passed)
 pub(crate) fn answered_and_done(meta: &Value, now: u64, alive: &dyn Fn(u32, &str) -> bool) -> bool {
     if meta["handover"] != true {
@@ -325,7 +325,7 @@ pub(crate) fn answered_and_done(meta: &Value, now: u64, alive: &dyn Fn(u32, &str
     }
 }
 
-/// The hand-over folders of this build that pass the check (made when missing). One that doesn't is logged once
+/// The handover folders of this build that pass the check (made when missing). One that doesn't is logged once
 pub(crate) fn folders(identifier: &str, logged: &mut std::collections::HashSet<PathBuf>) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for c in report_core::handover::candidates(identifier) {
@@ -333,7 +333,7 @@ pub(crate) fn folders(identifier: &str, logged: &mut std::collections::HashSet<P
             Ok(d) => found.push(d),
             Err(why) => {
                 if logged.insert(c.dir.clone()) {
-                    crate::append_log(&format!("[reports] hand-over folder {} isn't this user's own: not used ({why})", c.dir.display()));
+                    crate::append_log(&format!("[reports] handover folder {} isn't this user's own: not used ({why})", c.dir.display()));
                 }
             }
         }

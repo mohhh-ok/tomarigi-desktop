@@ -1,9 +1,9 @@
-// The hand-over folders: where the command writes a report when Codex's sandbox can't write the reports folder, and
-// the app takes it in from (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)")
+// The handover folders: where the command writes a report when Codex's sandbox can't write the reports folder, and
+// the app takes it in from (docs/design/reports.md "Sending from inside Codex's sandbox (the handover folder)")
 use std::fs;
 use std::path::{Path, PathBuf};
 
-/// A hand-over folder. Every folder from `top` down to `dir` must be the user's own; what holds `top` (the temp
+/// A handover folder. Every folder from `top` down to `dir` must be the user's own; what holds `top` (the temp
 /// folder) is the OS's
 #[derive(Debug, Clone, PartialEq)]
 pub struct Candidate {
@@ -11,7 +11,7 @@ pub struct Candidate {
     pub dir: PathBuf,
 }
 
-/// The hand-over folders of a build, in the order the command tries them. `TOMARIGI_HANDOVER_DIRS` (paths joined by
+/// The handover folders of a build, in the order the command tries them. `TOMARIGI_HANDOVER_DIRS` (paths joined by
 /// the platform's separator, each a `top`) sets them in a debug build (the tests); an empty value means none
 pub fn candidates(identifier: &str) -> Vec<Candidate> {
     if cfg!(debug_assertions) {
@@ -71,7 +71,7 @@ pub fn own_dir(path: &Path) -> Result<(), String> {
 
 #[cfg(not(unix))]
 pub fn own_dir(path: &Path) -> Result<(), String> {
-    Err(format!("{}: no hand-over folder on this platform", path.display()))
+    Err(format!("{}: no handover folder on this platform", path.display()))
 }
 
 #[cfg(unix)]

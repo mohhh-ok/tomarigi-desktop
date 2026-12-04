@@ -37,7 +37,7 @@ function handlerUp(at = Date.now()) {
   );
 }
 
-// No hand-over folder unless a test gives one, so a send never writes into the machine's own temp folder
+// No handover folder unless a test gives one, so a send never writes into the machine's own temp folder
 function send(file: string, session = "sess-1") {
   return Bun.spawn([SEND, file], {
     cwd: work,
@@ -105,7 +105,7 @@ describe("the report command", () => {
     }
   });
 
-  // The hand-over folder (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)"): the reports folder can't be
+  // The handover folder (docs/design/reports.md "Sending from inside Codex's sandbox (the handover folder)"): the reports folder can't be
   // written, a folder the sandbox may write takes the report, and the result still comes through the reports folder
   test("unable to write the reports folder: hands it over, waits in the reports folder, cleans up its own", async () => {
     handlerUp();
@@ -134,7 +134,7 @@ describe("the report command", () => {
     expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ status: "closed" });
   });
 
-  test("a hand-over folder cleared before the app took it in is written again", async () => {
+  test("a handover folder cleared before the app took it in is written again", async () => {
     handlerUp();
     const top = join(work, "handover");
     writeFileSync(join(work, "r.md"), "# Again\n");
@@ -178,7 +178,7 @@ describe("the report command", () => {
     }
   });
 
-  test("a hand-over folder others can read isn't used; the next one is", async () => {
+  test("a handover folder others can read isn't used; the next one is", async () => {
     handlerUp();
     const shared = join(work, "shared");
     mkdirSync(shared, { mode: 0o755 });
@@ -198,7 +198,7 @@ describe("the report command", () => {
     }
   });
 
-  test("no usable hand-over folder in the sandbox: sandboxed", async () => {
+  test("no usable handover folder in the sandbox: sandboxed", async () => {
     handlerUp();
     const link = join(work, "link");
     mkdirSync(join(work, "real"), { mode: 0o700 });

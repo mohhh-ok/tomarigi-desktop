@@ -65,7 +65,7 @@ fn a_report_is_taken_in_with_its_waiters_start_time() {
 }
 
 #[test]
-fn the_same_file_from_the_same_session_replaces_the_older_hand_over() {
+fn the_same_file_from_the_same_session_replaces_the_older_handover() {
     let d = dirs("replace");
     let older = "20991231-000000-00000001";
     fs::create_dir_all(d.reports.join(older)).unwrap();
@@ -77,7 +77,7 @@ fn the_same_file_from_the_same_session_replaces_the_older_hand_over() {
 
 // A sandboxed agent can read the reports folder: copying a usual report's fields must not end it
 #[test]
-fn a_hand_over_never_replaces_a_usual_report_nor_matches_an_empty_session() {
+fn a_handover_never_replaces_a_usual_report_nor_matches_an_empty_session() {
     let d = dirs("replace-not");
     let usual = "20991231-000000-00000001";
     fs::create_dir_all(d.reports.join(usual)).unwrap();
@@ -254,7 +254,7 @@ fn one_still_being_written_is_left() {
 }
 
 #[test]
-fn an_answered_hand_over_report_is_deleted_once_its_command_is_gone() {
+fn an_answered_handover_report_is_deleted_once_its_command_is_gone() {
     let live = |_: u32, _: &str| true;
     let dead = |_: u32, _: &str| false;
     let m = json!({ "handover": true, "waiter": { "pid": 4242, "startedAt": "s" } });
