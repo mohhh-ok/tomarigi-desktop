@@ -30,13 +30,28 @@ export interface ReportEntry {
  * run. `tried` gets every report of the list while the setting is off, so turning it on doesn't open those already waiting
  */
 export function autoOpenIds(list: readonly ReportEntry[], tried: Set<string>, on: boolean): string[] {
-  const ids: string[] = [];
+  return autoOpenChoices(list, tried, on)
+    .filter((c) => c.open)
+    .map((c) => c.id);
+}
+
+/** Why a report newly seen this run opens by itself or not (R17); logged, so a report that didn't open can be traced */
+export type AutoOpenWhy = "opens" | "setting off" | "withdrawn" | "opened before";
+
+/** `autoOpenIds` with the reason for each report tried now (those tried before are left out) */
+export function autoOpenChoices(
+  list: readonly ReportEntry[],
+  tried: Set<string>,
+  on: boolean,
+): { id: string; open: boolean; why: AutoOpenWhy }[] {
+  const out: { id: string; open: boolean; why: AutoOpenWhy }[] = [];
   for (const r of list) {
     if (tried.has(r.id)) continue;
     tried.add(r.id);
-    if (on && !r.withdrawn && !r.opened) ids.push(r.id);
+    const why: AutoOpenWhy = !on ? "setting off" : r.withdrawn ? "withdrawn" : r.opened ? "opened before" : "opens";
+    out.push({ id: r.id, open: why === "opens", why });
   }
-  return ids;
+  return out;
 }
 
 /** How long the reports at launch wait for the sessions to be read before opening by themselves (R17), so their windows

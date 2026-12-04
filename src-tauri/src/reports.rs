@@ -251,6 +251,9 @@ fn after_handler(dir: &Path, now: u64, check_waiters: bool, emit: impl Fn(Vec<Re
         let gone = scan(dir, state, now, check_waiters);
         let after: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
         if before != after {
+            for r in after.iter().filter(|r| !before.iter().any(|b| b.id == r.id)) {
+                append_log(&format!("[reports] came {} withdrawn={} opened={}", r.id, r.withdrawn, r.opened));
+            }
             emit(after);
         }
         gone
@@ -869,10 +872,14 @@ pub(crate) fn reports_open_link(app: AppHandle, url: String) {
 /// neither the front nor the keyboard, and does nothing to a window already open
 #[tauri::command]
 pub(crate) fn reports_open(app: AppHandle, id: String, title: String, auto: Option<bool>) {
+    let auto = auto.unwrap_or(false);
+    if auto {
+        append_log(&format!("[reports] open {id} by itself asked"));
+    }
     if !is_known(&id) {
+        append_log(&format!("[reports] open {id}: not a known report"));
         return;
     }
-    let auto = auto.unwrap_or(false);
     let handle = app.clone();
     app.run_on_main_thread(move || open_window(&handle, &id, &title, auto)).ok();
 }
@@ -1021,6 +1028,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     let label = window_label(id);
     if let Some(w) = app.get_webview_window(&label) {
         if auto {
+            append_log(&format!("[reports] open {id} by itself: its window is already open"));
             return;
         }
         if current_mode() == WindowMode::Floating {
@@ -1032,6 +1040,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     }
     let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id));
     if !known {
+        append_log(&format!("[reports] open {id}: gone before its window was built"));
         return;
     }
     if !auto && current_mode() == WindowMode::Floating {

@@ -5,7 +5,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listenAll } from "@/lib/window-events";
 import {
   AUTO_OPEN_WAIT_FOR_SESSIONS_MS,
-  autoOpenIds,
+  autoOpenChoices,
   reportOwner,
   reportWindowTitle,
   staleTitles,
@@ -88,8 +88,9 @@ export function useReports(
 
   useEffect(() => {
     if (autoOpen === null || mock !== undefined || !(sessionsRead || waitedForSessions)) return;
-    for (const id of autoOpenIds(reports, tried.current, autoOpen)) {
-      const report = reports.find((r) => r.id === id);
+    for (const { id, open, why } of autoOpenChoices(reports, tried.current, autoOpen)) {
+      void invoke("log", { line: `[reports] page: ${id} ${why}` }).catch(() => {});
+      const report = open ? reports.find((r) => r.id === id) : undefined;
       if (report) openReport(report, true);
     }
   }, [reports, autoOpen, mock, sessionsRead, waitedForSessions]);

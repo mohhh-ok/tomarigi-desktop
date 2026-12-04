@@ -1,6 +1,6 @@
 // A report's window opening by itself when it comes (docs/design/reports.md R17, "Opening by itself")
 import { describe, expect, test } from "bun:test";
-import { autoOpenIds, reportWindowTitle, staleTitles, type ReportEntry } from "@/lib/reports";
+import { autoOpenChoices, autoOpenIds, reportWindowTitle, staleTitles, type ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
 import { fromFile, toFile } from "@/lib/settings-file-fields";
 
@@ -46,6 +46,36 @@ describe("autoOpenIds", () => {
 
   test("several at once open in the list's order", () => {
     expect(autoOpenIds([report("1"), report("2"), report("3")], new Set(), true)).toEqual(["1", "2", "3"]);
+  });
+});
+
+describe("autoOpenChoices, the reason logged for each report tried", () => {
+  const list = [report("new"), report("gone", { withdrawn: true }), report("seen", { opened: true })];
+
+  test("on: each report with why it opens or not", () => {
+    expect(autoOpenChoices(list, new Set(), true)).toEqual([
+      { id: "new", open: true, why: "opens" },
+      { id: "gone", open: false, why: "withdrawn" },
+      { id: "seen", open: false, why: "opened before" },
+    ]);
+  });
+
+  test("off: every report is tried and none opens", () => {
+    expect(autoOpenChoices(list, new Set(), false).map((c) => c.why)).toEqual(["setting off", "setting off", "setting off"]);
+  });
+
+  test("a report tried before is left out, so it is logged once a run", () => {
+    const tried = new Set<string>();
+    autoOpenChoices([report("a")], tried, true);
+    expect(autoOpenChoices([report("a"), report("b")], tried, true)).toEqual([{ id: "b", open: true, why: "opens" }]);
+  });
+
+  test("a report first seen withdrawn is tried then, and doesn't open when it shows again", () => {
+    const tried = new Set<string>();
+    expect(autoOpenChoices([report("a", { withdrawn: true })], tried, true)).toEqual([
+      { id: "a", open: false, why: "withdrawn" },
+    ]);
+    expect(autoOpenChoices([report("a")], tried, true)).toEqual([]);
   });
 });
 
