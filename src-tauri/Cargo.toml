@@ -91,6 +91,11 @@ keyring = "4.2"
 # Tray menu language from the system locale (tray.rs; macOS reads `defaults`)
 sys-locale = "0.3"
 
+[target.'cfg(unix)'.dependencies]
+# Opening what a hand-over folder holds without following a link or blocking on a FIFO (O_NOFOLLOW | O_NONBLOCK,
+# report_handover.rs)
+libc = "0.2"
+
 [target.'cfg(target_os = "windows")'.dependencies]
 # Processes without `ps` / `lsof` on Windows: liveness, parents, command lines, working directories (liveness.rs, focus/)
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }

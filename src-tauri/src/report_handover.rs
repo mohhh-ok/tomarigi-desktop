@@ -42,7 +42,12 @@ fn open_regular(path: &Path, max: u64) -> Result<fs::File, String> {
     if !before.file_type().is_file() {
         return Err(format!("{name} isn't a plain file"));
     }
-    let file = fs::File::open(path).map_err(|e| format!("{name}: {e}"))?;
+    // Swapped for a link or a FIFO after the check above: a link isn't followed, and opening a FIFO doesn't block the scan
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    let file = options.open(path).map_err(|e| format!("{name}: {e}"))?;
     let after = file.metadata().map_err(|e| format!("{name}: {e}"))?;
     #[cfg(unix)]
     {
@@ -156,13 +161,32 @@ fn check(folder: &Path, id: &str) -> Result<Valid, (String, Option<(u32, String)
 
 fn copy_in(v: Valid, to: &Path, start_of: &dyn Fn(u32) -> Option<String>) -> std::io::Result<()> {
     private_fs::make_dir(&to.join("media"))?;
+    let (mut images, mut total) = (0u64, 0u64);
     for (name, mut file) in v.files {
         use std::io::Seek;
         file.seek(std::io::SeekFrom::Start(0))?;
         let dest = to.join("media").join(&name);
         let mut out = private_fs::create_options().write(true).truncate(true).open(&dest)?;
-        std::io::copy(&mut file.take(LIMITS.media_bytes), &mut out)?;
+        std::io::copy(&mut file.take(LIMITS.media_bytes + 1), &mut out)?;
         out.flush()?;
+        drop(out);
+        // The source may have been rewritten since it was checked: the copy is checked again, as it is what is shown
+        let mime = of_copy_name(&name).unwrap_or("");
+        let mut copied = fs::File::open(&dest)?;
+        let len = copied.metadata()?.len();
+        let mut head = vec![0u8; HEAD_BYTES.min(len as usize)];
+        copied.read_exact(&mut head)?;
+        let sniffed = sniff_media(&head).filter(|s| s.mime == mime && len <= limit_of(*s, &LIMITS));
+        let Some(sniffed) = sniffed else {
+            return Err(std::io::Error::other(format!("{name} changed after it was checked")));
+        };
+        if sniffed.kind == Kind::Image {
+            images += len;
+        }
+        total += len;
+        if images > LIMITS.images_total_bytes || total > LIMITS.total_bytes {
+            return Err(std::io::Error::other("the media grew over the limits in all after they were checked"));
+        }
     }
     write_private(&to.join("media.json"), &v.media_json.to_string())?;
     write_private(&to.join("report.md"), &v.markdown)?;
@@ -268,9 +292,14 @@ pub(crate) fn take_in(
                         fs::remove_dir_all(&path).ok();
                         out.push(Outcome::Taken(id));
                     }
+                    // Not left to be tried again on every scan (a full disk, say) while its command waits: answered
                     Err(err) => {
                         fs::remove_dir_all(&to).ok();
-                        out.push(Outcome::Dropped { id, why: format!("couldn't copy it: {err}"), refused: false });
+                        fs::remove_dir_all(&path).ok();
+                        let why = format!("couldn't copy it: {err}");
+                        let waiter = waiter_of(&meta);
+                        let refused = refuse(reports, &id, &why, waiter, now);
+                        out.push(Outcome::Dropped { id, why, refused });
                     }
                 }
             }

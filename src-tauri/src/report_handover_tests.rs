@@ -126,6 +126,48 @@ fn a_linked_report_is_refused() {
 }
 
 #[test]
+fn a_fifo_in_place_of_a_file_is_refused_without_blocking_the_scan() {
+    let d = dirs("fifo");
+    let f = put(&d, ID, &meta(ID));
+    fs::remove_file(f.join("report.md")).unwrap();
+    let c = std::ffi::CString::new(f.join("report.md").to_string_lossy().as_bytes()).unwrap();
+    assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let (h, r) = (d.handover.clone(), d.reports.clone());
+    std::thread::spawn(move || tx.send(take_in(&h, &r, 1_000, &|_, _| true, &|_| None)).ok());
+    let out = rx.recv_timeout(Duration::from_secs(5)).expect("the scan isn't blocked");
+    assert!(matches!(&out[..], [Outcome::Dropped { refused: true, .. }]), "{out:?}");
+}
+
+// A file rewritten between its check and its copy: the copy is checked again
+#[test]
+fn a_file_changed_after_its_check_isnt_copied() {
+    let d = dirs("changed");
+    let f = put(&d, ID, &meta(ID));
+    let valid = check(&f, ID).map_err(|e| e.0).unwrap();
+    fs::write(f.join("media").join("1.png"), [0xff, 0xd8, 0xff, 0]).unwrap();
+    let err = copy_in(valid, &d.reports.join(ID), &|_| None).unwrap_err();
+    assert!(err.to_string().contains("changed after it was checked"), "{err}");
+}
+
+// A copy that fails (a full disk, say) isn't tried again on every scan while its command waits: it is answered
+#[test]
+fn a_copy_that_fails_is_answered_and_not_tried_again() {
+    let d = dirs("copy-fails");
+    put(&d, ID, &meta(ID));
+    let to = d.reports.join(ID);
+    // Asked for the waiter's start time just before meta.json is written: a folder in its place makes that write fail
+    let sabotage = move |_: u32| {
+        fs::create_dir_all(to.join("meta.json")).ok();
+        None
+    };
+    let out = take_in(&d.handover, &d.reports, 1_000, &|_, _| true, &sabotage);
+    assert!(matches!(&out[..], [Outcome::Dropped { refused: true, .. }]), "{out:?}");
+    assert!(!d.handover.join(ID).exists(), "not tried again");
+    assert_eq!(result_of(&d, ID).unwrap()["reason"], "refused");
+}
+
+#[test]
 fn a_media_name_the_command_doesnt_write_is_refused() {
     let d = dirs("name");
     let f = put(&d, ID, &meta(ID));
