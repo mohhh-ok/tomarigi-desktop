@@ -1,5 +1,5 @@
-# Pushing a v* tag builds a signed and notarized universal .dmg and attaches it to a draft GitHub Release, then
-# the Windows installer (NSIS, not code-signed) and the Linux packages (deb, AppImage) to the same draft.
+# Pushing a v* tag makes a draft GitHub Release (prep), then builds a signed and notarized universal .dmg, the Windows
+# installer (NSIS, not code-signed), and the Linux packages (deb, AppImage) at the same time and attaches them to it.
 # Publish the draft by hand after checking it. Required secrets are listed in docs/release.md
 # Every build also makes signed updater bundles; the last job writes latest.json for all platforms on the release
 # (scripts/updater-json.ts), which the app's updater reads once the release is published (docs/design/updates.md "Updates")
@@ -20,27 +20,66 @@ on:
 permissions: {}
 
 jobs:
-  release:
+  # Makes the draft the build jobs upload to, so that they can all start at once (docs/release.md "How the jobs are laid
+  # out"). On a manual run its steps are skipped but the job itself runs, since jobs whose needs were skipped are skipped
+  prep:
     permissions:
       contents: write
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.draft.outputs.release_id }}
     steps:
       - uses: actions/checkout@v7
+        if: github.event_name == 'push'
         with:
           persist-credentials: false
 
-      - name: Check that the tag matches the app version
+      - name: Check that the tag matches the app and extension versions
         if: github.event_name == 'push'
         run: |
           tag="${GITHUB_REF_NAME#v}"
           pkg=$(node -p "require('./package.json').version")
           conf=$(node -p "require('./src-tauri/tauri.conf.json').version")
           cargo=$(sed -n 's/^version = "\(.*\)"/\1/p' src-tauri/Cargo.toml | head -1)
-          echo "tag=$tag package.json=$pkg tauri.conf.json=$conf Cargo.toml=$cargo"
-          if [ "$tag" != "$pkg" ] || [ "$tag" != "$conf" ] || [ "$tag" != "$cargo" ]; then
-            echo "::error::tag and app versions differ"
+          ext=$(node -p "require('./vscode-extension/package.json').version")
+          echo "tag=$tag package.json=$pkg tauri.conf.json=$conf Cargo.toml=$cargo vscode-extension/package.json=$ext"
+          if [ "$tag" != "$pkg" ] || [ "$tag" != "$conf" ] || [ "$tag" != "$cargo" ] || [ "$tag" != "$ext" ]; then
+            echo "::error::tag and versions differ"
             exit 1
           fi
+
+      # A draft can't be fetched by its tag, so the releases are listed. An existing draft is reused so that running the
+      # workflow again on the same tag doesn't make a second one
+      - name: Create the draft release
+        id: draft
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          found=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | \"\(.id) \(.draft)\"")
+          echo "releases for $GITHUB_REF_NAME: ${found:-none}"
+          count=$(printf '%s' "$found" | grep -c . || true)
+          if [ "$count" -eq 0 ]; then
+            id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$GITHUB_REF_NAME" -f name="tomarigi-desktop $GITHUB_REF_NAME" -F draft=true --jq .id)
+            echo "created draft $id"
+          elif [ "$count" -eq 1 ] && [ "${found#* }" = "true" ]; then
+            id="${found%% *}"
+            echo "reusing draft $id"
+          else
+            echo "::error::expected no release or one draft for $GITHUB_REF_NAME, found: $found"
+            exit 1
+          fi
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+
+  release:
+    permissions:
+      contents: write
+    needs: prep
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
@@ -48,12 +87,16 @@ jobs:
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
 
+      # A tag run doesn't save: each tag is a new ref that later tag runs can't restore from, and the saved caches pushed
+      # the repository over its cache limit (docs/release.md "The Rust cache")
       - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri -> target
+          save-if: ${{ github.event_name != 'push' }}
 
       - run: bun install --frozen-lockfile
 
+      # releaseId instead of tagName: tauri-action then uploads to prep's draft and never looks up or creates one itself
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         if: github.event_name == 'push'
         env:
@@ -72,9 +115,7 @@ jobs:
           # The .app.tar.gz for the updater comes with the app bundle; the updater-json job lists it as both
           # darwin-aarch64 and darwin-x86_64 (it is universal)
           args: --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.bundle.conf.json
-          tagName: ${{ github.ref_name }}
-          releaseName: tomarigi-desktop ${{ github.ref_name }}
-          releaseDraft: true
+          releaseId: ${{ needs.prep.outputs.release_id }}
           uploadUpdaterJson: false
 
       # Reports are in every build (docs/design/reports.md "In every build"): the release binary has them
@@ -124,7 +165,7 @@ jobs:
           cp "${files[0]}" "$RUNNER_TEMP/Tomarigi-macOS.dmg"
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Tomarigi-macOS.dmg" --clobber
 
-      # A manual run: no tagName, so tauri-action makes no release; unsigned, since no Apple secrets are passed. No updater
+      # A manual run: no releaseId or tagName, so tauri-action uploads to no release; unsigned, since no Apple secrets are passed. No updater
       # bundles either, since they can't be made without the updater key (same in the Windows and Linux jobs)
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         if: github.event_name == 'workflow_dispatch'
@@ -143,7 +184,7 @@ jobs:
   vsix:
     permissions:
       contents: write
-    needs: release
+    needs: prep
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -152,17 +193,6 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Check that the tag matches the extension version
-        if: github.event_name == 'push'
-        run: |
-          tag="${GITHUB_REF_NAME#v}"
-          ext=$(node -p "require('./package.json').version")
-          echo "tag=$tag vscode-extension/package.json=$ext"
-          if [ "$tag" != "$ext" ]; then
-            echo "::error::tag and extension versions differ"
-            exit 1
-          fi
 
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
 
@@ -206,15 +236,13 @@ jobs:
           path: vscode-extension/tomarigi.vsix
           if-no-files-found: error
 
-  # Windows and Linux run after the macOS job so that it creates the draft release first and they add to it
-  # (two jobs creating the draft at once could make two drafts). docs/design/platforms.md "Platforms".
-  # They run at the same time. None of the tauri-action steps writes latest.json (uploadUpdaterJson: false): it reads
-  # latest.json from the release, adds its platforms, and uploads it again, so two jobs doing that at once could drop
-  # the other's entries. The updater-json job writes it once after all three
+  # macOS, Windows, and Linux run at the same time. None of the tauri-action steps writes latest.json
+  # (uploadUpdaterJson: false): it reads latest.json from the release, adds its platforms, and uploads it again, so jobs
+  # doing that at once could drop each other's entries. The updater-json job writes it once after all three
   release-windows:
     permissions:
       contents: write
-    needs: release
+    needs: prep
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -228,6 +256,7 @@ jobs:
       - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri -> target
+          save-if: ${{ github.event_name != 'push' }}
 
       - run: bun install --frozen-lockfile
 
@@ -241,9 +270,7 @@ jobs:
         with:
           tauriScript: bun run tauri
           args: --bundles nsis --config src-tauri/tauri.bundle.conf.json
-          tagName: ${{ github.ref_name }}
-          releaseName: tomarigi-desktop ${{ github.ref_name }}
-          releaseDraft: true
+          releaseId: ${{ needs.prep.outputs.release_id }}
           uploadUpdaterJson: false
 
       - name: Attach the installer under a fixed name
@@ -283,7 +310,7 @@ jobs:
   release-linux:
     permissions:
       contents: write
-    needs: release
+    needs: prep
     # The oldest supported Ubuntu, so the deb and AppImage run on older glibc too
     runs-on: ubuntu-22.04
     steps:
@@ -304,6 +331,7 @@ jobs:
       - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri -> target
+          save-if: ${{ github.event_name != 'push' }}
 
       - run: bun install --frozen-lockfile
 
@@ -316,9 +344,7 @@ jobs:
         with:
           tauriScript: bun run tauri
           args: --bundles deb,appimage --config src-tauri/tauri.bundle.conf.json
-          tagName: ${{ github.ref_name }}
-          releaseName: tomarigi-desktop ${{ github.ref_name }}
-          releaseDraft: true
+          releaseId: ${{ needs.prep.outputs.release_id }}
           uploadUpdaterJson: false
 
       - name: Attach the .deb under a fixed name
