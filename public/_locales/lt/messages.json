@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Langas atsidaro nespustelėjus eilutės; tai, ką rašote, toliau patenka į programą, kurioje esate."
+  },
+  "conciergeLookOwn": {
+    "message": "Mano paveikslėlis"
+  },
+  "conciergeImagePick": {
+    "message": "Pasirinkti paveikslėlį…"
+  },
+  "conciergeImageReplace": {
+    "message": "Pasirinkti kitą paveikslėlį…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Keisti rodomą dalį"
+  },
+  "conciergeImageDropHint": {
+    "message": "Paveikslėlį taip pat galite numesti į šią dalį (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Paleiskite, kad būtų naudojama Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Paveikslėlio nepavyko rasti, todėl rodoma pelėda. Pasirinkite paveikslėlį iš naujo."
+  },
+  "conciergeImageKept": {
+    "message": "Concierge išvaizda nepasikeitė."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Pasirinkite rodomą dalį"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Vilkite kvadratą, kad jį perkeltumėte, o dydį nustatykite slankikliu. Rodoma tik tai, kas kvadrato viduje."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Rodoma dalis (rodyklės perkelia, + ir - keičia dydį)"
+  },
+  "conciergeImageSize": {
+    "message": "Dydis"
+  },
+  "conciergeImagePreview": {
+    "message": "Kaip atrodys"
+  },
+  "conciergeImageUse": {
+    "message": "Naudoti šį paveikslėlį"
+  },
+  "conciergeImageCancel": {
+    "message": "Atšaukti"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Šio failo naudoti negalima. Pasirinkite PNG, JPEG, GIF, WebP, AVIF, BMP arba HEIC paveikslėlį."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG paveikslėlių naudoti negalima. Eksportuokite į PNG ar panašų formatą ir pasirinkite jį."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Šio HEIC paveikslėlio nepavyko nuskaityti. Eksportuokite į PNG arba JPEG ir pasirinkite jį."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Didesnių nei 20 MB paveikslėlių naudoti negalima. Pasirinkite mažesnį."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Failas tuščias."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Failo nepavyko nuskaityti."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Šio paveikslėlio nepavyko parodyti. Jis gali būti sugadintas."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Paveikslėlis per mažas. Pasirinkite bent 16 pikselių kiekvienoje pusėje."
   }
 }

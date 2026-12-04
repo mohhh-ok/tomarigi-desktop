@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Prozor se otvara bez klika na redak; ono što tipkate i dalje ide u aplikaciju u kojoj ste."
+  },
+  "conciergeLookOwn": {
+    "message": "Moja slika"
+  },
+  "conciergeImagePick": {
+    "message": "Odaberi sliku…"
+  },
+  "conciergeImageReplace": {
+    "message": "Odaberi drugu sliku…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Promijeni prikazani dio"
+  },
+  "conciergeImageDropHint": {
+    "message": "Sliku možete i ispustiti u ovaj odjeljak (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Ispustite za upotrebu za Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Slika nije pronađena pa se prikazuje sova. Ponovno odaberite sliku."
+  },
+  "conciergeImageKept": {
+    "message": "Izgled Conciergea nije promijenjen."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Odaberite dio koji se prikazuje"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Povucite kvadrat da ga pomaknete, a veličinu postavite klizačem. Prikazuje se samo ono unutar kvadrata."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Prikazani dio (strelice ga pomiču, + i - mijenjaju veličinu)"
+  },
+  "conciergeImageSize": {
+    "message": "Veličina"
+  },
+  "conciergeImagePreview": {
+    "message": "Kako će izgledati"
+  },
+  "conciergeImageUse": {
+    "message": "Koristi ovu sliku"
+  },
+  "conciergeImageCancel": {
+    "message": "Odustani"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Ova se datoteka ne može koristiti. Odaberite sliku PNG, JPEG, GIF, WebP, AVIF, BMP ili HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG slike ne mogu se koristiti. Izvezite je kao PNG ili slično i odaberite tu."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Ova HEIC slika nije se mogla pročitati. Izvezite je kao PNG ili JPEG i odaberite tu."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Slike veće od 20 MB ne mogu se koristiti. Odaberite manju."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Datoteka je prazna."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Datoteka se nije mogla pročitati."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Slika se nije mogla prikazati. Možda je oštećena."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Slika je premala. Odaberite onu s najmanje 16 piksela po stranici."
   }
 }

@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "החלון נפתח בלי ללחוץ על השורה; מה שאתה מקליד ממשיך להיכנס לאפליקציה שבה אתה נמצא."
+  },
+  "conciergeLookOwn": {
+    "message": "תמונה משלי"
+  },
+  "conciergeImagePick": {
+    "message": "בחירת תמונה…"
+  },
+  "conciergeImageReplace": {
+    "message": "בחירת תמונה אחרת…"
+  },
+  "conciergeImageAdjust": {
+    "message": "שינוי החלק המוצג"
+  },
+  "conciergeImageDropHint": {
+    "message": "אפשר גם לשחרר תמונה באזור הזה (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "שחררו כדי להשתמש בה לקונסיירז׳"
+  },
+  "conciergeImageMissing": {
+    "message": "התמונה לא נמצאה, ולכן מוצג הינשוף. בחרו תמונה שוב."
+  },
+  "conciergeImageKept": {
+    "message": "המראה של הקונסיירז׳ לא השתנה."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "בחירת החלק שיוצג"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "גררו את הריבוע כדי להזיז אותו וקבעו את גודלו במחוון. רק מה שבתוך הריבוע מוצג."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "החלק המוצג (מקשי החצים מזיזים, + ו-‎- משנים גודל)"
+  },
+  "conciergeImageSize": {
+    "message": "גודל"
+  },
+  "conciergeImagePreview": {
+    "message": "איך זה ייראה"
+  },
+  "conciergeImageUse": {
+    "message": "שימוש בתמונה הזו"
+  },
+  "conciergeImageCancel": {
+    "message": "ביטול"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "אי אפשר להשתמש בקובץ הזה. בחרו תמונת PNG,‏ JPEG,‏ GIF,‏ WebP,‏ AVIF,‏ BMP או HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "אי אפשר להשתמש בתמונות SVG. ייצאו ל-PNG או לפורמט דומה ובחרו את הקובץ הזה."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "לא ניתן היה לקרוא את תמונת ה-HEIC. ייצאו ל-PNG או ל-JPEG ובחרו את הקובץ הזה."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "אי אפשר להשתמש בתמונות גדולות מ-20 MB. בחרו תמונה קטנה יותר."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "הקובץ ריק."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "לא ניתן היה לקרוא את הקובץ."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "לא ניתן היה להציג את התמונה. ייתכן שהיא פגומה."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "התמונה קטנה מדי. בחרו תמונה של 16 פיקסלים לפחות בכל צד."
   }
 }

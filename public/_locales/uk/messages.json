@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Вікно відкривається без клацання по рядку; те, що ви друкуєте, і далі потрапляє в застосунок, у якому ви працюєте."
+  },
+  "conciergeLookOwn": {
+    "message": "Власне зображення"
+  },
+  "conciergeImagePick": {
+    "message": "Вибрати зображення…"
+  },
+  "conciergeImageReplace": {
+    "message": "Вибрати інше зображення…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Змінити видиму частину"
+  },
+  "conciergeImageDropHint": {
+    "message": "Зображення можна також перетягнути в цей розділ (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Відпустіть, щоб використати для консьєржа"
+  },
+  "conciergeImageMissing": {
+    "message": "Зображення не знайдено, тому показано сову. Виберіть зображення знову."
+  },
+  "conciergeImageKept": {
+    "message": "Вигляд консьєржа не змінився."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Виберіть видиму частину"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Перетягніть квадрат, щоб зсунути його, і задайте розмір повзунком. Показується лише те, що всередині квадрата."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Видима частина (стрілки зсувають, + і - змінюють розмір)"
+  },
+  "conciergeImageSize": {
+    "message": "Розмір"
+  },
+  "conciergeImagePreview": {
+    "message": "Як це виглядатиме"
+  },
+  "conciergeImageUse": {
+    "message": "Використати це зображення"
+  },
+  "conciergeImageCancel": {
+    "message": "Скасувати"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Цей файл не можна використати. Виберіть зображення PNG, JPEG, GIF, WebP, AVIF, BMP або HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Зображення SVG не можна використати. Експортуйте його, наприклад, у PNG і виберіть цей файл."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Не вдалося прочитати це зображення HEIC. Експортуйте його в PNG або JPEG і виберіть цей файл."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Зображення понад 20 МБ не можна використати. Виберіть менше."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Файл порожній."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Не вдалося прочитати файл."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Не вдалося показати це зображення. Можливо, воно пошкоджене."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Зображення занадто мале. Виберіть щонайменше 16 пікселів з кожного боку."
   }
 }

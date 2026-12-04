@@ -355,9 +355,181 @@
   pointer-events: none;
 }
 
-.concierge-look:has(input:focus-visible) {
+.concierge-look:has(input:focus-visible),
+.concierge-look-empty:focus-visible {
   outline: 2px solid #d9b06a;
   outline-offset: 2px;
+}
+
+/* The user's own image (issue #42). The card with no image yet is a button that opens the file dialog */
+button.concierge-look-empty {
+  background: none;
+  font: inherit;
+  font-size: 12px;
+}
+
+.concierge-look-empty-square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px dashed #5a5546;
+  border-radius: 6px;
+  color: #8d887c;
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* The whole image inside the square box, moved so the crop fills it (ConciergeGlyph's OwnGlyph) */
+.concierge-glyph-own {
+  overflow: hidden;
+}
+
+.concierge-own-img {
+  position: absolute;
+  max-width: none;
+}
+
+.concierge-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.concierge-image-drop-hint {
+  margin: 0;
+}
+
+.concierge-settings.drag-over {
+  outline: 2px dashed #d9b06a;
+  outline-offset: 6px;
+  border-radius: 8px;
+}
+
+.concierge-image-drop-chip {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #d9b06a;
+  color: #1a1912;
+  font-size: 12px;
+}
+
+.concierge-image-refused {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.concierge-crop {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid #2f2d26;
+  border-radius: 8px;
+}
+
+.concierge-crop-title {
+  margin: 0;
+  font-size: 13px;
+  color: #ece6d6;
+}
+
+.concierge-crop-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 10px;
+}
+
+/* The image fitted whole; the square's huge shadow dims what won't show */
+.concierge-crop-box {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: repeating-conic-gradient(#2a2922 0 25%, #222119 0 50%) 0 0 / 16px 16px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.concierge-crop-box:active {
+  cursor: grabbing;
+}
+
+.concierge-crop-box > img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.concierge-crop-square {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #d9b06a;
+  box-shadow: 0 0 0 9999px rgba(10, 10, 8, 0.6);
+}
+
+.concierge-crop-square:focus-visible {
+  outline: 2px solid #ece6d6;
+  outline-offset: 1px;
+}
+
+.concierge-crop-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a49f92;
+}
+
+.concierge-crop-size input {
+  flex: 1;
+}
+
+.concierge-crop-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.concierge-crop-preview .settings-note {
+  margin: 0;
+}
+
+/* As in the Garden (.garden in garden.css): the same faint ground, so a transparent image shows what it will show through */
+.concierge-crop-preview-garden {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border: 1px solid #2a2922;
+  border-radius: 10px;
+  background: radial-gradient(circle at 30% 15%, rgba(255, 255, 255, 0.035), transparent 60%),
+    linear-gradient(to top, rgba(80, 100, 50, 0.12), transparent 30%), rgba(26, 25, 18, 0.2);
+}
+
+.concierge-crop-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #d4cfc2;
+}
+
+.concierge-crop-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+button.concierge-crop-use {
+  border-color: #d9b06a;
+  color: #d9b06a;
 }
 
 /* The lines that reports have come (report-lines.tsx, docs/design/reports.md), at the top of the concierge's bubble: the

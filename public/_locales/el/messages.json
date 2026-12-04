@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Το παράθυρο ανοίγει χωρίς να κάνετε κλικ στη γραμμή· ό,τι πληκτρολογείτε συνεχίζει να πηγαίνει στην εφαρμογή όπου βρίσκεστε."
+  },
+  "conciergeLookOwn": {
+    "message": "Δική μου εικόνα"
+  },
+  "conciergeImagePick": {
+    "message": "Επιλογή εικόνας…"
+  },
+  "conciergeImageReplace": {
+    "message": "Επιλογή άλλης εικόνας…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Αλλαγή του τμήματος που φαίνεται"
+  },
+  "conciergeImageDropHint": {
+    "message": "Μπορείτε επίσης να αφήσετε μια εικόνα σε αυτή την ενότητα (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Αφήστε για να χρησιμοποιηθεί για τον κονσιέρζ"
+  },
+  "conciergeImageMissing": {
+    "message": "Η εικόνα δεν βρέθηκε, οπότε εμφανίζεται η κουκουβάγια. Επιλέξτε ξανά εικόνα."
+  },
+  "conciergeImageKept": {
+    "message": "Η εμφάνιση του κονσιέρζ δεν άλλαξε."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Επιλέξτε το τμήμα που θα φαίνεται"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Σύρετε το τετράγωνο για να το μετακινήσετε και ορίστε το μέγεθος με το ρυθμιστικό. Φαίνεται μόνο ό,τι είναι μέσα του."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Τμήμα που φαίνεται (τα βέλη το μετακινούν, τα + και - αλλάζουν το μέγεθος)"
+  },
+  "conciergeImageSize": {
+    "message": "Μέγεθος"
+  },
+  "conciergeImagePreview": {
+    "message": "Πώς θα φαίνεται"
+  },
+  "conciergeImageUse": {
+    "message": "Χρήση αυτής της εικόνας"
+  },
+  "conciergeImageCancel": {
+    "message": "Ακύρωση"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί. Επιλέξτε εικόνα PNG, JPEG, GIF, WebP, AVIF, BMP ή HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Οι εικόνες SVG δεν μπορούν να χρησιμοποιηθούν. Εξαγάγετέ την σε PNG ή παρόμοιο και επιλέξτε αυτή."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Δεν ήταν δυνατή η ανάγνωση αυτής της εικόνας HEIC. Εξαγάγετέ την σε PNG ή JPEG και επιλέξτε αυτή."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Εικόνες άνω των 20 MB δεν μπορούν να χρησιμοποιηθούν. Επιλέξτε μικρότερη."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Το αρχείο είναι κενό."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Δεν ήταν δυνατή η ανάγνωση του αρχείου."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Δεν ήταν δυνατή η εμφάνιση της εικόνας. Ίσως είναι κατεστραμμένη."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Η εικόνα είναι πολύ μικρή. Επιλέξτε μία με τουλάχιστον 16 εικονοστοιχεία ανά πλευρά."
   }
 }

@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "行をクリックしなくても、届いた報告の窓が開きます。打っている途中の文は、今使っているアプリにそのまま入ります。"
+  },
+  "conciergeLookOwn": {
+    "message": "自分の画像"
+  },
+  "conciergeImagePick": {
+    "message": "画像を選ぶ…"
+  },
+  "conciergeImageReplace": {
+    "message": "別の画像を選ぶ…"
+  },
+  "conciergeImageAdjust": {
+    "message": "見せる部分を変える"
+  },
+  "conciergeImageDropHint": {
+    "message": "この欄に画像をドロップしても選べます（PNG・JPEG・GIF・WebP・AVIF・BMP・HEIC）。"
+  },
+  "conciergeImageDropHere": {
+    "message": "ドロップするとコンシェルジュの画像にします"
+  },
+  "conciergeImageMissing": {
+    "message": "画像が見つからないため、フクロウを出しています。画像を選び直してください。"
+  },
+  "conciergeImageKept": {
+    "message": "コンシェルジュの見た目は変わっていません。"
+  },
+  "conciergeImageEditorTitle": {
+    "message": "見せる部分を選ぶ"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "四角をドラッグして位置を、スライダーで大きさを決めます。四角の中だけが表示されます。"
+  },
+  "conciergeImageEditorSquare": {
+    "message": "見せる部分（矢印キーで動かし、+ と - で大きさを変えます）"
+  },
+  "conciergeImageSize": {
+    "message": "大きさ"
+  },
+  "conciergeImagePreview": {
+    "message": "表示される姿"
+  },
+  "conciergeImageUse": {
+    "message": "この画像を使う"
+  },
+  "conciergeImageCancel": {
+    "message": "やめる"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "このファイルは使えません。PNG・JPEG・GIF・WebP・AVIF・BMP・HEIC の画像を選んでください。"
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG の画像は使えません。PNG などに書き出して選んでください。"
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "この HEIC の画像は読めませんでした。PNG か JPEG に書き出して選んでください。"
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "20 MB を超える画像は使えません。小さい画像を選んでください。"
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "ファイルが空です。"
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "ファイルを読めませんでした。"
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "この画像は表示できませんでした。壊れている可能性があります。"
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "画像が小さすぎます。縦横 16 ピクセル以上の画像を選んでください。"
   }
 }

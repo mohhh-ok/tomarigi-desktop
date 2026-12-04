@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Okno se odpre brez klika na vrstico; kar tipkate, gre še naprej v aplikacijo, v kateri ste."
+  },
+  "conciergeLookOwn": {
+    "message": "Moja slika"
+  },
+  "conciergeImagePick": {
+    "message": "Izberi sliko …"
+  },
+  "conciergeImageReplace": {
+    "message": "Izberi drugo sliko …"
+  },
+  "conciergeImageAdjust": {
+    "message": "Spremeni prikazani del"
+  },
+  "conciergeImageDropHint": {
+    "message": "Sliko lahko spustite tudi na ta razdelek (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Spustite za uporabo pri Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Slike ni mogoče najti, zato je prikazana sova. Znova izberite sliko."
+  },
+  "conciergeImageKept": {
+    "message": "Videz Conciergea se ni spremenil."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Izberite prikazani del"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Kvadrat povlecite, da ga premaknete, velikost pa nastavite z drsnikom. Prikazano je le tisto, kar je v kvadratu."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Prikazani del (puščice ga premikajo, + in - spreminjata velikost)"
+  },
+  "conciergeImageSize": {
+    "message": "Velikost"
+  },
+  "conciergeImagePreview": {
+    "message": "Tako bo videti"
+  },
+  "conciergeImageUse": {
+    "message": "Uporabi to sliko"
+  },
+  "conciergeImageCancel": {
+    "message": "Prekliči"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Te datoteke ni mogoče uporabiti. Izberite sliko PNG, JPEG, GIF, WebP, AVIF, BMP ali HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Slik SVG ni mogoče uporabiti. Izvozite jo v PNG ali podobno in izberite to."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Te slike HEIC ni bilo mogoče prebrati. Izvozite jo v PNG ali JPEG in izberite to."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Slik, večjih od 20 MB, ni mogoče uporabiti. Izberite manjšo."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Datoteka je prazna."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Datoteke ni bilo mogoče prebrati."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Te slike ni bilo mogoče prikazati. Morda je poškodovana."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Slika je premajhna. Izberite tako, ki ima vsaj 16 slikovnih pik na vsaki stranici."
   }
 }

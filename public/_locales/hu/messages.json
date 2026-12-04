@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Az ablak a sorára kattintás nélkül megnyílik; amit gépel, továbbra is abba az alkalmazásba kerül, amelyben van."
+  },
+  "conciergeLookOwn": {
+    "message": "Saját kép"
+  },
+  "conciergeImagePick": {
+    "message": "Kép kiválasztása…"
+  },
+  "conciergeImageReplace": {
+    "message": "Másik kép kiválasztása…"
+  },
+  "conciergeImageAdjust": {
+    "message": "A látható rész módosítása"
+  },
+  "conciergeImageDropHint": {
+    "message": "Képet erre a részre is ráhúzhat (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Engedje el, hogy a Concierge képe legyen"
+  },
+  "conciergeImageMissing": {
+    "message": "A kép nem található, ezért a bagoly látszik. Válasszon újra képet."
+  },
+  "conciergeImageKept": {
+    "message": "A Concierge megjelenése nem változott."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Válassza ki a látható részt"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "A négyzetet húzva mozgathatja, a méretét a csúszkával állíthatja. Csak a négyzeten belüli rész látszik."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Látható rész (a nyílbillentyűk mozgatják, a + és - a méretet állítja)"
+  },
+  "conciergeImageSize": {
+    "message": "Méret"
+  },
+  "conciergeImagePreview": {
+    "message": "Így fog kinézni"
+  },
+  "conciergeImageUse": {
+    "message": "Ennek a képnek a használata"
+  },
+  "conciergeImageCancel": {
+    "message": "Mégse"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Ez a fájl nem használható. Válasszon PNG, JPEG, GIF, WebP, AVIF, BMP vagy HEIC képet."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG kép nem használható. Exportálja például PNG-be, és azt válassza."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Ezt a HEIC képet nem sikerült beolvasni. Exportálja PNG-be vagy JPEG-be, és azt válassza."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "20 MB-nál nagyobb kép nem használható. Válasszon kisebbet."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "A fájl üres."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "A fájlt nem sikerült beolvasni."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "A képet nem sikerült megjeleníteni. Lehet, hogy sérült."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "A kép túl kicsi. Válasszon olyat, amelynek minden oldala legalább 16 képpont."
   }
 }

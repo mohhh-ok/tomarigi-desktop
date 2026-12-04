@@ -91,7 +91,7 @@ Written by the implementing session; Claude's own decisions unless said otherwis
 | `summaryProvider` | `"anthropic" \| "openai" \| "local"` or `null` | `aiProvider` | `checkOption`, `checkProviderChoice` |
 | `localAi` | `{ baseUrl, model }` or `null` | `localAi` | `checkLocalAi` |
 | `windowMode` | `"floating" \| "normal"` | Rust's `window-mode.json` | `checkOption` |
-| `conciergeLook` | `"owl" \| "penguin"` | `conciergeLook` | `checkOption` |
+| `conciergeLook` | `"owl" \| "penguin" \| "own"` | `conciergeLook` | `checkOption` |
 | `iconSets` | `{ <project key>: { set, label } }` | `projectIconSets` | `checkOption` per entry; `birds` (the default) drops the entry, as on the screen |
 | `watchedFolders` | `[{ agent, path, label, id? }]`, the folders the user added | `roots` | `checkOption` (agent), `checkTypedRootPath`, `checkNewRoot`, readable, `checkRootLabel`, per entry |
 | `defaultFolderLabels` | `{ <agent>: label }`, the labels of the default folders | `defaultRootLabels` | `checkOption` (agent), `checkRootLabel` |

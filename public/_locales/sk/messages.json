@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Okno sa otvorí bez kliknutia na riadok; to, čo práve píšete, ide ďalej do aplikácie, v ktorej ste."
+  },
+  "conciergeLookOwn": {
+    "message": "Vlastný obrázok"
+  },
+  "conciergeImagePick": {
+    "message": "Vybrať obrázok…"
+  },
+  "conciergeImageReplace": {
+    "message": "Vybrať iný obrázok…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Zmeniť zobrazenú časť"
+  },
+  "conciergeImageDropHint": {
+    "message": "Obrázok môžete aj pretiahnuť do tejto časti (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Pustite a použije sa pre Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Obrázok sa nenašiel, preto sa zobrazuje sova. Vyberte obrázok znova."
+  },
+  "conciergeImageKept": {
+    "message": "Vzhľad Concierge sa nezmenil."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Vyberte zobrazenú časť"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Ťahaním štvorec posuniete, veľkosť nastavíte posuvníkom. Zobrazí sa len to, čo je vo štvorci."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Zobrazená časť (šípky posúvajú, + a - menia veľkosť)"
+  },
+  "conciergeImageSize": {
+    "message": "Veľkosť"
+  },
+  "conciergeImagePreview": {
+    "message": "Ako to bude vyzerať"
+  },
+  "conciergeImageUse": {
+    "message": "Použiť tento obrázok"
+  },
+  "conciergeImageCancel": {
+    "message": "Zrušiť"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Tento súbor nemožno použiť. Vyberte obrázok PNG, JPEG, GIF, WebP, AVIF, BMP alebo HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Obrázky SVG nemožno použiť. Exportujte ho napr. do PNG a vyberte ten."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Tento obrázok HEIC sa nepodarilo prečítať. Exportujte ho do PNG alebo JPEG a vyberte ten."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Obrázky väčšie ako 20 MB nemožno použiť. Vyberte menší."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Súbor je prázdny."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Súbor sa nepodarilo prečítať."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Tento obrázok sa nepodarilo zobraziť. Môže byť poškodený."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Obrázok je príliš malý. Vyberte taký, ktorý má aspoň 16 pixelov na každej strane."
   }
 }

@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Vinduet åpnes uten at du klikker på linjen; det du skriver, fortsetter til appen du er i."
+  },
+  "conciergeLookOwn": {
+    "message": "Eget bilde"
+  },
+  "conciergeImagePick": {
+    "message": "Velg et bilde …"
+  },
+  "conciergeImageReplace": {
+    "message": "Velg et annet bilde …"
+  },
+  "conciergeImageAdjust": {
+    "message": "Endre delen som vises"
+  },
+  "conciergeImageDropHint": {
+    "message": "Du kan også slippe et bilde på denne delen (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Slipp for å bruke det for Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Finner ikke bildet, så uglen vises. Velg et bilde på nytt."
+  },
+  "conciergeImageKept": {
+    "message": "Conciergens utseende er ikke endret."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Velg delen som skal vises"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Dra kvadratet for å flytte det, og still inn størrelsen med glidebryteren. Bare det som er inni kvadratet vises."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Vist del (piltastene flytter, + og - endrer størrelsen)"
+  },
+  "conciergeImageSize": {
+    "message": "Størrelse"
+  },
+  "conciergeImagePreview": {
+    "message": "Slik vil det se ut"
+  },
+  "conciergeImageUse": {
+    "message": "Bruk dette bildet"
+  },
+  "conciergeImageCancel": {
+    "message": "Avbryt"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Denne filen kan ikke brukes. Velg et PNG-, JPEG-, GIF-, WebP-, AVIF-, BMP- eller HEIC-bilde."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG-bilder kan ikke brukes. Eksporter det som PNG eller lignende og velg det."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "HEIC-bildet kunne ikke leses. Eksporter det som PNG eller JPEG og velg det."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Bilder over 20 MB kan ikke brukes. Velg et mindre."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Filen er tom."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Filen kunne ikke leses."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Bildet kunne ikke vises. Det kan være skadet."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Bildet er for lite. Velg et som er minst 16 piksler på hver side."
   }
 }

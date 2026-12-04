@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Its window opens without clicking its line; what you are typing keeps going to the app you are in."
+  },
+  "conciergeLookOwn": {
+    "message": "My image"
+  },
+  "conciergeImagePick": {
+    "message": "Choose an image…"
+  },
+  "conciergeImageReplace": {
+    "message": "Choose another image…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Change the part shown"
+  },
+  "conciergeImageDropHint": {
+    "message": "You can also drop an image on this section (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Drop to use it for the concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "The image can't be found, so the owl is shown. Choose an image again."
+  },
+  "conciergeImageKept": {
+    "message": "The concierge's look hasn't changed."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Choose the part to show"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Drag the square to move it and set its size with the slider. Only what is inside the square is shown."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Part shown (arrow keys move it, + and - change its size)"
+  },
+  "conciergeImageSize": {
+    "message": "Size"
+  },
+  "conciergeImagePreview": {
+    "message": "How it will look"
+  },
+  "conciergeImageUse": {
+    "message": "Use this image"
+  },
+  "conciergeImageCancel": {
+    "message": "Cancel"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "This file can't be used. Choose a PNG, JPEG, GIF, WebP, AVIF, BMP or HEIC image."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG images can't be used. Export it as a PNG or similar and choose that."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "This HEIC image couldn't be read. Export it as a PNG or JPEG and choose that."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Images over 20 MB can't be used. Choose a smaller one."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "The file is empty."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "The file couldn't be read."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "This image couldn't be shown. It may be damaged."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "The image is too small. Choose one at least 16 pixels on each side."
   }
 }

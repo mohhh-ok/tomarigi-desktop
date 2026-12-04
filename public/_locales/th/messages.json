@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "หน้าต่างจะเปิดโดยไม่ต้องคลิกบรรทัด ข้อความที่คุณกำลังพิมพ์ยังคงเข้าไปที่แอปที่คุณใช้อยู่"
+  },
+  "conciergeLookOwn": {
+    "message": "รูปของฉัน"
+  },
+  "conciergeImagePick": {
+    "message": "เลือกรูป…"
+  },
+  "conciergeImageReplace": {
+    "message": "เลือกรูปอื่น…"
+  },
+  "conciergeImageAdjust": {
+    "message": "เปลี่ยนส่วนที่แสดง"
+  },
+  "conciergeImageDropHint": {
+    "message": "ลากรูปมาวางที่ส่วนนี้ก็ได้ (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)"
+  },
+  "conciergeImageDropHere": {
+    "message": "วางเพื่อใช้เป็นรูปของคอนเซียร์จ"
+  },
+  "conciergeImageMissing": {
+    "message": "ไม่พบรูป จึงแสดงนกฮูกแทน โปรดเลือกรูปอีกครั้ง"
+  },
+  "conciergeImageKept": {
+    "message": "หน้าตาของคอนเซียร์จไม่ได้เปลี่ยน"
+  },
+  "conciergeImageEditorTitle": {
+    "message": "เลือกส่วนที่จะแสดง"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "ลากสี่เหลี่ยมเพื่อย้ายตำแหน่ง และปรับขนาดด้วยแถบเลื่อน จะแสดงเฉพาะส่วนในสี่เหลี่ยม"
+  },
+  "conciergeImageEditorSquare": {
+    "message": "ส่วนที่แสดง (ปุ่มลูกศรเลื่อน + และ - เปลี่ยนขนาด)"
+  },
+  "conciergeImageSize": {
+    "message": "ขนาด"
+  },
+  "conciergeImagePreview": {
+    "message": "หน้าตาที่จะแสดง"
+  },
+  "conciergeImageUse": {
+    "message": "ใช้รูปนี้"
+  },
+  "conciergeImageCancel": {
+    "message": "ยกเลิก"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "ใช้ไฟล์นี้ไม่ได้ โปรดเลือกรูป PNG, JPEG, GIF, WebP, AVIF, BMP หรือ HEIC"
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "ใช้รูป SVG ไม่ได้ โปรดส่งออกเป็น PNG หรือรูปแบบอื่นที่คล้ายกันแล้วเลือกไฟล์นั้น"
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "อ่านรูป HEIC นี้ไม่ได้ โปรดส่งออกเป็น PNG หรือ JPEG แล้วเลือกไฟล์นั้น"
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "ใช้รูปที่ใหญ่กว่า 20 MB ไม่ได้ โปรดเลือกรูปที่เล็กกว่านี้"
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "ไฟล์ว่างเปล่า"
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "อ่านไฟล์ไม่ได้"
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "แสดงรูปนี้ไม่ได้ ไฟล์อาจเสียหาย"
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "รูปเล็กเกินไป โปรดเลือกรูปที่แต่ละด้านอย่างน้อย 16 พิกเซล"
   }
 }

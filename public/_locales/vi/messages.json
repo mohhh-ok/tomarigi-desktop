@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Cửa sổ mở ra mà không cần nhấp vào dòng; những gì bạn đang gõ vẫn đi vào ứng dụng bạn đang dùng."
+  },
+  "conciergeLookOwn": {
+    "message": "Ảnh của tôi"
+  },
+  "conciergeImagePick": {
+    "message": "Chọn ảnh…"
+  },
+  "conciergeImageReplace": {
+    "message": "Chọn ảnh khác…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Đổi phần hiển thị"
+  },
+  "conciergeImageDropHint": {
+    "message": "Bạn cũng có thể thả ảnh vào mục này (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Thả để dùng cho Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Không tìm thấy ảnh nên đang hiện cú mèo. Hãy chọn lại ảnh."
+  },
+  "conciergeImageKept": {
+    "message": "Hình dạng của Concierge không thay đổi."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Chọn phần hiển thị"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Kéo ô vuông để di chuyển và chỉnh kích thước bằng thanh trượt. Chỉ phần bên trong ô vuông được hiển thị."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Phần hiển thị (phím mũi tên để di chuyển, + và - để đổi kích thước)"
+  },
+  "conciergeImageSize": {
+    "message": "Kích thước"
+  },
+  "conciergeImagePreview": {
+    "message": "Sẽ trông như thế này"
+  },
+  "conciergeImageUse": {
+    "message": "Dùng ảnh này"
+  },
+  "conciergeImageCancel": {
+    "message": "Hủy"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Không dùng được tệp này. Hãy chọn ảnh PNG, JPEG, GIF, WebP, AVIF, BMP hoặc HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Không dùng được ảnh SVG. Hãy xuất ra PNG hoặc định dạng tương tự rồi chọn tệp đó."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Không đọc được ảnh HEIC này. Hãy xuất ra PNG hoặc JPEG rồi chọn tệp đó."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Không dùng được ảnh lớn hơn 20 MB. Hãy chọn ảnh nhỏ hơn."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Tệp trống."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Không đọc được tệp."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Không hiển thị được ảnh này. Có thể ảnh bị hỏng."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Ảnh quá nhỏ. Hãy chọn ảnh có mỗi cạnh ít nhất 16 điểm ảnh."
   }
 }

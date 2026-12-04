@@ -1224,5 +1224,74 @@
   },
   "reportsAutoOpenNote": {
     "message": "Okno otwiera się bez klikania wiersza; to, co piszesz, nadal trafia do aplikacji, w której jesteś."
+  },
+  "conciergeLookOwn": {
+    "message": "Mój obraz"
+  },
+  "conciergeImagePick": {
+    "message": "Wybierz obraz…"
+  },
+  "conciergeImageReplace": {
+    "message": "Wybierz inny obraz…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Zmień widoczny fragment"
+  },
+  "conciergeImageDropHint": {
+    "message": "Możesz też upuścić obraz w tej sekcji (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Upuść, aby użyć go dla konsjerża"
+  },
+  "conciergeImageMissing": {
+    "message": "Nie znaleziono obrazu, więc pokazywana jest sowa. Wybierz obraz ponownie."
+  },
+  "conciergeImageKept": {
+    "message": "Wygląd konsjerża się nie zmienił."
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Wybierz widoczny fragment"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Przeciągnij kwadrat, aby go przesunąć, a suwakiem ustaw rozmiar. Widać tylko to, co jest w kwadracie."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Widoczny fragment (strzałki przesuwają, + i - zmieniają rozmiar)"
+  },
+  "conciergeImageSize": {
+    "message": "Rozmiar"
+  },
+  "conciergeImagePreview": {
+    "message": "Jak będzie wyglądać"
+  },
+  "conciergeImageUse": {
+    "message": "Użyj tego obrazu"
+  },
+  "conciergeImageCancel": {
+    "message": "Anuluj"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Tego pliku nie można użyć. Wybierz obraz PNG, JPEG, GIF, WebP, AVIF, BMP lub HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Obrazów SVG nie można użyć. Wyeksportuj go np. do PNG i wybierz ten plik."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Nie udało się odczytać tego obrazu HEIC. Wyeksportuj go do PNG lub JPEG i wybierz ten plik."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Nie można użyć obrazów większych niż 20 MB. Wybierz mniejszy."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Plik jest pusty."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Nie udało się odczytać pliku."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Nie udało się wyświetlić tego obrazu. Może być uszkodzony."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Obraz jest za mały. Wybierz taki, który ma co najmniej 16 pikseli z każdej strony."
   }
 }
