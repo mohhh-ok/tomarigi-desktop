@@ -116,7 +116,9 @@ function runOne(scene: Scene, run: number): Promise<Result> {
     env.HOME = home;
     env.CODEX_HOME = codexHome;
     cmd = "codex";
-    argv = ["exec", "--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", proj, ...(model ? ["-m", model] : []), scene.prompt];
+    const approval = opt("codex-approval");
+    argv = ["exec", "--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", proj, ...(model ? ["-m", model] : []),
+      ...(approval ? ["-c", `approval_policy="${approval}"`] : []), scene.prompt];
   }
   const started = Date.now();
   return new Promise((resolve) => {
