@@ -1,5 +1,6 @@
 // How far the floating window grows so the Garden's birds fit (docs/design/layout.md "Layout"). The direction and the cap at
 // the display's visible area are tested on the Rust side (grow_frame in src-tauri/src/garden_grow.rs)
+import { describe, expect, test } from "bun:test";
 import {
   GARDEN_MIN_HEIGHT_PX,
   gardenFits,
@@ -591,7 +592,7 @@ describe("how far the garden can reach down and up by growing the window (bubble
 });
 
 describe("a bubble past the garden's top in a window in the display's upper part (withBubbleUp)", () => {
-  const placedOk = { ...fit(4), gardenH: 320, simulate: () => ({ overflow: 0, moved: 0 }) };
+  const placedOk: GardenFit = { ...fit(4), gardenH: 320, simulate: () => ({ overflow: 0, moved: 0 }) };
   test("asks for growing up by itself, not for a larger scale (which would only grow the window down)", () => {
     const f = withBubbleUp(placedOk, undefined, 320, { x: 0, y: 0 }, 5.1, { h: 720, up: 120, upAlone: true });
     expect(f.overflow).toBe(false);

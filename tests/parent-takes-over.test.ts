@@ -11,7 +11,7 @@ import {
   conciergeStateOf,
   conciergeTriggerClasses,
   dropReason,
-  type ConciergeSessionInput,
+  type ConciergeTriggerClass,
 } from "../src/lib/concierge.ts";
 import { ConciergeReadout } from "../src/lib/concierge-readout.ts";
 import { conciergeStatusOf } from "../src/lib/concierge-status.ts";
@@ -358,9 +358,9 @@ describe("a session stopped, by why it stopped and whether a parent takes it ove
     needsReply: boolean;
     source: "machine" | "verdict" | undefined;
     /** dropReason of a reply advice about it */
-    replyDrop: string | undefined;
-    status: string;
-    trigger: string;
+    replyDrop: ReturnType<typeof dropReason>;
+    status: ReturnType<typeof conciergeStatusOf>;
+    trigger: ConciergeTriggerClass;
   }
   const scenes: [string, Partial<SessionView>, SessionEvent | undefined, Want][] = [
     [

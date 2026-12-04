@@ -2,7 +2,7 @@
 // way by the command and the window, and how the window lays them out. Where each comes from and what kind it is by
 // its bytes are the command's, tested in Rust on the tables in tests/fixtures/reports/
 import { describe, expect, test } from "bun:test";
-import { mediaSources, reportMarkdown } from "../src/lib/report-media.ts";
+import { mediaSources, reportMarkdown, urlTail } from "../src/lib/report-media.ts";
 import { renderReport } from "../src/lib/report-markdown.ts";
 import sourcesTable from "./fixtures/reports/sources.json";
 
@@ -57,4 +57,59 @@ describe("laying out images, audio and video", () => {
       expect(html.match(/<(img|video|audio) [^>]*src="(?!tomarigi-report:|http:\/\/tomarigi-report\.localhost\/|blob:)/)).toBeNull();
     }
   });
+});
+
+describe("plain URLs are links (R13, issue #46)", () => {
+  const links = (markdown: string) => [...md.render(markdown).matchAll(/<a href="([^"]*)">(.*?)<\/a>/g)].map((m) => [m[1], m[2]]);
+  const mail = ["mailto:a", "b.example"].join(String.fromCharCode(64));
+  const self = (url: string) => [url, url];
+
+  test.each([
+    ["https", "see https://example.com/a?b=1 here", [self("https://example.com/a?b=1")]],
+    ["http", "http://localhost:5173/x", [self("http://localhost:5173/x")]],
+    ["mailto written out", `write to ${mail}`, [self(mail)]],
+    ["Japanese right after it", "https://example.comを開く", [self("https://example.com")]],
+    ["a Japanese full stop and more", "見る: https://example.com/a?b=1。次", [self("https://example.com/a?b=1")]],
+    ["two URLs with 、 between", "https://a.example/x、https://b.example/y", [self("https://a.example/x"), self("https://b.example/y")]],
+    ["in Japanese brackets", "「https://example.com」（https://example.org）", [self("https://example.com"), self("https://example.org")]],
+    ["in parentheses, and a path with its own", "(https://a.example/x) https://en.wikipedia.org/wiki/A_(b)", [self("https://a.example/x"), self("https://en.wikipedia.org/wiki/A_(b)")]],
+    ["a full stop at the end", "Go to https://example.com.", [self("https://example.com")]],
+    ["a kanji path is kept, shown decoded", "https://ja.wikipedia.org/wiki/日本 です", [["https://ja.wikipedia.org/wiki/%E6%97%A5%E6%9C%AC", "https://ja.wikipedia.org/wiki/日本"]]],
+    ["inline code that is one URL", "`https://example.com/x`", [["https://example.com/x", "<code>https://example.com/x</code>"]]],
+    ["a link written as a link stays one", "[x](https://a.example) https://b.example", [["https://a.example", "x"], self("https://b.example")]],
+  ])("%s", (_, markdown, want) => {
+    expect(links(markdown)).toEqual(want);
+  });
+
+  test.each([
+    ["file names", "README.md and report-app.ts"],
+    ["no scheme", "www.example.com"],
+    ["a bare address", mail.slice("mailto:".length)],
+    ["ftp and protocol-relative", "ftp://x.example //x.example"],
+    ["a scheme with nothing after it", "http:// x"],
+    ["a Unicode host", "https://日本.jp"],
+    ["inline code with more than the URL", "`curl https://example.com/x` and `https://example.com/x を開く`"],
+    ["a code block", "```\nhttps://example.com/x\n```"],
+    ["an indented code block", "    https://example.com/x"],
+  ])("not a link: %s", (_, markdown) => {
+    expect(links(markdown)).toEqual([]);
+  });
+
+  test("the window lays a plain URL out as a link too", () => {
+    expect(renderReport("見る https://example.com/a")).toContain('<a href="https://example.com/a">https://example.com/a</a>');
+  });
+
+  test("an image's source is the same with a plain URL beside it", () => {
+    expect(mediaSources(md, "![a](https://x.example/a.png) https://x.example/page")).toEqual(["https://x.example/a.png"]);
+  });
+});
+
+describe("urlTail", () => {
+  test.each([
+    ["//example.com", 13],
+    ["//example.com/aを", 15],
+    ["//example.com).", 13],
+    ["//", 0],
+    ["example.com", 0],
+  ])("%s", (text, want) => expect(urlTail(text, 0)).toBe(want));
 });

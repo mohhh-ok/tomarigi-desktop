@@ -163,8 +163,8 @@ function runOf(c: Case): Run {
       async once(runner, provider) {
         // Each request's own asking, to tell which of the two said no (they are put together by checkedVerdict)
         const own: Record<string, unknown> = {};
-        const recording: JudgeRunner = async (task, body) => {
-          const res = await runner(task, body);
+        const recording: JudgeRunner = async <V>(task: JudgeTaskDefinition, body: unknown) => {
+          const res = await runner<V>(task, body);
           if (res.ok) own[task.name] = (res.verdict as { asking?: unknown } | undefined)?.asking;
           return res;
         };

@@ -11,7 +11,7 @@
     "build": "bun run gen:locales && bun run verify:locales && tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.tests.json",
     "test": "bun test tests/ && cd src-tauri && cargo test --lib && cargo test -p tomarigi-report-core -p tomarigi-report-send",
     "test:llm": "bun tools/llm-regression/run.ts",
     "test:llm:needed": "bun tools/llm-regression/needs-run.ts",
@@ -32,11 +32,13 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.6",
+    "@types/bun": "^1.4.5",
     "@types/markdown-it": "14",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.3.0",
     "typescript": "~7.0.2",
+    "typescript-6": "npm:typescript@6.0.3",
     "vite": "^8.3.8",
     "zod": "^4.6.7"
   }

@@ -39,6 +39,7 @@ import { markComments } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { useReportMediaDrag } from "./use-report-media-drag";
+import { useReportLinkSelection } from "./use-report-link-selection";
 import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, mediaLabel, partQuote, partRange } from "@/lib/report-part";
 import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/report-marks";
@@ -238,6 +239,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   // The part of the report a media held over it would make a new comment on (R15)
   const [partOver, setPartOver] = useState<Element | null>(null);
   const newCommentRef = useRef<(part: Element, media: DraggedMedia, at: { x: number; y: number }) => void>(() => {});
+  useReportLinkSelection(articleRef);
   useReportMediaDrag({
     withdrawn,
     endingRef: finishingRef,
@@ -582,6 +584,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     }
     if (!a) return;
     e.preventDefault();
+    // A click that ended a selection on a link is for commenting on its text, not for opening it
+    if (window.getSelection()?.isCollapsed === false) return;
     const href = a.getAttribute("href");
     if (!href) return;
     if (mock) return console.info(`[mock] open ${href}`);

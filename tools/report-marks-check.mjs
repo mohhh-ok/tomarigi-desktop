@@ -184,6 +184,75 @@ for (const engine of ENGINES) {
       await rx.close();
     }
 
+    // A plain URL is a link (R13, issue #46): a click opens it; a press on it and a drag selects its text, as a drag
+    // started outside it does, and the comment goes with the URL as its quote and its line
+    {
+      const ux = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
+      const up = await ux.newPage();
+      await routeMock(up, ORIGIN, DIST);
+      const opened = [];
+      let sent;
+      up.on("console", async (m) => {
+        if (m.text().startsWith("[mock] open ")) opened.push(m.text().slice("[mock] open ".length));
+        if (m.text().startsWith("[mock] report sent")) sent = await m.args()[1]?.jsonValue();
+      });
+      const url = "https://example.com/runs/48";
+      const link = `.report-markdown a[href="${url}"]`;
+      const load = async () => {
+        await up.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
+        await up.waitForSelector(link);
+        return up.locator(link).boundingBox();
+      };
+      const drag = async (from, to, y) => {
+        await up.mouse.move(from, y);
+        await up.mouse.down();
+        await up.mouse.move(to, y, { steps: 10 });
+        await up.mouse.up();
+      };
+      // The box takes the caret, so what was selected is read from the quote the comment is sent with
+      const commentAndSend = async () => {
+        await up.waitForSelector(".report-selection-box", { timeout: 2000 }).catch(() => {});
+        if (!(await up.locator(".report-selection-box").count())) return undefined;
+        await up.keyboard.type("x");
+        await up.keyboard.press("Enter");
+        const mark = await up.$$eval("mark.report-mark", (ms) => ms.map((m) => [m.textContent, !!m.closest("a")]));
+        sent = undefined;
+        await up.click(".report-primary");
+        await up.waitForTimeout(300);
+        return { mark, comment: sent?.comments?.[0] };
+      };
+      const want = (got) => got?.comment?.quote === url && got.comment.startLine === 17 && got.comment.endLine === 17 && JSON.stringify(got.mark) === JSON.stringify([[url, true]]);
+
+      let b = await load();
+      check(engine, "a plain URL is a link with its own href", (await up.locator(link).innerText()) === url);
+      await up.click(link);
+      await up.waitForTimeout(100);
+      check(engine, "a click on it opens it", opened.join() === url, opened.join());
+      opened.length = 0;
+      const y = b.y + b.height / 2;
+      await up.mouse.move(b.x + 20, y);
+      await up.mouse.down();
+      await up.mouse.move(b.x + 22, y);
+      await up.mouse.up();
+      await up.waitForTimeout(100);
+      check(engine, "a press moved less than the drag threshold still opens it", opened.join() === url, opened.join());
+      opened.length = 0;
+
+      await drag(b.x + 1, b.x + b.width - 1, y);
+      const onLink = await commentAndSend();
+      check(engine, "a drag started on the link selects its text, opens nothing, and the comment goes with it", want(onLink) && opened.length === 0, JSON.stringify({ onLink, opened }));
+
+      b = await load();
+      await drag(b.x + b.width + 1, b.x + 1, b.y + b.height / 2);
+      const fromOutside = await commentAndSend();
+      check(engine, "a drag started outside it does the same", want(fromOutside) && opened.length === 0, JSON.stringify({ fromOutside, opened }));
+
+      b = await load();
+      const code = await up.locator('.report-markdown a[href="https://example.com/runs/48/raw"] > code').count();
+      check(engine, "inline code that is one URL is a link around the code", code === 1);
+      await ux.close();
+    }
+
     // Deleting a comment can be undone once, until the next change (R9)
     const del = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
     const dp = await del.newPage();

@@ -185,8 +185,8 @@ describe("the ledger of what each turn sent", () => {
   });
 
   test("a session that is gone leaves no ledger", () => {
-    turnSendsCache.set("root/gone.jsonl", [{ startAt: 1, sentTo: new Set(["hub-19"]) }]);
-    turnSendsCache.set("root/here.jsonl", [{ startAt: 1, sentTo: new Set(["hub-19"]) }]);
+    turnSendsCache.set("root/gone.jsonl", [{ startAt: 1, sentTo: new Set(["hub-19"]), messages: [] }]);
+    turnSendsCache.set("root/here.jsonl", [{ startAt: 1, sentTo: new Set(["hub-19"]), messages: [] }]);
     pruneCaches([{ id: "root/here.jsonl", chicks: [] } as unknown as FoundEntry], new Set());
     expect(turnSendsCache.has("root/gone.jsonl")).toBe(false);
     expect(turnSendsCache.has("root/here.jsonl")).toBe(true);

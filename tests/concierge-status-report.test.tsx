@@ -243,13 +243,15 @@ describe("phrase breaks", () => {
     const css = readFileSync("src/perch/styles/phrase.css", "utf8");
     expect(css).toMatch(/^\[data-phrased\] \{\s*word-break: keep-all;/m);
     expect(css.match(/word-break:[^;]+;/g)).toEqual(["word-break: keep-all;"]);
-    const others = new Bun.Glob("src/perch/**/*.css")
-      .scanSync(".")
-      .filter((f) => !f.endsWith("styles/phrase.css") && /keep-all/.test(readFileSync(f, "utf8")));
-    expect([...others]).toEqual([]);
+    const others = Array.from(new Bun.Glob("src/perch/**/*.css").scanSync(".")).filter(
+      (f) => !f.endsWith("styles/phrase.css") && /keep-all/.test(readFileSync(f, "utf8")),
+    );
+    expect(others).toEqual([]);
   });
   test("only the Phrase part draws them: nothing else in the app imports lib/phrase-break", () => {
-    const users = new Bun.Glob("src/**/*.{ts,tsx}").scanSync(".").filter((f) => readFileSync(f, "utf8").includes("phrase-break"));
-    expect([...users].sort()).toEqual(["src/perch/phrase.tsx"]);
+    const users = Array.from(new Bun.Glob("src/**/*.{ts,tsx}").scanSync(".")).filter((f) =>
+      readFileSync(f, "utf8").includes("phrase-break"),
+    );
+    expect(users.sort()).toEqual(["src/perch/phrase.tsx"]);
   });
 });

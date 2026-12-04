@@ -65,7 +65,7 @@ describe("a comment on a line of media alone", () => {
     const sent = sentResult("T", "r.md", {
       note: "",
       comments: [
-        { id: "a", quote: "[chart]", comment: "", order: 0, startLine: 5, endLine: 5, media: [0], mediaLabels: [{ kind: "image", name: "chart" }] },
+        { id: "a", quote: "[chart]", comment: "", order: 0, startLine: 5, endLine: 5, media: [{ file: "chart.png", nth: 0 }], mediaLabels: [{ kind: "image", name: "chart" }] },
       ],
     });
     expect(sent.comments).toEqual([{ quote: "[chart]", comment: "", startLine: 5, endLine: 5 }]);
