@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Spustite tukaj, da priložite novemu komentarju"
   },
+  "reportQuoteImage": {
+    "message": "Slika: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Videoposnetek: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Zvok: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Spustite tukaj, da priložite opombi o celotnem poročilu"
   },
@@ -1116,7 +1140,7 @@
     "message": "Povlecite na komentar, da priložite"
   },
   "reportCommentsMediaDrag": {
-    "message": "Povlecite sliko, zvok ali videoposnetek iz poročila na komentar ali opombo, da ga priložite."
+    "message": "Povlecite sliko, zvok ali videoposnetek iz poročila na komentar ali opombo, da ga priložite. Če ga spustite na besedilo, tam nastane nov komentar."
   },
   "reportAttachNotSent": {
     "message": "Priložene datoteke niso prišle do UI. Izbrišejo se, ko se to okno zapre."

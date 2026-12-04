@@ -14,6 +14,8 @@ import {
   showsSelectHint,
   keepsComment,
   sentResult,
+  shownQuote,
+  type MediaLabel,
   type ReportComment,
   type ReportDraft,
   type ReportEntry,
@@ -147,6 +149,10 @@ function mockLoaded(kind: Mock): Loaded {
   }
   return { entry, markdown: MOCK_REPORT_MARKDOWN, draft };
 }
+
+const MEDIA_WORD = { image: "reportQuoteImage", video: "reportQuoteVideo", audio: "reportQuoteAudio" } as const;
+/** A media a comment is on, as its card names it: "Image: <alt>" */
+const mediaWord = (m: MediaLabel) => t(MEDIA_WORD[m.kind], m.name);
 
 /** The outline and chip over a part of the report a held media would make a new comment on (R15). The part is in the
  * article's own HTML, so they are laid over it rather than drawn into it, and follow it each frame as the page scrolls */
@@ -424,6 +430,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     // A line of media alone has no text to mark: its media are marked instead, found again by their place
     const all = [...article.querySelectorAll("[data-media]")];
     const onMedia = range.toString().trim() ? undefined : mediaEls.map((m) => all.indexOf(m)).filter((i) => i >= 0);
+    const mediaLabels: MediaLabel[] = mediaEls.map((m, i) => {
+      const kind = m.dataset.mediaKind;
+      return { kind: kind === "audio" || kind === "video" ? kind : "image", name: inPart[i].alt.trim() || inPart[i].name };
+    });
     if (box) {
       setBox(null);
       dropIfEmpty(box.id);
@@ -431,7 +441,16 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const { id: cid, quote, order, heading, startLine, endLine } = next;
     setDeleted(null);
     setActive(cid);
-    const c: ReportComment = { id: cid, quote, comment: "", order, heading, startLine, endLine, ...(onMedia?.length && { media: onMedia }) };
+    const c: ReportComment = {
+      id: cid,
+      quote,
+      comment: "",
+      order,
+      heading,
+      startLine,
+      endLine,
+      ...(onMedia?.length && { media: onMedia, mediaLabels }),
+    };
     setDraft((d) => ({ ...d, comments: [...d.comments, c] }));
     setBox(next);
     attach.attachMedia({ comment: cid }, media);
@@ -847,7 +866,7 @@ function CommentItem({
           onShow();
         }}
       >
-        {comment.quote}
+        {shownQuote(comment, mediaWord)}
       </blockquote>
       {editing ? (
         <>

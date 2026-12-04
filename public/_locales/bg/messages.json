@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Пуснете тук, за да прикачите към нов коментар"
   },
+  "reportQuoteImage": {
+    "message": "Изображение: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Видео: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Аудио: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Пуснете тук, за да прикачите към бележката за целия доклад"
   },
@@ -1116,7 +1140,7 @@
     "message": "Плъзнете върху коментар, за да прикачите"
   },
   "reportCommentsMediaDrag": {
-    "message": "Плъзнете изображение, аудио или видео от отчета върху коментар или бележката, за да го прикачите."
+    "message": "Плъзнете изображение, аудио или видео от отчета върху коментар или бележката, за да го прикачите. Пуснато върху текста, там се създава нов коментар."
   },
   "reportAttachNotSent": {
     "message": "Прикачените файлове не са стигнали до ИИ. Изтриват се, когато този прозорец се затвори."

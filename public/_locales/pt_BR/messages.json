@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Solte aqui para anexar a um novo comentário"
   },
+  "reportQuoteImage": {
+    "message": "Imagem: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Vídeo: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Áudio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Solte aqui para anexar à nota sobre o relatório todo"
   },
@@ -1116,7 +1140,7 @@
     "message": "Arraste para um comentário para anexar"
   },
   "reportCommentsMediaDrag": {
-    "message": "Arraste uma imagem, áudio ou vídeo do relatório para um comentário ou para a nota para anexá-lo."
+    "message": "Arraste uma imagem, áudio ou vídeo do relatório para um comentário ou para a nota para anexá-lo. Solte-o sobre o texto para criar ali um novo comentário."
   },
   "reportAttachNotSent": {
     "message": "Os arquivos anexados não chegaram à IA. Eles são apagados quando esta janela é fechada."

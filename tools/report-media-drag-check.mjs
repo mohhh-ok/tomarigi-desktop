@@ -272,6 +272,8 @@ for (const engine of ENGINES) {
           return `${m.length} ${m[0]?.dataset.media}`;
         });
         check(engine, size, "an image's own line: the image's wrapper marked", "1 1.png", marked);
+        const card = await page.locator(".report-comment .report-quote").allTextContents();
+        check(engine, size, "an image's own line: its card names it 画像: <alt> (the agent got [alt], above)", true, card.includes("画像: scan time by week"));
         const markId = await page.$eval(".report-mark-media", (e) => e.dataset.comment);
         await shot(page, `${engine}-${size}-new-comment-image-marked`);
         const img = await center(page, IMAGE);
@@ -477,7 +479,7 @@ for (const engine of ENGINES) {
         await shot(page, `${engine}-${size}-image-tabs`);
         const hint = await page.locator(".report-select-hint:visible .report-select-hint-more").allTextContents();
         // Phrase puts zero-width spaces where a line may break
-        check(engine, size, "how-to line with media: the drag sentence", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。", hint.join("").replace(/\u200b/g, ""));
+        check(engine, size, "how-to line with media: the drag sentence", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。", hint.join("").replace(/\u200b/g, ""));
         if (size === "narrow") await page.locator(".report-compose").scrollIntoViewIfNeeded();
         await shot(page, `${engine}-${size}-hint-with-media`);
         await ctx.close();

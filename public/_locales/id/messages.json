@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Lepas di sini untuk melampirkan ke komentar baru"
   },
+  "reportQuoteImage": {
+    "message": "Gambar: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Lepas di sini untuk melampirkan ke catatan seluruh laporan"
   },
@@ -1116,7 +1140,7 @@
     "message": "Seret ke komentar untuk melampirkan"
   },
   "reportCommentsMediaDrag": {
-    "message": "Seret gambar, audio, atau video dalam laporan ke komentar atau catatan untuk melampirkannya."
+    "message": "Seret gambar, audio, atau video dalam laporan ke komentar atau catatan untuk melampirkannya. Lepas di atas teks untuk membuat komentar baru di sana."
   },
   "reportAttachNotSent": {
     "message": "File lampiran belum sampai ke AI. File dihapus saat jendela ini ditutup."

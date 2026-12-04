@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "নতুন মন্তব্য বানিয়ে সংযুক্ত করতে এখানে ছাড়ুন"
   },
+  "reportQuoteImage": {
+    "message": "ছবি: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "ভিডিও: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "অডিও: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "পুরো রিপোর্টের নোটে সংযুক্ত করতে এখানে ছাড়ুন"
   },
@@ -1116,7 +1140,7 @@
     "message": "সংযুক্ত করতে একটি মন্তব্যে টেনে আনুন"
   },
   "reportCommentsMediaDrag": {
-    "message": "রিপোর্টের ছবি, অডিও বা ভিডিও সংযুক্ত করতে কোনো মন্তব্য বা নোটে টেনে আনুন।"
+    "message": "রিপোর্টের ছবি, অডিও বা ভিডিও সংযুক্ত করতে কোনো মন্তব্য বা নোটে টেনে আনুন। লেখার উপর ছাড়লে সেখানে নতুন মন্তব্য তৈরি হয়।"
   },
   "reportAttachNotSent": {
     "message": "সংযুক্ত ফাইলগুলো AI-এর কাছে পৌঁছায়নি। এই উইন্ডো বন্ধ করলে মুছে যায়।"

@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Відпустіть тут, щоб прикріпити до нового коментаря"
   },
+  "reportQuoteImage": {
+    "message": "Зображення: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Відео: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Аудіо: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Відпустіть тут, щоб прикріпити до нотатки до всього звіту"
   },
@@ -1116,7 +1140,7 @@
     "message": "Перетягніть на коментар, щоб прикріпити"
   },
   "reportCommentsMediaDrag": {
-    "message": "Перетягніть зображення, аудіо чи відео зі звіту на коментар або нотатку, щоб прикріпити."
+    "message": "Перетягніть зображення, аудіо чи відео зі звіту на коментар або нотатку, щоб прикріпити. Якщо відпустити його на тексті, там з'явиться новий коментар."
   },
   "reportAttachNotSent": {
     "message": "Прикріплені файли не дійшли до ШІ. Вони видаляються, коли це вікно закривається."

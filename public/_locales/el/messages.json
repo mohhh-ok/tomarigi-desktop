@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Αφήστε εδώ για επισύναψη σε νέο σχόλιο"
   },
+  "reportQuoteImage": {
+    "message": "Εικόνα: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Βίντεο: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Ήχος: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Αφήστε εδώ για επισύναψη στη σημείωση για όλη την αναφορά"
   },
@@ -1116,7 +1140,7 @@
     "message": "Σύρετε σε ένα σχόλιο για επισύναψη"
   },
   "reportCommentsMediaDrag": {
-    "message": "Σύρετε μια εικόνα, ήχο ή βίντεο της αναφοράς σε ένα σχόλιο ή στη σημείωση για επισύναψη."
+    "message": "Σύρετε μια εικόνα, ήχο ή βίντεο της αναφοράς σε ένα σχόλιο ή στη σημείωση για επισύναψη. Αφήστε το πάνω στο κείμενο για να δημιουργηθεί εκεί νέο σχόλιο."
   },
   "reportAttachNotSent": {
     "message": "Τα συνημμένα αρχεία δεν έφτασαν στην ΤΝ. Διαγράφονται όταν κλείσει αυτό το παράθυρο."

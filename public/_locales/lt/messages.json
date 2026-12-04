@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Paleiskite čia, kad pridėtumėte prie naujo komentaro"
   },
+  "reportQuoteImage": {
+    "message": "Vaizdas: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Vaizdo įrašas: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Garsas: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Paleiskite čia, kad pridėtumėte prie pastabos apie visą ataskaitą"
   },
@@ -1116,7 +1140,7 @@
     "message": "Nuvilkite ant komentaro, kad pridėtumėte"
   },
   "reportCommentsMediaDrag": {
-    "message": "Nuvilkite ataskaitos vaizdą, garsą ar vaizdo įrašą ant komentaro ar pastabos, kad pridėtumėte."
+    "message": "Nuvilkite ataskaitos vaizdą, garsą ar vaizdo įrašą ant komentaro ar pastabos, kad pridėtumėte. Paleidus ant teksto, ten sukuriamas naujas komentaras."
   },
   "reportAttachNotSent": {
     "message": "Pridėti failai nepasiekė DI. Jie ištrinami uždarius šį langą."

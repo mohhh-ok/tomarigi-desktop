@@ -4,6 +4,7 @@
 import { describe, expect, test } from "bun:test";
 import { anchorRect, lineAt, partQuote } from "../src/lib/report-part.ts";
 import { markOrder } from "../src/lib/report-marks.ts";
+import { sentResult, shownQuote, type MediaLabel } from "../src/lib/reports.ts";
 
 const shown = (alt: string) => `[${alt}]`;
 
@@ -44,6 +45,30 @@ describe("where the box of a new comment is placed", () => {
     expect(lineAt(rects, 50, 130)).toBe(rects[1]);
     expect(lineAt(rects, 50, 400)).toEqual({ top: 390, bottom: 410, left: 50, right: 50 });
     expect(lineAt([], 10, 30, 16)).toEqual({ top: 22, bottom: 38, left: 10, right: 10 });
+  });
+});
+
+describe("a comment on a line of media alone", () => {
+  const word = (m: MediaLabel) => `${{ image: "画像", video: "動画", audio: "音声" }[m.kind]}: ${m.name}`;
+
+  test("its card names each media by its kind; other comments show their quote", () => {
+    expect(shownQuote({ quote: "[scan time by week]", mediaLabels: [{ kind: "image", name: "scan time by week" }] }, word)).toBe(
+      "画像: scan time by week",
+    );
+    expect(shownQuote({ quote: "[rec]", mediaLabels: [{ kind: "video", name: "rec" }, { kind: "audio", name: "voice.wav" }] }, word)).toBe(
+      "動画: rec 音声: voice.wav",
+    );
+    expect(shownQuote({ quote: "Outer item" }, word)).toBe("Outer item");
+  });
+
+  test("the agent still gets the quote, and nothing of the marks or the labels", () => {
+    const sent = sentResult("T", "r.md", {
+      note: "",
+      comments: [
+        { id: "a", quote: "[chart]", comment: "", order: 0, startLine: 5, endLine: 5, media: [0], mediaLabels: [{ kind: "image", name: "chart" }] },
+      ],
+    });
+    expect(sent.comments).toEqual([{ quote: "[chart]", comment: "", startLine: 5, endLine: 5 }]);
   });
 });
 

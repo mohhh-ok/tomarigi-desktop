@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "اینجا رها کنید تا به یک نظر تازه پیوست شود"
   },
+  "reportQuoteImage": {
+    "message": "تصویر: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "ویدیو: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "صدا: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "اینجا رها کنید تا به یادداشت دربارهٔ کل گزارش پیوست شود"
   },
@@ -1116,7 +1140,7 @@
     "message": "برای پیوست، روی یک نظر بکشید"
   },
   "reportCommentsMediaDrag": {
-    "message": "تصویر، صدا یا ویدیوی گزارش را روی یک نظر یا یادداشت بکشید تا پیوست شود."
+    "message": "تصویر، صدا یا ویدیوی گزارش را روی یک نظر یا یادداشت بکشید تا پیوست شود. اگر روی متن رها کنید، همان‌جا یک نظر تازه ساخته می‌شود."
   },
   "reportAttachNotSent": {
     "message": "فایل‌های پیوست‌شده به هوش مصنوعی نرسیده‌اند. با بستن این پنجره پاک می‌شوند."

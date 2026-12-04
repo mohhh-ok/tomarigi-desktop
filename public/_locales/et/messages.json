@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Lohistage siia, et lisada see uuele kommentaarile"
   },
+  "reportQuoteImage": {
+    "message": "Pilt: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Heli: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Lohistage siia, et lisada see kogu aruande märkusele"
   },
@@ -1116,7 +1140,7 @@
     "message": "Lohistage kommentaarile, et lisada"
   },
   "reportCommentsMediaDrag": {
-    "message": "Lohistage aruande pilt, heli või video kommentaarile või märkusele, et see lisada."
+    "message": "Lohistage aruande pilt, heli või video kommentaarile või märkusele, et see lisada. Tekstile lohistades tekib sinna uus kommentaar."
   },
   "reportAttachNotSent": {
     "message": "Lisatud failid ei jõudnud tehisintellektini. Need kustutatakse, kui see aken suletakse."

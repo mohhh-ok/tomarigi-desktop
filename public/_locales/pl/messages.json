@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Upuść tutaj, aby dołączyć do nowego komentarza"
   },
+  "reportQuoteImage": {
+    "message": "Obraz: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Wideo: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Dźwięk: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Upuść tutaj, aby dołączyć do uwagi o całym raporcie"
   },
@@ -1116,7 +1140,7 @@
     "message": "Przeciągnij na komentarz, aby dołączyć"
   },
   "reportCommentsMediaDrag": {
-    "message": "Przeciągnij obraz, dźwięk lub wideo z raportu na komentarz albo uwagę, aby je dołączyć."
+    "message": "Przeciągnij obraz, dźwięk lub wideo z raportu na komentarz albo uwagę, aby je dołączyć. Upuszczone na tekst tworzy tam nowy komentarz."
   },
   "reportAttachNotSent": {
     "message": "Dołączone pliki nie dotarły do AI. Zostaną usunięte po zamknięciu tego okna."

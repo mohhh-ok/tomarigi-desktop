@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Slip her for at vedhæfte til en ny kommentar"
   },
+  "reportQuoteImage": {
+    "message": "Billede: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Lyd: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Slip her for at vedhæfte til noten om hele rapporten"
   },
@@ -1116,7 +1140,7 @@
     "message": "Træk til en kommentar for at vedhæfte"
   },
   "reportCommentsMediaDrag": {
-    "message": "Træk et billede, en lyd eller en video i rapporten til en kommentar eller noten for at vedhæfte den."
+    "message": "Træk et billede, en lyd eller en video i rapporten til en kommentar eller noten for at vedhæfte den. Slip den på teksten for at lave en ny kommentar der."
   },
   "reportAttachNotSent": {
     "message": "De vedhæftede filer er ikke nået frem til AI'en. De slettes, når dette vindue lukkes."

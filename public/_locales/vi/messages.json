@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Thả vào đây để đính kèm vào bình luận mới"
   },
+  "reportQuoteImage": {
+    "message": "Ảnh: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Âm thanh: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Thả vào đây để đính kèm vào ghi chú về cả báo cáo"
   },
@@ -1116,7 +1140,7 @@
     "message": "Kéo vào một bình luận để đính kèm"
   },
   "reportCommentsMediaDrag": {
-    "message": "Kéo ảnh, âm thanh hoặc video trong báo cáo vào một bình luận hoặc ghi chú để đính kèm."
+    "message": "Kéo ảnh, âm thanh hoặc video trong báo cáo vào một bình luận hoặc ghi chú để đính kèm. Thả lên phần văn bản để tạo bình luận mới tại đó."
   },
   "reportAttachNotSent": {
     "message": "Các tệp đính kèm chưa đến được AI. Chúng sẽ bị xóa khi đóng cửa sổ này."

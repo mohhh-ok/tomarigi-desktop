@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "여기에 놓으면 새 코멘트를 만들어 첨부합니다"
   },
+  "reportQuoteImage": {
+    "message": "이미지: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "동영상: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "오디오: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "여기에 놓으면 보고 전체에 대한 한마디에 첨부됩니다"
   },
@@ -1116,7 +1140,7 @@
     "message": "댓글로 끌어다 놓아 첨부"
   },
   "reportCommentsMediaDrag": {
-    "message": "보고의 이미지·오디오·동영상을 댓글이나 한마디로 끌어다 놓으면 첨부됩니다."
+    "message": "보고의 이미지·오디오·동영상을 댓글이나 한마디로 끌어다 놓으면 첨부됩니다. 본문에 놓으면 그 자리에 새 코멘트가 생깁니다."
   },
   "reportAttachNotSent": {
     "message": "첨부한 파일은 AI에 전달되지 않았습니다. 이 창을 닫으면 지워집니다."

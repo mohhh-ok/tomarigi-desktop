@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "放到這裡即可新增留言並加入"
   },
+  "reportQuoteImage": {
+    "message": "圖片：$NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "影片：$NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "音訊：$NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "放到這裡即可加入對整份報告的意見"
   },
@@ -1116,7 +1140,7 @@
     "message": "拖到留言上即可加入附件"
   },
   "reportCommentsMediaDrag": {
-    "message": "把報告中的圖片、音訊或影片拖到留言或意見上，即可加入附件。"
+    "message": "把報告中的圖片、音訊或影片拖到留言或意見上，即可加入附件。放到內文上，會在那裡新增一則留言。"
   },
   "reportAttachNotSent": {
     "message": "附件沒有送到 AI。關閉此視窗後會被刪除。"

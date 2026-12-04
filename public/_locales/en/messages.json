@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Drop to attach to a new comment here"
   },
+  "reportQuoteImage": {
+    "message": "Image: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Drop to attach to the note on the whole report"
   },
@@ -1116,7 +1140,7 @@
     "message": "Drag onto a comment to attach"
   },
   "reportCommentsMediaDrag": {
-    "message": "Drag an image, audio or video in the report onto a comment or the note to attach it."
+    "message": "Drag an image, audio or video in the report onto a comment or the note to attach it. Drop it on the report's text to make a new comment there."
   },
   "reportAttachNotSent": {
     "message": "The attached files haven't reached the AI. They are deleted when this window closes."

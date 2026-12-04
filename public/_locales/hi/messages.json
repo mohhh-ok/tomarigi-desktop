@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "नई टिप्पणी बनाकर संलग्न करने के लिए यहाँ छोड़ें"
   },
+  "reportQuoteImage": {
+    "message": "छवि: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "वीडियो: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "ऑडियो: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "पूरी रिपोर्ट के नोट में संलग्न करने के लिए यहाँ छोड़ें"
   },
@@ -1116,7 +1140,7 @@
     "message": "संलग्न करने के लिए किसी टिप्पणी पर खींचें"
   },
   "reportCommentsMediaDrag": {
-    "message": "रिपोर्ट की छवि, ऑडियो या वीडियो को संलग्न करने के लिए किसी टिप्पणी या नोट पर खींचें।"
+    "message": "रिपोर्ट की छवि, ऑडियो या वीडियो को संलग्न करने के लिए किसी टिप्पणी या नोट पर खींचें। पाठ पर छोड़ने से वहीं एक नई टिप्पणी बनती है।"
   },
   "reportAttachNotSent": {
     "message": "संलग्न फ़ाइलें AI तक नहीं पहुँचीं। यह विंडो बंद होने पर वे मिट जाती हैं।"

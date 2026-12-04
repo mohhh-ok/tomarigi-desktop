@@ -1109,6 +1109,30 @@
   "reportAttachDropNewComment": {
     "message": "Bitawan dito para i-attach sa bagong komento"
   },
+  "reportQuoteImage": {
+    "message": "Larawan: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Bitawan dito para i-attach sa tala sa buong ulat"
   },
@@ -1116,7 +1140,7 @@
     "message": "I-drag sa isang komento para ilakip"
   },
   "reportCommentsMediaDrag": {
-    "message": "I-drag ang larawan, audio o video sa ulat papunta sa isang komento o sa tala para ilakip ito."
+    "message": "I-drag ang larawan, audio o video sa ulat papunta sa isang komento o sa tala para ilakip ito. Bitawan ito sa teksto para gumawa roon ng bagong komento."
   },
   "reportAttachNotSent": {
     "message": "Hindi umabot sa AI ang mga in-attach na file. Mabubura ang mga ito kapag isinara ang window na ito."
