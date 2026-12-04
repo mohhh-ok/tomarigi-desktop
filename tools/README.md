@@ -425,3 +425,24 @@ DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/
 
 `settings-open-check.mjs` checks that the floating window's ⚙ and Cmd+, (Ctrl+, off macOS), and Cmd+, in the settings
 window, ask the app to open the settings window (`open_settings`); it exits 1 when one doesn't.
+
+## report-trigger-measure.ts
+
+Counts how often an agent sends a report with the `tomarigi-report` skill instead of writing its reply in the
+conversation (R16). Each run gets a made-up project (`report-trigger/fixture.ts`: issues, logs, screenshots), an
+instruction file (`report-trigger/instructions.md`, as `CLAUDE.md` or `AGENTS.md`), about 100 made-up skills and the
+skill under test, whose `send` is replaced by a stub that only records it ran, so nothing reaches a running Tomarigi.
+Claude Code runs with `--setting-sources project` (your own skills, CLAUDE.md, plugins and hooks are left out) and may
+only read files and run the stub; Codex runs with `HOME` and `CODEX_HOME` in the run's folder (`auth.json` is linked)
+and the `workspace-write` sandbox. Write the numbers in docs/design/reports.md "Sending when it should (R16)":
+
+```sh
+bun tools/report-trigger-measure.ts --agent claude --skill skills/tomarigi-report --out /tmp/tomarigi-desktop/rtm/claude
+```
+
+`--scenes` (ids from `fixture.ts`, default all), `--runs` (default `S=8,C=4`: runs per scene that should send, and per
+scene that should stay in the conversation), `--parallel` (default 3), `--model` (default `opus` for Claude Code,
+Codex's own default for Codex). Per run it keeps `out.jsonl`, the stub's `send.log` and, for Claude Code, `debug.log`
+(which says when the skill listing is over budget). "sent" counts a run that ran the stub or tried to (a Codex command
+refused by the sandbox counts); "skill" counts a run that invoked the skill (Claude Code) or read its `SKILL.md`
+(Codex).
