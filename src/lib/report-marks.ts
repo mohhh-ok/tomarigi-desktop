@@ -36,6 +36,9 @@ export function quoteSpan(text: string, order: number, quote: string): { start: 
   return undefined;
 }
 
+/** A comment's mark in the report: the text it is on, or the media standing alone on a line it was made on (R15) */
+export const MARKED = "mark.report-mark[data-comment], .report-mark-media[data-comment]";
+
 /** The order comments are marked in: a later mark goes inside the ones already made where they overlap, so the longer
     quotes first leave the shorter one inside, and a click on its words takes its own comment (R15's new comment on a
     whole part over a few words already commented on) */

@@ -6,11 +6,31 @@ import type { ReportComment } from "@/lib/reports";
 
 const MARK_CLASS = "report-mark";
 
-export const markSelector = (id: string) => `mark.${MARK_CLASS}[data-comment="${CSS.escape(id)}"]`;
+const MEDIA_MARK_CLASS = "report-mark-media";
+
+export const markSelector = (id: string) => {
+  const is = `[data-comment="${CSS.escape(id)}"]`;
+  return `mark.${MARK_CLASS}${is}, .${MEDIA_MARK_CLASS}${is}`;
+};
 
 function unmark(article: HTMLElement) {
   for (const m of article.querySelectorAll(`mark.${MARK_CLASS}`)) m.replaceWith(...m.childNodes);
+  for (const m of article.querySelectorAll<HTMLElement>(`.${MEDIA_MARK_CLASS}`)) {
+    m.classList.remove(MEDIA_MARK_CLASS, "active");
+    delete m.dataset.comment;
+  }
   article.normalize();
+}
+
+/** A comment on a line with only media is marked on those media's wrappers, as it has no text to mark */
+function markMedia(article: HTMLElement, c: ReportComment) {
+  const all = article.querySelectorAll<HTMLElement>("[data-media]");
+  for (const i of c.media ?? []) {
+    const m = all[i];
+    if (!m) continue;
+    m.classList.add(MEDIA_MARK_CLASS);
+    m.dataset.comment = c.id;
+  }
 }
 
 function textNodes(article: HTMLElement): { node: Text; start: number; text: string }[] {
@@ -30,6 +50,11 @@ function textNodes(article: HTMLElement): { node: Text; start: number; text: str
 export function markComments(article: HTMLElement, comments: ReportComment[]) {
   unmark(article);
   for (const c of markOrder(comments)) {
+    // Its quote names the media ("[alt]"), which could match an alt text shown as text elsewhere
+    if (c.media?.length) {
+      markMedia(article, c);
+      continue;
+    }
     const nodes = textNodes(article);
     const whole = nodes.map((n) => n.text).join("");
     const span = quoteSpan(whole, c.order, c.quote);

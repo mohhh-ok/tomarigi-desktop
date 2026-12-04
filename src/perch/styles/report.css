@@ -361,20 +361,41 @@ body.report-media-dragging * {
   width: 100%;
 }
 
-/* A media of the report is dragged onto a comment or the note (R15). A player by a tab over its top-left corner, as its
-   controls are drawn by the engine and a drag from them would take a seek; a media shown as its alt text by a grip */
-.report-player {
+/* A media of the report is dragged onto a comment or the note (R15), each by a tab that names it, always shown. On a
+   line of its own the tab sits over its top-left corner; in a line of text, before it at its top */
+.report-media-block {
   display: block;
 }
 
-/* A block of its own, so no line box leaves a gap between the tab and its player */
-.report-player > .report-media-handle {
-  display: flex;
-  width: fit-content;
+/* An inline box, so a link's underline around an image doesn't reach its name; at the bottom of its line, so no gap
+   is left between the tab and its media */
+.report-media-block > .report-media-handle {
+  vertical-align: bottom;
 }
 
-.report-player > .report-video {
+.report-media-block > :is(.report-video, .report-image) {
   border-top-left-radius: 0;
+}
+
+/* The tab and its media stay together; one wider than the line goes under its tab rather than out sideways. Its
+   baseline is the media's, so the media sits in the line as it did without the tab */
+.report-media-inline {
+  display: inline-block;
+  max-width: 100%;
+}
+
+/* Lower than the report's line (14 px × 1.65), so a line whose media is no taller than its text keeps its height */
+.report-media-inline > .report-media-handle {
+  vertical-align: top;
+  margin-right: 4px;
+  padding: 0 6px 0 3px;
+  border-bottom: 1px solid #3a372c;
+  border-radius: 6px;
+  line-height: 16px;
+}
+
+.report-media-inline > .report-media-handle > .report-media-handle-name {
+  max-width: 12em;
 }
 
 .report-media-handle {
@@ -395,65 +416,32 @@ body.report-media-dragging * {
 }
 
 /* Lit under the pointer, as something to take hold of, not a label */
-.report-media-handle:hover,
-.report-media-grip:hover {
-  color: #e8c27e;
-}
-
 .report-media-handle:hover {
+  color: #e8c27e;
   border-color: #6a5a3a;
   background: #2c2a22;
 }
 
-.report-withdrawn .report-media-handle:hover,
-.report-withdrawn .report-media-grip:hover {
+.report-withdrawn .report-media-handle:hover {
   color: #a8a294;
   border-color: #3a372c;
   background: #23221d;
 }
 
+/* The name is drawn from data-name, not a text node: a selection's quote and the comments' marks take every text node,
+   so a name in one would be quoted with the text around a media */
 .report-media-handle-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.report-media-grip {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-right: 2px;
-  color: #a8a294;
-  user-select: none;
-  -webkit-user-select: none;
+.report-media-handle-name::before {
+  content: attr(data-name);
 }
 
 .report-media-grip-icon {
   flex: none;
-}
-
-/* The grip an image shows in its corner while the pointer is on it, the same as the players' tabs; the pointer goes
-   through it to the image */
-.report-media-hover-grip {
-  position: fixed;
-  left: 0;
-  top: 0;
-  z-index: 4;
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid #4a4334;
-  border-radius: 6px;
-  background: rgba(34, 32, 26, 0.92);
-  color: #e8c27e;
-  pointer-events: none;
-}
-
-.report-media-hover-grip[hidden] {
-  display: none;
-}
-
-.report-media-hover-grip svg {
-  width: 16px;
-  height: 16px;
 }
 
 /* What follows the pointer while dragging: a small picture, or the media's name */
@@ -945,6 +933,20 @@ body.report-media-dragging {
 
 .report-mark.active {
   background: rgba(217, 176, 106, 0.42);
+}
+
+/* A media standing alone on a line commented on (R15's new comment on a line with no text): its wrapper outlined in the
+   marks' amber, stronger for the comment shown on both sides */
+.report-mark-media {
+  outline: 2px solid rgba(217, 176, 106, 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.report-mark-media.active {
+  outline-color: rgba(217, 176, 106, 1);
+  outline-width: 3px;
 }
 
 /* Where a deleted comment was, for a few seconds: a quiet line, not a card, with its one way back */

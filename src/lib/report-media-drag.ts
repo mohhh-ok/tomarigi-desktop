@@ -2,6 +2,7 @@
 // (R15)"): the pure parts. The drag is the page's own, made with pointer events, so nothing leaves the window
 import type { AttachTarget } from "./report-attachments";
 import type { ShownMedia } from "./report-markdown";
+import { MARKED } from "./report-marks";
 import { PART } from "./report-part";
 
 /** The report has a media whose copy can be dragged: the how-to line says so (R15) */
@@ -45,7 +46,7 @@ export const isPart = (t: AttachTarget | NewCommentPart | undefined): t is NewCo
  * the note; else the part of the report's text it is on, for a new comment. Anywhere else, none: unlike a file from the
  * Finder, it doesn't fall back to the note */
 export function mediaDropTarget(el: Element | null): AttachTarget | NewCommentPart | undefined {
-  const marked = el?.closest<HTMLElement>("mark.report-mark[data-comment]")?.dataset.comment;
+  const marked = el?.closest<HTMLElement>(MARKED)?.dataset.comment;
   if (marked) return { comment: marked };
   const at = el?.closest<HTMLElement>("[data-attach-target]")?.dataset.attachTarget;
   if (at === "note") return "note";

@@ -118,7 +118,8 @@ async function textPoint(page, selector, text) {
 }
 
 const shot = (page, name) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : undefined);
-const IMAGE = ".report-markdown p > .report-image";
+const IMAGE = '.report-markdown [data-media="1.png"] > .report-image';
+const IMAGE_TAB = '.report-markdown [data-media="1.png"] > .report-media-handle';
 
 for (const engine of ENGINES) {
   const browser = await launch(engine);
@@ -163,6 +164,17 @@ for (const engine of ENGINES) {
         }
         await drag(page, await center(page, IMAGE), await center(page, "mark.report-mark"));
         check(engine, size, "image onto a comment's mark", `${id}`, attaches(logs).at(-1)?.split(" ")[2]);
+        // The same from the image's tab
+        if (size === "wide") {
+          await drag(page, await center(page, IMAGE_TAB), await center(page, ".report-comment"));
+          check(engine, size, "image's tab onto a comment in the side list", `${id} 1.png`, `${attaches(logs).at(-1)?.split(" ")[2]} ${JSON.parse(attaches(logs).at(-1)?.split(" ").slice(3).join(" ") ?? "{}").media}`);
+        }
+        await drag(page, await center(page, IMAGE_TAB), await center(page, "mark.report-mark"));
+        check(engine, size, "image's tab onto a comment's mark", `${id}`, attaches(logs).at(-1)?.split(" ")[2]);
+        await drag(page, await center(page, IMAGE_TAB), { x: 1, y: 1 }, { hold: true });
+        check(engine, size, "image's tab: the ghost is the picture", 1, await page.locator(".report-media-ghost img").count());
+        await page.keyboard.press("Escape");
+        await page.mouse.up();
         const before = attaches(logs).length;
         await drag(page, await center(page, IMAGE), await gapPoint(page));
         check(engine, size, "image onto the margin between two parts: nothing", before, attaches(logs).length);
@@ -189,6 +201,8 @@ for (const engine of ENGINES) {
         check(engine, size, "image dropped in the box: attached to its comment, the box still open", `${boxId} 1`, `${attaches(logs).at(-1)?.split(" ")[2]} ${await page.locator(".report-selection-box").count()}`);
         check(engine, size, "the box's row", true, (await page.locator(".report-selection-box .report-attachment-name").allTextContents()).some((t) => t.startsWith("chart")));
         await shot(page, `${engine}-${size}-image-dropped-in-box`);
+        await drag(page, await center(page, IMAGE_TAB), await center(page, ".report-selection-box"));
+        check(engine, size, "image's tab dropped in the box: attached to its comment, the box still open", `${boxId} 1`, `${attaches(logs).at(-1)?.split(" ")[2]} ${await page.locator(".report-selection-box").count()}`);
         await ctx.close();
       });
       // Onto a part of the report with no comment: the part outlined with its chip while over it, then a new comment on
@@ -198,12 +212,12 @@ for (const engine of ENGINES) {
         const { ctx, page, logs, sent } = await open(browser, "view=report&mockReport=images", size);
         const parts = [
           { name: "a paragraph", sel: ".report-markdown p", text: "The scan time", quote: "The scan time by week, as a chart:", lines: "3-3", heading: "# Images in a report" },
-          { name: "a heading", sel: ".report-markdown h2", text: "included", quote: "What couldn't be included", lines: "11-11", heading: "## What couldn't be included" },
-          { name: "a list item with a nested list", sel: ".report-markdown h2:last-of-type ~ ul > li", text: "Outer item", quote: "Outer item", lines: "24-24", heading: "## Parts" },
-          { name: "a nested list item", sel: ".report-markdown li li", text: "Inner item", quote: "Inner item", lines: "25-25", heading: "## Parts" },
-          { name: "a table cell", sel: ".report-markdown td:last-child", text: "2.4 s", quote: "2.4 s", lines: "29-29", heading: "## Parts" },
-          { name: "a quote's paragraph", sel: ".report-markdown blockquote", text: "quoted", quote: "A quoted line.", lines: "31-31", heading: "## Parts" },
-          { name: "a code block", sel: ".report-markdown pre", text: "scan --all", quote: "scan --all", lines: "34-34", heading: "## Parts" },
+          { name: "a heading", sel: ".report-markdown h2", text: "included", quote: "What couldn't be included", lines: "13-13", heading: "## What couldn't be included" },
+          { name: "a list item with a nested list", sel: ".report-markdown h2:last-of-type ~ ul > li", text: "Outer item", quote: "Outer item", lines: "26-26", heading: "## Parts" },
+          { name: "a nested list item", sel: ".report-markdown li li", text: "Inner item", quote: "Inner item", lines: "27-27", heading: "## Parts" },
+          { name: "a table cell", sel: ".report-markdown td:last-child", text: "2.4 s", quote: "2.4 s", lines: "31-31", heading: "## Parts" },
+          { name: "a quote's paragraph", sel: ".report-markdown blockquote", text: "quoted", quote: "A quoted line.", lines: "33-33", heading: "## Parts" },
+          { name: "a code block", sel: ".report-markdown pre", text: "scan --all", quote: "scan --all", lines: "36-36", heading: "## Parts" },
           { name: "an image's own line", sel: IMAGE, quote: "[scan time by week]", lines: "5-5", heading: "# Images in a report" },
         ];
         for (const [i, p] of parts.entries()) {
@@ -250,6 +264,32 @@ for (const engine of ENGINES) {
           check(engine, size, `the agent gets ${p.name}`, `${p.lines} ${p.heading} true`, c ? `${c.startLine}-${c.endLine} ${c.heading} ${/^chart( \(\d+\))?\.png$/.test(c.attachments?.map((a) => a.name).join(",") ?? "")}` : "(no such comment)");
         }
         check(engine, size, "no attach logged anywhere but the new comments", parts.length, attaches(logs).length);
+        // The image's own line has no text: the image's wrapper is the comment's mark; dropping the image on itself again
+        // goes to that comment, and a click on the image shows it
+        await page.$eval(IMAGE, (e) => e.scrollIntoView({ block: "center" }));
+        const marked = await page.evaluate(() => {
+          const m = [...document.querySelectorAll(".report-markdown .report-mark-media[data-comment]")];
+          return `${m.length} ${m[0]?.dataset.media}`;
+        });
+        check(engine, size, "an image's own line: the image's wrapper marked", "1 1.png", marked);
+        const markId = await page.$eval(".report-mark-media", (e) => e.dataset.comment);
+        await shot(page, `${engine}-${size}-new-comment-image-marked`);
+        const img = await center(page, IMAGE);
+        await page.mouse.move(img.x, img.y);
+        await page.mouse.down();
+        await page.mouse.move(img.x + 20, img.y + 10, { steps: 4 });
+        const overOwn = await page.evaluate(() => document.querySelectorAll(".report-new-comment-target").length);
+        await page.mouse.move(img.x + 30, img.y + 20, { steps: 4 });
+        await page.mouse.up();
+        await page.waitForTimeout(250);
+        check(engine, size, "the marked image dropped on itself: to its comment, no new one, no part outlined", `comment:${markId} ${parts.length} 0`, `${attaches(logs).at(-1)?.split(" ")[2]} ${await page.locator(".report-comment").count()} ${overOwn}`);
+        await page.keyboard.press("Escape");
+        await page.mouse.click(10, 10);
+        await page.waitForTimeout(150);
+        const at = await center(page, IMAGE);
+        await page.mouse.click(at.x + 30, at.y + 20);
+        await page.waitForTimeout(200);
+        check(engine, size, "a click on the marked image shows its comment", markId, await page.evaluate(() => document.querySelector(".report-mark-media.active")?.dataset.comment));
         await ctx.close();
       });
       // A paragraph with a few words already commented on: a drop elsewhere in it makes a comment on the whole
@@ -294,6 +334,16 @@ for (const engine of ENGINES) {
         const opened = logs.filter((l) => l.startsWith("[mock] open")).length;
         await drag(page, linked, await center(page, ".report-note"));
         check(engine, size, "drag from a linked image: attached, not opened", `1 ${opened}`, `${attaches(logs).length} ${logs.filter((l) => l.startsWith("[mock] open")).length}`);
+        // Its tab: a click opens nothing; a drag attaches it. The tab of the image in a line too
+        const linkedTab = await center(page, ".report-markdown a .report-media-handle");
+        await page.mouse.click(linkedTab.x, linkedTab.y);
+        await page.waitForTimeout(150);
+        check(engine, size, "click on a linked image's tab: nothing opened", opened, logs.filter((l) => l.startsWith("[mock] open")).length);
+        await drag(page, linkedTab, await center(page, ".report-note"));
+        check(engine, size, "linked image's tab onto the note", '{"media":"1.png","alt":"chart, linked"}', attaches(logs).at(-1)?.split(" ").slice(3).join(" "));
+        await drag(page, await center(page, '[data-media="2.svg"] > .report-media-handle'), await center(page, ".report-note"));
+        check(engine, size, "tab of the image in a line onto the note", '{"media":"2.svg","alt":"outline"}', attaches(logs).at(-1)?.split(" ").slice(3).join(" "));
+        check(engine, size, "still not opened", opened, logs.filter((l) => l.startsWith("[mock] open")).length);
         // A selection from the text above an image to the text under it is the engine's own, as before
         const a = await page.locator(".report-markdown p").first().boundingBox();
         const b = await page.locator(".report-markdown p").nth(2).boundingBox();
@@ -310,7 +360,7 @@ for (const engine of ENGINES) {
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=media", size);
         const note = await center(page, ".report-note");
-        const audioTab = '.report-player[data-media="2.wav"] .report-media-handle';
+        const audioTab = '[data-media="2.wav"] > .report-media-handle';
         await page.hover(audioTab);
         await shot(page, `${engine}-${size}-audio-tab-hovered`);
         await drag(page, await center(page, audioTab), note, { hold: true });
@@ -319,9 +369,9 @@ for (const engine of ENGINES) {
         await page.mouse.up();
         await page.waitForTimeout(200);
         check(engine, size, "audio's tab onto the note", '{"media":"2.wav","alt":"voice sample"}', attaches(logs).at(-1)?.split(" ").slice(3).join(" "));
-        const video = (await page.locator('[data-media="1.mov"] .report-media-handle').count()) ? '[data-media="1.mov"] .report-media-handle' : '[data-media="1.mov"] .report-media-grip';
+        const video = '[data-media="1.mov"] > .report-media-handle';
         await drag(page, await center(page, video), note);
-        check(engine, size, `video (${video.includes("grip") ? "shown as alt text, its grip" : "its tab"}) onto the note`, '{"media":"1.mov","alt":"screen recording"}', attaches(logs).at(-1)?.split(" ").slice(3).join(" "));
+        check(engine, size, "video's tab onto the note", '{"media":"1.mov","alt":"screen recording"}', attaches(logs).at(-1)?.split(" ").slice(3).join(" "));
         check(engine, size, "rows of the audio and the video", "voice.wav,recording.mov", (await page.locator(".report-attachment-name").allTextContents()).join(","));
         await shot(page, `${engine}-${size}-players-dropped-on-note`);
         const before = attaches(logs).length;
@@ -334,29 +384,75 @@ for (const engine of ENGINES) {
         await page.mouse.up();
         await page.waitForTimeout(150);
         check(engine, size, "…and let go on the note: nothing attached", before, attaches(logs).length);
+        // A video the window can't play turns into its alt text, its tab and name kept (the error the player would fire)
+        await page.$eval('[data-media="1.mov"] video', (v) => v.dispatchEvent(new Event("error")));
+        await page.waitForTimeout(100);
+        const altTab = '.report-media-alt[data-media="1.mov"] > .report-media-handle';
+        check(engine, size, "video not playable: alt text with its tab named", "1 recording.mov", `${await page.locator(altTab).count()} ${await page.$eval(`${altTab} .report-media-handle-name`, (n) => n.dataset.name)}`);
+        await shot(page, `${engine}-${size}-alt-text-tab`);
+        await drag(page, await center(page, altTab), note);
+        check(engine, size, "alt text's tab onto the note", '{"media":"1.mov","alt":"screen recording"}', attaches(logs).at(-1)?.split(" ").slice(3).join(" "));
         await ctx.close();
       });
-      // An image shows the grip in its corner while the pointer is on it, and the pointer still reaches the image under
-      // it; the how-to line says media can be dragged when the report has some, and not when it has none
+      // Every media with a copy has one tab, always shown, and none without a copy; the image's tab sits on its top-left
+      // corner; one in a line keeps the line's height; the how-to line says media can be dragged when the report has
+      // some, and not when it has none
       await step(engine, size, async () => {
         const { ctx, page } = await open(browser, "view=report&mockReport=images", size);
-        await page.hover(IMAGE);
-        await page.waitForTimeout(100);
-        const grip = await page.evaluate(() => {
-          const g = document.querySelector(".report-media-hover-grip");
-          const img = document.querySelector(".report-markdown p > .report-image").getBoundingClientRect();
-          const r = g.getBoundingClientRect();
-          const under = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const tabs = await page.evaluate(() => {
+          const media = [...document.querySelectorAll(".report-markdown [data-media]")];
           return {
-            shown: !g.hidden && r.width > 0,
-            inCorner: Math.abs(r.left - img.left - 6) <= 1 && Math.abs(r.top - img.top - 6) <= 1,
-            under: under?.classList.contains("report-image") ? "image" : under?.className,
+            media: media.length,
+            oneEach: media.every((m) => m.querySelectorAll(":scope > .report-media-handle").length === 1),
+            shown: media.every((m) => m.querySelector(".report-media-handle").getBoundingClientRect().width > 0),
+            handles: document.querySelectorAll(".report-markdown .report-media-handle").length,
           };
         });
-        check(engine, size, "image hovered: the grip in its corner, the image under it", "true true image", `${grip.shown} ${grip.inCorner} ${grip.under}`);
-        await shot(page, `${engine}-${size}-image-hovered`);
-        await page.hover(".report-markdown h1");
-        check(engine, size, "pointer off the image: no grip", true, await page.$eval(".report-media-hover-grip", (g) => g.hidden));
+        check(engine, size, "a tab on each media with a copy (3 images, the linked one), shown, none elsewhere", "4 true true 4", `${tabs.media} ${tabs.oneEach} ${tabs.shown} ${tabs.handles}`);
+        // Each image on a line of its own, a linked one included: the tab on its top-left corner, no gap. (A link's
+        // underline reaching the name isn't in the computed style; seen on the shots)
+        const corner = await page.evaluate(() =>
+          [...document.querySelectorAll(".report-markdown .report-media-block")]
+            .map((w) => {
+              const t = w.querySelector(":scope > .report-media-handle").getBoundingClientRect();
+              const img = w.querySelector(":scope > .report-image").getBoundingClientRect();
+              return `${Math.round(t.left - img.left)} ${Math.round(img.top - t.bottom)}`;
+            })
+            .join(", "),
+        );
+        check(engine, size, "images' tabs on their top-left corner (left, gap)", "0 0, 0 0", corner);
+        // The paragraph with the small image: the same height with its tab as with the tab flattened to no height (its
+        // width kept, so the lines wrap the same), and the image as high in its line as without the tab
+        const heights = await page.evaluate(() => {
+          const wrap = document.querySelector('[data-media="3.svg"]');
+          const p = wrap.closest("p");
+          const tab = wrap.querySelector(".report-media-handle");
+          const img = wrap.querySelector("img");
+          const measure = () => `${p.getBoundingClientRect().height} ${img.getBoundingClientRect().top - p.getBoundingClientRect().top}`;
+          const withTab = measure();
+          const before = tab.style.cssText;
+          tab.style.cssText += ";height:0;padding-top:0;padding-bottom:0;border-top-width:0;border-bottom-width:0;overflow:hidden";
+          const flat = measure();
+          tab.style.cssText = before;
+          return { withTab, flat };
+        });
+        check(engine, size, "small image in a line: paragraph height and image top, with the tab / flattened", heights.flat, heights.withTab);
+        // A selection across the image in a line quotes the text around it, not the tab's name
+        const p3 = page.locator('.report-markdown p:has([data-media="3.svg"])');
+        await p3.scrollIntoViewIfNeeded();
+        const box3 = await p3.boundingBox();
+        // The selection as the window takes it when the button is let go (the box by it takes the focus after)
+        await page.evaluate(() => document.addEventListener("mouseup", () => (window.__quoted = getSelection()?.toString() ?? ""), { once: true }));
+        await page.mouse.move(box3.x + 2, box3.y + 8);
+        await page.mouse.down();
+        await page.mouse.move(box3.x + box3.width - 4, box3.y + box3.height - 6, { steps: 10 });
+        await page.mouse.up();
+        await page.waitForTimeout(200);
+        const quoted = await page.evaluate(() => window.__quoted ?? "");
+        check(engine, size, "selection across the image in a line: no tab name in it", "true false", `${quoted.includes("in the middle of")} ${quoted.includes("status-dot")}`);
+        await page.keyboard.press("Escape");
+        await page.mouse.click(5, 5);
+        await shot(page, `${engine}-${size}-image-tabs`);
         const hint = await page.locator(".report-select-hint:visible .report-select-hint-more").allTextContents();
         // Phrase puts zero-width spaces where a line may break
         check(engine, size, "how-to line with media: the drag sentence", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。", hint.join("").replace(/\u200b/g, ""));
@@ -370,9 +466,11 @@ for (const engine of ENGINES) {
       // Withdrawn: nothing starts
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=images-withdrawn", size);
-        await page.hover(IMAGE);
-        check(engine, size, "withdrawn: no grip on the image", true, await page.$eval(".report-media-hover-grip", (g) => g.hidden));
+        check(engine, size, "withdrawn: the tabs stay", 4, await page.locator(".report-markdown .report-media-handle").count());
         const note = await page.locator(".report-note, .report-compose").first().boundingBox();
+        await drag(page, await center(page, IMAGE_TAB), { x: note.x + 20, y: note.y + 10 }, { hold: true });
+        check(engine, size, "withdrawn: no ghost from the tab", 0, await page.locator(".report-media-ghost").count());
+        await page.mouse.up();
         await drag(page, await center(page, IMAGE), { x: note.x + 20, y: note.y + 10 }, { hold: true });
         check(engine, size, "withdrawn: no ghost", 0, await page.locator(".report-media-ghost").count());
         await page.mouse.up();

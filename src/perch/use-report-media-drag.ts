@@ -13,7 +13,6 @@ import {
   type DraggedMedia,
   type NewCommentPart,
 } from "@/lib/report-media-drag";
-import { GRIP } from "@/lib/report-markdown";
 
 const isNarrow = () => window.matchMedia("(max-width: 719px)").matches;
 // The ghost's longest side, and how far it sits from the pointer
@@ -34,7 +33,7 @@ function makeGhost(press: Press): HTMLElement {
   const ghost = document.createElement("div");
   ghost.className = "report-media-ghost";
   const holder = press.handle.closest<HTMLElement>("[data-media]");
-  const img = holder instanceof HTMLImageElement ? holder : null;
+  const img = holder?.querySelector<HTMLImageElement>("img.report-image");
   const video = holder?.querySelector("video");
   const fit = (w: number, h: number) => {
     const s = Math.min(1, GHOST_PX / Math.max(w, h, 1));
@@ -64,7 +63,7 @@ function makeGhost(press: Press): HTMLElement {
     }
   }
   ghost.classList.add("report-media-ghost-name");
-  const name = holder?.querySelector(".report-media-handle-name")?.textContent || press.media.alt || press.media.file;
+  const name = holder?.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name || press.media.alt || press.media.file;
   ghost.textContent = name;
   return ghost;
 }
@@ -118,33 +117,6 @@ export function useReportMediaDrag({
     let target: AttachTarget | NewCommentPart | undefined;
     let lastScroller: HTMLElement | null = null;
 
-    // An image shows, while the pointer is on it, the players' grip in its corner (R15). One mark for the window, laid
-    // over the image and letting the pointer through, so nothing in the report changes under the pointer
-    const mark = document.createElement("span");
-    mark.className = "report-media-hover-grip";
-    mark.innerHTML = GRIP;
-    mark.hidden = true;
-    document.body.append(mark);
-    let marked: Element | null = null;
-    const unmark = () => {
-      marked = null;
-      mark.hidden = true;
-    };
-    const markImage = (img: Element) => {
-      const r = img.getBoundingClientRect();
-      marked = img;
-      mark.style.transform = `translate(${r.left + 6}px, ${r.top + 6}px)`;
-      mark.hidden = false;
-    };
-    const onPointerOver = (e: PointerEvent) => {
-      if (withdrawnRef.current) return unmark();
-      const img = (e.target as Element).closest?.(`.report-markdown img${HANDLE}`);
-      if (img && img !== marked && !press?.started) markImage(img);
-    };
-    const onPointerOut = (e: PointerEvent) => {
-      if (marked && e.target === marked && !marked.contains(e.relatedTarget as Node | null)) unmark();
-    };
-
     const targetAt = (x: number, y: number) => mediaDropTarget(document.elementFromPoint(x, y));
     const findTarget = () => {
       target = targetAt(at.x, at.y);
@@ -192,7 +164,6 @@ export function useReportMediaDrag({
 
     const start = (p: Press) => {
       p.started = true;
-      unmark();
       try {
         (p.handle as HTMLElement).setPointerCapture?.(p.pointer);
       } catch {
@@ -267,16 +238,8 @@ export function useReportMediaDrag({
     document.addEventListener("dragstart", onDragStart, true);
     document.addEventListener("mousedown", onMouseDown, true);
     window.addEventListener("blur", onCancel);
-    document.addEventListener("pointerover", onPointerOver, true);
-    document.addEventListener("pointerout", onPointerOut, true);
-    // The mark stays where the image was; a scroll moves the image away from it
-    document.addEventListener("scroll", unmark, true);
     return () => {
       end();
-      mark.remove();
-      document.removeEventListener("pointerover", onPointerOver, true);
-      document.removeEventListener("pointerout", onPointerOut, true);
-      document.removeEventListener("scroll", unmark, true);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("pointermove", onPointerMove, true);
       document.removeEventListener("pointerup", onPointerUp, true);

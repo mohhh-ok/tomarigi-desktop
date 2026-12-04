@@ -39,26 +39,26 @@ const SCENES = [
     name: "window, images",
     query: "view=report&mockReport=images",
     parts: [
-      // An image is dragged onto a comment by itself (R15), in a link too
-      ["image", ".report-markdown p > .report-image", "grab"],
+      // An image is dragged onto a comment by its tab and by itself (R15), in a link too
+      ["image", '.report-markdown [data-media="1.png"] > .report-image', "grab"],
+      ["image's tab", '.report-markdown p > [data-media="1.png"] > .report-media-handle', "grab"],
+      ["image's tab name", '.report-markdown p > [data-media="1.png"] .report-media-handle-name', "grab"],
+      ["image in a line", '.report-markdown [data-media="2.svg"] > .report-image', "grab"],
+      ["image in a line, its tab", '.report-markdown [data-media="2.svg"] > .report-media-handle', "grab"],
       ["image inside a link", ".report-markdown a .report-image", "grab"],
+      ["image inside a link, its tab", ".report-markdown a .report-media-handle", "grab"],
       ["image not included, alt text", ".report-image-alt", "text"],
       ["why it wasn't included", ".report-image-note", "text"],
     ],
   },
   {
-    // The grip an image shows while the pointer is on it lets the pointer through: over it, the image's own cursor
-    name: "window, image hovered",
-    query: "view=report&mockReport=images",
-    hover: ".report-markdown p > .report-image",
-    parts: [["over the image's grip", "under:.report-media-hover-grip", "grab"]],
-  },
-  {
     name: "window, images, AI no longer waits",
     query: "view=report&mockReport=images-withdrawn",
     parts: [
-      ["image", ".report-markdown p > .report-image", "default"],
+      ["image", '.report-markdown [data-media="1.png"] > .report-image', "default"],
+      ["image's tab", '.report-markdown [data-media="1.png"] > .report-media-handle', "default"],
       ["image inside a link", ".report-markdown a .report-image", "pointer"],
+      ["image inside a link, its tab", ".report-markdown a .report-media-handle", "default"],
     ],
   },
   {
@@ -68,8 +68,9 @@ const SCENES = [
       ["video player", ".report-video", "default"],
       ["audio player", ".report-audio", "default"],
       // A player is dragged by its tab (R15)
-      ["player's tab", ".report-media-handle", "grab"],
-      ["player's tab name", ".report-media-handle-name", "grab"],
+      ["video's tab", '[data-media-kind="video"].report-media-block > .report-media-handle', "grab"],
+      ["video's tab name", '[data-media-kind="video"].report-media-block .report-media-handle-name', "grab"],
+      ["audio's tab", '[data-media-kind="audio"] > .report-media-handle', "grab"],
       ["why it wasn't included", ".report-image-note", "text"],
     ],
   },

@@ -32,6 +32,9 @@ export interface ReportComment {
   order: number;
   // Kept in the comment, so deleting it and bringing it back takes its attachments along (R14)
   attachments?: Attachment[];
+  // A comment on a line with no text, only media (R15): which of the article's `[data-media]` (by their place in it)
+  // stand for its mark. Only the window uses it; it isn't sent
+  media?: number[];
 }
 
 export interface ReportDraft {

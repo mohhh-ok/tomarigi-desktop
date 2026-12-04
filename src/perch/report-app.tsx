@@ -38,6 +38,7 @@ import { useReportAttachments, type AttachmentsState } from "./use-report-attach
 import { useReportMediaDrag } from "./use-report-media-drag";
 import { HANDLE, hasDraggableMedia, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, partQuote, partRange } from "@/lib/report-part";
+import { MARKED } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
@@ -85,11 +86,12 @@ function onMediaError(e: Event) {
   const el = e.target;
   if (!(el instanceof HTMLImageElement || el instanceof HTMLMediaElement) || !el.closest(".report-markdown")) return;
   const alt = el instanceof HTMLImageElement ? el.alt : (el.getAttribute("aria-label") ?? "");
-  // Its copy is still in the report: it stays draggable by a grip before its alt text (R15). A player goes with its tab
-  const whole = el.closest<HTMLElement>(".report-player") ?? el;
+  // Its copy is still in the report: it stays draggable by its tab before its alt text (R15). The tab goes with it
+  const whole = el.closest<HTMLElement>(".report-media") ?? el;
   const file = whole.dataset.media;
   const kind = whole.dataset.mediaKind;
-  const drag: Draggable | undefined = file ? { file, kind: kind === "audio" || kind === "video" ? kind : "image" } : undefined;
+  const name = whole.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name;
+  const drag: Draggable | undefined = file ? { file, kind: kind === "audio" || kind === "video" ? kind : "image", name } : undefined;
   const holder = document.createElement("span");
   holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable", undefined, drag);
   whole.replaceWith(...holder.childNodes);
@@ -349,7 +351,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useLayoutEffect(() => {
     const article = articleRef.current;
     if (!article) return;
-    for (const m of article.querySelectorAll("mark.report-mark.active")) m.classList.remove("active");
+    for (const m of article.querySelectorAll("mark.report-mark.active, .report-mark-media.active")) m.classList.remove("active");
     if (active) for (const m of article.querySelectorAll(markSelector(active))) m.classList.add("active");
   }, [html, draft.comments, active]);
 
@@ -413,11 +415,15 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const body = bodyRef.current;
     if (withdrawn || finishingRef.current || !article || !body || !article.contains(part)) return;
     const range = partRange(part);
-    const inPart = [...part.querySelectorAll<HTMLElement>("[data-media]")].map((m) => ({
+    const mediaEls = [...part.querySelectorAll<HTMLElement>("[data-media]")];
+    const inPart = mediaEls.map((m) => ({
       alt: m.dataset.alt ?? "",
-      name: m.querySelector(".report-media-handle-name")?.textContent ?? m.dataset.media ?? "",
+      name: m.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name ?? m.dataset.media ?? "",
     }));
     const next = boxOf(article, body, range, partQuote(range.toString(), inPart, (alt) => t("reportImage", alt)), at);
+    // A line of media alone has no text to mark: its media are marked instead, found again by their place
+    const all = [...article.querySelectorAll("[data-media]")];
+    const onMedia = range.toString().trim() ? undefined : mediaEls.map((m) => all.indexOf(m)).filter((i) => i >= 0);
     if (box) {
       setBox(null);
       dropIfEmpty(box.id);
@@ -425,7 +431,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const { id: cid, quote, order, heading, startLine, endLine } = next;
     setDeleted(null);
     setActive(cid);
-    setDraft((d) => ({ ...d, comments: [...d.comments, { id: cid, quote, comment: "", order, heading, startLine, endLine }] }));
+    const c: ReportComment = { id: cid, quote, comment: "", order, heading, startLine, endLine, ...(onMedia?.length && { media: onMedia }) };
+    setDraft((d) => ({ ...d, comments: [...d.comments, c] }));
     setBox(next);
     attach.attachMedia({ comment: cid }, media);
   };
@@ -539,8 +546,11 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   };
 
   const onArticleClick = (e: React.MouseEvent) => {
+    // A media's tab is a handle, not the link around an image: a click on it does nothing (R15)
+    if ((e.target as Element).closest(".report-media-handle")) return e.preventDefault();
     const a = (e.target as Element).closest("a");
-    const mark = (e.target as Element).closest<HTMLElement>("mark.report-mark");
+    // A player marked for a comment keeps its controls to itself: a press on it plays or seeks, not shows the comment
+    const mark = (e.target as Element).closest("audio, video") ? null : (e.target as Element).closest<HTMLElement>(MARKED);
     if (!a && mark?.dataset.comment) {
       // A click that ended a selection opens the box by it, not the comment
       if (window.getSelection()?.isCollapsed !== false) showComment(mark.dataset.comment);

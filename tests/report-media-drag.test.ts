@@ -6,6 +6,7 @@ import { edgeScroll, hasDraggableMedia, mediaDropTarget, mediaFile, startsDrag }
 import { notShownHtml, renderReport } from "../src/lib/report-markdown.ts";
 import { sentResult } from "../src/lib/reports.ts";
 import { PART } from "../src/lib/report-part.ts";
+import { MARKED } from "../src/lib/report-marks.ts";
 
 // Element.closest for the selectors asked, without a DOM: each selector found or not, with its dataset
 const el = (found: Record<string, Record<string, string> | undefined>) => {
@@ -37,27 +38,60 @@ describe("what can be dragged, and from where", () => {
       { src: "gone.png", failed: "missing" },
       { src: "https://x.test/a.png", waiting: "x.test" },
     ]);
-    expect(html).toContain('data-media="1.png" data-media-kind="image" data-alt="chart" data-media-drag draggable="false"');
+    expect(html).toContain('<span class="report-media report-media-block" data-media="1.png" data-media-kind="image" data-alt="chart"><span class="report-media-handle" data-media-drag');
+    // The image itself is a handle too
+    expect(html).toMatch(/<img class="report-image report-image-block"[^>]* data-media-drag draggable="false">/);
     expect(html.match(/data-media=/g)).toHaveLength(1);
+    expect(html.match(/report-media-handle"/g)).toHaveLength(1);
   });
 
-  test("a player is dragged by a tab named as it will be attached; the player itself isn't a handle", () => {
-    const html = renderReport("![rec](rec.mov)\n\n![](voice.wav)", [
-      { src: "rec.mov", kind: "video", url: "tomarigi-report://localhost/a%2F1.mov", file: "1.mov", name: "rec.mov" },
-      { src: "voice.wav", kind: "audio", url: "tomarigi-report://localhost/a%2F2.wav", file: "2.wav" },
+  test("every media with a copy has one tab: alone, in a line, in a link, a video, an audio", () => {
+    const shown = (src: string, kind: "image" | "audio" | "video", file: string, name?: string) => ({
+      src,
+      kind,
+      url: `tomarigi-report://localhost/a%2F${file}`,
+      file,
+      name,
+    });
+    const html = renderReport("![a](a.png)\n\nsee ![b](b.png) here\n\n[![c](c.png)](https://x.test)\n\n![v](v.mov)\n\n![](w.wav)\n\n| x ![d](d.png) |\n|---|", [
+      shown("a.png", "image", "1.png", "a.png"),
+      shown("b.png", "image", "2.png", "b.png"),
+      shown("c.png", "image", "3.png", "c.png"),
+      shown("v.mov", "video", "4.mov", "v.mov"),
+      shown("w.wav", "audio", "5.wav"),
+      shown("d.png", "image", "6.png", "d.png"),
     ]);
-    expect(html).toContain('<span class="report-player" data-media="1.mov" data-media-kind="video" data-alt="rec"><span class="report-media-handle" data-media-drag');
-    expect(html).toContain('<span class="report-media-handle-name">rec.mov</span>');
-    // No name from the app and no alt: the kind stands for it
-    expect(html).toContain('<span class="report-media-handle-name">audio</span>');
+    expect(html.match(/data-media=/g)).toHaveLength(6);
+    expect(html.match(/class="report-media-handle"/g)).toHaveLength(6);
+    // On a line of its own: the block form; in a line of text or a table cell: the inline form
+    expect(html).toContain('<span class="report-media report-media-inline" data-media="2.png"');
+    expect(html).toContain('<span class="report-media report-media-inline" data-media="6.png"');
+    expect(html).toContain('<a href="https://x.test"><span class="report-media report-media-block" data-media="3.png"');
+    expect(html).toContain('<span class="report-media report-media-block" data-media="4.mov"');
+    expect(html).toMatch(/see <span class="report-media report-media-inline"[^]*?<\/span> here/);
+    // Named as it will be attached; no name from the app and no alt: the kind stands for it
+    expect(html).toContain('<span class="report-media-handle-name" data-name="v.mov"></span>');
+    expect(html).toContain('<span class="report-media-handle-name" data-name="audio"></span>');
+    // A player is dragged only by its tab
     expect(html).not.toMatch(/<(video|audio)[^>]*data-media-drag/);
   });
 
-  test("a copy the window can't show keeps a grip before its alt text, which stays text", () => {
-    const html = notShownHtml("demo", "unplayable", undefined, { file: "3.mov", kind: "video" });
-    expect(html).toMatch(/^<span class="report-media-alt" data-media="3.mov" data-media-kind="video" data-alt="demo"><span class="report-media-grip" data-media-drag/);
+  test("a tab's name is no text of the report, so a selection across it doesn't quote it", () => {
+    const html = renderReport("see ![b](b.png) here", [{ src: "b.png", kind: "image", url: "blob:b", file: "2.png", name: "b.png" }]);
+    const text = html.replace(/<[^>]*>/g, "");
+    expect(text).not.toContain("b.png");
+    expect(text.trim()).toBe("see  here");
+  });
+
+  test("a copy the window can't show keeps its tab before its alt text, which stays text", () => {
+    const html = notShownHtml("demo", "unplayable", undefined, { file: "3.mov", kind: "video", name: "demo.mov" });
+    expect(html).toMatch(
+      /^<span class="report-media report-media-inline report-media-alt" data-media="3.mov" data-media-kind="video" data-alt="demo"><span class="report-media-handle" data-media-drag/,
+    );
+    expect(html).toContain('data-name="demo.mov"');
     expect(html).toContain('<span class="report-image-alt">');
     expect(notShownHtml("demo", "missing")).not.toContain("data-media");
+    expect(notShownHtml("demo", "missing")).not.toContain("report-media-handle");
   });
 
   test("names and alt text are escaped into the attributes", () => {
@@ -89,7 +123,7 @@ describe("a press, a drag, and where it lands", () => {
 
   test("a comment, its mark, the box by a selection, or the note; anywhere else nothing", () => {
     expect(mediaDropTarget(el({ "[data-attach-target]": { attachTarget: "comment:c1" } }))).toEqual({ comment: "c1" });
-    expect(mediaDropTarget(el({ "mark.report-mark[data-comment]": { comment: "c2" } }))).toEqual({ comment: "c2" });
+    expect(mediaDropTarget(el({ [MARKED]: { comment: "c2" } }))).toEqual({ comment: "c2" });
     expect(mediaDropTarget(el({ "[data-attach-target]": { attachTarget: "comment:box-1" } }))).toEqual({ comment: "box-1" });
     expect(mediaDropTarget(el({ "[data-attach-target]": { attachTarget: "note" } }))).toBe("note");
     // An empty part of the window, outside it
@@ -102,7 +136,7 @@ describe("a press, a drag, and where it lands", () => {
     const got = mediaDropTarget(inReport);
     expect(got && typeof got === "object" && "part" in got).toBe(true);
     // A mark in the part, or the box by a selection over it, is nearer than the part
-    expect(mediaDropTarget(el({ [PART]: {}, ".report-markdown": {}, "mark.report-mark[data-comment]": { comment: "c3" } }))).toEqual({
+    expect(mediaDropTarget(el({ [PART]: {}, ".report-markdown": {}, [MARKED]: { comment: "c3" } }))).toEqual({
       comment: "c3",
     });
     expect(mediaDropTarget(el({ [PART]: {}, ".report-markdown": {}, "[data-attach-target]": { attachTarget: "comment:box-2" } }))).toEqual({
@@ -111,6 +145,10 @@ describe("a press, a drag, and where it lands", () => {
     // A paragraph outside the report (the side list's text), and the report's margins between parts: nothing
     expect(mediaDropTarget(el({ [PART]: {} }))).toBeUndefined();
     expect(mediaDropTarget(el({ ".report-markdown": {} }))).toBeUndefined();
+  });
+
+  test("a comment's mark is its text or the media alone on its line, so a second drop on that media goes to it", () => {
+    expect(MARKED.split(", ")).toEqual(["mark.report-mark[data-comment]", ".report-mark-media[data-comment]"]);
   });
 
   test("the parts are what a click selects a word, a line or a cell in", () => {
