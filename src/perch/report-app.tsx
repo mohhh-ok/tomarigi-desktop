@@ -85,11 +85,12 @@ function onMediaError(e: Event) {
   const el = e.target;
   if (!(el instanceof HTMLImageElement || el instanceof HTMLMediaElement) || !el.closest(".report-markdown")) return;
   const alt = el instanceof HTMLImageElement ? el.alt : (el.getAttribute("aria-label") ?? "");
-  // Its copy is still in the report: it stays draggable by a grip before its alt text (R15). A player goes with its tab
-  const whole = el.closest<HTMLElement>(".report-player") ?? el;
+  // Its copy is still in the report: it stays draggable by its tab before its alt text (R15). The tab goes with it
+  const whole = el.closest<HTMLElement>(".report-media") ?? el;
   const file = whole.dataset.media;
   const kind = whole.dataset.mediaKind;
-  const drag: Draggable | undefined = file ? { file, kind: kind === "audio" || kind === "video" ? kind : "image" } : undefined;
+  const name = whole.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name;
+  const drag: Draggable | undefined = file ? { file, kind: kind === "audio" || kind === "video" ? kind : "image", name } : undefined;
   const holder = document.createElement("span");
   holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable", undefined, drag);
   whole.replaceWith(...holder.childNodes);
@@ -499,6 +500,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   };
 
   const onArticleClick = (e: React.MouseEvent) => {
+    // A media's tab is a handle, not the link around an image: a click on it does nothing (R15)
+    if ((e.target as Element).closest(".report-media-handle")) return e.preventDefault();
     const a = (e.target as Element).closest("a");
     const mark = (e.target as Element).closest<HTMLElement>("mark.report-mark");
     if (!a && mark?.dataset.comment) {

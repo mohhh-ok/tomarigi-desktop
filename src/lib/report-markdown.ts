@@ -54,24 +54,32 @@ export const bareWhyText = (failed: MediaFailure): string => t(WHY[failed].repla
 export const GRIP =
   '<svg class="report-media-grip-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
 
-/** A copy that can be dragged onto a comment or the note (R15): what names it to the app */
+/** A copy that can be dragged onto a comment or the note (R15): what names it to the app, and the name its tab shows */
 export interface Draggable {
   file: string;
   kind: MediaKind;
+  name?: string;
 }
 
-const mediaAttrs = (d: Draggable, alt: string) =>
-  ` data-media="${escape(d.file)}" data-media-kind="${d.kind}" data-alt="${escape(alt)}"`;
+/** A media whose copy the report has, wrapped with its tab (R15). `block`: on a line of its own, the tab over its
+ * top-left corner; else in the line, the tab before it. The tab's name is drawn by CSS from `data-name`, not a text
+ * node, so a selection across it doesn't quote it (a quote is `Range.toString()`, which takes every text node) */
+export function draggableHtml(d: Draggable, alt: string, inner: string, block: boolean, extra = ""): string {
+  const label = escape(t("reportMediaDragLabel"));
+  const name = escape(d.name || alt || d.kind);
+  const tab = `<span class="report-media-handle" data-media-drag role="img" aria-label="${label}" title="${label}">${GRIP}<span class="report-media-handle-name" data-name="${name}"></span></span>`;
+  const attrs = ` data-media="${escape(d.file)}" data-media-kind="${d.kind}" data-alt="${escape(alt)}"`;
+  return `<span class="report-media ${block ? "report-media-block" : "report-media-inline"}${extra}"${attrs}>${tab}${inner}</span>`;
+}
 
 /** What stands for a file that isn't shown: its alt text, and why when it is known, or the host it waits to be fetched
- * from. One whose copy the report has (`drag`: the window can't show or play it) keeps a grip to drag it by */
+ * from. One whose copy the report has (`drag`: the window can't show or play it) keeps its tab to drag it by */
 export function notShownHtml(alt: string, failed?: MediaFailure, host?: string, drag?: Draggable): string {
   const text = `<span class="report-image-alt">${escape(t("reportImage", alt || "—"))}</span>`;
   const note = failed ? t(WHY[failed]) : (host ?? "");
   const shown = failed || host ? `${text} <span class="report-image-note">(${escape(note)})</span>` : text;
   if (!drag) return shown;
-  const grip = `<span class="report-media-grip" data-media-drag role="img" aria-label="${escape(t("reportMediaDragLabel"))}">${GRIP}</span>`;
-  return `<span class="report-media-alt"${mediaAttrs(drag, alt)}>${grip}${shown}</span>`;
+  return draggableHtml(drag, alt, shown, false, " report-media-alt");
 }
 
 function renderer(): MarkdownIt {
@@ -93,25 +101,24 @@ function renderer(): MarkdownIt {
     const title = token.attrGet("title");
     const titled = title ? ` title="${escape(title)}"` : "";
     const src = escape(file.url);
-    const drag = file.file ? { file: file.file, kind: file.kind } : undefined;
+    const drag: Draggable | undefined = file.file ? { file: file.file, kind: file.kind, name: file.name } : undefined;
     // Players have controls and never play by themselves; preload reads only the length and the first frame. A player is
-    // dragged by its tab, as the page can't tell its controls from its picture (R15)
+    // dragged by its tab only, as the page can't tell its controls from its picture (R15)
     if (file.kind === "video" || file.kind === "audio") {
       const player =
         file.kind === "video"
           ? `<video class="report-video" src="${src}" controls preload="metadata" playsinline aria-label="${escape(alt)}"${titled}></video>`
           : `<audio class="report-audio" src="${src}" controls preload="metadata" aria-label="${escape(alt)}"${titled}></audio>`;
-      if (!drag) return player;
-      const label = file.name || alt || file.kind;
-      const tab = `<span class="report-media-handle" data-media-drag title="${escape(t("reportMediaDragLabel"))}">${GRIP}<span class="report-media-handle-name">${escape(label)}</span></span>`;
-      return `<span class="report-player"${mediaAttrs(drag, alt)}>${tab}${player}</span>`;
+      return drag ? draggableHtml(drag, alt, player, true) : player;
     }
     // Alone in its paragraph (a link around it aside), an image stands as a block; with text around, it stays in the line
     const alone = tokens.every(
       (o, i) => i === idx || o.type === "link_open" || o.type === "link_close" || o.type === "softbreak" || (o.type === "text" && !o.content.trim()),
     );
-    const dragged = drag ? `${mediaAttrs(drag, alt)} data-media-drag draggable="false"` : "";
-    return `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}${dragged}>`;
+    // An image is dragged by its tab and by itself too
+    const dragged = drag ? ` data-media-drag draggable="false"` : "";
+    const img = `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}${dragged}>`;
+    return drag ? draggableHtml(drag, alt, img, alone) : img;
   };
   return md;
 }
