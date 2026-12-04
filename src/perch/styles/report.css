@@ -465,8 +465,10 @@ body.report-media-dragging * {
   outline: none;
 }
 
+/* Three columns, the outer two of one width, so the position stays in the middle whatever buttons are on the right */
 .report-lightbox-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -492,8 +494,24 @@ body.report-media-dragging * {
   font-size: 12px;
 }
 
+.report-lightbox-bar > :first-child {
+  justify-self: start;
+  max-width: 100%;
+}
+
+.report-lightbox-actions {
+  display: flex;
+  justify-self: end;
+  gap: 8px;
+}
+
+/* The view's own controls show the keyboard's place in the window's amber, not the engine's blue */
+.report-lightbox :is(button, [data-media-drag]):focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 2px;
+}
+
 .report-lightbox-position {
-  flex: 1 0 auto;
   text-align: center;
   color: #a8a294;
   font-size: 12px;

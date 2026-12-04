@@ -130,11 +130,16 @@ for (const engine of ENGINES) {
           const m = document.querySelector(".report-lightbox-media").getBoundingClientRect();
           return n.left >= m.right || n.right <= m.left || n.top >= m.bottom || n.bottom <= m.top;
         }));
+        check(engine, size, "the position in the middle of the window (within 2 px)", true, await page.evaluate(() => {
+          const r = document.querySelector(".report-lightbox-position").getBoundingClientRect();
+          return Math.abs((r.left + r.right) / 2 - innerWidth / 2) <= 2;
+        }));
+        await shot(page, `${engine}-${size}-enlarged`);
         check(engine, size, "focus on the view itself; Tab goes to its buttons", "true true", await page.evaluate(() => `${document.activeElement?.classList.contains("report-lightbox")}`) + ` ${await (async () => {
           await page.keyboard.press("Tab");
           return page.evaluate(() => !!document.activeElement?.closest(".report-lightbox") && document.activeElement?.tagName === "BUTTON");
         })()}`);
-        await shot(page, `${engine}-${size}-enlarged`);
+        await shot(page, `${engine}-${size}-enlarged-tab`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(150);
         check(engine, size, "Esc closes it", 0, await shown(page));

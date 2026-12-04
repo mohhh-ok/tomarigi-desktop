@@ -257,18 +257,23 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
           <span className="report-lightbox-name">{item.name}</span>
         )}
         <span className="report-lightbox-position">{many ? t("reportLightboxPosition", [String(index + 1), String(items.length)]) : ""}</span>
-        {zoomable && (
-          <button type="button" className="report-lightbox-button" onClick={() => setZoomed((z) => !z)}
-            aria-label={t(big ? "reportLightboxFit" : "reportLightboxActualSize")}
-            title={t(big ? "reportLightboxFit" : "reportLightboxActualSize")}
-          >
-            {big ? <MdFitScreen aria-hidden /> : <MdZoomIn aria-hidden />}
-            <span>{t(big ? "reportLightboxFit" : "reportLightboxActualSize")}</span>
+        <span className="report-lightbox-actions">
+          {zoomable && (
+            <button
+              type="button"
+              className="report-lightbox-button"
+              onClick={() => setZoomed((z) => !z)}
+              aria-label={t(big ? "reportLightboxFit" : "reportLightboxActualSize")}
+              title={t(big ? "reportLightboxFit" : "reportLightboxActualSize")}
+            >
+              {big ? <MdFitScreen aria-hidden /> : <MdZoomIn aria-hidden />}
+              <span>{t(big ? "reportLightboxFit" : "reportLightboxActualSize")}</span>
+            </button>
+          )}
+          <button type="button" className="report-lightbox-button" onClick={close} aria-label={t("reportLightboxClose")} title={t("reportLightboxClose")}>
+            <MdClose aria-hidden />
           </button>
-        )}
-        <button type="button" className="report-lightbox-button" onClick={close} aria-label={t("reportLightboxClose")} title={t("reportLightboxClose")}>
-          <MdClose aria-hidden />
-        </button>
+        </span>
       </div>
       <div className="report-lightbox-stage" ref={stageRef}>
         <div className="report-lightbox-inner">
