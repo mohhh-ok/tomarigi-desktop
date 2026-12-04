@@ -6,7 +6,7 @@
 // them. Reply and question text are untrusted input, the same as the other verdict tasks: the output is pinned to
 // one tool call (two short strings), so injected text can at worst make one piece of advice wrong.
 
-import type { JudgeErrorKind, JudgeResult, JudgeTaskDefinition } from "./judge";
+import type { JudgeResult, JudgeTaskDefinition } from "./judge";
 import { judgeRunnerFor, type JudgeRunner } from "./ai-judge";
 import { LOCAL_NO_MATCHING_JSON } from "./local-judge";
 import { replyWaitSource, waitsOnDeveloper } from "./turn-verdict";
@@ -967,7 +967,7 @@ export interface ConciergeRetry {
  * Whether a failed request is asked again: HTTP 5xx, 429, a timeout or no connection (both come from Rust as network).
  * A wrong key or a bad request would fail the same way again
  */
-export function conciergeErrorIsTemporary(result: { ok: false; kind: JudgeErrorKind }): boolean {
+export function conciergeErrorIsTemporary(result: Extract<JudgeResult<unknown>, { ok: false }>): boolean {
   return result.kind === "server" || result.kind === "rate_limit" || result.kind === "network";
 }
 

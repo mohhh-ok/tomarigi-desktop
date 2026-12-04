@@ -111,7 +111,7 @@ describe("file values and the store's", () => {
     expect(isUnsetNull("localAi", null)).toBe(false);
     expect(isUnsetNull("summaryProvider", null)).toBe(false);
     expect(isUnsetNull("theme", null)).toBe(false);
-    expect(withoutUnsetNulls({ conciergeLook: null, localAi: null, chirps: true })).toEqual({ localAi: null, chirps: true });
+    expect(withoutUnsetNulls<Record<string, unknown>>({ conciergeLook: null, localAi: null, chirps: true })).toEqual({ localAi: null, chirps: true });
     expect(fromFile("conciergeLook", null)).toBeUndefined();
   });
 

@@ -34,6 +34,8 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      - run: bun run typecheck
+
       # Before the tests: tauri's build script needs dist/ (frontendDist) to compile the crate for cargo test
       - run: bun run build
 

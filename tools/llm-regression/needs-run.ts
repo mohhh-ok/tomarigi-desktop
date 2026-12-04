@@ -12,14 +12,18 @@
 // usage: bun run test:llm:needed [base]   (base defaults to the merge base with the branch's upstream, or origin/main
 // when it has none, so commits not pushed yet count; the working tree and untracked files are included). Prints "run"
 // or "not needed" with the reasons, and exits 0 either way.
+//
+// TypeScript 6 under its own name: TypeScript 7 has no compiler API outside typescript/unstable/*, and the reach is
+// per declaration through the checker's symbols, which Bun's APIs (imports per file only) can't give.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-import ts from "typescript";
+import ts from "typescript-6";
 
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const testDir = join(root, "tools/llm-regression");
-const git = (...a: string[]) => execFileSync("git", a, { cwd: root, encoding: "utf8" });
+// The diff from a far base runs to megabytes, past execFileSync's default 1 MB buffer
+const git = (...a: string[]) => execFileSync("git", a, { cwd: root, encoding: "utf8", maxBuffer: Infinity });
 /** What has been pushed: the upstream of the branch, or origin/main */
 function pushed(): string {
   try {

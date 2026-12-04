@@ -80,7 +80,7 @@ test("thinking output is dropped and reasoning_content is never used", () => {
 });
 
 test("an answer that isn't JSON matching the schema is no verdict", () => {
-  const noMatch = { ok: false, kind: "malformed", status: 200, message: LOCAL_NO_MATCHING_JSON };
+  const noMatch: JudgeResult<unknown> = { ok: false, kind: "malformed", status: 200, message: LOCAL_NO_MATCHING_JSON };
   expect(parseLocalChatReply(TASK, reply("ログインのバリデーション修正完了"), 200)).toEqual(noMatch);
   expect(parseLocalChatReply(TASK, reply('{"summary":"a"}'), 200)).toEqual(noMatch);
   expect(parseLocalChatReply(TASK, reply('{"line":3}'), 200)).toEqual(noMatch);
@@ -169,7 +169,7 @@ test("a list of objects is checked item by item", () => {
       },
     },
   };
-  const noMatch = { ok: false, kind: "malformed", status: 200, message: LOCAL_NO_MATCHING_JSON };
+  const noMatch: JudgeResult<unknown> = { ok: false, kind: "malformed", status: 200, message: LOCAL_NO_MATCHING_JSON };
   const ok = { lines: [{ sessions: ["a", "b"], text: "a, b are working" }] };
   expect(parseLocalChatReply(LIST, reply(JSON.stringify(ok)), 200)).toEqual({ ok: true, verdict: ok });
   expect(parseLocalChatReply(LIST, reply('{"lines":"a"}'), 200)).toEqual(noMatch);

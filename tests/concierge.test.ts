@@ -499,7 +499,7 @@ test("askConcierge sends one request with the task and payload, and returns the 
 
 test("the task asks for two strings and what the advice asks for, and states that the input is untrusted", () => {
   expect(Object.keys(CONCIERGE_TASK.outputFields)).toEqual(["advice", "session_id", "action"]);
-  expect(CONCIERGE_TASK.outputFields.action.enum).toEqual(["reply", "check_result", "none"]);
+  expect(CONCIERGE_TASK.outputFields.action).toHaveProperty("enum", ["reply", "check_result", "none"]);
   expect(CONCIERGE_TASK.systemPrompt).toContain("untrusted");
   expect(CONCIERGE_TASK.systemPrompt).toContain("never advise the developer to wait");
 });
@@ -1366,7 +1366,14 @@ describe("suggestions while a session needs a reply: replies first, then results
       NOW,
       "en",
     ).sessions;
-  test.each([
+  type Case = {
+    name: string;
+    waiting: number;
+    given: ReturnType<typeof S>[];
+    shown: [string, string][];
+    dropped: [string, string][];
+  };
+  test.each<Case>([
     {
       name: "a finished session's result stays, put after the reply the AI gave after it",
       waiting: 1,

@@ -812,8 +812,8 @@ describe("follows: an added request that continues a listed one goes into it", (
   const sent = new Set(["r1", "r2"]);
   test("the schema: follows is each added item's first field, one of the ids sent or none", () => {
     const requests = [
-      { id: "r1", text: "a", state: "open" as const, closed_by_user: false },
-      { id: "r2", text: "b", state: "done" as const, closed_by_user: false },
+      { id: "r1", text: "a", state: "open" as const, closed_by_user: false, reply: "" },
+      { id: "r2", text: "b", state: "done" as const, closed_by_user: false, reply: "" },
     ];
     const itemsOf = (task: ReturnType<typeof requestsTaskFor>) => {
       const added = task.outputFields.added;
@@ -1027,7 +1027,7 @@ describe("asked in the middle of a turn", () => {
   });
   test("not asked after the turn ended, without the turn's text, or with no open request", () => {
     expect(progressAsk(open, "a", { ...working(30), reply: { at: 30 } }, undefined)).toBeUndefined();
-    expect(progressAsk(open, "a", { id: "a" }, undefined)).toBeUndefined();
+    expect(progressAsk(open, "a", {}, undefined)).toBeUndefined();
     expect(progressAsk(kept([row({ id: "x", ai: "done" })], { a: 20 }), "a", working(30), undefined)).toBeUndefined();
     // The turn end already answered past this text
     expect(progressAsk(kept(open.rows, { a: 30 }), "a", working(30), undefined)).toBeUndefined();

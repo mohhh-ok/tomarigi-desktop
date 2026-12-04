@@ -9,7 +9,7 @@
 // Usage: bun tools/chick-scan-measure.ts <path to the parent's .jsonl> [--at <ISO time>]
 import { readdirSync, statSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
-import type { NativeDirectoryHandle, NativeFile } from "../src/lib/native-fs.ts";
+import type { NativeDirectoryHandle } from "../src/lib/native-fs.ts";
 import { fileAt } from "./native-file-at.ts";
 import { chickListsOf, scanChicks } from "../src/lib/session-chicks.ts";
 import { readTailCached } from "../src/lib/session-tail.ts";

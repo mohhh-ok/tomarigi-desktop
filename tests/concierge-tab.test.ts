@@ -10,6 +10,7 @@ import {
   conciergeWantsSuggestions,
   tabOf,
   tabsShown,
+  type ConciergeTabContent,
 } from "../src/perch/concierge-tab.ts";
 
 const bird = (id: string, patch: Partial<SessionView> = {}): SessionView => ({
@@ -31,7 +32,7 @@ describe("the tab row", () => {
 });
 
 describe("what the Concierge tab shows", () => {
-  const scenes: [string, { available: boolean; sessions: number }, string][] = [
+  const scenes: [string, { available: boolean; sessions: number }, ConciergeTabContent][] = [
     ["no provider, sessions on screen: what it needs", { available: false, sessions: 3 }, "setup"],
     ["no provider, no session: what it needs all the same", { available: false, sessions: 0 }, "setup"],
     ["a provider and sessions: the state lines and suggestions", { available: true, sessions: 3 }, "report"],

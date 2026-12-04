@@ -114,7 +114,7 @@ in `cases.ts` with real models and prints the pass rate per scene and provider. 
 when `bun run test:llm:needed` says a change can change its results.
 
 ```sh
-bun install                                   # once: zod and typescript come from the dev dependencies
+bun install                                   # once: zod and typescript-6 come from the dev dependencies
 bun run test:llm:needed                       # "run" with the declarations a change touched, or "not needed"
 set -a; source .env; set +a; bun run test:llm # every provider that can run, 8 runs a scene
 bun run test:llm -- --dry-run                 # requests and rough input tokens per provider, no API call

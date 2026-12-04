@@ -10,9 +10,10 @@ import {
   conciergeExpiredLogLines,
   conciergeTriggerClasses,
   conciergeTriggered,
+  type ConciergeTriggerClass,
 } from "../src/lib/concierge.ts";
 import { statusesAt, suggestionsOutdated } from "../src/lib/concierge-status.ts";
-import type { SessionView } from "../src/lib/session-types.ts";
+import type { BirdState, SessionView } from "../src/lib/session-types.ts";
 import type { TailInfo } from "../src/lib/transcript.ts";
 import { TEXT_CONTINUING_EXPIRES_MS, withTurnVerdict } from "../src/lib/turn-verdict.ts";
 import { fakeTimers } from "./helpers/fake-timers.ts";
@@ -43,7 +44,7 @@ function session(id: string, sinceMs: number, opts: { continuing?: boolean; watc
 const classOf = (v: SessionView) => conciergeTriggerClasses([v]).get(v.id);
 
 describe("the class of a session whose reply said continuing", () => {
-  const scenes: [string, SessionView, { state: string; continuing: boolean | undefined; cls: string }][] = [
+  const scenes: [string, SessionView, { state: BirdState; continuing: boolean | undefined; cls: ConciergeTriggerClass }][] = [
     ["just finished", session("a", 10_000), { state: "done", continuing: true, cls: "done" }],
     ["before it expires (dozing)", session("a", TEXT_CONTINUING_EXPIRES_MS - 1), { state: "dozing", continuing: true, cls: "dozing" }],
     ["right after it expires", session("a", TEXT_CONTINUING_EXPIRES_MS), { state: "dozing", continuing: false, cls: "expired" }],
