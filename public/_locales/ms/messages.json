@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Seret ke ulasan untuk melampirkan"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Seret imej, audio atau video dalam laporan ke ulasan atau nota untuk melampirkannya."
+  },
   "reportAttachNotSent": {
     "message": "Fail yang dilampirkan tidak sampai kepada AI. Fail dipadam apabila tetingkap ini ditutup."
   },

@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Faites glisser sur un commentaire pour joindre"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Faites glisser une image, un son ou une vidéo du rapport sur un commentaire ou la note pour le joindre."
+  },
   "reportAttachNotSent": {
     "message": "Les fichiers joints ne sont pas parvenus à l'IA. Ils sont supprimés à la fermeture de cette fenêtre."
   },

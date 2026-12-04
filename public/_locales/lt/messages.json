@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Nuvilkite ant komentaro, kad pridėtumėte"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Nuvilkite ataskaitos vaizdą, garsą ar vaizdo įrašą ant komentaro ar pastabos, kad pridėtumėte."
+  },
   "reportAttachNotSent": {
     "message": "Pridėti failai nepasiekė DI. Jie ištrinami uždarius šį langą."
   },

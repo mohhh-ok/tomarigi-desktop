@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Trageți pe un comentariu pentru a atașa"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Trageți o imagine, un sunet sau un videoclip din raport pe un comentariu sau pe notă pentru a-l atașa."
+  },
   "reportAttachNotSent": {
     "message": "Fișierele atașate nu au ajuns la AI. Se șterg când se închide această fereastră."
   },

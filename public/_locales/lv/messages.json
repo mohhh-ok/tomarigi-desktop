@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Velciet uz komentāru, lai pievienotu"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Velciet ziņojuma attēlu, audio vai video uz komentāru vai piezīmi, lai to pievienotu."
+  },
   "reportAttachNotSent": {
     "message": "Pievienotie faili nav nonākuši līdz MI. Tie tiek izdzēsti, kad šo logu aizver."
   },

@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Lohistage kommentaarile, et lisada"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Lohistage aruande pilt, heli või video kommentaarile või märkusele, et see lisada."
+  },
   "reportAttachNotSent": {
     "message": "Lisatud failid ei jõudnud tehisintellektini. Need kustutatakse, kui see aken suletakse."
   },

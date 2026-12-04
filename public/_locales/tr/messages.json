@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Eklemek için bir yorumun üzerine sürükleyin"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için bir yoruma ya da nota sürükleyin."
+  },
   "reportAttachNotSent": {
     "message": "Eklenen dosyalar yapay zekâya ulaşmadı. Bu pencere kapanınca silinir."
   },

@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Vedä kommenttiin liittääksesi"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Vedä raportin kuva, ääni tai video kommenttiin tai huomautukseen liittääksesi sen."
+  },
   "reportAttachNotSent": {
     "message": "Liitetyt tiedostot eivät ole menneet tekoälylle. Ne poistetaan, kun tämä ikkuna suljetaan."
   },

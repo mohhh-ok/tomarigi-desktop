@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Arraste para um comentário para anexar"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Arraste uma imagem, áudio ou vídeo do relatório para um comentário ou para a nota para anexá-lo."
+  },
   "reportAttachNotSent": {
     "message": "Os arquivos anexados não chegaram à IA. Eles são apagados quando esta janela é fechada."
   },

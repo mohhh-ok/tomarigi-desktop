@@ -51,7 +51,7 @@ export const whyText = (failed: MediaFailure): string => t(WHY[failed]);
 export const bareWhyText = (failed: MediaFailure): string => t(WHY[failed].replace("reportMediaWhy", "reportRemoteWhy") as MessageName);
 
 // Material "Drag Indicator", the grip a media is dragged by
-const GRIP =
+export const GRIP =
   '<svg class="report-media-grip-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
 
 /** A copy that can be dragged onto a comment or the note (R15): what names it to the app */

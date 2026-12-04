@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Sleep naar een opmerking om bij te voegen"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Sleep een afbeelding, audio of video uit het rapport naar een opmerking of de notitie om die bij te voegen."
+  },
   "reportAttachNotSent": {
     "message": "De bijgevoegde bestanden zijn niet bij de AI aangekomen. Ze worden verwijderd als dit venster sluit."
   },

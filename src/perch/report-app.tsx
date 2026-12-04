@@ -37,7 +37,7 @@ import { markComments, markSelector } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { useReportMediaDrag } from "./use-report-media-drag";
-import { HANDLE } from "@/lib/report-media-drag";
+import { HANDLE, hasDraggableMedia } from "@/lib/report-media-drag";
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
@@ -530,6 +530,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const written = hasWriting(draft);
   const canSend = !withdrawn && written && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
+  const draggableMedia = hasDraggableMedia(loaded.media);
 
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
@@ -569,7 +570,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
-          {selectHint && <SelectHint where="list" />}
+          {selectHint && <SelectHint where="list" media={draggableMedia} />}
           <ol className="report-comments">
             {listed.map((c) =>
               c.gone ? (
@@ -603,7 +604,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           {/* The note and "Send to AI" are one block, stuck under the comments (R6) */}
           <div className="report-compose" ref={composeRef}>
           {/* Under 720px the side list is under the report, out of sight at first, so the band says it (R6) */}
-          {selectHint && <SelectHint where="band" />}
+          {selectHint && <SelectHint where="band" media={draggableMedia} />}
           <div
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
@@ -720,12 +721,14 @@ function Notice({ role, title, detail }: { role: "status" | "alert"; title: stri
   );
 }
 
-function SelectHint({ where }: { where: "list" | "band" }) {
+function SelectHint({ where, media }: { where: "list" | "band"; media: boolean }) {
   return (
     <p className={`report-select-hint report-select-hint-${where}`}>
       <MdOutlineComment aria-hidden className="report-select-hint-icon" />
       <span>
         <Phrase text={t("reportCommentsEmpty")} />
+        {/* A line of its own, so no space is needed between the sentences in any language */}
+        {media && <Phrase className="report-select-hint-more" text={t("reportCommentsMediaDrag")} />}
       </span>
     </p>
   );

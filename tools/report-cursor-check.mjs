@@ -47,6 +47,13 @@ const SCENES = [
     ],
   },
   {
+    // The grip an image shows while the pointer is on it lets the pointer through: over it, the image's own cursor
+    name: "window, image hovered",
+    query: "view=report&mockReport=images",
+    hover: ".report-markdown p > .report-image",
+    parts: [["over the image's grip", "under:.report-media-hover-grip", "grab"]],
+  },
+  {
     name: "window, images, AI no longer waits",
     query: "view=report&mockReport=images-withdrawn",
     parts: [
@@ -164,7 +171,20 @@ for (const engine of ENGINES) {
       await page.waitForSelector(scene.parts[0][1].split(" ")[0], { timeout: 15000 }).catch(() => {});
       if (scene.select) await selectText(page, ".report-markdown td");
       if (scene.click) await page.click(scene.click);
+      if (scene.hover) await page.hover(scene.hover);
       for (const [what, selector, want] of scene.parts) {
+        // "under:<selector>": the cursor of what the pointer reaches at the middle of that part (one that lets it through)
+        if (selector.startsWith("under:")) {
+          const found = await page.evaluate((sel) => {
+            const r = document.querySelector(sel)?.getBoundingClientRect();
+            const el = r && r.width ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+            return el ? getComputedStyle(el).cursor : "(missing)";
+          }, selector.slice("under:".length));
+          const ok = found === want;
+          if (!ok) failed++;
+          rows.push(`| ${engine} | ${scene.name} | ${what} | ${want} | ${found} | ${ok ? "OK" : "NG"} |`);
+          continue;
+        }
         const el = page.locator(selector).first();
         await el.waitFor({ timeout: 10000 }).catch(() => {});
         const found = (await el.count()) ? await el.evaluate((e) => getComputedStyle(e).cursor) : "(missing)";

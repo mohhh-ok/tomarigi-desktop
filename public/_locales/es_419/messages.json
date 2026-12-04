@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Arrastra a un comentario para adjuntar"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Arrastra una imagen, audio o video del informe a un comentario o a la nota para adjuntarlo."
+  },
   "reportAttachNotSent": {
     "message": "Los archivos adjuntos no llegaron a la IA. Se borran al cerrar esta ventana."
   },

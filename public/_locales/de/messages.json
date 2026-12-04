@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Auf einen Kommentar ziehen, um anzuhängen"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Ziehen Sie ein Bild, Audio oder Video aus dem Bericht auf einen Kommentar oder die Notiz, um es anzuhängen."
+  },
   "reportAttachNotSent": {
     "message": "Die angehängten Dateien sind nicht bei der KI angekommen. Sie werden gelöscht, wenn dieses Fenster geschlossen wird."
   },

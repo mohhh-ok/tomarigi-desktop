@@ -197,9 +197,42 @@ for (const engine of ENGINES) {
         check(engine, size, "…and let go on the note: nothing attached", before, attaches(logs).length);
         await ctx.close();
       });
+      // An image shows the grip in its corner while the pointer is on it, and the pointer still reaches the image under
+      // it; the how-to line says media can be dragged when the report has some, and not when it has none
+      await step(engine, size, async () => {
+        const { ctx, page } = await open(browser, "view=report&mockReport=images", size);
+        await page.hover(IMAGE);
+        await page.waitForTimeout(100);
+        const grip = await page.evaluate(() => {
+          const g = document.querySelector(".report-media-hover-grip");
+          const img = document.querySelector(".report-markdown p > .report-image").getBoundingClientRect();
+          const r = g.getBoundingClientRect();
+          const under = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return {
+            shown: !g.hidden && r.width > 0,
+            inCorner: Math.abs(r.left - img.left - 6) <= 1 && Math.abs(r.top - img.top - 6) <= 1,
+            under: under?.classList.contains("report-image") ? "image" : under?.className,
+          };
+        });
+        check(engine, size, "image hovered: the grip in its corner, the image under it", "true true image", `${grip.shown} ${grip.inCorner} ${grip.under}`);
+        await shot(page, `${engine}-${size}-image-hovered`);
+        await page.hover(".report-markdown h1");
+        check(engine, size, "pointer off the image: no grip", true, await page.$eval(".report-media-hover-grip", (g) => g.hidden));
+        const hint = await page.locator(".report-select-hint:visible .report-select-hint-more").allTextContents();
+        // Phrase puts zero-width spaces where a line may break
+        check(engine, size, "how-to line with media: the drag sentence", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。", hint.join("").replace(/\u200b/g, ""));
+        if (size === "narrow") await page.locator(".report-compose").scrollIntoViewIfNeeded();
+        await shot(page, `${engine}-${size}-hint-with-media`);
+        await ctx.close();
+        const plain = await open(browser, "view=report&mockReport=sample", size);
+        check(engine, size, "how-to line without media: no drag sentence", 0, await plain.page.locator(".report-select-hint-more").count());
+        await plain.ctx.close();
+      });
       // Withdrawn: nothing starts
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=images-withdrawn", size);
+        await page.hover(IMAGE);
+        check(engine, size, "withdrawn: no grip on the image", true, await page.$eval(".report-media-hover-grip", (g) => g.hidden));
         const note = await page.locator(".report-note, .report-compose").first().boundingBox();
         await drag(page, await center(page, IMAGE), { x: note.x + 20, y: note.y + 10 }, { hold: true });
         check(engine, size, "withdrawn: no ghost", 0, await page.locator(".report-media-ghost").count());

@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Drag onto a comment to attach"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Drag an image, audio or video in the report onto a comment or the note to attach it."
+  },
   "reportAttachNotSent": {
     "message": "The attached files haven't reached the AI. They are deleted when this window closes."
   },

@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Kéo vào một bình luận để đính kèm"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Kéo ảnh, âm thanh hoặc video trong báo cáo vào một bình luận hoặc ghi chú để đính kèm."
+  },
   "reportAttachNotSent": {
     "message": "Các tệp đính kèm chưa đến được AI. Chúng sẽ bị xóa khi đóng cửa sổ này."
   },

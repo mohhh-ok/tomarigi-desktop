@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "댓글로 끌어다 놓아 첨부"
   },
+  "reportCommentsMediaDrag": {
+    "message": "보고의 이미지·오디오·동영상을 댓글이나 한마디로 끌어다 놓으면 첨부됩니다."
+  },
   "reportAttachNotSent": {
     "message": "첨부한 파일은 AI에 전달되지 않았습니다. 이 창을 닫으면 지워집니다."
   },

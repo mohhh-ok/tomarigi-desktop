@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Presuňte na komentár a pripojte"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Presuňte obrázok, zvuk alebo video z hlásenia na komentár alebo poznámku a pripojte ich."
+  },
   "reportAttachNotSent": {
     "message": "Priložené súbory sa k AI nedostali. Po zatvorení tohto okna sa vymažú."
   },

@@ -431,6 +431,31 @@ body.report-media-dragging * {
   flex: none;
 }
 
+/* The grip an image shows in its corner while the pointer is on it, the same as the players' tabs; the pointer goes
+   through it to the image */
+.report-media-hover-grip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 4;
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid #4a4334;
+  border-radius: 6px;
+  background: rgba(34, 32, 26, 0.92);
+  color: #e8c27e;
+  pointer-events: none;
+}
+
+.report-media-hover-grip[hidden] {
+  display: none;
+}
+
+.report-media-hover-grip svg {
+  width: 16px;
+  height: 16px;
+}
+
 /* What follows the pointer while dragging: a small picture, or the media's name */
 .report-media-ghost {
   position: fixed;
@@ -596,6 +621,11 @@ body.report-media-dragging {
   height: 18px;
   margin-top: 1px;
   color: #8f897c;
+}
+
+.report-select-hint-more {
+  display: block;
+  margin-top: 4px;
 }
 
 .report-select-hint-list {

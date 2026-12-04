@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "I-drag sa isang komento para ilakip"
   },
+  "reportCommentsMediaDrag": {
+    "message": "I-drag ang larawan, audio o video sa ulat papunta sa isang komento o sa tala para ilakip ito."
+  },
   "reportAttachNotSent": {
     "message": "Hindi umabot sa AI ang mga in-attach na file. Mabubura ang mga ito kapag isinara ang window na ito."
   },

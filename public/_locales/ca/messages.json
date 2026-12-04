@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Arrossega a un comentari per adjuntar-ho"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe a un comentari o a la nota per adjuntar-lo."
+  },
   "reportAttachNotSent": {
     "message": "Els fitxers adjunts no han arribat a la IA. S'esborren quan es tanca aquesta finestra."
   },

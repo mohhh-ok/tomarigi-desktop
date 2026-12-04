@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Povucite na komentar za prilog"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Povucite sliku, zvuk ili videozapis iz izvješća na komentar ili napomenu za prilog."
+  },
   "reportAttachNotSent": {
     "message": "Priložene datoteke nisu stigle do AI-ja. Brišu se kad se ovaj prozor zatvori."
   },

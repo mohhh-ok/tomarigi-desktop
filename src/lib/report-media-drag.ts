@@ -1,6 +1,10 @@
 // Dragging a media of the report onto a comment or the note (docs/design/reports.md "Dragging the report's media
 // (R15)"): the pure parts. The drag is the page's own, made with pointer events, so nothing leaves the window
 import type { AttachTarget } from "./report-attachments";
+import type { ShownMedia } from "./report-markdown";
+
+/** The report has a media whose copy can be dragged: the how-to line says so (R15) */
+export const hasDraggableMedia = (media: ShownMedia[] | undefined) => !!media?.some((m) => "url" in m && !!m.file);
 
 /** The handle a drag starts from carries this attribute; its media's copy is on the nearest `[data-media]` */
 export const HANDLE = "[data-media-drag]";

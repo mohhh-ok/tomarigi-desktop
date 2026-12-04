@@ -2,7 +2,7 @@
 // (R15)"): what can be dragged and from where, when a press becomes a drag, where it goes, how the page scrolls at the
 // edges, and that the agent gets where it came from. The naming and the copy are the app's, tested in Rust
 import { describe, expect, test } from "bun:test";
-import { edgeScroll, mediaDropTarget, mediaFile, startsDrag } from "../src/lib/report-media-drag.ts";
+import { edgeScroll, hasDraggableMedia, mediaDropTarget, mediaFile, startsDrag } from "../src/lib/report-media-drag.ts";
 import { notShownHtml, renderReport } from "../src/lib/report-markdown.ts";
 import { sentResult } from "../src/lib/reports.ts";
 
@@ -63,6 +63,17 @@ describe("what can be dragged, and from where", () => {
     const html = renderReport('![a"<b](x.png)', [{ src: "x.png", kind: "image", url: "blob:x", file: '1.png"' }]);
     expect(html).toContain('data-media="1.png&quot;"');
     expect(html).toContain('data-alt="a&quot;&lt;b"');
+  });
+});
+
+describe("the how-to line", () => {
+  test("says media can be dragged only when the report has one with a copy", () => {
+    expect(hasDraggableMedia(undefined)).toBe(false);
+    expect(hasDraggableMedia([])).toBe(false);
+    expect(hasDraggableMedia([{ src: "a.png", failed: "missing" }, { src: "https://x.test/b.png", waiting: "x.test" }])).toBe(false);
+    // A copy from a command before R15 has no file name to drag it by
+    expect(hasDraggableMedia([{ src: "a.png", kind: "image", url: "blob:x" }])).toBe(false);
+    expect(hasDraggableMedia([{ src: "a.png", failed: "missing" }, { src: "v.wav", kind: "audio", url: "blob:y", file: "2.wav" }])).toBe(true);
   });
 });
 

@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "גררו אל הערה כדי לצרף"
   },
+  "reportCommentsMediaDrag": {
+    "message": "גררו תמונה, שמע או וידאו מהדוח אל הערה או אל ההערה הכללית כדי לצרף."
+  },
   "reportAttachNotSent": {
     "message": "הקבצים המצורפים לא הגיעו ל-AI. הם נמחקים כשהחלון הזה נסגר."
   },

@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Húzza egy megjegyzésre a csatoláshoz"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Húzza a jelentés képét, hangját vagy videóját egy megjegyzésre vagy a jegyzetre a csatoláshoz."
+  },
   "reportAttachNotSent": {
     "message": "A csatolt fájlok nem jutottak el az MI-hez. Törlődnek, amikor ez az ablak bezárul."
   },

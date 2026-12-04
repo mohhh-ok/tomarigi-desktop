@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Trascina su un commento per allegare"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Trascina un'immagine, un audio o un video del report su un commento o sulla nota per allegarlo."
+  },
   "reportAttachNotSent": {
     "message": "I file allegati non sono arrivati all'IA. Vengono eliminati alla chiusura di questa finestra."
   },

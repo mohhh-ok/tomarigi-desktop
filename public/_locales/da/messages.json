@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "Træk til en kommentar for at vedhæfte"
   },
+  "reportCommentsMediaDrag": {
+    "message": "Træk et billede, en lyd eller en video i rapporten til en kommentar eller noten for at vedhæfte den."
+  },
   "reportAttachNotSent": {
     "message": "De vedhæftede filer er ikke nået frem til AI'en. De slettes, når dette vindue lukkes."
   },

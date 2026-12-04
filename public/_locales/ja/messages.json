@@ -1112,6 +1112,9 @@
   "reportMediaDragLabel": {
     "message": "ドラッグしてコメントに添付"
   },
+  "reportCommentsMediaDrag": {
+    "message": "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。"
+  },
   "reportAttachNotSent": {
     "message": "添付したファイルは AI に届いていません。この窓を閉じると消えます。"
   },
