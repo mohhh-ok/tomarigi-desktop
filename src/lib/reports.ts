@@ -32,6 +32,22 @@ export interface ReportComment {
   order: number;
   // Kept in the comment, so deleting it and bringing it back takes its attachments along (R14)
   attachments?: Attachment[];
+  // A comment on a line with no text, only media (R15): which of the article's `[data-media]` (by their place in it)
+  // stand for its mark. Only the window uses it; it isn't sent
+  media?: number[];
+  // How such a comment's quote is shown in its card ("Image: <alt>"): what each of those media is and its alt, or its
+  // file's name. The agent still gets the quote ("[alt]")
+  mediaLabels?: MediaLabel[];
+}
+
+export interface MediaLabel {
+  kind: "image" | "audio" | "video";
+  name: string;
+}
+
+/** The quote as the card shows it: a comment on a line of media alone names each by its kind */
+export function shownQuote(c: Pick<ReportComment, "quote" | "mediaLabels">, word: (label: MediaLabel) => string): string {
+  return c.mediaLabels?.length ? c.mediaLabels.map(word).join(" ") : c.quote;
 }
 
 export interface ReportDraft {

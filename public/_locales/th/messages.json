@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "ปล่อยตรงนี้เพื่อแนบกับความคิดเห็นนี้"
   },
+  "reportAttachDropNewComment": {
+    "message": "ปล่อยตรงนี้เพื่อสร้างความคิดเห็นใหม่และแนบไว้"
+  },
+  "reportQuoteImage": {
+    "message": "รูปภาพ: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "วิดีโอ: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "เสียง: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "ปล่อยตรงนี้เพื่อแนบกับหมายเหตุถึงทั้งรายงาน"
   },
@@ -1113,7 +1140,7 @@
     "message": "ลากไปที่ความคิดเห็นเพื่อแนบ"
   },
   "reportCommentsMediaDrag": {
-    "message": "ลากรูปภาพ เสียง หรือวิดีโอในรายงานไปที่ความคิดเห็นหรือบันทึกเพื่อแนบ"
+    "message": "ลากรูปภาพ เสียง หรือวิดีโอในรายงานไปที่ความคิดเห็นหรือบันทึกเพื่อแนบ ปล่อยบนเนื้อความเพื่อสร้างความคิดเห็นใหม่ตรงนั้น"
   },
   "reportAttachNotSent": {
     "message": "ไฟล์ที่แนบไม่ได้ส่งถึง AI และจะถูกลบเมื่อปิดหน้าต่างนี้"

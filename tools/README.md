@@ -230,14 +230,26 @@ the rules at the top of `styles/report.css` when it is a button, a link or has t
 
 Checks dragging a media of the report onto a comment or the note (docs/design/reports.md "Dragging the report's media
 (R15)") in the mock, in Chromium and WebKit, wide and narrow: an image, an audio's tab and a video's tab onto the note,
-a comment in the side list, its mark and the box by a selection; nothing on the report's text, outside the window or
-after Esc; the outline only while over a target; the edges scrolling, but not over the note in the narrow band; a press
-on a player itself, a selection across an image and a click on a linked image doing what they did; nothing in a
-withdrawn report. Same `DIST` as `report-window-shot.mjs`:
+a comment in the side list, its mark and the box by a selection; onto each kind of part of the report's text with no
+comment, a new comment there with the quote and lines the agent gets, and an image's own line marked on the image;
+nothing on a margin between parts, outside the window or after Esc; the outline only while over a target; the edges
+scrolling, but not over the note in the narrow band; a press on a player itself, a selection across an image and a
+click on a linked image doing what they did; nothing in a withdrawn report. Same `DIST` as `report-window-shot.mjs`:
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright SHOTS=/tmp/tomarigi-desktop/report-media-drag \
   node tools/report-media-drag-check.mjs
+```
+
+## report-hint-measure.mjs
+
+Measures the how-to line shown while a report has no comment, in every locale (WebKit by default), at 420 and 600 px
+wide: the lines of each sentence, the narrow band's height and its share of the window (fails past 60 %), and text
+running out sideways. Run it after changing `reportCommentsEmpty` or `reportCommentsMediaDrag`, and write the numbers
+in docs/design/reports.md "Dragging the report's media (R15)". Same `DIST`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-hint-measure.mjs
 ```
 
 `ENGINES` (default `chromium,webkit`); `SHOTS` writes a shot while over each target and after each drop. Exits 1 when

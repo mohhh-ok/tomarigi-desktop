@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "أفلِت هنا لإرفاقه بهذا التعليق"
   },
+  "reportAttachDropNewComment": {
+    "message": "أفلِت هنا لإرفاقه بتعليق جديد"
+  },
+  "reportQuoteImage": {
+    "message": "صورة: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "فيديو: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "صوت: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "أفلِت هنا لإرفاقه بالملاحظة عن التقرير كله"
   },
@@ -1113,7 +1140,7 @@
     "message": "اسحب إلى تعليق لإرفاقه"
   },
   "reportCommentsMediaDrag": {
-    "message": "اسحب صورة أو صوتًا أو فيديو من التقرير إلى تعليق أو إلى الملاحظة لإرفاقه."
+    "message": "اسحب صورة أو صوتًا أو فيديو من التقرير إلى تعليق أو إلى الملاحظة لإرفاقه. أفلته على النص لإنشاء تعليق جديد هناك."
   },
   "reportAttachNotSent": {
     "message": "لم تصل الملفات المرفقة إلى الذكاء الاصطناعي. تُحذف عند إغلاق هذه النافذة."

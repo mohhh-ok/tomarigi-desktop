@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Pudota tähän liittääksesi tähän kommenttiin"
   },
+  "reportAttachDropNewComment": {
+    "message": "Pudota tähän liittääksesi uuteen kommenttiin"
+  },
+  "reportQuoteImage": {
+    "message": "Kuva: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Ääni: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Pudota tähän liittääksesi koko raportin huomautukseen"
   },
@@ -1113,7 +1140,7 @@
     "message": "Vedä kommenttiin liittääksesi"
   },
   "reportCommentsMediaDrag": {
-    "message": "Vedä raportin kuva, ääni tai video kommenttiin tai huomautukseen liittääksesi sen."
+    "message": "Vedä raportin kuva, ääni tai video kommenttiin tai huomautukseen liittääksesi sen. Pudota se tekstin päälle, niin siihen tulee uusi kommentti."
   },
   "reportAttachNotSent": {
     "message": "Liitetyt tiedostot eivät ole menneet tekoälylle. Ne poistetaan, kun tämä ikkuna suljetaan."

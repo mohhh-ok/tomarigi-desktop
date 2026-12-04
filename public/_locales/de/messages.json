@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Hier ablegen, um an diesen Kommentar anzuhängen"
   },
+  "reportAttachDropNewComment": {
+    "message": "Hier ablegen, um einen neuen Kommentar mit Anhang zu erstellen"
+  },
+  "reportQuoteImage": {
+    "message": "Bild: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Hier ablegen, um an die Notiz zum ganzen Bericht anzuhängen"
   },
@@ -1113,7 +1140,7 @@
     "message": "Auf einen Kommentar ziehen, um anzuhängen"
   },
   "reportCommentsMediaDrag": {
-    "message": "Ziehen Sie ein Bild, Audio oder Video aus dem Bericht auf einen Kommentar oder die Notiz, um es anzuhängen."
+    "message": "Ziehen Sie ein Bild, Audio oder Video aus dem Bericht auf einen Kommentar oder die Notiz, um es anzuhängen. Auf dem Text abgelegt, entsteht dort ein neuer Kommentar."
   },
   "reportAttachNotSent": {
     "message": "Die angehängten Dateien sind nicht bei der KI angekommen. Sie werden gelöscht, wenn dieses Fenster geschlossen wird."

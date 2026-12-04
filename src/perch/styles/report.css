@@ -367,6 +367,13 @@ body.report-media-dragging * {
   display: block;
 }
 
+/* An image's wrapper is as wide as the image (and its tab), not the report: a comment's mark on it (R15) outlines the
+   image, not the empty width beside it. Players stay as wide as the report, as they were */
+.report-media-block:has(> .report-image) {
+  width: fit-content;
+  max-width: 100%;
+}
+
 /* An inline box, so a link's underline around an image doesn't reach its name; at the bottom of its line, so no gap
    is left between the tab and its media */
 .report-media-block > .report-media-handle {
@@ -889,6 +896,16 @@ body.report-media-dragging {
   background: rgba(217, 176, 106, 0.06);
 }
 
+/* Laid over a part of the report a held media would make a new comment on (R15); the pointer goes through it */
+.report-new-comment-target {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
 .report-drop-hint {
   position: absolute;
   z-index: 2;
@@ -923,6 +940,20 @@ body.report-media-dragging {
 
 .report-mark.active {
   background: rgba(217, 176, 106, 0.42);
+}
+
+/* A media standing alone on a line commented on (R15's new comment on a line with no text): its wrapper outlined in the
+   marks' amber, stronger for the comment shown on both sides */
+.report-mark-media {
+  outline: 2px solid rgba(217, 176, 106, 0.6);
+  outline-offset: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.report-mark-media.active {
+  outline-color: rgba(217, 176, 106, 1);
+  outline-width: 3px;
 }
 
 /* Where a deleted comment was, for a few seconds: a quiet line, not a card, with its one way back */

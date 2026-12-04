@@ -3,7 +3,16 @@
 // and a native drag could leave the window and hand the file to another app. So no native drag starts from a media
 import { useEffect, useRef } from "react";
 import type { AttachTarget } from "@/lib/report-attachments";
-import { edgeScroll, HANDLE, mediaDropTarget, mediaFile, startsDrag, type DraggedMedia } from "@/lib/report-media-drag";
+import {
+  edgeScroll,
+  HANDLE,
+  isPart,
+  mediaDropTarget,
+  mediaFile,
+  startsDrag,
+  type DraggedMedia,
+  type NewCommentPart,
+} from "@/lib/report-media-drag";
 
 const isNarrow = () => window.matchMedia("(max-width: 719px)").matches;
 // The ghost's longest side, and how far it sits from the pointer
@@ -80,17 +89,21 @@ export function useReportMediaDrag({
   withdrawn,
   endingRef,
   hover,
+  hoverPart,
   attachMedia,
+  newComment,
 }: {
   withdrawn: boolean;
   endingRef: React.MutableRefObject<boolean>;
   hover: (target: AttachTarget | undefined) => void;
+  /** The part of the report a drop would make a new comment on, or none */
+  hoverPart: (part: Element | null) => void;
   attachMedia: (target: AttachTarget, media: { file: string; alt: string }) => void;
+  /** Dropped on a part with no comment: a new comment there, with the media attached */
+  newComment: (part: Element, media: DraggedMedia, at: { x: number; y: number }) => void;
 }) {
-  const hoverRef = useRef(hover);
-  hoverRef.current = hover;
-  const attachRef = useRef(attachMedia);
-  attachRef.current = attachMedia;
+  const routes = useRef({ hover, hoverPart, attachMedia, newComment });
+  routes.current = { hover, hoverPart, attachMedia, newComment };
 
   // Withdrawn, no drag starts; one running ends. Native drags stay stopped either way
   const withdrawnRef = useRef(withdrawn);
@@ -101,13 +114,14 @@ export function useReportMediaDrag({
     let ghost: HTMLElement | null = null;
     let frame = 0;
     let at = { x: 0, y: 0 };
-    let target: AttachTarget | undefined;
+    let target: AttachTarget | NewCommentPart | undefined;
     let lastScroller: HTMLElement | null = null;
 
     const targetAt = (x: number, y: number) => mediaDropTarget(document.elementFromPoint(x, y));
     const findTarget = () => {
       target = targetAt(at.x, at.y);
-      hoverRef.current(target);
+      routes.current.hover(isPart(target) ? undefined : target);
+      routes.current.hoverPart(isPart(target) ? target.part : null);
     };
 
     const end = () => {
@@ -116,7 +130,8 @@ export function useReportMediaDrag({
       ghost = null;
       if (press?.started) {
         document.body.classList.remove("report-media-dragging");
-        hoverRef.current(undefined);
+        routes.current.hover(undefined);
+        routes.current.hoverPart(null);
         try {
           (press.handle as HTMLElement).releasePointerCapture?.(press.pointer);
         } catch {
@@ -127,12 +142,13 @@ export function useReportMediaDrag({
       target = undefined;
     };
 
-    // Each frame while dragging: the page scrolls when the pointer is near an edge and on no target (over the note in
-    // the narrow band, the page holds still)
+    // Each frame while dragging: the page scrolls when the pointer is near an edge and on no comment or note (over the
+    // note in the narrow band, the page holds still). A part of the report's text doesn't hold it: the text fills the
+    // report, and the comments out of view are reached through it
     const tick = () => {
       if (!press?.started) return;
       if (withdrawnRef.current || endingRef.current) return end();
-      if (!target) {
+      if (!target || isPart(target)) {
         const s = scrollerAt(at.x, lastScroller);
         if (s) {
           lastScroller = s.el;
@@ -193,7 +209,8 @@ export function useReportMediaDrag({
         document.addEventListener("click", swallow, { capture: true, once: true });
         setTimeout(() => document.removeEventListener("click", swallow, true), 0);
         end();
-        if (t) attachRef.current(t, p.media);
+        if (isPart(t)) routes.current.newComment(t.part, p.media, { x: e.clientX, y: e.clientY });
+        else if (t) routes.current.attachMedia(t, p.media);
       } else press = null;
     };
 

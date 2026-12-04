@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Bu yoruma eklemek için buraya bırakın"
   },
+  "reportAttachDropNewComment": {
+    "message": "Yeni bir yoruma eklemek için buraya bırakın"
+  },
+  "reportQuoteImage": {
+    "message": "Görsel: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Ses: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Raporun tamamına yazılan nota eklemek için buraya bırakın"
   },
@@ -1113,7 +1140,7 @@
     "message": "Eklemek için bir yorumun üzerine sürükleyin"
   },
   "reportCommentsMediaDrag": {
-    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için bir yoruma ya da nota sürükleyin."
+    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için bir yoruma ya da nota sürükleyin. Metnin üzerine bırakırsanız orada yeni bir yorum oluşur."
   },
   "reportAttachNotSent": {
     "message": "Eklenen dosyalar yapay zekâya ulaşmadı. Bu pencere kapanınca silinir."

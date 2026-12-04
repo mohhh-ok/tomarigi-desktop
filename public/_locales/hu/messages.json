@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Engedje el itt, és ehhez a megjegyzéshez csatolódik"
   },
+  "reportAttachDropNewComment": {
+    "message": "Engedje el itt, és egy új megjegyzéshez csatolódik"
+  },
+  "reportQuoteImage": {
+    "message": "Kép: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Videó: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Hang: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Engedje el itt, és az egész jelentés jegyzetéhez csatolódik"
   },
@@ -1113,7 +1140,7 @@
     "message": "Húzza egy megjegyzésre a csatoláshoz"
   },
   "reportCommentsMediaDrag": {
-    "message": "Húzza a jelentés képét, hangját vagy videóját egy megjegyzésre vagy a jegyzetre a csatoláshoz."
+    "message": "Húzza a jelentés képét, hangját vagy videóját egy megjegyzésre vagy a jegyzetre a csatoláshoz. Ha a szövegre ejti, ott új megjegyzés jön létre."
   },
   "reportAttachNotSent": {
     "message": "A csatolt fájlok nem jutottak el az MI-hez. Törlődnek, amikor ez az ablak bezárul."

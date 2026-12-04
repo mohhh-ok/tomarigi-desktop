@@ -5,6 +5,8 @@ import { describe, expect, test } from "bun:test";
 import { edgeScroll, hasDraggableMedia, mediaDropTarget, mediaFile, startsDrag } from "../src/lib/report-media-drag.ts";
 import { notShownHtml, renderReport } from "../src/lib/report-markdown.ts";
 import { sentResult } from "../src/lib/reports.ts";
+import { PART } from "../src/lib/report-part.ts";
+import { MARKED } from "../src/lib/report-marks.ts";
 
 // Element.closest for the selectors asked, without a DOM: each selector found or not, with its dataset
 const el = (found: Record<string, Record<string, string> | undefined>) => {
@@ -121,12 +123,37 @@ describe("a press, a drag, and where it lands", () => {
 
   test("a comment, its mark, the box by a selection, or the note; anywhere else nothing", () => {
     expect(mediaDropTarget(el({ "[data-attach-target]": { attachTarget: "comment:c1" } }))).toEqual({ comment: "c1" });
-    expect(mediaDropTarget(el({ "mark.report-mark[data-comment]": { comment: "c2" } }))).toEqual({ comment: "c2" });
+    expect(mediaDropTarget(el({ [MARKED]: { comment: "c2" } }))).toEqual({ comment: "c2" });
     expect(mediaDropTarget(el({ "[data-attach-target]": { attachTarget: "comment:box-1" } }))).toEqual({ comment: "box-1" });
     expect(mediaDropTarget(el({ "[data-attach-target]": { attachTarget: "note" } }))).toBe("note");
-    // The report's text, an empty part of the window, outside it
+    // An empty part of the window, outside it
     expect(mediaDropTarget(el({}))).toBeUndefined();
     expect(mediaDropTarget(null)).toBeUndefined();
+  });
+
+  test("on the report's text with no comment, the part under the pointer, for a new comment", () => {
+    const inReport = el({ [PART]: {}, ".report-markdown": {} });
+    const got = mediaDropTarget(inReport);
+    expect(got && typeof got === "object" && "part" in got).toBe(true);
+    // A mark in the part, or the box by a selection over it, is nearer than the part
+    expect(mediaDropTarget(el({ [PART]: {}, ".report-markdown": {}, [MARKED]: { comment: "c3" } }))).toEqual({
+      comment: "c3",
+    });
+    expect(mediaDropTarget(el({ [PART]: {}, ".report-markdown": {}, "[data-attach-target]": { attachTarget: "comment:box-2" } }))).toEqual({
+      comment: "box-2",
+    });
+    // A paragraph outside the report (the side list's text), and the report's margins between parts: nothing
+    expect(mediaDropTarget(el({ [PART]: {} }))).toBeUndefined();
+    expect(mediaDropTarget(el({ ".report-markdown": {} }))).toBeUndefined();
+  });
+
+  test("a comment's mark is its text or the media alone on its line, so a second drop on that media goes to it", () => {
+    expect(MARKED.split(", ")).toEqual(["mark.report-mark[data-comment]", ".report-mark-media[data-comment]"]);
+  });
+
+  test("the parts are what a click selects a word, a line or a cell in", () => {
+    for (const tag of ["td", "th", "li", "p", "h1", "h6", "pre", "blockquote"]) expect(PART.split(", ")).toContain(tag);
+    for (const tag of ["ul", "ol", "table", "tr", "hr", "article", "code"]) expect(PART.split(", ")).not.toContain(tag);
   });
 
   test("the page scrolls only near an edge, faster nearer it, the fastest at and past it", () => {
