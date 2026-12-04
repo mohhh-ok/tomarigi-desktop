@@ -40,11 +40,11 @@ import { Phrase } from "./phrase";
 import { markComments } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
-import { useReportMediaDrag } from "./use-report-media-drag";
+import { useReportMediaDrag, useWithdrawnTabLabels } from "./use-report-media-drag";
 import { useReportLinkSelection } from "./use-report-link-selection";
-import { useReportLightbox } from "./use-report-lightbox";
+import { useReportLightbox, useTinyEnlargeButtons } from "./use-report-lightbox";
 import { ReportLightbox } from "./report-lightbox";
-import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, startsDrag, type DraggedMedia } from "@/lib/report-media-drag";
+import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, mediaLabel, partQuote, partRange } from "@/lib/report-part";
 import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
@@ -54,8 +54,6 @@ import type { Rect } from "@/lib/report-box";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
 
-// An image on a line of its own smaller than this on a side has its enlarge button beside its tab, not over it (R18)
-const TINY_PX = 48;
 // Pressed on, these keep the box by a selection open: the enlarge button, an image a click enlarges, the view (R18)
 const ZOOM_KEEPS_BOX = ".report-media-enlarge, [data-zoom] > img, .report-lightbox";
 
@@ -256,12 +254,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const newCommentRef = useRef<(part: Element, media: DraggedMedia, at: { x: number; y: number }) => void>(() => {});
   useReportLinkSelection(articleRef);
   const lightbox = useReportLightbox(articleRef);
-  const pressedAt = useRef<{ x: number; y: number } | null>(null);
-  useEffect(() => {
-    const onDown = (e: PointerEvent) => (pressedAt.current = { x: e.clientX, y: e.clientY });
-    document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
-  }, []);
   useReportMediaDrag({
     id,
     mock: !!mock,
@@ -385,32 +377,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       showActive(article, activeRef.current);
     };
     article.addEventListener("error", onError, true);
-    // An image on a line of its own too small to carry the enlarge button over its corner gets it beside its tab (R18)
-    const placeButton = (img: Element) => {
-      const wrapper = img.parentElement;
-      if (!(img instanceof HTMLImageElement) || !wrapper?.matches(".report-media-block[data-zoom]")) return;
-      wrapper.classList.toggle("report-media-tiny", img.offsetWidth < TINY_PX || img.offsetHeight < TINY_PX);
-    };
-    const onLoad = (e: Event) => placeButton(e.target as Element);
-    for (const img of article.querySelectorAll<HTMLImageElement>("[data-zoom] > img")) if (img.complete && img.naturalWidth) placeButton(img);
-    article.addEventListener("load", onLoad, true);
-    return () => {
-      article.removeEventListener("error", onError, true);
-      article.removeEventListener("load", onLoad, true);
-    };
+    return () => article.removeEventListener("error", onError, true);
   }, [html]);
-
-  // Withdrawn, the media only go out to another app: the tabs say so (the report isn't rendered again for it, which
-  // would undo its marks); a tab put back for a media that failed takes the label of the one it replaces
-  useLayoutEffect(() => {
-    const article = articleRef.current;
-    if (!article || !dragOut || !withdrawn) return;
-    const label = t("reportMediaDragLabelOut");
-    for (const tab of article.querySelectorAll(".report-media-handle")) {
-      tab.setAttribute("aria-label", label);
-      tab.setAttribute("title", label);
-    }
-  }, [html, dragOut, withdrawn]);
+  useTinyEnlargeButtons(articleRef, html);
+  useWithdrawnTabLabels(articleRef, html, dragOut && withdrawn);
 
   // The marks are made again only when the comments change: showing another comment only moves a class, so a selection
   // being dragged in the report isn't cut by the text being wrapped again under it
@@ -623,23 +593,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   };
 
   const onArticleClick = (e: React.MouseEvent) => {
-    // The enlarge button is taken before the link around an image (R18)
-    const enlarge = (e.target as Element).closest(".report-media-enlarge");
-    if (enlarge) {
-      e.preventDefault();
-      return lightbox.open(enlarge.closest("[data-zoom]"));
-    }
+    if (lightbox.takeClick(e)) return;
     // A media's tab is a handle, not the link around an image: a click on it does nothing (R15)
     if ((e.target as Element).closest(".report-media-handle")) return e.preventDefault();
     const a = (e.target as Element).closest("a");
-    // A click on an image that isn't in a link enlarges it (R18); one in a link opens the link below. A press that moved
-    // was a drag: WebKit sends the click of a drag cancelled by Esc to the image, which had the pointer captured
-    const image = (e.target as Element).closest("[data-zoom] > img.report-image");
-    if (image && !a) {
-      const down = pressedAt.current;
-      if (down && !startsDrag(e.clientX - down.x, e.clientY - down.y)) lightbox.open(image.parentElement);
-      return;
-    }
     // A player marked for a comment keeps its controls to itself: a press on it plays or seeks, not shows the comment
     const mark = (e.target as Element).closest("audio, video") ? null : (e.target as Element).closest<HTMLElement>(MARKED);
     if (!a && mark?.dataset.comment) {

@@ -2,9 +2,10 @@
 // (R15)"). Inside the window the page's own drag, made with pointer events: Tauri's drop handler takes every native drag
 // before the page. When it leaves the window, the app starts the OS's file drag with a copy of the media, so another app
 // can take it ("Out of the window (issue #47)"); brought back, the app tells the page where, as for its own drag
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listenHere } from "@/lib/window-events";
+import { t } from "@/lib/i18n";
 import type { AttachTarget } from "@/lib/report-attachments";
 import {
   edgeScroll,
@@ -326,4 +327,21 @@ export function useReportMediaDrag({
       window.removeEventListener("blur", onCancel);
     };
   }, [endingRef]);
+}
+
+/**
+ * Withdrawn where media go out to other apps (`outOnly`), they only go out: the tabs say so (the report isn't rendered
+ * again for it, which would undo its marks); a tab put back for a media that failed takes the label of the one it
+ * replaces
+ */
+export function useWithdrawnTabLabels(articleRef: React.RefObject<HTMLElement | null>, html: string, outOnly: boolean) {
+  useLayoutEffect(() => {
+    const article = articleRef.current;
+    if (!article || !outOnly) return;
+    const label = t("reportMediaDragLabelOut");
+    for (const tab of article.querySelectorAll(".report-media-handle")) {
+      tab.setAttribute("aria-label", label);
+      tab.setAttribute("title", label);
+    }
+  }, [articleRef, html, outOnly]);
 }
