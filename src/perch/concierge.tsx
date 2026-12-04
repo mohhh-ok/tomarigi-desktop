@@ -18,31 +18,42 @@ export const CONCIERGE_ID = "concierge";
 
 const CONCIERGE_IMG: Record<Exclude<ConciergeLook, "own">, string> = { owl: owlImg, penguin: penguinImg };
 
+export type OwnImage = { src: string; info: Pick<ConciergeImageInfo, "width" | "height" | "crop"> };
+
+/**
+ * What is drawn for `look`: the own image while there is one and it draws (`brokenSrc` is the src that failed to),
+ * else the owl in its place
+ */
+export function shownConcierge(look: ConciergeLook, image: OwnImage | null, brokenSrc: string | null): { own: OwnImage } | { src: string } {
+  if (look === "own" && image && brokenSrc !== image.src) return { own: image };
+  return { src: CONCIERGE_IMG[look === "own" ? "owl" : look] };
+}
+
 export function ConciergeGlyph({ look, size }: { look: ConciergeLook; size: number }) {
-  const image = useConciergeImage();
-  if (look === "own" && image) return <OwnGlyph image={image} size={size} />;
-  return (
-    <span className="bird-glyph concierge-glyph" style={{ "--glyph-size": `${size}px` } as CSSProperties}>
-      <img className="bird-glyph-img" src={CONCIERGE_IMG[look === "own" ? "owl" : look]} width={size} height={size} alt="" draggable={false} />
-    </span>
-  );
+  return <LookGlyph look={look} image={useConciergeImage()} size={size} />;
+}
+
+/** The user's own image as the concierge (a preview in settings too); the owl when it can't be drawn */
+export function OwnGlyph({ image, size }: { image: OwnImage; size: number }) {
+  return <LookGlyph look="own" image={image} size={size} />;
 }
 
 /**
- * The user's own image as the concierge: the whole image in a square box, scaled and moved so the crop fills it. An
- * <img>, not a canvas, so an animated image keeps moving; no background, so a transparent one shows what is behind.
- * The owl when the copy can't be drawn (deleted or broken after it was chosen)
+ * The own image is the whole image in a square box, scaled and moved so the crop fills it. An <img>, not a canvas, so
+ * an animated image keeps moving; no background, so a transparent one shows what is behind
  */
-export function OwnGlyph({
-  image,
-  size,
-}: {
-  image: { src: string; info: Pick<ConciergeImageInfo, "width" | "height" | "crop"> };
-  size: number;
-}) {
+function LookGlyph({ look, image, size }: { look: ConciergeLook; image: OwnImage | null; size: number }) {
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
-  if (brokenSrc === image.src) return <ConciergeGlyph look="owl" size={size} />;
-  const at = glyphLayout(image.info, size);
+  const shown = shownConcierge(look, image, brokenSrc);
+  if ("src" in shown) {
+    return (
+      <span className="bird-glyph concierge-glyph" style={{ "--glyph-size": `${size}px` } as CSSProperties}>
+        <img className="bird-glyph-img" src={shown.src} width={size} height={size} alt="" draggable={false} />
+      </span>
+    );
+  }
+  const own = shown.own;
+  const at = glyphLayout(own.info, size);
   return (
     <span
       className="bird-glyph concierge-glyph concierge-glyph-own"
@@ -50,11 +61,11 @@ export function OwnGlyph({
     >
       <img
         className="concierge-own-img"
-        src={image.src}
+        src={own.src}
         style={{ width: at.width, height: at.height, left: at.left, top: at.top }}
         alt=""
         draggable={false}
-        onError={() => setBrokenSrc(image.src)}
+        onError={() => setBrokenSrc(own.src)}
       />
     </span>
   );

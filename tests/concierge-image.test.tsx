@@ -15,7 +15,7 @@ import {
   LIMIT_BYTES,
 } from "../src/lib/concierge-image.ts";
 import { CONCIERGE_LOOKS } from "../src/lib/concierge-look.ts";
-import { ConciergeGlyph, OwnGlyph } from "../src/perch/concierge.tsx";
+import { ConciergeGlyph, OwnGlyph, shownConcierge } from "../src/perch/concierge.tsx";
 
 const close = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(1e-9);
 
@@ -111,5 +111,16 @@ describe("ConciergeGlyph", () => {
     expect(html).toContain("width:20px;height:20px");
     expect(html).toContain('src="x://own.gif"');
     expect(html).toContain("width:80px;height:40px;left:-50px;top:-10px");
+  });
+
+  test("what is drawn is decided in one place: the own image while it is there and draws, else the owl", () => {
+    const image = { src: "x://own.gif", info: { width: 1, height: 1, crop: { x: 0.5, y: 0.5, size: 1 } } };
+    const owl = shownConcierge("owl", null, null);
+    expect(shownConcierge("own", image, null)).toEqual({ own: image });
+    expect(shownConcierge("own", image, "x://older.gif")).toEqual({ own: image });
+    expect(shownConcierge("own", image, "x://own.gif")).toEqual(owl);
+    expect(shownConcierge("own", null, null)).toEqual(owl);
+    expect(shownConcierge("owl", image, null)).toEqual(owl);
+    expect(shownConcierge("penguin", image, null)).not.toEqual(owl);
   });
 });
