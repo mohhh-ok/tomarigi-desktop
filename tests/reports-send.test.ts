@@ -3,7 +3,7 @@
 // src-tauri/report-send (its own unit tests cover which agent sends and the handler's freshness)
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -37,10 +37,11 @@ function handlerUp(at = Date.now()) {
   );
 }
 
+// No hand-over folder unless a test gives one, so a send never writes into the machine's own temp folder
 function send(file: string, session = "sess-1") {
   return Bun.spawn([SEND, file], {
     cwd: work,
-    env: { PATH: "/usr/bin:/bin", HOME: work, TOMARIGI_REPORTS_DIR: dir, CLAUDE_CODE_SESSION_ID: session },
+    env: { PATH: "/usr/bin:/bin", HOME: work, TOMARIGI_REPORTS_DIR: dir, TOMARIGI_HANDOVER_DIRS: "", CLAUDE_CODE_SESSION_ID: session },
     stdout: "pipe",
     stderr: "pipe",
   });
@@ -67,13 +68,14 @@ describe("the report command", () => {
 
   // Codex's sandbox can't write the reports folder. Run there, the command says to run it again outside the sandbox,
   // not that Tomarigi isn't running (R16). The sandbox is stood in for by a folder that can't be written
-  function sendInCodex(file: string, sandbox: string | undefined) {
+  function sendInCodex(file: string, sandbox: string | undefined, handover: string[] = []) {
     return Bun.spawn([SEND, file], {
       cwd: work,
       env: {
         PATH: "/usr/bin:/bin",
         HOME: work,
         TOMARIGI_REPORTS_DIR: dir,
+        TOMARIGI_HANDOVER_DIRS: handover.join(":"),
         CODEX_THREAD_ID: "thread-1",
         ...(sandbox ? { CODEX_SANDBOX: sandbox } : {}),
       },
@@ -92,6 +94,93 @@ describe("the report command", () => {
       const out = JSON.parse(await new Response(p.stdout).text());
       expect(out).toMatchObject({ status: "error", reason: "sandboxed" });
       expect(out.message).toContain('sandbox_permissions: "require_escalated"');
+      expect(out.message).toContain("Nothing is sent over the network and nothing leaves this computer");
+    } finally {
+      chmodSync(dir, 0o755);
+    }
+  });
+
+  // The hand-over folder (docs/design/reports.md "Sending from inside Codex's sandbox"): the reports folder can't be
+  // written, a folder the sandbox may write takes the report, and the result still comes through the reports folder
+  test("unable to write the reports folder: hands it over, waits in the reports folder, cleans up its own", async () => {
+    handlerUp();
+    const top = join(work, "handover");
+    writeFileSync(join(work, "r.md"), "# Handed\n");
+    chmodSync(dir, 0o555);
+    const p = sendInCodex("r.md", "seatbelt", [top]);
+    const ids = () => (existsSync(join(top, "net.mohtech.tomarigi-desktop.dev")) ? readdirSync(join(top, "net.mohtech.tomarigi-desktop.dev")) : []);
+    const handed = () => join(top, "net.mohtech.tomarigi-desktop.dev", ids()[0]);
+    try {
+      await waitFor(() => ids().length === 1 && existsSync(join(handed(), "meta.json")));
+      expect(statSync(top).mode & 0o777).toBe(0o700);
+      const meta = JSON.parse(readFileSync(join(handed(), "meta.json"), "utf8"));
+      expect(meta).toMatchObject({ v: 1, agent: "codex", sessionId: "thread-1", title: "Handed", handover: true });
+      expect(readFileSync(join(handed(), "report.md"), "utf8")).toBe("# Handed\n");
+    } finally {
+      chmodSync(dir, 0o755);
+    }
+    // What the app does: takes it in and later answers in the reports folder
+    const id = ids()[0];
+    const folder = handed();
+    mkdirSync(join(dir, id));
+    rmSync(folder, { recursive: true });
+    writeFileSync(join(dir, id, "result.json"), JSON.stringify({ status: "closed" }));
+    expect(await p.exited).toBe(0);
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ status: "closed" });
+  });
+
+  test("a hand-over folder cleared before the app took it in is written again", async () => {
+    handlerUp();
+    const top = join(work, "handover");
+    writeFileSync(join(work, "r.md"), "# Again\n");
+    chmodSync(dir, 0o555);
+    const p = sendInCodex("r.md", "seatbelt", [top]);
+    const build = join(top, "net.mohtech.tomarigi-desktop.dev");
+    try {
+      await waitFor(() => existsSync(build) && readdirSync(build).length === 1 && existsSync(join(build, readdirSync(build)[0], "meta.json")));
+      const id = readdirSync(build)[0];
+      rmSync(top, { recursive: true });
+      await waitFor(() => existsSync(join(build, id, "meta.json")));
+      expect(readFileSync(join(build, id, "report.md"), "utf8")).toBe("# Again\n");
+    } finally {
+      chmodSync(dir, 0o755);
+      p.kill();
+      await p.exited;
+    }
+  });
+
+  test("a hand-over folder others can read isn't used; the next one is", async () => {
+    handlerUp();
+    const shared = join(work, "shared");
+    mkdirSync(shared, { mode: 0o755 });
+    chmodSync(shared, 0o755);
+    const own = join(work, "own");
+    writeFileSync(join(work, "r.md"), "# R\n");
+    chmodSync(dir, 0o555);
+    const p = sendInCodex("r.md", "seatbelt", [shared, own]);
+    try {
+      await waitFor(() => existsSync(join(own, "net.mohtech.tomarigi-desktop.dev")) && readdirSync(join(own, "net.mohtech.tomarigi-desktop.dev")).length === 1);
+      expect(readdirSync(shared)).toEqual([]);
+      expect(statSync(shared).mode & 0o777).toBe(0o755);
+    } finally {
+      chmodSync(dir, 0o755);
+      p.kill();
+      await p.exited;
+    }
+  });
+
+  test("no usable hand-over folder in the sandbox: sandboxed", async () => {
+    handlerUp();
+    const link = join(work, "link");
+    mkdirSync(join(work, "real"), { mode: 0o700 });
+    symlinkSync(join(work, "real"), link);
+    writeFileSync(join(work, "r.md"), "# R\n");
+    chmodSync(dir, 0o555);
+    try {
+      const p = sendInCodex("r.md", "seatbelt", [link]);
+      expect(await p.exited).toBe(1);
+      expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ reason: "sandboxed" });
+      expect(readdirSync(join(work, "real"))).toEqual([]);
     } finally {
       chmodSync(dir, 0o755);
     }
@@ -106,14 +195,16 @@ describe("the report command", () => {
     await p.exited;
   });
 
-  test("unable to write outside a sandbox: still not-running", async () => {
+  test("unable to write anywhere outside a sandbox: cant-write, not not-running", async () => {
     handlerUp();
     writeFileSync(join(work, "r.md"), "# R\n");
     chmodSync(dir, 0o555);
     try {
       const p = sendInCodex("r.md", undefined);
       expect(await p.exited).toBe(1);
-      expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "not-running" });
+      const out = JSON.parse(await new Response(p.stdout).text());
+      expect(out).toMatchObject({ status: "error", reason: "cant-write" });
+      expect(out.message).toContain("write the reply in the conversation");
     } finally {
       chmodSync(dir, 0o755);
     }

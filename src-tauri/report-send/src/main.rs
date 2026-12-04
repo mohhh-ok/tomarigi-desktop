@@ -28,19 +28,44 @@ fn fail(reason: &str, message: &str) -> ! {
     std::process::exit(1);
 }
 
-/// The reports folder couldn't be written. In Codex's sandbox (Codex sets `CODEX_SANDBOX` for the commands it runs
-/// there) that is the sandbox, so the agent is told to run the command again outside it, not that Tomarigi is down;
-/// a sandbox that can write the folder (a writable root) never gets here
-fn fail_write(dir: &Path, codex_sandbox: Option<&str>) -> ! {
-    match codex_sandbox {
-        Some(kind) => fail(
+/// What Codex gives as the reason for running the command outside its sandbox: what it does, in words its automatic
+/// review weighs (a file in the user's own folder, nothing leaving the computer), the same in `SKILL.md`
+pub const JUSTIFICATION: &str = "Writes this report into the Tomarigi app's folder in the user's home on this computer (readable only by this user), where the Tomarigi desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace.";
+
+/// Neither the reports folder nor a hand-over folder could be written. In Codex's sandbox (Codex sets `CODEX_SANDBOX`
+/// for the commands it runs there; on Windows, unchecked, any Codex run) the agent is told to run the command again
+/// outside it; else it is said as it is, never as Tomarigi being down
+fn fail_write(reports: &str, handover: &str, in_sandbox: bool) -> ! {
+    if in_sandbox {
+        fail(
             "sandboxed",
             &format!(
-                "Codex ran this inside its sandbox ({kind}), which can't write Tomarigi's reports folder. Run this same command again outside the sandbox: sandbox_permissions: \"require_escalated\"."
+                "Codex ran this inside its sandbox, which can't write Tomarigi's reports folder here. Run the same command again outside the sandbox, with sandbox_permissions: \"require_escalated\" and justification: \"{JUSTIFICATION}\""
             ),
-        ),
-        None => fail("not-running", &format!("Can't write the report into {}.", dir.display())),
+        )
     }
+    fail(
+        "cant-write",
+        &format!(
+            "Couldn't write the report into Tomarigi's reports folder ({reports}) or a hand-over folder ({handover}). Tell the user so in one line, and write the reply in the conversation."
+        ),
+    )
+}
+
+/// A folder for the report in the first hand-over folder that passes the check (docs/design/reports.md "Sending from
+/// inside Codex's sandbox"); why none could be used otherwise
+fn handover_folder(id: &str) -> Result<PathBuf, String> {
+    let mut why = Vec::new();
+    for c in report_core::handover::candidates(IDENTIFIER) {
+        match report_core::handover::ready(&c, true) {
+            Ok(d) => match make_dir(&d.join(id)) {
+                Ok(()) => return Ok(d.join(id)),
+                Err(e) => why.push(format!("{}: {e}", d.display())),
+            },
+            Err(e) => why.push(e),
+        }
+    }
+    Err(if why.is_empty() { "none on this platform".to_string() } else { why.join("; ") })
 }
 
 /// Tomarigi is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
@@ -141,10 +166,15 @@ fn real_path(path: &Path) -> String {
 
 // The folder being filled, deleted if the command is stopped before it is sent
 static TAKING: Mutex<Option<PathBuf>> = Mutex::new(None);
+// The report's folder in the hand-over folder, deleted when the command is stopped before the app took it in
+static HANDED: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 fn main() {
     ctrlc::set_handler(|| {
         if let Some(folder) = TAKING.lock().ok().and_then(|g| g.clone()) {
+            fs::remove_dir_all(folder).ok();
+        }
+        if let Some(folder) = HANDED.lock().ok().and_then(|g| g.clone()) {
             fs::remove_dir_all(folder).ok();
         }
         std::process::exit(130);
@@ -201,28 +231,27 @@ fn main() {
         .unwrap_or_else(|| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| arg.clone()));
 
     // The files are taken into the report's folder before meta.json is written, so the app doesn't show it yet; if the
-    // command stops while taking, the folder goes with it (or, killed, the app removes it later)
+    // command stops while taking, the folder goes with it (or, killed, the app removes it later). When the reports
+    // folder can't be written (Codex's sandbox), the report goes to a hand-over folder the app takes it in from
     let id = new_id(SystemTime::now());
-    let folder = dir.join(&id);
-    let codex_sandbox = std::env::var("CODEX_SANDBOX").ok().filter(|s| !s.is_empty() && agent == "codex");
-    if make_dir(&folder).is_err() {
-        fail_write(&dir, codex_sandbox.as_deref());
-    }
-    *TAKING.lock().unwrap() = Some(folder.clone());
-    let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
-    let taken = take::take_media(&markdown, &report_dir, Some(&home), &folder, LIMITS);
-    let entries = match taken {
-        Ok(t) => t.entries,
-        Err(e) => {
-            fs::remove_dir_all(&folder).ok();
-            fail("not-found", &format!("Couldn't copy the report's files: {e}."));
-        }
+    let reports_folder = dir.join(&id);
+    let in_sandbox = agent == "codex"
+        && (std::env::var("CODEX_SANDBOX").is_ok_and(|s| !s.is_empty()) || cfg!(windows));
+    let (folder, handover) = match make_dir(&reports_folder) {
+        Ok(()) => (reports_folder.clone(), false),
+        Err(e) => match handover_folder(&id) {
+            Ok(f) => (f, true),
+            Err(why) => fail_write(&format!("{}: {e}", dir.display()), &why, in_sandbox),
+        },
     };
-    *TAKING.lock().unwrap() = None;
-    write_private(&folder.join("media.json"), &json!({ "v": 1, "media": entries }).to_string()).ok();
+    let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
+    if let Err(e) = fill(&folder, &markdown, &report_dir, &home) {
+        fail("not-found", &format!("Couldn't copy the report's files: {e}."));
+    }
 
-    // The same file sent again from the same session replaces the older one; another file waits beside it (R10)
-    if let Ok(names) = fs::read_dir(&dir) {
+    // The same file sent again from the same session replaces the older one; another file waits beside it (R10). A
+    // hand-over send can't write there: the app does it when it takes the report in
+    if let Some(names) = fs::read_dir(&dir).ok().filter(|_| !handover) {
         for e in names.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             if name == id {
@@ -239,13 +268,12 @@ fn main() {
         }
     }
 
-    write_private(&folder.join("report.md"), &markdown).ok();
     let mut waiter = json!({ "pid": std::process::id() });
     if let Some(started) = process::start_time(std::process::id()) {
         waiter["startedAt"] = json!(started);
     }
     let cwd = std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default();
-    let meta = json!({
+    let mut meta = json!({
         "v": 1,
         "id": id,
         "agent": agent,
@@ -257,21 +285,56 @@ fn main() {
         "sentAt": now_ms(),
         "waiter": waiter,
     });
-    if write_private(&folder.join("meta.json"), &meta.to_string()).is_err() {
+    if handover {
+        meta["handover"] = json!(true);
+        *HANDED.lock().unwrap() = Some(folder.clone());
+    }
+    if let Err(e) = write_private(&folder.join("meta.json"), &meta.to_string()) {
         fs::remove_dir_all(&folder).ok();
-        fail_write(&dir, codex_sandbox.as_deref());
+        fail_write(&format!("{}: {e}", folder.display()), "not tried", in_sandbox);
     }
     eprintln!("Waiting for the user's comments on \"{title}\"…");
 
-    let result_path = folder.join("result.json");
+    // A hand-over send waits in the reports folder too, which the sandbox can read; the app deletes that folder when
+    // the command can't
+    let result_path = reports_folder.join("result.json");
     loop {
         std::thread::sleep(POLL);
         if let Some(result) = read_json(&result_path) {
             println!("{result}");
-            fs::remove_dir_all(&folder).ok();
+            fs::remove_dir_all(&reports_folder).ok();
+            if handover {
+                fs::remove_dir_all(&folder).ok();
+            }
             std::process::exit(0);
         }
+        // The OS cleared the hand-over folder before a dev run took the report in: written again the same way
+        if handover && !folder.exists() && !reports_folder.exists() {
+            if let Ok(again) = handover_folder(&id) {
+                if fill(&again, &markdown, &report_dir, &home).is_ok() {
+                    write_private(&again.join("meta.json"), &meta.to_string()).ok();
+                }
+            }
+        }
     }
+}
+
+/// Takes the report's files and writes `media.json` and `report.md` into its folder (not `meta.json`); on failure the
+/// folder is deleted
+fn fill(folder: &Path, markdown: &str, report_dir: &Path, home: &Path) -> std::io::Result<()> {
+    *TAKING.lock().unwrap() = Some(folder.to_path_buf());
+    let taken = take::take_media(markdown, report_dir, Some(home), folder, LIMITS);
+    *TAKING.lock().unwrap() = None;
+    let entries = match taken {
+        Ok(t) => t.entries,
+        Err(e) => {
+            fs::remove_dir_all(folder).ok();
+            return Err(e);
+        }
+    };
+    write_private(&folder.join("media.json"), &json!({ "v": 1, "media": entries }).to_string()).ok();
+    write_private(&folder.join("report.md"), markdown).ok();
+    Ok(())
 }
 
 #[cfg(test)]
