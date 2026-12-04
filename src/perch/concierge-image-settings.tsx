@@ -164,7 +164,12 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
             {t("conciergeLookOwn")}
           </label>
         ) : (
-          <button type="button" className="concierge-look concierge-look-empty" onClick={pick} disabled={busy}>
+          <button
+            type="button"
+            className={look === "own" ? "concierge-look concierge-look-empty selected" : "concierge-look concierge-look-empty"}
+            onClick={pick}
+            disabled={busy}
+          >
             <span className="concierge-look-empty-square" aria-hidden="true">
               +
             </span>
@@ -193,7 +198,9 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
       {dragOver && <p className="concierge-image-drop-chip">{t("conciergeImageDropHere")}</p>}
       {refused && (
         <p className="judge-status judge-status-error concierge-image-refused" role="alert">
-          {t(REFUSAL_TEXT[refused])} {t("conciergeImageKept")}
+          {t(REFUSAL_TEXT[refused])}
+          <br />
+          {t("conciergeImageKept")}
         </p>
       )}
       {editor && (
