@@ -1,0 +1,50 @@
+// Dragging a media of the report onto a comment or the note (docs/design/reports.md "Dragging the report's media
+// (R15)"): the pure parts. The drag is the page's own, made with pointer events, so nothing leaves the window
+import type { AttachTarget } from "./report-attachments";
+
+/** The handle a drag starts from carries this attribute; its media's copy is on the nearest `[data-media]` */
+export const HANDLE = "[data-media-drag]";
+
+// How far the pointer moves before a press becomes a drag; under it, a click is a click
+const START_PX = 4;
+// The band at a scroller's top and bottom where it scrolls by itself, and its fastest step a frame
+const EDGE_PX = 48;
+const EDGE_STEP = 24;
+
+export interface DraggedMedia {
+  file: string;
+  alt: string;
+  kind: "image" | "audio" | "video";
+}
+
+/** The media a press on `el` would drag: only from a handle, and only one whose copy the report has */
+export function mediaFile(el: Element | null): DraggedMedia | undefined {
+  const handle = el?.closest(HANDLE);
+  const media = handle?.closest<HTMLElement>("[data-media]");
+  const file = media?.dataset.media;
+  if (!file) return undefined;
+  const kind = media.dataset.mediaKind;
+  return { file, alt: media.dataset.alt ?? "", kind: kind === "audio" || kind === "video" ? kind : "image" };
+}
+
+/** A press becomes a drag once the pointer has moved this far */
+export const startsDrag = (dx: number, dy: number) => Math.hypot(dx, dy) >= START_PX;
+
+/** Where a media dropped at `el` goes: a comment (in the side list, its mark in the report, the box by a selection) or
+ * the note. Anywhere else, none: unlike a file from the Finder, it doesn't fall back to the note */
+export function mediaDropTarget(el: Element | null): AttachTarget | undefined {
+  const marked = el?.closest<HTMLElement>("mark.report-mark[data-comment]")?.dataset.comment;
+  if (marked) return { comment: marked };
+  const at = el?.closest<HTMLElement>("[data-attach-target]")?.dataset.attachTarget;
+  if (at === "note") return "note";
+  return at?.startsWith("comment:") ? { comment: at.slice("comment:".length) } : undefined;
+}
+
+/** How far a scroller moves this frame with the pointer at `y`, between its visible `top` and `bottom`: nothing outside
+ * the bands at its edges, faster nearer the edge, the fastest at it and past it */
+export function edgeScroll(y: number, top: number, bottom: number): number {
+  const step = (into: number) => Math.round(EDGE_STEP * Math.min(1, Math.max(0, (EDGE_PX - into) / EDGE_PX)));
+  if (y < top + EDGE_PX) return -step(y - top);
+  if (y > bottom - EDGE_PX) return step(bottom - y);
+  return 0;
+}

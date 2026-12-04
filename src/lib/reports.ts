@@ -128,7 +128,14 @@ export function sentResult(title: string, source: string, draft: ReportDraft) {
 
 // The app turns `id` into the absolute path when it writes the result (report_attach.rs finish_send)
 function sentAttachment(a: Attachment) {
-  return { id: a.id, name: a.name, bytes: a.bytes, ...(a.type && { type: a.type }), ...(a.dir && { files: a.dir.files }) };
+  return {
+    id: a.id,
+    name: a.name,
+    bytes: a.bytes,
+    ...(a.type && { type: a.type }),
+    ...(a.dir && { files: a.dir.files }),
+    ...(a.reportMedia && { reportMedia: a.reportMedia }),
+  };
 }
 
 /** The words "Copy all" adds for attachments, in the UI's language */

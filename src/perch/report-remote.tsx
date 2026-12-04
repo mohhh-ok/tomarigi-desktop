@@ -15,7 +15,8 @@ export type RemoteMock = { items: RemoteItem[]; progress?: Progress };
 
 /** What the window shows for an entry of media.json: its copy, why it failed, or the host it waits for */
 export function shownOf(id: string, e: MediaEntry): ShownMedia {
-  if ("file" in e) return { src: e.src, kind: e.kind ?? "image", url: convertFileSrc(`${id}/${e.file}`, "tomarigi-report") };
+  if ("file" in e)
+    return { src: e.src, kind: e.kind ?? "image", url: convertFileSrc(`${id}/${e.file}`, "tomarigi-report"), file: e.file, name: e.name };
   if ("failed" in e) return { src: e.src, failed: e.failed };
   let host = "";
   try {

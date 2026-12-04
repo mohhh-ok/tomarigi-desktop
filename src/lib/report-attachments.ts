@@ -8,6 +8,8 @@ export interface Attachment {
   bytes: number;
   type?: string;
   dir?: { files: number };
+  // One of the report's own media, dragged in (R15): where the report had it, passed on to the agent
+  reportMedia?: { src: string } | { embedded: true };
 }
 
 export type AttachFailure = "too-large" | "total" | "unreadable";

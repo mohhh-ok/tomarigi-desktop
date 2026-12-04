@@ -8,8 +8,9 @@ import { attachmentsOf, withAttachment, withoutAttachment, type ReportDraft } fr
 import { dropTarget, isRefused, pastedName, targetKey, type AttachFailure, type AttachTarget, type Planned, type Refused } from "@/lib/report-attachments";
 import { emptyBook, ended, planned as plannedStep, progressed, removed, type Copying, type CopyBook, type Effect } from "@/lib/report-copies";
 import type { PickKind, ThumbOf } from "./report-attachments";
+import { mockMediaAttachment } from "./mock-reports";
 
-type Source = { drop: string } | { pick: true | "files" | "folders" } | { clipboard: true };
+type Source = { drop: string } | { pick: true | "files" | "folders" } | { clipboard: true } | { media: string; alt: string };
 
 // While copies run, how often the app is asked where each is
 const STATUS_EVERY_MS = 1000;
@@ -19,6 +20,9 @@ export interface AttachmentsState {
   refused: (target: AttachTarget) => Refused[];
   busy: boolean;
   dragOver: string | null;
+  // A media of the report being dragged (R15): the target under it, outlined as for files, and the drop
+  hover: (target: AttachTarget | undefined) => void;
+  attachMedia: (target: AttachTarget, media: { file: string; alt: string }) => void;
   pick: (target: AttachTarget, kind: PickKind) => void;
   remove: (target: AttachTarget, id: string) => void;
   thumbOf: ThumbOf;
@@ -74,7 +78,14 @@ export function useReportAttachments({
     async (target: AttachTarget, source: Source): Promise<Planned[]> => {
       if (withdrawn || endingRef.current) return [];
       if (mock) {
-        console.info("[mock] attach", targetKey(target), source);
+        console.info("[mock] attach", targetKey(target), JSON.stringify(source));
+        // A media of the report shows its row in the mock as the app would, so a drop can be seen there (R15)
+        if ("media" in source) {
+          const answer: Planned[] = [mockMediaAttachment(source.media, source.alt, soFar())];
+          step(plannedStep(book.current, target, answer));
+          step(ended(book.current, (answer[0] as { id: string }).id, "done"));
+          return answer;
+        }
         return [];
       }
       const answer = await invoke<Planned[]>("reports_attach", { id, source, soFar: soFar() });
@@ -180,6 +191,18 @@ export function useReportAttachments({
     [attach],
   );
 
+  const hover = useCallback(
+    (target: AttachTarget | undefined) => setDragOver(target && !withdrawn ? targetKey(target) : null),
+    [withdrawn],
+  );
+  const attachMedia = useCallback(
+    (target: AttachTarget, media: { file: string; alt: string }) => {
+      setDragOver(null);
+      void attach(target, { media: media.file, alt: media.alt });
+    },
+    [attach],
+  );
+
   const remove = useCallback(
     (target: AttachTarget, att: string) => {
       if (book.current.copying.some((c) => c.id === att)) {
@@ -211,6 +234,8 @@ export function useReportAttachments({
     refused: (target) => refused[targetKey(target)] ?? [],
     busy: copying.length > 0,
     dragOver,
+    hover,
+    attachMedia,
     pick,
     remove,
     thumbOf,

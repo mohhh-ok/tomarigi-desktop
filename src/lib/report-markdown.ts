@@ -8,7 +8,9 @@ import { reportMarkdown, type MediaFailure, type MediaKind } from "./report-medi
 
 /** How the window has each file: the URL of its copy, or why there is none */
 export type ShownMedia =
-  | { src: string; url: string; kind: MediaKind }
+  // file: the copy's name in the report's folder, by which a drag names it to the app (R15); name: what it is attached
+  // as, when the app could tell it from the src
+  | { src: string; url: string; kind: MediaKind; file?: string; name?: string }
   | { src: string; failed: MediaFailure }
   // On the network and not fetched yet: its host stands in its place until the user presses the window's button
   | { src: string; waiting: string };
@@ -48,11 +50,28 @@ export const whyText = (failed: MediaFailure): string => t(WHY[failed]);
 /** The same reason without "Not included: ", for a list whose heading already says they weren't shown */
 export const bareWhyText = (failed: MediaFailure): string => t(WHY[failed].replace("reportMediaWhy", "reportRemoteWhy") as MessageName);
 
-/** What stands for a file that isn't shown: its alt text, and why when it is known, or the host it waits to be fetched from */
-export function notShownHtml(alt: string, failed?: MediaFailure, host?: string): string {
+// Material "Drag Indicator", the grip a media is dragged by
+const GRIP =
+  '<svg class="report-media-grip-icon" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>';
+
+/** A copy that can be dragged onto a comment or the note (R15): what names it to the app */
+export interface Draggable {
+  file: string;
+  kind: MediaKind;
+}
+
+const mediaAttrs = (d: Draggable, alt: string) =>
+  ` data-media="${escape(d.file)}" data-media-kind="${d.kind}" data-alt="${escape(alt)}"`;
+
+/** What stands for a file that isn't shown: its alt text, and why when it is known, or the host it waits to be fetched
+ * from. One whose copy the report has (`drag`: the window can't show or play it) keeps a grip to drag it by */
+export function notShownHtml(alt: string, failed?: MediaFailure, host?: string, drag?: Draggable): string {
   const text = `<span class="report-image-alt">${escape(t("reportImage", alt || "—"))}</span>`;
   const note = failed ? t(WHY[failed]) : (host ?? "");
-  return failed || host ? `${text} <span class="report-image-note">(${escape(note)})</span>` : text;
+  const shown = failed || host ? `${text} <span class="report-image-note">(${escape(note)})</span>` : text;
+  if (!drag) return shown;
+  const grip = `<span class="report-media-grip" data-media-drag role="img" aria-label="${escape(t("reportMediaDragLabel"))}">${GRIP}</span>`;
+  return `<span class="report-media-alt"${mediaAttrs(drag, alt)}>${grip}${shown}</span>`;
 }
 
 function renderer(): MarkdownIt {
@@ -74,16 +93,25 @@ function renderer(): MarkdownIt {
     const title = token.attrGet("title");
     const titled = title ? ` title="${escape(title)}"` : "";
     const src = escape(file.url);
-    // Players have controls and never play by themselves; preload reads only the length and the first frame
-    if (file.kind === "video")
-      return `<video class="report-video" src="${src}" controls preload="metadata" playsinline aria-label="${escape(alt)}"${titled}></video>`;
-    if (file.kind === "audio")
-      return `<audio class="report-audio" src="${src}" controls preload="metadata" aria-label="${escape(alt)}"${titled}></audio>`;
+    const drag = file.file ? { file: file.file, kind: file.kind } : undefined;
+    // Players have controls and never play by themselves; preload reads only the length and the first frame. A player is
+    // dragged by its tab, as the page can't tell its controls from its picture (R15)
+    if (file.kind === "video" || file.kind === "audio") {
+      const player =
+        file.kind === "video"
+          ? `<video class="report-video" src="${src}" controls preload="metadata" playsinline aria-label="${escape(alt)}"${titled}></video>`
+          : `<audio class="report-audio" src="${src}" controls preload="metadata" aria-label="${escape(alt)}"${titled}></audio>`;
+      if (!drag) return player;
+      const label = file.name || alt || file.kind;
+      const tab = `<span class="report-media-handle" data-media-drag title="${escape(t("reportMediaDragLabel"))}">${GRIP}<span class="report-media-handle-name">${escape(label)}</span></span>`;
+      return `<span class="report-player"${mediaAttrs(drag, alt)}>${tab}${player}</span>`;
+    }
     // Alone in its paragraph (a link around it aside), an image stands as a block; with text around, it stays in the line
     const alone = tokens.every(
       (o, i) => i === idx || o.type === "link_open" || o.type === "link_close" || o.type === "softbreak" || (o.type === "text" && !o.content.trim()),
     );
-    return `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}>`;
+    const dragged = drag ? `${mediaAttrs(drag, alt)} data-media-drag draggable="false"` : "";
+    return `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}${dragged}>`;
   };
   return md;
 }

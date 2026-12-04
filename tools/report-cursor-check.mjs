@@ -39,10 +39,19 @@ const SCENES = [
     name: "window, images",
     query: "view=report&mockReport=images",
     parts: [
-      ["image", ".report-markdown p > .report-image", "default"],
-      ["image inside a link", ".report-markdown a .report-image", "pointer"],
+      // An image is dragged onto a comment by itself (R15), in a link too
+      ["image", ".report-markdown p > .report-image", "grab"],
+      ["image inside a link", ".report-markdown a .report-image", "grab"],
       ["image not included, alt text", ".report-image-alt", "text"],
       ["why it wasn't included", ".report-image-note", "text"],
+    ],
+  },
+  {
+    name: "window, images, AI no longer waits",
+    query: "view=report&mockReport=images-withdrawn",
+    parts: [
+      ["image", ".report-markdown p > .report-image", "default"],
+      ["image inside a link", ".report-markdown a .report-image", "pointer"],
     ],
   },
   {
@@ -51,6 +60,9 @@ const SCENES = [
     parts: [
       ["video player", ".report-video", "default"],
       ["audio player", ".report-audio", "default"],
+      // A player is dragged by its tab (R15)
+      ["player's tab", ".report-media-handle", "grab"],
+      ["player's tab name", ".report-media-handle-name", "grab"],
       ["why it wasn't included", ".report-image-note", "text"],
     ],
   },

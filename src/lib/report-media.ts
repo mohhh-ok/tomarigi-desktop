@@ -24,7 +24,8 @@ export type MediaFailure =
   | "unplayable";
 
 // remote: on the network, fetched by the app on the window's button; with neither file nor failed it waits for it
-export type TakenMedia = { src: string; file: string; kind: MediaKind; type: string; bytes: number; remote?: true };
+// name: what it is attached as when dragged onto a comment (R15), given by the app when the src tells it
+export type TakenMedia = { src: string; file: string; kind: MediaKind; type: string; bytes: number; remote?: true; name?: string };
 export type FailedMedia = { src: string; failed: MediaFailure; remote?: true; retry?: true };
 export type WaitingMedia = { src: string; remote: true };
 export type MediaEntry = TakenMedia | FailedMedia | WaitingMedia;

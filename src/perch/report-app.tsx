@@ -19,7 +19,7 @@ import {
   type ReportDraft,
   type ReportEntry,
 } from "@/lib/reports";
-import { notShownHtml, renderReport, type ShownMedia } from "@/lib/report-markdown";
+import { notShownHtml, renderReport, type Draggable, type ShownMedia } from "@/lib/report-markdown";
 import type { MediaEntry } from "@/lib/report-media";
 import {
   MOCK_IMAGES_MARKDOWN,
@@ -36,6 +36,8 @@ import { Phrase } from "./phrase";
 import { markComments, markSelector } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
+import { useReportMediaDrag } from "./use-report-media-drag";
+import { HANDLE } from "@/lib/report-media-drag";
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
@@ -60,6 +62,7 @@ export type Mock =
   | "withdrawn"
   | "send-failed"
   | "images"
+  | "images-withdrawn"
   | "media"
   | "remote"
   | "remote-fetching"
@@ -82,9 +85,14 @@ function onMediaError(e: Event) {
   const el = e.target;
   if (!(el instanceof HTMLImageElement || el instanceof HTMLMediaElement) || !el.closest(".report-markdown")) return;
   const alt = el instanceof HTMLImageElement ? el.alt : (el.getAttribute("aria-label") ?? "");
+  // Its copy is still in the report: it stays draggable by a grip before its alt text (R15). A player goes with its tab
+  const whole = el.closest<HTMLElement>(".report-player") ?? el;
+  const file = whole.dataset.media;
+  const kind = whole.dataset.mediaKind;
+  const drag: Draggable | undefined = file ? { file, kind: kind === "audio" || kind === "video" ? kind : "image" } : undefined;
   const holder = document.createElement("span");
-  holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable");
-  el.replaceWith(...holder.childNodes);
+  holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable", undefined, drag);
+  whole.replaceWith(...holder.childNodes);
 }
 
 // reports.rs SendOutcome
@@ -103,10 +111,10 @@ function mockLoaded(kind: Mock): Loaded {
     source: "report.md",
     title: "Speed of the session scan",
     sentAt: Date.now(),
-    withdrawn: kind === "withdrawn" || kind === "attachments-withdrawn",
+    withdrawn: kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn",
   };
   if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
-  if (kind === "images") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
+  if (kind === "images" || kind === "images-withdrawn") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   if (kind === "gallery") {
@@ -214,6 +222,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const finishingRef = useRef(false);
   const [finishing, setFinishing] = useState(false);
   const attach = useReportAttachments({ id, mock: !!mock, withdrawn, endingRef: finishingRef, draftRef, setDraft, mockState: mockAttachState });
+  useReportMediaDrag({ withdrawn, endingRef: finishingRef, hover: attach.hover, attachMedia: attach.attachMedia });
 
   useEffect(() => {
     if (mock) return;
@@ -347,7 +356,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   // Read after the event's default action, so a selection an engine sets while handling the mouseup (a double or triple
   // click's word or line) is there
   const onSelect = (e: React.SyntheticEvent) => {
-    if ((e.target as Element).closest?.(BY_SELECTION)) return;
+    if ((e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}`)) return;
     setTimeout(openBox, 0);
   };
   const openBox = () => {
@@ -431,7 +440,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useEffect(() => {
     if (!box) return;
     const onDown = (e: MouseEvent) => {
-      if (!(e.target as Element).closest?.(BY_SELECTION)) closeBoxRef.current("outside");
+      // A press on a media to drag it keeps the box open, so the media can be dropped into it (R15)
+      if (!(e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}`)) closeBoxRef.current("outside");
     };
     document.addEventListener("mousedown", onDown, true);
     return () => document.removeEventListener("mousedown", onDown, true);
@@ -522,7 +532,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
 
   return (
-    <div className="report-app">
+    <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
       {withdrawn && <Notice role="status" title={t("reportWithdrawn")} detail={t("reportWithdrawnDetail")} />}
       {sendFailed && !withdrawn && (
         <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />

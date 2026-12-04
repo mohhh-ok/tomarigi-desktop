@@ -1,6 +1,7 @@
 // Reports for the browser mock (`?mock=1&reports=<n>`, docs/design/reports.md "dev:web and the mock"): n reports from
 // the sessions on screen, newest from the first, for the screenshots of the concierge's lines and the report window
 import type { ReportEntry } from "@/lib/reports";
+import type { Attachment } from "@/lib/report-attachments";
 import type { ShownMedia } from "@/lib/report-markdown";
 import type { MediaFailure } from "@/lib/report-media";
 import type { Progress, RemoteItem } from "@/lib/report-remote";
@@ -14,6 +15,27 @@ const blobOf = (dataUrl: string) => {
   const bytes = atob(dataUrl.split(",")[1]);
   return URL.createObjectURL(new Blob([Uint8Array.from(bytes, (c) => c.charCodeAt(0))], { type: "image/png" }));
 };
+
+// The mock's copies by their names, as the app would attach them when dragged onto a comment (R15)
+const MOCK_COPIES: Record<string, { src: string; type: string; bytes: number }> = {
+  "1.png": { src: "chart.png", type: "image/png", bytes: 5120 },
+  "2.svg": { src: "outline.svg", type: "image/svg+xml", bytes: 312 },
+  "1.mov": { src: "recording.mov", type: "video/quicktime", bytes: 16044 },
+  "2.wav": { src: "voice.wav", type: "audio/wav", bytes: 16044 },
+};
+const mockAttached = new Map<string, number>();
+
+/** The app's answer to dragging the mock's media `file` onto a comment: its name from the src, numbered when attached
+ * again, with where the report had it */
+export function mockMediaAttachment(file: string, alt: string, _soFar: number): Attachment {
+  const copy = MOCK_COPIES[file] ?? { src: "", type: "application/octet-stream", bytes: 1 };
+  const wanted = copy.src || `${alt || "media"}.${file.split(".").pop()}`;
+  const n = (mockAttached.get(wanted) ?? 0) + 1;
+  mockAttached.set(wanted, n);
+  const dot = wanted.lastIndexOf(".");
+  const name = n === 1 ? wanted : `${wanted.slice(0, dot)} (${n})${wanted.slice(dot)}`;
+  return { id: name, name, bytes: copy.bytes, type: copy.type, reportMedia: { src: copy.src } };
+}
 
 export function mockReports(n: number, sessions: SessionView[]): ReportEntry[] {
   const now = Date.now();
@@ -173,8 +195,8 @@ export function mockImages(): ShownMedia[] {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32"><ellipse cx="22" cy="18" rx="16" ry="11" fill="#8fb4e8"/><circle cx="36" cy="11" r="7" fill="#8fb4e8"/><path d="M42 11 l6 2 -6 2z" fill="#e8c27e"/></svg>`;
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   return [
-    { src: "chart.png", kind: "image", url: pngUrl },
-    { src: "outline.svg", kind: "image", url: svgUrl },
+    { src: "chart.png", kind: "image", url: pngUrl, file: "1.png", name: "chart.png" },
+    { src: "outline.svg", kind: "image", url: svgUrl, file: "2.svg", name: "outline.svg" },
     { src: "missing.png", failed: "missing" },
     { src: "notes.txt", failed: "not-media" },
     { src: "big.jpg", failed: "too-large-image" },
@@ -230,8 +252,8 @@ function toneWav(): Blob {
 export function mockMedia(): ShownMedia[] {
   const tone = URL.createObjectURL(toneWav());
   return [
-    { src: "recording.mov", kind: "video", url: tone },
-    { src: "voice.wav", kind: "audio", url: tone },
+    { src: "recording.mov", kind: "video", url: tone, file: "1.mov", name: "recording.mov" },
+    { src: "voice.wav", kind: "audio", url: tone, file: "2.wav", name: "voice.wav" },
     { src: "long.mp4", failed: "too-large-media" },
     { src: "late.mp4", failed: "total" },
     { src: "https://example.com/slow.mp4", failed: "timeout-media" },

@@ -363,6 +363,7 @@ export const KEYS = [
   "reportCopyAllAttachmentsGone",
   "reportAttachDropComment",
   "reportAttachDropNote",
+  "reportMediaDragLabel",
   "reportAttachNotSent",
   "reportsSettingsHeading",
   "reportsSettingsAbout",

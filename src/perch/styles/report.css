@@ -62,6 +62,26 @@ html[data-view="report"] button {
   cursor: pointer;
 }
 
+/* What a media is dragged by (R15) shows the grabbing hand, an image in a link too (a click still opens the link); a
+   closed hand everywhere while dragging. Withdrawn, nothing can be attached: the arrow */
+.report-markdown [data-media-drag],
+.report-markdown a[href] img[data-media-drag] {
+  cursor: grab;
+}
+
+body.report-media-dragging,
+body.report-media-dragging * {
+  cursor: grabbing !important;
+}
+
+.report-withdrawn .report-markdown [data-media-drag] {
+  cursor: default;
+}
+
+.report-withdrawn .report-markdown a[href] img[data-media-drag] {
+  cursor: pointer;
+}
+
 .report-app {
   height: 100%;
   display: flex;
@@ -339,6 +359,82 @@ html[data-view="report"] button {
 .report-audio {
   display: block;
   width: 100%;
+}
+
+/* A media of the report is dragged onto a comment or the note (R15). A player by a tab over its top-left corner, as its
+   controls are drawn by the engine and a drag from them would take a seek; a media shown as its alt text by a grip */
+.report-player {
+  display: block;
+}
+
+.report-media-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px 2px 4px;
+  border: 1px solid #3a372c;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: #23221d;
+  color: #a8a294;
+  font-size: 12px;
+  line-height: 18px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.report-media-handle-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-media-grip {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-right: 2px;
+  color: #a8a294;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.report-media-grip-icon {
+  flex: none;
+}
+
+/* What follows the pointer while dragging: a small picture, or the media's name */
+.report-media-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 20;
+  pointer-events: none;
+  padding: 4px;
+  border: 1px solid #4a4334;
+  border-radius: 6px;
+  background: #22201a;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+
+.report-media-ghost > :is(img, canvas) {
+  display: block;
+  border-radius: 3px;
+}
+
+.report-media-ghost-name {
+  max-width: 220px;
+  padding: 4px 8px;
+  color: #d8d2c4;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body.report-media-dragging {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .report-image {
