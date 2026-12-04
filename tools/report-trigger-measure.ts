@@ -7,7 +7,7 @@
 // Usage: bun tools/report-trigger-measure.ts --agent claude|codex --skill <skill folder> --out <folder>
 //          [--scenes S1-triage,C1-short] [--runs S=8,C=4] [--parallel 3] [--model <model>]
 import { spawn } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
@@ -88,7 +88,7 @@ function putSkill(skillsDir: string, runDir: string) {
   chmodSync(join(dir, "send"), 0o755);
 }
 
-type Result = { scene: string; kind: string; run: number; sent: boolean; skill: boolean; exit: number | null; seconds: number; finalChars: number };
+type Result = { scene: string; kind: string; run: number; sent: boolean; skill: boolean; escalated: boolean; exit: number | null; seconds: number; finalChars: number };
 
 function runOne(scene: Scene, run: number): Promise<Result> {
   const runDir = join(out!, `${scene.id}-${run}`);
@@ -166,7 +166,30 @@ function classify(stdout: string, runDir: string) {
       if (e.type === "item.completed" && item?.type === "agent_message") final = String(item.text ?? "");
     }
   }
-  return { sent, skill: skillUsed, finalChars: final.length };
+  return { sent, skill: skillUsed, escalated: agent === "codex" ? sendEscalated(runDir) : false, finalChars: final.length };
+}
+
+// The real send can't run inside Codex's sandbox, so a send only reaches the user when the call asked to run outside
+// it. `codex exec --json` doesn't carry that; the session's rollout has the call's arguments
+function sendEscalated(runDir: string): boolean {
+  const dir = join(runDir, "codex-home/sessions");
+  if (!existsSync(dir)) return false;
+  for (const name of readdirSync(dir, { recursive: true }) as string[]) {
+    if (!name.endsWith(".jsonl")) continue;
+    for (const line of readFileSync(join(dir, name), "utf8").split("\n")) {
+      let e: any;
+      try {
+        e = JSON.parse(line);
+      } catch {
+        continue;
+      }
+      const p = e.payload;
+      if (p?.type !== "function_call" && p?.type !== "custom_tool_call") continue;
+      const a = String(p.arguments ?? p.input ?? "");
+      if (/tomarigi-report\/send\b/.test(a) && /require_escalated/.test(a)) return true;
+    }
+  }
+  return false;
 }
 
 const jobs: [Scene, number][] = [];
@@ -187,9 +210,10 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: parallel }, worker));
-console.log("\nscene\tkind\truns\tsent\tskill\tmedian s");
+console.log("\nscene\tkind\truns\tsent\tskill\tescalated\tmedian s");
 for (const s of chosen) {
   const rs = results.filter((r) => r.scene === s.id);
   const secs = rs.map((r) => r.seconds).sort((a, b) => a - b);
-  console.log(`${s.id}\t${s.kind}\t${rs.length}\t${rs.filter((r) => r.sent).length}\t${rs.filter((r) => r.skill).length}\t${secs[Math.floor(secs.length / 2)] ?? "-"}`);
+  const escalated = agent === "codex" ? String(rs.filter((r) => r.escalated).length) : "-";
+  console.log(`${s.id}\t${s.kind}\t${rs.length}\t${rs.filter((r) => r.sent).length}\t${rs.filter((r) => r.skill).length}\t${escalated}\t${secs[Math.floor(secs.length / 2)] ?? "-"}`);
 }

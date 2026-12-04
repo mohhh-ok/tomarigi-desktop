@@ -446,4 +446,5 @@ scene that should stay in the conversation), `--parallel` (default 3), `--model`
 Codex's own default for Codex). Per run it keeps `out.jsonl`, the stub's `send.log` and, for Claude Code, `debug.log`
 (which says when the skill listing is over budget). "sent" counts a run that ran the stub or tried to (a Codex command
 refused by the sandbox counts); "skill" counts a run that invoked the skill (Claude Code) or read its `SKILL.md`
-(Codex).
+(Codex); "escalated" (Codex) counts a run whose call to `send` asked to run outside the sandbox
+(`require_escalated`, read from the session's rollout), as the real command can't run inside it.
