@@ -65,11 +65,11 @@ macOS, Windows, and Linux run at the same time from the start (issue #11). Windo
 
 | Job | Waits for | Does |
 | --- | --- | --- |
-| `prep` (ubuntu-latest) | nothing | Tag run: checks that the tag matches `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (moved here from the macOS and `vsix` jobs, so no build starts on a wrong tag), then creates the draft and outputs its id as `release_id`. Manual run: does nothing, so the jobs after it still run |
+| `prep` (ubuntu-latest) | nothing | Tag run: checks that the tag matches `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (moved here from the macOS and `vsix` jobs, so no build starts on a wrong tag), then creates the draft and outputs its id as `release_id`. Manual or weekly run: does nothing, so the jobs after it still run |
 | `release` (macOS), `release-windows`, `release-linux`, `vsix` | `prep` | Build and upload as now, to the draft `prep` made |
 | `updater-json` | `release`, `release-windows`, `release-linux` | Unchanged: writes `latest.json` once, tag run only |
 
-`prep` runs on a manual run too, with its steps skipped, because a job whose `needs` job was skipped is skipped as well.
+`prep` runs on a manual or weekly run too, with its steps skipped, because a job whose `needs` job was skipped is skipped as well.
 
 ### The draft
 
@@ -100,7 +100,9 @@ tauri-action lists the assets of the release, deletes one with the same name if 
 
   Restoring took 12 to 24 seconds (cache of 565 to 698 MB). The app crate and its LTO still compile every time (macOS 3m59s + 3m30s for the two arches in the second run).
 - The cache key is `v0-rust-<job id>-<OS>-<arch>-<hash of rustc's version and the CARGO* / RUST* / CC* environment>-<hash of the dependencies>`. The second hash ignores the versions of the workspace's own crates, so bumping the version for a release doesn't change it; nothing in it depends on the event, so a tag run would find a cache a manual run of the same job saved on main. A new rustc changes the first hash, and then nothing matches until a run on main saves again.
-- Nothing saves these caches on main yet, so a tag run still builds from scratch. How to keep them there is open in issue #11.
+- The workflow also runs once a week on main (`schedule`, Monday 03:00 UTC) to save them there. It runs the three build jobs the way a manual run does (unsigned, no release) but keeps no artifacts, and skips `vsix`. Weekly, because a new rustc (stable comes out about every six weeks) changes the key and nothing matches until main saves again; a change to the dependencies still restores the closest cache through the restore key. GitHub drops a cache nobody has used for 7 days, and a tag run restoring it counts as a use. One weekly run costs about 21 (macOS), 13 (Windows), and 10 (Linux) runner minutes (free on a public repository) and about 2 GB of cache on main.
+- Not run on every push to main that changes `src-tauri/Cargo.lock`: the steps tell a tag run from the others with `github.event_name == 'push'`, so a branch push would run the release steps; supporting it would mean changing every condition to look at the ref instead (Claude's decision).
+- In the second manual run the macOS job waited 10 minutes for a runner (created 14:29:21, started 14:39:26 UTC; the other three started within 3 seconds). No other run of this repository was running then.
 
 ### What can still go wrong
 

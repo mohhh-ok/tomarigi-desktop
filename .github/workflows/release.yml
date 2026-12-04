@@ -5,6 +5,8 @@
 # (scripts/updater-json.ts), which the app's updater reads once the release is published (docs/design/updates.md "Updates")
 # Started by hand (workflow_dispatch), it runs the same builds without signing, makes no release, and keeps the
 # bundles as workflow artifacts instead (docs/release.md "Building without a release")
+# Once a week on main (schedule) it runs the same unsigned builds only to save the Rust caches that tag runs restore
+# (docs/release.md "The Rust cache")
 name: Release
 
 on:
@@ -12,6 +14,8 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
 
 # Third-party actions are pinned to a commit (the tag they pointed to is in the comment), so a moved tag can't change
 # what runs with the release token. Each job gets only what it needs: all of them upload to the draft release.
@@ -88,7 +92,7 @@ jobs:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
 
       # A tag run doesn't save: each tag is a new ref that later tag runs can't restore from, and the saved caches pushed
-      # the repository over its cache limit (docs/release.md "The Rust cache")
+      # the repository over its cache limit. They restore what the weekly run saved on main (docs/release.md "The Rust cache")
       - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri -> target
@@ -165,14 +169,15 @@ jobs:
           cp "${files[0]}" "$RUNNER_TEMP/Tomarigi-macOS.dmg"
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Tomarigi-macOS.dmg" --clobber
 
-      # A manual run: no releaseId or tagName, so tauri-action uploads to no release; unsigned, since no Apple secrets are passed. No updater
-      # bundles either, since they can't be made without the updater key (same in the Windows and Linux jobs)
+      # A manual or weekly run: no releaseId or tagName, so tauri-action uploads to no release; unsigned, since no Apple
+      # secrets are passed. No updater bundles either, since they can't be made without the updater key. Only a manual run
+      # keeps the bundles as artifacts (same in the Windows and Linux jobs)
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'push'
         with:
           tauriScript: bun run tauri
           args: --target universal-apple-darwin --bundles app,dmg --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
-          uploadWorkflowArtifacts: true
+          uploadWorkflowArtifacts: ${{ github.event_name == 'workflow_dispatch' }}
 
       # The report command and the skill are inside the .app, the command is universal and runs with no bun or Node
       # (docs/design/reports.md "The release build (RB7) and CI"). After both builds above, so a manual run checks too
@@ -180,8 +185,10 @@ jobs:
         run: sh tools/bundle-check.sh macos src-tauri/target/universal-apple-darwin/release/bundle/macos/tomarigi-desktop.app "x86_64 arm64"
 
   # Tomarigi's VS Code extension (vscode-extension/). Tests it inside a downloaded VS Code and attaches the .vsix to the
-  # same draft release. Publishing to the Marketplace / Open VSX is done by hand (docs/release.md)
+  # same draft release. Publishing to the Marketplace / Open VSX is done by hand (docs/release.md). Not on the weekly run,
+  # which is only for the Rust caches
   vsix:
+    if: github.event_name != 'schedule'
     permissions:
       contents: write
     needs: prep
@@ -288,11 +295,11 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Tomarigi-Windows-setup.exe" --clobber
 
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'push'
         with:
           tauriScript: bun run tauri
           args: --bundles nsis --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
-          uploadWorkflowArtifacts: true
+          uploadWorkflowArtifacts: ${{ github.event_name == 'workflow_dispatch' }}
 
       # The installer, run silently into a folder of its own, puts the report command and the skill beside the app, and the
       # command runs with no bun or Node (docs/design/reports.md "The release build (RB7) and CI")
@@ -374,11 +381,11 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Tomarigi-Linux.AppImage" --clobber
 
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'push'
         with:
           tauriScript: bun run tauri
           args: --bundles deb,appimage --config src-tauri/tauri.bundle.conf.json --config '{"bundle":{"createUpdaterArtifacts":false}}'
-          uploadWorkflowArtifacts: true
+          uploadWorkflowArtifacts: ${{ github.event_name == 'workflow_dispatch' }}
 
       # The .deb puts the command in /usr/bin and the skill in /usr/lib/tomarigi-desktop, the AppImage has both, and the
       # command runs with no bun or Node (docs/design/reports.md "The release build (RB7) and CI")
