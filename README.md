@@ -97,6 +97,8 @@ bun run test:llm:needed       # whether a change can change the LLM regression t
 bun run test:llm              # the LLM regression test with real models (needs keys; see below)
 ```
 
+A Rust test makes its temp folder with `test_dir::TestDir::new` (src-tauri/test-dir), a new one each run, deleted when the test ends; tests don't use `std::env::temp_dir()` themselves (checked by tests/rust-test-dirs.test.ts).
+
 ### LLM regression test
 
 The turn verdicts and the concierge are checked with real models by `bun run test:llm` (tools/llm-regression; usage in

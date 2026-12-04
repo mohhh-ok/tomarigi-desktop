@@ -57,19 +57,18 @@ impl Kind {
 const AVIF_BRANDS: &[&[u8]] = &[b"avif", b"avis"];
 const HEIC_BRANDS: &[&[u8]] = &[b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", b"mif1", b"msf1"];
 
-/// The kind of image by the file's first bytes, never its name
+/// The kind of image by the file's first bytes, never its name. PNG, JPEG, GIF, WebP and SVG are told as a report's
+/// images are (report-core); only BMP and the ISO BMFF stills are told here, as a report doesn't take them
 pub(crate) fn kind_of(head: &[u8]) -> Option<Kind> {
-    if head.starts_with(b"\x89PNG\r\n\x1a\n") {
-        return Some(Kind::Png);
-    }
-    if head.starts_with(&[0xff, 0xd8, 0xff]) {
-        return Some(Kind::Jpeg);
-    }
-    if head.starts_with(b"GIF87a") || head.starts_with(b"GIF89a") {
-        return Some(Kind::Gif);
-    }
-    if head.len() >= 12 && &head[..4] == b"RIFF" && &head[8..12] == b"WEBP" {
-        return Some(Kind::Webp);
+    if let Some(s) = report_core::media::sniff_image(head) {
+        return Some(match s.ext {
+            "png" => Kind::Png,
+            "jpg" => Kind::Jpeg,
+            "gif" => Kind::Gif,
+            "webp" => Kind::Webp,
+            "svg" => Kind::Svg,
+            _ => return None,
+        });
     }
     if head.len() >= 26 && head.starts_with(b"BM") {
         return Some(Kind::Bmp);
@@ -84,12 +83,6 @@ pub(crate) fn kind_of(head: &[u8]) -> Option<Kind> {
         if brands.iter().any(|b| HEIC_BRANDS.contains(b)) {
             return Some(Kind::Heic);
         }
-        return None;
-    }
-    let text = String::from_utf8_lossy(head);
-    let text = text.trim_start_matches('\u{feff}').trim_start();
-    if (text.starts_with("<?xml") || text.starts_with("<svg") || text.starts_with("<!DOCTYPE svg")) && text.contains("<svg") {
-        return Some(Kind::Svg);
     }
     None
 }
@@ -140,10 +133,12 @@ fn is_copy_name(name: &str, stem: &str) -> bool {
     name.split_once('.').is_some_and(|(s, ext)| s == stem && EXTS.contains(&ext))
 }
 
-fn remove_named(dir: &Path, stem: &str) {
+/// Removes the copies named `<stem>.<ext>`, all but `keep`
+fn remove_named(dir: &Path, stem: &str, keep: Option<&str>) {
     let Ok(entries) = fs::read_dir(dir) else { return };
     for e in entries.flatten() {
-        if is_copy_name(&e.file_name().to_string_lossy(), stem) {
+        let name = e.file_name().to_string_lossy().to_string();
+        if is_copy_name(&name, stem) && keep != Some(name.as_str()) {
             fs::remove_file(e.path()).ok();
         }
     }
@@ -157,7 +152,8 @@ fn staged_in(dir: &Path) -> Option<PathBuf> {
         .map(|e| e.path())
 }
 
-/// Copies `src` to `<dir>/staged.<ext>` after checking it; any staged copy from before is removed first
+/// Copies `src` to `<dir>/staged.<ext>` after checking it; a staged copy from before is replaced only once the new one
+/// is whole, so a refusal at any step leaves it as it was
 pub(crate) fn stage(dir: &Path, src: &Path) -> Result<String, Refusal> {
     let meta = fs::metadata(src).map_err(|_| Refusal::Unreadable)?;
     if meta.is_dir() {
@@ -174,16 +170,13 @@ pub(crate) fn stage(dir: &Path, src: &Path) -> Result<String, Refusal> {
         return Err(Refusal::TooLarge);
     }
     let mut file = fs::File::open(src).map_err(|_| Refusal::Unreadable)?;
-    let mut head = vec![0; 4096];
-    let n = read_up_to(&mut file, &mut head).map_err(|_| Refusal::Unreadable)?;
-    head.truncate(n);
+    let head = report_core::media::read_head(&mut file).map_err(|_| Refusal::Unreadable)?;
     let kind = match kind_of(&head) {
         Some(Kind::Svg) => return Err(Refusal::Svg),
         Some(k) => k,
         None => return Err(Refusal::Kind),
     };
     make_dir(dir).map_err(|_| Refusal::Unreadable)?;
-    remove_named(dir, STAGED);
     let name = format!("{STAGED}.{}", kind.ext().unwrap_or("png"));
     let tmp = dir.join(format!("{name}.part"));
     let done = if kind == Kind::Heic {
@@ -195,18 +188,8 @@ pub(crate) fn stage(dir: &Path, src: &Path) -> Result<String, Refusal> {
         fs::remove_file(&tmp).ok();
         return Err(r);
     }
+    remove_named(dir, STAGED, Some(&name));
     Ok(name)
-}
-
-fn read_up_to(file: &mut fs::File, buf: &mut [u8]) -> std::io::Result<usize> {
-    let mut n = 0;
-    while n < buf.len() {
-        match file.read(&mut buf[n..])? {
-            0 => break,
-            m => n += m,
-        }
-    }
-    Ok(n)
 }
 
 /// The rest of the file after `head`, refused when it grew past the limit since it was checked
@@ -272,22 +255,59 @@ pub(crate) fn commit(dir: &Path, width: u32, height: u32, crop: Crop) -> Option<
         return None;
     }
     let before = info_in(dir);
-    let (file, rev) = match staged_in(dir) {
+    let staged = staged_in(dir);
+    let info = match &staged {
         Some(staged) => {
             let ext = staged.extension()?.to_string_lossy().to_string();
-            let file = format!("{OWN}.{ext}");
-            remove_named(dir, OWN);
-            fs::rename(&staged, dir.join(&file)).ok()?;
-            (file, before.as_ref().map_or(0, |b| b.rev) + 1)
+            Info { file: format!("{OWN}.{ext}"), width, height, crop, rev: before.as_ref().map_or(0, |b| b.rev) + 1 }
         }
         None => {
             let b = before?;
-            (b.file, b.rev)
+            Info { file: b.file, width, height, crop, rev: b.rev }
         }
     };
-    let info = Info { file, width, height, crop, rev };
-    write_private(&dir.join(INFO_FILE), &json!(info).to_string()).ok()?;
+    let json_tmp = dir.join(format!("{INFO_FILE}.part"));
+    write_private(&json_tmp, &json!(info).to_string()).ok()?;
+    let placed = match &staged {
+        Some(staged) => place_staged(dir, staged, &info.file, &json_tmp),
+        None => fs::rename(&json_tmp, dir.join(INFO_FILE)).is_ok(),
+    };
+    if !placed {
+        fs::remove_file(&json_tmp).ok();
+        return None;
+    }
+    remove_named(dir, OWN, Some(&info.file));
     Some(info)
+}
+
+/// Puts the staged copy and its json in place; on a failure at any step, the image in use and the staged copy are put
+/// back as they were. A copy in use under the same name is moved aside (`.part`, so a discard removes a leftover) and
+/// deleted only once both are in place
+fn place_staged(dir: &Path, staged: &Path, file: &str, json_tmp: &Path) -> bool {
+    let target = dir.join(file);
+    let aside = dir.join(format!("{file}.part"));
+    let moved_aside = target.exists();
+    if moved_aside && fs::rename(&target, &aside).is_err() {
+        return false;
+    }
+    let restore = || {
+        if moved_aside {
+            fs::rename(&aside, &target).ok();
+        }
+    };
+    if fs::rename(staged, &target).is_err() {
+        restore();
+        return false;
+    }
+    if fs::rename(json_tmp, dir.join(INFO_FILE)).is_err() {
+        fs::rename(&target, staged).ok();
+        restore();
+        return false;
+    }
+    if moved_aside {
+        fs::remove_file(&aside).ok();
+    }
+    true
 }
 
 /// The image in use, or None when its copy or its json is missing or broken
@@ -301,7 +321,7 @@ pub(crate) fn info_in(dir: &Path) -> Option<Info> {
 
 /// Deletes a staged copy left by a cancel or a quit
 pub(crate) fn discard_in(dir: &Path) {
-    remove_named(dir, STAGED);
+    remove_named(dir, STAGED, None);
     if let Ok(entries) = fs::read_dir(dir) {
         for e in entries.flatten() {
             if e.file_name().to_string_lossy().ends_with(".part") {
@@ -363,18 +383,6 @@ pub(crate) fn concierge_image_discard() {
 
 // ---- The scheme ----
 
-fn mime_of(name: &str) -> Option<&'static str> {
-    Some(match name.rsplit_once('.')?.1 {
-        "png" => "image/png",
-        "jpg" => "image/jpeg",
-        "gif" => "image/gif",
-        "webp" => "image/webp",
-        "avif" => "image/avif",
-        "bmp" => "image/bmp",
-        _ => return None,
-    })
-}
-
 /// Serves only the copy in use and the staged one; a query (`?rev=`) only keeps the engine from showing an old image
 pub(crate) fn response_for(dir: &Path, path: &str) -> tauri::http::Response<Vec<u8>> {
     use tauri::http::{header, Response, StatusCode};
@@ -383,7 +391,7 @@ pub(crate) fn response_for(dir: &Path, path: &str) -> tauri::http::Response<Vec<
     if !(is_copy_name(name, OWN) || is_copy_name(name, STAGED)) {
         return empty(StatusCode::NOT_FOUND);
     }
-    let Some(mime) = mime_of(name) else { return empty(StatusCode::NOT_FOUND) };
+    let Some(mime) = crate::mime::of_name(name) else { return empty(StatusCode::NOT_FOUND) };
     match fs::read(dir.join(name)) {
         Ok(body) => Response::builder()
             .header(header::CONTENT_TYPE, mime)
@@ -405,13 +413,7 @@ pub(crate) fn serve<R: tauri::Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn temp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("concierge-image-{name}-{}", std::process::id()));
-        fs::remove_dir_all(&d).ok();
-        fs::create_dir_all(&d).unwrap();
-        d
-    }
+    use test_dir::TestDir;
 
     const PNG_1X1: &[u8] = &[
         0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00,
@@ -448,14 +450,17 @@ mod tests {
         assert_eq!(kind_of(&ftyp(b"isom", &[b"mp41"])), None, "an mp4 isn't an image");
         assert_eq!(kind_of(b"\xef\xbb\xbf  <?xml version=\"1.0\"?><svg xmlns=\"...\">"), Some(Kind::Svg));
         assert_eq!(kind_of(b"<svg width=\"1\"/>"), Some(Kind::Svg));
+        // An SVG after a comment or a doctype with an internal subset is told as a report's image is
+        assert_eq!(kind_of(b"<!-- c --><svg>"), Some(Kind::Svg));
+        assert_eq!(kind_of(b"<!DOCTYPE svg [ <!ENTITY a \"b\"> ]><svg/>"), Some(Kind::Svg));
         assert_eq!(kind_of(b"hello, this is text"), None);
         assert_eq!(kind_of(b""), None);
     }
 
     #[test]
     fn stage_refuses_with_its_reason_and_keeps_nothing() {
-        let d = temp("refuse");
-        let src = temp("refuse-src");
+        let d = TestDir::new("concierge-image-refuse");
+        let src = TestDir::new("concierge-image-refuse-src");
         let write = |name: &str, bytes: &[u8]| {
             let p = src.join(name);
             fs::write(&p, bytes).unwrap();
@@ -475,8 +480,8 @@ mod tests {
 
     #[test]
     fn staged_becomes_own_only_on_commit() {
-        let d = temp("commit");
-        let src = temp("commit-src");
+        let d = TestDir::new("concierge-image-commit");
+        let src = TestDir::new("concierge-image-commit-src");
         let png = src.join("photo.PNG");
         fs::write(&png, PNG_1X1).unwrap();
         let crop = Crop { x: 0.5, y: 0.5, size: 1.0 };
@@ -517,9 +522,71 @@ mod tests {
     }
 
     #[test]
+    fn a_refusal_while_copying_keeps_the_staged_copy_of_before() {
+        let d = TestDir::new("concierge-image-stage-fail");
+        let src = TestDir::new("concierge-image-stage-fail-src");
+        fs::write(src.join("a.gif"), b"GIF89a\x01\x00\x01\x00\x00\x00\x00;").unwrap();
+        stage(&d, &src.join("a.gif")).unwrap();
+        // Passes the check by its first bytes, then fails in the conversion
+        fs::write(src.join("broken.heic"), ftyp(b"heic", &[b"mif1"])).unwrap();
+        assert_eq!(stage(&d, &src.join("broken.heic")), Err(Refusal::Heic));
+        assert_eq!(staged_in(&d), Some(d.join("staged.gif")));
+        assert!(!d.join("staged.png.part").exists());
+        // A new one of another kind replaces it
+        fs::write(src.join("b.png"), PNG_1X1).unwrap();
+        assert_eq!(stage(&d, &src.join("b.png")), Ok("staged.png".into()));
+        assert_eq!(staged_in(&d), Some(d.join("staged.png")));
+        assert!(!d.join("staged.gif").exists());
+    }
+
+    #[test]
+    fn a_failed_commit_keeps_the_image_in_use() {
+        let d = TestDir::new("concierge-image-commit-fail");
+        let src = TestDir::new("concierge-image-commit-fail-src");
+        let crop = Crop { x: 0.5, y: 0.5, size: 1.0 };
+        fs::write(src.join("a.png"), PNG_1X1).unwrap();
+        stage(&d, &src.join("a.png")).unwrap();
+        let first = commit(&d, 1, 1, crop).unwrap();
+        let first_json = fs::read(d.join(INFO_FILE)).unwrap();
+
+        // The json can't be put in place (a folder in its way): the copy in use, under the same name or another,
+        // and the staged one stay as they were
+        let other_png = [PNG_1X1, b"other".as_slice()].concat();
+        fs::write(src.join("b.png"), &other_png).unwrap();
+        fs::write(src.join("c.gif"), b"GIF89a\x01\x00\x01\x00\x00\x00\x00;").unwrap();
+        for (name, staged) in [("b.png", "staged.png"), ("c.gif", "staged.gif")] {
+            stage(&d, &src.join(name)).unwrap();
+            fs::remove_file(d.join(INFO_FILE)).unwrap();
+            fs::create_dir_all(d.join(INFO_FILE).join("in-the-way")).unwrap();
+            assert_eq!(commit(&d, 1, 1, crop), None, "{name}");
+            assert_eq!(fs::read(d.join("own.png")).unwrap(), PNG_1X1, "{name}");
+            assert!(d.join(staged).exists(), "{name}");
+            assert!(!d.join("own.gif").exists() && !d.join("own.png.part").exists() && !d.join("own.json.part").exists());
+            fs::remove_dir_all(d.join(INFO_FILE)).unwrap();
+            fs::write(d.join(INFO_FILE), &first_json).unwrap();
+            assert_eq!(info_in(&d), Some(first.clone()), "{name}");
+            discard_in(&d);
+        }
+
+        // The json's own copy can't be written: nothing changes
+        stage(&d, &src.join("b.png")).unwrap();
+        fs::create_dir_all(d.join("own.json.part").join("in-the-way")).unwrap();
+        assert_eq!(commit(&d, 1, 1, crop), None);
+        assert_eq!(fs::read(d.join("own.png")).unwrap(), PNG_1X1);
+        assert_eq!(info_in(&d), Some(first.clone()));
+        fs::remove_dir_all(d.join("own.json.part")).unwrap();
+
+        // And with nothing in the way, the new one is used
+        let second = commit(&d, 1, 1, crop).unwrap();
+        assert_eq!((second.file.as_str(), second.rev), ("own.png", 2));
+        assert_eq!(fs::read(d.join("own.png")).unwrap(), other_png);
+        assert!(!d.join("own.png.part").exists());
+    }
+
+    #[test]
     fn a_missing_or_broken_copy_is_none() {
-        let d = temp("broken");
-        let src = temp("broken-src");
+        let d = TestDir::new("concierge-image-broken");
+        let src = TestDir::new("concierge-image-broken-src");
         fs::write(src.join("a.png"), PNG_1X1).unwrap();
         stage(&d, &src.join("a.png")).unwrap();
         commit(&d, 1, 1, Crop { x: 0.5, y: 0.5, size: 1.0 }).unwrap();
@@ -536,7 +603,7 @@ mod tests {
 
     #[test]
     fn the_scheme_serves_only_the_copies() {
-        let d = temp("scheme");
+        let d = TestDir::new("concierge-image-scheme");
         fs::write(d.join("own.png"), PNG_1X1).unwrap();
         fs::write(d.join(INFO_FILE), "{}").unwrap();
         let ok = response_for(&d, "/own.png");
@@ -550,8 +617,8 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn heic_becomes_png_on_macos() {
-        let d = temp("heic");
-        let src = temp("heic-src");
+        let d = TestDir::new("concierge-image-heic");
+        let src = TestDir::new("concierge-image-heic-src");
         let heic = src.join("photo.heic");
         // A HEIC made by the OS itself from a PNG, so the test needs no photo in the repo
         let png = src.join("in.png");
@@ -560,9 +627,8 @@ mod tests {
         let (png_s, heic_s) = (png.to_str().unwrap(), heic.to_str().unwrap());
         assert!(sips(&["-z", "64", "64", png_s]));
         assert!(sips(&["-s", "format", "heic", png_s, "--out", heic_s]) && heic.exists());
-        let mut head = vec![0; 64];
-        let n = read_up_to(&mut fs::File::open(&heic).unwrap(), &mut head).unwrap();
-        assert_eq!(kind_of(&head[..n]), Some(Kind::Heic));
+        let head = report_core::media::read_head(&mut fs::File::open(&heic).unwrap()).unwrap();
+        assert_eq!(kind_of(&head), Some(Kind::Heic));
         assert_eq!(stage(&d, &heic), Ok("staged.png".into()));
         let out = fs::read(d.join("staged.png")).unwrap();
         assert_eq!(kind_of(&out), Some(Kind::Png));
@@ -584,8 +650,8 @@ mod tests {
     fn heic_orientation_is_turned_into_the_pixels() {
         use objc2_core_foundation::{CFDictionary, CFNumber, CFString, CFType, CFURL};
         use objc2_image_io::{kCGImagePropertyOrientation, CGImageDestination, CGImageSource};
-        let d = temp("heic-turn");
-        let src = temp("heic-turn-src");
+        let d = TestDir::new("concierge-image-heic-turn");
+        let src = TestDir::new("concierge-image-heic-turn-src");
         let png = src.join("wide.png");
         fs::write(&png, PNG_1X1).unwrap();
         // 64 wide, 32 high

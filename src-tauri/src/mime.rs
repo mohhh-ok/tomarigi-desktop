@@ -1,10 +1,12 @@
-// The MIME types the app tells by a file's extension: the type of an attachment for the agent (report_attach) and of a
-// report's media copy for the window (reports)
+// The MIME types the app tells by a file's extension: the type of an attachment for the agent (report_attach), of a
+// report's media copy for the window (reports) and of the concierge's own image (concierge_image)
 
 // The types of the extensions a report's media copy can have are report-core's (MEDIA_TYPES); these are the others
 const OTHER_TYPES: &[(&str, &str)] = &[
     ("jpeg", "image/jpeg"),
     ("heic", "image/heic"),
+    ("avif", "image/avif"),
+    ("bmp", "image/bmp"),
     ("pdf", "application/pdf"),
     ("txt", "text/plain"),
     ("log", "text/plain"),
@@ -46,7 +48,8 @@ mod tests {
     fn every_extension_keeps_its_type() {
         for (ext, want) in [
             ("png", "image/png"), ("jpg", "image/jpeg"), ("jpeg", "image/jpeg"), ("gif", "image/gif"),
-            ("webp", "image/webp"), ("svg", "image/svg+xml"), ("heic", "image/heic"), ("pdf", "application/pdf"),
+            ("webp", "image/webp"), ("svg", "image/svg+xml"), ("heic", "image/heic"), ("avif", "image/avif"),
+            ("bmp", "image/bmp"), ("pdf", "application/pdf"),
             ("txt", "text/plain"), ("log", "text/plain"), ("md", "text/markdown"), ("csv", "text/csv"),
             ("json", "application/json"), ("html", "text/html"), ("htm", "text/html"), ("zip", "application/zip"),
             ("mp4", "video/mp4"), ("mov", "video/quicktime"), ("webm", "video/webm"), ("weba", "audio/webm"),
