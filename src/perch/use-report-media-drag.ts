@@ -179,10 +179,9 @@ export function useReportMediaDrag({
       // A drag whose release never came (let go where the window heard nothing) ends here, its ghost with it
       if (press) end();
       if (e.button !== 0 || !e.isPrimary || endingRef.current || withdrawnRef.current) return;
-      const handle = (e.target as Element).closest?.(HANDLE);
-      const media = handle && mediaFile(handle);
-      if (!handle || !media) return;
-      press = { pointer: e.pointerId, x: e.clientX, y: e.clientY, media, handle, started: false };
+      const pressed = mediaFile(e.target as Element);
+      if (!pressed) return;
+      press = { pointer: e.pointerId, x: e.clientX, y: e.clientY, ...pressed, started: false };
     };
 
     const onPointerMove = (e: PointerEvent) => {

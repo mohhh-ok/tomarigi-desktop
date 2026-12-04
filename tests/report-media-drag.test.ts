@@ -22,9 +22,10 @@ const el = (found: Record<string, Record<string, string> | undefined>) => {
 describe("what can be dragged, and from where", () => {
   test("only from a handle whose media the report has a copy of", () => {
     const image = el({ "[data-media-drag]": {}, "[data-media]": { media: "1.png", mediaKind: "image", alt: "chart" } });
-    expect(mediaFile(image)).toEqual({ file: "1.png", alt: "chart", kind: "image" });
+    expect(mediaFile(image)?.media).toEqual({ file: "1.png", alt: "chart", kind: "image" });
+    expect(mediaFile(image)?.handle).toBeDefined();
     const tab = el({ "[data-media-drag]": {}, "[data-media]": { media: "2.wav", mediaKind: "audio", alt: "" } });
-    expect(mediaFile(tab)).toEqual({ file: "2.wav", alt: "", kind: "audio" });
+    expect(mediaFile(tab)?.media).toEqual({ file: "2.wav", alt: "", kind: "audio" });
     // Pressed on a player itself, or on text: no handle
     expect(mediaFile(el({ "[data-media]": { media: "3.mov", mediaKind: "video" } }))).toBeUndefined();
     expect(mediaFile(el({}))).toBeUndefined();
