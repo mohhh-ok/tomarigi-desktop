@@ -225,15 +225,19 @@ pub(crate) fn report_media(report: &Path, file: &str) -> Option<(PathBuf, Value)
         return None;
     }
     let entry = media_entries(report).into_iter().find(|e| e["file"].as_str() == Some(file))?;
-    // The folder holding it is a real folder too, not a link out of the report's folder
+    Some((report_media_path(report, file)?, entry))
+}
+
+/// Where the copy `file` of the report's media is: a plain file in `media/`, else in `images/` (where a command before
+/// audio and video put them). The folder holding it is a real folder too, not a link out of the report's folder
+pub(crate) fn report_media_path(report: &Path, file: &str) -> Option<PathBuf> {
     let real_dir = |d: &Path| fs::symlink_metadata(d).is_ok_and(|m| m.file_type().is_dir());
-    let path = ["media", "images"]
+    ["media", "images"]
         .into_iter()
         .map(|d| report.join(d))
         .filter(|d| real_dir(d))
         .map(|d| d.join(file))
-        .find(|p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file()))?;
-    Some((path, entry))
+        .find(|p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file()))
 }
 
 /// The name the window shows on a player's tab, the one the media is attached under (`media_name`), when its `src`
@@ -1128,6 +1132,35 @@ mod tests {
             std::os::unix::fs::symlink(report.join("media"), linked.join("media")).unwrap();
             let (planned, _) = plan_media(&linked, &to, "1.png", "", 0, LIMITS);
             assert!(planned.is_empty(), "a media folder that is a link was followed");
+        }
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    /// What the report:// scheme serves and what is attached from the report are found the same way
+    #[test]
+    fn a_copy_is_found_only_as_a_plain_file_in_a_real_folder() {
+        let dir = tmp("media-path");
+        let report = dir.join("report");
+        fs::create_dir_all(report.join("media")).unwrap();
+        fs::create_dir_all(report.join("images")).unwrap();
+        fs::write(report.join("media/1.png"), b"new").unwrap();
+        fs::write(report.join("images/1.png"), b"old").unwrap();
+        fs::write(report.join("images/2.png"), b"old only").unwrap();
+        assert_eq!(report_media_path(&report, "1.png"), Some(report.join("media/1.png")));
+        assert_eq!(report_media_path(&report, "2.png"), Some(report.join("images/2.png")));
+        assert_eq!(report_media_path(&report, "3.png"), None);
+        #[cfg(unix)]
+        {
+            let outside = dir.join("outside");
+            fs::create_dir_all(&outside).unwrap();
+            fs::write(outside.join("4.png"), b"outside").unwrap();
+            fs::write(dir.join("secret.png"), b"secret").unwrap();
+            std::os::unix::fs::symlink(dir.join("secret.png"), report.join("media/5.png")).unwrap();
+            assert_eq!(report_media_path(&report, "5.png"), None, "a copy that is a link was followed");
+            let linked = dir.join("linked");
+            fs::create_dir_all(&linked).unwrap();
+            std::os::unix::fs::symlink(&outside, linked.join("media")).unwrap();
+            assert_eq!(report_media_path(&linked, "4.png"), None, "a media folder that is a link was followed");
         }
         fs::remove_dir_all(&dir).ok();
     }

@@ -470,12 +470,9 @@ fn scheme_response(request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Resp
     if !known {
         return empty(StatusCode::NOT_FOUND);
     }
-    let folder = reports_dir().join(&id);
-    // images/ is where a command before audio and video put them
-    let path = [folder.join("media").join(&file), folder.join("images").join(&file)]
-        .into_iter()
-        .find(|p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file()));
-    let Some(path) = path else { return empty(StatusCode::NOT_FOUND) };
+    let Some(path) = crate::report_attach::report_media_path(&reports_dir().join(&id), &file) else {
+        return empty(StatusCode::NOT_FOUND);
+    };
     let Ok(mut f) = fs::File::open(&path) else { return empty(StatusCode::NOT_FOUND) };
     let len = f.metadata().map(|m| m.len()).unwrap_or(0);
     let mime = crate::mime::of_report_media(&file).unwrap_or("application/octet-stream");
