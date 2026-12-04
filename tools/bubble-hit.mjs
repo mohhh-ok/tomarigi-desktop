@@ -9,11 +9,9 @@
 // - garden: the Garden with the concierge and a bird put under the concierge's bubble (the same IndexedDB entry a drag
 //   saves), and birds with their own bubbles (preset=asking)
 // - concierge-tab: the Concierge tab, whose bubble holds the suggestions and the session names
-import { launch, mockPath, routeMock, saveGardenPositions } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock, saveGardenPositions } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a vite build --outDir directory> is required");
-const ORIGIN = "http://tomarigi.bubble-hit";
+const { DIST, ORIGIN } = mockSite("bubble-hit");
 
 const CONCIERGE = "concierge";
 // The bird put under the concierge's bubble in the garden scene

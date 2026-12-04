@@ -10,10 +10,9 @@
 // Env: SIZES (default 760x560,560x420), LANGS (default en,ja; any browser locale, e.g. el or de)
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("settings-shot");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/settings-shots";
 const SIZES = (process.env.SIZES ?? "760x560,560x420").split(",").map((s) => s.split("x").map(Number));
 const LANGS = (process.env.LANGS ?? "en,ja").split(",");
@@ -29,7 +28,6 @@ const REPORT_SCENES = [
   ["not-installed", "missing,none"],
   ["cleared", "ours,none"],
 ];
-const ORIGIN = "http://tomarigi.settings-shot";
 mkdirSync(OUT, { recursive: true });
 
 const only = process.argv.slice(2);

@@ -7,12 +7,10 @@
 // chromium,webkit), OUT (also writes the table there as Markdown), CARET_SHOTS (a folder for a shot of each field with its
 // caret). Exits 1 when any part differs
 import { writeFileSync } from "node:fs";
-import { launch, mockPath, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("report-cursor", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
-const ORIGIN = "http://tomarigi.report-cursor";
 
 // Scene → [what the user sees, selector, expected cursor]
 const SCENES = [

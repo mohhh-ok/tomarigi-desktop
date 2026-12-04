@@ -8,14 +8,12 @@
 // and NG when a tab breaks onto two lines or the row overflows the window
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST (a vite build output) is required");
+const { DIST, ORIGIN } = mockSite("tab-row");
 const WIDTHS = (process.env.WIDTHS ?? "260,340").split(",").map(Number);
 const LOCALES = process.env.LOCALES?.split(",") ?? readdirSync(join(ROOT, "public/_locales"));
-const ORIGIN = "http://tomarigi.tab-row";
 
 const browser = await launch();
 let ng = 0;

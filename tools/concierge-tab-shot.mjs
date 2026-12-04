@@ -23,17 +23,15 @@
 // same to <OUT>/<NAME>-<width>-lines.txt
 import { join } from "node:path";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("concierge-shot");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/concierge-tab-shot";
 const WIDTHS = (process.env.WIDTHS ?? "340,260").split(",").map(Number);
 const HEIGHT = Number(process.env.HEIGHT ?? 560);
 const QUERY = process.env.QUERY ?? "preset=same-project&tab=concierge&concierge=";
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
 const NAME = process.env.NAME ?? "concierge";
-const ORIGIN = "http://tomarigi.concierge-shot";
 // A pixel is ink when the sum of its RGB differences (0 to 765) from the shot without that ink is at least this: the
 // padding's edges are at the outermost such pixels, and a dot or letters with none are not found. One value for both
 const INK_MIN = 48;

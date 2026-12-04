@@ -9,14 +9,12 @@
 // user gets to. Env: WIDTHS (default 760,340,260), HEIGHT (default 900), ENGINE (chromium or webkit, default chromium)
 import { readFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("readout-shot");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/readout-shots";
 const WIDTHS = (process.env.WIDTHS ?? "760,340,260").split(",").map(Number);
 const HEIGHT = Number(process.env.HEIGHT ?? 900);
-const ORIGIN = "http://tomarigi.readout-shot";
 const FIXTURES = new URL("../tests/fixtures/tts/", import.meta.url).pathname;
 const fixture = (name) => readFileSync(join(FIXTURES, name), "utf8");
 mkdirSync(OUT, { recursive: true });

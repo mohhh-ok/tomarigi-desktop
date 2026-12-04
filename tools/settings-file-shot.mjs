@@ -8,13 +8,11 @@
 // (lib/settings-file.ts). Env: SIZES (default 760x560,560x420)
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("settings-file-shot");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/settings-file-shots";
 const SIZES = (process.env.SIZES ?? "760x560,560x420").split(",").map((s) => s.split("x").map(Number));
-const ORIGIN = "http://tomarigi.settings-file-shot";
 mkdirSync(OUT, { recursive: true });
 
 const PATHS = {

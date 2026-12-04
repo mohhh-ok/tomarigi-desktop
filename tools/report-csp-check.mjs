@@ -5,12 +5,10 @@
 // prints which loaded, in Chromium and WebKit. Same `DIST` as report-window-shot.mjs:
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-csp-check.mjs
 // Env: ENGINES (default chromium,webkit). Exits 1 when anything but a blob loads or is even asked for, or a blob doesn't
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("report-csp", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
-const ORIGIN = "http://tomarigi.report-csp";
 // A 1×1 PNG
 const PNG_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 

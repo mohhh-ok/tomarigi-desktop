@@ -18,10 +18,9 @@
 // Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
-import { launch, mockPath, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("report-shot", { dev: true });
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-shots";
 const REMOTE = ["remote", "remote-fetching", "remote-failed"];
 const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "attachments-withdrawn"];
@@ -32,7 +31,6 @@ const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.s
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
 const ENGINE = process.env.ENGINE ?? "chromium";
 const DPR = Number(process.env.DPR ?? 2);
-const ORIGIN = "http://tomarigi.report-shot";
 mkdirSync(OUT, { recursive: true });
 
 // Selects the text of the first table cell holding "2.4 s", as a user's drag would. low: the lowest block of the report

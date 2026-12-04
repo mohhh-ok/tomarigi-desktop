@@ -3,11 +3,9 @@
 // dev server or port (setup and the build: tools/README.md "Playwright"):
 //   DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/settings-open-check.mjs
 // The page's Tauri calls are recorded; each check passes when `open_settings` was called. Exits 1 when one fails
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a vite build --outDir directory> is required");
-const ORIGIN = "http://tomarigi.settings-open";
+const { DIST, ORIGIN } = mockSite("settings-open");
 
 async function openPage(browser, label, query) {
   const ctx = await browser.newContext({ viewport: { width: 340, height: 480 }, locale: "en-US" });

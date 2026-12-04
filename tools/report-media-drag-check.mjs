@@ -9,14 +9,12 @@
 // Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots while dragging and after dropping). Exits 1 when any
 // check fails
 import { mkdirSync } from "node:fs";
-import { launch, mockPath, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("report-media-drag", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-const ORIGIN = "http://tomarigi.report-media-drag";
 const SIZES = { wide: { width: 960, height: 720 }, narrow: { width: 600, height: 720 } };
 
 const rows = [];

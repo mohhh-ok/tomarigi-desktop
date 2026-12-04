@@ -3,11 +3,9 @@
 // (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs
 // Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
-import { launch, mockPath, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
-const ORIGIN = "http://tomarigi.report-marks";
+const { DIST, ORIGIN } = mockSite("report-marks", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
 
 let failed = 0;

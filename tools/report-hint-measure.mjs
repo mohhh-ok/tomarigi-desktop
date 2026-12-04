@@ -7,15 +7,13 @@
 // Env: ENGINE (default webkit), WIDTHS (default 420,600), HEIGHT (default 720), MAX_SHARE (default 0.6: the band's cap),
 // LOCALES (default every folder in public/_locales). Exits 1 when a band passes MAX_SHARE or text runs out sideways
 import { readdirSync } from "node:fs";
-import { launch, mockPath, routeMock } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
-const DIST = process.env.DIST;
-if (!DIST) throw new Error("DIST=<a NODE_ENV=development vite build --outDir directory> is required");
+const { DIST, ORIGIN } = mockSite("report-hint-measure", { dev: true });
 const WIDTHS = (process.env.WIDTHS ?? "420,600").split(",").map(Number);
 const HEIGHT = Number(process.env.HEIGHT ?? 720);
 const MAX_SHARE = Number(process.env.MAX_SHARE ?? 0.6);
 const LOCALES = process.env.LOCALES?.split(",") ?? readdirSync(new URL("../public/_locales", import.meta.url));
-const ORIGIN = "http://tomarigi.report-hint-measure";
 
 const rows = [];
 let failed = 0;

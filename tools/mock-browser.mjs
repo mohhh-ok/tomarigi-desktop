@@ -1,6 +1,6 @@
 // What the tools that run the mock in Playwright share (tools/bubble-hit.mjs, scripts/gallery/shoot.mjs): the browser,
-// a `vite build` output served without a dev server or port, no calls out, the mock's address, and the Garden's saved
-// positions written with the app's own code. Setup (Playwright, CHROME, DIST): tools/README.md "Playwright".
+// a `vite build` output (DIST) served at a tool's own origin without a dev server or port, no calls out, the mock's
+// address, and the Garden's saved positions written with the app's own code. Setup (Playwright, CHROME, DIST): tools/README.md "Playwright".
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -14,6 +14,16 @@ const { chromium, webkit } = await import(join(process.env.PLAYWRIGHT ?? "playwr
  */
 export const launch = (engine = process.env.ENGINE ?? "chromium") =>
   engine === "webkit" ? webkit.launch() : chromium.launch({ executablePath: process.env.CHROME });
+
+/**
+ * The `vite build` output a tool serves (DIST, required) and the tool's own origin for it, `http://tomarigi.<name>`.
+ * `dev`: the build has to be a NODE_ENV=development one (the report window's mock is only in that)
+ */
+export function mockSite(name, { dev = false } = {}) {
+  const DIST = process.env.DIST;
+  if (!DIST) throw new Error(`DIST=<a ${dev ? "NODE_ENV=development " : ""}vite build --outDir directory> is required`);
+  return { DIST, ORIGIN: `http://tomarigi.${name}` };
+}
 
 /** The mock's path and query: the app reads mock=1 as the mock and panel=0 as no panel; query adds the scene's */
 export const mockPath = (query) => `/?mock=1&panel=0&${query}`;
