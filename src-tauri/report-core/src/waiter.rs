@@ -33,6 +33,7 @@ impl Waiter {
         w
     }
 
+    /// A command that couldn't see processes itself (in Codex's sandbox) wrote no start time: then the pid alone tells
     pub fn alive(&self) -> bool {
         crate::process::alive(self.pid, &self.started_at)
     }

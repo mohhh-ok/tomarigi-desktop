@@ -44,7 +44,7 @@ fn put(d: &Dirs, id: &str, meta: &Value) -> PathBuf {
 }
 
 fn run(d: &Dirs, alive: bool) -> Vec<Outcome> {
-    take_in(&d.handover, &d.reports, 1_000, &move |_, _| alive, &|_| Some("started".into()))
+    take_in(&d.handover, &d.reports, 1_000, &move |_: &Waiter| alive, &|_| Some("started".into()))
 }
 
 fn result_of(d: &Dirs, id: &str) -> Option<Value> {
@@ -134,7 +134,7 @@ fn a_fifo_in_place_of_a_file_is_refused_without_blocking_the_scan() {
     assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
     let (tx, rx) = std::sync::mpsc::channel();
     let (h, r) = (d.handover.clone(), d.reports.clone());
-    std::thread::spawn(move || tx.send(take_in(&h, &r, 1_000, &|_, _| true, &|_| None)).ok());
+    std::thread::spawn(move || tx.send(take_in(&h, &r, 1_000, &|_: &Waiter| true, &|_| None)).ok());
     let out = rx.recv_timeout(Duration::from_secs(5)).expect("the scan isn't blocked");
     assert!(matches!(&out[..], [Outcome::Dropped { refused: true, .. }]), "{out:?}");
 }
@@ -161,7 +161,7 @@ fn a_copy_that_fails_is_answered_and_not_tried_again() {
         fs::create_dir_all(to.join("meta.json")).ok();
         None
     };
-    let out = take_in(&d.handover, &d.reports, 1_000, &|_, _| true, &sabotage);
+    let out = take_in(&d.handover, &d.reports, 1_000, &|_: &Waiter| true, &sabotage);
     assert!(matches!(&out[..], [Outcome::Dropped { refused: true, .. }]), "{out:?}");
     assert!(!d.handover.join(ID).exists(), "not tried again");
     assert_eq!(result_of(&d, ID).unwrap()["reason"], "refused");
@@ -229,7 +229,7 @@ fn a_report_whose_command_looks_gone_is_removed_and_answered() {
     assert!(!d.reports.join(ID).join("report.md").exists(), "nothing of it is shown");
     let m = read_json(&d.reports.join(ID).join("meta.json")).unwrap();
     assert_eq!(m["waiter"]["pid"], 4242);
-    assert!(!answered_and_done(&m, 1_000 + REFUSED_KEEP_MS, &|_, _| false), "kept a while for the command to read");
+    assert!(!answered_and_done(&m, 1_000 + REFUSED_KEEP_MS, &|_: &Waiter| false), "kept a while for the command to read");
 
     fs::remove_dir_all(d.reports.join(ID)).unwrap();
     put(&d, ID, &meta(ID));
@@ -255,8 +255,8 @@ fn one_still_being_written_is_left() {
 
 #[test]
 fn an_answered_handover_report_is_deleted_once_its_command_is_gone() {
-    let live = |_: u32, _: &str| true;
-    let dead = |_: u32, _: &str| false;
+    let live = |_: &Waiter| true;
+    let dead = |_: &Waiter| false;
     let m = json!({ "handover": true, "waiter": { "pid": 4242, "startedAt": "s" } });
     assert!(!answered_and_done(&m, 0, &live));
     assert!(answered_and_done(&m, 0, &dead));

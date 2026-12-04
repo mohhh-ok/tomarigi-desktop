@@ -381,8 +381,8 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
         break sent;
     };
     let length = res.content_length();
-    if length.is_some_and(|l| l > limits.media_bytes) {
-        return failed(Failure::TooLargeMedia, false);
+    if length.is_some_and(|l| l > limit_of(Kind::Video, limits)) {
+        return failed(too_large(Kind::Video), false);
     }
     let mut file = match private_fs::create_private(part) {
         Ok(f) => f,

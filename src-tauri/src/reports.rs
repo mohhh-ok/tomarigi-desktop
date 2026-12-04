@@ -93,11 +93,6 @@ fn process_start(pid: u32) -> Option<String> {
     report_core::process::start_time(pid)
 }
 
-/// A command that couldn't see processes itself (in Codex's sandbox) wrote no start time: then the pid alone tells
-fn alive(pid: u32, started_at: &str) -> bool {
-    report_core::process::alive(pid, started_at)
-}
-
 use private_fs::{read_json, write_private};
 use report_core::waiter::Waiter;
 
@@ -199,7 +194,7 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
     if now.saturating_sub(state.last_handler_ms) >= HANDLER_EVERY_MS {
         state.last_handler_ms = now;
         let own = std::process::id();
-        match choose_handler(read_json(&dir.join("handler.json")).as_ref(), own, now, alive) {
+        match choose_handler(read_json(&dir.join("handler.json")).as_ref(), own, now, report_core::process::alive) {
             HandlerChoice::Handle => {
                 let first = !state.handling;
                 let own_start = process_start(own).unwrap_or_default();
@@ -208,7 +203,7 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                 if written.is_ok() && first {
                     state.handling = true;
                     append_log("[reports] this run shows the reports");
-                    gone = gone_commands(dir, now, &alive);
+                    gone = gone_commands(dir, now, &Waiter::alive);
                     crate::report_attach::clean_now_and_then(true);
                     let handle = app.clone();
                     std::thread::spawn(move || crate::report_skill::at_launch(&handle));
@@ -273,7 +268,7 @@ fn take_in_handovers(dir: &Path, now: u64) {
         crate::report_handover::folders(identifier, logged.get_or_insert_with(HashSet::new))
     };
     for h in folders {
-        for o in crate::report_handover::take_in(&h, dir, now, &alive, &process_start) {
+        for o in crate::report_handover::take_in(&h, dir, now, &Waiter::alive, &process_start) {
             use crate::report_handover::Outcome;
             match o {
                 Outcome::Taken(id) => append_log(&format!("[reports] took in {id} from the handover folder")),
@@ -289,7 +284,7 @@ fn take_in_handovers(dir: &Path, now: u64) {
 
 /// The folders whose waiting command is gone, to delete (at the first tick, before any window is open). A refused one
 /// is kept a while all the same, as the scan keeps it: a command the app can't see may still read its answer
-fn gone_commands(dir: &Path, now: u64, alive: &dyn Fn(u32, &str) -> bool) -> Vec<Gone> {
+fn gone_commands(dir: &Path, now: u64, alive: &dyn Fn(&Waiter) -> bool) -> Vec<Gone> {
     let Ok(names) = fs::read_dir(dir) else { return Vec::new() };
     let mut gone = Vec::new();
     for e in names.flatten() {
@@ -301,7 +296,7 @@ fn gone_commands(dir: &Path, now: u64, alive: &dyn Fn(u32, &str) -> bool) -> Vec
         if crate::report_handover::refused_lately(&meta, now) {
             continue;
         }
-        if !Waiter::of(&meta).is_some_and(|w| alive(w.pid, &w.started_at)) {
+        if !Waiter::of(&meta).is_some_and(|w| alive(&w)) {
             gone.push(Gone { id, delete_folder: true, why: Some("its command is gone") });
         }
     }
@@ -325,7 +320,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
             if path.join("result.json").exists() {
                 if check_waiters
                     && read_json(&path.join("meta.json"))
-                        .is_some_and(|m| crate::report_handover::answered_and_done(&m, now, &alive))
+                        .is_some_and(|m| crate::report_handover::answered_and_done(&m, now, &Waiter::alive))
                     && !state.open_windows.contains(&id)
                 {
                     fs::remove_dir_all(&path).ok();
@@ -1019,7 +1014,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("reports-gone-at-launch-{}", std::process::id()));
         fs::remove_dir_all(&dir).ok();
         let now = 10 * REFUSED_KEEP_MS;
-        let live = |pid: u32, _: &str| pid == 1;
+        let live = |w: &Waiter| w.pid == 1;
         let folders = [
             ("refused-lately", json!({ "handover": true, "refusedAt": now - REFUSED_KEEP_MS })),
             ("refused-lately-dead", json!({ "handover": true, "refusedAt": now - 1, "waiter": { "pid": 2 } })),

@@ -244,7 +244,7 @@ pub(crate) fn take_in(
     handover: &Path,
     reports: &Path,
     now: u64,
-    alive: &dyn Fn(u32, &str) -> bool,
+    alive: &dyn Fn(&Waiter) -> bool,
     start_of: &dyn Fn(u32) -> Option<String>,
 ) -> Vec<Outcome> {
     let mut out = Vec::new();
@@ -270,7 +270,7 @@ pub(crate) fn take_in(
             Ok(v) => {
                 // Answered all the same: where the app can't see the command's process, a command that looks gone may
                 // still wait, and would write the report again
-                if !alive(v.waiter.pid, &v.waiter.started_at) {
+                if !alive(&v.waiter) {
                     let why = "its command is gone".to_string();
                     let refused = refuse(reports, &id, &why, Some(v.waiter), now);
                     fs::remove_dir_all(&path).ok();
@@ -312,7 +312,7 @@ pub(crate) fn take_in(
 
 /// Whether an answered report that came through a handover folder can be deleted: its command can't delete it, so the
 /// app does once the command has gone (and, refused, not before a while has passed)
-pub(crate) fn answered_and_done(meta: &Value, now: u64, alive: &dyn Fn(u32, &str) -> bool) -> bool {
+pub(crate) fn answered_and_done(meta: &Value, now: u64, alive: &dyn Fn(&Waiter) -> bool) -> bool {
     if meta["handover"] != true {
         return false;
     }
@@ -320,7 +320,7 @@ pub(crate) fn answered_and_done(meta: &Value, now: u64, alive: &dyn Fn(u32, &str
         return false;
     }
     match Waiter::of(meta) {
-        Some(w) => !alive(w.pid, &w.started_at),
+        Some(w) => !alive(&w),
         None => meta["refusedAt"].is_u64(),
     }
 }
