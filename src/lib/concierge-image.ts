@@ -84,6 +84,22 @@ export function glyphLayout(info: Pick<ConciergeImageInfo, "width" | "height" | 
 
 export type Refusal = "kind" | "svg" | "heic" | "too-large" | "empty" | "unreadable" | "undecodable" | "too-small";
 
+/** What the user or a step did in the setting, for the reason shown under the cards */
+export type RefusalEvent =
+  | { kind: "look" }
+  | { kind: "pick" }
+  | { kind: "drop" }
+  | { kind: "adjust" }
+  | { kind: "refused"; reason: Refusal };
+
+/**
+ * The reason shown after an event: only a refusal shows one. Choosing a look (the one already chosen too), opening the
+ * picker, dropping or adjusting take the old one away, as it no longer matches what is on screen
+ */
+export function refusalAfter(_current: Refusal | null, event: RefusalEvent): Refusal | null {
+  return event.kind === "refused" ? event.reason : null;
+}
+
 export const REFUSAL_TEXT: Record<Refusal, MessageName> = {
   kind: "conciergeImageRefusedKind",
   svg: "conciergeImageRefusedSvg",

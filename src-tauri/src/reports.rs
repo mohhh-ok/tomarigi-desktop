@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
-use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
+use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 
 use report_core::SKILL_NAME;
 // The app's identifier, set when reports start (setup); the reports folder is this build's
@@ -988,13 +988,11 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     }
     let front_before = if auto { settings_window::front_app() } else { None };
     let url = format!("index.html?view=report&id={id}");
-    let mut builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(url.into()))
+    let mut builder = settings_window::window_builder(app, &label, url)
         .title(title)
         .inner_size(REPORT_SIZE.0, REPORT_SIZE.1)
         .min_inner_size(REPORT_MIN_SIZE.0, REPORT_MIN_SIZE.1)
         .resizable(true)
-        .theme(Some(tauri::Theme::Dark))
-        .background_color(tauri::window::Color(24, 24, 30, 255))
         // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
         .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
     if auto {
@@ -1026,7 +1024,11 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     win.on_window_event(move |event| match event {
         // The first time the user clicks into a window opened by itself it goes the way a click on its line does, so the
         // page gets the keyboard and WebKit sees an active window (R6)
-        WindowEvent::Focused(true) if auto && !clicked_into.swap(true, Ordering::SeqCst) => settings_window::focus(&w),
+        WindowEvent::Focused(true) if auto && !clicked_into.swap(true, Ordering::SeqCst) => {
+            settings_window::note_focused(&w);
+            settings_window::focus(&w);
+        }
+        WindowEvent::Focused(true) => settings_window::note_focused(&w),
         // Closed by the user: the page decides (R8). Closed by quitting: nothing is written, so the report waits on and
         // its draft comes back with the next dev run (R9)
         WindowEvent::CloseRequested { api, .. } if !QUITTING.load(Ordering::SeqCst) => {

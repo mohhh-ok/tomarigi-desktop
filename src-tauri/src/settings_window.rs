@@ -63,6 +63,21 @@ fn base_url(section: Option<&str>, mock: bool) -> String {
     url
 }
 
+/// Where every window the app builds in Rust starts (the settings and report windows). wry's web view refuses the first
+/// press on an inactive window unless `accept_first_mouse` is set, and `tauri.conf.json`'s setting reaches only the
+/// window described there (docs/design/reports.md, "The report window", the first press)
+pub(crate) fn window_builder<'a>(
+    app: &'a AppHandle,
+    label: &str,
+    url: String,
+) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+        .accept_first_mouse(true)
+        .theme(Some(tauri::Theme::Dark))
+        // The pages' own background, so no white shows before they paint
+        .background_color(tauri::window::Color(24, 24, 30, 255))
+}
+
 #[tauri::command]
 pub(crate) fn open_settings(app: AppHandle, section: Option<String>) {
     let handle = app.clone();
@@ -84,14 +99,11 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
         return;
     }
     let mock = std::env::var("TOMARIGI_MOCK").is_ok_and(|v| v == "1");
-    let built = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App(page_url(section, mock).into()))
+    let built = window_builder(app, LABEL, page_url(section, mock))
         .title("tomarigi")
         .inner_size(DEFAULT_SIZE.0, DEFAULT_SIZE.1)
         .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
         .resizable(true)
-        .theme(Some(tauri::Theme::Dark))
-        // The page's own background (.settings-page), so no white shows before it paints
-        .background_color(tauri::window::Color(24, 24, 30, 255))
         .visible(false)
         .build();
     let win = match built {
@@ -106,6 +118,7 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
     let w = win.clone();
     win.on_window_event(move |event| match event {
         WindowEvent::Moved(_) | WindowEvent::Resized(_) => schedule_save(&handle),
+        WindowEvent::Focused(true) => note_focused(&w),
         WindowEvent::Destroyed => give_front_back(),
         WindowEvent::DragDrop(event) => crate::report_attach::on_file_drag(&w, event, "settings-drag"),
         _ => {}
@@ -146,10 +159,9 @@ pub(crate) fn focus(win: &WebviewWindow) {
     {
         use objc2::runtime::AnyObject;
         use objc2::{class, msg_send};
-        let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
-        let active: bool = unsafe { msg_send![ns_app, isActive] };
-        if !active {
+        if !app_is_active() {
             key_when_active(win);
+            let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
             let _: () = unsafe { msg_send![ns_app, activateIgnoringOtherApps: true] };
             return;
         }
@@ -173,12 +185,71 @@ static WAITING_FOR_ACTIVE: Mutex<Vec<String>> = Mutex::new(Vec::new());
 #[cfg(target_os = "macos")]
 const ACTIVE_WAIT_MS: u64 = 500;
 
+/// Windows that became key while the app wasn't active (labels): their pages are told again once it is
 #[cfg(target_os = "macos")]
-fn key_when_active(win: &WebviewWindow) {
+static KEYED_WHILE_INACTIVE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// The kept windows to tell WebKit about again when the app has become active: the one still key, once
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn rekey_after_active(kept: Vec<String>, key: Option<&str>) -> Vec<String> {
+    let mut out: Vec<String> = kept.into_iter().filter(|l| Some(l.as_str()) == key).collect();
+    out.dedup();
+    out
+}
+
+#[cfg(target_os = "macos")]
+fn app_is_active() -> bool {
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
+    unsafe { msg_send![ns_app, isActive] }
+}
+
+#[cfg(target_os = "macos")]
+fn is_key(win: &WebviewWindow) -> bool {
+    let Ok(ptr) = win.ns_window() else { return false };
+    let ns_window = unsafe { &*(ptr as *const objc2_app_kit::NSWindow) };
+    ns_window.isKeyWindow()
+}
+
+/// A report or settings window got the focus (`WindowEvent::Focused(true)`). A press on an inactive app's window makes
+/// the window key and activates the app in an order the app doesn't choose, and WebKit reads whether its window is
+/// active only when a window becomes or resigns key; a window keyed first kept its page inactive (no caret, no cursors)
+pub(crate) fn note_focused(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        if app_is_active() {
+            return;
+        }
+        observe_active(win.app_handle());
+        let label = win.label().to_string();
+        let mut kept = KEYED_WHILE_INACTIVE.lock().unwrap();
+        if !kept.contains(&label) {
+            kept.push(label);
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = win;
+}
+
+/// Posts `NSWindowDidBecomeKeyNotification` again for a window that is already key, which WebKit listens to before it
+/// reads `isKeyWindow` again. Not `resignKeyWindow` and back: Apple's docs say never to call it directly
+#[cfg(target_os = "macos")]
+fn tell_webkit_key(win: &WebviewWindow) {
+    use objc2::runtime::AnyObject;
+    use objc2_foundation::{NSNotificationCenter, NSString};
+    let Ok(ptr) = win.ns_window() else { return };
+    let object = unsafe { &*(ptr as *const AnyObject) };
+    let name = NSString::from_str("NSWindowDidBecomeKeyNotification");
+    unsafe { NSNotificationCenter::defaultCenter().postNotificationName_object(&name, Some(object)) };
+    append_log(&format!("[window] {} keyed before the app was active, told again", win.label()));
+}
+
+#[cfg(target_os = "macos")]
+fn observe_active(app: &AppHandle) {
     use block2::RcBlock;
     use objc2_foundation::{NSNotification, NSNotificationCenter, NSString};
     use std::ptr::NonNull;
-    let app = win.app_handle().clone();
     static ONCE: std::sync::Once = std::sync::Once::new();
     let observed = app.clone();
     ONCE.call_once(move || {
@@ -189,6 +260,13 @@ fn key_when_active(win: &WebviewWindow) {
                     show_and_key(&w);
                 }
             }
+            let kept = std::mem::take(&mut *KEYED_WHILE_INACTIVE.lock().unwrap());
+            let key = kept.iter().find(|l| observed.get_webview_window(l).is_some_and(|w| is_key(&w))).cloned();
+            for label in rekey_after_active(kept, key.as_deref()) {
+                if let Some(w) = observed.get_webview_window(&label) {
+                    tell_webkit_key(&w);
+                }
+            }
         });
         let name = NSString::from_str("NSApplicationDidBecomeActiveNotification");
         let observer = unsafe {
@@ -197,6 +275,12 @@ fn key_when_active(win: &WebviewWindow) {
         // Kept for the app's life
         std::mem::forget(observer);
     });
+}
+
+#[cfg(target_os = "macos")]
+fn key_when_active(win: &WebviewWindow) {
+    let app = win.app_handle().clone();
+    observe_active(&app);
     let label = win.label().to_string();
     {
         let mut waiting = WAITING_FOR_ACTIVE.lock().unwrap();
@@ -415,5 +499,17 @@ mod tests {
         assert_eq!(base_url(Some("ai"), true), "index.html?view=settings&section=ai&mock=1");
         assert_eq!(base_url(Some("x&y=1"), false), "index.html?view=settings");
         assert_eq!(base_url(Some(""), false), "index.html?view=settings");
+    }
+
+    #[test]
+    fn only_the_kept_window_still_key_is_told_again() {
+        let v = |ls: &[&str]| ls.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+        assert!(rekey_after_active(v(&[]), None).is_empty());
+        assert!(rekey_after_active(v(&[]), Some("settings")).is_empty());
+        assert_eq!(rekey_after_active(v(&["settings"]), Some("settings")), v(&["settings"]));
+        // Another window became key since, or none is (the kept one closed)
+        assert!(rekey_after_active(v(&["report-a"]), Some("settings")).is_empty());
+        assert!(rekey_after_active(v(&["report-a"]), None).is_empty());
+        assert_eq!(rekey_after_active(v(&["report-a", "report-b"]), Some("report-b")), v(&["report-b"]));
     }
 }
