@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Laat hier los om bij de notitie over het hele rapport te voegen"
   },
+  "reportMediaDragLabel": {
+    "message": "Sleep naar een opmerking om bij te voegen"
+  },
   "reportAttachNotSent": {
     "message": "De bijgevoegde bestanden zijn niet bij de AI aangekomen. Ze worden verwijderd als dit venster sluit."
   },

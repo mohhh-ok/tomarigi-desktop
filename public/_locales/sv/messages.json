@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Släpp här för att bifoga till anteckningen om hela rapporten"
   },
+  "reportMediaDragLabel": {
+    "message": "Dra till en kommentar för att bifoga"
+  },
   "reportAttachNotSent": {
     "message": "De bifogade filerna har inte nått AI:n. De raderas när det här fönstret stängs."
   },

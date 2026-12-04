@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Plasați aici pentru a atașa la nota despre tot raportul"
   },
+  "reportMediaDragLabel": {
+    "message": "Trageți pe un comentariu pentru a atașa"
+  },
   "reportAttachNotSent": {
     "message": "Fișierele atașate nu au ajuns la AI. Se șterg când se închide această fereastră."
   },

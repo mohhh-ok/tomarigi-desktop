@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Deixa anar aquí per adjuntar-ho a la nota sobre tot l'informe"
   },
+  "reportMediaDragLabel": {
+    "message": "Arrossega a un comentari per adjuntar-ho"
+  },
   "reportAttachNotSent": {
     "message": "Els fitxers adjunts no han arribat a la IA. S'esborren quan es tanca aquesta finestra."
   },

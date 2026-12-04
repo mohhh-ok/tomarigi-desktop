@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Rilascia qui per allegare alla nota sull'intero report"
   },
+  "reportMediaDragLabel": {
+    "message": "Trascina su un commento per allegare"
+  },
   "reportAttachNotSent": {
     "message": "I file allegati non sono arrivati all'IA. Vengono eliminati alla chiusura di questa finestra."
   },

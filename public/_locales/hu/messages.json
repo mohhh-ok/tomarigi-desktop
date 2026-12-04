@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Engedje el itt, és az egész jelentés jegyzetéhez csatolódik"
   },
+  "reportMediaDragLabel": {
+    "message": "Húzza egy megjegyzésre a csatoláshoz"
+  },
   "reportAttachNotSent": {
     "message": "A csatolt fájlok nem jutottak el az MI-hez. Törlődnek, amikor ez az ablak bezárul."
   },

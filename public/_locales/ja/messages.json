@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "ここに落とすと、報告全体へのひとことに添付します"
   },
+  "reportMediaDragLabel": {
+    "message": "ドラッグしてコメントに添付"
+  },
   "reportAttachNotSent": {
     "message": "添付したファイルは AI に届いていません。この窓を閉じると消えます。"
   },

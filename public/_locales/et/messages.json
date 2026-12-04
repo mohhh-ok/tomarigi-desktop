@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Lohistage siia, et lisada see kogu aruande märkusele"
   },
+  "reportMediaDragLabel": {
+    "message": "Lohistage kommentaarile, et lisada"
+  },
   "reportAttachNotSent": {
     "message": "Lisatud failid ei jõudnud tehisintellektini. Need kustutatakse, kui see aken suletakse."
   },

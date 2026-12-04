@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "पूरी रिपोर्ट के नोट में संलग्न करने के लिए यहाँ छोड़ें"
   },
+  "reportMediaDragLabel": {
+    "message": "संलग्न करने के लिए किसी टिप्पणी पर खींचें"
+  },
   "reportAttachNotSent": {
     "message": "संलग्न फ़ाइलें AI तक नहीं पहुँचीं। यह विंडो बंद होने पर वे मिट जाती हैं।"
   },

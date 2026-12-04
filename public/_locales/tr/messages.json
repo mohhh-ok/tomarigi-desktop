@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Raporun tamamına yazılan nota eklemek için buraya bırakın"
   },
+  "reportMediaDragLabel": {
+    "message": "Eklemek için bir yorumun üzerine sürükleyin"
+  },
   "reportAttachNotSent": {
     "message": "Eklenen dosyalar yapay zekâya ulaşmadı. Bu pencere kapanınca silinir."
   },

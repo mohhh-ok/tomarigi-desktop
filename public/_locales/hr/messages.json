@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Ispustite ovdje za prilog bilješci o cijelom izvješću"
   },
+  "reportMediaDragLabel": {
+    "message": "Povucite na komentar za prilog"
+  },
   "reportAttachNotSent": {
     "message": "Priložene datoteke nisu stigle do AI-ja. Brišu se kad se ovaj prozor zatvori."
   },

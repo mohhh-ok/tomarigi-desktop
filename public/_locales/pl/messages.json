@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Upuść tutaj, aby dołączyć do uwagi o całym raporcie"
   },
+  "reportMediaDragLabel": {
+    "message": "Przeciągnij na komentarz, aby dołączyć"
+  },
   "reportAttachNotSent": {
     "message": "Dołączone pliki nie dotarły do AI. Zostaną usunięte po zamknięciu tego okna."
   },

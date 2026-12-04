@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Hier ablegen, um an die Notiz zum ganzen Bericht anzuhängen"
   },
+  "reportMediaDragLabel": {
+    "message": "Auf einen Kommentar ziehen, um anzuhängen"
+  },
   "reportAttachNotSent": {
     "message": "Die angehängten Dateien sind nicht bei der KI angekommen. Sie werden gelöscht, wenn dieses Fenster geschlossen wird."
   },

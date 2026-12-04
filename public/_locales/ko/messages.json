@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "여기에 놓으면 보고 전체에 대한 한마디에 첨부됩니다"
   },
+  "reportMediaDragLabel": {
+    "message": "댓글로 끌어다 놓아 첨부"
+  },
   "reportAttachNotSent": {
     "message": "첨부한 파일은 AI에 전달되지 않았습니다. 이 창을 닫으면 지워집니다."
   },

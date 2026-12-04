@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Pudota tähän liittääksesi koko raportin huomautukseen"
   },
+  "reportMediaDragLabel": {
+    "message": "Vedä kommenttiin liittääksesi"
+  },
   "reportAttachNotSent": {
     "message": "Liitetyt tiedostot eivät ole menneet tekoälylle. Ne poistetaan, kun tämä ikkuna suljetaan."
   },

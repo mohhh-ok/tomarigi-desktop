@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Lepas di sini untuk melampirkan ke catatan seluruh laporan"
   },
+  "reportMediaDragLabel": {
+    "message": "Seret ke komentar untuk melampirkan"
+  },
   "reportAttachNotSent": {
     "message": "File lampiran belum sampai ke AI. File dihapus saat jendela ini ditutup."
   },

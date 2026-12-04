@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "أفلِت هنا لإرفاقه بالملاحظة عن التقرير كله"
   },
+  "reportMediaDragLabel": {
+    "message": "اسحب إلى تعليق لإرفاقه"
+  },
   "reportAttachNotSent": {
     "message": "لم تصل الملفات المرفقة إلى الذكاء الاصطناعي. تُحذف عند إغلاق هذه النافذة."
   },

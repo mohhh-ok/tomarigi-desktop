@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Drop to attach to the note on the whole report"
   },
+  "reportMediaDragLabel": {
+    "message": "Drag onto a comment to attach"
+  },
   "reportAttachNotSent": {
     "message": "The attached files haven't reached the AI. They are deleted when this window closes."
   },

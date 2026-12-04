@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Lepaskan di sini untuk melampirkan pada nota keseluruhan laporan"
   },
+  "reportMediaDragLabel": {
+    "message": "Seret ke ulasan untuk melampirkan"
+  },
   "reportAttachNotSent": {
     "message": "Fail yang dilampirkan tidak sampai kepada AI. Fail dipadam apabila tetingkap ini ditutup."
   },

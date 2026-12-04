@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Spustite tukaj, da priložite opombi o celotnem poročilu"
   },
+  "reportMediaDragLabel": {
+    "message": "Povlecite na komentar, da priložite"
+  },
   "reportAttachNotSent": {
     "message": "Priložene datoteke niso prišle do UI. Izbrišejo se, ko se to okno zapre."
   },

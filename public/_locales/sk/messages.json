@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Pustite sem a priloží sa k poznámke k celému hláseniu"
   },
+  "reportMediaDragLabel": {
+    "message": "Presuňte na komentár a pripojte"
+  },
   "reportAttachNotSent": {
     "message": "Priložené súbory sa k AI nedostali. Po zatvorení tohto okna sa vymažú."
   },

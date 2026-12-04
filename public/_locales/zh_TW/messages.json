@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "放到這裡即可加入對整份報告的意見"
   },
+  "reportMediaDragLabel": {
+    "message": "拖到留言上即可加入附件"
+  },
   "reportAttachNotSent": {
     "message": "附件沒有送到 AI。關閉此視窗後會被刪除。"
   },

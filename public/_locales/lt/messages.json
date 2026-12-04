@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Paleiskite čia, kad pridėtumėte prie pastabos apie visą ataskaitą"
   },
+  "reportMediaDragLabel": {
+    "message": "Nuvilkite ant komentaro, kad pridėtumėte"
+  },
   "reportAttachNotSent": {
     "message": "Pridėti failai nepasiekė DI. Jie ištrinami uždarius šį langą."
   },

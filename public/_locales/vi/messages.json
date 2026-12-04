@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Thả vào đây để đính kèm vào ghi chú về cả báo cáo"
   },
+  "reportMediaDragLabel": {
+    "message": "Kéo vào một bình luận để đính kèm"
+  },
   "reportAttachNotSent": {
     "message": "Các tệp đính kèm chưa đến được AI. Chúng sẽ bị xóa khi đóng cửa sổ này."
   },

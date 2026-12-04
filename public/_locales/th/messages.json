@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "ปล่อยตรงนี้เพื่อแนบกับหมายเหตุถึงทั้งรายงาน"
   },
+  "reportMediaDragLabel": {
+    "message": "ลากไปที่ความคิดเห็นเพื่อแนบ"
+  },
   "reportAttachNotSent": {
     "message": "ไฟล์ที่แนบไม่ได้ส่งถึง AI และจะถูกลบเมื่อปิดหน้าต่างนี้"
   },

@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Slip her for at vedhæfte til noten om hele rapporten"
   },
+  "reportMediaDragLabel": {
+    "message": "Træk til en kommentar for at vedhæfte"
+  },
   "reportAttachNotSent": {
     "message": "De vedhæftede filer er ikke nået frem til AI'en. De slettes, når dette vindue lukkes."
   },

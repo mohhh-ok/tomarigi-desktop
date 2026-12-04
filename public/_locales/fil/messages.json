@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Bitawan dito para i-attach sa tala sa buong ulat"
   },
+  "reportMediaDragLabel": {
+    "message": "I-drag sa isang komento para ilakip"
+  },
   "reportAttachNotSent": {
     "message": "Hindi umabot sa AI ang mga in-attach na file. Mabubura ang mga ito kapag isinara ang window na ito."
   },

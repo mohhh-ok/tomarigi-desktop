@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Largue aqui para anexar à nota sobre o relatório todo"
   },
+  "reportMediaDragLabel": {
+    "message": "Arraste para um comentário para anexar"
+  },
   "reportAttachNotSent": {
     "message": "Os ficheiros anexados não chegaram à IA. São apagados quando esta janela é fechada."
   },

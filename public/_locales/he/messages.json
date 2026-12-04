@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "שחררו כאן כדי לצרף להערה על הדוח כולו"
   },
+  "reportMediaDragLabel": {
+    "message": "גררו אל הערה כדי לצרף"
+  },
   "reportAttachNotSent": {
     "message": "הקבצים המצורפים לא הגיעו ל-AI. הם נמחקים כשהחלון הזה נסגר."
   },

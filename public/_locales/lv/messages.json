@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Nometiet šeit, lai pievienotu piezīmei par visu ziņojumu"
   },
+  "reportMediaDragLabel": {
+    "message": "Velciet uz komentāru, lai pievienotu"
+  },
   "reportAttachNotSent": {
     "message": "Pievienotie faili nav nonākuši līdz MI. Tie tiek izdzēsti, kad šo logu aizver."
   },

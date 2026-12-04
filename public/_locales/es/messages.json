@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Suelta aquí para adjuntar a la nota sobre todo el informe"
   },
+  "reportMediaDragLabel": {
+    "message": "Arrastra a un comentario para adjuntar"
+  },
   "reportAttachNotSent": {
     "message": "Los archivos adjuntos no han llegado a la IA. Se borran al cerrar esta ventana."
   },

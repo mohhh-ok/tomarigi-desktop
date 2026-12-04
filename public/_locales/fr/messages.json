@@ -1109,6 +1109,9 @@
   "reportAttachDropNote": {
     "message": "Déposez ici pour joindre à la note sur tout le rapport"
   },
+  "reportMediaDragLabel": {
+    "message": "Faites glisser sur un commentaire pour joindre"
+  },
   "reportAttachNotSent": {
     "message": "Les fichiers joints ne sont pas parvenus à l'IA. Ils sont supprimés à la fermeture de cette fenêtre."
   },
