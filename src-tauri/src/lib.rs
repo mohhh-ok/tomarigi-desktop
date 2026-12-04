@@ -228,6 +228,7 @@ pub fn run() {
             show_window(app.handle());
             fade::start_fade_watch(app.handle());
             window_move::install(app.handle());
+            settings_window::install_front_on_release(app.handle());
             append_log(&format!("[window] startup mode={mode:?}"));
             let w = win.clone();
             win.on_window_event(move |event| match event {

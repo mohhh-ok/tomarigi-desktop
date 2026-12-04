@@ -71,6 +71,7 @@ pub(crate) fn window_builder<'a>(
     label: &str,
     url: String,
 ) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    mark_front_on_release(label);
     WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
         .accept_first_mouse(true)
         .theme(Some(tauri::Theme::Dark))
@@ -309,6 +310,92 @@ fn key_when_active(win: &WebviewWindow) {
     });
 }
 
+/// Windows that bring the app forward when a press on them is released while another app is in front (labels)
+static FRONT_ON_RELEASE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+fn mark_front_on_release(label: &str) {
+    let mut marked = FRONT_ON_RELEASE.lock().unwrap();
+    if !marked.iter().any(|l| l == label) {
+        marked.push(label.to_string());
+    }
+}
+
+/// A press on a marked window while another app was in front: the window and that app (its pid)
+#[derive(Clone, PartialEq, Debug)]
+pub(crate) struct Press {
+    label: String,
+    front: Option<i32>,
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn on_press(marked: Option<&str>, active: bool, front: Option<i32>) -> Option<Press> {
+    match marked {
+        Some(label) if !active => Some(Press { label: label.to_string(), front }),
+        _ => None,
+    }
+}
+
+/// The window to bring forward on the release. WebKit and AppKit left the app behind after a press on a window behind
+/// another app's (docs/design/reports.md "Coming forward after the press"). An app that came in front during the press
+/// (the one a media was dropped on) keeps the front
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn front_after_release(press: Option<Press>, active: bool, front: Option<i32>) -> Option<String> {
+    press.filter(|p| !active && p.front == front).map(|p| p.label)
+}
+
+#[cfg(target_os = "macos")]
+static PRESSED: Mutex<Option<Press>> = Mutex::new(None);
+
+/// Watches the app's left presses and releases (a local monitor, no permission needed); every event goes on unchanged
+pub(crate) fn install_front_on_release(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        use block2::RcBlock;
+        use objc2::runtime::AnyObject;
+        use objc2::{class, msg_send};
+        // LeftMouseDown (1) | LeftMouseUp (2)
+        let mask: u64 = (1 << 1) | (1 << 2);
+        let handle = app.clone();
+        let block = RcBlock::new(move |ev: *mut AnyObject| -> *mut AnyObject {
+            if ev.is_null() {
+                return ev;
+            }
+            let ty: usize = unsafe { msg_send![ev, type] };
+            match ty {
+                1 => {
+                    let ev_window: *mut AnyObject = unsafe { msg_send![ev, window] };
+                    let label = FRONT_ON_RELEASE.lock().unwrap().iter().find(|l| {
+                        handle.get_webview_window(l).is_some_and(|w| {
+                            w.ns_window().is_ok_and(|p| std::ptr::eq(p as *const AnyObject, ev_window as *const AnyObject))
+                        })
+                    }).cloned();
+                    *PRESSED.lock().unwrap() = on_press(label.as_deref(), app_is_active(), front_app());
+                }
+                2 => {
+                    let press = PRESSED.lock().unwrap().take();
+                    if let Some(label) = front_after_release(press, app_is_active(), front_app()) {
+                        if let Some(w) = handle.get_webview_window(&label) {
+                            append_log(&format!("[window] {label} brought forward after the press"));
+                            focus(&w);
+                        }
+                    }
+                }
+                _ => {}
+            }
+            ev
+        });
+        let monitor: *mut AnyObject =
+            unsafe { msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: mask, handler: &*block] };
+        // The monitor lives as long as the app
+        std::mem::forget(block);
+        if monitor.is_null() {
+            append_log("[window] front-on-release monitor not installed");
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = app;
+}
+
 /// The app in front when it isn't this one
 #[cfg(target_os = "macos")]
 pub(crate) fn front_app() -> Option<i32> {
@@ -511,5 +598,39 @@ mod tests {
         assert!(rekey_after_active(v(&["report-a"]), Some("settings")).is_empty());
         assert!(rekey_after_active(v(&["report-a"]), None).is_empty());
         assert_eq!(rekey_after_active(v(&["report-a", "report-b"]), Some("report-b")), v(&["report-b"]));
+    }
+
+    #[test]
+    fn a_press_behind_another_app_brings_its_window_forward_on_release_unless_another_app_took_the_front() {
+        const TERMINAL: Option<i32> = Some(100);
+        const FINDER: Option<i32> = Some(200);
+        let press = || on_press(Some("report-a"), false, TERMINAL);
+        // (press, active at the release, front at the release, want)
+        let cases: [(Option<Press>, bool, Option<i32>, Option<&str>); 7] = [
+            (press(), false, TERMINAL, Some("report-a")),
+            // The press itself brought the app forward (the note field)
+            (press(), true, None, None),
+            // A media dropped on Finder: Finder keeps the front
+            (press(), false, FINDER, None),
+            // Pressed while the app was in front
+            (on_press(Some("report-a"), true, None), false, TERMINAL, None),
+            // Pressed outside the marked windows (the floating panel, another window)
+            (on_press(None, false, TERMINAL), false, TERMINAL, None),
+            // No other app in front at the press nor at the release
+            (on_press(Some("settings"), false, None), false, None, Some("settings")),
+            // No press seen (a release whose press went to a nested loop)
+            (None, false, TERMINAL, None),
+        ];
+        for (i, (p, active, front, want)) in cases.into_iter().enumerate() {
+            assert_eq!(front_after_release(p, active, front).as_deref(), want, "case {i}");
+        }
+    }
+
+    #[test]
+    fn every_window_from_the_builder_is_marked_once() {
+        mark_front_on_release("report-test-mark");
+        mark_front_on_release("report-test-mark");
+        let marked = FRONT_ON_RELEASE.lock().unwrap();
+        assert_eq!(marked.iter().filter(|l| *l == "report-test-mark").count(), 1);
     }
 }

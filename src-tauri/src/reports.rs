@@ -926,8 +926,15 @@ fn pointer_work_area(app: &AppHandle) -> Option<(f64, f64, f64, f64)> {
     Some((pos.x, pos.y, size.width, size.height))
 }
 
-/// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
-fn show_without_keys(win: &tauri::WebviewWindow) {
+/// Where to set a window back to (its top-left, logical) when it was shown away from where it was placed
+pub(crate) fn put_back(wanted: (f64, f64), shown: (f64, f64)) -> Option<(f64, f64)> {
+    let off = (wanted.0 - shown.0).abs().max((wanted.1 - shown.1).abs());
+    (off > 1.0).then_some(wanted)
+}
+
+/// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17), at `placed` (its
+/// top-left, logical)
+fn show_without_keys(win: &tauri::WebviewWindow, placed: Option<(f64, f64)>) {
     #[cfg(target_os = "macos")]
     if let Some(ns) = crate::window::ns_window(win) {
         use objc2_app_kit::NSWindowCollectionBehavior;
@@ -936,7 +943,28 @@ fn show_without_keys(win: &tauri::WebviewWindow) {
             ns.collectionBehavior() | NSWindowCollectionBehavior::MoveToActiveSpace | NSWindowCollectionBehavior::FullScreenAuxiliary,
         );
         ns.orderFrontRegardless();
+        // In standard mode, with a Space per display, it showed on the display of the app in front, not where it was
+        // placed (docs/design/reports.md "Opening by itself", Where)
+        let shown = win
+            .outer_position()
+            .ok()
+            .zip(win.scale_factor().ok())
+            .map(|(p, scale)| p.to_logical::<f64>(scale))
+            .map(|p| (p.x, p.y));
+        if let Some((wanted, shown)) = placed.zip(shown) {
+            if let Some((x, y)) = put_back(wanted, shown) {
+                win.set_position(tauri::LogicalPosition::new(x, y)).ok();
+                append_log(&format!(
+                    "[reports] {} shown at {:.0},{:.0}, put back at {x:.0},{y:.0}",
+                    win.label(),
+                    shown.0,
+                    shown.1
+                ));
+            }
+        }
     }
+    #[cfg(not(target_os = "macos"))]
+    let _ = placed;
     // Built visible without activating (SW_SHOWNOACTIVATE); a background app's window is put above the foreground's
     #[cfg(target_os = "windows")]
     if let Ok(hwnd) = win.hwnd() {
@@ -995,9 +1023,11 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         .resizable(true)
         // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
         .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
+    let mut placed = None;
     if auto {
         let open = STATE.lock().unwrap().as_ref().map_or(0, |s| s.open_windows.len());
-        if let Some((x, y, w, h)) = pointer_work_area(app).map(|area| cascade_place(area, open)) {
+        placed = pointer_work_area(app).map(|area| cascade_place(area, open));
+        if let Some((x, y, w, h)) = placed {
             builder = builder.position(x, y).inner_size(w, h);
         }
         // macOS: hidden until its Space is set and it is ordered front by show_without_keys. Elsewhere tao skips the
@@ -1051,7 +1081,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         _ => {}
     });
     if auto {
-        show_without_keys(&win);
+        show_without_keys(&win, placed.map(|(x, y, _, _)| (x, y)));
         append_log(&format!("[reports] opened {} by itself", label));
         return;
     }
@@ -1111,6 +1141,20 @@ mod tests {
         ];
         for (area, index, want) in cases {
             assert_eq!(cascade_place(area, index), want, "{area:?} #{index}");
+        }
+    }
+
+    #[test]
+    fn a_window_shown_away_from_its_place_is_set_back() {
+        let cases: [((f64, f64), (f64, f64), Option<(f64, f64)>); 4] = [
+            ((480.0, 192.5), (480.0, 192.5), None),
+            ((480.0, 192.5), (480.5, 192.0), None),
+            // On the other display
+            ((480.0, 192.5), (2240.0, 282.0), Some((480.0, 192.5))),
+            ((480.0, 192.5), (480.0, 194.0), Some((480.0, 192.5))),
+        ];
+        for (wanted, shown, want) in cases {
+            assert_eq!(put_back(wanted, shown), want, "{wanted:?} {shown:?}");
         }
     }
 
