@@ -4,7 +4,7 @@
 // reads through the tomarigi-report scheme as it reads the local ones
 use crate::reports::{is_known, reports_dir, window_label};
 use crate::{append_log, private_fs};
-use report_core::media::{check_one, sniff_image, Failure, Kind, Limits, Sniffed, Totals, HEAD_BYTES, LIMITS};
+use report_core::media::{check_one, limit_of, sniff_image, too_large, Failure, Kind, Limits, Sniffed, Totals, HEAD_BYTES, LIMITS};
 use reqwest::Url;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -388,8 +388,10 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
         Ok(f) => f,
         Err(e) => return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}")),
     };
-    let (mut head, mut total, mut image, mut kind_known) = (Vec::new(), 0u64, false, false);
+    // Held to the media limits until the first 4096 bytes say image
+    let (mut head, mut total, mut sized_as, mut kind_known) = (Vec::new(), 0u64, Kind::Video, false);
     loop {
+        let image = sized_as == Kind::Image;
         let deadline = if image { image_deadline } else { media_deadline };
         let chunk = match wait_for(res.chunk(), deadline, stop).await {
             Err(Halt::Stopped) => return Got::Stopped,
@@ -403,12 +405,12 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
         }
         if !kind_known && head.len() >= 4096 {
             kind_known = true;
-            image = sniff_image(&head).is_some();
+            sized_as = sniff_image(&head).map_or(Kind::Video, |s| s.kind);
         }
         total += chunk.len() as u64;
-        let limit = if image { limits.image_bytes } else { limits.media_bytes };
-        if total > limit || (image && length.is_some_and(|l| l > limits.image_bytes)) {
-            return failed(if image { Failure::TooLargeImage } else { Failure::TooLargeMedia }, false);
+        let limit = limit_of(sized_as, limits);
+        if total > limit || length.is_some_and(|l| l > limit) {
+            return failed(too_large(sized_as), false);
         }
         if let Err(e) = file.write_all(&chunk) {
             return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}"));
@@ -469,11 +471,7 @@ pub(crate) async fn run(
     let mut totals = Totals::default();
     let mut next = 1;
     for e in kept {
-        let kind = match e["kind"].as_str().unwrap_or("image") {
-            "image" => Kind::Image,
-            "audio" => Kind::Audio,
-            _ => Kind::Video,
-        };
+        let kind = e["kind"].as_str().map_or(Kind::Image, Kind::from_name);
         totals.add(kind, e["bytes"].as_u64().unwrap_or(0));
         let n = e["file"].as_str().and_then(|f| f.split('.').next()).and_then(|n| n.parse::<usize>().ok()).unwrap_or(0);
         next = next.max(n + 1);

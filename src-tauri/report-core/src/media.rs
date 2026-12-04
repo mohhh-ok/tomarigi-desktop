@@ -1,12 +1,22 @@
 // What a report's file is, by its bytes alone (neither a file's extension nor a server's Content-Type is trusted), and
 // the limits for taking it (docs/design/reports.md "Images (R13)", "Audio and video (R13)")
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Kind {
     Image,
     Audio,
     Video,
+}
+
+impl Kind {
+    /// A `kind` as media.json names it (the same names serde writes). A name it doesn't know is taken as video: held to
+    /// the media limits, not the image ones
+    pub fn from_name(name: &str) -> Kind {
+        use serde::de::IntoDeserializer;
+        let de: serde::de::value::StrDeserializer<'_, serde::de::value::Error> = name.into_deserializer();
+        <Kind as serde::Deserialize>::deserialize(de).unwrap_or(Kind::Video)
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -87,16 +97,16 @@ pub enum Failure {
     PlaceChanged,
 }
 
-pub fn too_large(s: Option<Sniffed>) -> Failure {
-    if s.is_some_and(|s| s.kind == Kind::Image) {
+pub fn too_large(kind: Kind) -> Failure {
+    if kind == Kind::Image {
         Failure::TooLargeImage
     } else {
         Failure::TooLargeMedia
     }
 }
 
-pub fn limit_of(s: Sniffed, limits: &Limits) -> u64 {
-    if s.kind == Kind::Image {
+pub fn limit_of(kind: Kind, limits: &Limits) -> u64 {
+    if kind == Kind::Image {
         limits.image_bytes
     } else {
         limits.media_bytes
@@ -114,8 +124,8 @@ pub fn read_head(r: &mut impl std::io::Read) -> std::io::Result<Vec<u8>> {
 /// What a file of `len` bytes starting with `head` is, when it is media within its own limit
 pub fn check_one(head: &[u8], len: u64, limits: &Limits) -> Result<Sniffed, Failure> {
     let sniffed = sniff_media(head).ok_or(Failure::NotMedia)?;
-    if len > limit_of(sniffed, limits) {
-        return Err(too_large(Some(sniffed)));
+    if len > limit_of(sniffed.kind, limits) {
+        return Err(too_large(sniffed.kind));
     }
     Ok(sniffed)
 }
@@ -321,6 +331,17 @@ mod tests {
         assert_eq!(t.take(Kind::Video, 15, &SMALL), Ok(()));
         assert_eq!(t.fits(Kind::Audio, 1, &SMALL), Err(Failure::Total));
         assert_eq!(t, Totals { images: 15, all: 30 });
+    }
+
+    #[test]
+    fn a_kind_is_read_back_by_the_name_it_is_written_as() {
+        for kind in [Kind::Image, Kind::Audio, Kind::Video] {
+            let name = serde_json::to_value(kind).unwrap();
+            assert_eq!(Kind::from_name(name.as_str().unwrap()), kind);
+        }
+        assert_eq!(Kind::from_name("Image"), Kind::Video, "names are written in lowercase only");
+        assert_eq!(Kind::from_name("model"), Kind::Video);
+        assert_eq!(Kind::from_name(""), Kind::Video);
     }
 
     #[test]
