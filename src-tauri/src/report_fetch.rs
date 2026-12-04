@@ -626,6 +626,8 @@ pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static
             |n| append_log(&format!("[reports] {log_id}: fetching {n} from the network")),
             |done, total, entry, detail| {
                 append_log(&format!("[reports] {id}: {}", log_line(entry, detail)));
+                let mut entry = entry.clone();
+                crate::report_attach::with_name(&mut entry);
                 app.emit_to(label.as_str(), "report-fetch", json!({ "id": id, "done": done, "total": total, "entry": entry })).ok();
             },
         )

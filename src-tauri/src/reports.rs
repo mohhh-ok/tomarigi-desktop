@@ -408,7 +408,13 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
         draft: read_json(&folder.join("draft.json")),
         media: read_json(&folder.join("media.json"))
             .map(|v| v["media"].clone())
-            .or_else(|| read_json(&folder.join("images.json")).map(|v| v["images"].clone())),
+            .or_else(|| read_json(&folder.join("images.json")).map(|v| v["images"].clone()))
+            .map(|mut media| {
+                if let Some(list) = media.as_array_mut() {
+                    list.iter_mut().for_each(crate::report_attach::with_name);
+                }
+                media
+            }),
     })
 }
 

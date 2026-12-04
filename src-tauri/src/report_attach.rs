@@ -129,6 +129,117 @@ pub(crate) fn is_attachment_id(id: &str) -> bool {
         && !is_device_name(id)
 }
 
+// ---- The report's own media, dragged onto a comment or the note (R15) ----
+
+// Extensions that name the same kind, so a name with one of them keeps it
+const SAME_KIND: &[&[&str]] = &[&["jpg", "jpeg"], &["mp4", "m4v"], &["m4a", "m4b"], &["ogg", "oga", "opus"], &["webm", "weba"], &["mov", "qt"]];
+
+fn same_kind(a: &str, b: &str) -> bool {
+    a == b || SAME_KIND.iter().any(|g| g.contains(&a) && g.contains(&b))
+}
+
+fn is_data(src: &str) -> bool {
+    src.get(..5).is_some_and(|s| s.eq_ignore_ascii_case("data:"))
+}
+
+fn is_network(src: &str) -> bool {
+    let lower = src.to_ascii_lowercase();
+    lower.starts_with("https://") || lower.starts_with("http://")
+}
+
+fn usable(name: &str) -> bool {
+    !name.is_empty() && name != "." && name != ".."
+}
+
+/// The last part of a `src` without its query or fragment (a local one percent-decoded); empty for `data:` and an
+/// address with no path
+fn src_name(src: &str) -> String {
+    if is_data(src) {
+        return String::new();
+    }
+    let cut = src.split(['?', '#']).next().unwrap_or("");
+    let cut = if is_network(cut) { cut.to_string() } else { report_core::classify::decode(cut) };
+    if is_network(&cut) && cut.matches('/').count() < 3 {
+        return String::new();
+    }
+    cut.rsplit(['/', '\\']).next().unwrap_or("").trim().to_string()
+}
+
+/// The name a media of the report is attached under: the last part of its `src` (no query or fragment; a local one
+/// percent-decoded), else its alt text, else `media`; with `ext` (what the copy really is) in place of an extension
+/// that means another kind, or added when there is none
+pub(crate) fn media_name(src: &str, alt: &str, ext: &str) -> String {
+    let alt = alt.trim().replace(['/', '\\'], "_");
+    let base = [src_name(src), alt].into_iter().find(|n| usable(n)).unwrap_or_else(|| "media".into());
+    let known = |e: &str| {
+        crate::mime::of_name(&format!("x.{e}")).is_some() || SAME_KIND.iter().any(|g| g.contains(&e))
+    };
+    let named = match base.rfind('.') {
+        Some(i) if i > 0 => {
+            let have = base[i + 1..].to_ascii_lowercase();
+            if same_kind(&have, ext) {
+                base.clone()
+            } else if known(&have) {
+                format!("{}.{ext}", &base[..i])
+            } else {
+                format!("{base}.{ext}")
+            }
+        }
+        _ => format!("{base}.{ext}"),
+    };
+    safe_name(&named)
+}
+
+/// Where the report had it, for the agent: the `src` as written (a local one decoded), or that it was embedded
+pub(crate) fn report_media_of(src: &str) -> Value {
+    if is_data(src) {
+        json!({ "embedded": true })
+    } else if is_network(src) {
+        json!({ "src": src })
+    } else {
+        json!({ "src": report_core::classify::decode(src) })
+    }
+}
+
+/// The report's entries for its media (`media.json`, or `images.json` from a command before audio and video)
+fn media_entries(report: &Path) -> Vec<Value> {
+    private_fs::read_json(&report.join("media.json"))
+        .and_then(|v| v["media"].as_array().cloned())
+        .or_else(|| private_fs::read_json(&report.join("images.json")).and_then(|v| v["images"].as_array().cloned()))
+        .unwrap_or_default()
+}
+
+/// The copy of the report's media `file` and the entry naming it, only for a copy's name (`<digits>.<ext>`, as the
+/// scheme serves) that an entry of the report has and that is a plain file in its folder; the page names no path
+pub(crate) fn report_media(report: &Path, file: &str) -> Option<(PathBuf, Value)> {
+    let digits = file.split('.').next().unwrap_or("");
+    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) || crate::mime::of_report_media(file).is_none() {
+        return None;
+    }
+    if file.contains(['/', '\\']) || file.matches('.').count() != 1 {
+        return None;
+    }
+    let entry = media_entries(report).into_iter().find(|e| e["file"].as_str() == Some(file))?;
+    let path = [report.join("media").join(file), report.join("images").join(file)]
+        .into_iter()
+        .find(|p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file()))?;
+    Some((path, entry))
+}
+
+/// The name the window shows on a player's tab, the one the media is attached under (`media_name`), when its `src`
+/// gives one; otherwise the window shows the alt text, which the name is made from then
+pub(crate) fn with_name(entry: &mut Value) {
+    let (Some(file), Some(src)) = (entry["file"].as_str(), entry["src"].as_str()) else { return };
+    if !usable(&src_name(src)) {
+        return;
+    }
+    let ext = file.rsplit('.').next().unwrap_or("").to_string();
+    let name = media_name(src, "", &ext);
+    if let Some(obj) = entry.as_object_mut() {
+        obj.insert("name".into(), Value::String(name));
+    }
+}
+
 
 // ---- Measuring before copying ----
 
@@ -234,6 +345,9 @@ pub(crate) enum Planned {
         kind: Option<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
         dir: Option<DirInfo>,
+        // One of the report's own media, dragged onto a comment or the note (R15): where the report had it
+        #[serde(rename = "reportMedia", skip_serializing_if = "Option::is_none")]
+        report_media: Option<Value>,
     },
     Refused {
         name: String,
@@ -244,12 +358,23 @@ pub(crate) enum Planned {
 /// Measures every path in order against the limits (`so_far`: what the window already has) and, for those accepted,
 /// takes a name in `folder` and leaves an empty `.copying/<name>` there so the name stays taken until the copy ends
 pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits) -> (Vec<Planned>, Vec<(PathBuf, String)>) {
+    let named: Vec<_> = paths.iter().map(|p| (p.clone(), safe_name(&p.to_string_lossy()))).collect();
+    plan_named(folder, &named, so_far, limits)
+}
+
+/// `plan` with the name each is wanted under given
+pub(crate) fn plan_named(
+    folder: &Path,
+    items: &[(PathBuf, String)],
+    so_far: u64,
+    limits: Limits,
+) -> (Vec<Planned>, Vec<(PathBuf, String)>) {
     let _naming = NAMING.lock().unwrap();
     let mut planned = Vec::new();
     let mut jobs = Vec::new();
     let mut total = so_far.max(kept(folder));
-    for path in paths {
-        let wanted = safe_name(&path.to_string_lossy());
+    for (path, wanted) in items {
+        let wanted = wanted.clone();
         let m = match measure(path, limits) {
             Ok(m) if total + m.bytes > limits.report => Err("total"),
             other => other,
@@ -281,6 +406,7 @@ pub(crate) fn plan(folder: &Path, paths: &[PathBuf], so_far: u64, limits: Limits
             bytes: m.bytes,
             kind,
             dir: m.dir.then_some(DirInfo { files: m.files }),
+            report_media: None,
         });
         jobs.push((path.clone(), name));
     }
@@ -576,6 +702,9 @@ pub(crate) async fn reports_attach(app: AppHandle, id: String, source: Value, so
     if !crate::reports::is_waiting(&id) {
         return Vec::new();
     }
+    if let Some(file) = source["media"].as_str() {
+        return attach_media(&app, &id, file, source["alt"].as_str().unwrap_or(""), so_far);
+    }
     let paths = if let Some(token) = source["drop"].as_str() {
         let mut drops = DROPS.lock().unwrap();
         drops
@@ -601,6 +730,40 @@ pub(crate) async fn reports_attach(app: AppHandle, id: String, source: Value, so
         }
     }
     start_copies(&app, &id, folder, jobs);
+    planned
+}
+
+/// Plans one of the report's media as an attachment, named and marked with where the report had it (R15)
+pub(crate) fn plan_media(report: &Path, folder: &Path, file: &str, alt: &str, so_far: u64, limits: Limits) -> (Vec<Planned>, Vec<(PathBuf, String)>) {
+    let Some((path, entry)) = report_media(report, file) else { return (Vec::new(), Vec::new()) };
+    let src = entry["src"].as_str().unwrap_or("");
+    let ext = file.rsplit('.').next().unwrap_or("");
+    let (mut planned, jobs) = plan_named(folder, &[(path, media_name(src, alt, ext))], so_far, limits);
+    for p in planned.iter_mut() {
+        if let Planned::Accepted { report_media, .. } = p {
+            *report_media = Some(report_media_of(src));
+        }
+    }
+    (planned, jobs)
+}
+
+fn attach_media(app: &AppHandle, id: &str, file: &str, alt: &str, so_far: u64) -> Vec<Planned> {
+    let folder = attachments_dir().join(id);
+    let (planned, jobs) = plan_media(&crate::reports::reports_dir().join(id), &folder, file, alt, so_far, LIMITS);
+    if planned.is_empty() {
+        append_log(&format!("[reports] {id}: the report's media {file:?} is not one of its copies, nothing attached"));
+    }
+    for p in &planned {
+        match p {
+            Planned::Accepted { id: att, bytes, .. } => {
+                append_log(&format!("[reports] {id}: from the report's media {file}, copying {att} ({bytes} bytes)"))
+            }
+            Planned::Refused { name, failed } => {
+                append_log(&format!("[reports] {id}: from the report's media {file}, not attached {name}: {failed}"))
+            }
+        }
+    }
+    start_copies(app, id, folder, jobs);
     planned
 }
 
@@ -658,7 +821,7 @@ pub(crate) fn write_bytes(folder: &Path, wanted: &str, kind: &str, bytes: &[u8],
     }
     keep(folder, &name, len);
     let kind = if kind.is_empty() { crate::mime::of_name(&name).map(str::to_string) } else { Some(kind.to_string()) };
-    Planned::Accepted { id: name.clone(), name, bytes: len, kind, dir: None }
+    Planned::Accepted { id: name.clone(), name, bytes: len, kind, dir: None, report_media: None }
 }
 
 /// Stops a copy that is running; what it wrote is deleted. One already copied is left for the send to delete
@@ -846,6 +1009,88 @@ mod tests {
     }
 
     #[test]
+    fn a_report_media_is_named_from_its_src() {
+        let cases = [
+            ("shots/scan.png", "", "png", "scan.png"),
+            ("/abs/path/demo.mov", "", "mov", "demo.mov"),
+            ("https://example.com/a/b/clip.mp4?token=1#t=3", "", "mp4", "clip.mp4"),
+            ("https://example.com/a/", "Chart", "png", "Chart.png"),
+            ("https://example.com", "", "png", "media.png"),
+            ("data:image/png;base64,AAAA", "the chart", "png", "the chart.png"),
+            ("data:image/png;base64,AAAA", "", "png", "media.png"),
+            ("data:image/png;base64,AAAA", "a/b", "png", "a_b.png"),
+            ("chart.jpg", "", "png", "chart.png"),
+            ("photo.JPEG", "", "jpg", "photo.JPEG"),
+            ("rec.m4v", "", "mp4", "rec.m4v"),
+            ("voice.opus", "", "ogg", "voice.opus"),
+            ("talk.webm", "", "weba", "talk.webm"),
+            ("chart", "", "png", "chart.png"),
+            ("v1.2", "", "png", "v1.2.png"),
+            ("%E7%94%BB%E5%83%8F.png", "", "png", "画像.png"),
+            ("dir/a%20b.wav", "", "wav", "a b.wav"),
+            ("C:x.png", "", "png", "C_x.png"),
+        ];
+        for (src, alt, ext, want) in cases {
+            assert_eq!(media_name(src, alt, ext), want, "{src} {alt:?}");
+        }
+        assert_eq!(report_media_of("shots/a%20b.png"), json!({ "src": "shots/a b.png" }));
+        assert_eq!(report_media_of("https://x.test/a%20b.png?q=1"), json!({ "src": "https://x.test/a%20b.png?q=1" }));
+        assert_eq!(report_media_of("data:image/png;base64,AAAA"), json!({ "embedded": true }));
+    }
+
+    #[test]
+    fn only_a_copy_the_report_has_is_attached_from_its_media() {
+        let dir = tmp("media");
+        let report = dir.join("report");
+        fs::create_dir_all(report.join("media")).unwrap();
+        fs::write(report.join("media/1.png"), b"png!").unwrap();
+        fs::write(report.join("media/2.mp4"), b"mp4").unwrap();
+        fs::write(dir.join("secret.png"), b"secret").unwrap();
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(dir.join("secret.png"), report.join("media/3.png")).unwrap();
+        let media = json!({ "v": 1, "media": [
+            { "src": "shots/scan.png", "file": "1.png", "kind": "image", "type": "image/png", "bytes": 4 },
+            { "src": "data:video/mp4;base64,AA", "file": "2.mp4", "kind": "video", "type": "video/mp4", "bytes": 3 },
+            { "src": "link.png", "file": "3.png", "kind": "image", "type": "image/png", "bytes": 6 },
+            { "src": "gone.png", "failed": "missing" }
+        ]});
+        fs::write(report.join("media.json"), media.to_string()).unwrap();
+        fs::write(report.join("media/4.png"), b"not in media.json").unwrap();
+        let to = dir.join("to");
+        for bad in ["../secret.png", "a/1.png", "1.png/..", "4.png", "3.png", "1.exe", "", "1.png.tmp", "x.png"] {
+            let (planned, jobs) = plan_media(&report, &to, bad, "", 0, LIMITS);
+            assert!(planned.is_empty() && jobs.is_empty(), "{bad} was attached");
+        }
+        let (planned, jobs) = plan_media(&report, &to, "1.png", "", 0, LIMITS);
+        assert_eq!(
+            planned,
+            vec![Planned::Accepted {
+                id: "scan.png".into(),
+                name: "scan.png".into(),
+                bytes: 4,
+                kind: Some("image/png".into()),
+                dir: None,
+                report_media: Some(json!({ "src": "shots/scan.png" })),
+            }]
+        );
+        assert_eq!(jobs, vec![(report.join("media/1.png"), "scan.png".to_string())]);
+        let (again, _) = plan_media(&report, &to, "1.png", "", 0, LIMITS);
+        assert!(matches!(&again[0], Planned::Accepted { id, .. } if id == "scan (2).png"), "{again:?}");
+        let (video, _) = plan_media(&report, &to, "2.mp4", "the demo", 0, LIMITS);
+        assert!(
+            matches!(&video[0], Planned::Accepted { id, report_media: Some(m), .. } if id == "the demo.mp4" && *m == json!({ "embedded": true })),
+            "{video:?}"
+        );
+        let mut entry = json!({ "src": "shots/scan.png", "file": "1.png" });
+        with_name(&mut entry);
+        assert_eq!(entry["name"], "scan.png");
+        let mut embedded = json!({ "src": "data:image/png;base64,AA", "file": "1.png" });
+        with_name(&mut embedded);
+        assert!(embedded.get("name").is_none());
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
     fn the_picker_kind_comes_from_the_source() {
         assert_eq!(PickKind::of(&json!({ "pick": true })), Some(PickKind::Any));
         assert_eq!(PickKind::of(&json!({ "pick": "files" })), Some(PickKind::Files));
@@ -940,8 +1185,8 @@ mod tests {
         assert_eq!(
             planned,
             vec![
-                Planned::Accepted { id: "a.txt".into(), name: "a.txt".into(), bytes: 5, kind: Some("text/plain".into()), dir: None },
-                Planned::Accepted { id: "a (2).txt".into(), name: "a (2).txt".into(), bytes: 5, kind: Some("text/plain".into()), dir: None },
+                Planned::Accepted { id: "a.txt".into(), name: "a.txt".into(), bytes: 5, kind: Some("text/plain".into()), dir: None, report_media: None },
+                Planned::Accepted { id: "a (2).txt".into(), name: "a (2).txt".into(), bytes: 5, kind: Some("text/plain".into()), dir: None, report_media: None },
                 Planned::Refused { name: "big.bin".into(), failed: "too-large" },
                 Planned::Refused { name: "folder".into(), failed: "total" },
             ]
@@ -1043,7 +1288,7 @@ mod tests {
         let small = Limits { file: 10, report: 12 };
         let first = write_bytes(&dir, "pasted.png", "image/png", b"12345", 0, small);
         let again = write_bytes(&dir, "pasted.png", "", b"12345", 5, small);
-        assert_eq!(first, Planned::Accepted { id: "pasted.png".into(), name: "pasted.png".into(), bytes: 5, kind: Some("image/png".into()), dir: None });
+        assert_eq!(first, Planned::Accepted { id: "pasted.png".into(), name: "pasted.png".into(), bytes: 5, kind: Some("image/png".into()), dir: None, report_media: None });
         assert!(matches!(again, Planned::Accepted { ref id, .. } if id == "pasted (2).png"));
         assert_eq!(write_bytes(&dir, "a", "", b"12345678901", 0, small), Planned::Refused { name: "a".into(), failed: "too-large" });
         assert_eq!(write_bytes(&dir, "a", "", b"12345", 10, small), Planned::Refused { name: "a".into(), failed: "total" });
