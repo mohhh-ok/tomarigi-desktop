@@ -431,7 +431,9 @@ window, ask the app to open the settings window (`open_settings`); it exits 1 wh
 Counts how often an agent sends a report with the `tomarigi-report` skill instead of writing its reply in the
 conversation (R16). Each run gets a made-up project (`report-trigger/fixture.ts`: issues, logs, screenshots), an
 instruction file (`report-trigger/instructions.md`, as `CLAUDE.md` or `AGENTS.md`), about 100 made-up skills and the
-skill under test, whose `send` is replaced by a stub that only records it ran, so nothing reaches a running Tomarigi.
+skill under test, whose `send` is replaced by a stub that only records it ran, so nothing reaches a running Tomarigi
+(`report-trigger/stub-send.ts`; in Codex's sandbox it answers `sandboxed` as the real command does, which
+`tests/reports-send.test.ts` holds it to).
 Claude Code runs with `--setting-sources project` (your own skills, CLAUDE.md, plugins and hooks are left out), gets the
 skills from a folder outside the project through `--add-dir` (inside it, the agent finds `SKILL.md` by listing files,
 which a user's skills never show), and may only read files and run the stub; Codex runs with `HOME` and `CODEX_HOME` in the run's folder (`auth.json` is linked)

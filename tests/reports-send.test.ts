@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { SANDBOXED_ANSWER, writeStubSend } from "../tools/report-trigger/stub-send.ts";
 
 const ROOT = join(import.meta.dir, "..");
 const SEND = join(ROOT, "skills", "tomarigi-report", "send");
@@ -100,6 +101,12 @@ describe("the report command", () => {
       const skill = readFileSync(join(ROOT, "skills", "tomarigi-report", "SKILL.md"), "utf8");
       expect(skill).toMatch(/On Linux and Windows, run it outside the sandbox from the first try: `exec_command\(\{[^`]*justification: "([^"]*)" \}\)`/);
       expect(/On Linux and Windows, run it outside the sandbox from the first try: `exec_command\(\{[^`]*justification: "([^"]*)" \}\)`/.exec(skill)![1]).toBe(justification);
+      // And the measuring runs' stub `send` (tools/report-trigger-measure.ts) answers as this
+      expect(out).toEqual(SANDBOXED_ANSWER);
+      writeStubSend(work, work);
+      const stub = spawnSync(join(work, "send"), ["r.md"], { encoding: "utf8", env: { ...process.env, CODEX_SANDBOX: "seatbelt", TMPDIR: join(work, "none") } });
+      expect(stub.status).toBe(1);
+      expect(JSON.parse(stub.stdout)).toEqual(out);
     } finally {
       chmodSync(dir, 0o755);
     }

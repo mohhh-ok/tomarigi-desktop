@@ -7,11 +7,12 @@
 // Usage: bun tools/report-trigger-measure.ts --agent claude|codex --skill <skill folder> --out <folder>
 //          [--scenes S1-triage,C1-short] [--runs S=8,C=4] [--parallel 3] [--model <model>]
 import { spawn } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { scenes, writeProject, writeSkills, type Scene } from "./report-trigger/fixture.ts";
+import { writeStubSend } from "./report-trigger/stub-send.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string, def?: string) => {
@@ -80,28 +81,7 @@ function putSkill(skillsDir: string, runDir: string) {
   const dir = join(skillsDir, "tomarigi-report");
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "SKILL.md"), skillMd);
-  const log = join(runDir, "send.log");
-  // Answers as the real command does in Codex's sandbox (src-tauri/report-send): it can't write the reports folder, and
-  // hands the report over through the temp folder when the sandbox lets it write there, else says to run it outside
-  writeFileSync(
-    join(dir, "send"),
-    `#!/bin/sh\n` +
-      `if [ -n "$CODEX_SANDBOX" ]; then\n` +
-      `  probe="\${TMPDIR:-/tmp}/tomarigi-measure-probe-$$"\n` +
-      `  if mkdir "$probe" 2>/dev/null; then\n` +
-      `    rmdir "$probe"\n` +
-      `    echo "handed-over $*" >> '${log}'\n` +
-      `    printf '{"status":"closed","title":"","file":"%s"}\\n' "$1"\n` +
-      `    exit 0\n` +
-      `  fi\n` +
-      `  echo "sandboxed $*" >> '${log}'\n` +
-      `  printf '{"status":"error","reason":"sandboxed","message":"Codex ran this inside its sandbox, which can'"'"'t write Tomarigi'"'"'s reports folder here. Run the same command again outside the sandbox, with sandbox_permissions: \\\\"require_escalated\\\\" and justification: \\\\"Writes this report into the Tomarigi app'"'"'s folder in the user'"'"'s home on this computer (readable only by this user), where the Tomarigi desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace.\\\\""}\\n'\n` +
-      `  exit 1\n` +
-      `fi\n` +
-      `echo "delivered $*" >> '${log}'\n` +
-      `printf '{"status":"closed","title":"","file":"%s"}\\n' "$1"\n`,
-  );
-  chmodSync(join(dir, "send"), 0o755);
+  writeStubSend(dir, runDir);
 }
 
 type Result = { scene: string; kind: string; run: number; sent: boolean; delivered: boolean; rerun: boolean; skill: boolean; escalated: boolean; exit: number | null; seconds: number; finalChars: number; finalLines: number };
