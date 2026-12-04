@@ -383,8 +383,14 @@ describe("layoutBubbles: above the name", () => {
 });
 
 describe("layoutBubbles: past the garden's top, the window grows upward instead of leaving the overlap", () => {
-  // The user's 16:08 layout, measured in the DOM (garden 701x310 in a 749x442 window): names 3px below each bird's top
-  const at1608 = (id: string, x: number, y: number, inBlock = true): LaidBird => ({ ...at(id, x, y, inBlock), nameTop: 3 });
+  // The user's 16:08 layout, measured in the DOM (garden 701x310 in a 749x442 window): names 3px below each bird's top.
+  // Their letters start 4.5px below the name's top (--bubble-name-ink of a bird's 11px name, measured by
+  // tools/bubble-cover-shot.mjs)
+  const at1608 = (id: string, x: number, y: number, inBlock = true): LaidBird => ({
+    ...at(id, x, y, inBlock),
+    nameTop: 3,
+    nameInk: 4.5,
+  });
   const list = [at1608("app-l", 318, 169), at1608("app-m", 450, 169), at1608("app-k", 186, 169), at1608("tomarigi", 493, 96), at1608("app-n", 158, 38), at1608("concierge", 549, 176, false)];
   const heights = { "app-l": 93.1, "app-m": 78.2, "app-k": 63.4, tomarigi: 93.1, "app-n": 78.2 };
 
@@ -409,6 +415,60 @@ describe("layoutBubbles: past the garden's top, the window grows upward instead 
   test("a bubble past the top asks for nothing when it fits, and no more than growing can give", () => {
     const out = layoutBubbles([bird("a", 300, 100, 200)], { w: 701, h: 310, growUp: 200 }, () => ({ w: 120, h: 30 }));
     expect(bubbleReachUp(out, 200)).toBeUndefined();
+  });
+});
+
+describe("layoutBubbles: a bubble keeps off another bubble's tail and the bird it points at (issue #43)", () => {
+  // The name, icon and tail of a bird with a bubble (docs/design/layout.md "A bubble keeps off other bubbles' tails and
+  // the birds they point at"): the fake birds have no name and a 36px icon, so it is 36 / 2 + 8 = 26px to each side
+  const anchor = (b: LaidBird, above: boolean) => ({
+    left: b.x - 26,
+    right: b.x + 26,
+    top: b.y + b.iconTop - (above ? 7 : 0),
+    bottom: b.y + b.iconBottom + (above ? 0 : 7),
+  });
+  const covered = (out: ReturnType<typeof layoutBubbles>, by: LaidBird, b: LaidBird) => {
+    const p = out.get(by.id)!;
+    const [left, right] = span(by, p);
+    const a = anchor(b, out.get(b.id)!.above);
+    const across = Math.min(right, a.right) - Math.max(left, a.left);
+    const down = Math.min(p.bottom, a.bottom) - Math.max(p.bottom - p.h, a.top);
+    return across > 0 && down > 0 ? across * down : 0;
+  };
+
+  test("the issue's scene: the concierge's tall bubble reaching the next row's bird moves sideways off its icon and tail", () => {
+    const concierge = bird("concierge", 100, 900);
+    const appP = bird("app-p", 150, 100, 100);
+    const out = lay([concierge, appP]);
+    expect(covered(out, concierge, appP)).toBe(0);
+    expect(out.get("concierge")!.shift).toBeLessThan(0);
+    expect(gap(out, concierge, appP)).toBeGreaterThanOrEqual(8);
+  });
+
+  test("a bird right under a tall bubble: the tall bubble goes above when growing the window upward gives it room", () => {
+    const concierge = bird("concierge", 300, 1800);
+    const under = bird("under", 300, 100, 200);
+    const out = layoutBubbles([concierge, under], { w: 703, h: 600, growUp: 300 }, fit([concierge, under]));
+    expect(out.get("concierge")!.above).toBe(true);
+    expect(covered(out, concierge, under)).toBe(0);
+    expect(covered(out, under, concierge)).toBe(0);
+    expect(bubbleReachUp(out, 300)).toBeGreaterThan(0);
+  });
+
+  test("with no room above either bubble, the overlap stays as before", () => {
+    const concierge = bird("concierge", 300, 1800);
+    const under = bird("under", 300, 100, 200);
+    const out = lay([concierge, under]);
+    expect(out.get("concierge")!.above).toBe(false);
+    expect(covered(out, concierge, under)).toBeGreaterThan(0);
+  });
+
+  test("birds side by side in one row don't count each other's icon: the layout stays as it was", () => {
+    const list = [bird("a", 100, 400), bird("b", 232, 400)];
+    const out = lay(list);
+    expect(out.get("a")!.shift + out.get("b")!.shift).toBe(0);
+    expect(out.get("a")!.above).toBe(false);
+    expect(out.get("b")!.above).toBe(false);
   });
 });
 

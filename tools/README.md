@@ -364,6 +364,22 @@ Prints one `OK` / `NG` line per check with what `document.elementFromPoint` retu
 logged (`?focusable=1`), or the Tauri calls a grab made (`plugin:window|start_dragging` moves the window). Exits 1 when
 any check is NG.
 
+## bubble-cover-shot.mjs
+
+Shoots the Garden with a bird that has a bubble (`preset=asking`'s `mock/asking/text`) put under the concierge's bubble,
+then again after the concierge is dragged a little, which brings it and its bubble in front of the other birds
+(docs/design/layout.md "A bubble keeps off other bubbles' tails and the birds they point at", issue #43). Prints for
+each shot how much of the bird's icon, name and tail the concierge's bubble covers, and each bubble's name top and where
+its letters start (`--bubble-name-ink`). Needs a `vite build` output (`DIST`) and Playwright ("Playwright" above).
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/shots \
+  node tools/bubble-cover-shot.mjs
+```
+
+Env: `NAME` (file name prefix, default `bubble-cover`), `UNDER`, `QUERY`. Writes `<OUT>/<NAME>-placed.png` and
+`<OUT>/<NAME>-dragged.png`.
+
 ## readout-voice-shot.mjs
 
 Shoots the settings' "Readout voice" in each state (system voice, the local server's form and saved card, the
