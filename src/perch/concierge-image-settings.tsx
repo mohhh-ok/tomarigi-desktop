@@ -16,10 +16,12 @@ import {
   initialCrop,
   moveCrop,
   pickConciergeImage,
+  refusalAfter,
   resizeCrop,
   stageMockFile,
   type Crop,
   type Refusal,
+  type RefusalEvent,
   type Staged,
 } from "@/lib/concierge-image";
 import { ConciergeGlyph, OwnGlyph } from "./concierge";
@@ -65,31 +67,43 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
   const sectionRef = useRef<HTMLElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const take = useCallback(async (staging: Promise<Staged>) => {
-    setRefused(null);
-    setBusy(true);
-    try {
-      const staged = await staging;
-      if (staged.result === "cancelled") return;
-      if (staged.result === "refused") return setRefused(staged.reason);
-      const size = await naturalSize(staged.src);
-      const reason: Refusal | null = !size ? "undecodable" : Math.min(size.width, size.height) < MIN_SIDE_PX ? "too-small" : null;
-      if (reason || !size) {
-        await discardConciergeImage();
-        return setRefused(reason);
+  // The reason changes only through refusalAfter (docs/design/concierge.md, when the reason goes)
+  const note = useCallback((event: RefusalEvent) => setRefused((current) => refusalAfter(current, event)), []);
+
+  const take = useCallback(
+    async (staging: Promise<Staged>, how: "pick" | "drop") => {
+      note({ kind: how });
+      setBusy(true);
+      try {
+        const staged = await staging;
+        if (staged.result === "cancelled") return;
+        if (staged.result === "refused") return note({ kind: "refused", reason: staged.reason });
+        const size = await naturalSize(staged.src);
+        const reason: Refusal | null = !size ? "undecodable" : Math.min(size.width, size.height) < MIN_SIDE_PX ? "too-small" : null;
+        if (reason || !size) {
+          await discardConciergeImage();
+          return note({ kind: "refused", reason: reason ?? "undecodable" });
+        }
+        setEditor({ src: staged.src, ...size, crop: initialCrop(), fresh: true });
+      } catch {
+        note({ kind: "refused", reason: "unreadable" });
+      } finally {
+        setBusy(false);
       }
-      setEditor({ src: staged.src, ...size, crop: initialCrop(), fresh: true });
-    } catch {
-      setRefused("unreadable");
-    } finally {
-      setBusy(false);
-    }
-  }, []);
+    },
+    [note],
+  );
+
+  const choose = (option: ConciergeLook) => {
+    note({ kind: "look" });
+    onChange(option);
+  };
 
   const pick = () => {
     if (busy) return;
-    if (isTauri()) void take(pickConciergeImage());
-    else fileRef.current?.click();
+    if (isTauri()) return void take(pickConciergeImage(), "pick");
+    note({ kind: "pick" });
+    fileRef.current?.click();
   };
 
   // A file dragged from outside onto the window (concierge_image.rs via report_attach.rs on_file_drag): taken only over
@@ -102,7 +116,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
         const over =
           !leave && x !== undefined && y !== undefined && !!sectionRef.current?.contains(document.elementFromPoint(x, y));
         setDragOver(over && !drop);
-        if (drop && over) void take(dropConciergeImage(drop));
+        if (drop && over) void take(dropConciergeImage(drop), "drop");
       }),
     );
     return () => void off.then((f) => f());
@@ -113,7 +127,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
     setBusy(true);
     const committed = await commitConciergeImage(editor.width, editor.height, editor.crop);
     setBusy(false);
-    if (!committed) return setRefused("unreadable");
+    if (!committed) return note({ kind: "refused", reason: "unreadable" });
     setConciergeImage(committed);
     setEditor(null);
     onChange("own");
@@ -126,7 +140,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
 
   const adjust = () => {
     if (!image) return;
-    setRefused(null);
+    note({ kind: "adjust" });
     setEditor({ src: image.src, width: image.info.width, height: image.info.height, crop: image.info.crop, fresh: false });
   };
 
@@ -142,7 +156,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
           e.preventDefault();
           setDragOver(false);
           const file = e.dataTransfer.files[0];
-          if (file) void take(stageMockFile(file));
+          if (file) void take(stageMockFile(file), "drop");
         },
       };
 
@@ -153,14 +167,14 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
       <div className="concierge-look-choices" role="radiogroup" aria-label={t("conciergeName")}>
         {(["owl", "penguin"] as const).map((option) => (
           <label key={option} className={option === look ? "concierge-look selected" : "concierge-look"}>
-            <input type="radio" name="concierge-look" checked={option === look} onChange={() => onChange(option)} />
+            <input type="radio" name="concierge-look" checked={option === look} onClick={() => note({ kind: "look" })} onChange={() => choose(option)} />
             <ConciergeGlyph look={option} size={40} />
             {LOOK_LABEL[option]()}
           </label>
         ))}
         {image ? (
           <label className={look === "own" ? "concierge-look selected" : "concierge-look"}>
-            <input type="radio" name="concierge-look" checked={look === "own"} onChange={() => onChange("own")} />
+            <input type="radio" name="concierge-look" checked={look === "own"} onClick={() => note({ kind: "look" })} onChange={() => choose("own")} />
             <OwnGlyph image={image} size={40} />
             {t("conciergeLookOwn")}
           </label>
@@ -222,7 +236,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
-            if (file) void take(stageMockFile(file));
+            if (file) void take(stageMockFile(file), "pick");
           }}
         />
       )}

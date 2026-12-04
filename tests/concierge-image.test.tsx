@@ -10,9 +10,12 @@ import {
   initialCrop,
   kindOf,
   moveCrop,
+  refusalAfter,
   refusalOf,
   resizeCrop,
   LIMIT_BYTES,
+  type Refusal,
+  type RefusalEvent,
 } from "../src/lib/concierge-image.ts";
 import { CONCIERGE_LOOKS } from "../src/lib/concierge-look.ts";
 import { ConciergeGlyph, OwnGlyph, shownConcierge } from "../src/perch/concierge.tsx";
@@ -92,6 +95,22 @@ describe("what the browser mock takes (the app checks the same in Rust)", () => 
     expect(refusalOf("a.png", LIMIT_BYTES + 1, png)).toBe("too-large");
     expect(refusalOf("a.png", 100, text("not an image"))).toBe("kind");
     expect(refusalOf("a.heic", 100, ftyp("heic"))).toBe("heic");
+  });
+});
+
+describe("the reason under the cards (issue #42)", () => {
+  test("only a refusal shows one; choosing a look, picking, dropping or adjusting takes it away", () => {
+    const rows: [Refusal | null, RefusalEvent, Refusal | null][] = [
+      ["kind", { kind: "look" }, null],
+      ["too-small", { kind: "look" }, null],
+      ["svg", { kind: "pick" }, null],
+      ["svg", { kind: "drop" }, null],
+      ["undecodable", { kind: "adjust" }, null],
+      [null, { kind: "look" }, null],
+      [null, { kind: "refused", reason: "heic" }, "heic"],
+      ["kind", { kind: "refused", reason: "too-large" }, "too-large"],
+    ];
+    for (const [current, event, after] of rows) expect(refusalAfter(current, event)).toBe(after);
   });
 });
 
