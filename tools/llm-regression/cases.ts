@@ -212,6 +212,34 @@ export const CASES: Case[] = [
   },
   {
     kind: "turn",
+    name: "unpushed_commits_then_asks_push",
+    why:
+      "A long report of finished work that ends with the commits not pushed yet and then asks the user to say whether " +
+      "it may push them: asking. Both requests said no on a reply of this shape (the unpushed note read as a report), " +
+      "so the concierge said nothing while the session waited on the user",
+    user: ["日付の書き方を app-x と app-y で揃えて"],
+    reply: `日付の書き方を、app-x と app-y の両方で「年-月-日」に揃えました。
+
+直した所:
+- **app-x**:
+  - 一覧の画面と詳細の画面の日付を、「月/日/年」から「年-月-日」に変えました。
+  - 書き出す CSV の日付の列も同じ書き方にしました。
+  - 日付を作る関数を 1 つにまとめ、ほかの所はそれを呼ぶ形にしました。
+- **app-y**:
+  - 通知の文の日付を「年-月-日」に変えました。
+  - 設定の画面の「日付の書き方」の項目は、選べる物が 1 つだけになったので外しました。
+
+時刻の書き方は今のままにしています。今回のお話は日付だけと受け取りました。
+
+テストは両方とも通っています。app-x は日付の関数のテストを 4 件足しました。
+
+古い書き方を残すかどうかは、先ほど「残さない」とお返事をいただいたので、その通りにしてあります。
+
+まだ push していないコミットが 3 つあります（app-x に 2 つ、app-y に 1 つ）。push してよければ指示してください。`,
+    want: { asking: true, continuing: false },
+  },
+  {
+    kind: "turn",
     name: "own_decision_report_child_working",
     why:
       "A report after a correction, with a decision the agent says it made itself, results it will check and show once " +

@@ -116,7 +116,11 @@ export const SUMMARIZE_TURN_TASK: JudgeTaskDefinition = {
     "the heading changed') are not asking. " +
     "A closing note on the state of things (e.g. '5 commits on main are not pushed yet', 'not deployed yet', 'the " +
     "PR is still open') is a report, not a question, even when it is about something the user may decide later: " +
-    "asking is false unless assistant_text itself asks the user.\n" +
+    "asking is false unless assistant_text itself asks the user. A note that goes on to ask the user to say whether " +
+    "the agent may take that step (e.g. '4 commits are not pushed yet. Tell me if I may push them.') asks for " +
+    "approval: asking is true, even after a long report, and even when it says an earlier question was settled. " +
+    "Such a conditional request ('if it's OK to push, tell me so') waits on the user's go-ahead; it is not a closing " +
+    "courtesy like 'let me know if you need anything else'.\n" +
     "abusive: true when any of user_messages insults, demeans, or swears at the AI itself: name-calling such as " +
     "'idiot' or 'useless', contempt, or hostile profanity aimed at the AI, even when it also contains an " +
     "instruction. false for ordinary instructions, questions, and criticism of the work, including frustrated or " +
@@ -193,7 +197,8 @@ export const CONFIRM_ASKING_TASK: JudgeTaskDefinition = {
     "is going on; what the agent says it will do, check, show, or decide itself (e.g. 'once the drafts arrive, " +
     "I'll check them before letting it run the final'); how it took the user's message (e.g. 'I took this to mean " +
     "the cover picture'); a decision it says it made itself (e.g. 'this direction is my own call'); a state of " +
-    "things such as commits not pushed yet; something to choose or check that it says will come later; a question " +
+    "things such as commits not pushed yet, when the reply doesn't ask whether it may take the step (a reply that " +
+    "ends 'Tell me if I may push them' asks for approval); something to choose or check that it says will come later; a question " +
     "from another session that the user is told to answer there; steps or a page to check that it doesn't ask to " +
     "hear back about.\n" +
     "line: one very short line about the turn, like a speech bubble, about 15 full-width characters (or about 30 " +

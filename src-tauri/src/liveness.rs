@@ -1486,13 +1486,13 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("tomarigi-unsent-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         const FIRST: &str = r#"{"type":"user","timestamp":"2026-01-01T00:00:00.000Z","turnOrigin":"human","origin":{"kind":"human"},"message":{"content":"古い記述を消して"}}"#;
-        const SEND1: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:01:00.000Z","message":{"content":[{"type":"tool_use","id":"s1","name":"SendMessage","input":{"to":"gone-daily","message":"消してください"}}]}}"#;
-        const UNSENT: &str = r#"{"type":"user","timestamp":"2026-01-01T00:01:01.000Z","toolUseResult":{"success":false,"message":"No agent named 'gone-daily' is reachable."},"message":{"content":[{"tool_use_id":"s1","type":"tool_result","content":[{"type":"text","text":"{\"success\":false}"}]}]}}"#;
+        const SEND1: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:01:00.000Z","message":{"content":[{"type":"tool_use","id":"s1","name":"SendMessage","input":{"to":"gone-peer","message":"消してください"}}]}}"#;
+        const UNSENT: &str = r#"{"type":"user","timestamp":"2026-01-01T00:01:01.000Z","toolUseResult":{"success":false,"message":"No agent named 'gone-peer' is reachable."},"message":{"content":[{"tool_use_id":"s1","type":"tool_result","content":[{"type":"text","text":"{\"success\":false}"}]}]}}"#;
         const SEND2: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:02:00.000Z","message":{"content":[{"type":"tool_use","id":"s2","name":"SendMessage","input":{"to":"hub-19","message":"済みました"}}]}}"#;
         const SENT: &str = r#"{"type":"user","timestamp":"2026-01-01T00:02:01.000Z","toolUseResult":{"success":true,"message":"sent"},"message":{"content":[{"tool_use_id":"s2","type":"tool_result","content":[{"type":"text","text":"{\"success\":true}"}]}]}}"#;
         const SEND3: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:03:00.000Z","message":{"content":[{"type":"tool_use","id":"s3","name":"SendMessage","input":{"to":"bad"}}]}}"#;
         const ERRORED: &str = r#"{"type":"user","timestamp":"2026-01-01T00:03:01.000Z","message":{"content":[{"tool_use_id":"s3","type":"tool_result","is_error":true,"content":"InputValidationError"}]}}"#;
-        const SEND4: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:04:00.000Z","message":{"content":[{"type":"tool_use","id":"s4","name":"SendMessage","input":{"to":"later-daily","message":"x"}}]}}"#;
+        const SEND4: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:04:00.000Z","message":{"content":[{"type":"tool_use","id":"s4","name":"SendMessage","input":{"to":"later-peer","message":"x"}}]}}"#;
         let lines = [FIRST, SEND1, UNSENT, SEND2, SENT, SEND3, ERRORED, SEND4];
         let path = dir.join("0.jsonl");
         std::fs::write(&path, lines.join("\n") + "\n").unwrap();
@@ -1503,15 +1503,15 @@ mod tests {
             top.turn_sends,
             vec![TurnSends {
                 start_at: "2026-01-01T00:00:00.000Z".into(),
-                sent_to: strings(&["gone-daily", "hub-19", "bad", "later-daily"]),
+                sent_to: strings(&["gone-peer", "hub-19", "bad", "later-peer"]),
                 starter: None,
-                unsent_to: strings(&["gone-daily", "bad"]),
+                unsent_to: strings(&["gone-peer", "bad"]),
                 delivered_to: strings(&["hub-19"]),
             }]
         );
         // A read that starts after the turn's prompt gives them as before its first turn start
         let later = scan_peer_names(p, (FIRST.len() + 1) as u64).unwrap();
-        assert_eq!(later.unsent_before_turn, strings(&["gone-daily", "bad"]));
+        assert_eq!(later.unsent_before_turn, strings(&["gone-peer", "bad"]));
         assert_eq!(later.delivered_before_turn, strings(&["hub-19"]));
         std::fs::remove_dir_all(&dir).unwrap();
     }

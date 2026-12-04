@@ -40,7 +40,7 @@ const REPLY_AT = BASE + 60_000;
 
 const CHILD = { sessionId: "child", startedAt: BASE - 3_600_000 };
 const world = {
-  sessionOf: (name: string) => (name === "child-daily" ? "child" : name === "other-daily" ? "other" : undefined),
+  sessionOf: (name: string) => (name === "live-peer" ? "child" : name === "other-peer" ? "other" : undefined),
   senderIs: () => "other" as const,
 };
 
@@ -53,7 +53,7 @@ async function ledgerOf(lines: object[][]): Promise<TurnSends[]> {
 describe("a send that failed isn't a send", () => {
   test("two unsent messages to a closed session: the turn sent nothing, so it reads as a result while watching", async () => {
     const ledger = await ledgerOf([
-      [PROMPT, send(10_000, "s1", "gone-daily"), unsent(10_200, "s1", "gone-daily"), send(15_000, "s2", "gone-daily"), unsent(15_200, "s2", "gone-daily"), REPLY],
+      [PROMPT, send(10_000, "s1", "gone-peer"), unsent(10_200, "s1", "gone-peer"), send(15_000, "s2", "gone-peer"), unsent(15_200, "s2", "gone-peer"), REPLY],
     ]);
     expect(turnSentToAt(ledger, REPLY_AT)).toEqual([]);
     expect(turnMessagesAt(ledger, REPLY_AT)).toEqual([]);
@@ -61,37 +61,37 @@ describe("a send that failed isn't a send", () => {
   });
 
   test("a tool result that is an error is unsent too", async () => {
-    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "gone-daily"), errored(10_200, "s1"), REPLY]]);
+    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "gone-peer"), errored(10_200, "s1"), REPLY]]);
     expect(turnSentToAt(ledger, REPLY_AT)).toEqual([]);
   });
 
   test("a send to the watched child that went through still counts", async () => {
-    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "child-daily"), sent(10_200, "s1"), REPLY]]);
-    expect(turnSentToAt(ledger, REPLY_AT)).toEqual(["child-daily"]);
+    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "live-peer"), sent(10_200, "s1"), REPLY]]);
+    expect(turnSentToAt(ledger, REPLY_AT)).toEqual(["live-peer"]);
     expect(turnAfterWatch(REPLY_AT, ledger, [CHILD], world)).toBe(false);
   });
 
   test("a send whose result isn't read yet counts (the safe side)", async () => {
-    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "gone-daily")]]);
-    expect(turnSentToAt(ledger, BASE + 10_000)).toEqual(["gone-daily"]);
+    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "gone-peer")]]);
+    expect(turnSentToAt(ledger, BASE + 10_000)).toEqual(["gone-peer"]);
   });
 
   test("a failed try and a later one that went through to the same name: sent", async () => {
     const ledger = await ledgerOf([
-      [PROMPT, send(10_000, "s1", "child-daily"), unsent(10_200, "s1", "child-daily"), send(15_000, "s2", "child-daily"), sent(15_200, "s2"), REPLY],
+      [PROMPT, send(10_000, "s1", "live-peer"), unsent(10_200, "s1", "live-peer"), send(15_000, "s2", "live-peer"), sent(15_200, "s2"), REPLY],
     ]);
-    expect(turnSentToAt(ledger, REPLY_AT)).toEqual(["child-daily"]);
+    expect(turnSentToAt(ledger, REPLY_AT)).toEqual(["live-peer"]);
   });
 
   test("reads that overlap: one before the result, one after it", async () => {
-    const before = [PROMPT, send(10_000, "s1", "gone-daily")];
-    const ledger = await ledgerOf([before, [...before, unsent(10_200, "s1", "gone-daily"), REPLY]]);
+    const before = [PROMPT, send(10_000, "s1", "gone-peer")];
+    const ledger = await ledgerOf([before, [...before, unsent(10_200, "s1", "gone-peer"), REPLY]]);
     expect(turnSentToAt(ledger, REPLY_AT)).toEqual([]);
     expect(turnAfterWatch(REPLY_AT, ledger, [CHILD], world)).toBe(true);
   });
 
   test("a send to another session that went through doesn't rule the turn out", async () => {
-    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "other-daily"), sent(10_200, "s1"), REPLY]]);
+    const ledger = await ledgerOf([[PROMPT, send(10_000, "s1", "other-peer"), sent(10_200, "s1"), REPLY]]);
     expect(turnAfterWatch(REPLY_AT, ledger, [CHILD], world)).toBe(true);
   });
 });
