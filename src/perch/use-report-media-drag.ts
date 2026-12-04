@@ -26,6 +26,7 @@ interface Press {
   y: number;
   media: DraggedMedia;
   handle: Element;
+  holder: HTMLElement;
   started: boolean;
 }
 
@@ -33,9 +34,9 @@ interface Press {
 function makeGhost(press: Press): HTMLElement {
   const ghost = document.createElement("div");
   ghost.className = "report-media-ghost";
-  const holder = press.handle.closest<HTMLElement>("[data-media]");
-  const img = holder?.querySelector<HTMLImageElement>("img.report-image");
-  const video = holder?.querySelector("video");
+  const { holder } = press;
+  const img = holder.querySelector<HTMLImageElement>("img.report-image");
+  const video = holder.querySelector("video");
   const fit = (w: number, h: number) => {
     const s = Math.min(1, GHOST_PX / Math.max(w, h, 1));
     return [Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s))];

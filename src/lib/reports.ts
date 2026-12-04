@@ -88,20 +88,20 @@ export function reportOwner(report: ReportEntry, views: SessionView[]): { name: 
   return { name: view.project, viewId: view.id };
 }
 
+export const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
+
 // What a line of Markdown reads as once laid out, roughly: block markers, table pipes, emphasis, code marks and link
 // targets taken away. Only used to find which source lines hold a quote, so close is enough
 function plainOf(line: string): string {
-  return line
-    .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, "")
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[|`]/g, " ")
-    .replace(/(\*\*|__|\*|~~)/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  return normalize(
+    line
+      .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, "")
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[|`]/g, " ")
+      .replace(/(\*\*|__|\*|~~)/g, ""),
+  );
 }
-
-export const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /**
  * The lines of a block (1-based, inclusive) that hold the quote: the fewest lines in a row whose text has it. The block

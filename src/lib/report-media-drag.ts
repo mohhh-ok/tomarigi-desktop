@@ -33,15 +33,17 @@ export function mediaKindOf(el: HTMLElement): MediaKind {
 export const mediaNameOf = (el: Element | null | undefined): string | undefined =>
   el?.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name;
 
-/** The media a press on `el` would drag, and the handle it is pressed on: only from a handle, and only one whose copy
- * the report has */
-export function mediaFile(el: Element | null): { handle: Element; media: DraggedMedia } | undefined {
+/** The media a press on `el` would drag, the handle it is pressed on and the media's wrapper (`[data-media]`): only
+ * from a handle, and only one whose copy the report has */
+export function mediaFile(
+  el: Element | null,
+): { handle: Element; holder: HTMLElement; media: DraggedMedia } | undefined {
   // A press's target may be the document, which has no closest
   const handle = el?.closest?.(HANDLE);
-  const media = handle?.closest<HTMLElement>("[data-media]");
-  const file = media?.dataset.media;
-  if (!handle || !file) return undefined;
-  return { handle, media: { file, alt: media.dataset.alt ?? "", kind: mediaKindOf(media) } };
+  const holder = handle?.closest<HTMLElement>("[data-media]");
+  const file = holder?.dataset.media;
+  if (!handle || !holder || !file) return undefined;
+  return { handle, holder, media: { file, alt: holder.dataset.alt ?? "", kind: mediaKindOf(holder) } };
 }
 
 /** A press becomes a drag once the pointer has moved this far */
