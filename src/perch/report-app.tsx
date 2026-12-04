@@ -38,7 +38,7 @@ import { markComments, markSelector } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { useReportMediaDrag } from "./use-report-media-drag";
-import { HANDLE, hasDraggableMedia, type DraggedMedia } from "@/lib/report-media-drag";
+import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, partQuote, partRange } from "@/lib/report-part";
 import { MARKED, mediaRefsOf } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
@@ -46,10 +46,7 @@ import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-se
 import { copyText } from "@/lib/clipboard";
 import type { Rect } from "@/lib/report-box";
 import "./styles/report.css";
-
-// Under 720px the side list goes under the report and the note's block is a band at the bottom: the same width as
-// report.css's `@media (max-width: 719px)`
-const isNarrow = () => window.matchMedia("(max-width: 719px)").matches;
+import { isNarrow } from "./report-narrow";
 
 interface Loaded {
   entry: ReportEntry;
@@ -91,9 +88,7 @@ function onMediaError(e: Event): boolean {
   // Its copy is still in the report: it stays draggable by its tab before its alt text (R15). The tab goes with it
   const whole = el.closest<HTMLElement>(".report-media") ?? el;
   const file = whole.dataset.media;
-  const kind = whole.dataset.mediaKind;
-  const name = whole.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name;
-  const drag: Draggable | undefined = file ? { file, kind: kind === "audio" || kind === "video" ? kind : "image", name } : undefined;
+  const drag: Draggable | undefined = file ? { file, kind: mediaKindOf(whole), name: mediaNameOf(whole) } : undefined;
   const holder = document.createElement("span");
   holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable", undefined, drag);
   whole.replaceWith(...holder.childNodes);
@@ -438,7 +433,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const mediaEls = [...part.querySelectorAll<HTMLElement>("[data-media]")];
     const inPart = mediaEls.map((m) => ({
       alt: m.dataset.alt ?? "",
-      name: m.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name ?? m.dataset.media ?? "",
+      name: mediaNameOf(m) ?? m.dataset.media ?? "",
     }));
     const next = boxOf(article, body, range, partQuote(range.toString(), inPart, (alt) => t("reportImage", alt)), at);
     // A line of media alone has no text to mark: its media are marked instead, found again by their file
@@ -449,10 +444,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           all.map((m) => m.dataset.media ?? ""),
           mediaEls.map((m) => all.indexOf(m)).filter((i) => i >= 0),
         );
-    const mediaLabels: MediaLabel[] = mediaEls.map((m, i) => {
-      const kind = m.dataset.mediaKind;
-      return { kind: kind === "audio" || kind === "video" ? kind : "image", name: inPart[i].alt.trim() || inPart[i].name };
-    });
+    const mediaLabels: MediaLabel[] = mediaEls.map((m, i) => ({
+      kind: mediaKindOf(m),
+      name: inPart[i].alt.trim() || inPart[i].name,
+    }));
     if (box) {
       setBox(null);
       dropIfEmpty(box.id);

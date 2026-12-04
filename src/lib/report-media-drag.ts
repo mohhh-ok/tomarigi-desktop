@@ -1,8 +1,8 @@
 // Dragging a media of the report onto a comment or the note (docs/design/reports.md "Dragging the report's media
 // (R15)"): the pure parts. The drag is the page's own, made with pointer events, so nothing leaves the window
-import type { AttachTarget } from "./report-attachments";
+import { targetAt, type AttachTarget } from "./report-attachments";
 import type { ShownMedia } from "./report-markdown";
-import { MARKED } from "./report-marks";
+import type { MediaKind } from "./report-media";
 import { PART } from "./report-part";
 
 /** The report has a media whose copy can be dragged: the how-to line says so (R15) */
@@ -20,8 +20,18 @@ const EDGE_STEP = 24;
 export interface DraggedMedia {
   file: string;
   alt: string;
-  kind: "image" | "audio" | "video";
+  kind: MediaKind;
 }
+
+/** The kind of a media's wrapper (`data-media-kind`); one without it is an image */
+export function mediaKindOf(el: HTMLElement): MediaKind {
+  const kind = el.dataset.mediaKind;
+  return kind === "audio" || kind === "video" ? kind : "image";
+}
+
+/** The name a media's tab shows, when it has a tab */
+export const mediaNameOf = (el: Element | null | undefined): string | undefined =>
+  el?.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name;
 
 /** The media a press on `el` would drag: only from a handle, and only one whose copy the report has */
 export function mediaFile(el: Element | null): DraggedMedia | undefined {
@@ -29,8 +39,7 @@ export function mediaFile(el: Element | null): DraggedMedia | undefined {
   const media = handle?.closest<HTMLElement>("[data-media]");
   const file = media?.dataset.media;
   if (!file) return undefined;
-  const kind = media.dataset.mediaKind;
-  return { file, alt: media.dataset.alt ?? "", kind: kind === "audio" || kind === "video" ? kind : "image" };
+  return { file, alt: media.dataset.alt ?? "", kind: mediaKindOf(media) };
 }
 
 /** A press becomes a drag once the pointer has moved this far */
@@ -46,11 +55,8 @@ export const isPart = (t: AttachTarget | NewCommentPart | undefined): t is NewCo
  * the note; else the part of the report's text it is on, for a new comment. Anywhere else, none: unlike a file from the
  * Finder, it doesn't fall back to the note */
 export function mediaDropTarget(el: Element | null): AttachTarget | NewCommentPart | undefined {
-  const marked = el?.closest<HTMLElement>(MARKED)?.dataset.comment;
-  if (marked) return { comment: marked };
-  const at = el?.closest<HTMLElement>("[data-attach-target]")?.dataset.attachTarget;
-  if (at === "note") return "note";
-  if (at?.startsWith("comment:")) return { comment: at.slice("comment:".length) };
+  const target = targetAt(el);
+  if (target) return target;
   const part = el?.closest(PART);
   return part?.closest(".report-markdown") ? { part } : undefined;
 }

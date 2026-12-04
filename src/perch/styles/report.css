@@ -112,7 +112,7 @@ body.report-media-dragging * {
   grid-template-columns: minmax(0, 1fr) 280px;
 }
 
-/* Under 720px the comments go under the report, and the whole page scrolls as one. report-app.tsx's isNarrow() uses
+/* Under 720px the comments go under the report, and the whole page scrolls as one. report-narrow.ts's isNarrow() uses
    the same width */
 @media (max-width: 719px) {
   .report-columns {

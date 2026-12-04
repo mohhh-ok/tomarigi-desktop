@@ -9,12 +9,13 @@ import {
   isPart,
   mediaDropTarget,
   mediaFile,
+  mediaNameOf,
   startsDrag,
   type DraggedMedia,
   type NewCommentPart,
 } from "@/lib/report-media-drag";
+import { isNarrow } from "./report-narrow";
 
-const isNarrow = () => window.matchMedia("(max-width: 719px)").matches;
 // The ghost's longest side, and how far it sits from the pointer
 const GHOST_PX = 96;
 const GHOST_OFFSET = 12;
@@ -63,7 +64,7 @@ function makeGhost(press: Press): HTMLElement {
     }
   }
   ghost.classList.add("report-media-ghost-name");
-  const name = holder?.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name || press.media.alt || press.media.file;
+  const name = mediaNameOf(holder) || press.media.alt || press.media.file;
   ghost.textContent = name;
   return ghost;
 }

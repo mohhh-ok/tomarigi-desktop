@@ -27,14 +27,20 @@ export type AttachTarget = { comment: string } | "note";
 
 export const targetKey = (t: AttachTarget) => (t === "note" ? "note" : `comment:${t.comment}`);
 
-/** The target of what is dropped or pasted at an element: a comment in the side list or its marked text in the report
- * gives that comment; the note field, or anywhere else, the note */
-export function dropTarget(el: Element | null): AttachTarget {
+/** The target an element is in: a comment's mark in the report, else a comment in the side list or the note field
+ * (`data-attach-target`); none elsewhere */
+export function targetAt(el: Element | null): AttachTarget | undefined {
   const marked = el?.closest<HTMLElement>(MARKED)?.dataset.comment;
   if (marked) return { comment: marked };
   const at = el?.closest<HTMLElement>("[data-attach-target]")?.dataset.attachTarget;
-  return at?.startsWith("comment:") ? { comment: at.slice("comment:".length) } : "note";
+  if (at === "note") return "note";
+  if (at?.startsWith("comment:")) return { comment: at.slice("comment:".length) };
+  return undefined;
 }
+
+/** The target of what is dropped or pasted at an element: a comment in the side list or its marked text in the report
+ * gives that comment; the note field, or anywhere else, the note */
+export const dropTarget = (el: Element | null): AttachTarget => targetAt(el) ?? "note";
 
 /** 512 B, 1.2 KB, 3.4 MB, 1.0 GB */
 export function formatBytes(n: number): string {
