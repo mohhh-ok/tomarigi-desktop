@@ -384,6 +384,24 @@ body.report-media-dragging * {
   -webkit-user-select: none;
 }
 
+/* Lit under the pointer, as something to take hold of, not a label */
+.report-media-handle:hover,
+.report-media-grip:hover {
+  color: #e8c27e;
+}
+
+.report-media-handle:hover {
+  border-color: #6a5a3a;
+  background: #2c2a22;
+}
+
+.report-withdrawn .report-media-handle:hover,
+.report-withdrawn .report-media-grip:hover {
+  color: #a8a294;
+  border-color: #3a372c;
+  background: #23221d;
+}
+
 .report-media-handle-name {
   overflow: hidden;
   text-overflow: ellipsis;

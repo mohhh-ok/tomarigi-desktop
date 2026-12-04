@@ -172,6 +172,8 @@ for (const engine of ENGINES) {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=media", size);
         const note = await center(page, ".report-note");
         const audioTab = '.report-player[data-media="2.wav"] .report-media-handle';
+        await page.hover(audioTab);
+        await shot(page, `${engine}-${size}-audio-tab-hovered`);
         await drag(page, await center(page, audioTab), note, { hold: true });
         await shot(page, `${engine}-${size}-audio-over-note`);
         check(engine, size, "audio's ghost is its name", "voice.wav", await page.locator(".report-media-ghost").textContent());

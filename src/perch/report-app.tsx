@@ -584,6 +584,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                   key={c.id}
                   comment={c}
                   attach={attach}
+                  inBox={box?.id === c.id}
                   active={active === c.id}
                   onShow={() => showMark(c.id)}
                   editing={editing === c.id && !withdrawn}
@@ -733,6 +734,7 @@ function SelectHint({ where }: { where: "list" | "band" }) {
 function CommentItem({
   comment,
   attach,
+  inBox,
   active,
   onShow,
   editing,
@@ -744,6 +746,8 @@ function CommentItem({
 }: {
   comment: ReportComment;
   attach: AttachmentsState;
+  // Being written in the box by a selection: a drop over the box is shown there alone, not on this card too
+  inBox: boolean;
   active: boolean;
   onShow: () => void;
   editing: boolean;
@@ -769,7 +773,7 @@ function CommentItem({
     />
   );
   const attachButton = <AttachButton small onPick={(kind) => attach.pick(target, kind)} />;
-  const dropping = attach.dragOver === `comment:${comment.id}`;
+  const dropping = !inBox && attach.dragOver === `comment:${comment.id}`;
   return (
     <li
       className={`report-comment${active ? " active" : ""}${dropping ? " report-drop-target" : ""}`}
