@@ -4,6 +4,7 @@ import { codexThreadIdOf } from "./codex-rollout";
 import { sessionIdOfViewId } from "./session-liveness";
 import type { SessionView } from "./session-types";
 import type { Attachment, AttachTarget } from "./report-attachments";
+import type { MediaRef } from "./report-marks";
 
 export type ReportAgent = "claude" | "codex";
 
@@ -32,9 +33,9 @@ export interface ReportComment {
   order: number;
   // Kept in the comment, so deleting it and bringing it back takes its attachments along (R14)
   attachments?: Attachment[];
-  // A comment on a line with no text, only media (R15): which of the article's `[data-media]` (by their place in it)
-  // stand for its mark. Only the window uses it; it isn't sent
-  media?: number[];
+  // A comment on a line with no text, only media (R15): which of the article's `[data-media]` (by file, and which of
+  // those with that file) stand for its mark. Only the window uses it; it isn't sent
+  media?: MediaRef[];
   // How such a comment's quote is shown in its card ("Image: <alt>"): what each of those media is and its alt, or its
   // file's name. The agent still gets the quote ("[alt]")
   mediaLabels?: MediaLabel[];

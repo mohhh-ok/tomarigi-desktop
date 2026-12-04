@@ -40,7 +40,7 @@ import { useReportAttachments, type AttachmentsState } from "./use-report-attach
 import { useReportMediaDrag } from "./use-report-media-drag";
 import { HANDLE, hasDraggableMedia, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, partQuote, partRange } from "@/lib/report-part";
-import { MARKED } from "@/lib/report-marks";
+import { MARKED, mediaRefsOf } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
@@ -83,10 +83,10 @@ function shownMedia(id: string, entries: MediaEntry[]): ShownMedia[] {
   return entries.map((e) => shownOf(id, e));
 }
 
-/** A copy that doesn't load (an image) or play (audio, video) turns into its alt text and why */
-function onMediaError(e: Event) {
+/** A copy that doesn't load (an image) or play (audio, video) turns into its alt text and why. True when it did */
+function onMediaError(e: Event): boolean {
   const el = e.target;
-  if (!(el instanceof HTMLImageElement || el instanceof HTMLMediaElement) || !el.closest(".report-markdown")) return;
+  if (!(el instanceof HTMLImageElement || el instanceof HTMLMediaElement) || !el.closest(".report-markdown")) return false;
   const alt = el instanceof HTMLImageElement ? el.alt : (el.getAttribute("aria-label") ?? "");
   // Its copy is still in the report: it stays draggable by its tab before its alt text (R15). The tab goes with it
   const whole = el.closest<HTMLElement>(".report-media") ?? el;
@@ -97,6 +97,13 @@ function onMediaError(e: Event) {
   const holder = document.createElement("span");
   holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable", undefined, drag);
   whole.replaceWith(...holder.childNodes);
+  return true;
+}
+
+/** The shown comment's marks set apart from the others */
+function showActive(article: HTMLElement, active: string | null) {
+  for (const m of article.querySelectorAll("mark.report-mark.active, .report-mark-media.active")) m.classList.remove("active");
+  if (active) for (const m of article.querySelectorAll(markSelector(active))) m.classList.add("active");
 }
 
 // reports.rs SendOutcome
@@ -342,10 +349,19 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
 
   // `error` doesn't bubble, so it is caught on its way down
+  // The media put in place of one that failed has no mark: the marks are made again
+  const activeRef = useRef(active);
+  activeRef.current = active;
   useEffect(() => {
     const article = articleRef.current;
-    article?.addEventListener("error", onMediaError, true);
-    return () => article?.removeEventListener("error", onMediaError, true);
+    if (!article) return;
+    const onError = (e: Event) => {
+      if (!onMediaError(e)) return;
+      markComments(article, draftRef.current.comments);
+      showActive(article, activeRef.current);
+    };
+    article.addEventListener("error", onError, true);
+    return () => article.removeEventListener("error", onError, true);
   }, [html]);
 
   // The marks are made again only when the comments change: showing another comment only moves a class, so a selection
@@ -356,9 +372,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   }, [html, draft.comments]);
   useLayoutEffect(() => {
     const article = articleRef.current;
-    if (!article) return;
-    for (const m of article.querySelectorAll("mark.report-mark.active, .report-mark-media.active")) m.classList.remove("active");
-    if (active) for (const m of article.querySelectorAll(markSelector(active))) m.classList.add("active");
+    if (article) showActive(article, active);
   }, [html, draft.comments, active]);
 
   const showMark = (cid: string) => {
@@ -427,9 +441,14 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       name: m.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name ?? m.dataset.media ?? "",
     }));
     const next = boxOf(article, body, range, partQuote(range.toString(), inPart, (alt) => t("reportImage", alt)), at);
-    // A line of media alone has no text to mark: its media are marked instead, found again by their place
-    const all = [...article.querySelectorAll("[data-media]")];
-    const onMedia = range.toString().trim() ? undefined : mediaEls.map((m) => all.indexOf(m)).filter((i) => i >= 0);
+    // A line of media alone has no text to mark: its media are marked instead, found again by their file
+    const all = [...article.querySelectorAll<HTMLElement>("[data-media]")];
+    const onMedia = range.toString().trim()
+      ? undefined
+      : mediaRefsOf(
+          all.map((m) => m.dataset.media ?? ""),
+          mediaEls.map((m) => all.indexOf(m)).filter((i) => i >= 0),
+        );
     const mediaLabels: MediaLabel[] = mediaEls.map((m, i) => {
       const kind = m.dataset.mediaKind;
       return { kind: kind === "audio" || kind === "video" ? kind : "image", name: inPart[i].alt.trim() || inPart[i].name };

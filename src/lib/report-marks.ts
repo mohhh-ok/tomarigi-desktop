@@ -62,3 +62,37 @@ export function piecesOf(
   });
   return out;
 }
+
+/** A media a comment on a line of media alone is marked on (R15): its copy's file, and which of the report's media with
+    that file it is (a file can be in the report more than once). Not its place among all of them: a media fetched from
+    the network later gets a `[data-media]` of its own, which would move every place after it */
+export interface MediaRef {
+  file: string;
+  nth: number;
+}
+
+/** The refs of `picked` (indexes into `files`, the article's `[data-media]` values in order) */
+export function mediaRefsOf(files: string[], picked: number[]): MediaRef[] {
+  return picked.map((i) => ({ file: files[i], nth: files.slice(0, i).filter((f) => f === files[i]).length }));
+}
+
+/** Where a ref is among `files` now, or -1 */
+export function mediaIndexOf(files: string[], ref: MediaRef): number {
+  let seen = 0;
+  for (let i = 0; i < files.length; i++) {
+    if (files[i] !== ref.file) continue;
+    if (seen === ref.nth) return i;
+    seen++;
+  }
+  return -1;
+}
+
+/** A comment's media refs as read from a draft. A draft saved when they were places (numbers) has those dropped, so
+    its media aren't marked, rather than marking whatever media is at that place now */
+export const savedMediaRefs = (media: unknown): MediaRef[] =>
+  Array.isArray(media)
+    ? media.filter(
+        (m): m is MediaRef =>
+          typeof m === "object" && m !== null && typeof m.file === "string" && Number.isInteger(m.nth) && m.nth >= 0,
+      )
+    : [];

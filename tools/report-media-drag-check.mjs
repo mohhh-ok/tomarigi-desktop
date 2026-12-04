@@ -292,6 +292,14 @@ for (const engine of ENGINES) {
         await page.mouse.click(at.x + 30, at.y + 20);
         await page.waitForTimeout(200);
         check(engine, size, "a click on the marked image shows its comment", markId, await page.evaluate(() => document.querySelector(".report-mark-media.active")?.dataset.comment));
+        // The marked image's copy then fails to load: what stands for it keeps the mark and its comment still shown
+        await page.$eval('.report-mark-media[data-media="1.png"] img', (i) => i.dispatchEvent(new Event("error")));
+        await page.waitForTimeout(100);
+        const kept = await page.evaluate(() => {
+          const m = document.querySelector('.report-markdown .report-mark-media[data-media="1.png"]');
+          return `${m?.classList.contains("report-media-alt")} ${m?.dataset.comment} ${m?.classList.contains("active")}`;
+        });
+        check(engine, size, "the marked image not loaded: its alt text keeps the mark, still shown", `true ${markId} true`, kept);
         await ctx.close();
       });
       // A paragraph with a few words already commented on: a drop elsewhere in it makes a comment on the whole

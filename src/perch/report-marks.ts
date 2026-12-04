@@ -1,7 +1,7 @@
 // Marks each comment's text in the laid-out report (docs/design/reports.md R6), as <mark> elements around the pieces of
 // text nodes it covers, so a selection across table cells is marked cell by cell. The article's text stays the same, so
 // a comment's `order` (its offset in that text) still points where it did
-import { markOrder, piecesOf, quoteSpan } from "@/lib/report-marks";
+import { markOrder, mediaIndexOf, piecesOf, quoteSpan, savedMediaRefs } from "@/lib/report-marks";
 import type { ReportComment } from "@/lib/reports";
 
 const MARK_CLASS = "report-mark";
@@ -24,9 +24,10 @@ function unmark(article: HTMLElement) {
 
 /** A comment on a line with only media is marked on those media's wrappers, as it has no text to mark */
 function markMedia(article: HTMLElement, c: ReportComment) {
-  const all = article.querySelectorAll<HTMLElement>("[data-media]");
-  for (const i of c.media ?? []) {
-    const m = all[i];
+  const all = [...article.querySelectorAll<HTMLElement>("[data-media]")];
+  const files = all.map((m) => m.dataset.media ?? "");
+  for (const ref of savedMediaRefs(c.media)) {
+    const m = all[mediaIndexOf(files, ref)];
     if (!m) continue;
     m.classList.add(MEDIA_MARK_CLASS);
     m.dataset.comment = c.id;

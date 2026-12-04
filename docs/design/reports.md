@@ -674,7 +674,7 @@ On Windows (the installer), and on Linux from the .deb and again from the AppIma
 | R15, the media follows the pointer; the target shown as for files | the ghost (picture, video frame, audio's name); `hover` → `dragOver`, the outline and the chip |
 | R15, dropped on the report's text with no comment: a new comment on that part, opened as the box, the media attached | `mediaDropTarget` → `{ part }` (`PART`); `partRange` + `locate`; `onNewComment` → the box (no Copy) and the comment in the draft, then `attachMedia` |
 | R15, the part outlined with a chip while over it | `report-new-comment-target` laid over the part, `reportAttachDropNewComment` |
-| R15, a media-only line still shows its comment and takes a second drop | the alt as the quote; `media` (wrapper places) on the comment; `report-mark-media` on the wrapper by `markComments`; `MARKED` |
+| R15, a media-only line still shows its comment and takes a second drop | the alt as the quote; `media` on the comment (each wrapper's `data-media` file and which of the wrappers with that file it is, so a media fetched later doesn't move it; a draft saved with places marks nothing); `report-mark-media` on the wrapper by `markComments`, made again after a copy that fails is replaced by its alt text; `MARKED` |
 | R15, dropped elsewhere does nothing | no target → nothing; no native drag (`draggable="false"`, `dragstart` cancelled), so nothing leaves the window |
 | R15, edges scroll | `edgeScroll` each frame on the scroller under the pointer |
 | R15, press and move; a click is a click; controls and selection as before; the box stays open | 4 px (`startsDrag`); players by their tab; the click after a drag cancelled; the box's close ignores handles |

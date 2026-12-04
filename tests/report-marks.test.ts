@@ -1,6 +1,6 @@
 // Where a comment's text is marked in the report (docs/design/reports.md R6; src/lib/report-marks.ts)
 import { describe, expect, test } from "bun:test";
-import { piecesOf, quoteSpan } from "../src/lib/report-marks.ts";
+import { mediaIndexOf, mediaRefsOf, piecesOf, quoteSpan, savedMediaRefs } from "../src/lib/report-marks.ts";
 
 describe("quoteSpan", () => {
   const text = "Results\n\ncold\n2.4 s\n40\nwarm\n0.3 s\n40\n";
@@ -37,5 +37,32 @@ describe("piecesOf", () => {
 
   test("a span inside one node", () => {
     expect(piecesOf(nodes, { start: 5, end: 8 })).toEqual([[2, 0, 3]]);
+  });
+});
+
+describe("media a comment on a line of media alone is marked on", () => {
+  test("a media fetched from the network later, before the commented one, doesn't move its mark", () => {
+    const before = ["1.png", "2.png"];
+    const refs = mediaRefsOf(before, [1]);
+    const after = ["1.png", "3.png", "2.png"];
+    expect(refs.map((r) => mediaIndexOf(after, r))).toEqual([2]);
+  });
+
+  test("the same file twice in the report: the one commented on, not the first", () => {
+    const files = ["1.png", "2.png", "1.png"];
+    const refs = mediaRefsOf(files, [2]);
+    expect(refs).toEqual([{ file: "1.png", nth: 1 }]);
+    expect(mediaIndexOf(["0.png", ...files], refs[0])).toEqual(3);
+  });
+
+  test("a media no longer in the report is not found", () => {
+    expect(mediaIndexOf(["1.png"], { file: "2.png", nth: 0 })).toEqual(-1);
+    expect(mediaIndexOf(["1.png"], { file: "1.png", nth: 1 })).toEqual(-1);
+  });
+
+  test("a draft saved with places (numbers) marks nothing", () => {
+    expect(savedMediaRefs([0, 2])).toEqual([]);
+    expect(savedMediaRefs(undefined)).toEqual([]);
+    expect(savedMediaRefs([{ file: "1.png", nth: 0 }, 3])).toEqual([{ file: "1.png", nth: 0 }]);
   });
 });
