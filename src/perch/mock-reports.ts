@@ -20,6 +20,7 @@ const blobOf = (dataUrl: string) => {
 const MOCK_COPIES: Record<string, { src: string; type: string; bytes: number }> = {
   "1.png": { src: "chart.png", type: "image/png", bytes: 5120 },
   "2.svg": { src: "outline.svg", type: "image/svg+xml", bytes: 312 },
+  "3.svg": { src: "status-dot.svg", type: "image/svg+xml", bytes: 120 },
   "1.mov": { src: "recording.mov", type: "video/quicktime", bytes: 16044 },
   "2.wav": { src: "voice.wav", type: "audio/wav", bytes: 16044 },
 };
@@ -166,6 +167,8 @@ The scan time by week, as a chart:
 
 The bird's outline, an SVG: ![outline](outline.svg) inside a line of text.
 
+A status dot no taller than the text, ![ok](status-dot.svg) in the middle of a sentence long enough to wrap onto a second line in a narrow window, so the line's height can be compared with its neighbour's.
+
 [![chart, linked](chart.png)](https://example.com/chart)
 
 ## What couldn't be included
@@ -194,9 +197,12 @@ export function mockImages(): ShownMedia[] {
   const pngUrl = blobOf(canvas.toDataURL("image/png"));
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="32" viewBox="0 0 48 32"><ellipse cx="22" cy="18" rx="16" ry="11" fill="#8fb4e8"/><circle cx="36" cy="11" r="7" fill="#8fb4e8"/><path d="M42 11 l6 2 -6 2z" fill="#e8c27e"/></svg>`;
   const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  const dot = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#7cc48a"/></svg>`;
+  const dotUrl = URL.createObjectURL(new Blob([dot], { type: "image/svg+xml" }));
   return [
     { src: "chart.png", kind: "image", url: pngUrl, file: "1.png", name: "chart.png" },
     { src: "outline.svg", kind: "image", url: svgUrl, file: "2.svg", name: "outline.svg" },
+    { src: "status-dot.svg", kind: "image", url: dotUrl, file: "3.svg", name: "status-dot.svg" },
     { src: "missing.png", failed: "missing" },
     { src: "notes.txt", failed: "not-media" },
     { src: "big.jpg", failed: "too-large-image" },

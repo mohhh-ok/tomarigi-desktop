@@ -367,10 +367,10 @@ body.report-media-dragging * {
   display: block;
 }
 
-/* A block of its own, so no line box leaves a gap between the tab and its media */
+/* An inline box, so a link's underline around an image doesn't reach its name; at the bottom of its line, so no gap
+   is left between the tab and its media */
 .report-media-block > .report-media-handle {
-  display: flex;
-  width: fit-content;
+  vertical-align: bottom;
 }
 
 .report-media-block > :is(.report-video, .report-image) {
