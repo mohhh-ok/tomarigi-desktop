@@ -926,45 +926,99 @@ fn pointer_work_area(app: &AppHandle) -> Option<(f64, f64, f64, f64)> {
     Some((pos.x, pos.y, size.width, size.height))
 }
 
-/// Where to set a window back to (its top-left, logical) when it was shown away from where it was placed
-pub(crate) fn put_back(wanted: (f64, f64), shown: (f64, f64)) -> Option<(f64, f64)> {
-    let off = (wanted.0 - shown.0).abs().max((wanted.1 - shown.1).abs());
-    (off > 1.0).then_some(wanted)
+/// A rectangle in global points: AppKit's for the displays and the pointer (origin at the bottom left of the primary
+/// display), the window server's for another app's window (origin at its top left)
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) struct ScreenRect {
+    pub x: f64,
+    pub y: f64,
+    pub w: f64,
+    pub h: f64,
 }
 
-/// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17), at `placed` (its
-/// top-left, logical)
-fn show_without_keys(win: &tauri::WebviewWindow, placed: Option<(f64, f64)>) {
+impl ScreenRect {
+    fn contains(&self, (x, y): (f64, f64)) -> bool {
+        x >= self.x && x < self.x + self.w && y >= self.y && y < self.y + self.h
+    }
+}
+
+/// Whether a window opened by itself goes onto the active Space (`MoveToActiveSpace`). With a Space per display, macOS
+/// moved it onto the display of the app in front when the pointer's display showed a Space without this app's windows,
+/// away from the pointer (docs/design/reports.md "Opening by itself", Where). So only when the pointer is on the display
+/// of the front app's window (a full-screen app's included); when that can't be told, as before. `screens[0]` is the
+/// primary display
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) fn joins_active_space(pointer: (f64, f64), front_window: Option<ScreenRect>, screens: &[ScreenRect]) -> bool {
+    let (Some(primary), Some(win)) = (screens.first(), front_window) else { return true };
+    let centre = (win.x + win.w / 2.0, primary.y + primary.h - (win.y + win.h / 2.0));
+    let at = |p| screens.iter().position(|s| s.contains(p));
+    match (at(pointer), at(centre)) {
+        (Some(a), Some(b)) => a == b,
+        _ => true,
+    }
+}
+
+/// The pointer, the bounds of the front app's frontmost normal window and the displays, read for `joins_active_space`.
+/// Window bounds and owners need no permission (their titles would)
+#[cfg(target_os = "macos")]
+fn where_things_are() -> ((f64, f64), Option<ScreenRect>, Vec<ScreenRect>) {
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    use objc2_core_graphics::{CGWindowListCopyWindowInfo, CGWindowListOption};
+    use objc2_foundation::{NSPoint, NSRect, NSString};
+    let pointer: NSPoint = unsafe { msg_send![class!(NSEvent), mouseLocation] };
+    let screens: *mut AnyObject = unsafe { msg_send![class!(NSScreen), screens] };
+    let mut frames = Vec::new();
+    if !screens.is_null() {
+        let n: usize = unsafe { msg_send![screens, count] };
+        for i in 0..n {
+            let s: *mut AnyObject = unsafe { msg_send![screens, objectAtIndex: i] };
+            let f: NSRect = unsafe { msg_send![s, frame] };
+            frames.push(ScreenRect { x: f.origin.x, y: f.origin.y, w: f.size.width, h: f.size.height });
+        }
+    }
+    let front = settings_window::front_app().and_then(|pid| {
+        let options = CGWindowListOption::OptionOnScreenOnly | CGWindowListOption::ExcludeDesktopElements;
+        let list = CGWindowListCopyWindowInfo(options, 0)?;
+        // A CFArray of CFDictionary, toll-free bridged to NSArray and NSDictionary; front to back
+        let list = unsafe { &*(&*list as *const _ as *const AnyObject) };
+        let number = |d: &AnyObject, key: &str| -> Option<f64> {
+            let v: *mut AnyObject = unsafe { msg_send![d, objectForKey: &*NSString::from_str(key)] };
+            (!v.is_null()).then(|| unsafe { msg_send![v, doubleValue] })
+        };
+        let n: usize = unsafe { msg_send![list, count] };
+        (0..n).find_map(|i| {
+            let d: *mut AnyObject = unsafe { msg_send![list, objectAtIndex: i] };
+            let d = unsafe { d.as_ref()? };
+            if number(d, "kCGWindowOwnerPID")? as i32 != pid || number(d, "kCGWindowLayer")? != 0.0 {
+                return None;
+            }
+            let b: *mut AnyObject = unsafe { msg_send![d, objectForKey: &*NSString::from_str("kCGWindowBounds")] };
+            let b = unsafe { b.as_ref()? };
+            Some(ScreenRect { x: number(b, "X")?, y: number(b, "Y")?, w: number(b, "Width")?, h: number(b, "Height")? })
+        })
+    });
+    ((pointer.x, pointer.y), front, frames)
+}
+
+/// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
+fn show_without_keys(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
     if let Some(ns) = crate::window::ns_window(win) {
         use objc2_app_kit::NSWindowCollectionBehavior;
-        // On the Space the user is on, a full-screen app's included; orderFront: can't go above another app's key window
-        ns.setCollectionBehavior(
-            ns.collectionBehavior() | NSWindowCollectionBehavior::MoveToActiveSpace | NSWindowCollectionBehavior::FullScreenAuxiliary,
-        );
-        ns.orderFrontRegardless();
-        // In standard mode, with a Space per display, it showed on the display of the app in front, not where it was
-        // placed (docs/design/reports.md "Opening by itself", Where)
-        let shown = win
-            .outer_position()
-            .ok()
-            .zip(win.scale_factor().ok())
-            .map(|(p, scale)| p.to_logical::<f64>(scale))
-            .map(|p| (p.x, p.y));
-        if let Some((wanted, shown)) = placed.zip(shown) {
-            if let Some((x, y)) = put_back(wanted, shown) {
-                win.set_position(tauri::LogicalPosition::new(x, y)).ok();
-                append_log(&format!(
-                    "[reports] {} shown at {:.0},{:.0}, put back at {x:.0},{y:.0}",
-                    win.label(),
-                    shown.0,
-                    shown.1
-                ));
-            }
+        let (pointer, front, screens) = where_things_are();
+        let join = joins_active_space(pointer, front, &screens);
+        // On a full-screen app's Space too; orderFront: can't go above another app's key window
+        let mut behavior = ns.collectionBehavior() | NSWindowCollectionBehavior::FullScreenAuxiliary;
+        if join {
+            behavior |= NSWindowCollectionBehavior::MoveToActiveSpace;
+        } else {
+            append_log(&format!("[reports] {} opens on the pointer's display, not the front app's", win.label()));
         }
+        ns.setCollectionBehavior(behavior);
+        ns.orderFrontRegardless();
     }
-    #[cfg(not(target_os = "macos"))]
-    let _ = placed;
     // Built visible without activating (SW_SHOWNOACTIVATE); a background app's window is put above the foreground's
     #[cfg(target_os = "windows")]
     if let Ok(hwnd) = win.hwnd() {
@@ -1023,10 +1077,9 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         .resizable(true)
         // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
         .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
-    let mut placed = None;
     if auto {
         let open = STATE.lock().unwrap().as_ref().map_or(0, |s| s.open_windows.len());
-        placed = pointer_work_area(app).map(|area| cascade_place(area, open));
+        let placed = pointer_work_area(app).map(|area| cascade_place(area, open));
         if let Some((x, y, w, h)) = placed {
             builder = builder.position(x, y).inner_size(w, h);
         }
@@ -1081,7 +1134,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         _ => {}
     });
     if auto {
-        show_without_keys(&win, placed.map(|(x, y, _, _)| (x, y)));
+        show_without_keys(&win);
         append_log(&format!("[reports] opened {} by itself", label));
         return;
     }
@@ -1145,16 +1198,30 @@ mod tests {
     }
 
     #[test]
-    fn a_window_shown_away_from_its_place_is_set_back() {
-        let cases: [((f64, f64), (f64, f64), Option<(f64, f64)>); 4] = [
-            ((480.0, 192.5), (480.0, 192.5), None),
-            ((480.0, 192.5), (480.5, 192.0), None),
-            // On the other display
-            ((480.0, 192.5), (2240.0, 282.0), Some((480.0, 192.5))),
-            ((480.0, 192.5), (480.0, 194.0), Some((480.0, 192.5))),
+    fn a_window_opened_by_itself_joins_the_active_space_only_on_the_front_apps_display() {
+        let r = |x, y, w, h| ScreenRect { x, y, w, h };
+        // AppKit: the primary 1920×1080 and a 1600×900 one to its right, tops level
+        let screens = [r(0.0, 0.0, 1920.0, 1080.0), r(1920.0, 180.0, 1600.0, 900.0)];
+        let on_primary = (400.0, 80.0);
+        let on_second = (2500.0, 600.0);
+        // Window server: origin at the primary's top left
+        let editor_on_second = Some(r(2085.0, 64.0, 673.0, 439.0));
+        let terminal_on_primary = Some(r(819.0, 66.0, 1101.0, 1014.0));
+        let full_screen_second = Some(r(1920.0, 0.0, 1600.0, 900.0));
+        let cases = [
+            (on_primary, editor_on_second, &screens[..], false),
+            (on_second, editor_on_second, &screens[..], true),
+            (on_primary, terminal_on_primary, &screens[..], true),
+            (on_second, full_screen_second, &screens[..], true),
+            (on_primary, full_screen_second, &screens[..], false),
+            // Can't tell: as before
+            (on_primary, None, &screens[..], true),
+            (on_primary, editor_on_second, &[][..], true),
+            (on_primary, Some(r(9000.0, 0.0, 100.0, 100.0)), &screens[..], true),
+            ((-50.0, 80.0), editor_on_second, &screens[..], true),
         ];
-        for (wanted, shown, want) in cases {
-            assert_eq!(put_back(wanted, shown), want, "{wanted:?} {shown:?}");
+        for (i, (pointer, front, screens, want)) in cases.into_iter().enumerate() {
+            assert_eq!(joins_active_space(pointer, front, screens), want, "case {i}");
         }
     }
 
