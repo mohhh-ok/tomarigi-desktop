@@ -5,7 +5,7 @@ import type { ChickView, LiveSession, PeerLink, SessionEvent } from "./session-t
 import type { WatchLinks } from "./session-watch";
 import { parentCanAnswer } from "./turn-verdict";
 import { writtenByApp } from "./transcript-peers";
-import type { TurnSends } from "./turn-sends";
+import { sentToOf, type TurnSends } from "./turn-sends";
 import { latestTurnBy, turnStarterSession, type PeerRef, type TurnBy } from "./watching-turns";
 
 /** For this long after the linked session last moved, it stays watching */
@@ -68,7 +68,7 @@ export function turnAfterWatch(
   if (starter.kind === "peer" && watched.some((w) => world.senderIs(starter, w.sessionId) !== "other")) return false;
   const sessionOf = world.sessionOf;
   const ids = new Set(watched.map((w) => w.sessionId));
-  return [...turn.sentTo].every((name) => {
+  return sentToOf(turn).every((name) => {
     const id = sessionOf(name);
     return id !== undefined && !ids.has(id);
   });

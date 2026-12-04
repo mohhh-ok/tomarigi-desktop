@@ -89,9 +89,9 @@ export function collectPeerNames(entry: TranscriptEntry): string[] {
  * (collectPeerNames, TailInfo.turnSends); text is SendMessage's message when it is text (a structured protocol message
  * such as shutdown_request has none to judge), or the desktop app's send_message's message (or text)
  */
-export function sendsOf(entry: TranscriptEntry): { to: string; text?: string }[] {
+export function sendsOf(entry: TranscriptEntry): { to: string; text?: string; id?: string }[] {
   if (entry.type !== "assistant") return [];
-  const sends: { to: string; text?: string }[] = [];
+  const sends: { to: string; text?: string; id?: string }[] = [];
   for (const block of asBlocks(entry.message?.content)) {
     if (block.type !== "tool_use") continue;
     const input = block.input as { to?: unknown; session_id?: unknown; message?: unknown; text?: unknown } | undefined;
@@ -105,9 +105,24 @@ export function sendsOf(entry: TranscriptEntry): { to: string; text?: string }[]
           : undefined;
     if (!to) continue;
     const text = typeof input?.message === "string" ? input.message : typeof input?.text === "string" ? input.text : undefined;
-    sends.push(text === undefined ? { to } : { to, text });
+    sends.push({ to, ...(text !== undefined && { text }), ...(block.id && { id: block.id }) });
   }
   return sends;
+}
+
+/**
+ * The tool results a user line gives, by the tool_use id they answer: failed when the result is an error or the tool says
+ * it didn't succeed (SendMessage's `success: false`, e.g. no session by that name is reachable). send_results_of in
+ * src-tauri is the same rule
+ */
+export function toolResultsOf(entry: TranscriptEntry): { id: string; failed: boolean }[] {
+  if (entry.type !== "user") return [];
+  const unsuccessful = entry.toolUseResult?.success === false;
+  return asBlocks(entry.message?.content).flatMap((block) =>
+    block.type === "tool_result" && block.tool_use_id
+      ? [{ id: block.tool_use_id, failed: block.is_error === true || unsuccessful }]
+      : [],
+  );
 }
 
 export function sentPeerNamesOf(entry: TranscriptEntry): string[] {
@@ -122,9 +137,17 @@ function textSends(sends: readonly { to: string; text?: string }[]): { to: strin
  * The names and the texts of one line's sends from a single read of it (sendsOf): every send's name, and the messages
  * that have text to judge; a send without text is left out of those
  */
-export function sentOf(entry: TranscriptEntry): { names: string[]; messages: { to: string; text: string }[] } {
+export function sentOf(entry: TranscriptEntry): {
+  names: string[];
+  messages: { to: string; text: string }[];
+  ids: { id: string; to: string }[];
+} {
   const sends = sendsOf(entry);
-  return { names: sends.map((s) => s.to), messages: textSends(sends) };
+  return {
+    names: sends.map((s) => s.to),
+    messages: textSends(sends),
+    ids: sends.flatMap((s) => (s.id ? [{ id: s.id, to: s.to }] : [])),
+  };
 }
 
 /**

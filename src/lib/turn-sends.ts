@@ -17,6 +17,21 @@ export interface TurnSends {
   /** The texts sent, oldest first; only from the tail window (scan_peer_names doesn't read bodies), so a send read
    * only by the whole-file read has a name in sentTo and no text here */
   messages: SentMessage[];
+  /** Names a send to which failed (its tool result an error or success false), and names a send to which went through.
+   * A name only in unsentTo wasn't sent: sentToOf leaves it out. Kept as two sets, not taken out of sentTo, since the
+   * reads overlap and one read before the result came still has the send */
+  unsentTo?: Set<string>;
+  deliveredTo?: Set<string>;
+}
+
+/** The sessions a turn sent a message to: every name it sent to, except one whose every send whose result was read
+ * failed. A send whose result isn't read yet counts (the safe side) (docs/design/concierge.md "Concierge", Order, (b)) */
+export function sentToOf(turn: Pick<TurnSends, "sentTo" | "unsentTo" | "deliveredTo">): string[] {
+  return [...turn.sentTo].filter((name) => !isUnsent(turn, name));
+}
+
+function isUnsent(turn: Pick<TurnSends, "unsentTo" | "deliveredTo">, name: string): boolean {
+  return turn.unsentTo?.has(name) === true && turn.deliveredTo?.has(name) !== true;
 }
 
 /** One message a turn sent: to as sentTo names it, the end of its text (SENT_MESSAGE_CHARS), and when it was sent */
@@ -29,10 +44,25 @@ export interface SentMessage {
 /** What one read of a transcript says of its turns' sends, in the names the messages give (peerNames) */
 export interface TurnSendsRead {
   /** Each prompt that starts a turn in the part read, in order, with the sessions messaged after it in that part */
-  turns: { startAt: number; sentTo: string[]; messages?: SentMessage[]; starter?: TurnStarter }[];
+  turns: {
+    startAt: number;
+    sentTo: string[];
+    messages?: SentMessage[];
+    starter?: TurnStarter;
+    /** Names whose send in this part failed / went through, by its tool result read in this part */
+    unsentTo?: string[];
+    deliveredTo?: string[];
+  }[];
   /** The sessions messaged in the part read before its first turn start: they belong to the turn that ran then */
   sentBefore: string[];
   sentBeforeMessages?: SentMessage[];
+  unsentBefore?: string[];
+  deliveredBefore?: string[];
+}
+
+function addOutcomes(turn: TurnSends, unsent: readonly string[] | undefined, delivered: readonly string[] | undefined): void {
+  for (const name of unsent ?? []) (turn.unsentTo ??= new Set()).add(name);
+  for (const name of delivered ?? []) (turn.deliveredTo ??= new Set()).add(name);
 }
 
 // The end of a message is kept: a report to the parent tends to end with what it waits on. Only the last few of a turn
@@ -71,8 +101,10 @@ export function rememberTurnSends(
   if (opts?.replace) {
     for (const turn of read.turns) {
       const old = previous.find((t) => t.startAt === turn.startAt);
-      if (old && (old.messages.length > 0 || old.starter)) {
-        ledger.push({ startAt: turn.startAt, sentTo: new Set(), messages: [...old.messages], ...(old.starter && { starter: old.starter }) });
+      if (old && (old.messages.length > 0 || old.starter || old.unsentTo || old.deliveredTo)) {
+        const kept: TurnSends = { startAt: turn.startAt, sentTo: new Set(), messages: [...old.messages], ...(old.starter && { starter: old.starter }) };
+        addOutcomes(kept, old.unsentTo && [...old.unsentTo], old.deliveredTo && [...old.deliveredTo]);
+        ledger.push(kept);
       }
     }
   }
@@ -86,6 +118,11 @@ export function rememberTurnSends(
     for (const name of read.sentBefore) before.sentTo.add(name);
     addMessages(before, read.sentBeforeMessages);
   }
+  if (read.unsentBefore?.length || read.deliveredBefore?.length) {
+    const firstStart = read.turns[0]?.startAt ?? Infinity;
+    const before = ledger.findLast((t) => t.startAt < firstStart);
+    if (before) addOutcomes(before, read.unsentBefore, read.deliveredBefore);
+  }
   for (const turn of read.turns) {
     let known = ledger.find((t) => t.startAt === turn.startAt);
     if (!known) {
@@ -96,6 +133,7 @@ export function rememberTurnSends(
     for (const name of turn.sentTo) known.sentTo.add(name);
     if (turn.starter && !known.starter) known.starter = turn.starter;
     addMessages(known, turn.messages);
+    addOutcomes(known, turn.unsentTo, turn.deliveredTo);
   }
   if (ledger.length > TURN_SENDS_KEPT) ledger.splice(0, ledger.length - TURN_SENDS_KEPT);
   if (ledger.length === 0) ledgers.delete(viewId);
@@ -107,13 +145,15 @@ export function rememberTurnSends(
 export function turnSentToAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): string[] | undefined {
   if (!ledger || at === undefined) return undefined;
   const turn = ledger.findLast((t) => t.startAt <= at);
-  return turn ? [...turn.sentTo] : undefined;
+  return turn ? sentToOf(turn) : undefined;
 }
 
-/** The texts sent in the turn that was running at `at`, as turnSentToAt picks the turn; empty when none were read */
+/** The texts sent in the turn that was running at `at`, as turnSentToAt picks the turn; empty when none were read.
+ * A text to a name that wasn't sent (sentToOf) is left out */
 export function turnMessagesAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): SentMessage[] {
   if (!ledger || at === undefined) return [];
-  return [...(ledger.findLast((t) => t.startAt <= at)?.messages ?? [])];
+  const turn = ledger.findLast((t) => t.startAt <= at);
+  return turn ? turn.messages.filter((m) => !isUnsent(turn, m.to)) : [];
 }
 
 /**
@@ -128,7 +168,7 @@ export function firstMessagesTo(
 ): Record<string, { text: string; at: number }> | undefined {
   if (!ledger || peers.length === 0) return undefined;
   const linked = new Set(peers.map((p) => p.sessionId));
-  const sent = ledger.flatMap((t) => t.messages).sort((a, b) => a.at - b.at);
+  const sent = ledger.flatMap((t) => t.messages.filter((m) => !isUnsent(t, m.to))).sort((a, b) => a.at - b.at);
   const out: Record<string, { text: string; at: number }> = {};
   for (const m of sent) {
     const sessionId = sessionOf(m.to);
@@ -140,15 +180,40 @@ export function firstMessagesTo(
 
 /** What scan_peer_names in src-tauri returns of the turns' sends: the times as the transcript writes them */
 export interface TurnSendsScan {
-  turnSends?: { startAt: string; sentTo: string[]; starter?: TurnStarter | null }[] | null;
+  turnSends?:
+    | {
+        startAt: string;
+        sentTo: string[];
+        starter?: TurnStarter | null;
+        unsentTo?: string[] | null;
+        deliveredTo?: string[] | null;
+      }[]
+    | null;
   sentBeforeTurn?: string[] | null;
+  unsentBeforeTurn?: string[] | null;
+  deliveredBeforeTurn?: string[] | null;
 }
 
 /** A scan's sends as a read of the ledger; a turn whose time doesn't parse is left out, its sends with it */
 export function turnSendsOfScan(scan: TurnSendsScan): TurnSendsRead {
   const turns = (scan.turnSends ?? []).flatMap((t) => {
     const startAt = Date.parse(t.startAt);
-    return Number.isFinite(startAt) ? [{ startAt, sentTo: t.sentTo, ...(t.starter && { starter: t.starter }) }] : [];
+    return Number.isFinite(startAt)
+      ? [
+          {
+            startAt,
+            sentTo: t.sentTo,
+            ...(t.starter && { starter: t.starter }),
+            ...(t.unsentTo?.length && { unsentTo: t.unsentTo }),
+            ...(t.deliveredTo?.length && { deliveredTo: t.deliveredTo }),
+          },
+        ]
+      : [];
   });
-  return { turns, sentBefore: scan.sentBeforeTurn ?? [] };
+  return {
+    turns,
+    sentBefore: scan.sentBeforeTurn ?? [],
+    ...(scan.unsentBeforeTurn?.length && { unsentBefore: scan.unsentBeforeTurn }),
+    ...(scan.deliveredBeforeTurn?.length && { deliveredBefore: scan.deliveredBeforeTurn }),
+  };
 }

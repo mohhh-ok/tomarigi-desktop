@@ -4,6 +4,7 @@
 // Windows, which has neither ps nor lsof
 
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom};
 use std::process::Command;
 
@@ -238,9 +239,12 @@ pub(crate) struct PeerScan {
     turn_sends: Vec<TurnSends>,
     /// The sessions messaged in the part read before its first turn start: they belong to the turn that ran then
     sent_before_turn: Vec<String>,
+    /// Of those, the names a send to which failed / went through, by its tool result in the part read (TurnSends)
+    unsent_before_turn: Vec<String>,
+    delivered_before_turn: Vec<String>,
 }
 
-#[derive(Serialize, Debug, PartialEq)]
+#[derive(Serialize, Debug, PartialEq, Default)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TurnSends {
     /// Timestamp of the prompt that started the turn
@@ -250,6 +254,29 @@ pub(crate) struct TurnSends {
     /// isn't a result read while watching (turnAfterWatch in lib/watching.ts)
     #[serde(skip_serializing_if = "Option::is_none")]
     starter: Option<TurnStarter>,
+    /// Names a send to which failed (its tool result an error, or success false) / went through, by the tool result read
+    /// in the same part; a send whose result isn't read stays a send (sentToOf in lib/turn-sends.ts)
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    unsent_to: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    delivered_to: Vec<String>,
+}
+
+/// The tool results a user line gives, by the tool_use id they answer, and whether each failed: an error result, or the
+/// tool saying it didn't succeed (SendMessage's `success: false`). toolResultsOf in lib/transcript-peers.ts is the same rule
+fn tool_results_of(entry: &serde_json::Value) -> Vec<(String, bool)> {
+    let unsuccessful = entry.pointer("/toolUseResult/success").and_then(|s| s.as_bool()) == Some(false);
+    let blocks = entry.pointer("/message/content").and_then(|c| c.as_array());
+    blocks
+        .into_iter()
+        .flatten()
+        .filter(|b| b.get("type").and_then(|t| t.as_str()) == Some("tool_result"))
+        .filter_map(|b| {
+            let id = b.get("tool_use_id").and_then(|i| i.as_str())?;
+            let error = b.get("is_error").and_then(|e| e.as_bool()) == Some(true);
+            Some((id.to_string(), error || unsuccessful))
+        })
+        .collect()
 }
 
 /// Drops the display " [ref]" from a SendMessage recipient. "main" (the parent conversation) is not a link between
@@ -495,6 +522,11 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
     let mut turn_started = false;
     let mut turn_sends: Vec<TurnSends> = Vec::new();
     let mut sent_before_turn: Vec<String> = Vec::new();
+    let mut unsent_before_turn: Vec<String> = Vec::new();
+    let mut delivered_before_turn: Vec<String> = Vec::new();
+    // Sends whose tool result hasn't been read yet, by tool_use id: the turn they belong to (None: before the first turn
+    // start read) and the name
+    let mut pending_sends: HashMap<String, (Option<usize>, String)> = HashMap::new();
     for line in buf[..complete].split(|&b| b == b'\n') {
         // After the first prompt (read in an earlier scan when start isn't 0), the prompts that start a turn; the last
         // one read decides
@@ -510,7 +542,7 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
                     turn_peers.clear();
                     turn_started = true;
                     if let Some(at) = entry.get("timestamp").and_then(|t| t.as_str()) {
-                        turn_sends.push(TurnSends { start_at: at.to_string(), sent_to: Vec::new(), starter: Some(starter.clone()) });
+                        turn_sends.push(TurnSends { start_at: at.to_string(), sent_to: Vec::new(), starter: Some(starter.clone()), ..Default::default() });
                     }
                 } else if typed_midwork(&entry) {
                     last_turn_starter = Some(TurnStarter::Typed);
@@ -533,7 +565,7 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
                             names.push((id, first.at.clone()));
                         }
                     }
-                    turn_sends.push(TurnSends { start_at: first.at.clone(), sent_to: Vec::new(), starter: None });
+                    turn_sends.push(TurnSends { start_at: first.at.clone(), sent_to: Vec::new(), starter: None, ..Default::default() });
                     first_prompt = Some(first);
                     looking_for_first = false;
                 }
@@ -544,7 +576,8 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
             || line.windows(21).any(|w| w == b"cross-session-message");
         // The desktop app's traces all carry a local_… id (start_session's result, send_message's input)
         let is_host = line.windows(6).any(|w| w == b"local_");
-        if !is_send && !is_peer && !is_host {
+        let is_send_result = !pending_sends.is_empty() && line.windows(13).any(|w| w == b"\"tool_use_id\"");
+        if !is_send && !is_peer && !is_host && !is_send_result {
             continue;
         }
         let Ok(entry) = serde_json::from_slice::<serde_json::Value>(line) else { continue };
@@ -579,6 +612,9 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
                         match turn_sends.last_mut() {
                             Some(turn) => turn.sent_to.push(name.clone()),
                             None => sent_before_turn.push(name.clone()),
+                        }
+                        if let Some(id) = block.get("id").and_then(|i| i.as_str()) {
+                            pending_sends.insert(id.to_string(), (turn_sends.len().checked_sub(1), name.clone()));
                         }
                         names.push((name, at.to_string()));
                     }
@@ -624,6 +660,16 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
             }
             // The tool result that started a desktop app session carries its id in the text
             Some("user") => {
+                for (id, failed) in tool_results_of(&entry) {
+                    let Some((turn, name)) = pending_sends.remove(&id) else { continue };
+                    let target = match (turn.and_then(|i| turn_sends.get_mut(i)), failed) {
+                        (Some(t), true) => &mut t.unsent_to,
+                        (Some(t), false) => &mut t.delivered_to,
+                        (None, true) => &mut unsent_before_turn,
+                        (None, false) => &mut delivered_before_turn,
+                    };
+                    target.push(name);
+                }
                 let blocks = entry.pointer("/message/content").and_then(|c| c.as_array());
                 for block in blocks.into_iter().flatten() {
                     if block.get("type").and_then(|t| t.as_str()) != Some("tool_result") {
@@ -647,6 +693,8 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
         end: start + complete as u64,
         turn_sends,
         sent_before_turn,
+        unsent_before_turn,
+        delivered_before_turn,
     })
 }
 
@@ -1412,6 +1460,7 @@ mod tests {
             start_at: at.into(),
             sent_to: sent.iter().map(|s| s.to_string()).collect(),
             starter,
+            ..Default::default()
         };
         // The turn the first prompt starts has no starter; one started by a message names its sender
         let hub = || {
@@ -1427,6 +1476,43 @@ mod tests {
         let later = scan_peer_names(p, (FIRST.len() + 1) as u64).unwrap();
         assert_eq!(later.turn_sends, vec![turn("2026-01-01T00:03:15.000Z", &[], hub())]);
         assert_eq!(later.sent_before_turn, vec!["hub-19".to_string()]);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A send whose tool result says it wasn't sent (success false, or an error) is told apart from one that went through,
+    /// by the result read in the same part (sentToOf in lib/turn-sends.ts leaves the unsent one out)
+    #[test]
+    fn scan_peer_names_reads_which_sends_failed() {
+        let dir = std::env::temp_dir().join(format!("tomarigi-unsent-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        const FIRST: &str = r#"{"type":"user","timestamp":"2026-01-01T00:00:00.000Z","turnOrigin":"human","origin":{"kind":"human"},"message":{"content":"古い記述を消して"}}"#;
+        const SEND1: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:01:00.000Z","message":{"content":[{"type":"tool_use","id":"s1","name":"SendMessage","input":{"to":"gone-daily","message":"消してください"}}]}}"#;
+        const UNSENT: &str = r#"{"type":"user","timestamp":"2026-01-01T00:01:01.000Z","toolUseResult":{"success":false,"message":"No agent named 'gone-daily' is reachable."},"message":{"content":[{"tool_use_id":"s1","type":"tool_result","content":[{"type":"text","text":"{\"success\":false}"}]}]}}"#;
+        const SEND2: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:02:00.000Z","message":{"content":[{"type":"tool_use","id":"s2","name":"SendMessage","input":{"to":"hub-19","message":"済みました"}}]}}"#;
+        const SENT: &str = r#"{"type":"user","timestamp":"2026-01-01T00:02:01.000Z","toolUseResult":{"success":true,"message":"sent"},"message":{"content":[{"tool_use_id":"s2","type":"tool_result","content":[{"type":"text","text":"{\"success\":true}"}]}]}}"#;
+        const SEND3: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:03:00.000Z","message":{"content":[{"type":"tool_use","id":"s3","name":"SendMessage","input":{"to":"bad"}}]}}"#;
+        const ERRORED: &str = r#"{"type":"user","timestamp":"2026-01-01T00:03:01.000Z","message":{"content":[{"tool_use_id":"s3","type":"tool_result","is_error":true,"content":"InputValidationError"}]}}"#;
+        const SEND4: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:04:00.000Z","message":{"content":[{"type":"tool_use","id":"s4","name":"SendMessage","input":{"to":"later-daily","message":"x"}}]}}"#;
+        let lines = [FIRST, SEND1, UNSENT, SEND2, SENT, SEND3, ERRORED, SEND4];
+        let path = dir.join("0.jsonl");
+        std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+        let p = path.to_str().unwrap();
+        let top = scan_peer_names(p, 0).unwrap();
+        let strings = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            top.turn_sends,
+            vec![TurnSends {
+                start_at: "2026-01-01T00:00:00.000Z".into(),
+                sent_to: strings(&["gone-daily", "hub-19", "bad", "later-daily"]),
+                starter: None,
+                unsent_to: strings(&["gone-daily", "bad"]),
+                delivered_to: strings(&["hub-19"]),
+            }]
+        );
+        // A read that starts after the turn's prompt gives them as before its first turn start
+        let later = scan_peer_names(p, (FIRST.len() + 1) as u64).unwrap();
+        assert_eq!(later.unsent_before_turn, strings(&["gone-daily", "bad"]));
+        assert_eq!(later.delivered_before_turn, strings(&["hub-19"]));
         std::fs::remove_dir_all(&dir).unwrap();
     }
 

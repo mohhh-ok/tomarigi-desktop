@@ -3,7 +3,7 @@ import { isAbsolutePath } from "./paths";
 import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
 import { collectChickSignals, handBackOf, trackTools } from "./transcript-chicks";
 import { collectWakes } from "./transcript-wakes";
-import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, turnStarterOf } from "./transcript-peers";
+import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, toolResultsOf, turnStarterOf } from "./transcript-peers";
 import { desktopAskOf, proposalResultsOf, settledProposalOf, START_SESSION_TOOL } from "./transcript-desktop";
 import type { TurnSendsRead } from "./turn-sends";
 import { typedMessageOf, type TypedMessage } from "./typed-messages";
@@ -335,6 +335,8 @@ async function readWindow(
   let lookingForFirst = !truncated;
   const startSessionCalls = new Set<string>();
   const turnSends: TurnSendsRead = { turns: [], sentBefore: [] };
+  // Sends whose tool result hasn't been read yet, by tool_use id: their result says whether they were sent
+  const pendingSends = new Map<string, { turn: TurnSendsRead["turns"][number] | undefined; to: string }>();
   let turnEnded = false;
   const openTools = new Set<string>();
   let handBackId: string | undefined;
@@ -387,6 +389,17 @@ async function readWindow(
     } else if (!(entry.isSidechain && !includeSidechain)) {
       const sent = sentOf(entry);
       if (sent.names.length > 0) (turnSends.turns.at(-1)?.sentTo ?? turnSends.sentBefore).push(...sent.names);
+      for (const { id, to } of sent.ids) pendingSends.set(id, { turn: turnSends.turns.at(-1), to });
+      for (const result of pendingSends.size > 0 ? toolResultsOf(entry) : []) {
+        const pending = pendingSends.get(result.id);
+        if (!pending) continue;
+        pendingSends.delete(result.id);
+        const { turn } = pending;
+        const names = turn
+          ? result.failed ? (turn.unsentTo ??= []) : (turn.deliveredTo ??= [])
+          : result.failed ? (turnSends.unsentBefore ??= []) : (turnSends.deliveredBefore ??= []);
+        names.push(pending.to);
+      }
       const messages = at === null ? [] : sent.messages.map((m) => ({ ...m, at }));
       if (messages.length > 0) {
         const turn = turnSends.turns.at(-1);
