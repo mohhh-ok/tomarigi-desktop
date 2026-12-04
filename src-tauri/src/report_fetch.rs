@@ -152,6 +152,8 @@ pub(crate) fn redirect_allowed(from: &Url, to: &Url, hops: usize) -> bool {
 
 // ---- media.json ----
 
+/// Only media.json, not images.json as read_media_entries falls back to: images.json has no media on the network, and
+/// reading it here would make a fetch's write-back create a media.json for a report that had none
 fn read_media(folder: &Path) -> Option<Vec<Value>> {
     let v = private_fs::read_json(&folder.join("media.json"))?;
     v["media"].as_array().cloned()
