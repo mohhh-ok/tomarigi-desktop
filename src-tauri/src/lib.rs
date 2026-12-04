@@ -27,6 +27,7 @@ mod mime;
 mod opencode;
 mod private_fs;
 mod report_attach;
+mod report_drag_out;
 mod report_fetch;
 mod report_handover;
 mod report_skill;
@@ -396,7 +397,10 @@ pub fn run() {
             report_attach::reports_attach_bytes,
             report_attach::reports_attach_cancel,
             report_attach::reports_attach_status,
-            report_attach::reports_attachment
+            report_attach::reports_attachment,
+            report_drag_out::reports_drag_out_prepare,
+            report_drag_out::reports_drag_out_start,
+            report_drag_out::reports_drag_out_forget
         ])
         .build(context())
         .expect("error while running tauri application")

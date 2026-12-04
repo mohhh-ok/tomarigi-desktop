@@ -153,7 +153,9 @@ export function useReportAttachments({
   // Dragging files over the window and dropping them (report_attach.rs on_drag): the place is in CSS pixels
   useEffect(() => {
     if (mock) return;
-    const off = listen<{ x?: number; y?: number; drop?: string; leave?: boolean }>("report-drag", (e) => {
+    const off = listen<{ x?: number; y?: number; drop?: string; leave?: boolean; media?: unknown }>("report-drag", (e) => {
+      // The report's own media brought back from outside the window: useReportMediaDrag takes it
+      if (e.payload.media) return;
       const { x, y, drop, leave } = e.payload;
       if (leave || withdrawn || endingRef.current || x === undefined || y === undefined) return setDragOver(null);
       const target = dropTarget(document.elementFromPoint(x, y));

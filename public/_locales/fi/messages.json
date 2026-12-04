@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Vedä kommenttiin liittääksesi"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Vedä kommenttiin liittääksesi tai toiseen sovellukseen"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Vedä toiseen sovellukseen"
+  },
   "reportCommentsMediaDrag": {
     "message": "Vedä raportin kuva, ääni tai video kommenttiin tai huomautukseen liittääksesi sen. Pudota se tekstin päälle, niin siihen tulee uusi kommentti."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Vedä raportin kuva, ääni tai video kommenttiin tai huomautukseen liittääksesi sen. Pudota se tekstin päälle, niin siihen tulee uusi kommentti. Vedä se ikkunan ulkopuolelle, niin voit antaa sen toiselle sovellukselle tiedostona."
   },
   "reportAttachNotSent": {
     "message": "Liitetyt tiedostot eivät ole menneet tekoälylle. Ne poistetaan, kun tämä ikkuna suljetaan."

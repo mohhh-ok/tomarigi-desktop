@@ -49,6 +49,9 @@ export function mediaFile(
 /** A press becomes a drag once the pointer has moved this far */
 export const startsDrag = (dx: number, dy: number) => Math.hypot(dx, dy) >= START_PX;
 
+/** The pointer is outside the window's page (a captured pointer keeps moving there): the drag goes out to the OS */
+export const leftWindow = (x: number, y: number, w: number, h: number) => x < 0 || y < 0 || x >= w || y >= h;
+
 /** A part of the report with no comment where the pointer is: a new comment is made on it */
 export type NewCommentPart = { part: Element };
 

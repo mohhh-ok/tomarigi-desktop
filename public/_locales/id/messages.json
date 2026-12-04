@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Seret ke komentar untuk melampirkan"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Seret ke komentar untuk melampirkan, atau ke aplikasi lain"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Seret ke aplikasi lain"
+  },
   "reportCommentsMediaDrag": {
     "message": "Seret gambar, audio, atau video dalam laporan ke komentar atau catatan untuk melampirkannya. Lepas di atas teks untuk membuat komentar baru di sana."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Seret gambar, audio, atau video dalam laporan ke komentar atau catatan untuk melampirkannya. Lepas di atas teks untuk membuat komentar baru di sana. Seret ke luar jendela untuk memberikannya ke aplikasi lain sebagai file."
   },
   "reportAttachNotSent": {
     "message": "File lampiran belum sampai ke AI. File dihapus saat jendela ini ditutup."

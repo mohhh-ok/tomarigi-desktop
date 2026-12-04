@@ -84,6 +84,9 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_attach_bytes",
     "reports_attach_status",
     "reports_attachment",
+    "reports_drag_out_prepare",
+    "reports_drag_out_start",
+    "reports_drag_out_forget",
 ];
 
 /// What a report window may call (the set `report-window`): its own report and attachments, and the log. A report is
@@ -103,4 +106,7 @@ pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     "reports_attach_bytes",
     "reports_attach_status",
     "reports_attachment",
+    "reports_drag_out_prepare",
+    "reports_drag_out_start",
+    "reports_drag_out_forget",
 ];

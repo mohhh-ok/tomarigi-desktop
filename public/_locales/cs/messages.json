@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Přetáhněte na komentář a připojte"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Přetáhněte na komentář a připojte, nebo do jiné aplikace"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Přetáhněte do jiné aplikace"
+  },
   "reportCommentsMediaDrag": {
     "message": "Přetáhněte obrázek, zvuk nebo video z hlášení na komentář nebo poznámku a připojte je. Puštěním na text tam vznikne nový komentář."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Přetáhněte obrázek, zvuk nebo video z hlášení na komentář nebo poznámku a připojte je. Puštěním na text tam vznikne nový komentář. Přetažením mimo okno je předáte jiné aplikaci jako soubor."
   },
   "reportAttachNotSent": {
     "message": "Přiložené soubory se k AI nedostaly. Po zavření tohoto okna se smažou."

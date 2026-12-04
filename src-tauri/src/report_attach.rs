@@ -556,6 +556,28 @@ pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
             (p.x / s, p.y / s)
         }
     };
+    // The report's own media dragged out and back: the page's drag at that place in the window it came from; in
+    // another report's window nothing (docs/design/reports.md "Out of the window (issue #47)")
+    match crate::report_drag_out::route(w.label(), event) {
+        crate::report_drag_out::Route::Ignore => return,
+        crate::report_drag_out::Route::Media { file, alt } => {
+            let media = json!({ "file": file, "alt": alt });
+            let payload = match event {
+                DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => {
+                    let (x, y) = place(position);
+                    json!({ "x": x, "y": y, "media": media })
+                }
+                DragDropEvent::Drop { position, .. } => {
+                    let (x, y) = place(position);
+                    json!({ "x": x, "y": y, "media": media, "mediaDrop": true })
+                }
+                _ => json!({ "leave": true }),
+            };
+            w.emit_to(w.label(), "report-drag", payload).ok();
+            return;
+        }
+        crate::report_drag_out::Route::Files => {}
+    }
     let payload = match event {
         DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => {
             let (x, y) = place(position);
@@ -576,7 +598,7 @@ pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
     w.emit_to(w.label(), "report-drag", payload).ok();
 }
 
-async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+pub(crate) async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
     let (tx, rx) = std::sync::mpsc::channel();
     app.run_on_main_thread(move || drop(tx.send(f()))).ok()?;
     tauri::async_runtime::spawn_blocking(move || rx.recv().ok()).await.ok().flatten()
@@ -1002,6 +1024,7 @@ pub(crate) fn clean_now_and_then(force: bool) {
         *last = now;
     }
     clean(&attachments_dir(), &crate::reports::reports_dir(), now);
+    crate::report_drag_out::clean(&crate::report_drag_out::dir(), now);
 }
 
 #[cfg(test)]

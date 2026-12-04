@@ -2,7 +2,7 @@
 // (R15)"): what can be dragged and from where, when a press becomes a drag, where it goes, how the page scrolls at the
 // edges, and that the agent gets where it came from. The naming and the copy are the app's, tested in Rust
 import { describe, expect, test } from "bun:test";
-import { edgeScroll, hasDraggableMedia, mediaDropTarget, mediaFile, startsDrag } from "../src/lib/report-media-drag.ts";
+import { edgeScroll, hasDraggableMedia, leftWindow, mediaDropTarget, mediaFile, startsDrag } from "../src/lib/report-media-drag.ts";
 import { notShownHtml, renderReport } from "../src/lib/report-markdown.ts";
 import { sentResult } from "../src/lib/reports.ts";
 import { PART } from "../src/lib/report-part.ts";
@@ -120,6 +120,21 @@ describe("a press, a drag, and where it lands", () => {
     expect(startsDrag(2, 2)).toBe(false);
     expect(startsDrag(0, -4)).toBe(true);
     expect(startsDrag(3, 3)).toBe(true);
+  });
+
+  test("the pointer outside the page sends the drag out to the OS (issue #47)", () => {
+    expect(leftWindow(0, 0, 800, 600)).toBe(false);
+    expect(leftWindow(799, 599, 800, 600)).toBe(false);
+    expect(leftWindow(-1, 300, 800, 600)).toBe(true);
+    expect(leftWindow(300, -1, 800, 600)).toBe(true);
+    expect(leftWindow(800, 300, 800, 600)).toBe(true);
+    expect(leftWindow(300, 600, 800, 600)).toBe(true);
+  });
+
+  // Which label each tab gets (the messages aren't loaded here) is checked in tools/report-media-drag-check.mjs
+  test("a tab put back for a media that failed keeps the label it had (issue #47)", () => {
+    const title = (html: string) => html.match(/report-media-handle"[^>]*title="([^"]*)"/)?.[1];
+    expect(title(notShownHtml("b", "unreadable", undefined, { file: "2.png", kind: "image", label: "L" }))).toBe("L");
   });
 
   test("a comment, its mark, the box by a selection, or the note; anywhere else nothing", () => {

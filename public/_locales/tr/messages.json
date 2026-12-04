@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Eklemek için bir yorumun üzerine sürükleyin"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Eklemek için bir yoruma ya da başka bir uygulamaya sürükleyin"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Başka bir uygulamaya sürükleyin"
+  },
   "reportCommentsMediaDrag": {
     "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için bir yoruma ya da nota sürükleyin. Metnin üzerine bırakırsanız orada yeni bir yorum oluşur."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için bir yoruma ya da nota sürükleyin. Metnin üzerine bırakırsanız orada yeni bir yorum oluşur. Pencerenin dışına sürükleyerek başka bir uygulamaya dosya olarak verebilirsiniz."
   },
   "reportAttachNotSent": {
     "message": "Eklenen dosyalar yapay zekâya ulaşmadı. Bu pencere kapanınca silinir."

@@ -1,12 +1,16 @@
 // Dragging a media of the report onto a comment or the note (docs/design/reports.md "Dragging the report's media
-// (R15)"). The page's own drag, made with pointer events: Tauri's drop handler takes every native drag before the page,
-// and a native drag could leave the window and hand the file to another app. So no native drag starts from a media
+// (R15)"). Inside the window the page's own drag, made with pointer events: Tauri's drop handler takes every native drag
+// before the page. When it leaves the window, the app starts the OS's file drag with a copy of the media, so another app
+// can take it ("Out of the window (issue #47)"); brought back, the app tells the page where, as for its own drag
 import { useEffect, useRef } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import type { AttachTarget } from "@/lib/report-attachments";
 import {
   edgeScroll,
   HANDLE,
   isPart,
+  leftWindow,
   mediaDropTarget,
   mediaFile,
   mediaNameOf,
@@ -87,6 +91,9 @@ function scrollerAt(x: number, last: HTMLElement | null): { el: HTMLElement; top
 }
 
 export function useReportMediaDrag({
+  id,
+  mock,
+  dragOut,
   withdrawn,
   endingRef,
   hover,
@@ -94,6 +101,10 @@ export function useReportMediaDrag({
   attachMedia,
   newComment,
 }: {
+  id: string;
+  mock: boolean;
+  /** The platform lets a media be dragged out to another app (`reports_get`'s `dragOut`) */
+  dragOut: boolean;
   withdrawn: boolean;
   endingRef: React.MutableRefObject<boolean>;
   hover: (target: AttachTarget | undefined) => void;
@@ -106,9 +117,11 @@ export function useReportMediaDrag({
   const routes = useRef({ hover, hoverPart, attachMedia, newComment });
   routes.current = { hover, hoverPart, attachMedia, newComment };
 
-  // Withdrawn, no drag starts; one running ends. Native drags stay stopped either way
+  // Withdrawn: nothing in the window is a target. Where the media can't go out, no drag starts and one running ends
   const withdrawnRef = useRef(withdrawn);
   withdrawnRef.current = withdrawn;
+  const where = useRef({ id, mock, dragOut });
+  where.current = { id, mock, dragOut };
 
   useEffect(() => {
     let press: Press | null = null;
@@ -117,49 +130,86 @@ export function useReportMediaDrag({
     let at = { x: 0, y: 0 };
     let target: AttachTarget | NewCommentPart | undefined;
     let lastScroller: HTMLElement | null = null;
+    // The copy the app prepares when a drag starts, for when it leaves the window
+    let prepared: Promise<string | null> | null = null;
+    // The media last dragged out, for when it is brought back (the app names only its file and alt text)
+    let wentOut: DraggedMedia | null = null;
 
-    const targetAt = (x: number, y: number) => mediaDropTarget(document.elementFromPoint(x, y));
+    const canDrag = () => where.current.dragOut || !withdrawnRef.current;
+    const targetAt = (x: number, y: number) =>
+      withdrawnRef.current ? undefined : mediaDropTarget(document.elementFromPoint(x, y));
+    const show = (t: typeof target) => {
+      routes.current.hover(isPart(t) ? undefined : t);
+      routes.current.hoverPart(isPart(t) ? t.part : null);
+    };
     const findTarget = () => {
       target = targetAt(at.x, at.y);
-      routes.current.hover(isPart(target) ? undefined : target);
-      routes.current.hoverPart(isPart(target) ? target.part : null);
+      show(target);
+    };
+    const dropAt = (x: number, y: number, media: DraggedMedia) => {
+      const t = endingRef.current ? undefined : targetAt(x, y);
+      if (isPart(t)) routes.current.newComment(t.part, media, { x, y });
+      else if (t) routes.current.attachMedia(t, media);
     };
 
-    const end = () => {
+    const prepare = (media: DraggedMedia) => {
+      const { id, mock, dragOut } = where.current;
+      if (!dragOut) return null;
+      if (mock) return Promise.resolve("mock");
+      return invoke<string | null>("reports_drag_out_prepare", { id, file: media.file, alt: media.alt }).catch(() => null);
+    };
+    const forget = () => {
+      const p = prepared;
+      prepared = null;
+      if (!p) return;
+      if (where.current.mock) return console.log("[mock] drag forget");
+      void p.then((token) => token && invoke("reports_drag_out_forget", { token }));
+    };
+    const goOut = (media: DraggedMedia) => {
+      const p = prepared;
+      prepared = null;
+      if (!p) return;
+      wentOut = media;
+      if (where.current.mock) return console.log(`[mock] drag out ${media.file}`);
+      void p.then((token) => token && invoke("reports_drag_out_start", { token }));
+    };
+
+    // Scrolls the report or the side list when held near an edge and on no comment or note (over the note in the
+    // narrow band, the page holds still). A part of the report's text doesn't hold it: the text fills the report, and
+    // the comments out of view are reached through it
+    const scrollAtEdge = () => {
+      if (target && !isPart(target)) return false;
+      const s = scrollerAt(at.x, lastScroller);
+      if (!s) return false;
+      lastScroller = s.el;
+      const dy = edgeScroll(at.y, s.top, s.bottom);
+      if (dy) s.el.scrollTop += dy;
+      return dy !== 0;
+    };
+
+    /** Ends the page's drag; its prepared copy is let go unless the drag went out with it */
+    const end = (out = false) => {
       cancelAnimationFrame(frame);
       ghost?.remove();
       ghost = null;
       if (press?.started) {
         document.body.classList.remove("report-media-dragging");
-        routes.current.hover(undefined);
-        routes.current.hoverPart(null);
+        show(undefined);
         try {
           (press.handle as HTMLElement).releasePointerCapture?.(press.pointer);
         } catch {
           /* already released */
         }
       }
+      if (!out) forget();
       press = null;
       target = undefined;
     };
 
-    // Each frame while dragging: the page scrolls when the pointer is near an edge and on no comment or note (over the
-    // note in the narrow band, the page holds still). A part of the report's text doesn't hold it: the text fills the
-    // report, and the comments out of view are reached through it
     const tick = () => {
       if (!press?.started) return;
-      if (withdrawnRef.current || endingRef.current) return end();
-      if (!target || isPart(target)) {
-        const s = scrollerAt(at.x, lastScroller);
-        if (s) {
-          lastScroller = s.el;
-          const dy = edgeScroll(at.y, s.top, s.bottom);
-          if (dy) {
-            s.el.scrollTop += dy;
-            findTarget();
-          }
-        }
-      }
+      if (endingRef.current || !canDrag()) return end();
+      if (scrollAtEdge()) findTarget();
       frame = requestAnimationFrame(tick);
     };
 
@@ -174,12 +224,13 @@ export function useReportMediaDrag({
       ghost = makeGhost(p);
       document.body.append(ghost);
       frame = requestAnimationFrame(tick);
+      prepared = prepare(p.media);
     };
 
     const onPointerDown = (e: PointerEvent) => {
       // A drag whose release never came (let go where the window heard nothing) ends here, its ghost with it
       if (press) end();
-      if (e.button !== 0 || !e.isPrimary || endingRef.current || withdrawnRef.current) return;
+      if (e.button !== 0 || !e.isPrimary || endingRef.current || !canDrag()) return;
       const pressed = mediaFile(e.target as Element);
       if (!pressed) return;
       press = { pointer: e.pointerId, x: e.clientX, y: e.clientY, ...pressed, started: false };
@@ -192,6 +243,12 @@ export function useReportMediaDrag({
         if (!startsDrag(e.clientX - press.x, e.clientY - press.y)) return;
         start(press);
       }
+      if (where.current.dragOut && leftWindow(e.clientX, e.clientY, window.innerWidth, window.innerHeight)) {
+        const media = press.media;
+        end(true);
+        goOut(media);
+        return;
+      }
       if (ghost) ghost.style.transform = `translate(${e.clientX + GHOST_OFFSET}px, ${e.clientY + GHOST_OFFSET}px)`;
       findTarget();
     };
@@ -200,7 +257,6 @@ export function useReportMediaDrag({
       if (!press || e.pointerId !== press.pointer) return;
       const p = press;
       if (p.started) {
-        const t = endingRef.current || withdrawnRef.current ? undefined : targetAt(e.clientX, e.clientY);
         // The click that follows a drag would open a link around an image or play a player
         const swallow = (c: MouseEvent) => {
           c.preventDefault();
@@ -209,10 +265,29 @@ export function useReportMediaDrag({
         document.addEventListener("click", swallow, { capture: true, once: true });
         setTimeout(() => document.removeEventListener("click", swallow, true), 0);
         end();
-        if (isPart(t)) routes.current.newComment(t.part, p.media, { x: e.clientX, y: e.clientY });
-        else if (t) routes.current.attachMedia(t, p.media);
+        dropAt(e.clientX, e.clientY, p.media);
       } else press = null;
     };
+
+    // The media dragged out and brought back over this window: the app tells where (report_attach.rs on_drag), and it
+    // goes where the page's drag would have taken it. A drag from another report's window never comes here
+    const offNative = where.current.mock
+      ? null
+      : listen<{ x?: number; y?: number; media?: { file: string; alt: string }; mediaDrop?: boolean; leave?: boolean }>("report-drag", (e) => {
+          const { x, y, mediaDrop, leave } = e.payload;
+          if (!e.payload.media && !leave) return;
+          if (leave || !e.payload.media || x === undefined || y === undefined) return show(undefined);
+          const media: DraggedMedia =
+            wentOut?.file === e.payload.media.file ? wentOut : { ...e.payload.media, kind: "image" };
+          at = { x, y };
+          if (mediaDrop) {
+            show(undefined);
+            dropAt(x, y, media);
+            return;
+          }
+          findTarget();
+          if (scrollAtEdge()) findTarget();
+        });
 
     const onCancel = () => press && end();
     const onKey = (e: KeyboardEvent) => {
@@ -224,10 +299,10 @@ export function useReportMediaDrag({
     };
     // No native drag from a media (an <img>, a <video> in Chromium), and no selection started on a handle
     const onDragStart = (e: DragEvent) => {
-      if ((e.target as Element).closest?.(".report-markdown [data-media]")) e.preventDefault();
+      if ((e.target as Element).closest?.(".report-markdown [data-media], [data-media] [data-media-drag]")) e.preventDefault();
     };
     const onMouseDown = (e: MouseEvent) => {
-      if (e.button === 0 && !withdrawnRef.current && (e.target as Element).closest?.(HANDLE)) e.preventDefault();
+      if (e.button === 0 && canDrag() && (e.target as Element).closest?.(HANDLE)) e.preventDefault();
     };
 
     document.addEventListener("pointerdown", onPointerDown, true);
@@ -240,6 +315,7 @@ export function useReportMediaDrag({
     window.addEventListener("blur", onCancel);
     return () => {
       end();
+      void offNative?.then((f) => f());
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("pointermove", onPointerMove, true);
       document.removeEventListener("pointerup", onPointerUp, true);

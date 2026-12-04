@@ -91,6 +91,13 @@ keyring = "4.2"
 # Tray menu language from the system locale (tray.rs; macOS reads `defaults`)
 sys-locale = "0.3"
 
+# A report's media dragged out of its window to another app (report_drag_out.rs; docs/design/reports.md "Out of the window
+# (issue #47)"): the OS's file drag, and the small picture of an image under the pointer. Not on Linux until a `drag`
+# release fixes its issues #103 and #84
+[target.'cfg(any(target_os = "macos", target_os = "windows"))'.dependencies]
+drag = "=2.1.1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
+
 [target.'cfg(unix)'.dependencies]
 # Opening what a handover folder holds without following a link or blocking on a FIFO (O_NOFOLLOW | O_NONBLOCK,
 # report_handover.rs)
@@ -110,6 +117,8 @@ windows = { version = "0.62", features = [
   "Win32_System_DataExchange",
   "Win32_System_Ole",
   "Win32_UI_Shell",
+  # The main thread's id, for the watchdog of a drag out that never ends (report_drag_out.rs)
+  "Win32_System_Threading",
 ] }
 
 [target.'cfg(target_os = "linux")'.dependencies]

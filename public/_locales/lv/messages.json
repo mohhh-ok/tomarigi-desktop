@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Velciet uz komentāru, lai pievienotu"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Velciet uz komentāru, lai pievienotu, vai uz citu lietotni"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Velciet uz citu lietotni"
+  },
   "reportCommentsMediaDrag": {
     "message": "Velciet ziņojuma attēlu, audio vai video uz komentāru vai piezīmi, lai to pievienotu. Nometot uz teksta, tur tiek izveidots jauns komentārs."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Velciet ziņojuma attēlu, audio vai video uz komentāru vai piezīmi, lai to pievienotu. Nometot uz teksta, tur tiek izveidots jauns komentārs. Velciet to ārpus loga, lai nodotu citai lietotnei kā failu."
   },
   "reportAttachNotSent": {
     "message": "Pievienotie faili nav nonākuši līdz MI. Tie tiek izdzēsti, kad šo logu aizver."

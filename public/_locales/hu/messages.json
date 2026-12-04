@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Húzza egy megjegyzésre a csatoláshoz"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Húzza egy megjegyzésre a csatoláshoz, vagy egy másik alkalmazásba"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Húzza egy másik alkalmazásba"
+  },
   "reportCommentsMediaDrag": {
     "message": "Húzza a jelentés képét, hangját vagy videóját egy megjegyzésre vagy a jegyzetre a csatoláshoz. Ha a szövegre ejti, ott új megjegyzés jön létre."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Húzza a jelentés képét, hangját vagy videóját egy megjegyzésre vagy a jegyzetre a csatoláshoz. Ha a szövegre ejti, ott új megjegyzés jön létre. Az ablakon kívülre húzva fájlként átadhatja egy másik alkalmazásnak."
   },
   "reportAttachNotSent": {
     "message": "A csatolt fájlok nem jutottak el az MI-hez. Törlődnek, amikor ez az ablak bezárul."
