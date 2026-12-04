@@ -8,7 +8,7 @@
 
 ## Basic design
 
-Decided by the parent session (A, B and C together; `meta.json`'s `finished` is not used, Claude's own decision: whether it goes back to false when a chick is resumed wasn't seen in real data):
+Claude's own decision (A, B and C together; `meta.json`'s `finished` is not used, Claude's own decision: whether it goes back to false when a chick is resumed wasn't seen in real data):
 - A. The chick's own transcript is a fact of its end: a chick whose last act is a hand-back to its caller (`SubagentHandback` and its result, nothing after) is done
 - B. The parent's record of a hand-back (`<agent-message from="<id>">` with `[Subagent hand-back]`) is a completion record of that chick, next to `<task-notification>` and the Agent call's `tool_result`
 - C. Whether a chick is running is one judgment (`isChickRunning`), used by holding back done, by what can wake the session and by the concierge's `chicks_working`; the parent's displayed state (`escalateWithChicks`) reads the chick's state, which already has the abandonment in it. A chick with no write for a while is abandoned, with the time chosen by what its transcript ends on

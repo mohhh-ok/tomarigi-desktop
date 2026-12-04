@@ -19,7 +19,7 @@ Facts (checked on this machine on 2026-11-14 with Claude Code 2.1.321 run by the
 
 ## Detailed design
 
-Written by the session that implements it, after reading the code; may be changed (Claude's own decisions).
+May be changed (Claude's own decisions).
 
 Facts behind it (2026-11-14, this machine): of the 7,286 main transcripts under `~/.claude/projects` and `~/.claude2/projects`, exactly 5 have lines whose `sessionId` isn't the file name: the 2 side chats and the 3 forks. In all 5 the copied lines come first as one block and none follow the session's own (resumed and ordinary sessions have none). A subagent's transcript (`<id>/subagents/agent-*.jsonl`) has the main session's `sessionId` on every line, so the own-line rule applies to main transcripts only, never to chicks. In both side chats the record's file name is `local_<cliSessionId>.json` (its `local_` id is the transcript's id). The record exists before the side chat's `sessions/<pid>.json` (the record's `createdAt` about a second before the process's `startedAt`).
 

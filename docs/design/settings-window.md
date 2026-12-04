@@ -43,7 +43,7 @@ Pass/fail: shots of every section at 760×560 and 560×420 in Japanese and Engli
 
 ### Detailed design (clarity)
 
-Claude's own decisions, by the session that implements it; may be changed.
+Claude's own decisions; may be changed.
 
 Words (every locale in `scripts/locales/` is rewritten for the changed keys, not only ja / en). Found by listing every key whose ja or en has ターン / ペイン / MCP / TTS / turn / pane; the ones on the settings window:
 
@@ -71,7 +71,7 @@ Buttons and row edges:
 
 ## Detailed design
 
-Claude's own decisions, by the session that implements it; may be changed.
+Claude's own decisions; may be changed.
 
 Checked on macOS (verify .app, Tauri 2.12.5, a throwaway build with a second window `settings` made by `WebviewWindowBuilder` loading `index.html?probe=settings`; the code was reverted):
 - (a) The two windows share one store: both pages have the origin `tauri://localhost`; the second window read the value the floating window had written to the `tomarigi` / `kv` IndexedDB a moment before (the settings themselves later moved to the settings file through Rust, "Settings file"; IndexedDB keeps what isn't a setting), and the floating window read the value the second window wrote. An event sent with `emit` from the second window reached a `listen` in the floating window. Windows / Linux are not checked yet (one origin per app there too; checked in CI builds or reported back)
