@@ -569,4 +569,43 @@ mod tests {
         fs::write(src.join("broken.heic"), ftyp(b"heic", &[b"mif1"])).unwrap();
         assert_eq!(stage(&d, &src.join("broken.heic")), Err(Refusal::Heic));
     }
+
+    /// Width and height of a PNG, from its IHDR
+    #[cfg(target_os = "macos")]
+    fn png_size(bytes: &[u8]) -> (u32, u32) {
+        let at = |i: usize| u32::from_be_bytes([bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]]);
+        (at(16), at(20))
+    }
+
+    /// An iPhone photo keeps its pixels as taken and says "turn 90°" in its orientation (6); the PNG copy has the turn
+    /// in its pixels, as WebKit doesn't read an orientation from a PNG
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn heic_orientation_is_turned_into_the_pixels() {
+        use objc2_core_foundation::{CFDictionary, CFNumber, CFString, CFType, CFURL};
+        use objc2_image_io::{kCGImagePropertyOrientation, CGImageDestination, CGImageSource};
+        let d = temp("heic-turn");
+        let src = temp("heic-turn-src");
+        let png = src.join("wide.png");
+        fs::write(&png, PNG_1X1).unwrap();
+        // 64 wide, 32 high
+        let ok = std::process::Command::new("sips").args(["-z", "32", "64"]).arg(&png).output().is_ok_and(|o| o.status.success());
+        assert!(ok);
+        assert_eq!(png_size(&fs::read(&png).unwrap()), (64, 32));
+
+        let heic = src.join("turned.heic");
+        unsafe {
+            let source = CGImageSource::with_url(&CFURL::from_file_path(&png).unwrap(), None).unwrap();
+            let image = source.image_at_index(0, None).unwrap();
+            let kind = CFString::from_static_str("public.heic");
+            let dest = CGImageDestination::with_url(&CFURL::from_file_path(&heic).unwrap(), &kind, 1, None).unwrap();
+            let six = CFNumber::new_i32(6);
+            let props = CFDictionary::<CFString, CFType>::from_slices(&[kCGImagePropertyOrientation], &[&*six]);
+            dest.add_image(&image, Some(props.as_opaque()));
+            assert!(dest.finalize());
+        }
+
+        assert_eq!(stage(&d, &heic), Ok("staged.png".into()));
+        assert_eq!(png_size(&fs::read(d.join("staged.png")).unwrap()), (32, 64), "turned by the orientation");
+    }
 }
