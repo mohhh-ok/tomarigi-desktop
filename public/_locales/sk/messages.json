@@ -1247,7 +1247,12 @@
     "message": "Obrázok sa nenašiel, preto sa zobrazuje sova. Vyberte obrázok znova."
   },
   "conciergeImageKept": {
-    "message": "Vzhľad Concierge sa nezmenil."
+    "message": "Vzhľad Concierge sa nezmenil ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Vyberte zobrazenú časť"

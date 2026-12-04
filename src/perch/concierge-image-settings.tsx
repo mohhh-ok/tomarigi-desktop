@@ -30,8 +30,8 @@ const LOOK_LABEL: Record<Exclude<ConciergeLook, "own">, () => string> = {
   penguin: () => t("conciergeLookPenguin"),
 };
 
-/** The Garden's largest concierge (GLYPH_MAX_PX in lib/garden-fit.ts) and the Perch line's */
-const PREVIEW_SIZES = [52, 18] as const;
+/** The Garden's largest concierge (GLYPH_MAX_PX in lib/garden-fit.ts), the settings card's and the Perch line's */
+const PREVIEW_SIZES = { garden: 52, card: 40, row: 18 } as const;
 const EDITOR_BOX = 240;
 
 interface Editor {
@@ -177,7 +177,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
           </button>
         )}
       </div>
-      {look === "own" && !image && !editor && <p className="settings-note">{t("conciergeImageMissing")}</p>}
+      {look === "own" && !image && !editor && <p className="settings-note concierge-image-missing">{t("conciergeImageMissing")}</p>}
       <div className="concierge-image-actions">
         {image ? (
           <>
@@ -200,7 +200,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
         <p className="judge-status judge-status-error concierge-image-refused" role="alert">
           {t(REFUSAL_TEXT[refused])}
           <br />
-          {t("conciergeImageKept")}
+          {t("conciergeImageKept", look === "own" ? t("conciergeLookOwn") : LOOK_LABEL[look]())}
         </p>
       )}
       {editor && (
@@ -307,9 +307,21 @@ function CropEditor({
     }
   };
 
+  // Opened below the choices: brought into view, so "Use this image" can be reached in a small window. Only the
+  // settings' own scrolling pane is moved: scrollIntoView also scrolled the window's outer box, which has its overflow
+  // hidden, and left the page blank after the editor closed
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rootRef.current;
+    const pane = el?.closest(".settings-content");
+    if (!el || !pane) return;
+    const below = el.getBoundingClientRect().bottom - pane.getBoundingClientRect().bottom;
+    if (below > 0) pane.scrollBy({ top: Math.min(below + 8, el.getBoundingClientRect().top - pane.getBoundingClientRect().top) });
+  }, [editor.src]);
+
   const preview = { src: editor.src, info: { width, height, crop } };
   return (
-    <div className="concierge-crop">
+    <div ref={rootRef} className="concierge-crop">
       <h3 className="concierge-crop-title">{t("conciergeImageEditorTitle")}</h3>
       <p className="settings-note">{t("conciergeImageEditorHelp")}</p>
       <div className="concierge-crop-body">
@@ -357,11 +369,16 @@ function CropEditor({
         </div>
         <div className="concierge-crop-preview">
           <p className="settings-note">{t("conciergeImagePreview")}</p>
-          <div className="concierge-crop-preview-garden">
-            <OwnGlyph image={preview} size={PREVIEW_SIZES[0]} />
+          <div className="concierge-crop-preview-sizes">
+            <div className="concierge-crop-preview-garden">
+              <OwnGlyph image={preview} size={PREVIEW_SIZES.garden} />
+            </div>
+            <div className="concierge-crop-preview-garden">
+              <OwnGlyph image={preview} size={PREVIEW_SIZES.card} />
+            </div>
           </div>
           <div className="concierge-crop-preview-row">
-            <OwnGlyph image={preview} size={PREVIEW_SIZES[1]} />
+            <OwnGlyph image={preview} size={PREVIEW_SIZES.row} />
             <span className="name">{t("conciergeName")}</span>
           </div>
         </div>

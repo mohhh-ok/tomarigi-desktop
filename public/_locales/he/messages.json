@@ -1247,7 +1247,12 @@
     "message": "התמונה לא נמצאה, ולכן מוצג הינשוף. בחרו תמונה שוב."
   },
   "conciergeImageKept": {
-    "message": "המראה של הקונסיירז׳ לא השתנה."
+    "message": "המראה של הקונסיירז׳ לא השתנה ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "בחירת החלק שיוצג"

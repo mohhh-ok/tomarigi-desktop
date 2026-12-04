@@ -1247,7 +1247,12 @@
     "message": "画像が見つからないため、フクロウを出しています。画像を選び直してください。"
   },
   "conciergeImageKept": {
-    "message": "コンシェルジュの見た目は変わっていません。"
+    "message": "コンシェルジュの見た目は変わっていません（$LOOK$）。",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "見せる部分を選ぶ"

@@ -1247,7 +1247,12 @@
     "message": "L'image est introuvable : la chouette est affichée. Choisissez une image à nouveau."
   },
   "conciergeImageKept": {
-    "message": "L'apparence du concierge n'a pas changé."
+    "message": "L'apparence du concierge n'a pas changé ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Choisissez la partie à afficher"

@@ -1247,7 +1247,12 @@
     "message": "ไม่พบรูป จึงแสดงนกฮูกแทน โปรดเลือกรูปอีกครั้ง"
   },
   "conciergeImageKept": {
-    "message": "หน้าตาของคอนเซียร์จไม่ได้เปลี่ยน"
+    "message": "หน้าตาของคอนเซียร์จไม่ได้เปลี่ยน ($LOOK$)",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "เลือกส่วนที่จะแสดง"

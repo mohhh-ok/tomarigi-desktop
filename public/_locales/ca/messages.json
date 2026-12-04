@@ -1247,7 +1247,12 @@
     "message": "No es troba la imatge, per això es mostra el mussol. Torna a triar una imatge."
   },
   "conciergeImageKept": {
-    "message": "L'aspecte del Concierge no ha canviat."
+    "message": "L'aspecte del Concierge no ha canviat ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Tria la part que es mostrarà"

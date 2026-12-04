@@ -1247,7 +1247,12 @@
     "message": "Billedet kan ikke findes, så uglen vises. Vælg et billede igen."
   },
   "conciergeImageKept": {
-    "message": "Conciergens udseende er ikke ændret."
+    "message": "Conciergens udseende er ikke ændret ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Vælg den del, der skal vises"

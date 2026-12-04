@@ -1247,7 +1247,12 @@
     "message": "Finner ikke bildet, så uglen vises. Velg et bilde på nytt."
   },
   "conciergeImageKept": {
-    "message": "Conciergens utseende er ikke endret."
+    "message": "Conciergens utseende er ikke endret ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Velg delen som skal vises"

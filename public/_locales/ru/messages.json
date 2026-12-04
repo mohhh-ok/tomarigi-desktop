@@ -1247,7 +1247,12 @@
     "message": "Изображение не найдено, поэтому показана сова. Выберите изображение снова."
   },
   "conciergeImageKept": {
-    "message": "Вид консьержа не изменился."
+    "message": "Вид консьержа не изменился ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Выберите видимую часть"

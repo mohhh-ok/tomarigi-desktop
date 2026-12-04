@@ -1247,7 +1247,12 @@
     "message": "No se encuentra la imagen, así que se muestra el búho. Vuelve a elegir una imagen."
   },
   "conciergeImageKept": {
-    "message": "El aspecto del conserje no cambió."
+    "message": "El aspecto del conserje no cambió ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Elige la parte que se verá"

@@ -1247,7 +1247,12 @@
     "message": "Không tìm thấy ảnh nên đang hiện cú mèo. Hãy chọn lại ảnh."
   },
   "conciergeImageKept": {
-    "message": "Hình dạng của Concierge không thay đổi."
+    "message": "Hình dạng của Concierge không thay đổi ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Chọn phần hiển thị"

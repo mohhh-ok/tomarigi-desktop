@@ -1247,7 +1247,12 @@
     "message": "Nie znaleziono obrazu, więc pokazywana jest sowa. Wybierz obraz ponownie."
   },
   "conciergeImageKept": {
-    "message": "Wygląd konsjerża się nie zmienił."
+    "message": "Wygląd konsjerża się nie zmienił ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Wybierz widoczny fragment"

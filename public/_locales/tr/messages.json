@@ -1247,7 +1247,12 @@
     "message": "Görsel bulunamadığı için baykuş gösteriliyor. Yeniden bir görsel seçin."
   },
   "conciergeImageKept": {
-    "message": "Konsiyerjin görünümü değişmedi."
+    "message": "Konsiyerjin görünümü değişmedi ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Gösterilecek kısmı seçin"

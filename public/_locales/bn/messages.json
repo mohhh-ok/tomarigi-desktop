@@ -1247,7 +1247,12 @@
     "message": "ছবিটি পাওয়া যায়নি, তাই পেঁচা দেখানো হচ্ছে। আবার ছবি বেছে নিন।"
   },
   "conciergeImageKept": {
-    "message": "কনসিয়ার্জের চেহারা বদলায়নি।"
+    "message": "কনসিয়ার্জের চেহারা বদলায়নি ($LOOK$)।",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "দেখানোর অংশ বেছে নিন"

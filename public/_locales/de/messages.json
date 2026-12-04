@@ -1247,7 +1247,12 @@
     "message": "Das Bild wurde nicht gefunden, daher wird die Eule gezeigt. Wähle erneut ein Bild aus."
   },
   "conciergeImageKept": {
-    "message": "Das Aussehen des Concierge hat sich nicht geändert."
+    "message": "Das Aussehen des Concierge hat sich nicht geändert ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Ausschnitt wählen"

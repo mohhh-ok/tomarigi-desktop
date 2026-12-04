@@ -1247,7 +1247,12 @@
     "message": "Imaginea nu a fost găsită, așa că se afișează bufnița. Alege din nou o imagine."
   },
   "conciergeImageKept": {
-    "message": "Aspectul Concierge nu s-a schimbat."
+    "message": "Aspectul Concierge nu s-a schimbat ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Alege partea afișată"

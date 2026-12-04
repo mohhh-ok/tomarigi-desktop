@@ -488,6 +488,7 @@ button.concierge-look-empty {
 
 .concierge-crop-size input {
   flex: 1;
+  accent-color: #d9b06a;
 }
 
 .concierge-crop-preview {
@@ -527,9 +528,26 @@ button.concierge-look-empty {
   margin-top: 12px;
 }
 
+/* The editor's one main action: filled, so it stands out from "Cancel" */
 button.concierge-crop-use {
   border-color: #d9b06a;
+  background: #d9b06a;
+  color: #1a1912;
+  font-weight: 600;
+}
+
+button.concierge-crop-use:hover {
+  background: #e6c182;
+}
+
+/* Said in the accent color: the look chosen isn't the one shown, which the user may want to fix */
+.concierge-image-missing {
   color: #d9b06a;
+}
+
+.concierge-crop-preview-sizes {
+  display: flex;
+  gap: 8px;
 }
 
 /* The lines that reports have come (report-lines.tsx, docs/design/reports.md), at the top of the concierge's bubble: the

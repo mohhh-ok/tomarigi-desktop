@@ -1247,7 +1247,12 @@
     "message": "A kép nem található, ezért a bagoly látszik. Válasszon újra képet."
   },
   "conciergeImageKept": {
-    "message": "A Concierge megjelenése nem változott."
+    "message": "A Concierge megjelenése nem változott ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Válassza ki a látható részt"

@@ -1247,7 +1247,12 @@
     "message": "A imagem não foi encontrada, então a coruja é exibida. Escolha uma imagem novamente."
   },
   "conciergeImageKept": {
-    "message": "A aparência do Concierge não mudou."
+    "message": "A aparência do Concierge não mudou ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Escolha a parte a exibir"

@@ -1247,7 +1247,12 @@
     "message": "Bilden hittas inte, så ugglan visas. Välj en bild igen."
   },
   "conciergeImageKept": {
-    "message": "Conciergens utseende har inte ändrats."
+    "message": "Conciergens utseende har inte ändrats ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Välj den del som ska visas"

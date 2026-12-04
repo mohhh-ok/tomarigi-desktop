@@ -1247,7 +1247,12 @@
     "message": "تعذّر العثور على الصورة، لذا تظهر البومة. اختر صورة مرة أخرى."
   },
   "conciergeImageKept": {
-    "message": "لم يتغيّر مظهر الكونسيرج."
+    "message": "لم يتغيّر مظهر الكونسيرج ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "اختر الجزء المعروض"

@@ -1247,7 +1247,12 @@
     "message": "تصویر پیدا نشد، برای همین جغد نشان داده می‌شود. دوباره تصویری انتخاب کنید."
   },
   "conciergeImageKept": {
-    "message": "ظاهر کانسیرژ تغییری نکرد."
+    "message": "ظاهر کانسیرژ تغییری نکرد ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "بخشی را که نمایش داده شود انتخاب کنید"

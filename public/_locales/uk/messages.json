@@ -1247,7 +1247,12 @@
     "message": "Зображення не знайдено, тому показано сову. Виберіть зображення знову."
   },
   "conciergeImageKept": {
-    "message": "Вигляд консьєржа не змінився."
+    "message": "Вигляд консьєржа не змінився ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Виберіть видиму частину"

@@ -1247,7 +1247,12 @@
     "message": "Pilti ei leita, seepärast näidatakse öökulli. Vali pilt uuesti."
   },
   "conciergeImageKept": {
-    "message": "Concierge'i välimus ei muutunud."
+    "message": "Concierge'i välimus ei muutunud ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Vali näidatav osa"

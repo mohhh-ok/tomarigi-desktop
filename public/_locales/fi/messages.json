@@ -1247,7 +1247,12 @@
     "message": "Kuvaa ei löydy, joten näytetään pöllö. Valitse kuva uudelleen."
   },
   "conciergeImageKept": {
-    "message": "Conciergen ulkoasu ei muuttunut."
+    "message": "Conciergen ulkoasu ei muuttunut ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Valitse näytettävä osa"

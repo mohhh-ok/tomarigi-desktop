@@ -1247,7 +1247,12 @@
     "message": "The image can't be found, so the owl is shown. Choose an image again."
   },
   "conciergeImageKept": {
-    "message": "The concierge's look hasn't changed."
+    "message": "The concierge's look hasn't changed ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Choose the part to show"

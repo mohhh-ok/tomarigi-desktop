@@ -1247,7 +1247,12 @@
     "message": "找不到圖片，所以顯示貓頭鷹。請重新選擇圖片。"
   },
   "conciergeImageKept": {
-    "message": "禮賓員的樣子沒有改變。"
+    "message": "禮賓員的樣子沒有改變（$LOOK$）。",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "選擇要顯示的部分"

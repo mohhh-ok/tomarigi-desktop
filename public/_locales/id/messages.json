@@ -1247,7 +1247,12 @@
     "message": "Gambar tidak ditemukan, jadi burung hantu yang ditampilkan. Pilih gambar lagi."
   },
   "conciergeImageKept": {
-    "message": "Tampilan Concierge tidak berubah."
+    "message": "Tampilan Concierge tidak berubah ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Pilih bagian yang ditampilkan"

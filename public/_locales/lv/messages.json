@@ -1247,7 +1247,12 @@
     "message": "Attēls nav atrasts, tāpēc tiek rādīta pūce. Izvēlieties attēlu vēlreiz."
   },
   "conciergeImageKept": {
-    "message": "Concierge izskats nav mainījies."
+    "message": "Concierge izskats nav mainījies ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Izvēlieties redzamo daļu"

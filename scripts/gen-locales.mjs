@@ -414,6 +414,7 @@ export const KEYS = [
 
 // key name → placeholder name → positional argument. Shared by all locales (doesn't depend on the language of the text).
 export const PLACEHOLDERS = {
+  conciergeImageKept: { look: "$1" },
   readoutTestOk: { seconds: "$1" },
   sinceSeconds: { count: "$1" },
   sinceMinutes: { count: "$1" },

@@ -1247,7 +1247,12 @@
     "message": "Hindi makita ang larawan kaya kuwago ang ipinapakita. Pumili ulit ng larawan."
   },
   "conciergeImageKept": {
-    "message": "Hindi nagbago ang itsura ng Concierge."
+    "message": "Hindi nagbago ang itsura ng Concierge ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Piliin ang bahaging ipapakita"

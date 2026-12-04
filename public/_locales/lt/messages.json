@@ -1247,7 +1247,12 @@
     "message": "Paveikslėlio nepavyko rasti, todėl rodoma pelėda. Pasirinkite paveikslėlį iš naujo."
   },
   "conciergeImageKept": {
-    "message": "Concierge išvaizda nepasikeitė."
+    "message": "Concierge išvaizda nepasikeitė ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Pasirinkite rodomą dalį"

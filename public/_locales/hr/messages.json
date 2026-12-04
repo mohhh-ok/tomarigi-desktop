@@ -1247,7 +1247,12 @@
     "message": "Slika nije pronađena pa se prikazuje sova. Ponovno odaberite sliku."
   },
   "conciergeImageKept": {
-    "message": "Izgled Conciergea nije promijenjen."
+    "message": "Izgled Conciergea nije promijenjen ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Odaberite dio koji se prikazuje"

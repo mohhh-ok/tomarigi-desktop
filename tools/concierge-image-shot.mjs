@@ -87,8 +87,10 @@ try {
     }
   }
 
-  // Where the concierge is shown, with a transparent image and then the GIF (one language and size: the window's own)
-  for (const [file, label] of [["transparent.png", "transparent"], ["bounce.gif", "gif"]]) {
+  // Where the concierge is shown, with an opaque photo, a transparent image and the GIF (one language and size: the
+  // window's own). In the Garden it prints the drawn width of the concierge and of the session birds, so a small drawing
+  // can be told from a small box
+  for (const [file, label] of [["wide.jpg", "opaque"], ["transparent.png", "transparent"], ["bounce.gif", "gif"]]) {
     const ctx = await browser.newContext({ viewport: { width: 340, height: 560 }, deviceScaleFactor: 2, locale: "ja-JP" });
     const page = await ctx.newPage();
     await routeMock(page, ORIGIN, DIST);
@@ -104,6 +106,13 @@ try {
       const path = join(OUT, `6-${label}-${name}.png`);
       await page.screenshot({ path });
       console.log(path);
+      if (name === "garden") {
+        const widths = await page.evaluate(() => ({
+          concierge: document.querySelector(".garden-node.concierge .concierge-glyph")?.getBoundingClientRect().width,
+          birds: [...document.querySelectorAll(".garden-node:not(.concierge) .bird-glyph-img")].map((e) => e.getBoundingClientRect().width),
+        }));
+        console.log(`${label}: concierge drawn ${widths.concierge}px wide, session birds ${widths.birds.join(", ")}px`);
+      }
       if (label === "gif" && name === "garden") {
         const box = await page.locator(".garden-node.concierge .concierge-glyph-own").boundingBox();
         const a = await page.screenshot({ clip: box });

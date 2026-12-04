@@ -1247,7 +1247,12 @@
     "message": "De afbeelding is niet gevonden, dus de uil wordt getoond. Kies opnieuw een afbeelding."
   },
   "conciergeImageKept": {
-    "message": "Het uiterlijk van de conciërge is niet veranderd."
+    "message": "Het uiterlijk van de conciërge is niet veranderd ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Kies de uitsnede"

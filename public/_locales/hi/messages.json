@@ -1247,7 +1247,12 @@
     "message": "छवि नहीं मिली, इसलिए उल्लू दिखाया जा रहा है। फिर से छवि चुनें।"
   },
   "conciergeImageKept": {
-    "message": "कंसीयर्ज का रूप नहीं बदला है।"
+    "message": "कंसीयर्ज का रूप नहीं बदला है ($LOOK$)।",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "दिखाने वाला हिस्सा चुनें"

@@ -1247,7 +1247,12 @@
     "message": "Immagine non trovata: viene mostrato il gufo. Scegli di nuovo un'immagine."
   },
   "conciergeImageKept": {
-    "message": "L'aspetto del Concierge non è cambiato."
+    "message": "L'aspetto del Concierge non è cambiato ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
   },
   "conciergeImageEditorTitle": {
     "message": "Scegli la parte da mostrare"
