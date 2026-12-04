@@ -139,13 +139,6 @@ export function ReportSettings({ mock }: { mock: string | null }) {
       <p className="settings-note">
         <Phrase text={t("reportsSettingsAbout")} />
       </p>
-      <label className="voice-enable-row report-auto-open-row">
-        <input type="checkbox" checked={autoOpen} onChange={(e) => toggleAutoOpen(e.target.checked)} />
-        {t("reportsAutoOpenLabel")}
-      </label>
-      <p className="settings-subrow settings-note">
-        <Phrase text={t("reportsAutoOpenNote")} />
-      </p>
       <p className="settings-note">
         <Phrase text={t("reportsSettingsRegisterHint")} />
       </p>
@@ -182,6 +175,15 @@ export function ReportSettings({ mock }: { mock: string | null }) {
       <p className="settings-note">
         <Phrase text={t("reportsSettingsHowToAsk")} />
       </p>
+      <div className="report-auto-open">
+        <label className="voice-enable-row report-auto-open-row">
+          <input type="checkbox" checked={autoOpen} onChange={(e) => toggleAutoOpen(e.target.checked)} />
+          {t("reportsAutoOpenLabel")}
+        </label>
+        <p className="settings-subrow settings-note">
+          <Phrase text={t("reportsAutoOpenNote")} />
+        </p>
+      </div>
       <h3>{t("reportsAttachmentsHeading")}</h3>
       <p className="settings-note">
         <Phrase text={t("reportsAttachmentsKept")} />

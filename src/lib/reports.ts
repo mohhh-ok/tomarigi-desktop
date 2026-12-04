@@ -39,6 +39,35 @@ export function autoOpenIds(list: readonly ReportEntry[], tried: Set<string>, on
   return ids;
 }
 
+/** How long the reports at launch wait for the sessions to be read before opening by themselves (R17), so their windows
+ * are named by their birds (R3). Past it they open with the name known then and are named again later */
+export const AUTO_OPEN_WAIT_FOR_SESSIONS_MS = 5_000;
+
+/** The report window's title: whose report it is (R3) and its title */
+export function reportWindowTitle(report: ReportEntry, views: SessionView[]): string {
+  return `${reportOwner(report, views).name} — ${report.title}`;
+}
+
+/**
+ * The open windows whose title is no longer the one their report would get now (a bird found after the window opened,
+ * a chick told apart). `shown` (id → title given) is updated, and loses the reports that left the list
+ */
+export function staleTitles(shown: Map<string, string>, reports: readonly ReportEntry[], views: SessionView[]): [string, string][] {
+  const stale: [string, string][] = [];
+  const listed = new Set(reports.map((r) => r.id));
+  for (const id of [...shown.keys()]) if (!listed.has(id)) shown.delete(id);
+  for (const r of reports) {
+    const before = shown.get(r.id);
+    if (before === undefined) continue;
+    const now = reportWindowTitle(r, views);
+    if (now !== before) {
+      shown.set(r.id, now);
+      stale.push([r.id, now]);
+    }
+  }
+  return stale;
+}
+
 export interface ReportComment {
   id: string;
   quote: string;

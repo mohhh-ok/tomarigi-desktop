@@ -874,6 +874,18 @@ pub(crate) fn reports_open(app: AppHandle, id: String, title: String, auto: Opti
     app.run_on_main_thread(move || open_window(&handle, &id, &title, auto)).ok();
 }
 
+/// Names an open report window again, once its bird's name is known (R3: a window opened before the sessions were read
+/// got the folder's name)
+#[tauri::command]
+pub(crate) fn reports_set_title(app: AppHandle, id: String, title: String) {
+    if !is_known(&id) {
+        return;
+    }
+    if let Some(w) = app.get_webview_window(&window_label(&id)) {
+        w.set_title(&title).ok();
+    }
+}
+
 const REPORT_SIZE: (f64, f64) = (960.0, 720.0);
 const REPORT_MIN_SIZE: (f64, f64) = (420.0, 360.0);
 /// How far each next window opened by itself is moved right and down, so the title bars of those under it show (R17)

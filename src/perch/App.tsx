@@ -109,6 +109,8 @@ export default function App({
   const [sessions, setSessions] = useState<SessionView[]>([]);
   // The last scan read every folder, so a session missing from it has ended (the Requests tab's rows)
   const [scannedWhole, setScannedWhole] = useState(false);
+  // The first scan has ended (the birds are known), for the reports opening by themselves (R17)
+  const [sessionsRead, setSessionsRead] = useState(false);
   const [events, setEvents] = useState<SessionEvent[]>([]);
   // The Garden is the most fun to watch = the face of the product, so it is the default tab
   // ?tab=concierge|perch|events chooses the screen at launch (for checking screenshots; TOMARIGI_QUERY in
@@ -273,6 +275,7 @@ export default function App({
         setSessions(views);
         setBrokenIds(broken);
         setScannedWhole(broken.length === 0);
+        setSessionsRead(true);
         setEvents(nextEvents);
       } catch (e) {
         console.warn("[tomarigi] scan failed", e);
@@ -391,7 +394,7 @@ export default function App({
   conciergeReadoutEventRef.current = concierge.readoutEvent;
   // Reports (docs/design/reports.md); the mock seeds `?reports=<n>`
   const mockReportCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("reports") ?? 0);
-  const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef);
+  const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef, sessionsRead);
   const reportsWaiting = reportLines(reportsApi.reports, Infinity).shown.length > 0;
   const reportLinesIn = (max: number, onMore?: () => void) => {
     if (!reportsWaiting) return undefined;
