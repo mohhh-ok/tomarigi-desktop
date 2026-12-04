@@ -11,7 +11,7 @@ edition = "2021"
 # The report command is a crate of its own, built before the app: tauri-build copies it (externalBin) in this crate's
 # build.rs (docs/design/reports.md "In every build")
 [workspace]
-members = [".", "report-core", "report-send"]
+members = [".", "report-core", "report-send", "test-dir"]
 
 # mdurl 0.3.1 (the latest) pins idna < 0.4, which has RUSTSEC-2024-0421; the copy in vendor/mdurl takes idna 1
 # (vendor/README.md)
@@ -31,6 +31,8 @@ tauri-build = { version = "~2.7", features = [] }
 # Tauri's mock runtime, for the test that a report window is refused the other windows' commands (lib.rs app_commands)
 [dev-dependencies]
 tauri = { version = "=2.12.7", features = ["test"] }
+# A test's own temp folder, deleted when the test ends (test-dir/src/lib.rs)
+test_dir = { package = "tomarigi-test-dir", path = "test-dir" }
 
 [dependencies]
 tauri = { version = "=2.12.7", features = ["macos-private-api", "tray-icon", "image-png"] }

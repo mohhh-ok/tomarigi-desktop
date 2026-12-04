@@ -1045,11 +1045,8 @@ pub(crate) fn clean_now_and_then(force: bool) {
 mod tests {
     use super::*;
 
-    fn tmp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("report-attach-{name}-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
-        fs::create_dir_all(&dir).unwrap();
-        dir
+    fn tmp(name: &str) -> test_dir::TestDir {
+        test_dir::TestDir::new(&format!("report-attach-{name}"))
     }
 
     fn send_all(folder: &Path, result: &mut Value) {
@@ -1107,7 +1104,6 @@ mod tests {
         assert_eq!(read_media_entries(&dir), Some(vec![json!({ "file": "1.png" })]));
         fs::write(dir.join("media.json"), r#"{"media":[{"file":"2.mov"}]}"#).unwrap();
         assert_eq!(read_media_entries(&dir), Some(vec![json!({ "file": "2.mov" })]));
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1168,7 +1164,6 @@ mod tests {
             let (planned, _) = plan_media(&linked, &to, "1.png", "", 0, LIMITS);
             assert!(planned.is_empty(), "a media folder that is a link was followed");
         }
-        fs::remove_dir_all(&dir).ok();
     }
 
     /// What the report:// scheme serves and what is attached from the report are found the same way
@@ -1197,7 +1192,6 @@ mod tests {
             std::os::unix::fs::symlink(&outside, linked.join("media")).unwrap();
             assert_eq!(report_media_path(&linked, "4.png"), None, "a media folder that is a link was followed");
         }
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1251,7 +1245,6 @@ mod tests {
         // Gone from the folder, it no longer counts
         fs::remove_file(dir.join("a.png")).unwrap();
         assert!(matches!(write_bytes(&dir, "b.png", "image/png", b"12345", 0, small), Planned::Accepted { .. }));
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1303,7 +1296,6 @@ mod tests {
         );
         assert_eq!(jobs.len(), 2);
         assert!(to.join(".copying/a.txt").exists() && to.join(".copying/a (2).txt").exists());
-        fs::remove_dir_all(&dir).ok();
     }
 
     // Several files attached at once are copied one after another on one thread; the window asks every second how
@@ -1335,7 +1327,6 @@ mod tests {
             [&("report-attach-done".to_string(), json!({ "id": "folder" })), &("report-attach-done".to_string(), json!({ "id": "b.txt" }))]
         );
         assert_eq!(fs::read_to_string(to.join("folder/sub/x.txt")).unwrap(), "123");
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[cfg(unix)]
@@ -1373,7 +1364,6 @@ mod tests {
         assert_eq!(fs::metadata(&dst).unwrap().permissions().mode() & 0o777, 0o700);
         let stopped = copy_tree(&folder.join("x.txt"), &dir.join("c.txt"), &mut Seen::default(), &|| true, &mut |_| {});
         assert_eq!(stopped, Err("cancelled"));
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1389,7 +1379,6 @@ mod tests {
         assert_eq!(copy_state(&dir, "logs"), "done");
         assert_eq!(copy_state(&dir, "c.png"), "gone");
         assert_eq!(copy_state(&dir, "d.png.part"), "done");
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1403,7 +1392,6 @@ mod tests {
         assert_eq!(write_bytes(&dir, "a", "", b"12345678901", 0, small), Planned::Refused { name: "a".into(), failed: "too-large" });
         assert_eq!(write_bytes(&dir, "a", "", b"12345", 10, small), Planned::Refused { name: "a".into(), failed: "total" });
         assert_eq!(fs::read(dir.join("pasted (2).png")).unwrap(), b"12345");
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1436,7 +1424,6 @@ mod tests {
         send_all(&empty, &mut none);
         assert!(!empty.exists());
         assert!(none.get("noteAttachments").is_none());
-        fs::remove_dir_all(&dir).ok();
     }
 
     // A browser's unfinished download is `x.part`; it reaches the agent like any other file, and the send's own
@@ -1465,7 +1452,6 @@ mod tests {
         assert_eq!(fs::read_to_string(to.join("x.part")).unwrap(), "download");
         assert_eq!(fs::read_to_string(to.join("sent.json.part")).unwrap(), "mine");
         assert!(to.join("sent.json").is_file() && !to.join(COPYING).exists());
-        fs::remove_dir_all(&dir).ok();
     }
 
     // On a case-insensitive disk `.COPYING` is the copies' own folder, so a pasted one gets another name
@@ -1479,7 +1465,6 @@ mod tests {
             assert!(to.join(COPYING).is_dir());
             assert_eq!(fs::read_to_string(to.join(&name)).unwrap(), "dot");
         }
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1496,7 +1481,6 @@ mod tests {
         assert!(!dir.join("20261203-101500-0a1b2c3d").exists());
         assert!(dir.join("20261203-101600-0a1b2c3e").join("a.png").exists(), "a report being written keeps its own");
         assert_eq!(clear_sent(&dir.join("missing")), 0);
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1518,6 +1502,5 @@ mod tests {
         assert!(attachments.join("new").exists());
         assert!(attachments.join("waiting").exists());
         assert!(!attachments.join("crashed").exists());
-        fs::remove_dir_all(&root).ok();
     }
 }

@@ -497,11 +497,8 @@ pub(crate) fn reports_skill_set(app: AppHandle, id: String, on: bool) -> Result<
 mod tests {
     use super::*;
 
-    fn tmp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("report-skill-{name}-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
-        fs::create_dir_all(&dir).unwrap();
-        dir
+    fn tmp(name: &str) -> test_dir::TestDir {
+        test_dir::TestDir::new(&format!("report-skill-{name}"))
     }
 
     fn skill_folder(at: &Path, mark: Option<Value>) -> PathBuf {
@@ -563,7 +560,6 @@ mod tests {
         ] {
             assert_eq!(skill_state(&at(name), own), want, "{name}");
         }
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[cfg(unix)]
@@ -596,7 +592,6 @@ mod tests {
         assert!(register_at(&path, &own, &mine).is_err());
         unregister_at(&path, &own).unwrap();
         assert!(users.join("SKILL.md").exists(), "the user's own folder is never touched");
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -622,7 +617,6 @@ mod tests {
 
         unregister_at(&path, &own).unwrap();
         assert_eq!(skill_state(&path, &own), SkillState::Missing);
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -661,7 +655,6 @@ mod tests {
             "tomarigi-report.tmp-notapid",
         ];
         assert_eq!(left, want);
-        fs::remove_dir_all(&dir).ok();
     }
 
     // A program still in use on Windows can't be deleted: the rest goes, SKILL.md first, and the mark stays, so the
@@ -693,7 +686,6 @@ mod tests {
 
         clean_leftovers_with(&dir, |_| false);
         assert!(!old.exists());
-        fs::remove_dir_all(&dir).ok();
     }
 
     // A link where a copy is cleared (the half-written copy's name) goes alone: what it points to stays
@@ -707,7 +699,6 @@ mod tests {
         remove_marked(&link).unwrap();
         assert!(fs::symlink_metadata(&link).is_err());
         assert!(other.join("SKILL.md").is_file() && other.join(MARK).is_file());
-        fs::remove_dir_all(&dir).ok();
     }
 
     fn listing(folder: &Path) -> Vec<std::io::Result<PathBuf>> {
@@ -726,7 +717,6 @@ mod tests {
         assert!(remove_marked_with(&old, listed, remove_entry).is_err());
         assert!(old.join(MARK).is_file() && !old.join("SKILL.md").exists());
         assert!(is_this_app(&old));
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

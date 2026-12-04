@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn makes_dirs_and_files_the_users_only() {
-        let root = std::env::temp_dir().join(format!("tomarigi-private-fs-{}", std::process::id()));
+        let root = test_dir::TestDir::new("tomarigi-private-fs");
         let dir = root.join("a").join("b");
         make_dir(&dir).unwrap();
         assert_eq!((mode(&root.join("a")), mode(&dir)), (DIR_MODE, DIR_MODE));
@@ -108,13 +108,11 @@ mod tests {
         write_atomic(&dir.join("x.tmp"), &path, "{}", IfModeFails::Fail).unwrap();
         assert_eq!((fs::read_to_string(&path).unwrap().as_str(), mode(&path)), ("{}", FILE_MODE));
         assert!(!dir.join("x.tmp").exists());
-        fs::remove_dir_all(&root).ok();
     }
 
     #[test]
     fn an_existing_folder_and_tmp_become_the_users_only() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-private-fs-old-{}", std::process::id()));
-        fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-private-fs-old");
         set_mode(&dir, 0o755).unwrap();
         make_dir(&dir).unwrap();
         assert_eq!(mode(&dir), DIR_MODE);
@@ -123,12 +121,12 @@ mod tests {
         set_mode(&tmp, 0o644).unwrap();
         write_private(&dir.join("x.json"), "{}").unwrap();
         assert_eq!((read_json(&dir.join("x.json")), mode(&dir.join("x.json"))), (Some(serde_json::json!({})), FILE_MODE));
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
     fn a_missing_folder_is_an_error() {
-        let gone = std::env::temp_dir().join(format!("tomarigi-private-fs-gone-{}", std::process::id()));
+        let root = test_dir::TestDir::new("tomarigi-private-fs-gone");
+        let gone = root.join("gone");
         assert!(write_atomic(&gone.join("x.tmp"), &gone.join("x.json"), "{}", IfModeFails::Write).is_err());
         assert!(set_mode(&gone, DIR_MODE).is_err());
         assert_eq!(read_json(&gone.join("x.json")), None);

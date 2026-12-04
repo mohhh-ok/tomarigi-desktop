@@ -16,3 +16,7 @@ report_core = { package = "tomarigi-report-core", path = "../report-core" }
 serde_json = { version = "1", features = ["preserve_order"] }
 # Stopped while taking the files (Ctrl+C, SIGTERM, a closed console on Windows): the half-made folder is deleted
 ctrlc = { version = "3", features = ["termination"] }
+
+[dev-dependencies]
+# A test's own temp folder, deleted when the test ends (test-dir/src/lib.rs)
+test_dir = { package = "tomarigi-test-dir", path = "../test-dir" }

@@ -5134,6 +5134,7 @@ dependencies = [
  "tauri-utils",
  "tokio",
  "tomarigi-report-core",
+ "tomarigi-test-dir",
  "windows 0.62.2",
  "x11rb",
 ]
@@ -5149,6 +5150,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sysinfo",
+ "tomarigi-test-dir",
 ]
 
 [[package]]
@@ -5158,6 +5160,14 @@ dependencies = [
  "ctrlc",
  "serde_json",
  "tomarigi-report-core",
+ "tomarigi-test-dir",
+]
+
+[[package]]
+name = "tomarigi-test-dir"
+version = "0.0.0"
+dependencies = [
+ "tempfile",
 ]
 
 [[package]]
