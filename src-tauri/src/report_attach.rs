@@ -93,12 +93,22 @@ fn is_device_name(name: &str) -> bool {
         || ((stem.starts_with("COM") || stem.starts_with("LPT")) && stem.len() == 4 && stem.as_bytes()[3].is_ascii_digit())
 }
 
+/// What follows the last `/` or `\`, trimmed
+fn last_part(raw: &str) -> &str {
+    raw.rsplit(['/', '\\']).next().unwrap_or("").trim()
+}
+
+/// A name that names a file: not empty, `.` or `..`
+fn is_usable_name(name: &str) -> bool {
+    !name.is_empty() && name != "." && name != ".."
+}
+
 /// The name a copy is kept under: the last part of what the user attached, `file` when that is no name at all. On
 /// Windows `C:x` joined to a folder is a path on drive C and `a:b` writes a stream of `a`, so `:` becomes `_`, and a
 /// device name gets `_` before it (the feature's security review)
 pub(crate) fn safe_name(raw: &str) -> String {
-    let last = raw.rsplit(['/', '\\']).next().unwrap_or("").trim().replace([':', '\0'], "_");
-    if last.is_empty() || last == "." || last == ".." {
+    let last = last_part(raw).replace([':', '\0'], "_");
+    if !is_usable_name(&last) {
         "file".into()
     } else if is_device_name(&last) {
         format!("_{last}")
@@ -148,10 +158,6 @@ fn is_network(src: &str) -> bool {
     source_kind(src) == SourceKind::Network
 }
 
-fn usable(name: &str) -> bool {
-    !name.is_empty() && name != "." && name != ".."
-}
-
 /// The last part of a `src` without its query or fragment (a local one percent-decoded); empty for `data:` and an
 /// address with no path
 fn src_name(src: &str) -> String {
@@ -163,7 +169,7 @@ fn src_name(src: &str) -> String {
     if is_network(&cut) && cut.matches('/').count() < 3 {
         return String::new();
     }
-    cut.rsplit(['/', '\\']).next().unwrap_or("").trim().to_string()
+    last_part(&cut).to_string()
 }
 
 /// The name a media of the report is attached under: the last part of its `src` (no query or fragment; a local one
@@ -171,7 +177,7 @@ fn src_name(src: &str) -> String {
 /// that means another kind, or added when there is none
 pub(crate) fn media_name(src: &str, alt: &str, ext: &str) -> String {
     let alt = alt.trim().replace(['/', '\\'], "_");
-    let base = [src_name(src), alt].into_iter().find(|n| usable(n)).unwrap_or_else(|| "media".into());
+    let base = [src_name(src), alt].into_iter().find(|n| is_usable_name(n)).unwrap_or_else(|| "media".into());
     let known = |e: &str| {
         crate::mime::of_name(&format!("x.{e}")).is_some() || SAME_KIND.iter().any(|g| g.contains(&e))
     };
@@ -217,13 +223,7 @@ fn media_entries(report: &Path) -> Vec<Value> {
 /// The copy of the report's media `file` and the entry naming it, only for a copy's name (`<digits>.<ext>`, as the
 /// scheme serves) that an entry of the report has and that is a plain file in its folder; the page names no path
 pub(crate) fn report_media(report: &Path, file: &str) -> Option<(PathBuf, Value)> {
-    let digits = file.split('.').next().unwrap_or("");
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) || crate::mime::of_report_media(file).is_none() {
-        return None;
-    }
-    if file.contains(['/', '\\']) || file.matches('.').count() != 1 {
-        return None;
-    }
+    crate::mime::of_report_media(file)?;
     let entry = media_entries(report).into_iter().find(|e| e["file"].as_str() == Some(file))?;
     Some((report_media_path(report, file)?, entry))
 }
@@ -244,7 +244,7 @@ pub(crate) fn report_media_path(report: &Path, file: &str) -> Option<PathBuf> {
 /// gives one; otherwise the window shows the alt text, which the name is made from then
 pub(crate) fn with_name(entry: &mut Value) {
     let (Some(file), Some(src)) = (entry["file"].as_str(), entry["src"].as_str()) else { return };
-    if !usable(&src_name(src)) {
+    if !is_usable_name(&src_name(src)) {
         return;
     }
     let ext = file.rsplit('.').next().unwrap_or("").to_string();
