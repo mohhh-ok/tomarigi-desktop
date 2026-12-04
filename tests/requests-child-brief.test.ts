@@ -104,7 +104,7 @@ describe("kept rows made from a child's first prompt are dropped", () => {
       replyAt: T0 + 60_000,
       turnKey: "k1",
       ask: ask1,
-      answer: { added: [{ text: "Task app-x", state: "open" }, { text: "Report back", state: "open" }], updates: [], links: [], folded: 0 },
+      answer: { added: [{ text: "Task app-x", state: "open", reply: "" }, { text: "Report back", state: "open", reply: "" }], updates: [], links: [], folded: 0 },
     });
     k = addTypedRows(k, CHILD, "child", [brief, later]);
     const ask2 = turnAsk(k, CHILD, T0 + 180_000, [brief, later], [], [])!;
@@ -114,7 +114,7 @@ describe("kept rows made from a child's first prompt are dropped", () => {
       replyAt: T0 + 180_000,
       turnKey: "k2",
       ask: ask2,
-      answer: { added: [{ text: "Add a test", state: "open" }], updates: [], links: [], folded: 0 },
+      answer: { added: [{ text: "Add a test", state: "open", reply: "" }], updates: [], links: [], folded: 0 },
     });
     expect(k.rows.map((r) => r.text).sort()).toEqual(["Add a test", "Report back", "Task app-x"]);
     const after = dropChildBriefRows(k, CHILD, T0);
@@ -126,11 +126,11 @@ describe("kept rows made from a child's first prompt are dropped", () => {
   test("the rows added right after it was sent (kept before this fix) go; those from the user's later message stay", () => {
     let k = addTypedRows(EMPTY_KEPT, CHILD, "child", [brief]);
     const ask1 = sentAsk(k, CHILD, [brief], { turnFrom: T0 })!;
-    k = applySentAnswer(k, { viewId: CHILD, session: "child", ask: ask1, answer: { added: [{ text: "Task app-x" }, { text: "Report back" }], updates: [] } });
+    k = applySentAnswer(k, { viewId: CHILD, session: "child", ask: ask1, answer: { added: [{ text: "Task app-x" }, { text: "Report back" }], updates: [], folded: 0 } });
     k = addTypedRows(k, CHILD, "child", [later]);
     const ask2 = sentAsk(k, CHILD, [brief, later], { turnFrom: T0 })!;
     expect(ask2.messages).toEqual([later]);
-    k = applySentAnswer(k, { viewId: CHILD, session: "child", ask: ask2, answer: { added: [{ text: "Add a test" }], updates: [] } });
+    k = applySentAnswer(k, { viewId: CHILD, session: "child", ask: ask2, answer: { added: [{ text: "Add a test" }], updates: [], folded: 0 } });
     expect(k.rows.map((r) => r.id.slice(0, 2))).toEqual(["s:", "s:", "s:"]);
     expect(dropChildBriefRows(k, CHILD, T0).rows.map((r) => r.text)).toEqual(["Add a test"]);
   });

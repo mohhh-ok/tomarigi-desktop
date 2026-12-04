@@ -3,6 +3,7 @@
 import { describe, expect, test } from "bun:test";
 import type { NativeDirectoryHandle, NativeFile } from "../src/lib/native-fs.ts";
 import { callerCandidates, scanChicks } from "../src/lib/session-chicks.ts";
+import type { BirdState } from "../src/lib/session-types.ts";
 
 const T0 = Date.parse("2026-11-09T07:00:00.000Z");
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -129,7 +130,7 @@ describe("scanChicks: where a chick's completion record is", () => {
     name: string;
     parent: object[];
     chicks: ChickSpec[];
-    want: Record<string, string>;
+    want: Record<string, BirdState>;
   }[] = [
     {
       name: "the parent has the record (a chick the parent started)",

@@ -759,7 +759,7 @@ describe("Codex", () => {
     const alive = await scanTwice(roots);
     expect(alive.views.map((v) => v.id)).toEqual([expect.stringContaining(oldId)]);
     // The codex holding the lock is the one to jump to
-    expect(focusTargetOf(alive.views[0].id, roots)).toEqual({ kind: "pid", pid: proc.pid });
+    expect(focusTargetOf(alive.views[0].id, roots)).toEqual({ kind: "pid", pid: proc.pid! });
 
     await stop(proc);
     expect(fs.existsSync(lock)).toBe(true);
@@ -792,8 +792,8 @@ describe("Codex", () => {
     expect(byThread(shown.views, first)).toBeDefined();
     expect(byThread(shown.views, second)).toBeDefined();
     expect(byThread(shown.views, exited)).toBeUndefined();
-    expect(focusTargetOf(byThread(shown.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid });
-    expect(focusTargetOf(byThread(shown.views, second)!.id, roots)).toEqual({ kind: "pid", pid: tui2.pid });
+    expect(focusTargetOf(byThread(shown.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid! });
+    expect(focusTargetOf(byThread(shown.views, second)!.id, roots)).toEqual({ kind: "pid", pid: tui2.pid! });
 
     // Quitting a TUI ends its bird although the app-server keeps the lock
     await stop(tui2);
@@ -801,7 +801,7 @@ describe("Codex", () => {
     expect(byThread(afterQuit.views, second)).toBeUndefined();
     // and stays gone while the app-server still holds its lock
     expect(byThread((await scanSessions(roots)).views, second)).toBeUndefined();
-    expect(focusTargetOf(byThread(afterQuit.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid });
+    expect(focusTargetOf(byThread(afterQuit.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid! });
     await stop(tui1);
     const none = (await scanTwice(roots)).views;
     expect([first, second, exited].map((t) => byThread(none, t))).toEqual([undefined, undefined, undefined]);
