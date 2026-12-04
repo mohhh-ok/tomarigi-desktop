@@ -90,8 +90,17 @@ tauri-action lists the assets of the release, deletes one with the same name if 
 ### The Rust cache
 
 - A tag run doesn't save the cache (`save-if: ${{ github.event_name != 'push' }}` on `swatinem/rust-cache`). A cache is only visible to runs on the ref that made it and on the default branch, and each tag is a new ref, so no tag run ever restored one (`No cache found.` on every tag run looked at) while each saved about 2 GB in all (about 730 MB on macOS, 650 MB on Windows, 590 MB on Linux) and spent 12 to 37 seconds on it, pushing the repository past the 10 GB limit and evicting the caches CI uses on main.
-- A manual run still saves, so the restore can be measured: two manual runs on the same branch, one after the other; the second should log `Cache restored` and compile fewer crates. The numbers go into issue #11.
-- Whether a tag run should restore a cache made on main (a manual run on main, or a run when `src-tauri/Cargo.lock` changes on main) is decided after that measurement. It can only help if the cache key of the tag run's job matches one made on main: the key starts with the job id, so the main run has to be the same job of this workflow (or use the same `shared-key`).
+- A manual run still saves. Measured with two manual runs on the same branch, one after the other (runs 47350634377 and 47354434568): the second restored each job's cache (`full match: true`) and compiled only the workspace crates and the vendored `mdurl`.
+
+  | Job | Compiling lines (1st → 2nd) | Job length (1st → 2nd) |
+  | --- | --- | --- |
+  | macOS | 701 → 16 | 21m08s → 10m05s |
+  | Windows | 409 → 8 | 12m36s → 7m02s |
+  | Linux | 487 → 8 | 10m08s → 4m46s |
+
+  Restoring took 12 to 24 seconds (cache of 565 to 698 MB). The app crate and its LTO still compile every time (macOS 3m59s + 3m30s for the two arches in the second run).
+- The cache key is `v0-rust-<job id>-<OS>-<arch>-<hash of rustc's version and the CARGO* / RUST* / CC* environment>-<hash of the dependencies>`. The second hash ignores the versions of the workspace's own crates, so bumping the version for a release doesn't change it; nothing in it depends on the event, so a tag run would find a cache a manual run of the same job saved on main. A new rustc changes the first hash, and then nothing matches until a run on main saves again.
+- Nothing saves these caches on main yet, so a tag run still builds from scratch. How to keep them there is open in issue #11.
 
 ### What can still go wrong
 
