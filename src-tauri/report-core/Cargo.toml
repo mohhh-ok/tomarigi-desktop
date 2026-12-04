@@ -22,6 +22,10 @@ sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 # The report's JSON files, read the same way by the command and the app
 serde_json = "1"
 
+[dev-dependencies]
+# A test's own temp folder, deleted when the test ends (test-dir/src/lib.rs)
+test_dir = { package = "tomarigi-test-dir", path = "../test-dir" }
+
 [target."cfg(unix)".dependencies]
 # The user's uid and, on macOS, the per-user temp folder (confstr) for the handover folders
 libc = "0.2"

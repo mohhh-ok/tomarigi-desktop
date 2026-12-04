@@ -45,8 +45,7 @@ mod tests {
 
     #[test]
     fn only_the_same_senders_unanswered_others_that_may_end() {
-        let reports = std::env::temp_dir().join(format!("tomarigi-replace-{}", std::process::id()));
-        fs::remove_dir_all(&reports).ok();
+        let reports = test_dir::TestDir::new("replace");
         let m = |agent: &str, session: &str, src: &str, handover: bool| {
             json!({ "agent": agent, "sessionId": session, "realSource": src, "handover": handover })
         };
@@ -66,6 +65,5 @@ mod tests {
             assert_eq!(result(id), None, "{id}");
         }
         assert_eq!(result("answered"), Some(json!({ "status": "sent" })));
-        fs::remove_dir_all(&reports).ok();
     }
 }

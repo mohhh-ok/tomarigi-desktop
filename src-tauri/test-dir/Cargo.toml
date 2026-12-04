@@ -1,0 +1,16 @@
+[package]
+name = "tomarigi-test-dir"
+version = "0.0.0"
+description = "A folder for one test, under the temp folder, deleted when the test ends (dev-dependency of the other crates)"
+authors = ["MOhhh"]
+license = "MIT"
+edition = "2021"
+publish = false
+
+[lib]
+name = "test_dir"
+
+[dependencies]
+# Already in Cargo.lock through the app's dependencies. Makes the folder with a random name it retries on a clash, and
+# deletes it on drop, so a test that panics leaves nothing either
+tempfile = "3"
