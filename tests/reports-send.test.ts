@@ -236,11 +236,27 @@ describe("the report command", () => {
     writeFileSync(join(work, "r.md"), "# R\n");
     chmodSync(dir, 0o555);
     try {
-      const p = sendInCodex("r.md", undefined);
+      const p = send("r.md");
       expect(await p.exited).toBe(1);
       const out = JSON.parse(await new Response(p.stdout).text());
       expect(out).toMatchObject({ status: "error", reason: "cant-write" });
       expect(out.message).toContain("write the reply in the conversation");
+    } finally {
+      chmodSync(dir, 0o755);
+    }
+  });
+
+  // Codex without CODEX_SANDBOX is outside its sandbox only on macOS; on Linux (until its sandbox is checked) and Windows
+  // the command counts any Codex run as inside it (docs/design/reports.md "The command", step 5)
+  test("Codex without CODEX_SANDBOX, unable to write: cant-write on macOS, sandboxed elsewhere", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n");
+    chmodSync(dir, 0o555);
+    try {
+      const p = sendInCodex("r.md", undefined);
+      expect(await p.exited).toBe(1);
+      const out = JSON.parse(await new Response(p.stdout).text());
+      expect(out).toMatchObject({ status: "error", reason: process.platform === "darwin" ? "cant-write" : "sandboxed" });
     } finally {
       chmodSync(dir, 0o755);
     }
