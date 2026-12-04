@@ -561,8 +561,8 @@ mod tests {
 
     #[test]
     fn app_log_rolls_over_past_its_limit() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-app-log-test-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+        let tmp = test_dir::TestDir::new("tomarigi-app-log");
+        let dir = tmp.join("logs");
         let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
         append_log_in(&dir, "aaaa\n", 10);
         append_log_in(&dir, "bbbb\n", 10);
@@ -581,15 +581,15 @@ mod tests {
         // A single line longer than the limit is still written, to a file of its own
         append_log_in(&dir, "0123456789abc\n", 10);
         assert_eq!(read("app-log.txt"), "0123456789abc\n");
-        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[cfg(unix)]
     #[test]
     fn app_log_is_the_users_only() {
         use std::os::unix::fs::PermissionsExt;
-        let dir = std::env::temp_dir().join(format!("tomarigi-app-log-perm-test-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
+        let tmp = test_dir::TestDir::new("tomarigi-app-log-perm");
+        // append_log_in makes the folder itself
+        let dir = tmp.join("logs");
         let mode = |name: &str| std::fs::metadata(dir.join(name)).unwrap().permissions().mode() & 0o777;
         // New folder and file
         append_log_in(&dir, "aaaa\n", 10);
@@ -609,14 +609,12 @@ mod tests {
         assert_eq!(mode("app-log.txt"), 0o600);
         assert_eq!(mode("app-log.1.txt"), 0o600);
         // A link in a file's place is left alone
-        let other = std::env::temp_dir().join(format!("tomarigi-app-log-perm-other-{}", std::process::id()));
+        let other = tmp.join("other");
         std::fs::write(&other, "x").unwrap();
         std::fs::set_permissions(&other, loose(0o644)).unwrap();
         std::fs::remove_file(dir.join("app-log.1.txt")).unwrap();
         std::os::unix::fs::symlink(&other, dir.join("app-log.1.txt")).unwrap();
         tighten_log_permissions(&dir);
         assert_eq!(std::fs::metadata(&other).unwrap().permissions().mode() & 0o777, 0o644);
-        let _ = std::fs::remove_file(&other);
-        let _ = std::fs::remove_dir_all(&dir);
     }
 }

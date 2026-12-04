@@ -564,11 +564,10 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn temp_paths(name: &str) -> Paths {
-        let dir = std::env::temp_dir().join(format!("tomarigi-settings-test-{name}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        Paths::in_dir(&dir, dir.join("settings.json"), dir.join("applied.json"))
+    fn temp_paths(name: &str) -> (test_dir::TestDir, Paths) {
+        let dir = test_dir::TestDir::new(&format!("tomarigi-settings-test-{name}"));
+        let paths = Paths::in_dir(&dir, dir.join("settings.json"), dir.join("applied.json"));
+        (dir, paths)
     }
 
     fn obj(v: Value) -> Map<String, Value> {
@@ -602,7 +601,7 @@ mod tests {
 
     #[test]
     fn a_save_replaces_only_its_key_and_keeps_the_rest_of_the_text() {
-        let paths = temp_paths("save");
+        let (_dir, paths) = temp_paths("save");
         std::fs::write(&paths.settings, r#"{"chirps": true, "readAloudVolume": 301, "mine": 1}"#).unwrap();
         let mut s = ready(json!({"chirps": true, "readAloudVolume": 100}));
         assert!(matches!(s.read(&paths), Read::Ok(_)));
@@ -617,7 +616,7 @@ mod tests {
 
     #[test]
     fn an_edit_is_seen_and_missing_keys_are_written_back() {
-        let paths = temp_paths("edit");
+        let (_dir, paths) = temp_paths("edit");
         let mut s = ready(json!({"chirps": true, "conciergeLook": "owl"}));
         s.dirty.extend(["chirps".to_string(), "conciergeLook".to_string()]);
         s.tick(&paths, Instant::now());
@@ -632,7 +631,7 @@ mod tests {
 
     #[test]
     fn broken_json_says_where_and_a_save_keeps_the_text() {
-        let paths = temp_paths("broken");
+        let (_dir, paths) = temp_paths("broken");
         let mut s = ready(json!({"chirps": true}));
         s.dirty.insert("chirps".into());
         s.tick(&paths, Instant::now());
@@ -648,7 +647,7 @@ mod tests {
 
     #[test]
     fn a_deleted_file_is_written_again() {
-        let paths = temp_paths("deleted");
+        let (_dir, paths) = temp_paths("deleted");
         let mut s = ready(json!({"chirps": true}));
         s.dirty.insert("chirps".into());
         s.tick(&paths, Instant::now());
@@ -659,7 +658,7 @@ mod tests {
 
     #[test]
     fn a_value_set_back_by_hand_after_a_save_from_the_screen_is_an_edit_with_the_save_before_it() {
-        let paths = temp_paths("setback");
+        let (_dir, paths) = temp_paths("setback");
         let mut s = ready(json!({"chirps": true}));
         s.dirty.insert("chirps".into());
         let start = Instant::now();
@@ -675,7 +674,7 @@ mod tests {
 
     #[test]
     fn the_first_file_is_written_without_calling_it_deleted() {
-        let paths = temp_paths("first");
+        let (_dir, paths) = temp_paths("first");
         let mut s = ready(json!({"chirps": true}));
         assert!(s.tick(&paths, Instant::now()).is_empty());
         assert_eq!(disk(&paths), json!({"$schema": SCHEMA_REF, "chirps": true}));
@@ -683,7 +682,7 @@ mod tests {
 
     #[test]
     fn saves_in_quick_succession_are_written_at_most_once_a_tick() {
-        let paths = temp_paths("slider");
+        let (_dir, paths) = temp_paths("slider");
         let mut s = ready(json!({"chirpVolume": 100}));
         s.dirty.insert("chirpVolume".into());
         let start = Instant::now();
@@ -697,7 +696,7 @@ mod tests {
 
     #[test]
     fn an_edit_between_looks_is_taken_before_a_save_is_written() {
-        let paths = temp_paths("race");
+        let (_dir, paths) = temp_paths("race");
         let mut s = ready(json!({"chirps": true, "readAloud": false}));
         s.dirty.extend(["chirps".to_string(), "readAloud".to_string()]);
         s.tick(&paths, Instant::now());
@@ -715,7 +714,7 @@ mod tests {
 
     #[test]
     fn a_file_unreadable_at_launch_is_left_alone_until_the_screen_saves() {
-        let paths = temp_paths("unreadable-launch");
+        let (_dir, paths) = temp_paths("unreadable-launch");
         let text = "{\n  \"chirps\": x\n}";
         std::fs::write(&paths.settings, text).unwrap();
         let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
@@ -747,7 +746,7 @@ mod tests {
 
     #[test]
     fn a_save_that_couldnt_be_written_is_tried_again_every_5_seconds_and_logged_once() {
-        let paths = temp_paths("write-fails");
+        let (_dir, paths) = temp_paths("write-fails");
         let mut s = ready(json!({"chirps": true}));
         s.dirty.insert("chirps".into());
         let start = Instant::now();
@@ -776,7 +775,7 @@ mod tests {
 
     #[test]
     fn an_unreadable_file_that_cant_be_written_is_kept_and_noted_once() {
-        let paths = temp_paths("invalid-write-fails");
+        let (_dir, paths) = temp_paths("invalid-write-fails");
         let text = "{\n  \"chirps\": x\n}";
         std::fs::write(&paths.settings, text).unwrap();
         let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
@@ -797,7 +796,7 @@ mod tests {
 
     #[test]
     fn an_unreadable_file_isnt_written_over_until_its_text_is_copied() {
-        let paths = temp_paths("invalid-copy-fails");
+        let (_dir, paths) = temp_paths("invalid-copy-fails");
         let text = "{\n  \"chirps\": x\n}";
         std::fs::write(&paths.settings, text).unwrap();
         let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
@@ -821,7 +820,7 @@ mod tests {
 
     #[test]
     fn a_missing_file_that_cant_be_written_is_tried_once_a_tick_at_most() {
-        let paths = temp_paths("missing-write-fails");
+        let (_dir, paths) = temp_paths("missing-write-fails");
         let mut s = ready(json!({"chirps": true}));
         s.dirty.insert("chirps".into());
         std::fs::create_dir(&paths.tmp).unwrap();
@@ -838,7 +837,7 @@ mod tests {
 
     #[test]
     fn a_save_that_couldnt_be_written_at_quit_is_kept_for_the_next_write() {
-        let paths = temp_paths("flush-fails");
+        let (_dir, paths) = temp_paths("flush-fails");
         let mut s = ready(json!({"chirps": true}));
         s.dirty.insert("chirps".into());
         s.tick(&paths, Instant::now());
@@ -854,7 +853,7 @@ mod tests {
 
     #[test]
     fn nothing_is_written_before_the_page_has_loaded_the_file() {
-        let paths = temp_paths("notready");
+        let (_dir, paths) = temp_paths("notready");
         let mut s = State { applied: obj(json!({"chirps": true})), ..State::default() };
         s.set("chirps", json!(false));
         s.tick(&paths, Instant::now());

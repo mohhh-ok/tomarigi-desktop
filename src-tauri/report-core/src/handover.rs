@@ -115,7 +115,7 @@ mod tests {
     use std::os::unix::fs::PermissionsExt;
 
     fn root(name: &str) -> test_dir::TestDir {
-        test_dir::TestDir::new(&format!("handover-{name}"))
+        test_dir::TestDir::new(&format!("tomarigi-handover-{name}"))
     }
 
     fn cand(r: &Path) -> Candidate {

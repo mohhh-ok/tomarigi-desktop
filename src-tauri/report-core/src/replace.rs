@@ -45,7 +45,7 @@ mod tests {
 
     #[test]
     fn only_the_same_senders_unanswered_others_that_may_end() {
-        let reports = test_dir::TestDir::new("replace");
+        let reports = test_dir::TestDir::new("tomarigi-replace");
         let m = |agent: &str, session: &str, src: &str, handover: bool| {
             json!({ "agent": agent, "sessionId": session, "realSource": src, "handover": handover })
         };

@@ -180,9 +180,10 @@ mod tests {
     use super::*;
 
     /// The tables as opencode 1.19.0 creates them (only the columns read here)
-    fn fixture_db() -> std::path::PathBuf {
-        let path = std::env::temp_dir().join(format!("tomarigi-opencode-test-{}.db", std::process::id()));
-        let _ = std::fs::remove_file(&path);
+    fn fixture_db() -> (test_dir::TestDir, std::path::PathBuf) {
+        // WAL puts its -wal and -shm files beside the database, so it gets a folder of its own
+        let dir = test_dir::TestDir::new("tomarigi-opencode");
+        let path = dir.join("opencode.db");
         let conn = Connection::open(&path).unwrap();
         conn.execute_batch(
             "PRAGMA journal_mode=WAL;
@@ -202,12 +203,12 @@ mod tests {
                '{\"type\":\"tool\",\"tool\":\"bash\",\"callID\":\"c\",\"state\":{\"status\":\"completed\",\"input\":{\"command\":\"ls\"},\"output\":\"secret output\",\"time\":{\"start\":1300,\"end\":1400}}}');",
         )
         .unwrap();
-        path
+        (dir, path)
     }
 
     #[test]
     fn reads_live_sessions_and_their_last_messages_read_only() {
-        let path = fixture_db();
+        let (_dir, path) = fixture_db();
         let db = path.to_str().unwrap();
         let scan = opencode_sessions_blocking(db);
         assert!(scan.present && scan.reliable);
@@ -226,7 +227,6 @@ mod tests {
         // Opened read-only: a write through the same connection type fails
         let conn = open(db).unwrap();
         assert!(conn.execute("DELETE FROM session", []).is_err());
-        let _ = std::fs::remove_file(&path);
     }
 
     #[test]

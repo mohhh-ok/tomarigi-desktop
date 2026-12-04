@@ -8,10 +8,11 @@ use std::path::{Path, PathBuf};
 pub struct TestDir(tempfile::TempDir);
 
 impl TestDir {
-    /// `name` starts the folder's name (`tomarigi-test-<name>-<random>`), only to tell whose a folder is
+    /// `name` starts the folder's name (`<name>-<random>`), only to tell whose a folder is. Nothing is put before it:
+    /// a Unix socket made inside must fit in about 100 bytes of path on macOS, and the temp folder takes half of that
     pub fn new(name: &str) -> Self {
         let dir = tempfile::Builder::new()
-            .prefix(&format!("tomarigi-test-{name}-"))
+            .prefix(&format!("{name}-"))
             .tempdir()
             .unwrap_or_else(|e| panic!("making a test folder for {name}: {e}"));
         TestDir(dir)

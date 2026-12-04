@@ -374,7 +374,7 @@ mod tests {
 
     #[test]
     fn the_cards_a_session_proposed_that_were_started() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-desktop-cards-test-{}", std::process::id()));
+        let dir = test_dir::TestDir::new("tomarigi-desktop-cards");
         let deep = dir.join("org").join("account");
         std::fs::create_dir_all(&deep).unwrap();
         const P: &str = "local_0a1b2c3d-0000-4000-8000-000000000001";
@@ -427,7 +427,6 @@ mod tests {
         // A parent no record names: nothing started
         let missing = started_cards(&dir, &[CardParent { cli: "t-x".into(), host: None }], 0, 11);
         assert_eq!((missing.hosts.len(), missing.spawned.len(), missing.reliable), (0, 0, true));
-        std::fs::remove_dir_all(&dir).unwrap();
         assert!(!started_cards(Path::new("/nonexistent-tomarigi"), &known, 0, 12).reliable);
     }
 
@@ -443,7 +442,7 @@ mod tests {
 
     #[test]
     fn records_are_found_two_folders_down() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-desktop-sessions-test-{}", std::process::id()));
+        let dir = test_dir::TestDir::new("tomarigi-desktop-sessions");
         let deep = dir.join("org").join("account");
         std::fs::create_dir_all(&deep).unwrap();
         std::fs::write(deep.join("local_aa.json"), r#"{"sessionId":"local_aa","cliSessionId":"t-a"}"#).unwrap();
@@ -454,7 +453,6 @@ mod tests {
         // Directly under dir is not where records are
         std::fs::write(dir.join("local_ee.json"), r#"{"sessionId":"local_ee","cliSessionId":"t-e"}"#).unwrap();
         let found: Vec<_> = ["t-a", "t-b", "t-c", "t-d", "t-e"].iter().map(|id| find_local_id(&dir, id)).collect();
-        std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(found, [Some("local_aa".into()), Some("local_bb".into()), None, None, None]);
         assert_eq!(find_local_id(Path::new("/nonexistent-tomarigi"), "t-a"), None);
     }
@@ -481,7 +479,7 @@ mod tests {
 
     #[test]
     fn side_chats_are_looked_up_by_their_record_name() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-desktop-side-chats-test-{}", std::process::id()));
+        let dir = test_dir::TestDir::new("tomarigi-desktop-side-chats");
         let deep = dir.join("org").join("account");
         let other = dir.join("org").join("other-account");
         std::fs::create_dir_all(&deep).unwrap();
@@ -505,7 +503,6 @@ mod tests {
         expected.sort();
         assert_eq!(scan, SideChatScan { answers: expected, reliable: true });
         assert_eq!(side_chats(&dir, &[]), SideChatScan { answers: Vec::new(), reliable: true });
-        std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(side_chats(Path::new("/nonexistent-tomarigi"), &[BTW.to_string()]), SideChatScan { answers: Vec::new(), reliable: false });
     }
 }

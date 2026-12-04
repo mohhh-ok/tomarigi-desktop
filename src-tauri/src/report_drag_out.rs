@@ -396,8 +396,7 @@ mod tests {
 
     #[test]
     fn clean_keeps_7_days() {
-        let base = std::env::temp_dir().join(format!("tomarigi-dragged-out-test-{}", std::process::id()));
-        fs::create_dir_all(&base).unwrap();
+        let base = test_dir::TestDir::new("tomarigi-dragged-out");
         let now = 10 * KEEP_MS;
         let fresh = base.join(format!("{}-0123456789abcdef", now - KEEP_MS));
         let old = base.join(format!("{}-0123456789abcdef", now - KEEP_MS - 1));
@@ -413,14 +412,12 @@ mod tests {
         assert!(!old.exists());
         assert!(!odd.exists());
         assert!(!stray.exists());
-        fs::remove_dir_all(&base).ok();
     }
 
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     #[test]
     fn drag_image_small_or_icon() {
-        let base = std::env::temp_dir().join(format!("tomarigi-drag-image-test-{}", std::process::id()));
-        fs::create_dir_all(&base).unwrap();
+        let base = test_dir::TestDir::new("tomarigi-drag-image");
         let big = base.join("big.png");
         image::RgbaImage::new(400, 200).save(&big).unwrap();
         let pic = image::load_from_memory(&drag_image(&big, "1.png")).unwrap();
@@ -430,6 +427,5 @@ mod tests {
         assert_eq!(drag_image(&broken, "2.png"), include_bytes!("../icons/drag/image.png"));
         assert_eq!(drag_image(&broken, "3.mp4"), include_bytes!("../icons/drag/movie.png"));
         assert_eq!(drag_image(&broken, "4.mp3"), include_bytes!("../icons/drag/music_note.png"));
-        fs::remove_dir_all(&base).ok();
     }
 }

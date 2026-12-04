@@ -100,7 +100,7 @@ mod tests {
 
     #[test]
     fn makes_dirs_and_files_the_users_only() {
-        let root = test_dir::TestDir::new("private-fs");
+        let root = test_dir::TestDir::new("tomarigi-private-fs");
         let dir = root.join("a").join("b");
         make_dir(&dir).unwrap();
         assert_eq!((mode(&root.join("a")), mode(&dir)), (DIR_MODE, DIR_MODE));
@@ -112,7 +112,7 @@ mod tests {
 
     #[test]
     fn an_existing_folder_and_tmp_become_the_users_only() {
-        let dir = test_dir::TestDir::new("private-fs-old");
+        let dir = test_dir::TestDir::new("tomarigi-private-fs-old");
         set_mode(&dir, 0o755).unwrap();
         make_dir(&dir).unwrap();
         assert_eq!(mode(&dir), DIR_MODE);
@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn a_missing_folder_is_an_error() {
-        let root = test_dir::TestDir::new("private-fs-gone");
+        let root = test_dir::TestDir::new("tomarigi-private-fs-gone");
         let gone = root.join("gone");
         assert!(write_atomic(&gone.join("x.tmp"), &gone.join("x.json"), "{}", IfModeFails::Write).is_err());
         assert!(set_mode(&gone, DIR_MODE).is_err());

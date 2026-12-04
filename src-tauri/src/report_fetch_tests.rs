@@ -128,10 +128,8 @@ fn server() -> &'static str {
     })
 }
 
-fn new_folder(media: Value) -> PathBuf {
-    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let n = N.fetch_add(1, Ordering::SeqCst);
-    let f = std::env::temp_dir().join(format!("report-fetch-{}-{n}", std::process::id()));
+fn new_folder(media: Value) -> test_dir::TestDir {
+    let f = test_dir::TestDir::new("report-fetch");
     fs::create_dir_all(f.join("media")).unwrap();
     fs::write(f.join("media.json"), json!({ "v": 1, "media": media }).to_string()).unwrap();
     f
@@ -180,7 +178,7 @@ fn the_addresses_kept_for_a_place() {
     assert!(pinned_addrs(Place::Public, &ips[1..2]).is_empty());
 }
 
-fn fetch(media: Value, limits: Limits) -> (Vec<Value>, PathBuf) {
+fn fetch(media: Value, limits: Limits) -> (Vec<Value>, test_dir::TestDir) {
     let folder = new_folder(media);
     let got = fetch_in(&folder, limits, false, Arc::new(AtomicBool::new(false)));
     (got, folder)
@@ -249,7 +247,7 @@ fn the_log_says_the_status_or_the_error() {
         let folder = new_folder(json!([remote(&src)]));
         let mut lines = Vec::new();
         let stop = Arc::new(AtomicBool::new(false));
-        tauri::async_runtime::block_on(run(folder, TEST_LIMITS, stop, false, HashMap::new(), |_| {}, |_, _, e, w| {
+        tauri::async_runtime::block_on(run(folder.to_path_buf(), TEST_LIMITS, stop, false, HashMap::new(), |_| {}, |_, _, e, w| {
             lines.push(log_line(e, w))
         }))
         .unwrap();

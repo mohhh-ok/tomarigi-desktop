@@ -4,20 +4,13 @@ const ID: &str = "20991231-000000-0badf00d";
 const PNG: [u8; 9] = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0];
 
 struct Dirs {
-    root: PathBuf,
+    root: test_dir::TestDir,
     handover: PathBuf,
     reports: PathBuf,
 }
 
-impl Drop for Dirs {
-    fn drop(&mut self) {
-        fs::remove_dir_all(&self.root).ok();
-    }
-}
-
 fn dirs(name: &str) -> Dirs {
-    let root = std::env::temp_dir().join(format!("tomarigi-handover-app-{name}-{}", std::process::id()));
-    fs::remove_dir_all(&root).ok();
+    let root = test_dir::TestDir::new(&format!("tomarigi-handover-app-{name}"));
     let d = Dirs { handover: root.join("handover"), reports: root.join("reports"), root };
     fs::create_dir_all(&d.handover).unwrap();
     fs::create_dir_all(&d.reports).unwrap();
