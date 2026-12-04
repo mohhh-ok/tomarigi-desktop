@@ -582,6 +582,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     }
     if (!a) return;
     e.preventDefault();
+    // A click that ended a selection on a link is for commenting on its text, not for opening it
+    if (window.getSelection()?.isCollapsed === false) return;
     const href = a.getAttribute("href");
     if (!href) return;
     if (mock) return console.info(`[mock] open ${href}`);
