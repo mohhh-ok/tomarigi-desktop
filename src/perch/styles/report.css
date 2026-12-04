@@ -367,6 +367,13 @@ body.report-media-dragging * {
   display: block;
 }
 
+/* An image's wrapper is as wide as the image (and its tab), not the report: a comment's mark on it (R15) outlines the
+   image, not the empty width beside it. Players stay as wide as the report, as they were */
+.report-media-block:has(> .report-image) {
+  width: fit-content;
+  max-width: 100%;
+}
+
 /* An inline box, so a link's underline around an image doesn't reach its name; at the bottom of its line, so no gap
    is left between the tab and its media */
 .report-media-block > .report-media-handle {

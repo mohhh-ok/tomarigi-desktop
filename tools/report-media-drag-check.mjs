@@ -359,6 +359,15 @@ for (const engine of ENGINES) {
       // Players: dragged by their tab; a press and move on the player itself (a seek) starts nothing
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=media", size);
+        // The players stay as wide as the report (an image's wrapper fits the image; a player's doesn't)
+        const playersWide = await page.evaluate(() => {
+          const article = document.querySelector(".report-markdown").getBoundingClientRect().width;
+          return [".report-audio", ".report-video"]
+            .map((s) => document.querySelector(`.report-markdown ${s}`))
+            .map((p) => (p ? `${Math.abs(p.getBoundingClientRect().width - article) <= 1}` : "none"))
+            .join(" ");
+        });
+        check(engine, size, "audio and video players as wide as the report", "true true", playersWide);
         const note = await center(page, ".report-note");
         const audioTab = '[data-media="2.wav"] > .report-media-handle';
         await page.hover(audioTab);
@@ -421,6 +430,19 @@ for (const engine of ENGINES) {
             .join(", "),
         );
         check(engine, size, "images' tabs on their top-left corner (left, gap)", "0 0, 0 0", corner);
+        // An image's wrapper is as wide as the image, so a comment's mark on it outlines the image only; none is wider
+        // than the report (a wide image shrinks to it in a narrow window)
+        const fit = await page.evaluate(() => {
+          const article = document.querySelector(".report-markdown").getBoundingClientRect().width;
+          return [...document.querySelectorAll(".report-markdown .report-media-block")]
+            .map((w) => {
+              const ww = w.getBoundingClientRect().width;
+              const iw = w.querySelector(":scope > .report-image").getBoundingClientRect().width;
+              return `${Math.round(ww - iw)} ${ww <= article + 0.5}`;
+            })
+            .join(", ");
+        });
+        check(engine, size, "images' wrappers as wide as the image, within the report (extra width, fits)", "0 true, 0 true", fit);
         // The paragraph with the small image: the same height with its tab as with the tab flattened to no height (its
         // width kept, so the lines wrap the same), and the image as high in its line as without the tab
         const heights = await page.evaluate(() => {
@@ -496,6 +518,25 @@ for (const engine of ENGINES) {
       const top3 = await page.$eval(cols, (e) => e.scrollTop);
       check(engine, "narrow", "over the note in the band: the page holds still, the note stays the target", "0 1", `${top3 - top2} ${await page.locator(".report-note.report-drop-target").count()}`);
       await page.mouse.up();
+      await ctx.close();
+    });
+    // At the window's least width the 480 px chart is wider than the report: it shrinks to it, its wrapper with it, and
+    // its tab stays on its top-left corner
+    await step(engine, "420 wide", async () => {
+      const ctx = await browser.newContext({ viewport: { width: 420, height: 720 }, locale: "ja-JP" });
+      const page = await ctx.newPage();
+      await routeMock(page, ORIGIN, DIST);
+      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=images")}`);
+      await page.waitForSelector(".report-markdown");
+      await page.waitForTimeout(300);
+      const got = await page.evaluate(() => {
+        const article = document.querySelector(".report-markdown").getBoundingClientRect().width;
+        const w = document.querySelector('.report-markdown [data-media="1.png"].report-media-block');
+        const img = w.querySelector(":scope > .report-image").getBoundingClientRect();
+        const tab = w.querySelector(":scope > .report-media-handle").getBoundingClientRect();
+        return `${img.width < 480} ${img.width <= article + 0.5} ${Math.round(w.getBoundingClientRect().width - img.width)} ${Math.round(tab.left - img.left)} ${Math.round(img.top - tab.bottom)}`;
+      });
+      check(engine, "420 wide", "the chart shrinks to the report, its wrapper with it, the tab on its corner (shrunk, fits, extra, left, gap)", "true true 0 0 0", got);
       await ctx.close();
     });
     await step(engine, "wide 420 high", async () => {
