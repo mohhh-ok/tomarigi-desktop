@@ -52,9 +52,9 @@ test("the prompt treats the reply and the user's messages as untrusted input", (
 });
 
 test("a question passed on from another session, to be answered there, isn't asking", () => {
-  // app-n's reply relayed its child's question and ended with
-  // 「この 20 語を R2 に上げてよいかを、そのセッションのペインでお答えください。」; it got asking=true, and the concierge
-  // suggested replying to app-n although the answer went to the child (and had already been given there)
+  // app-n's reply relayed its child's question and ended by asking the user to answer it in the child's pane; it got
+  // asking=true, and the concierge suggested replying to app-n although the answer went to the child (and had already
+  // been given there)
   expect(SUMMARIZE_TURN_TASK.systemPrompt).toContain(
     "only passes on a question from another session or a sub-agent",
   );
@@ -62,18 +62,18 @@ test("a question passed on from another session, to be answered there, isn't ask
 });
 
 test("work handed to another session that is still going on is continuing, with no exceptions in the prompt", () => {
-  // The user: 「子がすすめてるならcontinuingにすべきやとおもうんやが？」. app-k's reply ending with 「残りの audit 対応は、
-  // 今も子の `app-l-c9` が進めています。」 is continuing; before, the prompt said it wasn't, and Haiku said it was
+  // The user: 「子がすすめてるならcontinuingにすべきやとおもうんやが？」. app-k's reply ending by saying its
+  // child was still doing the rest of the work is continuing; before, the prompt said it wasn't, and Haiku said it was
   // in 15 of 16 runs anyway
   expect(SUMMARIZE_TURN_TASK.systemPrompt).toContain(
     "work it handed to another session or a sub-agent is still going on (e.g. 'the rest is still being done by the child session')",
   );
   expect(SUMMARIZE_TURN_TASK.systemPrompt).not.toContain("without saying it will receive or check the result");
   expect(SUMMARIZE_TURN_TASK.systemPrompt).not.toContain("a 'watching' or 'running' there is the other session's");
-  // A parent that says it will itself show what arrives is continuing (app_v_photo_later)
+  // A parent that says it will itself show what arrives is continuing
   expect(SUMMARIZE_TURN_TASK.systemPrompt).toContain("I'll show you the photo candidates as soon as they arrive");
-  // Work waiting on the user's approval isn't going on yet (app_v_17_ok: 「この件は終わったときに親に伝えます」 before the
-  // approval it asks for)
+  // Work waiting on the user's approval isn't going on yet (a reply asking for approval, which says it will tell its
+  // parent once the work is done)
   expect(SUMMARIZE_TURN_TASK.systemPrompt).toContain(
     "the work starts only after the user answers, does a step, or says they're done",
   );
