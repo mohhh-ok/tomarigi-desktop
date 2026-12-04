@@ -34,13 +34,13 @@ import {
 } from "./mock-reports";
 import { RemoteBar, shownOf, useReportRemote, type RemoteMock } from "./report-remote";
 import { Phrase } from "./phrase";
-import { markComments, markSelector } from "./report-marks";
+import { markComments } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { useReportMediaDrag } from "./use-report-media-drag";
 import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
-import { lineAt, locate, partQuote, partRange } from "@/lib/report-part";
-import { MARKED, mediaRefsOf } from "@/lib/report-marks";
+import { lineAt, locate, mediaLabel, partQuote, partRange } from "@/lib/report-part";
+import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
@@ -97,8 +97,8 @@ function onMediaError(e: Event): boolean {
 
 /** The shown comment's marks set apart from the others */
 function showActive(article: HTMLElement, active: string | null) {
-  for (const m of article.querySelectorAll("mark.report-mark.active, .report-mark-media.active")) m.classList.remove("active");
-  if (active) for (const m of article.querySelectorAll(markSelector(active))) m.classList.add("active");
+  for (const m of article.querySelectorAll(ACTIVE_MARKS)) m.classList.remove("active");
+  if (active) for (const m of article.querySelectorAll(marksOf(active))) m.classList.add("active");
 }
 
 // reports.rs SendOutcome
@@ -372,7 +372,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   const showMark = (cid: string) => {
     setActive(cid);
-    articleRef.current?.querySelector(markSelector(cid))?.scrollIntoView({ block: "center", behavior: "smooth" });
+    articleRef.current?.querySelector(marksOf(cid))?.scrollIntoView({ block: "center", behavior: "smooth" });
   };
   const showComment = (cid: string) => {
     setActive(cid);
@@ -437,17 +437,14 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     }));
     const next = boxOf(article, body, range, partQuote(range.toString(), inPart, (alt) => t("reportImage", alt)), at);
     // A line of media alone has no text to mark: its media are marked instead, found again by their file
-    const all = [...article.querySelectorAll<HTMLElement>("[data-media]")];
+    const all = mediaFilesOf(article);
     const onMedia = range.toString().trim()
       ? undefined
       : mediaRefsOf(
-          all.map((m) => m.dataset.media ?? ""),
-          mediaEls.map((m) => all.indexOf(m)).filter((i) => i >= 0),
+          all.files,
+          mediaEls.map((m) => all.els.indexOf(m)).filter((i) => i >= 0),
         );
-    const mediaLabels: MediaLabel[] = mediaEls.map((m, i) => ({
-      kind: mediaKindOf(m),
-      name: inPart[i].alt.trim() || inPart[i].name,
-    }));
+    const mediaLabels: MediaLabel[] = mediaEls.map((m, i) => ({ kind: mediaKindOf(m), name: mediaLabel(inPart[i]) }));
     if (box) {
       setBox(null);
       dropIfEmpty(box.id);

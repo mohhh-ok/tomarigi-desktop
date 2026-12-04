@@ -46,13 +46,20 @@ export function partRange(part: Element): Range {
   return range;
 }
 
+/** What a media of the report is called on a comment's card and in its quote: its alt text, else its file's name. The
+ * card and the quote show the words the AI is sent; a media's tab shows its file's name first */
+export function mediaLabel(m: { alt: string; name: string }, shown: (alt: string) => string = (alt) => alt): string {
+  const alt = m.alt.trim();
+  return alt ? shown(alt) : m.name;
+}
+
 /** The quote of a new comment on a part: its text as a selection's is made; a part with no text (an image alone in its
  * line) is named by its media's alt texts as the window shows them, else by their files' names */
 export function partQuote(text: string, media: { alt: string; name: string }[], shown: (alt: string) => string): string {
   const quote = text.replace(/\s+/g, " ").trim();
   if (quote) return quote;
   return media
-    .map((m) => (m.alt.trim() ? shown(m.alt.trim()) : m.name))
+    .map((m) => mediaLabel(m, shown))
     .filter(Boolean)
     .join(" ");
 }

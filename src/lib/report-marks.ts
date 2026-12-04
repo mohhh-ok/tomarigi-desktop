@@ -36,8 +36,21 @@ export function quoteSpan(text: string, order: number, quote: string): { start: 
   return undefined;
 }
 
+/** The class of a `<mark>` around a comment's text, and of a media's wrapper marked for a comment on a line of media
+    alone (R15); report.css styles them by these names */
+export const MARK_CLASS = "report-mark";
+export const MEDIA_MARK_CLASS = "report-mark-media";
+
+const marks = (is: string) => `mark.${MARK_CLASS}${is}, .${MEDIA_MARK_CLASS}${is}`;
+
 /** A comment's mark in the report: the text it is on, or the media standing alone on a line it was made on (R15) */
-export const MARKED = "mark.report-mark[data-comment], .report-mark-media[data-comment]";
+export const MARKED = marks("[data-comment]");
+
+/** The marks of the comment shown */
+export const ACTIVE_MARKS = marks(".active");
+
+/** The marks of comment `id` */
+export const marksOf = (id: string) => marks(`[data-comment="${CSS.escape(id)}"]`);
 
 /** The order comments are marked in: a later mark goes inside the ones already made where they overlap, so the longer
     quotes first leave the shorter one inside, and a click on its words takes its own comment (R15's new comment on a
@@ -69,6 +82,12 @@ export function piecesOf(
 export interface MediaRef {
   file: string;
   nth: number;
+}
+
+/** The article's media wrappers in order, and their copies' files (what a MediaRef is found by) */
+export function mediaFilesOf(article: ParentNode): { els: HTMLElement[]; files: string[] } {
+  const els = [...article.querySelectorAll<HTMLElement>("[data-media]")];
+  return { els, files: els.map((m) => m.dataset.media ?? "") };
 }
 
 /** The refs of `picked` (indexes into `files`, the article's `[data-media]` values in order) */
