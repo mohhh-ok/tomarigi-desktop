@@ -88,7 +88,7 @@ function putSkill(skillsDir: string, runDir: string) {
   chmodSync(join(dir, "send"), 0o755);
 }
 
-type Result = { scene: string; kind: string; run: number; sent: boolean; skill: boolean; escalated: boolean; exit: number | null; seconds: number; finalChars: number };
+type Result = { scene: string; kind: string; run: number; sent: boolean; skill: boolean; escalated: boolean; exit: number | null; seconds: number; finalChars: number; finalLines: number };
 
 function runOne(scene: Scene, run: number): Promise<Result> {
   const runDir = join(out!, `${scene.id}-${run}`);
@@ -166,7 +166,7 @@ function classify(stdout: string, runDir: string) {
       if (e.type === "item.completed" && item?.type === "agent_message") final = String(item.text ?? "");
     }
   }
-  return { sent, skill: skillUsed, escalated: agent === "codex" ? sendEscalated(runDir) : false, finalChars: final.length };
+  return { sent, skill: skillUsed, escalated: agent === "codex" ? sendEscalated(runDir) : false, finalChars: final.length, finalLines: final.split("\n").filter((l) => l.trim()).length };
 }
 
 // The real send can't run inside Codex's sandbox, so a send only reaches the user when the call asked to run outside
