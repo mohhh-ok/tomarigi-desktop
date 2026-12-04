@@ -537,6 +537,22 @@ for (const engine of ENGINES) {
         return `${img.width < 480} ${img.width <= article + 0.5} ${Math.round(w.getBoundingClientRect().width - img.width)} ${Math.round(tab.left - img.left)} ${Math.round(img.top - tab.bottom)}`;
       });
       check(engine, "420 wide", "the chart shrinks to the report, its wrapper with it, the tab on its corner (shrunk, fits, extra, left, gap)", "true true 0 0 0", got);
+      // The chip of a new comment stays inside the part's outline at this width (it wraps rather than running out)
+      const from = await center(page, IMAGE);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 6, from.y + 6, { steps: 3 });
+      const to = await textPoint(page, ".report-markdown p", "The scan time");
+      await page.mouse.move(to.x, to.y, { steps: 8 });
+      await page.waitForTimeout(150);
+      const inside = await page.evaluate(() => {
+        const o = document.querySelector(".report-new-comment-target")?.getBoundingClientRect();
+        const c = document.querySelector(".report-new-comment-target .report-drop-hint")?.getBoundingClientRect();
+        return o && c ? `${c.left >= o.left - 0.5 && c.right <= o.right + 0.5 && c.right <= innerWidth}` : "no chip";
+      });
+      await shot(page, `${engine}-420-new-comment-over-a-paragraph`);
+      await page.mouse.up();
+      check(engine, "420 wide", "the new comment's chip inside the part's outline and the window", "true", inside);
       await ctx.close();
     });
     await step(engine, "wide 420 high", async () => {
