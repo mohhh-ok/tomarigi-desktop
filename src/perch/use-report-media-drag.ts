@@ -14,7 +14,7 @@ import {
   type DraggedMedia,
   type NewCommentPart,
 } from "@/lib/report-media-drag";
-import { isNarrow } from "./report-narrow";
+import { isNarrow, seenArea } from "./report-narrow";
 
 // The ghost's longest side, and how far it sits from the pointer
 const GHOST_PX = 96;
@@ -69,14 +69,13 @@ function makeGhost(press: Press): HTMLElement {
   return ghost;
 }
 
-/** The scroller the pointer is over: narrow, the page; wide, the report or the side list. Its bottom edge, narrow,
- * is the band's top, so holding the media on the band scrolls the page */
+/** The scroller the pointer is over: narrow, the page; wide, the report or the side list. Its bottom edge is where it
+ * is seen to end (seenArea): narrow, the band's top, so holding the media on the band scrolls the page */
 function scrollerAt(x: number, last: HTMLElement | null): { el: HTMLElement; top: number; bottom: number } | null {
   const pick = (el: HTMLElement | null) => {
     if (!el) return null;
-    const r = el.getBoundingClientRect();
-    const band = isNarrow() ? parseFloat(getComputedStyle(el).getPropertyValue("--report-compose-h")) || 0 : 0;
-    return { el, top: Math.max(0, r.top), bottom: Math.min(window.innerHeight, r.bottom) - band };
+    const r = seenArea(el);
+    return { el, top: Math.max(0, r.top), bottom: r.bottom };
   };
   if (isNarrow()) return pick(document.querySelector<HTMLElement>(".report-columns"));
   const side = document.querySelector<HTMLElement>(".report-side");

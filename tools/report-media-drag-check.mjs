@@ -530,6 +530,30 @@ for (const engine of ENGINES) {
       await page.mouse.up();
       await ctx.close();
     });
+    // A tall narrow window, the report ending well above the window's bottom: the edge a held media scrolls the page at
+    // is still the band's top, not a band's height above it (EDGE_PX, 48, in report-media-drag.ts)
+    await step(engine, "narrow 1520 high", async () => {
+      const ctx = await browser.newContext({ viewport: { width: 600, height: 1520 }, locale: "ja-JP" });
+      const page = await ctx.newPage();
+      await routeMock(page, ORIGIN, DIST);
+      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=images")}`);
+      await page.waitForSelector(".report-markdown");
+      const cols = ".report-columns";
+      const band = await page.locator(".report-compose").boundingBox();
+      const scrolled = async (y) => {
+        await page.$eval(cols, (e) => (e.scrollTop = 0));
+        await drag(page, await center(page, IMAGE), { x: 300, y }, { hold: true });
+        await page.waitForTimeout(400);
+        const top = await page.$eval(cols, (e) => e.scrollTop);
+        await page.mouse.up();
+        return top > 0;
+      };
+      const shape = await page.evaluate((s) => [document.querySelector(".report-markdown").getBoundingClientRect().bottom, document.querySelector(s).scrollHeight > document.querySelector(s).clientHeight], cols);
+      check(engine, "narrow 1520 high", "the report ends above the band, the page still scrolls", "true true", `${shape[0] < band.y} ${shape[1]}`);
+      check(engine, "narrow 1520 high", "held just above the band: the page scrolls", true, await scrolled(band.y - 8));
+      check(engine, "narrow 1520 high", "held 60 px above the band: the page holds still", false, await scrolled(band.y - 60));
+      await ctx.close();
+    });
     // At the window's least width the 480 px chart is wider than the report: it shrinks to it, its wrapper with it, and
     // its tab stays on its top-left corner
     await step(engine, "420 wide", async () => {

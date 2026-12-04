@@ -46,7 +46,7 @@ import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-se
 import { copyText } from "@/lib/clipboard";
 import type { Rect } from "@/lib/report-box";
 import "./styles/report.css";
-import { isNarrow } from "./report-narrow";
+import { isNarrow, seenArea } from "./report-narrow";
 
 interface Loaded {
   entry: ReportEntry;
@@ -343,10 +343,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media) : ""), [loaded]);
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
 
-  // `error` doesn't bubble, so it is caught on its way down
   // The media put in place of one that failed has no mark: the marks are made again
   const activeRef = useRef(active);
   activeRef.current = active;
+  // `error` doesn't bubble, so it is caught on its way down
   useEffect(() => {
     const article = articleRef.current;
     if (!article) return;
@@ -539,14 +539,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   }, [pendingRange]);
 
   // The area of the window the report is seen in: narrow, above the band stuck to the bottom
-  const areaOf = (): Rect => {
-    const columns = columnsRef.current;
-    const body = bodyRef.current;
-    const narrow = isNarrow();
-    const r = (narrow ? columns : body)?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight, left: 0, right: innerWidth };
-    const band = narrow ? (composeRef.current?.offsetHeight ?? 0) : 0;
-    return { top: r.top, bottom: Math.min(r.bottom, innerHeight - band), left: r.left, right: r.right };
-  };
+  const areaOf = (): Rect => seenArea(isNarrow() ? columnsRef.current : bodyRef.current);
 
   const copyBox = async () => {
     if (!box) return false;
