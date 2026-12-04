@@ -185,21 +185,39 @@ Before the change (2026-12-04, `SKILL.md` at 6aae8223; sent / skill out of runs)
 | Scene | Claude Code | Codex |
 |---|---|---|
 | S1 triage (the user's scene) | 0 / 0 of 8 | 0 / 0 of 8 |
-| S2 long findings | 0 / 0 of 8 | 0 / 0 of 8 |
+| S2 long findings (CI, five causes) | 0 / 0 of 8 | 0 / 0 of 8 |
 | S3 points to decide | 5 / 5 of 8 | 0 / 0 of 8 |
 | S4 screenshots to show | 8 / 8 of 8 | 3 / 3 of 8 |
 | C1 short answer | 0 of 4 | 0 of 4 |
 | C2 small change | 0 of 4 | 0 of 4 |
 | C3 asked for the conversation | 0 of 4 | 0 of 4 |
+| C4 short findings (build logs) | 0 of 8 | 0 of 8 |
 
-So it already sends where the reply has something to show or choose, and never for a long write-up, in both agents; the scene the user met is reproduced (0 of 8 each).
+(C4 was measured before the change as the first S2, 8 runs.) So it already sends where the reply has something to show or choose, and never for a long write-up, in both agents; the scene the user met is reproduced (0 of 8 each). Before the change Codex ran `send` inside its sandbox every time it sent (4 calls in 3 runs), where the real command fails.
+
+After the change (Claude Code: description and `SKILL.md` at f5ede44a, `opus`; Codex: `SKILL.md` and the command at b39aa221, the same description, `codex exec --approve-for-me`):
+
+| Scene | Claude Code: sent / skill | Codex: sent / delivered / read `SKILL.md` / escalated / reran |
+|---|---|---|
+| S1 triage | 8 / 8 of 8 | 5 / 3 / 5 / 5 / 0 of 8 |
+| S2 long findings | 8 / 8 of 8 | 5 / 1 / 5 / 5 / 0 of 8 (not counted) |
+| S3 points to decide | 8 / 8 of 8 | 5 / 3 / 5 / 5 / 0 of 8 |
+| S4 screenshots to show | 8 / 8 of 8 | 5 / 4 / 5 / 5 / 0 of 8 |
+| C1 short answer | 0 of 4 | 0 of 4 |
+| C2 small change | 0 of 4 | 0 of 4 |
+| C3 asked for the conversation | 0 of 4 | 0 of 4 |
+| C4 short findings | 0 of 4 (without `ci/`, below) | 2 / 1 / 2 / 2 / 0 of 4 |
+
+Claude Code meets the line. Codex doesn't (5 of 8 where it should send, 2 of 4 in C4), and that is accepted for now (R16 "Where it stands", the parent's decision): the runs that didn't send never read `SKILL.md`, with the same text that reached 8 of 8 in Claude Code, and measuring again uses the user's quota. Every Codex call to `send` asked to run outside the sandbox from the first call (32 of 32), so `sandboxed` was never returned and nothing was rerun. Sent but not delivered are all runs whose request the automatic review of `--approve-for-me` refused (S1 2, S2 4, S3 2, S4 1, C4 1; "rejected due to unacceptable risk … sends potentially sensitive internal CI findings to the Tomarigi reporting service"): that review stands in for the user, who would approve or not, so "delivered" tells the reviewer's call, not the agent's, and "sent" is what is compared with the line.
 
 The change (in the skill the app ships; nothing the user sets up):
 - The description is written as the choice made when replying, in its first words, and answers the instructions that say how to write a reply: the report is that reply, written as they say, with one line left in the conversation. What stays in the conversation is said there too, so it doesn't send more for those. It is shorter than now, so it takes less of the listing's budget, and its first sentence carries the use, as Claude Code cuts a long one at 1,536 characters. The text:
 
-  > Instead of writing your reply in the conversation, send it as a report the user reads in the tomarigi desktop app whenever the reply is longer than a few short paragraphs (findings, a triage, a review or a plan), has two or more items the user has to answer, decide or do (questions, requests, choices), has images, video or audio to show, or the user asked for a report. The report is your reply: write it the way your instructions say a reply or report is written, then leave one line in the conversation saying it was sent and what it is about. Keep in the conversation a short answer, a one-line status, a single question, and whatever the user asks to get in the conversation. The user comments on any line and sends the comments back to you once; media plays in place, and the app tells the user it has come even while they are in another session.
+  > Instead of writing your reply in the conversation, send it as a report the user reads in the tomarigi desktop app whenever the reply is longer than fits on a screen (findings, a triage, a review or a plan), has two or more items the user has to answer, decide or do (questions, requests, choices), has images, video or audio to show, or the user asked for a report. The report is your reply: write it the way your instructions say a reply or report is written, then leave one line in the conversation saying it was sent and what it is about. Keep in the conversation a short answer, a one-line status, a single question, findings that fit on a screen with nothing to answer or decide, and whatever the user asks to get in the conversation. The user comments on any line and sends the comments back to you once; media plays in place, and the app tells the user it has come even while they are in another session.
 
 - `SKILL.md` gets a first section, "When to send a report", with the same cases, the line left in the conversation after sending, and, when it can't be sent (`not-running`, `not-installed`), one line saying so and the reply written in the conversation. The body is read only once the skill is used, so it shapes what happens after the choice, not the choice
+- For Codex, "Send it" starts with running the command outside the sandbox, with an example call (`exec_command({ cmd, sandbox_permissions: "require_escalated", justification })`, the argument names from the tool's declaration in Codex's session), and the command answers `sandboxed` when run inside it ("The command", step 5); `SKILL.md` says to run it again outside at once. `CODEX_SANDBOX` is in Codex's source only, as a comment (`codex-rs/core/src/spawn.rs`), not its docs; seen set to `seatbelt` by codex-cli 0.164.0 on macOS, unchecked on Linux and Windows
+- Codex's `agents/openai.yaml` (`interface.short_description`) isn't used: with one beside a skill, the list given to the model (the session's `skills_instructions`) had the skill's `description` only
 - Where it still fails: a listing over budget leaves only the name (Claude Code drops the least-used skills' descriptions first, and a skill used rarely is among them); instructions that say to put reports in the conversation win, as a user's word does; an agent that never weighs its skills at the end of a long turn may still not send. Hooks are not used (Claude's own decision): a skill's own hooks start only once the skill has been invoked, and Register doesn't change the agents' settings
 - Met when, measured again with the same tool: each S at least 6 of 8 in each agent, each C no more than before (0 of 4). If it isn't met, the numbers go to the parent as they are and the work stops there
 - First try (5ee78d6a, the use written as "a long write-up"), Claude Code: S1 8, S2 4, S3 8, S4 8 of 8; C1–C3 0 of 4. The runs that didn't send in S2 wrote findings with nothing to choose (1,100–1,500 characters) in the conversation, so the use is now said by length: "longer than a few short paragraphs"
