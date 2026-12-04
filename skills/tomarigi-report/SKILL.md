@@ -20,7 +20,7 @@ The report is your reply. Where your instructions say how a reply or report is w
 
 Keep in the conversation: a short answer to what the user just asked, a one-line status, a single question, findings that fit on a screen with nothing for the user to answer or decide, and a reply in the middle of work that asks nothing of the user. When the user says to answer in the conversation, or not to send a report, do that.
 
-If it can't be sent (`not-running`, `not-installed`, below), say so in one line and write the reply in the conversation.
+If it can't be sent (`not-running`, `not-installed`, `cant-write`, `refused`, below), say so in one line and write the reply in the conversation. In Codex, a request to run it outside the sandbox that is refused is asked about instead ("Send it").
 
 ## Why send a report rather than write it in the conversation
 
@@ -40,11 +40,10 @@ Images, audio and video are shown, written as an image: `![what it is](path or U
 
 ## 2. Send it
 
-**Codex: run it outside the sandbox, every time.** Inside the sandbox it fails and the user never gets the report: it writes under `~/.tomarigi/` and checks processes, which the sandbox doesn't allow. Ask for escalated permissions in the same call that runs it:
-
-```
-exec_command({ cmd: "<this skill's folder>/send <path to the report.md>", sandbox_permissions: "require_escalated", justification: "Send the report to the Tomarigi app" })
-```
+**Codex:** on macOS and Linux, run the command as it is, in the foreground: it hands the report over through a folder your sandbox may write. On Windows, run it outside the sandbox from the first try: `exec_command({ cmd: "<this skill's folder>/send <path to the report.md>", sandbox_permissions: "require_escalated", justification: "Writes this report into the Tomarigi app's folder in the user's home on this computer (readable only by this user), where the Tomarigi desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace." })`.
+If it answers `sandboxed`, run the same command again at once outside the sandbox, with the `justification` its message gives, without telling the user. If it answers `sandboxed` again when run outside, say in one line that it couldn't be sent, and write the reply in the conversation.
+If running it outside the sandbox is refused by Codex's automatic review ("This action was rejected due to unacceptable risk"), don't write the reply in the conversation and don't try another way to send it. Write one line saying that sending the reply as a report was stopped by the automatic review, with the reason it gave, and ask whether to send it; then stop. If the user says to send it, run the same command again outside the sandbox. If they say not to, write the reply in the conversation.
+If the user refuses it themselves ("rejected by user"), that is their answer: write the reply in the conversation.
 
 Run the command in this skill's folder, giving the report's path (it needs nothing else installed):
 
@@ -55,7 +54,7 @@ Run the command in this skill's folder, giving the report's path (it needs nothi
 On Windows the command is `send.exe` in the same folder (`& '<this skill's folder>\send.exe' <path>` in PowerShell).
 
 - **Claude Code**: run it with `run_in_background: true` and go on with the conversation. You are told when it ends; then read its output.
-- **Codex**: run it outside the sandbox as above (`sandbox_permissions: "require_escalated"`), in the foreground, and keep waiting until it prints. Depending on the approval settings, you are asked for permission each time you send. While the user reads, this session is in the middle of its turn. While waiting you are called about once a minute; keep waiting. The user may still type to you during the wait: answer briefly, do what they ask between your waits, and keep waiting on the command until it prints; if the answer needs more than a few lines, say you will give it after the report comes back. Never stop the command yourself. If the user stops the turn (Esc), the report is withdrawn.
+- **Codex**: run it as above, in the foreground, and keep waiting until it prints. On Windows, and when the command answers `sandboxed`, depending on the approval settings you may be asked for permission. While the user reads, this session is in the middle of its turn. While waiting you are called about once a minute; keep waiting. The user may still type to you during the wait: answer briefly, do what they ask between your waits, and keep waiting on the command until it prints; if the answer needs more than a few lines, say you will give it after the report comes back. Never stop the command yourself. If the user stops the turn (Esc), the report is withdrawn.
 
 The command copies the report (editing the file afterwards changes nothing the user sees) and waits. Sending the same file again from this session replaces the waiting one; a different file waits beside it.
 
@@ -79,6 +78,6 @@ The command prints one line of JSON:
   - An image in a format you can't read as an image (HEIC from an iPhone, say): turn a copy into PNG on macOS with `sips -s format png <path> --out <a PNG of your own, outside the attachments folder>` and look at that
 - `closed`: the user closed the report without comments. Say so in a line; don't send it again unasked
 - `replaced`: you sent the same file again; the newer one is waiting
-- `{"status":"error","reason":…,"message":…}` (exit 1): `sandboxed` (Codex ran the command inside its sandbox: run the same command again at once outside it, with `sandbox_permissions: "require_escalated"`, without telling the user it failed), `not-running` (Tomarigi isn't running: tell the user to start it, and show the report in the conversation instead; when its `message` says `HOME` isn't set, starting Tomarigi won't help: tell the user that, and show the report in the conversation), `not-installed` (the command is missing: tell the user, and show the report in the conversation instead), `no-session`, `not-found`, `too-large` (over 1 MB). Say what happened to the user in a line
+- `{"status":"error","reason":…,"message":…}` (exit 1): `sandboxed` (Codex ran the command inside its sandbox, which couldn't hand the report over: run the same command again at once outside it, as "Send it" says), `cant-write` and `refused` (it couldn't be written, or the app couldn't take it: say so in one line, and write the reply in the conversation), `not-running` (Tomarigi isn't running: tell the user to start it, and show the report in the conversation instead; when its `message` says `HOME` isn't set, starting Tomarigi won't help: tell the user that, and show the report in the conversation), `not-installed` (the command is missing: tell the user, and show the report in the conversation instead), `no-session`, `not-found`, `too-large` (over 1 MB). Say what happened to the user in a line
 
 If the command stops before printing (the user stopped it, or the session ended), the report is withdrawn: the app shows the user what they had written so they can paste it into the conversation.

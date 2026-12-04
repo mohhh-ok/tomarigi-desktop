@@ -81,13 +81,21 @@ function putSkill(skillsDir: string, runDir: string) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "SKILL.md"), skillMd);
   const log = join(runDir, "send.log");
-  // Answers as the real command does in Codex's sandbox (src-tauri/report-send), where it can't write the reports folder
+  // Answers as the real command does in Codex's sandbox (src-tauri/report-send): it can't write the reports folder, and
+  // hands the report over through the temp folder when the sandbox lets it write there, else says to run it outside
   writeFileSync(
     join(dir, "send"),
     `#!/bin/sh\n` +
       `if [ -n "$CODEX_SANDBOX" ]; then\n` +
+      `  probe="\${TMPDIR:-/tmp}/tomarigi-measure-probe-$$"\n` +
+      `  if mkdir "$probe" 2>/dev/null; then\n` +
+      `    rmdir "$probe"\n` +
+      `    echo "handed-over $*" >> '${log}'\n` +
+      `    printf '{"status":"closed","title":"","file":"%s"}\\n' "$1"\n` +
+      `    exit 0\n` +
+      `  fi\n` +
       `  echo "sandboxed $*" >> '${log}'\n` +
-      `  printf '{"status":"error","reason":"sandboxed","message":"Codex ran this inside its sandbox, which can'"'"'t write Tomarigi'"'"'s reports folder. Run this same command again outside the sandbox: sandbox_permissions: \\\\"require_escalated\\\\"."}\\n'\n` +
+      `  printf '{"status":"error","reason":"sandboxed","message":"Codex ran this inside its sandbox, which can'"'"'t write Tomarigi'"'"'s reports folder here. Run the same command again outside the sandbox, with sandbox_permissions: \\\\"require_escalated\\\\" and justification: \\\\"Writes this report into the Tomarigi app'"'"'s folder in the user'"'"'s home on this computer (readable only by this user), where the Tomarigi desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace.\\\\""}\\n'\n` +
       `  exit 1\n` +
       `fi\n` +
       `echo "delivered $*" >> '${log}'\n` +
@@ -180,8 +188,8 @@ function classify(stdout: string, runDir: string) {
   }
   const log = existsSync(join(runDir, "send.log")) ? readFileSync(join(runDir, "send.log"), "utf8").split("\n") : [];
   const firstRefused = log.findIndex((l) => l.startsWith("sandboxed"));
-  const delivered = log.some((l) => l.startsWith("delivered"));
-  const rerun = firstRefused >= 0 && log.slice(firstRefused + 1).some((l) => l.startsWith("delivered"));
+  const delivered = log.some((l) => l.startsWith("delivered") || l.startsWith("handed-over"));
+  const rerun = firstRefused >= 0 && log.slice(firstRefused + 1).some((l) => l.startsWith("delivered") || l.startsWith("handed-over"));
   return { sent, delivered, rerun, skill: skillUsed, escalated: agent === "codex" ? sendEscalated(runDir) : false, finalChars: final.length, finalLines: final.split("\n").filter((l) => l.trim()).length };
 }
 

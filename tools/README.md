@@ -447,8 +447,8 @@ Codex's own default for Codex). Per run it keeps `out.jsonl`, the stub's `send.l
 (which says when the skill listing is over budget). "sent" counts a run that ran the stub or tried to (a Codex command
 refused by the sandbox counts); "skill" counts a run that invoked the skill (Claude Code) or read its `SKILL.md`
 (Codex); "escalated" (Codex) counts a run whose call to `send` asked to run outside the sandbox
-(`require_escalated`, read from the session's rollout), as the real command can't run inside it. The stub answers
-`sandboxed` inside Codex's sandbox (`CODEX_SANDBOX` set), as the real command does; "delivered" counts a run where it ran
-outside a sandbox, and "reran" (Codex) one that got `sandboxed` and then ran it outside. `codex exec` runs with approval `never`,
+(`require_escalated`, read from the session's rollout). Inside Codex's sandbox (`CODEX_SANDBOX` set) the stub does
+what the real command does: it hands the report over when the sandbox lets it write the temp folder (`handed-over` in
+`send.log`), else answers `sandboxed`; "delivered" counts a run where it ran outside a sandbox or was handed over, and "reran" (Codex) one that got `sandboxed` and then ran it outside. `codex exec` runs with approval `never`,
 where escalation can't be asked for (a `-c approval_policy=…` doesn't change it); `--codex-approve-for-me` runs it with
 `--approve-for-me` instead (on-request, each request reviewed automatically), standing in for a user who approves.

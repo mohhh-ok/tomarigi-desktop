@@ -95,6 +95,9 @@ describe("the report command", () => {
       expect(out).toMatchObject({ status: "error", reason: "sandboxed" });
       expect(out.message).toContain('sandbox_permissions: "require_escalated"');
       expect(out.message).toContain("Nothing is sent over the network and nothing leaves this computer");
+      // SKILL.md gives the same reason for Windows' first try
+      const justification = /justification: "(.*)"$/.exec(out.message)![1];
+      expect(readFileSync(join(ROOT, "skills", "tomarigi-report", "SKILL.md"), "utf8")).toContain(`justification: "${justification}"`);
     } finally {
       chmodSync(dir, 0o755);
     }
