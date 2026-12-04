@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { startWindowMove } from "./window-move";
 import { t } from "@/lib/i18n";
 import {
   frontRanks,
@@ -1210,7 +1210,7 @@ export function GardenNode({
       if (groupRef.current.dragMovesWindow) {
         dragging = false;
         if (node.hasPointerCapture(e.pointerId)) node.releasePointerCapture(e.pointerId);
-        if (currentWindowMode() !== "normal") void getCurrentWindow().startDragging();
+        if (currentWindowMode() !== "normal") startWindowMove();
         return;
       }
       // Near or past the garden's edge, the window grows that way (docs/design/layout.md "Layout")

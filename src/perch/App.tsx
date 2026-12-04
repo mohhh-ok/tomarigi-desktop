@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { startWindowMove } from "./window-move";
 import { MdBugReport, MdChecklist, MdClose, MdNotifications, MdNotificationsOff, MdSettings } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { chirpDone, chirpWaiting, primeAudio } from "@/lib/chirp";
@@ -204,7 +204,7 @@ export default function App({
       if (e.target instanceof Element && e.target.closest(NO_WINDOW_DRAG)) return;
       // A standard window moves by its title bar (so grabbing the background while maximized or fullscreen doesn't pull the window out)
       if (currentWindowMode() === "normal") return;
-      void getCurrentWindow().startDragging();
+      startWindowMove();
     };
     document.addEventListener("pointerdown", onDown);
     return () => document.removeEventListener("pointerdown", onDown);

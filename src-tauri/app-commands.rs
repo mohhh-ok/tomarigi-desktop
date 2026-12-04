@@ -21,6 +21,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "hide_window",
     "get_window_mode",
     "set_window_mode",
+    "window_move_start",
     "open_settings",
     "set_voice_menu",
     "set_garden_fade",

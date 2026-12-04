@@ -40,6 +40,7 @@ mod system_voice;
 mod tts;
 mod updater;
 mod window;
+mod window_move;
 #[cfg(target_os = "linux")]
 mod xconn;
 
@@ -226,6 +227,7 @@ pub fn run() {
             // to the original space)
             show_window(app.handle());
             fade::start_fade_watch(app.handle());
+            window_move::install(app.handle());
             append_log(&format!("[window] startup mode={mode:?}"));
             let w = win.clone();
             win.on_window_event(move |event| match event {
@@ -338,6 +340,7 @@ pub fn run() {
             window::hide_window,
             window::get_window_mode,
             window::set_window_mode,
+            window_move::window_move_start,
             settings_window::open_settings,
             tray::set_voice_menu,
             fade::set_garden_fade,

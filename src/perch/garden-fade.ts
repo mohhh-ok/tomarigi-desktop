@@ -5,7 +5,7 @@
 // rest) to <html data-fade-bird>, which makes the handle stand out
 import { invoke } from "@tauri-apps/api/core";
 import { listenAll } from "@/lib/window-events";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { startWindowMove } from "./window-move";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
 import {
   BIRD_BADGE_SELECTOR,
@@ -66,7 +66,7 @@ export function onFadeHandlePointerDown(e: ReactPointerEvent<HTMLElement>) {
     if (m.pointerId !== pointerId) return;
     if (Math.hypot(m.screenX - x0, m.screenY - y0) < HANDLE_DRAG_PX) return;
     end();
-    void getCurrentWindow().startDragging();
+    startWindowMove();
   };
   const onUp = (u: PointerEvent) => {
     if (u.pointerId !== pointerId) return;
