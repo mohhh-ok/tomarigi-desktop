@@ -57,6 +57,48 @@ done
 
 The `location` of the first redirect has the new tag (`/releases/download/v<version>/<name>`).
 
+## How the jobs are laid out
+
+Design for running macOS, Windows, and Linux at the same time from the start (issue #11). Until now Windows and Linux waited for the macOS job only because it created the draft; they take nothing else from it. On v0.21.0 (run 47333279110) that wait put Windows' 12.5 minutes after macOS' 17, for 30 minutes in all; with the three side by side the run is about as long as the macOS job plus `updater-json` (about 17.5 minutes expected, not measured yet).
+
+### Jobs and what they wait for
+
+| Job | Waits for | Does |
+| --- | --- | --- |
+| `prep` (ubuntu-latest) | nothing | Tag run: checks that the tag matches `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (moved here from the macOS and `vsix` jobs, so no build starts on a wrong tag), then creates the draft and outputs its id as `release_id`. Manual run: does nothing, so the jobs after it still run |
+| `release` (macOS), `release-windows`, `release-linux`, `vsix` | `prep` | Build and upload as now, to the draft `prep` made |
+| `updater-json` | `release`, `release-windows`, `release-linux` | Unchanged: writes `latest.json` once, tag run only |
+
+`prep` runs on a manual run too, with its steps skipped, because a job whose `needs` job was skipped is skipped as well.
+
+### The draft
+
+`prep` looks for a release whose `tag_name` is the tag (listing the releases through the API, since a draft can't be fetched by tag):
+
+- none: it creates one with `draft: true` and the name `tomarigi-desktop v<version>` (the name tauri-action used to give it), no body (the release notes are written on the draft by hand, step 3 of "Cutting a release")
+- one draft: it reuses it, so re-running the workflow on the same tag doesn't make a second draft
+- a published release, or more than one: it fails, since uploading would change a release users already download or pick the wrong one
+
+The three tauri-action steps of a tag run get `releaseId: ${{ needs.prep.outputs.release_id }}` and no `tagName` / `releaseName` / `releaseDraft`. In tauri-action v1.0.0 (`src/index.ts`), a `releaseId` makes it upload to that release and skip its own lookup (`getOrCreateRelease` in `src/create-release.ts`, which is called only when `tagName` is set and `releaseId` is not). So none of the three can create a second draft, and whether tauri-action would have found a draft `prep` made doesn't matter. "Re-run failed jobs" keeps the outputs of the jobs that passed, so a re-run OS job gets the same id.
+
+The fixed-name copies and the .dmg after notarization are still uploaded with `gh release upload <tag> --clobber`; it finds the draft by tag as it does today, and there is only one.
+
+### Three jobs uploading at once
+
+tauri-action lists the assets of the release, deletes one with the same name if there is one, and uploads (`src/upload-release-assets.ts`). No two jobs upload the same name (macOS: `.dmg`, `.app.tar.gz` and their `.sig`, `Tomarigi-macOS.dmg`; Windows: `-setup.exe` and its `.sig`, `Tomarigi-Windows-setup.exe`; Linux: `.deb`, `.AppImage` and their `.sig`, `Tomarigi-Linux.*`; `vsix`: the two `.vsix`), so a job never deletes another's file. Windows, Linux, and `vsix` already upload to the same draft at the same time; macOS joins them. `latest.json` is still written only by `updater-json`, after the three.
+
+### The Rust cache
+
+- A tag run doesn't save the cache (`save-if: ${{ github.event_name != 'push' }}` on `swatinem/rust-cache`). A cache is only visible to runs on the ref that made it and on the default branch, and each tag is a new ref, so no tag run ever restored one (`No cache found.` on every tag run looked at) while each saved about 2 GB in all (about 730 MB on macOS, 650 MB on Windows, 590 MB on Linux) and spent 12 to 37 seconds on it, pushing the repository past the 10 GB limit and evicting the caches CI uses on main.
+- A manual run still saves, so the restore can be measured: two manual runs on the same branch, one after the other; the second should log `Cache restored` and compile fewer crates. The numbers go into issue #11.
+- Whether a tag run should restore a cache made on main (a manual run on main, or a run when `src-tauri/Cargo.lock` changes on main) is decided after that measurement. It can only help if the cache key of the tag run's job matches one made on main: the key starts with the job id, so the main run has to be the same job of this workflow (or use the same `shared-key`).
+
+### What can still go wrong
+
+- The draft is only created and used on a tag run, so `prep` and the `releaseId` path are first exercised on the next release. If `prep` fails there, nothing has been uploaded; fix and re-run. Check that the draft is the only one for the tag and that `latest.json` has all three platforms (step 3 of "Cutting a release").
+- A manual run makes no release and keeps the bundles as artifacts, as before ("Building without a release").
+- Four jobs (macOS, Windows, Linux, `vsix`) now start together instead of one and then three.
+
 ## Repository secrets
 
 | Secret | Value |
