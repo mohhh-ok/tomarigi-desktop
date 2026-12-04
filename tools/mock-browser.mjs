@@ -1,5 +1,5 @@
-// What the tools that run the mock in Playwright share (tools/bubble-hit.mjs, scripts/gallery/shoot.mjs): the browser,
-// a `vite build` output (DIST) served at a tool's own origin without a dev server or port, no calls out, the mock's
+// What the scripts in tools/ and scripts/gallery/ that run the app in Playwright share (some take only the browser): the
+// browser, a `vite build` output (DIST) served at a tool's own origin without a dev server or port, no calls out, the mock's
 // address, and the Garden's saved positions written with the app's own code. Setup (Playwright, CHROME, DIST): tools/README.md "Playwright".
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
