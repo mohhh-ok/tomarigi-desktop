@@ -508,8 +508,6 @@ button.concierge-look-empty {
   justify-content: center;
   width: 96px;
   height: 96px;
-  border: 1px solid #2a2922;
-  border-radius: 10px;
   background: radial-gradient(circle at 30% 15%, rgba(255, 255, 255, 0.035), transparent 60%),
     linear-gradient(to top, rgba(80, 100, 50, 0.12), transparent 30%), rgba(26, 25, 18, 0.2);
 }
@@ -545,9 +543,22 @@ button.concierge-crop-use:hover {
   color: #d9b06a;
 }
 
-.concierge-crop-preview-sizes {
+/* Each preview with the name of the place it shows, as samples rather than choices: no frame like the look cards' */
+.concierge-crop-preview-place {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+}
+
+.concierge-crop-preview-place figcaption {
+  color: #8d887c;
+  font-size: 11px;
+}
+
+.concierge-image-name {
+  white-space: nowrap;
 }
 
 /* The lines that reports have come (report-lines.tsx, docs/design/reports.md), at the top of the concierge's bubble: the

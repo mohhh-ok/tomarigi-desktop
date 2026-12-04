@@ -23,6 +23,7 @@ import {
   type Staged,
 } from "@/lib/concierge-image";
 import { ConciergeGlyph, OwnGlyph } from "./concierge";
+import { Phrase } from "./phrase";
 import { setConciergeImage, useConciergeImage } from "./use-concierge-image";
 
 const LOOK_LABEL: Record<Exclude<ConciergeLook, "own">, () => string> = {
@@ -177,7 +178,7 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
           </button>
         )}
       </div>
-      {look === "own" && !image && !editor && <p className="settings-note concierge-image-missing">{t("conciergeImageMissing")}</p>}
+      {look === "own" && !image && !editor && <p className="settings-note concierge-image-missing"><Phrase text={t("conciergeImageMissing")} /></p>}
       <div className="concierge-image-actions">
         {image ? (
           <>
@@ -198,9 +199,9 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
       {dragOver && <p className="concierge-image-drop-chip">{t("conciergeImageDropHere")}</p>}
       {refused && (
         <p className="judge-status judge-status-error concierge-image-refused" role="alert">
-          {t(REFUSAL_TEXT[refused])}
+          <Phrase text={t(REFUSAL_TEXT[refused])} />
           <br />
-          {t("conciergeImageKept", look === "own" ? t("conciergeLookOwn") : LOOK_LABEL[look]())}
+          <KeptLine name={look === "own" ? t("conciergeLookOwn") : LOOK_LABEL[look]()} />
         </p>
       )}
       {editor && (
@@ -226,6 +227,20 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
         />
       )}
     </section>
+  );
+}
+
+const NAME_MARK = "\u0001";
+
+/** That the look stays as it was, with its name kept whole on one line (a line broke inside 「自分の画像」) */
+function KeptLine({ name }: { name: string }) {
+  const [before, after = ""] = t("conciergeImageKept", NAME_MARK).split(NAME_MARK);
+  return (
+    <>
+      {before && <Phrase text={before} />}
+      <span className="concierge-image-name">{name}</span>
+      {after && <Phrase text={after} />}
+    </>
   );
 }
 
@@ -369,18 +384,23 @@ function CropEditor({
         </div>
         <div className="concierge-crop-preview">
           <p className="settings-note">{t("conciergeImagePreview")}</p>
-          <div className="concierge-crop-preview-sizes">
+          <figure className="concierge-crop-preview-place">
             <div className="concierge-crop-preview-garden">
               <OwnGlyph image={preview} size={PREVIEW_SIZES.garden} />
             </div>
-            <div className="concierge-crop-preview-garden">
-              <OwnGlyph image={preview} size={PREVIEW_SIZES.card} />
+            <figcaption>{t("tabGardenLabel")}</figcaption>
+          </figure>
+          <figure className="concierge-crop-preview-place">
+            <div className="concierge-crop-preview-row">
+              <OwnGlyph image={preview} size={PREVIEW_SIZES.row} />
+              <span className="name">{t("conciergeName")}</span>
             </div>
-          </div>
-          <div className="concierge-crop-preview-row">
-            <OwnGlyph image={preview} size={PREVIEW_SIZES.row} />
-            <span className="name">{t("conciergeName")}</span>
-          </div>
+            <figcaption>{t("tabPerchLabel")}</figcaption>
+          </figure>
+          <figure className="concierge-crop-preview-place">
+            <OwnGlyph image={preview} size={PREVIEW_SIZES.card} />
+            <figcaption>{t("tabSettingsLabel")}</figcaption>
+          </figure>
         </div>
       </div>
       <div className="concierge-crop-actions">
