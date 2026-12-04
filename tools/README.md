@@ -4,7 +4,7 @@ Tools for checking the app's behavior by hand or from an agent. Not part of the 
 
 ## Playwright
 
-The tools that open the mock in a browser (bubble-hit.mjs, heap-mock.mjs, scripts/gallery/shoot.mjs, and scripts/gallery/tweet.mjs) use
+The tools that open the app's pages in a browser (the checks, shots and measures here, and scripts/gallery/) use
 Playwright, which isn't a dependency of this repo. Install it outside the repo and pass its path as `PLAYWRIGHT`:
 
 ```sh
@@ -12,16 +12,18 @@ mkdir -p /tmp/pw && (cd /tmp/pw && bun add playwright && bunx playwright install
 ```
 
 `CHROME=<path>` uses that Chromium instead of the one matching the Playwright version. To run the mock without a dev
-server or port, build it once and pass the output as `DIST` (bubble-hit.mjs needs it; shoot.mjs uses the dev server at
-4842 without it):
+server or port, build it once and pass the output as `DIST`. A tool here that opens the mock takes `DIST` and its own
+origin from `mockSite` in mock-browser.mjs, and stops without `DIST`; the report window's tools need the
+`NODE_ENV=development` build (report-window-shot.mjs's section). scripts/gallery/ uses the dev server at 4842 without
+`DIST`, and heap-mock.mjs always does:
 
 ```sh
 bunx vite build --outDir /tmp/tomarigi-desktop/dist
 ```
 
-What bubble-hit.mjs and shoot.mjs share is in mock-browser.mjs: launching the browser, serving `DIST` (paths without a
-file get index.html, as the dev server does), no calls to api.github.com, the mock's address (`/?mock=1&panel=0&…`),
-and saving the Garden's positions as a drag does. That last one runs the app's own `saveGardenPositions`
+What these tools share is in mock-browser.mjs: launching the browser, serving `DIST` (paths without a file get
+index.html, as the dev server does), no calls to api.github.com, the mock's address (`/?mock=1&panel=0&…`), and saving
+the Garden's positions as a drag does. That last one runs the app's own `saveGardenPositions`
 (src/lib/garden-layout.ts), bundled with `bun build` when a tool starts and loaded into the page, so the tools don't
 keep their own copy of the database's names. `bun` has to be on the PATH.
 
@@ -241,6 +243,9 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright S
   node tools/report-media-drag-check.mjs
 ```
 
+`ENGINES` (default `chromium,webkit`); `SHOTS` writes a shot while over each target and after each drop. Exits 1 when
+any check fails.
+
 ## report-hint-measure.mjs
 
 Measures the how-to line shown while a report has no comment, in every locale (WebKit by default), at 420 and 600 px
@@ -252,8 +257,9 @@ in docs/design/reports.md "Dragging the report's media (R15)". Same `DIST`:
 DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-hint-measure.mjs
 ```
 
-`ENGINES` (default `chromium,webkit`); `SHOTS` writes a shot while over each target and after each drop. Exits 1 when
-any check fails.
+`ENGINE` (default `webkit`), `WIDTHS` (default `420,600`), `HEIGHT` (default `720`), `MAX_SHARE` (default `0.6`, the
+band's cap), `LOCALES` (default every folder in `public/_locales`). Exits 1 when a band passes `MAX_SHARE` or text runs
+out sideways.
 
 ## report-media-samples.sh
 
