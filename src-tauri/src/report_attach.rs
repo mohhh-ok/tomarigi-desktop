@@ -4,6 +4,7 @@
 // and the picker and the clipboard are read here
 use crate::private_fs::{self, make_dir as make_private_dir, set_mode, IfModeFails, DIR_MODE, FILE_MODE};
 use crate::{append_log, now_ms};
+use report_core::classify::{source_kind, SourceKind};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
@@ -138,13 +139,13 @@ fn same_kind(a: &str, b: &str) -> bool {
     a == b || SAME_KIND.iter().any(|g| g.contains(&a) && g.contains(&b))
 }
 
+// The same reading as the report's own (report_core's classify), so an address it fetched is one here too
 fn is_data(src: &str) -> bool {
-    src.get(..5).is_some_and(|s| s.eq_ignore_ascii_case("data:"))
+    source_kind(src) == SourceKind::Data
 }
 
 fn is_network(src: &str) -> bool {
-    let lower = src.to_ascii_lowercase();
-    lower.starts_with("https://") || lower.starts_with("http://")
+    source_kind(src) == SourceKind::Network
 }
 
 fn usable(name: &str) -> bool {
@@ -201,12 +202,16 @@ pub(crate) fn report_media_of(src: &str) -> Value {
     }
 }
 
-/// The report's entries for its media (`media.json`, or `images.json` from a command before audio and video)
-fn media_entries(report: &Path) -> Vec<Value> {
+/// The report's entries for its media (`media.json`, or `images.json` from a command before audio and video, also when
+/// `media.json` has no list); None when neither has one, a report sent before anything was taken
+pub(crate) fn read_media_entries(report: &Path) -> Option<Vec<Value>> {
     private_fs::read_json(&report.join("media.json"))
         .and_then(|v| v["media"].as_array().cloned())
         .or_else(|| private_fs::read_json(&report.join("images.json")).and_then(|v| v["images"].as_array().cloned()))
-        .unwrap_or_default()
+}
+
+fn media_entries(report: &Path) -> Vec<Value> {
+    read_media_entries(report).unwrap_or_default()
 }
 
 /// The copy of the report's media `file` and the entry naming it, only for a copy's name (`<digits>.<ext>`, as the
@@ -1041,6 +1046,29 @@ mod tests {
         assert_eq!(report_media_of("shots/a%20b.png"), json!({ "src": "shots/a b.png" }));
         assert_eq!(report_media_of("https://x.test/a%20b.png?q=1"), json!({ "src": "https://x.test/a%20b.png?q=1" }));
         assert_eq!(report_media_of("data:image/png;base64,AAAA"), json!({ "embedded": true }));
+    }
+
+    #[test]
+    fn network_and_data_are_read_as_the_report_reads_them() {
+        use report_core::classify::{classify, Source};
+        for src in ["https://x.test/a.png", "HTTP://x.test/a.png", "https:x%20y.png", "Https:/a.png", "data:image/png,AA", "DATA:image/png,AA", "file:///a.png", "a.png", "C:x.png"] {
+            let source = classify(src, "/r", None, false);
+            assert_eq!(is_network(src), matches!(source, Source::Remote(_)), "{src}");
+            assert_eq!(is_data(src), matches!(source, Source::Data { .. }), "{src}");
+        }
+        assert_eq!(report_media_of("https:x%20y.png"), json!({ "src": "https:x%20y.png" }));
+    }
+
+    #[test]
+    fn media_entries_fall_back_to_images_json_when_media_json_has_no_list() {
+        let dir = tmp("entries");
+        assert_eq!(read_media_entries(&dir), None);
+        fs::write(dir.join("images.json"), r#"{"images":[{"file":"1.png"}]}"#).unwrap();
+        fs::write(dir.join("media.json"), r#"{"other":1}"#).unwrap();
+        assert_eq!(read_media_entries(&dir), Some(vec![json!({ "file": "1.png" })]));
+        fs::write(dir.join("media.json"), r#"{"media":[{"file":"2.mov"}]}"#).unwrap();
+        assert_eq!(read_media_entries(&dir), Some(vec![json!({ "file": "2.mov" })]));
+        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]

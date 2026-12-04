@@ -106,13 +106,28 @@ fn windows_file_url(src: &str) -> Source {
     }
 }
 
+/// What kind of address a `src` is, by its scheme alone: the first step of `classify`, for those that need only that
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SourceKind {
+    Network,
+    Data,
+    Other,
+}
+
+pub fn source_kind(src: &str) -> SourceKind {
+    match scheme(src).as_deref() {
+        Some("http") | Some("https") => SourceKind::Network,
+        Some("data") => SourceKind::Data,
+        _ => SourceKind::Other,
+    }
+}
+
 /// Where a file comes from. `report_dir` is the folder of the report file as given, `home` the user's home; without
 /// one, `~/…` names no file and is `Unsupported`
 pub fn classify(src: &str, report_dir: &str, home: Option<&str>, windows: bool) -> Source {
-    let scheme = scheme(src);
-    match scheme.as_deref() {
-        Some("http") | Some("https") => return Source::Remote(src.to_string()),
-        Some("data") => {
+    match source_kind(src) {
+        SourceKind::Network => return Source::Remote(src.to_string()),
+        SourceKind::Data => {
             let rest = &src[5..];
             let Some(comma) = rest.find(',') else { return Source::Unsupported };
             let (head, payload) = (&rest[..comma], &rest[comma + 1..]);
@@ -123,6 +138,9 @@ pub fn classify(src: &str, report_dir: &str, home: Option<&str>, windows: bool) 
             let base64 = head[mime.len()..].to_ascii_lowercase().contains(";base64");
             return Source::Data { mime: mime.to_ascii_lowercase(), base64, payload: payload.to_string() };
         }
+        SourceKind::Other => {}
+    }
+    match scheme(src).as_deref() {
         Some("file") if windows => return windows_file_url(src),
         Some("file") => {
             let lower = src.to_ascii_lowercase();
