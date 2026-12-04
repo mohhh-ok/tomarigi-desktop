@@ -26,6 +26,13 @@ const MOCK_COPIES: Record<string, { src: string; type: string; bytes: number }> 
 };
 const mockAttached = new Map<string, number>();
 
+/** A shown media's copy in MOCK_COPIES, by its file: its src, file and the name its tab shows */
+function mockCopy(file: string): { src: string; file: string; name: string } {
+  const copy = MOCK_COPIES[file];
+  if (!copy) throw new Error(`no mock copy ${file}`);
+  return { src: copy.src, file, name: copy.src };
+}
+
 /** The app's answer to dragging the mock's media `file` onto a comment: its name from the src, numbered when attached
  * again, with where the report had it */
 export function mockMediaAttachment(file: string, alt: string, _soFar: number): Attachment {
@@ -216,9 +223,9 @@ export function mockImages(): ShownMedia[] {
   const dot = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="#7cc48a"/></svg>`;
   const dotUrl = URL.createObjectURL(new Blob([dot], { type: "image/svg+xml" }));
   return [
-    { src: "chart.png", kind: "image", url: pngUrl, file: "1.png", name: "chart.png" },
-    { src: "outline.svg", kind: "image", url: svgUrl, file: "2.svg", name: "outline.svg" },
-    { src: "status-dot.svg", kind: "image", url: dotUrl, file: "3.svg", name: "status-dot.svg" },
+    { ...mockCopy("1.png"), kind: "image", url: pngUrl },
+    { ...mockCopy("2.svg"), kind: "image", url: svgUrl },
+    { ...mockCopy("3.svg"), kind: "image", url: dotUrl },
     { src: "missing.png", failed: "missing" },
     { src: "notes.txt", failed: "not-media" },
     { src: "big.jpg", failed: "too-large-image" },
@@ -274,8 +281,8 @@ function toneWav(): Blob {
 export function mockMedia(): ShownMedia[] {
   const tone = URL.createObjectURL(toneWav());
   return [
-    { src: "recording.mov", kind: "video", url: tone, file: "1.mov", name: "recording.mov" },
-    { src: "voice.wav", kind: "audio", url: tone, file: "2.wav", name: "voice.wav" },
+    { ...mockCopy("1.mov"), kind: "video", url: tone },
+    { ...mockCopy("2.wav"), kind: "audio", url: tone },
     { src: "long.mp4", failed: "too-large-media" },
     { src: "late.mp4", failed: "total" },
     { src: "https://example.com/slow.mp4", failed: "timeout-media" },
