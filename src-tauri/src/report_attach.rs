@@ -132,9 +132,7 @@ pub(crate) fn unique_name(wanted: &str, taken: impl Fn(&str) -> bool) -> String 
 
 /// An attachment's id is its name in the report's folder: one name, no separators, so nothing outside can be named
 pub(crate) fn is_attachment_id(id: &str) -> bool {
-    !id.is_empty()
-        && id != "."
-        && id != ".."
+    is_usable_name(id)
         && !is_reserved(id)
         && !id.contains(['/', '\\', ':', '\0'])
         && !is_device_name(id)
@@ -944,7 +942,7 @@ pub(crate) fn prune_sent(folder: &Path, named: &HashSet<String>, now: u64) {
 
 /// A report's attachments, when it ends unsent (closed, discarded, withdrawn and closed)
 pub(crate) fn remove(report: &str) {
-    if !report.is_empty() && !report.contains(['/', '\\']) && report != "." && report != ".." {
+    if is_usable_name(report) && !report.contains(['/', '\\']) {
         fs::remove_dir_all(attachments_dir().join(report)).ok();
     }
 }
