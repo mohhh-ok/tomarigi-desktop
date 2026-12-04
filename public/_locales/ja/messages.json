@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "ここに落とすと、このコメントに添付します"
   },
+  "reportAttachDropNewComment": {
+    "message": "ここに落とすと、新しいコメントを作って添付します"
+  },
+  "reportQuoteImage": {
+    "message": "画像: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "動画: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "音声: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "ここに落とすと、報告全体へのひとことに添付します"
   },
@@ -1113,7 +1140,7 @@
     "message": "ドラッグしてコメントに添付"
   },
   "reportCommentsMediaDrag": {
-    "message": "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。"
+    "message": "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。"
   },
   "reportAttachNotSent": {
     "message": "添付したファイルは AI に届いていません。この窓を閉じると消えます。"

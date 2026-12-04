@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Rilascia qui per allegare a questo commento"
   },
+  "reportAttachDropNewComment": {
+    "message": "Rilascia qui per allegare a un nuovo commento"
+  },
+  "reportQuoteImage": {
+    "message": "Immagine: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Rilascia qui per allegare alla nota sull'intero report"
   },
@@ -1113,7 +1140,7 @@
     "message": "Trascina su un commento per allegare"
   },
   "reportCommentsMediaDrag": {
-    "message": "Trascina un'immagine, un audio o un video del report su un commento o sulla nota per allegarlo."
+    "message": "Trascina un'immagine, un audio o un video del report su un commento o sulla nota per allegarlo. Rilascialo sul testo per creare lì un nuovo commento."
   },
   "reportAttachNotSent": {
     "message": "I file allegati non sono arrivati all'IA. Vengono eliminati alla chiusura di questa finestra."

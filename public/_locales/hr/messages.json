@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Ispustite ovdje za prilog ovom komentaru"
   },
+  "reportAttachDropNewComment": {
+    "message": "Ispustite ovdje za prilog novom komentaru"
+  },
+  "reportQuoteImage": {
+    "message": "Slika: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Videozapis: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Zvuk: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Ispustite ovdje za prilog bilješci o cijelom izvješću"
   },
@@ -1113,7 +1140,7 @@
     "message": "Povucite na komentar za prilog"
   },
   "reportCommentsMediaDrag": {
-    "message": "Povucite sliku, zvuk ili videozapis iz izvješća na komentar ili napomenu za prilog."
+    "message": "Povucite sliku, zvuk ili videozapis iz izvješća na komentar ili napomenu za prilog. Ispustite li ga na tekst, ondje nastaje novi komentar."
   },
   "reportAttachNotSent": {
     "message": "Priložene datoteke nisu stigle do AI-ja. Brišu se kad se ovaj prozor zatvori."

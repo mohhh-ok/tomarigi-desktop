@@ -13,8 +13,9 @@ import {
   hasWriting,
   showsSelectHint,
   keepsComment,
-  narrowToQuote,
   sentResult,
+  shownQuote,
+  type MediaLabel,
   type ReportComment,
   type ReportDraft,
   type ReportEntry,
@@ -37,7 +38,9 @@ import { markComments, markSelector } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { useReportMediaDrag } from "./use-report-media-drag";
-import { HANDLE, hasDraggableMedia } from "@/lib/report-media-drag";
+import { HANDLE, hasDraggableMedia, type DraggedMedia } from "@/lib/report-media-drag";
+import { lineAt, locate, partQuote, partRange } from "@/lib/report-part";
+import { MARKED } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
@@ -147,28 +150,34 @@ function mockLoaded(kind: Mock): Loaded {
   return { entry, markdown: MOCK_REPORT_MARKDOWN, draft };
 }
 
-/** Where the selection is in the Markdown: the lines of the blocks it starts and ends in, narrowed to the quote; none
- * across a table's cells (R7). The heading is the last one before it */
-function locate(article: HTMLElement, range: Range, quote: string, lines: string[]) {
-  const blockOf = (node: Node) =>
-    (node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement)?.closest<HTMLElement>("[data-lines]");
-  const cellOf = (node: Node) => (node.nodeType === Node.ELEMENT_NODE ? (node as Element) : node.parentElement)?.closest("td, th");
-  const start = blockOf(range.startContainer);
-  const end = blockOf(range.endContainer);
-  let heading: string | undefined;
-  for (const h of article.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")) {
-    const before = h.compareDocumentPosition(range.startContainer) & Node.DOCUMENT_POSITION_FOLLOWING;
-    if (before || h.contains(range.startContainer)) heading = `${"#".repeat(Number(h.tagName[1]))} ${h.textContent ?? ""}`;
-  }
-  const startCell = cellOf(range.startContainer);
-  const endCell = cellOf(range.endContainer);
-  if (!start || !end || ((startCell || endCell) && startCell !== endCell)) return { heading };
-  const [a] = (start.dataset.lines ?? "").split(" ").map(Number);
-  const [, b] = (end.dataset.lines ?? "").split(" ").map(Number);
-  if (!a || !b) return { heading };
-  const block = { start: Math.min(a, b), end: Math.max(a, b) };
-  const at = narrowToQuote(lines, block, quote);
-  return { heading, startLine: at.start, endLine: at.end };
+const MEDIA_WORD = { image: "reportQuoteImage", video: "reportQuoteVideo", audio: "reportQuoteAudio" } as const;
+/** A media a comment is on, as its card names it: "Image: <alt>" */
+const mediaWord = (m: MediaLabel) => t(MEDIA_WORD[m.kind], m.name);
+
+/** The outline and chip over a part of the report a held media would make a new comment on (R15). The part is in the
+ * article's own HTML, so they are laid over it rather than drawn into it, and follow it each frame as the page scrolls */
+function NewCommentTarget({ part }: { part: Element }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const place = () => {
+      const el = ref.current;
+      if (el) {
+        const r = part.getBoundingClientRect();
+        el.style.transform = `translate(${r.left}px, ${r.top}px)`;
+        el.style.width = `${r.width}px`;
+        el.style.height = `${r.height}px`;
+      }
+      frame = requestAnimationFrame(place);
+    };
+    place();
+    return () => cancelAnimationFrame(frame);
+  }, [part]);
+  return (
+    <div ref={ref} className="report-new-comment-target report-drop-target">
+      <DropHint text={t("reportAttachDropNewComment")} />
+    </div>
+  );
 }
 
 export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
@@ -223,7 +232,17 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const finishingRef = useRef(false);
   const [finishing, setFinishing] = useState(false);
   const attach = useReportAttachments({ id, mock: !!mock, withdrawn, endingRef: finishingRef, draftRef, setDraft, mockState: mockAttachState });
-  useReportMediaDrag({ withdrawn, endingRef: finishingRef, hover: attach.hover, attachMedia: attach.attachMedia });
+  // The part of the report a media held over it would make a new comment on (R15)
+  const [partOver, setPartOver] = useState<Element | null>(null);
+  const newCommentRef = useRef<(part: Element, media: DraggedMedia, at: { x: number; y: number }) => void>(() => {});
+  useReportMediaDrag({
+    withdrawn,
+    endingRef: finishingRef,
+    hover: attach.hover,
+    hoverPart: setPartOver,
+    attachMedia: attach.attachMedia,
+    newComment: (part, media, at) => newCommentRef.current(part, media, at),
+  });
 
   useEffect(() => {
     if (mock) return;
@@ -338,7 +357,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useLayoutEffect(() => {
     const article = articleRef.current;
     if (!article) return;
-    for (const m of article.querySelectorAll("mark.report-mark.active")) m.classList.remove("active");
+    for (const m of article.querySelectorAll("mark.report-mark.active, .report-mark-media.active")) m.classList.remove("active");
     if (active) for (const m of article.querySelectorAll(markSelector(active))) m.classList.add("active");
   }, [html, draft.comments, active]);
 
@@ -369,26 +388,72 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const range = sel.getRangeAt(0);
     if (!article.contains(range.commonAncestorContainer)) return;
     const raw = range.toString();
-    const quote = raw.replace(/\s+/g, " ").trim();
+    setBox(boxOf(article, body, range, raw.replace(/\s+/g, " ").trim()));
+  };
+  // The box by a range of the report: its text's place in the Markdown, and its rectangles in the report body's content
+  const boxOf = (article: HTMLElement, body: HTMLElement, range: Range, quote: string, at?: { x: number; y: number }): Box => {
     const before = document.createRange();
     before.setStart(article, 0);
     before.setEnd(range.startContainer, range.startOffset);
     const r = range.getBoundingClientRect();
-    const rects = range.getClientRects();
+    const rects = [...range.getClientRects()];
     const last = rects[rects.length - 1] ?? r;
     const host = body.getBoundingClientRect();
     const dy = host.top - body.scrollTop;
     const inBody = (r: Rect) => ({ top: r.top - dy, bottom: r.bottom - dy, left: r.left - host.left, right: r.right - host.left });
-    setBox({
+    return {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       quote,
-      raw,
+      raw: range.toString(),
       order: before.toString().length,
       ...locate(article, range, quote, lines),
       sel: inBody(r),
       last: inBody(last),
+      ...(at && { at: inBody(lineAt(rects, at.x, at.y)), noCopy: true }),
       range: range.cloneRange(),
+    };
+  };
+
+  // A media of the report dropped on a part with no comment: a new comment on that part, opened as the box by a
+  // selection, with the media attached (R15). The comment is in the draft before the copy's answer, which adds to it
+  newCommentRef.current = (part, media, at) => {
+    const article = articleRef.current;
+    const body = bodyRef.current;
+    if (withdrawn || finishingRef.current || !article || !body || !article.contains(part)) return;
+    const range = partRange(part);
+    const mediaEls = [...part.querySelectorAll<HTMLElement>("[data-media]")];
+    const inPart = mediaEls.map((m) => ({
+      alt: m.dataset.alt ?? "",
+      name: m.querySelector<HTMLElement>(".report-media-handle-name")?.dataset.name ?? m.dataset.media ?? "",
+    }));
+    const next = boxOf(article, body, range, partQuote(range.toString(), inPart, (alt) => t("reportImage", alt)), at);
+    // A line of media alone has no text to mark: its media are marked instead, found again by their place
+    const all = [...article.querySelectorAll("[data-media]")];
+    const onMedia = range.toString().trim() ? undefined : mediaEls.map((m) => all.indexOf(m)).filter((i) => i >= 0);
+    const mediaLabels: MediaLabel[] = mediaEls.map((m, i) => {
+      const kind = m.dataset.mediaKind;
+      return { kind: kind === "audio" || kind === "video" ? kind : "image", name: inPart[i].alt.trim() || inPart[i].name };
     });
+    if (box) {
+      setBox(null);
+      dropIfEmpty(box.id);
+    }
+    const { id: cid, quote, order, heading, startLine, endLine } = next;
+    setDeleted(null);
+    setActive(cid);
+    const c: ReportComment = {
+      id: cid,
+      quote,
+      comment: "",
+      order,
+      heading,
+      startLine,
+      endLine,
+      ...(onMedia?.length && { media: onMedia, mediaLabels }),
+    };
+    setDraft((d) => ({ ...d, comments: [...d.comments, c] }));
+    setBox(next);
+    attach.attachMedia({ comment: cid }, media);
   };
 
   const boxOpenRef = useRef(false);
@@ -503,7 +568,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     // A media's tab is a handle, not the link around an image: a click on it does nothing (R15)
     if ((e.target as Element).closest(".report-media-handle")) return e.preventDefault();
     const a = (e.target as Element).closest("a");
-    const mark = (e.target as Element).closest<HTMLElement>("mark.report-mark");
+    // A player marked for a comment keeps its controls to itself: a press on it plays or seeks, not shows the comment
+    const mark = (e.target as Element).closest("audio, video") ? null : (e.target as Element).closest<HTMLElement>(MARKED);
     if (!a && mark?.dataset.comment) {
       // A click that ended a selection opens the box by it, not the comment
       if (window.getSelection()?.isCollapsed !== false) showComment(mark.dataset.comment);
@@ -570,6 +636,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               onClose={closeBox}
             />
           )}
+          {partOver && <NewCommentTarget part={partOver} />}
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
@@ -799,7 +866,7 @@ function CommentItem({
           onShow();
         }}
       >
-        {comment.quote}
+        {shownQuote(comment, mediaWord)}
       </blockquote>
       {editing ? (
         <>

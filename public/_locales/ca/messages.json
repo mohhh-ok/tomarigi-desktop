@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Deixa anar aquí per adjuntar-ho a aquest comentari"
   },
+  "reportAttachDropNewComment": {
+    "message": "Deixa anar aquí per adjuntar-ho a un comentari nou"
+  },
+  "reportQuoteImage": {
+    "message": "Imatge: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Vídeo: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Àudio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Deixa anar aquí per adjuntar-ho a la nota sobre tot l'informe"
   },
@@ -1113,7 +1140,7 @@
     "message": "Arrossega a un comentari per adjuntar-ho"
   },
   "reportCommentsMediaDrag": {
-    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe a un comentari o a la nota per adjuntar-lo."
+    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe a un comentari o a la nota per adjuntar-lo. Deixa'l anar sobre el text per crear-hi un comentari nou."
   },
   "reportAttachNotSent": {
     "message": "Els fitxers adjunts no han arribat a la IA. S'esborren quan es tanca aquesta finestra."

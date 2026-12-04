@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Släpp här för att bifoga till den här kommentaren"
   },
+  "reportAttachDropNewComment": {
+    "message": "Släpp här för att bifoga till en ny kommentar"
+  },
+  "reportQuoteImage": {
+    "message": "Bild: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Ljud: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Släpp här för att bifoga till anteckningen om hela rapporten"
   },
@@ -1113,7 +1140,7 @@
     "message": "Dra till en kommentar för att bifoga"
   },
   "reportCommentsMediaDrag": {
-    "message": "Dra en bild, ett ljud eller en video i rapporten till en kommentar eller anteckningen för att bifoga den."
+    "message": "Dra en bild, ett ljud eller en video i rapporten till en kommentar eller anteckningen för att bifoga den. Släpp den på texten för att skapa en ny kommentar där."
   },
   "reportAttachNotSent": {
     "message": "De bifogade filerna har inte nått AI:n. De raderas när det här fönstret stängs."

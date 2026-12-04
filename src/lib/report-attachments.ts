@@ -1,4 +1,5 @@
 // A report's attachments (docs/design/reports.md "Attachments (R14)"): the pure parts the report window uses
+import { MARKED } from "./report-marks";
 
 /** A file or folder attached to a comment or the note, as the app copied it. `id` is its name in the report's
  * attachments folder; the app turns it into the absolute path when the report is sent */
@@ -29,7 +30,7 @@ export const targetKey = (t: AttachTarget) => (t === "note" ? "note" : `comment:
 /** The target of what is dropped or pasted at an element: a comment in the side list or its marked text in the report
  * gives that comment; the note field, or anywhere else, the note */
 export function dropTarget(el: Element | null): AttachTarget {
-  const marked = el?.closest<HTMLElement>("mark.report-mark[data-comment]")?.dataset.comment;
+  const marked = el?.closest<HTMLElement>(MARKED)?.dataset.comment;
   if (marked) return { comment: marked };
   const at = el?.closest<HTMLElement>("[data-attach-target]")?.dataset.attachTarget;
   return at?.startsWith("comment:") ? { comment: at.slice("comment:".length) } : "note";

@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Pustite sem a priloží sa k tomuto komentáru"
   },
+  "reportAttachDropNewComment": {
+    "message": "Pustite sem a priloží sa k novému komentáru"
+  },
+  "reportQuoteImage": {
+    "message": "Obrázok: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Zvuk: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Pustite sem a priloží sa k poznámke k celému hláseniu"
   },
@@ -1113,7 +1140,7 @@
     "message": "Presuňte na komentár a pripojte"
   },
   "reportCommentsMediaDrag": {
-    "message": "Presuňte obrázok, zvuk alebo video z hlásenia na komentár alebo poznámku a pripojte ich."
+    "message": "Presuňte obrázok, zvuk alebo video z hlásenia na komentár alebo poznámku a pripojte ich. Pustením na text tam vznikne nový komentár."
   },
   "reportAttachNotSent": {
     "message": "Priložené súbory sa k AI nedostali. Po zatvorení tohto okna sa vymažú."

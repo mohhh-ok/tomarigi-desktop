@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "שחררו כאן כדי לצרף להערה הזו"
   },
+  "reportAttachDropNewComment": {
+    "message": "שחררו כאן כדי לצרף להערה חדשה"
+  },
+  "reportQuoteImage": {
+    "message": "תמונה: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "וידאו: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "שמע: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "שחררו כאן כדי לצרף להערה על הדוח כולו"
   },
@@ -1113,7 +1140,7 @@
     "message": "גררו אל הערה כדי לצרף"
   },
   "reportCommentsMediaDrag": {
-    "message": "גררו תמונה, שמע או וידאו מהדוח אל הערה או אל ההערה הכללית כדי לצרף."
+    "message": "גררו תמונה, שמע או וידאו מהדוח אל הערה או אל ההערה הכללית כדי לצרף. שחררו על הטקסט כדי ליצור שם הערה חדשה."
   },
   "reportAttachNotSent": {
     "message": "הקבצים המצורפים לא הגיעו ל-AI. הם נמחקים כשהחלון הזה נסגר."

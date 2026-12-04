@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Suelta aquí para adjuntar a este comentario"
   },
+  "reportAttachDropNewComment": {
+    "message": "Suelta aquí para adjuntar a un comentario nuevo"
+  },
+  "reportQuoteImage": {
+    "message": "Imagen: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Suelta aquí para adjuntar a la nota sobre todo el informe"
   },
@@ -1113,7 +1140,7 @@
     "message": "Arrastra a un comentario para adjuntar"
   },
   "reportCommentsMediaDrag": {
-    "message": "Arrastra una imagen, audio o video del informe a un comentario o a la nota para adjuntarlo."
+    "message": "Arrastra una imagen, audio o video del informe a un comentario o a la nota para adjuntarlo. Suéltalo sobre el texto para crear ahí un comentario nuevo."
   },
   "reportAttachNotSent": {
     "message": "Los archivos adjuntos no llegaron a la IA. Se borran al cerrar esta ventana."

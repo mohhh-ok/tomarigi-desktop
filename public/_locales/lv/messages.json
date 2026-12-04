@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Nometiet šeit, lai pievienotu šim komentāram"
   },
+  "reportAttachDropNewComment": {
+    "message": "Nometiet šeit, lai pievienotu jaunam komentāram"
+  },
+  "reportQuoteImage": {
+    "message": "Attēls: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Nometiet šeit, lai pievienotu piezīmei par visu ziņojumu"
   },
@@ -1113,7 +1140,7 @@
     "message": "Velciet uz komentāru, lai pievienotu"
   },
   "reportCommentsMediaDrag": {
-    "message": "Velciet ziņojuma attēlu, audio vai video uz komentāru vai piezīmi, lai to pievienotu."
+    "message": "Velciet ziņojuma attēlu, audio vai video uz komentāru vai piezīmi, lai to pievienotu. Nometot uz teksta, tur tiek izveidots jauns komentārs."
   },
   "reportAttachNotSent": {
     "message": "Pievienotie faili nav nonākuši līdz MI. Tie tiek izdzēsti, kad šo logu aizver."

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdCheck, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { boxPlace, boxTop, copyPlace, type Rect } from "@/lib/report-box";
+import { anchorRect } from "@/lib/report-part";
 import { confirmsByEnter, type ReportComment } from "@/lib/reports";
 import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-attachments";
 import type { AttachmentsState } from "./use-report-attachments";
@@ -29,6 +30,11 @@ export interface Box {
   /** Its last line's, the same way: taken when it is selected, since marking the comment's text rewrites the text
    * nodes under `range` */
   last: Rect;
+  /** A new comment made by dropping a media on a part (R15): the line it was dropped on, which the box is placed by
+   * when the part is too tall for the box to fit above or below it */
+  at?: Rect;
+  /** No Copy: nothing was selected by the user */
+  noCopy?: boolean;
   range: Range;
 }
 
@@ -62,6 +68,7 @@ export function SelectionBox({
   const ref = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   const side = useRef<"below" | "above" | null>(null);
+  const anchor = useRef<"sel" | "at" | null>(null);
   const copyBtn = useRef<HTMLButtonElement>(null);
   // What the last Copy did, said for a moment in the line under the field
   const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
@@ -77,7 +84,6 @@ export function SelectionBox({
       const host = body.getBoundingClientRect();
       const dy = host.top - body.scrollTop;
       const toView = (r: Rect) => ({ top: r.top + dy, bottom: r.bottom + dy, left: r.left + host.left, right: r.right + host.left });
-      const sel = toView(box.sel);
       const area = areaOf();
       const btn = copyBtn.current;
       const copy = btn ? copyPlace(toView(box.last), area, btn.offsetWidth, btn.offsetHeight) : undefined;
@@ -86,8 +92,12 @@ export function SelectionBox({
         btn.style.top = `${copy.top - dy}px`;
         btn.style.visibility = "visible";
       }
-      el.style.width = `${boxPlace(sel, area, 0).width}px`;
+      el.style.width = `${boxPlace(toView(box.sel), area, 0).width}px`;
       const h = el.offsetHeight;
+      // Chosen once with the side: the box keeps to what it opened by as it grows
+      const whole = toView(box.sel);
+      if (!anchor.current) anchor.current = box.at && anchorRect(whole, toView(box.at), area, h) !== whole ? "at" : "sel";
+      const sel = anchor.current === "at" && box.at ? toView(box.at) : whole;
       const p = boxPlace(sel, area, h, copy);
       side.current ??= p.side;
       el.style.top = `${boxTop(sel, h, side.current, copy) - dy}px`;
@@ -175,7 +185,7 @@ export function SelectionBox({
             // The caret moved here from the report, so ⌘C with nothing selected in the field copies the selected text,
             // as it would have before the box opened
             const f = e.currentTarget;
-            if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "c" && f.selectionStart === f.selectionEnd) {
+            if (!box.noCopy && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "c" && f.selectionStart === f.selectionEnd) {
               e.preventDefault();
               void copy();
             }
@@ -204,17 +214,19 @@ export function SelectionBox({
           </button>
         </div>
       </div>
-      <button
-        ref={copyBtn}
-        type="button"
-        className={`report-secondary report-small report-copy ${BY_SELECTION_COPY}`}
-        style={{ visibility: "hidden" }}
-        aria-label={t("reportBoxCopy")}
-        onClick={() => void copy()}
-      >
-        {copied === "copied" ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
-        {copied === "copied" ? t("reportCopied") : t("reportBoxCopy")}
-      </button>
+      {!box.noCopy && (
+        <button
+          ref={copyBtn}
+          type="button"
+          className={`report-secondary report-small report-copy ${BY_SELECTION_COPY}`}
+          style={{ visibility: "hidden" }}
+          aria-label={t("reportBoxCopy")}
+          onClick={() => void copy()}
+        >
+          {copied === "copied" ? <MdCheck aria-hidden="true" /> : <MdContentCopy aria-hidden="true" />}
+          {copied === "copied" ? t("reportCopied") : t("reportBoxCopy")}
+        </button>
+      )}
     </>
   );
 }

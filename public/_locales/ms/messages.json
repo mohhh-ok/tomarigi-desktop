@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Lepaskan di sini untuk melampirkan pada ulasan ini"
   },
+  "reportAttachDropNewComment": {
+    "message": "Lepaskan di sini untuk melampirkan pada ulasan baharu"
+  },
+  "reportQuoteImage": {
+    "message": "Imej: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Lepaskan di sini untuk melampirkan pada nota keseluruhan laporan"
   },
@@ -1113,7 +1140,7 @@
     "message": "Seret ke ulasan untuk melampirkan"
   },
   "reportCommentsMediaDrag": {
-    "message": "Seret imej, audio atau video dalam laporan ke ulasan atau nota untuk melampirkannya."
+    "message": "Seret imej, audio atau video dalam laporan ke ulasan atau nota untuk melampirkannya. Lepaskan di atas teks untuk membuat ulasan baharu di situ."
   },
   "reportAttachNotSent": {
     "message": "Fail yang dilampirkan tidak sampai kepada AI. Fail dipadam apabila tetingkap ini ditutup."

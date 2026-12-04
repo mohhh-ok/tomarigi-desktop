@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "Slipp her for å legge ved denne kommentaren"
   },
+  "reportAttachDropNewComment": {
+    "message": "Slipp her for å legge ved en ny kommentar"
+  },
+  "reportQuoteImage": {
+    "message": "Bilde: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Lyd: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "Slipp her for å legge ved notatet om hele rapporten"
   },
@@ -1113,7 +1140,7 @@
     "message": "Dra til en kommentar for å legge ved"
   },
   "reportCommentsMediaDrag": {
-    "message": "Dra et bilde, en lyd eller en video i rapporten til en kommentar eller notatet for å legge det ved."
+    "message": "Dra et bilde, en lyd eller en video i rapporten til en kommentar eller notatet for å legge det ved. Slipp det på teksten for å lage en ny kommentar der."
   },
   "reportAttachNotSent": {
     "message": "De vedlagte filene har ikke nådd KI-en. De slettes når dette vinduet lukkes."

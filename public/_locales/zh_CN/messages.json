@@ -1106,6 +1106,33 @@
   "reportAttachDropComment": {
     "message": "放到这里即可添加到这条评论"
   },
+  "reportAttachDropNewComment": {
+    "message": "放到这里即可新建评论并添加"
+  },
+  "reportQuoteImage": {
+    "message": "图片：$NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "视频：$NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "音频：$NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportAttachDropNote": {
     "message": "放到这里即可添加到对整份报告的意见"
   },
@@ -1113,7 +1140,7 @@
     "message": "拖到评论上即可添加为附件"
   },
   "reportCommentsMediaDrag": {
-    "message": "把报告中的图片、音频或视频拖到评论或意见上，即可添加为附件。"
+    "message": "把报告中的图片、音频或视频拖到评论或意见上，即可添加为附件。放到正文上，会在那里新建一条评论。"
   },
   "reportAttachNotSent": {
     "message": "附件没有送到 AI。关闭此窗口后会被删除。"
