@@ -100,9 +100,11 @@ function runOne(scene: Scene, run: number): Promise<Result> {
   const env = { ...process.env };
   if (agent === "claude") {
     writeFileSync(join(proj, "CLAUDE.md"), instructions);
-    putSkill(join(proj, ".claude/skills"), runDir);
+    // Outside the project, as a user's skills are: in the project folder the agent finds SKILL.md by listing files
+    const skillHome = join(runDir, "skill-home");
+    putSkill(join(skillHome, ".claude/skills"), runDir);
     cmd = "claude";
-    argv = ["-p", scene.prompt, "--setting-sources", "project", "--output-format", "stream-json", "--verbose",
+    argv = ["-p", scene.prompt, "--setting-sources", "project", "--add-dir", skillHome, "--output-format", "stream-json", "--verbose",
       "--allowedTools", "Read,Grep,Glob,Edit,Write,Skill,Bash(*tomarigi-report/send *),Bash(ls *),Bash(cat *),Bash(head *),Bash(wc *),Bash(grep *),Bash(file *)", "--model", model!, "--debug-file", join(runDir, "debug.log")];
   } else {
     writeFileSync(join(proj, "AGENTS.md"), instructions);

@@ -432,8 +432,9 @@ Counts how often an agent sends a report with the `tomarigi-report` skill instea
 conversation (R16). Each run gets a made-up project (`report-trigger/fixture.ts`: issues, logs, screenshots), an
 instruction file (`report-trigger/instructions.md`, as `CLAUDE.md` or `AGENTS.md`), about 100 made-up skills and the
 skill under test, whose `send` is replaced by a stub that only records it ran, so nothing reaches a running Tomarigi.
-Claude Code runs with `--setting-sources project` (your own skills, CLAUDE.md, plugins and hooks are left out) and may
-only read files and run the stub; Codex runs with `HOME` and `CODEX_HOME` in the run's folder (`auth.json` is linked)
+Claude Code runs with `--setting-sources project` (your own skills, CLAUDE.md, plugins and hooks are left out), gets the
+skills from a folder outside the project through `--add-dir` (inside it, the agent finds `SKILL.md` by listing files,
+which a user's skills never show), and may only read files and run the stub; Codex runs with `HOME` and `CODEX_HOME` in the run's folder (`auth.json` is linked)
 and the `workspace-write` sandbox. Write the numbers in docs/design/reports.md "Sending when it should (R16)":
 
 ```sh
