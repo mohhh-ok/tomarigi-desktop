@@ -90,7 +90,8 @@ function onMediaError(e: Event): boolean {
   // Its copy is still in the report: it stays draggable by its tab before its alt text (R15). The tab goes with it
   const whole = el.closest<HTMLElement>(".report-media") ?? el;
   const file = whole.dataset.media;
-  const drag: Draggable | undefined = file ? { file, kind: mediaKindOf(whole), name: mediaNameOf(whole) } : undefined;
+  const label = whole.querySelector(".report-media-handle")?.getAttribute("title") ?? undefined;
+  const drag: Draggable | undefined = file ? { file, kind: mediaKindOf(whole), name: mediaNameOf(whole), label } : undefined;
   const holder = document.createElement("span");
   holder.innerHTML = notShownHtml(alt, el instanceof HTMLImageElement ? "unreadable" : "unplayable", undefined, drag);
   whole.replaceWith(...holder.childNodes);
@@ -188,6 +189,9 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(mock ? mockLoaded(mock) : undefined);
   const [draft, setDraft] = useState<ReportDraft>(loaded?.draft ?? { comments: [], note: "" });
   const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
+  // The media can be dragged out to another app on this platform (issue #47); the mock has it as macOS does, unless
+  // `noDragOut` is in its address (Linux)
+  const [dragOut, setDragOut] = useState(!!mock && !new URLSearchParams(location.search).has("noDragOut"));
   const [sendFailed, setSendFailed] = useState(mock === "send-failed");
   const [editing, setEditing] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
@@ -241,6 +245,9 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const newCommentRef = useRef<(part: Element, media: DraggedMedia, at: { x: number; y: number }) => void>(() => {});
   useReportLinkSelection(articleRef);
   useReportMediaDrag({
+    id,
+    mock: !!mock,
+    dragOut,
     withdrawn,
     endingRef: finishingRef,
     hover: attach.hover,
@@ -251,7 +258,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   useEffect(() => {
     if (mock) return;
-    void invoke<{ entry: ReportEntry; markdown: string; draft?: ReportDraft | null; media?: MediaEntry[] | null } | null>(
+    void invoke<{ entry: ReportEntry; markdown: string; draft?: ReportDraft | null; media?: MediaEntry[] | null; dragOut?: boolean } | null>(
       "reports_get",
       { id },
     ).then((got) => {
@@ -261,6 +268,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       if (got.draft)
         setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "", noteAttachments: got.draft.noteAttachments ?? [] });
       setWithdrawn(got.entry.withdrawn);
+      setDragOut(!!got.dragOut);
     });
   }, [id, mock]);
 
@@ -343,7 +351,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     return () => void off.then((f) => f());
   }, [discard, mock, withdrawn]);
 
-  const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media) : ""), [loaded]);
+  const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media, dragOut) : ""), [loaded, dragOut]);
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
 
   // The media put in place of one that failed has no mark: the marks are made again
@@ -361,6 +369,18 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     article.addEventListener("error", onError, true);
     return () => article.removeEventListener("error", onError, true);
   }, [html]);
+
+  // Withdrawn, the media only go out to another app: the tabs say so (the report isn't rendered again for it, which
+  // would undo its marks); a tab put back for a media that failed takes the label of the one it replaces
+  useLayoutEffect(() => {
+    const article = articleRef.current;
+    if (!article || !dragOut || !withdrawn) return;
+    const label = t("reportMediaDragLabelOut");
+    for (const tab of article.querySelectorAll(".report-media-handle")) {
+      tab.setAttribute("aria-label", label);
+      tab.setAttribute("title", label);
+    }
+  }, [html, dragOut, withdrawn]);
 
   // The marks are made again only when the comments change: showing another comment only moves a class, so a selection
   // being dragged in the report isn't cut by the text being wrapped again under it
@@ -649,7 +669,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
-          {selectHint && <SelectHint where="list" media={draggableMedia} />}
+          {selectHint && <SelectHint where="list" media={draggableMedia} dragOut={dragOut} />}
           <ol className="report-comments">
             {listed.map((c) =>
               c.gone ? (
@@ -683,7 +703,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           {/* The note and "Send to AI" are one block, stuck under the comments (R6) */}
           <div className="report-compose" ref={composeRef}>
           {/* Under 720px the side list is under the report, out of sight at first, so the band says it (R6) */}
-          {selectHint && <SelectHint where="band" media={draggableMedia} />}
+          {selectHint && <SelectHint where="band" media={draggableMedia} dragOut={dragOut} />}
           <div
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
@@ -800,14 +820,14 @@ function Notice({ role, title, detail }: { role: "status" | "alert"; title: stri
   );
 }
 
-function SelectHint({ where, media }: { where: "list" | "band"; media: boolean }) {
+function SelectHint({ where, media, dragOut }: { where: "list" | "band"; media: boolean; dragOut: boolean }) {
   return (
     <p className={`report-select-hint report-select-hint-${where}`}>
       <MdOutlineComment aria-hidden className="report-select-hint-icon" />
       <span>
         <Phrase text={t("reportCommentsEmpty")} />
         {/* A line of its own, so no space is needed between the sentences in any language */}
-        {media && <Phrase className="report-select-hint-more" text={t("reportCommentsMediaDrag")} />}
+        {media && <Phrase className="report-select-hint-more" text={t(dragOut ? "reportCommentsMediaDragOut" : "reportCommentsMediaDrag")} />}
       </span>
     </p>
   );

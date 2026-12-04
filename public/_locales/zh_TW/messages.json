@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "拖到留言上即可加入附件"
   },
+  "reportMediaDragLabelAll": {
+    "message": "拖到留言上加入附件，或拖到其他 App"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "拖到其他 App"
+  },
   "reportCommentsMediaDrag": {
     "message": "把報告中的圖片、音訊或影片拖到留言或意見上，即可加入附件。放到內文上，會在那裡新增一則留言。"
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "把報告中的圖片、音訊或影片拖到留言或意見上，即可加入附件。放到內文上，會在那裡新增一則留言。拖到視窗外，可當作檔案交給其他 App。"
   },
   "reportAttachNotSent": {
     "message": "附件沒有送到 AI。關閉此視窗後會被刪除。"

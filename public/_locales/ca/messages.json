@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Arrossega a un comentari per adjuntar-ho"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Arrossega a un comentari per adjuntar-ho o a una altra app"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Arrossega a una altra app"
+  },
   "reportCommentsMediaDrag": {
     "message": "Arrossega una imatge, un àudio o un vídeo de l'informe a un comentari o a la nota per adjuntar-lo. Deixa'l anar sobre el text per crear-hi un comentari nou."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe a un comentari o a la nota per adjuntar-lo. Deixa'l anar sobre el text per crear-hi un comentari nou. Arrossega'l fora de la finestra per passar-lo a una altra app com a fitxer."
   },
   "reportAttachNotSent": {
     "message": "Els fitxers adjunts no han arribat a la IA. S'esborren quan es tanca aquesta finestra."
