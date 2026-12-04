@@ -6,7 +6,7 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`. It builds a universal (
 
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (the workflow stops if any of them differ from the tag), and in the report crates `src-tauri/report-core/Cargo.toml` and `src-tauri/report-send/Cargo.toml` (not checked by the workflow; kept in step so they never read as another version, Claude's own decision). Run `cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null` so `src-tauri/Cargo.lock` picks up the new version, and commit it too
 2. Commit, then `git tag v<version>` and `git push origin v<version>`
-3. When the workflow finishes (not measured since Windows and Linux run at the same time; before that it took about 29 minutes, v0.15.1), verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
+3. When the workflow finishes (about 30 minutes for v0.21.0, run 47333279110: macOS 17 minutes, then Windows 12.5 and Linux 9.7 at the same time, `updater-json` 13 seconds; other tag runs took 21 to 38 minutes), verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
 4. After publishing, check that the fixed-name links download (below)
 
 ## Building without a release
