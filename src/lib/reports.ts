@@ -5,6 +5,7 @@ import { sessionIdOfViewId } from "./session-liveness";
 import type { SessionView } from "./session-types";
 import type { Attachment, AttachTarget } from "./report-attachments";
 import type { MediaRef } from "./report-marks";
+import type { MediaKind } from "./report-media";
 
 export type ReportAgent = "claude" | "codex";
 
@@ -42,7 +43,7 @@ export interface ReportComment {
 }
 
 export interface MediaLabel {
-  kind: "image" | "audio" | "video";
+  kind: MediaKind;
   name: string;
 }
 
@@ -100,7 +101,7 @@ function plainOf(line: string): string {
     .trim();
 }
 
-const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
+export const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
 
 /**
  * The lines of a block (1-based, inclusive) that hold the quote: the fewest lines in a row whose text has it. The block

@@ -15,6 +15,7 @@ import {
   keepsComment,
   sentResult,
   shownQuote,
+  normalize,
   type MediaLabel,
   type ReportComment,
   type ReportDraft,
@@ -397,7 +398,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const range = sel.getRangeAt(0);
     if (!article.contains(range.commonAncestorContainer)) return;
     const raw = range.toString();
-    setBox(boxOf(article, body, range, raw.replace(/\s+/g, " ").trim()));
+    setBox(boxOf(article, body, range, normalize(raw)));
   };
   // The box by a range of the report: its text's place in the Markdown, and its rectangles in the report body's content
   const boxOf = (article: HTMLElement, body: HTMLElement, range: Range, quote: string, at?: { x: number; y: number }): Box => {
@@ -430,7 +431,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     const body = bodyRef.current;
     if (withdrawn || finishingRef.current || !article || !body || !article.contains(part)) return;
     const range = partRange(part);
-    const mediaEls = [...part.querySelectorAll<HTMLElement>("[data-media]")];
+    const mediaEls = mediaFilesOf(part).els;
     const inPart = mediaEls.map((m) => ({
       alt: m.dataset.alt ?? "",
       name: mediaNameOf(m) ?? m.dataset.media ?? "",

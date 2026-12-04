@@ -2,7 +2,7 @@
 // comment is (docs/design/reports.md "Dragging the report's media (R15)", "A new comment where none is"), and where a
 // selection's or a part's text is in the Markdown (R7)
 import { boxPlace, type Rect } from "./report-box";
-import { narrowToQuote } from "./reports";
+import { narrowToQuote, normalize } from "./reports";
 
 /** What a click selects a word, a line or a cell in; the nearest going up from the pointer is the part */
 export const PART = "td, th, li, p, h1, h2, h3, h4, h5, h6, pre, blockquote";
@@ -56,7 +56,7 @@ export function mediaLabel(m: { alt: string; name: string }, shown: (alt: string
 /** The quote of a new comment on a part: its text as a selection's is made; a part with no text (an image alone in its
  * line) is named by its media's alt texts as the window shows them, else by their files' names */
 export function partQuote(text: string, media: { alt: string; name: string }[], shown: (alt: string) => string): string {
-  const quote = text.replace(/\s+/g, " ").trim();
+  const quote = normalize(text);
   if (quote) return quote;
   return media
     .map((m) => mediaLabel(m, shown))
