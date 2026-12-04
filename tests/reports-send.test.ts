@@ -3,7 +3,7 @@
 // src-tauri/report-send (its own unit tests cover which agent sends and the handler's freshness)
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -63,6 +63,60 @@ describe("the report command", () => {
     const p = send("r.md");
     expect(await p.exited).toBe(1);
     expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "not-running" });
+  });
+
+  // Codex's sandbox can't write the reports folder. Run there, the command says to run it again outside the sandbox,
+  // not that Tomarigi isn't running (R16). The sandbox is stood in for by a folder that can't be written
+  function sendInCodex(file: string, sandbox: string | undefined) {
+    return Bun.spawn([SEND, file], {
+      cwd: work,
+      env: {
+        PATH: "/usr/bin:/bin",
+        HOME: work,
+        TOMARIGI_REPORTS_DIR: dir,
+        CODEX_THREAD_ID: "thread-1",
+        ...(sandbox ? { CODEX_SANDBOX: sandbox } : {}),
+      },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+  }
+
+  test("in Codex's sandbox, unable to write: says to run it again outside the sandbox", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n");
+    chmodSync(dir, 0o555);
+    try {
+      const p = sendInCodex("r.md", "seatbelt");
+      expect(await p.exited).toBe(1);
+      const out = JSON.parse(await new Response(p.stdout).text());
+      expect(out).toMatchObject({ status: "error", reason: "sandboxed" });
+      expect(out.message).toContain('sandbox_permissions: "require_escalated"');
+    } finally {
+      chmodSync(dir, 0o755);
+    }
+  });
+
+  test("in Codex's sandbox but able to write (a writable root): sends as usual", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n");
+    const p = sendInCodex("r.md", "seatbelt");
+    await waitFor(() => reportFolders().length === 1);
+    p.kill();
+    await p.exited;
+  });
+
+  test("unable to write outside a sandbox: still not-running", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n");
+    chmodSync(dir, 0o555);
+    try {
+      const p = sendInCodex("r.md", undefined);
+      expect(await p.exited).toBe(1);
+      expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "not-running" });
+    } finally {
+      chmodSync(dir, 0o755);
+    }
   });
 
   // Without HOME the app's reports folder can't be found; the command says so instead of looking under `/`

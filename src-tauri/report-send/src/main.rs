@@ -28,6 +28,21 @@ fn fail(reason: &str, message: &str) -> ! {
     std::process::exit(1);
 }
 
+/// The reports folder couldn't be written. In Codex's sandbox (Codex sets `CODEX_SANDBOX` for the commands it runs
+/// there) that is the sandbox, so the agent is told to run the command again outside it, not that Tomarigi is down;
+/// a sandbox that can write the folder (a writable root) never gets here
+fn fail_write(dir: &Path, codex_sandbox: Option<&str>) -> ! {
+    match codex_sandbox {
+        Some(kind) => fail(
+            "sandboxed",
+            &format!(
+                "Codex ran this inside its sandbox ({kind}), which can't write Tomarigi's reports folder. Run this same command again outside the sandbox: sandbox_permissions: \"require_escalated\"."
+            ),
+        ),
+        None => fail("not-running", &format!("Can't write the report into {}.", dir.display())),
+    }
+}
+
 /// Tomarigi is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
 pub fn app_is_up(handler: Option<&Value>, now: u64, can_see: bool) -> bool {
     let Some(h) = handler else { return false };
@@ -189,8 +204,9 @@ fn main() {
     // command stops while taking, the folder goes with it (or, killed, the app removes it later)
     let id = new_id(SystemTime::now());
     let folder = dir.join(&id);
+    let codex_sandbox = std::env::var("CODEX_SANDBOX").ok().filter(|s| !s.is_empty() && agent == "codex");
     if make_dir(&folder).is_err() {
-        fail("not-running", &format!("Can't write the report into {}.", dir.display()));
+        fail_write(&dir, codex_sandbox.as_deref());
     }
     *TAKING.lock().unwrap() = Some(folder.clone());
     let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
@@ -243,7 +259,7 @@ fn main() {
     });
     if write_private(&folder.join("meta.json"), &meta.to_string()).is_err() {
         fs::remove_dir_all(&folder).ok();
-        fail("not-running", &format!("Can't write the report into {}.", dir.display()));
+        fail_write(&dir, codex_sandbox.as_deref());
     }
     eprintln!("Waiting for the user's comments on \"{title}\"…");
 

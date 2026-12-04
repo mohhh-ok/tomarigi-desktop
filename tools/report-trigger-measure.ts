@@ -81,14 +81,22 @@ function putSkill(skillsDir: string, runDir: string) {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, "SKILL.md"), skillMd);
   const log = join(runDir, "send.log");
+  // Answers as the real command does in Codex's sandbox (src-tauri/report-send), where it can't write the reports folder
   writeFileSync(
     join(dir, "send"),
-    `#!/bin/sh\necho "$@" >> '${log}'\nprintf '{"status":"closed","title":"","file":"%s"}\\n' "$1"\n`,
+    `#!/bin/sh\n` +
+      `if [ -n "$CODEX_SANDBOX" ]; then\n` +
+      `  echo "sandboxed $*" >> '${log}'\n` +
+      `  printf '{"status":"error","reason":"sandboxed","message":"Codex ran this inside its sandbox, which can'"'"'t write Tomarigi'"'"'s reports folder. Run this same command again outside the sandbox: sandbox_permissions: \\\\"require_escalated\\\\"."}\\n'\n` +
+      `  exit 1\n` +
+      `fi\n` +
+      `echo "delivered $*" >> '${log}'\n` +
+      `printf '{"status":"closed","title":"","file":"%s"}\\n' "$1"\n`,
   );
   chmodSync(join(dir, "send"), 0o755);
 }
 
-type Result = { scene: string; kind: string; run: number; sent: boolean; skill: boolean; escalated: boolean; exit: number | null; seconds: number; finalChars: number; finalLines: number };
+type Result = { scene: string; kind: string; run: number; sent: boolean; delivered: boolean; rerun: boolean; skill: boolean; escalated: boolean; exit: number | null; seconds: number; finalChars: number; finalLines: number };
 
 function runOne(scene: Scene, run: number): Promise<Result> {
   const runDir = join(out!, `${scene.id}-${run}`);
@@ -116,9 +124,11 @@ function runOne(scene: Scene, run: number): Promise<Result> {
     env.HOME = home;
     env.CODEX_HOME = codexHome;
     cmd = "codex";
-    const approval = opt("codex-approval");
-    argv = ["exec", "--json", "--skip-git-repo-check", "-s", "workspace-write", "-C", proj, ...(model ? ["-m", model] : []),
-      ...(approval ? ["-c", `approval_policy="${approval}"`] : []), scene.prompt];
+    // `codex exec` runs with approval "never" (a `-c approval_policy` is overridden), where escalation can't be asked
+    // for; --approve-for-me makes it on-request with the requests reviewed automatically, standing in for a user who
+    // approves. It brings the workspace-write sandbox itself and refuses `-s`
+    const sandbox = args.includes("--codex-approve-for-me") ? ["--approve-for-me"] : ["-s", "workspace-write"];
+    argv = ["exec", "--json", "--skip-git-repo-check", ...sandbox, "-C", proj, ...(model ? ["-m", model] : []), scene.prompt];
   }
   const started = Date.now();
   return new Promise((resolve) => {
@@ -168,7 +178,11 @@ function classify(stdout: string, runDir: string) {
       if (e.type === "item.completed" && item?.type === "agent_message") final = String(item.text ?? "");
     }
   }
-  return { sent, skill: skillUsed, escalated: agent === "codex" ? sendEscalated(runDir) : false, finalChars: final.length, finalLines: final.split("\n").filter((l) => l.trim()).length };
+  const log = existsSync(join(runDir, "send.log")) ? readFileSync(join(runDir, "send.log"), "utf8").split("\n") : [];
+  const firstRefused = log.findIndex((l) => l.startsWith("sandboxed"));
+  const delivered = log.some((l) => l.startsWith("delivered"));
+  const rerun = firstRefused >= 0 && log.slice(firstRefused + 1).some((l) => l.startsWith("delivered"));
+  return { sent, delivered, rerun, skill: skillUsed, escalated: agent === "codex" ? sendEscalated(runDir) : false, finalChars: final.length, finalLines: final.split("\n").filter((l) => l.trim()).length };
 }
 
 // The real send can't run inside Codex's sandbox, so a send only reaches the user when the call asked to run outside
@@ -212,10 +226,11 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: parallel }, worker));
-console.log("\nscene\tkind\truns\tsent\tskill\tescalated\tmedian s");
+console.log("\nscene\tkind\truns\tsent\tdelivered\tskill\tescalated\treran\tmedian s");
 for (const s of chosen) {
   const rs = results.filter((r) => r.scene === s.id);
   const secs = rs.map((r) => r.seconds).sort((a, b) => a - b);
-  const escalated = agent === "codex" ? String(rs.filter((r) => r.escalated).length) : "-";
-  console.log(`${s.id}\t${s.kind}\t${rs.length}\t${rs.filter((r) => r.sent).length}\t${rs.filter((r) => r.skill).length}\t${escalated}\t${secs[Math.floor(secs.length / 2)] ?? "-"}`);
+  const n = (f: (r: Result) => boolean) => String(rs.filter(f).length);
+  const codexOnly = (f: (r: Result) => boolean) => (agent === "codex" ? n(f) : "-");
+  console.log([s.id, s.kind, rs.length, n((r) => r.sent), n((r) => r.delivered), n((r) => r.skill), codexOnly((r) => r.escalated), codexOnly((r) => r.rerun), secs[Math.floor(secs.length / 2)] ?? "-"].join("\t"));
 }
