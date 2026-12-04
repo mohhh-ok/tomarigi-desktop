@@ -52,8 +52,8 @@ fn fail_write(reports: &str, handover: &str, in_sandbox: bool) -> ! {
     )
 }
 
-/// A folder for the report in the first hand-over folder that passes the check (docs/design/reports.md "Sending from
-/// inside Codex's sandbox"); why none could be used otherwise
+/// A folder for the report in the first hand-over folder that passes the check; why none could be used otherwise
+/// (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)")
 fn handover_folder(id: &str) -> Result<PathBuf, String> {
     let mut why = Vec::new();
     for c in report_core::handover::candidates(IDENTIFIER) {

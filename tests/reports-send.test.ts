@@ -103,7 +103,7 @@ describe("the report command", () => {
     }
   });
 
-  // The hand-over folder (docs/design/reports.md "Sending from inside Codex's sandbox"): the reports folder can't be
+  // The hand-over folder (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)"): the reports folder can't be
   // written, a folder the sandbox may write takes the report, and the result still comes through the reports folder
   test("unable to write the reports folder: hands it over, waits in the reports folder, cleans up its own", async () => {
     handlerUp();

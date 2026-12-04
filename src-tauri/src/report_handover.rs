@@ -1,6 +1,6 @@
-// Taking reports in from the hand-over folders (docs/design/reports.md "Sending from inside Codex's sandbox (the
-// hand-over folder)"): the command writes there when Codex's sandbox can't write the reports folder. Everything found
-// there is untrusted input: another process of the user, or a sandboxed agent, can write it
+// Taking reports in from the hand-over folders: the command writes there when Codex's sandbox can't write the reports
+// folder. Everything found there is untrusted input: another process of the user, or a sandboxed agent, can write it
+// (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)")
 use crate::private_fs::{self, read_json, write_private};
 use report_core::media::{limit_of, of_copy_name, sniff_media, Kind, HEAD_BYTES, LIMITS};
 use serde_json::{json, Value};

@@ -261,7 +261,7 @@ fn after_handler(dir: &Path, now: u64, check_waiters: bool, emit: impl Fn(Vec<Re
 static HANDOVER_LOGGED: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
 
 /// Takes in the reports the command handed over from Codex's sandbox, at once, before the reports folder's scan
-/// (docs/design/reports.md "Sending from inside Codex's sandbox")
+/// (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)")
 fn take_in_handovers(dir: &Path, now: u64) {
     let fallback = if cfg!(debug_assertions) { report_core::DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
     let identifier = IDENTIFIER.get().map(String::as_str).unwrap_or(fallback);
