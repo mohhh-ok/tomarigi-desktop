@@ -107,7 +107,7 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
     win.on_window_event(move |event| match event {
         WindowEvent::Moved(_) | WindowEvent::Resized(_) => schedule_save(&handle),
         WindowEvent::Destroyed => give_front_back(),
-        WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event, "settings-drag"),
+        WindowEvent::DragDrop(event) => crate::report_attach::on_file_drag(&w, event, "settings-drag"),
         _ => {}
     });
     focus(&win);

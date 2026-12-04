@@ -555,19 +555,49 @@ pub(crate) fn take_drop(token: &str) -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
-/// A window's drag and drop (Tauri's native handler, which takes every drag, so the page gets no HTML drag events): the
-/// place goes to the page as `event` in CSS pixels, and a drop's paths stay here behind a token. The report window and
-/// the settings window (the concierge's own image) use it
-pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent, name: &str) {
-    // wry gives macOS's place in the web view's points, which are CSS pixels; elsewhere in physical pixels
-    let place = |p: &tauri::PhysicalPosition<f64>| {
-        if cfg!(target_os = "macos") {
-            (p.x, p.y)
-        } else {
-            let s = w.scale_factor().unwrap_or(1.0);
-            (p.x / s, p.y / s)
+/// wry gives macOS's place in the web view's points, which are CSS pixels; elsewhere in physical pixels
+fn css_place(w: &WebviewWindow, p: &tauri::PhysicalPosition<f64>) -> (f64, f64) {
+    if cfg!(target_os = "macos") {
+        (p.x, p.y)
+    } else {
+        let s = w.scale_factor().unwrap_or(1.0);
+        (p.x / s, p.y / s)
+    }
+}
+
+/// The report window's drag and drop (Tauri's native handler, which takes every drag, so the page gets no HTML drag
+/// events): the place goes to the page in CSS pixels, and a drop's paths stay here behind a token
+pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
+    let place = |p: &tauri::PhysicalPosition<f64>| css_place(w, p);
+    // The report's own media dragged out and back: the page's drag at that place in the window it came from; in
+    // another report's window nothing (docs/design/reports.md "Out of the window (issue #47)")
+    match crate::report_drag_out::route(w.label(), event) {
+        crate::report_drag_out::Route::Ignore => return,
+        crate::report_drag_out::Route::Media { file, alt } => {
+            let media = json!({ "file": file, "alt": alt });
+            let payload = match event {
+                DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => {
+                    let (x, y) = place(position);
+                    json!({ "x": x, "y": y, "media": media })
+                }
+                DragDropEvent::Drop { position, .. } => {
+                    let (x, y) = place(position);
+                    json!({ "x": x, "y": y, "media": media, "mediaDrop": true })
+                }
+                _ => json!({ "leave": true }),
+            };
+            w.emit_to(w.label(), "report-drag", payload).ok();
+            return;
         }
-    };
+        crate::report_drag_out::Route::Files => {}
+    }
+    on_file_drag(w, event, "report-drag");
+}
+
+/// Files dragged over a window from outside the app, sent to the page as `name`; the report window and the settings
+/// window (the concierge's own image) use it
+pub(crate) fn on_file_drag(w: &WebviewWindow, event: &DragDropEvent, name: &str) {
+    let place = |p: &tauri::PhysicalPosition<f64>| css_place(w, p);
     let payload = match event {
         DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => {
             let (x, y) = place(position);
@@ -588,7 +618,7 @@ pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent, name: &str) {
     w.emit_to(w.label(), name, payload).ok();
 }
 
-async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+pub(crate) async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
     let (tx, rx) = std::sync::mpsc::channel();
     app.run_on_main_thread(move || drop(tx.send(f()))).ok()?;
     tauri::async_runtime::spawn_blocking(move || rx.recv().ok()).await.ok().flatten()
@@ -1008,6 +1038,7 @@ pub(crate) fn clean_now_and_then(force: bool) {
         *last = now;
     }
     clean(&attachments_dir(), &crate::reports::reports_dir(), now);
+    crate::report_drag_out::clean(&crate::report_drag_out::dir(), now);
 }
 
 #[cfg(test)]

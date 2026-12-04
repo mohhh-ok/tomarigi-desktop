@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Træk til en kommentar for at vedhæfte"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Træk til en kommentar for at vedhæfte, eller til en anden app"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Træk til en anden app"
+  },
   "reportCommentsMediaDrag": {
     "message": "Træk et billede, en lyd eller en video i rapporten til en kommentar eller noten for at vedhæfte den. Slip den på teksten for at lave en ny kommentar der."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Træk et billede, en lyd eller en video i rapporten til en kommentar eller noten for at vedhæfte den. Slip den på teksten for at lave en ny kommentar der. Træk den ud af vinduet for at give den til en anden app som en fil."
   },
   "reportAttachNotSent": {
     "message": "De vedhæftede filer er ikke nået frem til AI'en. De slettes, når dette vindue lukkes."

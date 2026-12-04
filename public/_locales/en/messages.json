@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Drag onto a comment to attach"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Drag onto a comment to attach, or out to another app"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Drag out to another app"
+  },
   "reportCommentsMediaDrag": {
     "message": "Drag an image, audio or video in the report onto a comment or the note to attach it. Drop it on the report's text to make a new comment there."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Drag an image, audio or video in the report onto a comment or the note to attach it. Drop it on the report's text to make a new comment there. Drag it out of the window to give it to another app as a file."
   },
   "reportAttachNotSent": {
     "message": "The attached files haven't reached the AI. They are deleted when this window closes."

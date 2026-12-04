@@ -135,6 +135,7 @@ What has been checked without real machines (on a Mac): the Linux build, `cargo 
 - [ ] "Save" in the debug log writes to `%USERPROFILE%\Downloads`; the app log is at `%TEMP%\tomarigi-desktop\app-log.txt` (Linux: `~/.local/state/tomarigi-desktop/app-log.txt`)
 - [ ] The UI font is Segoe UI / Yu Gothic UI; Japanese text has no missing glyphs
 - [ ] Settings window (docs/design/settings-window.md "Settings window"): it opens from ⚙, the tray menu's "Settings…" and Ctrl+, and takes focus; a value changed there (sound, read aloud, icon set) takes effect in the floating window, also while it is hidden, and "Read aloud" from the tray menu shows in the settings window at once (the two windows share one IndexedDB; not checked on Windows yet). `TOMARIGI_SETTINGS_TEST=1` with the verify build runs the same steps and logs `[settings-test]` / `[settings-sync]`
+- [ ] A report's image, video and audio dragged out of the report window (docs/design/reports.md "Out of the window (issue #47)"): dropped in Explorer and on the desktop they land as files with their names and extensions and open; dropped on a mail or chat app they attach; Esc during the drag and a drop where nothing takes files do nothing; dropped back on the same window it attaches as a drag inside it does, on another report's window nothing. The app keeps answering (tray, the Garden) during and after each; `[reports] drag out of …` is in the app log, and `stuck with no button down` never is unless the drag hung
 
 ### Checks on a real Linux (x64) machine
 

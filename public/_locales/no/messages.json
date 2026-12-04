@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Dra til en kommentar for å legge ved"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Dra til en kommentar for å legge ved, eller til en annen app"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Dra til en annen app"
+  },
   "reportCommentsMediaDrag": {
     "message": "Dra et bilde, en lyd eller en video i rapporten til en kommentar eller notatet for å legge det ved. Slipp det på teksten for å lage en ny kommentar der."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Dra et bilde, en lyd eller en video i rapporten til en kommentar eller notatet for å legge det ved. Slipp det på teksten for å lage en ny kommentar der. Dra det ut av vinduet for å gi det til en annen app som en fil."
   },
   "reportAttachNotSent": {
     "message": "De vedlagte filene har ikke nådd KI-en. De slettes når dette vinduet lukkes."

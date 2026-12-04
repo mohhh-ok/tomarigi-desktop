@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Przeciągnij na komentarz, aby dołączyć"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Przeciągnij na komentarz, aby dołączyć, lub do innej aplikacji"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Przeciągnij do innej aplikacji"
+  },
   "reportCommentsMediaDrag": {
     "message": "Przeciągnij obraz, dźwięk lub wideo z raportu na komentarz albo uwagę, aby je dołączyć. Upuszczone na tekst tworzy tam nowy komentarz."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Przeciągnij obraz, dźwięk lub wideo z raportu na komentarz albo uwagę, aby je dołączyć. Upuszczone na tekst tworzy tam nowy komentarz. Przeciągnij je poza okno, aby przekazać je innej aplikacji jako plik."
   },
   "reportAttachNotSent": {
     "message": "Dołączone pliki nie dotarły do AI. Zostaną usunięte po zamknięciu tego okna."

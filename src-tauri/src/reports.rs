@@ -431,6 +431,8 @@ pub(crate) struct ReportContent {
     // media.json's list as the command wrote it (images.json from a command before audio and video); None for a report
     // sent before anything was taken
     media: Option<Value>,
+    // Whether the media can be dragged out of the window to another app on this platform (issue #47)
+    drag_out: bool,
 }
 
 #[tauri::command]
@@ -448,6 +450,7 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
             list.iter_mut().for_each(crate::report_attach::with_name);
             Value::Array(list)
         }),
+        drag_out: crate::report_drag_out::SUPPORTED,
     })
 }
 
@@ -1030,7 +1033,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             api.prevent_close();
             w.emit_to(w.label(), "report-close-requested", ()).ok();
         }
-        WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event, "report-drag"),
+        WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
         WindowEvent::Destroyed => {
             crate::report_fetch::stop(&id);
             if let Some(state) = STATE.lock().unwrap().as_mut() {

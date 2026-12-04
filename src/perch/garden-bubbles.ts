@@ -245,9 +245,9 @@ function bubbleBox(b: LaidBird, p: BubblePlace): Box {
   return { left: center - p.w / 2, right: center + p.w / 2, top: p.bottom - p.h, bottom: p.bottom };
 }
 
-// The tail of a bubble above passes beside the name, TAIL_NAME_GAP_PX off it and 2 * TAIL_HALF_PX wide (aboveTail)
+// Out to the outer edge of the stem of a bubble above (aboveTail)
 const anchorHalfWidth = (b: LaidBird) =>
-  Math.max(b.nameW ?? 0, b.iconW ?? b.iconBottom - b.iconTop) / 2 + TAIL_NAME_GAP_PX + 2 * TAIL_HALF_PX;
+  tailClear(b.nameW ?? 0, b.iconW ?? b.iconBottom - b.iconTop) + TAIL_HALF_PX;
 
 /** What other bubbles keep off for a bird with a bubble: its name, icon and tail, on the side its bubble is
     (docs/design/layout.md "A bubble keeps off other bubbles' tails and the birds they point at") */
@@ -423,6 +423,11 @@ const TAIL_HALF_PX = 3;
 const TAIL_NAME_GAP_PX = 2;
 const TAIL_END_PX = 10;
 
+/** From the bird's center to the middle of the stem of a bubble above, which passes beside the name and the icon */
+function tailClear(nameW: number, iconW: number): number {
+  return Math.max(nameW, iconW) / 2 + TAIL_NAME_GAP_PX + TAIL_HALF_PX;
+}
+
 /**
  * The tail of a bubble above its bird (docs/design/layout.md "Layout"): a stem from the bubble's bottom edge straight down
  * beside the name, on the side where the bubble has more room, to the name's bottom (knee), then a tip pointing at the
@@ -438,7 +443,7 @@ export function aboveTail(
 ): { base: number; knee: number; tip: number; h: number } {
   const center = place.w / 2 - place.shift;
   const side = place.w - center >= center ? 1 : -1;
-  const clear = Math.max(name.w, icon.w) / 2 + TAIL_NAME_GAP_PX + TAIL_HALF_PX;
+  const clear = tailClear(name.w, icon.w);
   const base = Math.min(place.w - TAIL_END_PX, Math.max(TAIL_END_PX, center + side * clear));
   return {
     base,
