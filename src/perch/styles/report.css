@@ -367,6 +367,16 @@ body.report-media-dragging * {
   display: block;
 }
 
+/* A block of its own, so no line box leaves a gap between the tab and its player */
+.report-player > .report-media-handle {
+  display: flex;
+  width: fit-content;
+}
+
+.report-player > .report-video {
+  border-top-left-radius: 0;
+}
+
 .report-media-handle {
   display: inline-flex;
   align-items: center;
