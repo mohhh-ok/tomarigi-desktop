@@ -238,6 +238,7 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
 /// The scan of a tick, once this run handles the reports: the list is changed under the lock, and the reports that
 /// went are cleaned up after it is let go
 fn after_handler(dir: &Path, now: u64, check_waiters: bool, emit: impl Fn(Vec<ReportEntry>)) {
+    take_in_handovers(dir, now);
     if check_waiters {
         remove_unsent(dir);
         crate::report_attach::clean_now_and_then(false);
@@ -254,6 +255,33 @@ fn after_handler(dir: &Path, now: u64, check_waiters: bool, emit: impl Fn(Vec<Re
         gone
     };
     clean_up(dir, gone);
+}
+
+// The hand-over folders already logged as not the user's own
+static HANDOVER_LOGGED: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
+
+/// Takes in the reports the command handed over from Codex's sandbox, at once, before the reports folder's scan
+/// (docs/design/reports.md "Sending from inside Codex's sandbox")
+fn take_in_handovers(dir: &Path, now: u64) {
+    let fallback = if cfg!(debug_assertions) { report_core::DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
+    let identifier = IDENTIFIER.get().map(String::as_str).unwrap_or(fallback);
+    let folders = {
+        let mut logged = HANDOVER_LOGGED.lock().unwrap_or_else(|e| e.into_inner());
+        crate::report_handover::folders(identifier, logged.get_or_insert_with(HashSet::new))
+    };
+    for h in folders {
+        for o in crate::report_handover::take_in(&h, dir, now, &alive, &process_start) {
+            use crate::report_handover::Outcome;
+            match o {
+                Outcome::Taken(id) => append_log(&format!("[reports] took in {id} from the hand-over folder")),
+                Outcome::Dropped { id, why, refused } => {
+                    let answered = if refused { ", its command told" } else { "" };
+                    append_log(&format!("[reports] dropped hand-over {id}: {why}{answered}"));
+                }
+                Outcome::Removed { id, why } => append_log(&format!("[reports] removed hand-over {id}: {why}")),
+            }
+        }
+    }
 }
 
 /// The folders whose waiting command is gone, to delete (at the first tick, before any window is open)
@@ -286,8 +314,16 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                 continue;
             }
             let id = e.file_name().to_string_lossy().to_string();
-            // Answered (sent, closed or replaced): the command is about to print it and delete the folder
+            // Answered (sent, closed or replaced): the command is about to print it and delete the folder. One that came
+            // through a hand-over folder can't delete it, so the app does once its command has gone
             if path.join("result.json").exists() {
+                if check_waiters
+                    && read_json(&path.join("meta.json"))
+                        .is_some_and(|m| crate::report_handover::answered_and_done(&m, now, &alive))
+                    && !state.open_windows.contains(&id)
+                {
+                    fs::remove_dir_all(&path).ok();
+                }
                 answered.insert(id);
                 continue;
             }
@@ -944,6 +980,31 @@ mod tests {
         clean_up(&dir, went);
         assert!(dir.join(&waiting).join("result.json").exists(), "the waiting command still reads its result");
         assert!(!dir.join(&gone).exists(), "nobody reads the result of a command that is gone");
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    // A report that came through a hand-over folder: its command can't delete the answered folder in its sandbox, so
+    // the app does once the command has gone
+    #[cfg(unix)]
+    #[test]
+    fn an_answered_hand_over_folder_is_deleted_once_its_command_is_gone() {
+        let dir = std::env::temp_dir().join(format!("reports-handover-answered-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        let own = std::process::id();
+        let (waiting, gone, usual) = (format!("h-waiting-{own}"), format!("h-gone-{own}"), format!("usual-gone-{own}"));
+        for (id, pid, handover) in [(&waiting, own, true), (&gone, 99_999_999, true), (&usual, 99_999_999, false)] {
+            fs::create_dir_all(dir.join(id)).unwrap();
+            let meta = json!({ "agent": "codex", "sentAt": 1, "handover": handover, "waiter": { "pid": pid, "startedAt": "" } });
+            fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
+            fs::write(dir.join(id).join("result.json"), r#"{"status":"closed"}"#).unwrap();
+        }
+        let mut state = State::default();
+        scan(&dir, &mut state, 2, false);
+        assert!(dir.join(&gone).exists(), "only when the waiters are checked");
+        scan(&dir, &mut state, 3, true);
+        assert!(dir.join(&waiting).exists(), "its command still reads it");
+        assert!(!dir.join(&gone).exists());
+        assert!(dir.join(&usual).exists(), "a usual one is left to its command, as before");
         fs::remove_dir_all(&dir).ok();
     }
 

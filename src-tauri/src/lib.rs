@@ -28,6 +28,7 @@ mod opencode;
 mod private_fs;
 mod report_attach;
 mod report_fetch;
+mod report_handover;
 mod report_skill;
 mod reports;
 mod settings_file;
