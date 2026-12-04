@@ -1,12 +1,12 @@
 # Release
 
-Pushing a `v*` tag runs `.github/workflows/release.yml`. It builds a universal (Apple Silicon + Intel) .app and .dmg, signs them with the Developer ID certificate, notarizes them, and attaches them to a draft GitHub Release. After that job, the Windows installer (NSIS `.exe`, unsigned) and the Linux packages (`.deb`, `.AppImage`) are built at the same time and attached to the same draft. Each job also attaches the updater bundles with their signatures, and a copy of its download under a name without the version (`Tomarigi-macOS.dmg`, `Tomarigi-Windows-setup.exe`, `Tomarigi-Linux.deb`, `Tomarigi-Linux.AppImage`, `Tomarigi-VSCode.vsix`), which the download page links to (docs/design/download-page.md "Download page"). When all three are done, a last job (`updater-json`) writes `latest.json` for every platform onto the draft ("The updater key" below). Publish the draft by hand after checking it; the app's updater only sees a release once it is published (docs/design/updates.md "Updates").
+Pushing a `v*` tag runs `.github/workflows/release.yml`. A first job (`prep`) creates a draft GitHub Release. Then, at the same time, one job builds a universal (Apple Silicon + Intel) .app and .dmg, signs them with the Developer ID certificate, and notarizes them, and two others build the Windows installer (NSIS `.exe`, unsigned) and the Linux packages (`.deb`, `.AppImage`); all three attach theirs to the draft ("How the jobs are laid out" below). Each job also attaches the updater bundles with their signatures, and a copy of its download under a name without the version (`Tomarigi-macOS.dmg`, `Tomarigi-Windows-setup.exe`, `Tomarigi-Linux.deb`, `Tomarigi-Linux.AppImage`, `Tomarigi-VSCode.vsix`), which the download page links to (docs/design/download-page.md "Download page"). When all three are done, a last job (`updater-json`) writes `latest.json` for every platform onto the draft ("The updater key" below). Publish the draft by hand after checking it; the app's updater only sees a release once it is published (docs/design/updates.md "Updates").
 
 ## Cutting a release
 
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (the workflow stops if any of them differ from the tag), and in the report crates `src-tauri/report-core/Cargo.toml` and `src-tauri/report-send/Cargo.toml` (not checked by the workflow; kept in step so they never read as another version, Claude's own decision). Run `cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null` so `src-tauri/Cargo.lock` picks up the new version, and commit it too
 2. Commit, then `git tag v<version>` and `git push origin v<version>`
-3. When the workflow finishes (about 30 minutes for v0.21.0, run 47333279110: macOS 17 minutes, then Windows 12.5 and Linux 9.7 at the same time, `updater-json` 13 seconds; other tag runs took 21 to 38 minutes), verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
+3. When the workflow finishes (about as long as the macOS job plus `updater-json`, since the three builds run at the same time: about 17.5 minutes expected from v0.21.0's macOS 17 minutes, not measured on a tag run yet; v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` lists macOS, Windows, and Linux, verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
 4. After publishing, check that the fixed-name links download (below)
 
 ## Building without a release
@@ -57,6 +57,59 @@ done
 
 The `location` of the first redirect has the new tag (`/releases/download/v<version>/<name>`).
 
+## How the jobs are laid out
+
+macOS, Windows, and Linux run at the same time from the start (issue #11). Windows and Linux used to wait for the macOS job only because it created the draft; they take nothing else from it. On v0.21.0 (run 47333279110) that wait put Windows' 12.5 minutes after macOS' 17, for 30 minutes in all; with the three side by side the run is about as long as the macOS job plus `updater-json` (about 17.5 minutes expected, not measured yet).
+
+### Jobs and what they wait for
+
+| Job | Waits for | Does |
+| --- | --- | --- |
+| `prep` (ubuntu-latest) | nothing | Tag run: checks that the tag matches `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (moved here from the macOS and `vsix` jobs, so no build starts on a wrong tag), then creates the draft and outputs its id as `release_id`. Manual or weekly run: does nothing, so the jobs after it still run |
+| `release` (macOS), `release-windows`, `release-linux`, `vsix` | `prep` | Build and upload as now, to the draft `prep` made |
+| `updater-json` | `release`, `release-windows`, `release-linux` | Unchanged: writes `latest.json` once, tag run only |
+
+`prep` runs on a manual or weekly run too, with its steps skipped, because a job whose `needs` job was skipped is skipped as well.
+
+### The draft
+
+`prep` looks for a release whose `tag_name` is the tag (listing the releases through the API, since a draft can't be fetched by tag):
+
+- none: it creates one with `draft: true` and the name `tomarigi-desktop v<version>` (the name tauri-action used to give it), no body (the release notes are written on the draft by hand, step 3 of "Cutting a release")
+- one draft: it reuses it, so re-running the workflow on the same tag doesn't make a second draft
+- a published release, or more than one: it fails, since uploading would change a release users already download or pick the wrong one
+
+The three tauri-action steps of a tag run get `releaseId: ${{ needs.prep.outputs.release_id }}` and no `tagName` / `releaseName` / `releaseDraft`. In tauri-action v1.0.0 (`src/index.ts`), a `releaseId` makes it upload to that release and skip its own lookup (`getOrCreateRelease` in `src/create-release.ts`, which is called only when `tagName` is set and `releaseId` is not). So none of the three can create a second draft, and whether tauri-action would have found a draft `prep` made doesn't matter. "Re-run failed jobs" keeps the outputs of the jobs that passed, so a re-run OS job gets the same id.
+
+The fixed-name copies and the .dmg after notarization are still uploaded with `gh release upload <tag> --clobber`; it finds the draft by tag as it does today, and there is only one.
+
+### Three jobs uploading at once
+
+tauri-action lists the assets of the release, deletes one with the same name if there is one, and uploads (`src/upload-release-assets.ts`). No two jobs upload the same name (macOS: `.dmg`, `.app.tar.gz` and their `.sig`, `Tomarigi-macOS.dmg`; Windows: `-setup.exe` and its `.sig`, `Tomarigi-Windows-setup.exe`; Linux: `.deb`, `.AppImage` and their `.sig`, `Tomarigi-Linux.*`; `vsix`: the two `.vsix`), so a job never deletes another's file. Windows, Linux, and `vsix` already upload to the same draft at the same time; macOS joins them. `latest.json` is still written only by `updater-json`, after the three.
+
+### The Rust cache
+
+- A tag run doesn't save the cache (`save-if: ${{ github.event_name != 'push' }}` on `swatinem/rust-cache`). A cache is only visible to runs on the ref that made it and on the default branch, and each tag is a new ref, so no tag run ever restored one (`No cache found.` on every tag run looked at) while each saved about 2 GB in all (about 730 MB on macOS, 650 MB on Windows, 590 MB on Linux) and spent 12 to 37 seconds on it, pushing the repository past the 10 GB limit and evicting the caches CI uses on main.
+- A manual run still saves. Measured with two manual runs on the same branch, one after the other (runs 47350634377 and 47354434568): the second restored each job's cache (`full match: true`) and compiled only the workspace crates and the vendored `mdurl`.
+
+  | Job | Compiling lines (1st → 2nd) | Job length (1st → 2nd) |
+  | --- | --- | --- |
+  | macOS | 701 → 16 | 21m08s → 10m05s |
+  | Windows | 409 → 8 | 12m36s → 7m02s |
+  | Linux | 487 → 8 | 10m08s → 4m46s |
+
+  Restoring took 12 to 24 seconds (cache of 565 to 698 MB). The app crate and its LTO still compile every time (macOS 3m59s + 3m30s for the two arches in the second run).
+- The cache key is `v0-rust-<job id>-<OS>-<arch>-<hash of rustc's version and the CARGO* / RUST* / CC* environment>-<hash of the dependencies>`. The second hash ignores the versions of the workspace's own crates, so bumping the version for a release doesn't change it; nothing in it depends on the event, so a tag run would find a cache a manual run of the same job saved on main. A new rustc changes the first hash, and then nothing matches until a run on main saves again.
+- The workflow also runs once a week on main (`schedule`, Monday 03:00 UTC) to save them there. It runs the three build jobs the way a manual run does (unsigned, no release) but keeps no artifacts, and skips `vsix`. Weekly, because a new rustc (stable comes out about every six weeks) changes the key and nothing matches until main saves again; a change to the dependencies still restores the closest cache through the restore key. GitHub drops a cache nobody has used for 7 days, and a tag run restoring it counts as a use. One weekly run costs about 21 (macOS), 13 (Windows), and 10 (Linux) runner minutes (free on a public repository) and about 2 GB of cache on main.
+- Not run on every push to main that changes `src-tauri/Cargo.lock`: the steps tell a tag run from the others with `github.event_name == 'push'`, so a branch push would run the release steps; supporting it would mean changing every condition to look at the ref instead (Claude's decision).
+- In the second manual run the macOS job waited 10 minutes for a runner (created 14:29:21, started 14:39:26 UTC; the other three started within 3 seconds). No other run of this repository was running then.
+
+### What can still go wrong
+
+- The draft is only created and used on a tag run, so `prep` and the `releaseId` path are first exercised on the next release. If `prep` fails there, nothing has been uploaded; fix and re-run. Check that the draft is the only one for the tag and that `latest.json` has all three platforms (step 3 of "Cutting a release").
+- A manual run makes no release and keeps the bundles as artifacts, as before ("Building without a release").
+- Four jobs (macOS, Windows, Linux, `vsix`) now start together instead of one and then three.
+
 ## Repository secrets
 
 | Secret | Value |
@@ -75,7 +128,7 @@ The Developer ID Application certificate can only be created by the Account Hold
 
 ### The updater key
 
-The updater (docs/design/updates.md "Updates") only installs bundles signed with the key whose public half is `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. The tag run signs the macOS `.app.tar.gz`, the Windows `.exe`, and the Linux `.AppImage` / `.deb` with the two secrets above and attaches each bundle with its `.sig`. tauri-action's own `latest.json` is turned off in every job (`uploadUpdaterJson: false`), since each job would read it from the release, add its platforms, and upload it again, and the parallel Windows and Linux jobs would drop each other's entries. The `updater-json` job runs after all three and writes it once with `scripts/updater-json.ts`, from the bundles and `.sig` files on the draft, in the same shape tauri-action writes (keys `{os}-{arch}` and `{os}-{arch}-{bundle}`, the asset's API URL, the `.sig` contents; `tests/updater-json.test.ts` compares it with v0.15.3's). It fails if macOS, Windows, or Linux is missing. The manual run builds without updater bundles (`createUpdaterArtifacts: false` in its `--config`), since it gets no secrets.
+The updater (docs/design/updates.md "Updates") only installs bundles signed with the key whose public half is `plugins.updater.pubkey` in `src-tauri/tauri.conf.json`. The tag run signs the macOS `.app.tar.gz`, the Windows `.exe`, and the Linux `.AppImage` / `.deb` with the two secrets above and attaches each bundle with its `.sig`. tauri-action's own `latest.json` is turned off in every job (`uploadUpdaterJson: false`), since each job would read it from the release, add its platforms, and upload it again, and the three jobs running at the same time would drop each other's entries. The `updater-json` job runs after all three and writes it once with `scripts/updater-json.ts`, from the bundles and `.sig` files on the draft, in the same shape tauri-action writes (keys `{os}-{arch}` and `{os}-{arch}-{bundle}`, the asset's API URL, the `.sig` contents; `tests/updater-json.test.ts` compares it with v0.15.3's). It fails if macOS, Windows, or Linux is missing. The manual run builds without updater bundles (`createUpdaterArtifacts: false` in its `--config`), since it gets no secrets.
 
 The key and its password are also kept in Google Secret Manager, as `tomarigi-desktop-updater-private-key` and `tomarigi-desktop-updater-private-key-password` (GitHub secrets can't be read back). The GCP project is the maintainer's personal one; its id is not written in this public repo but kept as `UPDATER_KEY_GCP_PROJECT` in the local `.env` (the user's decision). To restore them into the repository secrets:
 
@@ -113,7 +166,7 @@ When the extension is published, README can point to the marketplace instead of 
 
 ## Windows and Linux
 
-The Windows and Linux jobs run after the macOS job (`needs: release`), so the macOS job creates the draft and they add to it. They run at the same time; neither writes `latest.json` ("The updater key" above). They need no secrets other than the updater key. The Windows installer is not code-signed (docs/design/platforms.md "Platforms"), so SmartScreen warns on first run.
+The Windows and Linux jobs run at the same time as the macOS job and add to the draft `prep` created ("How the jobs are laid out" above); none of them writes `latest.json` ("The updater key" above). They need no secrets other than the updater key. The Windows installer is not code-signed (docs/design/platforms.md "Platforms"), so SmartScreen warns on first run.
 
 What has been checked without real machines (on a Mac): the Linux build, `cargo test`, and a launch under Xvfb in a Docker container (arm64, Debian bookworm; Garden, Perch, and the settings without Secret Service); the Windows build only as far as `cargo check --target x86_64-pc-windows-gnu` (rustup's windows-gnu std, zig as the C compiler, `llvm-rc` for the resources). Nothing below has been checked on a real Windows or Linux machine yet.
 
