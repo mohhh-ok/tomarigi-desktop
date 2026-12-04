@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Tetingkapnya dibuka tanpa mengklik barisnya; apa yang anda taip terus masuk ke apl yang sedang anda guna."
+  },
+  "reportMediaEnlarge": {
+    "message": "Besarkan"
+  },
+  "reportLightboxClose": {
+    "message": "Tutup"
+  },
+  "reportLightboxActualSize": {
+    "message": "Saiz sebenar"
+  },
+  "reportLightboxFit": {
+    "message": "Muat ke tetingkap"
+  },
+  "reportLightboxPrev": {
+    "message": "Sebelumnya"
+  },
+  "reportLightboxNext": {
+    "message": "Seterusnya"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Tidak dapat dipaparkan dalam saiz besar"
   }
 }

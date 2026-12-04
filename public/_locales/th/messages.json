@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "หน้าต่างจะเปิดโดยไม่ต้องคลิกบรรทัด ข้อความที่คุณกำลังพิมพ์ยังคงเข้าไปที่แอปที่คุณใช้อยู่"
+  },
+  "reportMediaEnlarge": {
+    "message": "ขยาย"
+  },
+  "reportLightboxClose": {
+    "message": "ปิด"
+  },
+  "reportLightboxActualSize": {
+    "message": "ขนาดจริง"
+  },
+  "reportLightboxFit": {
+    "message": "พอดีหน้าต่าง"
+  },
+  "reportLightboxPrev": {
+    "message": "ก่อนหน้า"
+  },
+  "reportLightboxNext": {
+    "message": "ถัดไป"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "แสดงแบบขยายไม่ได้"
   }
 }

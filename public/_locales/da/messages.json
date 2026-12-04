@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Vinduet åbnes, uden at du klikker på linjen; det, du skriver, bliver ved med at gå til den app, du er i."
+  },
+  "reportMediaEnlarge": {
+    "message": "Forstør"
+  },
+  "reportLightboxClose": {
+    "message": "Luk"
+  },
+  "reportLightboxActualSize": {
+    "message": "Faktisk størrelse"
+  },
+  "reportLightboxFit": {
+    "message": "Tilpas til vinduet"
+  },
+  "reportLightboxPrev": {
+    "message": "Forrige"
+  },
+  "reportLightboxNext": {
+    "message": "Næste"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Kunne ikke vises forstørret"
   }
 }

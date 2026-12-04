@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Ikkuna avautuu napsauttamatta riviä; kirjoittamasi teksti menee edelleen sovellukseen, jossa olet."
+  },
+  "reportMediaEnlarge": {
+    "message": "Suurenna"
+  },
+  "reportLightboxClose": {
+    "message": "Sulje"
+  },
+  "reportLightboxActualSize": {
+    "message": "Todellinen koko"
+  },
+  "reportLightboxFit": {
+    "message": "Sovita ikkunaan"
+  },
+  "reportLightboxPrev": {
+    "message": "Edellinen"
+  },
+  "reportLightboxNext": {
+    "message": "Seuraava"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Suurennettua näkymää ei voitu näyttää"
   }
 }

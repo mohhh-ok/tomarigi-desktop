@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Langas atsidaro nespustelėjus eilutės; tai, ką rašote, toliau patenka į programą, kurioje esate."
+  },
+  "reportMediaEnlarge": {
+    "message": "Padidinti"
+  },
+  "reportLightboxClose": {
+    "message": "Uždaryti"
+  },
+  "reportLightboxActualSize": {
+    "message": "Tikrasis dydis"
+  },
+  "reportLightboxFit": {
+    "message": "Pritaikyti langui"
+  },
+  "reportLightboxPrev": {
+    "message": "Ankstesnis"
+  },
+  "reportLightboxNext": {
+    "message": "Kitas"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Nepavyko parodyti padidinto"
   }
 }

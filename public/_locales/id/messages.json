@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Jendelanya terbuka tanpa mengeklik barisnya; yang sedang Anda ketik tetap masuk ke aplikasi yang sedang Anda pakai."
+  },
+  "reportMediaEnlarge": {
+    "message": "Perbesar"
+  },
+  "reportLightboxClose": {
+    "message": "Tutup"
+  },
+  "reportLightboxActualSize": {
+    "message": "Ukuran asli"
+  },
+  "reportLightboxFit": {
+    "message": "Sesuaikan jendela"
+  },
+  "reportLightboxPrev": {
+    "message": "Sebelumnya"
+  },
+  "reportLightboxNext": {
+    "message": "Berikutnya"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Tidak dapat ditampilkan diperbesar"
   }
 }

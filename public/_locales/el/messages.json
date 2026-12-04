@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Το παράθυρο ανοίγει χωρίς να κάνετε κλικ στη γραμμή· ό,τι πληκτρολογείτε συνεχίζει να πηγαίνει στην εφαρμογή όπου βρίσκεστε."
+  },
+  "reportMediaEnlarge": {
+    "message": "Μεγέθυνση"
+  },
+  "reportLightboxClose": {
+    "message": "Κλείσιμο"
+  },
+  "reportLightboxActualSize": {
+    "message": "Πραγματικό μέγεθος"
+  },
+  "reportLightboxFit": {
+    "message": "Προσαρμογή στο παράθυρο"
+  },
+  "reportLightboxPrev": {
+    "message": "Προηγούμενο"
+  },
+  "reportLightboxNext": {
+    "message": "Επόμενο"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Δεν ήταν δυνατή η μεγεθυμένη προβολή"
   }
 }

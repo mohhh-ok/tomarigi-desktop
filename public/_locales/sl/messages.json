@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Okno se odpre brez klika na vrstico; kar tipkate, gre še naprej v aplikacijo, v kateri ste."
+  },
+  "reportMediaEnlarge": {
+    "message": "Povečaj"
+  },
+  "reportLightboxClose": {
+    "message": "Zapri"
+  },
+  "reportLightboxActualSize": {
+    "message": "Dejanska velikost"
+  },
+  "reportLightboxFit": {
+    "message": "Prilagodi oknu"
+  },
+  "reportLightboxPrev": {
+    "message": "Prejšnji"
+  },
+  "reportLightboxNext": {
+    "message": "Naslednji"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Povečanega prikaza ni bilo mogoče pokazati"
   }
 }

@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Okno se otevře bez kliknutí na řádek; to, co právě píšete, jde dál do aplikace, ve které jste."
+  },
+  "reportMediaEnlarge": {
+    "message": "Zvětšit"
+  },
+  "reportLightboxClose": {
+    "message": "Zavřít"
+  },
+  "reportLightboxActualSize": {
+    "message": "Skutečná velikost"
+  },
+  "reportLightboxFit": {
+    "message": "Přizpůsobit oknu"
+  },
+  "reportLightboxPrev": {
+    "message": "Předchozí"
+  },
+  "reportLightboxNext": {
+    "message": "Další"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Nepodařilo se zobrazit zvětšené"
   }
 }

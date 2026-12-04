@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Prozor se otvara bez klika na redak; ono što tipkate i dalje ide u aplikaciju u kojoj ste."
+  },
+  "reportMediaEnlarge": {
+    "message": "Povećaj"
+  },
+  "reportLightboxClose": {
+    "message": "Zatvori"
+  },
+  "reportLightboxActualSize": {
+    "message": "Stvarna veličina"
+  },
+  "reportLightboxFit": {
+    "message": "Prilagodi prozoru"
+  },
+  "reportLightboxPrev": {
+    "message": "Prethodno"
+  },
+  "reportLightboxNext": {
+    "message": "Sljedeće"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Nije moguće prikazati uvećano"
   }
 }

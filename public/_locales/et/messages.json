@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Aken avaneb ilma real klõpsamata; see, mida trükid, läheb edasi rakendusse, kus oled."
+  },
+  "reportMediaEnlarge": {
+    "message": "Suurenda"
+  },
+  "reportLightboxClose": {
+    "message": "Sulge"
+  },
+  "reportLightboxActualSize": {
+    "message": "Tegelik suurus"
+  },
+  "reportLightboxFit": {
+    "message": "Sobita aknasse"
+  },
+  "reportLightboxPrev": {
+    "message": "Eelmine"
+  },
+  "reportLightboxNext": {
+    "message": "Järgmine"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Suurendatult ei õnnestunud näidata"
   }
 }

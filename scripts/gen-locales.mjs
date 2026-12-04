@@ -35,12 +35,13 @@ import requests from "./locales/requests.mjs";
 import reports from "./locales/reports.mjs";
 import reportAttachments from "./locales/report-attachments.mjs";
 import reportsSettings from "./locales/reports-settings.mjs";
+import reportLightbox from "./locales/report-lightbox.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments, reportsSettings };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments, reportsSettings, reportLightbox };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -392,6 +393,14 @@ export const KEYS = [
   "reportsAttachmentsNone",
   "reportsAutoOpenLabel",
   "reportsAutoOpenNote",
+  "reportMediaEnlarge",
+  "reportLightboxClose",
+  "reportLightboxActualSize",
+  "reportLightboxFit",
+  "reportLightboxPrev",
+  "reportLightboxNext",
+  "reportLightboxPosition",
+  "reportLightboxFailed",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -428,6 +437,7 @@ export const PLACEHOLDERS = {
   reportQuoteImage: { name: "$1" },
   reportQuoteVideo: { name: "$1" },
   reportQuoteAudio: { name: "$1" },
+  reportLightboxPosition: { current: "$1", total: "$2" },
   reportRemoteCount: { count: "$1" },
   reportRemoteShow: { count: "$1" },
   reportRemoteRetry: { hosts: "$1" },

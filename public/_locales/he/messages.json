@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "החלון נפתח בלי ללחוץ על השורה; מה שאתה מקליד ממשיך להיכנס לאפליקציה שבה אתה נמצא."
+  },
+  "reportMediaEnlarge": {
+    "message": "הגדלה"
+  },
+  "reportLightboxClose": {
+    "message": "סגירה"
+  },
+  "reportLightboxActualSize": {
+    "message": "גודל מקורי"
+  },
+  "reportLightboxFit": {
+    "message": "התאמה לחלון"
+  },
+  "reportLightboxPrev": {
+    "message": "הקודם"
+  },
+  "reportLightboxNext": {
+    "message": "הבא"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "לא ניתן היה להציג בהגדלה"
   }
 }

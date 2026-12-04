@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Sein Fenster öffnet sich, ohne dass Sie auf die Zeile klicken; was Sie gerade tippen, geht weiter in die App, in der Sie sind."
+  },
+  "reportMediaEnlarge": {
+    "message": "Vergrößern"
+  },
+  "reportLightboxClose": {
+    "message": "Schließen"
+  },
+  "reportLightboxActualSize": {
+    "message": "Originalgröße"
+  },
+  "reportLightboxFit": {
+    "message": "An Fenster anpassen"
+  },
+  "reportLightboxPrev": {
+    "message": "Zurück"
+  },
+  "reportLightboxNext": {
+    "message": "Weiter"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Konnte nicht vergrößert angezeigt werden"
   }
 }

@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "تُفتح نافذته من دون النقر على سطره؛ وما تكتبه يظل يذهب إلى التطبيق الذي تستخدمه."
+  },
+  "reportMediaEnlarge": {
+    "message": "تكبير"
+  },
+  "reportLightboxClose": {
+    "message": "إغلاق"
+  },
+  "reportLightboxActualSize": {
+    "message": "الحجم الفعلي"
+  },
+  "reportLightboxFit": {
+    "message": "ملاءمة النافذة"
+  },
+  "reportLightboxPrev": {
+    "message": "السابق"
+  },
+  "reportLightboxNext": {
+    "message": "التالي"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "تعذّر عرضه مكبّرًا"
   }
 }

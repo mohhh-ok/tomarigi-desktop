@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "La sua finestra si apre senza cliccare sulla riga; ciò che stai scrivendo continua ad andare nell'app in cui sei."
+  },
+  "reportMediaEnlarge": {
+    "message": "Ingrandisci"
+  },
+  "reportLightboxClose": {
+    "message": "Chiudi"
+  },
+  "reportLightboxActualSize": {
+    "message": "Dimensioni reali"
+  },
+  "reportLightboxFit": {
+    "message": "Adatta alla finestra"
+  },
+  "reportLightboxPrev": {
+    "message": "Precedente"
+  },
+  "reportLightboxNext": {
+    "message": "Successivo"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Impossibile mostrarlo ingrandito"
   }
 }

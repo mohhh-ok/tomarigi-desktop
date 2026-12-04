@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Its window opens without clicking its line; what you are typing keeps going to the app you are in."
+  },
+  "reportMediaEnlarge": {
+    "message": "Enlarge"
+  },
+  "reportLightboxClose": {
+    "message": "Close"
+  },
+  "reportLightboxActualSize": {
+    "message": "Actual size"
+  },
+  "reportLightboxFit": {
+    "message": "Fit to window"
+  },
+  "reportLightboxPrev": {
+    "message": "Previous"
+  },
+  "reportLightboxNext": {
+    "message": "Next"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Couldn't show it enlarged"
   }
 }

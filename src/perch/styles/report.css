@@ -380,8 +380,236 @@ body.report-media-dragging * {
   vertical-align: bottom;
 }
 
-.report-media-block > :is(.report-video, .report-image) {
+.report-media-handle ~ :is(.report-video, .report-image),
+.report-media-enlarge + :is(.report-video, .report-image) {
   border-top-left-radius: 0;
+}
+
+/* The button that enlarges an image or a video (R18). Beside the tab, as a small tab of its own: after a video's tab
+   and an image's in a line, and alone where there is no tab. Over an image's top-right corner on a line of its own,
+   unless the image is too small to carry it (report-media-tiny, set when it has loaded) */
+.report-media-enlarge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 23px;
+  margin-left: 2px;
+  padding: 0;
+  vertical-align: bottom;
+  border: 1px solid #3a372c;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: #23221d;
+  color: #a8a294;
+}
+
+.report-media-enlarge:first-child {
+  margin-left: 0;
+}
+
+.report-media-enlarge:hover {
+  color: #e8c27e;
+  border-color: #6a5a3a;
+  background: #2c2a22;
+}
+
+.report-media-inline > .report-media-enlarge {
+  height: 18px;
+  margin-right: 4px;
+  vertical-align: top;
+  border-bottom: 1px solid #3a372c;
+  border-radius: 6px;
+}
+
+.report-media-inline > .report-media-handle + .report-media-enlarge {
+  margin-left: -2px;
+}
+
+.report-media-block:not(.report-media-tiny):has(> .report-image) {
+  position: relative;
+}
+
+.report-media-block:not(.report-media-tiny) > .report-media-enlarge:has(~ .report-image) {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border-bottom: 1px solid #3a372c;
+  border-radius: 6px;
+  background: rgb(24 24 30 / 0.7);
+}
+
+.report-media-block:not(.report-media-tiny) > .report-media-handle ~ .report-media-enlarge:has(~ .report-image) {
+  top: 29px;
+}
+
+.report-media-block:not(.report-media-tiny) > .report-media-enlarge:has(~ .report-image):hover {
+  background: rgb(44 42 34 / 0.9);
+}
+
+.report-media-enlarge + .report-image-block,
+.report-media-enlarge + .report-video {
+  border-top-left-radius: 0;
+}
+
+/* The enlarged view (report-lightbox.tsx): over the whole window, under the ghost of a drag out of it */
+.report-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  background: rgb(8 8 10 / 0.94);
+  color: #e9e6de;
+  cursor: default;
+}
+
+.report-lightbox-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px 6px 12px;
+  background: rgb(24 24 30 / 0.9);
+  border-bottom: 1px solid #3a372c;
+}
+
+.report-lightbox-tab {
+  border-bottom: 1px solid #3a372c;
+  border-radius: 6px;
+  min-width: 0;
+  flex: 0 1 auto;
+  cursor: grab;
+}
+
+.report-lightbox-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #a8a294;
+  font-size: 12px;
+}
+
+.report-lightbox-position {
+  flex: 1 0 auto;
+  text-align: center;
+  color: #a8a294;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-lightbox-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid #3a372c;
+  border-radius: 6px;
+  background: #23221d;
+  color: #e9e6de;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.report-lightbox-button:hover,
+.report-lightbox-nav:hover {
+  border-color: #6a5a3a;
+  background: #2c2a22;
+  color: #e8c27e;
+}
+
+.report-lightbox-button svg,
+.report-lightbox-nav svg {
+  width: 18px;
+  height: 18px;
+}
+
+.report-lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 24px;
+  display: flex;
+}
+
+/* Room at the sides for the ‹ › buttons, so they don't lie on a fitted media */
+.report-lightbox-many .report-lightbox-stage {
+  padding: 24px 64px;
+}
+
+.report-lightbox-zoomed .report-lightbox-stage {
+  overflow: auto;
+  padding: 0;
+}
+
+/* margin: auto centres it while it fits, and lets the area scroll to every edge once it is larger */
+.report-lightbox-inner {
+  margin: auto;
+  display: flex;
+}
+
+.report-lightbox .report-lightbox-media {
+  display: block;
+  max-width: none;
+  border-radius: 0;
+  background: #23221d;
+}
+
+video.report-lightbox-media {
+  background: #000;
+}
+
+/* Fitted, an image the window has a copy of is dragged out by itself too (#47); one larger than the area zooms on a
+   click, which the cursor says instead */
+.report-lightbox img[data-media-drag] {
+  cursor: grab;
+}
+
+.report-lightbox img.report-lightbox-zoomable {
+  cursor: zoom-in;
+}
+
+.report-lightbox img.report-lightbox-pan {
+  cursor: grab;
+  touch-action: none;
+}
+
+.report-lightbox img.report-lightbox-pan:active {
+  cursor: grabbing;
+}
+
+.report-lightbox-failed {
+  color: #e9e6de;
+}
+
+.report-lightbox-nav {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 20px;
+  padding: 0;
+  border: 1px solid #3a372c;
+  border-radius: 50%;
+  background: rgb(24 24 30 / 0.85);
+  color: #e9e6de;
+  cursor: pointer;
+}
+
+.report-lightbox-prev {
+  left: 12px;
+}
+
+.report-lightbox-next {
+  right: 12px;
 }
 
 /* The tab and its media stay together; one wider than the line goes under its tab rather than out sideways. Its

@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Logs atveras, neklikšķinot uz rindas; tas, ko rakstāt, turpina nonākt lietotnē, kurā esat."
+  },
+  "reportMediaEnlarge": {
+    "message": "Palielināt"
+  },
+  "reportLightboxClose": {
+    "message": "Aizvērt"
+  },
+  "reportLightboxActualSize": {
+    "message": "Faktiskais izmērs"
+  },
+  "reportLightboxFit": {
+    "message": "Ietilpināt logā"
+  },
+  "reportLightboxPrev": {
+    "message": "Iepriekšējais"
+  },
+  "reportLightboxNext": {
+    "message": "Nākamais"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Neizdevās parādīt palielinātu"
   }
 }

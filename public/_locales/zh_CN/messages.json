@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "无需点击那一行，报告的窗口就会打开；你正在输入的文字仍会进入当前使用的应用。"
+  },
+  "reportMediaEnlarge": {
+    "message": "放大查看"
+  },
+  "reportLightboxClose": {
+    "message": "关闭"
+  },
+  "reportLightboxActualSize": {
+    "message": "实际大小"
+  },
+  "reportLightboxFit": {
+    "message": "适合窗口"
+  },
+  "reportLightboxPrev": {
+    "message": "上一个"
+  },
+  "reportLightboxNext": {
+    "message": "下一个"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "无法放大显示"
   }
 }

@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Вікно відкривається без клацання по рядку; те, що ви друкуєте, і далі потрапляє в застосунок, у якому ви працюєте."
+  },
+  "reportMediaEnlarge": {
+    "message": "Збільшити"
+  },
+  "reportLightboxClose": {
+    "message": "Закрити"
+  },
+  "reportLightboxActualSize": {
+    "message": "Справжній розмір"
+  },
+  "reportLightboxFit": {
+    "message": "За розміром вікна"
+  },
+  "reportLightboxPrev": {
+    "message": "Назад"
+  },
+  "reportLightboxNext": {
+    "message": "Далі"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Не вдалося показати збільшеним"
   }
 }

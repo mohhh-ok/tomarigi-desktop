@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "不必點擊那一行，報告的視窗就會開啟；你正在輸入的文字仍會進入目前使用的應用程式。"
+  },
+  "reportMediaEnlarge": {
+    "message": "放大檢視"
+  },
+  "reportLightboxClose": {
+    "message": "關閉"
+  },
+  "reportLightboxActualSize": {
+    "message": "實際大小"
+  },
+  "reportLightboxFit": {
+    "message": "符合視窗"
+  },
+  "reportLightboxPrev": {
+    "message": "上一個"
+  },
+  "reportLightboxNext": {
+    "message": "下一個"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "無法放大顯示"
   }
 }

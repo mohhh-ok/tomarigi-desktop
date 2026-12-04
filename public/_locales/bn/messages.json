@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "লাইনে ক্লিক না করেই উইন্ডো খুলে যায়; আপনি যা টাইপ করছেন তা আপনার এখনকার অ্যাপেই যেতে থাকে।"
+  },
+  "reportMediaEnlarge": {
+    "message": "বড় করে দেখুন"
+  },
+  "reportLightboxClose": {
+    "message": "বন্ধ করুন"
+  },
+  "reportLightboxActualSize": {
+    "message": "আসল আকার"
+  },
+  "reportLightboxFit": {
+    "message": "উইন্ডোতে মানানসই"
+  },
+  "reportLightboxPrev": {
+    "message": "আগেরটি"
+  },
+  "reportLightboxNext": {
+    "message": "পরেরটি"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "বড় করে দেখানো গেল না"
   }
 }

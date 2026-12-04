@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "پنجره بدون کلیک روی سطرش باز می‌شود؛ آنچه تایپ می‌کنید همچنان به برنامه‌ای که در آن هستید می‌رود."
+  },
+  "reportMediaEnlarge": {
+    "message": "بزرگ‌نمایی"
+  },
+  "reportLightboxClose": {
+    "message": "بستن"
+  },
+  "reportLightboxActualSize": {
+    "message": "اندازهٔ واقعی"
+  },
+  "reportLightboxFit": {
+    "message": "اندازهٔ پنجره"
+  },
+  "reportLightboxPrev": {
+    "message": "قبلی"
+  },
+  "reportLightboxNext": {
+    "message": "بعدی"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "نمایش بزرگ‌شده ممکن نشد"
   }
 }

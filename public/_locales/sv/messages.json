@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Fönstret öppnas utan att du klickar på raden; det du skriver fortsätter till appen du är i."
+  },
+  "reportMediaEnlarge": {
+    "message": "Förstora"
+  },
+  "reportLightboxClose": {
+    "message": "Stäng"
+  },
+  "reportLightboxActualSize": {
+    "message": "Verklig storlek"
+  },
+  "reportLightboxFit": {
+    "message": "Anpassa till fönstret"
+  },
+  "reportLightboxPrev": {
+    "message": "Föregående"
+  },
+  "reportLightboxNext": {
+    "message": "Nästa"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Kunde inte visas förstorad"
   }
 }

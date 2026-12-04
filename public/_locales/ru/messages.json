@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Окно открывается без щелчка по строке; то, что вы печатаете, по-прежнему попадает в приложение, в котором вы работаете."
+  },
+  "reportMediaEnlarge": {
+    "message": "Увеличить"
+  },
+  "reportLightboxClose": {
+    "message": "Закрыть"
+  },
+  "reportLightboxActualSize": {
+    "message": "Реальный размер"
+  },
+  "reportLightboxFit": {
+    "message": "По размеру окна"
+  },
+  "reportLightboxPrev": {
+    "message": "Назад"
+  },
+  "reportLightboxNext": {
+    "message": "Вперёд"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Не удалось показать увеличенным"
   }
 }

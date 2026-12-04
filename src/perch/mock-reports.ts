@@ -21,6 +21,7 @@ const MOCK_COPIES: Record<string, { src: string; type: string; bytes: number }> 
   "1.png": { src: "chart.png", type: "image/png", bytes: 5120 },
   "2.svg": { src: "outline.svg", type: "image/svg+xml", bytes: 312 },
   "3.svg": { src: "status-dot.svg", type: "image/svg+xml", bytes: 120 },
+  "4.png": { src: "settings-shot.png", type: "image/png", bytes: 412000 },
   "1.mov": { src: "recording.mov", type: "video/quicktime", bytes: 16044 },
   "2.wav": { src: "voice.wav", type: "audio/wav", bytes: 16044 },
 };
@@ -206,6 +207,69 @@ A status dot no taller than the text, ![ok](status-dot.svg) in the middle of a s
 scan --all
 \`\`\`
 `;
+
+/** `mockReport=lightbox` (R18): images and a video to enlarge, one a screenshot larger than the window */
+export const MOCK_LIGHTBOX_MARKDOWN = `# Enlarging the report's media
+
+The scan time by week, as a chart:
+
+![scan time by week](chart.png)
+
+The bird's outline, an SVG: ![outline](outline.svg) inside a line of text.
+
+[![chart, linked](chart.png)](https://example.com/chart)
+
+The settings window, taken on a large screen:
+
+![the settings window, full size](settings-shot.png)
+
+The screen recording of the bug:
+
+![screen recording](recording.mov)
+
+What the voice sounds like now:
+
+![voice sample](voice.wav)
+
+- ![missing chart](missing.png)
+`;
+
+export function mockLightbox(): ShownMedia[] {
+  const images = mockImages();
+  return [
+    ...images.slice(0, 2),
+    { ...mockCopy("4.png"), kind: "image", url: blobOf(mockScreenshot()) },
+    ...mockMedia().slice(0, 2),
+    { src: "missing.png", failed: "missing" },
+  ];
+}
+
+/** A made-up screenshot larger than the window, with text too small to read until shown at its own size (R18) */
+function mockScreenshot(): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2400;
+  canvas.height = 1600;
+  const g = canvas.getContext("2d");
+  if (!g) return "";
+  g.fillStyle = "#1e1d24";
+  g.fillRect(0, 0, 2400, 1600);
+  g.fillStyle = "#2a2833";
+  g.fillRect(0, 0, 2400, 64);
+  g.fillStyle = "#e9e6de";
+  g.font = "bold 28px sans-serif";
+  g.fillText("Settings — Tomarigi", 32, 42);
+  g.font = "11px sans-serif";
+  for (let row = 0; row < 60; row++) {
+    for (let col = 0; col < 4; col++) {
+      g.fillStyle = row % 7 === 3 ? "#e8c27e" : "#bdb8ad";
+      g.fillText(`Row ${row + 1}.${col + 1}: the session scan took ${(1.2 + ((row * 7 + col * 3) % 40) / 10).toFixed(1)} s on this machine`, 40 + col * 590, 110 + row * 24);
+    }
+  }
+  g.strokeStyle = "#c58b3a";
+  g.lineWidth = 4;
+  g.strokeRect(2, 2, 2396, 1596);
+  return canvas.toDataURL("image/png");
+}
 
 export function mockImages(): ShownMedia[] {
   const canvas = document.createElement("canvas");

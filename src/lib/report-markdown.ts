@@ -61,15 +61,32 @@ export interface Draggable {
   name?: string;
 }
 
-/** A media whose copy the report has, wrapped with its tab (R15). `block`: on a line of its own, the tab over its
- * top-left corner; else in the line, the tab before it. The tab's name is drawn by CSS from `data-name`, not a text
- * node, so a selection across it doesn't quote it (a quote is `Range.toString()`, which takes every text node) */
-export function draggableHtml(d: Draggable, alt: string, inner: string, block: boolean, extra = ""): string {
-  const label = escape(t("reportMediaDragLabel"));
-  const name = escape(d.name || alt || d.kind);
-  const tab = `<span class="report-media-handle" data-media-drag role="img" aria-label="${label}" title="${label}">${GRIP}<span class="report-media-handle-name" data-name="${name}"></span></span>`;
-  const attrs = ` data-media="${escape(d.file)}" data-media-kind="${d.kind}" data-alt="${escape(alt)}"`;
-  return `<span class="report-media ${block ? "report-media-block" : "report-media-inline"}${extra}"${attrs}>${tab}${inner}</span>`;
+// Material "Open In Full"
+const ENLARGE_ICON =
+  '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M21 11V3h-8l3.29 3.29-10 10L3 13v8h8l-3.29-3.29 10-10z"/></svg>';
+
+/** The button that shows an image or a video enlarged (R18). Beside the tab, not in it: the tab is a drag handle */
+export function enlargeButtonHtml(): string {
+  const label = escape(t("reportMediaEnlarge"));
+  return `<button type="button" class="report-media-enlarge" aria-label="${label}" title="${label}">${ENLARGE_ICON}</button>`;
+}
+
+/** A media wrapped with its tab (R15) when the report has its copy (`d`), and with the enlarge button (R18) when it is
+ * shown in place (`zoom`). `block`: on a line of its own, the tab over its top-left corner; else in the line, the tab
+ * before it. The tab's name is drawn by CSS from `data-name`, not a text node, so a selection across it doesn't quote
+ * it (a quote is `Range.toString()`, which takes every text node) */
+export function draggableHtml(d: Draggable | undefined, alt: string, inner: string, block: boolean, extra = "", zoom = false): string {
+  let tab = "";
+  let attrs = "";
+  if (d) {
+    const label = escape(t("reportMediaDragLabel"));
+    const name = escape(d.name || alt || d.kind);
+    tab = `<span class="report-media-handle" data-media-drag role="img" aria-label="${label}" title="${label}">${GRIP}<span class="report-media-handle-name" data-name="${name}"></span></span>`;
+    attrs = ` data-media="${escape(d.file)}" data-media-kind="${d.kind}" data-alt="${escape(alt)}"`;
+  }
+  if (zoom) attrs += " data-zoom";
+  const button = zoom ? enlargeButtonHtml() : "";
+  return `<span class="report-media ${block ? "report-media-block" : "report-media-inline"}${extra}"${attrs}>${tab}${button}${inner}</span>`;
 }
 
 /** What stands for a file that isn't shown: its alt text, and why when it is known, or the host it waits to be fetched
@@ -109,7 +126,8 @@ function renderer(): MarkdownIt {
         file.kind === "video"
           ? `<video class="report-video" src="${src}" controls preload="metadata" playsinline aria-label="${escape(alt)}"${titled}></video>`
           : `<audio class="report-audio" src="${src}" controls preload="metadata" aria-label="${escape(alt)}"${titled}></audio>`;
-      return drag ? draggableHtml(drag, alt, player, true) : player;
+      if (file.kind === "audio") return drag ? draggableHtml(drag, alt, player, true) : player;
+      return draggableHtml(drag, alt, player, true, "", true);
     }
     // Alone in its paragraph (a link around it aside), an image stands as a block; with text around, it stays in the line
     const alone = tokens.every(
@@ -118,7 +136,7 @@ function renderer(): MarkdownIt {
     // An image is dragged by its tab and by itself too
     const dragged = drag ? ` data-media-drag draggable="false"` : "";
     const img = `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}${dragged}>`;
-    return drag ? draggableHtml(drag, alt, img, alone) : img;
+    return draggableHtml(drag, alt, img, alone, "", true);
   };
   return md;
 }

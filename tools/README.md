@@ -246,6 +246,24 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright S
 `ENGINES` (default `chromium,webkit`); `SHOTS` writes a shot while over each target and after each drop. Exits 1 when
 any check fails.
 
+## report-lightbox-check.mjs
+
+Checks an image or a video of the report shown enlarged (docs/design/reports.md "Enlarging a media (R18)") in the mock
+`mockReport=lightbox`, in Chromium and WebKit, at 960×720 and the window's least 420×360: the enlarge button on each
+image and video and none on the audio or an alt text; a click on an image opening the view and on a linked image the
+link; fitting, own size, moving it and back; Esc, the backdrop and the close button; the arrows stopping at the ends; a
+comment being written kept with its caret; the view's holder as the drag out of the window needs it; a video going on
+from where it was in one place. The mock's video is a tone with no picture, so `ffmpeg` (on the PATH) makes a short
+H.264 MP4 for the video scenes. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright SHOTS=/tmp/tomarigi-desktop/report-lightbox \
+  node tools/report-lightbox-check.mjs
+```
+
+`ENGINES` (default `chromium,webkit`); `SHOTS` writes a shot of the report, the view, own size, the view over the box
+and the video. Exits 1 when any check fails.
+
 ## report-hint-measure.mjs
 
 Measures the how-to line shown while a report has no comment, in every locale (WebKit by default), at 420 and 600 px

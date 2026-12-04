@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Прозорецът се отваря, без да щраквате върху реда; това, което пишете, продължава да отива в приложението, в което сте."
+  },
+  "reportMediaEnlarge": {
+    "message": "Увеличи"
+  },
+  "reportLightboxClose": {
+    "message": "Затвори"
+  },
+  "reportLightboxActualSize": {
+    "message": "Действителен размер"
+  },
+  "reportLightboxFit": {
+    "message": "Побиране в прозореца"
+  },
+  "reportLightboxPrev": {
+    "message": "Предишен"
+  },
+  "reportLightboxNext": {
+    "message": "Следващ"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Не можа да се покаже уголемено"
   }
 }

@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Cửa sổ mở ra mà không cần nhấp vào dòng; những gì bạn đang gõ vẫn đi vào ứng dụng bạn đang dùng."
+  },
+  "reportMediaEnlarge": {
+    "message": "Phóng to"
+  },
+  "reportLightboxClose": {
+    "message": "Đóng"
+  },
+  "reportLightboxActualSize": {
+    "message": "Kích thước thật"
+  },
+  "reportLightboxFit": {
+    "message": "Vừa cửa sổ"
+  },
+  "reportLightboxPrev": {
+    "message": "Trước"
+  },
+  "reportLightboxNext": {
+    "message": "Tiếp"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Không thể hiển thị phóng to"
   }
 }

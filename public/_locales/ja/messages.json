@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "行をクリックしなくても、届いた報告の窓が開きます。打っている途中の文は、今使っているアプリにそのまま入ります。"
+  },
+  "reportMediaEnlarge": {
+    "message": "拡大して表示"
+  },
+  "reportLightboxClose": {
+    "message": "閉じる"
+  },
+  "reportLightboxActualSize": {
+    "message": "原寸で表示"
+  },
+  "reportLightboxFit": {
+    "message": "全体を表示"
+  },
+  "reportLightboxPrev": {
+    "message": "前へ"
+  },
+  "reportLightboxNext": {
+    "message": "次へ"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "拡大表示できませんでした"
   }
 }

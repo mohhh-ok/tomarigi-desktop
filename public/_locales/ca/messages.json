@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "La finestra s'obre sense fer clic a la línia; el que escrius continua anant a l'app on ets."
+  },
+  "reportMediaEnlarge": {
+    "message": "Amplia"
+  },
+  "reportLightboxClose": {
+    "message": "Tanca"
+  },
+  "reportLightboxActualSize": {
+    "message": "Mida real"
+  },
+  "reportLightboxFit": {
+    "message": "Ajusta a la finestra"
+  },
+  "reportLightboxPrev": {
+    "message": "Anterior"
+  },
+  "reportLightboxNext": {
+    "message": "Següent"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "No s'ha pogut mostrar ampliat"
   }
 }

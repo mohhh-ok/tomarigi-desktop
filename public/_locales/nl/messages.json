@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Het venster opent zonder op de regel te klikken; wat je typt, gaat gewoon naar de app waarin je bezig bent."
+  },
+  "reportMediaEnlarge": {
+    "message": "Vergroten"
+  },
+  "reportLightboxClose": {
+    "message": "Sluiten"
+  },
+  "reportLightboxActualSize": {
+    "message": "Ware grootte"
+  },
+  "reportLightboxFit": {
+    "message": "Passend in venster"
+  },
+  "reportLightboxPrev": {
+    "message": "Vorige"
+  },
+  "reportLightboxNext": {
+    "message": "Volgende"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Kon niet vergroot worden weergegeven"
   }
 }

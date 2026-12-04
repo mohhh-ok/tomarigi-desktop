@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Satırına tıklamadan penceresi açılır; yazdıklarınız bulunduğunuz uygulamaya gitmeye devam eder."
+  },
+  "reportMediaEnlarge": {
+    "message": "Büyüt"
+  },
+  "reportLightboxClose": {
+    "message": "Kapat"
+  },
+  "reportLightboxActualSize": {
+    "message": "Gerçek boyut"
+  },
+  "reportLightboxFit": {
+    "message": "Pencereye sığdır"
+  },
+  "reportLightboxPrev": {
+    "message": "Önceki"
+  },
+  "reportLightboxNext": {
+    "message": "Sonraki"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Büyütülmüş olarak gösterilemedi"
   }
 }

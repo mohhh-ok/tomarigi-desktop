@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "줄을 클릭하지 않아도 도착한 보고서의 창이 열려요. 입력 중인 글은 지금 쓰고 있는 앱에 그대로 들어가요."
+  },
+  "reportMediaEnlarge": {
+    "message": "크게 보기"
+  },
+  "reportLightboxClose": {
+    "message": "닫기"
+  },
+  "reportLightboxActualSize": {
+    "message": "실제 크기"
+  },
+  "reportLightboxFit": {
+    "message": "창에 맞추기"
+  },
+  "reportLightboxPrev": {
+    "message": "이전"
+  },
+  "reportLightboxNext": {
+    "message": "다음"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "크게 표시할 수 없습니다"
   }
 }

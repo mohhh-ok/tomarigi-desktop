@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "पंक्ति पर क्लिक किए बिना उसकी विंडो खुल जाती है; आप जो टाइप कर रहे हैं, वह उसी ऐप में जाता रहता है जिसमें आप हैं।"
+  },
+  "reportMediaEnlarge": {
+    "message": "बड़ा करके देखें"
+  },
+  "reportLightboxClose": {
+    "message": "बंद करें"
+  },
+  "reportLightboxActualSize": {
+    "message": "वास्तविक आकार"
+  },
+  "reportLightboxFit": {
+    "message": "विंडो में फ़िट करें"
+  },
+  "reportLightboxPrev": {
+    "message": "पिछला"
+  },
+  "reportLightboxNext": {
+    "message": "अगला"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "बड़ा करके नहीं दिखाया जा सका"
   }
 }

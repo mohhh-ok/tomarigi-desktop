@@ -1,0 +1,98 @@
+// An image or a video of the report shown enlarged over the window (docs/design/reports.md "Enlarging a media (R18)"):
+// the button on each media, and the view's buttons and lines.
+// Shape: Record<KeyName, Record<Locale, string>>.
+
+export default {
+  reportMediaEnlarge: {
+    en: "Enlarge", ja: "拡大して表示", zh_CN: "放大查看", zh_TW: "放大檢視", ko: "크게 보기",
+    es: "Ampliar", es_419: "Ampliar", pt_BR: "Ampliar", pt_PT: "Ampliar", fr: "Agrandir",
+    de: "Vergrößern", it: "Ingrandisci", nl: "Vergroten", pl: "Powiększ", ru: "Увеличить",
+    uk: "Збільшити", tr: "Büyüt", ar: "تكبير", he: "הגדלה", fa: "بزرگ‌نمایی",
+    hi: "बड़ा करके देखें", bn: "বড় করে দেখুন", id: "Perbesar", ms: "Besarkan", th: "ขยาย",
+    vi: "Phóng to", fil: "Palakihin", sv: "Förstora", no: "Forstørr", da: "Forstør",
+    fi: "Suurenna", cs: "Zvětšit", el: "Μεγέθυνση", hu: "Nagyítás", ro: "Mărește",
+    sk: "Zväčšiť", bg: "Увеличи", hr: "Povećaj", lt: "Padidinti", lv: "Palielināt",
+    et: "Suurenda", sl: "Povečaj", ca: "Amplia",
+  },
+  reportLightboxClose: {
+    en: "Close", ja: "閉じる", zh_CN: "关闭", zh_TW: "關閉", ko: "닫기",
+    es: "Cerrar", es_419: "Cerrar", pt_BR: "Fechar", pt_PT: "Fechar", fr: "Fermer",
+    de: "Schließen", it: "Chiudi", nl: "Sluiten", pl: "Zamknij", ru: "Закрыть",
+    uk: "Закрити", tr: "Kapat", ar: "إغلاق", he: "סגירה", fa: "بستن",
+    hi: "बंद करें", bn: "বন্ধ করুন", id: "Tutup", ms: "Tutup", th: "ปิด",
+    vi: "Đóng", fil: "Isara", sv: "Stäng", no: "Lukk", da: "Luk",
+    fi: "Sulje", cs: "Zavřít", el: "Κλείσιμο", hu: "Bezárás", ro: "Închide",
+    sk: "Zavrieť", bg: "Затвори", hr: "Zatvori", lt: "Uždaryti", lv: "Aizvērt",
+    et: "Sulge", sl: "Zapri", ca: "Tanca",
+  },
+  // An image larger than the window, shown at its own size so its small text can be read
+  reportLightboxActualSize: {
+    en: "Actual size", ja: "原寸で表示", zh_CN: "实际大小", zh_TW: "實際大小", ko: "실제 크기",
+    es: "Tamaño real", es_419: "Tamaño real", pt_BR: "Tamanho real", pt_PT: "Tamanho real", fr: "Taille réelle",
+    de: "Originalgröße", it: "Dimensioni reali", nl: "Ware grootte", pl: "Rzeczywisty rozmiar", ru: "Реальный размер",
+    uk: "Справжній розмір", tr: "Gerçek boyut", ar: "الحجم الفعلي", he: "גודל מקורי", fa: "اندازهٔ واقعی",
+    hi: "वास्तविक आकार", bn: "আসল আকার", id: "Ukuran asli", ms: "Saiz sebenar", th: "ขนาดจริง",
+    vi: "Kích thước thật", fil: "Tunay na laki", sv: "Verklig storlek", no: "Faktisk størrelse", da: "Faktisk størrelse",
+    fi: "Todellinen koko", cs: "Skutečná velikost", el: "Πραγματικό μέγεθος", hu: "Eredeti méret", ro: "Mărime reală",
+    sk: "Skutočná veľkosť", bg: "Действителен размер", hr: "Stvarna veličina", lt: "Tikrasis dydis", lv: "Faktiskais izmērs",
+    et: "Tegelik suurus", sl: "Dejanska velikost", ca: "Mida real",
+  },
+  // Back from its own size to the whole image in the window
+  reportLightboxFit: {
+    en: "Fit to window", ja: "全体を表示", zh_CN: "适合窗口", zh_TW: "符合視窗", ko: "창에 맞추기",
+    es: "Ajustar a la ventana", es_419: "Ajustar a la ventana", pt_BR: "Ajustar à janela", pt_PT: "Ajustar à janela", fr: "Ajuster à la fenêtre",
+    de: "An Fenster anpassen", it: "Adatta alla finestra", nl: "Passend in venster", pl: "Dopasuj do okna", ru: "По размеру окна",
+    uk: "За розміром вікна", tr: "Pencereye sığdır", ar: "ملاءمة النافذة", he: "התאמה לחלון", fa: "اندازهٔ پنجره",
+    hi: "विंडो में फ़िट करें", bn: "উইন্ডোতে মানানসই", id: "Sesuaikan jendela", ms: "Muat ke tetingkap", th: "พอดีหน้าต่าง",
+    vi: "Vừa cửa sổ", fil: "Ipagkasya sa window", sv: "Anpassa till fönstret", no: "Tilpass vinduet", da: "Tilpas til vinduet",
+    fi: "Sovita ikkunaan", cs: "Přizpůsobit oknu", el: "Προσαρμογή στο παράθυρο", hu: "Ablakhoz igazítás", ro: "Potrivește în fereastră",
+    sk: "Prispôsobiť oknu", bg: "Побиране в прозореца", hr: "Prilagodi prozoru", lt: "Pritaikyti langui", lv: "Ietilpināt logā",
+    et: "Sobita aknasse", sl: "Prilagodi oknu", ca: "Ajusta a la finestra",
+  },
+  reportLightboxPrev: {
+    en: "Previous", ja: "前へ", zh_CN: "上一个", zh_TW: "上一個", ko: "이전",
+    es: "Anterior", es_419: "Anterior", pt_BR: "Anterior", pt_PT: "Anterior", fr: "Précédent",
+    de: "Zurück", it: "Precedente", nl: "Vorige", pl: "Poprzedni", ru: "Назад",
+    uk: "Назад", tr: "Önceki", ar: "السابق", he: "הקודם", fa: "قبلی",
+    hi: "पिछला", bn: "আগেরটি", id: "Sebelumnya", ms: "Sebelumnya", th: "ก่อนหน้า",
+    vi: "Trước", fil: "Nakaraan", sv: "Föregående", no: "Forrige", da: "Forrige",
+    fi: "Edellinen", cs: "Předchozí", el: "Προηγούμενο", hu: "Előző", ro: "Anterior",
+    sk: "Predchádzajúci", bg: "Предишен", hr: "Prethodno", lt: "Ankstesnis", lv: "Iepriekšējais",
+    et: "Eelmine", sl: "Prejšnji", ca: "Anterior",
+  },
+  reportLightboxNext: {
+    en: "Next", ja: "次へ", zh_CN: "下一个", zh_TW: "下一個", ko: "다음",
+    es: "Siguiente", es_419: "Siguiente", pt_BR: "Próximo", pt_PT: "Seguinte", fr: "Suivant",
+    de: "Weiter", it: "Successivo", nl: "Volgende", pl: "Następny", ru: "Вперёд",
+    uk: "Далі", tr: "Sonraki", ar: "التالي", he: "הבא", fa: "بعدی",
+    hi: "अगला", bn: "পরেরটি", id: "Berikutnya", ms: "Seterusnya", th: "ถัดไป",
+    vi: "Tiếp", fil: "Susunod", sv: "Nästa", no: "Neste", da: "Næste",
+    fi: "Seuraava", cs: "Další", el: "Επόμενο", hu: "Következő", ro: "Următor",
+    sk: "Ďalší", bg: "Следващ", hr: "Sljedeće", lt: "Kitas", lv: "Nākamais",
+    et: "Järgmine", sl: "Naslednji", ca: "Següent",
+  },
+  // Which of the report's images and videos is shown, of how many
+  reportLightboxPosition: {
+    en: "$CURRENT$ / $TOTAL$", ja: "$CURRENT$ / $TOTAL$", zh_CN: "$CURRENT$ / $TOTAL$", zh_TW: "$CURRENT$ / $TOTAL$", ko: "$CURRENT$ / $TOTAL$",
+    es: "$CURRENT$ / $TOTAL$", es_419: "$CURRENT$ / $TOTAL$", pt_BR: "$CURRENT$ / $TOTAL$", pt_PT: "$CURRENT$ / $TOTAL$", fr: "$CURRENT$ / $TOTAL$",
+    de: "$CURRENT$ / $TOTAL$", it: "$CURRENT$ / $TOTAL$", nl: "$CURRENT$ / $TOTAL$", pl: "$CURRENT$ / $TOTAL$", ru: "$CURRENT$ / $TOTAL$",
+    uk: "$CURRENT$ / $TOTAL$", tr: "$CURRENT$ / $TOTAL$", ar: "$CURRENT$ / $TOTAL$", he: "$CURRENT$ / $TOTAL$", fa: "$CURRENT$ / $TOTAL$",
+    hi: "$CURRENT$ / $TOTAL$", bn: "$CURRENT$ / $TOTAL$", id: "$CURRENT$ / $TOTAL$", ms: "$CURRENT$ / $TOTAL$", th: "$CURRENT$ / $TOTAL$",
+    vi: "$CURRENT$ / $TOTAL$", fil: "$CURRENT$ / $TOTAL$", sv: "$CURRENT$ / $TOTAL$", no: "$CURRENT$ / $TOTAL$", da: "$CURRENT$ / $TOTAL$",
+    fi: "$CURRENT$ / $TOTAL$", cs: "$CURRENT$ / $TOTAL$", el: "$CURRENT$ / $TOTAL$", hu: "$CURRENT$ / $TOTAL$", ro: "$CURRENT$ / $TOTAL$",
+    sk: "$CURRENT$ / $TOTAL$", bg: "$CURRENT$ / $TOTAL$", hr: "$CURRENT$ / $TOTAL$", lt: "$CURRENT$ / $TOTAL$", lv: "$CURRENT$ / $TOTAL$",
+    et: "$CURRENT$ / $TOTAL$", sl: "$CURRENT$ / $TOTAL$", ca: "$CURRENT$ / $TOTAL$",
+  },
+  // The enlarged copy couldn't be loaded (the report's own stays as it was)
+  reportLightboxFailed: {
+    en: "Couldn't show it enlarged", ja: "拡大表示できませんでした", zh_CN: "无法放大显示", zh_TW: "無法放大顯示", ko: "크게 표시할 수 없습니다",
+    es: "No se pudo mostrar ampliado", es_419: "No se pudo mostrar ampliado", pt_BR: "Não foi possível mostrar ampliado", pt_PT: "Não foi possível mostrar ampliado", fr: "Impossible de l'afficher en grand",
+    de: "Konnte nicht vergrößert angezeigt werden", it: "Impossibile mostrarlo ingrandito", nl: "Kon niet vergroot worden weergegeven", pl: "Nie udało się pokazać powiększenia", ru: "Не удалось показать увеличенным",
+    uk: "Не вдалося показати збільшеним", tr: "Büyütülmüş olarak gösterilemedi", ar: "تعذّر عرضه مكبّرًا", he: "לא ניתן היה להציג בהגדלה", fa: "نمایش بزرگ‌شده ممکن نشد",
+    hi: "बड़ा करके नहीं दिखाया जा सका", bn: "বড় করে দেখানো গেল না", id: "Tidak dapat ditampilkan diperbesar", ms: "Tidak dapat dipaparkan dalam saiz besar", th: "แสดงแบบขยายไม่ได้",
+    vi: "Không thể hiển thị phóng to", fil: "Hindi maipakita nang malaki", sv: "Kunde inte visas förstorad", no: "Kunne ikke vises forstørret", da: "Kunne ikke vises forstørret",
+    fi: "Suurennettua näkymää ei voitu näyttää", cs: "Nepodařilo se zobrazit zvětšené", el: "Δεν ήταν δυνατή η μεγεθυμένη προβολή", hu: "Nem sikerült nagyítva megjeleníteni", ro: "Nu s-a putut afișa mărit",
+    sk: "Nepodarilo sa zobraziť zväčšené", bg: "Не можа да се покаже уголемено", hr: "Nije moguće prikazati uvećano", lt: "Nepavyko parodyti padidinto", lv: "Neizdevās parādīt palielinātu",
+    et: "Suurendatult ei õnnestunud näidata", sl: "Povečanega prikaza ni bilo mogoče pokazati", ca: "No s'ha pogut mostrar ampliat",
+  },
+};

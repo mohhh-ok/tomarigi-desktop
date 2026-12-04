@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Az ablak a sorára kattintás nélkül megnyílik; amit gépel, továbbra is abba az alkalmazásba kerül, amelyben van."
+  },
+  "reportMediaEnlarge": {
+    "message": "Nagyítás"
+  },
+  "reportLightboxClose": {
+    "message": "Bezárás"
+  },
+  "reportLightboxActualSize": {
+    "message": "Eredeti méret"
+  },
+  "reportLightboxFit": {
+    "message": "Ablakhoz igazítás"
+  },
+  "reportLightboxPrev": {
+    "message": "Előző"
+  },
+  "reportLightboxNext": {
+    "message": "Következő"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Nem sikerült nagyítva megjeleníteni"
   }
 }

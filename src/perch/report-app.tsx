@@ -25,6 +25,8 @@ import { notShownHtml, renderReport, type Draggable, type ShownMedia } from "@/l
 import type { MediaEntry } from "@/lib/report-media";
 import {
   MOCK_IMAGES_MARKDOWN,
+  MOCK_LIGHTBOX_MARKDOWN,
+  mockLightbox,
   MOCK_MEDIA_MARKDOWN,
   MOCK_REMOTE_MARKDOWN,
   MOCK_REPORT_MARKDOWN,
@@ -40,7 +42,9 @@ import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { useReportMediaDrag } from "./use-report-media-drag";
 import { useReportLinkSelection } from "./use-report-link-selection";
-import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
+import { useReportLightbox } from "./use-report-lightbox";
+import { ReportLightbox } from "./report-lightbox";
+import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, startsDrag, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, mediaLabel, partQuote, partRange } from "@/lib/report-part";
 import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
@@ -49,6 +53,11 @@ import { copyText } from "@/lib/clipboard";
 import type { Rect } from "@/lib/report-box";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
+
+// An image on a line of its own smaller than this on a side has its enlarge button beside its tab, not over it (R18)
+const TINY_PX = 48;
+// Pressed on, these keep the box by a selection open: the enlarge button, an image a click enlarges, the view (R18)
+const ZOOM_KEEPS_BOX = ".report-media-enlarge, [data-zoom] > img, .report-lightbox";
 
 interface Loaded {
   entry: ReportEntry;
@@ -66,6 +75,7 @@ export type Mock =
   | "images"
   | "images-withdrawn"
   | "media"
+  | "lightbox"
   | "remote"
   | "remote-fetching"
   | "remote-failed"
@@ -124,6 +134,7 @@ function mockLoaded(kind: Mock): Loaded {
   if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
   if (kind === "images" || kind === "images-withdrawn") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
+  if (kind === "lightbox") return { entry, markdown: MOCK_LIGHTBOX_MARKDOWN, media: mockLightbox() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   if (kind === "gallery") {
     const g = mockGalleryReport(navigator.language.startsWith("ja"));
@@ -240,6 +251,13 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [partOver, setPartOver] = useState<Element | null>(null);
   const newCommentRef = useRef<(part: Element, media: DraggedMedia, at: { x: number; y: number }) => void>(() => {});
   useReportLinkSelection(articleRef);
+  const lightbox = useReportLightbox(articleRef);
+  const pressedAt = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => (pressedAt.current = { x: e.clientX, y: e.clientY });
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, []);
   useReportMediaDrag({
     withdrawn,
     endingRef: finishingRef,
@@ -359,7 +377,19 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       showActive(article, activeRef.current);
     };
     article.addEventListener("error", onError, true);
-    return () => article.removeEventListener("error", onError, true);
+    // An image on a line of its own too small to carry the enlarge button over its corner gets it beside its tab (R18)
+    const placeButton = (img: Element) => {
+      const wrapper = img.parentElement;
+      if (!(img instanceof HTMLImageElement) || !wrapper?.matches(".report-media-block[data-zoom]")) return;
+      wrapper.classList.toggle("report-media-tiny", img.offsetWidth < TINY_PX || img.offsetHeight < TINY_PX);
+    };
+    const onLoad = (e: Event) => placeButton(e.target as Element);
+    for (const img of article.querySelectorAll<HTMLImageElement>("[data-zoom] > img")) if (img.complete && img.naturalWidth) placeButton(img);
+    article.addEventListener("load", onLoad, true);
+    return () => {
+      article.removeEventListener("error", onError, true);
+      article.removeEventListener("load", onLoad, true);
+    };
   }, [html]);
 
   // The marks are made again only when the comments change: showing another comment only moves a class, so a selection
@@ -520,8 +550,9 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useEffect(() => {
     if (!box) return;
     const onDown = (e: MouseEvent) => {
-      // A press on a media to drag it keeps the box open, so the media can be dropped into it (R15)
-      if (!(e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}`)) closeBoxRef.current("outside");
+      // A press on a media to drag it keeps the box open, so the media can be dropped into it (R15); enlarging a media
+      // and the enlarged view change nothing under them (R18)
+      if (!(e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}, ${ZOOM_KEEPS_BOX}`)) closeBoxRef.current("outside");
     };
     document.addEventListener("mousedown", onDown, true);
     return () => document.removeEventListener("mousedown", onDown, true);
@@ -572,9 +603,23 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   };
 
   const onArticleClick = (e: React.MouseEvent) => {
+    // The enlarge button is taken before the link around an image (R18)
+    const enlarge = (e.target as Element).closest(".report-media-enlarge");
+    if (enlarge) {
+      e.preventDefault();
+      return lightbox.open(enlarge.closest("[data-zoom]"));
+    }
     // A media's tab is a handle, not the link around an image: a click on it does nothing (R15)
     if ((e.target as Element).closest(".report-media-handle")) return e.preventDefault();
     const a = (e.target as Element).closest("a");
+    // A click on an image that isn't in a link enlarges it (R18); one in a link opens the link below. A press that moved
+    // was a drag: WebKit sends the click of a drag cancelled by Esc to the image, which had the pointer captured
+    const image = (e.target as Element).closest("[data-zoom] > img.report-image");
+    if (image && !a) {
+      const down = pressedAt.current;
+      if (down && !startsDrag(e.clientX - down.x, e.clientY - down.y)) lightbox.open(image.parentElement);
+      return;
+    }
     // A player marked for a comment keeps its controls to itself: a press on it plays or seeks, not shows the comment
     const mark = (e.target as Element).closest("audio, video") ? null : (e.target as Element).closest<HTMLElement>(MARKED);
     if (!a && mark?.dataset.comment) {
@@ -598,7 +643,15 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     setCopied((await copyText(copyAllText(loaded.entry.title, draftRef.current, words))) ? "copied" : "failed");
   };
 
-  if (loaded === null) return <div className="report-app report-gone">{t("reportGone")}</div>;
+  // Stays until closed, whatever happens to the report meanwhile (R18)
+  const enlarged = lightbox.view && <ReportLightbox view={lightbox.view} onGo={lightbox.go} onClose={lightbox.close} />;
+  if (loaded === null)
+    return (
+      <div className="report-app report-gone">
+        {t("reportGone")}
+        {enlarged}
+      </div>
+    );
   if (!loaded) return <div className="report-app" />;
   const comments = [...draft.comments].sort((a, b) => a.order - b.order);
   // The deleted comment's notice stands where it was in the list
@@ -623,6 +676,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             ref={articleRef}
             className="report-markdown"
             onClick={onArticleClick}
+            // The focus stays where it was (the box's field with its caret), for the view to give it back when closed
+            onMouseDown={(e) => (e.target as Element).closest(".report-media-enlarge") && e.preventDefault()}
             // A middle click isn't a click: without this the web view would open the link itself
             onAuxClick={(e) => (e.target as Element).closest("a") && e.preventDefault()}
             dangerouslySetInnerHTML={{ __html: html }}
@@ -785,6 +840,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           </div>
         </div>
       )}
+      {enlarged}
     </div>
   );
 }

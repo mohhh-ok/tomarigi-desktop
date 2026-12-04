@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Fereastra se deschide fără să dați clic pe rând; ce tastați merge în continuare în aplicația în care sunteți."
+  },
+  "reportMediaEnlarge": {
+    "message": "Mărește"
+  },
+  "reportLightboxClose": {
+    "message": "Închide"
+  },
+  "reportLightboxActualSize": {
+    "message": "Mărime reală"
+  },
+  "reportLightboxFit": {
+    "message": "Potrivește în fereastră"
+  },
+  "reportLightboxPrev": {
+    "message": "Anterior"
+  },
+  "reportLightboxNext": {
+    "message": "Următor"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Nu s-a putut afișa mărit"
   }
 }

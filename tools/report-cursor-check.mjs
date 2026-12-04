@@ -45,6 +45,10 @@ const SCENES = [
       ["image in a line, its tab", '.report-markdown [data-media="2.svg"] > .report-media-handle', "grab"],
       ["image inside a link", ".report-markdown a .report-image", "grab"],
       ["image inside a link, its tab", ".report-markdown a .report-media-handle", "grab"],
+      // The button that enlarges it (R18), over a block image's corner and beside a tab in a line
+      ["enlarge button on an image", '.report-markdown p > [data-media="1.png"] > .report-media-enlarge', "pointer"],
+      ["enlarge button on an image in a line", '.report-markdown [data-media="2.svg"] > .report-media-enlarge', "pointer"],
+      ["enlarge button on a linked image", ".report-markdown a .report-media-enlarge", "pointer"],
       ["image not included, alt text", ".report-image-alt", "text"],
       ["why it wasn't included", ".report-image-note", "text"],
     ],
@@ -69,6 +73,7 @@ const SCENES = [
       ["video's tab", '[data-media-kind="video"].report-media-block > .report-media-handle', "grab"],
       ["video's tab name", '[data-media-kind="video"].report-media-block .report-media-handle-name', "grab"],
       ["audio's tab", '[data-media-kind="audio"] > .report-media-handle', "grab"],
+      ["enlarge button on a video", '[data-media-kind="video"].report-media-block > .report-media-enlarge', "pointer"],
       ["why it wasn't included", ".report-image-note", "text"],
     ],
   },

@@ -39,7 +39,7 @@ describe("what can be dragged, and from where", () => {
       { src: "gone.png", failed: "missing" },
       { src: "https://x.test/a.png", waiting: "x.test" },
     ]);
-    expect(html).toContain('<span class="report-media report-media-block" data-media="1.png" data-media-kind="image" data-alt="chart"><span class="report-media-handle" data-media-drag');
+    expect(html).toContain('<span class="report-media report-media-block" data-media="1.png" data-media-kind="image" data-alt="chart" data-zoom><span class="report-media-handle" data-media-drag');
     // The image itself is a handle too
     expect(html).toMatch(/<img class="report-image report-image-block"[^>]* data-media-drag draggable="false">/);
     expect(html.match(/data-media=/g)).toHaveLength(1);

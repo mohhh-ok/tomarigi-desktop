@@ -1215,5 +1215,37 @@
   },
   "reportsAutoOpenNote": {
     "message": "Bumubukas ang window nito nang hindi kinikilik ang linya; ang tina-type mo ay patuloy na napupunta sa app na gamit mo."
+  },
+  "reportMediaEnlarge": {
+    "message": "Palakihin"
+  },
+  "reportLightboxClose": {
+    "message": "Isara"
+  },
+  "reportLightboxActualSize": {
+    "message": "Tunay na laki"
+  },
+  "reportLightboxFit": {
+    "message": "Ipagkasya sa window"
+  },
+  "reportLightboxPrev": {
+    "message": "Nakaraan"
+  },
+  "reportLightboxNext": {
+    "message": "Susunod"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Hindi maipakita nang malaki"
   }
 }
