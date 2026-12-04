@@ -1030,7 +1030,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             api.prevent_close();
             w.emit_to(w.label(), "report-close-requested", ()).ok();
         }
-        WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
+        WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event, "report-drag"),
         WindowEvent::Destroyed => {
             crate::report_fetch::stop(&id);
             if let Some(state) = STATE.lock().unwrap().as_mut() {

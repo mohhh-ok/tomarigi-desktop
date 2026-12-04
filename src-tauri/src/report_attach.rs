@@ -544,9 +544,21 @@ fn copy_one(report: &str, folder: &Path, src: &Path, name: &str, emit: &mut dyn 
 
 // ---- Where the paths come from ----
 
-/// The report window's drag and drop (Tauri's native handler, which takes every drag, so the page gets no HTML drag
-/// events): the place goes to the page in CSS pixels, and a drop's paths stay here behind a token
-pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
+/// The paths of a drop by its token, once
+pub(crate) fn take_drop(token: &str) -> Vec<PathBuf> {
+    let mut drops = DROPS.lock().unwrap();
+    drops
+        .as_mut()
+        .and_then(|d| d.remove(token))
+        .filter(|(_, at)| at.elapsed() < DROP_TOKEN_LIFE)
+        .map(|(p, _)| p)
+        .unwrap_or_default()
+}
+
+/// A window's drag and drop (Tauri's native handler, which takes every drag, so the page gets no HTML drag events): the
+/// place goes to the page as `event` in CSS pixels, and a drop's paths stay here behind a token. The report window and
+/// the settings window (the concierge's own image) use it
+pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent, name: &str) {
     // wry gives macOS's place in the web view's points, which are CSS pixels; elsewhere in physical pixels
     let place = |p: &tauri::PhysicalPosition<f64>| {
         if cfg!(target_os = "macos") {
@@ -573,7 +585,7 @@ pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
         DragDropEvent::Leave => json!({ "leave": true }),
         _ => return,
     };
-    w.emit_to(w.label(), "report-drag", payload).ok();
+    w.emit_to(w.label(), name, payload).ok();
 }
 
 async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
@@ -718,13 +730,7 @@ pub(crate) async fn reports_attach(app: AppHandle, id: String, source: Value, so
         return attach_media(&app, &id, file, source["alt"].as_str().unwrap_or(""), so_far);
     }
     let paths = if let Some(token) = source["drop"].as_str() {
-        let mut drops = DROPS.lock().unwrap();
-        drops
-            .as_mut()
-            .and_then(|d| d.remove(token))
-            .filter(|(_, at)| at.elapsed() < DROP_TOKEN_LIFE)
-            .map(|(p, _)| p)
-            .unwrap_or_default()
+        take_drop(token)
     } else if let Some(kind) = PickKind::of(&source) {
         pick(&app, kind).await
     } else if source["clipboard"].as_bool() == Some(true) {

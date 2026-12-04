@@ -85,6 +85,11 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_attach_bytes",
     "reports_attach_status",
     "reports_attachment",
+    "concierge_image_info",
+    "concierge_image_pick",
+    "concierge_image_drop",
+    "concierge_image_commit",
+    "concierge_image_discard",
 ];
 
 /// What a report window may call (the set `report-window`): its own report and attachments, and the log. A report is
