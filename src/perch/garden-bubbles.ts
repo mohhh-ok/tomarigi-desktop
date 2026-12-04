@@ -55,6 +55,12 @@ export interface LaidBird {
   iconBottom: number;
   // Where its name's top is, from its top edge: a bubble above goes above the name. iconTop without a name
   nameTop?: number;
+  // Widths of its name and icon: other bubbles keep off them and the tail (anchorBox). Without them the icon is taken
+  // as square and the name as 0 wide
+  nameW?: number;
+  iconW?: number;
+  // From the name's top down to where its letters start (nameInkTop in garden.tsx); a bubble may reach into that strip
+  nameInk?: number;
   inBlock?: boolean;
 }
 
@@ -88,6 +94,8 @@ export type MeasureBubble = (id: string, max: number) => { w: number; h: number 
  *   garden asks for the room with bubbleReach and bubbleReachUp
  * - Bubbles that still overlap: one of a pair goes above its icon when it fits there without overlapping another
  *   bubble, the one whose move clears more overlap first
+ * - Another bird's name, icon and tail (anchorBox) count as overlap too, in every step above, and stay where they are
+ *   when bubbles are moved sideways; the max width isn't narrowed for them
  */
 export function layoutBubbles(
   birds: LaidBird[],
@@ -219,20 +227,52 @@ function arrange(
   );
 }
 
-/** Area two laid-out bubbles overlap (px²) */
-function overlap(a: LaidBird, p: BubblePlace, b: LaidBird, q: BubblePlace): number {
-  const across =
-    Math.min(a.x + p.shift + p.w / 2, b.x + q.shift + q.w / 2) - Math.max(a.x + p.shift - p.w / 2, b.x + q.shift - q.w / 2);
-  const down = Math.min(p.bottom, q.bottom) - Math.max(p.bottom - p.h, q.bottom - q.h);
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function boxOverlap(p: Box, q: Box): number {
+  const across = Math.min(p.right, q.right) - Math.max(p.left, q.left);
+  const down = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top);
   return across > 1e-6 && down > 1e-6 ? across * down : 0;
 }
 
-/** Area of b's bubble covered by the other bubbles */
+function bubbleBox(b: LaidBird, p: BubblePlace): Box {
+  const center = b.x + p.shift;
+  return { left: center - p.w / 2, right: center + p.w / 2, top: p.bottom - p.h, bottom: p.bottom };
+}
+
+// Out to the outer edge of the stem of a bubble above (aboveTail)
+const anchorHalfWidth = (b: LaidBird) =>
+  tailClear(b.nameW ?? 0, b.iconW ?? b.iconBottom - b.iconTop) + TAIL_HALF_PX;
+
+/** What other bubbles keep off for a bird with a bubble: its name, icon and tail, on the side its bubble is
+    (docs/design/layout.md "A bubble keeps off other bubbles' tails and the birds they point at") */
+function anchorBox(b: LaidBird, above: boolean): Box {
+  const half = anchorHalfWidth(b);
+  const bottom = b.y + b.iconBottom;
+  // The tail of a bubble above starts at the bubble, right above the name's box
+  if (above) return { left: b.x - half, right: b.x + half, top: b.y + (b.nameTop ?? b.iconTop) - TAIL_PX, bottom };
+  const top = b.y + (b.nameTop === undefined ? b.iconTop : b.nameTop + (b.nameInk ?? 0));
+  return { left: b.x - half, right: b.x + half, top, bottom: bottom + TAIL_PX };
+}
+
+/** How much a's and b's bubbles overlap, and each covers the other's bird and tail (px²) */
+function overlap(a: LaidBird, p: BubblePlace, b: LaidBird, q: BubblePlace): number {
+  const pb = bubbleBox(a, p);
+  const qb = bubbleBox(b, q);
+  return boxOverlap(pb, qb) + boxOverlap(pb, anchorBox(b, q.above)) + boxOverlap(qb, anchorBox(a, p.above));
+}
+
+/** Overlap of b (its bubble, bird and tail) with the other bubbles */
 function coveredArea(birds: LaidBird[], out: Map<string, BubblePlace>, b: LaidBird): number {
   return birds.reduce((sum, a) => (a === b ? sum : sum + overlap(a, out.get(a.id)!, b, out.get(b.id)!)), 0);
 }
 
-/** Pairs of bubbles that overlap, the largest overlap first */
+/** Pairs of bubbles that overlap or cover the other's bird, the largest overlap first */
 function overlappingPairs(birds: LaidBird[], out: Map<string, BubblePlace>): [LaidBird, LaidBird][] {
   const pairs: [LaidBird, LaidBird, number][] = [];
   for (let i = 0; i < birds.length; i++) {
@@ -270,22 +310,35 @@ function spreadApart(
   lo: number,
   hi: number,
 ): Map<string, number> {
-  const list = birds
-    .map((b) => {
-      const { w, h } = size.get(b.id)!;
-      // Centered under the bird, pushed only to stay inside the garden (as the CSS does without a shift)
-      const want = Math.min(Math.max(b.x, lo + w / 2), hi - w / 2);
-      return {
-        b,
-        w,
-        span: verticalSpan(b, h, above.get(b.id)!),
-        center: want,
-        // How far its center may go: its tail limit and the garden, never ruling out where it already is
-        min: Math.min(want, Math.max(b.x - (w / 2 - TAIL_INSET_PX), lo + w / 2)),
-        max: Math.max(want, Math.min(b.x + (w / 2 - TAIL_INSET_PX), hi - w / 2)),
-      };
-    })
-    .sort((p, q) => p.b.x - q.b.x);
+  const bubbles = birds.map((b) => {
+    const { w, h } = size.get(b.id)!;
+    // Centered under the bird, pushed only to stay inside the garden (as the CSS does without a shift)
+    const want = Math.min(Math.max(b.x, lo + w / 2), hi - w / 2);
+    return {
+      b,
+      anchor: false,
+      w,
+      span: verticalSpan(b, h, above.get(b.id)!),
+      center: want,
+      // How far its center may go: its tail limit and the garden, never ruling out where it already is
+      min: Math.min(want, Math.max(b.x - (w / 2 - TAIL_INSET_PX), lo + w / 2)),
+      max: Math.max(want, Math.min(b.x + (w / 2 - TAIL_INSET_PX), hi - w / 2)),
+    };
+  });
+  // Each bird's name, icon and tail, which the other bubbles move off and which never moves itself
+  const anchors = birds.map((b) => {
+    const box = anchorBox(b, above.get(b.id)!);
+    return {
+      b,
+      anchor: true,
+      w: box.right - box.left,
+      span: [box.top, box.bottom] as [number, number],
+      center: b.x,
+      min: b.x,
+      max: b.x,
+    };
+  });
+  const list = [...bubbles, ...anchors].sort((p, q) => p.b.x - q.b.x);
   type Item = (typeof list)[number];
   const apart = (p: Item, q: Item) => p.w / 2 + BUBBLE_GAP_PX + q.w / 2;
   // Pairs that overlap vertically, left one first; those that can't keep the gap even at their limits are kept apart
@@ -294,6 +347,7 @@ function spreadApart(
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       const [p, q] = [list[i], list[j]];
+      if ((p.anchor && q.anchor) || p.b === q.b) continue;
       if (!(p.span[0] < q.span[1] && q.span[0] < p.span[1])) continue;
       (q.max - p.min >= apart(p, q) - 1e-6 ? pairs : stuck).push([p, q]);
     }
@@ -360,7 +414,7 @@ function spreadApart(
     moveLeft(p, Math.min(roomL, need - right));
     moveRight(q, right);
   }
-  return new Map(list.map((p) => [p.b.id, p.center - p.b.x]));
+  return new Map(bubbles.map((p) => [p.b.id, p.center - p.b.x]));
 }
 
 // Half the width of the tail's stem of a bubble above its bird, and the room it keeps from the name and the icon and
@@ -368,6 +422,11 @@ function spreadApart(
 const TAIL_HALF_PX = 3;
 const TAIL_NAME_GAP_PX = 2;
 const TAIL_END_PX = 10;
+
+/** From the bird's center to the middle of the stem of a bubble above, which passes beside the name and the icon */
+function tailClear(nameW: number, iconW: number): number {
+  return Math.max(nameW, iconW) / 2 + TAIL_NAME_GAP_PX + TAIL_HALF_PX;
+}
 
 /**
  * The tail of a bubble above its bird (docs/design/layout.md "Layout"): a stem from the bubble's bottom edge straight down
@@ -384,7 +443,7 @@ export function aboveTail(
 ): { base: number; knee: number; tip: number; h: number } {
   const center = place.w / 2 - place.shift;
   const side = place.w - center >= center ? 1 : -1;
-  const clear = Math.max(name.w, icon.w) / 2 + TAIL_NAME_GAP_PX + TAIL_HALF_PX;
+  const clear = tailClear(name.w, icon.w);
   const base = Math.min(place.w - TAIL_END_PX, Math.max(TAIL_END_PX, center + side * clear));
   return {
     base,

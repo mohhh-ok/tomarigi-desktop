@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nie ma wysłanych plików do usunięcia."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Otwieraj okno raportu, gdy przyjdzie"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Okno otwiera się bez klikania wiersza; to, co piszesz, nadal trafia do aplikacji, w której jesteś."
   }
 }

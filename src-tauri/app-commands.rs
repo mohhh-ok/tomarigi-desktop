@@ -70,6 +70,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_get",
     "reports_open",
     "reports_open_link",
+    "reports_set_title",
     "reports_save_draft",
     "reports_send",
     "reports_discard",

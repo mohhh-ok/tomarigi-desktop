@@ -764,6 +764,11 @@ button.settings-file-copy-main:hover {
   margin: 18px 0 6px;
 }
 
+/* R17's switch: apart from the line above it as a block of its own, as the headings below are */
+.report-auto-open {
+  margin-top: 18px;
+}
+
 .settings-file-recent ul {
   list-style: none;
   margin: 0;

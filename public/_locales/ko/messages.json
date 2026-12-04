@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "삭제할 첨부 파일이 없어요."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "보고서가 도착하면 창 열기"
+  },
+  "reportsAutoOpenNote": {
+    "message": "줄을 클릭하지 않아도 도착한 보고서의 창이 열려요. 입력 중인 글은 지금 쓰고 있는 앱에 그대로 들어가요."
   }
 }

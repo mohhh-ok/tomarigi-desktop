@@ -393,6 +393,8 @@ export const KEYS = [
   "reportsAttachmentsClear",
   "reportsAttachmentsCleared",
   "reportsAttachmentsNone",
+  "reportsAutoOpenLabel",
+  "reportsAutoOpenNote",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).

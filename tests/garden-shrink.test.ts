@@ -1,5 +1,6 @@
 // The one place that decides how far the floating window shrinks by itself (keepPlaceScale in src/lib/garden-fit.ts;
 // docs/design/layout.md "Layout"): the smallest size, never below the user's, at which every bird keeps its place on screen
+import { describe, expect, test } from "bun:test";
 import { gardenDropScale, keepPlaceScale, shrinkScale, type GardenFit } from "../src/lib/garden-fit.ts";
 
 // The user's window is 340x400, header and tabs 22x80. The birds keep their place in a garden at least `needW`x`needH`

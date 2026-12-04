@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "There are no sent files to delete."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Open a report's window when it comes"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Its window opens without clicking its line; what you are typing keeps going to the app you are in."
   }
 }

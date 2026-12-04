@@ -66,3 +66,27 @@ describe("media a comment on a line of media alone is marked on", () => {
     expect(savedMediaRefs([{ file: "1.png", nth: 0 }, 3])).toEqual([{ file: "1.png", nth: 0 }]);
   });
 });
+
+describe("a comment on a plain URL's text (R13)", () => {
+  // The article's text nodes for 「見る: https://example.com/aを開く」, the URL being the text inside its <a>
+  const nodes = [
+    { start: 0, text: "見る: " },
+    { start: 4, text: "https://example.com/a" },
+    { start: 25, text: "を開く" },
+  ];
+  const text = nodes.map((n) => n.text).join("");
+
+  test("the URL alone is found and covers the link's text", () => {
+    const span = quoteSpan(text, 4, "https://example.com/a");
+    expect(span).toEqual({ start: 4, end: 25 });
+    expect(piecesOf(nodes, span!)).toEqual([[1, 0, 21]]);
+  });
+  test("a quote across the link and the words around it is marked in each piece", () => {
+    const span = quoteSpan(text, 0, "見る: https://example.com/aを開く");
+    expect(piecesOf(nodes, span!)).toEqual([
+      [0, 0, 4],
+      [1, 0, 21],
+      [2, 0, 3],
+    ]);
+  });
+});

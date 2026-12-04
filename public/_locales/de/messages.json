@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Es gibt keine gesendeten Dateien zum Löschen."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Fenster eines Berichts öffnen, sobald er eintrifft"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Sein Fenster öffnet sich, ohne dass Sie auf die Zeile klicken; was Sie gerade tippen, geht weiter in die App, in der Sie sind."
   }
 }

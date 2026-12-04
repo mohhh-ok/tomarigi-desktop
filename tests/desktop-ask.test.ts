@@ -7,6 +7,7 @@ import { deriveState } from "../src/lib/bird-state.ts";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
 import { readTail, type TailEvent } from "../src/lib/transcript.ts";
 import { desktopAskOf, pendingAskOf } from "../src/lib/transcript-desktop.ts";
+import type { BirdState } from "../src/lib/session-types.ts";
 import { fileOf } from "./helpers/native-file.ts";
 
 const WRAP_UP = "mcp__ccd_turn__wrap_up";
@@ -54,7 +55,7 @@ const tailOf = (events: TailEvent[]) => ({
 
 describe("the machine state", () => {
   const turn = [ev("user", 1, { text: "書いて" }), asking(2), ev("tool_result", 3), ev("assistant_text", 4, { text: "お見せします" })];
-  test.each<[string, TailEvent[], number, boolean, string]>([
+  test.each<[string, TailEvent[], number, boolean, BirdState]>([
     ["asked, long after", turn, 30 * 60_000, false, "waiting"],
     ["asked, right after the closing text", turn, 1_000, false, "waiting"],
     ["answered", [...turn, ev("user", 5)], 1_000, false, "working"],

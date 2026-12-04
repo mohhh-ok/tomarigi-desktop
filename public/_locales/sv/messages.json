@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Det finns inga skickade filer att radera."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Öppna rapportens fönster när den kommer"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Fönstret öppnas utan att du klickar på raden; det du skriver fortsätter till appen du är i."
   }
 }

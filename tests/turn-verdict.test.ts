@@ -113,7 +113,7 @@ test("continuing from the reply's text expires 30 minutes after the last write; 
     verdict: boolean | undefined,
     watching: number | undefined,
     sinceMs: number,
-    want: { continuing: boolean | undefined; expired: boolean; expiredForMs?: number },
+    want: ReturnType<typeof sessionContinuing>,
   ][] = [
     ["text continuing, 29 minutes", true, undefined, 29 * MIN, { continuing: true, expired: false }],
     ["text continuing, just at 30 minutes", true, undefined, 30 * MIN, { continuing: false, expired: true, expiredForMs: 0 }],

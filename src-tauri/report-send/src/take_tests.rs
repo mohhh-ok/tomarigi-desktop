@@ -28,6 +28,7 @@ fn work() -> &'static Work {
     WORK.get_or_init(|| {
         let work = std::env::temp_dir().join(format!("report-media-{}", std::process::id()));
         let home = work.join("home");
+        let _ = fs::remove_dir_all(&work);
         fs::create_dir_all(work.join("img")).unwrap();
         fs::create_dir_all(home.join("Pictures")).unwrap();
         fs::write(work.join("img/a.png"), PNG).unwrap();
@@ -52,6 +53,8 @@ fn new_folder() -> PathBuf {
     static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = N.fetch_add(1, Ordering::SeqCst);
     let f = std::env::temp_dir().join(format!("report-media-folder-{}-{n}", std::process::id()));
+    // A run before this one with the same pid can have left this folder with its media in it
+    let _ = fs::remove_dir_all(&f);
     fs::create_dir_all(&f).unwrap();
     f
 }

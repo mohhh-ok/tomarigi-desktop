@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "消す添付ファイルはありません。"
+  },
+  "reportsAutoOpenLabel": {
+    "message": "報告が届いたら窓を開く"
+  },
+  "reportsAutoOpenNote": {
+    "message": "行をクリックしなくても、届いた報告の窓が開きます。打っている途中の文は、今使っているアプリにそのまま入ります。"
   }
 }

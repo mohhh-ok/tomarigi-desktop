@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "No hay archivos enviados que eliminar."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Abrir la ventana del informe cuando llegue"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Su ventana se abre sin hacer clic en su línea; lo que estás escribiendo sigue yendo a la app en la que estás."
   }
 }

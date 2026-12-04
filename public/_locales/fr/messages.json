@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Il n'y a aucun fichier envoyé à supprimer."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Ouvrir la fenêtre du rapport à son arrivée"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Sa fenêtre s'ouvre sans cliquer sur sa ligne ; ce que vous tapez continue d'aller dans l'app où vous êtes."
   }
 }

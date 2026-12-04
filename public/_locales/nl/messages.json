@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Er zijn geen verzonden bestanden om te verwijderen."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Het venster van een rapport openen zodra het binnenkomt"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Het venster opent zonder op de regel te klikken; wat je typt, gaat gewoon naar de app waarin je bezig bent."
   }
 }

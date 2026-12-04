@@ -92,6 +92,23 @@ const BUBBLE_EDGE_PX = 4;
 // (docs/design/layout.md "Layout")
 const FOOT_W = NODE_WIDTH_PX;
 
+let inkCanvas: CanvasRenderingContext2D | null | undefined;
+
+/** From a one-line name's top edge down to where its letters start (px): the half-leading plus the font's ascent above
+    the tallest letter. A bubble may reach into that empty strip without hiding the name (issue #43). 0 where the text
+    can't be measured */
+function nameInkTop(name: HTMLElement): number {
+  inkCanvas ??= document.createElement("canvas").getContext?.("2d") ?? null;
+  const text = name.textContent ?? "";
+  if (!inkCanvas || !text.trim()) return 0;
+  const style = getComputedStyle(name);
+  inkCanvas.font = style.font || `${style.fontSize} ${style.fontFamily}`;
+  const m = inkCanvas.measureText(text);
+  if (!m.fontBoundingBoxAscent) return 0;
+  const halfLeading = (name.offsetHeight - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
+  return Math.max(0, halfLeading + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent);
+}
+
 type BubbleRange = { lo: number; hi: number };
 
 /** Where the speech bubbles stay: inside the garden frame. undefined until the frame is measured */
@@ -742,6 +759,9 @@ export function Garden({
         iconTop: parseFloat(anchor.style.getPropertyValue("--bubble-icon-top")) || 0,
         nameTop: parseFloat(anchor.style.getPropertyValue("--bubble-name-top")) || 0,
         iconBottom: parseFloat(anchor.style.getPropertyValue("--bubble-top")) || 0,
+        nameW: parseFloat(anchor.style.getPropertyValue("--bubble-name-w")) || undefined,
+        nameInk: parseFloat(anchor.style.getPropertyValue("--bubble-name-ink")) || undefined,
+        iconW: parseFloat(anchor.style.getPropertyValue("--bubble-icon-w")) || undefined,
         inBlock: anchor.classList.contains("in-watch-block"),
       });
     }
@@ -1081,7 +1101,7 @@ export function GardenNode({
   // the name to the icon (docs/design/layout.md "Layout"). Read after every render, as the name can change
   const nameRef = useRef<HTMLSpanElement>(null);
   const [nameBox, setNameBox] = useState<
-    { top: number; w: number; h: number; iconTop: number; iconW: number; iconH: number } | undefined
+    { top: number; w: number; h: number; ink: number; iconTop: number; iconW: number; iconH: number } | undefined
   >(undefined);
   useLayoutEffect(() => {
     const name = nameRef.current;
@@ -1091,6 +1111,7 @@ export function GardenNode({
       top: name ? name.offsetTop : glyph.offsetTop,
       w: name?.offsetWidth ?? 0,
       h: name?.offsetHeight ?? 0,
+      ink: name ? nameInkTop(name) : 0,
       iconTop: glyph.offsetTop,
       iconW: glyph.offsetWidth,
       iconH: glyph.offsetHeight,
@@ -1425,6 +1446,11 @@ export function GardenNode({
                 "--bubble-top": `${glyphBottom ?? glyphSize}px`,
                 "--bubble-icon-top": `${glyphTop ?? 0}px`,
                 "--bubble-name-top": `${nameBox?.top ?? glyphTop ?? 0}px`,
+                ...(nameBox && {
+                  "--bubble-name-w": `${nameBox.w}px`,
+                  "--bubble-name-ink": `${nameBox.ink}px`,
+                  "--bubble-icon-w": `${nameBox.iconW}px`,
+                }),
               } as CSSProperties
             }
           >

@@ -35,12 +35,76 @@ export type MediaEntry = TakenMedia | FailedMedia | WaitingMedia;
 const BAD_PROTO_RE = /^(vbscript|javascript|data):/;
 const GOOD_DATA_RE = /^data:(image\/(gif|png|jpeg|webp|svg\+xml)|audio\/[a-z0-9.+-]+|video\/[a-z0-9.+-]+)[;,]/;
 
+// Japanese text runs straight on from a URL, so a URL ends at whitespace, at characters a URL never has, and at
+// hiragana, CJK punctuation and full-width forms; kanji and katakana are kept, as a path can be written in them
+const URL_STOP = /[\s<>"{}|\\^`　-ゟ＀-￯]/;
+const HOST_CHAR = /[A-Za-z0-9.\-:@[\]%_~!$&'()*+,;=]/;
+const TRAILING = /[.,;:!?']$/;
+const PAIRS: Record<string, string> = { ")": "(", "]": "[" };
+
+const count = (s: string, c: string) => s.split(c).length - 1;
+
+/** How many characters after `http:` or `https:` (at `pos` in `text`) are the URL: `//`, an ASCII host, then a path,
+ * query or fragment, less trailing punctuation and a closing bracket with no partner. 0: no URL */
+export function urlTail(text: string, pos: number): number {
+  if (!text.startsWith("//", pos)) return 0;
+  let end = pos + 2;
+  while (end < text.length && HOST_CHAR.test(text[end])) end++;
+  if (end === pos + 2) return 0;
+  if (end < text.length && "/?#".includes(text[end])) {
+    while (end < text.length && !URL_STOP.test(text[end])) end++;
+  }
+  let url = text.slice(pos, end);
+  for (;;) {
+    const last = url.at(-1) ?? "";
+    if (TRAILING.test(last)) url = url.slice(0, -1);
+    else if (PAIRS[last] && count(url, last) > count(url, PAIRS[last])) url = url.slice(0, -1);
+    else break;
+  }
+  return url.length > 2 ? url.length : 0;
+}
+
+// Inline code that is one URL and nothing else becomes a link around the code (docs/design/reports.md "Plain URLs")
+function linkCodeUrls(md: MarkdownIt) {
+  md.core.ruler.after("linkify", "code_url", (state) => {
+    for (const block of state.tokens) {
+      if (block.type !== "inline" || !block.children) continue;
+      const out: Token[] = [];
+      for (const token of block.children) {
+        const match = token.type === "code_inline" ? md.linkify.matchAtStart(token.content) : null;
+        const href = match && match.lastIndex === token.content.length ? md.normalizeLink(match.url) : "";
+        if (!href || !md.validateLink(href)) {
+          out.push(token);
+          continue;
+        }
+        const open = new state.Token("link_open", "a", 1);
+        open.attrs = [["href", href]];
+        open.markup = "linkify";
+        open.info = "auto";
+        const close = new state.Token("link_close", "a", -1);
+        close.markup = "linkify";
+        close.info = "auto";
+        out.push(open, token, close);
+      }
+      block.children = out;
+    }
+  });
+}
+
 export function reportMarkdown(): MarkdownIt {
-  const md = new MarkdownIt({ html: false, linkify: false, typographer: false });
+  const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
   md.validateLink = (url) => {
     const str = url.trim().toLowerCase();
     return BAD_PROTO_RE.test(str) ? GOOD_DATA_RE.test(str) : true;
   };
+  // Only a URL written with its scheme: with fuzzy links on, file names like README.md became links
+  md.linkify
+    .set({ fuzzyLink: false, fuzzyEmail: false, fuzzyIP: false })
+    .add("http:", { validate: urlTail })
+    .add("https:", "http:")
+    .add("ftp:", null)
+    .add("//", null);
+  linkCodeUrls(md);
   return md;
 }
 

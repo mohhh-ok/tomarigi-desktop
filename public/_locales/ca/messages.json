@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "No hi ha cap fitxer enviat per eliminar."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Obre la finestra de l'informe quan arribi"
+  },
+  "reportsAutoOpenNote": {
+    "message": "La finestra s'obre sense fer clic a la línia; el que escrius continua anant a l'app on ets."
   }
 }

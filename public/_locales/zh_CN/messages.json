@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "没有可删除的已发送附件。"
+  },
+  "reportsAutoOpenLabel": {
+    "message": "报告送达时打开其窗口"
+  },
+  "reportsAutoOpenNote": {
+    "message": "无需点击那一行，报告的窗口就会打开；你正在输入的文字仍会进入当前使用的应用。"
   }
 }

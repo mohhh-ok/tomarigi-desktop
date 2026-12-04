@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Der er ingen sendte filer at slette."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Åbn rapportens vindue, når den kommer"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Vinduet åbnes, uden at du klikker på linjen; det, du skriver, bliver ved med at gå til den app, du er i."
   }
 }

@@ -56,6 +56,7 @@ const APPLIED: FileDoc = {
   iconSets: {},
   watchedFolders: [{ agent: "claude", path: "/Users/x/.claude-work/projects", label: "Work", id: "f1" }],
   defaultFolderLabels: {},
+  openReportsOnArrival: false,
 };
 
 /** A value saved for every store key the file stands for */
@@ -74,6 +75,7 @@ const STORE: Record<string, unknown> = {
   projectIconSets: { "-Users-x-app": { set: "cat", label: "app" } },
   roots: [{ id: "f1", kind: "codex", label: "Codex work", path: "/Users/x/.codex-work" }],
   defaultRootLabels: { claude: "Mine" },
+  reportsAutoOpen: true,
 };
 
 const edit = (over: FileDoc) => ({ ...APPLIED, ...over });
@@ -111,7 +113,7 @@ describe("file values and the store's", () => {
     expect(isUnsetNull("localAi", null)).toBe(false);
     expect(isUnsetNull("summaryProvider", null)).toBe(false);
     expect(isUnsetNull("theme", null)).toBe(false);
-    expect(withoutUnsetNulls({ conciergeLook: null, localAi: null, chirps: true })).toEqual({ localAi: null, chirps: true });
+    expect(withoutUnsetNulls<Record<string, unknown>>({ conciergeLook: null, localAi: null, chirps: true })).toEqual({ localAi: null, chirps: true });
     expect(fromFile("conciergeLook", null)).toBeUndefined();
   });
 

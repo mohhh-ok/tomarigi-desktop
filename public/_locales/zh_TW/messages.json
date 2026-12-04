@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "沒有可刪除的已傳送附件。"
+  },
+  "reportsAutoOpenLabel": {
+    "message": "報告送達時開啟其視窗"
+  },
+  "reportsAutoOpenNote": {
+    "message": "不必點擊那一行，報告的視窗就會開啟；你正在輸入的文字仍會進入目前使用的應用程式。"
   }
 }

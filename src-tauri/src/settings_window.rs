@@ -223,25 +223,36 @@ fn key_when_active(win: &WebviewWindow) {
     });
 }
 
+/// The app in front when it isn't this one
 #[cfg(target_os = "macos")]
-pub(crate) fn remember_front_app() {
+pub(crate) fn front_app() -> Option<i32> {
     use objc2_app_kit::NSWorkspace;
     let front = NSWorkspace::sharedWorkspace().frontmostApplication().map(|a| a.processIdentifier());
     let own = std::process::id() as i32;
+    front.filter(|&pid| pid != own)
+}
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn front_app() -> Option<i32> {
+    None
+}
+
+pub(crate) fn remember_front_app() {
     // Opening again while the settings window is in front keeps the app remembered the first time
-    if let Some(pid) = front.filter(|&pid| pid != own) {
+    if let Some(pid) = front_app() {
         *PREVIOUS_APP.lock().unwrap() = Some(pid);
         append_log(&format!("[settings-window] front app before opening pid={pid}"));
     }
 }
 
-#[cfg(not(target_os = "macos"))]
-pub(crate) fn remember_front_app() {}
-
 /// When the window closes in floating mode, the app that was in front before comes back. In standard mode the app has
 /// its own window in front, so nothing is done (and nothing was remembered)
 pub(crate) fn give_front_back() {
     let Some(pid) = PREVIOUS_APP.lock().unwrap().take() else { return };
+    give_front_to(pid);
+}
+
+pub(crate) fn give_front_to(pid: i32) {
     if current_mode() != WindowMode::Floating {
         return;
     }

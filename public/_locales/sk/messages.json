@@ -1218,5 +1218,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nie sú žiadne odoslané súbory na zmazanie."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Otvoriť okno správy, keď príde"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Okno sa otvorí bez kliknutia na riadok; to, čo práve píšete, ide ďalej do aplikácie, v ktorej ste."
   }
 }

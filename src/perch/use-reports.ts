@@ -3,7 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { reportOwner, type ReportEntry } from "@/lib/reports";
+import {
+  AUTO_OPEN_WAIT_FOR_SESSIONS_MS,
+  autoOpenIds,
+  reportOwner,
+  reportWindowTitle,
+  staleTitles,
+  type ReportEntry,
+} from "@/lib/reports";
+import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen } from "@/lib/settings-store";
+import { onSettingsChanged } from "@/lib/settings-sync";
 import type { SessionView } from "@/lib/sessions";
 import { speakReportCame } from "@/lib/voice";
 import { mockReports } from "./mock-reports";
@@ -21,6 +30,8 @@ export function useReports(
   mock: number | undefined,
   sessions: SessionView[],
   voiceEnabledRef: { current: boolean },
+  // The first scan of the sessions has ended, so the birds are known
+  sessionsRead: boolean,
 ): ReportsApi {
   const [reports, setReports] = useState<ReportEntry[]>([]);
   const seen = useRef(new Set<string>());
@@ -58,13 +69,47 @@ export function useReports(
     }
   }, [reports, mock, voiceEnabledRef]);
 
-  const open = (report: ReportEntry) => {
-    const name = reportOwner(report, sessionsRef.current).name;
+  // R17: null until the setting is read, so the first list (at launch) is judged with it
+  const [autoOpen, setAutoOpen] = useState<boolean | null>(null);
+  const tried = useRef(new Set<string>());
+  useEffect(() => {
+    if (!enabled || mock !== undefined) return;
+    const load = () => void loadReportsAutoOpen().then(setAutoOpen, () => setAutoOpen(false));
+    load();
+    return onSettingsChanged([KEY_REPORTS_AUTO_OPEN], load);
+  }, [enabled, mock]);
+
+  // At launch the birds come with the first scan, which can take a while: until then, or the wait's end, nothing opens
+  const [waitedForSessions, setWaitedForSessions] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaitedForSessions(true), AUTO_OPEN_WAIT_FOR_SESSIONS_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (autoOpen === null || mock !== undefined || !(sessionsRead || waitedForSessions)) return;
+    for (const id of autoOpenIds(reports, tried.current, autoOpen)) {
+      const report = reports.find((r) => r.id === id);
+      if (report) openReport(report, true);
+    }
+  }, [reports, autoOpen, mock, sessionsRead, waitedForSessions]);
+
+  // The titles given to the windows opened this run, to name them again when their bird is known later (R3)
+  const titles = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (mock !== undefined) return;
+    for (const [id, title] of staleTitles(titles.current, reports, sessions)) void invoke("reports_set_title", { id, title });
+  }, [reports, sessions, mock]);
+
+  const openReport = (report: ReportEntry, auto: boolean) => {
     if (mock !== undefined) {
       console.info(`[mock] report ${report.id}`);
       return;
     }
-    void invoke("reports_open", { id: report.id, title: `${name} — ${report.title}` });
+    const title = reportWindowTitle(report, sessionsRef.current);
+    titles.current.set(report.id, title);
+    void invoke("reports_open", { id: report.id, title, auto });
   };
+  const open = (report: ReportEntry) => openReport(report, false);
   return { reports, open };
 }
