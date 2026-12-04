@@ -45,14 +45,16 @@ pub(crate) struct ReportEntry {
     chick_file: Option<String>,
 }
 
-struct Waiter {
-    pid: u32,
-    started_at: String,
-}
-
 struct Known {
     entry: ReportEntry,
-    waiter: Waiter,
+    /// None when meta.json names none: taken as gone
+    waiter: Option<Waiter>,
+}
+
+impl Known {
+    fn waited_for(&self) -> bool {
+        self.waiter.as_ref().is_some_and(Waiter::alive)
+    }
 }
 
 #[derive(Default)]
@@ -97,6 +99,7 @@ fn alive(pid: u32, started_at: &str) -> bool {
 }
 
 use private_fs::{read_json, write_private};
+use report_core::waiter::Waiter;
 
 // ---- Who handles reports (R11, R12) ----
 
@@ -205,7 +208,7 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                 if written.is_ok() && first {
                     state.handling = true;
                     append_log("[reports] this run shows the reports");
-                    gone = gone_commands(dir);
+                    gone = gone_commands(dir, now, &alive);
                     crate::report_attach::clean_now_and_then(true);
                     let handle = app.clone();
                     std::thread::spawn(move || crate::report_skill::at_launch(&handle));
@@ -284,8 +287,9 @@ fn take_in_handovers(dir: &Path, now: u64) {
     }
 }
 
-/// The folders whose waiting command is gone, to delete (at the first tick, before any window is open)
-fn gone_commands(dir: &Path) -> Vec<Gone> {
+/// The folders whose waiting command is gone, to delete (at the first tick, before any window is open). A refused one
+/// is kept a while all the same, as the scan keeps it: a command the app can't see may still read its answer
+fn gone_commands(dir: &Path, now: u64, alive: &dyn Fn(u32, &str) -> bool) -> Vec<Gone> {
     let Ok(names) = fs::read_dir(dir) else { return Vec::new() };
     let mut gone = Vec::new();
     for e in names.flatten() {
@@ -294,8 +298,10 @@ fn gone_commands(dir: &Path) -> Vec<Gone> {
             continue;
         }
         let Some(meta) = read_json(&e.path().join("meta.json")) else { continue };
-        let pid = meta["waiter"]["pid"].as_u64().unwrap_or(0) as u32;
-        if !alive(pid, meta["waiter"]["startedAt"].as_str().unwrap_or("")) {
+        if crate::report_handover::refused_lately(&meta, now) {
+            continue;
+        }
+        if !Waiter::of(&meta).is_some_and(|w| alive(w.pid, &w.started_at)) {
             gone.push(Gone { id, delete_folder: true, why: Some("its command is gone") });
         }
     }
@@ -347,10 +353,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         withdrawn: false,
                         chick_file: None,
                     },
-                    waiter: Waiter {
-                        pid: meta["waiter"]["pid"].as_u64().unwrap_or(0) as u32,
-                        started_at: meta["waiter"]["startedAt"].as_str().unwrap_or("").to_string(),
-                    },
+                    waiter: Waiter::of(&meta),
                 },
             );
         }
@@ -358,7 +361,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
     let roots = crate::report_skill::claude_roots();
     let open = state.open_windows.clone();
     state.reports.retain(|id, known| {
-        let went = !seen.contains(id) || (check_waiters && !alive(known.waiter.pid, &known.waiter.started_at));
+        let went = !seen.contains(id) || (check_waiters && !known.waited_for());
         if went && !known.entry.withdrawn {
             known.entry.withdrawn = true;
             append_log(&format!("[reports] {id} withdrawn: the agent no longer waits"));
@@ -366,7 +369,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
         if known.entry.withdrawn && !open.contains(id) {
             // A command still polling for its result.json (one replaced by a newer send) would wait for ever if its
             // folder went first: it deletes the folder itself once it has read the file
-            let delete_folder = !answered.contains(id) || !alive(known.waiter.pid, &known.waiter.started_at);
+            let delete_folder = !answered.contains(id) || !known.waited_for();
             gone.push(Gone { id: id.clone(), delete_folder, why: None });
             return false;
         }
@@ -617,7 +620,7 @@ fn waiter_alive(id: &str) -> bool {
     guard
         .as_ref()
         .and_then(|s| s.reports.get(id))
-        .is_some_and(|k| !k.entry.withdrawn && alive(k.waiter.pid, &k.waiter.started_at))
+        .is_some_and(|k| !k.entry.withdrawn && k.waited_for())
 }
 
 fn close_window(app: &AppHandle, id: &str) {
@@ -1008,6 +1011,36 @@ mod tests {
         fs::remove_dir_all(&dir).ok();
     }
 
+    // At launch a folder whose command is gone is deleted at once, but a refused one is kept as long as the scan keeps
+    // it: a command the app can't see may still be waiting to read its answer
+    #[test]
+    fn at_launch_a_refused_folder_is_kept_a_while_and_the_others_go_with_their_command() {
+        use crate::report_handover::REFUSED_KEEP_MS;
+        let dir = std::env::temp_dir().join(format!("reports-gone-at-launch-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        let now = 10 * REFUSED_KEEP_MS;
+        let live = |pid: u32, _: &str| pid == 1;
+        let folders = [
+            ("refused-lately", json!({ "handover": true, "refusedAt": now - REFUSED_KEEP_MS })),
+            ("refused-lately-dead", json!({ "handover": true, "refusedAt": now - 1, "waiter": { "pid": 2 } })),
+            ("refused-long-ago", json!({ "handover": true, "refusedAt": now - REFUSED_KEEP_MS - 1 })),
+            ("refused-long-ago-dead", json!({ "handover": true, "refusedAt": 0, "waiter": { "pid": 2 } })),
+            ("refused-long-ago-live", json!({ "handover": true, "refusedAt": 0, "waiter": { "pid": 1 } })),
+            ("usual-live", json!({ "agent": "codex", "sentAt": 1, "waiter": { "pid": 1, "startedAt": "s" } })),
+            ("usual-dead", json!({ "agent": "codex", "sentAt": 1, "waiter": { "pid": 2, "startedAt": "s" } })),
+            ("usual-pid-0", json!({ "agent": "codex", "sentAt": 1, "waiter": { "pid": 0 } })),
+            ("usual-no-waiter", json!({ "agent": "codex", "sentAt": 1 })),
+        ];
+        for (id, meta) in &folders {
+            fs::create_dir_all(dir.join(id)).unwrap();
+            fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
+        }
+        let mut gone: Vec<String> = gone_commands(&dir, now, &live).into_iter().map(|g| g.id).collect();
+        gone.sort();
+        assert_eq!(gone, ["refused-long-ago", "refused-long-ago-dead", "usual-dead", "usual-no-waiter", "usual-pid-0"]);
+        fs::remove_dir_all(&dir).ok();
+    }
+
     // A report that went while its images were being fetched: the scan lets go of it at once, and the wait for the
     // fetch to stop (up to 3 s) is outside the state's lock, so the report list and the window's reads still answer
     #[test]
@@ -1132,7 +1165,7 @@ mod tests {
             withdrawn,
             chick_file: None,
         };
-        Known { entry, waiter: Waiter { pid, started_at: String::new() } }
+        Known { entry, waiter: Some(Waiter { pid, started_at: String::new() }) }
     }
 
     /// This test's own process is the waiting command, so the agent still waits

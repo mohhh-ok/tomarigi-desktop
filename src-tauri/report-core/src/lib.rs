@@ -6,6 +6,7 @@ pub mod media;
 pub mod private_fs;
 pub mod replace;
 pub mod sources;
+pub mod waiter;
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};

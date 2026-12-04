@@ -7,6 +7,7 @@ use report_core::media::LIMITS;
 use report_core::private_fs::{make_dir, read_json, write_private};
 use report_core::process;
 use report_core::replace::{replace_older, Sender};
+use report_core::waiter::Waiter;
 use report_core::{home, now_ms};
 use serde_json::{json, Value};
 use std::collections::hash_map::RandomState;
@@ -257,10 +258,6 @@ fn main() {
         replace_older(&dir, &id, &sender, |_| true);
     }
 
-    let mut waiter = json!({ "pid": std::process::id() });
-    if let Some(started) = process::start_time(std::process::id()) {
-        waiter["startedAt"] = json!(started);
-    }
     let cwd = std::env::current_dir().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default();
     let mut meta = json!({
         "v": 1,
@@ -272,7 +269,7 @@ fn main() {
         "realSource": real_source,
         "title": title,
         "sentAt": now_ms(),
-        "waiter": waiter,
+        "waiter": Waiter::this_process().to_json(),
     });
     if handover {
         meta["handover"] = json!(true);

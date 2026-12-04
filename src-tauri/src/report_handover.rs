@@ -4,6 +4,7 @@
 use crate::private_fs::{self, read_json, write_private};
 use report_core::media::{check_one, of_copy_name, read_head, Failure, Totals, LIMITS};
 use report_core::replace::Sender;
+use report_core::waiter::Waiter;
 use serde_json::{json, Value};
 use std::fs;
 use std::io::{Read, Write};
@@ -29,8 +30,7 @@ pub(crate) enum Outcome {
 
 struct Valid {
     meta: Value,
-    pid: u32,
-    started_at: String,
+    waiter: Waiter,
     markdown: String,
     media_json: Value,
     files: Vec<(String, fs::File)>,
@@ -75,12 +75,6 @@ fn read_text(path: &Path, max: u64) -> Result<String, String> {
     Ok(s)
 }
 
-/// The waiting command named by a meta.json, when it can be read: (pid, start time)
-fn waiter_of(meta: &Value) -> Option<(u32, String)> {
-    let pid = meta["waiter"]["pid"].as_u64().filter(|p| *p > 0 && *p <= u64::from(u32::MAX))? as u32;
-    Some((pid, meta["waiter"]["startedAt"].as_str().unwrap_or("").to_string()))
-}
-
 fn check_meta(meta: &Value, id: &str) -> Result<(), String> {
     if meta["v"] != 1 || meta["id"] != id || meta["handover"] != true {
         return Err("meta.json isn't one the command writes".into());
@@ -88,7 +82,7 @@ fn check_meta(meta: &Value, id: &str) -> Result<(), String> {
     if !matches!(meta["agent"].as_str(), Some("claude" | "codex")) {
         return Err("meta.json names no agent".into());
     }
-    if waiter_of(meta).is_none() {
+    if Waiter::of(meta).is_none() {
         return Err("meta.json names no waiting command".into());
     }
     for k in ["sessionId", "cwd", "source", "realSource", "title"] {
@@ -157,11 +151,11 @@ fn take_one(file: &mut fs::File, mime: &str, totals: &mut Totals) -> Result<(), 
     totals.take(sniffed.kind, len, &LIMITS).map_err(|_| Bad::OverAll)
 }
 
-fn check(folder: &Path, id: &str) -> Result<Valid, (String, Option<(u32, String)>)> {
+fn check(folder: &Path, id: &str) -> Result<Valid, (String, Option<Waiter>)> {
     let meta: Value = read_text(&folder.join("meta.json"), META_MAX)
         .and_then(|t| serde_json::from_str(&t).map_err(|e| format!("meta.json: {e}")))
         .map_err(|e| (e, None))?;
-    let waiter = waiter_of(&meta);
+    let waiter = Waiter::of(&meta);
     let fail = |e: String| (e, waiter.clone());
     check_meta(&meta, id).map_err(fail)?;
     let markdown = read_text(&folder.join("report.md"), REPORT_MAX).map_err(fail)?;
@@ -169,8 +163,8 @@ fn check(folder: &Path, id: &str) -> Result<Valid, (String, Option<(u32, String)
         .and_then(|t| serde_json::from_str(&t).map_err(|e| format!("media.json: {e}")))
         .map_err(fail)?;
     let files = check_media(folder, &media_json).map_err(fail)?;
-    let (pid, started_at) = waiter.clone().expect("checked by check_meta");
-    Ok(Valid { meta, pid, started_at, markdown, media_json, files })
+    let waiter = waiter.expect("checked by check_meta");
+    Ok(Valid { meta, waiter, markdown, media_json, files })
 }
 
 fn copy_in(v: Valid, to: &Path, start_of: &dyn Fn(u32) -> Option<String>) -> std::io::Result<()> {
@@ -200,8 +194,11 @@ fn copy_in(v: Valid, to: &Path, start_of: &dyn Fn(u32) -> Option<String>) -> std
     write_private(&to.join("media.json"), &v.media_json.to_string())?;
     write_private(&to.join("report.md"), &v.markdown)?;
     let mut meta = v.meta;
-    let started = if v.started_at.is_empty() { start_of(v.pid).unwrap_or_default() } else { v.started_at };
-    meta["waiter"] = json!({ "pid": v.pid, "startedAt": started });
+    let mut waiter = v.waiter;
+    if waiter.started_at.is_empty() {
+        waiter.started_at = start_of(waiter.pid).unwrap_or_default();
+    }
+    meta["waiter"] = waiter.to_json();
     meta["handover"] = json!(true);
     write_private(&to.join("meta.json"), &meta.to_string())
 }
@@ -221,7 +218,7 @@ fn replace_older(reports: &Path, id: &str, meta: &Value) {
 
 /// Answers a dropped report's command, so it doesn't wait for ever: `result.json` (first) and a `meta.json` naming its
 /// waiter, which the scan reads to delete it once the command has gone
-fn refuse(reports: &Path, id: &str, why: &str, waiter: Option<(u32, String)>, now: u64) -> bool {
+fn refuse(reports: &Path, id: &str, why: &str, waiter: Option<Waiter>, now: u64) -> bool {
     let to = reports.join(id);
     if to.exists() || private_fs::make_dir(&to).is_err() {
         return false;
@@ -231,9 +228,12 @@ fn refuse(reports: &Path, id: &str, why: &str, waiter: Option<(u32, String)>, no
         "reason": "refused",
         "message": format!("Tomarigi couldn't take the report ({why}). Tell the user so in one line, and write the reply in the conversation."),
     });
-    let (pid, started) = waiter.unwrap_or((0, String::new()));
+    let mut meta = json!({ "handover": true, "refusedAt": now });
+    if let Some(w) = waiter {
+        meta["waiter"] = w.to_json();
+    }
     let ok = write_private(&to.join("result.json"), &result.to_string()).is_ok();
-    write_private(&to.join("meta.json"), &json!({ "handover": true, "refusedAt": now, "waiter": { "pid": pid, "startedAt": started } }).to_string()).ok();
+    write_private(&to.join("meta.json"), &meta.to_string()).ok();
     ok
 }
 
@@ -270,9 +270,9 @@ pub(crate) fn take_in(
             Ok(v) => {
                 // Answered all the same: where the app can't see the command's process, a command that looks gone may
                 // still wait, and would write the report again
-                if !alive(v.pid, &v.started_at) {
+                if !alive(v.waiter.pid, &v.waiter.started_at) {
                     let why = "its command is gone".to_string();
-                    let refused = refuse(reports, &id, &why, Some((v.pid, v.started_at)), now);
+                    let refused = refuse(reports, &id, &why, Some(v.waiter), now);
                     fs::remove_dir_all(&path).ok();
                     out.push(Outcome::Dropped { id, why, refused });
                     continue;
@@ -294,7 +294,7 @@ pub(crate) fn take_in(
                     Err(err) => {
                         fs::remove_dir_all(&to).ok();
                         let why = format!("couldn't copy it: {err}");
-                        let refused = refuse(reports, &id, &why, waiter_of(&meta), now);
+                        let refused = refuse(reports, &id, &why, Waiter::of(&meta), now);
                         fs::remove_dir_all(&path).ok();
                         out.push(Outcome::Dropped { id, why, refused });
                     }
@@ -316,13 +316,19 @@ pub(crate) fn answered_and_done(meta: &Value, now: u64, alive: &dyn Fn(u32, &str
     if meta["handover"] != true {
         return false;
     }
-    // A refused one is kept a while even when its command looks gone: one the app can't see may still be waiting
-    let refused_at = meta["refusedAt"].as_u64();
-    let kept_long_enough = refused_at.is_none_or(|at| now.saturating_sub(at) > REFUSED_KEEP_MS);
-    match waiter_of(meta) {
-        Some((pid, started)) => kept_long_enough && !alive(pid, &started),
-        None => refused_at.is_some() && kept_long_enough,
+    if refused_lately(meta, now) {
+        return false;
     }
+    match Waiter::of(meta) {
+        Some(w) => !alive(w.pid, &w.started_at),
+        None => meta["refusedAt"].is_u64(),
+    }
+}
+
+/// A refused report is kept a while even when its command looks gone: one the app can't see may still be waiting, and
+/// reads its answer then
+pub(crate) fn refused_lately(meta: &Value, now: u64) -> bool {
+    meta["refusedAt"].as_u64().is_some_and(|at| now.saturating_sub(at) <= REFUSED_KEEP_MS)
 }
 
 /// The handover folders of this build that pass the check (made when missing). One that doesn't is logged once
