@@ -226,6 +226,23 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
 `ENGINES` (default `chromium,webkit`). Exits 1 when any part differs. A part added to the window takes its cursor from
 the rules at the top of `styles/report.css` when it is a button, a link or has their role; add a row here for it.
 
+## report-media-drag-check.mjs
+
+Checks dragging a media of the report onto a comment or the note (docs/design/reports.md "Dragging the report's media
+(R15)") in the mock, in Chromium and WebKit, wide and narrow: an image, an audio's tab and a video's tab onto the note,
+a comment in the side list, its mark and the box by a selection; nothing on the report's text, outside the window or
+after Esc; the outline only while over a target; the edges scrolling, but not over the note in the narrow band; a press
+on a player itself, a selection across an image and a click on a linked image doing what they did; nothing in a
+withdrawn report. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright SHOTS=/tmp/tomarigi-desktop/report-media-drag \
+  node tools/report-media-drag-check.mjs
+```
+
+`ENGINES` (default `chromium,webkit`); `SHOTS` writes a shot while over each target and after each drop. Exits 1 when
+any check fails.
+
 ## report-media-samples.sh
 
 Makes a sample of each audio and video kind a report can carry (docs/design/reports.md "Audio and video (R13)") with
