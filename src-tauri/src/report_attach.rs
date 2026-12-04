@@ -220,8 +220,13 @@ pub(crate) fn report_media(report: &Path, file: &str) -> Option<(PathBuf, Value)
         return None;
     }
     let entry = media_entries(report).into_iter().find(|e| e["file"].as_str() == Some(file))?;
-    let path = [report.join("media").join(file), report.join("images").join(file)]
+    // The folder holding it is a real folder too, not a link out of the report's folder
+    let real_dir = |d: &Path| fs::symlink_metadata(d).is_ok_and(|m| m.file_type().is_dir());
+    let path = ["media", "images"]
         .into_iter()
+        .map(|d| report.join(d))
+        .filter(|d| real_dir(d))
+        .map(|d| d.join(file))
         .find(|p| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file()))?;
     Some((path, entry))
 }
@@ -1087,6 +1092,15 @@ mod tests {
         let mut embedded = json!({ "src": "data:image/png;base64,AA", "file": "1.png" });
         with_name(&mut embedded);
         assert!(embedded.get("name").is_none());
+        #[cfg(unix)]
+        {
+            let linked = dir.join("linked");
+            fs::create_dir_all(&linked).unwrap();
+            fs::copy(report.join("media.json"), linked.join("media.json")).unwrap();
+            std::os::unix::fs::symlink(report.join("media"), linked.join("media")).unwrap();
+            let (planned, _) = plan_media(&linked, &to, "1.png", "", 0, LIMITS);
+            assert!(planned.is_empty(), "a media folder that is a link was followed");
+        }
         fs::remove_dir_all(&dir).ok();
     }
 
