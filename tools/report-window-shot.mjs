@@ -8,7 +8,8 @@
 // box above it), copied (Copy pressed in the box), editing (a new comment being written in the box),
 // confirmed (that comment kept by Enter), all-deleted (that comment then deleted, its undo shown), draft (two
 // comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog over a draft),
-// withdrawn, send-failed (a draft whose send couldn't be written), images and media (shown and not included), remote,
+// withdrawn, send-failed (a draft whose send couldn't be written), images and media (shown and not included),
+// images-withdrawn (the images report after the AI stopped waiting: no media can be dragged), remote,
 // remote-fetching and remote-failed (images on the network: before the button, while fetching, some not shown),
 // attachments-one (one image on a comment), attachments (an image and a PDF on a comment, a folder and a copy running on
 // the note, a refusal), attachments-drop (files dragged over the note), attachments-withdrawn, many (eight comments, so
@@ -25,7 +26,7 @@ const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-shots";
 const REMOTE = ["remote", "remote-fetching", "remote-failed"];
 const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "attachments-withdrawn"];
 const BOX = ["selected", "selected-low", "copied", "editing", "confirmed", "all-deleted"];
-const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", "send-failed", "images", "media", ...REMOTE, "many", ...ATTACHMENTS];
+const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS];
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -74,7 +75,7 @@ try {
       const mockReport =
         state === "deleted"
           ? "draft"
-          : ["draft", "asking", "withdrawn", "send-failed", "images", "media", ...REMOTE, "many", ...ATTACHMENTS].includes(state)
+          : ["draft", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS].includes(state)
             ? state
             : "sample";
       await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);

@@ -112,7 +112,7 @@ export function sendsOf(entry: TranscriptEntry): { to: string; text?: string; id
 
 /**
  * The tool results a user line gives, by the tool_use id they answer: failed when the result is an error or the tool says
- * it didn't succeed (SendMessage's `success: false`, e.g. no session by that name is reachable). send_results_of in
+ * it didn't succeed (SendMessage's `success: false`, e.g. no session by that name is reachable). tool_results_of in
  * src-tauri is the same rule
  */
 export function toolResultsOf(entry: TranscriptEntry): { id: string; failed: boolean }[] {
