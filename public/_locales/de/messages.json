@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Sein Fenster öffnet sich, ohne dass Sie auf die Zeile klicken; was Sie gerade tippen, geht weiter in die App, in der Sie sind."
   },
+  "conciergeLookOwn": {
+    "message": "Eigenes Bild"
+  },
+  "conciergeImagePick": {
+    "message": "Bild auswählen …"
+  },
+  "conciergeImageReplace": {
+    "message": "Anderes Bild auswählen …"
+  },
+  "conciergeImageAdjust": {
+    "message": "Gezeigten Ausschnitt ändern"
+  },
+  "conciergeImageDropHint": {
+    "message": "Du kannst auch ein Bild auf diesen Bereich ziehen (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Loslassen, um es für den Concierge zu verwenden"
+  },
+  "conciergeImageMissing": {
+    "message": "Das Bild wurde nicht gefunden, daher wird die Eule gezeigt. Wähle erneut ein Bild aus."
+  },
+  "conciergeImageKept": {
+    "message": "Das Aussehen des Concierge hat sich nicht geändert ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Ausschnitt wählen"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Ziehe das Quadrat, um es zu verschieben, und stelle die Größe mit dem Regler ein. Nur der Inhalt des Quadrats wird gezeigt."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Gezeigter Ausschnitt (Pfeiltasten verschieben, + und - ändern die Größe)"
+  },
+  "conciergeImageSize": {
+    "message": "Größe"
+  },
+  "conciergeImagePreview": {
+    "message": "So sieht es aus"
+  },
+  "conciergeImageUse": {
+    "message": "Dieses Bild verwenden"
+  },
+  "conciergeImageCancel": {
+    "message": "Abbrechen"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Diese Datei kann nicht verwendet werden. Wähle ein PNG-, JPEG-, GIF-, WebP-, AVIF-, BMP- oder HEIC-Bild."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG-Bilder können nicht verwendet werden. Exportiere es als PNG o. Ä. und wähle dieses aus."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Dieses HEIC-Bild konnte nicht gelesen werden. Exportiere es als PNG oder JPEG und wähle dieses aus."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Bilder über 20 MB können nicht verwendet werden. Wähle ein kleineres aus."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Die Datei ist leer."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Die Datei konnte nicht gelesen werden."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Dieses Bild konnte nicht angezeigt werden. Es ist möglicherweise beschädigt."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Das Bild ist zu klein. Wähle eines mit mindestens 16 Pixeln pro Seite."
+  },
   "reportMediaEnlarge": {
     "message": "Vergrößern"
   },

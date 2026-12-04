@@ -103,9 +103,11 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
     };
     restore_frame(&win);
     let handle = app.clone();
+    let w = win.clone();
     win.on_window_event(move |event| match event {
         WindowEvent::Moved(_) | WindowEvent::Resized(_) => schedule_save(&handle),
         WindowEvent::Destroyed => give_front_back(),
+        WindowEvent::DragDrop(event) => crate::report_attach::on_file_drag(&w, event, "settings-drag"),
         _ => {}
     });
     focus(&win);

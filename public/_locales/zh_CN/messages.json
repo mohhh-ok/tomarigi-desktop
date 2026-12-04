@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "无需点击那一行，报告的窗口就会打开；你正在输入的文字仍会进入当前使用的应用。"
   },
+  "conciergeLookOwn": {
+    "message": "我的图片"
+  },
+  "conciergeImagePick": {
+    "message": "选择图片…"
+  },
+  "conciergeImageReplace": {
+    "message": "选择其他图片…"
+  },
+  "conciergeImageAdjust": {
+    "message": "更改显示的部分"
+  },
+  "conciergeImageDropHint": {
+    "message": "也可以把图片拖放到此区域（PNG、JPEG、GIF、WebP、AVIF、BMP、HEIC）。"
+  },
+  "conciergeImageDropHere": {
+    "message": "放下即可用作礼宾员的图片"
+  },
+  "conciergeImageMissing": {
+    "message": "找不到图片，所以显示猫头鹰。请重新选择图片。"
+  },
+  "conciergeImageKept": {
+    "message": "礼宾员的样子没有改变（$LOOK$）。",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "选择要显示的部分"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "拖动方框调整位置，用滑块调整大小。只显示方框内的部分。"
+  },
+  "conciergeImageEditorSquare": {
+    "message": "显示的部分（方向键移动，+ 和 - 调整大小）"
+  },
+  "conciergeImageSize": {
+    "message": "大小"
+  },
+  "conciergeImagePreview": {
+    "message": "显示效果"
+  },
+  "conciergeImageUse": {
+    "message": "使用此图片"
+  },
+  "conciergeImageCancel": {
+    "message": "取消"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "无法使用此文件。请选择 PNG、JPEG、GIF、WebP、AVIF、BMP 或 HEIC 图片。"
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "无法使用 SVG 图片。请导出为 PNG 等格式后再选择。"
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "无法读取此 HEIC 图片。请导出为 PNG 或 JPEG 后再选择。"
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "无法使用超过 20 MB 的图片。请选择更小的图片。"
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "文件是空的。"
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "无法读取文件。"
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "无法显示此图片，文件可能已损坏。"
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "图片太小。请选择长宽都至少 16 像素的图片。"
+  },
   "reportMediaEnlarge": {
     "message": "放大查看"
   },

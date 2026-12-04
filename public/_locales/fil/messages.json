@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Bumubukas ang window nito nang hindi kinikilik ang linya; ang tina-type mo ay patuloy na napupunta sa app na gamit mo."
   },
+  "conciergeLookOwn": {
+    "message": "Sariling larawan"
+  },
+  "conciergeImagePick": {
+    "message": "Pumili ng larawan…"
+  },
+  "conciergeImageReplace": {
+    "message": "Pumili ng ibang larawan…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Baguhin ang bahaging ipinapakita"
+  },
+  "conciergeImageDropHint": {
+    "message": "Puwede ka ring mag-drop ng larawan sa bahaging ito (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "I-drop para gamitin sa Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Hindi makita ang larawan kaya kuwago ang ipinapakita. Pumili ulit ng larawan."
+  },
+  "conciergeImageKept": {
+    "message": "Hindi nagbago ang itsura ng Concierge ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Piliin ang bahaging ipapakita"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "I-drag ang parisukat para ilipat at itakda ang laki gamit ang slider. Ang nasa loob lang ng parisukat ang ipapakita."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Bahaging ipinapakita (arrow keys para ilipat, + at - para sa laki)"
+  },
+  "conciergeImageSize": {
+    "message": "Laki"
+  },
+  "conciergeImagePreview": {
+    "message": "Ganito ang magiging itsura"
+  },
+  "conciergeImageUse": {
+    "message": "Gamitin ang larawang ito"
+  },
+  "conciergeImageCancel": {
+    "message": "Kanselahin"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Hindi magagamit ang file na ito. Pumili ng larawang PNG, JPEG, GIF, WebP, AVIF, BMP o HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Hindi magagamit ang mga SVG na larawan. I-export ito bilang PNG o katulad at iyon ang piliin."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Hindi mabasa ang HEIC na larawang ito. I-export ito bilang PNG o JPEG at iyon ang piliin."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Hindi magagamit ang mga larawang lampas 20 MB. Pumili ng mas maliit."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Walang laman ang file."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Hindi mabasa ang file."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Hindi maipakita ang larawang ito. Baka sira ito."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Masyadong maliit ang larawan. Pumili ng may hindi bababa sa 16 pixel bawat gilid."
+  },
   "reportMediaEnlarge": {
     "message": "Palakihin"
   },

@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "تُفتح نافذته من دون النقر على سطره؛ وما تكتبه يظل يذهب إلى التطبيق الذي تستخدمه."
   },
+  "conciergeLookOwn": {
+    "message": "صورتي"
+  },
+  "conciergeImagePick": {
+    "message": "اختر صورة…"
+  },
+  "conciergeImageReplace": {
+    "message": "اختر صورة أخرى…"
+  },
+  "conciergeImageAdjust": {
+    "message": "تغيير الجزء المعروض"
+  },
+  "conciergeImageDropHint": {
+    "message": "يمكنك أيضًا إفلات صورة في هذا القسم (PNG وJPEG وGIF وWebP وAVIF وBMP وHEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "أفلِت لاستخدامها للكونسيرج"
+  },
+  "conciergeImageMissing": {
+    "message": "تعذّر العثور على الصورة، لذا تظهر البومة. اختر صورة مرة أخرى."
+  },
+  "conciergeImageKept": {
+    "message": "لم يتغيّر مظهر الكونسيرج ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "اختر الجزء المعروض"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "اسحب المربع لتحريكه وحدّد حجمه بشريط التمرير. يظهر ما داخل المربع فقط."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "الجزء المعروض (تحرّكه مفاتيح الأسهم، ويغيّر + و- حجمه)"
+  },
+  "conciergeImageSize": {
+    "message": "الحجم"
+  },
+  "conciergeImagePreview": {
+    "message": "كيف ستبدو"
+  },
+  "conciergeImageUse": {
+    "message": "استخدام هذه الصورة"
+  },
+  "conciergeImageCancel": {
+    "message": "إلغاء"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "لا يمكن استخدام هذا الملف. اختر صورة PNG أو JPEG أو GIF أو WebP أو AVIF أو BMP أو HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "لا يمكن استخدام صور SVG. صدّرها بصيغة PNG أو ما يشبهها واختر الناتج."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "تعذّرت قراءة صورة HEIC هذه. صدّرها بصيغة PNG أو JPEG واختر الناتج."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "لا يمكن استخدام صور أكبر من 20 ميغابايت. اختر صورة أصغر."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "الملف فارغ."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "تعذّرت قراءة الملف."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "تعذّر عرض هذه الصورة. ربما تكون تالفة."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "الصورة صغيرة جدًا. اختر صورة لا يقل كل ضلع فيها عن 16 بكسل."
+  },
   "reportMediaEnlarge": {
     "message": "تكبير"
   },

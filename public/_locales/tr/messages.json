@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Satırına tıklamadan penceresi açılır; yazdıklarınız bulunduğunuz uygulamaya gitmeye devam eder."
   },
+  "conciergeLookOwn": {
+    "message": "Kendi görselim"
+  },
+  "conciergeImagePick": {
+    "message": "Görsel seç…"
+  },
+  "conciergeImageReplace": {
+    "message": "Başka bir görsel seç…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Gösterilen kısmı değiştir"
+  },
+  "conciergeImageDropHint": {
+    "message": "Bu bölüme bir görsel de bırakabilirsiniz (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Konsiyerj için kullanmak üzere bırakın"
+  },
+  "conciergeImageMissing": {
+    "message": "Görsel bulunamadığı için baykuş gösteriliyor. Yeniden bir görsel seçin."
+  },
+  "conciergeImageKept": {
+    "message": "Konsiyerjin görünümü değişmedi ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Gösterilecek kısmı seçin"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Kareyi sürükleyerek taşıyın, boyutunu kaydırıcıyla ayarlayın. Yalnızca karenin içi gösterilir."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Gösterilen kısım (ok tuşları taşır, + ve - boyutu değiştirir)"
+  },
+  "conciergeImageSize": {
+    "message": "Boyut"
+  },
+  "conciergeImagePreview": {
+    "message": "Nasıl görünecek"
+  },
+  "conciergeImageUse": {
+    "message": "Bu görseli kullan"
+  },
+  "conciergeImageCancel": {
+    "message": "Vazgeç"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Bu dosya kullanılamaz. PNG, JPEG, GIF, WebP, AVIF, BMP veya HEIC bir görsel seçin."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG görseller kullanılamaz. PNG gibi bir biçimde dışa aktarıp onu seçin."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Bu HEIC görsel okunamadı. PNG ya da JPEG olarak dışa aktarıp onu seçin."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "20 MB'tan büyük görseller kullanılamaz. Daha küçük bir görsel seçin."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Dosya boş."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Dosya okunamadı."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Bu görsel gösterilemedi. Bozuk olabilir."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Görsel çok küçük. Her kenarı en az 16 piksel olan bir görsel seçin."
+  },
   "reportMediaEnlarge": {
     "message": "Büyüt"
   },

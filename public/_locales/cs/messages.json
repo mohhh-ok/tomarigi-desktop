@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Okno se otevře bez kliknutí na řádek; to, co právě píšete, jde dál do aplikace, ve které jste."
   },
+  "conciergeLookOwn": {
+    "message": "Vlastní obrázek"
+  },
+  "conciergeImagePick": {
+    "message": "Vybrat obrázek…"
+  },
+  "conciergeImageReplace": {
+    "message": "Vybrat jiný obrázek…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Změnit zobrazenou část"
+  },
+  "conciergeImageDropHint": {
+    "message": "Obrázek můžete také přetáhnout do této části (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Pusťte a použije se pro Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Obrázek nelze najít, proto se zobrazuje sova. Vyberte obrázek znovu."
+  },
+  "conciergeImageKept": {
+    "message": "Vzhled Concierge se nezměnil ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Vyberte zobrazenou část"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Přetažením čtverec posunete, velikost nastavíte posuvníkem. Zobrazí se jen to, co je uvnitř čtverce."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Zobrazená část (šipky posouvají, + a - mění velikost)"
+  },
+  "conciergeImageSize": {
+    "message": "Velikost"
+  },
+  "conciergeImagePreview": {
+    "message": "Jak to bude vypadat"
+  },
+  "conciergeImageUse": {
+    "message": "Použít tento obrázek"
+  },
+  "conciergeImageCancel": {
+    "message": "Zrušit"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Tento soubor nelze použít. Vyberte obrázek PNG, JPEG, GIF, WebP, AVIF, BMP nebo HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Obrázky SVG nelze použít. Exportujte jej např. do PNG a vyberte ten."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Tento obrázek HEIC nelze přečíst. Exportujte jej do PNG nebo JPEG a vyberte ten."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Obrázky větší než 20 MB nelze použít. Vyberte menší."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Soubor je prázdný."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Soubor nelze přečíst."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Tento obrázek nelze zobrazit. Může být poškozený."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Obrázek je příliš malý. Vyberte takový, který má alespoň 16 pixelů na každé straně."
+  },
   "reportMediaEnlarge": {
     "message": "Zvětšit"
   },

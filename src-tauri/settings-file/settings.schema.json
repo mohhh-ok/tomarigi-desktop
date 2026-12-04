@@ -68,7 +68,7 @@
       "enum": ["floating", "normal"],
       "description": "floating: a small window that floats above the others. normal: a standard window with a title bar."
     },
-    "conciergeLook": { "enum": ["owl", "penguin"], "description": "The concierge's look." },
+    "conciergeLook": { "enum": ["owl", "penguin", "own"], "description": "The concierge's look. own: the image chosen in settings (the owl while there is none)." },
     "iconSets": {
       "type": "object",
       "description": "Per project: which icon set its sessions show. The key is the project's key as Tomarigi writes it here (the app adds a project when the user picks a set for it on the screen). birds is the default and removes the entry.",

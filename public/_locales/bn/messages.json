@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "লাইনে ক্লিক না করেই উইন্ডো খুলে যায়; আপনি যা টাইপ করছেন তা আপনার এখনকার অ্যাপেই যেতে থাকে।"
   },
+  "conciergeLookOwn": {
+    "message": "আমার ছবি"
+  },
+  "conciergeImagePick": {
+    "message": "ছবি বেছে নিন…"
+  },
+  "conciergeImageReplace": {
+    "message": "অন্য ছবি বেছে নিন…"
+  },
+  "conciergeImageAdjust": {
+    "message": "দেখানো অংশ বদলান"
+  },
+  "conciergeImageDropHint": {
+    "message": "এই অংশে ছবি ছেড়েও দিতে পারেন (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)।"
+  },
+  "conciergeImageDropHere": {
+    "message": "কনসিয়ার্জের জন্য ব্যবহার করতে ছেড়ে দিন"
+  },
+  "conciergeImageMissing": {
+    "message": "ছবিটি পাওয়া যায়নি, তাই পেঁচা দেখানো হচ্ছে। আবার ছবি বেছে নিন।"
+  },
+  "conciergeImageKept": {
+    "message": "কনসিয়ার্জের চেহারা বদলায়নি ($LOOK$)।",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "দেখানোর অংশ বেছে নিন"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "বর্গটি টেনে জায়গা আর স্লাইডার দিয়ে আকার ঠিক করুন। শুধু বর্গের ভেতরের অংশ দেখা যাবে।"
+  },
+  "conciergeImageEditorSquare": {
+    "message": "দেখানো অংশ (তীর কী সরায়, + ও - আকার বদলায়)"
+  },
+  "conciergeImageSize": {
+    "message": "আকার"
+  },
+  "conciergeImagePreview": {
+    "message": "যেমন দেখাবে"
+  },
+  "conciergeImageUse": {
+    "message": "এই ছবি ব্যবহার করুন"
+  },
+  "conciergeImageCancel": {
+    "message": "বাতিল"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "এই ফাইল ব্যবহার করা যাবে না। PNG, JPEG, GIF, WebP, AVIF, BMP বা HEIC ছবি বেছে নিন।"
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG ছবি ব্যবহার করা যায় না। PNG বা এমন কোনো ফরম্যাটে এক্সপোর্ট করে সেটি বেছে নিন।"
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "এই HEIC ছবিটি পড়া যায়নি। PNG বা JPEG-এ এক্সপোর্ট করে সেটি বেছে নিন।"
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "২০ MB-এর বড় ছবি ব্যবহার করা যায় না। ছোট ছবি বেছে নিন।"
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "ফাইলটি খালি।"
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "ফাইলটি পড়া যায়নি।"
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "এই ছবিটি দেখানো যায়নি। হয়তো এটি নষ্ট।"
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "ছবিটি খুব ছোট। প্রতিটি দিকে অন্তত ১৬ পিক্সেলের ছবি বেছে নিন।"
+  },
   "reportMediaEnlarge": {
     "message": "বড় করে দেখুন"
   },

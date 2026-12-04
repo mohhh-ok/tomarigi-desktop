@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Jendelanya terbuka tanpa mengeklik barisnya; yang sedang Anda ketik tetap masuk ke aplikasi yang sedang Anda pakai."
   },
+  "conciergeLookOwn": {
+    "message": "Gambar saya"
+  },
+  "conciergeImagePick": {
+    "message": "Pilih gambar…"
+  },
+  "conciergeImageReplace": {
+    "message": "Pilih gambar lain…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Ubah bagian yang ditampilkan"
+  },
+  "conciergeImageDropHint": {
+    "message": "Anda juga bisa melepas gambar di bagian ini (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Lepas untuk dipakai sebagai Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Gambar tidak ditemukan, jadi burung hantu yang ditampilkan. Pilih gambar lagi."
+  },
+  "conciergeImageKept": {
+    "message": "Tampilan Concierge tidak berubah ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Pilih bagian yang ditampilkan"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Seret kotak untuk memindahkannya dan atur ukurannya dengan penggeser. Hanya isi kotak yang ditampilkan."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Bagian yang ditampilkan (tombol panah memindahkan, + dan - mengubah ukuran)"
+  },
+  "conciergeImageSize": {
+    "message": "Ukuran"
+  },
+  "conciergeImagePreview": {
+    "message": "Tampilannya nanti"
+  },
+  "conciergeImageUse": {
+    "message": "Gunakan gambar ini"
+  },
+  "conciergeImageCancel": {
+    "message": "Batal"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "File ini tidak bisa dipakai. Pilih gambar PNG, JPEG, GIF, WebP, AVIF, BMP, atau HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Gambar SVG tidak bisa dipakai. Ekspor ke PNG atau sejenisnya, lalu pilih hasilnya."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Gambar HEIC ini tidak bisa dibaca. Ekspor ke PNG atau JPEG, lalu pilih hasilnya."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Gambar di atas 20 MB tidak bisa dipakai. Pilih yang lebih kecil."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "File kosong."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "File tidak bisa dibaca."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Gambar ini tidak bisa ditampilkan. Mungkin rusak."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Gambar terlalu kecil. Pilih yang minimal 16 piksel di tiap sisi."
+  },
   "reportMediaEnlarge": {
     "message": "Perbesar"
   },

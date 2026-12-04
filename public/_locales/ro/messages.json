@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Fereastra se deschide fără să dați clic pe rând; ce tastați merge în continuare în aplicația în care sunteți."
   },
+  "conciergeLookOwn": {
+    "message": "Imaginea mea"
+  },
+  "conciergeImagePick": {
+    "message": "Alege o imagine…"
+  },
+  "conciergeImageReplace": {
+    "message": "Alege altă imagine…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Schimbă partea afișată"
+  },
+  "conciergeImageDropHint": {
+    "message": "Poți și să tragi o imagine în această secțiune (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Eliberează pentru a o folosi pentru Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Imaginea nu a fost găsită, așa că se afișează bufnița. Alege din nou o imagine."
+  },
+  "conciergeImageKept": {
+    "message": "Aspectul Concierge nu s-a schimbat ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Alege partea afișată"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Trage pătratul ca să-l muți și setează-i mărimea cu glisorul. Se afișează doar ce e în pătrat."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Partea afișată (săgețile o mută, + și - îi schimbă mărimea)"
+  },
+  "conciergeImageSize": {
+    "message": "Mărime"
+  },
+  "conciergeImagePreview": {
+    "message": "Cum va arăta"
+  },
+  "conciergeImageUse": {
+    "message": "Folosește această imagine"
+  },
+  "conciergeImageCancel": {
+    "message": "Anulează"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Acest fișier nu poate fi folosit. Alege o imagine PNG, JPEG, GIF, WebP, AVIF, BMP sau HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Imaginile SVG nu pot fi folosite. Export-o ca PNG sau similar și alege-o pe aceea."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Imaginea HEIC nu a putut fi citită. Export-o ca PNG sau JPEG și alege-o pe aceea."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Imaginile de peste 20 MB nu pot fi folosite. Alege una mai mică."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Fișierul este gol."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Fișierul nu a putut fi citit."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Imaginea nu a putut fi afișată. Poate fi deteriorată."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Imaginea este prea mică. Alege una de cel puțin 16 pixeli pe fiecare latură."
+  },
   "reportMediaEnlarge": {
     "message": "Mărește"
   },

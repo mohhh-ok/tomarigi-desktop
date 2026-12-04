@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Logs atveras, neklikšķinot uz rindas; tas, ko rakstāt, turpina nonākt lietotnē, kurā esat."
   },
+  "conciergeLookOwn": {
+    "message": "Mans attēls"
+  },
+  "conciergeImagePick": {
+    "message": "Izvēlēties attēlu…"
+  },
+  "conciergeImageReplace": {
+    "message": "Izvēlēties citu attēlu…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Mainīt redzamo daļu"
+  },
+  "conciergeImageDropHint": {
+    "message": "Attēlu var arī nomest šajā sadaļā (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Nometiet, lai izmantotu Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Attēls nav atrasts, tāpēc tiek rādīta pūce. Izvēlieties attēlu vēlreiz."
+  },
+  "conciergeImageKept": {
+    "message": "Concierge izskats nav mainījies ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Izvēlieties redzamo daļu"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Velciet kvadrātu, lai to pārvietotu, un iestatiet izmēru ar slīdni. Tiek rādīts tikai tas, kas ir kvadrātā."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Redzamā daļa (bultiņas pārvieto, + un - maina izmēru)"
+  },
+  "conciergeImageSize": {
+    "message": "Izmērs"
+  },
+  "conciergeImagePreview": {
+    "message": "Kā tas izskatīsies"
+  },
+  "conciergeImageUse": {
+    "message": "Izmantot šo attēlu"
+  },
+  "conciergeImageCancel": {
+    "message": "Atcelt"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Šo failu nevar izmantot. Izvēlieties PNG, JPEG, GIF, WebP, AVIF, BMP vai HEIC attēlu."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG attēlus nevar izmantot. Eksportējiet to kā PNG vai līdzīgu un izvēlieties to."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Šo HEIC attēlu neizdevās nolasīt. Eksportējiet to kā PNG vai JPEG un izvēlieties to."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Attēlus, kas lielāki par 20 MB, nevar izmantot. Izvēlieties mazāku."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Fails ir tukšs."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Failu neizdevās nolasīt."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Šo attēlu neizdevās parādīt. Tas var būt bojāts."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Attēls ir pārāk mazs. Izvēlieties vismaz 16 pikseļus katrā malā."
+  },
   "reportMediaEnlarge": {
     "message": "Palielināt"
   },

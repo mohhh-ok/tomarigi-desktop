@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Het venster opent zonder op de regel te klikken; wat je typt, gaat gewoon naar de app waarin je bezig bent."
   },
+  "conciergeLookOwn": {
+    "message": "Eigen afbeelding"
+  },
+  "conciergeImagePick": {
+    "message": "Afbeelding kiezen…"
+  },
+  "conciergeImageReplace": {
+    "message": "Andere afbeelding kiezen…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Getoonde uitsnede wijzigen"
+  },
+  "conciergeImageDropHint": {
+    "message": "Je kunt ook een afbeelding op dit onderdeel neerzetten (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Loslaten om haar voor de conciërge te gebruiken"
+  },
+  "conciergeImageMissing": {
+    "message": "De afbeelding is niet gevonden, dus de uil wordt getoond. Kies opnieuw een afbeelding."
+  },
+  "conciergeImageKept": {
+    "message": "Het uiterlijk van de conciërge is niet veranderd ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Kies de uitsnede"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Sleep het vierkant om het te verplaatsen en stel de grootte in met de schuifregelaar. Alleen wat erin valt wordt getoond."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Getoonde uitsnede (pijltjestoetsen verplaatsen, + en - wijzigen de grootte)"
+  },
+  "conciergeImageSize": {
+    "message": "Grootte"
+  },
+  "conciergeImagePreview": {
+    "message": "Zo ziet het eruit"
+  },
+  "conciergeImageUse": {
+    "message": "Deze afbeelding gebruiken"
+  },
+  "conciergeImageCancel": {
+    "message": "Annuleren"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Dit bestand kan niet worden gebruikt. Kies een PNG-, JPEG-, GIF-, WebP-, AVIF-, BMP- of HEIC-afbeelding."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG-afbeeldingen kunnen niet worden gebruikt. Exporteer naar bijvoorbeeld PNG en kies die."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Deze HEIC-afbeelding kon niet worden gelezen. Exporteer naar PNG of JPEG en kies die."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Afbeeldingen groter dan 20 MB kunnen niet worden gebruikt. Kies een kleinere."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Het bestand is leeg."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Het bestand kon niet worden gelezen."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Deze afbeelding kon niet worden getoond. Mogelijk is ze beschadigd."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "De afbeelding is te klein. Kies er een van minstens 16 pixels per zijde."
+  },
   "reportMediaEnlarge": {
     "message": "Vergroten"
   },

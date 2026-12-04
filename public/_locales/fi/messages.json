@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Ikkuna avautuu napsauttamatta riviä; kirjoittamasi teksti menee edelleen sovellukseen, jossa olet."
   },
+  "conciergeLookOwn": {
+    "message": "Oma kuva"
+  },
+  "conciergeImagePick": {
+    "message": "Valitse kuva…"
+  },
+  "conciergeImageReplace": {
+    "message": "Valitse toinen kuva…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Vaihda näytettävä osa"
+  },
+  "conciergeImageDropHint": {
+    "message": "Voit myös pudottaa kuvan tähän osioon (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Pudota käyttääksesi Conciergelle"
+  },
+  "conciergeImageMissing": {
+    "message": "Kuvaa ei löydy, joten näytetään pöllö. Valitse kuva uudelleen."
+  },
+  "conciergeImageKept": {
+    "message": "Conciergen ulkoasu ei muuttunut ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Valitse näytettävä osa"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Siirrä neliötä vetämällä ja säädä kokoa liukusäätimellä. Vain neliön sisäpuoli näytetään."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Näytettävä osa (nuolinäppäimet siirtävät, + ja - muuttavat kokoa)"
+  },
+  "conciergeImageSize": {
+    "message": "Koko"
+  },
+  "conciergeImagePreview": {
+    "message": "Tältä se näyttää"
+  },
+  "conciergeImageUse": {
+    "message": "Käytä tätä kuvaa"
+  },
+  "conciergeImageCancel": {
+    "message": "Peruuta"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Tätä tiedostoa ei voi käyttää. Valitse PNG-, JPEG-, GIF-, WebP-, AVIF-, BMP- tai HEIC-kuva."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG-kuvia ei voi käyttää. Vie kuva esimerkiksi PNG-muotoon ja valitse se."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "HEIC-kuvaa ei voitu lukea. Vie se PNG- tai JPEG-muotoon ja valitse se."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Yli 20 Mt:n kuvia ei voi käyttää. Valitse pienempi."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Tiedosto on tyhjä."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Tiedostoa ei voitu lukea."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Kuvaa ei voitu näyttää. Se voi olla vioittunut."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Kuva on liian pieni. Valitse kuva, jonka jokainen sivu on vähintään 16 pikseliä."
+  },
   "reportMediaEnlarge": {
     "message": "Suurenna"
   },

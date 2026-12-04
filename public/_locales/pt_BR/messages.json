@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "A janela abre sem clicar na linha; o que você está digitando continua indo para o app em que você está."
   },
+  "conciergeLookOwn": {
+    "message": "Minha imagem"
+  },
+  "conciergeImagePick": {
+    "message": "Escolher uma imagem…"
+  },
+  "conciergeImageReplace": {
+    "message": "Escolher outra imagem…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Alterar a parte exibida"
+  },
+  "conciergeImageDropHint": {
+    "message": "Você também pode soltar uma imagem nesta seção (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Solte para usar no Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "A imagem não foi encontrada, então a coruja é exibida. Escolha uma imagem novamente."
+  },
+  "conciergeImageKept": {
+    "message": "A aparência do Concierge não mudou ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Escolha a parte a exibir"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Arraste o quadrado para movê-lo e ajuste o tamanho com o controle deslizante. Só aparece o que está dentro dele."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Parte exibida (as setas movem; + e - mudam o tamanho)"
+  },
+  "conciergeImageSize": {
+    "message": "Tamanho"
+  },
+  "conciergeImagePreview": {
+    "message": "Como vai ficar"
+  },
+  "conciergeImageUse": {
+    "message": "Usar esta imagem"
+  },
+  "conciergeImageCancel": {
+    "message": "Cancelar"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Este arquivo não pode ser usado. Escolha uma imagem PNG, JPEG, GIF, WebP, AVIF, BMP ou HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Imagens SVG não podem ser usadas. Exporte como PNG ou similar e escolha essa."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Não foi possível ler esta imagem HEIC. Exporte como PNG ou JPEG e escolha essa."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Imagens com mais de 20 MB não podem ser usadas. Escolha uma menor."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "O arquivo está vazio."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Não foi possível ler o arquivo."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Não foi possível exibir esta imagem. Ela pode estar danificada."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "A imagem é pequena demais. Escolha uma com pelo menos 16 pixels de cada lado."
+  },
   "reportMediaEnlarge": {
     "message": "Ampliar"
   },

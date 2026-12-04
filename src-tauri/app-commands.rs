@@ -88,6 +88,11 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_drag_out_prepare",
     "reports_drag_out_start",
     "reports_drag_out_forget",
+    "concierge_image_info",
+    "concierge_image_pick",
+    "concierge_image_drop",
+    "concierge_image_commit",
+    "concierge_image_discard",
 ];
 
 /// What a report window may call (the set `report-window`): its own report and attachments, and the log. A report is

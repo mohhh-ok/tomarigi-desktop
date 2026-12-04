@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Прозорецът се отваря, без да щраквате върху реда; това, което пишете, продължава да отива в приложението, в което сте."
   },
+  "conciergeLookOwn": {
+    "message": "Мое изображение"
+  },
+  "conciergeImagePick": {
+    "message": "Избор на изображение…"
+  },
+  "conciergeImageReplace": {
+    "message": "Избор на друго изображение…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Промяна на показаната част"
+  },
+  "conciergeImageDropHint": {
+    "message": "Можете и да пуснете изображение в този раздел (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Пуснете, за да се използва за консиержа"
+  },
+  "conciergeImageMissing": {
+    "message": "Изображението не е намерено, затова се показва совата. Изберете изображение отново."
+  },
+  "conciergeImageKept": {
+    "message": "Видът на консиержа не е променен ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Изберете показаната част"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Плъзнете квадрата, за да го преместите, и задайте размера с плъзгача. Показва се само това, което е вътре."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Показана част (стрелките я местят, + и - променят размера)"
+  },
+  "conciergeImageSize": {
+    "message": "Размер"
+  },
+  "conciergeImagePreview": {
+    "message": "Как ще изглежда"
+  },
+  "conciergeImageUse": {
+    "message": "Използване на това изображение"
+  },
+  "conciergeImageCancel": {
+    "message": "Отказ"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Този файл не може да се използва. Изберете изображение PNG, JPEG, GIF, WebP, AVIF, BMP или HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Изображения SVG не могат да се използват. Експортирайте го като PNG или подобен формат и изберете него."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Това изображение HEIC не може да се прочете. Експортирайте го като PNG или JPEG и изберете него."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Изображения над 20 MB не могат да се използват. Изберете по-малко."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Файлът е празен."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Файлът не може да се прочете."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Изображението не може да се покаже. Може да е повредено."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Изображението е твърде малко. Изберете такова с поне 16 пиксела от всяка страна."
+  },
   "reportMediaEnlarge": {
     "message": "Увеличи"
   },

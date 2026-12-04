@@ -6,7 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { t } from "@/lib/i18n";
 import { primeAudio } from "@/lib/chirp";
 import type { RootEntry } from "@/lib/settings-store";
-import { ConciergeSettings } from "./concierge";
+import { ConciergeSettings } from "./concierge-image-settings";
 import type { PerchSource } from "./source";
 import { SettingsFileSettings, type SettingsFilePaths } from "./settings/settings-file-settings";
 import { AiKeySettings } from "./settings/ai-key-settings";

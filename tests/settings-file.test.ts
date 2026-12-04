@@ -161,6 +161,12 @@ describe("applyFileDoc", () => {
     expect(r.refused[1]).toMatchObject({ value: '{"baseUrl":"localhost:11434","model":"q"}', previous: "settingsFileNotSet" });
   });
 
+  test("the concierge's own image can be chosen in the file, and said as on the screen", async () => {
+    const r = await applyFileDoc(edit({ conciergeLook: "own" }), APPLIED, APPLIED, deps());
+    expect(r.accepted).toEqual([{ field: "conciergeLook", value: "own" }]);
+    expect(r.changes).toEqual([{ setting: "conciergeName", from: "conciergeLookOwl", to: "conciergeLookOwn" }]);
+  });
+
   test("the readout volume takes up to 300 (the chirps stay at 100)", async () => {
     const ok = await applyFileDoc(edit({ readAloudVolume: 300 }), APPLIED, APPLIED, deps());
     expect(ok.accepted).toEqual([{ field: "readAloudVolume", value: 300 }]);

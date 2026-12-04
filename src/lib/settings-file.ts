@@ -91,7 +91,7 @@ const ICON_SET_TEXT: Record<IconSetId, MessageName> = {
   robot: "iconSetRobot",
   frog: "iconSetFrog",
 };
-const LOOK_TEXT: Record<ConciergeLook, MessageName> = { owl: "conciergeLookOwl", penguin: "conciergeLookPenguin" };
+const LOOK_TEXT: Record<ConciergeLook, MessageName> = { owl: "conciergeLookOwl", penguin: "conciergeLookPenguin", own: "conciergeLookOwn" };
 const WINDOW_TEXT: Record<WindowMode, MessageName> = { floating: "windowModeFloating", normal: "windowModeNormal" };
 const VOLUME_KIND_OF: Record<"chirpVolume" | "readAloudVolume", VolumeKind> = { chirpVolume: "chirp", readAloudVolume: "voice" };
 

@@ -17,6 +17,7 @@
 // - tray: menu bar icon (show/hide, settings, window mode, updates, quit). Shown in the Dock and Cmd+Tab only in standard window mode
 // - updater: checks for, downloads, and installs app updates (docs/design/updates.md "Updates")
 // This file keeps the shared log / path helpers, startup (run), and the command registration
+mod concierge_image;
 mod fade;
 mod fs;
 mod focus;
@@ -175,6 +176,7 @@ pub fn run() {
     let builder = builder.plugin(tauri_nspanel::init());
     // The report window reads the report's own copies through this scheme (docs/design/reports.md "Audio and video")
     let builder = builder.register_asynchronous_uri_scheme_protocol(reports::SCHEME, reports::serve);
+    let builder = builder.register_asynchronous_uri_scheme_protocol(concierge_image::SCHEME, concierge_image::serve);
     builder
         .setup(|app| {
             // Decide the BYOK key store from the identifier (docs/design/byok-api-keys.md "BYOK API keys")
@@ -315,6 +317,7 @@ pub fn run() {
             }
             settings_window::start_self_test(app.handle());
             reports::start(app.handle());
+            concierge_image::discard_in(&concierge_image::dir());
             append_log("[app] started");
             Ok(())
         })
@@ -401,7 +404,12 @@ pub fn run() {
             report_attach::reports_attachment,
             report_drag_out::reports_drag_out_prepare,
             report_drag_out::reports_drag_out_start,
-            report_drag_out::reports_drag_out_forget
+            report_drag_out::reports_drag_out_forget,
+            concierge_image::concierge_image_info,
+            concierge_image::concierge_image_pick,
+            concierge_image::concierge_image_drop,
+            concierge_image::concierge_image_commit,
+            concierge_image::concierge_image_discard
         ])
         .build(context())
         .expect("error while running tauri application")

@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "پنجره بدون کلیک روی سطرش باز می‌شود؛ آنچه تایپ می‌کنید همچنان به برنامه‌ای که در آن هستید می‌رود."
   },
+  "conciergeLookOwn": {
+    "message": "تصویر خودم"
+  },
+  "conciergeImagePick": {
+    "message": "انتخاب تصویر…"
+  },
+  "conciergeImageReplace": {
+    "message": "انتخاب تصویر دیگر…"
+  },
+  "conciergeImageAdjust": {
+    "message": "تغییر بخش نمایش‌داده‌شده"
+  },
+  "conciergeImageDropHint": {
+    "message": "می‌توانید تصویری را هم در این بخش رها کنید (PNG، JPEG، GIF، WebP، AVIF، BMP، HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "رها کنید تا برای کانسیرژ استفاده شود"
+  },
+  "conciergeImageMissing": {
+    "message": "تصویر پیدا نشد، برای همین جغد نشان داده می‌شود. دوباره تصویری انتخاب کنید."
+  },
+  "conciergeImageKept": {
+    "message": "ظاهر کانسیرژ تغییری نکرد ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "بخشی را که نمایش داده شود انتخاب کنید"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "مربع را بکشید تا جابه‌جا شود و اندازه‌اش را با لغزنده تعیین کنید. فقط داخل مربع نمایش داده می‌شود."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "بخش نمایش‌داده‌شده (کلیدهای جهت جابه‌جا می‌کنند، + و - اندازه را تغییر می‌دهند)"
+  },
+  "conciergeImageSize": {
+    "message": "اندازه"
+  },
+  "conciergeImagePreview": {
+    "message": "چگونه دیده می‌شود"
+  },
+  "conciergeImageUse": {
+    "message": "استفاده از این تصویر"
+  },
+  "conciergeImageCancel": {
+    "message": "لغو"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "این فایل قابل استفاده نیست. یک تصویر PNG، JPEG، GIF، WebP، AVIF، BMP یا HEIC انتخاب کنید."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "تصاویر SVG قابل استفاده نیستند. آن را به PNG یا قالبی مشابه خروجی بگیرید و همان را انتخاب کنید."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "این تصویر HEIC خوانده نشد. آن را به PNG یا JPEG خروجی بگیرید و همان را انتخاب کنید."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "تصاویر بزرگ‌تر از ۲۰ مگابایت قابل استفاده نیستند. تصویر کوچک‌تری انتخاب کنید."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "فایل خالی است."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "فایل خوانده نشد."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "این تصویر نمایش داده نشد. ممکن است خراب باشد."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "تصویر خیلی کوچک است. تصویری با دست‌کم ۱۶ پیکسل در هر ضلع انتخاب کنید."
+  },
   "reportMediaEnlarge": {
     "message": "بزرگ‌نمایی"
   },

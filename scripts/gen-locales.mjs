@@ -35,13 +35,14 @@ import requests from "./locales/requests.mjs";
 import reports from "./locales/reports.mjs";
 import reportAttachments from "./locales/report-attachments.mjs";
 import reportsSettings from "./locales/reports-settings.mjs";
+import conciergeImage from "./locales/concierge-image.mjs";
 import reportLightbox from "./locales/report-lightbox.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments, reportsSettings, reportLightbox };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments, reportsSettings, conciergeImage, reportLightbox };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -396,6 +397,8 @@ export const KEYS = [
   "reportsAttachmentsNone",
   "reportsAutoOpenLabel",
   "reportsAutoOpenNote",
+  // The concierge's own image (issue #42), in the order of its group file
+  ...Object.keys(conciergeImage),
   "reportMediaEnlarge",
   "reportLightboxClose",
   "reportLightboxActualSize",
@@ -420,6 +423,7 @@ export const KEYS = [
 
 // key name → placeholder name → positional argument. Shared by all locales (doesn't depend on the language of the text).
 export const PLACEHOLDERS = {
+  conciergeImageKept: { look: "$1" },
   readoutTestOk: { seconds: "$1" },
   sinceSeconds: { count: "$1" },
   sinceMinutes: { count: "$1" },

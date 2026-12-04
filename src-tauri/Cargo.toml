@@ -85,6 +85,9 @@ tauri-macros = "~2.7"
 tauri-utils = "~2.10"
 tauri-runtime = "~2.12"
 tauri-runtime-wry = "~2.12"
+# A HEIC picked for the concierge is turned into a PNG with the OS's ImageIO, as WebView2 can't show HEIC (concierge_image.rs)
+objc2-image-io = { version = "0.3", default-features = false, features = ["std", "CGImageSource", "CGImageDestination", "CGImageProperties", "objc2-core-graphics"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFURL", "CFString", "CFDictionary", "CFNumber"] }
 
 # Windows and Linux (docs/design/platforms.md "Platforms"). BYOK API keys go to Windows Credential Manager / Linux Secret Service
 # (KeyStore in keys.rs). The v1 feature picks the store per OS

@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "La finestra s'obre sense fer clic a la línia; el que escrius continua anant a l'app on ets."
   },
+  "conciergeLookOwn": {
+    "message": "La meva imatge"
+  },
+  "conciergeImagePick": {
+    "message": "Tria una imatge…"
+  },
+  "conciergeImageReplace": {
+    "message": "Tria una altra imatge…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Canvia la part que es mostra"
+  },
+  "conciergeImageDropHint": {
+    "message": "També pots deixar anar una imatge en aquesta secció (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Deixa-la anar per fer-la servir al Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "No es troba la imatge, per això es mostra el mussol. Torna a triar una imatge."
+  },
+  "conciergeImageKept": {
+    "message": "L'aspecte del Concierge no ha canviat ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Tria la part que es mostrarà"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Arrossega el quadrat per moure'l i ajusta'n la mida amb el control lliscant. Només es mostra el que hi ha a dins."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Part que es mostra (les fletxes la mouen, + i - en canvien la mida)"
+  },
+  "conciergeImageSize": {
+    "message": "Mida"
+  },
+  "conciergeImagePreview": {
+    "message": "Com es veurà"
+  },
+  "conciergeImageUse": {
+    "message": "Fes servir aquesta imatge"
+  },
+  "conciergeImageCancel": {
+    "message": "Cancel·la"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Aquest fitxer no es pot fer servir. Tria una imatge PNG, JPEG, GIF, WebP, AVIF, BMP o HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Les imatges SVG no es poden fer servir. Exporta-la com a PNG o similar i tria aquesta."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "No s'ha pogut llegir aquesta imatge HEIC. Exporta-la com a PNG o JPEG i tria aquesta."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "No es poden fer servir imatges de més de 20 MB. Tria'n una de més petita."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "El fitxer és buit."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "No s'ha pogut llegir el fitxer."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "No s'ha pogut mostrar aquesta imatge. Potser està malmesa."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "La imatge és massa petita. Tria'n una d'almenys 16 píxels per costat."
+  },
   "reportMediaEnlarge": {
     "message": "Amplia"
   },

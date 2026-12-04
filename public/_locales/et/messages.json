@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Aken avaneb ilma real klõpsamata; see, mida trükid, läheb edasi rakendusse, kus oled."
   },
+  "conciergeLookOwn": {
+    "message": "Oma pilt"
+  },
+  "conciergeImagePick": {
+    "message": "Vali pilt…"
+  },
+  "conciergeImageReplace": {
+    "message": "Vali teine pilt…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Muuda näidatavat osa"
+  },
+  "conciergeImageDropHint": {
+    "message": "Pildi võib ka sellele jaotisele lohistada (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Lase lahti, et kasutada Concierge'i jaoks"
+  },
+  "conciergeImageMissing": {
+    "message": "Pilti ei leita, seepärast näidatakse öökulli. Vali pilt uuesti."
+  },
+  "conciergeImageKept": {
+    "message": "Concierge'i välimus ei muutunud ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Vali näidatav osa"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Lohista ruutu, et seda liigutada, ja määra suurus liuguriga. Näidatakse ainult ruudu sisu."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Näidatav osa (nooleklahvid liigutavad, + ja - muudavad suurust)"
+  },
+  "conciergeImageSize": {
+    "message": "Suurus"
+  },
+  "conciergeImagePreview": {
+    "message": "Nii see välja näeb"
+  },
+  "conciergeImageUse": {
+    "message": "Kasuta seda pilti"
+  },
+  "conciergeImageCancel": {
+    "message": "Tühista"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Seda faili ei saa kasutada. Vali PNG-, JPEG-, GIF-, WebP-, AVIF-, BMP- või HEIC-pilt."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG-pilte ei saa kasutada. Ekspordi see näiteks PNG-na ja vali see."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Seda HEIC-pilti ei õnnestunud lugeda. Ekspordi see PNG- või JPEG-vormingus ja vali see."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Üle 20 MB pilte ei saa kasutada. Vali väiksem."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Fail on tühi."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Faili ei õnnestunud lugeda."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Seda pilti ei õnnestunud näidata. See võib olla rikutud."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Pilt on liiga väike. Vali pilt, mille iga külg on vähemalt 16 pikslit."
+  },
   "reportMediaEnlarge": {
     "message": "Suurenda"
   },

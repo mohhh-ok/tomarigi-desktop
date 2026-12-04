@@ -1225,6 +1225,80 @@
   "reportsAutoOpenNote": {
     "message": "Tetingkapnya dibuka tanpa mengklik barisnya; apa yang anda taip terus masuk ke apl yang sedang anda guna."
   },
+  "conciergeLookOwn": {
+    "message": "Imej saya"
+  },
+  "conciergeImagePick": {
+    "message": "Pilih imej…"
+  },
+  "conciergeImageReplace": {
+    "message": "Pilih imej lain…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Tukar bahagian yang dipaparkan"
+  },
+  "conciergeImageDropHint": {
+    "message": "Anda juga boleh melepaskan imej pada bahagian ini (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Lepaskan untuk digunakan bagi Concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "Imej tidak ditemui, jadi burung hantu dipaparkan. Pilih imej sekali lagi."
+  },
+  "conciergeImageKept": {
+    "message": "Rupa Concierge tidak berubah ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Pilih bahagian untuk dipaparkan"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Seret segi empat untuk mengalihkannya dan tetapkan saiznya dengan peluncur. Hanya isi segi empat dipaparkan."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Bahagian dipaparkan (kekunci anak panah mengalihkan, + dan - menukar saiz)"
+  },
+  "conciergeImageSize": {
+    "message": "Saiz"
+  },
+  "conciergeImagePreview": {
+    "message": "Rupanya nanti"
+  },
+  "conciergeImageUse": {
+    "message": "Guna imej ini"
+  },
+  "conciergeImageCancel": {
+    "message": "Batal"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "Fail ini tidak boleh digunakan. Pilih imej PNG, JPEG, GIF, WebP, AVIF, BMP atau HEIC."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "Imej SVG tidak boleh digunakan. Eksport kepada PNG atau seumpamanya dan pilih yang itu."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "Imej HEIC ini tidak dapat dibaca. Eksport kepada PNG atau JPEG dan pilih yang itu."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Imej melebihi 20 MB tidak boleh digunakan. Pilih yang lebih kecil."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "Fail kosong."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "Fail tidak dapat dibaca."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "Imej ini tidak dapat dipaparkan. Mungkin rosak."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "Imej terlalu kecil. Pilih yang sekurang-kurangnya 16 piksel pada setiap sisi."
+  },
   "reportMediaEnlarge": {
     "message": "Besarkan"
   },
