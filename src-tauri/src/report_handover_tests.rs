@@ -216,24 +216,33 @@ fn a_linked_folder_or_a_file_is_removed_without_following_it() {
     assert!(!d.reports.join(ID).exists());
 }
 
+// A command that looks gone is answered all the same: where the app can't see its process (another PID namespace) it
+// still waits, and with neither its folder nor an answer it would write the report again, over and over
 #[test]
-fn left_from_before_a_dead_command_is_removed_and_a_live_one_taken_in() {
+fn a_report_whose_command_looks_gone_is_removed_and_answered() {
     let d = dirs("left");
     put(&d, ID, &meta(ID));
-    assert_eq!(run(&d, false), vec![Outcome::Removed { id: ID.into(), why: "its command is gone" }]);
-    assert!(!d.handover.join(ID).exists() && !d.reports.join(ID).exists());
+    let out = run(&d, false);
+    assert!(matches!(&out[..], [Outcome::Dropped { why, refused: true, .. }] if why == "its command is gone"), "{out:?}");
+    assert!(!d.handover.join(ID).exists());
+    assert_eq!(result_of(&d, ID).unwrap()["reason"], "refused");
+    assert!(!d.reports.join(ID).join("report.md").exists(), "nothing of it is shown");
+    let m = read_json(&d.reports.join(ID).join("meta.json")).unwrap();
+    assert_eq!(m["waiter"]["pid"], 4242);
+    assert!(!answered_and_done(&m, 1_000 + REFUSED_KEEP_MS, &|_, _| false), "kept a while for the command to read");
 
+    fs::remove_dir_all(d.reports.join(ID)).unwrap();
     put(&d, ID, &meta(ID));
     assert_eq!(run(&d, true), vec![Outcome::Taken(ID.into())]);
 }
 
 #[test]
-fn a_bad_report_whose_command_is_gone_isnt_answered() {
+fn a_bad_report_whose_command_looks_gone_is_answered_too() {
     let d = dirs("bad-gone");
     put(&d, ID, &meta("20991231-000000-00000002"));
     let out = run(&d, false);
-    assert!(matches!(&out[..], [Outcome::Dropped { refused: false, .. }]), "{out:?}");
-    assert!(!d.reports.join(ID).exists());
+    assert!(matches!(&out[..], [Outcome::Dropped { refused: true, .. }]), "{out:?}");
+    assert_eq!(result_of(&d, ID).unwrap()["reason"], "refused");
 }
 
 #[test]
@@ -255,4 +264,8 @@ fn an_answered_hand_over_report_is_deleted_once_its_command_is_gone() {
     let refused = json!({ "handover": true, "refusedAt": 1_000, "waiter": { "pid": 0, "startedAt": "" } });
     assert!(!answered_and_done(&refused, 1_000 + REFUSED_KEEP_MS, &dead));
     assert!(answered_and_done(&refused, 1_001 + REFUSED_KEEP_MS, &dead));
+    let refused_known = json!({ "handover": true, "refusedAt": 1_000, "waiter": { "pid": 4242, "startedAt": "s" } });
+    assert!(!answered_and_done(&refused_known, 1_000 + REFUSED_KEEP_MS, &dead), "kept a while, the command may be unseen");
+    assert!(answered_and_done(&refused_known, 1_001 + REFUSED_KEEP_MS, &dead));
+    assert!(!answered_and_done(&refused_known, 1_001 + REFUSED_KEEP_MS, &live));
 }

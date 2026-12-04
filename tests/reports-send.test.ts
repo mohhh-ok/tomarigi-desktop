@@ -95,9 +95,11 @@ describe("the report command", () => {
       expect(out).toMatchObject({ status: "error", reason: "sandboxed" });
       expect(out.message).toContain('sandbox_permissions: "require_escalated"');
       expect(out.message).toContain("Nothing is sent over the network and nothing leaves this computer");
-      // SKILL.md gives the same reason for Windows' first try
+      // SKILL.md gives the same reason for the first try on Linux and Windows, where the command has no handover folder
       const justification = /justification: "(.*)"$/.exec(out.message)![1];
-      expect(readFileSync(join(ROOT, "skills", "tomarigi-report", "SKILL.md"), "utf8")).toContain(`justification: "${justification}"`);
+      const skill = readFileSync(join(ROOT, "skills", "tomarigi-report", "SKILL.md"), "utf8");
+      expect(skill).toMatch(/On Linux and Windows, run it outside the sandbox from the first try: `exec_command\(\{[^`]*justification: "([^"]*)" \}\)`/);
+      expect(/On Linux and Windows, run it outside the sandbox from the first try: `exec_command\(\{[^`]*justification: "([^"]*)" \}\)`/.exec(skill)![1]).toBe(justification);
     } finally {
       chmodSync(dir, 0o755);
     }
@@ -145,6 +147,30 @@ describe("the report command", () => {
       rmSync(top, { recursive: true });
       await waitFor(() => existsSync(join(build, id, "meta.json")));
       expect(readFileSync(join(build, id, "report.md"), "utf8")).toBe("# Again\n");
+    } finally {
+      chmodSync(dir, 0o755);
+      p.kill();
+      await p.exited;
+    }
+  });
+
+  test("written again into another handover folder, Ctrl-C deletes that one", async () => {
+    handlerUp();
+    const first = join(work, "first");
+    const second = join(work, "second");
+    writeFileSync(join(work, "r.md"), "# Moved\n");
+    chmodSync(dir, 0o555);
+    const p = sendInCodex("r.md", "seatbelt", [first, second]);
+    const build = (top: string) => join(top, "net.mohtech.tomarigi-desktop.dev");
+    try {
+      await waitFor(() => existsSync(build(first)) && readdirSync(build(first)).length === 1 && existsSync(join(build(first), readdirSync(build(first))[0], "meta.json")));
+      const id = readdirSync(build(first))[0];
+      rmSync(first, { recursive: true });
+      writeFileSync(first, "not a folder");
+      await waitFor(() => existsSync(join(build(second), id, "meta.json")));
+      p.kill("SIGINT");
+      expect(await p.exited).toBe(130);
+      expect(existsSync(join(build(second), id))).toBe(false);
     } finally {
       chmodSync(dir, 0o755);
       p.kill();

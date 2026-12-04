@@ -33,7 +33,7 @@ fn fail(reason: &str, message: &str) -> ! {
 pub const JUSTIFICATION: &str = "Writes this report into the Tomarigi app's folder in the user's home on this computer (readable only by this user), where the Tomarigi desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace.";
 
 /// Neither the reports folder nor a hand-over folder could be written. In Codex's sandbox (Codex sets `CODEX_SANDBOX`
-/// for the commands it runs there; on Windows, unchecked, any Codex run) the agent is told to run the command again
+/// for the commands it runs there; on Linux and Windows, unchecked, any Codex run) the agent is told to run the command again
 /// outside it; else it is said as it is, never as Tomarigi being down
 fn fail_write(reports: &str, handover: &str, in_sandbox: bool) -> ! {
     if in_sandbox {
@@ -236,8 +236,8 @@ fn main() {
     let id = new_id(SystemTime::now());
     let reports_folder = dir.join(&id);
     let in_sandbox = agent == "codex"
-        && (std::env::var("CODEX_SANDBOX").is_ok_and(|s| !s.is_empty()) || cfg!(windows));
-    let (folder, handover) = match make_dir(&reports_folder) {
+        && (std::env::var("CODEX_SANDBOX").is_ok_and(|s| !s.is_empty()) || !cfg!(target_os = "macos"));
+    let (mut folder, handover) = match make_dir(&reports_folder) {
         Ok(()) => (reports_folder.clone(), false),
         Err(e) => match handover_folder(&id) {
             Ok(f) => (f, true),
@@ -311,8 +311,11 @@ fn main() {
         // The OS cleared the hand-over folder before a dev run took the report in: written again the same way
         if handover && !folder.exists() && !reports_folder.exists() {
             if let Ok(again) = handover_folder(&id) {
-                if fill(&again, &markdown, &report_dir, &home).is_ok() {
-                    write_private(&again.join("meta.json"), &meta.to_string()).ok();
+                // Ctrl-C and the end delete the folder written now, which may be in another hand-over folder
+                folder = again;
+                *HANDED.lock().unwrap() = Some(folder.clone());
+                if fill(&folder, &markdown, &report_dir, &home).is_ok() {
+                    write_private(&folder.join("meta.json"), &meta.to_string()).ok();
                 }
             }
         }

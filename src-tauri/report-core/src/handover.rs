@@ -41,22 +41,10 @@ fn platform_tops() -> Vec<PathBuf> {
     vec![PathBuf::from(s).join("tomarigi-reports")]
 }
 
-#[cfg(all(unix, not(target_os = "macos")))]
-fn platform_tops() -> Vec<PathBuf> {
-    let uid = unsafe { libc::getuid() };
-    let mut tops = Vec::new();
-    let runtime = std::env::var_os("XDG_RUNTIME_DIR")
-        .filter(|v| !v.is_empty())
-        .map(PathBuf::from)
-        .or_else(|| Some(PathBuf::from(format!("/run/user/{uid}"))).filter(|p| p.is_dir()));
-    if let Some(r) = runtime {
-        tops.push(r.join("tomarigi-reports"));
-    }
-    tops.push(PathBuf::from(format!("/tmp/tomarigi-reports-{uid}")));
-    tops
-}
-
-#[cfg(not(unix))]
+// Linux goes the Windows way until its sandbox is checked: if the app can't see the command's process (its own PID
+// namespace), the report is written and cleared again and again while Codex waits (docs/design/reports.md "Codex's
+// sandbox (`workspace-write`)"). Windows: its sandbox's temp folder isn't the app's
+#[cfg(not(target_os = "macos"))]
 fn platform_tops() -> Vec<PathBuf> {
     Vec::new()
 }
@@ -182,6 +170,12 @@ mod tests {
         fs::write(&c.top, "x").unwrap();
         assert!(ready(&c, true).unwrap_err().contains("isn't a folder"));
         fs::remove_dir_all(&r).ok();
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    #[test]
+    fn linux_has_none_until_its_sandbox_is_checked() {
+        assert_eq!(platform_tops(), Vec::<PathBuf>::new());
     }
 
     #[cfg(target_os = "macos")]

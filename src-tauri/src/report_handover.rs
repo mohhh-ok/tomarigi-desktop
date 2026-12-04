@@ -15,7 +15,7 @@ const MEDIA_JSON_MAX: u64 = 1024 * 1024;
 const FIELD_MAX: usize = 4096;
 // A folder the command was still writing into when it was killed: no meta.json, left over an hour
 const UNSENT_KEEP: Duration = Duration::from_secs(60 * 60);
-/// A refused report whose waiting command isn't known (its meta.json couldn't be read): its answer is kept this long
+/// A refused report's answer is kept this long, even when its waiting command is gone or unknown
 pub(crate) const REFUSED_KEEP_MS: u64 = 60_000;
 
 /// What became of each entry, for the log
@@ -245,7 +245,8 @@ fn refuse(reports: &Path, id: &str, why: &str, waiter: Option<(u32, String)>, no
 }
 
 /// Takes in what is in one hand-over folder: each report checked, copied into the reports folder with its waiter's start
-/// time, and removed from the hand-over folder; what fails is removed too, and its command answered `refused`
+/// time, and removed from the hand-over folder; what fails or whose command looks gone is removed too, and answered
+/// `refused` first, so the command never sees neither and writes it again
 pub(crate) fn take_in(
     handover: &Path,
     reports: &Path,
@@ -274,9 +275,13 @@ pub(crate) fn take_in(
         }
         match check(&path, &id) {
             Ok(v) => {
+                // Answered all the same: where the app can't see the command's process, a command that looks gone may
+                // still wait, and would write the report again
                 if !alive(v.pid, &v.started_at) {
+                    let why = "its command is gone".to_string();
+                    let refused = refuse(reports, &id, &why, Some((v.pid, v.started_at)), now);
                     fs::remove_dir_all(&path).ok();
-                    out.push(Outcome::Removed { id, why: "its command is gone" });
+                    out.push(Outcome::Dropped { id, why, refused });
                     continue;
                 }
                 let to = reports.join(&id);
@@ -295,21 +300,16 @@ pub(crate) fn take_in(
                     // Not left to be tried again on every scan (a full disk, say) while its command waits: answered
                     Err(err) => {
                         fs::remove_dir_all(&to).ok();
-                        fs::remove_dir_all(&path).ok();
                         let why = format!("couldn't copy it: {err}");
-                        let waiter = waiter_of(&meta);
-                        let refused = refuse(reports, &id, &why, waiter, now);
+                        let refused = refuse(reports, &id, &why, waiter_of(&meta), now);
+                        fs::remove_dir_all(&path).ok();
                         out.push(Outcome::Dropped { id, why, refused });
                     }
                 }
             }
             Err((why, waiter)) => {
+                let refused = refuse(reports, &id, &why, waiter, now);
                 fs::remove_dir_all(&path).ok();
-                let answer = match &waiter {
-                    Some((pid, started)) => alive(*pid, started),
-                    None => true,
-                };
-                let refused = answer && refuse(reports, &id, &why, waiter, now);
                 out.push(Outcome::Dropped { id, why, refused });
             }
         }
@@ -318,14 +318,17 @@ pub(crate) fn take_in(
 }
 
 /// Whether an answered report that came through a hand-over folder can be deleted: its command can't delete it, so the
-/// app does once the command has gone (or, refused with no known command, after a while)
+/// app does once the command has gone (and, refused, not before a while has passed)
 pub(crate) fn answered_and_done(meta: &Value, now: u64, alive: &dyn Fn(u32, &str) -> bool) -> bool {
     if meta["handover"] != true {
         return false;
     }
+    // A refused one is kept a while even when its command looks gone: one the app can't see may still be waiting
+    let refused_at = meta["refusedAt"].as_u64();
+    let kept_long_enough = refused_at.is_none_or(|at| now.saturating_sub(at) > REFUSED_KEEP_MS);
     match waiter_of(meta) {
-        Some((pid, started)) => !alive(pid, &started),
-        None => meta["refusedAt"].as_u64().is_some_and(|at| now.saturating_sub(at) > REFUSED_KEEP_MS),
+        Some((pid, started)) => kept_long_enough && !alive(pid, &started),
+        None => refused_at.is_some() && kept_long_enough,
     }
 }
 
