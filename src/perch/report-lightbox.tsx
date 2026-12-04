@@ -43,7 +43,6 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
   const item = items[index];
   const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [area, setArea] = useState<Size>({ w: 0, h: 0 });
   const [natural, setNatural] = useState<Size>({ w: 0, h: 0 });
@@ -62,10 +61,11 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
     setFailed(false);
   }, [index]);
 
-  // The focus goes to the close button and comes back to where it was (the box's field with its caret) when closed
+  // The focus goes to the view itself, not its close button (a ring on ✕ drew the eye to closing it, in the UI check),
+  // and comes back to where it was (the box's field with its caret) when closed. Tab goes on to the buttons
   useEffect(() => {
     const was = document.activeElement as HTMLElement | null;
-    closeRef.current?.focus({ preventScroll: true });
+    rootRef.current?.focus({ preventScroll: true });
     return () => was?.focus?.({ preventScroll: true });
   }, []);
 
@@ -231,6 +231,7 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
       className={`report-lightbox${big ? " report-lightbox-zoomed" : ""}${many ? " report-lightbox-many" : ""}`}
       role="dialog"
       aria-modal="true"
+      tabIndex={-1}
       aria-label={label}
       {...drag}
       onDragStart={(e) => e.preventDefault()}
@@ -265,7 +266,7 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
             <span>{t(big ? "reportLightboxFit" : "reportLightboxActualSize")}</span>
           </button>
         )}
-        <button ref={closeRef} type="button" className="report-lightbox-button" onClick={close} aria-label={t("reportLightboxClose")} title={t("reportLightboxClose")}>
+        <button type="button" className="report-lightbox-button" onClick={close} aria-label={t("reportLightboxClose")} title={t("reportLightboxClose")}>
           <MdClose aria-hidden />
         </button>
       </div>

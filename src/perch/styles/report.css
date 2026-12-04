@@ -459,9 +459,10 @@ body.report-media-dragging * {
   z-index: 15;
   display: flex;
   flex-direction: column;
-  background: rgb(8 8 10 / 0.94);
+  background: rgb(8 8 10 / 0.97);
   color: #e9e6de;
   cursor: default;
+  outline: none;
 }
 
 .report-lightbox-bar {
@@ -557,6 +558,30 @@ body.report-media-dragging * {
   .report-lightbox-button > span {
     display: none;
   }
+
+  /* Less room above and below, for a video's controls (drawn by the engine) at the window's least size */
+  .report-lightbox:not(.report-lightbox-zoomed) .report-lightbox-stage {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+/* At its own size, scroll bars always shown: they say it moves and where in the image the view is (the overlay bars
+   of macOS show only while scrolling, and a user-reviewer saw no sign the cut-off image could be moved) */
+.report-lightbox-zoomed .report-lightbox-stage::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.report-lightbox-zoomed .report-lightbox-stage::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background: #6a5a3a padding-box;
+}
+
+.report-lightbox-zoomed .report-lightbox-stage::-webkit-scrollbar-track,
+.report-lightbox-zoomed .report-lightbox-stage::-webkit-scrollbar-corner {
+  background: rgb(35 34 29 / 0.8);
 }
 
 /* margin: auto centres it while it fits, and lets the area scroll to every edge once it is larger */

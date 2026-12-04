@@ -130,7 +130,10 @@ for (const engine of ENGINES) {
           const m = document.querySelector(".report-lightbox-media").getBoundingClientRect();
           return n.left >= m.right || n.right <= m.left || n.top >= m.bottom || n.bottom <= m.top;
         }));
-        check(engine, size, "focus on the close button", "true", await page.evaluate(() => document.activeElement?.getAttribute("aria-label") === "閉じる"));
+        check(engine, size, "focus on the view itself; Tab goes to its buttons", "true true", await page.evaluate(() => `${document.activeElement?.classList.contains("report-lightbox")}`) + ` ${await (async () => {
+          await page.keyboard.press("Tab");
+          return page.evaluate(() => !!document.activeElement?.closest(".report-lightbox") && document.activeElement?.tagName === "BUTTON");
+        })()}`);
         await shot(page, `${engine}-${size}-enlarged`);
         await page.keyboard.press("Escape");
         await page.waitForTimeout(150);
@@ -156,6 +159,8 @@ for (const engine of ENGINES) {
           return { w: Math.round(document.querySelector(".report-lightbox-media").getBoundingClientRect().width), left: s.scrollLeft, top: s.scrollTop };
         });
         check(engine, size, "a click shows it at its own size (2400 px), centred on the click", "2400 true", `${zoomed.w} ${zoomed.left > 0 && zoomed.top > 0}`);
+        // Playwright starts headless Chromium with --hide-scrollbars, so only WebKit (the app's engine) shows them
+        if (engine === "webkit") check(engine, size, "at its own size the scroll bars take room (shown, not overlay)", "true true", await page.$eval(".report-lightbox-stage", (s) => `${s.offsetWidth - s.clientWidth >= 8} ${s.offsetHeight - s.clientHeight >= 8}`));
         await shot(page, `${engine}-${size}-own-size`);
         const at = await page.locator(".report-lightbox-stage").boundingBox();
         const cx = at.x + at.width / 2;
