@@ -926,28 +926,67 @@ fn pointer_work_area(app: &AppHandle) -> Option<(f64, f64, f64, f64)> {
     Some((pos.x, pos.y, size.width, size.height))
 }
 
-/// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17), on the Space the
-/// pointer's display shows. In standard mode `MoveToActiveSpace` took it to the display of the app in front, and
-/// without it it went to the Space of the app's main window (docs/design/reports.md "Opening by itself", Where). So it
-/// is shown as a window of every Space, which shows it on the current Space of the display it is placed on, and is
-/// made a window of that Space alone on the next turn
+#[cfg(target_os = "macos")]
+mod panel {
+    tauri_nspanel::tauri_panel! {
+        panel!(ReportPanel {
+            config: {
+                can_become_key_window: true,
+                can_become_main_window: true
+            }
+        })
+    }
+}
+
+/// A window opened by itself is a non-activating panel on macOS: an ordinary window of an inactive app (standard mode)
+/// showed on the Space of the app's main window or, with `MoveToActiveSpace`, on the display of the app in front, but
+/// never on the Space in view on the pointer's display; a non-activating panel did, however it was shown (a probe
+/// app, docs/design/reports.md "Opening by itself", Where). Converted right after it is built, before it is shown, as
+/// tauri-nspanel's own builder does
+fn make_panel(win: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::NSWindowStyleMask;
+        use tauri_nspanel::WebviewWindowExt;
+        match win.to_panel::<panel::ReportPanel>() {
+            Ok(p) => {
+                // A panel hides when its app is deactivated unless told not to
+                p.set_hides_on_deactivate(false);
+                if let Err(e) = p.add_style_mask(NSWindowStyleMask::NonactivatingPanel) {
+                    append_log(&format!("[reports] {} not made non-activating: {e:?}", win.label()));
+                }
+            }
+            Err(e) => append_log(&format!("[reports] {} not made a panel: {e}", win.label())),
+        }
+    }
+    let _ = win;
+}
+
+/// The user clicked into a window opened by itself: from now on it activates the app as an ordinary window does, for
+/// the caret and the keys (R6)
+fn activate_on_click(win: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::NSWindowStyleMask;
+        use tauri_nspanel::ManagerExt;
+        if let Ok(p) = win.app_handle().get_webview_panel(win.label()) {
+            let mask = p.as_panel().styleMask() - NSWindowStyleMask::NonactivatingPanel;
+            if let Err(e) = p.set_style_mask(mask) {
+                append_log(&format!("[reports] {} still non-activating: {e:?}", win.label()));
+            }
+        }
+    }
+    let _ = win;
+}
+
+/// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
 fn show_without_keys(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
     if let Some(ns) = crate::window::ns_window(win) {
         use objc2_app_kit::NSWindowCollectionBehavior;
-        // FullScreenAuxiliary: above a full-screen app's window, which macOS allows only for an app without a Dock icon
-        // (floating mode)
-        ns.setCollectionBehavior(
-            ns.collectionBehavior() | NSWindowCollectionBehavior::CanJoinAllSpaces | NSWindowCollectionBehavior::FullScreenAuxiliary,
-        );
+        // Above a full-screen app's window too
+        ns.setCollectionBehavior(ns.collectionBehavior() | NSWindowCollectionBehavior::FullScreenAuxiliary);
         ns.orderFrontRegardless();
-        let w = win.clone();
-        win.run_on_main_thread(move || {
-            if let Some(ns) = crate::window::ns_window(&w) {
-                ns.setCollectionBehavior(ns.collectionBehavior() - NSWindowCollectionBehavior::CanJoinAllSpaces);
-            }
-        })
-        .ok();
     }
     // Built visible without activating (SW_SHOWNOACTIVATE); a background app's window is put above the foreground's
     #[cfg(target_os = "windows")]
@@ -1027,6 +1066,9 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             return;
         }
     };
+    if auto {
+        make_panel(&win);
+    }
     if let Some(state) = STATE.lock().unwrap().as_mut() {
         state.open_windows.insert(id.to_string());
     }
@@ -1038,6 +1080,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         // The first time the user clicks into a window opened by itself it goes the way a click on its line does, so the
         // page gets the keyboard and WebKit sees an active window (R6)
         WindowEvent::Focused(true) if auto && !clicked_into.swap(true, Ordering::SeqCst) => {
+            activate_on_click(&w);
             settings_window::note_focused(&w);
             settings_window::focus(&w);
         }
@@ -1050,6 +1093,11 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         }
         WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
         WindowEvent::Destroyed => {
+            #[cfg(target_os = "macos")]
+            {
+                use tauri_nspanel::ManagerExt;
+                w.app_handle().remove_webview_panel(w.label());
+            }
             crate::report_fetch::stop(&id);
             if let Some(state) = STATE.lock().unwrap().as_mut() {
                 state.open_windows.remove(&id);
