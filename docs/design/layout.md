@@ -46,15 +46,17 @@
 
 ## Detailed design
 
-### A bubble keeps off other bubbles' tails and the birds they point at (issue #43)
+### A bubble keeps off other bubbles' tails and the birds they point at
+
+The detailed design of the Layout rule above for issue #43.
 
 What is kept clear (the "anchor" of a bird with a bubble, in garden px):
 - Across: centered on the bird, half-width = max(name width, icon width) / 2 + 2px + 6px, which holds the name, the icon and the tail of a bubble above (it passes beside the name 2px off it, 6px wide; `aboveTail`). The tail of a bubble below is 10px wide under the icon's center, inside that
-- Down: for a bubble below its bird, from the name's top to the icon's bottom + 7px (the tail); for a bubble above, from the name's top − 7px to the icon's bottom (the tail ends halfway down the icon's side)
+- Down: for a bubble below its bird, from where the name's letters start to the icon's bottom + 7px (the tail); for a bubble above, from the name's top − 7px (where its tail starts) to the icon's bottom (the tail ends halfway down the icon's side). Where the letters start is measured from the name's text (`nameInkTop` in garden.tsx: the half-leading plus the font's ascent above the tallest letter, by canvas `measureText`), so a bubble reaching into the empty strip at the top of the name's box doesn't count: the requirement is that the name stays readable, and the strip hides nothing (the parent's decision, after the user's 16:08 layout would have sent a bubble above and grown the window 48px for 1.2px into that strip of the next row's name)
 - Only birds with a bubble have an anchor, birds in a watch block included; birds without a bubble may be covered as before. A bubble never counts its own bird's anchor
 
 Where it goes in `layoutBubbles` (src/perch/garden-bubbles.ts):
-- `LaidBird` gets `nameW` and `iconW`. garden.tsx reads them from the bird's measured name box and passes them on the bubble anchor as `--bubble-name-w` / `--bubble-icon-w`, the way it passes `--bubble-name-top`. Without them the icon is taken as square (iconBottom − iconTop) and the name as 0 wide
+- `LaidBird` gets `nameW`, `nameInk` and `iconW`. garden.tsx reads them from the bird's measured name box and passes them on the bubble anchor as `--bubble-name-w` / `--bubble-name-ink` / `--bubble-icon-w`, the way it passes `--bubble-name-top`. Without them the icon is taken as square (iconBottom − iconTop), the name as 0 wide and its letters as starting at its top
 - Moving sideways (`spreadApart`): each anchor joins the list as an item that can't move (min = max = its center) with its own vertical span and width; pairs of two anchors and a bubble with its own anchor are skipped. The existing passes then move the bubble alone off the anchor, keeping the same 8px gap, within the same tail limit (half-width − 12px) and the garden; a pair that can't be moved apart that way is moved apart only as far as it makes no new overlap, as now. Anchors are not returned as shifts
 - The max width is not narrowed for anchors: narrowing makes a bubble taller, which reaches further down onto the next row (Claude's own decision)
 - Overlap counting (`overlap`, `coveredArea`, `overlappingPairs`, `totalOverlap`): a bubble covering another bird's anchor counts as overlap of that pair, with the anchor's side taken from that bird's place (above or below). So "past the bottom: go above only when it covers nothing" and "pairs that still overlap: one goes above if that clears more" now also see anchors; the bubble's bird and the anchor's bird are both tried, and the one that clears more goes above. Growing the window upward for a bubble above works as before (`bubbleReachUp`), so the order is sideways → above the name → grow the window, and where none clears it the overlap stays
