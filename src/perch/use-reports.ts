@@ -2,7 +2,7 @@
 // Reads a new report's line aloud once
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenAll } from "@/lib/window-events";
 import {
   AUTO_OPEN_WAIT_FOR_SESSIONS_MS,
   autoOpenIds,
@@ -48,7 +48,7 @@ export function useReports(
     let off: (() => void) | undefined;
     let stopped = false;
     void invoke<ReportEntry[]>("reports_list").then((list) => !stopped && setReports(list));
-    void listen<ReportEntry[]>("reports-changed", (e) => setReports(e.payload)).then((unlisten) => {
+    void listenAll<ReportEntry[]>("reports-changed", (e) => setReports(e.payload)).then((unlisten) => {
       if (stopped) unlisten();
       else off = unlisten;
     });

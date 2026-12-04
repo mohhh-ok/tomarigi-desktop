@@ -4,7 +4,7 @@
 // event to <html data-fade="rest">, which styles/base.css fades, and its "garden-fade-bird" event (cursor on a bird at
 // rest) to <html data-fade-bird>, which makes the handle stand out
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenAll } from "@/lib/window-events";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
 import {
@@ -85,11 +85,11 @@ export function useGardenFade(enabled: boolean) {
   const listening = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(() => {
     const root = document.documentElement;
-    const unlisten = listen<boolean>("garden-fade", (e) => {
+    const unlisten = listenAll<boolean>("garden-fade", (e) => {
       if (e.payload) root.dataset.fade = "rest";
       else delete root.dataset.fade;
     });
-    const unlistenBird = listen<boolean>("garden-fade-bird", (e) => {
+    const unlistenBird = listenAll<boolean>("garden-fade-bird", (e) => {
       if (e.payload) root.dataset.fadeBird = "";
       else delete root.dataset.fadeBird;
     });

@@ -64,9 +64,9 @@ export function usePublishSettingsRuntime(runtime: SettingsRuntime): void {
   useEffect(() => {
     let stop: (() => void) | undefined;
     let stopped = false;
-    void import("@tauri-apps/api/event")
-      .then(({ emitTo, listen }) =>
-        listen(REQUEST_EVENT, () => void emitTo("settings", RUNTIME_EVENT, JSON.parse(latest.current))),
+    void Promise.all([import("@tauri-apps/api/event"), import("@/lib/window-events")])
+      .then(([{ emitTo }, { listenHere }]) =>
+        listenHere(REQUEST_EVENT, () => void emitTo("settings", RUNTIME_EVENT, JSON.parse(latest.current))),
       )
       .then((f) => (stopped ? f() : (stop = f)))
       .catch(() => {});
@@ -86,8 +86,9 @@ export function useSettingsRuntime(fallback?: () => Promise<SettingsRuntime>): S
     let stopped = false;
     void (async () => {
       try {
-        const { emitTo, listen } = await import("@tauri-apps/api/event");
-        const f = await listen<SettingsRuntime>(RUNTIME_EVENT, (e) => setRuntime(e.payload));
+        const { emitTo } = await import("@tauri-apps/api/event");
+        const { listenHere } = await import("@/lib/window-events");
+        const f = await listenHere<SettingsRuntime>(RUNTIME_EVENT, (e) => setRuntime(e.payload));
         if (stopped) return f();
         stop = f;
         await emitTo("main", REQUEST_EVENT);

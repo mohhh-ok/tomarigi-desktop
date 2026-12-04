@@ -4,7 +4,7 @@
 // can take it ("Out of the window (issue #47)"); brought back, the app tells the page where, as for its own drag
 import { useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import type { AttachTarget } from "@/lib/report-attachments";
 import {
   edgeScroll,
@@ -270,10 +270,10 @@ export function useReportMediaDrag({
     };
 
     // The media dragged out and brought back over this window: the app tells where (report_attach.rs on_drag), and it
-    // goes where the page's drag would have taken it. A drag from another report's window never comes here
+    // goes where the page's drag would have taken it. Sent to this window only, so another report's window never gets it
     const offNative = where.current.mock
       ? null
-      : listen<{ x?: number; y?: number; media?: { file: string; alt: string }; mediaDrop?: boolean; leave?: boolean }>("report-drag", (e) => {
+      : listenHere<{ x?: number; y?: number; media?: { file: string; alt: string }; mediaDrop?: boolean; leave?: boolean }>("report-drag", (e) => {
           const { x, y, mediaDrop, leave } = e.payload;
           if (!e.payload.media && !leave) return;
           if (leave || !e.payload.media || x === undefined || y === undefined) return show(undefined);

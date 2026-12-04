@@ -2,7 +2,7 @@
 // of the user's size, gardenFitScale in lib/garden-fit.ts); the Rust side (src-tauri/src/garden_grow.rs) decides the
 // direction, caps it at the display's visible area, and keeps the user's size apart from the grown one
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenAll } from "@/lib/window-events";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   bubbleGrowRoom,
@@ -83,7 +83,7 @@ export function useGardenGrow(
   countRef.current = birdCount;
   useEffect(() => {
     void invoke<UserSize>("window_user_size").then(setUser, () => {});
-    const unlisten = listen<UserSize>("window-user-size", (e) => {
+    const unlisten = listenAll<UserSize>("window-user-size", (e) => {
       setUser(e.payload);
       if (e.payload.manual) setHeldAt(countRef.current);
     });

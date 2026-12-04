@@ -87,8 +87,8 @@ export async function initApiKeys(): Promise<void> {
   }
   if (backend === "webview") {
     // Import for verification (import_key_from_stdin in src-tauri). Goes into IndexedDB, same as saving with webview
-    const { listen } = await import("@tauri-apps/api/event");
-    await listen<[ApiKeyProvider, string]>("key-imported", ({ payload: [provider, value] }) => {
+    const { listenAll } = await import("@/lib/window-events");
+    await listenAll<[ApiKeyProvider, string]>("key-imported", ({ payload: [provider, value] }) => {
       void kvPut(API_KEY_IDB_KEYS[provider], value);
     });
   }

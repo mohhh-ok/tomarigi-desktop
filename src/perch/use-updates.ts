@@ -1,7 +1,7 @@
 // App updates (docs/design/updates.md "Updates"). The Rust side (src-tauri/src/updater.rs) checks, downloads, and installs;
 // this follows its status through the "update-status" event for the settings' update section
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenAll } from "@/lib/window-events";
 import { getVersion } from "@tauri-apps/api/app";
 import { useEffect, useState } from "react";
 
@@ -48,7 +48,7 @@ export function useUpdates() {
     }
     void getVersion().then(setVersion, () => {});
     void invoke<UpdateStatus>("update_status").then(setStatus, () => {});
-    const unlisten = listen<UpdateStatus>("update-status", (e) => setStatus(e.payload));
+    const unlisten = listenAll<UpdateStatus>("update-status", (e) => setStatus(e.payload));
     return () => void unlisten.then((f) => f());
   }, []);
   return {

@@ -54,9 +54,9 @@ export function onSettingsChanged(keys: readonly string[], reload: (key: string)
   const unlisten = (async () => {
     const self = await windowLabel();
     if (self === null || stopped) return undefined;
-    const { listen } = await import("@tauri-apps/api/event");
+    const { listenAll } = await import("@/lib/window-events");
     const { invoke } = await import("@tauri-apps/api/core");
-    return listen<SettingsChange>(SETTINGS_CHANGED, ({ payload }) => {
+    return listenAll<SettingsChange>(SETTINGS_CHANGED, ({ payload }) => {
       if (!wantsReload(payload, keys, self)) return;
       void invoke("log", { line: `[settings-sync] ${self} reloads ${payload.key} (saved by ${payload.from})` }).catch(() => {});
       reload(payload.key);

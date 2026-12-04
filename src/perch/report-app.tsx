@@ -2,7 +2,7 @@
 // selected text, a note about the whole report, and one send
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenAll, listenHere } from "@/lib/window-events";
 import { MdOutlineComment } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import {
@@ -298,7 +298,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   useEffect(() => {
     if (mock) return;
     const offs: Promise<() => void>[] = [
-      listen<ReportEntry[]>("reports-changed", (e) => {
+      listenAll<ReportEntry[]>("reports-changed", (e) => {
         const now = e.payload.find((r) => r.id === id);
         if (!now || now.withdrawn) setWithdrawn(true);
       }),
@@ -361,7 +361,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   // app doesn't come here (reports.rs)
   useEffect(() => {
     if (mock) return;
-    const off = listen("report-close-requested", () => {
+    const off = listenHere("report-close-requested", () => {
       if (finishingRef.current) return;
       if (withdrawn || !hasWriting(draftRef.current)) discard();
       else setAsking(true);

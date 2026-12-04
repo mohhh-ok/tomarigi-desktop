@@ -78,8 +78,8 @@ export default function SettingsApp({ source }: { source: PerchSource }) {
   useEffect(() => {
     let stop: (() => void) | undefined;
     let stopped = false;
-    void import("@tauri-apps/api/event")
-      .then(({ listen }) => listen<string>("settings-section", (e) => {
+    void import("@/lib/window-events")
+      .then(({ listenHere }) => listenHere<string>("settings-section", (e) => {
         const next = sectionOf(e.payload);
         if (next) setSection(next);
       }))

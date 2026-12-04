@@ -11,12 +11,15 @@ mock.module("@tauri-apps/api/core", () => ({
 }));
 
 const listeners = new Map<string, (e: { payload: unknown }) => void>();
+const targets = new Map<string, unknown>();
 mock.module("@tauri-apps/api/event", () => ({
-  listen: async (name: string, handler: (e: { payload: unknown }) => void) => {
+  listen: async (name: string, handler: (e: { payload: unknown }) => void, options?: { target?: unknown }) => {
     listeners.set(name, handler);
+    targets.set(name, options?.target);
     return () => listeners.delete(name);
   },
 }));
+mock.module("@tauri-apps/api/webviewWindow", () => ({ getCurrentWebviewWindow: () => ({ label: "main" }) }));
 
 const { listenVoiceMenu, reportVoiceMenu } = await import("../src/perch/voice-menu.ts");
 
@@ -60,8 +63,10 @@ describe("listenVoiceMenu", () => {
     listeners.get("voice-enabled")?.({ payload: true });
     listeners.get("voice-enabled")?.({ payload: false });
     expect(got).toEqual([true, false]);
+    // tray.rs sends it to the main window only
+    expect(targets.get("voice-enabled")).toEqual({ kind: "WebviewWindow", label: "main" });
     unlisten();
-    await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
     expect(listeners.has("voice-enabled")).toBe(false);
   });
 });

@@ -2,7 +2,7 @@
 // changes from the menu bar menu also arrive through the "window-mode" event.
 // It's copied to <html data-window-mode>, which CSS (styles/base.css) and window dragging (App.tsx) look at.
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenAll } from "@/lib/window-events";
 import { useEffect, useState } from "react";
 import type { WindowMode } from "../lib/window-mode";
 
@@ -26,7 +26,7 @@ export function useWindowMode(applyToPage = true): [WindowMode, (mode: WindowMod
       setMode(m);
     };
     void invoke<WindowMode>("get_window_mode").then(update, () => {});
-    const unlisten = listen<WindowMode>("window-mode", (e) => update(e.payload));
+    const unlisten = listenAll<WindowMode>("window-mode", (e) => update(e.payload));
     return () => void unlisten.then((f) => f(), () => {});
   }, [applyToPage]);
   // Change the look only once "window-mode" comes back from Rust (so they don't disagree when switching fails)

@@ -3,7 +3,7 @@
 // here the window keeps which comment or the note each belongs to, and how far each copy has got
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { attachmentsOf, withAttachment, withoutAttachment, type ReportDraft } from "@/lib/reports";
 import { dropTarget, isRefused, pastedName, targetKey, type AttachFailure, type AttachTarget, type Planned, type Refused } from "@/lib/report-attachments";
 import { emptyBook, ended, planned as plannedStep, progressed, removed, type Copying, type CopyBook, type Effect } from "@/lib/report-copies";
@@ -121,11 +121,11 @@ export function useReportAttachments({
   useEffect(() => {
     if (mock) return;
     const offs = [
-      listen<{ id: string; copied: number }>("report-attach-progress", (e) =>
+      listenHere<{ id: string; copied: number }>("report-attach-progress", (e) =>
         step(progressed(book.current, e.payload.id, e.payload.copied)),
       ),
-      listen<{ id: string }>("report-attach-done", (e) => step(ended(book.current, e.payload.id, "done"))),
-      listen<{ id: string; reason: AttachFailure }>("report-attach-failed", (e) =>
+      listenHere<{ id: string }>("report-attach-done", (e) => step(ended(book.current, e.payload.id, "done"))),
+      listenHere<{ id: string; reason: AttachFailure }>("report-attach-failed", (e) =>
         step(ended(book.current, e.payload.id, e.payload.reason)),
       ),
     ];
@@ -153,7 +153,7 @@ export function useReportAttachments({
   // Dragging files over the window and dropping them (report_attach.rs on_drag): the place is in CSS pixels
   useEffect(() => {
     if (mock) return;
-    const off = listen<{ x?: number; y?: number; drop?: string; leave?: boolean; media?: unknown }>("report-drag", (e) => {
+    const off = listenHere<{ x?: number; y?: number; drop?: string; leave?: boolean; media?: unknown }>("report-drag", (e) => {
       // The report's own media brought back from outside the window: useReportMediaDrag takes it
       if (e.payload.media) return;
       const { x, y, drop, leave } = e.payload;

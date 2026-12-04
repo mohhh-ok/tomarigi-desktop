@@ -2,7 +2,7 @@
 // (voiceEnabled in lib/settings-store.ts); the settings report it to Rust (tray.rs set_voice_menu), which checks the
 // item, and a click on the item comes back as the "voice-enabled" event with the new value
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { readoutAvailable } from "@/lib/voice";
 
 /** Puts the readout setting on the menu item. Without anything that can read (no speech engine and no local TTS
@@ -14,6 +14,6 @@ export function reportVoiceMenu(enabled: boolean): void {
 
 /** Calls apply with the new value when the menu item is clicked. Returns the function that stops listening */
 export function listenVoiceMenu(apply: (enabled: boolean) => void): () => void {
-  const unlisten = listen<boolean>("voice-enabled", (e) => apply(e.payload));
+  const unlisten = listenHere<boolean>("voice-enabled", (e) => apply(e.payload));
   return () => void unlisten.then((f) => f());
 }

@@ -3,7 +3,7 @@
 // screen's checks (lib/settings-file.ts), and the note, this launch's list and the `[settings-file]` log lines
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { t } from "@/lib/i18n";
 import { AGENTS } from "@/lib/agents";
 import { idbGet, kvPut, loadVoiceInfo, saveVoiceInfo } from "@/lib/kv";
@@ -189,11 +189,11 @@ export function useSettingsFile() {
 
   useEffect(() => {
     const stops = [
-      listen<{ doc: FileDoc; before: FileDoc | null }>("settings-file-edited", (e) => onEdited(e.payload)),
-      listen<[number, number]>("settings-file-unreadable", (e) =>
+      listenHere<{ doc: FileDoc; before: FileDoc | null }>("settings-file-edited", (e) => onEdited(e.payload)),
+      listenHere<[number, number]>("settings-file-unreadable", (e) =>
         say([{ text: t("settingsFileUnreadable", [String(e.payload[0]), String(e.payload[1])]), problem: true, unreadable: true }]),
       ),
-      listen("settings-file-invalid-kept", () => say([{ text: t("settingsFileInvalidKept"), problem: true, unreadable: true }])),
+      listenHere("settings-file-invalid-kept", () => say([{ text: t("settingsFileInvalidKept"), problem: true, unreadable: true }])),
     ];
     return () => stops.forEach((p) => void p.then((f) => f()).catch(() => {}));
   }, [onEdited, say]);

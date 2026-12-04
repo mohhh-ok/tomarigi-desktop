@@ -3,7 +3,7 @@
 // the page never loads from the network, and nothing is fetched before the button is pressed
 import { useCallback, useEffect, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
+import { listenHere } from "@/lib/window-events";
 import { t } from "@/lib/i18n";
 import { bareWhyText, type ShownMedia } from "@/lib/report-markdown";
 import type { MediaEntry } from "@/lib/report-media";
@@ -42,7 +42,7 @@ export function useReportRemote(id: string, mock: RemoteMock | undefined, onEntr
   useEffect(() => {
     if (mock) return;
     void reload();
-    const off = listen<FetchEvent>("report-fetch", (e) => {
+    const off = listenHere<FetchEvent>("report-fetch", (e) => {
       const p = e.payload;
       if (p.id !== id) return;
       if (p.finished) return void reload();

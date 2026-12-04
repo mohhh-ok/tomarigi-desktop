@@ -1299,6 +1299,45 @@ mod tests {
         assert!(!sent);
     }
 
+    // Two windows open, the user closes one: the other report is untouched and its agent waits on
+    #[test]
+    fn closing_one_of_two_reports_leaves_the_other_waiting() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let (a, b) = ("20991231-000011-0badf00d", "20991231-000012-0badf00d");
+        let dir = test_dir::TestDir::new("reports-close-one-of-two");
+        let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
+        for id in [a, b] {
+            fs::create_dir_all(folders.reports.join(id)).unwrap();
+            fs::create_dir_all(folders.attachments.join(id)).unwrap();
+            fs::write(folders.attachments.join(id).join("a.png"), "png").unwrap();
+        }
+        let before = STATE.lock().unwrap().take();
+        {
+            let mut guard = STATE.lock().unwrap();
+            let state = guard.get_or_insert_with(State::default);
+            for id in [a, b] {
+                state.reports.insert(id.into(), waiting_entry(id));
+                state.open_windows.insert(id.into());
+            }
+        }
+
+        let mut ends = Vec::new();
+        discard(&folders, b, |e| {
+            ends.push(e);
+            after_end_with(e, || drop(forget_in_state(b)), || drop(mark_withdrawn_in_state(b)));
+        });
+
+        assert_eq!(ends, [Ending::Closed]);
+        let read = |id: &str| fs::read_to_string(folders.reports.join(id).join("result.json")).ok();
+        assert_eq!(read(b).map(|t| serde_json::from_str::<Value>(&t).unwrap()), Some(json!({ "status": "closed" })));
+        assert_eq!(read(a), None, "nothing is written for the other report");
+        assert!(folders.attachments.join(a).join("a.png").is_file(), "its attachments stay");
+        assert!(is_known(a) && is_waiting(a) && waiter_alive(a), "its agent waits on");
+        assert!(STATE.lock().unwrap().as_ref().unwrap().open_windows.contains(a), "its window stays open");
+        assert!(!is_known(b));
+        *STATE.lock().unwrap() = before;
+    }
+
     fn known_entry(id: &str, pid: u32, withdrawn: bool) -> Known {
         let entry = ReportEntry {
             id: id.into(),

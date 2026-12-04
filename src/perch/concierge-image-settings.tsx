@@ -96,8 +96,8 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
   // this section
   useEffect(() => {
     if (!isTauri()) return;
-    const off = import("@tauri-apps/api/event").then(({ listen }) =>
-      listen<{ x?: number; y?: number; drop?: string; leave?: boolean }>("settings-drag", ({ payload }) => {
+    const off = import("@/lib/window-events").then(({ listenHere }) =>
+      listenHere<{ x?: number; y?: number; drop?: string; leave?: boolean }>("settings-drag", ({ payload }) => {
         const { x, y, drop, leave } = payload;
         const over =
           !leave && x !== undefined && y !== undefined && !!sectionRef.current?.contains(document.elementFromPoint(x, y));
