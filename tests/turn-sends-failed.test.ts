@@ -8,16 +8,13 @@ import { readTail } from "../src/lib/transcript.ts";
 import { rememberTurnSends, turnMessagesAt, turnSentToAt, type TurnSends } from "../src/lib/turn-sends.ts";
 import { turnAfterWatch } from "../src/lib/watching.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import { atFrom, sendMessageLine } from "./helpers/transcript-lines.ts";
 
 const BASE = Date.parse("2026-01-01T10:00:00.000Z");
-const at = (ms: number) => new Date(BASE + ms).toISOString();
+const at = atFrom(BASE);
 
 const PROMPT = { type: "user", timestamp: at(0), turnOrigin: "human", origin: { kind: "human" }, message: { content: "古い記述を消して" } };
-const send = (ms: number, id: string, to: string) => ({
-  type: "assistant",
-  timestamp: at(ms),
-  message: { content: [{ type: "tool_use", id, name: "SendMessage", input: { to, message: "110 行の決まりを消してください" } }] },
-});
+const send = (ms: number, id: string, to: string) => sendMessageLine(at(ms), id, to, "110 行の決まりを消してください");
 const unsent = (ms: number, id: string, to: string) => ({
   type: "user",
   timestamp: at(ms),

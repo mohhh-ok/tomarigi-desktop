@@ -5,9 +5,10 @@ import { describe, expect, test } from "bun:test";
 import { deriveState } from "../src/lib/bird-state.ts";
 import { readTail } from "../src/lib/transcript.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import { atFrom } from "./helpers/transcript-lines.ts";
 
 const BASE = Date.parse("2026-01-01T00:00:00.000Z");
-const at = (ms: number) => new Date(BASE + ms).toISOString();
+const at = atFrom(BASE);
 
 const reply = {
   type: "assistant",

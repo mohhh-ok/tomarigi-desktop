@@ -15,12 +15,13 @@ import type { LiveSession } from "../src/lib/session-types.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
 import { askSentToParent, peerLookup, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { fileOf } from "./helpers/native-file.ts";
+import { atFrom, sendMessageLine } from "./helpers/transcript-lines.ts";
 import { turnStarterOf } from "../src/lib/transcript-peers.ts";
 import { DESKTOP_CHILD, DESKTOP_USER, takenOverChildView, watchScene, type Scene } from "./helpers/watch-scene.ts";
 
 
 const BASE = Date.parse("2026-01-01T11:14:16.169Z");
-const at = (ms: number) => new Date(BASE + ms).toISOString();
+const at = atFrom(BASE);
 const PARENT = { id: "parent", pid: 100, name: "hub-19", startedAt: BASE - 3_600_000 };
 const CHILD = { id: "child", pid: 200, name: "hub-branch-review", startedAt: BASE - 2_000 };
 
@@ -31,11 +32,7 @@ const FIRST = {
   origin: { kind: "human" },
   message: { content: "# 担当: branch-review\n\n残っている 4 本のブランチを見直してください" },
 };
-const send = (ms: number, id: string) => ({
-  type: "assistant",
-  timestamp: at(ms),
-  message: { content: [{ type: "tool_use", id, name: "SendMessage", input: { to: PARENT.name, message: "見直しの結果と、決めてほしいこと 3 点" } }] },
-});
+const send = (ms: number, id: string) => sendMessageLine(at(ms), id, PARENT.name, "見直しの結果と、決めてほしいこと 3 点");
 const sendResult = (ms: number, id: string) => ({
   type: "user",
   timestamp: at(ms),
