@@ -21,6 +21,7 @@ export const FILE_FIELDS = [
   "iconSets",
   "watchedFolders",
   "defaultFolderLabels",
+  "openReportsOnArrival",
 ] as const;
 export type FileField = (typeof FILE_FIELDS)[number];
 
@@ -37,6 +38,7 @@ export const STORE_KEY_OF: Record<Exclude<FileField, "windowMode">, string> = {
   iconSets: "projectIconSets",
   watchedFolders: "roots",
   defaultFolderLabels: "defaultRootLabels",
+  openReportsOnArrival: "reportsAutoOpen",
 };
 
 /** The fields whose value in the file may be null (the schema allows it: "not set"). Any other field read as null at
@@ -100,6 +102,7 @@ export function toFile(field: Exclude<FileField, "windowMode">, value: unknown):
     case "chirps":
       return value !== true;
     case "readAloud":
+    case "openReportsOnArrival":
       return value === true;
     case "chirpVolume":
     case "readAloudVolume":
@@ -162,6 +165,7 @@ export function fromFile(
     case "chirps":
       return typeof value === "boolean" ? !value : undefined;
     case "readAloud":
+    case "openReportsOnArrival":
       return typeof value === "boolean" ? value : undefined;
     case "chirpVolume":
     case "readAloudVolume":

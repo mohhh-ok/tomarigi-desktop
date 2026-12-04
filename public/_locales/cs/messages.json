@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nejsou žádné odeslané soubory ke smazání."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Otevřít okno zprávy, jakmile přijde"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Okno se otevře bez kliknutí na řádek; to, co právě píšete, jde dál do aplikace, ve které jste."
   }
 }

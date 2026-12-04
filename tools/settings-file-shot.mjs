@@ -34,7 +34,7 @@ const RECENT = {
     { id: 1, at: now - 60_000, text: "Read aloud with voice › Volume (readAloudVolume): 140 can't be used. Write a whole number from 0 to 100 (percent). (kept the previous value, 60%)", problem: true },
   ],
 };
-const APPLIED = { chirps: true, chirpVolume: 100, readAloud: false, readAloudVolume: 100, readoutVoice: { source: "system" }, localAi: null, summaryProvider: null, windowMode: "floating", conciergeLook: "owl", iconSets: {}, watchedFolders: [], defaultFolderLabels: {} };
+const APPLIED = { chirps: true, chirpVolume: 100, readAloud: false, readAloudVolume: 100, readoutVoice: { source: "system" }, localAi: null, summaryProvider: null, windowMode: "floating", conciergeLook: "owl", iconSets: {}, watchedFolders: [], defaultFolderLabels: {}, openReportsOnArrival: false };
 
 /** Scenes: lang, what the settings page gets (recent list, MCP note) or, for `note`, the edit sent to the floating window */
 const SCENES = [];

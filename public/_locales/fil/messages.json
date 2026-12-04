@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Walang naipadalang file na buburahin."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Buksan ang window ng ulat pagdating nito"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Bumubukas ang window nito nang hindi kinikilik ang linya; ang tina-type mo ay patuloy na napupunta sa app na gamit mo."
   }
 }

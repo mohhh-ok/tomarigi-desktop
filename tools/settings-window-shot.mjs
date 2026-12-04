@@ -27,6 +27,8 @@ const REPORT_SCENES = [
   ["broken", "broken,missing"],
   ["not-installed", "missing,none"],
   ["cleared", "ours,none"],
+  // R17's switch turned on
+  ["auto-open", "ours,ours"],
 ];
 mkdirSync(OUT, { recursive: true });
 
@@ -74,6 +76,7 @@ try {
             await page.waitForSelector(".report-skill-row", { timeout: 15000 });
             if (scene === "registered-now") await page.locator(".report-skill-register").first().click();
             if (scene === "cleared") await page.locator(".report-attachments-clear button").click();
+            if (scene === "auto-open") await page.locator(".report-auto-open-row input").check();
             await page.waitForTimeout(200);
             const shot = join(OUT, `${section}-${scene}-${lang}-${w}x${h}.png`);
             await page.screenshot({ path: shot });

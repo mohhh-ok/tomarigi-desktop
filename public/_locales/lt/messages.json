@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Nėra išsiųstų failų, kuriuos reikėtų ištrinti."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Atidaryti ataskaitos langą, kai ji ateina"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Langas atsidaro nespustelėjus eilutės; tai, ką rašote, toliau patenka į programą, kurioje esate."
   }
 }

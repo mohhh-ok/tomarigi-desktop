@@ -21,6 +21,51 @@ export interface ReportEntry {
   withdrawn: boolean;
   // The chick's transcript file name (`agent-<id>.jsonl`) once found in the session's subagents/
   chickFile?: string;
+  // Its window has been opened once, by a click or by itself (R17)
+  opened?: boolean;
+}
+
+/**
+ * The reports to open by themselves now (R17): with the setting on, those neither withdrawn, opened once nor tried this
+ * run. `tried` gets every report of the list while the setting is off, so turning it on doesn't open those already waiting
+ */
+export function autoOpenIds(list: readonly ReportEntry[], tried: Set<string>, on: boolean): string[] {
+  const ids: string[] = [];
+  for (const r of list) {
+    if (tried.has(r.id)) continue;
+    tried.add(r.id);
+    if (on && !r.withdrawn && !r.opened) ids.push(r.id);
+  }
+  return ids;
+}
+
+/** How long the reports at launch wait for the sessions to be read before opening by themselves (R17), so their windows
+ * are named by their birds (R3). Past it they open with the name known then and are named again later */
+export const AUTO_OPEN_WAIT_FOR_SESSIONS_MS = 5_000;
+
+/** The report window's title: whose report it is (R3) and its title */
+export function reportWindowTitle(report: ReportEntry, views: SessionView[]): string {
+  return `${reportOwner(report, views).name} — ${report.title}`;
+}
+
+/**
+ * The open windows whose title is no longer the one their report would get now (a bird found after the window opened,
+ * a chick told apart). `shown` (id → title given) is updated, and loses the reports that left the list
+ */
+export function staleTitles(shown: Map<string, string>, reports: readonly ReportEntry[], views: SessionView[]): [string, string][] {
+  const stale: [string, string][] = [];
+  const listed = new Set(reports.map((r) => r.id));
+  for (const id of [...shown.keys()]) if (!listed.has(id)) shown.delete(id);
+  for (const r of reports) {
+    const before = shown.get(r.id);
+    if (before === undefined) continue;
+    const now = reportWindowTitle(r, views);
+    if (now !== before) {
+      shown.set(r.id, now);
+      stale.push([r.id, now]);
+    }
+  }
+  return stale;
 }
 
 export interface ReportComment {

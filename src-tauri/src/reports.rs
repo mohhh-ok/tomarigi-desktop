@@ -22,6 +22,7 @@ const WAITER_EVERY_MS: u64 = 3_000;
 // A chick's Bash call reaches its transcript once the background command has returned; looked for this long
 const CHICK_LOOK_MS: u64 = 30_000;
 const WINDOW_PREFIX: &str = "report-";
+const OPENED_FILE: &str = "opened";
 
 pub(crate) fn window_label(id: &str) -> String {
     format!("{WINDOW_PREFIX}{id}")
@@ -43,6 +44,8 @@ pub(crate) struct ReportEntry {
     withdrawn: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     chick_file: Option<String>,
+    /// Its window was built once (R17): a report never opened opens by itself at launch when the setting is on
+    opened: bool,
 }
 
 struct Known {
@@ -347,6 +350,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         sent_at: meta["sentAt"].as_u64().unwrap_or(now),
                         withdrawn: false,
                         chick_file: None,
+                        opened: path.join(OPENED_FILE).exists(),
                     },
                     waiter: Waiter::of(&meta),
                 },
@@ -858,26 +862,116 @@ pub(crate) fn reports_open_link(app: AppHandle, url: String) {
     }
 }
 
-/// Opens the report's window, or brings it to the front (R5)
+/// Opens the report's window, or brings it to the front (R5). `auto`: opened by itself when it came (R17), so it takes
+/// neither the front nor the keyboard, and does nothing to a window already open
 #[tauri::command]
-pub(crate) fn reports_open(app: AppHandle, id: String, title: String) {
+pub(crate) fn reports_open(app: AppHandle, id: String, title: String, auto: Option<bool>) {
     if !is_known(&id) {
         return;
     }
+    let auto = auto.unwrap_or(false);
     let handle = app.clone();
-    app.run_on_main_thread(move || open_window(&handle, &id, &title)).ok();
+    app.run_on_main_thread(move || open_window(&handle, &id, &title, auto)).ok();
+}
+
+/// Names an open report window again, once its bird's name is known (R3: a window opened before the sessions were read
+/// got the folder's name)
+#[tauri::command]
+pub(crate) fn reports_set_title(app: AppHandle, id: String, title: String) {
+    if !is_known(&id) {
+        return;
+    }
+    if let Some(w) = app.get_webview_window(&window_label(&id)) {
+        w.set_title(&title).ok();
+    }
+}
+
+const REPORT_SIZE: (f64, f64) = (960.0, 720.0);
+const REPORT_MIN_SIZE: (f64, f64) = (420.0, 360.0);
+/// How far each next window opened by itself is moved right and down, so the title bars of those under it show (R17)
+const CASCADE_STEP: f64 = 28.0;
+
+/// Where a window opened by itself goes in the work area (logical x, y, width, height), the `index`-th of the report
+/// windows open: centred, shrunk to the area if larger, each next one a step right and down; past the area's edge it
+/// starts again from the centre, half a step off every other time
+pub(crate) fn cascade_place(area: (f64, f64, f64, f64), index: usize) -> (f64, f64, f64, f64) {
+    let (ax, ay, aw, ah) = area;
+    let w = REPORT_SIZE.0.min(aw).max(REPORT_MIN_SIZE.0);
+    let h = REPORT_SIZE.1.min(ah).max(REPORT_MIN_SIZE.1);
+    let x0 = ax + ((aw - w) / 2.0).max(0.0);
+    let y0 = ay + ((ah - h) / 2.0).max(0.0);
+    let room = |free: f64| ((free / 2.0).max(0.0) / CASCADE_STEP).floor() as usize;
+    let per_round = room(aw - w).min(room(ah - h)) + 1;
+    let (round, k) = (index / per_round, index % per_round);
+    let off = k as f64 * CASCADE_STEP + if round % 2 == 1 { CASCADE_STEP / 2.0 } else { 0.0 };
+    let x = (x0 + off).min(ax + (aw - w).max(0.0));
+    let y = (y0 + off).min(ay + (ah - h).max(0.0));
+    (x, y, w, h)
+}
+
+/// The work area (logical) of the monitor under the mouse pointer, else the primary monitor's
+fn pointer_work_area(app: &AppHandle) -> Option<(f64, f64, f64, f64)> {
+    let monitor = app
+        .cursor_position()
+        .ok()
+        .and_then(|p| app.monitor_from_point(p.x, p.y).ok().flatten())
+        .or_else(|| app.primary_monitor().ok().flatten())?;
+    let scale = monitor.scale_factor();
+    let area = monitor.work_area();
+    let pos = area.position.to_logical::<f64>(scale);
+    let size = area.size.to_logical::<f64>(scale);
+    Some((pos.x, pos.y, size.width, size.height))
+}
+
+/// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
+fn show_without_keys(win: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    if let Some(ns) = crate::window::ns_window(win) {
+        use objc2_app_kit::NSWindowCollectionBehavior;
+        // On the Space the user is on, a full-screen app's included; orderFront: can't go above another app's key window
+        ns.setCollectionBehavior(
+            ns.collectionBehavior() | NSWindowCollectionBehavior::MoveToActiveSpace | NSWindowCollectionBehavior::FullScreenAuxiliary,
+        );
+        ns.orderFrontRegardless();
+    }
+    // Built visible without activating (SW_SHOWNOACTIVATE); a background app's window is put above the foreground's
+    #[cfg(target_os = "windows")]
+    if let Ok(hwnd) = win.hwnd() {
+        use windows::Win32::UI::WindowsAndMessaging::{
+            SetWindowPos, HWND_NOTOPMOST, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+        };
+        let flags = SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE;
+        unsafe {
+            SetWindowPos(hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, flags).ok();
+            SetWindowPos(hwnd, Some(HWND_NOTOPMOST), 0, 0, 0, 0, flags).ok();
+        }
+    }
+    let _ = win;
+}
+
+fn mark_opened(id: &str) {
+    write_private(&reports_dir().join(id).join(OPENED_FILE), "").ok();
+    if let Some(state) = STATE.lock().unwrap().as_mut() {
+        if let Some(known) = state.reports.get_mut(id) {
+            known.entry.opened = true;
+        }
+    }
 }
 
 /// In floating mode the app is an Accessory app whose panel never takes focus, and the report window is opened from
 /// that panel: set_focus alone made it key with the app inactive, so typing reached the fields but WebKit drew no caret
 /// in them (R6). So it is built hidden and shown by `settings_window::focus`, which activates the app and makes the
-/// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window")
-fn open_window(app: &AppHandle, id: &str, title: &str) {
+/// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window").
+/// Opened by itself (R17) it does none of that until the user clicks into it
+fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     let label = window_label(id);
-    if current_mode() == WindowMode::Floating {
-        settings_window::remember_front_app();
-    }
     if let Some(w) = app.get_webview_window(&label) {
+        if auto {
+            return;
+        }
+        if current_mode() == WindowMode::Floating {
+            settings_window::remember_front_app();
+        }
         w.unminimize().ok();
         settings_window::focus(&w);
         return;
@@ -886,18 +980,32 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
     if !known {
         return;
     }
+    if !auto && current_mode() == WindowMode::Floating {
+        settings_window::remember_front_app();
+    }
+    let front_before = if auto { settings_window::front_app() } else { None };
     let url = format!("index.html?view=report&id={id}");
-    let built = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(url.into()))
+    let mut builder = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(url.into()))
         .title(title)
-        .inner_size(960.0, 720.0)
-        .min_inner_size(420.0, 360.0)
+        .inner_size(REPORT_SIZE.0, REPORT_SIZE.1)
+        .min_inner_size(REPORT_MIN_SIZE.0, REPORT_MIN_SIZE.1)
         .resizable(true)
         .theme(Some(tauri::Theme::Dark))
         .background_color(tauri::window::Color(24, 24, 30, 255))
-        .visible(false)
         // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
-        .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
-        .build();
+        .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
+    if auto {
+        let open = STATE.lock().unwrap().as_ref().map_or(0, |s| s.open_windows.len());
+        if let Some((x, y, w, h)) = pointer_work_area(app).map(|area| cascade_place(area, open)) {
+            builder = builder.position(x, y).inner_size(w, h);
+        }
+        // macOS: hidden until its Space is set and it is ordered front by show_without_keys. Elsewhere tao skips the
+        // activation only for a window built visible
+        builder = builder.focused(false).visible(!cfg!(target_os = "macos"));
+    } else {
+        builder = builder.visible(false);
+    }
+    let built = builder.build();
     let win = match built {
         Ok(w) => w,
         Err(e) => {
@@ -908,9 +1016,14 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
     if let Some(state) = STATE.lock().unwrap().as_mut() {
         state.open_windows.insert(id.to_string());
     }
+    mark_opened(id);
     let w = win.clone();
     let id = id.to_string();
+    let clicked_into = AtomicBool::new(false);
     win.on_window_event(move |event| match event {
+        // The first time the user clicks into a window opened by itself it goes the way a click on its line does, so the
+        // page gets the keyboard and WebKit sees an active window (R6)
+        WindowEvent::Focused(true) if auto && !clicked_into.swap(true, Ordering::SeqCst) => settings_window::focus(&w),
         // Closed by the user: the page decides (R8). Closed by quitting: nothing is written, so the report waits on and
         // its draft comes back with the next dev run (R9)
         WindowEvent::CloseRequested { api, .. } if !QUITTING.load(Ordering::SeqCst) => {
@@ -923,10 +1036,20 @@ fn open_window(app: &AppHandle, id: &str, title: &str) {
             if let Some(state) = STATE.lock().unwrap().as_mut() {
                 state.open_windows.remove(&id);
             }
-            settings_window::give_front_back();
+            // Opened by itself it took the front only if the user clicked into it
+            if !auto {
+                settings_window::give_front_back();
+            } else if let Some(pid) = front_before.filter(|_| clicked_into.load(Ordering::SeqCst)) {
+                settings_window::give_front_to(pid);
+            }
         }
         _ => {}
     });
+    if auto {
+        show_without_keys(&win);
+        append_log(&format!("[reports] opened {} by itself", label));
+        return;
+    }
     settings_window::focus(&win);
     settings_window::focus_later(app, &label);
     append_log(&format!("[reports] opened {}", label));
@@ -949,6 +1072,43 @@ mod tests {
 
     fn handler(pid: u32, at: u64) -> Value {
         json!({ "pid": pid, "startedAt": "Mon", "checkout": "/a", "at": at })
+    }
+
+    #[test]
+    fn a_report_whose_window_was_opened_once_is_listed_as_opened() {
+        let dir = std::env::temp_dir().join(format!("reports-opened-{}", std::process::id()));
+        fs::remove_dir_all(&dir).ok();
+        for id in ["never", "once"] {
+            fs::create_dir_all(dir.join(id)).unwrap();
+            let meta = json!({ "agent": "codex", "title": id, "sentAt": 1, "waiter": { "pid": std::process::id(), "startedAt": "" } });
+            fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
+        }
+        fs::write(dir.join("once").join(OPENED_FILE), "").unwrap();
+        let mut state = State::default();
+        scan(&dir, &mut state, 2, false);
+        assert!(!state.reports["never"].entry.opened);
+        assert!(state.reports["once"].entry.opened);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn windows_opened_by_themselves_step_down_so_each_title_shows() {
+        let wide = (0.0, 25.0, 1920.0, 1055.0);
+        let cases: [((f64, f64, f64, f64), usize, (f64, f64, f64, f64)); 6] = [
+            // Centred
+            (wide, 0, (480.0, 192.5, 960.0, 720.0)),
+            (wide, 2, (536.0, 248.5, 960.0, 720.0)),
+            // 167.5 px free below the first: 5 steps fit, the 7th starts again half a step off
+            (wide, 6, (494.0, 206.5, 960.0, 720.0)),
+            (wide, 12, (480.0, 192.5, 960.0, 720.0)),
+            // A screen smaller than the window: shrunk to it, every one at its corner
+            ((0.0, 0.0, 800.0, 600.0), 1, (0.0, 0.0, 800.0, 600.0)),
+            // Never below the minimum size
+            ((0.0, 0.0, 300.0, 200.0), 0, (0.0, 0.0, 420.0, 360.0)),
+        ];
+        for (area, index, want) in cases {
+            assert_eq!(cascade_place(area, index), want, "{area:?} #{index}");
+        }
     }
 
     #[cfg(unix)]
@@ -1159,6 +1319,7 @@ mod tests {
             sent_at: 1,
             withdrawn,
             chick_file: None,
+            opened: false,
         };
         Known { entry, waiter: Some(Waiter { pid, started_at: String::new() }) }
     }

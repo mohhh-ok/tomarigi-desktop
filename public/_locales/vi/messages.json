@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Không có tệp đã gửi nào để xóa."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Mở cửa sổ báo cáo khi báo cáo đến"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Cửa sổ mở ra mà không cần nhấp vào dòng; những gì bạn đang gõ vẫn đi vào ứng dụng bạn đang dùng."
   }
 }

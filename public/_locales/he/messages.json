@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "אין קבצים שנשלחו למחיקה."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "לפתוח את חלון הדוח כשהוא מגיע"
+  },
+  "reportsAutoOpenNote": {
+    "message": "החלון נפתח בלי ללחוץ על השורה; מה שאתה מקליד ממשיך להיכנס לאפליקציה שבה אתה נמצא."
   }
 }

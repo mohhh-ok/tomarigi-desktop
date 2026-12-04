@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Tidak ada file terkirim yang perlu dihapus."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Buka jendela laporan saat laporan datang"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Jendelanya terbuka tanpa mengeklik barisnya; yang sedang Anda ketik tetap masuk ke aplikasi yang sedang Anda pakai."
   }
 }

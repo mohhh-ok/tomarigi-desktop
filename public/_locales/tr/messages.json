@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Silinecek gönderilmiş dosya yok."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Rapor geldiğinde penceresini aç"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Satırına tıklamadan penceresi açılır; yazdıklarınız bulunduğunuz uygulamaya gitmeye devam eder."
   }
 }

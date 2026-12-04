@@ -8,6 +8,8 @@ import { agentOf } from "@/lib/agents";
 import { Phrase } from "../phrase";
 import { REVEAL } from "./settings-file-settings";
 import { MdFolderOpen } from "react-icons/md";
+import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen, saveReportsAutoOpen } from "@/lib/settings-store";
+import { onSettingsChanged } from "@/lib/settings-sync";
 
 /** Shows what is at the place in the file manager, so the user can move it aside (the browser mock: nothing) */
 const reveal = (path: string) => {
@@ -75,6 +77,18 @@ export function ReportSettings({ mock }: { mock: string | null }) {
   const [justRegistered, setJustRegistered] = useState<Set<string>>(new Set());
   const [failed, setFailed] = useState<string | null>(null);
   const [cleared, setCleared] = useState<number | null>(null);
+  const [autoOpen, setAutoOpen] = useState(false);
+
+  useEffect(() => {
+    const load = () => void loadReportsAutoOpen().then(setAutoOpen, () => {});
+    load();
+    return onSettingsChanged([KEY_REPORTS_AUTO_OPEN], load);
+  }, []);
+
+  const toggleAutoOpen = (on: boolean) => {
+    setAutoOpen(on);
+    void saveReportsAutoOpen(on);
+  };
 
   useEffect(() => {
     // Outside the app (the browser mock) rows from the URL, so each state can be looked at
@@ -161,6 +175,15 @@ export function ReportSettings({ mock }: { mock: string | null }) {
       <p className="settings-note">
         <Phrase text={t("reportsSettingsHowToAsk")} />
       </p>
+      <div className="report-auto-open">
+        <label className="voice-enable-row report-auto-open-row">
+          <input type="checkbox" checked={autoOpen} onChange={(e) => toggleAutoOpen(e.target.checked)} />
+          {t("reportsAutoOpenLabel")}
+        </label>
+        <p className="settings-subrow settings-note">
+          <Phrase text={t("reportsAutoOpenNote")} />
+        </p>
+      </div>
       <h3>{t("reportsAttachmentsHeading")}</h3>
       <p className="settings-note">
         <Phrase text={t("reportsAttachmentsKept")} />

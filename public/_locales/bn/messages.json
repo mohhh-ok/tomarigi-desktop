@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "মুছে ফেলার মতো পাঠানো কোনো ফাইল নেই।"
+  },
+  "reportsAutoOpenLabel": {
+    "message": "রিপোর্ট এলে তার উইন্ডো খুলুন"
+  },
+  "reportsAutoOpenNote": {
+    "message": "লাইনে ক্লিক না করেই উইন্ডো খুলে যায়; আপনি যা টাইপ করছেন তা আপনার এখনকার অ্যাপেই যেতে থাকে।"
   }
 }

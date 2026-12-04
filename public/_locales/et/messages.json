@@ -1209,5 +1209,11 @@
   },
   "reportsAttachmentsNone": {
     "message": "Kustutatavaid saadetud faile pole."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Ava aruande aken, kui see saabub"
+  },
+  "reportsAutoOpenNote": {
+    "message": "Aken avaneb ilma real klõpsamata; see, mida trükid, läheb edasi rakendusse, kus oled."
   }
 }
