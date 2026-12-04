@@ -44,6 +44,11 @@ pub fn create_options() -> fs::OpenOptions {
     options
 }
 
+/// Opens a file for writing from its start, made user-only when it is new
+pub fn create_private(path: &Path) -> std::io::Result<fs::File> {
+    create_options().write(true).truncate(true).open(path)
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum IfModeFails {
     Fail,
@@ -54,7 +59,7 @@ pub enum IfModeFails {
 /// Writes tmp, then renames it over path, so a reader never sees a half-written file (rename replaces on Windows too).
 /// tmp is created user-only; one left from before gets the mode set
 pub fn write_atomic(tmp: &Path, path: &Path, contents: impl AsRef<[u8]>, if_mode_fails: IfModeFails) -> std::io::Result<()> {
-    create_options().write(true).truncate(true).open(tmp)?.write_all(contents.as_ref())?;
+    create_private(tmp)?.write_all(contents.as_ref())?;
     if let Err(e) = set_mode(tmp, FILE_MODE) {
         if if_mode_fails == IfModeFails::Fail {
             fs::remove_file(tmp).ok();

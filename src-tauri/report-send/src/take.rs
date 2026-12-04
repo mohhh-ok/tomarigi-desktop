@@ -2,12 +2,12 @@
 // (R13)"): copies the local ones and decodes `data:` ones into the report's `media/`, so the window shows only copies
 // in the report's folder; one on the network is left for the app to fetch on the user's button. Files are written as they come, never held whole in memory
 use report_core::classify::{classify, decode, Source};
-use report_core::private_fs::{create_options, make_dir};
-use report_core::media::{limit_of, sniff_media, too_large, Failure, Kind, Limits, Sniffed, HEAD_BYTES};
+use report_core::media::{check_one, read_head, Failure, Limits, Sniffed, Totals, HEAD_BYTES};
+use report_core::private_fs::{create_private, make_dir};
 use report_core::sources::media_sources;
 use serde_json::{json, Value};
 use std::fs;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 pub struct Taken {
@@ -44,25 +44,6 @@ impl Allowed {
     }
 }
 
-fn private_file(path: &Path) -> std::io::Result<fs::File> {
-    create_options().write(true).truncate(true).open(path)
-}
-
-fn read_head(path: &Path) -> std::io::Result<Vec<u8>> {
-    let mut f = fs::File::open(path)?;
-    let mut buf = vec![0; HEAD_BYTES];
-    let mut n = 0;
-    while n < HEAD_BYTES {
-        let got = f.read(&mut buf[n..])?;
-        if got == 0 {
-            break;
-        }
-        n += got;
-    }
-    buf.truncate(n);
-    Ok(buf)
-}
-
 fn load_local(path: &str, part: &Path, limits: &Limits, allowed: &Allowed) -> Loaded {
     let Ok(real) = fs::canonicalize(path) else { return Loaded::Failed(Failure::Missing) };
     if !allowed.contains(&real) {
@@ -72,13 +53,13 @@ fn load_local(path: &str, part: &Path, limits: &Limits, allowed: &Allowed) -> Lo
     if !meta.is_file() {
         return Loaded::Failed(Failure::Missing);
     }
-    let Ok(head) = read_head(&real) else { return Loaded::Failed(Failure::Missing) };
-    let Some(sniffed) = sniff_media(&head) else { return Loaded::Failed(Failure::NotMedia) };
-    if meta.len() > limit_of(sniffed, limits) {
-        return Loaded::Failed(too_large(Some(sniffed)));
-    }
+    let Ok(head) = fs::File::open(&real).and_then(|mut f| read_head(&mut f)) else { return Loaded::Failed(Failure::Missing) };
+    let sniffed = match check_one(&head, meta.len(), limits) {
+        Ok(s) => s,
+        Err(f) => return Loaded::Failed(f),
+    };
     let copied = fs::File::open(&real).and_then(|mut from| {
-        let mut to = private_file(part)?;
+        let mut to = create_private(part)?;
         std::io::copy(&mut from, &mut to)
     });
     match copied {
@@ -121,11 +102,11 @@ fn strict_percent_decode(text: &str) -> Option<Vec<u8>> {
 fn load_data(base64: bool, payload: &str, part: &Path, limits: &Limits) -> Loaded {
     let bytes = if base64 { base64_decode(payload) } else { strict_percent_decode(payload) };
     let Some(bytes) = bytes else { return Loaded::Failed(Failure::NotMedia) };
-    let Some(sniffed) = sniff_media(&bytes[..bytes.len().min(HEAD_BYTES)]) else { return Loaded::Failed(Failure::NotMedia) };
-    if bytes.len() as u64 > limit_of(sniffed, limits) {
-        return Loaded::Failed(too_large(Some(sniffed)));
-    }
-    match private_file(part).and_then(|mut f| f.write_all(&bytes)) {
+    let sniffed = match check_one(&bytes[..bytes.len().min(HEAD_BYTES)], bytes.len() as u64, limits) {
+        Ok(s) => s,
+        Err(f) => return Loaded::Failed(f),
+    };
+    match create_private(part).and_then(|mut f| f.write_all(&bytes)) {
         Ok(()) => Loaded::Ok { bytes: bytes.len() as u64, sniffed },
         Err(_) => Loaded::Failed(Failure::Missing),
     }
@@ -170,7 +151,7 @@ pub fn take_media(markdown: &str, report_dir: &Path, home: Option<&Path>, folder
     let dir = folder.join("media");
     make_dir(&dir)?;
     let ctx = Ctx { dir: dir.clone(), report_dir: report_dir_s, home: home_s, limits, allowed: Allowed::new(home) };
-    let (mut images, mut total, mut kept) = (0u64, 0u64, 0usize);
+    let (mut totals, mut kept) = (Totals::default(), 0usize);
     for (i, src) in sources.iter().enumerate() {
         if matches!(classify(src, &ctx.report_dir, ctx.home.as_deref(), cfg!(windows)), Source::Remote(_)) {
             taken.entries.push(json!({ "src": src, "remote": true }));
@@ -188,23 +169,11 @@ pub fn take_media(markdown: &str, report_dir: &Path, home: Option<&Path>, folder
             }
             Loaded::Ok { bytes, sniffed } => (bytes, sniffed),
         };
-        let image = sniffed.kind == Kind::Image;
-        let over = if image && images + bytes > limits.images_total_bytes {
-            Some(Failure::TotalImages)
-        } else if total + bytes > limits.total_bytes {
-            Some(Failure::Total)
-        } else {
-            None
-        };
-        if let Some(f) = over {
+        if let Err(f) = totals.take(sniffed.kind, bytes, &limits) {
             drop_part();
             taken.entries.push(json!({ "src": src, "failed": failure_name(f) }));
             continue;
         }
-        if image {
-            images += bytes;
-        }
-        total += bytes;
         kept += 1;
         let file = format!("{kept}.{}", sniffed.ext);
         fs::rename(&part, dir.join(&file))?;

@@ -474,7 +474,7 @@ pub(crate) fn copy_tree(
 
 fn copy_file(src: &Path, dst: &Path, cancel: &dyn Fn() -> bool, progress: &mut dyn FnMut(u64)) -> Result<(), &'static str> {
     let mut from = fs::File::open(src).map_err(|_| "unreadable")?;
-    let mut to = private_fs::create_options().write(true).truncate(true).open(dst).map_err(|_| "unreadable")?;
+    let mut to = private_fs::create_private(dst).map_err(|_| "unreadable")?;
     // An existing file keeps its mode through open
     set_mode(dst, FILE_MODE).map_err(|_| "unreadable")?;
     let mut buf = vec![0u8; PIECE];

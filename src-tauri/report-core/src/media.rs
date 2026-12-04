@@ -103,6 +103,57 @@ pub fn limit_of(s: Sniffed, limits: &Limits) -> u64 {
     }
 }
 
+/// The first HEAD_BYTES of a file (fewer when it is shorter), for `check_one`
+pub fn read_head(r: &mut impl std::io::Read) -> std::io::Result<Vec<u8>> {
+    use std::io::Read;
+    let mut head = Vec::with_capacity(HEAD_BYTES);
+    r.take(HEAD_BYTES as u64).read_to_end(&mut head)?;
+    Ok(head)
+}
+
+/// What a file of `len` bytes starting with `head` is, when it is media within its own limit
+pub fn check_one(head: &[u8], len: u64, limits: &Limits) -> Result<Sniffed, Failure> {
+    let sniffed = sniff_media(head).ok_or(Failure::NotMedia)?;
+    if len > limit_of(sniffed, limits) {
+        return Err(too_large(Some(sniffed)));
+    }
+    Ok(sniffed)
+}
+
+/// The sizes of the files a report keeps, held to the limits in all
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub struct Totals {
+    pub images: u64,
+    pub all: u64,
+}
+
+impl Totals {
+    /// Whether one more file keeps within the limits in all
+    pub fn fits(&self, kind: Kind, bytes: u64, limits: &Limits) -> Result<(), Failure> {
+        if kind == Kind::Image && self.images + bytes > limits.images_total_bytes {
+            return Err(Failure::TotalImages);
+        }
+        if self.all + bytes > limits.total_bytes {
+            return Err(Failure::Total);
+        }
+        Ok(())
+    }
+
+    pub fn add(&mut self, kind: Kind, bytes: u64) {
+        if kind == Kind::Image {
+            self.images += bytes;
+        }
+        self.all += bytes;
+    }
+
+    /// `fits`, then `add` when it does
+    pub fn take(&mut self, kind: Kind, bytes: u64, limits: &Limits) -> Result<(), Failure> {
+        self.fits(kind, bytes, limits)?;
+        self.add(kind, bytes);
+        Ok(())
+    }
+}
+
 fn at(bytes: &[u8], offset: usize, sig: &[u8]) -> bool {
     bytes.get(offset..offset + sig.len()) == Some(sig)
 }
@@ -233,4 +284,49 @@ pub fn of_copy_name(name: &str) -> Option<&'static str> {
         return None;
     }
     MEDIA_TYPES.iter().find(|(e, _)| *e == ext).map(|(_, m)| *m)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PNG: &[u8] = &[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0];
+    const OGG: &[u8] = b"OggS\0";
+    const SMALL: Limits = Limits {
+        image_bytes: 10,
+        media_bytes: 20,
+        images_total_bytes: 15,
+        total_bytes: 30,
+        image_download_ms: 0,
+        media_download_ms: 0,
+        downloads: 1,
+    };
+
+    #[test]
+    fn one_file_is_its_type_within_its_own_limit() {
+        assert_eq!(check_one(PNG, 10, &SMALL).map(|s| s.mime), Ok("image/png"));
+        assert_eq!(check_one(PNG, 11, &SMALL), Err(Failure::TooLargeImage));
+        assert_eq!(check_one(OGG, 20, &SMALL).map(|s| s.kind), Ok(Kind::Audio));
+        assert_eq!(check_one(OGG, 21, &SMALL), Err(Failure::TooLargeMedia));
+        assert_eq!(check_one(b"text", 1, &SMALL), Err(Failure::NotMedia));
+    }
+
+    #[test]
+    fn the_totals_hold_images_and_everything_and_add_only_what_fits() {
+        let mut t = Totals::default();
+        assert_eq!(t.take(Kind::Image, 10, &SMALL), Ok(()));
+        assert_eq!(t.take(Kind::Image, 6, &SMALL), Err(Failure::TotalImages));
+        assert_eq!(t, Totals { images: 10, all: 10 }, "nothing added for one that doesn't fit");
+        assert_eq!(t.take(Kind::Image, 5, &SMALL), Ok(()));
+        assert_eq!(t.take(Kind::Video, 15, &SMALL), Ok(()));
+        assert_eq!(t.fits(Kind::Audio, 1, &SMALL), Err(Failure::Total));
+        assert_eq!(t, Totals { images: 15, all: 30 });
+    }
+
+    #[test]
+    fn the_head_is_at_most_head_bytes() {
+        let long = vec![7u8; HEAD_BYTES + 10];
+        assert_eq!(read_head(&mut &long[..]).unwrap().len(), HEAD_BYTES);
+        assert_eq!(read_head(&mut &PNG[..]).unwrap(), PNG);
+    }
 }

@@ -6,6 +6,7 @@ mod take;
 use report_core::media::LIMITS;
 use report_core::private_fs::{make_dir, read_json, write_private};
 use report_core::process;
+use report_core::replace::{replace_older, Sender};
 use report_core::{home, now_ms};
 use serde_json::{json, Value};
 use std::collections::hash_map::RandomState;
@@ -251,21 +252,9 @@ fn main() {
 
     // The same file sent again from the same session replaces the older one; another file waits beside it (R10). A
     // hand-over send can't write there: the app does it when it takes the report in
-    if let Some(names) = fs::read_dir(&dir).ok().filter(|_| !handover) {
-        for e in names.flatten() {
-            let name = e.file_name().to_string_lossy().into_owned();
-            if name == id {
-                continue;
-            }
-            let Some(m) = read_json(&e.path().join("meta.json")) else { continue };
-            if m["agent"] != agent || m["sessionId"] != session.as_str() || m["realSource"] != real_source.as_str() {
-                continue;
-            }
-            if e.path().join("result.json").exists() {
-                continue;
-            }
-            write_private(&e.path().join("result.json"), &json!({ "status": "replaced" }).to_string()).ok();
-        }
+    if !handover {
+        let sender = Sender { agent, session: &session, real_source: &real_source };
+        replace_older(&dir, &id, &sender, |_| true);
     }
 
     let mut waiter = json!({ "pid": std::process::id() });

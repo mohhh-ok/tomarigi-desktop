@@ -78,7 +78,7 @@ pub fn own_dir(path: &Path) -> Result<(), String> {
 fn make_one(path: &Path) -> std::io::Result<()> {
     use std::os::unix::fs::DirBuilderExt;
     // Not recursive: a link put in its place by someone else is never followed to make folders elsewhere
-    fs::DirBuilder::new().mode(0o700).create(path)
+    fs::DirBuilder::new().mode(crate::private_fs::DIR_MODE).create(path)
 }
 
 #[cfg(not(unix))]

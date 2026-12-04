@@ -4,7 +4,7 @@
 // reads through the tomarigi-report scheme as it reads the local ones
 use crate::reports::{is_known, reports_dir, window_label};
 use crate::{append_log, private_fs};
-use report_core::media::{limit_of, sniff_image, sniff_media, too_large, Failure, Kind, Limits, Sniffed, HEAD_BYTES, LIMITS};
+use report_core::media::{check_one, sniff_image, Failure, Kind, Limits, Sniffed, Totals, HEAD_BYTES, LIMITS};
 use reqwest::Url;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -384,7 +384,7 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
     if length.is_some_and(|l| l > limits.media_bytes) {
         return failed(Failure::TooLargeMedia, false);
     }
-    let mut file = match private_fs::create_options().write(true).truncate(true).open(part) {
+    let mut file = match private_fs::create_private(part) {
         Ok(f) => f,
         Err(e) => return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}")),
     };
@@ -414,11 +414,10 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
             return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}"));
         }
     }
-    let Some(sniffed) = sniff_media(&head) else { return failed(Failure::NotMedia, false) };
-    if total > limit_of(sniffed, limits) {
-        return failed(too_large(Some(sniffed)), false);
+    match check_one(&head, total, limits) {
+        Ok(sniffed) => Got::Ok { bytes: total, sniffed },
+        Err(f) => failed(f, false),
     }
-    Got::Ok { bytes: total, sniffed }
 }
 
 fn failed_entry(src: &Value, f: Failure, retry: bool) -> Value {
@@ -467,14 +466,15 @@ pub(crate) async fn run(
     let dir = folder.join("media");
     private_fs::make_dir(&dir)?;
     let kept = media.iter().filter(|e| e.get("file").is_some());
-    let (mut images, mut all) = (0u64, 0u64);
+    let mut totals = Totals::default();
     let mut next = 1;
     for e in kept {
-        let bytes = e["bytes"].as_u64().unwrap_or(0);
-        if e["kind"].as_str().unwrap_or("image") == "image" {
-            images += bytes;
-        }
-        all += bytes;
+        let kind = match e["kind"].as_str().unwrap_or("image") {
+            "image" => Kind::Image,
+            "audio" => Kind::Audio,
+            _ => Kind::Video,
+        };
+        totals.add(kind, e["bytes"].as_u64().unwrap_or(0));
         let n = e["file"].as_str().and_then(|f| f.split('.').next()).and_then(|n| n.parse::<usize>().ok()).unwrap_or(0);
         next = next.max(n + 1);
     }
@@ -539,22 +539,15 @@ pub(crate) async fn run(
                 failed_entry(&src, f, r)
             }
             Got::Ok { bytes, sniffed } => {
-                let image = sniffed.kind == Kind::Image;
-                if image && images + bytes > limits.images_total_bytes {
+                if let Err(f) = totals.fits(sniffed.kind, bytes, &limits) {
                     fs::remove_file(&part).ok();
-                    failed_entry(&src, Failure::TotalImages, false)
-                } else if all + bytes > limits.total_bytes {
-                    fs::remove_file(&part).ok();
-                    failed_entry(&src, Failure::Total, false)
+                    failed_entry(&src, f, false)
                 } else {
                     let file = format!("{next}.{}", sniffed.ext);
                     match fs::rename(&part, dir.join(&file)) {
                         Ok(()) => {
                             next += 1;
-                            if image {
-                                images += bytes;
-                            }
-                            all += bytes;
+                            totals.add(sniffed.kind, bytes);
                             json!({ "src": src, "file": file, "kind": sniffed.kind, "type": sniffed.mime, "bytes": bytes, "remote": true })
                         }
                         Err(e) => {

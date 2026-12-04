@@ -2,7 +2,8 @@
 // folder. Everything found there is untrusted input: another process of the user, or a sandboxed agent, can write it
 // (docs/design/reports.md "Sending from inside Codex's sandbox (the hand-over folder)")
 use crate::private_fs::{self, read_json, write_private};
-use report_core::media::{limit_of, of_copy_name, sniff_media, Kind, HEAD_BYTES, LIMITS};
+use report_core::media::{check_one, of_copy_name, read_head, Failure, Totals, LIMITS};
+use report_core::replace::Sender;
 use serde_json::{json, Value};
 use std::fs;
 use std::io::{Read, Write};
@@ -110,7 +111,7 @@ fn check_media(folder: &Path, media_json: &Value) -> Result<Vec<(String, fs::Fil
         return Err("media.json isn't one the command writes".into());
     }
     let mut files = Vec::new();
-    let (mut images, mut total) = (0u64, 0u64);
+    let mut totals = Totals::default();
     for entry in media_json["media"].as_array().into_iter().flatten() {
         let Some(name) = entry.get("file") else { continue };
         let name = name.as_str().ok_or("a media name isn't text")?;
@@ -124,23 +125,36 @@ fn check_media(folder: &Path, media_json: &Value) -> Result<Vec<(String, fs::Fil
             return Err("media isn't a plain folder".into());
         }
         let mut file = open_regular(&media_dir.join(name), LIMITS.media_bytes)?;
-        let len = file.metadata().map_err(|e| e.to_string())?.len();
-        let mut head = vec![0u8; HEAD_BYTES.min(len as usize)];
-        file.read_exact(&mut head).map_err(|e| format!("{name}: {e}"))?;
-        let sniffed = sniff_media(&head).filter(|s| s.mime == mime).ok_or_else(|| format!("{name} isn't what its name says"))?;
-        if len > limit_of(sniffed, &LIMITS) {
-            return Err(format!("{name} is over its limit"));
-        }
-        if sniffed.kind == Kind::Image {
-            images += len;
-        }
-        total += len;
-        if images > LIMITS.images_total_bytes || total > LIMITS.total_bytes {
-            return Err("the media are over the limits in all".into());
+        match take_one(&mut file, mime, &mut totals) {
+            Ok(()) => {}
+            Err(Bad::Read(e)) => return Err(format!("{name}: {e}")),
+            Err(Bad::NotItsType) => return Err(format!("{name} isn't what its name says")),
+            Err(Bad::OverItsLimit) => return Err(format!("{name} is over its limit")),
+            Err(Bad::OverAll) => return Err("the media are over the limits in all".into()),
         }
         files.push((name.to_string(), file));
     }
     Ok(files)
+}
+
+enum Bad {
+    Read(std::io::Error),
+    NotItsType,
+    OverItsLimit,
+    OverAll,
+}
+
+/// Whether a media file is what the command would have taken under a name of type `mime`: its bytes say that type, it
+/// is within its limit, and with the ones before it within the limits in all (added to `totals`)
+fn take_one(file: &mut fs::File, mime: &str, totals: &mut Totals) -> Result<(), Bad> {
+    let len = file.metadata().map_err(Bad::Read)?.len();
+    let head = read_head(file).map_err(Bad::Read)?;
+    let sniffed = match check_one(&head, len, &LIMITS) {
+        Ok(s) if s.mime == mime => s,
+        Err(Failure::TooLargeImage | Failure::TooLargeMedia) => return Err(Bad::OverItsLimit),
+        _ => return Err(Bad::NotItsType),
+    };
+    totals.take(sniffed.kind, len, &LIMITS).map_err(|_| Bad::OverAll)
 }
 
 fn check(folder: &Path, id: &str) -> Result<Valid, (String, Option<(u32, String)>)> {
@@ -161,31 +175,26 @@ fn check(folder: &Path, id: &str) -> Result<Valid, (String, Option<(u32, String)
 
 fn copy_in(v: Valid, to: &Path, start_of: &dyn Fn(u32) -> Option<String>) -> std::io::Result<()> {
     private_fs::make_dir(&to.join("media"))?;
-    let (mut images, mut total) = (0u64, 0u64);
+    let mut totals = Totals::default();
     for (name, mut file) in v.files {
         use std::io::Seek;
         file.seek(std::io::SeekFrom::Start(0))?;
         let dest = to.join("media").join(&name);
-        let mut out = private_fs::create_options().write(true).truncate(true).open(&dest)?;
+        let mut out = private_fs::create_private(&dest)?;
         std::io::copy(&mut file.take(LIMITS.media_bytes + 1), &mut out)?;
         out.flush()?;
         drop(out);
         // The source may have been rewritten since it was checked: the copy is checked again, as it is what is shown
         let mime = of_copy_name(&name).unwrap_or("");
-        let mut copied = fs::File::open(&dest)?;
-        let len = copied.metadata()?.len();
-        let mut head = vec![0u8; HEAD_BYTES.min(len as usize)];
-        copied.read_exact(&mut head)?;
-        let sniffed = sniff_media(&head).filter(|s| s.mime == mime && len <= limit_of(*s, &LIMITS));
-        let Some(sniffed) = sniffed else {
-            return Err(std::io::Error::other(format!("{name} changed after it was checked")));
-        };
-        if sniffed.kind == Kind::Image {
-            images += len;
-        }
-        total += len;
-        if images > LIMITS.images_total_bytes || total > LIMITS.total_bytes {
-            return Err(std::io::Error::other("the media grew over the limits in all after they were checked"));
+        match take_one(&mut fs::File::open(&dest)?, mime, &mut totals) {
+            Ok(()) => {}
+            Err(Bad::Read(e)) => return Err(e),
+            Err(Bad::NotItsType | Bad::OverItsLimit) => {
+                return Err(std::io::Error::other(format!("{name} changed after it was checked")))
+            }
+            Err(Bad::OverAll) => {
+                return Err(std::io::Error::other("the media grew over the limits in all after they were checked"))
+            }
         }
     }
     write_private(&to.join("media.json"), &v.media_json.to_string())?;
@@ -202,28 +211,12 @@ fn copy_in(v: Valid, to: &Path, start_of: &dyn Fn(u32) -> Option<String>) -> std
 /// agent can read the reports folder, and must not be able to end another session's report sent the usual way by
 /// copying its fields; an empty session or file never matches
 fn replace_older(reports: &Path, id: &str, meta: &Value) {
-    let named = |v: &Value| v.as_str().is_some_and(|s| !s.is_empty());
-    if !named(&meta["sessionId"]) || !named(&meta["realSource"]) {
+    let named = |k: &str| meta[k].as_str().filter(|s| !s.is_empty());
+    let (Some(agent), Some(session), Some(real_source)) = (named("agent"), named("sessionId"), named("realSource")) else {
         return;
-    }
-    let Ok(names) = fs::read_dir(reports) else { return };
-    for e in names.flatten() {
-        if e.file_name().to_string_lossy() == id {
-            continue;
-        }
-        let Some(m) = read_json(&e.path().join("meta.json")) else { continue };
-        if m["handover"] != true
-            || m["agent"] != meta["agent"]
-            || m["sessionId"] != meta["sessionId"]
-            || m["realSource"] != meta["realSource"]
-        {
-            continue;
-        }
-        if e.path().join("result.json").exists() {
-            continue;
-        }
-        write_private(&e.path().join("result.json"), &json!({ "status": "replaced" }).to_string()).ok();
-    }
+    };
+    let sender = Sender { agent, session, real_source };
+    report_core::replace::replace_older(reports, id, &sender, |m| m["handover"] == true);
 }
 
 /// Answers a dropped report's command, so it doesn't wait for ever: `result.json` (first) and a `meta.json` naming its

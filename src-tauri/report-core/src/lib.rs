@@ -4,6 +4,7 @@ pub mod classify;
 pub mod handover;
 pub mod media;
 pub mod private_fs;
+pub mod replace;
 pub mod sources;
 
 use std::path::{Path, PathBuf};
