@@ -1,6 +1,6 @@
 ---
 name: tomarigi-report
-description: Instead of writing your reply in the conversation, send it as a report the user reads in the tomarigi desktop app whenever the reply is a long write-up (findings, a triage, a review, a plan), has two or more items the user has to answer, decide or do (questions, requests, choices), has images, video or audio to show, or the user asked for a report. The report is your reply: write it the way your instructions say a reply or report is written, then leave one line in the conversation saying it was sent and what it is about. Keep in the conversation a short answer, a one-line status, a single question, and whatever the user asks to get in the conversation. The user comments on any line and sends the comments back to you once; media plays in place, and the app tells the user it has come even while they are in another session.
+description: Instead of writing your reply in the conversation, send it as a report the user reads in the tomarigi desktop app whenever the reply is longer than a few short paragraphs (findings, a triage, a review or a plan), has two or more items the user has to answer, decide or do (questions, requests, choices), has images, video or audio to show, or the user asked for a report. The report is your reply: write it the way your instructions say a reply or report is written, then leave one line in the conversation saying it was sent and what it is about. Keep in the conversation a short answer, a one-line status, a single question, and whatever the user asks to get in the conversation. The user comments on any line and sends the comments back to you once; media plays in place, and the app tells the user it has come even while they are in another session.
 allowed-tools: Read(~/.tomarigi/attachments/**), Read(~/.tomarigi/dev/attachments/**), Read(~/.tomarigi/verify/attachments/**)
 ---
 
@@ -11,7 +11,7 @@ The tomarigi desktop app's concierge tells the user a report has come; the user 
 ## When to send a report
 
 Send your reply as a report, rather than writing it in the conversation, when it is:
-- a long write-up: findings, a triage, a review, a plan
+- longer than a few short paragraphs: findings, a triage, a review or a plan
 - two or more items the user has to answer, decide or do: questions, requests, choices. Each gets its own line, so the user can answer each where it is
 - something with images, video or audio to show
 - something the user asked to get as a report
