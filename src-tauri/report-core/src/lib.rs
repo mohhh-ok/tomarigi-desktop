@@ -1,6 +1,7 @@
 // What the report command (tomarigi-report-send) and the app must agree on: the kinds of files, the limits, the sources
 // in the Markdown, the folders and how a process is told apart (docs/design/reports.md "In every build")
 pub mod classify;
+pub mod handover;
 pub mod media;
 pub mod private_fs;
 pub mod sources;

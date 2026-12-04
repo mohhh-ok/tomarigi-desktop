@@ -21,3 +21,7 @@ serde = { version = "1", features = ["derive"] }
 sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 # The report's JSON files, read the same way by the command and the app
 serde_json = "1"
+
+[target."cfg(unix)".dependencies]
+# The user's uid and, on macOS, the per-user temp folder (confstr) for the hand-over folders
+libc = "0.2"

@@ -5057,6 +5057,7 @@ name = "tomarigi-report-core"
 version = "0.20.1"
 dependencies = [
  "idna",
+ "libc",
  "markdown-it",
  "mdurl",
  "serde",
