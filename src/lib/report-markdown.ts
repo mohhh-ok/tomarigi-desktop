@@ -20,6 +20,8 @@ const COPY_URL = /^(tomarigi-report:\/\/localhost\/|http:\/\/tomarigi-report\.lo
 
 let md: MarkdownIt | undefined;
 let shown: Map<string, ShownMedia> | undefined;
+// The tabs' label while a report renders: they also say the media can go to another app where it can (issue #47)
+let dragLabel: string | undefined;
 
 const WHY: Record<MediaFailure, MessageName> = {
   missing: "reportMediaWhyMissing",
@@ -59,6 +61,8 @@ export interface Draggable {
   file: string;
   kind: MediaKind;
   name?: string;
+  /** What the tab says it does (`aria-label`, `title`); the default says onto a comment */
+  label?: string;
 }
 
 // Material "Open In Full"
@@ -79,7 +83,7 @@ export function draggableHtml(d: Draggable | undefined, alt: string, inner: stri
   let tab = "";
   let attrs = "";
   if (d) {
-    const label = escape(t("reportMediaDragLabel"));
+    const label = escape(d.label ?? t("reportMediaDragLabel"));
     const name = escape(d.name || alt || d.kind);
     tab = `<span class="report-media-handle" data-media-drag role="img" aria-label="${label}" title="${label}">${GRIP}<span class="report-media-handle-name" data-name="${name}"></span></span>`;
     attrs = ` data-media="${escape(d.file)}" data-media-kind="${d.kind}" data-alt="${escape(alt)}"`;
@@ -118,7 +122,7 @@ function renderer(): MarkdownIt {
     const title = token.attrGet("title");
     const titled = title ? ` title="${escape(title)}"` : "";
     const src = escape(file.url);
-    const drag: Draggable | undefined = file.file ? { file: file.file, kind: file.kind, name: file.name } : undefined;
+    const drag: Draggable | undefined = file.file ? { file: file.file, kind: file.kind, name: file.name, label: dragLabel } : undefined;
     // Players have controls and never play by themselves; preload reads only the length and the first frame. A player is
     // dragged by its tab only, as the page can't tell its controls from its picture (R15)
     if (file.kind === "video" || file.kind === "audio") {
@@ -142,12 +146,14 @@ function renderer(): MarkdownIt {
 }
 
 /** `media` undefined: the report was sent by a command that took nothing, and each shows as its alt text alone */
-export function renderReport(markdown: string, media?: ShownMedia[]): string {
+export function renderReport(markdown: string, media?: ShownMedia[], dragOut = false): string {
   const r = renderer();
+  dragLabel = dragOut ? t("reportMediaDragLabelAll") : undefined;
   shown = media ? new Map(media.map((m) => [m.src, m])) : undefined;
   try {
     return r.render(markdown);
   } finally {
     shown = undefined;
+    dragLabel = undefined;
   }
 }

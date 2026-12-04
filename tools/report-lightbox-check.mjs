@@ -170,9 +170,17 @@ for (const engine of ENGINES) {
         check(engine, size, "the move kept it at its own size, the view open", "2400 1", `${Math.round((await page.locator(".report-lightbox-media").boundingBox()).width)} ${await shown(page)}`);
         await clickOn(page, ".report-lightbox-stage");
         check(engine, size, "a click without moving fits it again", "true", (await viewMedia(page)).inside);
-        await clickOn(page, ".report-lightbox-button >> text=原寸で表示");
-        check(engine, size, "the button shows it at its own size too", 2400, Math.round((await page.locator(".report-lightbox-media").boundingBox()).width));
-        await clickOn(page, ".report-lightbox-button >> text=全体を表示");
+        await clickOn(page, ".report-lightbox-button[aria-label='原寸で表示']");
+        check(engine, size, "the button shows it at its own size too, from its top-left", "2400 0 0", `${Math.round((await page.locator(".report-lightbox-media").boundingBox()).width)} ${await page.$eval(".report-lightbox-stage", (s) => `${s.scrollLeft} ${s.scrollTop}`)}`);
+        check(engine, size, "at its own size the ‹ › buttons lie beside the scrolled area, not on the image", true, await page.evaluate(() => {
+          const s = document.querySelector(".report-lightbox-stage").getBoundingClientRect();
+          return [...document.querySelectorAll(".report-lightbox-nav")].every((b) => {
+            const r = b.getBoundingClientRect();
+            return r.right <= s.left || r.left >= s.right;
+          });
+        }));
+        await shot(page, `${engine}-${size}-own-size-button`);
+        await clickOn(page, ".report-lightbox-button[aria-label='全体を表示']");
         check(engine, size, "and back", "true", (await viewMedia(page)).inside);
 
         // The backdrop: a press and a release both on it close; a press on the media let go there doesn't
@@ -237,6 +245,25 @@ for (const engine of ENGINES) {
         await page.mouse.up();
         await page.waitForTimeout(200);
         check(engine, size, "a drag from the view's tab: the ghost follows, nothing attached, the view stays", "1 0 1", `${ghost} ${logs.filter((l) => l.startsWith("[mock] attach")).length} ${await shown(page)}`);
+        // Taken out of the window, it goes out to the other app (#47), from the tab and from the fitted image
+        const out = async (from) => {
+          await page.mouse.move(from.x, from.y);
+          await page.mouse.down();
+          await page.mouse.move(from.x + 8, from.y + 8, { steps: 3 });
+          await page.mouse.move(SIZES[size].width - 2, 2, { steps: 6 });
+          await page.mouse.move(SIZES[size].width + 60, -40, { steps: 4 });
+          const last = logs.filter((l) => l.startsWith("[mock] drag out")).at(-1);
+          await page.mouse.up();
+          await page.waitForTimeout(150);
+          return last;
+        };
+        check(engine, size, "the view's tab taken out of the window: it goes out (#47)", "[mock] drag out 1.png", await out({ x: tab.x + 10, y: tab.y + tab.height / 2 }));
+        const img = await page.locator(".report-lightbox-media").boundingBox();
+        logs.length = 0;
+        check(engine, size, "the fitted image taken out of the window: it goes out (#47)", "[mock] drag out 1.png", await out({ x: img.x + img.width / 2, y: img.y + img.height / 2 }));
+        check(engine, size, "the view's tab says what the report's tab says", "true", await page.evaluate(
+          () => document.querySelector(".report-lightbox-tab").getAttribute("title") === document.querySelector('.report-markdown p > [data-media="1.png"] > .report-media-handle').getAttribute("title"),
+        ));
         await ctx.close();
       });
 

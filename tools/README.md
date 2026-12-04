@@ -234,9 +234,12 @@ Checks dragging a media of the report onto a comment or the note (docs/design/re
 (R15)") in the mock, in Chromium and WebKit, wide and narrow: an image, an audio's tab and a video's tab onto the note,
 a comment in the side list, its mark and the box by a selection; onto each kind of part of the report's text with no
 comment, a new comment there with the quote and lines the agent gets, and an image's own line marked on the image;
-nothing on a margin between parts, outside the window or after Esc; the outline only while over a target; the edges
-scrolling, but not over the note in the narrow band; a press on a player itself, a selection across an image and a
-click on a linked image doing what they did; nothing in a withdrawn report. Same `DIST` as `report-window-shot.mjs`:
+nothing on a margin between parts or after Esc; taken out of the window, the drag going out to the OS (`[mock] drag out`,
+issue #47), and one ended inside letting its copy go (`[mock] drag forget`); the outline only while over a target; the
+edges scrolling, but not over the note in the narrow band; a press on a player itself, a selection across an image and
+a click on a linked image doing what they did; in a withdrawn report, a drag that targets nothing in the window and
+still goes out; with `noDragOut` in the mock's address (Linux), nothing going out and nothing in a withdrawn report.
+Same `DIST` as `report-window-shot.mjs`:
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright SHOTS=/tmp/tomarigi-desktop/report-media-drag \
@@ -263,6 +266,16 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright S
 
 `ENGINES` (default `chromium,webkit`); `SHOTS` writes a shot of the report, the view, own size, the view over the box
 and the video. Exits 1 when any check fails.
+
+## drag-icons.mjs
+
+Makes `src-tauri/icons/drag/*.png`, the icons under the pointer while a report's video, audio or a media that isn't a
+picture is dragged out of the window (docs/design/reports.md "Out of the window (issue #47)"). Run once when they
+change, and look at the three PNGs:
+
+```sh
+PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/drag-icons.mjs
+```
 
 ## report-hint-measure.mjs
 

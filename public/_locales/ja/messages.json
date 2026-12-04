@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "ドラッグしてコメントに添付"
   },
+  "reportMediaDragLabelAll": {
+    "message": "ドラッグしてコメントに添付、またはほかのアプリへ"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "ドラッグしてほかのアプリへ"
+  },
   "reportCommentsMediaDrag": {
     "message": "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。"
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。窓の外へドラッグすると、ほかのアプリにファイルとして渡せます。"
   },
   "reportAttachNotSent": {
     "message": "添付したファイルは AI に届いていません。この窓を閉じると消えます。"

@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Trageți pe un comentariu pentru a atașa"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Trageți pe un comentariu pentru a atașa sau într-o altă aplicație"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Trageți într-o altă aplicație"
+  },
   "reportCommentsMediaDrag": {
     "message": "Trageți o imagine, un sunet sau un videoclip din raport pe un comentariu sau pe notă pentru a-l atașa. Plasat pe text, creează acolo un comentariu nou."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Trageți o imagine, un sunet sau un videoclip din raport pe un comentariu sau pe notă pentru a-l atașa. Plasat pe text, creează acolo un comentariu nou. Trageți-l în afara ferestrei pentru a-l da altei aplicații ca fișier."
   },
   "reportAttachNotSent": {
     "message": "Fișierele atașate nu au ajuns la AI. Se șterg când se închide această fereastră."

@@ -9,6 +9,8 @@ export interface LightboxItem {
   /** The copy's name, when the app gave one: the view can then be dragged out (#47) */
   file?: string;
   name: string;
+  /** What its tab in the report says it does: the view's tab says the same (onto a comment, or to other apps too) */
+  dragLabel?: string;
   /** Where it stands in the article: its video is paused while enlarged and goes on from the view's time after */
   wrapper: HTMLElement;
 }
@@ -22,7 +24,8 @@ export function lightboxItems(article: HTMLElement): LightboxItem[] {
     if (!media) continue;
     const kind = media instanceof HTMLVideoElement ? "video" : "image";
     const alt = media instanceof HTMLImageElement ? media.alt : (media.getAttribute("aria-label") ?? "");
-    items.push({ url: media.currentSrc || media.src, kind, alt, file: wrapper.dataset.media, name: mediaNameOf(wrapper) || alt || kind, wrapper });
+    const dragLabel = wrapper.querySelector(":scope > .report-media-handle")?.getAttribute("aria-label") ?? undefined;
+    items.push({ url: media.currentSrc || media.src, kind, alt, file: wrapper.dataset.media, name: mediaNameOf(wrapper) || alt || kind, dragLabel, wrapper });
   }
   return items;
 }

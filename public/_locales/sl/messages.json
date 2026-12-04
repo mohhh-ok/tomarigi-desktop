@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Povlecite na komentar, da priložite"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Povlecite na komentar, da priložite, ali v drugo aplikacijo"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Povlecite v drugo aplikacijo"
+  },
   "reportCommentsMediaDrag": {
     "message": "Povlecite sliko, zvok ali videoposnetek iz poročila na komentar ali opombo, da ga priložite. Če ga spustite na besedilo, tam nastane nov komentar."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Povlecite sliko, zvok ali videoposnetek iz poročila na komentar ali opombo, da ga priložite. Če ga spustite na besedilo, tam nastane nov komentar. Povlecite ga iz okna, da ga kot datoteko predate drugi aplikaciji."
   },
   "reportAttachNotSent": {
     "message": "Priložene datoteke niso prišle do UI. Izbrišejo se, ko se to okno zapre."

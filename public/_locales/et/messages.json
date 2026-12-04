@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Lohistage kommentaarile, et lisada"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Lohistage kommentaarile, et lisada, või teise rakendusse"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Lohistage teise rakendusse"
+  },
   "reportCommentsMediaDrag": {
     "message": "Lohistage aruande pilt, heli või video kommentaarile või märkusele, et see lisada. Tekstile lohistades tekib sinna uus kommentaar."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Lohistage aruande pilt, heli või video kommentaarile või märkusele, et see lisada. Tekstile lohistades tekib sinna uus kommentaar. Lohistage see aknast välja, et anda see teisele rakendusele failina."
   },
   "reportAttachNotSent": {
     "message": "Lisatud failid ei jõudnud tehisintellektini. Need kustutatakse, kui see aken suletakse."

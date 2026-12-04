@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Arrastra a un comentario para adjuntar"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Arrastra a un comentario para adjuntar o a otra app"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Arrastra a otra app"
+  },
   "reportCommentsMediaDrag": {
     "message": "Arrastra una imagen, audio o video del informe a un comentario o a la nota para adjuntarlo. Suéltalo sobre el texto para crear ahí un comentario nuevo."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Arrastra una imagen, audio o video del informe a un comentario o a la nota para adjuntarlo. Suéltalo sobre el texto para crear ahí un comentario nuevo. Arrástralo fuera de la ventana para pasarlo a otra app como archivo."
   },
   "reportAttachNotSent": {
     "message": "Los archivos adjuntos no llegaron a la IA. Se borran al cerrar esta ventana."

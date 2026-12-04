@@ -3,7 +3,9 @@
 // `[mock] attach` is logged), each kind of part of the report's text with no comment makes a new comment on that part
 // with the quote and lines the agent gets, a margin between parts and outside the window attach nothing, the target is outlined only
 // while over one, the page scrolls at its edges but not over a target, a player's own controls and a selection across
-// an image don't start a drag, a click on a linked image still opens it, and a withdrawn report starts none. Headless,
+// an image don't start a drag, a click on a linked image still opens it, a drag taken out of the window goes out to the
+// OS (issue #47; `[mock] drag out`), from a withdrawn report too, and with `noDragOut` (Linux) nothing goes out and a
+// withdrawn report starts none. Headless,
 // from a dev-flavoured `vite build` (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-media-drag-check.mjs
 // Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots while dragging and after dropping). Exits 1 when any
@@ -177,16 +179,22 @@ for (const engine of ENGINES) {
         await drag(page, await center(page, IMAGE), await gapPoint(page));
         check(engine, size, "image onto the margin between two parts: nothing", before, attaches(logs).length);
         const img = await center(page, IMAGE);
-        await drag(page, img, { x: SIZES[size].width - 2, y: 2 });
+        const outs = () => logs.filter((l) => l.startsWith("[mock] drag out")).length;
+        const forgets = () => logs.filter((l) => l.startsWith("[mock] drag forget")).length;
+        await drag(page, img, { x: SIZES[size].width - 2, y: 2 }, { hold: true });
         await page.mouse.move(SIZES[size].width + 60, -40, { steps: 4 });
+        check(engine, size, "image taken out of the window: the drag goes out to the OS, the page's ghost gone (issue #47)", "[mock] drag out 1.png 0", `${logs.filter((l) => l.startsWith("[mock] drag out")).at(-1)} ${await page.locator(".report-media-ghost").count()}`);
         await page.mouse.up();
         await page.waitForTimeout(150);
-        check(engine, size, "image let go outside the window: nothing", before, attaches(logs).length);
+        check(engine, size, "image let go outside the window: nothing attached in the window", before, attaches(logs).length);
+        const outsBefore = outs();
+        const forgetsBefore = forgets();
         await drag(page, img, await center(page, ".report-note"), { hold: true });
         await page.keyboard.press("Escape");
         await page.mouse.up();
         await page.waitForTimeout(150);
         check(engine, size, "Esc while dragging: nothing, no ghost", `${before},0`, `${attaches(logs).length},${await page.locator(".report-media-ghost").count()}`);
+        check(engine, size, "a drag ended inside: its copy let go, nothing sent out", `${forgetsBefore + 1} ${outsBefore}`, `${forgets()} ${outs()}`);
         // The box by a selection stays open when the image is pressed, and takes it
         await selectText(page, ".report-markdown p", { nth: 2 });
         await page.waitForSelector(".report-selection-box");
@@ -485,7 +493,8 @@ for (const engine of ENGINES) {
         await shot(page, `${engine}-${size}-image-tabs`);
         const hint = await page.locator(".report-select-hint:visible .report-select-hint-more").allTextContents();
         // Phrase puts zero-width spaces where a line may break
-        check(engine, size, "how-to line with media: the drag sentence", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。", hint.join("").replace(/\u200b/g, ""));
+        check(engine, size, "the tab's label names other apps too", "ドラッグしてコメントに添付、またはほかのアプリへ", await page.locator(IMAGE_TAB).first().getAttribute("title"));
+        check(engine, size, "how-to line with media: the drag sentence, with other apps (issue #47)", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。窓の外へドラッグすると、ほかのアプリにファイルとして渡せます。", hint.join("").replace(/\u200b/g, ""));
         if (size === "narrow") await page.locator(".report-compose").scrollIntoViewIfNeeded();
         await shot(page, `${engine}-${size}-hint-with-media`);
         await ctx.close();
@@ -493,9 +502,37 @@ for (const engine of ENGINES) {
         check(engine, size, "how-to line without media: no drag sentence", 0, await plain.page.locator(".report-select-hint-more").count());
         await plain.ctx.close();
       });
-      // Withdrawn: nothing starts
+      // Withdrawn where the media can go out to another app: a drag starts, nothing in the window takes it, and out of the
+      // window it goes out (issue #47)
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=images-withdrawn", size);
+        check(engine, size, "withdrawn: the tab says other apps only", "ドラッグしてほかのアプリへ", await page.locator(IMAGE_TAB).first().getAttribute("title"));
+        const note = await page.locator(".report-note, .report-compose").first().boundingBox();
+        await drag(page, await center(page, IMAGE_TAB), { x: note.x + 20, y: note.y + 10 }, { hold: true });
+        check(engine, size, "withdrawn: a ghost from the tab, nothing outlined", "1 0", `${await page.locator(".report-media-ghost").count()} ${await page.locator(".report-drop-target, .report-new-comment-target").count()}`);
+        await page.mouse.up();
+        await page.waitForTimeout(150);
+        check(engine, size, "withdrawn: let go on the note, nothing attached", 0, attaches(logs).length);
+        await drag(page, await center(page, IMAGE), { x: SIZES[size].width - 2, y: 2 }, { hold: true });
+        await page.mouse.move(SIZES[size].width + 60, -40, { steps: 4 });
+        await page.mouse.up();
+        await page.waitForTimeout(150);
+        check(engine, size, "withdrawn: taken out of the window, it goes out", "[mock] drag out 1.png", logs.filter((l) => l.startsWith("[mock] drag out")).at(-1));
+        await ctx.close();
+      });
+      // Where the media can't go out (Linux): out of the window nothing, and a withdrawn window starts no drag
+      await step(engine, size, async () => {
+        const { ctx, page, logs } = await open(browser, "view=report&mockReport=images&noDragOut", size);
+        await drag(page, await center(page, IMAGE), { x: SIZES[size].width - 2, y: 2 }, { hold: true });
+        await page.mouse.move(SIZES[size].width + 60, -40, { steps: 4 });
+        await page.mouse.up();
+        await page.waitForTimeout(150);
+        check(engine, size, "no drag out: let go outside the window, nothing at all", "0 0", `${logs.filter((l) => l.startsWith("[mock] drag")).length} ${attaches(logs).length}`);
+        check(engine, size, "no drag out: the tab's label as before", "ドラッグしてコメントに添付", await page.locator(IMAGE_TAB).first().getAttribute("title"));
+        await ctx.close();
+      });
+      await step(engine, size, async () => {
+        const { ctx, page, logs } = await open(browser, "view=report&mockReport=images-withdrawn&noDragOut", size);
         check(engine, size, "withdrawn: the tabs stay", 4, await page.locator(".report-markdown .report-media-handle").count());
         const note = await page.locator(".report-note, .report-compose").first().boundingBox();
         await drag(page, await center(page, IMAGE_TAB), { x: note.x + 20, y: note.y + 10 }, { hold: true });
@@ -530,8 +567,8 @@ for (const engine of ENGINES) {
     });
     // A tall narrow window, the report ending well above the window's bottom: the edge a held media scrolls the page at
     // is still the band's top, not a band's height above it (EDGE_PX, 48, in report-media-drag.ts)
-    await step(engine, "narrow 1520 high", async () => {
-      const ctx = await browser.newContext({ viewport: { width: 600, height: 1520 }, locale: "ja-JP" });
+    await step(engine, "narrow 1545 high", async () => {
+      const ctx = await browser.newContext({ viewport: { width: 600, height: 1545 }, locale: "ja-JP" });
       const page = await ctx.newPage();
       await routeMock(page, ORIGIN, DIST);
       await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=images")}`);
@@ -547,9 +584,9 @@ for (const engine of ENGINES) {
         return top > 0;
       };
       const shape = await page.evaluate((s) => [document.querySelector(".report-markdown").getBoundingClientRect().bottom, document.querySelector(s).scrollHeight > document.querySelector(s).clientHeight], cols);
-      check(engine, "narrow 1520 high", "the report ends above the band, the page still scrolls", "true true", `${shape[0] < band.y} ${shape[1]}`);
-      check(engine, "narrow 1520 high", "held just above the band: the page scrolls", true, await scrolled(band.y - 8));
-      check(engine, "narrow 1520 high", "held 60 px above the band: the page holds still", false, await scrolled(band.y - 60));
+      check(engine, "narrow 1545 high", "the report ends above the band, the page still scrolls", "true true", `${shape[0] < band.y} ${shape[1]}`);
+      check(engine, "narrow 1545 high", "held just above the band: the page scrolls", true, await scrolled(band.y - 8));
+      check(engine, "narrow 1545 high", "held 60 px above the band: the page holds still", false, await scrolled(band.y - 60));
       await ctx.close();
     });
     // At the window's least width the 480 px chart is wider than the report: it shrinks to it, its wrapper with it, and

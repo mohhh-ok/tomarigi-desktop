@@ -504,8 +504,8 @@ body.report-media-dragging * {
   flex: none;
   align-items: center;
   gap: 4px;
-  height: 28px;
-  min-width: 28px;
+  height: 32px;
+  min-width: 32px;
   justify-content: center;
   padding: 0 8px;
   border: 1px solid #3a372c;
@@ -537,7 +537,7 @@ body.report-media-dragging * {
   display: flex;
 }
 
-/* Room at the sides for the ‹ › buttons, so they don't lie on a fitted media */
+/* Room at the sides for the ‹ › buttons, so they don't lie on the media, fitted or at its own size */
 .report-lightbox-many .report-lightbox-stage {
   padding: 24px 64px;
 }
@@ -545,6 +545,18 @@ body.report-media-dragging * {
 .report-lightbox-zoomed .report-lightbox-stage {
   overflow: auto;
   padding: 0;
+}
+
+/* At its own size the stage scrolls, and padding would scroll with it under the buttons: a margin keeps them clear */
+.report-lightbox-zoomed.report-lightbox-many .report-lightbox-stage {
+  margin: 0 64px;
+}
+
+/* A narrow window: the own-size button is its icon, its words in its title, so the name and the position keep room */
+@media (max-width: 520px) {
+  .report-lightbox-button > span {
+    display: none;
+  }
 }
 
 /* margin: auto centres it while it fits, and lets the area scroll to every edge once it is larger */

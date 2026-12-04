@@ -160,8 +160,7 @@ mod tests {
 
     #[test]
     fn window_files_are_read_and_broken_ones_skipped() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-vscode-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-vscode");
         std::fs::write(
             dir.join("cursor-510.json"),
             r#"{"uri":"cursor://mohtech.tomarigi/focus?windowId=1","extensionHostPid":510,"terminalPids":[530]}"#,
@@ -170,9 +169,9 @@ mod tests {
         std::fs::write(dir.join("cursor-511.json"), "{not json").unwrap();
         std::fs::write(dir.join("notes.txt"), "x").unwrap();
         let windows = read_windows(&dir);
-        std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(windows.len(), 1);
         assert_eq!(windows[0].terminal_pids, vec![530]);
+        std::fs::remove_dir_all(&dir).unwrap();
         assert!(read_windows(&dir).is_empty());
     }
 }

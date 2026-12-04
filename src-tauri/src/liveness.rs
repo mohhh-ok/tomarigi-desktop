@@ -1210,8 +1210,7 @@ mod tests {
                 vec![],
             ),
         ];
-        let dir = std::env::temp_dir().join(format!("tomarigi-peer-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-peer");
         for (i, (scene, line, want)) in cases.iter().enumerate() {
             let path = dir.join(format!("{i}.jsonl"));
             std::fs::write(&path, format!("{line}\n")).unwrap();
@@ -1219,7 +1218,6 @@ mod tests {
             let got: Vec<&str> = scan.names.iter().map(|(n, _)| n.as_str()).collect();
             assert_eq!(&got, want, "{scene}");
         }
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// The starter's notes folder links only from the first prompt, and only when the app wrote it
@@ -1240,8 +1238,7 @@ mod tests {
             ("the id is local_ and hex digits and - only (as in lib/transcript.ts)", vec![odd], vec!["local_0a1b2c3d"]),
             ("the folder named first without an id, then with one: the one with an id (as in lib/transcript.ts)", vec![later_form], vec![CHILD]),
         ];
-        let dir = std::env::temp_dir().join(format!("tomarigi-notes-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-notes");
         for (i, (scene, lines, want)) in cases.iter().enumerate() {
             let path = dir.join(format!("{i}.jsonl"));
             std::fs::write(&path, lines.join("\n") + "\n").unwrap();
@@ -1249,14 +1246,12 @@ mod tests {
             let got: Vec<&str> = scan.names.iter().map(|(n, _)| n.as_str()).collect();
             assert_eq!(&got, want, "{scene}");
         }
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// The first prompt is read from the top of the file only, with what came before it
     #[test]
     fn scan_peer_names_reads_the_first_prompt() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-first-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-first");
         let path = dir.join("t.jsonl");
         let lines = [
             r#"{"type":"agent-name","agentName":"web-build"}"#,
@@ -1282,7 +1277,6 @@ mod tests {
         assert_eq!(read_first_prompt(p).unwrap(), scan.first_prompt);
         std::fs::write(&path, lines[..3].join("\n") + "\n").unwrap();
         assert_eq!(read_first_prompt(p).unwrap(), None);
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Not a check: prints read_first_prompt of each path in TOMARIGI_FIRST_PROMPT_FILES (one per line) as
@@ -1302,8 +1296,7 @@ mod tests {
     /// Claude desktop app"). Scenes shaped like the real records on this machine, ids and names made up
     #[test]
     fn scan_peer_names_reads_only_the_sessions_own_lines() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-fork-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-fork");
         const OWN: &str = "0a1b2c3d-0000-4000-8000-00000000f0f0";
         const PARENT: &str = "0a1b2c3d-0000-4000-8000-00000000aaaa";
         const SIBLING: &str = "local_0a1b2c3d-0000-4000-8000-0000000000bb";
@@ -1376,7 +1369,6 @@ mod tests {
         let late = own(&format!(r#"{{"type":"assistant","sessionId":"@OWN@","timestamp":"2026-01-01T02:00:00.000Z","isSidechain":false,"message":{{"content":[{{"type":"tool_use","name":"SendMessage","input":{{"to":"helper"}}}}]}}}}"#));
         std::fs::write(&path, [copied.clone(), vec![late]].concat().join("\n") + "\n").unwrap();
         assert_eq!(names(&scan_peer_names(path.to_str().unwrap(), copy_end).unwrap()), vec!["helper"]);
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Whether the latest turn after the first prompt was started by a prompt the user typed (last_turn_starter is
@@ -1384,8 +1376,7 @@ mod tests {
     /// lines (None: no prompt in that part, the previous answer stands)
     #[test]
     fn scan_peer_names_reads_who_started_the_latest_turn() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-turn-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-turn");
         // Lines as transcripts write them
         const DESKTOP_FIRST: &str = r#"{"type":"user","timestamp":"T0","turnOrigin":"sdk","message":{"content":"task"}}"#;
         const NAME: &str = r#"{"type":"agent-name","agentName":"c"}"#;
@@ -1438,7 +1429,6 @@ mod tests {
             let offset: usize = lines[..*from].iter().map(|l| l.len() + 1).sum();
             assert_eq!(typed(scan_peer_names(p, offset as u64).unwrap()), *want_later, "{scene} (later scan from line {from})");
         }
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// What each turn sent to other sessions, in the shape of a child that asked its parent: its first prompt, a
@@ -1446,8 +1436,7 @@ mod tests {
     /// after the prompt gives the send as sent before its first turn start (lib/turn-sends.ts)
     #[test]
     fn scan_peer_names_reads_each_turns_sends() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-turn-sends-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-turn-sends");
         const FIRST: &str = r#"{"type":"user","timestamp":"2026-01-01T00:00:00.000Z","turnOrigin":"human","origin":{"kind":"human"},"message":{"content":"担当: review"}}"#;
         const SEND: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:03:00.000Z","message":{"content":[{"type":"tool_use","id":"t1","name":"SendMessage","input":{"to":"hub-19","message":"決めてほしいこと"}}]}}"#;
         const REPLY: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:03:10.000Z","message":{"content":[{"type":"text","text":"確認したいこと（返事待ち）"}]}}"#;
@@ -1476,15 +1465,13 @@ mod tests {
         let later = scan_peer_names(p, (FIRST.len() + 1) as u64).unwrap();
         assert_eq!(later.turn_sends, vec![turn("2026-01-01T00:03:15.000Z", &[], hub())]);
         assert_eq!(later.sent_before_turn, vec!["hub-19".to_string()]);
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// A send whose tool result says it wasn't sent (success false, or an error) is told apart from one that went through,
     /// by the result read in the same part (sentToOf in lib/turn-sends.ts leaves the unsent one out)
     #[test]
     fn scan_peer_names_reads_which_sends_failed() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-unsent-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-unsent");
         const FIRST: &str = r#"{"type":"user","timestamp":"2026-01-01T00:00:00.000Z","turnOrigin":"human","origin":{"kind":"human"},"message":{"content":"古い記述を消して"}}"#;
         const SEND1: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:01:00.000Z","message":{"content":[{"type":"tool_use","id":"s1","name":"SendMessage","input":{"to":"gone-peer","message":"消してください"}}]}}"#;
         const UNSENT: &str = r#"{"type":"user","timestamp":"2026-01-01T00:01:01.000Z","toolUseResult":{"success":false,"message":"No agent named 'gone-peer' is reachable."},"message":{"content":[{"tool_use_id":"s1","type":"tool_result","content":[{"type":"text","text":"{\"success\":false}"}]}]}}"#;
@@ -1513,7 +1500,6 @@ mod tests {
         let later = scan_peer_names(p, (FIRST.len() + 1) as u64).unwrap();
         assert_eq!(later.unsent_before_turn, strings(&["gone-peer", "bad"]));
         assert_eq!(later.delivered_before_turn, strings(&["hub-19"]));
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// Who started the latest turn and which sessions' messages arrived during it, read from lines shaped as Claude Code
@@ -1522,8 +1508,7 @@ mod tests {
     /// app's own turn (docs/design/watching.md "Watching")
     #[test]
     fn scan_peer_names_reads_the_latest_turns_starter_and_senders() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-starter-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-starter");
         const FIRST: &str = r#"{"type":"user","timestamp":"T0","turnOrigin":"human","origin":{"kind":"human"},"promptSource":"typed","message":{"content":"go on"}}"#;
         const TYPED: &str = r#"{"type":"user","timestamp":"T1","turnOrigin":"human","origin":{"kind":"human"},"message":{"content":"hi"}}"#;
         const FROM_A: &str = r#"{"type":"user","isMeta":true,"timestamp":"T2","turnOrigin":"peer","origin":{"kind":"peer","from":"uds:/tmp/cc-socks/111.sock","verifiedPeerPid":111,"name":"a","fromMode":"prompting"},"message":{"content":"done, go ahead"}}"#;
@@ -1571,7 +1556,6 @@ mod tests {
         let again = scan_peer_names(p, 10_000).unwrap();
         assert_eq!((again.start, again.last_turn_starter), (0, Some(TurnStarter::Peer(a.clone()))));
         assert_eq!(scan_peer_names(p, offset as u64).unwrap().start, offset as u64);
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -1588,9 +1572,8 @@ mod tests {
     #[test]
     #[cfg(unix)]
     fn process_cwds_and_alive_pids_follow_the_process() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-cwd-test-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let dir = dir.canonicalize().unwrap();
+        let tmp = test_dir::TestDir::new("tomarigi-cwd");
+        let dir = tmp.canonicalize().unwrap();
         let mut child = Command::new("sh").arg("-c").arg("exec sleep 600").current_dir(&dir).spawn().unwrap();
         std::thread::sleep(std::time::Duration::from_millis(200));
         let scan = process_cwds_blocking(&[child.id()]);
@@ -1607,7 +1590,6 @@ mod tests {
         assert!(scan.cwds.is_empty());
         let pids = alive_pids_blocking(&[child.id()]);
         assert!(pids.reliable && pids.alive.is_empty());
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// A codex that has a thread open keeps its lock open. Once it exits the lock file stays but no longer counts
@@ -1615,7 +1597,7 @@ mod tests {
     #[test]
     #[cfg(unix)]
     fn live_codex_threads_follows_the_process_holding_the_lock() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-codex-test-{}", std::process::id()));
+        let dir = test_dir::TestDir::new("tomarigi-codex");
         let locks = dir.join("thread-writer-locks");
         std::fs::create_dir_all(&locks).unwrap();
         let held = "01a0ead5-4f95-7763-a6fe-2d9f9d8e7b0c";
@@ -1643,14 +1625,13 @@ mod tests {
         assert!(scan.threads.is_empty());
         assert!(locks.join(format!("{held}.lock")).exists());
 
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     /// codex 0.163.0 TUIs share one `codex app-server`, which holds every thread's lock
     #[test]
     #[cfg(unix)]
     fn live_codex_threads_marks_locks_held_by_the_shared_app_server() {
-        let dir = std::env::temp_dir().join(format!("tomarigi-codex-server-test-{}", std::process::id()));
+        let dir = test_dir::TestDir::new("tomarigi-codex-server");
         let locks = dir.join("thread-writer-locks");
         std::fs::create_dir_all(&locks).unwrap();
         let held = "01a156c9-cc30-70f3-a3c5-c4c883e914b1";
@@ -1668,7 +1649,6 @@ mod tests {
         let scan = live_codex_threads_blocking(dir.to_str().unwrap());
         server.kill().unwrap();
         server.wait().unwrap();
-        std::fs::remove_dir_all(&dir).unwrap();
         assert!(scan.reliable);
         let found: Vec<(&str, u32, bool)> = scan.threads.iter().map(|t| (t.thread_id.as_str(), t.pid, t.shared)).collect();
         assert_eq!(found, vec![(held, server.id(), true)]);

@@ -157,15 +157,22 @@ fn cursor_in_window(win: &WebviewWindow) -> Option<(f64, f64, f64, f64, bool)> {
     Some((x, y, size.width as f64 / scale, size.height as f64 / scale, mouse_button_down()))
 }
 
+#[cfg(target_os = "macos")]
+pub(crate) fn mouse_button_down() -> bool {
+    use objc2::{class, msg_send};
+    let pressed: usize = unsafe { msg_send![class!(NSEvent), pressedMouseButtons] };
+    pressed != 0
+}
+
 #[cfg(windows)]
-fn mouse_button_down() -> bool {
+pub(crate) fn mouse_button_down() -> bool {
     use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON};
     // The high bit is set while the button is down
     [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter().any(|vk| unsafe { GetAsyncKeyState(vk.0 as i32) } as u16 & 0x8000 != 0)
 }
 
 #[cfg(target_os = "linux")]
-fn mouse_button_down() -> bool {
+pub(crate) fn mouse_button_down() -> bool {
     crate::xconn::buttons_down()
 }
 

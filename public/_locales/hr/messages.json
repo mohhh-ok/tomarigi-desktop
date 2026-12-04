@@ -1139,8 +1139,17 @@
   "reportMediaDragLabel": {
     "message": "Povucite na komentar za prilog"
   },
+  "reportMediaDragLabelAll": {
+    "message": "Povucite na komentar za prilog ili u drugu aplikaciju"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Povucite u drugu aplikaciju"
+  },
   "reportCommentsMediaDrag": {
     "message": "Povucite sliku, zvuk ili videozapis iz izvješća na komentar ili napomenu za prilog. Ispustite li ga na tekst, ondje nastaje novi komentar."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Povucite sliku, zvuk ili videozapis iz izvješća na komentar ili napomenu za prilog. Ispustite li ga na tekst, ondje nastaje novi komentar. Povucite ga izvan prozora da ga predate drugoj aplikaciji kao datoteku."
   },
   "reportAttachNotSent": {
     "message": "Priložene datoteke nisu stigle do AI-ja. Brišu se kad se ovaj prozor zatvori."

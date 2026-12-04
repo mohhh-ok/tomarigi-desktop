@@ -114,11 +114,8 @@ mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;
 
-    fn root(name: &str) -> PathBuf {
-        let r = std::env::temp_dir().join(format!("tomarigi-handover-{name}-{}", std::process::id()));
-        fs::remove_dir_all(&r).ok();
-        fs::create_dir_all(&r).unwrap();
-        r
+    fn root(name: &str) -> test_dir::TestDir {
+        test_dir::TestDir::new(&format!("tomarigi-handover-{name}"))
     }
 
     fn cand(r: &Path) -> Candidate {
@@ -136,7 +133,6 @@ mod tests {
         fs::remove_dir_all(&c.top).unwrap();
         assert!(ready(&c, false).is_err());
         assert_eq!(ready(&c, true), Ok(c.dir.clone()));
-        fs::remove_dir_all(&r).ok();
     }
 
     #[test]
@@ -149,7 +145,6 @@ mod tests {
         std::os::unix::fs::symlink(&elsewhere, &c.top).unwrap();
         assert!(ready(&c, true).unwrap_err().contains("is a link"));
         assert!(!elsewhere.join("id.dev").exists());
-        fs::remove_dir_all(&r).ok();
     }
 
     #[test]
@@ -160,7 +155,6 @@ mod tests {
         fs::set_permissions(&c.top, fs::Permissions::from_mode(0o755)).unwrap();
         assert!(ready(&c, true).unwrap_err().contains("read by others"));
         assert_eq!(fs::metadata(&c.top).unwrap().permissions().mode() & 0o777, 0o755);
-        fs::remove_dir_all(&r).ok();
     }
 
     #[test]
@@ -169,7 +163,6 @@ mod tests {
         let c = cand(&r);
         fs::write(&c.top, "x").unwrap();
         assert!(ready(&c, true).unwrap_err().contains("isn't a folder"));
-        fs::remove_dir_all(&r).ok();
     }
 
     #[cfg(not(target_os = "macos"))]

@@ -160,9 +160,16 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!big || !stage) return;
-    const at = zoomAt.current ?? { x: fitted.w / 2, y: fitted.h / 2 };
+    // The button shows it from its top-left, where a screenshot is read from; a click, from the point clicked
+    const at = zoomAt.current ?? { x: 0, y: 0 };
     zoomAt.current = null;
-    const to = zoomScroll(at, fitted, natural, { w: stage.clientWidth, h: stage.clientHeight });
+    // The area seen is the stage less its padding at the sides (room for the ‹ › buttons)
+    const s = getComputedStyle(stage);
+    const seen = {
+      w: stage.clientWidth - (Number.parseFloat(s.paddingLeft) || 0) - (Number.parseFloat(s.paddingRight) || 0),
+      h: stage.clientHeight - (Number.parseFloat(s.paddingTop) || 0) - (Number.parseFloat(s.paddingBottom) || 0),
+    };
+    const to = zoomScroll(at, fitted, natural, seen);
     stage.scrollLeft = to.left;
     stage.scrollTop = to.top;
     // Only on zooming in: the scroll is the user's afterwards
@@ -239,8 +246,8 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
             className="report-media-handle report-lightbox-tab"
             data-media-drag
             role="img"
-            aria-label={t("reportMediaDragLabel")}
-            title={t("reportMediaDragLabel")}
+            aria-label={item.dragLabel ?? t("reportMediaDragLabel")}
+            title={item.dragLabel ?? t("reportMediaDragLabel")}
           >
             <MdDragIndicator className="report-media-grip-icon" aria-hidden />
             <span className="report-media-handle-name" data-name={item.name} />
@@ -250,7 +257,10 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
         )}
         <span className="report-lightbox-position">{many ? t("reportLightboxPosition", [String(index + 1), String(items.length)]) : ""}</span>
         {zoomable && (
-          <button type="button" className="report-lightbox-button" onClick={() => setZoomed((z) => !z)} title={t(big ? "reportLightboxFit" : "reportLightboxActualSize")}>
+          <button type="button" className="report-lightbox-button" onClick={() => setZoomed((z) => !z)}
+            aria-label={t(big ? "reportLightboxFit" : "reportLightboxActualSize")}
+            title={t(big ? "reportLightboxFit" : "reportLightboxActualSize")}
+          >
             {big ? <MdFitScreen aria-hidden /> : <MdZoomIn aria-hidden />}
             <span>{t(big ? "reportLightboxFit" : "reportLightboxActualSize")}</span>
           </button>

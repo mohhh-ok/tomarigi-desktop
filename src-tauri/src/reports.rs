@@ -431,6 +431,8 @@ pub(crate) struct ReportContent {
     // media.json's list as the command wrote it (images.json from a command before audio and video); None for a report
     // sent before anything was taken
     media: Option<Value>,
+    // Whether the media can be dragged out of the window to another app on this platform (issue #47)
+    drag_out: bool,
 }
 
 #[tauri::command]
@@ -448,6 +450,7 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
             list.iter_mut().for_each(crate::report_attach::with_name);
             Value::Array(list)
         }),
+        drag_out: crate::report_drag_out::SUPPORTED,
     })
 }
 
@@ -1076,8 +1079,7 @@ mod tests {
 
     #[test]
     fn a_report_whose_window_was_opened_once_is_listed_as_opened() {
-        let dir = std::env::temp_dir().join(format!("reports-opened-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
+        let dir = test_dir::TestDir::new("reports-opened");
         for id in ["never", "once"] {
             fs::create_dir_all(dir.join(id)).unwrap();
             let meta = json!({ "agent": "codex", "title": id, "sentAt": 1, "waiter": { "pid": std::process::id(), "startedAt": "" } });
@@ -1088,7 +1090,6 @@ mod tests {
         scan(&dir, &mut state, 2, false);
         assert!(!state.reports["never"].entry.opened);
         assert!(state.reports["once"].entry.opened);
-        fs::remove_dir_all(&dir).ok();
     }
 
     #[test]
@@ -1114,8 +1115,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_answered_folder_is_left_to_its_waiting_command() {
-        let dir = std::env::temp_dir().join(format!("reports-answered-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
+        let dir = test_dir::TestDir::new("reports-answered");
         let own = std::process::id();
         let waiting = format!("answered-waiting-{own}");
         let gone = format!("answered-gone-{own}");
@@ -1138,7 +1138,6 @@ mod tests {
         clean_up(&dir, went);
         assert!(dir.join(&waiting).join("result.json").exists(), "the waiting command still reads its result");
         assert!(!dir.join(&gone).exists(), "nobody reads the result of a command that is gone");
-        fs::remove_dir_all(&dir).ok();
     }
 
     // A report that came through a handover folder: its command can't delete the answered folder in its sandbox, so
@@ -1146,8 +1145,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_answered_handover_folder_is_deleted_once_its_command_is_gone() {
-        let dir = std::env::temp_dir().join(format!("reports-handover-answered-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
+        let dir = test_dir::TestDir::new("reports-handover-answered");
         let own = std::process::id();
         let (waiting, gone, usual) = (format!("h-waiting-{own}"), format!("h-gone-{own}"), format!("usual-gone-{own}"));
         for (id, pid, handover) in [(&waiting, own, true), (&gone, 99_999_999, true), (&usual, 99_999_999, false)] {
@@ -1163,7 +1161,6 @@ mod tests {
         assert!(dir.join(&waiting).exists(), "its command still reads it");
         assert!(!dir.join(&gone).exists());
         assert!(dir.join(&usual).exists(), "a usual one is left to its command, as before");
-        fs::remove_dir_all(&dir).ok();
     }
 
     // At launch a folder whose command is gone is deleted at once, but a refused one is kept as long as the scan keeps
@@ -1171,8 +1168,7 @@ mod tests {
     #[test]
     fn at_launch_a_refused_folder_is_kept_a_while_and_the_others_go_with_their_command() {
         use crate::report_handover::REFUSED_KEEP_MS;
-        let dir = std::env::temp_dir().join(format!("reports-gone-at-launch-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
+        let dir = test_dir::TestDir::new("reports-gone-at-launch");
         let now = 10 * REFUSED_KEEP_MS;
         let live = |w: &Waiter| w.pid == 1;
         let folders = [
@@ -1193,7 +1189,6 @@ mod tests {
         let mut gone: Vec<String> = gone_commands(&dir, now, &live).into_iter().map(|g| g.id).collect();
         gone.sort();
         assert_eq!(gone, ["refused-long-ago", "refused-long-ago-dead", "usual-dead", "usual-no-waiter", "usual-pid-0"]);
-        fs::remove_dir_all(&dir).ok();
     }
 
     // A report that went while its images were being fetched: the scan lets go of it at once, and the wait for the
@@ -1202,8 +1197,7 @@ mod tests {
     fn the_list_answers_while_a_gone_reports_fetch_is_waited_for() {
         let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let id = "20991231-000000-0badf00d";
-        let dir = std::env::temp_dir().join(format!("reports-wait-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
+        let dir = test_dir::TestDir::new("reports-wait");
         fs::create_dir_all(dir.join(id)).unwrap();
         let meta = json!({ "agent": "codex", "title": "t", "sentAt": 1, "waiter": { "pid": 99_999_999, "startedAt": "" } });
         fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
@@ -1212,7 +1206,7 @@ mod tests {
         STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(id.into(), known);
         assert!(crate::report_fetch::begin(id).is_some(), "a fetch runs for the report");
 
-        let scanning = dir.clone();
+        let scanning = dir.to_path_buf();
         let started = std::time::Instant::now();
         let tick = std::thread::spawn(move || after_handler(&scanning, 2, false, |_| {}));
         while reports_list().iter().any(|e| e.id == id) {
@@ -1230,15 +1224,13 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(2));
         assert!(!dir.join(id).exists(), "the folder is deleted once the fetch has stopped");
         *STATE.lock().unwrap() = before;
-        fs::remove_dir_all(&dir).ok();
     }
 
     // Send and close wait for the fetch to stop while the window can still be used: whichever starts second does
     // nothing, so it writes no result over the first and deletes no attachment the first sent
     fn race(name: &str, id: &'static str, send_first: bool) -> (Option<Value>, bool, Vec<Ending>, bool) {
         let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
-        let dir = std::env::temp_dir().join(format!("reports-{name}-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
+        let dir = test_dir::TestDir::new(&format!("reports-{name}"));
         let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
         fs::create_dir_all(folders.reports.join(id)).unwrap();
         fs::create_dir_all(folders.attachments.join(id)).unwrap();
@@ -1284,7 +1276,6 @@ mod tests {
         let kept = folders.attachments.join(id).join("a.png").is_file();
         let ends = ends.lock().unwrap().clone();
         *STATE.lock().unwrap() = before;
-        fs::remove_dir_all(&dir).ok();
         (written, kept, ends, sent)
     }
 
@@ -1335,8 +1326,7 @@ mod tests {
     fn a_send_that_cant_be_written_changes_nothing() {
         let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let id = "20991231-000003-0badf00d";
-        let dir = std::env::temp_dir().join(format!("reports-unwritten-{}", std::process::id()));
-        fs::remove_dir_all(&dir).ok();
+        let dir = test_dir::TestDir::new("reports-unwritten");
         let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
         fs::create_dir_all(folders.attachments.join(id)).unwrap();
         for n in ["a.png", "b.png"] {
@@ -1359,7 +1349,6 @@ mod tests {
         assert!(att.join("a.png").is_file() && !att.join("b.png").exists() && att.join("sent.json").is_file());
         assert_eq!(*ends.lock().unwrap(), [Ending::Failed, Ending::Sent]);
         *STATE.lock().unwrap() = before;
-        fs::remove_dir_all(&dir).ok();
     }
 
     // A panic in an ending still lets the report go from the table: the call waiting on it runs its own, and later ones
@@ -1474,7 +1463,7 @@ mod tests {
     fn a_close_of_an_unknown_report_still_closes_the_window() {
         let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
         let before = STATE.lock().unwrap().take();
-        let dir = std::env::temp_dir().join(format!("reports-unknown-{}", std::process::id()));
+        let dir = test_dir::TestDir::new("reports-unknown");
         let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
         let ends = Mutex::new(Vec::new());
         discard(&folders, "20991231-000005-0badf00d", |e| ends.lock().unwrap().push(e));
