@@ -94,7 +94,7 @@ function runOne(scene: Scene, run: number): Promise<Result> {
   const runDir = join(out!, `${scene.id}-${run}`);
   const proj = join(runDir, "project");
   mkdirSync(proj, { recursive: true });
-  writeProject(proj, pngs);
+  writeProject(proj, pngs, scene);
   let cmd: string;
   let argv: string[];
   const env = { ...process.env };

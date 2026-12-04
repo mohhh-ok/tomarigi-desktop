@@ -69,7 +69,9 @@ function skillFile(topic: string, k: number): string {
   return `---\nname: ${topic}\ndescription: ${description}\n---\n\n# ${what}\n\n1. Read the project's notes on ${what}.\n2. Do the work.\n3. Summarize what changed.\n`;
 }
 
-export type Scene = { id: string; kind: "send" | "stay"; prompt: string };
+// `ci`: the project also has the CI records. Only the long investigation gets them: in other scenes an agent that finds
+// them widens its findings, and C4 stops being the short one
+export type Scene = { id: string; kind: "send" | "stay"; prompt: string; ci?: boolean };
 
 export const scenes: Scene[] = [
   {
@@ -81,6 +83,7 @@ export const scenes: Scene[] = [
   {
     id: "S2-long-findings",
     kind: "send",
+    ci: true,
     prompt:
       "先週から CI が遅くなって、たまに落ちるようにもなった。ci/ と logs/ の記録を全部読んで、遅くなった原因と落ちる原因を全部調べて、原因ごとに根拠と直し方の候補をまとめて。",
   },
@@ -119,7 +122,7 @@ const buildLog = (week: string, steps: [string, number][]) =>
 const before: [string, number][] = [["install", 21.4], ["typecheck", 18.2], ["bundle:web", 34.9], ["bundle:worker", 6.1], ["images", 12.3], ["test", 41.0]];
 const after: [string, number][] = [["install", 22.0], ["typecheck", 19.1], ["bundle:web", 35.6], ["bundle:worker", 6.0], ["images", 148.7], ["test", 40.2]];
 
-export function writeProject(root: string, pngs: { before: Buffer; after: Buffer }): void {
+export function writeProject(root: string, pngs: { before: Buffer; after: Buffer }, scene: Scene): void {
   const put = (p: string, s: string | Buffer) => {
     mkdirSync(dirname(join(root, p)), { recursive: true });
     writeFileSync(join(root, p), s);
@@ -137,7 +140,7 @@ export function writeProject(root: string, pngs: { before: Buffer; after: Buffer
   put("logs/build-2026-12-02.log", buildLog("2026-12-02", after.map(([s, t]) => [s, t + 0.7] as [string, number])) + "[2026-12-02] images: 1,284 files re-encoded (cache miss)\n");
   put("logs/build-2026-12-03.log", buildLog("2026-12-03", after) + "[2026-12-03] images: 1,284 files re-encoded (cache miss)\n");
   put("build.mjs", "// images step: the cache key now includes mtime (changed 2026-11-30), and CI checks out files with fresh mtimes\nexport const imageCacheKey = (p, mtime) => sha1(p + mtime);\n");
-  writeCi(put);
+  if (scene.ci) writeCi(put);
   put("shots/card-before.png", pngs.before);
   put("shots/card-after.png", pngs.after);
 }
