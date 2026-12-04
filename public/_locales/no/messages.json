@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Slipp her for å legge ved denne kommentaren"
   },
+  "reportAttachDropNewComment": {
+    "message": "Slipp her for å legge ved en ny kommentar"
+  },
   "reportAttachDropNote": {
     "message": "Slipp her for å legge ved notatet om hele rapporten"
   },

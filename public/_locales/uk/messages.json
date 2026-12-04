@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Відпустіть тут, щоб прикріпити до цього коментаря"
   },
+  "reportAttachDropNewComment": {
+    "message": "Відпустіть тут, щоб прикріпити до нового коментаря"
+  },
   "reportAttachDropNote": {
     "message": "Відпустіть тут, щоб прикріпити до нотатки до всього звіту"
   },

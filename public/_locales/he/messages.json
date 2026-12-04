@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "שחררו כאן כדי לצרף להערה הזו"
   },
+  "reportAttachDropNewComment": {
+    "message": "שחררו כאן כדי לצרף להערה חדשה"
+  },
   "reportAttachDropNote": {
     "message": "שחררו כאן כדי לצרף להערה על הדוח כולו"
   },

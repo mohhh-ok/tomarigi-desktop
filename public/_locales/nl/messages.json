@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Laat hier los om bij deze opmerking te voegen"
   },
+  "reportAttachDropNewComment": {
+    "message": "Laat hier los om bij een nieuwe opmerking te voegen"
+  },
   "reportAttachDropNote": {
     "message": "Laat hier los om bij de notitie over het hele rapport te voegen"
   },

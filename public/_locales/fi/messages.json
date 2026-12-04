@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Pudota tähän liittääksesi tähän kommenttiin"
   },
+  "reportAttachDropNewComment": {
+    "message": "Pudota tähän liittääksesi uuteen kommenttiin"
+  },
   "reportAttachDropNote": {
     "message": "Pudota tähän liittääksesi koko raportin huomautukseen"
   },

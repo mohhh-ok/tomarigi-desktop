@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Engedje el itt, és ehhez a megjegyzéshez csatolódik"
   },
+  "reportAttachDropNewComment": {
+    "message": "Engedje el itt, és egy új megjegyzéshez csatolódik"
+  },
   "reportAttachDropNote": {
     "message": "Engedje el itt, és az egész jelentés jegyzetéhez csatolódik"
   },

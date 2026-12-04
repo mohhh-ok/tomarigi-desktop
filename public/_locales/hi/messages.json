@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "इस टिप्पणी में संलग्न करने के लिए यहाँ छोड़ें"
   },
+  "reportAttachDropNewComment": {
+    "message": "नई टिप्पणी बनाकर संलग्न करने के लिए यहाँ छोड़ें"
+  },
   "reportAttachDropNote": {
     "message": "पूरी रिपोर्ट के नोट में संलग्न करने के लिए यहाँ छोड़ें"
   },

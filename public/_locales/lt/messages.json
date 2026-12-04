@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Paleiskite čia, kad pridėtumėte prie šio komentaro"
   },
+  "reportAttachDropNewComment": {
+    "message": "Paleiskite čia, kad pridėtumėte prie naujo komentaro"
+  },
   "reportAttachDropNote": {
     "message": "Paleiskite čia, kad pridėtumėte prie pastabos apie visą ataskaitą"
   },

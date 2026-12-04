@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Bu yoruma eklemek için buraya bırakın"
   },
+  "reportAttachDropNewComment": {
+    "message": "Yeni bir yoruma eklemek için buraya bırakın"
+  },
   "reportAttachDropNote": {
     "message": "Raporun tamamına yazılan nota eklemek için buraya bırakın"
   },

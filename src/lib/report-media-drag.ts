@@ -2,6 +2,7 @@
 // (R15)"): the pure parts. The drag is the page's own, made with pointer events, so nothing leaves the window
 import type { AttachTarget } from "./report-attachments";
 import type { ShownMedia } from "./report-markdown";
+import { PART } from "./report-part";
 
 /** The report has a media whose copy can be dragged: the how-to line says so (R15) */
 export const hasDraggableMedia = (media: ShownMedia[] | undefined) => !!media?.some((m) => "url" in m && !!m.file);
@@ -34,14 +35,23 @@ export function mediaFile(el: Element | null): DraggedMedia | undefined {
 /** A press becomes a drag once the pointer has moved this far */
 export const startsDrag = (dx: number, dy: number) => Math.hypot(dx, dy) >= START_PX;
 
+/** A part of the report with no comment where the pointer is: a new comment is made on it */
+export type NewCommentPart = { part: Element };
+
+export const isPart = (t: AttachTarget | NewCommentPart | undefined): t is NewCommentPart =>
+  typeof t === "object" && "part" in t;
+
 /** Where a media dropped at `el` goes: a comment (in the side list, its mark in the report, the box by a selection) or
- * the note. Anywhere else, none: unlike a file from the Finder, it doesn't fall back to the note */
-export function mediaDropTarget(el: Element | null): AttachTarget | undefined {
+ * the note; else the part of the report's text it is on, for a new comment. Anywhere else, none: unlike a file from the
+ * Finder, it doesn't fall back to the note */
+export function mediaDropTarget(el: Element | null): AttachTarget | NewCommentPart | undefined {
   const marked = el?.closest<HTMLElement>("mark.report-mark[data-comment]")?.dataset.comment;
   if (marked) return { comment: marked };
   const at = el?.closest<HTMLElement>("[data-attach-target]")?.dataset.attachTarget;
   if (at === "note") return "note";
-  return at?.startsWith("comment:") ? { comment: at.slice("comment:".length) } : undefined;
+  if (at?.startsWith("comment:")) return { comment: at.slice("comment:".length) };
+  const part = el?.closest(PART);
+  return part?.closest(".report-markdown") ? { part } : undefined;
 }
 
 /** How far a scroller moves this frame with the pointer at `y`, between its visible `top` and `bottom`: nothing outside

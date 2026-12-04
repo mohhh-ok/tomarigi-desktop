@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Déposez ici pour joindre à ce commentaire"
   },
+  "reportAttachDropNewComment": {
+    "message": "Déposez ici pour joindre à un nouveau commentaire"
+  },
   "reportAttachDropNote": {
     "message": "Déposez ici pour joindre à la note sur tout le rapport"
   },

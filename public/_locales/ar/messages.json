@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "أفلِت هنا لإرفاقه بهذا التعليق"
   },
+  "reportAttachDropNewComment": {
+    "message": "أفلِت هنا لإرفاقه بتعليق جديد"
+  },
   "reportAttachDropNote": {
     "message": "أفلِت هنا لإرفاقه بالملاحظة عن التقرير كله"
   },

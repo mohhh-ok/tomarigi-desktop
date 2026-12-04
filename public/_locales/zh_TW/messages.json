@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "放到這裡即可加入這則留言"
   },
+  "reportAttachDropNewComment": {
+    "message": "放到這裡即可新增留言並加入"
+  },
   "reportAttachDropNote": {
     "message": "放到這裡即可加入對整份報告的意見"
   },

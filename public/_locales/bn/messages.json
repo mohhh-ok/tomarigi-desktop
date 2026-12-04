@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "এই মন্তব্যে সংযুক্ত করতে এখানে ছাড়ুন"
   },
+  "reportAttachDropNewComment": {
+    "message": "নতুন মন্তব্য বানিয়ে সংযুক্ত করতে এখানে ছাড়ুন"
+  },
   "reportAttachDropNote": {
     "message": "পুরো রিপোর্টের নোটে সংযুক্ত করতে এখানে ছাড়ুন"
   },

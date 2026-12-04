@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Spustite tukaj, da priložite temu komentarju"
   },
+  "reportAttachDropNewComment": {
+    "message": "Spustite tukaj, da priložite novemu komentarju"
+  },
   "reportAttachDropNote": {
     "message": "Spustite tukaj, da priložite opombi o celotnem poročilu"
   },

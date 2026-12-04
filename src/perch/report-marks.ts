@@ -1,7 +1,7 @@
 // Marks each comment's text in the laid-out report (docs/design/reports.md R6), as <mark> elements around the pieces of
 // text nodes it covers, so a selection across table cells is marked cell by cell. The article's text stays the same, so
 // a comment's `order` (its offset in that text) still points where it did
-import { piecesOf, quoteSpan } from "@/lib/report-marks";
+import { markOrder, piecesOf, quoteSpan } from "@/lib/report-marks";
 import type { ReportComment } from "@/lib/reports";
 
 const MARK_CLASS = "report-mark";
@@ -29,7 +29,7 @@ function textNodes(article: HTMLElement): { node: Text; start: number; text: str
     doesn't move the offsets of the ones still to wrap */
 export function markComments(article: HTMLElement, comments: ReportComment[]) {
   unmark(article);
-  for (const c of comments) {
+  for (const c of markOrder(comments)) {
     const nodes = textNodes(article);
     const whole = nodes.map((n) => n.text).join("");
     const span = quoteSpan(whole, c.order, c.quote);

@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Пуснете тук, за да прикачите към този коментар"
   },
+  "reportAttachDropNewComment": {
+    "message": "Пуснете тук, за да прикачите към нов коментар"
+  },
   "reportAttachDropNote": {
     "message": "Пуснете тук, за да прикачите към бележката за целия доклад"
   },

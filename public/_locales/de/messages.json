@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Hier ablegen, um an diesen Kommentar anzuhängen"
   },
+  "reportAttachDropNewComment": {
+    "message": "Hier ablegen, um einen neuen Kommentar mit Anhang zu erstellen"
+  },
   "reportAttachDropNote": {
     "message": "Hier ablegen, um an die Notiz zum ganzen Bericht anzuhängen"
   },

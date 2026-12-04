@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Lohistage siia, et lisada see kommentaarile"
   },
+  "reportAttachDropNewComment": {
+    "message": "Lohistage siia, et lisada see uuele kommentaarile"
+  },
   "reportAttachDropNote": {
     "message": "Lohistage siia, et lisada see kogu aruande märkusele"
   },

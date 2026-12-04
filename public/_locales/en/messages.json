@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Drop to attach to this comment"
   },
+  "reportAttachDropNewComment": {
+    "message": "Drop to attach to a new comment here"
+  },
   "reportAttachDropNote": {
     "message": "Drop to attach to the note on the whole report"
   },

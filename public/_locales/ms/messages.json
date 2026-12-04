@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Lepaskan di sini untuk melampirkan pada ulasan ini"
   },
+  "reportAttachDropNewComment": {
+    "message": "Lepaskan di sini untuk melampirkan pada ulasan baharu"
+  },
   "reportAttachDropNote": {
     "message": "Lepaskan di sini untuk melampirkan pada nota keseluruhan laporan"
   },

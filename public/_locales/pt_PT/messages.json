@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Largue aqui para anexar a este comentário"
   },
+  "reportAttachDropNewComment": {
+    "message": "Largue aqui para anexar a um novo comentário"
+  },
   "reportAttachDropNote": {
     "message": "Largue aqui para anexar à nota sobre o relatório todo"
   },

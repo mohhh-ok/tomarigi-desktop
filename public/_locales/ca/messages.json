@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Deixa anar aquí per adjuntar-ho a aquest comentari"
   },
+  "reportAttachDropNewComment": {
+    "message": "Deixa anar aquí per adjuntar-ho a un comentari nou"
+  },
   "reportAttachDropNote": {
     "message": "Deixa anar aquí per adjuntar-ho a la nota sobre tot l'informe"
   },

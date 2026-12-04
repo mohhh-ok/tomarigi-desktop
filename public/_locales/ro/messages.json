@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Plasați aici pentru a atașa la acest comentariu"
   },
+  "reportAttachDropNewComment": {
+    "message": "Plasați aici pentru a atașa la un comentariu nou"
+  },
   "reportAttachDropNote": {
     "message": "Plasați aici pentru a atașa la nota despre tot raportul"
   },

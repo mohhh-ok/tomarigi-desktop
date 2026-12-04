@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Ispustite ovdje za prilog ovom komentaru"
   },
+  "reportAttachDropNewComment": {
+    "message": "Ispustite ovdje za prilog novom komentaru"
+  },
   "reportAttachDropNote": {
     "message": "Ispustite ovdje za prilog bilješci o cijelom izvješću"
   },

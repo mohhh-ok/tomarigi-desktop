@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "여기에 놓으면 이 코멘트에 첨부됩니다"
   },
+  "reportAttachDropNewComment": {
+    "message": "여기에 놓으면 새 코멘트를 만들어 첨부합니다"
+  },
   "reportAttachDropNote": {
     "message": "여기에 놓으면 보고 전체에 대한 한마디에 첨부됩니다"
   },

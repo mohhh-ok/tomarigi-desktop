@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "اینجا رها کنید تا به این نظر پیوست شود"
   },
+  "reportAttachDropNewComment": {
+    "message": "اینجا رها کنید تا به یک نظر تازه پیوست شود"
+  },
   "reportAttachDropNote": {
     "message": "اینجا رها کنید تا به یادداشت دربارهٔ کل گزارش پیوست شود"
   },

@@ -157,7 +157,8 @@ scanSessions(roots, { warm: true })
 `;
 
 /** The mock window with images (`mockReport=images`): two shown (a PNG drawn in the page and an SVG), a linked one, and
- * one of each reason an image isn't shown, for the screenshots and the cursor check */
+ * one of each reason an image isn't shown, for the screenshots and the cursor check; then one of each kind of part a
+ * media can be dropped on for a new comment (R15) */
 export const MOCK_IMAGES_MARKDOWN = `# Images in a report
 
 The scan time by week, as a chart:
@@ -178,6 +179,21 @@ The bird's outline, an SVG: ![outline](outline.svg) inside a line of text.
 - ![a slow server](https://example.com/slow.png)
 - ![from ftp](ftp://example.com/a.png)
 - ![copy unreadable](gone.png)
+
+## Parts
+
+- Outer item
+  - Inner item
+
+| Week | Time |
+|---|---|
+| 1 | 2.4 s |
+
+> A quoted line.
+
+\`\`\`
+scan --all
+\`\`\`
 `;
 
 export function mockImages(): ShownMedia[] {

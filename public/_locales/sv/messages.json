@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Släpp här för att bifoga till den här kommentaren"
   },
+  "reportAttachDropNewComment": {
+    "message": "Släpp här för att bifoga till en ny kommentar"
+  },
   "reportAttachDropNote": {
     "message": "Släpp här för att bifoga till anteckningen om hela rapporten"
   },

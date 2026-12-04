@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Upuść tutaj, aby dołączyć do tego komentarza"
   },
+  "reportAttachDropNewComment": {
+    "message": "Upuść tutaj, aby dołączyć do nowego komentarza"
+  },
   "reportAttachDropNote": {
     "message": "Upuść tutaj, aby dołączyć do uwagi o całym raporcie"
   },

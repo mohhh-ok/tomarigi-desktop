@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "ここに落とすと、このコメントに添付します"
   },
+  "reportAttachDropNewComment": {
+    "message": "ここに落とすと、新しいコメントを作って添付します"
+  },
   "reportAttachDropNote": {
     "message": "ここに落とすと、報告全体へのひとことに添付します"
   },

@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Nometiet šeit, lai pievienotu šim komentāram"
   },
+  "reportAttachDropNewComment": {
+    "message": "Nometiet šeit, lai pievienotu jaunam komentāram"
+  },
   "reportAttachDropNote": {
     "message": "Nometiet šeit, lai pievienotu piezīmei par visu ziņojumu"
   },

@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Αφήστε εδώ για επισύναψη σε αυτό το σχόλιο"
   },
+  "reportAttachDropNewComment": {
+    "message": "Αφήστε εδώ για επισύναψη σε νέο σχόλιο"
+  },
   "reportAttachDropNote": {
     "message": "Αφήστε εδώ για επισύναψη στη σημείωση για όλη την αναφορά"
   },

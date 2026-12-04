@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Bitawan dito para i-attach sa komentong ito"
   },
+  "reportAttachDropNewComment": {
+    "message": "Bitawan dito para i-attach sa bagong komento"
+  },
   "reportAttachDropNote": {
     "message": "Bitawan dito para i-attach sa tala sa buong ulat"
   },

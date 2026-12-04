@@ -901,6 +901,16 @@ body.report-media-dragging {
   background: rgba(217, 176, 106, 0.06);
 }
 
+/* Laid over a part of the report a held media would make a new comment on (R15); the pointer goes through it */
+.report-new-comment-target {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
 .report-drop-hint {
   position: absolute;
   z-index: 2;

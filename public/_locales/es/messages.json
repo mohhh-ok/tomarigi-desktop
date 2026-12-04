@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Suelta aquí para adjuntar a este comentario"
   },
+  "reportAttachDropNewComment": {
+    "message": "Suelta aquí para adjuntar a un comentario nuevo"
+  },
   "reportAttachDropNote": {
     "message": "Suelta aquí para adjuntar a la nota sobre todo el informe"
   },

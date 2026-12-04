@@ -36,6 +36,12 @@ export function quoteSpan(text: string, order: number, quote: string): { start: 
   return undefined;
 }
 
+/** The order comments are marked in: a later mark goes inside the ones already made where they overlap, so the longer
+    quotes first leave the shorter one inside, and a click on its words takes its own comment (R15's new comment on a
+    whole part over a few words already commented on) */
+export const markOrder = <T extends { quote: string }>(comments: T[]): T[] =>
+  [...comments].sort((a, b) => b.quote.length - a.quote.length);
+
 /** The pieces of each text node (by its start in the whole text and its length) a span covers, as [node index, from,
     to] within that node; a piece of only whitespace is left out, as wrapping it could put an element between table
     rows */

@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Rilascia qui per allegare a questo commento"
   },
+  "reportAttachDropNewComment": {
+    "message": "Rilascia qui per allegare a un nuovo commento"
+  },
   "reportAttachDropNote": {
     "message": "Rilascia qui per allegare alla nota sull'intero report"
   },

@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Pusťte sem a přiloží se k tomuto komentáři"
   },
+  "reportAttachDropNewComment": {
+    "message": "Pusťte sem a přiloží se k novému komentáři"
+  },
   "reportAttachDropNote": {
     "message": "Pusťte sem a přiloží se k poznámce k celému hlášení"
   },

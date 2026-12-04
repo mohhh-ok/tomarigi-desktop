@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "Thả vào đây để đính kèm vào bình luận này"
   },
+  "reportAttachDropNewComment": {
+    "message": "Thả vào đây để đính kèm vào bình luận mới"
+  },
   "reportAttachDropNote": {
     "message": "Thả vào đây để đính kèm vào ghi chú về cả báo cáo"
   },

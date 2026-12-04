@@ -1106,6 +1106,9 @@
   "reportAttachDropComment": {
     "message": "ปล่อยตรงนี้เพื่อแนบกับความคิดเห็นนี้"
   },
+  "reportAttachDropNewComment": {
+    "message": "ปล่อยตรงนี้เพื่อสร้างความคิดเห็นใหม่และแนบไว้"
+  },
   "reportAttachDropNote": {
     "message": "ปล่อยตรงนี้เพื่อแนบกับหมายเหตุถึงทั้งรายงาน"
   },
