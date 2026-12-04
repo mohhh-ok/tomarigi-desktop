@@ -219,10 +219,8 @@ body.report-media-dragging * {
   margin-bottom: 0;
 }
 
-/* A press and a move on a link selects its text to comment on, rather than dragging the link (R13) */
 .report-markdown a {
   color: #8fb4e8;
-  -webkit-user-drag: none;
 }
 
 .report-image-alt {
