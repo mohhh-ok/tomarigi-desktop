@@ -3,6 +3,7 @@
 // copy kept beside the attachments, so the file outlives the report. Off on Linux: `drag` 2.1.1 never drops there or
 // delivers no file (drag-rs #103, #84)
 use crate::private_fs::{self, set_mode, FILE_MODE};
+use crate::report_attach::KEEP_COPIES_MS;
 use crate::{append_log, now_ms};
 use std::collections::HashMap;
 use std::fs;
@@ -13,7 +14,6 @@ use tauri::{AppHandle, DragDropEvent, WebviewWindow};
 
 pub(crate) const SUPPORTED: bool = cfg!(any(target_os = "macos", target_os = "windows"));
 
-const KEEP_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 // A drop on a report window arrives after the drag has ended on Windows (drag-rs #77), so the drag is still known a while
 const OUT_AFTER_END: Duration = Duration::from_secs(5);
 const PREPARED_LIFE: Duration = Duration::from_secs(60 * 60);
@@ -49,10 +49,7 @@ pub(crate) fn dir() -> PathBuf {
 }
 
 fn token() -> String {
-    use std::hash::{BuildHasher, Hasher};
-    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
-    h.write_u128(Instant::now().elapsed().as_nanos() ^ u128::from(std::process::id()));
-    format!("{}-{:016x}", now_ms(), h.finish())
+    format!("{}-{:016x}", now_ms(), report_core::random_part(std::time::SystemTime::now()))
 }
 
 /// The time a `dragged-out/` folder was made, from its name `<ms>-<16 hex>`; None for any other name
@@ -69,7 +66,7 @@ pub(crate) fn clean(dir: &Path, now: u64) {
     for e in entries.flatten() {
         let name = e.file_name().to_string_lossy().to_string();
         let keep = e.file_type().is_ok_and(|t| t.is_dir())
-            && token_ms(&name).is_some_and(|ms| now.saturating_sub(ms) <= KEEP_MS);
+            && token_ms(&name).is_some_and(|ms| now.saturating_sub(ms) <= KEEP_COPIES_MS);
         if !keep && private_fs::remove_entry(&e.path()).is_ok() {
             append_log(&format!("[reports] removed the dragged-out copy {name}"));
         }
@@ -87,10 +84,12 @@ pub(crate) enum Own {
 }
 
 /// Whether a native drag entering or dropped on the window `label` is the running drag out (`out`: the window it
-/// started in and its file), by its paths
+/// started in and its file), by its paths. The OS may hand the path back in another spelling (macOS's /var as
+/// /private/var, Windows's case or `\\?\`), so both sides are compared as the file system resolves them
 pub(crate) fn own_drag(out: Option<(&str, &Path)>, label: &str, paths: &[PathBuf]) -> Own {
+    let resolved = |p: &Path| fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     match out {
-        Some((from, path)) if paths.len() == 1 && paths[0] == path => {
+        Some((from, path)) if paths.len() == 1 && (paths[0] == path || resolved(&paths[0]) == resolved(path)) => {
             if from == label {
                 Own::Same
             } else {
@@ -187,6 +186,17 @@ fn forget_folder(path: &Path) {
     }
 }
 
+/// Drops the copies prepared over `life` ago that no drag took, with their folders
+fn drop_stale(map: &mut HashMap<String, Prepared>, life: Duration) {
+    map.retain(|_, p| {
+        let keep = p.at.elapsed() < life;
+        if !keep {
+            forget_folder(&p.path);
+        }
+        keep
+    });
+}
+
 /// Copies the report's media `file` to `dragged-out/<token>/<its name>` and makes its drag image, when the page's drag
 /// starts, so the drag out can begin at once when it leaves the window. The token, or None when refused
 #[tauri::command]
@@ -226,7 +236,7 @@ pub(crate) async fn reports_drag_out_prepare(window: WebviewWindow, id: String, 
     let (token, prepared) = made;
     let mut map = PREPARED.lock().unwrap();
     let map = map.get_or_insert_with(HashMap::new);
-    map.retain(|_, p| p.at.elapsed() < PREPARED_LIFE);
+    drop_stale(map, PREPARED_LIFE);
     map.insert(token.clone(), prepared);
     Some(token)
 }
@@ -385,6 +395,42 @@ mod tests {
     }
 
     #[test]
+    fn own_drag_by_the_file_whatever_the_spelling() {
+        let base = test_dir::TestDir::new("tomarigi-own-drag");
+        fs::create_dir_all(base.join("t")).unwrap();
+        let path = base.join("t").join("a.png");
+        fs::write(&path, b"x").unwrap();
+        fs::write(base.join("b.png"), b"x").unwrap();
+        let real = fs::canonicalize(&path).unwrap();
+        let roundabout = base.join("t").join("..").join("t").join("a.png");
+        for (given, out) in [(&real, &path), (&path, &real), (&roundabout, &path)] {
+            assert_eq!(own_drag(Some(("report-a", out.as_path())), "report-a", &[given.clone()]), Own::Same, "{given:?} for {out:?}");
+        }
+        assert_eq!(own_drag(Some(("report-a", path.as_path())), "report-a", &[base.join("b.png")]), Own::No);
+        assert_eq!(own_drag(Some(("report-a", path.as_path())), "report-a", &[base.join("missing.png")]), Own::No);
+    }
+
+    fn prepared(path: PathBuf, age: Duration) -> Prepared {
+        let at = Instant::now().checked_sub(age).unwrap();
+        Prepared { label: "report-a".into(), path, icon: Vec::new(), file: "1.png".into(), alt: String::new(), at }
+    }
+
+    #[test]
+    fn stale_prepared_copies_go_with_their_folders() {
+        let base = test_dir::TestDir::new("tomarigi-drag-prepared");
+        let mut map = HashMap::new();
+        for (token, age) in [("old", PREPARED_LIFE + Duration::from_secs(1)), ("new", Duration::ZERO)] {
+            fs::create_dir_all(base.join(token)).unwrap();
+            fs::write(base.join(token).join("a.png"), b"x").unwrap();
+            map.insert(token.to_string(), prepared(base.join(token).join("a.png"), age));
+        }
+        drop_stale(&mut map, PREPARED_LIFE);
+        assert_eq!(map.keys().collect::<Vec<_>>(), ["new"]);
+        assert!(!base.join("old").exists());
+        assert!(base.join("new").join("a.png").is_file());
+    }
+
+    #[test]
     fn token_names() {
         assert_eq!(token_ms("1700000000000-0123456789abcdef"), Some(1_700_000_000_000));
         assert_eq!(token_ms(&token()).is_some(), true);
@@ -397,9 +443,9 @@ mod tests {
     #[test]
     fn clean_keeps_7_days() {
         let base = test_dir::TestDir::new("tomarigi-dragged-out");
-        let now = 10 * KEEP_MS;
-        let fresh = base.join(format!("{}-0123456789abcdef", now - KEEP_MS));
-        let old = base.join(format!("{}-0123456789abcdef", now - KEEP_MS - 1));
+        let now = 10 * KEEP_COPIES_MS;
+        let fresh = base.join(format!("{}-0123456789abcdef", now - KEEP_COPIES_MS));
+        let old = base.join(format!("{}-0123456789abcdef", now - KEEP_COPIES_MS - 1));
         let odd = base.join("not-a-token");
         let stray = base.join("stray.png");
         for d in [&fresh, &old, &odd] {

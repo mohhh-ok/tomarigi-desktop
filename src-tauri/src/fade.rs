@@ -137,11 +137,10 @@ fn cursor_in_window(win: &WebviewWindow) -> Option<(f64, f64, f64, f64, bool)> {
     let ns = ns_window(win)?;
     // Screen coordinates with the origin at the bottom left, in points (same as the window frame)
     let mouse: NSPoint = unsafe { msg_send![class!(NSEvent), mouseLocation] };
-    let pressed: usize = unsafe { msg_send![class!(NSEvent), pressedMouseButtons] };
     let frame = ns.frame();
     let x = mouse.x - frame.origin.x;
     let y = frame.origin.y + frame.size.height - mouse.y;
-    Some((x, y, frame.size.width, frame.size.height, pressed != 0))
+    Some((x, y, frame.size.width, frame.size.height, mouse_button_down()))
 }
 
 /// Windows / Linux: the cursor in physical screen pixels, converted to the content's CSS px (the window is

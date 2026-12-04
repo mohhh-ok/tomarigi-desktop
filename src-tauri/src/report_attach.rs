@@ -22,7 +22,9 @@ pub(crate) struct Limits {
 }
 
 pub(crate) const LIMITS: Limits = Limits { file: 1 << 30, report: 2 << 30 };
-const KEEP_SENT_MS: u64 = 7 * 24 * 60 * 60 * 1000;
+/// How long the copies beside a report stay: the attachments after the report was sent, and a media copy dragged out
+/// of its window after the drag (report_drag_out)
+pub(crate) const KEEP_COPIES_MS: u64 = 7 * 24 * 60 * 60 * 1000;
 const CLEAN_EVERY_MS: u64 = 60 * 60 * 1000;
 const DROP_TOKEN_LIFE: Duration = Duration::from_secs(30);
 const PIECE: usize = 4 * 1024 * 1024;
@@ -574,19 +576,10 @@ pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
     match crate::report_drag_out::route(w.label(), event) {
         crate::report_drag_out::Route::Ignore => return,
         crate::report_drag_out::Route::Media { file, alt } => {
-            let media = json!({ "file": file, "alt": alt });
-            let payload = match event {
-                DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => {
-                    let (x, y) = place(position);
-                    json!({ "x": x, "y": y, "media": media })
-                }
-                DragDropEvent::Drop { position, .. } => {
-                    let (x, y) = place(position);
-                    json!({ "x": x, "y": y, "media": media, "mediaDrop": true })
-                }
-                _ => json!({ "leave": true }),
-            };
-            w.emit_to(w.label(), "report-drag", payload).ok();
+            let media = json!({ "media": { "file": file, "alt": alt } });
+            if let Some(payload) = drag_payload(event, place, media, |_| json!({ "mediaDrop": true })) {
+                w.emit_to(w.label(), "report-drag", payload).ok();
+            }
             return;
         }
         crate::report_drag_out::Route::Files => {}
@@ -594,28 +587,46 @@ pub(crate) fn on_drag(w: &WebviewWindow, event: &DragDropEvent) {
     on_file_drag(w, event, "report-drag");
 }
 
+/// What the page is told of a drag event: on Enter and Over its place with `fields`, on a Drop also `on_drop`'s, on a
+/// Leave `leave`; None for any other event
+fn drag_payload(
+    event: &DragDropEvent,
+    place: impl Fn(&tauri::PhysicalPosition<f64>) -> (f64, f64),
+    fields: Value,
+    on_drop: impl FnOnce(&[PathBuf]) -> Value,
+) -> Option<Value> {
+    let at = |position: &tauri::PhysicalPosition<f64>, more: Value| {
+        let (x, y) = place(position);
+        let mut v = json!({ "x": x, "y": y });
+        for extra in [&fields, &more] {
+            if let (Some(v), Some(extra)) = (v.as_object_mut(), extra.as_object()) {
+                v.extend(extra.clone());
+            }
+        }
+        v
+    };
+    Some(match event {
+        DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => at(position, json!({})),
+        DragDropEvent::Drop { paths, position } => at(position, on_drop(paths)),
+        DragDropEvent::Leave => json!({ "leave": true }),
+        _ => return None,
+    })
+}
+
 /// Files dragged over a window from outside the app, sent to the page as `name`; the report window and the settings
 /// window (the concierge's own image) use it
 pub(crate) fn on_file_drag(w: &WebviewWindow, event: &DragDropEvent, name: &str) {
-    let place = |p: &tauri::PhysicalPosition<f64>| css_place(w, p);
-    let payload = match event {
-        DragDropEvent::Enter { position, .. } | DragDropEvent::Over { position } => {
-            let (x, y) = place(position);
-            json!({ "x": x, "y": y })
-        }
-        DragDropEvent::Drop { paths, position } => {
-            let (x, y) = place(position);
-            let token = format!("{:x}", now_ms() ^ (paths.len() as u64) << 48 ^ std::process::id() as u64);
-            let mut drops = DROPS.lock().unwrap();
-            let drops = drops.get_or_insert_with(HashMap::new);
-            drops.retain(|_, (_, at)| at.elapsed() < DROP_TOKEN_LIFE);
-            drops.insert(token.clone(), (paths.clone(), Instant::now()));
-            json!({ "x": x, "y": y, "drop": token })
-        }
-        DragDropEvent::Leave => json!({ "leave": true }),
-        _ => return,
+    let keep_drop = |paths: &[PathBuf]| {
+        let token = format!("{:016x}", report_core::random_part(std::time::SystemTime::now()));
+        let mut drops = DROPS.lock().unwrap();
+        let drops = drops.get_or_insert_with(HashMap::new);
+        drops.retain(|_, (_, at)| at.elapsed() < DROP_TOKEN_LIFE);
+        drops.insert(token.clone(), (paths.to_vec(), Instant::now()));
+        json!({ "drop": token })
     };
-    w.emit_to(w.label(), name, payload).ok();
+    if let Some(payload) = drag_payload(event, |p| css_place(w, p), json!({}), keep_drop) {
+        w.emit_to(w.label(), name, payload).ok();
+    }
 }
 
 pub(crate) async fn on_main<T: Send + 'static>(app: &AppHandle, f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
@@ -997,7 +1008,7 @@ pub(crate) fn clean(attachments: &Path, reports: &Path, now: u64) {
             .and_then(|t| serde_json::from_str::<Value>(&t).ok())
             .and_then(|v| v["sentAt"].as_u64());
         let remove = match sent_at {
-            Some(at) => now.saturating_sub(at) > KEEP_SENT_MS,
+            Some(at) => now.saturating_sub(at) > KEEP_COPIES_MS,
             None => !reports.join(&name).is_dir(),
         };
         if remove {
@@ -1044,6 +1055,30 @@ pub(crate) fn clean_now_and_then(force: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn drag_payloads_for_the_page() {
+        let position = tauri::PhysicalPosition::new(20.0, 10.0);
+        let half = |p: &tauri::PhysicalPosition<f64>| (p.x / 2.0, p.y / 2.0);
+        let paths = vec![PathBuf::from("/x/a.png")];
+        let enter = DragDropEvent::Enter { paths: paths.clone(), position };
+        let over = DragDropEvent::Over { position };
+        let drop = DragDropEvent::Drop { paths: paths.clone(), position };
+        let media = || json!({ "media": { "file": "1.png", "alt": "a" } });
+        let as_media = |e: &DragDropEvent| drag_payload(e, half, media(), |_| json!({ "mediaDrop": true }));
+        let m = json!({ "file": "1.png", "alt": "a" });
+        assert_eq!(as_media(&enter), Some(json!({ "x": 10.0, "y": 5.0, "media": m })));
+        assert_eq!(as_media(&over), Some(json!({ "x": 10.0, "y": 5.0, "media": m })));
+        assert_eq!(as_media(&drop), Some(json!({ "x": 10.0, "y": 5.0, "media": m, "mediaDrop": true })));
+        assert_eq!(as_media(&DragDropEvent::Leave), Some(json!({ "leave": true })));
+
+        let as_files = |e: &DragDropEvent| {
+            drag_payload(e, half, json!({}), |p| json!({ "drop": p[0].to_string_lossy() }))
+        };
+        assert_eq!(as_files(&enter), Some(json!({ "x": 10.0, "y": 5.0 })));
+        assert_eq!(as_files(&drop), Some(json!({ "x": 10.0, "y": 5.0, "drop": "/x/a.png" })));
+        assert_eq!(as_files(&DragDropEvent::Leave), Some(json!({ "leave": true })));
+    }
 
     fn tmp(name: &str) -> test_dir::TestDir {
         test_dir::TestDir::new(&format!("report-attach-{name}"))

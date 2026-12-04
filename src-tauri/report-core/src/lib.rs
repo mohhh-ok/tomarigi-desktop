@@ -35,6 +35,25 @@ pub fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 
+/// The random part of the ids and tokens the command and the app make: the std hasher's random keys over the time
+/// `now` and the process
+pub fn random_part(now: SystemTime) -> u64 {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u128(now.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
+    h.write_u32(std::process::id());
+    h.finish()
+}
+
+#[cfg(test)]
+mod random_part_tests {
+    #[test]
+    fn differs_at_the_same_time() {
+        let now = std::time::SystemTime::now();
+        assert_ne!(super::random_part(now), super::random_part(now));
+    }
+}
+
 /// A build's data folder: `~/.tomarigi` for the everyday build, `~/.tomarigi/<suffix>` for `<identifier>.<suffix>`
 pub fn dir_for(home: &Path, identifier: &str) -> PathBuf {
     let base = home.join(".tomarigi");

@@ -107,6 +107,26 @@ side, and writes the children's dots blown up side by side to `<OUT>/<NAME>-<wid
 be within ±0.5 device px of the ring's middle at `DPR=1` and `DPR=2` in both engines (scene with children:
 `QUERY='preset=concierge-children&tab=concierge&concierge='`).
 
+## concierge-image-shot.mjs
+
+Shoots the concierge's own image (docs/design/concierge.md "Concierge", issue #42) in the mock for a UI check: the
+settings section before an image, the part-shown editor as opened and after moving and resizing the square, after "Use
+this image", each refusal, a look of "own" with no image (the owl), and the image where the concierge is shown (the
+Garden, the Concierge tab, the Perch line, the tab row). Needs a `vite build` output (`DIST`) and Playwright
+("Playwright" above); no dev server or port.
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright IMAGES=<folder> \
+  OUT=/tmp/tomarigi-desktop/concierge-image-shots node tools/concierge-image-shot.mjs
+```
+
+`IMAGES` is a folder with the files picked: `wide.jpg` (a wide photo), `transparent.png` (transparent around a shape),
+`bounce.gif` (animated), `logo.svg`, `notes.png` (text named .png) and `tiny.png` (8×8). The mock takes them through the
+page's own file input (the app's file dialog is Rust's), so the kind and size checks are the mock's copy of Rust's.
+Env: `LANGS` (default `en,ja`), `SIZES` (window sizes, default `760x560,560x420`), `ENGINE` (default `chromium`;
+`webkit` for the app's engine), `OUT`. It prints each shot's path, and whether two shots of the Garden 400 ms apart
+differ while the GIF is the concierge (it should: the GIF moves).
+
 ## llm-regression/
 
 The LLM regression test (docs/design/llm-regression-test.md "LLM regression test"): runs the turn verdict and the concierge on the scenes

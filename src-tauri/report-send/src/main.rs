@@ -10,9 +10,7 @@ use report_core::replace::{replace_older, Sender};
 use report_core::waiter::Waiter;
 use report_core::{home, now_ms};
 use serde_json::{json, Value};
-use std::collections::hash_map::RandomState;
 use std::fs;
-use std::hash::{BuildHasher, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -148,15 +146,12 @@ fn new_id(now: SystemTime) -> String {
     let d = doy - (153 * mp + 2) / 5 + 1;
     let m = if mp < 10 { mp + 3 } else { mp - 9 };
     let y = yoe + era * 400 + i64::from(m <= 2);
-    let mut h = RandomState::new().build_hasher();
-    h.write_u128(now.duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
-    h.write_u32(std::process::id());
     format!(
         "{y:04}{m:02}{d:02}-{:02}{:02}{:02}-{:08x}",
         rem / 3600,
         rem % 3600 / 60,
         rem % 60,
-        h.finish() as u32
+        report_core::random_part(now) as u32
     )
 }
 
