@@ -128,7 +128,7 @@ for (const engine of ENGINES) {
       // An image onto the note, its outline and chip while over it, its row after
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=images", size);
-        const from = await center(page, IMAGE);
+        const from = await center(page, IMAGE_TAB);
         const note = await center(page, ".report-note");
         await drag(page, from, note, { hold: true });
         check(engine, size, "image over the note: the ghost follows", 1, await page.locator(".report-media-ghost").count());
@@ -159,10 +159,10 @@ for (const engine of ENGINES) {
         await makeComment(page);
         const id = await page.locator(".report-comment").first().getAttribute("data-attach-target");
         if (size === "wide") {
-          await drag(page, await center(page, IMAGE), await center(page, ".report-comment"));
+          await drag(page, await center(page, IMAGE_TAB), await center(page, ".report-comment"));
           check(engine, size, "image onto a comment in the side list", `${id} 1.png`, `${attaches(logs).at(-1)?.split(" ")[2]} ${JSON.parse(attaches(logs).at(-1)?.split(" ").slice(3).join(" ") ?? "{}").media}`);
         }
-        await drag(page, await center(page, IMAGE), await center(page, "mark.report-mark"));
+        await drag(page, await center(page, IMAGE_TAB), await center(page, "mark.report-mark"));
         check(engine, size, "image onto a comment's mark", `${id}`, attaches(logs).at(-1)?.split(" ")[2]);
         // The same from the image's tab
         if (size === "wide") {
@@ -176,9 +176,9 @@ for (const engine of ENGINES) {
         await page.keyboard.press("Escape");
         await page.mouse.up();
         const before = attaches(logs).length;
-        await drag(page, await center(page, IMAGE), await gapPoint(page));
+        await drag(page, await center(page, IMAGE_TAB), await gapPoint(page));
         check(engine, size, "image onto the margin between two parts: nothing", before, attaches(logs).length);
-        const img = await center(page, IMAGE);
+        const img = await center(page, IMAGE_TAB);
         const outs = () => logs.filter((l) => l.startsWith("[mock] drag out")).length;
         const forgets = () => logs.filter((l) => l.startsWith("[mock] drag forget")).length;
         await drag(page, img, { x: SIZES[size].width - 2, y: 2 }, { hold: true });
@@ -199,7 +199,7 @@ for (const engine of ENGINES) {
         await selectText(page, ".report-markdown p", { nth: 2 });
         await page.waitForSelector(".report-selection-box");
         const boxId = await page.locator(".report-selection-box").getAttribute("data-attach-target");
-        await drag(page, await center(page, IMAGE), await center(page, ".report-selection-box"), { hold: true });
+        await drag(page, await center(page, IMAGE_TAB), await center(page, ".report-selection-box"), { hold: true });
         check(engine, size, "image over the box: the box outlined", 1, await page.locator(".report-selection-box.report-drop-target").count());
         await shot(page, `${engine}-${size}-image-over-box`);
         await page.mouse.up();
@@ -229,7 +229,7 @@ for (const engine of ENGINES) {
         for (const [i, p] of parts.entries()) {
           // The image and a part far down aren't in view together: the drag starts on the image, the part is scrolled
           // into view while it is held (as a wheel would), then the pointer goes to it
-          const from = await center(page, IMAGE);
+          const from = await center(page, IMAGE_TAB);
           await page.mouse.move(from.x, from.y);
           await page.mouse.down();
           await page.mouse.move(from.x + 6, from.y + 6, { steps: 3 });
@@ -282,7 +282,7 @@ for (const engine of ENGINES) {
         check(engine, size, "an image's own line: its card names it 画像: <alt> (the agent got [alt], above)", true, card.includes("画像: scan time by week"));
         const markId = await page.$eval(".report-mark-media", (e) => e.dataset.comment);
         await shot(page, `${engine}-${size}-new-comment-image-marked`);
-        const img = await center(page, IMAGE);
+        const img = await center(page, IMAGE_TAB);
         await page.mouse.move(img.x, img.y);
         await page.mouse.down();
         await page.mouse.move(img.x + 20, img.y + 10, { steps: 4 });
@@ -317,7 +317,7 @@ for (const engine of ENGINES) {
         await page.keyboard.type("words");
         await page.keyboard.press("Enter");
         await page.waitForTimeout(200);
-        await drag(page, await center(page, IMAGE), await textPoint(page, ".report-markdown p", "as a chart"));
+        await drag(page, await center(page, IMAGE_TAB), await textPoint(page, ".report-markdown p", "as a chart"));
         await page.keyboard.press("Escape");
         await page.waitForTimeout(200);
         const marks = await page.evaluate(() =>
@@ -340,7 +340,20 @@ for (const engine of ENGINES) {
         await shot(page, `${engine}-${size}-new-comment-over-words`);
         await ctx.close();
       });
-      // A click on a linked image still opens its link; a drag from it doesn't
+      // A drag starts from the tab only (R15): pressed on the image itself and moved, no ghost and nothing attached
+      await step(engine, size, async () => {
+        const { ctx, page, logs } = await open(browser, "view=report&mockReport=images", size);
+        for (const [name, sel] of [["the image", IMAGE], ["the image in a line", '.report-markdown [data-media="2.svg"] > .report-image']]) {
+          await drag(page, await center(page, sel), await center(page, ".report-note"), { hold: true });
+          check(engine, size, `${name} itself pressed and moved onto the note: no ghost, nothing outlined`, "0 0", `${await page.locator(".report-media-ghost").count()} ${await page.locator(".report-drop-target, .report-new-comment-target").count()}`);
+          await shot(page, `${engine}-${size}-${name.replaceAll(" ", "-")}-itself-no-drag`);
+          await page.mouse.up();
+          await page.waitForTimeout(150);
+          check(engine, size, `${name} itself let go on the note: nothing attached`, 0, attaches(logs).length);
+        }
+        await ctx.close();
+      });
+      // A click on a linked image still opens its link; a drag from the image itself attaches nothing
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=images", size);
         const linked = await center(page, ".report-markdown a .report-image");
@@ -349,7 +362,7 @@ for (const engine of ENGINES) {
         check(engine, size, "click on a linked image opens it", true, logs.some((l) => l === "[mock] open https://example.com/chart"));
         const opened = logs.filter((l) => l.startsWith("[mock] open")).length;
         await drag(page, linked, await center(page, ".report-note"));
-        check(engine, size, "drag from a linked image: attached, not opened", `1 ${opened}`, `${attaches(logs).length} ${logs.filter((l) => l.startsWith("[mock] open")).length}`);
+        check(engine, size, "drag from a linked image itself: nothing attached, not opened", `0 ${opened}`,`${attaches(logs).length} ${logs.filter((l) => l.startsWith("[mock] open")).length}`);
         // Its tab: a click opens nothing; a drag attaches it. The tab of the image in a line too
         const linkedTab = await center(page, ".report-markdown a .report-media-handle");
         await page.mouse.click(linkedTab.x, linkedTab.y);
@@ -494,7 +507,7 @@ for (const engine of ENGINES) {
         const hint = await page.locator(".report-select-hint:visible .report-select-hint-more").allTextContents();
         // Phrase puts zero-width spaces where a line may break
         check(engine, size, "the tab's label names other apps too", "ドラッグしてコメントに添付、またはほかのアプリへ", await page.locator(IMAGE_TAB).first().getAttribute("title"));
-        check(engine, size, "how-to line with media: the drag sentence, with other apps (issue #47)", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。窓の外へドラッグすると、ほかのアプリにファイルとして渡せます。", hint.join("").replace(/\u200b/g, ""));
+        check(engine, size, "how-to line with media: the drag sentence, with other apps (issue #47)", "報告の画像・音声・動画は、左上のつまみをコメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。窓の外へドラッグすると、ほかのアプリにファイルとして渡せます。", hint.join("").replace(/\u200b/g, ""));
         if (size === "narrow") await page.locator(".report-compose").scrollIntoViewIfNeeded();
         await shot(page, `${engine}-${size}-hint-with-media`);
         await ctx.close();
@@ -513,7 +526,7 @@ for (const engine of ENGINES) {
         await page.mouse.up();
         await page.waitForTimeout(150);
         check(engine, size, "withdrawn: let go on the note, nothing attached", 0, attaches(logs).length);
-        await drag(page, await center(page, IMAGE), { x: SIZES[size].width - 2, y: 2 }, { hold: true });
+        await drag(page, await center(page, IMAGE_TAB), { x: SIZES[size].width - 2, y: 2 }, { hold: true });
         await page.mouse.move(SIZES[size].width + 60, -40, { steps: 4 });
         await page.mouse.up();
         await page.waitForTimeout(150);
@@ -523,7 +536,7 @@ for (const engine of ENGINES) {
       // Where the media can't go out (Linux): out of the window nothing, and a withdrawn window starts no drag
       await step(engine, size, async () => {
         const { ctx, page, logs } = await open(browser, "view=report&mockReport=images&noDragOut", size);
-        await drag(page, await center(page, IMAGE), { x: SIZES[size].width - 2, y: 2 }, { hold: true });
+        await drag(page, await center(page, IMAGE_TAB), { x: SIZES[size].width - 2, y: 2 }, { hold: true });
         await page.mouse.move(SIZES[size].width + 60, -40, { steps: 4 });
         await page.mouse.up();
         await page.waitForTimeout(150);
@@ -538,7 +551,7 @@ for (const engine of ENGINES) {
         await drag(page, await center(page, IMAGE_TAB), { x: note.x + 20, y: note.y + 10 }, { hold: true });
         check(engine, size, "withdrawn: no ghost from the tab", 0, await page.locator(".report-media-ghost").count());
         await page.mouse.up();
-        await drag(page, await center(page, IMAGE), { x: note.x + 20, y: note.y + 10 }, { hold: true });
+        await drag(page, await center(page, IMAGE_TAB), { x: note.x + 20, y: note.y + 10 }, { hold: true });
         check(engine, size, "withdrawn: no ghost", 0, await page.locator(".report-media-ghost").count());
         await page.mouse.up();
         check(engine, size, "withdrawn: nothing attached", 0, attaches(logs).length);
@@ -551,7 +564,7 @@ for (const engine of ENGINES) {
       const cols = ".report-columns";
       const band = await page.locator(".report-compose").boundingBox();
       const top0 = await page.$eval(cols, (e) => e.scrollTop);
-      await drag(page, await center(page, IMAGE), { x: 300, y: band.y - 8 }, { hold: true });
+      await drag(page, await center(page, IMAGE_TAB), { x: 300, y: band.y - 8 }, { hold: true });
       await page.waitForTimeout(600);
       const top1 = await page.$eval(cols, (e) => e.scrollTop);
       check(engine, "narrow", "held just above the band: the page scrolls down", true, top1 > top0);
@@ -577,7 +590,7 @@ for (const engine of ENGINES) {
       const band = await page.locator(".report-compose").boundingBox();
       const scrolled = async (y) => {
         await page.$eval(cols, (e) => (e.scrollTop = 0));
-        await drag(page, await center(page, IMAGE), { x: 300, y }, { hold: true });
+        await drag(page, await center(page, IMAGE_TAB), { x: 300, y }, { hold: true });
         await page.waitForTimeout(400);
         const top = await page.$eval(cols, (e) => e.scrollTop);
         await page.mouse.up();
@@ -607,7 +620,7 @@ for (const engine of ENGINES) {
       });
       check(engine, "420 wide", "the chart shrinks to the report, its wrapper with it, the tab on its corner (shrunk, fits, extra, left, gap)", "true true 0 0 0", got);
       // The chip of a new comment stays inside the part's outline at this width (it wraps rather than running out)
-      const from = await center(page, IMAGE);
+      const from = await center(page, IMAGE_TAB);
       await page.mouse.move(from.x, from.y);
       await page.mouse.down();
       await page.mouse.move(from.x + 6, from.y + 6, { steps: 3 });
@@ -632,7 +645,7 @@ for (const engine of ENGINES) {
       await page.waitForSelector(".report-markdown");
       const body = await page.locator(".report-body").boundingBox();
       const top0 = await page.$eval(".report-body", (e) => e.scrollTop);
-      await drag(page, await center(page, IMAGE), { x: body.x + 200, y: body.y + body.height - 6 }, { hold: true });
+      await drag(page, await center(page, IMAGE_TAB), { x: body.x + 200, y: body.y + body.height - 6 }, { hold: true });
       await page.waitForTimeout(600);
       const top1 = await page.$eval(".report-body", (e) => e.scrollTop);
       check(engine, "wide 420 high", "held at the report's bottom: it scrolls down", true, top1 > top0);

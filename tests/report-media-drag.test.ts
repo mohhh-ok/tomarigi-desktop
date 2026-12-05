@@ -21,12 +21,13 @@ const el = (found: Record<string, Record<string, string> | undefined>) => {
 
 describe("what can be dragged, and from where", () => {
   test("only from a handle whose media the report has a copy of", () => {
-    const image = el({ "[data-media-drag]": {}, "[data-media]": { media: "1.png", mediaKind: "image", alt: "chart" } });
-    expect(mediaFile(image)?.media).toEqual({ file: "1.png", alt: "chart", kind: "image" });
-    expect(mediaFile(image)?.handle).toBeDefined();
+    const imageTab = el({ "[data-media-drag]": {}, "[data-media]": { media: "1.png", mediaKind: "image", alt: "chart" } });
+    expect(mediaFile(imageTab)?.media).toEqual({ file: "1.png", alt: "chart", kind: "image" });
+    expect(mediaFile(imageTab)?.handle).toBeDefined();
     const tab = el({ "[data-media-drag]": {}, "[data-media]": { media: "2.wav", mediaKind: "audio", alt: "" } });
     expect(mediaFile(tab)?.media).toEqual({ file: "2.wav", alt: "", kind: "audio" });
-    // Pressed on a player itself, or on text: no handle
+    // Pressed on an image or a player itself, or on text: no handle
+    expect(mediaFile(el({ "[data-media]": { media: "1.png", mediaKind: "image" } }))).toBeUndefined();
     expect(mediaFile(el({ "[data-media]": { media: "3.mov", mediaKind: "video" } }))).toBeUndefined();
     expect(mediaFile(el({}))).toBeUndefined();
     expect(mediaFile(null)).toBeUndefined();
@@ -40,8 +41,10 @@ describe("what can be dragged, and from where", () => {
       { src: "https://x.test/a.png", waiting: "x.test" },
     ]);
     expect(html).toContain('<span class="report-media report-media-block" data-media="1.png" data-media-kind="image" data-alt="chart" data-zoom><span class="report-media-handle" data-media-drag');
-    // The image itself is a handle too
-    expect(html).toMatch(/<img class="report-image report-image-block"[^>]* data-media-drag draggable="false">/);
+    // The image itself is not a handle: only its tab is (R15)
+    expect(html).toMatch(/<img class="report-image report-image-block"[^>]* draggable="false">/);
+    expect(html).not.toMatch(/<img[^>]*data-media-drag/);
+    expect(html.match(/data-media-drag/g)).toHaveLength(1);
     expect(html.match(/data-media=/g)).toHaveLength(1);
     expect(html.match(/report-media-handle"/g)).toHaveLength(1);
   });

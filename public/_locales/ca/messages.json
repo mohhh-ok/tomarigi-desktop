@@ -1149,10 +1149,10 @@
     "message": "Arrossega a una altra app"
   },
   "reportCommentsMediaDrag": {
-    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe a un comentari o a la nota per adjuntar-lo. Deixa'l anar sobre el text per crear-hi un comentari nou."
+    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe per la pestanya de dalt a l'esquerra a un comentari o a la nota per adjuntar-lo. Deixa'l anar sobre el text per crear-hi un comentari nou."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe a un comentari o a la nota per adjuntar-lo. Deixa'l anar sobre el text per crear-hi un comentari nou. Arrossega'l fora de la finestra per passar-lo a una altra app com a fitxer."
+    "message": "Arrossega una imatge, un àudio o un vídeo de l'informe per la pestanya de dalt a l'esquerra a un comentari o a la nota per adjuntar-lo. Deixa'l anar sobre el text per crear-hi un comentari nou. Arrossega'l fora de la finestra per passar-lo a una altra app com a fitxer."
   },
   "reportAttachNotSent": {
     "message": "Els fitxers adjunts no han arribat a la IA. S'esborren quan es tanca aquesta finestra."

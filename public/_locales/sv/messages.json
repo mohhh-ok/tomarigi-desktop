@@ -1149,10 +1149,10 @@
     "message": "Dra till en annan app"
   },
   "reportCommentsMediaDrag": {
-    "message": "Dra en bild, ett ljud eller en video i rapporten till en kommentar eller anteckningen för att bifoga den. Släpp den på texten för att skapa en ny kommentar där."
+    "message": "Dra en bild, ett ljud eller en video i rapporten i fliken uppe till vänster till en kommentar eller anteckningen för att bifoga den. Släpp den på texten för att skapa en ny kommentar där."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Dra en bild, ett ljud eller en video i rapporten till en kommentar eller anteckningen för att bifoga den. Släpp den på texten för att skapa en ny kommentar där. Dra den utanför fönstret för att ge den till en annan app som en fil."
+    "message": "Dra en bild, ett ljud eller en video i rapporten i fliken uppe till vänster till en kommentar eller anteckningen för att bifoga den. Släpp den på texten för att skapa en ny kommentar där. Dra den utanför fönstret för att ge den till en annan app som en fil."
   },
   "reportAttachNotSent": {
     "message": "De bifogade filerna har inte nått AI:n. De raderas när det här fönstret stängs."

@@ -1149,10 +1149,10 @@
     "message": "Trageți într-o altă aplicație"
   },
   "reportCommentsMediaDrag": {
-    "message": "Trageți o imagine, un sunet sau un videoclip din raport pe un comentariu sau pe notă pentru a-l atașa. Plasat pe text, creează acolo un comentariu nou."
+    "message": "Trageți o imagine, un sunet sau un videoclip din raport de fila din stânga sus pe un comentariu sau pe notă pentru a-l atașa. Plasat pe text, creează acolo un comentariu nou."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Trageți o imagine, un sunet sau un videoclip din raport pe un comentariu sau pe notă pentru a-l atașa. Plasat pe text, creează acolo un comentariu nou. Trageți-l în afara ferestrei pentru a-l da altei aplicații ca fișier."
+    "message": "Trageți o imagine, un sunet sau un videoclip din raport de fila din stânga sus pe un comentariu sau pe notă pentru a-l atașa. Plasat pe text, creează acolo un comentariu nou. Trageți-l în afara ferestrei pentru a-l da altei aplicații ca fișier."
   },
   "reportAttachNotSent": {
     "message": "Fișierele atașate nu au ajuns la AI. Se șterg când se închide această fereastră."

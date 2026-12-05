@@ -1149,10 +1149,10 @@
     "message": "Presuňte do inej aplikácie"
   },
   "reportCommentsMediaDrag": {
-    "message": "Presuňte obrázok, zvuk alebo video z hlásenia na komentár alebo poznámku a pripojte ich. Pustením na text tam vznikne nový komentár."
+    "message": "Presuňte obrázok, zvuk alebo video z hlásenia za štítok vľavo hore na komentár alebo poznámku a pripojte ich. Pustením na text tam vznikne nový komentár."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Presuňte obrázok, zvuk alebo video z hlásenia na komentár alebo poznámku a pripojte ich. Pustením na text tam vznikne nový komentár. Presunutím mimo okno ich odovzdáte inej aplikácii ako súbor."
+    "message": "Presuňte obrázok, zvuk alebo video z hlásenia za štítok vľavo hore na komentár alebo poznámku a pripojte ich. Pustením na text tam vznikne nový komentár. Presunutím mimo okno ich odovzdáte inej aplikácii ako súbor."
   },
   "reportAttachNotSent": {
     "message": "Priložené súbory sa k AI nedostali. Po zatvorení tohto okna sa vymažú."

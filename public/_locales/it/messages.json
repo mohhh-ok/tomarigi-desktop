@@ -1149,10 +1149,10 @@
     "message": "Trascina in un'altra app"
   },
   "reportCommentsMediaDrag": {
-    "message": "Trascina un'immagine, un audio o un video del report su un commento o sulla nota per allegarlo. Rilascialo sul testo per creare lì un nuovo commento."
+    "message": "Trascina un'immagine, un audio o un video del report dalla linguetta in alto a sinistra su un commento o sulla nota per allegarlo. Rilascialo sul testo per creare lì un nuovo commento."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Trascina un'immagine, un audio o un video del report su un commento o sulla nota per allegarlo. Rilascialo sul testo per creare lì un nuovo commento. Trascinalo fuori dalla finestra per passarlo a un'altra app come file."
+    "message": "Trascina un'immagine, un audio o un video del report dalla linguetta in alto a sinistra su un commento o sulla nota per allegarlo. Rilascialo sul testo per creare lì un nuovo commento. Trascinalo fuori dalla finestra per passarlo a un'altra app come file."
   },
   "reportAttachNotSent": {
     "message": "I file allegati non sono arrivati all'IA. Vengono eliminati alla chiusura di questa finestra."

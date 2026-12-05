@@ -1149,10 +1149,10 @@
     "message": "Træk til en anden app"
   },
   "reportCommentsMediaDrag": {
-    "message": "Træk et billede, en lyd eller en video i rapporten til en kommentar eller noten for at vedhæfte den. Slip den på teksten for at lave en ny kommentar der."
+    "message": "Træk et billede, en lyd eller en video i rapporten i fanen øverst til venstre til en kommentar eller noten for at vedhæfte den. Slip den på teksten for at lave en ny kommentar der."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Træk et billede, en lyd eller en video i rapporten til en kommentar eller noten for at vedhæfte den. Slip den på teksten for at lave en ny kommentar der. Træk den ud af vinduet for at give den til en anden app som en fil."
+    "message": "Træk et billede, en lyd eller en video i rapporten i fanen øverst til venstre til en kommentar eller noten for at vedhæfte den. Slip den på teksten for at lave en ny kommentar der. Træk den ud af vinduet for at give den til en anden app som en fil."
   },
   "reportAttachNotSent": {
     "message": "De vedhæftede filer er ikke nået frem til AI'en. De slettes, når dette vindue lukkes."

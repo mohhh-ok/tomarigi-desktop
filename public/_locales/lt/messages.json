@@ -1149,10 +1149,10 @@
     "message": "Nuvilkite į kitą programą"
   },
   "reportCommentsMediaDrag": {
-    "message": "Nuvilkite ataskaitos vaizdą, garsą ar vaizdo įrašą ant komentaro ar pastabos, kad pridėtumėte. Paleidus ant teksto, ten sukuriamas naujas komentaras."
+    "message": "Nuvilkite ataskaitos vaizdą, garsą ar vaizdo įrašą už skirtuko viršuje kairėje ant komentaro ar pastabos, kad pridėtumėte. Paleidus ant teksto, ten sukuriamas naujas komentaras."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Nuvilkite ataskaitos vaizdą, garsą ar vaizdo įrašą ant komentaro ar pastabos, kad pridėtumėte. Paleidus ant teksto, ten sukuriamas naujas komentaras. Nuvilkite už lango ribų, kad perduotumėte kitai programai kaip failą."
+    "message": "Nuvilkite ataskaitos vaizdą, garsą ar vaizdo įrašą už skirtuko viršuje kairėje ant komentaro ar pastabos, kad pridėtumėte. Paleidus ant teksto, ten sukuriamas naujas komentaras. Nuvilkite už lango ribų, kad perduotumėte kitai programai kaip failą."
   },
   "reportAttachNotSent": {
     "message": "Pridėti failai nepasiekė DI. Jie ištrinami uždarius šį langą."

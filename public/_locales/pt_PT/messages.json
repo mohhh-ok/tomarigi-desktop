@@ -1149,10 +1149,10 @@
     "message": "Arraste para outra aplicação"
   },
   "reportCommentsMediaDrag": {
-    "message": "Arraste uma imagem, áudio ou vídeo do relatório para um comentário ou para a nota para o anexar. Largue-o sobre o texto para criar aí um novo comentário."
+    "message": "Arraste uma imagem, áudio ou vídeo do relatório pelo separador no canto superior esquerdo para um comentário ou para a nota para o anexar. Largue-o sobre o texto para criar aí um novo comentário."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Arraste uma imagem, áudio ou vídeo do relatório para um comentário ou para a nota para o anexar. Largue-o sobre o texto para criar aí um novo comentário. Arraste-o para fora da janela para o passar a outra aplicação como ficheiro."
+    "message": "Arraste uma imagem, áudio ou vídeo do relatório pelo separador no canto superior esquerdo para um comentário ou para a nota para o anexar. Largue-o sobre o texto para criar aí um novo comentário. Arraste-o para fora da janela para o passar a outra aplicação como ficheiro."
   },
   "reportAttachNotSent": {
     "message": "Os ficheiros anexados não chegaram à IA. São apagados quando esta janela é fechada."

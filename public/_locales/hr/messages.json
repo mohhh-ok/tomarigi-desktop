@@ -1149,10 +1149,10 @@
     "message": "Povucite u drugu aplikaciju"
   },
   "reportCommentsMediaDrag": {
-    "message": "Povucite sliku, zvuk ili videozapis iz izvješća na komentar ili napomenu za prilog. Ispustite li ga na tekst, ondje nastaje novi komentar."
+    "message": "Povucite sliku, zvuk ili videozapis iz izvješća za karticu gore lijevo na komentar ili napomenu za prilog. Ispustite li ga na tekst, ondje nastaje novi komentar."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Povucite sliku, zvuk ili videozapis iz izvješća na komentar ili napomenu za prilog. Ispustite li ga na tekst, ondje nastaje novi komentar. Povucite ga izvan prozora da ga predate drugoj aplikaciji kao datoteku."
+    "message": "Povucite sliku, zvuk ili videozapis iz izvješća za karticu gore lijevo na komentar ili napomenu za prilog. Ispustite li ga na tekst, ondje nastaje novi komentar. Povucite ga izvan prozora da ga predate drugoj aplikaciji kao datoteku."
   },
   "reportAttachNotSent": {
     "message": "Priložene datoteke nisu stigle do AI-ja. Brišu se kad se ovaj prozor zatvori."
