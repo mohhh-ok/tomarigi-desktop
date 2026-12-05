@@ -77,10 +77,6 @@ body.report-media-dragging * {
   cursor: default;
 }
 
-.report-withdrawn .report-markdown a[href] img[data-media-drag] {
-  cursor: pointer;
-}
-
 .report-app {
   height: 100%;
   display: flex;

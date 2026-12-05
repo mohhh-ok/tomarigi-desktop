@@ -608,7 +608,7 @@ Tests (changed with the limits; all run with `cargo test` / `bun test` as now):
 - `report_fetch_tests.rs`: `TEST_LIMITS` sets `download_ms` (and a small `media_bytes`); the big image by `Content-Length` and streamed → `too-large-media`; the slow image → `timeout-media` with `retry`; an image larger than the old 10 MB fetched and kept (streamed, with `media_bytes` above it); the totals case → `total`
 - `report_handover_tests.rs`: the over-the-limit file is `media_bytes + 1`
 - `reports.rs` (`part_of`): no range, an image of 200 MB → `Whole`; no range, a video of 200 MB → the first 4 MiB as now; a range on an image → that range
-- `tests/report-remote.test.ts`: `timeout-image` → `timeout-media`; a test that the window still names the old reasons (`whyText("too-large-image")` gives the 10 MB words)
+- `tests/report-remote.test.ts`: `timeout-image` → `timeout-media`. `tests/report-media.test.ts`: the window still names the old reasons (`mediaWhyKey("too-large-image")` gives the 10 MB words)
 - In the dev run (the pass of R13 "A large image"): a report with a PNG of about 30 MB and one of about 120 MB as local files, and the same two from a server on `127.0.0.1` fetched with 「表示する」: each shown in place, enlarged at its own pixels, dragged onto a comment and out of the window (the file arrives); the scheme's log lines show `200` with the whole length and no range; one PNG over 200 MB shows 「取り込めませんでした: 200 MB を超えています」. Screenshots in `/tmp/tomarigi-desktop/`
 
 ### Attachments (R14)

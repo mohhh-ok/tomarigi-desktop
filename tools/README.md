@@ -323,6 +323,16 @@ end, for the seek check (the dev run's app log has a line for each range the win
 sh tools/report-media-samples.sh /tmp/tomarigi-desktop/media-samples big
 ```
 
+## report-large-png.py
+
+Writes a PNG of about the given size in MB, to send in a report and see the window show a large image in place and
+enlarged (docs/design/reports.md "A large image (R13)"). The size is written in large digits on it, so the enlarged
+view at its own pixels has something to read:
+
+```sh
+python3 -I tools/report-large-png.py 120 /tmp/tomarigi-desktop/large-png/onetwenty.png
+```
+
 ## report-media-play-check.mjs
 
 Plays each sample of `report-media-samples.sh` (under 20 MB) as a blob in an `<audio>` or `<video>` and prints whether
