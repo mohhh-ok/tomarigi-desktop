@@ -1559,6 +1559,18 @@ mod tests {
         }
     }
 
+    /// Not a check: prints live_sessions of the config folder in TOMARIGI_LIVE_CONFIG as `LIVE\t<json>` per session,
+    /// to see on a real machine when a session started and when it got past the folder trust dialog
+    /// (docs/design/watching.md "Watching", a session's start)
+    #[test]
+    #[ignore]
+    fn print_live_sessions() {
+        let config = std::env::var("TOMARIGI_LIVE_CONFIG").unwrap_or_default();
+        for s in live_sessions_blocking(&config).sessions {
+            println!("LIVE\t{}", serde_json::to_string(&s).unwrap());
+        }
+    }
+
     /// The wake lines of the shared fixture are the ones the TS test reads as scan_peer_names' answer
     /// (tests/wake-ledger.test.ts reads the same two files): each start or end of something that can wake the session,
     /// cut down, and nothing from a subagent's line, a copied line or a tool result that only mentions the words
