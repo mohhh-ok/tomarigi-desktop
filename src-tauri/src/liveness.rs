@@ -207,6 +207,84 @@ pub(crate) struct FirstPrompt {
     session_start_at: Option<String>,
     /// Timestamp of the first prompt
     at: String,
+    /// The lines of its text that name where to send messages (SEND_LINE_MARKERS), for linking a session started in a
+    /// terminal to the session that started it (promptRecipients in lib/launch-links.ts)
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    send_lines: Vec<String>,
+}
+
+/// What a first prompt's line has to contain to be one of its send_lines
+const SEND_LINE_MARKERS: [&str; 2] = ["SendMessage", "send_message"];
+const SEND_LINE_MAX_CHARS: usize = 400;
+const SEND_LINES_MAX: usize = 20;
+
+fn send_lines_of(text: &str) -> Vec<String> {
+    text.lines()
+        .filter(|l| SEND_LINE_MARKERS.iter().any(|m| l.contains(m)))
+        .take(SEND_LINES_MAX)
+        .map(|l| l.chars().take(SEND_LINE_MAX_CHARS).collect())
+        .collect()
+}
+
+/// A Bash tool call that may start a Claude Code session with a name (launchedNames in lib/launch-links.ts decides)
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LaunchCall {
+    id: String,
+    command: String,
+    at: String,
+}
+
+/// The tool result of a LaunchCall: failed is the rule of tool_results_of
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct LaunchResult {
+    id: String,
+    failed: bool,
+}
+
+const LAUNCH_COMMAND_MAX_CHARS: usize = 4_000;
+
+/// The Bash calls of an assistant line whose command contains `claude` and `--name` or `-n`
+fn launch_calls_of(entry: &serde_json::Value, at: &str) -> Vec<LaunchCall> {
+    let blocks = entry.pointer("/message/content").and_then(|c| c.as_array());
+    blocks
+        .into_iter()
+        .flatten()
+        .filter(|b| b.get("type").and_then(|t| t.as_str()) == Some("tool_use") && b.get("name").and_then(|n| n.as_str()) == Some("Bash"))
+        .filter_map(|b| {
+            let command = b.pointer("/input/command").and_then(|c| c.as_str())?;
+            let id = b.get("id").and_then(|i| i.as_str())?;
+            (command.contains("claude") && (command.contains("--name") || command.contains("-n"))).then(|| LaunchCall {
+                id: id.to_string(),
+                command: command.chars().take(LAUNCH_COMMAND_MAX_CHARS).collect(),
+                at: at.to_string(),
+            })
+        })
+        .collect()
+}
+
+/// The top-level fields a tool mark needs, read without building the whole line
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MarkFields {
+    timestamp: Option<String>,
+    is_sidechain: Option<bool>,
+    session_id: Option<String>,
+}
+
+/// The timestamp of a line with a tool_use or a tool_result block, when it is one of the session's own main-chain lines.
+/// The markers are looked for raw: inside a JSON string their quotes would be escaped, so they match only the line's
+/// own blocks
+fn tool_mark_of(line: &[u8], own: &str) -> Option<String> {
+    if !contains_bytes(line, br#""type":"tool_use""#) && !contains_bytes(line, br#""type":"tool_result""#) {
+        return None;
+    }
+    let fields: MarkFields = serde_json::from_slice(line).ok()?;
+    if fields.is_sidechain == Some(true) || fields.session_id.as_deref().is_some_and(|id| id != own) {
+        return None;
+    }
+    fields.timestamp
 }
 
 #[derive(Serialize)]
@@ -246,6 +324,13 @@ pub(crate) struct PeerScan {
     /// to the fields the TS readers look at. The TS side reads them with the same functions as the tail window
     /// (readWakeLines in lib/transcript-wakes.ts), so the rules stay in one place (docs/design/turn-verdicts.md "Turn verdicts")
     wake_lines: Vec<serde_json::Value>,
+    /// Bash calls in the part read that may start a named session, and the results read of those and of the pending
+    /// ones the caller passed (docs/design/watching.md "Watching", a session started in a terminal by another)
+    launch_calls: Vec<LaunchCall>,
+    launch_results: Vec<LaunchResult>,
+    /// Timestamps of the session's own lines with a tool call or a tool result: whether it was at work when a session
+    /// that names it started
+    tool_marks: Vec<String>,
 }
 
 /// What a line has to contain for wake_line_of to keep it, so the scan skips JSON parsing for the rest
@@ -555,6 +640,7 @@ impl FirstPromptRead {
                     named_at_launch: self.named_at_launch,
                     session_start_at: self.session_start_at.clone(),
                     at: at.to_string(),
+                    send_lines: send_lines_of(&message_text(entry.pointer("/message/content"))),
                 });
             }
             _ => {}
@@ -590,8 +676,13 @@ pub(crate) fn read_first_prompt(path: &str) -> Result<Option<FirstPrompt>, Strin
 /// messages (watching links; same rules as collectPeerNames in lib/transcript.ts). To also catch traces outside
 /// the tail window, the caller remembers end and reads only what was added. Does not read message bodies; returns
 /// only names and times
+/// pending_launch_ids: the ids of launch calls read earlier whose result wasn't read yet (launch_results)
 #[tauri::command]
-pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String> {
+pub(crate) fn scan_peer_names(path: &str, start: u64, pending_launch_ids: Option<Vec<String>>) -> Result<PeerScan, String> {
+    scan_transcript_peers(path, start, pending_launch_ids.as_deref().unwrap_or_default())
+}
+
+pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: &[String]) -> Result<PeerScan, String> {
     let p = expand(path);
     let mut f = std::fs::File::open(&p).map_err(|e| io_err(&p, e))?;
     let len = f.metadata().map_err(|e| io_err(&p, e))?.len();
@@ -618,7 +709,39 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
     // start read) and the name
     let mut pending_sends: HashMap<String, (Option<usize>, String)> = HashMap::new();
     let mut wake_lines: Vec<serde_json::Value> = Vec::new();
+    let mut launch_calls: Vec<LaunchCall> = Vec::new();
+    let mut launch_results: Vec<LaunchResult> = Vec::new();
+    let mut pending_launches: std::collections::HashSet<String> = pending_launch_ids.iter().cloned().collect();
+    let mut tool_marks: Vec<String> = Vec::new();
     for line in buf[..complete].split(|&b| b == b'\n') {
+        if let Some(at) = tool_mark_of(line, &own) {
+            tool_marks.push(at);
+        }
+        let may_launch = contains_bytes(line, br#""Bash""#) && contains_bytes(line, b"claude");
+        let may_end_launch = !pending_launches.is_empty() && contains_bytes(line, b"\"tool_use_id\"");
+        if may_launch || may_end_launch {
+            if let Ok(entry) = serde_json::from_slice::<serde_json::Value>(line) {
+                if !is_foreign_line(&entry, &own) && !is_sidechain(&entry) {
+                    match entry.get("type").and_then(|t| t.as_str()) {
+                        Some("assistant") if may_launch => {
+                            let at = entry.get("timestamp").and_then(|t| t.as_str()).unwrap_or_default();
+                            for call in launch_calls_of(&entry, at) {
+                                pending_launches.insert(call.id.clone());
+                                launch_calls.push(call);
+                            }
+                        }
+                        Some("user") => {
+                            for (id, failed) in tool_results_of(&entry) {
+                                if pending_launches.remove(&id) {
+                                    launch_results.push(LaunchResult { id, failed });
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        }
         if may_carry_wake(line) {
             if let Ok(entry) = serde_json::from_slice::<serde_json::Value>(line) {
                 if !is_foreign_line(&entry, &own) && !is_sidechain(&entry) {
@@ -796,6 +919,9 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
         unsent_before_turn,
         delivered_before_turn,
         wake_lines,
+        launch_calls,
+        launch_results,
+        tool_marks,
     })
 }
 
@@ -1322,6 +1448,62 @@ fn alive_pids_blocking(pids: &[u32]) -> PidScan {
 mod tests {
     use super::*;
 
+    fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String> {
+        scan_transcript_peers(path, start, &[])
+    }
+
+    /// The traces of a session started in a terminal by another (docs/design/watching.md "Watching"): the Bash calls that
+    /// may start one with their results, read again when the result comes in a later part, the tool marks of the
+    /// session's own main-chain lines, and the first prompt's lines that name where to send messages
+    #[test]
+    fn scan_peer_names_reads_the_traces_of_a_start() {
+        let dir = test_dir::TestDir::new("tomarigi-launch");
+        let path = dir.join("own.jsonl");
+        let lines = [
+            r#"{"type":"user","sessionId":"own","timestamp":"2026-12-05T14:00:00.000Z","turnOrigin":"human","message":{"content":"go\n- report with SendMessage to `p-1`\nother line"}}"#,
+            r#"{"type":"assistant","sessionId":"own","timestamp":"2026-12-05T14:00:01.000Z","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"ghostty split down \"claude --name kid \\\"go\\\"\""}}]}}"#,
+            r#"{"type":"assistant","sessionId":"own","timestamp":"2026-12-05T14:00:02.000Z","message":{"content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"claude --name kid2 \"x\""}},{"type":"tool_use","id":"t3","name":"Bash","input":{"command":"ls"}}]}}"#,
+            r#"{"type":"user","sessionId":"own","timestamp":"2026-12-05T14:00:03.000Z","message":{"content":[{"type":"tool_result","tool_use_id":"t2","is_error":true,"content":"no"}]}}"#,
+            r#"{"type":"assistant","sessionId":"own","isSidechain":true,"timestamp":"2026-12-05T14:00:04.000Z","message":{"content":[{"type":"tool_use","id":"t4","name":"Bash","input":{"command":"claude --name side"}}]}}"#,
+            r#"{"type":"assistant","sessionId":"other","timestamp":"2026-12-05T14:00:05.000Z","message":{"content":[{"type":"tool_use","id":"t5","name":"Bash","input":{"command":"claude --name copied"}}]}}"#,
+            r#"{"type":"user","sessionId":"own","timestamp":"2026-12-05T14:00:06.000Z","message":{"content":[{"type":"text","text":"quoted \"type\":\"tool_use\" in text"}]}}"#,
+        ];
+        let later = r#"{"type":"user","sessionId":"own","timestamp":"2026-12-05T14:00:09.000Z","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":"ok"}]}}"#;
+        std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+        let p = path.to_str().unwrap();
+        let scan = scan_peer_names(p, 0).unwrap();
+        let first = scan.first_prompt.as_ref().unwrap();
+        assert_eq!(first.send_lines, vec!["- report with SendMessage to `p-1`".to_string()]);
+        assert_eq!(scan.launch_calls.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), vec!["t1", "t2"]);
+        assert_eq!(scan.launch_calls[0].at, "2026-12-05T14:00:01.000Z");
+        assert_eq!(scan.launch_results, vec![LaunchResult { id: "t2".into(), failed: true }]);
+        assert_eq!(
+            scan.tool_marks,
+            vec!["2026-12-05T14:00:01.000Z", "2026-12-05T14:00:02.000Z", "2026-12-05T14:00:03.000Z"]
+        );
+        // The result of t1 comes in a later part: read when its id is passed as pending
+        std::fs::write(&path, lines.join("\n") + "\n" + later + "\n").unwrap();
+        let offset = (lines.join("\n").len() + 1) as u64;
+        assert_eq!(
+            scan_transcript_peers(p, offset, &["t1".to_string()]).unwrap().launch_results,
+            vec![LaunchResult { id: "t1".into(), failed: false }]
+        );
+        assert!(scan_transcript_peers(p, offset, &[]).unwrap().launch_results.is_empty());
+    }
+
+    /// Not a check: prints scan_peer_names from the top of each path in TOMARIGI_PEER_SCAN_FILES (one per line) as
+    /// `PEER_SCAN\t<path>\t<json>`, without the wake lines, for tools/launch-link-measure.ts
+    #[test]
+    #[ignore]
+    fn print_peer_scans() {
+        let paths = std::env::var("TOMARIGI_PEER_SCAN_FILES").unwrap_or_default();
+        for path in paths.lines().filter(|l| !l.is_empty()) {
+            let Ok(mut scan) = scan_peer_names(path, 0) else { continue };
+            scan.wake_lines.clear();
+            println!("PEER_SCAN\t{path}\t{}", serde_json::to_string(&scan).unwrap());
+        }
+    }
+
     /// The wake lines of the shared fixture are the ones the TS test reads as scan_peer_names' answer
     /// (tests/wake-ledger.test.ts reads the same two files): each start or end of something that can wake the session,
     /// cut down, and nothing from a subagent's line, a copied line or a tool result that only mentions the words
@@ -1489,7 +1671,7 @@ mod tests {
                 turn_origin: Some("human".into()),
                 named_at_launch: true,
                 session_start_at: Some("2026-11-09T04:45:58.312Z".into()),
-                at: "2026-11-09T04:45:58.331Z".into(),
+                at: "2026-11-09T04:45:58.331Z".into(), send_lines: vec![],
             })
         );
         // A scan that goes on from where the last one stopped doesn't read it again
@@ -1550,7 +1732,7 @@ mod tests {
             own(&format!(r#"{{"type":"user","sessionId":"@OWN@","timestamp":"2026-01-01T01:00:00.000Z","turnOrigin":"sdk","isSidechain":false,"message":{{"content":"<system-reminder>\n## You are a session started from another session\nnotes: /a/side-session-notes/{PARENT_HOST}\n</system-reminder>"}}}}"#)),
             own(&format!(r#"{{"type":"assistant","sessionId":"@OWN@","timestamp":"2026-01-01T01:00:05.000Z","isSidechain":false,"message":{{"content":[{{"type":"tool_use","name":"mcp__ccd_session__send_message","input":{{"session_id":"{PARENT_HOST}"}}}}]}}}}"#)),
         ];
-        let first = |origin: Option<&str>, at: &str| FirstPrompt { turn_origin: origin.map(str::to_string), named_at_launch: false, session_start_at: None, at: at.into() };
+        let first = |origin: Option<&str>, at: &str| FirstPrompt { turn_origin: origin.map(str::to_string), named_at_launch: false, session_start_at: None, at: at.into(), send_lines: vec![] };
         let typed = |scan: &PeerScan| scan.last_turn_starter.as_ref().map(|s| *s == TurnStarter::Typed);
         let names = |scan: &PeerScan| {
             let mut n: Vec<String> = scan.names.iter().map(|(name, _)| name.clone()).collect();
