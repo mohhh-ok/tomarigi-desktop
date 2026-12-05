@@ -1,4 +1,4 @@
-import { uiLanguage } from "@/lib/i18n";
+import { uiIsJapanese } from "@/lib/i18n";
 import type { SessionEvent, SessionView } from "@/lib/sessions";
 import { displayNamesOf } from "@/lib/display-names";
 import { requestsMockSessions, requestsPartlyMockSessions } from "./mock-requests";
@@ -1157,7 +1157,7 @@ export const PRESETS: Preset[] = [
 export const DEFAULT_PRESET = PRESETS[1];
 
 function tr(en: string, ja: string): string {
-  return uiLanguage().toLowerCase().startsWith("ja") ? ja : en;
+  return uiIsJapanese() ? ja : en;
 }
 
 const LEAD_ROOT = "/Users/me/Dev/tomarigi";

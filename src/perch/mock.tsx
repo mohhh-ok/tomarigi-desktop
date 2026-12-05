@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import type { SessionEvent, SessionView } from "@/lib/sessions";
 import type { PerchSource } from "./source";
 import { AGENTS } from "@/lib/agents";
+import { uiIsJapanese } from "@/lib/i18n";
 import { NativeDirectoryHandle } from "@/lib/native-fs";
 import type { RootEntry } from "@/lib/settings-store";
 import { DEFAULT_PRESET, PRESETS, gallerySuggestionText } from "./mock-presets";
@@ -73,7 +74,7 @@ function mockConciergeAdvice(sessions: SessionView[]): ConciergeAdvice | null | 
   if (MOCK_CONCIERGE === "none") return null;
   const target = sessions.find(waitsOnDeveloper) ?? sessions[0];
   if (!target) return null;
-  const line = navigator.language.startsWith("ja")
+  const line = uiIsJapanese()
     ? `${target.project}に先に返事をしましょう。いちばん長く待っています`
     : `Reply to ${target.project} first — it has waited longest`;
   return { line: MOCK_CONCIERGE || line, targetId: target.id };
@@ -88,7 +89,7 @@ const MOCK_SUGGESTIONS = new URLSearchParams(location.search).get("conciergeSugg
 function mockConciergeSuggestions(sessions: SessionView[]): ShownSuggestion[] | undefined {
   if (MOCK_CONCIERGE === null) return undefined;
   if (MOCK_SUGGESTIONS === "none") return [];
-  const ja = navigator.language.startsWith("ja");
+  const ja = uiIsJapanese();
   // Picked as the concierge's facts read them: a question the parent takes over isn't the user's (waitsOnDeveloper), and
   // the result of a session its parent takes over is the parent's to check
   const waiting = sessions.filter(waitsOnDeveloper);
