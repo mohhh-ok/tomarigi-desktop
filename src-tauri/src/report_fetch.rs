@@ -4,7 +4,7 @@
 // reads through the tomarigi-report scheme as it reads the local ones
 use crate::reports::{is_known, reports_dir, window_of};
 use crate::{append_log, private_fs};
-use report_core::media::{check_one, limit_of, sniff_image, too_large, Failure, Kind, Limits, Sniffed, Totals, HEAD_BYTES, LIMITS};
+use report_core::media::{check_one, Failure, Limits, Sniffed, Totals, HEAD_BYTES, LIMITS};
 use reqwest::Url;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -343,19 +343,16 @@ fn client(pins: &HashMap<String, Result<Vec<IpAddr>, (Failure, bool)>>) -> Optio
     b.build().ok()
 }
 
-/// Fetches one address into `part`, cut past the size limits and times: 120 s from the start, 15 s once the first
-/// bytes say image
+/// Fetches one address into `part`, cut past the size limit and the time from the start, the same for every kind
 async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits: &Limits, stop: &AtomicBool) -> Got {
-    let started = Instant::now();
-    let media_deadline = started + Duration::from_millis(limits.media_download_ms);
-    let image_deadline = started + Duration::from_millis(limits.image_download_ms);
-    let late = |image: bool| failed(if image { Failure::TimeoutImage } else { Failure::TimeoutMedia }, true);
+    let deadline = Instant::now() + Duration::from_millis(limits.download_ms);
+    let late = || failed(Failure::TimeoutMedia, true);
     let mut url = original.clone();
     let mut hops = 0;
     let mut res = loop {
-        let sent = match wait_for(client.get(url.clone()).send(), media_deadline, stop).await {
+        let sent = match wait_for(client.get(url.clone()).send(), deadline, stop).await {
             Err(Halt::Stopped) => return Got::Stopped,
-            Err(Halt::Late) => return late(false),
+            Err(Halt::Late) => return late(),
             Ok(Err(e)) => return Got::Failed(Failure::DownloadFailed, true, error_text(&e)),
             Ok(Ok(r)) => r,
         };
@@ -381,21 +378,18 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
         break sent;
     };
     let length = res.content_length();
-    if length.is_some_and(|l| l > limit_of(Kind::Video, limits)) {
-        return failed(too_large(Kind::Video), false);
+    if length.is_some_and(|l| l > limits.media_bytes) {
+        return failed(Failure::TooLargeMedia, false);
     }
     let mut file = match private_fs::create_private(part) {
         Ok(f) => f,
         Err(e) => return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}")),
     };
-    // Held to the media limits until the first 4096 bytes say image
-    let (mut head, mut total, mut sized_as, mut kind_known) = (Vec::new(), 0u64, Kind::Video, false);
+    let (mut head, mut total) = (Vec::new(), 0u64);
     loop {
-        let image = sized_as == Kind::Image;
-        let deadline = if image { image_deadline } else { media_deadline };
         let chunk = match wait_for(res.chunk(), deadline, stop).await {
             Err(Halt::Stopped) => return Got::Stopped,
-            Err(Halt::Late) => return late(image),
+            Err(Halt::Late) => return late(),
             Ok(Err(e)) => return Got::Failed(Failure::DownloadFailed, true, error_text(&e)),
             Ok(Ok(None)) => break,
             Ok(Ok(Some(c))) => c,
@@ -403,14 +397,9 @@ async fn fetch_one(client: &reqwest::Client, original: &Url, part: &Path, limits
         if head.len() < HEAD_BYTES {
             head.extend_from_slice(&chunk[..chunk.len().min(HEAD_BYTES - head.len())]);
         }
-        if !kind_known && head.len() >= 4096 {
-            kind_known = true;
-            sized_as = sniff_image(&head).map_or(Kind::Video, |s| s.kind);
-        }
         total += chunk.len() as u64;
-        let limit = limit_of(sized_as, limits);
-        if total > limit || length.is_some_and(|l| l > limit) {
-            return failed(too_large(sized_as), false);
+        if total > limits.media_bytes {
+            return failed(Failure::TooLargeMedia, false);
         }
         if let Err(e) = file.write_all(&chunk) {
             return Got::Failed(Failure::DownloadFailed, false, format!("the copy's file: {e}"));
@@ -471,8 +460,7 @@ pub(crate) async fn run(
     let mut totals = Totals::default();
     let mut next = 1;
     for e in kept {
-        let kind = e["kind"].as_str().map_or(Kind::Image, Kind::from_name);
-        totals.add(kind, e["bytes"].as_u64().unwrap_or(0));
+        totals.add(e["bytes"].as_u64().unwrap_or(0));
         let n = e["file"].as_str().and_then(|f| f.split('.').next()).and_then(|n| n.parse::<usize>().ok()).unwrap_or(0);
         next = next.max(n + 1);
     }
@@ -537,7 +525,7 @@ pub(crate) async fn run(
                 failed_entry(&src, f, r)
             }
             Got::Ok { bytes, sniffed } => {
-                if let Err(f) = totals.fits(sniffed.kind, bytes, &limits) {
+                if let Err(f) = totals.fits(bytes, &limits) {
                     fs::remove_file(&part).ok();
                     failed_entry(&src, f, false)
                 } else {
@@ -545,7 +533,7 @@ pub(crate) async fn run(
                     match fs::rename(&part, dir.join(&file)) {
                         Ok(()) => {
                             next += 1;
-                            totals.add(sniffed.kind, bytes);
+                            totals.add(bytes);
                             json!({ "src": src, "file": file, "kind": sniffed.kind, "type": sniffed.mime, "bytes": bytes, "remote": true })
                         }
                         Err(e) => {

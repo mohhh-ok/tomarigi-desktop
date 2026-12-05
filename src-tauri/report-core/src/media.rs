@@ -10,8 +10,7 @@ pub enum Kind {
 }
 
 impl Kind {
-    /// A `kind` as media.json names it (the same names serde writes). A name it doesn't know is taken as video: held to
-    /// the media limits, not the image ones
+    /// A `kind` as media.json names it (the same names serde writes). A name it doesn't know is taken as video
     pub fn from_name(name: &str) -> Kind {
         use serde::de::IntoDeserializer;
         let de: serde::de::value::StrDeserializer<'_, serde::de::value::Error> = name.into_deserializer();
@@ -50,42 +49,36 @@ fn of(kind: Kind, ext: &'static str) -> Sniffed {
     Sniffed { kind, mime, ext }
 }
 
+/// The same for every kind, images included ("A large image (R13)")
 #[derive(Debug, Clone, Copy)]
 pub struct Limits {
-    pub image_bytes: u64,
     pub media_bytes: u64,
-    pub images_total_bytes: u64,
     pub total_bytes: u64,
-    pub image_download_ms: u64,
-    pub media_download_ms: u64,
+    pub download_ms: u64,
     pub downloads: usize,
 }
 
 pub const LIMITS: Limits = Limits {
-    image_bytes: 10 * 1024 * 1024,
     media_bytes: 200 * 1024 * 1024,
-    images_total_bytes: 50 * 1024 * 1024,
     total_bytes: 500 * 1024 * 1024,
-    image_download_ms: 15_000,
-    media_download_ms: 120_000,
+    download_ms: 120_000,
     downloads: 4,
 };
 
 /// How much of a file is read to tell what it is
 pub const HEAD_BYTES: usize = 64 * 1024;
 
-/// Why a file wasn't taken, as `media.json` and the window name it (`MediaFailure` in report-media.ts)
+/// Why a file wasn't taken, as `media.json` and the window name it (`MediaFailure` in report-media.ts). `Media` is any
+/// kind, images included; the window still names `too-large-image`, `total-images` and `timeout-image`, which reports
+/// written before images had these limits may hold
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Failure {
     Missing,
     NotMedia,
-    TooLargeImage,
     TooLargeMedia,
-    TotalImages,
     Total,
     DownloadFailed,
-    TimeoutImage,
     TimeoutMedia,
     Unsupported,
     Outside,
@@ -97,22 +90,6 @@ pub enum Failure {
     PlaceChanged,
 }
 
-pub fn too_large(kind: Kind) -> Failure {
-    if kind == Kind::Image {
-        Failure::TooLargeImage
-    } else {
-        Failure::TooLargeMedia
-    }
-}
-
-pub fn limit_of(kind: Kind, limits: &Limits) -> u64 {
-    if kind == Kind::Image {
-        limits.image_bytes
-    } else {
-        limits.media_bytes
-    }
-}
-
 /// The first HEAD_BYTES of a file (fewer when it is shorter), for `check_one`
 pub fn read_head(r: &mut impl std::io::Read) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
@@ -121,45 +98,38 @@ pub fn read_head(r: &mut impl std::io::Read) -> std::io::Result<Vec<u8>> {
     Ok(head)
 }
 
-/// What a file of `len` bytes starting with `head` is, when it is media within its own limit
+/// What a file of `len` bytes starting with `head` is, when it is media within the limit of one file
 pub fn check_one(head: &[u8], len: u64, limits: &Limits) -> Result<Sniffed, Failure> {
     let sniffed = sniff_media(head).ok_or(Failure::NotMedia)?;
-    if len > limit_of(sniffed.kind, limits) {
-        return Err(too_large(sniffed.kind));
+    if len > limits.media_bytes {
+        return Err(Failure::TooLargeMedia);
     }
     Ok(sniffed)
 }
 
-/// The sizes of the files a report keeps, held to the limits in all
+/// The size of the files a report keeps, held to the limit in all
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Totals {
-    pub images: u64,
     pub all: u64,
 }
 
 impl Totals {
-    /// Whether one more file keeps within the limits in all
-    pub fn fits(&self, kind: Kind, bytes: u64, limits: &Limits) -> Result<(), Failure> {
-        if kind == Kind::Image && self.images + bytes > limits.images_total_bytes {
-            return Err(Failure::TotalImages);
-        }
+    /// Whether one more file keeps within the limit in all
+    pub fn fits(&self, bytes: u64, limits: &Limits) -> Result<(), Failure> {
         if self.all + bytes > limits.total_bytes {
             return Err(Failure::Total);
         }
         Ok(())
     }
 
-    pub fn add(&mut self, kind: Kind, bytes: u64) {
-        if kind == Kind::Image {
-            self.images += bytes;
-        }
+    pub fn add(&mut self, bytes: u64) {
         self.all += bytes;
     }
 
     /// `fits`, then `add` when it does
-    pub fn take(&mut self, kind: Kind, bytes: u64, limits: &Limits) -> Result<(), Failure> {
-        self.fits(kind, bytes, limits)?;
-        self.add(kind, bytes);
+    pub fn take(&mut self, bytes: u64, limits: &Limits) -> Result<(), Failure> {
+        self.fits(bytes, limits)?;
+        self.add(bytes);
         Ok(())
     }
 }
@@ -302,35 +272,34 @@ mod tests {
 
     const PNG: &[u8] = &[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0];
     const OGG: &[u8] = b"OggS\0";
-    const SMALL: Limits = Limits {
-        image_bytes: 10,
-        media_bytes: 20,
-        images_total_bytes: 15,
-        total_bytes: 30,
-        image_download_ms: 0,
-        media_download_ms: 0,
-        downloads: 1,
-    };
+    const SMALL: Limits = Limits { media_bytes: 20, total_bytes: 30, download_ms: 0, downloads: 1 };
 
     #[test]
-    fn one_file_is_its_type_within_its_own_limit() {
-        assert_eq!(check_one(PNG, 10, &SMALL).map(|s| s.mime), Ok("image/png"));
-        assert_eq!(check_one(PNG, 11, &SMALL), Err(Failure::TooLargeImage));
+    fn one_file_of_any_kind_is_its_type_within_the_one_limit() {
+        assert_eq!(check_one(PNG, 20, &SMALL).map(|s| s.mime), Ok("image/png"));
+        assert_eq!(check_one(PNG, 21, &SMALL), Err(Failure::TooLargeMedia));
         assert_eq!(check_one(OGG, 20, &SMALL).map(|s| s.kind), Ok(Kind::Audio));
         assert_eq!(check_one(OGG, 21, &SMALL), Err(Failure::TooLargeMedia));
         assert_eq!(check_one(b"text", 1, &SMALL), Err(Failure::NotMedia));
     }
 
     #[test]
-    fn the_totals_hold_images_and_everything_and_add_only_what_fits() {
+    fn the_total_holds_images_with_everything_and_adds_only_what_fits() {
         let mut t = Totals::default();
-        assert_eq!(t.take(Kind::Image, 10, &SMALL), Ok(()));
-        assert_eq!(t.take(Kind::Image, 6, &SMALL), Err(Failure::TotalImages));
-        assert_eq!(t, Totals { images: 10, all: 10 }, "nothing added for one that doesn't fit");
-        assert_eq!(t.take(Kind::Image, 5, &SMALL), Ok(()));
-        assert_eq!(t.take(Kind::Video, 15, &SMALL), Ok(()));
-        assert_eq!(t.fits(Kind::Audio, 1, &SMALL), Err(Failure::Total));
-        assert_eq!(t, Totals { images: 15, all: 30 });
+        assert_eq!(t.take(20, &SMALL), Ok(()), "an image");
+        assert_eq!(t.take(11, &SMALL), Err(Failure::Total));
+        assert_eq!(t, Totals { all: 20 }, "nothing added for one that doesn't fit");
+        assert_eq!(t.take(10, &SMALL), Ok(()), "a video");
+        assert_eq!(t.fits(1, &SMALL), Err(Failure::Total));
+        assert_eq!(t, Totals { all: 30 });
+    }
+
+    #[test]
+    fn the_limits_are_the_media_ones_for_images_too() {
+        assert_eq!(LIMITS.media_bytes, 200 * 1024 * 1024);
+        assert_eq!(LIMITS.total_bytes, 500 * 1024 * 1024);
+        assert_eq!(LIMITS.download_ms, 120_000);
+        assert_eq!(check_one(PNG, 120 * 1024 * 1024, &LIMITS).map(|s| s.kind), Ok(Kind::Image));
     }
 
     #[test]

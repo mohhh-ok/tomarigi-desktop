@@ -182,7 +182,7 @@ fn a_file_over_its_limit_is_refused() {
     let d = dirs("big");
     let f = put(&d, ID, &meta(ID));
     let file = fs::OpenOptions::new().write(true).open(f.join("media").join("1.png")).unwrap();
-    file.set_len(LIMITS.image_bytes + 1).unwrap();
+    file.set_len(LIMITS.media_bytes + 1).unwrap();
     dropped_and_refused(&d, "over");
 }
 

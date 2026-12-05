@@ -10,7 +10,7 @@ const MB: u64 = 1024 * 1024;
 const PNG: &[u8] = &[0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4];
 const SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>"#;
 const MP4: &[u8] = &[0, 0, 0, 0x18, b'f', b't', b'y', b'p', b'i', b's', b'o', b'm', 0, 0, 0, 0];
-const TEST_LIMITS: Limits = Limits { image_download_ms: 300, media_download_ms: 1_500, ..LIMITS };
+const TEST_LIMITS: Limits = Limits { download_ms: 1_500, ..LIMITS };
 
 fn sized(head: &[u8], size: usize) -> Vec<u8> {
     let mut b = vec![0; size];
@@ -78,8 +78,9 @@ fn respond(stream: &mut std::net::TcpStream, path: &str, base: &str) {
         }
         "/slow-image.png" => streamed(stream, &sized(PNG, 5_000), 10, 3_000),
         "/late-video.mp4" => streamed(stream, &sized(MP4, 5_000), 10, 600),
-        "/big-length.png" => ok(stream, &sized(PNG, (TEST_LIMITS.image_bytes + 1) as usize), ""),
-        "/big-stream.png" => streamed(stream, &sized(PNG, 5_000), TEST_LIMITS.image_bytes, 0),
+        "/big-length.png" => ok(stream, &sized(PNG, (MB + 1) as usize), ""),
+        "/big-stream.png" => streamed(stream, &sized(PNG, 5_000), 2 * MB, 0),
+        "/twelve.png" => ok(stream, &sized(PNG, (12 * MB) as usize), ""),
         "/big-stream.mp4" => streamed(stream, &sized(MP4, 5_000), 2 * MB, 0),
         "/big-length.mp4" => ok(stream, &sized(MP4, (2 * MB) as usize), ""),
         "/nine.png" => ok(stream, &sized(PNG, (9 * MB) as usize), ""),
@@ -205,10 +206,11 @@ fn fetching_one_address() {
         ("nothing listening", "http://127.0.0.1:9/a.png".into(), json!({ "failed": "download-failed", "retry": true }), TEST_LIMITS),
         ("a body that isn't media", format!("{base}/text.png"), json!({ "failed": "not-media", "retry": null }), TEST_LIMITS),
         ("no answer within the video time", format!("{base}/slow-answer"), json!({ "failed": "timeout-media", "retry": true }), TEST_LIMITS),
-        ("an image too slow to end", format!("{base}/slow-image.png"), json!({ "failed": "timeout-image", "retry": true }), TEST_LIMITS),
+        ("an image too slow to end, at the one time for every kind", format!("{base}/slow-image.png"), json!({ "failed": "timeout-media", "retry": true }), TEST_LIMITS),
+        ("an image over the old 10 MB", format!("{base}/twelve.png"), json!({ "kind": "image", "type": "image/png", "bytes": 12 * MB }), TEST_LIMITS),
         ("a video late but within its time", format!("{base}/late-video.mp4"), json!({ "kind": "video" }), TEST_LIMITS),
-        ("an image over 10 MB by Content-Length", format!("{base}/big-length.png"), json!({ "failed": "too-large-image" }), TEST_LIMITS),
-        ("an image over 10 MB without Content-Length", format!("{base}/big-stream.png"), json!({ "failed": "too-large-image" }), TEST_LIMITS),
+        ("an image over the limit by Content-Length", format!("{base}/big-length.png"), json!({ "failed": "too-large-media" }), small),
+        ("an image over the limit without Content-Length", format!("{base}/big-stream.png"), json!({ "failed": "too-large-media" }), small),
         ("a video over its limit by Content-Length", format!("{base}/big-length.mp4"), json!({ "failed": "too-large-media" }), small),
         ("a video over its limit without Content-Length", format!("{base}/big-stream.mp4"), json!({ "failed": "too-large-media" }), small),
     ];
@@ -335,13 +337,14 @@ fn the_others_are_kept_and_numbering_continues_after_the_local_copies() {
 fn the_totals_count_the_local_copies_first_in_report_order() {
     let base = server();
     let media = json!([
-        { "src": "a.png", "file": "1.png", "kind": "image", "type": "image/png", "bytes": 42 * MB },
+        { "src": "a.png", "file": "1.png", "kind": "image", "type": "image/png", "bytes": 30 * MB },
+        { "src": "b.mp4", "file": "2.mp4", "kind": "video", "type": "video/mp4", "bytes": 12 * MB },
         remote(&format!("{base}/nine.png")),
         remote(&format!("{base}/ok.png")),
     ]);
-    let (got, _) = fetch(media, TEST_LIMITS);
-    assert_eq!(got[1]["failed"], "total-images");
-    assert_eq!(got[2]["type"], "image/png");
+    let (got, _) = fetch(media, Limits { total_bytes: 50 * MB, ..TEST_LIMITS });
+    assert_eq!(got[2]["failed"], "total", "images and video count in one total");
+    assert_eq!(got[3]["type"], "image/png");
 }
 
 #[test]

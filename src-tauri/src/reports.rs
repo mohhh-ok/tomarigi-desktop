@@ -464,8 +464,21 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
 pub(crate) const SCHEME: &str = "tomarigi-report";
 // At most this much a response, so a 200 MB video is read a piece at a time as the player asks
 const PART_BYTES: u64 = 4 * 1024 * 1024;
-// A request without a range gets the whole file up to this size (an image); past it, the first part
+// A request without a range for audio or video gets the whole file up to this size; past it, the first part
 const WHOLE_BYTES: u64 = 10 * 1024 * 1024;
+// An `<img>` asks with no range and shows a part as a broken image, so an image is sent whole up to the media limit.
+// The body is in memory until the engine takes it (the responder takes it whole), so a large one waits for the one
+// before it ("A large image (R13)")
+static LARGE_IMAGE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// How large a file a request without a range gets whole, by its MIME type
+pub(crate) fn whole_up_to(mime: &str) -> u64 {
+    if mime.starts_with("image/") {
+        report_core::media::LIMITS.media_bytes
+    } else {
+        WHOLE_BYTES
+    }
+}
 
 #[derive(Debug, PartialEq)]
 pub(crate) enum Part {
@@ -475,10 +488,10 @@ pub(crate) enum Part {
 }
 
 /// Which bytes to answer a request with: the first range asked (at most PART_BYTES), the whole file when no range is
-/// asked and it is small, otherwise its first part. A malformed range is ignored, as RFC 9110 lets a server do
-pub(crate) fn part_of(range: Option<&str>, len: u64) -> Part {
+/// asked and it is within `whole`, otherwise its first part. A malformed range is ignored, as RFC 9110 lets a server do
+pub(crate) fn part_of(range: Option<&str>, len: u64, whole: u64) -> Part {
     let first_part = |start: u64| Part::Range { start, end: (start + PART_BYTES).min(len) - 1 };
-    let unasked = if len <= WHOLE_BYTES { Part::Whole } else { first_part(0) };
+    let unasked = if len <= whole { Part::Whole } else { first_part(0) };
     let Some(spec) = range.and_then(|r| r.trim().strip_prefix("bytes=")) else { return unasked };
     let Some((a, b)) = spec.split(',').next().unwrap_or("").trim().split_once('-') else { return unasked };
     let (a, b) = (a.trim(), b.trim());
@@ -507,10 +520,13 @@ pub(crate) fn id_and_file(path: &str) -> Option<(String, String)> {
     Some((id.to_string(), file.to_string()))
 }
 
-fn scheme_response(request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Response<Vec<u8>> {
+/// The response, with the large image's turn held when it is one, to be let go once the response is handed over
+fn scheme_response(
+    request: &tauri::http::Request<Vec<u8>>,
+) -> (tauri::http::Response<Vec<u8>>, Option<std::sync::MutexGuard<'static, ()>>) {
     use std::io::{Read, Seek, SeekFrom};
     use tauri::http::{header, Response, StatusCode};
-    let empty = |status: StatusCode| Response::builder().status(status).body(Vec::new()).unwrap();
+    let empty = |status: StatusCode| (Response::builder().status(status).body(Vec::new()).unwrap(), None);
     let Some((id, file)) = id_and_file(request.uri().path()) else { return empty(StatusCode::NOT_FOUND) };
     let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(&id));
     if !known {
@@ -523,15 +539,18 @@ fn scheme_response(request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Resp
     let len = f.metadata().map(|m| m.len()).unwrap_or(0);
     let mime = crate::mime::of_report_media(&file).unwrap_or("application/octet-stream");
     let range = request.headers().get(header::RANGE).and_then(|v| v.to_str().ok());
-    let part = part_of(range, len);
+    let part = part_of(range, len, whole_up_to(mime));
     let builder = Response::builder().header(header::CONTENT_TYPE, mime).header(header::ACCEPT_RANGES, "bytes");
     let (builder, start, count) = match part {
         Part::Unsatisfiable => {
-            return Response::builder()
-                .status(StatusCode::RANGE_NOT_SATISFIABLE)
-                .header(header::CONTENT_RANGE, format!("bytes */{len}"))
-                .body(Vec::new())
-                .unwrap()
+            return (
+                Response::builder()
+                    .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                    .header(header::CONTENT_RANGE, format!("bytes */{len}"))
+                    .body(Vec::new())
+                    .unwrap(),
+                None,
+            )
         }
         Part::Whole => (builder.status(StatusCode::OK), 0, len),
         Part::Range { start, end } => (
@@ -542,13 +561,14 @@ fn scheme_response(request: &tauri::http::Request<Vec<u8>>) -> tauri::http::Resp
     };
     let builder = builder.header(header::CONTENT_LENGTH, count);
     if request.method() == tauri::http::Method::HEAD {
-        return builder.body(Vec::new()).unwrap();
+        return (builder.body(Vec::new()).unwrap(), None);
     }
+    let turn = (part == Part::Whole && count > WHOLE_BYTES).then(|| LARGE_IMAGE.lock().unwrap_or_else(|e| e.into_inner()));
     let mut body = vec![0; count as usize];
     if f.seek(SeekFrom::Start(start)).and_then(|_| f.read_exact(&mut body)).is_err() {
         return empty(StatusCode::INTERNAL_SERVER_ERROR);
     }
-    builder.body(body).unwrap()
+    (builder.body(body).unwrap(), turn)
 }
 
 /// The scheme's handler (lib.rs). Answers on a thread of its own, as
@@ -560,7 +580,7 @@ pub(crate) fn serve<R: tauri::Runtime>(
 ) {
     std::thread::spawn(move || {
         let started = std::time::Instant::now();
-        let response = scheme_response(&request);
+        let (response, turn) = scheme_response(&request);
         // What each player asked for and got, for checking how the engines read a big video
         let asked = request.headers().get(tauri::http::header::RANGE).and_then(|v| v.to_str().ok()).unwrap_or("-");
         append_log(&format!(
@@ -572,6 +592,7 @@ pub(crate) fn serve<R: tauri::Runtime>(
             started.elapsed().as_millis()
         ));
         responder.respond(response);
+        drop(turn);
     });
 }
 
@@ -1722,26 +1743,32 @@ mod tests {
     fn a_player_reads_a_part_at_a_time() {
         const M: u64 = 1024 * 1024;
         let r = |start, end| Part::Range { start, end };
-        // No range: an image whole, a big video its first part
-        assert_eq!(part_of(None, 3 * M), Part::Whole);
-        assert_eq!(part_of(None, 200 * M), r(0, 4 * M - 1));
+        // No range: a small file whole, a big video its first part, an image whole up to its limit
+        assert_eq!(part_of(None, 3 * M, WHOLE_BYTES), Part::Whole);
+        assert_eq!(part_of(None, 200 * M, WHOLE_BYTES), r(0, 4 * M - 1));
+        let image = whole_up_to("image/png");
+        assert_eq!(part_of(None, 200 * M, image), Part::Whole);
+        assert_eq!(part_of(None, 200 * M + 1, image), r(0, 4 * M - 1));
+        assert_eq!(part_of(Some("bytes=0-"), 120 * M, image), r(0, 4 * M - 1), "a range is answered as for any kind");
+        assert_eq!(whole_up_to("video/mp4"), WHOLE_BYTES);
+        assert_eq!(whole_up_to("audio/mpeg"), WHOLE_BYTES);
         // An open range, from the start and from the middle (a seek), and near the end
-        assert_eq!(part_of(Some("bytes=0-"), 200 * M), r(0, 4 * M - 1));
-        assert_eq!(part_of(Some("bytes=104857600-"), 200 * M), r(100 * M, 104 * M - 1));
-        assert_eq!(part_of(Some("bytes=0-"), 100), r(0, 99));
+        assert_eq!(part_of(Some("bytes=0-"), 200 * M, WHOLE_BYTES), r(0, 4 * M - 1));
+        assert_eq!(part_of(Some("bytes=104857600-"), 200 * M, WHOLE_BYTES), r(100 * M, 104 * M - 1));
+        assert_eq!(part_of(Some("bytes=0-"), 100, WHOLE_BYTES), r(0, 99));
         // A closed range, kept within the file and the part
-        assert_eq!(part_of(Some("bytes=0-1"), 100), r(0, 1));
-        assert_eq!(part_of(Some("bytes=10-1000"), 100), r(10, 99));
-        assert_eq!(part_of(Some("bytes=0-209715199"), 200 * M), r(0, 4 * M - 1));
+        assert_eq!(part_of(Some("bytes=0-1"), 100, WHOLE_BYTES), r(0, 1));
+        assert_eq!(part_of(Some("bytes=10-1000"), 100, WHOLE_BYTES), r(10, 99));
+        assert_eq!(part_of(Some("bytes=0-209715199"), 200 * M, WHOLE_BYTES), r(0, 4 * M - 1));
         // The last bytes
-        assert_eq!(part_of(Some("bytes=-10"), 100), r(90, 99));
-        assert_eq!(part_of(Some("bytes=-1000"), 100), r(0, 99));
+        assert_eq!(part_of(Some("bytes=-10"), 100, WHOLE_BYTES), r(90, 99));
+        assert_eq!(part_of(Some("bytes=-1000"), 100, WHOLE_BYTES), r(0, 99));
         // Past the end
-        assert_eq!(part_of(Some("bytes=100-"), 100), Part::Unsatisfiable);
+        assert_eq!(part_of(Some("bytes=100-"), 100, WHOLE_BYTES), Part::Unsatisfiable);
         // Several ranges: the first; malformed: as if none
-        assert_eq!(part_of(Some("bytes=0-9, 20-29"), 100), r(0, 9));
-        assert_eq!(part_of(Some("bytes=9-0"), 100), Part::Whole);
-        assert_eq!(part_of(Some("items=0-9"), 100), Part::Whole);
-        assert_eq!(part_of(Some("bytes=x-"), 100), Part::Whole);
+        assert_eq!(part_of(Some("bytes=0-9, 20-29"), 100, WHOLE_BYTES), r(0, 9));
+        assert_eq!(part_of(Some("bytes=9-0"), 100, WHOLE_BYTES), Part::Whole);
+        assert_eq!(part_of(Some("items=0-9"), 100, WHOLE_BYTES), Part::Whole);
+        assert_eq!(part_of(Some("bytes=x-"), 100, WHOLE_BYTES), Part::Whole);
     }
 }

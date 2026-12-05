@@ -112,8 +112,7 @@ fn load_data(base64: bool, payload: &str, part: &Path, limits: &Limits) -> Loade
     }
 }
 
-/// Downloads into `part`, cut past the size limits. `is_image` is set once the first bytes say image, so the caller
-/// cuts it at the image time instead of the audio and video time
+/// Copies a local or `data:` source into `part`, within the size limits; one on the network isn't taken
 fn load(src: &str, i: usize, ctx: &Ctx) -> Loaded {
     let part = ctx.dir.join(format!("{i}.part"));
     match classify(src, &ctx.report_dir, ctx.home.as_deref(), cfg!(windows)) {
@@ -169,7 +168,7 @@ pub fn take_media(markdown: &str, report_dir: &Path, home: Option<&Path>, folder
             }
             Loaded::Ok { bytes, sniffed } => (bytes, sniffed),
         };
-        if let Err(f) = totals.take(sniffed.kind, bytes, &limits) {
+        if let Err(f) = totals.take(bytes, &limits) {
             drop_part();
             taken.entries.push(json!({ "src": src, "failed": failure_name(f) }));
             continue;

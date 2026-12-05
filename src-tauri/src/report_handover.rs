@@ -143,12 +143,12 @@ enum Bad {
 fn take_one(file: &mut fs::File, mime: &str, totals: &mut Totals) -> Result<(), Bad> {
     let len = file.metadata().map_err(Bad::Read)?.len();
     let head = read_head(file).map_err(Bad::Read)?;
-    let sniffed = match check_one(&head, len, &LIMITS) {
-        Ok(s) if s.mime == mime => s,
-        Err(Failure::TooLargeImage | Failure::TooLargeMedia) => return Err(Bad::OverItsLimit),
+    match check_one(&head, len, &LIMITS) {
+        Ok(s) if s.mime == mime => {}
+        Err(Failure::TooLargeMedia) => return Err(Bad::OverItsLimit),
         _ => return Err(Bad::NotItsType),
-    };
-    totals.take(sniffed.kind, len, &LIMITS).map_err(|_| Bad::OverAll)
+    }
+    totals.take(len, &LIMITS).map_err(|_| Bad::OverAll)
 }
 
 fn check(folder: &Path, id: &str) -> Result<Valid, (String, Option<Waiter>)> {
