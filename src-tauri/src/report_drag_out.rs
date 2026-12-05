@@ -263,7 +263,7 @@ pub(crate) async fn reports_drag_out_start(app: AppHandle, window: WebviewWindow
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 fn start_on_main(window: &WebviewWindow, p: Prepared) -> bool {
-    if !crate::fade::mouse_button_down() {
+    if !crate::mouse::any_button_held() {
         append_log(&format!("[reports] drag out of {}: let go before it started, nothing done", p.file));
         forget_folder(&p.path);
         return false;
@@ -340,7 +340,7 @@ mod watchdog {
                 if seen.load(Ordering::Relaxed) {
                     break;
                 }
-                let stuck = !crate::fade::mouse_button_down() && ole_capture(thread);
+                let stuck = !crate::mouse::any_button_held() && ole_capture(thread);
                 since = if stuck { since.or(Some(Instant::now())) } else { None };
                 if since.is_some_and(|t| t.elapsed() >= GRACE) {
                     cancel(thread);

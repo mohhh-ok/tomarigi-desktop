@@ -132,15 +132,12 @@ fn next_interactive(interactive: bool, revealed: bool, on_target: bool, button_d
 /// Cursor position in the window's content coordinates, the content size, and whether a mouse button is held
 #[cfg(target_os = "macos")]
 fn cursor_in_window(win: &WebviewWindow) -> Option<(f64, f64, f64, f64, bool)> {
-    use objc2::{class, msg_send};
-    use objc2_foundation::NSPoint;
     let ns = ns_window(win)?;
-    // Screen coordinates with the origin at the bottom left, in points (same as the window frame)
-    let mouse: NSPoint = unsafe { msg_send![class!(NSEvent), mouseLocation] };
+    let (mx, my) = crate::mouse::location();
     let frame = ns.frame();
-    let x = mouse.x - frame.origin.x;
-    let y = frame.origin.y + frame.size.height - mouse.y;
-    Some((x, y, frame.size.width, frame.size.height, mouse_button_down()))
+    let x = mx - frame.origin.x;
+    let y = frame.origin.y + frame.size.height - my;
+    Some((x, y, frame.size.width, frame.size.height, crate::mouse::any_button_held()))
 }
 
 /// Windows / Linux: the cursor in physical screen pixels, converted to the content's CSS px (the window is
@@ -153,26 +150,7 @@ fn cursor_in_window(win: &WebviewWindow) -> Option<(f64, f64, f64, f64, bool)> {
     let scale = win.scale_factor().ok()?;
     let x = (cursor.x - pos.x as f64) / scale;
     let y = (cursor.y - pos.y as f64) / scale;
-    Some((x, y, size.width as f64 / scale, size.height as f64 / scale, mouse_button_down()))
-}
-
-#[cfg(target_os = "macos")]
-pub(crate) fn mouse_button_down() -> bool {
-    use objc2::{class, msg_send};
-    let pressed: usize = unsafe { msg_send![class!(NSEvent), pressedMouseButtons] };
-    pressed != 0
-}
-
-#[cfg(windows)]
-pub(crate) fn mouse_button_down() -> bool {
-    use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_MBUTTON, VK_RBUTTON};
-    // The high bit is set while the button is down
-    [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].iter().any(|vk| unsafe { GetAsyncKeyState(vk.0 as i32) } as u16 & 0x8000 != 0)
-}
-
-#[cfg(target_os = "linux")]
-pub(crate) fn mouse_button_down() -> bool {
-    crate::xconn::buttons_down()
+    Some((x, y, size.width as f64 / scale, size.height as f64 / scale, crate::mouse::any_button_held()))
 }
 
 /// Whether clicks go through (at rest, not on a bird, a handle or the concierge's bubble)

@@ -71,7 +71,7 @@ objc2 = "0.6"
 # The frosted glass behind the window (set_backdrop in window.rs) uses NSString and NSRect
 # NSValue (NSNumber) sets Terminal.app window properties through ScriptingBridge (focus/terminal_app.rs); NSURL gives the
 # bundle path of WezTerm / kitty for their CLI (focus/sb.rs)
-# NSNotification + NSOperation + block2: the settings and report windows are made key once the app is active (key_when_active in settings_window.rs)
+# NSNotification + NSOperation + block2: the settings and report windows are made key once the app is active (window_front.rs)
 objc2-foundation = { version = "0.3", features = ["NSString", "NSGeometry", "NSArray", "NSValue", "NSURL", "NSNotification", "NSOperation", "block2"] }
 block2 = "0.6"
 # The system voice synthesized into memory, so the readout can play louder than speechSynthesis allows (system_voice.rs)

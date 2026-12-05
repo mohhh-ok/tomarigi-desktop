@@ -1,0 +1,757 @@
+// Bringing the settings and report windows forward and giving them the keys (docs/design/reports.md "The report
+// window", the first press, and "One state per window"). Each window built here has one state; `step` gives the
+// next state and what to do for each thing that happens to it.
+
+use std::collections::HashMap;
+use std::sync::Mutex;
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
+
+use crate::append_log;
+use crate::window::{current_mode, WindowMode};
+
+/// How a window was opened
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub(crate) enum Opened {
+    /// The settings window, or a report opened from its line
+    ByClick,
+    /// A report opened when it came (R17): the app in front then, and whether the window has had the focus since
+    ByItself { front_before: Option<i32>, focused: bool },
+}
+
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+enum AtRelease {
+    #[default]
+    Nothing,
+    /// Pressed while another app (this pid) was in front: come forward if that app is still in front
+    FrontIfStill(Option<i32>),
+    /// The first focus, kept for the release
+    Focus,
+}
+
+/// What waits for the app to become active
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+struct AtActive {
+    /// `focus` waits to show the window and make it key
+    show: bool,
+    /// It became key while the app wasn't active, so WebKit is told again
+    tell_key: bool,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug, Default)]
+struct Tracked {
+    /// None for a window only waiting for the app to become active (the floating window)
+    opened: Option<Opened>,
+    at_release: AtRelease,
+    at_active: AtActive,
+}
+
+impl Tracked {
+    fn is_empty(&self) -> bool {
+        *self == Tracked::default()
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+enum WindowKind {
+    Ordinary,
+    NonactivatingPanel,
+}
+
+/// A left press in this window, read from the window and the app at the press
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+struct PressedHere {
+    kind: WindowKind,
+    active: bool,
+    front: Option<i32>,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+enum Event {
+    Built(Opened),
+    /// A left press anywhere in the app: Some when it is in this window
+    Press(Option<PressedHere>),
+    Release { active: bool, front: Option<i32> },
+    Focused { active: bool, button_held: bool },
+    FocusAsked { active: bool },
+    BecameActive,
+    /// After `BecameActive` reached every window: whether this one is the key window now
+    KeyRead { key: bool },
+    ActiveWaitOver,
+    Closed,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Note {
+    ActivatedAtPress,
+    FocusKept,
+    BroughtForward,
+    ShownAnyway,
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Action {
+    MakeActivating,
+    ActivateApp,
+    Focus,
+    ShowAndKey,
+    StartActiveWait,
+    TellWebKitKey,
+    GiveFrontBack,
+    GiveFrontTo(i32),
+    Log(Note),
+}
+
+fn step(state: Tracked, event: Event) -> (Tracked, Vec<Action>) {
+    use Action::*;
+    let mut t = state;
+    let mut todo = Vec::new();
+    match event {
+        Event::Built(opened) => t.opened = Some(opened),
+        Event::Press(here) => {
+            // A release that went to AppKit's dragging loop never came: what that press kept goes
+            t.at_release = AtRelease::Nothing;
+            match here.filter(|p| t.opened.is_some() && !p.active) {
+                Some(PressedHere { kind: WindowKind::Ordinary, front, .. }) => t.at_release = AtRelease::FrontIfStill(front),
+                // The panel keeps the app inactive through the press, and WebKit made no drag selection then
+                Some(PressedHere { kind: WindowKind::NonactivatingPanel, .. }) => {
+                    todo = vec![MakeActivating, ActivateApp, Log(Note::ActivatedAtPress)]
+                }
+                None => {}
+            }
+        }
+        Event::Release { active, front } => match std::mem::take(&mut t.at_release) {
+            AtRelease::FrontIfStill(at_press) if !active && at_press == front => todo = vec![Log(Note::BroughtForward), Focus],
+            AtRelease::Focus => todo = vec![Focus],
+            _ => {}
+        },
+        Event::Focused { active, button_held } => match t.opened {
+            Some(Opened::ByItself { front_before, focused: false }) => {
+                t.opened = Some(Opened::ByItself { front_before, focused: true });
+                todo.push(MakeActivating);
+                t.at_active.tell_key |= !active;
+                // Making the window key and its page the first responder in the middle of a drag cut the drag
+                if button_held {
+                    t.at_release = AtRelease::Focus;
+                    todo.push(Log(Note::FocusKept));
+                } else {
+                    todo.push(Focus);
+                }
+            }
+            Some(_) => t.at_active.tell_key |= !active,
+            None => {}
+        },
+        Event::FocusAsked { active: true } => todo = vec![ShowAndKey],
+        Event::FocusAsked { active: false } => {
+            t.at_active.show = true;
+            todo = vec![StartActiveWait, ActivateApp];
+        }
+        Event::BecameActive => {
+            if std::mem::take(&mut t.at_active.show) {
+                todo = vec![ShowAndKey];
+            }
+        }
+        Event::KeyRead { key } => {
+            if std::mem::take(&mut t.at_active.tell_key) && key {
+                todo = vec![TellWebKitKey];
+            }
+        }
+        Event::ActiveWaitOver => {
+            if std::mem::take(&mut t.at_active.show) {
+                todo = vec![Log(Note::ShownAnyway), ShowAndKey];
+            }
+        }
+        Event::Closed => {
+            todo = match t.opened {
+                Some(Opened::ByClick) => vec![GiveFrontBack],
+                Some(Opened::ByItself { front_before: Some(pid), focused: true }) => vec![GiveFrontTo(pid)],
+                _ => Vec::new(),
+            };
+            t = Tracked::default();
+        }
+    }
+    (t, todo)
+}
+
+/// Every window with a state, by label
+static WINDOWS: Mutex<Option<HashMap<String, Tracked>>> = Mutex::new(None);
+
+/// Steps one window's state; the actions are done by the caller once the lock is let go
+fn apply(label: &str, event: Event) -> Vec<Action> {
+    let mut guard = WINDOWS.lock().unwrap();
+    let windows = guard.get_or_insert_with(HashMap::new);
+    let (next, todo) = step(windows.get(label).copied().unwrap_or_default(), event);
+    if next.is_empty() {
+        windows.remove(label);
+    } else {
+        windows.insert(label.to_string(), next);
+    }
+    todo
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn labels() -> Vec<String> {
+    WINDOWS.lock().unwrap().as_ref().map(|w| w.keys().cloned().collect()).unwrap_or_default()
+}
+
+fn run(app: &AppHandle, label: &str, todo: Vec<Action>) {
+    let win = || app.get_webview_window(label);
+    for action in todo {
+        match action {
+            Action::MakeActivating => {
+                if let Some(w) = win() {
+                    make_activating(&w);
+                }
+            }
+            Action::ActivateApp => activate_app(),
+            Action::Focus => {
+                if let Some(w) = win() {
+                    focus(&w);
+                }
+            }
+            Action::ShowAndKey => {
+                if let Some(w) = win() {
+                    show_and_key(&w);
+                }
+            }
+            Action::StartActiveWait => start_active_wait(app, label),
+            Action::TellWebKitKey => {
+                if let Some(w) = win() {
+                    tell_webkit_key(&w);
+                }
+            }
+            Action::GiveFrontBack => give_front_back(),
+            Action::GiveFrontTo(pid) => give_front_to(pid),
+            Action::Log(note) => append_log(&match note {
+                Note::ActivatedAtPress => format!("[window] {label} pressed while inactive, activated"),
+                Note::FocusKept => format!("[window] {label} focus kept for the release"),
+                Note::BroughtForward => format!("[window] {label} brought forward after the press"),
+                // Without the app in front the caret and the mouse cursors don't show in this window
+                Note::ShownAnyway => format!("[window] app not in front after {ACTIVE_WAIT_MS} ms, showing {label} anyway"),
+            }),
+        }
+    }
+}
+
+/// The only way to build a settings or report window. wry's web view refuses the first press on an inactive window
+/// unless `accept_first_mouse` is set, and `tauri.conf.json`'s setting reaches only the window described there
+pub(crate) fn build<'a>(
+    app: &'a AppHandle,
+    label: &str,
+    url: String,
+    opened: Opened,
+    configure: impl FnOnce(WebviewWindowBuilder<'a, tauri::Wry, AppHandle>) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle>,
+) -> tauri::Result<WebviewWindow> {
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+        .accept_first_mouse(true)
+        .theme(Some(tauri::Theme::Dark))
+        // The pages' own background, so no white shows before they paint
+        .background_color(tauri::window::Color(24, 24, 30, 255));
+    let win = configure(builder).build()?;
+    apply(label, Event::Built(opened));
+    let w = win.clone();
+    win.on_window_event(move |event| {
+        let event = match event {
+            WindowEvent::Focused(true) => {
+                Event::Focused { active: app_is_active(), button_held: crate::mouse::left_button_held() }
+            }
+            WindowEvent::Destroyed => Event::Closed,
+            _ => return,
+        };
+        run(w.app_handle(), w.label(), apply(w.label(), event));
+    });
+    Ok(win)
+}
+
+/// Focuses the window again once it is on screen and its page has started: right after building, macOS sometimes left
+/// the key window where it was (observed with the self-test)
+pub(crate) fn focus_later(app: &AppHandle, label: &str) {
+    let handle = app.clone();
+    let label = label.to_string();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(250));
+        let h = handle.clone();
+        handle
+            .run_on_main_thread(move || {
+                if let Some(w) = h.get_webview_window(&label) {
+                    focus(&w);
+                }
+            })
+            .ok();
+    });
+}
+
+/// Shows the window and makes it the key window. Call on the main thread, instead of `show()` and `set_focus()`.
+/// In floating mode (Accessory) the app isn't active, so it is activated first; the activation policy isn't changed,
+/// so no Dock icon shows (checked on macOS; docs/design/settings-window.md "Settings window").
+/// The window is shown and made key only once the app is active. WebKit reads whether its window is active only when
+/// the window becomes or resigns key, not when the app becomes active; activation is asynchronous, and a window made key
+/// before it (observed: key, then active 1 ms later) kept its page inactive: fields took typing but drew no caret, and
+/// `document.hasFocus()` stayed false (docs/design/reports.md, the report window). `show()` makes the window key too, so
+/// it waits as well
+pub(crate) fn focus(win: &WebviewWindow) {
+    run(win.app_handle(), win.label(), apply(win.label(), Event::FocusAsked { active: app_is_active() }));
+}
+
+/// A window built hidden doesn't give its page the keyboard (wry does that only for a window built visible), so the
+/// page is made the first responder too
+fn show_and_key(win: &WebviewWindow) {
+    win.show().ok();
+    win.set_focus().ok();
+    AsRef::<tauri::Webview>::as_ref(win).set_focus().ok();
+}
+
+/// macOS may refuse to bring the app forward (no user action, or the user is typing in another app); the window is
+/// shown then anyway, so it never stays hidden
+const ACTIVE_WAIT_MS: u64 = 500;
+
+fn start_active_wait(app: &AppHandle, label: &str) {
+    let app = app.clone();
+    let label = label.to_string();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_millis(ACTIVE_WAIT_MS));
+        let h = app.clone();
+        app.run_on_main_thread(move || run(&h, &label, apply(&label, Event::ActiveWaitOver))).ok();
+    });
+}
+
+#[cfg(target_os = "macos")]
+pub(crate) fn app_is_active() -> bool {
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
+    unsafe { msg_send![ns_app, isActive] }
+}
+
+/// Windows and Linux have no app to activate before a window: the window takes the focus itself
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn app_is_active() -> bool {
+    true
+}
+
+pub(crate) fn activate_app() {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::runtime::AnyObject;
+        use objc2::{class, msg_send};
+        let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
+        let _: () = unsafe { msg_send![ns_app, activateIgnoringOtherApps: true] };
+    }
+}
+
+/// Takes `NonactivatingPanel` off a window made a non-activating panel, so a press on it activates the app as on any
+/// window. tauri-nspanel's `set_style_mask` keeps the window server's activation in step with the flag
+fn make_activating(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::NSWindowStyleMask;
+        use tauri_nspanel::ManagerExt;
+        if let Ok(p) = win.app_handle().get_webview_panel(win.label()) {
+            let mask = p.as_panel().styleMask();
+            if mask.contains(NSWindowStyleMask::NonactivatingPanel) {
+                if let Err(e) = p.set_style_mask(mask - NSWindowStyleMask::NonactivatingPanel) {
+                    append_log(&format!("[window] {} still non-activating: {e:?}", win.label()));
+                }
+            }
+        }
+    }
+    let _ = win;
+}
+
+/// Posts `NSWindowDidBecomeKeyNotification` again for a window that is already key, which WebKit listens to before it
+/// reads `isKeyWindow` again. Not `resignKeyWindow` and back: Apple's docs say never to call it directly
+fn tell_webkit_key(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::runtime::AnyObject;
+        use objc2_foundation::{NSNotificationCenter, NSString};
+        let Ok(ptr) = win.ns_window() else { return };
+        let object = unsafe { &*(ptr as *const AnyObject) };
+        let name = NSString::from_str("NSWindowDidBecomeKeyNotification");
+        unsafe { NSNotificationCenter::defaultCenter().postNotificationName_object(&name, Some(object)) };
+        append_log(&format!("[window] {} keyed before the app was active, told again", win.label()));
+    }
+    let _ = win;
+}
+
+#[cfg(target_os = "macos")]
+fn is_key(win: &WebviewWindow) -> bool {
+    crate::window::ns_window(win).is_some_and(|n| n.isKeyWindow())
+}
+
+/// Watches the app's left presses and releases and the app becoming active (macOS; once, at startup)
+pub(crate) fn install(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        use crate::mouse::{add_local_monitor, MouseKind};
+        let handle = app.clone();
+        add_local_monitor(&[MouseKind::LeftDown, MouseKind::LeftUp], "front-on-release", move |ev| {
+            let (active, front) = (app_is_active(), front_app());
+            let labels = labels();
+            let here = match ev.kind {
+                MouseKind::LeftDown => {
+                    let kind = if ev.in_nonactivating_panel() { WindowKind::NonactivatingPanel } else { WindowKind::Ordinary };
+                    labels
+                        .iter()
+                        .find(|l| handle.get_webview_window(l).is_some_and(|w| ev.is_in(&w)))
+                        .map(|l| (l.clone(), PressedHere { kind, active, front }))
+                }
+                _ => None,
+            };
+            for label in &labels {
+                let event = match ev.kind {
+                    MouseKind::LeftDown => {
+                        Event::Press(here.as_ref().filter(|(l, _)| l == label).map(|(_, p)| *p))
+                    }
+                    _ => Event::Release { active, front },
+                };
+                run(&handle, label, apply(label, event));
+            }
+        });
+        observe_active(app);
+    }
+    let _ = app;
+}
+
+#[cfg(target_os = "macos")]
+fn observe_active(app: &AppHandle) {
+    use block2::RcBlock;
+    use objc2_foundation::{NSNotification, NSNotificationCenter, NSString};
+    use std::ptr::NonNull;
+    let handle = app.clone();
+    let block = RcBlock::new(move |_: NonNull<NSNotification>| {
+        for label in labels() {
+            run(&handle, &label, apply(&label, Event::BecameActive));
+        }
+        // Read after every waiting window was shown and made key
+        for label in labels() {
+            let key = handle.get_webview_window(&label).is_some_and(|w| is_key(&w));
+            run(&handle, &label, apply(&label, Event::KeyRead { key }));
+        }
+    });
+    let name = NSString::from_str("NSApplicationDidBecomeActiveNotification");
+    let observer = unsafe {
+        NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(Some(&name), None, None, &block)
+    };
+    // Kept for the app's life
+    std::mem::forget(observer);
+}
+
+/// The app in front when it isn't this one
+#[cfg(target_os = "macos")]
+pub(crate) fn front_app() -> Option<i32> {
+    use objc2_app_kit::NSWorkspace;
+    let front = NSWorkspace::sharedWorkspace().frontmostApplication().map(|a| a.processIdentifier());
+    let own = std::process::id() as i32;
+    front.filter(|&pid| pid != own)
+}
+
+#[cfg(not(target_os = "macos"))]
+pub(crate) fn front_app() -> Option<i32> {
+    None
+}
+
+/// The app that was in front when a window was opened by a click in floating mode (its pid), brought back on close
+static PREVIOUS_APP: Mutex<Option<i32>> = Mutex::new(None);
+
+pub(crate) fn remember_front_app() {
+    // Opening again while the window is in front keeps the app remembered the first time
+    if let Some(pid) = front_app() {
+        *PREVIOUS_APP.lock().unwrap() = Some(pid);
+        append_log(&format!("[settings-window] front app before opening pid={pid}"));
+    }
+}
+
+/// When a window closes in floating mode, the app that was in front before comes back. In standard mode the app has
+/// its own window in front, so nothing is done (and nothing was remembered)
+fn give_front_back() {
+    let Some(pid) = PREVIOUS_APP.lock().unwrap().take() else { return };
+    give_front_to(pid);
+}
+
+fn give_front_to(pid: i32) {
+    if current_mode() != WindowMode::Floating {
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication};
+        if let Some(app) = NSRunningApplication::runningApplicationWithProcessIdentifier(pid) {
+            app.activateWithOptions(NSApplicationActivationOptions::empty());
+        }
+    }
+    let _ = pid;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use Action::*;
+
+    const TERMINAL: Option<i32> = Some(100);
+    const FINDER: Option<i32> = Some(200);
+
+    fn tracked(opened: Opened) -> Tracked {
+        Tracked { opened: Some(opened), ..Tracked::default() }
+    }
+
+    /// Steps through `events`, the actions of each
+    fn run_steps(state: Tracked, events: &[Event]) -> (Tracked, Vec<Vec<Action>>) {
+        let mut state = state;
+        let mut all = Vec::new();
+        for e in events {
+            let (next, todo) = step(state, *e);
+            state = next;
+            all.push(todo);
+        }
+        (state, all)
+    }
+
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    enum Pressed {
+        NotTracked,
+        Ordinary,
+        Panel,
+    }
+
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    enum Released {
+        Active,
+        SameFront,
+        OtherFront,
+        NoReleaseThenPress,
+    }
+
+    #[test]
+    fn press_and_release_follow_the_table_for_every_combination() {
+        let unfocused = Opened::ByItself { front_before: TERMINAL, focused: false };
+        const ACT: &[Action] = &[MakeActivating, ActivateApp, Log(Note::ActivatedAtPress)];
+        const FRONT: &[Action] = &[Log(Note::BroughtForward), Focus];
+        // (pressed window, app active at the press, released) -> (at the press, at the release)
+        let table: &[(Pressed, bool, Released, &[Action], &[Action])] = &[
+            (Pressed::NotTracked, true, Released::Active, &[], &[]),
+            (Pressed::NotTracked, true, Released::SameFront, &[], &[]),
+            (Pressed::NotTracked, true, Released::OtherFront, &[], &[]),
+            (Pressed::NotTracked, true, Released::NoReleaseThenPress, &[], &[]),
+            (Pressed::NotTracked, false, Released::Active, &[], &[]),
+            (Pressed::NotTracked, false, Released::SameFront, &[], &[]),
+            (Pressed::NotTracked, false, Released::OtherFront, &[], &[]),
+            (Pressed::NotTracked, false, Released::NoReleaseThenPress, &[], &[]),
+            (Pressed::Ordinary, true, Released::Active, &[], &[]),
+            (Pressed::Ordinary, true, Released::SameFront, &[], &[]),
+            (Pressed::Ordinary, true, Released::OtherFront, &[], &[]),
+            (Pressed::Ordinary, true, Released::NoReleaseThenPress, &[], &[]),
+            // The press itself brought the app forward (the note field)
+            (Pressed::Ordinary, false, Released::Active, &[], &[]),
+            (Pressed::Ordinary, false, Released::SameFront, &[], FRONT),
+            // A media dropped on Finder: Finder keeps the front
+            (Pressed::Ordinary, false, Released::OtherFront, &[], &[]),
+            (Pressed::Ordinary, false, Released::NoReleaseThenPress, &[], &[]),
+            (Pressed::Panel, true, Released::Active, &[], &[]),
+            (Pressed::Panel, true, Released::SameFront, &[], &[]),
+            (Pressed::Panel, true, Released::OtherFront, &[], &[]),
+            (Pressed::Panel, true, Released::NoReleaseThenPress, &[], &[]),
+            (Pressed::Panel, false, Released::Active, ACT, &[]),
+            (Pressed::Panel, false, Released::SameFront, ACT, &[]),
+            (Pressed::Panel, false, Released::OtherFront, ACT, &[]),
+            (Pressed::Panel, false, Released::NoReleaseThenPress, ACT, &[]),
+        ];
+        let mut seen = Vec::new();
+        for pressed in [Pressed::NotTracked, Pressed::Ordinary, Pressed::Panel] {
+            for active in [true, false] {
+                for released in
+                    [Released::Active, Released::SameFront, Released::OtherFront, Released::NoReleaseThenPress]
+                {
+                    seen.push((pressed, active, released));
+                }
+            }
+        }
+        assert_eq!(seen.len(), table.len());
+        for &(pressed, active, released, at_press, at_release) in table {
+            let case = (pressed, active, released);
+            assert!(seen.contains(&case), "{case:?} twice");
+            seen.retain(|c| *c != case);
+            let (state, kind) = match pressed {
+                Pressed::NotTracked => (Tracked::default(), WindowKind::Ordinary),
+                Pressed::Ordinary => (tracked(Opened::ByClick), WindowKind::Ordinary),
+                Pressed::Panel => (tracked(unfocused), WindowKind::NonactivatingPanel),
+            };
+            let front = if active { None } else { TERMINAL };
+            let press = Event::Press(Some(PressedHere { kind, active, front }));
+            let end = match released {
+                Released::Active => Event::Release { active: true, front: None },
+                Released::SameFront => Event::Release { active: false, front },
+                Released::OtherFront => Event::Release { active: false, front: FINDER },
+                // The release ended in AppKit's dragging loop; a press elsewhere, then its release
+                Released::NoReleaseThenPress => Event::Press(None),
+            };
+            let (state, todo) = run_steps(state, &[press, end, Event::Release { active: false, front }]);
+            assert_eq!(todo[0], at_press, "{case:?} at the press");
+            assert_eq!(todo[1], at_release, "{case:?} at the release");
+            assert!(todo[2].is_empty(), "{case:?} a later release");
+            assert_eq!(state.at_release, AtRelease::Nothing, "{case:?}");
+        }
+        assert!(seen.is_empty(), "missing {seen:?}");
+    }
+
+    #[test]
+    fn no_other_app_in_front_at_the_press_nor_at_the_release_is_the_same_front() {
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::Ordinary, active: false, front: None }));
+        let (_, todo) = run_steps(tracked(Opened::ByClick), &[press, Event::Release { active: false, front: None }]);
+        assert_eq!(todo[1], vec![Log(Note::BroughtForward), Focus]);
+    }
+
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    enum Win {
+        ByItselfUnfocused,
+        ByItselfFocused,
+        ByClick,
+    }
+
+    #[test]
+    fn the_first_focus_follows_the_table_for_every_combination() {
+        // (window, app active, left button held) -> (actions now, tell_key, kept, actions at the release)
+        let table: &[(Win, bool, bool, &[Action], bool, AtRelease, &[Action])] = &[
+            (Win::ByItselfUnfocused, false, true, &[MakeActivating, Log(Note::FocusKept)], true, AtRelease::Focus, &[Focus]),
+            (Win::ByItselfUnfocused, false, false, &[MakeActivating, Focus], true, AtRelease::Nothing, &[]),
+            (Win::ByItselfUnfocused, true, true, &[MakeActivating, Log(Note::FocusKept)], false, AtRelease::Focus, &[Focus]),
+            (Win::ByItselfUnfocused, true, false, &[MakeActivating, Focus], false, AtRelease::Nothing, &[]),
+            (Win::ByItselfFocused, false, true, &[], true, AtRelease::Nothing, &[]),
+            (Win::ByItselfFocused, false, false, &[], true, AtRelease::Nothing, &[]),
+            (Win::ByItselfFocused, true, true, &[], false, AtRelease::Nothing, &[]),
+            (Win::ByItselfFocused, true, false, &[], false, AtRelease::Nothing, &[]),
+            (Win::ByClick, false, true, &[], true, AtRelease::Nothing, &[]),
+            (Win::ByClick, false, false, &[], true, AtRelease::Nothing, &[]),
+            (Win::ByClick, true, true, &[], false, AtRelease::Nothing, &[]),
+            (Win::ByClick, true, false, &[], false, AtRelease::Nothing, &[]),
+        ];
+        let mut seen = Vec::new();
+        for w in [Win::ByItselfUnfocused, Win::ByItselfFocused, Win::ByClick] {
+            for active in [false, true] {
+                for held in [true, false] {
+                    seen.push((w, active, held));
+                }
+            }
+        }
+        assert_eq!(seen.len(), table.len());
+        for &(w, active, held, now, tell_key, kept, at_release) in table {
+            let case = (w, active, held);
+            assert!(seen.contains(&case), "{case:?} twice");
+            seen.retain(|c| *c != case);
+            let opened = match w {
+                Win::ByItselfUnfocused => Opened::ByItself { front_before: TERMINAL, focused: false },
+                Win::ByItselfFocused => Opened::ByItself { front_before: TERMINAL, focused: true },
+                Win::ByClick => Opened::ByClick,
+            };
+            let (state, todo) = step(tracked(opened), Event::Focused { active, button_held: held });
+            assert_eq!(todo, now, "{case:?}");
+            assert_eq!(state.at_active.tell_key, tell_key, "{case:?}");
+            assert_eq!(state.at_release, kept, "{case:?}");
+            if w == Win::ByItselfUnfocused {
+                assert_eq!(state.opened, Some(Opened::ByItself { front_before: TERMINAL, focused: true }), "{case:?}");
+            }
+            // The kept focus runs at the release whatever the app and the front are then, once
+            let (_, released) = run_steps(state, &[Event::Release { active: true, front: FINDER }]);
+            assert_eq!(released[0], at_release, "{case:?} at the release");
+            // ...and a press drops it
+            let (state, _) = run_steps(state, &[Event::Press(None)]);
+            assert_eq!(state.at_release, AtRelease::Nothing, "{case:?} after a press");
+        }
+        assert!(seen.is_empty(), "missing {seen:?}");
+    }
+
+    #[test]
+    fn a_first_click_behind_another_app_gets_its_focus_once_at_the_release() {
+        // The panel pressed while inactive, then its first focus while the button is held
+        let opened = Opened::ByItself { front_before: TERMINAL, focused: false };
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL }));
+        let (_, todo) = run_steps(
+            tracked(opened),
+            &[press, Event::Focused { active: false, button_held: true }, Event::Release { active: false, front: TERMINAL }],
+        );
+        assert_eq!(todo[2], vec![Focus]);
+        // An ordinary window kept for coming forward and then for its first focus: one focus
+        let opened = Opened::ByItself { front_before: TERMINAL, focused: false };
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::Ordinary, active: false, front: TERMINAL }));
+        let (_, todo) = run_steps(
+            tracked(opened),
+            &[press, Event::Focused { active: false, button_held: true }, Event::Release { active: false, front: TERMINAL }],
+        );
+        assert_eq!(todo[2], vec![Focus]);
+    }
+
+    #[test]
+    fn focus_shows_now_with_the_app_active_and_otherwise_waits_for_it() {
+        let (state, todo) = step(tracked(Opened::ByClick), Event::FocusAsked { active: true });
+        assert_eq!((todo, state.at_active.show), (vec![ShowAndKey], false));
+        let (waiting, todo) = step(tracked(Opened::ByClick), Event::FocusAsked { active: false });
+        assert_eq!((todo, waiting.at_active.show), (vec![StartActiveWait, ActivateApp], true));
+        // Shown when the app becomes active, and not again at the end of the wait
+        let (state, todo) = run_steps(waiting, &[Event::BecameActive, Event::ActiveWaitOver]);
+        assert_eq!(todo, vec![vec![ShowAndKey], vec![]]);
+        assert!(!state.at_active.show);
+        // The app never came forward: shown at the end of the wait, once
+        let (_, todo) = run_steps(waiting, &[Event::ActiveWaitOver, Event::ActiveWaitOver, Event::BecameActive]);
+        assert_eq!(todo, vec![vec![Log(Note::ShownAnyway), ShowAndKey], vec![], vec![]]);
+    }
+
+    #[test]
+    fn a_window_keyed_while_inactive_is_told_again_only_if_still_key() {
+        let keyed = |opened| step(tracked(opened), Event::Focused { active: false, button_held: false }).0;
+        let k = keyed(Opened::ByClick);
+        // (kept, key once the app is active) -> told
+        for (state, key, want) in [
+            (k, true, vec![TellWebKitKey]),
+            // Another window became key since
+            (k, false, vec![]),
+            (tracked(Opened::ByClick), true, vec![]),
+            (tracked(Opened::ByClick), false, vec![]),
+        ] {
+            let (after, todo) = step(state, Event::KeyRead { key });
+            assert_eq!(todo, want, "{state:?} key={key}");
+            assert!(!after.at_active.tell_key);
+        }
+    }
+
+    #[test]
+    fn a_window_only_waiting_for_the_app_has_no_state_once_shown() {
+        let (waiting, _) = step(Tracked::default(), Event::FocusAsked { active: false });
+        assert_eq!(waiting.opened, None);
+        let (after, _) = step(waiting, Event::BecameActive);
+        assert!(after.is_empty());
+        // A press in it is a press in no tracked window
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL }));
+        assert!(step(waiting, press).1.is_empty());
+    }
+
+    #[test]
+    fn closing_gives_the_front_back_as_the_window_was_opened_and_drops_its_state() {
+        let cases = [
+            (Opened::ByClick, vec![GiveFrontBack]),
+            (Opened::ByItself { front_before: TERMINAL, focused: true }, vec![GiveFrontTo(100)]),
+            // Never clicked into: it took nothing
+            (Opened::ByItself { front_before: TERMINAL, focused: false }, vec![]),
+            (Opened::ByItself { front_before: None, focused: true }, vec![]),
+        ];
+        for (opened, want) in cases {
+            let mut state = tracked(opened);
+            state.at_release = AtRelease::Focus;
+            state.at_active = AtActive { show: true, tell_key: true };
+            let (after, todo) = step(state, Event::Closed);
+            assert_eq!(todo, want, "{opened:?}");
+            assert!(after.is_empty(), "{opened:?}");
+        }
+    }
+
+    #[test]
+    fn a_closed_window_leaves_no_label_in_the_map() {
+        let label = "report-test-closed";
+        apply(label, Event::Built(Opened::ByClick));
+        apply(label, Event::Built(Opened::ByClick));
+        assert_eq!(labels().iter().filter(|l| *l == label).count(), 1);
+        apply(label, Event::Closed);
+        assert!(!labels().iter().any(|l| l == label));
+    }
+}

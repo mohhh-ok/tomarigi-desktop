@@ -1,7 +1,8 @@
 // Moving the floating window by dragging (docs/design/window-and-menu-bar.md "Moving the floating window by
 // dragging"). On macOS the app moves the window itself from the press to the release: the drag AppKit runs for a
 // borderless window (performWindowDragWithEvent:, behind Tauri's startDragging) moved it a few points and stopped, or
-// not at all, on macOS 27.2. Windows and Linux keep startDragging.
+// not at all, on macOS 27.2. Windows and Linux keep startDragging, so the move session below is macOS's and the tests'.
+#![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 use tauri::{AppHandle, Manager};
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -13,7 +14,7 @@ pub(crate) struct Point {
 /// A left press in the main window: the pointer and the window's frame origin then (AppKit's global points, origin
 /// at the bottom left)
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub(crate) struct Press {
+pub(crate) struct Grab {
     pub mouse: Point,
     pub origin: Point,
 }
@@ -21,14 +22,14 @@ pub(crate) struct Press {
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub(crate) struct MoveState {
     /// The current press, until its release
-    press: Option<Press>,
+    press: Option<Grab>,
     /// Set once the page asked to move the window during that press
-    moving: Option<Press>,
+    moving: Option<Grab>,
 }
 
 pub(crate) enum MoveEvent {
     /// A left press; None when it is in another window
-    Down(Option<Press>),
+    Down(Option<Grab>),
     Dragged(Point),
     Up,
     /// The page asked to move the window (`window_move_start`)
@@ -36,7 +37,7 @@ pub(crate) enum MoveEvent {
 }
 
 /// Where the window goes for the pointer at `mouse`: as far from the press as the pointer is
-pub(crate) fn dragged_origin(press: Press, mouse: Point) -> Point {
+pub(crate) fn dragged_origin(press: Grab, mouse: Point) -> Point {
     Point { x: press.origin.x + mouse.x - press.mouse.x, y: press.origin.y + mouse.y - press.mouse.y }
 }
 
@@ -71,13 +72,8 @@ mod mac {
     static STATE: Mutex<MoveState> = Mutex::new(MoveState { press: None, moving: None });
 
     fn mouse_location() -> Point {
-        let p: NSPoint = unsafe { msg_send![class!(NSEvent), mouseLocation] };
-        Point { x: p.x, y: p.y }
-    }
-
-    fn left_button_held() -> bool {
-        let pressed: usize = unsafe { msg_send![class!(NSEvent), pressedMouseButtons] };
-        pressed & 1 != 0
+        let (x, y) = crate::mouse::location();
+        Point { x, y }
     }
 
     /// The top of the visible frame of the display the pointer is on
@@ -120,56 +116,35 @@ mod mac {
         ns.setFrameOrigin(NSPoint::new(origin.x, origin.y));
     }
 
-    /// The local monitor sees the app's mouse events before they are dispatched; it needs no permission. While the
-    /// button is held, AppKit keeps sending dragged events to the window that took the press, also outside it
+    /// While the button is held, AppKit keeps sending dragged events to the window that took the press, also outside it
     pub(crate) fn install(app: &AppHandle) {
-        use block2::RcBlock;
-        // LeftMouseDown (1) | LeftMouseUp (2) | LeftMouseDragged (6)
-        let mask: u64 = (1 << 1) | (1 << 2) | (1 << 6);
+        use crate::mouse::{add_local_monitor, MouseKind};
         let handle = app.clone();
-        let block = RcBlock::new(move |ev: *mut AnyObject| -> *mut AnyObject {
-            if ev.is_null() {
-                return ev;
-            }
-            let ty: usize = unsafe { msg_send![ev, type] };
-            match ty {
-                1 => {
-                    let ev_window: *mut AnyObject = unsafe { msg_send![ev, window] };
-                    let press = handle.get_webview_window("main").and_then(|win| {
-                        let ns = crate::window::ns_window(&win)?;
-                        let is_main = std::ptr::eq(ev_window as *const AnyObject, ns as *const _ as *const AnyObject);
-                        is_main.then(|| {
-                            let o = ns.frame().origin;
-                            Press { mouse: mouse_location(), origin: Point { x: o.x, y: o.y } }
-                        })
+        add_local_monitor(&[MouseKind::LeftDown, MouseKind::LeftUp, MouseKind::LeftDragged], "move", move |ev| {
+            match ev.kind {
+                MouseKind::LeftDown => {
+                    let grab = handle.get_webview_window("main").filter(|win| ev.is_in(win)).and_then(|win| {
+                        let o = crate::window::ns_window(&win)?.frame().origin;
+                        Some(Grab { mouse: mouse_location(), origin: Point { x: o.x, y: o.y } })
                     });
-                    step(MoveEvent::Down(press));
+                    step(MoveEvent::Down(grab));
                 }
-                2 => {
+                MouseKind::LeftUp => {
                     step(MoveEvent::Up);
                 }
-                6 => {
+                MouseKind::LeftDragged => {
                     let mouse = mouse_location();
                     if let Some(origin) = step(MoveEvent::Dragged(mouse)) {
                         move_to(&handle, origin, mouse);
                     }
                 }
-                _ => {}
             }
-            ev
         });
-        let monitor: *mut AnyObject =
-            unsafe { msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: mask, handler: &*block] };
-        // The monitor lives as long as the app
-        std::mem::forget(block);
-        if monitor.is_null() {
-            crate::append_log("[window] move monitor not installed");
-        }
     }
 
     pub(crate) fn start(app: &AppHandle) {
         let mouse = mouse_location();
-        if let Some(origin) = step(MoveEvent::Start { button_held: left_button_held(), mouse }) {
+        if let Some(origin) = step(MoveEvent::Start { button_held: crate::mouse::left_button_held(), mouse }) {
             move_to(app, origin, mouse);
         }
     }
@@ -200,7 +175,7 @@ pub(crate) fn window_move_start(app: AppHandle) {
 mod tests {
     use super::*;
 
-    const PRESS: Press = Press { mouse: Point { x: 500.0, y: 400.0 }, origin: Point { x: 300.0, y: 200.0 } };
+    const PRESS: Grab = Grab { mouse: Point { x: 500.0, y: 400.0 }, origin: Point { x: 300.0, y: 200.0 } };
 
     #[test]
     fn the_window_keeps_its_distance_from_the_pointer() {

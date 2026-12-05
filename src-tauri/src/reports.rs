@@ -1,7 +1,7 @@
 // Reports (docs/design/reports.md "Detailed design", "In every build"): every build handles the reports in its own
 // folder (`<build folder>/reports/`, report_core::dir_for), and talks to the waiting command (src-tauri/report-send)
 // by files there
-use crate::settings_window;
+use crate::window_front::{self, Opened};
 use crate::window::{current_mode, WindowMode};
 use crate::{append_log, now_ms, private_fs};
 use serde::Serialize;
@@ -950,7 +950,7 @@ mod panel {
 /// never on the Space in view on the pointer's display; a non-activating panel did, however it was shown (a probe
 /// app, docs/design/reports.md "Opening by itself", Where). Converted right after it is built, before it is shown, as
 /// tauri-nspanel's own builder does
-fn make_panel(win: &tauri::WebviewWindow) {
+fn make_report_panel(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
     {
         use objc2_app_kit::NSWindowStyleMask;
@@ -1004,7 +1004,7 @@ fn mark_opened(id: &str) {
 
 /// In floating mode the app is an Accessory app whose panel never takes focus, and the report window is opened from
 /// that panel: set_focus alone made it key with the app inactive, so typing reached the fields but WebKit drew no caret
-/// in them (R6). So it is built hidden and shown by `settings_window::focus`, which activates the app and makes the
+/// in them (R6). So it is built hidden and shown by `window_front::focus`, which activates the app and makes the
 /// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window").
 /// Opened by itself (R17) it does none of that until the user clicks into it
 fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
@@ -1015,10 +1015,10 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             return;
         }
         if current_mode() == WindowMode::Floating {
-            settings_window::remember_front_app();
+            window_front::remember_front_app();
         }
         w.unminimize().ok();
-        settings_window::focus(&w);
+        window_front::focus(&w);
         return;
     }
     let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id));
@@ -1027,30 +1027,38 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         return;
     }
     if !auto && current_mode() == WindowMode::Floating {
-        settings_window::remember_front_app();
+        window_front::remember_front_app();
     }
-    let front_before = if auto { settings_window::front_app() } else { None };
+    let opened =
+        if auto { Opened::ByItself { front_before: window_front::front_app(), focused: false } } else { Opened::ByClick };
     let url = format!("index.html?view=report&id={id}");
-    let mut builder = settings_window::window_builder(app, &label, url)
-        .title(title)
-        .inner_size(REPORT_SIZE.0, REPORT_SIZE.1)
-        .min_inner_size(REPORT_MIN_SIZE.0, REPORT_MIN_SIZE.1)
-        .resizable(true)
-        // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
-        .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
-    if auto {
+    let place = if auto {
         let open = STATE.lock().unwrap().as_ref().map_or(0, |s| s.open_windows.len());
-        let placed = pointer_work_area(app).map(|area| cascade_place(area, open));
-        if let Some((x, y, w, h)) = placed {
-            builder = builder.position(x, y).inner_size(w, h);
-        }
-        // macOS: hidden until its Space is set and it is ordered front by show_without_keys. Elsewhere tao skips the
-        // activation only for a window built visible
-        builder = builder.focused(false).visible(!cfg!(target_os = "macos"));
+        pointer_work_area(app).map(|area| cascade_place(area, open))
     } else {
-        builder = builder.visible(false);
-    }
-    let built = builder.build();
+        None
+    };
+    let built = window_front::build(app, &label, url, opened, |b| {
+        let b = b
+            .title(title)
+            .inner_size(REPORT_SIZE.0, REPORT_SIZE.1)
+            .min_inner_size(REPORT_MIN_SIZE.0, REPORT_MIN_SIZE.1)
+            .resizable(true)
+            // A report's links open only through reports_open_link on a click; the web view never opens a window of
+            // its own
+            .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
+        let b = match place {
+            Some((x, y, w, h)) => b.position(x, y).inner_size(w, h),
+            None => b,
+        };
+        // macOS: hidden until it is made a panel and ordered front by show_without_keys. Elsewhere tao skips the
+        // activation only for a window built visible
+        if auto {
+            b.focused(false).visible(!cfg!(target_os = "macos"))
+        } else {
+            b.visible(false)
+        }
+    });
     let win = match built {
         Ok(w) => w,
         Err(e) => {
@@ -1059,7 +1067,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         }
     };
     if auto {
-        make_panel(&win);
+        make_report_panel(&win);
     }
     if let Some(state) = STATE.lock().unwrap().as_mut() {
         state.open_windows.insert(id.to_string());
@@ -1067,16 +1075,8 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     mark_opened(id);
     let w = win.clone();
     let id = id.to_string();
-    let clicked_into = AtomicBool::new(false);
+    // The focus, and giving the front back on close, are window_front's (docs/design/reports.md "One state per window")
     win.on_window_event(move |event| match event {
-        // The first time the user clicks into a window opened by itself it goes the way a click on its line does, so the
-        // page gets the keyboard and WebKit sees an active window (R6)
-        WindowEvent::Focused(true) if auto && !clicked_into.swap(true, Ordering::SeqCst) => {
-            settings_window::make_activating(&w);
-            settings_window::note_focused(&w);
-            settings_window::focus_or_at_release(&w);
-        }
-        WindowEvent::Focused(true) => settings_window::note_focused(&w),
         // Closed by the user: the page decides (R8). Closed by quitting: nothing is written, so the report waits on and
         // its draft comes back with the next dev run (R9)
         WindowEvent::CloseRequested { api, .. } if !QUITTING.load(Ordering::SeqCst) => {
@@ -1094,12 +1094,6 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             if let Some(state) = STATE.lock().unwrap().as_mut() {
                 state.open_windows.remove(&id);
             }
-            // Opened by itself it took the front only if the user clicked into it
-            if !auto {
-                settings_window::give_front_back();
-            } else if let Some(pid) = front_before.filter(|_| clicked_into.load(Ordering::SeqCst)) {
-                settings_window::give_front_to(pid);
-            }
         }
         _ => {}
     });
@@ -1108,8 +1102,8 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         append_log(&format!("[reports] opened {} by itself", label));
         return;
     }
-    settings_window::focus(&win);
-    settings_window::focus_later(app, &label);
+    window_front::focus(&win);
+    window_front::focus_later(app, &label);
     append_log(&format!("[reports] opened {}", label));
 }
 

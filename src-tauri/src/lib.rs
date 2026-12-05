@@ -25,6 +25,7 @@ mod garden_grow;
 mod keys;
 mod liveness;
 mod mime;
+mod mouse;
 mod opencode;
 mod private_fs;
 mod report_attach;
@@ -40,6 +41,7 @@ mod system_voice;
 mod tts;
 mod updater;
 mod window;
+mod window_front;
 mod window_move;
 #[cfg(target_os = "linux")]
 mod xconn;
@@ -214,7 +216,7 @@ pub fn run() {
             match mode {
                 WindowMode::Floating => {
                     restore_window_state(&win, mode);
-                    window::make_panel(&win);
+                    window::make_floating_panel(&win);
                 }
                 WindowMode::Normal => {
                     window::make_normal(&win);
@@ -228,7 +230,7 @@ pub fn run() {
             show_window(app.handle());
             fade::start_fade_watch(app.handle());
             window_move::install(app.handle());
-            settings_window::install_front_on_release(app.handle());
+            window_front::install(app.handle());
             append_log(&format!("[window] startup mode={mode:?}"));
             let w = win.clone();
             win.on_window_event(move |event| match event {

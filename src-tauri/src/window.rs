@@ -169,7 +169,7 @@ pub(crate) fn restore_window_state(win: &WebviewWindow, mode: WindowMode) {
 }
 
 #[cfg(target_os = "macos")]
-pub(crate) fn make_panel(win: &WebviewWindow) {
+pub(crate) fn make_floating_panel(win: &WebviewWindow) {
     use objc2_app_kit::NSWindowStyleMask;
     use tauri_nspanel::{CollectionBehavior, WebviewWindowExt};
     let panel = win.to_panel::<TomarigiPanel>().expect("to_panel");
@@ -305,7 +305,7 @@ fn set_backdrop(win: &WebviewWindow, radius: f64) {
 
 /// Floating window on Windows / Linux
 #[cfg(not(target_os = "macos"))]
-pub(crate) fn make_panel(win: &WebviewWindow) {
+pub(crate) fn make_floating_panel(win: &WebviewWindow) {
     win.set_decorations(false).ok();
     win.set_shadow(false).ok();
     win.set_always_on_top(true).ok();
@@ -331,7 +331,7 @@ pub(crate) fn make_normal(win: &WebviewWindow) {
 #[cfg(not(target_os = "macos"))]
 fn make_floating(win: &WebviewWindow) {
     win.set_theme(None).ok();
-    make_panel(win);
+    make_floating_panel(win);
 }
 
 /// Acrylic behind the window on Windows (shown = false while the Garden is faded; fade.rs). Linux has no blur
@@ -393,7 +393,7 @@ pub(crate) fn make_normal(win: &WebviewWindow) {
 fn make_floating(win: &WebviewWindow) {
     win.set_theme(None).ok();
     set_window_clear(win);
-    make_panel(win);
+    make_floating_panel(win);
 }
 
 /// Whether the title bar is attached in AppKit. tao's set_decorations takes effect later on the main queue, so look
@@ -484,7 +484,7 @@ fn activate_later(app: &AppHandle) {
         handle
             .run_on_main_thread(move || {
                 if let Some(w) = h.get_webview_window(crate::settings_window::LABEL).or_else(|| h.get_webview_window("main")) {
-                    crate::settings_window::focus(&w);
+                    crate::window_front::focus(&w);
                 }
             })
             .ok();
