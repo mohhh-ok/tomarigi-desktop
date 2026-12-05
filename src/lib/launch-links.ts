@@ -1,0 +1,206 @@
+// Links a session started in a terminal by another session to its parent from its start, before either sends a message
+// (docs/design/watching.md "Watching", a session started in a terminal by another): by the parent's Bash command that
+// starts it with a name, or by the one running session its first prompt names as where to send its messages
+
+/** A session started by a launch call this long after the call counts as started by it */
+export const LAUNCH_WINDOW_MS = 60_000;
+/** The session a child's first prompt names was at work when it had a tool call (a tool_use or tool_result line) from
+ * this long before the child's start to AT_WORK_AFTER_MS after it */
+export const AT_WORK_BEFORE_MS = 60_000;
+export const AT_WORK_AFTER_MS = 10_000;
+
+/** Commands that only read or print: a `claude` in their quoted arguments is text, not a session they start */
+const READERS = new Set(["echo", "printf", "grep", "egrep", "fgrep", "rg", "ps", "pgrep", "pkill", "cat", "sed", "awk", "jq", "git", "test", "["]);
+/** Words that run the command after them */
+const PREFIXES = new Set(["exec", "nohup", "env", "command", "time", "sudo"]);
+const NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
+const HEREDOC_START = /<<-?\s*(['"]?)([A-Za-z_][A-Za-z0-9_]*)\1/;
+
+/** The command with each heredoc's body taken out (its lines up to the terminator) */
+function withoutHeredocs(command: string): string {
+  const out: string[] = [];
+  let terminator: string | undefined;
+  for (const line of command.split("\n")) {
+    if (terminator !== undefined) {
+      if (line.trim() === terminator) terminator = undefined;
+      continue;
+    }
+    out.push(line);
+    const m = line.match(HEREDOC_START);
+    if (m) terminator = m[2];
+  }
+  return out.join("\n");
+}
+
+/** For each position, the index of the quote it is inside (-1 outside any). Backslash escapes count outside single quotes */
+function quoteStarts(text: string): number[] {
+  const at: number[] = new Array(text.length);
+  let open = -1;
+  let quote = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    at[i] = open;
+    if (c === "\\" && quote !== "'") {
+      if (i + 1 < text.length) at[i + 1] = open;
+      i++;
+      continue;
+    }
+    if (open < 0 && (c === "'" || c === '"')) {
+      open = i;
+      quote = c;
+    } else if (open >= 0 && c === quote) {
+      open = -1;
+      quote = "";
+    }
+  }
+  return at;
+}
+
+/** Where the simple command around position i starts: after the last separator outside quotes before i */
+function simpleCommandStart(text: string, quotes: number[], i: number): number {
+  for (let j = i - 1; j >= 0; j--) {
+    if (quotes[j] >= 0) continue;
+    const c = text[j];
+    if (c === ";" || c === "|" || c === "&" || c === "(" || c === "\n" || c === "{" || c === "`") return j + 1;
+  }
+  return 0;
+}
+
+/** The words of a stretch of text up to i, skipping environment assignments and PREFIXES at the front */
+function leadingWords(stretch: string): string[] {
+  const words = stretch.trim().split(/\s+/).filter(Boolean);
+  let k = 0;
+  while (k < words.length && (ENV_ASSIGNMENT.test(words[k]) || PREFIXES.has(words[k]))) k++;
+  return words.slice(k);
+}
+
+const baseName = (word: string) => word.replace(/^.*\//, "");
+
+/**
+ * The names a Bash command starts Claude Code sessions with (docs/design/watching.md "Watching", by command). A `claude`
+ * word counts where a command starts (after environment assignments), outside quotes or at the start of a quoted string
+ * a command is given to run, unless the command around that string only reads or prints (READERS). Not inside a
+ * heredoc's body. The name is the value of `--name <v>`, `--name=<v>` or `-n <v>` in that invocation, when it is a plain
+ * name
+ */
+export function launchedNames(command: string): string[] {
+  const text = withoutHeredocs(command);
+  const quotes = quoteStarts(text);
+  const names: string[] = [];
+  for (const m of text.matchAll(/(?:[\w./~-]*\/)?claude(?=[\s"'\\]|$)/g)) {
+    const i = m.index ?? 0;
+    if (i > 0 && /[\w.-]/.test(text[i - 1])) continue;
+    const q = quotes[i];
+    let end: number;
+    if (q >= 0) {
+      // In a quoted string: it has to be the string's command
+      if (leadingWords(text.slice(q + 1, i)).length > 0) continue;
+      const head = leadingWords(text.slice(simpleCommandStart(text, quotes, q), q))[0];
+      if (head === undefined || READERS.has(baseName(head))) continue;
+      // To the end of the quoted string (its closing quote is the last position marked inside it)
+      end = i;
+      while (end < text.length && quotes[end] === q) end++;
+    } else {
+      if (leadingWords(text.slice(simpleCommandStart(text, quotes, i), i)).length > 0) continue;
+      end = i;
+      while (end < text.length && !(quotes[end] < 0 && /[;|&\n)]/.test(text[end]))) end++;
+    }
+    const invocation = text.slice(i + m[0].length, end).replace(/\\(["'])/g, "$1");
+    const flag = invocation.match(/(?:^|\s)(?:--name(?:=|\s+)|-n\s+)(["']?)([^\s"']+)\1/);
+    if (flag && NAME.test(flag[2])) names.push(flag[2]);
+  }
+  return [...new Set(names)];
+}
+
+/** The words of a first prompt's send lines that could name a session (a name or a desktop app `local_…` id) */
+export function promptRecipients(sendLines: readonly string[]): string[] {
+  const words = new Set<string>();
+  for (const line of sendLines) {
+    for (const m of line.matchAll(/[A-Za-z0-9_][A-Za-z0-9._-]*/g)) {
+      const word = m[0].replace(/[.-]+$/, "");
+      if (word) words.add(word);
+    }
+  }
+  return [...words];
+}
+
+/** A running session as launchLinks reads it */
+export interface LaunchSession {
+  sessionId: string;
+  name?: string;
+  hostSessionId?: string;
+  startedAt?: number;
+  /** Started by another session, by its first prompt (isChildSession in lib/watching.ts) */
+  isChild: boolean;
+  /** Its launch calls: the names each starts (launchedNames), when it was made, and whether its result failed
+   * (undefined while the result isn't read) */
+  launches: readonly { names: readonly string[]; at: number; failed?: boolean }[];
+  /** The words its first prompt's send lines give (promptRecipients) */
+  recipients: readonly string[];
+  /** The times of its tool calls and tool results */
+  toolMarks: readonly number[];
+}
+
+export interface LaunchLink {
+  parent: string;
+  child: string;
+  /** The child's start */
+  at: number;
+  by: "command" | "prompt";
+}
+
+/**
+ * The parent and child pairs started in a terminal (docs/design/watching.md "Watching", detailed design): by command (a
+ * launch call naming exactly one session that started within LAUNCH_WINDOW_MS after it, and no other call naming it
+ * then) or by prompt (the child's recipients name exactly one running session, which was at work at the child's start).
+ * Both need the child to be a child by its first prompt and the parent to have started before it. A child linked both
+ * ways to different parents keeps the command's
+ */
+export function launchLinks(sessions: readonly LaunchSession[]): LaunchLink[] {
+  const byCommand = new Map<string, LaunchLink>();
+  const byPrompt = new Map<string, LaunchLink>();
+  const isChildOf = (parent: LaunchSession, child: LaunchSession) =>
+    child.isChild &&
+    child.sessionId !== parent.sessionId &&
+    child.startedAt !== undefined &&
+    parent.startedAt !== undefined &&
+    parent.startedAt < child.startedAt;
+
+  const calls = sessions.flatMap((s) =>
+    s.launches.filter((l) => l.failed !== true).flatMap((l) => l.names.map((name) => ({ from: s, name, at: l.at }))),
+  );
+  const inWindow = (at: number, startedAt: number | undefined) =>
+    startedAt !== undefined && startedAt >= at && startedAt <= at + LAUNCH_WINDOW_MS;
+  for (const call of calls) {
+    const started = sessions.filter((s) => s.name === call.name && s.sessionId !== call.from.sessionId && inWindow(call.at, s.startedAt));
+    if (started.length !== 1) continue;
+    const child = started[0];
+    if (!isChildOf(call.from, child)) continue;
+    const naming = calls.filter((c) => c.name === call.name && inWindow(c.at, child.startedAt));
+    if (naming.length !== 1) continue;
+    byCommand.set(child.sessionId, { parent: call.from.sessionId, child: child.sessionId, at: child.startedAt as number, by: "command" });
+  }
+
+  for (const child of sessions) {
+    if (!child.isChild || child.startedAt === undefined || child.recipients.length === 0) continue;
+    const named = new Set<string>();
+    let ambiguous = false;
+    for (const word of child.recipients) {
+      const matches = sessions.filter((s) => s.sessionId !== child.sessionId && (s.name === word || s.hostSessionId === word));
+      if (matches.length > 1) ambiguous = true;
+      for (const s of matches) named.add(s.sessionId);
+    }
+    if (ambiguous || named.size !== 1) continue;
+    const parent = sessions.find((s) => named.has(s.sessionId));
+    if (!parent || !isChildOf(parent, child)) continue;
+    const from = child.startedAt - AT_WORK_BEFORE_MS;
+    const to = child.startedAt + AT_WORK_AFTER_MS;
+    if (!parent.toolMarks.some((t) => t >= from && t <= to)) continue;
+    byPrompt.set(child.sessionId, { parent: parent.sessionId, child: child.sessionId, at: child.startedAt, by: "prompt" });
+  }
+
+  const links = [...byCommand.values()];
+  for (const [child, link] of byPrompt) if (!byCommand.has(child)) links.push(link);
+  return links;
+}
