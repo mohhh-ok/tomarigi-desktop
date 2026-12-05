@@ -1,10 +1,9 @@
 // "Settings file" on the settings screen (docs/design/settings-file.md "Settings file", Detailed design (g)): where the file is, a
 // button that shows it in the file manager, the instruction to paste into an AI agent, and what this launch took from
 // the file. While it applies, the note that the MCP server was removed, with the command that unregisters it
-import { useEffect, useRef, useState } from "react";
-import { MdCheckCircle, MdClose, MdContentCopy, MdFolderOpen } from "react-icons/md";
+import { MdClose, MdFolderOpen } from "react-icons/md";
 import { t, type MessageName } from "@/lib/i18n";
-import { copyText } from "@/lib/clipboard";
+import { CodeBlock, CopyButton } from "./copy-button";
 import type { FileNoteLine } from "../use-settings-file";
 
 export interface SettingsFilePaths {
@@ -84,36 +83,5 @@ export function SettingsFileSettings({
         </div>
       )}
     </section>
-  );
-}
-
-/** Text to paste somewhere, shown whole (it wraps) so it can be read before it is used, with its copy button */
-function CodeBlock({ text, label, main = false }: { text: string; label: string; main?: boolean }) {
-  return (
-    <div className="settings-file-code">
-      <code>{text}</code>
-      <CopyButton text={text} label={label} main={main} />
-    </div>
-  );
-}
-
-function CopyButton({ text, label, main = false }: { text: string; label: string; main?: boolean }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
-  const copy = async (doc: Document) => {
-    if (!(await copyText(text, doc))) return console.warn("[tomarigi] failed to copy");
-    setCopied(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1_500);
-  };
-  return (
-    <button
-      className={main ? "small settings-file-copy settings-file-copy-main" : "small settings-file-copy"}
-      onClick={(e) => void copy(e.currentTarget.ownerDocument)}
-    >
-      {copied ? <MdCheckCircle size={14} aria-hidden="true" /> : <MdContentCopy size={14} aria-hidden="true" />}
-      {copied ? t("settingsFileCopied") : label}
-    </button>
   );
 }

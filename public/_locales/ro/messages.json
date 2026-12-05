@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Fereastra se deschide fără să dați clic pe rând; ce tastați merge în continuare în aplicația în care sunteți."
   },
+  "reportsPasteHeading": {
+    "message": "Text pentru fișierul de instrucțiuni al agentului"
+  },
+  "reportsPasteAbout": {
+    "message": "Dacă agentul tău încă scrie răspunsuri lungi în conversație după înregistrare, lipește acest text în fișierul lui de instrucțiuni și le va trimite ca rapoarte."
+  },
+  "reportsPasteCopy": {
+    "message": "Copiază"
+  },
+  "reportsPasteWhere": {
+    "message": "Lipește-l în:"
+  },
+  "reportsPasteProject": {
+    "message": "Pentru a-l folosi doar într-un proiect, lipește-l în CLAUDE.md (Claude Code) sau AGENTS.md (Codex) al acelui proiect."
+  },
   "conciergeLookOwn": {
     "message": "Imaginea mea"
   },

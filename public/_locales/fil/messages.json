@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Bumubukas ang window nito nang hindi kinikilik ang linya; ang tina-type mo ay patuloy na napupunta sa app na gamit mo."
   },
+  "reportsPasteHeading": {
+    "message": "Teksto para sa instruction file ng agent"
+  },
+  "reportsPasteAbout": {
+    "message": "Kung nagsusulat pa rin ang agent mo ng mahahabang sagot sa usapan kahit nakarehistro na, i-paste ito sa instruction file nito at ipapadala nito ang mga iyon bilang ulat."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopyahin"
+  },
+  "reportsPasteWhere": {
+    "message": "I-paste sa:"
+  },
+  "reportsPasteProject": {
+    "message": "Para gamitin ito sa iisang proyekto lang, i-paste ito sa CLAUDE.md (Claude Code) o AGENTS.md (Codex) ng proyektong iyon."
+  },
   "conciergeLookOwn": {
     "message": "Sariling larawan"
   },

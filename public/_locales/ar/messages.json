@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "تُفتح نافذته من دون النقر على سطره؛ وما تكتبه يظل يذهب إلى التطبيق الذي تستخدمه."
   },
+  "reportsPasteHeading": {
+    "message": "نص لملف تعليمات الوكيل"
+  },
+  "reportsPasteAbout": {
+    "message": "إذا ظل وكيلك يكتب الردود الطويلة في المحادثة بعد التسجيل، فالصق هذا في ملف تعليماته وسيرسلها كتقارير."
+  },
+  "reportsPasteCopy": {
+    "message": "نسخ"
+  },
+  "reportsPasteWhere": {
+    "message": "الصقه في:"
+  },
+  "reportsPasteProject": {
+    "message": "لاستخدامه في مشروع واحد فقط، الصقه في ملف CLAUDE.md (Claude Code) أو AGENTS.md (Codex) الخاص بذلك المشروع."
+  },
   "conciergeLookOwn": {
     "message": "صورتي"
   },

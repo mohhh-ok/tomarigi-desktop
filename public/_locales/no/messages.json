@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Vinduet åpnes uten at du klikker på linjen; det du skriver, fortsetter til appen du er i."
   },
+  "reportsPasteHeading": {
+    "message": "Tekst til agentens instruksjonsfil"
+  },
+  "reportsPasteAbout": {
+    "message": "Hvis agenten fortsatt skriver lange svar i samtalen etter registreringen, lim inn dette i instruksjonsfilen dens, så sender den dem som rapporter."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopier"
+  },
+  "reportsPasteWhere": {
+    "message": "Lim inn i:"
+  },
+  "reportsPasteProject": {
+    "message": "For å bruke det i bare ett prosjekt, lim det inn i prosjektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex)."
+  },
   "conciergeLookOwn": {
     "message": "Eget bilde"
   },

@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "پنجره بدون کلیک روی سطرش باز می‌شود؛ آنچه تایپ می‌کنید همچنان به برنامه‌ای که در آن هستید می‌رود."
   },
+  "reportsPasteHeading": {
+    "message": "متن برای فایل دستورالعمل عامل"
+  },
+  "reportsPasteAbout": {
+    "message": "اگر عامل شما پس از ثبت هنوز پاسخ‌های طولانی را در گفتگو می‌نویسد، این را در فایل دستورالعمل آن بچسبانید تا آن‌ها را به‌صورت گزارش بفرستد."
+  },
+  "reportsPasteCopy": {
+    "message": "کپی"
+  },
+  "reportsPasteWhere": {
+    "message": "بچسبانید در:"
+  },
+  "reportsPasteProject": {
+    "message": "برای استفاده فقط در یک پروژه، آن را در CLAUDE.md (Claude Code) یا AGENTS.md (Codex) همان پروژه بچسبانید."
+  },
   "conciergeLookOwn": {
     "message": "تصویر خودم"
   },

@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "החלון נפתח בלי ללחוץ על השורה; מה שאתה מקליד ממשיך להיכנס לאפליקציה שבה אתה נמצא."
   },
+  "reportsPasteHeading": {
+    "message": "טקסט לקובץ ההוראות של הסוכן"
+  },
+  "reportsPasteAbout": {
+    "message": "אם הסוכן עדיין כותב תשובות ארוכות בשיחה אחרי הרישום, הדבק את זה בקובץ ההוראות שלו והוא ישלח אותן כדוחות."
+  },
+  "reportsPasteCopy": {
+    "message": "העתקה"
+  },
+  "reportsPasteWhere": {
+    "message": "הדבק ב:"
+  },
+  "reportsPasteProject": {
+    "message": "כדי להשתמש בזה בפרויקט אחד בלבד, הדבק את זה ב-CLAUDE.md (Claude Code) או ב-AGENTS.md (Codex) של אותו פרויקט."
+  },
   "conciergeLookOwn": {
     "message": "תמונה משלי"
   },

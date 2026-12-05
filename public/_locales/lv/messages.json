@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Logs atveras, neklikšķinot uz rindas; tas, ko rakstāt, turpina nonākt lietotnē, kurā esat."
   },
+  "reportsPasteHeading": {
+    "message": "Teksts aģenta instrukciju failam"
+  },
+  "reportsPasteAbout": {
+    "message": "Ja pēc reģistrācijas aģents joprojām raksta garas atbildes sarunā, ielīmējiet šo tā instrukciju failā, un tas tās sūtīs kā ziņojumus."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopēt"
+  },
+  "reportsPasteWhere": {
+    "message": "Ielīmējiet:"
+  },
+  "reportsPasteProject": {
+    "message": "Lai to izmantotu tikai vienā projektā, ielīmējiet to šī projekta CLAUDE.md (Claude Code) vai AGENTS.md (Codex)."
+  },
   "conciergeLookOwn": {
     "message": "Mans attēls"
   },

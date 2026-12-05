@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Az ablak a sorára kattintás nélkül megnyílik; amit gépel, továbbra is abba az alkalmazásba kerül, amelyben van."
   },
+  "reportsPasteHeading": {
+    "message": "Szöveg az ügynök utasításfájljához"
+  },
+  "reportsPasteAbout": {
+    "message": "Ha az ügynök a regisztráció után is a beszélgetésbe írja a hosszú válaszokat, illessze be ezt az utasításfájljába, és jelentésként fogja küldeni őket."
+  },
+  "reportsPasteCopy": {
+    "message": "Másolás"
+  },
+  "reportsPasteWhere": {
+    "message": "Illessze be ide:"
+  },
+  "reportsPasteProject": {
+    "message": "Ha csak egy projektben szeretné használni, illessze be annak a projektnek a CLAUDE.md (Claude Code) vagy AGENTS.md (Codex) fájljába."
+  },
   "conciergeLookOwn": {
     "message": "Saját kép"
   },

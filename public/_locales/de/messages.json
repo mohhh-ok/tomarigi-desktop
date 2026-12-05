@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Sein Fenster öffnet sich, ohne dass Sie auf die Zeile klicken; was Sie gerade tippen, geht weiter in die App, in der Sie sind."
   },
+  "reportsPasteHeading": {
+    "message": "Text für die Anweisungsdatei des Agenten"
+  },
+  "reportsPasteAbout": {
+    "message": "Wenn Ihr Agent nach der Registrierung lange Antworten weiterhin in die Unterhaltung schreibt, fügen Sie dies in seine Anweisungsdatei ein, dann schickt er sie als Berichte."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopieren"
+  },
+  "reportsPasteWhere": {
+    "message": "Einfügen in:"
+  },
+  "reportsPasteProject": {
+    "message": "Um es nur in einem Projekt zu verwenden, fügen Sie es in die CLAUDE.md (Claude Code) oder AGENTS.md (Codex) dieses Projekts ein."
+  },
   "conciergeLookOwn": {
     "message": "Eigenes Bild"
   },

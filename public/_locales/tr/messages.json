@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Satırına tıklamadan penceresi açılır; yazdıklarınız bulunduğunuz uygulamaya gitmeye devam eder."
   },
+  "reportsPasteHeading": {
+    "message": "Ajanın talimat dosyası için metin"
+  },
+  "reportsPasteAbout": {
+    "message": "Kayıttan sonra ajanınız uzun yanıtları hâlâ sohbete yazıyorsa, bunu talimat dosyasına yapıştırın; yanıtları rapor olarak gönderir."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopyala"
+  },
+  "reportsPasteWhere": {
+    "message": "Şuraya yapıştırın:"
+  },
+  "reportsPasteProject": {
+    "message": "Yalnızca bir projede kullanmak için o projenin CLAUDE.md (Claude Code) veya AGENTS.md (Codex) dosyasına yapıştırın."
+  },
   "conciergeLookOwn": {
     "message": "Kendi görselim"
   },

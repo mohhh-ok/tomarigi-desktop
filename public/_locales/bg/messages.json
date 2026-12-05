@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Прозорецът се отваря, без да щраквате върху реда; това, което пишете, продължава да отива в приложението, в което сте."
   },
+  "reportsPasteHeading": {
+    "message": "Текст за файла с инструкции на агента"
+  },
+  "reportsPasteAbout": {
+    "message": "Ако след регистрацията агентът все още пише дълги отговори в разговора, поставете това в неговия файл с инструкции и той ще ги изпраща като доклади."
+  },
+  "reportsPasteCopy": {
+    "message": "Копирай"
+  },
+  "reportsPasteWhere": {
+    "message": "Поставете в:"
+  },
+  "reportsPasteProject": {
+    "message": "За да го използвате само в един проект, поставете го в CLAUDE.md (Claude Code) или AGENTS.md (Codex) на този проект."
+  },
   "conciergeLookOwn": {
     "message": "Мое изображение"
   },

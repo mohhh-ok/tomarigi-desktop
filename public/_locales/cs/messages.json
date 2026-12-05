@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "Okno se otevře bez kliknutí na řádek; to, co právě píšete, jde dál do aplikace, ve které jste."
   },
+  "reportsPasteHeading": {
+    "message": "Text do souboru s pokyny agenta"
+  },
+  "reportsPasteAbout": {
+    "message": "Pokud agent i po registraci stále píše dlouhé odpovědi do konverzace, vložte tento text do jeho souboru s pokyny a bude je posílat jako zprávy."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopírovat"
+  },
+  "reportsPasteWhere": {
+    "message": "Vložte do:"
+  },
+  "reportsPasteProject": {
+    "message": "Chcete-li to použít jen v jednom projektu, vložte to do CLAUDE.md (Claude Code) nebo AGENTS.md (Codex) daného projektu."
+  },
   "conciergeLookOwn": {
     "message": "Vlastní obrázek"
   },

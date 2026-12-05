@@ -745,6 +745,12 @@ button.settings-file-copy-main:hover {
   user-select: all;
 }
 
+/* A text of several paragraphs (R19's text to paste): its lines kept, and part of it can be selected */
+.settings-code-lines code {
+  white-space: pre-wrap;
+  user-select: text;
+}
+
 .settings-file-path-actions {
   display: flex;
   flex-wrap: wrap;
@@ -927,6 +933,41 @@ button.report-skill-register {
 
 button.report-skill-register:hover {
   background: rgba(217, 176, 106, 0.26);
+}
+
+/* R19: where to paste the text, one line per agent folder: the agent's name, then the path in the code's color */
+.report-paste-where {
+  margin-bottom: 4px;
+}
+
+.report-paste-files {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.report-paste-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 2px 0;
+  font-size: 13px;
+}
+
+.report-paste-path {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  color: #d9b06a;
+}
+
+.report-paste-file.dimmed {
+  opacity: 0.55;
+}
+
+.report-paste-missing {
+  font-size: 12px;
+  color: #8d887c;
 }
 
 .report-attachments-clear {

@@ -1225,6 +1225,21 @@
   "reportsAutoOpenNote": {
     "message": "पंक्ति पर क्लिक किए बिना उसकी विंडो खुल जाती है; आप जो टाइप कर रहे हैं, वह उसी ऐप में जाता रहता है जिसमें आप हैं।"
   },
+  "reportsPasteHeading": {
+    "message": "एजेंट की निर्देश फ़ाइल के लिए पाठ"
+  },
+  "reportsPasteAbout": {
+    "message": "अगर पंजीकरण के बाद भी आपका एजेंट लंबे जवाब बातचीत में लिखता है, तो इसे उसकी निर्देश फ़ाइल में चिपकाएँ; वह उन्हें रिपोर्ट के रूप में भेजेगा।"
+  },
+  "reportsPasteCopy": {
+    "message": "कॉपी करें"
+  },
+  "reportsPasteWhere": {
+    "message": "यहाँ चिपकाएँ:"
+  },
+  "reportsPasteProject": {
+    "message": "केवल एक प्रोजेक्ट में उपयोग के लिए, इसे उस प्रोजेक्ट की CLAUDE.md (Claude Code) या AGENTS.md (Codex) में चिपकाएँ।"
+  },
   "conciergeLookOwn": {
     "message": "मेरी छवि"
   },
