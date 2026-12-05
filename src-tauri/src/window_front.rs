@@ -43,6 +43,9 @@ struct Tracked {
     opened: Option<Opened>,
     at_release: AtRelease,
     at_active: AtActive,
+    /// A press brought the app forward from behind this window: closing gives the front back even if the window never
+    /// got the focus (a press on its close button)
+    took_front: bool,
 }
 
 impl Tracked {
@@ -117,6 +120,7 @@ fn step(state: Tracked, event: Event) -> (Tracked, Vec<Action>) {
                 Some(PressedHere { kind: WindowKind::Ordinary, front, .. }) => t.at_release = AtRelease::FrontIfStill(front),
                 // The panel keeps the app inactive through the press, and WebKit made no drag selection then
                 Some(PressedHere { kind: WindowKind::NonactivatingPanel, .. }) => {
+                    t.took_front = true;
                     todo = vec![MakeActivating, ActivateApp, Log(Note::ActivatedAtPress)]
                 }
                 None => {}
@@ -166,7 +170,9 @@ fn step(state: Tracked, event: Event) -> (Tracked, Vec<Action>) {
         Event::Closed => {
             todo = match t.opened {
                 Some(Opened::ByClick) => vec![GiveFrontBack],
-                Some(Opened::ByItself { front_before: Some(pid), focused: true }) => vec![GiveFrontTo(pid)],
+                Some(Opened::ByItself { front_before: Some(pid), focused }) if focused || t.took_front => {
+                    vec![GiveFrontTo(pid)]
+                }
                 _ => Vec::new(),
             };
             t = Tracked::default();
@@ -742,21 +748,40 @@ mod tests {
 
     #[test]
     fn closing_gives_the_front_back_as_the_window_was_opened_and_drops_its_state() {
+        // (opened, a press brought the app forward from behind it) -> closing gives the front to
         let cases = [
-            (Opened::ByClick, vec![GiveFrontBack]),
-            (Opened::ByItself { front_before: TERMINAL, focused: true }, vec![GiveFrontTo(100)]),
+            (Opened::ByClick, false, vec![GiveFrontBack]),
+            (Opened::ByClick, true, vec![GiveFrontBack]),
+            (Opened::ByItself { front_before: TERMINAL, focused: true }, false, vec![GiveFrontTo(100)]),
+            (Opened::ByItself { front_before: TERMINAL, focused: true }, true, vec![GiveFrontTo(100)]),
             // Never clicked into: it took nothing
-            (Opened::ByItself { front_before: TERMINAL, focused: false }, vec![]),
-            (Opened::ByItself { front_before: None, focused: true }, vec![]),
+            (Opened::ByItself { front_before: TERMINAL, focused: false }, false, vec![]),
+            // Its close button pressed from behind: the press took the front, so it goes back
+            (Opened::ByItself { front_before: TERMINAL, focused: false }, true, vec![GiveFrontTo(100)]),
+            (Opened::ByItself { front_before: None, focused: true }, false, vec![]),
+            (Opened::ByItself { front_before: None, focused: false }, true, vec![]),
         ];
-        for (opened, want) in cases {
+        for (opened, took_front, want) in cases {
             let mut state = tracked(opened);
             state.at_release = AtRelease::Focus;
             state.at_active = AtActive { show: true, tell_key: true };
+            state.took_front = took_front;
             let (after, todo) = step(state, Event::Closed);
-            assert_eq!(todo, want, "{opened:?}");
+            assert_eq!(todo, want, "{opened:?} took_front={took_front}");
             assert!(after.is_empty(), "{opened:?}");
         }
+    }
+
+    #[test]
+    fn a_press_on_the_panel_from_behind_then_its_close_gives_the_front_back() {
+        let opened = Opened::ByItself { front_before: TERMINAL, focused: false };
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL }));
+        let (_, todo) = run_steps(tracked(opened), &[press, Event::Closed]);
+        assert_eq!(todo[1], vec![GiveFrontTo(100)]);
+        // Pressed while the app was already in front: the press took nothing
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: true, front: None }));
+        let (_, todo) = run_steps(tracked(opened), &[press, Event::Closed]);
+        assert!(todo[1].is_empty());
     }
 
     #[test]
