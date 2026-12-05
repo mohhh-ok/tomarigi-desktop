@@ -1161,43 +1161,43 @@
     "message": "Rapporten"
   },
   "reportsSettingsAbout": {
-    "message": "Een AI-agent kan je een rapport sturen dat in Markdown is geschreven. De concierge laat het weten als er een binnenkomt; je leest het, reageert één keer en je opmerkingen gaan terug naar die agent."
+    "message": "Lees lange antwoorden van je AI-agent in een rapportvenster in plaats van in het gesprek. De concierge laat het weten als er een binnenkomt, en de opmerkingen die je bij de regels zet gaan samen terug naar de agent."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Registreer om het te gebruiken elke agent hieronder: Tomarigi zet zijn rapportage-skill in de skillsmap van die agent en wijzigt verder niets."
+    "message": "Druk om het te gebruiken op ‘Inschakelen’ in de rij van elke agent die je gebruikt. Verder verandert er niets aan de instellingen van de agent."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Om een rapport te krijgen, vraag je er een aan een geregistreerde agent, bijvoorbeeld „stuur me een rapport van wat je hebt gevonden”, en de agent stuurt het."
+    "message": "De agent stuurt lange antwoorden uit zichzelf als rapport. Je kunt er ook om vragen, bijvoorbeeld ‘stuur me een rapport van wat je hebt gevonden’."
   },
   "reportsSkillMissing": {
-    "message": "Niet geregistreerd"
+    "message": "Nog niet ingeschakeld"
   },
   "reportsSkillOurs": {
-    "message": "Geregistreerd"
+    "message": "Klaar"
   },
   "reportsSkillJustRegistered": {
-    "message": "Geregistreerd. De agent kan het gebruiken vanaf zijn volgende sessie."
+    "message": "Ingeschakeld. Het werkt in het volgende gesprek dat je met de agent begint."
   },
   "reportsSkillOtherBuild": {
-    "message": "Een andere Tomarigi op deze computer is hier geregistreerd, dus rapporten gaan naar die. Vervang het zodat ze in deze app aankomen."
+    "message": "Een andere Tomarigi op deze computer gebruikt het, dus rapporten gaan daarheen. Druk op ‘Vervangen’ om ze in deze app te krijgen."
   },
   "reportsSkillBroken": {
-    "message": "Een registratie die een eerder geïnstalleerde Tomarigi heeft achtergelaten, werkt niet meer. Registreer om die te vervangen."
+    "message": "Er staat nog iets van een eerder geïnstalleerde Tomarigi, dus rapporten komen niet aan. Druk op ‘Inschakelen’ om het te herstellen."
   },
   "reportsSkillForeign": {
-    "message": "Op die plek staat al iets dat niet van Tomarigi is, dus het blijft zoals het is. Om rapporten met deze agent te gebruiken, verplaats of hernoem je die map; daarna verschijnt hier „Registreren”."
+    "message": "Er staat al een map met dezelfde naam die niet van Tomarigi is, dus die blijft ongemoeid. Open hem om rapporten te gebruiken met de knop rechts en verplaats of hernoem die map; daarna verschijnt hier ‘Inschakelen’."
   },
   "reportsSkillNotInstalled": {
     "message": "Niet geïnstalleerd op deze computer"
   },
   "reportsSkillRegister": {
-    "message": "Registreren"
+    "message": "Inschakelen"
   },
   "reportsSkillReplace": {
     "message": "Vervangen"
   },
   "reportsSkillUnregister": {
-    "message": "Registratie opheffen"
+    "message": "Uitschakelen"
   },
   "reportsSkillFailed": {
     "message": "Wijzigen is niet gelukt. De reden staat in het logboek van de app."
@@ -1206,13 +1206,13 @@
     "message": "Bijgevoegde bestanden"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi bewaart na het verzenden 7 dagen een kopie van elk bestand dat je aan een opmerking toevoegt, zodat de agent het kan lezen, en verwijdert die kopie daarna. Je eigen bestanden worden nooit verwijderd."
+    "message": "Bestanden die je bij een opmerking voegt, worden 7 dagen als kopie bewaard zodat de agent ze kan lezen, en daarna verwijderd. Je eigen bestanden worden nooit verwijderd."
   },
   "reportsAttachmentsClear": {
-    "message": "Verzonden bestanden nu verwijderen"
+    "message": "Bewaarde kopieën nu verwijderen"
   },
   "reportsAttachmentsCleared": {
-    "message": "De bijgevoegde bestanden van $COUNT$ verzonden rapporten zijn verwijderd.",
+    "message": "De kopieën van de bestanden van $COUNT$ rapporten zijn verwijderd.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Er zijn geen verzonden bestanden om te verwijderen."
+    "message": "Er zijn geen kopieën om te verwijderen."
   },
   "reportsAutoOpenLabel": {
     "message": "Het venster van een rapport openen zodra het binnenkomt"
   },
   "reportsAutoOpenNote": {
-    "message": "Het venster opent zonder op de regel te klikken; wat je typt, gaat gewoon naar de app waarin je bezig bent."
+    "message": "Het rapportvenster gaat open zonder dat je op de melding van de concierge drukt. Wat je aan het typen bent, blijft daarbij naar de app gaan waarin je zit."
   },
   "reportsPasteHeading": {
-    "message": "Tekst voor het instructiebestand van de agent"
+    "message": "Tekst om te plakken als er geen rapporten verschijnen"
   },
   "reportsPasteAbout": {
-    "message": "Schrijft je agent na het registreren nog steeds lange antwoorden in het gesprek, plak dit dan in zijn instructiebestand en hij stuurt ze als rapporten."
+    "message": "Kopieer dit en plak het aan het eind van een bestand hieronder."
   },
   "reportsPasteCopy": {
     "message": "Kopiëren"
@@ -1241,7 +1241,7 @@
     "message": "Plak het in:"
   },
   "reportsPasteProject": {
-    "message": "Om het in één project te gebruiken, plak je het in de CLAUDE.md (Claude Code) of AGENTS.md (Codex) van dat project."
+    "message": "Wil je het maar in één project gebruiken, plak het dan in de CLAUDE.md (Claude Code) of AGENTS.md (Codex) van dat project in plaats van in de bestanden hierboven."
   },
   "conciergeLookOwn": {
     "message": "Eigen afbeelding"

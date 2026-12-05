@@ -1161,43 +1161,43 @@
     "message": "Ataskaitos"
   },
   "reportsSettingsAbout": {
-    "message": "DI agentas gali atsiųsti jums ataskaitą, parašytą Markdown formatu. Konsjeržas praneša, kai ji ateina; perskaitote, vieną kartą pakomentuojate, o jūsų komentarai grįžta tam agentui."
+    "message": "Skaitykite ilgus DI agento atsakymus ataskaitos lange, o ne pokalbyje. Konsjeržas praneša, kai ji ateina, o prie eilučių pridėti jūsų komentarai grįžta agentui kartu."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Norėdami naudotis, užregistruokite kiekvieną žemiau esantį agentą: Tomarigi įdeda ataskaitų skill į to agento skill aplanką ir nieko daugiau nekeičia."
+    "message": "Norėdami naudoti, paspauskite „Įjungti“ kiekvieno naudojamo agento eilutėje. Kiti agento nustatymai nesikeičia."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Norėdami gauti ataskaitą, paprašykite jos užregistruoto agento, pavyzdžiui, „atsiųsk man ataskaitą apie tai, ką radai“, ir agentas ją atsiųs."
+    "message": "Ilgus atsakymus agentas pats siunčia kaip ataskaitas. Galite ir paprašyti, pavyzdžiui, „atsiųsk ataskaitą apie tai, ką radai“."
   },
   "reportsSkillMissing": {
-    "message": "Neužregistruota"
+    "message": "Dar neįjungta"
   },
   "reportsSkillOurs": {
-    "message": "Užregistruota"
+    "message": "Paruošta"
   },
   "reportsSkillJustRegistered": {
-    "message": "Užregistruota. Agentas galės ja naudotis nuo kitos sesijos."
+    "message": "Įjungta. Veiks kitame pokalbyje, kurį pradėsite su agentu."
   },
   "reportsSkillOtherBuild": {
-    "message": "Kitas šio kompiuterio Tomarigi čia užregistruotas, todėl ataskaitos keliauja jam. Pakeiskite jį, kad ataskaitos ateitų į šią programą."
+    "message": "Tai naudoja kitas Tomarigi šiame kompiuteryje, todėl ataskaitos keliauja ten. Paspauskite „Pakeisti“, kad jos ateitų į šią programą."
   },
   "reportsSkillBroken": {
-    "message": "Anksčiau įdiegto Tomarigi paliktas registravimas nebeveikia. Užregistruokite, kad jį pakeistumėte."
+    "message": "Liko kai kas nuo anksčiau įdiegto Tomarigi, todėl ataskaitos neateina. Paspauskite „Įjungti“, kad pataisytumėte."
   },
   "reportsSkillForeign": {
-    "message": "Toje vietoje jau yra kažkas, kas nėra Tomarigi, todėl paliekama kaip yra. Norėdami su šiuo agentu naudoti ataskaitas, perkelkite arba pervadinkite tą aplanką; tada čia atsiras „Užregistruoti“."
+    "message": "Ten jau yra tokio paties pavadinimo aplankas, kuris nepriklauso Tomarigi, todėl jis neliečiamas. Norėdami naudoti ataskaitas, atidarykite jį mygtuku dešinėje ir perkelkite arba pervadinkite tą aplanką; tada čia atsiras „Įjungti“."
   },
   "reportsSkillNotInstalled": {
     "message": "Neįdiegta šiame kompiuteryje"
   },
   "reportsSkillRegister": {
-    "message": "Užregistruoti"
+    "message": "Įjungti"
   },
   "reportsSkillReplace": {
     "message": "Pakeisti"
   },
   "reportsSkillUnregister": {
-    "message": "Panaikinti registravimą"
+    "message": "Išjungti"
   },
   "reportsSkillFailed": {
     "message": "Nepavyko pakeisti. Priežastis yra programos žurnale."
@@ -1206,13 +1206,13 @@
     "message": "Pridėti failai"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi 7 dienas po išsiuntimo saugo kiekvieno prie komentaro pridėto failo kopiją, kad agentas galėtų ją perskaityti, o tada kopiją ištrina. Jūsų pačių failai niekada netrinami."
+    "message": "Prie komentaro pridėtų failų kopijos laikomos 7 dienas, kad agentas galėtų jas perskaityti, o paskui ištrinamos. Jūsų originalūs failai niekada netrinami."
   },
   "reportsAttachmentsClear": {
-    "message": "Ištrinti išsiųstus failus dabar"
+    "message": "Ištrinti laikomas kopijas dabar"
   },
   "reportsAttachmentsCleared": {
-    "message": "Ištrinti išsiųstų ataskaitų ($COUNT$) pridėti failai.",
+    "message": "Ištrintos failų kopijos iš ataskaitų: $COUNT$.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Nėra išsiųstų failų, kuriuos reikėtų ištrinti."
+    "message": "Nėra kopijų, kurias reikėtų ištrinti."
   },
   "reportsAutoOpenLabel": {
     "message": "Atidaryti ataskaitos langą, kai ji ateina"
   },
   "reportsAutoOpenNote": {
-    "message": "Langas atsidaro nespustelėjus eilutės; tai, ką rašote, toliau patenka į programą, kurioje esate."
+    "message": "Ataskaitos langas atsidaro nespaudžiant konsjeržo pranešimo. Net tada tai, ką rašote, ir toliau patenka į programą, kurioje esate."
   },
   "reportsPasteHeading": {
-    "message": "Tekstas agento instrukcijų failui"
+    "message": "Tekstas, kurį reikia įklijuoti, jei ataskaitos nepasirodo"
   },
   "reportsPasteAbout": {
-    "message": "Jei po registracijos agentas vis dar rašo ilgus atsakymus pokalbyje, įklijuokite tai į jo instrukcijų failą ir jis siųs juos kaip ataskaitas."
+    "message": "Nukopijuokite tai ir įklijuokite vieno iš toliau esančių failų pabaigoje."
   },
   "reportsPasteCopy": {
     "message": "Kopijuoti"
@@ -1241,7 +1241,7 @@
     "message": "Įklijuokite į:"
   },
   "reportsPasteProject": {
-    "message": "Norėdami naudoti tik viename projekte, įklijuokite į to projekto CLAUDE.md (Claude Code) arba AGENTS.md (Codex)."
+    "message": "Jei norite naudoti tik viename projekte, įklijuokite tai ne į aukščiau esančius failus, o į to projekto CLAUDE.md (Claude Code) arba AGENTS.md (Codex)."
   },
   "conciergeLookOwn": {
     "message": "Mano paveikslėlis"

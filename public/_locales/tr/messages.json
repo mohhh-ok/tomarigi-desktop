@@ -1161,43 +1161,43 @@
     "message": "Raporlar"
   },
   "reportsSettingsAbout": {
-    "message": "Bir yapay zekâ ajanı size Markdown ile yazılmış bir rapor gönderebilir. Rapor geldiğinde konsiyerj haber verir; raporu okur, bir kez yorum yaparsınız ve yorumlarınız o ajana geri gider."
+    "message": "Yapay zekâ ajanınızın uzun yanıtlarını sohbet yerine rapor penceresinde okuyun. Rapor geldiğinde konsiyerj haber verir; satırlara eklediğiniz yorumlar ajana birlikte geri gider."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Kullanmak için aşağıdaki her ajanı kaydedin: Tomarigi, rapor skill'ini o ajanın skill klasörüne koyar ve başka hiçbir şeyi değiştirmez."
+    "message": "Kullanmak için kullandığınız her ajanın satırında “Etkinleştir”e basın. Ajanın ayarlarında başka hiçbir şey değişmez."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Rapor almak için kayıtlı bir ajandan isteyin, örneğin “bulduklarının raporunu bana gönder”; ajan onu gönderir."
+    "message": "Ajan uzun yanıtları kendiliğinden rapor olarak gönderir. Ayrıca “bulduklarını rapor olarak gönder” gibi bir istekle de rapor isteyebilirsiniz."
   },
   "reportsSkillMissing": {
-    "message": "Kayıtlı değil"
+    "message": "Henüz etkin değil"
   },
   "reportsSkillOurs": {
-    "message": "Kayıtlı"
+    "message": "Hazır"
   },
   "reportsSkillJustRegistered": {
-    "message": "Kaydedildi. Ajan bunu bir sonraki oturumundan itibaren kullanabilir."
+    "message": "Etkinleştirildi. Ajanla başlattığınız bir sonraki sohbette çalışır."
   },
   "reportsSkillOtherBuild": {
-    "message": "Bu bilgisayardaki başka bir Tomarigi burada kayıtlı, bu yüzden raporlar ona gidiyor. Raporların bu uygulamaya gelmesi için değiştirin."
+    "message": "Bu bilgisayardaki başka bir Tomarigi bunu kullanıyor, bu yüzden raporlar oraya gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın."
   },
   "reportsSkillBroken": {
-    "message": "Daha önce kurduğunuz bir Tomarigi'nin bıraktığı kayıt artık çalışmıyor. Değiştirmek için kaydedin."
+    "message": "Daha önce kurduğunuz bir Tomarigi'den kalan bir şey var, bu yüzden raporlar gelmiyor. Düzeltmek için “Etkinleştir”e basın."
   },
   "reportsSkillForeign": {
-    "message": "Bu konumda zaten Tomarigi'ye ait olmayan bir şey var, bu yüzden olduğu gibi bırakıldı. Bu ajanla raporları kullanmak için o klasörü taşıyın veya adını değiştirin; ardından burada “Kaydet” görünür."
+    "message": "Orada Tomarigi'ye ait olmayan aynı adlı bir klasör var, bu yüzden ona dokunulmadı. Raporları kullanmak için sağdaki düğmeyle açıp o klasörü taşıyın ya da adını değiştirin; ardından burada “Etkinleştir” görünür."
   },
   "reportsSkillNotInstalled": {
     "message": "Bu bilgisayarda yüklü değil"
   },
   "reportsSkillRegister": {
-    "message": "Kaydet"
+    "message": "Etkinleştir"
   },
   "reportsSkillReplace": {
     "message": "Değiştir"
   },
   "reportsSkillUnregister": {
-    "message": "Kaydı kaldır"
+    "message": "Devre dışı bırak"
   },
   "reportsSkillFailed": {
     "message": "Değiştirilemedi. Nedeni uygulama günlüğünde."
@@ -1206,13 +1206,13 @@
     "message": "Eklenen dosyalar"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi, yorumlara eklediğiniz her dosyanın bir kopyasını, ajan okuyabilsin diye gönderdikten sonra 7 gün saklar, ardından kopyayı siler. Kendi dosyalarınız asla silinmez."
+    "message": "Yoruma eklediğiniz dosyaların kopyası, ajan okuyabilsin diye 7 gün tutulur, sonra silinir. Orijinal dosyalarınız asla silinmez."
   },
   "reportsAttachmentsClear": {
-    "message": "Gönderilen dosyaları şimdi sil"
+    "message": "Tutulan kopyaları şimdi sil"
   },
   "reportsAttachmentsCleared": {
-    "message": "Gönderilen $COUNT$ raporun ekli dosyaları silindi.",
+    "message": "$COUNT$ rapora eklenen dosyaların kopyaları silindi.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Silinecek gönderilmiş dosya yok."
+    "message": "Silinecek kopya yok."
   },
   "reportsAutoOpenLabel": {
     "message": "Rapor geldiğinde penceresini aç"
   },
   "reportsAutoOpenNote": {
-    "message": "Satırına tıklamadan penceresi açılır; yazdıklarınız bulunduğunuz uygulamaya gitmeye devam eder."
+    "message": "Rapor penceresi, konsiyerjin bildirimine basmadan açılır. Açılsa da yazmakta olduğunuz metin bulunduğunuz uygulamaya gitmeye devam eder."
   },
   "reportsPasteHeading": {
-    "message": "Ajanın talimat dosyası için metin"
+    "message": "Raporlar gelmiyorsa yapıştırılacak metin"
   },
   "reportsPasteAbout": {
-    "message": "Kayıttan sonra ajanınız uzun yanıtları hâlâ sohbete yazıyorsa, bunu talimat dosyasına yapıştırın; yanıtları rapor olarak gönderir."
+    "message": "Bunu kopyalayıp aşağıdaki bir dosyanın sonuna yapıştırın."
   },
   "reportsPasteCopy": {
     "message": "Kopyala"
@@ -1241,7 +1241,7 @@
     "message": "Şuraya yapıştırın:"
   },
   "reportsPasteProject": {
-    "message": "Yalnızca bir projede kullanmak için o projenin CLAUDE.md (Claude Code) veya AGENTS.md (Codex) dosyasına yapıştırın."
+    "message": "Yalnızca bir projede kullanmak için yukarıdaki dosyalar yerine o projenin CLAUDE.md (Claude Code) veya AGENTS.md (Codex) dosyasına yapıştırın."
   },
   "conciergeLookOwn": {
     "message": "Kendi görselim"

@@ -1161,43 +1161,43 @@
     "message": "Laporan"
   },
   "reportsSettingsAbout": {
-    "message": "Agen AI dapat mengirimi Anda laporan yang ditulis dalam Markdown. Concierge memberi tahu saat laporan datang; Anda membacanya, berkomentar sekali, dan komentar Anda kembali ke agen itu."
+    "message": "Baca balasan panjang agen AI Anda di jendela laporan, bukan di percakapan. Concierge memberi tahu saat laporan datang, dan komentar yang Anda tambahkan di barisnya kembali bersama-sama ke agen."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Untuk menggunakannya, daftarkan setiap agen di bawah: Tomarigi menaruh skill laporannya di folder skill agen itu dan tidak mengubah hal lain."
+    "message": "Untuk memakainya, tekan “Aktifkan” di baris setiap agen yang Anda pakai. Tidak ada pengaturan agen lain yang berubah."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Untuk mendapatkan laporan, mintalah dari agen yang sudah terdaftar, misalnya “kirimi saya laporan tentang temuanmu”, lalu agen akan mengirimkannya."
+    "message": "Agen mengirim balasan panjang sebagai laporan dengan sendirinya. Anda juga bisa memintanya, misalnya “kirimkan laporan tentang yang kamu temukan”."
   },
   "reportsSkillMissing": {
-    "message": "Belum terdaftar"
+    "message": "Belum aktif"
   },
   "reportsSkillOurs": {
-    "message": "Terdaftar"
+    "message": "Siap"
   },
   "reportsSkillJustRegistered": {
-    "message": "Terdaftar. Agen dapat menggunakannya mulai sesi berikutnya."
+    "message": "Sudah aktif. Berlaku di percakapan berikutnya yang Anda mulai dengan agen."
   },
   "reportsSkillOtherBuild": {
-    "message": "Tomarigi lain di komputer ini terdaftar di sini, sehingga laporan masuk ke sana. Ganti agar laporan masuk ke aplikasi ini."
+    "message": "Tomarigi lain di komputer ini sedang memakainya, jadi laporan masuk ke sana. Tekan “Ganti” agar laporan datang ke aplikasi ini."
   },
   "reportsSkillBroken": {
-    "message": "Pendaftaran yang ditinggalkan Tomarigi yang pernah Anda pasang tidak lagi berfungsi. Daftarkan untuk menggantinya."
+    "message": "Masih ada sisa dari Tomarigi yang dipasang sebelumnya, jadi laporan tidak datang. Tekan “Aktifkan” untuk memperbaikinya."
   },
   "reportsSkillForeign": {
-    "message": "Sudah ada sesuatu yang bukan milik Tomarigi di tempat itu, jadi dibiarkan apa adanya. Untuk menggunakan laporan dengan agen ini, pindahkan atau ganti nama folder itu; setelah itu “Daftarkan” muncul di sini."
+    "message": "Sudah ada folder dengan nama yang sama yang bukan milik Tomarigi, jadi folder itu dibiarkan. Untuk memakai laporan, buka dengan tombol di kanan lalu pindahkan atau ganti nama folder itu; setelah itu “Aktifkan” muncul di sini."
   },
   "reportsSkillNotInstalled": {
     "message": "Tidak terpasang di komputer ini"
   },
   "reportsSkillRegister": {
-    "message": "Daftarkan"
+    "message": "Aktifkan"
   },
   "reportsSkillReplace": {
     "message": "Ganti"
   },
   "reportsSkillUnregister": {
-    "message": "Batalkan pendaftaran"
+    "message": "Nonaktifkan"
   },
   "reportsSkillFailed": {
     "message": "Tidak dapat mengubahnya. Alasannya ada di log aplikasi."
@@ -1206,13 +1206,13 @@
     "message": "File terlampir"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi menyimpan salinan setiap file yang Anda lampirkan pada komentar selama 7 hari setelah dikirim agar agen dapat membacanya, lalu menghapus salinannya. File asli Anda tidak pernah dihapus."
+    "message": "File yang Anda lampirkan pada komentar disimpan salinannya selama 7 hari agar agen bisa membacanya, lalu dihapus. File asli Anda tidak pernah dihapus."
   },
   "reportsAttachmentsClear": {
-    "message": "Hapus file yang sudah terkirim sekarang"
+    "message": "Hapus salinan yang disimpan sekarang"
   },
   "reportsAttachmentsCleared": {
-    "message": "File terlampir dari $COUNT$ laporan yang terkirim telah dihapus.",
+    "message": "Salinan file dari $COUNT$ laporan telah dihapus.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Tidak ada file terkirim yang perlu dihapus."
+    "message": "Tidak ada salinan untuk dihapus."
   },
   "reportsAutoOpenLabel": {
     "message": "Buka jendela laporan saat laporan datang"
   },
   "reportsAutoOpenNote": {
-    "message": "Jendelanya terbuka tanpa mengeklik barisnya; yang sedang Anda ketik tetap masuk ke aplikasi yang sedang Anda pakai."
+    "message": "Jendela laporan terbuka tanpa menekan pemberitahuan concierge. Meski terbuka, yang sedang Anda ketik tetap masuk ke aplikasi yang sedang Anda pakai."
   },
   "reportsPasteHeading": {
-    "message": "Teks untuk file instruksi agen"
+    "message": "Teks untuk ditempel jika laporan tidak muncul"
   },
   "reportsPasteAbout": {
-    "message": "Jika agen Anda masih menulis balasan panjang di percakapan setelah didaftarkan, tempelkan ini ke file instruksinya dan ia akan mengirimkannya sebagai laporan."
+    "message": "Salin ini dan tempelkan di akhir salah satu file di bawah."
   },
   "reportsPasteCopy": {
     "message": "Salin"
@@ -1241,7 +1241,7 @@
     "message": "Tempelkan ke:"
   },
   "reportsPasteProject": {
-    "message": "Untuk memakainya di satu proyek saja, tempelkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) milik proyek itu."
+    "message": "Untuk memakainya di satu proyek saja, tempelkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) proyek itu, bukan ke file di atas."
   },
   "conciergeLookOwn": {
     "message": "Gambar saya"

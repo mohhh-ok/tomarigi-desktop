@@ -1161,43 +1161,43 @@
     "message": "报告"
   },
   "reportsSettingsAbout": {
-    "message": "AI 智能体可以给你发送用 Markdown 写成的报告。报告送达时礼宾员会通知你；你阅读后统一回复一次评论，评论就会送回那个 AI 智能体。"
+    "message": "AI 智能体的长回复可以在报告窗口里阅读，而不是在对话里。报告送达时礼宾员会通知你。你在各行加的评论可以一起送回智能体。"
   },
   "reportsSettingsRegisterHint": {
-    "message": "要使用它，请逐个登记下面的智能体：Tomarigi 会把报告 skill 放进该智能体的 skill 文件夹，不会改动其他任何内容。"
+    "message": "要使用它，请在你所用智能体的那一行按“启用”。智能体的其他设置都不会改变。"
   },
   "reportsSettingsHowToAsk": {
-    "message": "想要报告时，向已登记的智能体提出要求即可，例如“把你查到的结果报告给我”，智能体就会发送过来。"
+    "message": "长回复会由智能体主动以报告发送。你也可以直接要，例如说“把调查结果写成报告发给我”。"
   },
   "reportsSkillMissing": {
-    "message": "未登记"
+    "message": "尚未启用"
   },
   "reportsSkillOurs": {
-    "message": "已登记"
+    "message": "可以使用"
   },
   "reportsSkillJustRegistered": {
-    "message": "已登记。智能体从下一次会话起即可使用。"
+    "message": "已启用。在你与智能体新开始的对话中就能使用。"
   },
   "reportsSkillOtherBuild": {
-    "message": "这台电脑上的另一个 Tomarigi 已在此登记，因此报告会送到那一个。点击替换，报告就会送到这个应用。"
+    "message": "这台电脑上的另一个 Tomarigi 正在使用它，所以报告会送到那边。按“替换”后，报告就会送到这个应用。"
   },
   "reportsSkillBroken": {
-    "message": "你之前安装的 Tomarigi 留下的登记已失效。重新登记即可替换。"
+    "message": "以前安装的 Tomarigi 留下的东西还在，所以收不到报告。按“启用”即可修复。"
   },
   "reportsSkillForeign": {
-    "message": "那个位置已有不属于 Tomarigi 的内容，因此保持原样。要在这个智能体上使用报告，请移走或重命名那个文件夹；之后这里会出现「登记」。"
+    "message": "那里已有一个同名但不属于 Tomarigi 的文件夹，所以没有动它。要使用报告，请用右边的按钮打开，并移走或重命名那个文件夹；之后这里会出现“启用”。"
   },
   "reportsSkillNotInstalled": {
     "message": "这台电脑上未安装"
   },
   "reportsSkillRegister": {
-    "message": "登记"
+    "message": "启用"
   },
   "reportsSkillReplace": {
     "message": "替换"
   },
   "reportsSkillUnregister": {
-    "message": "取消登记"
+    "message": "停用"
   },
   "reportsSkillFailed": {
     "message": "无法更改。原因记录在应用日志中。"
@@ -1206,13 +1206,13 @@
     "message": "附件"
   },
   "reportsAttachmentsKept": {
-    "message": "你附在评论上的每个文件，Tomarigi 会在发送后保留一份副本 7 天，方便智能体读取，之后删除这份副本。你自己的文件不会被删除。"
+    "message": "附在评论里的文件会保留一份副本 7 天，供智能体读取，之后删除。你的原始文件不会被删除。"
   },
   "reportsAttachmentsClear": {
-    "message": "立即删除已发送的附件"
+    "message": "立即删除保留的副本"
   },
   "reportsAttachmentsCleared": {
-    "message": "已删除 $COUNT$ 份已发送报告的附件。",
+    "message": "已删除 $COUNT$ 份报告所附文件的副本。",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "没有可删除的已发送附件。"
+    "message": "没有可删除的副本。"
   },
   "reportsAutoOpenLabel": {
     "message": "报告送达时打开其窗口"
   },
   "reportsAutoOpenNote": {
-    "message": "无需点击那一行，报告的窗口就会打开；你正在输入的文字仍会进入当前使用的应用。"
+    "message": "不用点礼宾员的通知，报告窗口也会打开。窗口打开时，你正在输入的文字仍会进入当前的应用。"
   },
   "reportsPasteHeading": {
-    "message": "粘贴到智能体指令文件的文字"
+    "message": "收不到报告时要粘贴的文字"
   },
   "reportsPasteAbout": {
-    "message": "如果注册后智能体仍在对话中写长回复，把这段文字粘贴到它的指令文件里，它就会改用报告发送。"
+    "message": "复制这段文字，粘贴到下面文件的末尾。"
   },
   "reportsPasteCopy": {
     "message": "复制"
@@ -1241,7 +1241,7 @@
     "message": "粘贴到："
   },
   "reportsPasteProject": {
-    "message": "只想在一个项目中使用时，粘贴到该项目的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex）。"
+    "message": "只在一个项目中使用时，请改为粘贴到该项目的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex），而不是上面的文件。"
   },
   "conciergeLookOwn": {
     "message": "我的图片"

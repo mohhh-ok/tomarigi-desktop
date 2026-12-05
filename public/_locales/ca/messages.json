@@ -1161,43 +1161,43 @@
     "message": "Informes"
   },
   "reportsSettingsAbout": {
-    "message": "Un agent d'IA et pot enviar un informe escrit en Markdown. El conserge t'avisa quan en arriba un; el llegeixes, comentes una vegada i els teus comentaris tornen a aquell agent."
+    "message": "Llegeix les respostes llargues del teu agent d'IA en una finestra d'informe en lloc de la conversa. El conserge t'avisa quan en arriba un, i els comentaris que afegeixes a les línies tornen junts a l'agent."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Per fer-ho servir, registra cada agent de sota: Tomarigi posa la skill d'informes a la carpeta de skills d'aquest agent i no canvia res més."
+    "message": "Per fer-lo servir, prem «Activa» a la fila de cada agent que facis servir. No canvia res més de la configuració de l'agent."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Per rebre un informe, demana'l a un agent registrat, per exemple «envia'm un informe del que has trobat», i l'agent l'enviarà."
+    "message": "L'agent envia per si mateix les respostes llargues com a informes. També en pots demanar un, per exemple «envia'm un informe del que has trobat»."
   },
   "reportsSkillMissing": {
-    "message": "No registrada"
+    "message": "Encara no està activat"
   },
   "reportsSkillOurs": {
-    "message": "Registrada"
+    "message": "A punt"
   },
   "reportsSkillJustRegistered": {
-    "message": "Registrada. L'agent la podrà fer servir a partir de la pròxima sessió."
+    "message": "Activat. Funciona a la propera conversa que comencis amb l'agent."
   },
   "reportsSkillOtherBuild": {
-    "message": "Un altre Tomarigi d'aquest ordinador està registrat aquí, així que els informes hi van a parar. Reemplaça'l perquè arribin a aquesta app."
+    "message": "Un altre Tomarigi d'aquest ordinador l'està fent servir, així que els informes hi van. Prem «Reemplaça» perquè arribin a aquesta app."
   },
   "reportsSkillBroken": {
-    "message": "Un registre que ha deixat un Tomarigi que vas instal·lar abans ja no funciona. Registra-la per substituir-lo."
+    "message": "Encara hi ha alguna cosa d'un Tomarigi que vas instal·lar abans, així que no arriben informes. Prem «Activa» per arreglar-ho."
   },
   "reportsSkillForeign": {
-    "message": "En aquest lloc ja hi ha una cosa que no és de Tomarigi, així que es deixa tal com està. Per fer servir informes amb aquest agent, mou o canvia el nom d'aquesta carpeta; llavors apareix «Registra» aquí."
+    "message": "Ja hi ha una carpeta amb el mateix nom que no és de Tomarigi, així que no s'hi toca. Per fer servir els informes, obre-la amb el botó de la dreta i mou o canvia el nom d'aquesta carpeta; aleshores apareixerà «Activa» aquí."
   },
   "reportsSkillNotInstalled": {
     "message": "No instal·lat en aquest ordinador"
   },
   "reportsSkillRegister": {
-    "message": "Registra"
+    "message": "Activa"
   },
   "reportsSkillReplace": {
     "message": "Reemplaça"
   },
   "reportsSkillUnregister": {
-    "message": "Treu el registre"
+    "message": "Desactiva"
   },
   "reportsSkillFailed": {
     "message": "No s'ha pogut canviar. El motiu és al registre de l'app."
@@ -1206,13 +1206,13 @@
     "message": "Fitxers adjunts"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi conserva una còpia de cada fitxer que adjuntes a un comentari durant 7 dies després d'enviar-lo perquè l'agent el pugui llegir, i després elimina la còpia. Els teus fitxers originals mai no s'eliminen."
+    "message": "Els fitxers que adjuntes a un comentari es guarden com a còpia 7 dies perquè l'agent els pugui llegir, i després s'esborren. Els teus fitxers originals no s'esborren mai."
   },
   "reportsAttachmentsClear": {
-    "message": "Elimina ara els fitxers enviats"
+    "message": "Esborra ara les còpies guardades"
   },
   "reportsAttachmentsCleared": {
-    "message": "S'han eliminat els fitxers adjunts de $COUNT$ informes enviats.",
+    "message": "S'han esborrat les còpies dels fitxers de $COUNT$ informes.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "No hi ha cap fitxer enviat per eliminar."
+    "message": "No hi ha còpies per esborrar."
   },
   "reportsAutoOpenLabel": {
     "message": "Obre la finestra de l'informe quan arribi"
   },
   "reportsAutoOpenNote": {
-    "message": "La finestra s'obre sense fer clic a la línia; el que escrius continua anant a l'app on ets."
+    "message": "La finestra de l'informe s'obre sense prémer l'avís del conserge. Tot i obrir-se, el que escrius continua anant a l'app on ets."
   },
   "reportsPasteHeading": {
-    "message": "Text per al fitxer d'instruccions de l'agent"
+    "message": "Text per enganxar si no apareixen informes"
   },
   "reportsPasteAbout": {
-    "message": "Si el teu agent encara escriu respostes llargues a la conversa després de registrar-lo, enganxa això al seu fitxer d'instruccions i les enviarà com a informes."
+    "message": "Copia això i enganxa-ho al final d'un dels fitxers de sota."
   },
   "reportsPasteCopy": {
     "message": "Copia"
@@ -1241,7 +1241,7 @@
     "message": "Enganxa-ho a:"
   },
   "reportsPasteProject": {
-    "message": "Per fer-lo servir només en un projecte, enganxa'l al CLAUDE.md (Claude Code) o a l'AGENTS.md (Codex) d'aquell projecte."
+    "message": "Per fer-lo servir només en un projecte, enganxa'l al CLAUDE.md (Claude Code) o a l'AGENTS.md (Codex) d'aquell projecte en lloc dels fitxers de dalt."
   },
   "conciergeLookOwn": {
     "message": "La meva imatge"

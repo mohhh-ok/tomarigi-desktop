@@ -209,10 +209,10 @@ export function ReportSettings({ mock }: { mock: string | null }) {
           ))}
         </ul>
       )}
-      {rows && <PasteText rows={rows} />}
       <p className="settings-note">
         <Phrase text={t("reportsSettingsHowToAsk")} />
       </p>
+      {rows && <PasteText rows={rows} />}
       <div className="report-auto-open">
         <label className="voice-enable-row report-auto-open-row">
           <input type="checkbox" checked={autoOpen} onChange={(e) => toggleAutoOpen(e.target.checked)} />

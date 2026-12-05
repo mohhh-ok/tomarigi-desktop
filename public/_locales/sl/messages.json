@@ -1161,43 +1161,43 @@
     "message": "Poročila"
   },
   "reportsSettingsAbout": {
-    "message": "AI agent vam lahko pošlje poročilo, napisano v Markdownu. Concierge vas obvesti, ko prispe; preberete ga, enkrat komentirate in vaši komentarji se vrnejo temu agentu."
+    "message": "Dolge odgovore AI agenta berite v oknu poročila namesto v pogovoru. Concierge vas obvesti, ko poročilo prispe, komentarji, ki jih dodate njegovim vrsticam, pa se vrnejo agentu skupaj."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Za uporabo registrirajte vsakega agenta spodaj: Tomarigi postavi skill poročil v mapo skillov tega agenta in ničesar drugega ne spremeni."
+    "message": "Za uporabo pritisnite »Vklopi« v vrstici vsakega agenta, ki ga uporabljate. Nič drugega v nastavitvah agenta se ne spremeni."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Če želite prejeti poročilo, ga zahtevajte od registriranega agenta, na primer „pošlji mi poročilo o tem, kar si našel“, in agent ga bo poslal."
+    "message": "Dolge odgovore agent sam pošlje kot poročila. Lahko ga tudi prosite, na primer »pošlji mi poročilo o tem, kar si našel«."
   },
   "reportsSkillMissing": {
-    "message": "Ni registrirano"
+    "message": "Še ni vklopljeno"
   },
   "reportsSkillOurs": {
-    "message": "Registrirano"
+    "message": "Pripravljeno"
   },
   "reportsSkillJustRegistered": {
-    "message": "Registrirano. Agent ga lahko uporablja od svoje naslednje seje."
+    "message": "Vklopljeno. Deluje v naslednjem pogovoru, ki ga začnete z agentom."
   },
   "reportsSkillOtherBuild": {
-    "message": "Drug Tomarigi v tem računalniku je tu registriran, zato poročila gredo k njemu. Zamenjajte ga, da bodo prihajala v to aplikacijo."
+    "message": "To uporablja drug Tomarigi v tem računalniku, zato poročila gredo tja. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo."
   },
   "reportsSkillBroken": {
-    "message": "Registracija, ki jo je pustil prej nameščeni Tomarigi, ne deluje več. Registrirajte, da jo zamenjate."
+    "message": "Ostalo je nekaj od prej nameščenega Tomarigija, zato poročila ne prihajajo. Za popravilo pritisnite »Vklopi«."
   },
   "reportsSkillForeign": {
-    "message": "Na tistem mestu že obstaja nekaj, kar ni od Tomarigija, zato je pustjeno, kakršno je. Če želite s tem agentom uporabljati poročila, premaknite ali preimenujte to mapo; nato se tukaj prikaže „Registriraj“."
+    "message": "Tam že je mapa z enakim imenom, ki ni Tomarigijeva, zato je ostala nedotaknjena. Za uporabo poročil jo odprite z gumbom na desni in mapo premaknite ali preimenujte; nato se tukaj prikaže »Vklopi«."
   },
   "reportsSkillNotInstalled": {
     "message": "Ni nameščeno v tem računalniku"
   },
   "reportsSkillRegister": {
-    "message": "Registriraj"
+    "message": "Vklopi"
   },
   "reportsSkillReplace": {
     "message": "Zamenjaj"
   },
   "reportsSkillUnregister": {
-    "message": "Odstrani registracijo"
+    "message": "Izklopi"
   },
   "reportsSkillFailed": {
     "message": "Sprememba ni uspela. Razlog je v dnevniku aplikacije."
@@ -1206,13 +1206,13 @@
     "message": "Priložene datoteke"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi 7 dni po pošiljanju hrani kopijo vsake datoteke, ki jo priložite komentarju, da jo agent lahko prebere, nato pa kopijo izbriše. Vaših lastnih datotek nikoli ne izbriše."
+    "message": "Datoteke, priložene komentarju, se 7 dni hranijo kot kopije, da jih agent lahko prebere, nato pa se izbrišejo. Vaše izvirne datoteke se nikoli ne izbrišejo."
   },
   "reportsAttachmentsClear": {
-    "message": "Izbriši poslane datoteke zdaj"
+    "message": "Izbriši shranjene kopije zdaj"
   },
   "reportsAttachmentsCleared": {
-    "message": "Izbrisane so priložene datoteke poslanih poročil: $COUNT$.",
+    "message": "Izbrisane so kopije datotek iz poročil: $COUNT$.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Ni poslanih datotek za brisanje."
+    "message": "Ni kopij za brisanje."
   },
   "reportsAutoOpenLabel": {
     "message": "Odpri okno poročila, ko prispe"
   },
   "reportsAutoOpenNote": {
-    "message": "Okno se odpre brez klika na vrstico; kar tipkate, gre še naprej v aplikacijo, v kateri ste."
+    "message": "Okno poročila se odpre, ne da bi pritisnili obvestilo concierge. Tudi takrat to, kar tipkate, še naprej gre v aplikacijo, v kateri ste."
   },
   "reportsPasteHeading": {
-    "message": "Besedilo za datoteko z navodili agenta"
+    "message": "Besedilo za lepljenje, če se poročila ne prikažejo"
   },
   "reportsPasteAbout": {
-    "message": "Če agent tudi po registraciji še vedno piše dolge odgovore v pogovor, prilepite to v njegovo datoteko z navodili in jih bo pošiljal kot poročila."
+    "message": "Kopirajte to in prilepite na konec ene od datotek spodaj."
   },
   "reportsPasteCopy": {
     "message": "Kopiraj"
@@ -1241,7 +1241,7 @@
     "message": "Prilepite v:"
   },
   "reportsPasteProject": {
-    "message": "Če ga želite uporabiti le v enem projektu, ga prilepite v CLAUDE.md (Claude Code) ali AGENTS.md (Codex) tega projekta."
+    "message": "Če ga želite uporabljati le v enem projektu, ga namesto v zgornje datoteke prilepite v CLAUDE.md (Claude Code) ali AGENTS.md (Codex) tega projekta."
   },
   "conciergeLookOwn": {
     "message": "Moja slika"

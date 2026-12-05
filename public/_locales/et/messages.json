@@ -1161,43 +1161,43 @@
     "message": "Aruanded"
   },
   "reportsSettingsAbout": {
-    "message": "Tehisintellekti agent saab saata sulle Markdownis kirjutatud aruande. Concierge annab teada, kui see saabub; loed selle läbi, kommenteerid korra ja sinu kommentaarid lähevad tagasi sellele agendile."
+    "message": "Loe tehisintellekti agendi pikki vastuseid vestluse asemel aruande aknas. Concierge annab teada, kui aruanne saabub, ja ridadele lisatud kommentaarid lähevad agendile koos tagasi."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Kasutamiseks registreeri iga allolev agent: Tomarigi paneb aruande skilli selle agendi skillide kausta ega muuda midagi muud."
+    "message": "Kasutamiseks vajuta iga kasutatava agendi real „Lülita sisse”. Agendi muud seaded ei muutu."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Aruande saamiseks palu seda registreeritud agendilt, näiteks „saada mulle aruanne selle kohta, mida leidsid“, ja agent saadab selle."
+    "message": "Pikad vastused saadab agent ise aruannetena. Võid ka ise küsida, näiteks „saada mulle aruanne selle kohta, mida leidsid”."
   },
   "reportsSkillMissing": {
-    "message": "Registreerimata"
+    "message": "Veel sisse lülitamata"
   },
   "reportsSkillOurs": {
-    "message": "Registreeritud"
+    "message": "Valmis"
   },
   "reportsSkillJustRegistered": {
-    "message": "Registreeritud. Agent saab seda kasutada alates oma järgmisest seansist."
+    "message": "Sisse lülitatud. Toimib järgmises vestluses, mille agendiga alustad."
   },
   "reportsSkillOtherBuild": {
-    "message": "Selle arvuti teine Tomarigi on siin registreeritud, seega aruanded lähevad sinna. Asenda see, et aruanded tuleksid sellesse rakendusse."
+    "message": "Seda kasutab selles arvutis teine Tomarigi, nii et aruanded lähevad sinna. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse."
   },
   "reportsSkillBroken": {
-    "message": "Varem installitud Tomarigi jäetud registreering ei tööta enam. Registreeri, et see asendada."
+    "message": "Varem paigaldatud Tomarigist on midagi alles, nii et aruanded ei jõua kohale. Parandamiseks vajuta „Lülita sisse”."
   },
   "reportsSkillForeign": {
-    "message": "Selles kohas on juba midagi, mis pole Tomarigi oma, seega jäetakse see nii, nagu on. Aruannete kasutamiseks selle agendiga teisalda või nimeta see kaust ümber; seejärel ilmub siia „Registreeri“."
+    "message": "Seal on juba samanimeline kaust, mis pole Tomarigi oma, nii et seda ei puudutata. Aruannete kasutamiseks ava see paremal oleva nupuga ning teisalda kaust või nimeta see ümber; siis ilmub siia „Lülita sisse”."
   },
   "reportsSkillNotInstalled": {
     "message": "Pole sellesse arvutisse installitud"
   },
   "reportsSkillRegister": {
-    "message": "Registreeri"
+    "message": "Lülita sisse"
   },
   "reportsSkillReplace": {
     "message": "Asenda"
   },
   "reportsSkillUnregister": {
-    "message": "Eemalda registreering"
+    "message": "Lülita välja"
   },
   "reportsSkillFailed": {
     "message": "Muutmine ei õnnestunud. Põhjus on rakenduse logis."
@@ -1206,13 +1206,13 @@
     "message": "Lisatud failid"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi hoiab kommentaarile lisatud iga faili koopiat pärast saatmist 7 päeva, et agent saaks seda lugeda, ning kustutab seejärel koopia. Sinu enda faile ei kustutata kunagi."
+    "message": "Kommentaarile lisatud failide koopiaid hoitakse 7 päeva, et agent saaks neid lugeda, ja seejärel need kustutatakse. Sinu originaalfaile ei kustutata kunagi."
   },
   "reportsAttachmentsClear": {
-    "message": "Kustuta saadetud failid kohe"
+    "message": "Kustuta hoitud koopiad kohe"
   },
   "reportsAttachmentsCleared": {
-    "message": "Saadetud aruannete ($COUNT$) lisatud failid kustutati.",
+    "message": "Kustutati $COUNT$ aruande failide koopiad.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Kustutatavaid saadetud faile pole."
+    "message": "Kustutatavaid koopiaid pole."
   },
   "reportsAutoOpenLabel": {
     "message": "Ava aruande aken, kui see saabub"
   },
   "reportsAutoOpenNote": {
-    "message": "Aken avaneb ilma real klõpsamata; see, mida trükid, läheb edasi rakendusse, kus oled."
+    "message": "Aruande aken avaneb ilma concierge'i teadet vajutamata. Ka siis läheb see, mida trükid, edasi rakendusse, kus oled."
   },
   "reportsPasteHeading": {
-    "message": "Tekst agendi juhendifaili"
+    "message": "Kleebitav tekst, kui aruandeid ei tule"
   },
   "reportsPasteAbout": {
-    "message": "Kui agent kirjutab pärast registreerimist pikki vastuseid ikka vestlusesse, kleebi see tema juhendifaili ja ta saadab need aruannetena."
+    "message": "Kopeeri see ja kleebi mõne allpool oleva faili lõppu."
   },
   "reportsPasteCopy": {
     "message": "Kopeeri"
@@ -1241,7 +1241,7 @@
     "message": "Kleebi faili:"
   },
   "reportsPasteProject": {
-    "message": "Kui tahad seda kasutada ainult ühes projektis, kleebi see selle projekti CLAUDE.md (Claude Code) või AGENTS.md (Codex) faili."
+    "message": "Kui kasutad seda ainult ühes projektis, kleebi see ülal olevate failide asemel selle projekti CLAUDE.md (Claude Code) või AGENTS.md (Codex) faili."
   },
   "conciergeLookOwn": {
     "message": "Oma pilt"

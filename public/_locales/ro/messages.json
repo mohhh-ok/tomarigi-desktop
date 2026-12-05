@@ -1161,43 +1161,43 @@
     "message": "Rapoarte"
   },
   "reportsSettingsAbout": {
-    "message": "Un agent AI vă poate trimite un raport scris în Markdown. Concierge vă anunță când sosește unul; îl citiți, comentați o singură dată, iar comentariile dvs. se întorc la acel agent."
+    "message": "Citiți răspunsurile lungi ale agentului AI într-o fereastră de raport în loc de conversație. Concierge vă anunță când sosește unul, iar comentariile adăugate la rândurile lui se întorc împreună la agent."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Pentru a o folosi, înregistrați fiecare agent de mai jos: Tomarigi pune skill-ul de rapoarte în folderul de skill-uri al acelui agent și nu modifică nimic altceva."
+    "message": "Ca să-l folosiți, apăsați „Activează” pe rândul fiecărui agent pe care îl folosiți. Nimic altceva din setările agentului nu se schimbă."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Pentru a primi un raport, cereți unul unui agent înregistrat, de exemplu „trimite-mi un raport despre ce ai găsit”, iar agentul îl trimite."
+    "message": "Răspunsurile lungi agentul le trimite singur ca rapoarte. Puteți și cere unul, de exemplu „trimite-mi un raport cu ce ai găsit”."
   },
   "reportsSkillMissing": {
-    "message": "Neînregistrat"
+    "message": "Încă neactivat"
   },
   "reportsSkillOurs": {
-    "message": "Înregistrat"
+    "message": "Gata"
   },
   "reportsSkillJustRegistered": {
-    "message": "Înregistrat. Agentul îl poate folosi începând cu următoarea sesiune."
+    "message": "Activat. Funcționează în următoarea conversație pe care o începeți cu agentul."
   },
   "reportsSkillOtherBuild": {
-    "message": "Un alt Tomarigi de pe acest computer este înregistrat aici, deci rapoartele merg la acela. Înlocuiți-l ca rapoartele să ajungă în această aplicație."
+    "message": "Un alt Tomarigi de pe acest computer îl folosește, așa că rapoartele ajung acolo. Apăsați „Înlocuiește” ca să vină în această aplicație."
   },
   "reportsSkillBroken": {
-    "message": "O înregistrare rămasă de la un Tomarigi instalat anterior nu mai funcționează. Înregistrați pentru a o înlocui."
+    "message": "A rămas ceva de la un Tomarigi instalat anterior, așa că rapoartele nu ajung. Apăsați „Activează” ca să reparați."
   },
   "reportsSkillForeign": {
-    "message": "În acel loc există deja ceva care nu este de la Tomarigi, așa că rămâne neschimbat. Pentru a folosi rapoarte cu acest agent, mutați sau redenumiți acel folder; apoi aici apare „Înregistrează”."
+    "message": "Există deja un dosar cu același nume care nu este al Tomarigi, așa că rămâne neatins. Ca să folosiți rapoartele, deschideți-l cu butonul din dreapta și mutați sau redenumiți dosarul; apoi aici apare „Activează”."
   },
   "reportsSkillNotInstalled": {
     "message": "Neinstalat pe acest computer"
   },
   "reportsSkillRegister": {
-    "message": "Înregistrează"
+    "message": "Activează"
   },
   "reportsSkillReplace": {
     "message": "Înlocuiește"
   },
   "reportsSkillUnregister": {
-    "message": "Anulează înregistrarea"
+    "message": "Dezactivează"
   },
   "reportsSkillFailed": {
     "message": "Nu s-a putut modifica. Motivul este în jurnalul aplicației."
@@ -1206,13 +1206,13 @@
     "message": "Fișiere atașate"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi păstrează o copie a fiecărui fișier atașat unui comentariu timp de 7 zile după trimitere, ca agentul să îl poată citi, apoi șterge copia. Fișierele dvs. originale nu sunt șterse niciodată."
+    "message": "Fișierele atașate la un comentariu sunt păstrate în copie 7 zile ca agentul să le poată citi, apoi sunt șterse. Fișierele dvs. originale nu sunt șterse niciodată."
   },
   "reportsAttachmentsClear": {
-    "message": "Șterge acum fișierele trimise"
+    "message": "Șterge acum copiile păstrate"
   },
   "reportsAttachmentsCleared": {
-    "message": "Fișierele atașate ale a $COUNT$ rapoarte trimise au fost șterse.",
+    "message": "Au fost șterse copiile fișierelor din $COUNT$ rapoarte.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Nu există fișiere trimise de șters."
+    "message": "Nu există copii de șters."
   },
   "reportsAutoOpenLabel": {
     "message": "Deschide fereastra raportului când sosește"
   },
   "reportsAutoOpenNote": {
-    "message": "Fereastra se deschide fără să dați clic pe rând; ce tastați merge în continuare în aplicația în care sunteți."
+    "message": "Fereastra raportului se deschide fără să apăsați anunțul Concierge. Chiar și atunci, ce tastați continuă să ajungă în aplicația în care sunteți."
   },
   "reportsPasteHeading": {
-    "message": "Text pentru fișierul de instrucțiuni al agentului"
+    "message": "Text de lipit dacă nu apar rapoarte"
   },
   "reportsPasteAbout": {
-    "message": "Dacă agentul tău încă scrie răspunsuri lungi în conversație după înregistrare, lipește acest text în fișierul lui de instrucțiuni și le va trimite ca rapoarte."
+    "message": "Copiați acest text și lipiți-l la sfârșitul unui fișier de mai jos."
   },
   "reportsPasteCopy": {
     "message": "Copiază"
@@ -1241,7 +1241,7 @@
     "message": "Lipește-l în:"
   },
   "reportsPasteProject": {
-    "message": "Pentru a-l folosi doar într-un proiect, lipește-l în CLAUDE.md (Claude Code) sau AGENTS.md (Codex) al acelui proiect."
+    "message": "Ca să-l folosiți doar într-un proiect, lipiți-l în CLAUDE.md (Claude Code) sau AGENTS.md (Codex) al acelui proiect în loc de fișierele de mai sus."
   },
   "conciergeLookOwn": {
     "message": "Imaginea mea"

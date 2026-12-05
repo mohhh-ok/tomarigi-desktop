@@ -1161,43 +1161,43 @@
     "message": "Mga ulat"
   },
   "reportsSettingsAbout": {
-    "message": "Maaaring magpadala sa iyo ang isang AI agent ng ulat na nakasulat sa Markdown. Sasabihan ka ng Concierge kapag may dumating; babasahin mo ito, magkokomento ka nang minsanan, at babalik ang mga komento mo sa agent na iyon."
+    "message": "Basahin ang mahahabang sagot ng AI agent mo sa window ng ulat sa halip na sa usapan. Sasabihan ka ng Concierge kapag may dumating, at sabay-sabay na babalik sa agent ang mga komentong idinagdag mo sa mga linya nito."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Para magamit ito, i-register ang bawat agent sa ibaba: ilalagay ng Tomarigi ang report skill nito sa skills folder ng agent na iyon at wala nang ibang babaguhin."
+    "message": "Para magamit ito, pindutin ang “I-on” sa hilera ng bawat agent na ginagamit mo. Walang ibang nagbabago sa mga setting ng agent."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Para makakuha ng ulat, hilingin ito sa isang naka-register na agent, halimbawa “padalhan mo ako ng ulat tungkol sa mga natuklasan mo”, at ipapadala ito ng agent."
+    "message": "Kusang ipinapadala ng agent bilang ulat ang mahahabang sagot. Puwede ka ring humingi, halimbawa “padalhan mo ako ng ulat ng nakita mo”."
   },
   "reportsSkillMissing": {
-    "message": "Hindi naka-register"
+    "message": "Hindi pa naka-on"
   },
   "reportsSkillOurs": {
-    "message": "Naka-register"
+    "message": "Handa na"
   },
   "reportsSkillJustRegistered": {
-    "message": "Naka-register na. Magagamit ito ng agent simula sa susunod nitong session."
+    "message": "Naka-on na. Gagana ito sa susunod na usapang sisimulan mo sa agent."
   },
   "reportsSkillOtherBuild": {
-    "message": "May ibang Tomarigi sa computer na ito na naka-register dito, kaya sa isang iyon napupunta ang mga ulat. Palitan ito para sa app na ito na mapunta ang mga ulat."
+    "message": "Ginagamit ito ng ibang Tomarigi sa computer na ito, kaya doon napupunta ang mga ulat. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito."
   },
   "reportsSkillBroken": {
-    "message": "Hindi na gumagana ang rehistrasyong iniwan ng isang Tomarigi na na-install mo dati. I-register para palitan ito."
+    "message": "May naiwan pa mula sa Tomarigi na in-install mo dati, kaya hindi dumarating ang mga ulat. Pindutin ang “I-on” para maayos ito."
   },
   "reportsSkillForeign": {
-    "message": "May nasa lugar na iyon nang hindi galing sa Tomarigi, kaya iniwan ito kung ano ito. Para magamit ang mga ulat sa agent na ito, ilipat o palitan ang pangalan ng folder na iyon; pagkatapos ay lalabas dito ang “I-register”."
+    "message": "May folder na kapareho ng pangalan na hindi sa Tomarigi, kaya hindi ito ginalaw. Para magamit ang mga ulat, buksan ito gamit ang button sa kanan at ilipat o palitan ang pangalan ng folder na iyon; saka lalabas dito ang “I-on”."
   },
   "reportsSkillNotInstalled": {
     "message": "Hindi naka-install sa computer na ito"
   },
   "reportsSkillRegister": {
-    "message": "I-register"
+    "message": "I-on"
   },
   "reportsSkillReplace": {
     "message": "Palitan"
   },
   "reportsSkillUnregister": {
-    "message": "Alisin ang registration"
+    "message": "I-off"
   },
   "reportsSkillFailed": {
     "message": "Hindi ito nabago. Nasa log ng app ang dahilan."
@@ -1206,13 +1206,13 @@
     "message": "Mga naka-attach na file"
   },
   "reportsAttachmentsKept": {
-    "message": "Itinatabi ng Tomarigi ang kopya ng bawat file na ina-attach mo sa komento nang 7 araw pagkatapos ipadala para mabasa ng agent, at saka binubura ang kopya. Hindi kailanman binubura ang sarili mong mga file."
+    "message": "Ang mga file na ikinabit mo sa komento ay itinatabi bilang kopya nang 7 araw para mabasa ng agent, saka binubura. Hindi kailanman binubura ang mga orihinal mong file."
   },
   "reportsAttachmentsClear": {
-    "message": "Burahin na ngayon ang mga naipadalang file"
+    "message": "Burahin ngayon ang mga itinabing kopya"
   },
   "reportsAttachmentsCleared": {
-    "message": "Nabura ang mga naka-attach na file ng $COUNT$ naipadalang ulat.",
+    "message": "Nabura na ang mga kopya ng file ng $COUNT$ ulat.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Walang naipadalang file na buburahin."
+    "message": "Walang kopyang buburahin."
   },
   "reportsAutoOpenLabel": {
     "message": "Buksan ang window ng ulat pagdating nito"
   },
   "reportsAutoOpenNote": {
-    "message": "Bumubukas ang window nito nang hindi kinikilik ang linya; ang tina-type mo ay patuloy na napupunta sa app na gamit mo."
+    "message": "Bubukas ang window ng ulat kahit hindi pindutin ang abiso ng Concierge. Kahit bumukas ito, patuloy na papasok sa app na gamit mo ang tinatype mo."
   },
   "reportsPasteHeading": {
-    "message": "Teksto para sa instruction file ng agent"
+    "message": "Tekstong ipe-paste kapag walang lumalabas na ulat"
   },
   "reportsPasteAbout": {
-    "message": "Kung nagsusulat pa rin ang agent mo ng mahahabang sagot sa usapan kahit nakarehistro na, i-paste ito sa instruction file nito at ipapadala nito ang mga iyon bilang ulat."
+    "message": "Kopyahin ito at i-paste sa dulo ng isang file sa ibaba."
   },
   "reportsPasteCopy": {
     "message": "Kopyahin"
@@ -1241,7 +1241,7 @@
     "message": "I-paste sa:"
   },
   "reportsPasteProject": {
-    "message": "Para gamitin ito sa iisang proyekto lang, i-paste ito sa CLAUDE.md (Claude Code) o AGENTS.md (Codex) ng proyektong iyon."
+    "message": "Para gamitin lang sa isang project, i-paste ito sa CLAUDE.md (Claude Code) o AGENTS.md (Codex) ng project na iyon sa halip na sa mga file sa itaas."
   },
   "conciergeLookOwn": {
     "message": "Sariling larawan"

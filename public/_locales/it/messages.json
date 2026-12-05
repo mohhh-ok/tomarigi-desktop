@@ -1161,43 +1161,43 @@
     "message": "Report"
   },
   "reportsSettingsAbout": {
-    "message": "Un agente IA può inviarti un report scritto in Markdown. Il concierge ti avvisa quando ne arriva uno; lo leggi, commenti una volta e i tuoi commenti tornano a quell'agente."
+    "message": "Leggi le risposte lunghe del tuo agente IA in una finestra di report invece che nella conversazione. Il concierge ti avvisa quando ne arriva uno, e i commenti che aggiungi alle righe tornano insieme all'agente."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Per usarla, registra ciascun agente qui sotto: Tomarigi mette la sua skill dei report nella cartella delle skill di quell'agente e non modifica altro."
+    "message": "Per usarlo, premi «Attiva» nella riga di ogni agente che usi. Nient'altro cambia nelle impostazioni dell'agente."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Per ricevere un report, chiedilo a un agente registrato, ad esempio «mandami un report di ciò che hai trovato», e l'agente lo invia."
+    "message": "L'agente invia da solo le risposte lunghe come report. Puoi anche chiederne uno, ad esempio «mandami un report di quello che hai trovato»."
   },
   "reportsSkillMissing": {
-    "message": "Non registrata"
+    "message": "Non ancora attivo"
   },
   "reportsSkillOurs": {
-    "message": "Registrata"
+    "message": "Pronto"
   },
   "reportsSkillJustRegistered": {
-    "message": "Registrata. L'agente potrà usarla dalla sessione successiva."
+    "message": "Attivato. Funziona nella prossima conversazione che inizi con l'agente."
   },
   "reportsSkillOtherBuild": {
-    "message": "Un altro Tomarigi su questo computer è registrato qui, quindi i report vanno a quello. Sostituiscilo per farli arrivare a questa app."
+    "message": "Un altro Tomarigi su questo computer lo sta usando, quindi i report vanno lì. Premi «Sostituisci» per riceverli in questa app."
   },
   "reportsSkillBroken": {
-    "message": "Una registrazione lasciata da un Tomarigi installato in precedenza non funziona più. Registra per sostituirla."
+    "message": "È rimasto qualcosa di un Tomarigi installato in precedenza, quindi i report non arrivano. Premi «Attiva» per sistemarlo."
   },
   "reportsSkillForeign": {
-    "message": "In quel punto c'è già qualcosa che non è di Tomarigi, quindi viene lasciato così com'è. Per usare i report con questo agente, sposta o rinomina quella cartella; poi qui compare «Registra»."
+    "message": "C'è già una cartella con lo stesso nome che non è di Tomarigi, quindi non viene toccata. Per usare i report, aprila con il pulsante a destra e sposta o rinomina quella cartella; poi qui apparirà «Attiva»."
   },
   "reportsSkillNotInstalled": {
     "message": "Non installato su questo computer"
   },
   "reportsSkillRegister": {
-    "message": "Registra"
+    "message": "Attiva"
   },
   "reportsSkillReplace": {
     "message": "Sostituisci"
   },
   "reportsSkillUnregister": {
-    "message": "Rimuovi registrazione"
+    "message": "Disattiva"
   },
   "reportsSkillFailed": {
     "message": "Impossibile modificare. Il motivo è nel log dell'app."
@@ -1206,13 +1206,13 @@
     "message": "File allegati"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi conserva una copia di ogni file che alleghi a un commento per 7 giorni dopo l'invio, così l'agente può leggerlo, e poi elimina la copia. I tuoi file originali non vengono mai eliminati."
+    "message": "I file allegati a un commento vengono conservati in copia per 7 giorni perché l'agente possa leggerli, poi eliminati. I tuoi file originali non vengono mai eliminati."
   },
   "reportsAttachmentsClear": {
-    "message": "Elimina ora i file inviati"
+    "message": "Elimina ora le copie conservate"
   },
   "reportsAttachmentsCleared": {
-    "message": "Eliminati i file allegati di $COUNT$ report inviati.",
+    "message": "Eliminate le copie dei file di $COUNT$ report.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Non ci sono file inviati da eliminare."
+    "message": "Non ci sono copie da eliminare."
   },
   "reportsAutoOpenLabel": {
     "message": "Apri la finestra del report quando arriva"
   },
   "reportsAutoOpenNote": {
-    "message": "La sua finestra si apre senza cliccare sulla riga; ciò che stai scrivendo continua ad andare nell'app in cui sei."
+    "message": "La finestra del report si apre senza premere l'avviso del concierge. Anche quando si apre, ciò che stai scrivendo continua ad andare all'app in cui sei."
   },
   "reportsPasteHeading": {
-    "message": "Testo per il file di istruzioni dell'agente"
+    "message": "Testo da incollare se i report non compaiono"
   },
   "reportsPasteAbout": {
-    "message": "Se dopo la registrazione il tuo agente scrive ancora risposte lunghe nella conversazione, incolla questo nel suo file di istruzioni e le invierà come report."
+    "message": "Copia questo e incollalo alla fine di un file qui sotto."
   },
   "reportsPasteCopy": {
     "message": "Copia"
@@ -1241,7 +1241,7 @@
     "message": "Incollalo in:"
   },
   "reportsPasteProject": {
-    "message": "Per usarlo in un solo progetto, incollalo nel CLAUDE.md (Claude Code) o AGENTS.md (Codex) di quel progetto."
+    "message": "Per usarlo in un solo progetto, incollalo nel CLAUDE.md (Claude Code) o nell'AGENTS.md (Codex) di quel progetto invece che nei file qui sopra."
   },
   "conciergeLookOwn": {
     "message": "La mia immagine"

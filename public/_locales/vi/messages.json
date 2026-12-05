@@ -1161,43 +1161,43 @@
     "message": "Báo cáo"
   },
   "reportsSettingsAbout": {
-    "message": "Tác tử AI có thể gửi cho bạn một báo cáo viết bằng Markdown. Concierge sẽ báo khi có báo cáo; bạn đọc, nhận xét một lần, và các nhận xét của bạn được gửi lại cho tác tử đó."
+    "message": "Đọc các câu trả lời dài của tác tử AI trong cửa sổ báo cáo thay vì trong cuộc trò chuyện. Concierge sẽ báo khi có báo cáo, và các nhận xét bạn thêm vào từng dòng được gửi lại cho tác tử cùng một lúc."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Để dùng, hãy đăng ký từng tác tử bên dưới: Tomarigi đặt skill báo cáo vào thư mục skill của tác tử đó và không thay đổi gì khác."
+    "message": "Để dùng, hãy nhấn “Bật” ở hàng của từng tác tử bạn dùng. Các cài đặt khác của tác tử không thay đổi."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Muốn có báo cáo, hãy nhờ một tác tử đã đăng ký, ví dụ “gửi cho tôi báo cáo về những gì bạn tìm được”, và tác tử sẽ gửi tới."
+    "message": "Tác tử tự gửi các câu trả lời dài dưới dạng báo cáo. Bạn cũng có thể yêu cầu, ví dụ “gửi cho tôi báo cáo về những gì bạn tìm được”."
   },
   "reportsSkillMissing": {
-    "message": "Chưa đăng ký"
+    "message": "Chưa bật"
   },
   "reportsSkillOurs": {
-    "message": "Đã đăng ký"
+    "message": "Sẵn sàng"
   },
   "reportsSkillJustRegistered": {
-    "message": "Đã đăng ký. Tác tử có thể dùng từ phiên làm việc tiếp theo."
+    "message": "Đã bật. Có tác dụng từ cuộc trò chuyện tiếp theo bạn bắt đầu với tác tử."
   },
   "reportsSkillOtherBuild": {
-    "message": "Một Tomarigi khác trên máy tính này đang được đăng ký ở đây nên báo cáo gửi đến bản đó. Hãy thay thế để báo cáo đến ứng dụng này."
+    "message": "Một Tomarigi khác trên máy tính này đang dùng nó, nên báo cáo được gửi đến đó. Nhấn “Thay thế” để báo cáo đến ứng dụng này."
   },
   "reportsSkillBroken": {
-    "message": "Bản đăng ký do một Tomarigi bạn đã cài trước đây để lại không còn dùng được. Hãy đăng ký để thay thế."
+    "message": "Vẫn còn phần sót lại của một Tomarigi bạn đã cài trước đây, nên báo cáo không đến. Nhấn “Bật” để sửa."
   },
   "reportsSkillForeign": {
-    "message": "Đã có thứ không phải của Tomarigi ở vị trí đó nên được giữ nguyên. Để dùng báo cáo với tác tử này, hãy di chuyển hoặc đổi tên thư mục đó; sau đó “Đăng ký” sẽ xuất hiện ở đây."
+    "message": "Ở đó đã có một thư mục cùng tên không phải của Tomarigi, nên nó được giữ nguyên. Để dùng báo cáo, hãy mở bằng nút bên phải rồi di chuyển hoặc đổi tên thư mục đó; sau đó “Bật” sẽ xuất hiện ở đây."
   },
   "reportsSkillNotInstalled": {
     "message": "Chưa cài trên máy tính này"
   },
   "reportsSkillRegister": {
-    "message": "Đăng ký"
+    "message": "Bật"
   },
   "reportsSkillReplace": {
     "message": "Thay thế"
   },
   "reportsSkillUnregister": {
-    "message": "Hủy đăng ký"
+    "message": "Tắt"
   },
   "reportsSkillFailed": {
     "message": "Không thể thay đổi. Lý do nằm trong nhật ký của ứng dụng."
@@ -1206,13 +1206,13 @@
     "message": "Tệp đính kèm"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi giữ một bản sao của mỗi tệp bạn đính kèm vào nhận xét trong 7 ngày sau khi gửi để tác tử có thể đọc, rồi xóa bản sao đó. Tệp gốc của bạn không bao giờ bị xóa."
+    "message": "Tệp bạn đính kèm vào nhận xét được giữ bản sao trong 7 ngày để tác tử đọc được, sau đó bị xóa. Tệp gốc của bạn không bao giờ bị xóa."
   },
   "reportsAttachmentsClear": {
-    "message": "Xóa ngay các tệp đã gửi"
+    "message": "Xóa các bản sao đang giữ ngay"
   },
   "reportsAttachmentsCleared": {
-    "message": "Đã xóa tệp đính kèm của $COUNT$ báo cáo đã gửi.",
+    "message": "Đã xóa bản sao tệp của $COUNT$ báo cáo.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Không có tệp đã gửi nào để xóa."
+    "message": "Không có bản sao nào để xóa."
   },
   "reportsAutoOpenLabel": {
     "message": "Mở cửa sổ báo cáo khi báo cáo đến"
   },
   "reportsAutoOpenNote": {
-    "message": "Cửa sổ mở ra mà không cần nhấp vào dòng; những gì bạn đang gõ vẫn đi vào ứng dụng bạn đang dùng."
+    "message": "Cửa sổ báo cáo tự mở mà không cần nhấn vào thông báo của concierge. Ngay cả khi nó mở, những gì bạn đang gõ vẫn tiếp tục đi vào ứng dụng bạn đang dùng."
   },
   "reportsPasteHeading": {
-    "message": "Đoạn văn cho tệp chỉ dẫn của tác tử"
+    "message": "Đoạn văn để dán khi không thấy báo cáo"
   },
   "reportsPasteAbout": {
-    "message": "Nếu sau khi đăng ký tác tử vẫn viết câu trả lời dài trong cuộc trò chuyện, hãy dán đoạn này vào tệp chỉ dẫn của nó và nó sẽ gửi chúng dưới dạng báo cáo."
+    "message": "Sao chép đoạn này và dán vào cuối một tệp bên dưới."
   },
   "reportsPasteCopy": {
     "message": "Sao chép"
@@ -1241,7 +1241,7 @@
     "message": "Dán vào:"
   },
   "reportsPasteProject": {
-    "message": "Để chỉ dùng trong một dự án, hãy dán vào CLAUDE.md (Claude Code) hoặc AGENTS.md (Codex) của dự án đó."
+    "message": "Để chỉ dùng trong một dự án, hãy dán vào CLAUDE.md (Claude Code) hoặc AGENTS.md (Codex) của dự án đó thay vì các tệp ở trên."
   },
   "conciergeLookOwn": {
     "message": "Ảnh của tôi"

@@ -1161,43 +1161,43 @@
     "message": "報告"
   },
   "reportsSettingsAbout": {
-    "message": "AI 代理可以傳送以 Markdown 撰寫的報告給你。報告送達時禮賓員會通知你；你閱讀後一次回覆評論，評論就會送回那個 AI 代理。"
+    "message": "AI 代理的長回覆可以在報告視窗裡閱讀，而不是在對話裡。報告送達時禮賓員會通知你。你在各行加的評論可以一起送回代理。"
   },
   "reportsSettingsRegisterHint": {
-    "message": "要使用它，請逐一登錄下方的代理：Tomarigi 會把報告 skill 放進該代理的 skill 資料夾，不會變更其他任何內容。"
+    "message": "要使用它，請在你所用代理的那一列按「啟用」。代理的其他設定都不會改變。"
   },
   "reportsSettingsHowToAsk": {
-    "message": "想要報告時，向已登錄的代理提出要求即可，例如「把你查到的結果報告給我」，代理就會傳送過來。"
+    "message": "長回覆會由代理主動以報告傳送。你也可以直接要，例如說「把調查結果寫成報告傳給我」。"
   },
   "reportsSkillMissing": {
-    "message": "未登錄"
+    "message": "尚未啟用"
   },
   "reportsSkillOurs": {
-    "message": "已登錄"
+    "message": "可以使用"
   },
   "reportsSkillJustRegistered": {
-    "message": "已登錄。代理從下一次工作階段起即可使用。"
+    "message": "已啟用。在你與代理新開始的對話中就能使用。"
   },
   "reportsSkillOtherBuild": {
-    "message": "這台電腦上的另一個 Tomarigi 已在此登錄，因此報告會送到那一個。按下取代，報告就會送到這個應用程式。"
+    "message": "這台電腦上的另一個 Tomarigi 正在使用它，所以報告會送到那邊。按「取代」後，報告就會送到這個應用程式。"
   },
   "reportsSkillBroken": {
-    "message": "你之前安裝的 Tomarigi 留下的登錄已失效。重新登錄即可取代。"
+    "message": "以前安裝的 Tomarigi 留下的東西還在，所以收不到報告。按「啟用」即可修復。"
   },
   "reportsSkillForeign": {
-    "message": "那個位置已有不屬於 Tomarigi 的內容，因此維持原樣。要在這個代理上使用報告，請移走或重新命名那個資料夾；之後這裡會出現「登錄」。"
+    "message": "那裡已有一個同名但不屬於 Tomarigi 的資料夾，所以沒有動它。要使用報告，請用右邊的按鈕打開，並移走或重新命名那個資料夾；之後這裡會出現「啟用」。"
   },
   "reportsSkillNotInstalled": {
     "message": "這台電腦上未安裝"
   },
   "reportsSkillRegister": {
-    "message": "登錄"
+    "message": "啟用"
   },
   "reportsSkillReplace": {
     "message": "取代"
   },
   "reportsSkillUnregister": {
-    "message": "取消登錄"
+    "message": "停用"
   },
   "reportsSkillFailed": {
     "message": "無法變更。原因記錄在應用程式記錄中。"
@@ -1206,13 +1206,13 @@
     "message": "附件"
   },
   "reportsAttachmentsKept": {
-    "message": "你附在評論上的每個檔案，Tomarigi 會在傳送後保留一份副本 7 天，方便代理讀取，之後刪除這份副本。你自己的檔案不會被刪除。"
+    "message": "附在評論裡的檔案會保留一份副本 7 天，供代理讀取，之後刪除。你的原始檔案不會被刪除。"
   },
   "reportsAttachmentsClear": {
-    "message": "立即刪除已傳送的附件"
+    "message": "立即刪除保留的副本"
   },
   "reportsAttachmentsCleared": {
-    "message": "已刪除 $COUNT$ 份已傳送報告的附件。",
+    "message": "已刪除 $COUNT$ 份報告所附檔案的副本。",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "沒有可刪除的已傳送附件。"
+    "message": "沒有可刪除的副本。"
   },
   "reportsAutoOpenLabel": {
     "message": "報告送達時開啟其視窗"
   },
   "reportsAutoOpenNote": {
-    "message": "不必點擊那一行，報告的視窗就會開啟；你正在輸入的文字仍會進入目前使用的應用程式。"
+    "message": "不用點禮賓員的通知，報告視窗也會打開。視窗打開時，你正在輸入的文字仍會進入目前的應用程式。"
   },
   "reportsPasteHeading": {
-    "message": "貼到代理指示檔的文字"
+    "message": "收不到報告時要貼上的文字"
   },
   "reportsPasteAbout": {
-    "message": "如果註冊後代理仍在對話中寫長回覆，把這段文字貼到它的指示檔裡，它就會改用報告傳送。"
+    "message": "複製這段文字，貼到下面檔案的最後。"
   },
   "reportsPasteCopy": {
     "message": "複製"
@@ -1241,7 +1241,7 @@
     "message": "貼到："
   },
   "reportsPasteProject": {
-    "message": "只想在一個專案中使用時，貼到該專案的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex）。"
+    "message": "只在一個專案中使用時，請改貼到該專案的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex），而不是上面的檔案。"
   },
   "conciergeLookOwn": {
     "message": "我的圖片"

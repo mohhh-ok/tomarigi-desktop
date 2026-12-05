@@ -1161,43 +1161,43 @@
     "message": "Ziņojumi"
   },
   "reportsSettingsAbout": {
-    "message": "MI aģents var atsūtīt jums ziņojumu, kas uzrakstīts Markdown formātā. Konsjeržs paziņo, kad tāds atnāk; jūs to izlasāt, vienreiz komentējat, un jūsu komentāri atgriežas pie šī aģenta."
+    "message": "Lasiet MI aģenta garās atbildes ziņojuma logā, nevis sarunā. Konsjeržs paziņo, kad ziņojums atnāk, un komentāri, ko pievienojat tā rindām, atgriežas pie aģenta kopā."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Lai to izmantotu, reģistrējiet katru zemāk esošo aģentu: Tomarigi ievieto ziņojumu skill šī aģenta skill mapē un neko citu nemaina."
+    "message": "Lai to lietotu, nospiediet “Ieslēgt” katra izmantotā aģenta rindā. Nekas cits aģenta iestatījumos nemainās."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Lai saņemtu ziņojumu, palūdziet to reģistrētam aģentam, piemēram, „atsūti man ziņojumu par to, ko atradi”, un aģents to atsūtīs."
+    "message": "Garās atbildes aģents pats sūta kā ziņojumus. Varat arī palūgt, piemēram, “atsūti ziņojumu par to, ko atradi”."
   },
   "reportsSkillMissing": {
-    "message": "Nav reģistrēts"
+    "message": "Vēl nav ieslēgts"
   },
   "reportsSkillOurs": {
-    "message": "Reģistrēts"
+    "message": "Gatavs"
   },
   "reportsSkillJustRegistered": {
-    "message": "Reģistrēts. Aģents to varēs izmantot no nākamās sesijas."
+    "message": "Ieslēgts. Darbojas nākamajā sarunā, ko sāksiet ar aģentu."
   },
   "reportsSkillOtherBuild": {
-    "message": "Cits šī datora Tomarigi šeit ir reģistrēts, tāpēc ziņojumi nonāk tajā. Aizstājiet to, lai ziņojumi nonāktu šajā lietotnē."
+    "message": "To izmanto cits Tomarigi šajā datorā, tāpēc ziņojumi nonāk tur. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē."
   },
   "reportsSkillBroken": {
-    "message": "Iepriekš instalēta Tomarigi atstātā reģistrācija vairs nedarbojas. Reģistrējiet, lai to aizstātu."
+    "message": "Ir palicis kaut kas no agrāk instalēta Tomarigi, tāpēc ziņojumi nepienāk. Nospiediet “Ieslēgt”, lai to salabotu."
   },
   "reportsSkillForeign": {
-    "message": "Šajā vietā jau ir kaut kas, kas nav no Tomarigi, tāpēc tas ir atstāts nemainīts. Lai ar šo aģentu izmantotu ziņojumus, pārvietojiet vai pārdēvējiet šo mapi; tad šeit parādīsies „Reģistrēt”."
+    "message": "Tur jau ir mape ar tādu pašu nosaukumu, kas nav Tomarigi, tāpēc tā netiek aiztikta. Lai lietotu ziņojumus, atveriet to ar pogu labajā pusē un pārvietojiet vai pārdēvējiet šo mapi; tad šeit parādīsies “Ieslēgt”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nav instalēts šajā datorā"
   },
   "reportsSkillRegister": {
-    "message": "Reģistrēt"
+    "message": "Ieslēgt"
   },
   "reportsSkillReplace": {
     "message": "Aizstāt"
   },
   "reportsSkillUnregister": {
-    "message": "Atcelt reģistrāciju"
+    "message": "Izslēgt"
   },
   "reportsSkillFailed": {
     "message": "Neizdevās mainīt. Iemesls ir lietotnes žurnālā."
@@ -1206,13 +1206,13 @@
     "message": "Pievienotie faili"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi 7 dienas pēc nosūtīšanas glabā katra komentāram pievienotā faila kopiju, lai aģents to varētu izlasīt, un pēc tam kopiju izdzēš. Jūsu paša faili netiek dzēsti nekad."
+    "message": "Komentāram pievienoto failu kopijas glabājas 7 dienas, lai aģents tās varētu izlasīt, un pēc tam tiek dzēstas. Jūsu oriģinālie faili nekad netiek dzēsti."
   },
   "reportsAttachmentsClear": {
-    "message": "Dzēst nosūtītos failus tūlīt"
+    "message": "Dzēst glabātās kopijas tagad"
   },
   "reportsAttachmentsCleared": {
-    "message": "Nosūtīto ziņojumu ($COUNT$) pievienotie faili ir izdzēsti.",
+    "message": "Dzēstas failu kopijas no ziņojumiem: $COUNT$.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,19 +1220,19 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Nav nosūtītu failu, ko dzēst."
+    "message": "Nav kopiju, ko dzēst."
   },
   "reportsAutoOpenLabel": {
     "message": "Atvērt ziņojuma logu, kad tas atnāk"
   },
   "reportsAutoOpenNote": {
-    "message": "Logs atveras, neklikšķinot uz rindas; tas, ko rakstāt, turpina nonākt lietotnē, kurā esat."
+    "message": "Ziņojuma logs atveras, nenospiežot konsjerža paziņojumu. Arī tad tas, ko rakstāt, turpina nonākt lietotnē, kurā esat."
   },
   "reportsPasteHeading": {
-    "message": "Teksts aģenta instrukciju failam"
+    "message": "Teksts, ko ielīmēt, ja ziņojumi neparādās"
   },
   "reportsPasteAbout": {
-    "message": "Ja pēc reģistrācijas aģents joprojām raksta garas atbildes sarunā, ielīmējiet šo tā instrukciju failā, un tas tās sūtīs kā ziņojumus."
+    "message": "Nokopējiet šo un ielīmējiet kāda zemāk esošā faila beigās."
   },
   "reportsPasteCopy": {
     "message": "Kopēt"
@@ -1241,7 +1241,7 @@
     "message": "Ielīmējiet:"
   },
   "reportsPasteProject": {
-    "message": "Lai to izmantotu tikai vienā projektā, ielīmējiet to šī projekta CLAUDE.md (Claude Code) vai AGENTS.md (Codex)."
+    "message": "Lai lietotu tikai vienā projektā, ielīmējiet to nevis augstāk minētajos failos, bet šī projekta CLAUDE.md (Claude Code) vai AGENTS.md (Codex)."
   },
   "conciergeLookOwn": {
     "message": "Mans attēls"
