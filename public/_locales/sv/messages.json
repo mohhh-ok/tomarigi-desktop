@@ -1161,43 +1161,43 @@
     "message": "Rapporter"
   },
   "reportsSettingsAbout": {
-    "message": "En AI-agent kan skicka en rapport skriven i Markdown till dig. Concierge säger till när en kommer; du läser den, kommenterar en gång, och dina kommentarer går tillbaka till den agenten."
+    "message": "Läs AI-agentens långa svar i ett rapportfönster i stället för i konversationen. Concierge säger till när en kommer, och kommentarerna du lägger på raderna går tillbaka till agenten tillsammans."
   },
   "reportsSettingsRegisterHint": {
-    "message": "För att använda det registrerar du varje agent nedan: Tomarigi lägger sin rapport-skill i den agentens skill-mapp och ändrar inget annat."
+    "message": "Tryck på ”Aktivera” på raden för varje agent du använder. Inget annat i agentens inställningar ändras."
   },
   "reportsSettingsHowToAsk": {
-    "message": "För att få en rapport ber du en registrerad agent om en, till exempel ”skicka mig en rapport om vad du hittade”, så skickar agenten den."
+    "message": "Långa svar skickar agenten själv som rapporter. Du kan också be om en, till exempel ”skicka en rapport om det du hittade”."
   },
   "reportsSkillMissing": {
-    "message": "Inte registrerad"
+    "message": "Inte aktiverad än"
   },
   "reportsSkillOurs": {
-    "message": "Registrerad"
+    "message": "Klar"
   },
   "reportsSkillJustRegistered": {
-    "message": "Registrerad. Agenten kan använda den från nästa session."
+    "message": "Aktiverad. Det fungerar i nästa konversation du startar med agenten."
   },
   "reportsSkillOtherBuild": {
-    "message": "En annan Tomarigi på den här datorn är registrerad här, så rapporterna går dit. Ersätt den så att de kommer till den här appen."
+    "message": "Rapporterna går till en annan version av Tomarigi som är installerad på den här datorn. Tryck på ”Ersätt” för att få dem till den här appen."
   },
   "reportsSkillBroken": {
-    "message": "En registrering som lämnats kvar av en Tomarigi som du installerade tidigare fungerar inte längre. Registrera för att ersätta den."
+    "message": "Inställningen för rapporter är inaktuell, så de kommer inte fram. Tryck på ”Aktivera” för att åtgärda det."
   },
   "reportsSkillForeign": {
-    "message": "Något som inte är Tomarigis finns redan på den platsen, så det lämnas som det är. För att använda rapporter med den här agenten flyttar eller byter du namn på den mappen; sedan visas ”Registrera” här."
+    "message": "Här finns en mapp som inte är Tomarigis, så Tomarigi rör den inte. För att använda det, öppna den med knappen nedanför och byt namn på eller flytta mappen. Sedan visas ”Aktivera” här."
   },
   "reportsSkillNotInstalled": {
     "message": "Inte installerad på den här datorn"
   },
   "reportsSkillRegister": {
-    "message": "Registrera"
+    "message": "Aktivera"
   },
   "reportsSkillReplace": {
     "message": "Ersätt"
   },
   "reportsSkillUnregister": {
-    "message": "Avregistrera"
+    "message": "Inaktivera"
   },
   "reportsSkillFailed": {
     "message": "Det gick inte att ändra. Orsaken finns i appens logg."
@@ -1206,13 +1206,13 @@
     "message": "Bifogade filer"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi sparar en kopia av varje fil du bifogar till en kommentar i 7 dagar efter att du skickat den så att agenten kan läsa den, och raderar sedan kopian. Dina egna filer raderas aldrig."
+    "message": "Filer du bifogar till en kommentar sparas som kopior i 7 dagar så att agenten kan läsa dem, och raderas sedan. Dina originalfiler raderas aldrig."
   },
   "reportsAttachmentsClear": {
-    "message": "Radera skickade filer nu"
+    "message": "Radera sparade kopior nu"
   },
   "reportsAttachmentsCleared": {
-    "message": "Bifogade filer för $COUNT$ skickade rapporter har raderats.",
+    "message": "Filkopiorna för $COUNT$ rapporter har raderats.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,28 +1220,28 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Det finns inga skickade filer att radera."
+    "message": "Det finns inga kopior att radera."
   },
   "reportsAutoOpenLabel": {
     "message": "Öppna rapportens fönster när den kommer"
   },
   "reportsAutoOpenNote": {
-    "message": "Fönstret öppnas utan att du klickar på raden; det du skriver fortsätter till appen du är i."
+    "message": "Rapportfönstret öppnas utan att du trycker på conciergens avisering. Även då fortsätter det du skriver att gå till appen du är i."
   },
   "reportsPasteHeading": {
-    "message": "Text till agentens instruktionsfil"
+    "message": "Text att klistra in om inga rapporter dyker upp"
   },
   "reportsPasteAbout": {
-    "message": "Om agenten fortfarande skriver långa svar i konversationen efter registreringen, klistra in detta i dess instruktionsfil så skickar den dem som rapporter."
+    "message": "Den här texten är till för agenten. Kopiera den och klistra in den i slutet av en fil som står under ”Var du klistrar in” nedan."
   },
   "reportsPasteCopy": {
     "message": "Kopiera"
   },
   "reportsPasteWhere": {
-    "message": "Klistra in i:"
+    "message": "Var du klistrar in (i filen för agenten du använder):"
   },
   "reportsPasteProject": {
-    "message": "För att bara använda det i ett projekt, klistra in det i projektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex)."
+    "message": "För att använda det i bara ett projekt, klistra in det i projektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex) i stället för i filerna ovan."
   },
   "conciergeLookOwn": {
     "message": "Egen bild"

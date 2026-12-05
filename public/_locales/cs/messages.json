@@ -1161,43 +1161,43 @@
     "message": "Zprávy"
   },
   "reportsSettingsAbout": {
-    "message": "AI agent vám může poslat zprávu napsanou v Markdownu. Concierge vás upozorní, když nějaká přijde; přečtete si ji, jednou okomentujete a vaše komentáře se vrátí tomu agentovi."
+    "message": "Dlouhé odpovědi AI agenta si přečtěte v okně zprávy místo v konverzaci. Concierge vás upozorní, když zpráva přijde, a komentáře, které přidáte k jejím řádkům, se agentovi vrátí najednou."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Chcete-li to používat, zaregistrujte každého agenta níže: Tomarigi vloží skill zpráv do složky skillů toho agenta a nic jiného nemění."
+    "message": "Chcete-li to používat, stiskněte „Zapnout“ v řádku každého agenta, kterého používáte. Nic jiného v nastavení agenta se nezmění."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Chcete-li dostat zprávu, požádejte o ni registrovaného agenta, například „pošli mi zprávu o tom, co jsi zjistil“, a agent ji pošle."
+    "message": "Dlouhé odpovědi posílá agent jako zprávy sám. Můžete o zprávu také požádat, například „pošli mi zprávu o tom, co jsi zjistil“."
   },
   "reportsSkillMissing": {
-    "message": "Není zaregistrováno"
+    "message": "Zatím nezapnuto"
   },
   "reportsSkillOurs": {
-    "message": "Zaregistrováno"
+    "message": "Připraveno"
   },
   "reportsSkillJustRegistered": {
-    "message": "Zaregistrováno. Agent ji může používat od své další relace."
+    "message": "Zapnuto. Funguje v příští konverzaci, kterou s agentem začnete."
   },
   "reportsSkillOtherBuild": {
-    "message": "Jiné Tomarigi v tomto počítači je tady zaregistrováno, takže zprávy chodí k němu. Nahraďte ho, aby chodily do této aplikace."
+    "message": "Zprávy chodí do jiné verze Tomarigi nainstalované na tomto počítači. Stiskněte „Nahradit“, aby chodily do této aplikace."
   },
   "reportsSkillBroken": {
-    "message": "Registrace, kterou zanechalo dříve nainstalované Tomarigi, už nefunguje. Zaregistrujte, abyste ji nahradili."
+    "message": "Nastavení zpráv je zastaralé, takže nechodí. Stiskněte „Zapnout“ a opraví se to."
   },
   "reportsSkillForeign": {
-    "message": "Na tom místě už je něco, co není od Tomarigi, proto to zůstává beze změny. Chcete-li s tímto agentem používat zprávy, přesuňte nebo přejmenujte tu složku; poté se tu objeví „Zaregistrovat“."
+    "message": "Je tu složka, která nepatří Tomarigi, takže se jí Tomarigi nedotýká. Chcete-li to používat, otevřete ji tlačítkem níže a složku přejmenujte nebo přesuňte. Potom se tu objeví „Zapnout“."
   },
   "reportsSkillNotInstalled": {
     "message": "V tomto počítači není nainstalováno"
   },
   "reportsSkillRegister": {
-    "message": "Zaregistrovat"
+    "message": "Zapnout"
   },
   "reportsSkillReplace": {
     "message": "Nahradit"
   },
   "reportsSkillUnregister": {
-    "message": "Zrušit registraci"
+    "message": "Vypnout"
   },
   "reportsSkillFailed": {
     "message": "Změnu se nepodařilo provést. Důvod je v protokolu aplikace."
@@ -1206,13 +1206,13 @@
     "message": "Přiložené soubory"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi uchovává kopii každého souboru, který přiložíte ke komentáři, 7 dní po odeslání, aby ji agent mohl přečíst, a poté kopii smaže. Vaše vlastní soubory se nikdy nemažou."
+    "message": "Soubory připojené ke komentáři se uchovávají jako kopie 7 dní, aby je agent mohl přečíst, a pak se smažou. Vaše původní soubory se nikdy nemažou."
   },
   "reportsAttachmentsClear": {
-    "message": "Smazat odeslané soubory hned"
+    "message": "Smazat uchované kopie teď"
   },
   "reportsAttachmentsCleared": {
-    "message": "Přiložené soubory odeslaných zpráv ($COUNT$) byly smazány.",
+    "message": "Kopie souborů ze zpráv byly smazány: $COUNT$.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,28 +1220,28 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Nejsou žádné odeslané soubory ke smazání."
+    "message": "Nejsou žádné kopie ke smazání."
   },
   "reportsAutoOpenLabel": {
     "message": "Otevřít okno zprávy, jakmile přijde"
   },
   "reportsAutoOpenNote": {
-    "message": "Okno se otevře bez kliknutí na řádek; to, co právě píšete, jde dál do aplikace, ve které jste."
+    "message": "Okno zprávy se otevře, aniž byste stiskli upozornění concierge. I tehdy to, co píšete, dál jde do aplikace, ve které jste."
   },
   "reportsPasteHeading": {
-    "message": "Text do souboru s pokyny agenta"
+    "message": "Text k vložení, když se zprávy neobjevují"
   },
   "reportsPasteAbout": {
-    "message": "Pokud agent i po registraci stále píše dlouhé odpovědi do konverzace, vložte tento text do jeho souboru s pokyny a bude je posílat jako zprávy."
+    "message": "Tento text je pro agenta. Zkopírujte ho a vložte na konec některého souboru uvedeného níže v „Kam vložit“."
   },
   "reportsPasteCopy": {
     "message": "Kopírovat"
   },
   "reportsPasteWhere": {
-    "message": "Vložte do:"
+    "message": "Kam vložit (do souboru agenta, kterého používáte):"
   },
   "reportsPasteProject": {
-    "message": "Chcete-li to použít jen v jednom projektu, vložte to do CLAUDE.md (Claude Code) nebo AGENTS.md (Codex) daného projektu."
+    "message": "Chcete-li to používat jen v jednom projektu, vložte to místo do souborů výše do CLAUDE.md (Claude Code) nebo AGENTS.md (Codex) daného projektu."
   },
   "conciergeLookOwn": {
     "message": "Vlastní obrázek"

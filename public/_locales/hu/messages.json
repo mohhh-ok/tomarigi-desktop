@@ -1161,43 +1161,43 @@
     "message": "Jelentések"
   },
   "reportsSettingsAbout": {
-    "message": "Egy AI-ügynök Markdownban írt jelentést küldhet Önnek. A Concierge szól, amikor érkezik egy; elolvassa, egyszer megjegyzést fűz hozzá, és a megjegyzései visszakerülnek ahhoz az ügynökhöz."
+    "message": "Az AI-ügynök hosszú válaszait a beszélgetés helyett egy jelentésablakban olvashatja. A Concierge szól, amikor érkezik egy, a soraihoz fűzött megjegyzései pedig együtt jutnak vissza az ügynökhöz."
   },
   "reportsSettingsRegisterHint": {
-    "message": "A használathoz regisztrálja az alábbi ügynököket egyenként: a Tomarigi a jelentés-skillt az adott ügynök skill-mappájába teszi, és semmi mást nem módosít."
+    "message": "A használathoz nyomja meg a „Bekapcsolás” gombot minden használt ügynök sorában. Az ügynök többi beállítása nem változik."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Jelentés kéréséhez kérjen egyet egy regisztrált ügynöktől, például „küldj egy jelentést arról, amit találtál”, és az ügynök elküldi."
+    "message": "A hosszú válaszokat az ügynök magától jelentésként küldi. Kérhet is egyet, például: „küldj jelentést arról, amit találtál”."
   },
   "reportsSkillMissing": {
-    "message": "Nincs regisztrálva"
+    "message": "Még nincs bekapcsolva"
   },
   "reportsSkillOurs": {
-    "message": "Regisztrálva"
+    "message": "Kész"
   },
   "reportsSkillJustRegistered": {
-    "message": "Regisztrálva. Az ügynök a következő munkamenetétől kezdve használhatja."
+    "message": "Bekapcsolva. Az ügynökkel indított következő beszélgetésben működik."
   },
   "reportsSkillOtherBuild": {
-    "message": "Ezen a számítógépen a Tomarigi egy másik példánya van itt regisztrálva, ezért a jelentések oda mennek. Cserélje le, hogy ebbe az alkalmazásba érkezzenek."
+    "message": "A jelentések a Tomarigi egy másik, ezen a számítógépen telepített verziójához mennek. Nyomja meg a „Csere” gombot, hogy ebbe az alkalmazásba jöjjenek."
   },
   "reportsSkillBroken": {
-    "message": "Egy korábban telepített Tomarigi által hátrahagyott regisztráció már nem működik. Regisztrálja, hogy lecserélje."
+    "message": "A jelentések beállítása elavult, ezért nem érkeznek. A javításhoz nyomja meg a „Bekapcsolás” gombot."
   },
   "reportsSkillForeign": {
-    "message": "Azon a helyen már van valami, ami nem a Tomarigié, ezért érintetlenül marad. Ha jelentéseket szeretne használni ezzel az ügynökkel, helyezze át vagy nevezze át azt a mappát; ezután itt megjelenik a(z) „Regisztrálás”."
+    "message": "Itt van egy mappa, amely nem a Tomarigié, ezért a Tomarigi nem nyúl hozzá. A használathoz nyissa meg az alatta lévő gombbal, és nevezze át vagy helyezze át a mappát. Ezután itt megjelenik a „Bekapcsolás”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nincs telepítve ezen a számítógépen"
   },
   "reportsSkillRegister": {
-    "message": "Regisztrálás"
+    "message": "Bekapcsolás"
   },
   "reportsSkillReplace": {
     "message": "Csere"
   },
   "reportsSkillUnregister": {
-    "message": "Regisztráció törlése"
+    "message": "Kikapcsolás"
   },
   "reportsSkillFailed": {
     "message": "Nem sikerült módosítani. Az ok az alkalmazás naplójában van."
@@ -1206,13 +1206,13 @@
     "message": "Csatolt fájlok"
   },
   "reportsAttachmentsKept": {
-    "message": "A Tomarigi a megjegyzésekhez csatolt minden fájlról a küldés után 7 napig megőriz egy másolatot, hogy az ügynök elolvashassa, majd törli a másolatot. A saját fájljait soha nem törli."
+    "message": "A megjegyzéshez csatolt fájlokról 7 napig másolatot őrzünk, hogy az ügynök elolvashassa, aztán töröljük. Az eredeti fájljait soha nem töröljük."
   },
   "reportsAttachmentsClear": {
-    "message": "Elküldött fájlok törlése most"
+    "message": "A megőrzött másolatok törlése most"
   },
   "reportsAttachmentsCleared": {
-    "message": "$COUNT$ elküldött jelentés csatolt fájljai törölve lettek.",
+    "message": "$COUNT$ jelentés fájlmásolatai törölve.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,28 +1220,28 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Nincs törölhető elküldött fájl."
+    "message": "Nincs törlendő másolat."
   },
   "reportsAutoOpenLabel": {
     "message": "A jelentés ablakának megnyitása, amikor megérkezik"
   },
   "reportsAutoOpenNote": {
-    "message": "Az ablak a sorára kattintás nélkül megnyílik; amit gépel, továbbra is abba az alkalmazásba kerül, amelyben van."
+    "message": "A jelentés ablaka a Concierge értesítésének megnyomása nélkül is megnyílik. Amit éppen gépel, az ekkor is abba az alkalmazásba kerül, amelyben van."
   },
   "reportsPasteHeading": {
-    "message": "Szöveg az ügynök utasításfájljához"
+    "message": "Beillesztendő szöveg, ha nem jelennek meg jelentések"
   },
   "reportsPasteAbout": {
-    "message": "Ha az ügynök a regisztráció után is a beszélgetésbe írja a hosszú válaszokat, illessze be ezt az utasításfájljába, és jelentésként fogja küldeni őket."
+    "message": "Ezt a szöveget az ügynök olvassa. Másolja ki, és illessze be a lent, a „Hová illessze be” alatt felsorolt egyik fájl végére."
   },
   "reportsPasteCopy": {
     "message": "Másolás"
   },
   "reportsPasteWhere": {
-    "message": "Illessze be ide:"
+    "message": "Hová illessze be (a használt ügynök fájljába):"
   },
   "reportsPasteProject": {
-    "message": "Ha csak egy projektben szeretné használni, illessze be annak a projektnek a CLAUDE.md (Claude Code) vagy AGENTS.md (Codex) fájljába."
+    "message": "Ha csak egy projektben használná, a fenti fájlok helyett illessze be a projekt CLAUDE.md (Claude Code) vagy AGENTS.md (Codex) fájljába."
   },
   "conciergeLookOwn": {
     "message": "Saját kép"

@@ -1161,43 +1161,43 @@
     "message": "Raportit"
   },
   "reportsSettingsAbout": {
-    "message": "Tekoälyagentti voi lähettää sinulle Markdownilla kirjoitetun raportin. Concierge ilmoittaa, kun sellainen saapuu; luet sen, kommentoit kerran ja kommenttisi palaavat kyseiselle agentille."
+    "message": "Lue tekoälyagentin pitkät vastaukset raporttiikkunasta keskustelun sijaan. Concierge ilmoittaa, kun raportti saapuu, ja riveille lisäämäsi kommentit palaavat agentille yhdessä."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Käyttääksesi sitä rekisteröi jokainen alla oleva agentti: Tomarigi asettaa raportti-skillinsä kyseisen agentin skill-kansioon eikä muuta mitään muuta."
+    "message": "Käytä sitä painamalla ”Ota käyttöön” jokaisen käyttämäsi agentin rivillä. Muut agentin asetukset eivät muutu."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Saadaksesi raportin pyydä rekisteröityä agenttia lähettämään sellainen, esimerkiksi ”lähetä minulle raportti löydöistäsi”, ja agentti lähettää sen."
+    "message": "Agentti lähettää pitkät vastaukset raportteina itse. Voit myös pyytää raporttia, esimerkiksi ”lähetä raportti siitä, mitä löysit”."
   },
   "reportsSkillMissing": {
-    "message": "Ei rekisteröity"
+    "message": "Ei vielä käytössä"
   },
   "reportsSkillOurs": {
-    "message": "Rekisteröity"
+    "message": "Valmis"
   },
   "reportsSkillJustRegistered": {
-    "message": "Rekisteröity. Agentti voi käyttää sitä seuraavasta istunnostaan alkaen."
+    "message": "Otettu käyttöön. Toimii seuraavassa keskustelussa, jonka aloitat agentin kanssa."
   },
   "reportsSkillOtherBuild": {
-    "message": "Toinen tämän tietokoneen Tomarigi on rekisteröity tähän, joten raportit menevät sille. Korvaa se, jotta raportit tulevat tähän sovellukseen."
+    "message": "Raportit menevät toiseen tälle tietokoneelle asennettuun Tomarigin versioon. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen."
   },
   "reportsSkillBroken": {
-    "message": "Aiemmin asentamasi Tomarigin jättämä rekisteröinti ei enää toimi. Rekisteröi korvataksesi sen."
+    "message": "Raporttien asetus on vanhentunut, joten ne eivät tule perille. Korjaa se painamalla ”Ota käyttöön”."
   },
   "reportsSkillForeign": {
-    "message": "Siinä paikassa on jo jotain, mikä ei ole Tomarigin, joten se jätetään ennalleen. Käyttääksesi raportteja tämän agentin kanssa siirrä tai nimeä uudelleen se kansio; sen jälkeen tähän ilmestyy ”Rekisteröi”."
+    "message": "Tässä on kansio, joka ei ole Tomarigin, joten Tomarigi ei koske siihen. Käyttääksesi avaa se alla olevalla painikkeella ja nimeä kansio uudelleen tai siirrä se. Sen jälkeen tähän tulee ”Ota käyttöön”."
   },
   "reportsSkillNotInstalled": {
     "message": "Ei asennettu tälle tietokoneelle"
   },
   "reportsSkillRegister": {
-    "message": "Rekisteröi"
+    "message": "Ota käyttöön"
   },
   "reportsSkillReplace": {
     "message": "Korvaa"
   },
   "reportsSkillUnregister": {
-    "message": "Poista rekisteröinti"
+    "message": "Poista käytöstä"
   },
   "reportsSkillFailed": {
     "message": "Muuttaminen ei onnistunut. Syy on sovelluksen lokissa."
@@ -1206,13 +1206,13 @@
     "message": "Liitetyt tiedostot"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi säilyttää kopion jokaisesta kommenttiin liittämästäsi tiedostosta 7 päivää lähettämisen jälkeen, jotta agentti voi lukea sen, ja poistaa sitten kopion. Omia tiedostojasi ei koskaan poisteta."
+    "message": "Kommenttiin liittämistäsi tiedostoista säilytetään kopio 7 päivää, jotta agentti voi lukea ne, ja sitten ne poistetaan. Alkuperäisiä tiedostojasi ei koskaan poisteta."
   },
   "reportsAttachmentsClear": {
-    "message": "Poista lähetetyt tiedostot nyt"
+    "message": "Poista säilytetyt kopiot nyt"
   },
   "reportsAttachmentsCleared": {
-    "message": "Lähetettyjen raporttien ($COUNT$) liitetiedostot poistettiin.",
+    "message": "Poistettiin $COUNT$ raportin tiedostojen kopiot.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,28 +1220,28 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Poistettavia lähetettyjä tiedostoja ei ole."
+    "message": "Poistettavia kopioita ei ole."
   },
   "reportsAutoOpenLabel": {
     "message": "Avaa raportin ikkuna, kun se saapuu"
   },
   "reportsAutoOpenNote": {
-    "message": "Ikkuna avautuu napsauttamatta riviä; kirjoittamasi teksti menee edelleen sovellukseen, jossa olet."
+    "message": "Raportin ikkuna avautuu painamatta conciergen ilmoitusta. Silloinkin kirjoittamasi teksti menee edelleen siihen sovellukseen, jossa olet."
   },
   "reportsPasteHeading": {
-    "message": "Teksti agentin ohjetiedostoon"
+    "message": "Liitettävä teksti, jos raportteja ei tule"
   },
   "reportsPasteAbout": {
-    "message": "Jos agentti kirjoittaa rekisteröinnin jälkeenkin pitkät vastaukset keskusteluun, liitä tämä sen ohjetiedostoon, niin se lähettää ne raportteina."
+    "message": "Tämä teksti on agentin luettavaksi. Kopioi se ja liitä jonkin alla kohdassa ”Mihin liität” näkyvän tiedoston loppuun."
   },
   "reportsPasteCopy": {
     "message": "Kopioi"
   },
   "reportsPasteWhere": {
-    "message": "Liitä tiedostoon:"
+    "message": "Mihin liität (käyttämäsi agentin tiedostoon):"
   },
   "reportsPasteProject": {
-    "message": "Jos haluat käyttää sitä vain yhdessä projektissa, liitä se projektin CLAUDE.md- (Claude Code) tai AGENTS.md-tiedostoon (Codex)."
+    "message": "Jos käytät sitä vain yhdessä projektissa, liitä se yllä olevien tiedostojen sijaan projektin CLAUDE.md-tiedostoon (Claude Code) tai AGENTS.md-tiedostoon (Codex)."
   },
   "conciergeLookOwn": {
     "message": "Oma kuva"

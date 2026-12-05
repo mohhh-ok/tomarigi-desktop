@@ -1161,43 +1161,43 @@
     "message": "報告"
   },
   "reportsSettingsAbout": {
-    "message": "AI エージェントが Markdown で書いた報告を送れます。届くとコンシェルジュが知らせます。読んでコメントを一度返すと、その AI エージェントに届きます。"
+    "message": "AI エージェントの長い返事を、会話でなく報告の窓で読めます。届くとコンシェルジュが知らせます。行ごとに付けたコメントは、まとめてエージェントに返せます。"
   },
   "reportsSettingsRegisterHint": {
-    "message": "使うには、下のエージェントごとに登録します。そのエージェントの skill のフォルダに Tomarigi の報告の skill を置きます。ほかは何も変えません。"
+    "message": "使うには、使っているエージェントの行で「使えるようにする」を押します。エージェントの設定は、ほかに何も変えません。"
   },
   "reportsSettingsHowToAsk": {
-    "message": "報告がほしいときは、登録したエージェントに「調べた結果を報告して」のように頼むと、エージェントが送ってきます。"
+    "message": "長い返事は、エージェントが自分から報告で送ってきます。ほかにも「調べた結果を報告して」のように頼めば送ってきます。"
   },
   "reportsSkillMissing": {
-    "message": "登録していません"
+    "message": "まだ使えません"
   },
   "reportsSkillOurs": {
-    "message": "登録済み"
+    "message": "使えます"
   },
   "reportsSkillJustRegistered": {
-    "message": "登録しました。エージェントの次のセッションから使えます。"
+    "message": "使えるようにしました。エージェントで新しく始めた会話から使えます。"
   },
   "reportsSkillOtherBuild": {
-    "message": "このコンピュータにある別の Tomarigi が登録されていて、報告はそちらに届きます。置き換えると、このアプリに届くようになります。"
+    "message": "このコンピュータに入っている別の版の Tomarigi に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。"
   },
   "reportsSkillBroken": {
-    "message": "以前入れていた Tomarigi の登録が残っていて、使えない状態です。登録すると置き換えます。"
+    "message": "報告の設定が古くなっていて、届きません。「使えるようにする」を押すと直ります。"
   },
   "reportsSkillForeign": {
-    "message": "その場所に Tomarigi のものではない別のものがあるため、そのままにしています。このエージェントで報告を使うには、そのフォルダを移すか名前を変えてください。変えると、ここに「登録する」が出ます。"
+    "message": "この場所に、Tomarigi の物ではないフォルダがあるため、Tomarigi は触らずにいます。使うには、下のボタンで開いて、そのフォルダの名前を変えるか移してください。そのあと、ここに「使えるようにする」が出ます。"
   },
   "reportsSkillNotInstalled": {
     "message": "このコンピュータに入っていません"
   },
   "reportsSkillRegister": {
-    "message": "登録する"
+    "message": "使えるようにする"
   },
   "reportsSkillReplace": {
     "message": "置き換える"
   },
   "reportsSkillUnregister": {
-    "message": "登録を外す"
+    "message": "使うのをやめる"
   },
   "reportsSkillFailed": {
     "message": "変更できませんでした。理由はアプリのログにあります。"
@@ -1206,13 +1206,13 @@
     "message": "添付ファイル"
   },
   "reportsAttachmentsKept": {
-    "message": "コメントに付けたファイルは、Tomarigi がそのコピーを、エージェントが読めるよう送ってから 7 日間残し、その後に消します。元のファイルは消しません。"
+    "message": "コメントに付けたファイルは、エージェントが読めるようにコピーを 7 日間残し、その後に消します。元のファイルは消えません。"
   },
   "reportsAttachmentsClear": {
-    "message": "送った添付ファイルをいま消す"
+    "message": "残しているコピーをいま消す"
   },
   "reportsAttachmentsCleared": {
-    "message": "送った報告 $COUNT$ 件の添付ファイルを消しました。",
+    "message": "$COUNT$ 件の報告に付けたファイルのコピーを消しました。",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,28 +1220,28 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "消す添付ファイルはありません。"
+    "message": "消すコピーはありません。"
   },
   "reportsAutoOpenLabel": {
     "message": "報告が届いたら窓を開く"
   },
   "reportsAutoOpenNote": {
-    "message": "行をクリックしなくても、届いた報告の窓が開きます。打っている途中の文は、今使っているアプリにそのまま入ります。"
+    "message": "コンシェルジュの知らせを押さなくても、報告の窓が開きます。開いても、打っている途中の文は今のアプリに入り続けます。"
   },
   "reportsPasteHeading": {
-    "message": "指示ファイルに貼る文"
+    "message": "報告が出ないときに貼る文"
   },
   "reportsPasteAbout": {
-    "message": "登録しても AI エージェントが長い返事を会話に書き続けるときは、この文をエージェントの指示ファイルに貼ると、報告で送るようになります。"
+    "message": "中身はエージェントが読む文です。コピーして、下の「貼る場所」に出ているファイルの最後に貼ってください。"
   },
   "reportsPasteCopy": {
     "message": "コピー"
   },
   "reportsPasteWhere": {
-    "message": "貼る場所:"
+    "message": "貼る場所（使っているエージェントのファイルに）:"
   },
   "reportsPasteProject": {
-    "message": "1 つのプロジェクトだけで使うなら、そのプロジェクトの CLAUDE.md（Claude Code）か AGENTS.md（Codex）に貼ります。"
+    "message": "1 つのプロジェクトだけで使うときは、上のファイルの代わりに、そのプロジェクトの CLAUDE.md（Claude Code）か AGENTS.md（Codex）に貼ってください。"
   },
   "conciergeLookOwn": {
     "message": "自分の画像"

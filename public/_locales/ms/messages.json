@@ -1161,43 +1161,43 @@
     "message": "Laporan"
   },
   "reportsSettingsAbout": {
-    "message": "Ejen AI boleh menghantar laporan yang ditulis dalam Markdown kepada anda. Concierge memberitahu apabila ada yang tiba; anda membacanya, memberi komen sekali, dan komen anda dihantar semula kepada ejen itu."
+    "message": "Baca balasan panjang ejen AI anda dalam tetingkap laporan, bukan dalam perbualan. Concierge memberitahu apabila laporan tiba, dan komen yang anda tambah pada barisnya dihantar semula bersama-sama kepada ejen."
   },
   "reportsSettingsRegisterHint": {
-    "message": "Untuk menggunakannya, daftarkan setiap ejen di bawah: Tomarigi meletakkan skill laporannya dalam folder skill ejen itu dan tidak mengubah apa-apa yang lain."
+    "message": "Untuk menggunakannya, tekan “Aktifkan” pada baris setiap ejen yang anda gunakan. Tiada tetapan ejen lain yang berubah."
   },
   "reportsSettingsHowToAsk": {
-    "message": "Untuk mendapatkan laporan, mintalah daripada ejen yang telah didaftarkan, contohnya “hantar kepada saya laporan tentang apa yang awak jumpa”, dan ejen akan menghantarnya."
+    "message": "Ejen menghantar balasan panjang sebagai laporan dengan sendirinya. Anda juga boleh memintanya, contohnya “hantarkan laporan tentang apa yang kamu temui”."
   },
   "reportsSkillMissing": {
-    "message": "Belum didaftarkan"
+    "message": "Belum aktif"
   },
   "reportsSkillOurs": {
-    "message": "Telah didaftarkan"
+    "message": "Sedia"
   },
   "reportsSkillJustRegistered": {
-    "message": "Telah didaftarkan. Ejen boleh menggunakannya mulai sesi seterusnya."
+    "message": "Telah diaktifkan. Ia berfungsi dalam perbualan seterusnya yang anda mulakan dengan ejen."
   },
   "reportsSkillOtherBuild": {
-    "message": "Tomarigi lain pada komputer ini didaftarkan di sini, jadi laporan dihantar ke sana. Gantikan supaya laporan sampai ke aplikasi ini."
+    "message": "Laporan sedang pergi ke versi lain Tomarigi yang dipasang pada komputer ini. Tekan “Gantikan” supaya laporan datang ke apl ini."
   },
   "reportsSkillBroken": {
-    "message": "Pendaftaran yang ditinggalkan oleh Tomarigi yang pernah anda pasang tidak lagi berfungsi. Daftarkan untuk menggantikannya."
+    "message": "Tetapan laporan sudah lapuk, jadi laporan tidak tiba. Tekan “Aktifkan” untuk membetulkannya."
   },
   "reportsSkillForeign": {
-    "message": "Sudah ada sesuatu yang bukan milik Tomarigi di tempat itu, jadi ia dibiarkan seperti sedia ada. Untuk menggunakan laporan dengan ejen ini, alihkan atau tukar nama folder itu; selepas itu “Daftarkan” muncul di sini."
+    "message": "Di sini ada folder yang bukan milik Tomarigi, jadi Tomarigi tidak menyentuhnya. Untuk menggunakannya, bukanya dengan butang di bawah dan namakan semula atau alihkan folder itu. Selepas itu “Aktifkan” muncul di sini."
   },
   "reportsSkillNotInstalled": {
     "message": "Tidak dipasang pada komputer ini"
   },
   "reportsSkillRegister": {
-    "message": "Daftarkan"
+    "message": "Aktifkan"
   },
   "reportsSkillReplace": {
     "message": "Gantikan"
   },
   "reportsSkillUnregister": {
-    "message": "Batalkan pendaftaran"
+    "message": "Nyahaktifkan"
   },
   "reportsSkillFailed": {
     "message": "Tidak dapat mengubahnya. Sebabnya ada dalam log aplikasi."
@@ -1206,13 +1206,13 @@
     "message": "Fail dilampirkan"
   },
   "reportsAttachmentsKept": {
-    "message": "Tomarigi menyimpan salinan setiap fail yang anda lampirkan pada komen selama 7 hari selepas dihantar supaya ejen boleh membacanya, kemudian memadam salinan itu. Fail asal anda tidak akan dipadam."
+    "message": "Fail yang anda lampirkan pada komen disimpan salinannya selama 7 hari supaya ejen boleh membacanya, kemudian dipadam. Fail asal anda tidak pernah dipadam."
   },
   "reportsAttachmentsClear": {
-    "message": "Padam fail yang telah dihantar sekarang"
+    "message": "Padam salinan yang disimpan sekarang"
   },
   "reportsAttachmentsCleared": {
-    "message": "Fail yang dilampirkan bagi $COUNT$ laporan yang dihantar telah dipadam.",
+    "message": "Salinan fail daripada $COUNT$ laporan telah dipadam.",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1220,28 +1220,28 @@
     }
   },
   "reportsAttachmentsNone": {
-    "message": "Tiada fail yang dihantar untuk dipadam."
+    "message": "Tiada salinan untuk dipadam."
   },
   "reportsAutoOpenLabel": {
     "message": "Buka tetingkap laporan apabila ia tiba"
   },
   "reportsAutoOpenNote": {
-    "message": "Tetingkapnya dibuka tanpa mengklik barisnya; apa yang anda taip terus masuk ke apl yang sedang anda guna."
+    "message": "Tetingkap laporan dibuka tanpa menekan pemberitahuan concierge. Walaupun ia dibuka, apa yang sedang anda taip terus masuk ke apl yang anda gunakan."
   },
   "reportsPasteHeading": {
-    "message": "Teks untuk fail arahan ejen"
+    "message": "Teks untuk ditampal jika laporan tidak muncul"
   },
   "reportsPasteAbout": {
-    "message": "Jika ejen anda masih menulis balasan panjang dalam perbualan selepas didaftarkan, tampal ini ke dalam fail arahannya dan ia akan menghantarnya sebagai laporan."
+    "message": "Teks ini untuk dibaca oleh ejen. Salin dan tampalkan di hujung salah satu fail yang disenaraikan di bawah pada “Tempat menampal”."
   },
   "reportsPasteCopy": {
     "message": "Salin"
   },
   "reportsPasteWhere": {
-    "message": "Tampal ke dalam:"
+    "message": "Tempat menampal (dalam fail ejen yang anda gunakan):"
   },
   "reportsPasteProject": {
-    "message": "Untuk menggunakannya dalam satu projek sahaja, tampal ke dalam CLAUDE.md (Claude Code) atau AGENTS.md (Codex) projek itu."
+    "message": "Untuk menggunakannya dalam satu projek sahaja, tampalkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) projek itu, bukan ke fail di atas."
   },
   "conciergeLookOwn": {
     "message": "Imej saya"

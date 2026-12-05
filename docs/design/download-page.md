@@ -8,7 +8,7 @@ The GitHub Release lists about 11 files (the installers plus the updater's signa
   - The version number and file sizes shown under the button still come from the GitHub API (cached in the browser); when it fails they are just not shown
   - v0.10.0, released before this, gets the copies added by hand
 - The page also carries what README's "Install" says that a first-time user needs: requirements, first launch on macOS and Windows SmartScreen, jumping to the terminal pane (permissions, kitty, VS Code extension), and updates
-- And a paragraph on reports from agents, as README's "Reports from your agents" (docs/design/reports.md RB8): what they are, and that each agent is turned on with "Register" in settings → Reports
+- And a paragraph on reports from agents, as README's "Reports from your agents" (docs/design/reports.md RB8): what they are, and that each agent is turned on with "Turn on" in settings → Reports
 - README, the GitHub Release notes, and the extension's page `/tomarigi/` link to it
 - The page has no link to the Chrome extension's page (the user: 「chrome拡張機能のりんくははずして。あっちはもうほとんどめんてなんすしてないしやるきもない」)
 - The moh-tech.net top page (`/` and `/en/`) links Tomarigi to this page and doesn't list the Chrome extension's Tomarigi. The top page itself is specified in the moh-tech-net repo's `docs/top-page.md`
@@ -43,14 +43,14 @@ Download page, `public/tomarigi/desktop/index.html` and `public/en/tomarigi/desk
   - h2 「エージェントからの報告」
   - 「Claude Code と Codex が、調べた結果を Markdown の報告にして送ってきます。会話の中より読みやすい窓で読めます。」
   - points: 「画像・動画・音声も、その場で見たり再生したりできる」「文を選んでコメントを付け、「AI に送る」でまとめてそのエージェントに返す」「届くとコンシェルジュが知らせる（API キーは要りません）」
-  - 「始め方」: 1 「設定の「報告」で、使うエージェントの「登録する」を押す」 2 「エージェントの次のセッションで「調べた結果を報告して」のように頼む」
+  - 「始め方」: 1 「設定の「報告」で、使うエージェントの「使えるようにする」を押す」 2 「エージェントで新しく始めた会話で「調べた結果を報告して」のように頼む」
 - English:
   - h2 "Reports from your agents"
   - "Claude Code and Codex send you what they found as a report in Markdown, to read in a window rather than in the conversation."
   - points: "Images, video and audio in it show and play right there", "Select text to comment on it; “Send to AI” sends all the comments back to that agent", "The concierge tells you when one comes (no API key needed)"
-  - "Getting started": 1 "In settings → “Reports”, press “Register” for each agent you use" 2 "In the agent's next session, ask for one, for example “send me a report of what you found”"
-- The text was first two long paragraphs; it is one sentence, three points and two steps, since what it does and how to start were buried (the user: 「ちょっとぶんしょうがながったらしい。めりはりをつけて」). What a first-time visitor doesn't need is left to README's section: the skill's folder, "Unregister", the concierge's exact line (Claude's own decision on the form)
-- The words in quotes are the app's own, checked in the locale files: the settings section 報告 / Reports and its buttons 登録する / Register, 登録を外す / Unregister (`scripts/locales/reports-settings.mjs`); the concierge's line 「<name> から報告が来てます」 / "<name> sent a report" and the button AI に送る / Send to AI (`scripts/locales/reports.mjs`); the settings window 設定 / settings; the example of asking is the settings section's own (`reportsSettingsHowToAsk`)
+  - "Getting started": 1 "In settings → “Reports”, press “Turn on” for each agent you use" 2 "In the next conversation you start with the agent, ask for one, for example “send me a report of what you found”"
+- The text was first two long paragraphs; it is one sentence, three points and two steps, since what it does and how to start were buried (the user: 「ちょっとぶんしょうがながったらしい。めりはりをつけて」). What a first-time visitor doesn't need is left to README's section: the skill's folder, "Turn off", the concierge's exact line (Claude's own decision on the form)
+- The words in quotes are the app's own, checked in the locale files: the settings section 報告 / Reports and its buttons 使えるようにする / Turn on, 使うのをやめる / Turn off (`scripts/locales/reports-settings.mjs`); the concierge's line 「<name> から報告が来てます」 / "<name> sent a report" and the button AI に送る / Send to AI (`scripts/locales/reports.mjs`); the settings window 設定 / settings; the example of asking is the settings section's own (`reportsSettingsHowToAsk`)
 - After a user-reviewer read the page (Claude's own decisions on its findings): the second step says what to ask the agent once it is registered (it found nothing saying how a report is asked for), and the third point that without an API key the concierge still tells you of a report (the concierge is in the section on what an API key adds, so "it works without an API key" read as unclear); the caption's 「まとめて 1 回返す」 / "back once" became 「まとめて返す」 / "back together" ("back once" read as cut off). Left as they are: "skill" and "Markdown" (the page is for people who run these agents), the phone width's small text in the image ("Open full size" is there)
 - Caption and alt, the same text (as the other figures; the figcaption `aria-hidden`):
   - ja 「報告: エージェントが Markdown で書いた報告を窓で読み、選んだ文にコメントを付けて、まとめて返す」

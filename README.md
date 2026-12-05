@@ -64,11 +64,11 @@ Earlier versions let an agent change settings through an MCP server; it was remo
 
 ### Reports from your agents
 
-Claude Code and Codex can send you a report written in Markdown, on any subject. Images, video and audio in it are shown and played right in the report's window, and a long text is easier to read there than in the conversation. The concierge tells you it has come; you open it, comment on what you select, and send your comments back to that agent once. To use it, open settings → "Reports" and press "Register" for each agent: it adds Tomarigi's report skill to the agent's skill folder (Claude Code `~/.claude/skills/`, Codex `~/.agents/skills/`), and the agent can use it from its next session. Nothing is registered until you press the button, and "Unregister" takes it out again; something else already at that place is left as it is.
+Claude Code and Codex can send you a report written in Markdown, on any subject. Images, video and audio in it are shown and played right in the report's window, and a long text is easier to read there than in the conversation. The concierge tells you it has come; you open it, comment on what you select, and send your comments back to that agent once. To use it, open settings → "Reports" and press "Turn on" for each agent: it adds Tomarigi's report skill to the agent's skill folder (Claude Code `~/.claude/skills/`, Codex `~/.agents/skills/`), and it works in the next conversation you start with the agent. Nothing is added until you press the button, and "Turn off" takes it out again; something else already at that place is left as it is. If reports don't show up, paste the "Text to paste if reports don't show up" from the same section into the agent's instruction file (`CLAUDE.md`, `AGENTS.md`).
 
-Before removing Tomarigi, unregister the skill in settings. If you removed it first, the settings of a new install show the registration left behind, and "Register" replaces it.
+Before removing Tomarigi, press "Turn off" in settings. If you removed it first, the settings of a new install show what was left behind, and "Turn on" replaces it.
 
-Files you attach to comments are kept in `~/.tomarigi/attachments/` for 7 days after you send them, so the agent can read them; "Delete sent files now" in the same section deletes them at once.
+Files you attach to comments are kept as copies in `~/.tomarigi/attachments/` for 7 days after you send them, so the agent can read them; "Delete kept copies now" in the same section deletes them at once.
 
 ### Windows and Linux
 

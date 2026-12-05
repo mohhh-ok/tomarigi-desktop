@@ -74,7 +74,7 @@ try {
           await page.keyboard.press("Escape");
         }
         // Reports: each state of the skill's rows (docs/design/reports.md "Registering the skill (RB2, RB8, RB10, RB11)"), right after
-        // registering, and after "Delete sent files now"
+        // turning it on, and after "Delete kept copies now"
         if (section === "reports") {
           for (const [scene, skills] of REPORT_SCENES) {
             await page.goto(`${ORIGIN}${mockPath(`view=settings&section=reports&mockSkills=${skills}`)}`);
