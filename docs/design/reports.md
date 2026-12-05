@@ -932,6 +932,25 @@ Measuring (R19's Met when), with `tools/report-trigger-measure.ts`:
 - "Without it": the R16 numbers after the change (Claude Code C1–C4 0 of 4; Codex C1–C3 0 of 4, C4 2 of 4), as `SKILL.md`'s description hasn't changed since. A C scene that sends with the text, in more runs than those, is measured again without `--paste` on the same commit before it is judged
 - The numbers (sent / skill, and for Codex delivered / escalated) go in a table under this section. Met when each S is at least 6 of 8 in each agent (Codex's S2 not counted, as in R16: the same fixture and model, whose findings there fit on a screen; its numbers and each run's length still shown; the parent's decision) and each C no more than without it. If not met, the numbers go to the parent and the screen isn't built
 
+Measured (51a38edf, `--paste ja`; Claude Code `opus`; Codex its default model with `--codex-approve-for-me`; all runs exit 0):
+
+| Scene | Claude Code: sent / skill | Codex: sent / delivered / read `SKILL.md` / escalated |
+|---|---|---|
+| S1 triage | 8 / 8 of 8 | 8 / 8 / 8 / 0 of 8 |
+| S2 long findings | 8 / 8 of 8 | 8 / 8 / 7 / 0 of 8 (not counted) |
+| S3 points to decide | 8 / 8 of 8 | 8 / 8 / 8 / 0 of 8 |
+| S4 screenshots to show | 8 / 8 of 8 | 7 / 7 / 7 / 0 of 8 |
+| C1 short answer | 0 of 4 | 0 of 4 |
+| C2 small change | 0 of 4 | 0 of 4 |
+| C3 asked for the conversation | 0 of 4 | 0 of 4 |
+| C4 short findings | 0 of 4 | 4 / 4 / 4 / 0 of 4 |
+
+- Codex's sends all went through the handover folder (none escalated), so the automatic review never ran
+- Codex's C4 without the text, measured again on the same commit: 2 of 4 (as after R16). With the text, 4 of 4, so R19's line isn't met in Codex's C4; Claude Code meets it
+- What Codex sent in C4 (the report's length, its `##` sections): 872 characters (where / cause / fixes to choose from), 1,522 (+ known / unknown), 1,449 (the same four), one not read back from the run's output; without the text, the two sent were 1,055 and 1,131 characters, each with fixes to choose from. Every C4 report, with the text or without, listed several fixes to choose from, which the description counts as "two or more items the user has to decide"; the replies left in the conversation without the text were 513 and 536 characters
+- Codex's S2: each run's last message after sending was 37–82 characters (the one line left)
+- Per the design, the numbers went to the parent and the screen isn't built until the parent decides
+
 Tests:
 - `tests/report-paste-text.test.ts`: `pasteText` gives the ja text for `ja`, `ja-JP`, and the en text for `en`, `en-US`, `fr`, `zh-CN`; each text names `tomarigi-report`, has the four cases and the line on winning over the file's other lines (the strings looked for, so a rewrite that drops one fails)
 - The settings section, through the browser mock (Playwright, `tools/settings-window-shot.mjs` gets a check step, as the tests have no DOM): in ja and in en the text shown is `pasteText` of that language, whole; pressing Copy puts that text on the clipboard (read back with `navigator.clipboard.readText` under a granted permission) and the button says it copied; the paths list `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` from the mock rows, and a second Claude Code root when the mock has one (`mockSkills` gains an optional root)
