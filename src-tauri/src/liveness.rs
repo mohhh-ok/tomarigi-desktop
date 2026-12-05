@@ -244,7 +244,7 @@ pub(crate) struct PeerScan {
     delivered_before_turn: Vec<String>,
     /// The lines in the part read that may start or end something that can wake the session (wake_line_of), cut down
     /// to the fields the TS readers look at. The TS side reads them with the same functions as the tail window
-    /// (readWakeLines in lib/wake-lines.ts), so the rules stay in one place (docs/design/turn-verdicts.md "Turn verdicts")
+    /// (readWakeLines in lib/transcript-wakes.ts), so the rules stay in one place (docs/design/turn-verdicts.md "Turn verdicts")
     wake_lines: Vec<serde_json::Value>,
 }
 
