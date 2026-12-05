@@ -1179,13 +1179,13 @@
     "message": "Etkinleştirildi. Ajanla başlattığınız bir sonraki sohbette çalışır."
   },
   "reportsSkillOtherBuild": {
-    "message": "Bu bilgisayardaki başka bir Tomarigi bunu kullanıyor, bu yüzden raporlar oraya gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın."
+    "message": "Raporlar bu bilgisayarda kurulu başka bir Tomarigi sürümüne gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın."
   },
   "reportsSkillBroken": {
-    "message": "Daha önce kurduğunuz bir Tomarigi'den kalan bir şey var, bu yüzden raporlar gelmiyor. Düzeltmek için “Etkinleştir”e basın."
+    "message": "Rapor ayarı eskimiş, bu yüzden raporlar gelmiyor. Düzeltmek için “Etkinleştir”e basın."
   },
   "reportsSkillForeign": {
-    "message": "Orada Tomarigi'ye ait olmayan aynı adlı bir klasör var, bu yüzden ona dokunulmadı. Raporları kullanmak için aşağıdaki düğmeyle açıp o klasörü taşıyın ya da adını değiştirin; ardından burada “Etkinleştir” görünür."
+    "message": "Burada Tomarigi'ye ait olmayan bir klasör var, bu yüzden Tomarigi ona dokunmuyor. Kullanmak için aşağıdaki düğmeyle açıp o klasörün adını değiştirin ya da taşıyın. Ardından burada “Etkinleştir” görünür."
   },
   "reportsSkillNotInstalled": {
     "message": "Bu bilgisayarda yüklü değil"
@@ -1232,13 +1232,13 @@
     "message": "Raporlar gelmiyorsa yapıştırılacak metin"
   },
   "reportsPasteAbout": {
-    "message": "Bunu kopyalayıp aşağıdaki bir dosyanın sonuna yapıştırın."
+    "message": "Bu metin ajanın okuması içindir. Kopyalayıp aşağıda “Nereye yapıştırılır” altında listelenen bir dosyanın sonuna yapıştırın."
   },
   "reportsPasteCopy": {
     "message": "Kopyala"
   },
   "reportsPasteWhere": {
-    "message": "Şuraya yapıştırın:"
+    "message": "Nereye yapıştırılır (kullandığınız ajanın dosyasına):"
   },
   "reportsPasteProject": {
     "message": "Yalnızca bir projede kullanmak için yukarıdaki dosyalar yerine o projenin CLAUDE.md (Claude Code) veya AGENTS.md (Codex) dosyasına yapıştırın."

@@ -1179,13 +1179,13 @@
     "message": "Zapnuto. Funguje v příští konverzaci, kterou s agentem začnete."
   },
   "reportsSkillOtherBuild": {
-    "message": "Používá to jiné Tomarigi na tomto počítači, takže zprávy chodí tam. Stiskněte „Nahradit“, aby chodily do této aplikace."
+    "message": "Zprávy chodí do jiné verze Tomarigi nainstalované na tomto počítači. Stiskněte „Nahradit“, aby chodily do této aplikace."
   },
   "reportsSkillBroken": {
-    "message": "Zůstalo tu něco po dříve nainstalovaném Tomarigi, takže zprávy nechodí. Stiskněte „Zapnout“ a opraví se to."
+    "message": "Nastavení zpráv je zastaralé, takže nechodí. Stiskněte „Zapnout“ a opraví se to."
   },
   "reportsSkillForeign": {
-    "message": "Už tam je složka se stejným názvem, která nepatří Tomarigi, proto se jí nedotýkáme. Chcete-li používat zprávy, otevřete ji tlačítkem níže a složku přesuňte nebo přejmenujte; pak se tu objeví „Zapnout“."
+    "message": "Je tu složka, která nepatří Tomarigi, takže se jí Tomarigi nedotýká. Chcete-li to používat, otevřete ji tlačítkem níže a složku přejmenujte nebo přesuňte. Potom se tu objeví „Zapnout“."
   },
   "reportsSkillNotInstalled": {
     "message": "V tomto počítači není nainstalováno"
@@ -1232,13 +1232,13 @@
     "message": "Text k vložení, když se zprávy neobjevují"
   },
   "reportsPasteAbout": {
-    "message": "Zkopírujte to a vložte na konec některého souboru níže."
+    "message": "Tento text je pro agenta. Zkopírujte ho a vložte na konec některého souboru uvedeného níže v „Kam vložit“."
   },
   "reportsPasteCopy": {
     "message": "Kopírovat"
   },
   "reportsPasteWhere": {
-    "message": "Vložte do:"
+    "message": "Kam vložit (do souboru agenta, kterého používáte):"
   },
   "reportsPasteProject": {
     "message": "Chcete-li to používat jen v jednom projektu, vložte to místo do souborů výše do CLAUDE.md (Claude Code) nebo AGENTS.md (Codex) daného projektu."

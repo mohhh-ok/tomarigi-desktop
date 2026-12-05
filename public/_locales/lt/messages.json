@@ -1179,13 +1179,13 @@
     "message": "Įjungta. Veiks kitame pokalbyje, kurį pradėsite su agentu."
   },
   "reportsSkillOtherBuild": {
-    "message": "Tai naudoja kitas Tomarigi šiame kompiuteryje, todėl ataskaitos keliauja ten. Paspauskite „Pakeisti“, kad jos ateitų į šią programą."
+    "message": "Ataskaitos keliauja į kitą šiame kompiuteryje įdiegtą Tomarigi versiją. Paspauskite „Pakeisti“, kad jos ateitų į šią programą."
   },
   "reportsSkillBroken": {
-    "message": "Liko kai kas nuo anksčiau įdiegto Tomarigi, todėl ataskaitos neateina. Paspauskite „Įjungti“, kad pataisytumėte."
+    "message": "Ataskaitų nustatymas pasenęs, todėl jos neateina. Paspauskite „Įjungti“, kad pataisytumėte."
   },
   "reportsSkillForeign": {
-    "message": "Ten jau yra tokio paties pavadinimo aplankas, kuris nepriklauso Tomarigi, todėl jis neliečiamas. Norėdami naudoti ataskaitas, atidarykite jį mygtuku apačioje ir perkelkite arba pervadinkite tą aplanką; tada čia atsiras „Įjungti“."
+    "message": "Čia yra aplankas, kuris nepriklauso Tomarigi, todėl Tomarigi jo neliečia. Norėdami naudoti, atidarykite jį mygtuku apačioje ir pervadinkite arba perkelkite tą aplanką. Tada čia atsiras „Įjungti“."
   },
   "reportsSkillNotInstalled": {
     "message": "Neįdiegta šiame kompiuteryje"
@@ -1232,13 +1232,13 @@
     "message": "Tekstas, kurį reikia įklijuoti, jei ataskaitos nepasirodo"
   },
   "reportsPasteAbout": {
-    "message": "Nukopijuokite tai ir įklijuokite vieno iš toliau esančių failų pabaigoje."
+    "message": "Šis tekstas skirtas agentui. Nukopijuokite jį ir įklijuokite vieno iš failų, nurodytų žemiau skiltyje „Kur įklijuoti“, pabaigoje."
   },
   "reportsPasteCopy": {
     "message": "Kopijuoti"
   },
   "reportsPasteWhere": {
-    "message": "Įklijuokite į:"
+    "message": "Kur įklijuoti (į naudojamo agento failą):"
   },
   "reportsPasteProject": {
     "message": "Jei norite naudoti tik viename projekte, įklijuokite tai ne į aukščiau esančius failus, o į to projekto CLAUDE.md (Claude Code) arba AGENTS.md (Codex)."

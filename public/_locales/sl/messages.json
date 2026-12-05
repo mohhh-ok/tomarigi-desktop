@@ -1179,13 +1179,13 @@
     "message": "Vklopljeno. Deluje v naslednjem pogovoru, ki ga začnete z agentom."
   },
   "reportsSkillOtherBuild": {
-    "message": "To uporablja drug Tomarigi v tem računalniku, zato poročila gredo tja. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo."
+    "message": "Poročila gredo v drugo različico Tomarigija, nameščeno v tem računalniku. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo."
   },
   "reportsSkillBroken": {
-    "message": "Ostalo je nekaj od prej nameščenega Tomarigija, zato poročila ne prihajajo. Za popravilo pritisnite »Vklopi«."
+    "message": "Nastavitev poročil je zastarela, zato ne prihajajo. Za popravilo pritisnite »Vklopi«."
   },
   "reportsSkillForeign": {
-    "message": "Tam že je mapa z enakim imenom, ki ni Tomarigijeva, zato je ostala nedotaknjena. Za uporabo poročil jo odprite z gumbom spodaj in mapo premaknite ali preimenujte; nato se tukaj prikaže »Vklopi«."
+    "message": "Tukaj je mapa, ki ni Tomarigijeva, zato je Tomarigi ne spreminja. Za uporabo jo odprite z gumbom spodaj in mapo preimenujte ali premaknite. Nato se tukaj prikaže »Vklopi«."
   },
   "reportsSkillNotInstalled": {
     "message": "Ni nameščeno v tem računalniku"
@@ -1232,13 +1232,13 @@
     "message": "Besedilo za lepljenje, če se poročila ne prikažejo"
   },
   "reportsPasteAbout": {
-    "message": "Kopirajte to in prilepite na konec ene od datotek spodaj."
+    "message": "To besedilo je za agenta. Kopirajte ga in prilepite na konec ene od datotek, navedenih spodaj pod »Kam prilepiti«."
   },
   "reportsPasteCopy": {
     "message": "Kopiraj"
   },
   "reportsPasteWhere": {
-    "message": "Prilepite v:"
+    "message": "Kam prilepiti (v datoteko agenta, ki ga uporabljate):"
   },
   "reportsPasteProject": {
     "message": "Če ga želite uporabljati le v enem projektu, ga namesto v zgornje datoteke prilepite v CLAUDE.md (Claude Code) ali AGENTS.md (Codex) tega projekta."

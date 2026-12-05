@@ -1179,13 +1179,13 @@
     "message": "已啟用。在你與代理新開始的對話中就能使用。"
   },
   "reportsSkillOtherBuild": {
-    "message": "這台電腦上的另一個 Tomarigi 正在使用它，所以報告會送到那邊。按「取代」後，報告就會送到這個應用程式。"
+    "message": "報告正送到這台電腦上安裝的另一個版本的 Tomarigi。按「取代」後，報告就會送到這個應用程式。"
   },
   "reportsSkillBroken": {
-    "message": "以前安裝的 Tomarigi 留下的東西還在，所以收不到報告。按「啟用」即可修復。"
+    "message": "報告的設定已過期，所以收不到報告。按「啟用」即可修復。"
   },
   "reportsSkillForeign": {
-    "message": "那裡已有一個同名但不屬於 Tomarigi 的資料夾，所以沒有動它。要使用報告，請用下面的按鈕打開，並移走或重新命名那個資料夾；之後這裡會出現「啟用」。"
+    "message": "這個位置有一個不屬於 Tomarigi 的資料夾，所以 Tomarigi 沒有動它。要使用，請用下面的按鈕打開，並重新命名或移走那個資料夾。之後這裡會出現「啟用」。"
   },
   "reportsSkillNotInstalled": {
     "message": "這台電腦上未安裝"
@@ -1232,13 +1232,13 @@
     "message": "收不到報告時要貼上的文字"
   },
   "reportsPasteAbout": {
-    "message": "複製這段文字，貼到下面檔案的最後。"
+    "message": "這段內容是給代理讀的。複製後，貼到下面「貼上位置」列出的檔案最後。"
   },
   "reportsPasteCopy": {
     "message": "複製"
   },
   "reportsPasteWhere": {
-    "message": "貼到："
+    "message": "貼上位置（你所用代理的檔案）："
   },
   "reportsPasteProject": {
     "message": "只在一個專案中使用時，請改貼到該專案的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex），而不是上面的檔案。"

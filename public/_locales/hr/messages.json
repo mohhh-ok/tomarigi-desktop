@@ -1179,13 +1179,13 @@
     "message": "Uključeno. Radi u sljedećem razgovoru koji započnete s agentom."
   },
   "reportsSkillOtherBuild": {
-    "message": "Koristi ga drugi Tomarigi na ovom računalu, pa izvješća idu onamo. Pritisnite „Zamijeni” da stižu u ovu aplikaciju."
+    "message": "Izvješća idu u drugu verziju Tomarigija instaliranu na ovom računalu. Pritisnite „Zamijeni” da stižu u ovu aplikaciju."
   },
   "reportsSkillBroken": {
-    "message": "Ostalo je nešto od ranije instaliranog Tomarigija, pa izvješća ne stižu. Pritisnite „Uključi” da se to popravi."
+    "message": "Postavka izvješća je zastarjela, pa ne stižu. Pritisnite „Uključi” da se to popravi."
   },
   "reportsSkillForeign": {
-    "message": "Ondje već postoji mapa istog imena koja nije Tomarigijeva, pa je ostavljena kakva jest. Za korištenje izvješća otvorite je gumbom ispod i premjestite ili preimenujte tu mapu; tada će se ovdje pojaviti „Uključi”."
+    "message": "Ovdje je mapa koja nije Tomarigijeva, pa je Tomarigi ne dira. Za korištenje otvorite je gumbom ispod i preimenujte ili premjestite tu mapu. Nakon toga ovdje će se pojaviti „Uključi”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nije instalirano na ovom računalu"
@@ -1232,13 +1232,13 @@
     "message": "Tekst za lijepljenje ako se izvješća ne pojavljuju"
   },
   "reportsPasteAbout": {
-    "message": "Kopirajte ovo i zalijepite na kraj jedne od datoteka ispod."
+    "message": "Ovaj je tekst za agenta. Kopirajte ga i zalijepite na kraj jedne od datoteka navedenih ispod pod „Gdje zalijepiti”."
   },
   "reportsPasteCopy": {
     "message": "Kopiraj"
   },
   "reportsPasteWhere": {
-    "message": "Zalijepite u:"
+    "message": "Gdje zalijepiti (u datoteku agenta kojeg koristite):"
   },
   "reportsPasteProject": {
     "message": "Za korištenje samo u jednom projektu zalijepite ga u CLAUDE.md (Claude Code) ili AGENTS.md (Codex) tog projekta umjesto u datoteke iznad."

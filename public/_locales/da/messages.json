@@ -1179,13 +1179,13 @@
     "message": "Slået til. Det virker i den næste samtale, du starter med agenten."
   },
   "reportsSkillOtherBuild": {
-    "message": "En anden Tomarigi på denne computer bruger det, så rapporterne går dertil. Tryk på “Erstat” for at få dem til denne app."
+    "message": "Rapporterne går til en anden version af Tomarigi, der er installeret på denne computer. Tryk på “Erstat” for at få dem til denne app."
   },
   "reportsSkillBroken": {
-    "message": "Noget fra en Tomarigi, du installerede før, ligger stadig her, så rapporter kommer ikke frem. Tryk på “Slå til” for at rette det."
+    "message": "Opsætningen af rapporter er forældet, så de kommer ikke frem. Tryk på “Slå til” for at rette det."
   },
   "reportsSkillForeign": {
-    "message": "Der findes allerede en mappe med samme navn, som ikke er Tomarigis, så den bliver ladt være. For at bruge rapporter skal du åbne den med knappen nedenfor og flytte eller omdøbe mappen; så vises “Slå til” her."
+    "message": "Her ligger en mappe, som ikke er Tomarigis, så Tomarigi lader den være. For at bruge det skal du åbne den med knappen nedenfor og omdøbe eller flytte mappen. Derefter vises “Slå til” her."
   },
   "reportsSkillNotInstalled": {
     "message": "Ikke installeret på denne computer"
@@ -1232,13 +1232,13 @@
     "message": "Tekst at indsætte, hvis der ikke kommer rapporter"
   },
   "reportsPasteAbout": {
-    "message": "Kopiér dette, og indsæt det sidst i en af filerne nedenfor."
+    "message": "Denne tekst er til agenten. Kopiér den, og indsæt den sidst i en af filerne under “Hvor du indsætter” nedenfor."
   },
   "reportsPasteCopy": {
     "message": "Kopiér"
   },
   "reportsPasteWhere": {
-    "message": "Indsæt i:"
+    "message": "Hvor du indsætter (i filen for den agent, du bruger):"
   },
   "reportsPasteProject": {
     "message": "For kun at bruge det i ét projekt skal du indsætte det i projektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex) i stedet for i filerne ovenfor."

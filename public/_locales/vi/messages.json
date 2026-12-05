@@ -1179,13 +1179,13 @@
     "message": "Đã bật. Có tác dụng từ cuộc trò chuyện tiếp theo bạn bắt đầu với tác tử."
   },
   "reportsSkillOtherBuild": {
-    "message": "Một Tomarigi khác trên máy tính này đang dùng nó, nên báo cáo được gửi đến đó. Nhấn “Thay thế” để báo cáo đến ứng dụng này."
+    "message": "Báo cáo đang được gửi đến một phiên bản Tomarigi khác cài trên máy tính này. Nhấn “Thay thế” để báo cáo đến ứng dụng này."
   },
   "reportsSkillBroken": {
-    "message": "Vẫn còn phần sót lại của một Tomarigi bạn đã cài trước đây, nên báo cáo không đến. Nhấn “Bật” để sửa."
+    "message": "Thiết lập báo cáo đã cũ nên báo cáo không đến. Nhấn “Bật” để sửa."
   },
   "reportsSkillForeign": {
-    "message": "Ở đó đã có một thư mục cùng tên không phải của Tomarigi, nên nó được giữ nguyên. Để dùng báo cáo, hãy mở bằng nút bên dưới rồi di chuyển hoặc đổi tên thư mục đó; sau đó “Bật” sẽ xuất hiện ở đây."
+    "message": "Ở đây có một thư mục không phải của Tomarigi, nên Tomarigi không động vào. Để dùng, hãy mở bằng nút bên dưới rồi đổi tên hoặc di chuyển thư mục đó. Sau đó “Bật” sẽ xuất hiện ở đây."
   },
   "reportsSkillNotInstalled": {
     "message": "Chưa cài trên máy tính này"
@@ -1232,13 +1232,13 @@
     "message": "Đoạn văn để dán khi không thấy báo cáo"
   },
   "reportsPasteAbout": {
-    "message": "Sao chép đoạn này và dán vào cuối một tệp bên dưới."
+    "message": "Đoạn này là để tác tử đọc. Hãy sao chép và dán vào cuối một tệp được liệt kê ở “Chỗ dán” bên dưới."
   },
   "reportsPasteCopy": {
     "message": "Sao chép"
   },
   "reportsPasteWhere": {
-    "message": "Dán vào:"
+    "message": "Chỗ dán (vào tệp của tác tử bạn dùng):"
   },
   "reportsPasteProject": {
     "message": "Để chỉ dùng trong một dự án, hãy dán vào CLAUDE.md (Claude Code) hoặc AGENTS.md (Codex) của dự án đó thay vì các tệp ở trên."

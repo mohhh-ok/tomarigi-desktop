@@ -1179,13 +1179,13 @@
     "message": "Bekapcsolva. Az ügynökkel indított következő beszélgetésben működik."
   },
   "reportsSkillOtherBuild": {
-    "message": "Ezen a számítógépen egy másik Tomarigi használja, ezért a jelentések oda mennek. Nyomja meg a „Csere” gombot, hogy ebbe az alkalmazásba jöjjenek."
+    "message": "A jelentések a Tomarigi egy másik, ezen a számítógépen telepített verziójához mennek. Nyomja meg a „Csere” gombot, hogy ebbe az alkalmazásba jöjjenek."
   },
   "reportsSkillBroken": {
-    "message": "Egy korábban telepített Tomarigi hagyott itt valamit, ezért nem érkeznek jelentések. A javításhoz nyomja meg a „Bekapcsolás” gombot."
+    "message": "A jelentések beállítása elavult, ezért nem érkeznek. A javításhoz nyomja meg a „Bekapcsolás” gombot."
   },
   "reportsSkillForeign": {
-    "message": "Már van ott egy azonos nevű mappa, amely nem a Tomarigié, ezért nem nyúlunk hozzá. A jelentések használatához nyissa meg az alatta lévő gombbal, és helyezze át vagy nevezze át a mappát; ezután itt megjelenik a „Bekapcsolás”."
+    "message": "Itt van egy mappa, amely nem a Tomarigié, ezért a Tomarigi nem nyúl hozzá. A használathoz nyissa meg az alatta lévő gombbal, és nevezze át vagy helyezze át a mappát. Ezután itt megjelenik a „Bekapcsolás”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nincs telepítve ezen a számítógépen"
@@ -1232,13 +1232,13 @@
     "message": "Beillesztendő szöveg, ha nem jelennek meg jelentések"
   },
   "reportsPasteAbout": {
-    "message": "Másolja ki, és illessze be az alábbi fájlok egyikének végére."
+    "message": "Ezt a szöveget az ügynök olvassa. Másolja ki, és illessze be a lent, a „Hová illessze be” alatt felsorolt egyik fájl végére."
   },
   "reportsPasteCopy": {
     "message": "Másolás"
   },
   "reportsPasteWhere": {
-    "message": "Illessze be ide:"
+    "message": "Hová illessze be (a használt ügynök fájljába):"
   },
   "reportsPasteProject": {
     "message": "Ha csak egy projektben használná, a fenti fájlok helyett illessze be a projekt CLAUDE.md (Claude Code) vagy AGENTS.md (Codex) fájljába."

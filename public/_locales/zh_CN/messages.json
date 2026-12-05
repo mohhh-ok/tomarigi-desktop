@@ -1179,13 +1179,13 @@
     "message": "已启用。在你与智能体新开始的对话中就能使用。"
   },
   "reportsSkillOtherBuild": {
-    "message": "这台电脑上的另一个 Tomarigi 正在使用它，所以报告会送到那边。按“替换”后，报告就会送到这个应用。"
+    "message": "报告正送到这台电脑上安装的另一个版本的 Tomarigi。按“替换”后，报告就会送到这个应用。"
   },
   "reportsSkillBroken": {
-    "message": "以前安装的 Tomarigi 留下的东西还在，所以收不到报告。按“启用”即可修复。"
+    "message": "报告的设置已过期，所以收不到报告。按“启用”即可修复。"
   },
   "reportsSkillForeign": {
-    "message": "那里已有一个同名但不属于 Tomarigi 的文件夹，所以没有动它。要使用报告，请用下面的按钮打开，并移走或重命名那个文件夹；之后这里会出现“启用”。"
+    "message": "这个位置有一个不属于 Tomarigi 的文件夹，所以 Tomarigi 没有动它。要使用，请用下面的按钮打开，并重命名或移走那个文件夹。之后这里会出现“启用”。"
   },
   "reportsSkillNotInstalled": {
     "message": "这台电脑上未安装"
@@ -1232,13 +1232,13 @@
     "message": "收不到报告时要粘贴的文字"
   },
   "reportsPasteAbout": {
-    "message": "复制这段文字，粘贴到下面文件的末尾。"
+    "message": "这段内容是给智能体读的。复制后，粘贴到下面“粘贴位置”列出的文件末尾。"
   },
   "reportsPasteCopy": {
     "message": "复制"
   },
   "reportsPasteWhere": {
-    "message": "粘贴到："
+    "message": "粘贴位置（你所用智能体的文件）："
   },
   "reportsPasteProject": {
     "message": "只在一个项目中使用时，请改为粘贴到该项目的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex），而不是上面的文件。"

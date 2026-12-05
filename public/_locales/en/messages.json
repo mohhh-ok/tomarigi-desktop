@@ -1179,13 +1179,13 @@
     "message": "Turned on. It works in the next conversation you start with the agent."
   },
   "reportsSkillOtherBuild": {
-    "message": "Another Tomarigi on this computer is using it, so reports go to that one. Press “Replace” to have them come to this app."
+    "message": "Reports are going to another version of Tomarigi installed on this computer. Press “Replace” to have them come to this app."
   },
   "reportsSkillBroken": {
-    "message": "Something left by a Tomarigi you installed before is still here, so reports don't come. Press “Turn on” to fix it."
+    "message": "The report setup is out of date, so reports don't come. Press “Turn on” to fix it."
   },
   "reportsSkillForeign": {
-    "message": "A folder with the same name that isn't Tomarigi's is already there, so it's left alone. To use reports, open it with the button below and move or rename that folder; then “Turn on” appears here."
+    "message": "There's a folder here that isn't Tomarigi's, so Tomarigi leaves it alone. To use reports, open it with the button below and rename or move that folder. Then “Turn on” appears here."
   },
   "reportsSkillNotInstalled": {
     "message": "Not installed on this computer"
@@ -1232,13 +1232,13 @@
     "message": "Text to paste if reports don't show up"
   },
   "reportsPasteAbout": {
-    "message": "Copy this and paste it at the end of a file below."
+    "message": "This text is for the agent to read. Copy it and paste it at the end of a file listed under “Where to paste” below."
   },
   "reportsPasteCopy": {
     "message": "Copy"
   },
   "reportsPasteWhere": {
-    "message": "Paste it into:"
+    "message": "Where to paste (the file of the agent you use):"
   },
   "reportsPasteProject": {
     "message": "To use it in one project only, paste it into that project's CLAUDE.md (Claude Code) or AGENTS.md (Codex) instead of the files above."

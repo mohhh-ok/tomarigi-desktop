@@ -1179,13 +1179,13 @@
     "message": "Activat. Funcționează în următoarea conversație pe care o începeți cu agentul."
   },
   "reportsSkillOtherBuild": {
-    "message": "Un alt Tomarigi de pe acest computer îl folosește, așa că rapoartele ajung acolo. Apăsați „Înlocuiește” ca să vină în această aplicație."
+    "message": "Rapoartele ajung la o altă versiune de Tomarigi instalată pe acest computer. Apăsați „Înlocuiește” ca să vină în această aplicație."
   },
   "reportsSkillBroken": {
-    "message": "A rămas ceva de la un Tomarigi instalat anterior, așa că rapoartele nu ajung. Apăsați „Activează” ca să reparați."
+    "message": "Configurarea rapoartelor este învechită, așa că nu ajung. Apăsați „Activează” ca să reparați."
   },
   "reportsSkillForeign": {
-    "message": "Există deja un dosar cu același nume care nu este al Tomarigi, așa că rămâne neatins. Ca să folosiți rapoartele, deschideți-l cu butonul de dedesubt și mutați sau redenumiți dosarul; apoi aici apare „Activează”."
+    "message": "Aici există un dosar care nu este al Tomarigi, așa că Tomarigi nu îl atinge. Ca să-l folosiți, deschideți-l cu butonul de dedesubt și redenumiți sau mutați dosarul. Apoi aici apare „Activează”."
   },
   "reportsSkillNotInstalled": {
     "message": "Neinstalat pe acest computer"
@@ -1232,13 +1232,13 @@
     "message": "Text de lipit dacă nu apar rapoarte"
   },
   "reportsPasteAbout": {
-    "message": "Copiați acest text și lipiți-l la sfârșitul unui fișier de mai jos."
+    "message": "Acest text este pentru agent. Copiați-l și lipiți-l la sfârșitul unui fișier din lista de mai jos, de la „Unde lipiți”."
   },
   "reportsPasteCopy": {
     "message": "Copiază"
   },
   "reportsPasteWhere": {
-    "message": "Lipește-l în:"
+    "message": "Unde lipiți (în fișierul agentului pe care îl folosiți):"
   },
   "reportsPasteProject": {
     "message": "Ca să-l folosiți doar într-un proiect, lipiți-l în CLAUDE.md (Claude Code) sau AGENTS.md (Codex) al acelui proiect în loc de fișierele de mai sus."

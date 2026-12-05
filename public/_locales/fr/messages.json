@@ -1179,13 +1179,13 @@
     "message": "Activé. Cela fonctionne dans la prochaine conversation que vous commencez avec l'agent."
   },
   "reportsSkillOtherBuild": {
-    "message": "Un autre Tomarigi de cet ordinateur l'utilise, donc les rapports vont vers lui. Appuyez sur « Remplacer » pour qu'ils arrivent dans cette app."
+    "message": "Les rapports arrivent dans une autre version de Tomarigi installée sur cet ordinateur. Appuyez sur « Remplacer » pour qu'ils arrivent dans cette app."
   },
   "reportsSkillBroken": {
-    "message": "Il reste quelque chose d'un Tomarigi installé auparavant, donc les rapports n'arrivent pas. Appuyez sur « Activer » pour corriger."
+    "message": "La configuration des rapports est obsolète, donc ils n'arrivent pas. Appuyez sur « Activer » pour corriger."
   },
   "reportsSkillForeign": {
-    "message": "Un dossier du même nom qui n'est pas celui de Tomarigi existe déjà, il n'est donc pas modifié. Pour utiliser les rapports, ouvrez-le avec le bouton ci-dessous, puis déplacez ou renommez ce dossier ; « Activer » apparaîtra alors ici."
+    "message": "Il y a ici un dossier qui n'est pas celui de Tomarigi, donc Tomarigi n'y touche pas. Pour l'utiliser, ouvrez-le avec le bouton ci-dessous et renommez ou déplacez ce dossier. « Activer » apparaîtra ensuite ici."
   },
   "reportsSkillNotInstalled": {
     "message": "Non installé sur cet ordinateur"
@@ -1232,13 +1232,13 @@
     "message": "Texte à coller si les rapports n'apparaissent pas"
   },
   "reportsPasteAbout": {
-    "message": "Copiez ceci et collez-le à la fin d'un fichier ci-dessous."
+    "message": "Ce texte est destiné à l'agent. Copiez-le et collez-le à la fin d'un fichier indiqué ci-dessous sous « Où le coller »."
   },
   "reportsPasteCopy": {
     "message": "Copier"
   },
   "reportsPasteWhere": {
-    "message": "Collez-le dans :"
+    "message": "Où le coller (dans le fichier de l'agent que vous utilisez) :"
   },
   "reportsPasteProject": {
     "message": "Pour l'utiliser dans un seul projet, collez-le dans le CLAUDE.md (Claude Code) ou l'AGENTS.md (Codex) de ce projet au lieu des fichiers ci-dessus."

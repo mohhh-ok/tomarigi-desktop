@@ -1179,13 +1179,13 @@
     "message": "Ingeschakeld. Het werkt in het volgende gesprek dat je met de agent begint."
   },
   "reportsSkillOtherBuild": {
-    "message": "Een andere Tomarigi op deze computer gebruikt het, dus rapporten gaan daarheen. Druk op ‘Vervangen’ om ze in deze app te krijgen."
+    "message": "Rapporten gaan naar een andere versie van Tomarigi die op deze computer staat. Druk op ‘Vervangen’ om ze in deze app te krijgen."
   },
   "reportsSkillBroken": {
-    "message": "Er staat nog iets van een eerder geïnstalleerde Tomarigi, dus rapporten komen niet aan. Druk op ‘Inschakelen’ om het te herstellen."
+    "message": "De instelling voor rapporten is verouderd, dus ze komen niet aan. Druk op ‘Inschakelen’ om het te herstellen."
   },
   "reportsSkillForeign": {
-    "message": "Er staat al een map met dezelfde naam die niet van Tomarigi is, dus die blijft ongemoeid. Open hem om rapporten te gebruiken met de knop eronder en verplaats of hernoem die map; daarna verschijnt hier ‘Inschakelen’."
+    "message": "Hier staat een map die niet van Tomarigi is, dus Tomarigi laat hem met rust. Open hem om het te gebruiken met de knop eronder en hernoem of verplaats die map. Daarna verschijnt hier ‘Inschakelen’."
   },
   "reportsSkillNotInstalled": {
     "message": "Niet geïnstalleerd op deze computer"
@@ -1232,13 +1232,13 @@
     "message": "Tekst om te plakken als er geen rapporten verschijnen"
   },
   "reportsPasteAbout": {
-    "message": "Kopieer dit en plak het aan het eind van een bestand hieronder."
+    "message": "Deze tekst is bedoeld voor de agent. Kopieer hem en plak hem aan het eind van een bestand dat hieronder bij ‘Waar plakken’ staat."
   },
   "reportsPasteCopy": {
     "message": "Kopiëren"
   },
   "reportsPasteWhere": {
-    "message": "Plak het in:"
+    "message": "Waar plakken (in het bestand van de agent die je gebruikt):"
   },
   "reportsPasteProject": {
     "message": "Wil je het maar in één project gebruiken, plak het dan in de CLAUDE.md (Claude Code) of AGENTS.md (Codex) van dat project in plaats van in de bestanden hierboven."

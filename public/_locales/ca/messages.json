@@ -1179,13 +1179,13 @@
     "message": "Activat. Funciona a la propera conversa que comencis amb l'agent."
   },
   "reportsSkillOtherBuild": {
-    "message": "Un altre Tomarigi d'aquest ordinador l'està fent servir, així que els informes hi van. Prem «Reemplaça» perquè arribin a aquesta app."
+    "message": "Els informes van a una altra versió de Tomarigi instal·lada en aquest ordinador. Prem «Reemplaça» perquè arribin a aquesta app."
   },
   "reportsSkillBroken": {
-    "message": "Encara hi ha alguna cosa d'un Tomarigi que vas instal·lar abans, així que no arriben informes. Prem «Activa» per arreglar-ho."
+    "message": "La configuració dels informes està desfasada, així que no arriben. Prem «Activa» per arreglar-ho."
   },
   "reportsSkillForeign": {
-    "message": "Ja hi ha una carpeta amb el mateix nom que no és de Tomarigi, així que no s'hi toca. Per fer servir els informes, obre-la amb el botó de sota i mou o canvia el nom d'aquesta carpeta; aleshores apareixerà «Activa» aquí."
+    "message": "Aquí hi ha una carpeta que no és de Tomarigi, així que Tomarigi no la toca. Per fer-lo servir, obre-la amb el botó de sota i canvia el nom d'aquesta carpeta o mou-la. Després apareixerà «Activa» aquí."
   },
   "reportsSkillNotInstalled": {
     "message": "No instal·lat en aquest ordinador"
@@ -1232,13 +1232,13 @@
     "message": "Text per enganxar si no apareixen informes"
   },
   "reportsPasteAbout": {
-    "message": "Copia això i enganxa-ho al final d'un dels fitxers de sota."
+    "message": "Aquest text és perquè el llegeixi l'agent. Copia'l i enganxa'l al final d'un dels fitxers que surten a sota a «On enganxar-ho»."
   },
   "reportsPasteCopy": {
     "message": "Copia"
   },
   "reportsPasteWhere": {
-    "message": "Enganxa-ho a:"
+    "message": "On enganxar-ho (al fitxer de l'agent que fas servir):"
   },
   "reportsPasteProject": {
     "message": "Per fer-lo servir només en un projecte, enganxa'l al CLAUDE.md (Claude Code) o a l'AGENTS.md (Codex) d'aquell projecte en lloc dels fitxers de dalt."

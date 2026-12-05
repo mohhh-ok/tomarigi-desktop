@@ -1179,13 +1179,13 @@
     "message": "Sudah aktif. Berlaku di percakapan berikutnya yang Anda mulai dengan agen."
   },
   "reportsSkillOtherBuild": {
-    "message": "Tomarigi lain di komputer ini sedang memakainya, jadi laporan masuk ke sana. Tekan “Ganti” agar laporan datang ke aplikasi ini."
+    "message": "Laporan sedang masuk ke versi lain Tomarigi yang terpasang di komputer ini. Tekan “Ganti” agar laporan datang ke aplikasi ini."
   },
   "reportsSkillBroken": {
-    "message": "Masih ada sisa dari Tomarigi yang dipasang sebelumnya, jadi laporan tidak datang. Tekan “Aktifkan” untuk memperbaikinya."
+    "message": "Pengaturan laporan sudah usang, jadi laporan tidak datang. Tekan “Aktifkan” untuk memperbaikinya."
   },
   "reportsSkillForeign": {
-    "message": "Sudah ada folder dengan nama yang sama yang bukan milik Tomarigi, jadi folder itu dibiarkan. Untuk memakai laporan, buka dengan tombol di bawah lalu pindahkan atau ganti nama folder itu; setelah itu “Aktifkan” muncul di sini."
+    "message": "Di sini ada folder yang bukan milik Tomarigi, jadi Tomarigi tidak menyentuhnya. Untuk memakainya, buka dengan tombol di bawah lalu ganti nama atau pindahkan folder itu. Setelah itu “Aktifkan” muncul di sini."
   },
   "reportsSkillNotInstalled": {
     "message": "Tidak terpasang di komputer ini"
@@ -1232,13 +1232,13 @@
     "message": "Teks untuk ditempel jika laporan tidak muncul"
   },
   "reportsPasteAbout": {
-    "message": "Salin ini dan tempelkan di akhir salah satu file di bawah."
+    "message": "Teks ini untuk dibaca agen. Salin lalu tempelkan di akhir salah satu file yang tercantum di bawah pada “Tempat menempel”."
   },
   "reportsPasteCopy": {
     "message": "Salin"
   },
   "reportsPasteWhere": {
-    "message": "Tempelkan ke:"
+    "message": "Tempat menempel (di file agen yang Anda pakai):"
   },
   "reportsPasteProject": {
     "message": "Untuk memakainya di satu proyek saja, tempelkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) proyek itu, bukan ke file di atas."

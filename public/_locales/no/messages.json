@@ -1179,13 +1179,13 @@
     "message": "Slått på. Det virker i neste samtale du starter med agenten."
   },
   "reportsSkillOtherBuild": {
-    "message": "En annen Tomarigi på denne datamaskinen bruker det, så rapportene går dit. Trykk på «Erstatt» for å få dem til denne appen."
+    "message": "Rapportene går til en annen versjon av Tomarigi som er installert på denne datamaskinen. Trykk på «Erstatt» for å få dem til denne appen."
   },
   "reportsSkillBroken": {
-    "message": "Noe fra en Tomarigi du installerte tidligere ligger igjen, så rapporter kommer ikke fram. Trykk på «Slå på» for å rette det."
+    "message": "Oppsettet for rapporter er utdatert, så de kommer ikke fram. Trykk på «Slå på» for å rette det."
   },
   "reportsSkillForeign": {
-    "message": "Det finnes allerede en mappe med samme navn som ikke er Tomarigis, så den blir latt være. For å bruke rapporter, åpne den med knappen nedenfor og flytt eller gi mappen nytt navn; da vises «Slå på» her."
+    "message": "Her ligger en mappe som ikke er Tomarigis, så Tomarigi lar den være. For å bruke det, åpne den med knappen nedenfor og gi mappen nytt navn eller flytt den. Deretter vises «Slå på» her."
   },
   "reportsSkillNotInstalled": {
     "message": "Ikke installert på denne datamaskinen"
@@ -1232,13 +1232,13 @@
     "message": "Tekst å lime inn hvis det ikke kommer rapporter"
   },
   "reportsPasteAbout": {
-    "message": "Kopier dette og lim det inn på slutten av en fil nedenfor."
+    "message": "Denne teksten er for agenten. Kopier den og lim den inn på slutten av en fil som står under «Hvor du limer inn» nedenfor."
   },
   "reportsPasteCopy": {
     "message": "Kopier"
   },
   "reportsPasteWhere": {
-    "message": "Lim inn i:"
+    "message": "Hvor du limer inn (i filen til agenten du bruker):"
   },
   "reportsPasteProject": {
     "message": "For å bruke det i bare ett prosjekt, lim det inn i prosjektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex) i stedet for i filene ovenfor."

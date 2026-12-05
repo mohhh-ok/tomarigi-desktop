@@ -1179,13 +1179,13 @@
     "message": "Aktiviert. Es wirkt in der nächsten Unterhaltung, die Sie mit dem Agenten beginnen."
   },
   "reportsSkillOtherBuild": {
-    "message": "Ein anderes Tomarigi auf diesem Computer nutzt es, daher gehen die Berichte dorthin. Drücken Sie „Ersetzen“, damit sie in diese App kommen."
+    "message": "Berichte gehen an eine andere auf diesem Computer installierte Version von Tomarigi. Drücken Sie „Ersetzen“, damit sie in diese App kommen."
   },
   "reportsSkillBroken": {
-    "message": "Etwas von einem früher installierten Tomarigi ist noch da, daher kommen keine Berichte an. Drücken Sie „Aktivieren“, um es zu beheben."
+    "message": "Die Einrichtung für Berichte ist veraltet, daher kommen keine an. Drücken Sie „Aktivieren“, um es zu beheben."
   },
   "reportsSkillForeign": {
-    "message": "Dort liegt bereits ein gleichnamiger Ordner, der nicht von Tomarigi stammt, daher bleibt er unangetastet. Um Berichte zu nutzen, öffnen Sie ihn mit der Schaltfläche darunter und verschieben oder benennen Sie den Ordner um; danach erscheint hier „Aktivieren“."
+    "message": "Hier liegt ein Ordner, der nicht von Tomarigi stammt, daher lässt Tomarigi ihn unangetastet. Öffnen Sie ihn dazu mit der Schaltfläche darunter und benennen Sie den Ordner um oder verschieben Sie ihn. Danach erscheint hier „Aktivieren“."
   },
   "reportsSkillNotInstalled": {
     "message": "Auf diesem Computer nicht installiert"
@@ -1232,13 +1232,13 @@
     "message": "Text zum Einfügen, wenn keine Berichte erscheinen"
   },
   "reportsPasteAbout": {
-    "message": "Kopieren Sie dies und fügen Sie es am Ende einer der Dateien unten ein."
+    "message": "Dieser Text ist für den Agenten bestimmt. Kopieren Sie ihn und fügen Sie ihn am Ende einer Datei ein, die unten unter „Wo einfügen“ steht."
   },
   "reportsPasteCopy": {
     "message": "Kopieren"
   },
   "reportsPasteWhere": {
-    "message": "Einfügen in:"
+    "message": "Wo einfügen (in die Datei des Agenten, den Sie nutzen):"
   },
   "reportsPasteProject": {
     "message": "Wenn Sie es nur in einem Projekt nutzen möchten, fügen Sie es statt in die Dateien oben in die CLAUDE.md (Claude Code) oder AGENTS.md (Codex) dieses Projekts ein."

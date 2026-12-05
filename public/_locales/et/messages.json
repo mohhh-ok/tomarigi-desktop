@@ -1179,13 +1179,13 @@
     "message": "Sisse lülitatud. Toimib järgmises vestluses, mille agendiga alustad."
   },
   "reportsSkillOtherBuild": {
-    "message": "Seda kasutab selles arvutis teine Tomarigi, nii et aruanded lähevad sinna. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse."
+    "message": "Aruanded lähevad selles arvutis olevasse teise Tomarigi versiooni. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse."
   },
   "reportsSkillBroken": {
-    "message": "Varem paigaldatud Tomarigist on midagi alles, nii et aruanded ei jõua kohale. Parandamiseks vajuta „Lülita sisse”."
+    "message": "Aruannete seadistus on aegunud, nii et need ei jõua kohale. Parandamiseks vajuta „Lülita sisse”."
   },
   "reportsSkillForeign": {
-    "message": "Seal on juba samanimeline kaust, mis pole Tomarigi oma, nii et seda ei puudutata. Aruannete kasutamiseks ava see all oleva nupuga ning teisalda kaust või nimeta see ümber; siis ilmub siia „Lülita sisse”."
+    "message": "Siin on kaust, mis pole Tomarigi oma, nii et Tomarigi seda ei puuduta. Kasutamiseks ava see all oleva nupuga ning nimeta kaust ümber või teisalda see. Seejärel ilmub siia „Lülita sisse”."
   },
   "reportsSkillNotInstalled": {
     "message": "Pole sellesse arvutisse installitud"
@@ -1232,13 +1232,13 @@
     "message": "Kleebitav tekst, kui aruandeid ei tule"
   },
   "reportsPasteAbout": {
-    "message": "Kopeeri see ja kleebi mõne allpool oleva faili lõppu."
+    "message": "See tekst on agendile lugemiseks. Kopeeri see ja kleebi mõne allpool jaotises „Kuhu kleepida” loetletud faili lõppu."
   },
   "reportsPasteCopy": {
     "message": "Kopeeri"
   },
   "reportsPasteWhere": {
-    "message": "Kleebi faili:"
+    "message": "Kuhu kleepida (kasutatava agendi faili):"
   },
   "reportsPasteProject": {
     "message": "Kui kasutad seda ainult ühes projektis, kleebi see ülal olevate failide asemel selle projekti CLAUDE.md (Claude Code) või AGENTS.md (Codex) faili."

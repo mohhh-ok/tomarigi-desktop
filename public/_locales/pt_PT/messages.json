@@ -1179,13 +1179,13 @@
     "message": "Ativado. Funciona na próxima conversa que começar com o agente."
   },
   "reportsSkillOtherBuild": {
-    "message": "Outro Tomarigi neste computador está a usá-lo, por isso os relatórios vão para ele. Clique em “Substituir” para que venham para esta app."
+    "message": "Os relatórios estão a ir para outra versão do Tomarigi instalada neste computador. Clique em “Substituir” para que venham para esta app."
   },
   "reportsSkillBroken": {
-    "message": "Ainda há algo de um Tomarigi que instalou antes, por isso os relatórios não chegam. Clique em “Ativar” para corrigir."
+    "message": "A configuração dos relatórios está desatualizada, por isso não chegam. Clique em “Ativar” para corrigir."
   },
   "reportsSkillForeign": {
-    "message": "Já existe uma pasta com o mesmo nome que não é do Tomarigi, por isso não é alterada. Para usar os relatórios, abra-a com o botão abaixo e mova ou mude o nome dessa pasta; depois aparece “Ativar” aqui."
+    "message": "Há aqui uma pasta que não é do Tomarigi, por isso o Tomarigi não lhe mexe. Para usar, abra-a com o botão abaixo e mude o nome dessa pasta ou mova-a. Depois aparece “Ativar” aqui."
   },
   "reportsSkillNotInstalled": {
     "message": "Não instalado neste computador"
@@ -1232,13 +1232,13 @@
     "message": "Texto para colar se os relatórios não aparecerem"
   },
   "reportsPasteAbout": {
-    "message": "Copie isto e cole-o no fim de um ficheiro abaixo."
+    "message": "Este texto é para o agente ler. Copie-o e cole-o no fim de um ficheiro listado abaixo em “Onde colar”."
   },
   "reportsPasteCopy": {
     "message": "Copiar"
   },
   "reportsPasteWhere": {
-    "message": "Cole em:"
+    "message": "Onde colar (no ficheiro do agente que usa):"
   },
   "reportsPasteProject": {
     "message": "Para usar num só projeto, cole-o no CLAUDE.md (Claude Code) ou no AGENTS.md (Codex) desse projeto, em vez dos ficheiros acima."

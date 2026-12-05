@@ -1179,13 +1179,13 @@
     "message": "Włączone. Działa w następnej rozmowie, którą zaczniesz z agentem."
   },
   "reportsSkillOtherBuild": {
-    "message": "Używa tego inny Tomarigi na tym komputerze, więc raporty trafiają tam. Naciśnij „Zastąp”, aby przychodziły do tej aplikacji."
+    "message": "Raporty trafiają do innej wersji Tomarigi zainstalowanej na tym komputerze. Naciśnij „Zastąp”, aby przychodziły do tej aplikacji."
   },
   "reportsSkillBroken": {
-    "message": "Zostało coś po wcześniej zainstalowanym Tomarigi, więc raporty nie przychodzą. Naciśnij „Włącz”, aby to naprawić."
+    "message": "Ustawienia raportów są nieaktualne, więc raporty nie przychodzą. Naciśnij „Włącz”, aby to naprawić."
   },
   "reportsSkillForeign": {
-    "message": "Jest już folder o tej samej nazwie, który nie należy do Tomarigi, więc pozostaje nietknięty. Aby korzystać z raportów, otwórz go przyciskiem poniżej i przenieś lub zmień nazwę tego folderu; wtedy pojawi się tu „Włącz”."
+    "message": "Jest tu folder, który nie należy do Tomarigi, więc Tomarigi go nie rusza. Aby z tego korzystać, otwórz go przyciskiem poniżej i zmień nazwę tego folderu lub go przenieś. Potem pojawi się tu „Włącz”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nie zainstalowano na tym komputerze"
@@ -1232,13 +1232,13 @@
     "message": "Tekst do wklejenia, gdy raporty się nie pojawiają"
   },
   "reportsPasteAbout": {
-    "message": "Skopiuj to i wklej na końcu jednego z plików poniżej."
+    "message": "Ten tekst jest dla agenta. Skopiuj go i wklej na końcu jednego z plików wymienionych poniżej w „Gdzie wkleić”."
   },
   "reportsPasteCopy": {
     "message": "Kopiuj"
   },
   "reportsPasteWhere": {
-    "message": "Wklej do:"
+    "message": "Gdzie wkleić (do pliku agenta, którego używasz):"
   },
   "reportsPasteProject": {
     "message": "Aby używać tego tylko w jednym projekcie, wklej to do CLAUDE.md (Claude Code) lub AGENTS.md (Codex) tego projektu zamiast do plików powyżej."

@@ -1179,13 +1179,13 @@
     "message": "Telah diaktifkan. Ia berfungsi dalam perbualan seterusnya yang anda mulakan dengan ejen."
   },
   "reportsSkillOtherBuild": {
-    "message": "Tomarigi lain pada komputer ini sedang menggunakannya, jadi laporan pergi ke sana. Tekan “Gantikan” supaya laporan datang ke apl ini."
+    "message": "Laporan sedang pergi ke versi lain Tomarigi yang dipasang pada komputer ini. Tekan “Gantikan” supaya laporan datang ke apl ini."
   },
   "reportsSkillBroken": {
-    "message": "Masih ada sisa daripada Tomarigi yang dipasang sebelum ini, jadi laporan tidak tiba. Tekan “Aktifkan” untuk membetulkannya."
+    "message": "Tetapan laporan sudah lapuk, jadi laporan tidak tiba. Tekan “Aktifkan” untuk membetulkannya."
   },
   "reportsSkillForeign": {
-    "message": "Sudah ada folder dengan nama yang sama yang bukan milik Tomarigi, jadi ia dibiarkan. Untuk menggunakan laporan, bukanya dengan butang di bawah dan alihkan atau namakan semula folder itu; kemudian “Aktifkan” muncul di sini."
+    "message": "Di sini ada folder yang bukan milik Tomarigi, jadi Tomarigi tidak menyentuhnya. Untuk menggunakannya, bukanya dengan butang di bawah dan namakan semula atau alihkan folder itu. Selepas itu “Aktifkan” muncul di sini."
   },
   "reportsSkillNotInstalled": {
     "message": "Tidak dipasang pada komputer ini"
@@ -1232,13 +1232,13 @@
     "message": "Teks untuk ditampal jika laporan tidak muncul"
   },
   "reportsPasteAbout": {
-    "message": "Salin ini dan tampalkan di hujung salah satu fail di bawah."
+    "message": "Teks ini untuk dibaca oleh ejen. Salin dan tampalkan di hujung salah satu fail yang disenaraikan di bawah pada “Tempat menampal”."
   },
   "reportsPasteCopy": {
     "message": "Salin"
   },
   "reportsPasteWhere": {
-    "message": "Tampal ke dalam:"
+    "message": "Tempat menampal (dalam fail ejen yang anda gunakan):"
   },
   "reportsPasteProject": {
     "message": "Untuk menggunakannya dalam satu projek sahaja, tampalkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) projek itu, bukan ke fail di atas."

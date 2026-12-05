@@ -1179,13 +1179,13 @@
     "message": "Aktiverad. Det fungerar i nästa konversation du startar med agenten."
   },
   "reportsSkillOtherBuild": {
-    "message": "En annan Tomarigi på den här datorn använder det, så rapporterna går dit. Tryck på ”Ersätt” för att få dem till den här appen."
+    "message": "Rapporterna går till en annan version av Tomarigi som är installerad på den här datorn. Tryck på ”Ersätt” för att få dem till den här appen."
   },
   "reportsSkillBroken": {
-    "message": "Något från en Tomarigi du installerade tidigare finns kvar, så rapporter kommer inte fram. Tryck på ”Aktivera” för att åtgärda det."
+    "message": "Inställningen för rapporter är inaktuell, så de kommer inte fram. Tryck på ”Aktivera” för att åtgärda det."
   },
   "reportsSkillForeign": {
-    "message": "Där finns redan en mapp med samma namn som inte är Tomarigis, så den lämnas orörd. För att använda rapporter, öppna den med knappen nedanför och flytta eller byt namn på mappen; då visas ”Aktivera” här."
+    "message": "Här finns en mapp som inte är Tomarigis, så Tomarigi rör den inte. För att använda det, öppna den med knappen nedanför och byt namn på eller flytta mappen. Sedan visas ”Aktivera” här."
   },
   "reportsSkillNotInstalled": {
     "message": "Inte installerad på den här datorn"
@@ -1232,13 +1232,13 @@
     "message": "Text att klistra in om inga rapporter dyker upp"
   },
   "reportsPasteAbout": {
-    "message": "Kopiera detta och klistra in det i slutet av en fil nedan."
+    "message": "Den här texten är till för agenten. Kopiera den och klistra in den i slutet av en fil som står under ”Var du klistrar in” nedan."
   },
   "reportsPasteCopy": {
     "message": "Kopiera"
   },
   "reportsPasteWhere": {
-    "message": "Klistra in i:"
+    "message": "Var du klistrar in (i filen för agenten du använder):"
   },
   "reportsPasteProject": {
     "message": "För att använda det i bara ett projekt, klistra in det i projektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex) i stället för i filerna ovan."

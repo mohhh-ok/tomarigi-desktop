@@ -1179,13 +1179,13 @@
     "message": "Naka-on na. Gagana ito sa susunod na usapang sisimulan mo sa agent."
   },
   "reportsSkillOtherBuild": {
-    "message": "Ginagamit ito ng ibang Tomarigi sa computer na ito, kaya doon napupunta ang mga ulat. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito."
+    "message": "Napupunta ang mga ulat sa ibang bersyon ng Tomarigi na naka-install sa computer na ito. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito."
   },
   "reportsSkillBroken": {
-    "message": "May naiwan pa mula sa Tomarigi na in-install mo dati, kaya hindi dumarating ang mga ulat. Pindutin ang “I-on” para maayos ito."
+    "message": "Luma na ang setup ng mga ulat, kaya hindi dumarating ang mga ito. Pindutin ang “I-on” para maayos ito."
   },
   "reportsSkillForeign": {
-    "message": "May folder na kapareho ng pangalan na hindi sa Tomarigi, kaya hindi ito ginalaw. Para magamit ang mga ulat, buksan ito gamit ang button sa ibaba at ilipat o palitan ang pangalan ng folder na iyon; saka lalabas dito ang “I-on”."
+    "message": "May folder dito na hindi sa Tomarigi, kaya hindi ito ginagalaw ng Tomarigi. Para magamit, buksan ito gamit ang button sa ibaba at palitan ang pangalan o ilipat ang folder na iyon. Pagkatapos, lalabas dito ang “I-on”."
   },
   "reportsSkillNotInstalled": {
     "message": "Hindi naka-install sa computer na ito"
@@ -1232,13 +1232,13 @@
     "message": "Tekstong ipe-paste kapag walang lumalabas na ulat"
   },
   "reportsPasteAbout": {
-    "message": "Kopyahin ito at i-paste sa dulo ng isang file sa ibaba."
+    "message": "Para sa agent ang tekstong ito. Kopyahin ito at i-paste sa dulo ng isang file na nakalista sa ibaba sa “Saan ipe-paste”."
   },
   "reportsPasteCopy": {
     "message": "Kopyahin"
   },
   "reportsPasteWhere": {
-    "message": "I-paste sa:"
+    "message": "Saan ipe-paste (sa file ng agent na ginagamit mo):"
   },
   "reportsPasteProject": {
     "message": "Para gamitin lang sa isang project, i-paste ito sa CLAUDE.md (Claude Code) o AGENTS.md (Codex) ng project na iyon sa halip na sa mga file sa itaas."

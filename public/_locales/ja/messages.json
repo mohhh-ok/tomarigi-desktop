@@ -1179,13 +1179,13 @@
     "message": "使えるようにしました。エージェントで新しく始めた会話から使えます。"
   },
   "reportsSkillOtherBuild": {
-    "message": "このコンピュータの別の Tomarigi が使っているため、報告はそちらに届きます。「置き換える」を押すと、このアプリに届きます。"
+    "message": "このコンピュータに入っている別の版の Tomarigi に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。"
   },
   "reportsSkillBroken": {
-    "message": "前に入れていた Tomarigi の分が残っていて、報告が届きません。「使えるようにする」を押すと直ります。"
+    "message": "報告の設定が古くなっていて、届きません。「使えるようにする」を押すと直ります。"
   },
   "reportsSkillForeign": {
-    "message": "同じ名前の、Tomarigi のものではないフォルダがあるため、触らずにいます。報告を使うには、下のボタンで開いてそのフォルダを移すか名前を変えてください。変えると、ここに「使えるようにする」が出ます。"
+    "message": "この場所に、Tomarigi の物ではないフォルダがあるため、Tomarigi は触らずにいます。使うには、下のボタンで開いて、そのフォルダの名前を変えるか移してください。そのあと、ここに「使えるようにする」が出ます。"
   },
   "reportsSkillNotInstalled": {
     "message": "このコンピュータに入っていません"
@@ -1232,13 +1232,13 @@
     "message": "報告が出ないときに貼る文"
   },
   "reportsPasteAbout": {
-    "message": "この文をコピーして、下のファイルの最後に貼ってください。"
+    "message": "中身はエージェントが読む文です。コピーして、下の「貼る場所」に出ているファイルの最後に貼ってください。"
   },
   "reportsPasteCopy": {
     "message": "コピー"
   },
   "reportsPasteWhere": {
-    "message": "貼る場所:"
+    "message": "貼る場所（使っているエージェントのファイルに）:"
   },
   "reportsPasteProject": {
     "message": "1 つのプロジェクトだけで使うときは、上のファイルの代わりに、そのプロジェクトの CLAUDE.md（Claude Code）か AGENTS.md（Codex）に貼ってください。"

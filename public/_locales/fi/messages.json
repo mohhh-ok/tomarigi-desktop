@@ -1179,13 +1179,13 @@
     "message": "Otettu käyttöön. Toimii seuraavassa keskustelussa, jonka aloitat agentin kanssa."
   },
   "reportsSkillOtherBuild": {
-    "message": "Toinen tämän tietokoneen Tomarigi käyttää sitä, joten raportit menevät sinne. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen."
+    "message": "Raportit menevät toiseen tälle tietokoneelle asennettuun Tomarigin versioon. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen."
   },
   "reportsSkillBroken": {
-    "message": "Aiemmin asennetusta Tomarigista on jäänyt jotain jäljelle, joten raportit eivät tule perille. Korjaa se painamalla ”Ota käyttöön”."
+    "message": "Raporttien asetus on vanhentunut, joten ne eivät tule perille. Korjaa se painamalla ”Ota käyttöön”."
   },
   "reportsSkillForeign": {
-    "message": "Siellä on jo samanniminen kansio, joka ei ole Tomarigin, joten siihen ei kosketa. Käyttääksesi raportteja avaa se alla olevalla painikkeella ja siirrä tai nimeä kansio uudelleen; sen jälkeen tähän tulee ”Ota käyttöön”."
+    "message": "Tässä on kansio, joka ei ole Tomarigin, joten Tomarigi ei koske siihen. Käyttääksesi avaa se alla olevalla painikkeella ja nimeä kansio uudelleen tai siirrä se. Sen jälkeen tähän tulee ”Ota käyttöön”."
   },
   "reportsSkillNotInstalled": {
     "message": "Ei asennettu tälle tietokoneelle"
@@ -1232,13 +1232,13 @@
     "message": "Liitettävä teksti, jos raportteja ei tule"
   },
   "reportsPasteAbout": {
-    "message": "Kopioi tämä ja liitä se jonkin alla olevan tiedoston loppuun."
+    "message": "Tämä teksti on agentin luettavaksi. Kopioi se ja liitä jonkin alla kohdassa ”Mihin liität” näkyvän tiedoston loppuun."
   },
   "reportsPasteCopy": {
     "message": "Kopioi"
   },
   "reportsPasteWhere": {
-    "message": "Liitä tiedostoon:"
+    "message": "Mihin liität (käyttämäsi agentin tiedostoon):"
   },
   "reportsPasteProject": {
     "message": "Jos käytät sitä vain yhdessä projektissa, liitä se yllä olevien tiedostojen sijaan projektin CLAUDE.md-tiedostoon (Claude Code) tai AGENTS.md-tiedostoon (Codex)."

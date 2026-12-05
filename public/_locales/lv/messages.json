@@ -1179,13 +1179,13 @@
     "message": "Ieslēgts. Darbojas nākamajā sarunā, ko sāksiet ar aģentu."
   },
   "reportsSkillOtherBuild": {
-    "message": "To izmanto cits Tomarigi šajā datorā, tāpēc ziņojumi nonāk tur. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē."
+    "message": "Ziņojumi nonāk citā šajā datorā instalētā Tomarigi versijā. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē."
   },
   "reportsSkillBroken": {
-    "message": "Ir palicis kaut kas no agrāk instalēta Tomarigi, tāpēc ziņojumi nepienāk. Nospiediet “Ieslēgt”, lai to salabotu."
+    "message": "Ziņojumu iestatījums ir novecojis, tāpēc tie nepienāk. Nospiediet “Ieslēgt”, lai to salabotu."
   },
   "reportsSkillForeign": {
-    "message": "Tur jau ir mape ar tādu pašu nosaukumu, kas nav Tomarigi, tāpēc tā netiek aiztikta. Lai lietotu ziņojumus, atveriet to ar pogu zemāk un pārvietojiet vai pārdēvējiet šo mapi; tad šeit parādīsies “Ieslēgt”."
+    "message": "Šeit ir mape, kas nav Tomarigi, tāpēc Tomarigi to neaiztiek. Lai lietotu, atveriet to ar pogu zemāk un pārdēvējiet vai pārvietojiet šo mapi. Pēc tam šeit parādīsies “Ieslēgt”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nav instalēts šajā datorā"
@@ -1232,13 +1232,13 @@
     "message": "Teksts, ko ielīmēt, ja ziņojumi neparādās"
   },
   "reportsPasteAbout": {
-    "message": "Nokopējiet šo un ielīmējiet kāda zemāk esošā faila beigās."
+    "message": "Šis teksts ir aģentam. Nokopējiet to un ielīmējiet kāda faila beigās, kas norādīts zemāk sadaļā “Kur ielīmēt”."
   },
   "reportsPasteCopy": {
     "message": "Kopēt"
   },
   "reportsPasteWhere": {
-    "message": "Ielīmējiet:"
+    "message": "Kur ielīmēt (izmantotā aģenta failā):"
   },
   "reportsPasteProject": {
     "message": "Lai lietotu tikai vienā projektā, ielīmējiet to nevis augstāk minētajos failos, bet šī projekta CLAUDE.md (Claude Code) vai AGENTS.md (Codex)."
