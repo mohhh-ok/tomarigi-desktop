@@ -6,7 +6,7 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`. A first job (`prep`) cr
 
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (the workflow stops if any of them differ from the tag), and in the report crates `src-tauri/report-core/Cargo.toml` and `src-tauri/report-send/Cargo.toml` (not checked by the workflow; kept in step so they never read as another version, Claude's own decision). Run `cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null` so `src-tauri/Cargo.lock` picks up the new version, and commit it too
 2. Commit, then `git tag v<version>` and `git push origin v<version>`
-3. When the workflow finishes (about as long as the macOS job plus `updater-json`, since the three builds run at the same time: about 17.5 minutes expected from v0.21.0's macOS 17 minutes, not measured on a tag run yet; v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` lists macOS, Windows, and Linux, verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
+3. When the workflow finishes (about as long as the slowest of the three builds plus `updater-json`, since they run at the same time: v0.22.0 took 12.5 minutes, with Windows the slowest at 12 minutes, macOS 8.5 and Linux 9; v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` lists macOS, Windows, and Linux, verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
 4. After publishing, check that the fixed-name links download (below)
 
 ## Building without a release
@@ -59,7 +59,7 @@ The `location` of the first redirect has the new tag (`/releases/download/v<vers
 
 ## How the jobs are laid out
 
-macOS, Windows, and Linux run at the same time from the start (issue #11). Windows and Linux used to wait for the macOS job only because it created the draft; they take nothing else from it. On v0.21.0 (run 47333279110) that wait put Windows' 12.5 minutes after macOS' 17, for 30 minutes in all; with the three side by side the run is about as long as the macOS job plus `updater-json` (about 17.5 minutes expected, not measured yet).
+macOS, Windows, and Linux run at the same time from the start (issue #11). Windows and Linux used to wait for the macOS job only because it created the draft; they take nothing else from it. On v0.21.0 (run 47333279110) that wait put Windows' 12.5 minutes after macOS' 17, for 30 minutes in all; with the three side by side the run is about as long as the slowest of them plus `updater-json`. On v0.22.0 (run 47464076801, the first tag run laid out this way) it took 12.5 minutes: macOS 8.5, Linux 9, Windows 12, then `updater-json` 10 seconds.
 
 ### Jobs and what they wait for
 
