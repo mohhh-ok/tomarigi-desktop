@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Cửa sổ mở ra mà không cần nhấp vào dòng; những gì bạn đang gõ vẫn đi vào ứng dụng bạn đang dùng."
   },
+  "reportsPasteHeading": {
+    "message": "Đoạn văn cho tệp chỉ dẫn của tác tử"
+  },
+  "reportsPasteAbout": {
+    "message": "Nếu sau khi đăng ký tác tử vẫn viết câu trả lời dài trong cuộc trò chuyện, hãy dán đoạn này vào tệp chỉ dẫn của nó và nó sẽ gửi chúng dưới dạng báo cáo."
+  },
+  "reportsPasteCopy": {
+    "message": "Sao chép"
+  },
+  "reportsPasteWhere": {
+    "message": "Dán vào:"
+  },
+  "reportsPasteProject": {
+    "message": "Để chỉ dùng trong một dự án, hãy dán vào CLAUDE.md (Claude Code) hoặc AGENTS.md (Codex) của dự án đó."
+  },
   "conciergeLookOwn": {
     "message": "Ảnh của tôi"
   },

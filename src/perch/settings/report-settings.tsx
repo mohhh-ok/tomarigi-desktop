@@ -3,7 +3,9 @@
 // Rust makes the rows and names them by id, so the page never sends a path
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { t } from "@/lib/i18n";
+import { t, uiLanguage } from "@/lib/i18n";
+import { pasteText } from "@/lib/report-paste-text";
+import { CodeBlock } from "./copy-button";
 import { agentOf } from "@/lib/agents";
 import { Phrase } from "../phrase";
 import { REVEAL } from "./settings-file-settings";
@@ -29,9 +31,10 @@ export interface SkillRow {
   absolute: string;
 }
 
-/** The browser mock's rows: `?mockSkills=<claude state>,<codex state>`, `none` for an agent not installed */
+/** The browser mock's rows: `?mockSkills=<claude state>,<codex state>[,<state of a second Claude Code root>]`, `none`
+ * for an agent not installed */
 export function mockSkillRows(param: string | null): SkillRow[] {
-  const [claude = "missing", codex = "missing"] = (param ?? "").split(",").filter(Boolean);
+  const [claude = "missing", codex = "missing", claude2] = (param ?? "").split(",").filter(Boolean);
   const row = (agent: SkillRow["agent"], id: string, folder: string, skills: string, state: string): SkillRow => ({
     id,
     agent,
@@ -43,8 +46,42 @@ export function mockSkillRows(param: string | null): SkillRow[] {
   });
   return [
     row("claude", "claude:~/.claude", "~/.claude", "~/.claude/skills", claude),
+    ...(claude2 ? [row("claude", "claude:~/.claude2", "~/.claude2", "~/.claude2/skills", claude2)] : []),
     row("codex", "codex", "~/.codex", "~/.agents/skills", codex),
   ];
+}
+
+/** Where each listed agent reads its instruction file (R19): Claude Code `<root>/CLAUDE.md`, Codex `~/.codex/AGENTS.md`;
+ * from the rows Rust made, so a watched second root of Claude Code is listed too */
+export function instructionFiles(rows: SkillRow[]): { id: string; agent: SkillRow["agent"]; path: string; installed: boolean }[] {
+  return rows.map((r) => ({ id: r.id, agent: r.agent, path: `${r.folder}/${r.agent === "codex" ? "AGENTS.md" : "CLAUDE.md"}`, installed: r.installed }));
+}
+
+/** The text to paste into the agent's instruction file, with where it goes (R19) */
+function PasteText({ rows }: { rows: SkillRow[] }) {
+  const text = pasteText(uiLanguage());
+  return (
+    <div className="report-paste">
+      <h3>{t("reportsPasteHeading")}</h3>
+      <p className="settings-note">
+        <Phrase text={t("reportsPasteAbout")} />
+      </p>
+      <CodeBlock text={text} label={t("reportsPasteCopy")} main lines />
+      <p className="settings-note report-paste-where">{t("reportsPasteWhere")}</p>
+      <ul className="report-paste-files">
+        {instructionFiles(rows).map((f) => (
+          <li key={f.id} className={f.installed ? "report-paste-file" : "report-paste-file dimmed"}>
+            <span className="report-paste-agent">{agentOf(f.agent as AgentKind).label}</span>
+            <code className="report-paste-path">{f.path}</code>
+            {!f.installed && <span className="report-paste-missing">{t("reportsSkillNotInstalled")}</span>}
+          </li>
+        ))}
+      </ul>
+      <p className="settings-note">
+        <Phrase text={t("reportsPasteProject")} />
+      </p>
+    </div>
+  );
 }
 
 function stateText(row: SkillRow, justRegistered: boolean): string {
@@ -172,6 +209,7 @@ export function ReportSettings({ mock }: { mock: string | null }) {
           ))}
         </ul>
       )}
+      {rows && <PasteText rows={rows} />}
       <p className="settings-note">
         <Phrase text={t("reportsSettingsHowToAsk")} />
       </p>

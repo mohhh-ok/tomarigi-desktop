@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "หน้าต่างจะเปิดโดยไม่ต้องคลิกบรรทัด ข้อความที่คุณกำลังพิมพ์ยังคงเข้าไปที่แอปที่คุณใช้อยู่"
   },
+  "reportsPasteHeading": {
+    "message": "ข้อความสำหรับไฟล์คำสั่งของเอเจนต์"
+  },
+  "reportsPasteAbout": {
+    "message": "ถ้าลงทะเบียนแล้วเอเจนต์ยังเขียนคำตอบยาว ๆ ในบทสนทนา ให้วางข้อความนี้ในไฟล์คำสั่งของเอเจนต์ แล้วมันจะส่งเป็นรายงาน"
+  },
+  "reportsPasteCopy": {
+    "message": "คัดลอก"
+  },
+  "reportsPasteWhere": {
+    "message": "วางที่:"
+  },
+  "reportsPasteProject": {
+    "message": "ถ้าจะใช้แค่ในโปรเจกต์เดียว ให้วางใน CLAUDE.md (Claude Code) หรือ AGENTS.md (Codex) ของโปรเจกต์นั้น"
+  },
   "conciergeLookOwn": {
     "message": "รูปของฉัน"
   },

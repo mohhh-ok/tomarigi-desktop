@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "无需点击那一行，报告的窗口就会打开；你正在输入的文字仍会进入当前使用的应用。"
   },
+  "reportsPasteHeading": {
+    "message": "粘贴到智能体指令文件的文字"
+  },
+  "reportsPasteAbout": {
+    "message": "如果注册后智能体仍在对话中写长回复，把这段文字粘贴到它的指令文件里，它就会改用报告发送。"
+  },
+  "reportsPasteCopy": {
+    "message": "复制"
+  },
+  "reportsPasteWhere": {
+    "message": "粘贴到："
+  },
+  "reportsPasteProject": {
+    "message": "只想在一个项目中使用时，粘贴到该项目的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex）。"
+  },
   "conciergeLookOwn": {
     "message": "我的图片"
   },

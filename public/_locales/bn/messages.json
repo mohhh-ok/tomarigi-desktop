@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "লাইনে ক্লিক না করেই উইন্ডো খুলে যায়; আপনি যা টাইপ করছেন তা আপনার এখনকার অ্যাপেই যেতে থাকে।"
   },
+  "reportsPasteHeading": {
+    "message": "এজেন্টের নির্দেশ ফাইলের জন্য লেখা"
+  },
+  "reportsPasteAbout": {
+    "message": "নিবন্ধনের পরেও যদি আপনার এজেন্ট লম্বা উত্তর কথোপকথনে লেখে, তবে এটি তার নির্দেশ ফাইলে পেস্ট করুন; সে সেগুলো রিপোর্ট হিসেবে পাঠাবে।"
+  },
+  "reportsPasteCopy": {
+    "message": "কপি করুন"
+  },
+  "reportsPasteWhere": {
+    "message": "যেখানে পেস্ট করবেন:"
+  },
+  "reportsPasteProject": {
+    "message": "শুধু একটি প্রকল্পে ব্যবহার করতে, সেই প্রকল্পের CLAUDE.md (Claude Code) বা AGENTS.md (Codex)-এ পেস্ট করুন।"
+  },
   "conciergeLookOwn": {
     "message": "আমার ছবি"
   },

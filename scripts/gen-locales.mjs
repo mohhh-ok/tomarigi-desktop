@@ -398,6 +398,11 @@ export const KEYS = [
   "reportsAttachmentsNone",
   "reportsAutoOpenLabel",
   "reportsAutoOpenNote",
+  "reportsPasteHeading",
+  "reportsPasteAbout",
+  "reportsPasteCopy",
+  "reportsPasteWhere",
+  "reportsPasteProject",
   // The concierge's own image (issue #42), in the order of its group file
   ...Object.keys(conciergeImage),
   "reportMediaEnlarge",

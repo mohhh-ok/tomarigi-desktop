@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Okno se odpre brez klika na vrstico; kar tipkate, gre še naprej v aplikacijo, v kateri ste."
   },
+  "reportsPasteHeading": {
+    "message": "Besedilo za datoteko z navodili agenta"
+  },
+  "reportsPasteAbout": {
+    "message": "Če agent tudi po registraciji še vedno piše dolge odgovore v pogovor, prilepite to v njegovo datoteko z navodili in jih bo pošiljal kot poročila."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopiraj"
+  },
+  "reportsPasteWhere": {
+    "message": "Prilepite v:"
+  },
+  "reportsPasteProject": {
+    "message": "Če ga želite uporabiti le v enem projektu, ga prilepite v CLAUDE.md (Claude Code) ali AGENTS.md (Codex) tega projekta."
+  },
   "conciergeLookOwn": {
     "message": "Moja slika"
   },

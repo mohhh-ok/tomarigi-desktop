@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Het venster opent zonder op de regel te klikken; wat je typt, gaat gewoon naar de app waarin je bezig bent."
   },
+  "reportsPasteHeading": {
+    "message": "Tekst voor het instructiebestand van de agent"
+  },
+  "reportsPasteAbout": {
+    "message": "Schrijft je agent na het registreren nog steeds lange antwoorden in het gesprek, plak dit dan in zijn instructiebestand en hij stuurt ze als rapporten."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopiëren"
+  },
+  "reportsPasteWhere": {
+    "message": "Plak het in:"
+  },
+  "reportsPasteProject": {
+    "message": "Om het in één project te gebruiken, plak je het in de CLAUDE.md (Claude Code) of AGENTS.md (Codex) van dat project."
+  },
   "conciergeLookOwn": {
     "message": "Eigen afbeelding"
   },

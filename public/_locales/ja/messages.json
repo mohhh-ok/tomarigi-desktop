@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "行をクリックしなくても、届いた報告の窓が開きます。打っている途中の文は、今使っているアプリにそのまま入ります。"
   },
+  "reportsPasteHeading": {
+    "message": "指示ファイルに貼る文"
+  },
+  "reportsPasteAbout": {
+    "message": "登録しても AI エージェントが長い返事を会話に書き続けるときは、この文をエージェントの指示ファイルに貼ると、報告で送るようになります。"
+  },
+  "reportsPasteCopy": {
+    "message": "コピー"
+  },
+  "reportsPasteWhere": {
+    "message": "貼る場所:"
+  },
+  "reportsPasteProject": {
+    "message": "1 つのプロジェクトだけで使うなら、そのプロジェクトの CLAUDE.md（Claude Code）か AGENTS.md（Codex）に貼ります。"
+  },
   "conciergeLookOwn": {
     "message": "自分の画像"
   },

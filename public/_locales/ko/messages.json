@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "줄을 클릭하지 않아도 도착한 보고서의 창이 열려요. 입력 중인 글은 지금 쓰고 있는 앱에 그대로 들어가요."
   },
+  "reportsPasteHeading": {
+    "message": "에이전트 지시 파일에 붙여 넣을 글"
+  },
+  "reportsPasteAbout": {
+    "message": "등록한 뒤에도 에이전트가 긴 답을 대화에 계속 쓴다면, 이 글을 에이전트의 지시 파일에 붙여 넣으면 보고서로 보내게 돼요."
+  },
+  "reportsPasteCopy": {
+    "message": "복사"
+  },
+  "reportsPasteWhere": {
+    "message": "붙여 넣을 곳:"
+  },
+  "reportsPasteProject": {
+    "message": "한 프로젝트에서만 쓰려면 그 프로젝트의 CLAUDE.md(Claude Code)나 AGENTS.md(Codex)에 붙여 넣으세요."
+  },
   "conciergeLookOwn": {
     "message": "내 이미지"
   },

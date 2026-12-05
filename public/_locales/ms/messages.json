@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Tetingkapnya dibuka tanpa mengklik barisnya; apa yang anda taip terus masuk ke apl yang sedang anda guna."
   },
+  "reportsPasteHeading": {
+    "message": "Teks untuk fail arahan ejen"
+  },
+  "reportsPasteAbout": {
+    "message": "Jika ejen anda masih menulis balasan panjang dalam perbualan selepas didaftarkan, tampal ini ke dalam fail arahannya dan ia akan menghantarnya sebagai laporan."
+  },
+  "reportsPasteCopy": {
+    "message": "Salin"
+  },
+  "reportsPasteWhere": {
+    "message": "Tampal ke dalam:"
+  },
+  "reportsPasteProject": {
+    "message": "Untuk menggunakannya dalam satu projek sahaja, tampal ke dalam CLAUDE.md (Claude Code) atau AGENTS.md (Codex) projek itu."
+  },
   "conciergeLookOwn": {
     "message": "Imej saya"
   },

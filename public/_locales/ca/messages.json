@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "La finestra s'obre sense fer clic a la línia; el que escrius continua anant a l'app on ets."
   },
+  "reportsPasteHeading": {
+    "message": "Text per al fitxer d'instruccions de l'agent"
+  },
+  "reportsPasteAbout": {
+    "message": "Si el teu agent encara escriu respostes llargues a la conversa després de registrar-lo, enganxa això al seu fitxer d'instruccions i les enviarà com a informes."
+  },
+  "reportsPasteCopy": {
+    "message": "Copia"
+  },
+  "reportsPasteWhere": {
+    "message": "Enganxa-ho a:"
+  },
+  "reportsPasteProject": {
+    "message": "Per fer-lo servir només en un projecte, enganxa'l al CLAUDE.md (Claude Code) o a l'AGENTS.md (Codex) d'aquell projecte."
+  },
   "conciergeLookOwn": {
     "message": "La meva imatge"
   },

@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Langas atsidaro nespustelėjus eilutės; tai, ką rašote, toliau patenka į programą, kurioje esate."
   },
+  "reportsPasteHeading": {
+    "message": "Tekstas agento instrukcijų failui"
+  },
+  "reportsPasteAbout": {
+    "message": "Jei po registracijos agentas vis dar rašo ilgus atsakymus pokalbyje, įklijuokite tai į jo instrukcijų failą ir jis siųs juos kaip ataskaitas."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopijuoti"
+  },
+  "reportsPasteWhere": {
+    "message": "Įklijuokite į:"
+  },
+  "reportsPasteProject": {
+    "message": "Norėdami naudoti tik viename projekte, įklijuokite į to projekto CLAUDE.md (Claude Code) arba AGENTS.md (Codex)."
+  },
   "conciergeLookOwn": {
     "message": "Mano paveikslėlis"
   },

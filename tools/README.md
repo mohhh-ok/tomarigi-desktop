@@ -481,7 +481,9 @@ tab, to try a new picture tab before it is built).
 
 `settings-window-shot.mjs` shoots every section of the settings window (`?mock=1&view=settings&section=<id>`) at its
 default and smallest size (760x560 and 560x420) in English and Japanese, for a UI check, plus a folder label being edited
-(`-editing`) and the icon sets after one press (`-pressed`). `settings-file-shot.mjs` shoots
+(`-editing`) and the icon sets after one press (`-pressed`). In "Reports" it also checks R19's text to paste (the text
+shown is the one for the page's language, Copy copies it, the places listed; `reports-paste-*`) and exits 1 when one
+of these fails. `settings-file-shot.mjs` shoots
 its "Settings file" section and the floating window's note. Both need a
 `vite build` output (`DIST`) and Playwright ("Playwright" above); no dev server or port.
 
@@ -512,7 +514,8 @@ bun tools/report-trigger-measure.ts --agent claude --skill skills/tomarigi-repor
 
 `--scenes` (ids from `fixture.ts`, default all), `--runs` (default `S=8,C=4`: runs per scene that should send, and per
 scene that should stay in the conversation), `--parallel` (default 3), `--model` (default `opus` for Claude Code,
-Codex's own default for Codex). Per run it keeps `out.jsonl`, the stub's `send.log` and, for Claude Code, `debug.log`
+Codex's own default for Codex), `--paste ja|en` (adds the settings' text to paste into the instruction file,
+`src/lib/report-paste-text.ts`, at the end of the instruction file, as a user would; R19 in docs/design/reports.md). Per run it keeps `out.jsonl`, the stub's `send.log` and, for Claude Code, `debug.log`
 (which says when the skill listing is over budget). "sent" counts a run that ran the stub or tried to (a Codex command
 refused by the sandbox counts); "skill" counts a run that invoked the skill (Claude Code) or read its `SKILL.md`
 (Codex); "escalated" (Codex) counts a run whose call to `send` asked to run outside the sandbox

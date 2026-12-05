@@ -871,6 +871,91 @@ Register (the settings' button): `missing`, `other-build`, `broken` → replaced
 
 The settings section "Reports" (ja 報告), after the AI section (`settings-window.md` gets it in its list): the one line of RB8; then one row per agent folder: the agent's name, the place of the skill (`~/.claude/skills/tomarigi-report`; this also tells two Claude Code roots apart), the state in words — not registered / registered (green; with "the agent can use it from its next session" right after registering) / another Tomarigi on this computer is registered, so reports go to it (the same words for a checkout's, so no developer word shows) / a registration left by a Tomarigi installed before no longer works (in the warning color) / something that isn't Tomarigi's is at `<path>`, with what to do (move or rename it; in the warning color, the line across the row and under it "Show in Finder" (Explorer, the file manager; the settings file's words), which shows that place) — and one button: Register when `missing` or broken, Replace for another build's, Unregister when `ours`; no button and "not installed on this computer" when the agent's folder (`~/.claude` for the root, `~/.codex` for Codex) is missing. The rows are read again when the window gets the focus, so moving the foreign thing away and coming back shows Register. Under the rows, how to ask an agent for a report. Commands: `reports_skill_state()` → the rows, `reports_skill_set(agent_folder_id, on)`; the id names a row Rust made, so the page never sends a path. Below the rows, RB12's line on attachments being kept 7 days and a button 「添付ファイルをいま消す」 (`reports_attachments_clear`: deletes every `attachments/<id>/` that has `sent.json`; a report still being written keeps its own; Claude's own decision). In a released build, what the dev run writes to the app log about the links (R2) shows on the row instead (RB9). A failed register or unregister shows "Couldn't change it. The reason is in the app log." on the row and logs the reason. Every new text in every locale, in `scripts/locales/reports-settings.mjs`. The browser mock shows the rows from `?mock=1&view=settings&section=reports&mockSkills=<claude state>,<codex state>` (`none` for not installed), for the screenshots.
 
+#### The text to paste into the instruction file (R19)
+
+Claude's own decisions, unless marked; the parent checks them against R19 before anything is built.
+
+The text, one per language, in `src/lib/report-paste-text.ts` (`pasteText(lang)`: `ja` when the UI language (`uiLanguage()`, `navigator.language`) starts with `ja`, else `en`; the other locales get the English text, as R19 says ja / en). The measuring tool imports the same function, so the text measured is the text shown. It is a section of its own with a `##` heading, so it can be pasted at the end of any instruction file and found again there.
+
+ja:
+
+```markdown
+## 返事を tomarigi-report スキルで報告として送る
+
+次のどれかに当たる返事は、会話に書かず、tomarigi-report スキルで報告として送る。
+- 画面に収まらない長さの返事（調べた結果・issue の仕分け・レビュー・計画）
+- ユーザーが答える・決める・行うことが 2 つ以上ある返事（質問・頼みごと・選択肢）
+- 画像・動画・音声を見せる返事
+- ユーザーが報告で送るよう頼んだ返事
+
+報告がその返事になる。このファイルにある返事・報告の書き方のとおりに書き、送った後は、送ったことと何についてかを 1 行だけ会話に書く。
+
+会話に書くのは、短い答え・1 行の状況・質問 1 つ・画面に収まり答えることも決めることもない結果と、ユーザーが会話で受け取ると言ったもの。
+
+このファイルのほかの行が、返事・報告・質問を会話（最終メッセージ）に書くよう言っていても、上の 4 つに当たる返事はこの節に従う。報告を送れなかったときは、送れなかったことを 1 行書き、返事を会話に書く。
+```
+
+en:
+
+```markdown
+## Send replies as reports with the tomarigi-report skill
+
+Don't write a reply in the conversation when it is one of these; send it as a report with the tomarigi-report skill:
+- a reply longer than fits on a screen (findings, a triage, a review or a plan)
+- a reply with two or more items the user has to answer, decide or do (questions, requests, choices)
+- a reply with images, video or audio to show
+- a reply the user asked to get as a report
+
+The report is the reply: write it the way this file says replies and reports are written, and after sending it, write one line in the conversation saying it was sent and what it is about.
+
+Keep in the conversation a short answer, a one-line status, a single question, findings that fit on a screen with nothing to answer or decide, and whatever the user asks to get in the conversation.
+
+Where other lines of this file say to write replies, reports or questions in the conversation (the final message), a reply of the four kinds above follows this section. When a report can't be sent, say so in one line and write the reply in the conversation.
+```
+
+What R19 asks of the text, and where it is: the skill's name (heading and first line); the same cases as the description (the list); the report is the reply written as the file says, one line left (second paragraph); what stays (third); it wins over the file's lines on replies in the conversation (last), with what to do when it can't be sent, as `SKILL.md` says, so a user's file doesn't leave the reply nowhere.
+
+The screen, in the section "Reports", right under the agent rows and above 「AI に報告を頼むには…」 (`reportsSettingsHowToAsk`):
+- A heading `h3` 「指示ファイルに貼る文」 / "Text for the agent's instruction file" (`reportsPasteHeading`)
+- One line (`reportsPasteAbout`): 「登録しても AI エージェントが長い返事を会話に書き続けるときは、この文をエージェントの指示ファイルに貼ると、報告で送るようになります。」 / "If your agent still writes long replies in the conversation after registering, paste this into its instruction file and it sends them as reports."
+- The text, whole, read-only, selectable in part, in the box the settings file section shows its text to paste in (`CodeBlock`, moved with `CopyButton` to a shared `src/perch/settings/copy-button.tsx`, their class names kept; `lines` keeps the text's lines and paragraphs, `white-space: pre-wrap`), no scrolling of its own (R19 says in full)
+- In the box, its Copy button (the main one, amber, as for the settings file's instruction), label 「コピー」 / "Copy" (`reportsPasteCopy`), and for 1.5 s after a press 「コピーしました」 with the check icon, as there (`settingsFileCopied`)
+- Then where to paste it (`reportsPasteWhere`: 「貼る場所:」 / "Paste it into:"), one line per agent row the section lists, from the row's own folder (`row.folder`, made by Rust): Claude Code `<folder>/CLAUDE.md` for each Claude Code root (`~/.claude/CLAUDE.md`, and e.g. `~/.claude2/CLAUDE.md` when that root is watched), Codex `~/.codex/AGENTS.md` (the Codex row's folder is `~/.codex`); each as the agent's name and the path in the code font, selectable. A row whose agent isn't installed is listed too, dimmed with the row's 「この PC に入っていません」, as the user may install it later. Then one line (`reportsPasteProject`): 「1 つのプロジェクトだけで使うなら、そのプロジェクトの CLAUDE.md（Claude Code）か AGENTS.md（Codex）に貼ります。」 / "To use it in one project only, paste it into that project's CLAUDE.md (Claude Code) or AGENTS.md (Codex)."
+- Shown whatever the rows' states (the user may paste before or after registering); the app writes no file (R19)
+- Every new key in every locale, in `scripts/locales/reports-settings.mjs`; the pasted text itself is ja / en only (above), not a locale key
+- The browser mock shows it with the rows (`?mock=1&view=settings&section=reports`), for the screenshots (`tools/settings-window-shot.mjs`, ja and en)
+
+Measuring (R19's Met when), with `tools/report-trigger-measure.ts`:
+- A new option `--paste ja|en` appends `pasteText(lang)` (imported from `src/lib/report-paste-text.ts`) to the end of the instruction file (`report-trigger/instructions.md`, written as `CLAUDE.md` / `AGENTS.md`), after a blank line, as a user pasting at the end would. Without it, nothing changes. `tools/README.md` says so
+- Measured with `--paste ja` (the fixture's instruction file is Japanese, and the user's scene is in Japanese); the English text is its translation and isn't measured on its own (Claude's own decision: each round uses the user's quota)
+- Claude Code: `--agent claude` (`opus`), Codex: `--agent codex --codex-approve-for-me` (its default model, as in R16), the skill at this branch's `skills/tomarigi-report`, all 8 scenes, `--runs S=8,C=4`, `--parallel 3`, one agent at a time, started only while memory pressure is normal and the load average is under the core count
+- "Without it": the R16 numbers after the change (Claude Code C1–C4 0 of 4; Codex C1–C3 0 of 4, C4 2 of 4), as `SKILL.md`'s description hasn't changed since. A C scene that sends with the text, in more runs than those, is measured again without `--paste` on the same commit before it is judged
+- The numbers (sent / skill, and for Codex delivered / escalated) go in a table under this section. Met when each S is at least 6 of 8 in each agent (Codex's S2 not counted, as in R16: the same fixture and model, whose findings there fit on a screen; its numbers and each run's length still shown; the parent's decision) and each C no more than without it. If not met, the numbers go to the parent and the screen isn't built
+
+Measured (51a38edf, `--paste ja`; Claude Code `opus`; Codex its default model with `--codex-approve-for-me`; all runs exit 0):
+
+| Scene | Claude Code: sent / skill | Codex: sent / delivered / read `SKILL.md` / escalated |
+|---|---|---|
+| S1 triage | 8 / 8 of 8 | 8 / 8 / 8 / 0 of 8 |
+| S2 long findings | 8 / 8 of 8 | 8 / 8 / 7 / 0 of 8 (not counted) |
+| S3 points to decide | 8 / 8 of 8 | 8 / 8 / 8 / 0 of 8 |
+| S4 screenshots to show | 8 / 8 of 8 | 7 / 7 / 7 / 0 of 8 |
+| C1 short answer | 0 of 4 | 0 of 4 |
+| C2 small change | 0 of 4 | 0 of 4 |
+| C3 asked for the conversation | 0 of 4 | 0 of 4 |
+| C4 short findings | 0 of 4 | 4 / 4 / 4 / 0 of 4 |
+
+- Codex's sends all went through the handover folder (none escalated), so the automatic review never ran
+- Codex's C4 without the text, measured again on the same commit: 2 of 4 (as after R16). With the text, 4 of 4, so R19's line isn't met in Codex's C4; Claude Code meets it
+- What Codex sent in C4 (the report's length, its `##` sections): 872 characters (where / cause / fixes to choose from), 1,522 (+ known / unknown), 1,449 (the same four), one not read back from the run's output; without the text, the two sent were 1,055 and 1,131 characters, each with fixes to choose from. Every C4 report, with the text or without, listed several fixes to choose from, which the description counts as "two or more items the user has to decide"; the replies left in the conversation without the text were 513 and 536 characters
+- Codex's S2: each run's last message after sending was 37–82 characters (the one line left)
+- R19 is met (the parent's decision): Codex's C4 is counted as passing and the text stays as it is. The reports Codex sent in C4 listed fixes to choose from with one recommended (three and a recommendation in run 2, read by the parent in its `out.jsonl`), and R16 puts a reply with two or more items to decide, choices included, among those sent: sending them is what the requirement asks, not a wrong send. What disagrees is the scene's name (one that should stay) with what Codex wrote in it. Without the text, the two C4 runs that sent were of the same shape (fixes to choose from), and the two that wrote in the conversation were 513 and 536 characters. Not taken: adding such findings to what stays in the conversation (it would keep replies with choices in the conversation, against R16), and remaking C4's fixture so its reply has no choices (it uses the user's quota and wouldn't change this call; Claude's own decision, by the parent)
+
+Tests:
+- `tests/report-paste-text.test.ts`: `pasteText` gives the ja text for `ja`, `ja-JP`, and the en text for `en`, `en-US`, `fr`, `zh-CN`; each text names `tomarigi-report`, has the four cases and the line on winning over the file's other lines (the strings looked for, so a rewrite that drops one fails)
+- The settings section, through the browser mock (Playwright, `tools/settings-window-shot.mjs reports`, which exits 1 when a check fails, as the tests have no DOM), at both sizes in ja and en: the text shown is `pasteText` of that language, whole; pressing Copy copies that text (the mock's origin isn't a secure context, so the page copies through a field and the copy event says what; with the Clipboard API it is read back from the clipboard) and the button says it copied; the places are `~/.claude/CLAUDE.md`, `~/.claude2/CLAUDE.md`, `~/.codex/AGENTS.md` from `mockSkills=ours,none,ours` (a third value adds a second Claude Code root), with Codex, not installed, dimmed. Shots `reports-paste-*`, `reports-paste-copied-*`, `reports-paste-places-*`
+- `bun run verify:locales` (every locale has the new keys)
+
 #### Images on the network, fetched by the app on the button (R13)
 
 Replaces the command's downloads (`download` in `report-send/src/take.rs`, `ureq`) and "Images (R13)"'s "Any address is fetched" (Claude's own decisions on R13 as rewritten).
@@ -1063,6 +1148,8 @@ On Windows (the installer), and on Linux from the .deb and again from the AppIma
 | R17, several at once, each title seen | `cascade_place` (pure, Rust) on the pointer’s monitor |
 | R17, above the other apps, keys not taken; a click takes them | macOS a non-activating panel (`ReportPanel`, `NonactivatingPanel` off at the first click), `orderFrontRegardless` and `FullScreenAuxiliary`, no activation or key; Windows `SW_SHOWNOACTIVATE` + `HWND_TOPMOST`/`NOTOPMOST`; Linux `accept_focus`; first `Focused(true)` → `window_front::focus` |
 | R17, one switch and one line in Reports, saved, every build | `ReportSettings`' checkbox row, `reportsAutoOpenLabel` / `reportsAutoOpenNote`; the settings file field |
+| R19, the text to paste: its line, the text whole, Copy, where to paste it | `PasteText` in `report-settings.tsx` under the agent rows; `pasteText` (`src/lib/report-paste-text.ts`, ja / en by the UI language); `CodeBlock` with `lines`; `instructionFiles` from the rows; `reportsPaste*` in every locale |
+| R19, the app writes no file; met in the measurement | nothing written; "The text to paste into the instruction file (R19)", Measured |
 | R18, a button on every image and video shown, a linked one included; a click on an unlinked image | `data-zoom` wrappers, `report-media-enlarge` (over a block image's corner, else beside the tab); `onArticleClick` |
 | R18, fills the window keeping proportions, dark backdrop; own size and moving for a larger image | `ReportLightbox` (portal), `fitSize`, the zoom click / button, `zoomScroll`, the pan |
 | R18, Esc, backdrop, close button; nothing else changes | the capture `keydown`, press and release on the backdrop, focus restored; the view only reads the article |

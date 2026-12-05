@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Aken avaneb ilma real klõpsamata; see, mida trükid, läheb edasi rakendusse, kus oled."
   },
+  "reportsPasteHeading": {
+    "message": "Tekst agendi juhendifaili"
+  },
+  "reportsPasteAbout": {
+    "message": "Kui agent kirjutab pärast registreerimist pikki vastuseid ikka vestlusesse, kleebi see tema juhendifaili ja ta saadab need aruannetena."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopeeri"
+  },
+  "reportsPasteWhere": {
+    "message": "Kleebi faili:"
+  },
+  "reportsPasteProject": {
+    "message": "Kui tahad seda kasutada ainult ühes projektis, kleebi see selle projekti CLAUDE.md (Claude Code) või AGENTS.md (Codex) faili."
+  },
   "conciergeLookOwn": {
     "message": "Oma pilt"
   },

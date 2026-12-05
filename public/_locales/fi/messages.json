@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Ikkuna avautuu napsauttamatta riviä; kirjoittamasi teksti menee edelleen sovellukseen, jossa olet."
   },
+  "reportsPasteHeading": {
+    "message": "Teksti agentin ohjetiedostoon"
+  },
+  "reportsPasteAbout": {
+    "message": "Jos agentti kirjoittaa rekisteröinnin jälkeenkin pitkät vastaukset keskusteluun, liitä tämä sen ohjetiedostoon, niin se lähettää ne raportteina."
+  },
+  "reportsPasteCopy": {
+    "message": "Kopioi"
+  },
+  "reportsPasteWhere": {
+    "message": "Liitä tiedostoon:"
+  },
+  "reportsPasteProject": {
+    "message": "Jos haluat käyttää sitä vain yhdessä projektissa, liitä se projektin CLAUDE.md- (Claude Code) tai AGENTS.md-tiedostoon (Codex)."
+  },
   "conciergeLookOwn": {
     "message": "Oma kuva"
   },

@@ -1228,6 +1228,21 @@
   "reportsAutoOpenNote": {
     "message": "Jendelanya terbuka tanpa mengeklik barisnya; yang sedang Anda ketik tetap masuk ke aplikasi yang sedang Anda pakai."
   },
+  "reportsPasteHeading": {
+    "message": "Teks untuk file instruksi agen"
+  },
+  "reportsPasteAbout": {
+    "message": "Jika agen Anda masih menulis balasan panjang di percakapan setelah didaftarkan, tempelkan ini ke file instruksinya dan ia akan mengirimkannya sebagai laporan."
+  },
+  "reportsPasteCopy": {
+    "message": "Salin"
+  },
+  "reportsPasteWhere": {
+    "message": "Tempelkan ke:"
+  },
+  "reportsPasteProject": {
+    "message": "Untuk memakainya di satu proyek saja, tempelkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) milik proyek itu."
+  },
   "conciergeLookOwn": {
     "message": "Gambar saya"
   },
