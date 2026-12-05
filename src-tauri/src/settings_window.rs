@@ -327,12 +327,64 @@ pub(crate) struct Press {
     front: Option<i32>,
 }
 
+/// What a press does: the press to keep for the release, and whether to activate the app now. A non-activating panel
+/// (a report window opened by itself) keeps the app inactive through the press, and WebKit then made no drag selection
+/// (docs/design/reports.md "A press on a window opened by itself"), so the app is activated at the press for it
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-fn on_press(marked: Option<&str>, active: bool, front: Option<i32>) -> Option<Press> {
+fn on_press(marked: Option<&str>, active: bool, front: Option<i32>, nonactivating: bool) -> (Option<Press>, bool) {
     match marked {
-        Some(label) if !active => Some(Press { label: label.to_string(), front }),
-        _ => None,
+        Some(_) if !active && nonactivating => (None, true),
+        Some(label) if !active => (Some(Press { label: label.to_string(), front }), false),
+        _ => (None, false),
     }
+}
+
+/// Whether the first click's handling of a window opened by itself runs now: in the middle of a drag, making the window
+/// key and its page the first responder cut the drag, so it waits for the release
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn focus_now(button_held: bool) -> bool {
+    !button_held
+}
+
+/// Windows whose `focus` waits for the left button's release (labels)
+#[cfg(target_os = "macos")]
+static FOCUS_AT_RELEASE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// `focus`, or at the release when the left button is held
+pub(crate) fn focus_or_at_release(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2::{class, msg_send};
+        let buttons: usize = unsafe { msg_send![class!(NSEvent), pressedMouseButtons] };
+        if !focus_now(buttons & 1 == 1) {
+            let mut kept = FOCUS_AT_RELEASE.lock().unwrap();
+            if !kept.iter().any(|l| l == win.label()) {
+                kept.push(win.label().to_string());
+            }
+            append_log(&format!("[window] {} focus kept for the release", win.label()));
+            return;
+        }
+    }
+    focus(win);
+}
+
+/// Takes `NonactivatingPanel` off a window made a non-activating panel, so a press on it activates the app as on any
+/// window. tauri-nspanel's `set_style_mask` keeps the window server's activation in step with the flag
+pub(crate) fn make_activating(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::NSWindowStyleMask;
+        use tauri_nspanel::ManagerExt;
+        if let Ok(p) = win.app_handle().get_webview_panel(win.label()) {
+            let mask = p.as_panel().styleMask();
+            if mask.contains(NSWindowStyleMask::NonactivatingPanel) {
+                if let Err(e) = p.set_style_mask(mask - NSWindowStyleMask::NonactivatingPanel) {
+                    append_log(&format!("[window] {} still non-activating: {e:?}", win.label()));
+                }
+            }
+        }
+    }
+    let _ = win;
 }
 
 /// The window to bring forward on the release. WebKit and AppKit left the app behind after a press on a window behind
@@ -369,9 +421,26 @@ pub(crate) fn install_front_on_release(app: &AppHandle) {
                             w.ns_window().is_ok_and(|p| std::ptr::eq(p as *const AnyObject, ev_window as *const AnyObject))
                         })
                     }).cloned();
-                    *PRESSED.lock().unwrap() = on_press(label.as_deref(), app_is_active(), front_app());
+                    let nonactivating = {
+                        use objc2_app_kit::NSWindowStyleMask;
+                        let w = unsafe { (ev_window as *const objc2_app_kit::NSWindow).as_ref() };
+                        w.is_some_and(|w| w.styleMask().contains(NSWindowStyleMask::NonactivatingPanel))
+                    };
+                    let (press, activate) = on_press(label.as_deref(), app_is_active(), front_app(), nonactivating);
+                    *PRESSED.lock().unwrap() = press;
+                    if let Some(w) = label.as_deref().filter(|_| activate).and_then(|l| handle.get_webview_window(l)) {
+                        make_activating(&w);
+                        observe_active(&handle);
+                        let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
+                        let _: () = unsafe { msg_send![ns_app, activateIgnoringOtherApps: true] };
+                        append_log(&format!("[window] {} pressed while inactive, activated", w.label()));
+                    }
                 }
                 2 => {
+                    let kept = std::mem::take(&mut *FOCUS_AT_RELEASE.lock().unwrap());
+                    for w in kept.iter().filter_map(|l| handle.get_webview_window(l)) {
+                        focus(&w);
+                    }
                     let press = PRESSED.lock().unwrap().take();
                     if let Some(label) = front_after_release(press, app_is_active(), front_app()) {
                         if let Some(w) = handle.get_webview_window(&label) {
@@ -604,7 +673,7 @@ mod tests {
     fn a_press_behind_another_app_brings_its_window_forward_on_release_unless_another_app_took_the_front() {
         const TERMINAL: Option<i32> = Some(100);
         const FINDER: Option<i32> = Some(200);
-        let press = || on_press(Some("report-a"), false, TERMINAL);
+        let press = || on_press(Some("report-a"), false, TERMINAL, false).0;
         // (press, active at the release, front at the release, want)
         let cases: [(Option<Press>, bool, Option<i32>, Option<&str>); 7] = [
             (press(), false, TERMINAL, Some("report-a")),
@@ -613,17 +682,42 @@ mod tests {
             // A media dropped on Finder: Finder keeps the front
             (press(), false, FINDER, None),
             // Pressed while the app was in front
-            (on_press(Some("report-a"), true, None), false, TERMINAL, None),
+            (on_press(Some("report-a"), true, None, false).0, false, TERMINAL, None),
             // Pressed outside the marked windows (the floating panel, another window)
-            (on_press(None, false, TERMINAL), false, TERMINAL, None),
+            (on_press(None, false, TERMINAL, false).0, false, TERMINAL, None),
             // No other app in front at the press nor at the release
-            (on_press(Some("settings"), false, None), false, None, Some("settings")),
+            (on_press(Some("settings"), false, None, false).0, false, None, Some("settings")),
             // No press seen (a release whose press went to a nested loop)
             (None, false, TERMINAL, None),
         ];
         for (i, (p, active, front, want)) in cases.into_iter().enumerate() {
             assert_eq!(front_after_release(p, active, front).as_deref(), want, "case {i}");
         }
+    }
+
+    #[test]
+    fn a_press_on_a_non_activating_panel_behind_another_app_activates_the_app_at_once() {
+        const TERMINAL: Option<i32> = Some(100);
+        // (marked, active, nonactivating, kept for the release, activate now)
+        let cases = [
+            (Some("report-a"), false, true, false, true),
+            (Some("report-a"), false, false, true, false),
+            // The app already in front: nothing either way
+            (Some("report-a"), true, true, false, false),
+            (Some("report-a"), true, false, false, false),
+            // Not a marked window (the floating panel is non-activating too)
+            (None, false, true, false, false),
+        ];
+        for (i, (marked, active, nonactivating, kept, activate)) in cases.into_iter().enumerate() {
+            let (press, now) = on_press(marked, active, TERMINAL, nonactivating);
+            assert_eq!((press.is_some(), now), (kept, activate), "case {i}");
+        }
+    }
+
+    #[test]
+    fn the_first_clicks_focus_waits_for_the_release_while_the_button_is_held() {
+        assert!(focus_now(false));
+        assert!(!focus_now(true));
     }
 
     #[test]

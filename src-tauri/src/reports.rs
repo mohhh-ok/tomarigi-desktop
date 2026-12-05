@@ -969,23 +969,6 @@ fn make_panel(win: &tauri::WebviewWindow) {
     let _ = win;
 }
 
-/// The user clicked into a window opened by itself: from now on it activates the app as an ordinary window does, for
-/// the caret and the keys (R6)
-fn activate_on_click(win: &tauri::WebviewWindow) {
-    #[cfg(target_os = "macos")]
-    {
-        use objc2_app_kit::NSWindowStyleMask;
-        use tauri_nspanel::ManagerExt;
-        if let Ok(p) = win.app_handle().get_webview_panel(win.label()) {
-            let mask = p.as_panel().styleMask() - NSWindowStyleMask::NonactivatingPanel;
-            if let Err(e) = p.set_style_mask(mask) {
-                append_log(&format!("[reports] {} still non-activating: {e:?}", win.label()));
-            }
-        }
-    }
-    let _ = win;
-}
-
 /// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
 fn show_without_keys(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
@@ -1089,9 +1072,9 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         // The first time the user clicks into a window opened by itself it goes the way a click on its line does, so the
         // page gets the keyboard and WebKit sees an active window (R6)
         WindowEvent::Focused(true) if auto && !clicked_into.swap(true, Ordering::SeqCst) => {
-            activate_on_click(&w);
+            settings_window::make_activating(&w);
             settings_window::note_focused(&w);
-            settings_window::focus(&w);
+            settings_window::focus_or_at_release(&w);
         }
         WindowEvent::Focused(true) => settings_window::note_focused(&w),
         // Closed by the user: the page decides (R8). Closed by quitting: nothing is written, so the report waits on and
