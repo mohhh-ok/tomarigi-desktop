@@ -200,7 +200,7 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
   node tools/report-window-shot.mjs
 ```
 
-Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-deleted,draft,deleted,asking,withdrawn,send-failed,images,images-withdrawn,media,remote,remote-fetching,remote-failed,many,attachments-one,attachments,attachments-drop,attachments-withdrawn`; each is described at the top of the tool), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
+Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-deleted,draft,deleted,asking,withdrawn,copied-all,copied-all-back,send-failed,images,images-withdrawn,media,remote,remote-fetching,remote-failed,many,attachments-one,attachments,attachments-drop,attachments-withdrawn`; each is described at the top of the tool), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
@@ -482,7 +482,7 @@ tab, to try a new picture tab before it is built).
 `settings-window-shot.mjs` shoots every section of the settings window (`?mock=1&view=settings&section=<id>`) at its
 default and smallest size (760x560 and 560x420) in English and Japanese, for a UI check, plus a folder label being edited
 (`-editing`) and the icon sets after one press (`-pressed`). In "Reports" it also checks R19's text to paste (the text
-shown is the one for the page's language, Copy copies it, the places listed; `reports-paste-*`) and exits 1 when one
+shown is the one for the page's language, Copy copies it and its label comes back after 1.5 s, the places listed; `reports-paste-*`) and exits 1 when one
 of these fails. `settings-file-shot.mjs` shoots
 its "Settings file" section and the floating window's note. Both need a
 `vite build` output (`DIST`) and Playwright ("Playwright" above); no dev server or port.
