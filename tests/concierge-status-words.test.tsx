@@ -8,6 +8,9 @@ import type { ShownSuggestion, StatusLine } from "../src/lib/concierge-status.ts
 import type { SessionView } from "../src/lib/sessions.ts";
 import { stateLabel } from "../src/perch/bird-glyph.tsx";
 import { ConciergeStatusReport } from "../src/perch/concierge-status-report.tsx";
+import { RequestsTab } from "../src/perch/requests-tab.tsx";
+import { requestState } from "../src/lib/requests.ts";
+import { requestsMockSeed, requestsPartlyMockSessions } from "../src/perch/mock-requests.ts";
 
 const KEY_DICT = new Proxy(
   {},
@@ -123,5 +126,44 @@ describe("one word picker for the bird and the concierge", () => {
       expect(stateLabel(state, false, true)).toBe("birdWatchingLabel[]");
       expect(stateLabel(state, false)).toBe(want[state]);
     }
+  });
+});
+
+describe("the Requests tab says partly done for a handed-to session, not done", () => {
+  test("its link's word", () => {
+    const html = renderToStaticMarkup(
+      <RequestsTab
+        requests={[
+          {
+            row: { id: "r", viewId: "v", session: "app", ai: "open", at: 1, text: "Rebuild the settings screen", links: [] },
+            status: "going",
+            ended: false,
+            links: [
+              { viewId: "p", name: "partly", status: "result" },
+              { viewId: "d", name: "whole", status: "done" },
+            ],
+          },
+        ]}
+        hasProvider
+        onOpenAiSettings={() => {}}
+        onFocus={() => {}}
+        canFocus={() => true}
+        onMarkDone={() => {}}
+        onRemove={() => {}}
+      />,
+    );
+    expect(html).toContain("conciergeSummaryResult[]");
+    expect(html).toContain("eventDoneLabel[]");
+  });
+
+  test("the mock's requests-partly: the settings row's handed-to ui-check is partly done, the row still going", () => {
+    const seed = requestsMockSeed("rows")!;
+    const views = new Map(requestsPartlyMockSessions().map((v) => [v.id, v]));
+    const shown = requestState(seed.rows.find((r) => r.id === "r2")!, views, new Set(), seed.seenUntil);
+    expect(shown.links.map((l) => [l.name, l.status])).toEqual([
+      ["settings-ui", "working"],
+      ["ui-check", "result"],
+    ]);
+    expect(shown.status).toBe("going");
   });
 });

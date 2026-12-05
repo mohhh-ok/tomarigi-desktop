@@ -109,6 +109,9 @@
   --concierge-muted: #6b6456;
   --concierge-reply: #a0461c;
   --concierge-done: #1d5ba6;
+  /* Partly done's own dot, apart from done's blue (docs/design/concierge.md "Concierge", Order: 3.3:1, and the least
+     CIEDE2000 distance to the other dots 23 or more in normal, protan and deutan vision) */
+  --concierge-partly: #008c80;
   --concierge-working: #ffffff;
   /* A line that wraps, a suggestion or a state line, doesn't leave one word or a few characters alone on its last line
      (a UI check: 「先に返事 / を」, 「更新しまし / た 完了」). pretty is in WebKit from Safari 26 and Chromium from 130, so in
@@ -226,8 +229,10 @@
   --dot-color: var(--concierge-reply);
 }
 
-/* Partly done is blue as done: what the user does with it is the same, read the result; its word tells it apart */
-.concierge-status-dot[data-status="result"],
+.concierge-status-dot[data-status="result"] {
+  --dot-color: var(--concierge-partly);
+}
+
 .concierge-status-dot[data-status="done"] {
   --dot-color: var(--concierge-done);
 }
