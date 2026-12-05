@@ -50,6 +50,8 @@ import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
+import { useCopyStatus } from "./use-copy-status";
+import { reportCopy, type ReportCopy } from "@/lib/copy-status";
 import type { Rect } from "@/lib/report-box";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
@@ -205,7 +207,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
-  const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
+  const [copied, showCopied] = useCopyStatus<ReportCopy>();
   // The comment shown on both sides: its marked text and its place in the list (R6)
   // The gallery's shot shows its second comment as the shown one
   const [active, setActive] = useState<string | null>(mock === "gallery" ? "g2" : null);
@@ -617,7 +619,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const copyAll = async () => {
     if (!loaded) return;
     const words = { attachments: (names: string) => t("reportCopyAllAttachments", names), gone: t("reportCopyAllAttachmentsGone") };
-    setCopied((await copyText(copyAllText(loaded.entry.title, draftRef.current, words))) ? "copied" : "failed");
+    showCopied(...reportCopy(await copyText(copyAllText(loaded.entry.title, draftRef.current, words))));
   };
 
   // Stays until closed, whatever happens to the report meanwhile (R18)

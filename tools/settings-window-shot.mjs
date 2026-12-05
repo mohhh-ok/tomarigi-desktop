@@ -12,6 +12,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 import { pasteText } from "../src/lib/report-paste-text.ts";
+import { SETTINGS_COPIED_MS } from "../src/lib/copy-status.ts";
 
 const { DIST, ORIGIN } = mockSite("settings-shot");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/settings-shots";
@@ -125,6 +126,13 @@ try {
           const after = join(OUT, `${section}-paste-copied-${lang}-${w}x${h}.png`);
           await page.screenshot({ path: after });
           console.log(after);
+          // And back to its label once its time has passed (counted from the press, 150 ms ago)
+          await page.waitForTimeout(SETTINGS_COPIED_MS);
+          const back = await block.locator(".settings-file-copy").innerText();
+          if (/Copied|コピーしました/.test(back)) failures.push(`${lang} ${w}x${h}: the button still says "${back}" after ${SETTINGS_COPIED_MS} ms`);
+          const backShot = join(OUT, `${section}-paste-back-${lang}-${w}x${h}.png`);
+          await page.screenshot({ path: backShot });
+          console.log(backShot);
           // The places under the text (an element shot of the block, taller than the scrolling pane, comes out blank)
           await block.locator(".report-paste-files").scrollIntoViewIfNeeded();
           await page.waitForTimeout(150);

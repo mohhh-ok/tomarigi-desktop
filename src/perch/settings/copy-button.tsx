@@ -1,19 +1,16 @@
 // A button that copies a text and says so for a moment: the settings file's paths and instruction, and the reports
 // section's text to paste (R19)
-import { useEffect, useRef, useState } from "react";
 import { MdCheckCircle, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { copyText } from "@/lib/clipboard";
+import { SETTINGS_COPIED_MS } from "@/lib/copy-status";
+import { useCopyStatus } from "../use-copy-status";
 
 export function CopyButton({ text, label, main = false }: { text: string; label: string; main?: boolean }) {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
+  const [copied, showCopied] = useCopyStatus<true>();
   const copy = async (doc: Document) => {
     if (!(await copyText(text, doc))) return console.warn("[tomarigi] failed to copy");
-    setCopied(true);
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), 1_500);
+    showCopied(true, SETTINGS_COPIED_MS);
   };
   return (
     <button

@@ -8,7 +8,8 @@
 // box above it), copied (Copy pressed in the box), editing (a new comment being written in the box),
 // confirmed (that comment kept by Enter), all-deleted (that comment then deleted, its undo shown), draft (two
 // comments and a note), deleted (a comment just deleted, its undo shown), asking (the close dialog over a draft),
-// withdrawn, send-failed (a draft whose send couldn't be written), images and media (shown and not included),
+// withdrawn, copied-all and copied-all-back (its "Copy all" just pressed, and after COPIED_MS: exits 1 when the label
+// didn't change or didn't come back), send-failed (a draft whose send couldn't be written), images and media (shown and not included),
 // images-withdrawn (the images report after the AI stopped waiting: no media can be dragged), remote,
 // remote-fetching and remote-failed (images on the network: before the button, while fetching, some not shown),
 // attachments-one (one image on a comment), attachments (an image and a PDF on a comment, a folder and a copy running on
@@ -19,19 +20,23 @@
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
 import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { COPIED_MS } from "../src/lib/copy-status.ts";
 
 const { DIST, ORIGIN } = mockSite("report-shot", { dev: true });
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-shots";
 const REMOTE = ["remote", "remote-fetching", "remote-failed"];
 const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "attachments-withdrawn"];
 const BOX = ["selected", "selected-low", "copied", "editing", "confirmed", "all-deleted"];
-const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS];
+// "Copy all" in the withdrawn report: just pressed, and once its time has passed (it must say its label again)
+const COPY_ALL = ["copied-all", "copied-all-back"];
+const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", ...COPY_ALL, "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS];
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
 const ENGINE = process.env.ENGINE ?? "chromium";
 const DPR = Number(process.env.DPR ?? 2);
 mkdirSync(OUT, { recursive: true });
+const failed = [];
 
 // Selects the text of the first table cell holding "2.4 s", as a user's drag would. low: the lowest block of the report
 // still in sight (above the band, narrow) instead, so the box has no room under it
@@ -73,6 +78,8 @@ try {
       const mockReport =
         state === "deleted"
           ? "draft"
+          : COPY_ALL.includes(state)
+            ? "withdrawn"
           : ["draft", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS].includes(state)
             ? state
             : "sample";
@@ -88,6 +95,19 @@ try {
         if (state === "all-deleted") await page.click(".report-comment .report-comment-delete");
       }
       if (state === "deleted") await page.click('.report-comment[data-comment="c1"] .report-comment-delete');
+      if (COPY_ALL.includes(state)) {
+        const button = page.locator(".report-actions .report-primary");
+        const label = await button.innerText();
+        await button.click();
+        await page.waitForTimeout(150);
+        const said = await button.innerText();
+        if (said === label) failed.push(`${state} ${w}x${h}: "Copy all" still says "${said}" after the press`);
+        if (state === "copied-all-back") {
+          await page.waitForTimeout(COPIED_MS);
+          const back = await button.innerText();
+          if (back !== label) failed.push(`${state} ${w}x${h}: "Copy all" says "${back}" ${COPIED_MS} ms after the press`);
+        }
+      }
       // Narrow, the side list is under the report: the attachments are what these states are shot for
       if (ATTACHMENTS.includes(state) && w < 720)
         await page.evaluate(() => document.querySelector(".report-side")?.scrollIntoView({ block: "start" }));
@@ -107,4 +127,8 @@ try {
   }
 } finally {
   await browser.close();
+}
+if (failed.length) {
+  for (const f of failed) console.error(`FAIL ${f}`);
+  process.exit(1);
 }

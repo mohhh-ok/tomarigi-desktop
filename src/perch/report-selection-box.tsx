@@ -1,6 +1,6 @@
 // The box by a selection in the report window (docs/design/reports.md "The box by the selection"): a comment
 // field with the caret in it, Copy, attach and confirm, right by the selected text and never over it
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { MdCheck, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { boxPlace, boxTop, copyPlace, type Rect } from "@/lib/report-box";
@@ -8,10 +8,9 @@ import { anchorRect } from "@/lib/report-part";
 import { confirmsByEnter, type ReportComment } from "@/lib/reports";
 import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-attachments";
 import type { AttachmentsState } from "./use-report-attachments";
+import { useCopyStatus } from "./use-copy-status";
+import { reportCopy, type ReportCopy } from "@/lib/copy-status";
 
-// Long enough to be seen after looking up from the button: 1.5 s was gone 1–2 s after the press
-const COPIED_MS = 3000;
-const COPY_FAILED_MS = 5000;
 const BY_SELECTION_COPY = "report-copy-by-selection";
 /** The box and its Copy button: a press or a selection in them isn't one in the report */
 export const BY_SELECTION = `.report-selection-box, .${BY_SELECTION_COPY}`;
@@ -71,7 +70,7 @@ export function SelectionBox({
   const anchor = useRef<"sel" | "at" | null>(null);
   const copyBtn = useRef<HTMLButtonElement>(null);
   // What the last Copy did, said for a moment in the line under the field
-  const [copied, setCopied] = useState<"copied" | "failed" | null>(null);
+  const [copied, showCopied] = useCopyStatus<ReportCopy>();
   const target = { comment: box.id };
 
   // Placed before it is painted: the side is chosen once, and kept as the box grows (more lines, attachments), so a box
@@ -129,13 +128,6 @@ export function SelectionBox({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => {
-    if (!copied) return;
-    // A failure stays longer: it asks the user to do something
-    const timer = setTimeout(() => setCopied(null), copied === "failed" ? COPY_FAILED_MS : COPIED_MS);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
   const grow = () => {
     const f = field.current;
     if (!f) return;
@@ -144,7 +136,7 @@ export function SelectionBox({
   };
 
   const copy = async () => {
-    setCopied((await onCopy()) ? "copied" : "failed");
+    showCopied(...reportCopy(await onCopy()));
     field.current?.focus({ preventScroll: true });
   };
 
