@@ -350,6 +350,32 @@ fn focus_now(button_held: bool) -> bool {
 #[cfg(target_os = "macos")]
 static FOCUS_AT_RELEASE: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+enum LeftEdge {
+    Down,
+    Up,
+}
+
+/// The windows kept for the release after a left press or release, and those whose `focus` runs now. A press drops
+/// what an earlier press kept: when that press dragged a media out of the window, its release ended in AppKit's
+/// dragging loop and never reached the monitor, and a later release elsewhere would bring the window forward
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn focus_kept_step(kept: Vec<String>, edge: LeftEdge) -> (Vec<String>, Vec<String>) {
+    match edge {
+        LeftEdge::Down => (Vec::new(), Vec::new()),
+        LeftEdge::Up => (Vec::new(), kept),
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn step_focus_kept(edge: LeftEdge) -> Vec<String> {
+    let mut kept = FOCUS_AT_RELEASE.lock().unwrap();
+    let (after, now) = focus_kept_step(std::mem::take(&mut *kept), edge);
+    *kept = after;
+    now
+}
+
 /// `focus`, or at the release when the left button is held
 pub(crate) fn focus_or_at_release(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
@@ -415,6 +441,7 @@ pub(crate) fn install_front_on_release(app: &AppHandle) {
             let ty: usize = unsafe { msg_send![ev, type] };
             match ty {
                 1 => {
+                    step_focus_kept(LeftEdge::Down);
                     let ev_window: *mut AnyObject = unsafe { msg_send![ev, window] };
                     let label = FRONT_ON_RELEASE.lock().unwrap().iter().find(|l| {
                         handle.get_webview_window(l).is_some_and(|w| {
@@ -437,8 +464,7 @@ pub(crate) fn install_front_on_release(app: &AppHandle) {
                     }
                 }
                 2 => {
-                    let kept = std::mem::take(&mut *FOCUS_AT_RELEASE.lock().unwrap());
-                    for w in kept.iter().filter_map(|l| handle.get_webview_window(l)) {
+                    for w in step_focus_kept(LeftEdge::Up).iter().filter_map(|l| handle.get_webview_window(l)) {
                         focus(&w);
                     }
                     let press = PRESSED.lock().unwrap().take();
@@ -711,6 +737,23 @@ mod tests {
         for (i, (marked, active, nonactivating, kept, activate)) in cases.into_iter().enumerate() {
             let (press, now) = on_press(marked, active, TERMINAL, nonactivating);
             assert_eq!((press.is_some(), now), (kept, activate), "case {i}");
+        }
+    }
+
+    #[test]
+    fn a_kept_focus_runs_at_its_release_and_a_new_press_drops_one_left_over() {
+        let v = |ls: &[&str]| ls.iter().map(|l| l.to_string()).collect::<Vec<_>>();
+        // (kept, edge, kept after, run now)
+        let cases = [
+            // The press's own release runs it
+            (v(&["report-a"]), LeftEdge::Up, v(&[]), v(&["report-a"])),
+            // A media was dragged out: no release came, and the next press drops it
+            (v(&["report-a"]), LeftEdge::Down, v(&[]), v(&[])),
+            (v(&[]), LeftEdge::Up, v(&[]), v(&[])),
+            (v(&[]), LeftEdge::Down, v(&[]), v(&[])),
+        ];
+        for (i, (kept, edge, after, now)) in cases.into_iter().enumerate() {
+            assert_eq!(focus_kept_step(kept, edge), (after, now), "case {i}");
         }
     }
 
