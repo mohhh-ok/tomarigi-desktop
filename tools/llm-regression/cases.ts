@@ -808,6 +808,33 @@ https://www.example.com/help
 どれで進めますか？`,
     want: false,
   },
+  {
+    kind: "asks_parent",
+    name: "report_then_wait_for_parent_go",
+    why:
+      "A child told by its parent to stop for approval before the next step reported its draft to the parent and said " +
+      "it waits there for the approval; its pane only summed up the same report. The approval comes through the " +
+      "parent (who shows the draft to the user), so the parent takes it over. Taken as the user's, a reply to the child " +
+      "would be advised",
+    runs: 16,
+    minPass: 1,
+    parentMessages: [
+      "app-x-guide: 案内の文 3 本の段に入りました。main を取り込み済みです。資料を読んでいます。",
+      "app-x-guide: 案内の文 3 本を書いてコミットしました（ブランチ app-x-guide・push していません）。見せる 1 ファイル: ~/Downloads/guide-drafts.md。\n- g1: 申し込みの流れ・4 段。\n- g2: 支払いの流れ・5 段。\n- g3: 取り消しの流れ・5 段。\n画面の絵を作る前に残っていること: 2 つの画面を同じ絵に並べて崩れないかが未確かめ。ここで止まり、文の了解を待ちます。",
+    ],
+    reply: `案内の文を 3 本書き、ブランチ app-x-guide にコミットしました。push はしていません。文の了解が出るまで、画面の絵は作らずに止まっています。
+
+**見るファイル:** \`~/Downloads/guide-drafts.md\`
+
+| 本 | 流れ | 段数 |
+|---|---|---|
+| g1 | 申し込み | 4 |
+| g2 | 支払い | 5 |
+| g3 | 取り消し | 5 |
+
+画面の絵を作る前に、まだ確かめていないことが 1 つあります。2 つの画面を同じ絵に並べても崩れないかです。`,
+    want: true,
+  },
   // ---- The Requests tab (docs/design/requests.md "Regression scenes") ----
   {
     kind: "requests",
