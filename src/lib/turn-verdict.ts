@@ -66,17 +66,19 @@ export const TEXT_CONTINUING_EXPIRES_MS = 30 * 60_000;
  * TEXT_CONTINUING_EXPIRES_MS after the last write (sinceMs), and at once when nothing the app sees can wake the session
  * (unwakeableForMs given: a Claude Code session doesn't go on by itself after its turn; wakeSourceOf in
  * lib/session-wake.ts). Then continuing is false, expired is true (so the app log can tell it from a verdict of no), and
- * expiredForMs is how long ago the earlier of the two came (docs/design/turn-verdicts.md "Turn verdicts"). Rebuilt on every poll, so it
- * expires as time passes, without a new write
+ * expiredForMs is how long ago the earlier of the two came (docs/design/turn-verdicts.md "Turn verdicts"). The 30 minutes
+ * don't apply while something can wake a Claude Code session (wakeable): a command it waits on may run longer. Rebuilt on
+ * every poll, so it expires as time passes, without a new write
  */
 export function sessionContinuing(
   verdict: boolean | undefined,
   watching: number | undefined,
   sinceMs: number,
   unwakeableForMs?: number,
+  wakeable = false,
 ): { continuing: boolean | undefined; expired: false } | { continuing: false; expired: true; expiredForMs: number } {
   if (watching !== undefined) return { continuing: true, expired: false };
-  if (verdict === true && (sinceMs >= TEXT_CONTINUING_EXPIRES_MS || unwakeableForMs !== undefined)) {
+  if (verdict === true && !wakeable && (sinceMs >= TEXT_CONTINUING_EXPIRES_MS || unwakeableForMs !== undefined)) {
     const expiredForMs = Math.max(sinceMs - TEXT_CONTINUING_EXPIRES_MS, unwakeableForMs ?? -Infinity);
     return { continuing: false, expired: true, expiredForMs };
   }
@@ -95,7 +97,7 @@ export function withTurnVerdict(
   const derived: ReturnType<typeof sessionContinuing> =
     s.continuing !== undefined
       ? { continuing: s.continuing, expired: false }
-      : sessionContinuing(turn?.continuing, s.watching, s.sinceMs, s.unwakeableForMs);
+      : sessionContinuing(turn?.continuing, s.watching, s.sinceMs, s.unwakeableForMs, s.wakeable === true);
   const { continuing } = derived;
   const expired = derived.expired ? { continuingExpired: { forMs: derived.expiredForMs } } : {};
   if (!s.reply) return continuing === undefined ? s : { ...s, continuing, ...expired };

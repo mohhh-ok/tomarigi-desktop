@@ -375,6 +375,7 @@ pub fn run() {
             keys::key_delete,
             liveness::live_sessions,
             liveness::scan_peer_names,
+            liveness::held_files,
             liveness::read_first_prompt,
             liveness::tty_processes,
             liveness::process_cwds,

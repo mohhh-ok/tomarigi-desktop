@@ -52,6 +52,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "key_delete",
     "live_sessions",
     "scan_peer_names",
+    "held_files",
     "read_first_prompt",
     "tty_processes",
     "process_cwds",

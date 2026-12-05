@@ -2,7 +2,7 @@ import type { NativeFile } from "./native-fs";
 import { isAbsolutePath } from "./paths";
 import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
 import { collectChickSignals, handBackOf, trackTools } from "./transcript-chicks";
-import { collectWakes } from "./transcript-wakes";
+import { backgroundStartOf, collectWakes } from "./transcript-wakes";
 import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, toolResultsOf, turnStarterOf } from "./transcript-peers";
 import { desktopAskOf, proposalResultsOf, settledProposalOf, START_SESSION_TOOL } from "./transcript-desktop";
 import type { TurnSendsRead } from "./turn-sends";
@@ -64,6 +64,9 @@ export interface TailInfo {
   // the tail window within tens of seconds, so the ledger is kept across scans in lib/session-store.ts
   // (backgroundTaskCache)
   backgroundTaskStarts: Map<string, number>;
+  // The output file of those whose launch result names it (toolUseResult.backgroundOutputPath), by task-id: the command
+  // holds it open while it runs (docs/design/turn-verdicts.md "Turn verdicts"). Absent when there is none
+  backgroundTaskPaths?: Map<string, string>;
   // What the session set up to wake itself later, Claude Code's own tools (docs/design/turn-verdicts.md "Turn verdicts"): a
   // ScheduleWakeup (key "wakeup": one pending at a time, a new one replaces it), a CronCreate ("cron:<id>") and a Monitor
   // ("monitor:<task id>"), from the results confirming them. until is when it fires or expires (absent for a recurring
@@ -328,6 +331,7 @@ async function readWindow(
   const events: TailEvent[] = [];
   const chickSignals = new Map<string, number>();
   const backgroundTaskStarts = new Map<string, number>();
+  const backgroundTaskPaths = new Map<string, string>();
   const peerNames = new Map<string, number>();
   const wakeStarts = new Map<string, { at: number; until?: number }>();
   const wakeEnds = new Map<string, number>();
@@ -369,12 +373,10 @@ async function readWindow(
     if (at !== null) collectChickSignals(entry, at, chickSignals);
     // Launch confirmation of run_in_background (see the TailInfo.backgroundTaskStarts comment).
     // Subagent lines are kept out of the parent's ledger by the same rule as classify()
-    const backgroundTaskId =
-      entry.type === "user" && !(entry.isSidechain && !includeSidechain)
-        ? entry.toolUseResult?.backgroundTaskId
-        : undefined;
-    if (at !== null && typeof backgroundTaskId === "string" && backgroundTaskId) {
-      backgroundTaskStarts.set(backgroundTaskId, at);
+    const backgroundStart = !(entry.isSidechain && !includeSidechain) ? backgroundStartOf(entry) : undefined;
+    if (at !== null && backgroundStart) {
+      backgroundTaskStarts.set(backgroundStart.taskId, at);
+      if (backgroundStart.outputPath) backgroundTaskPaths.set(backgroundStart.taskId, backgroundStart.outputPath);
     }
     if (at !== null && !(entry.isSidechain && !includeSidechain)) collectWakes(entry, at, wakeStarts, wakeEnds);
     // Traces of cross-session messages are picked up separately from classify() (which skips isMeta)
@@ -433,6 +435,7 @@ async function readWindow(
     cwd,
     chickSignals,
     backgroundTaskStarts,
+    ...(backgroundTaskPaths.size > 0 && { backgroundTaskPaths }),
     ...((wakeStarts.size > 0 || wakeEnds.size > 0) && { wakes: { starts: wakeStarts, ends: wakeEnds } }),
     peerNames,
     turnSends,

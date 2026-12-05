@@ -1,0 +1,47 @@
+[
+  {
+    "type": "user",
+    "timestamp": "2026-03-01T10:00:06.000Z",
+    "toolUseResult": {
+      "backgroundTaskId": "bgdraw1",
+      "backgroundOutputPath": "/tmp/claude-test/project/session/tasks/bgdraw1.output"
+    }
+  },
+  { "type": "user", "timestamp": "2026-03-01T10:00:07.000Z", "toolUseResult": { "backgroundTaskId": "bgold1" } },
+  {
+    "type": "queue-operation",
+    "timestamp": "2026-03-01T10:01:00.000Z",
+    "content": "<task-notification>\n<task-id>bgold1</task-id>\n<status></status>\n</task-notification>"
+  },
+  {
+    "type": "user",
+    "timestamp": "2026-03-01T10:01:10.000Z",
+    "toolUseResult": { "taskId": "mon1", "timeoutMs": 900000, "persistent": false }
+  },
+  {
+    "type": "queue-operation",
+    "timestamp": "2026-03-01T10:02:00.000Z",
+    "content": "<task-notification>\n<task-id>mon1</task-id>\n</task-notification>"
+  },
+  {
+    "type": "user",
+    "timestamp": "2026-03-01T10:02:00.010Z",
+    "message": { "content": "<task-notification>\n<task-id>mon1</task-id>\n</task-notification>" }
+  },
+  { "type": "user", "timestamp": "2026-03-01T10:03:00.000Z", "toolUseResult": { "scheduledFor": 1772360400000 } },
+  {
+    "type": "user",
+    "timestamp": "2026-03-01T10:03:10.000Z",
+    "toolUseResult": { "id": "cron7", "nextFireAt": 1772361000000, "recurring": true }
+  },
+  {
+    "type": "assistant",
+    "timestamp": "2026-03-01T10:04:00.000Z",
+    "message": {
+      "content": [
+        { "type": "tool_use", "name": "TaskStop", "input": { "task_id": "mon0" } },
+        { "type": "tool_use", "name": "CronDelete", "input": { "id": "cron6" } }
+      ]
+    }
+  }
+]

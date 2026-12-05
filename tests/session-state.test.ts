@@ -12,14 +12,13 @@ import { extractQuestion, formatSnippet } from "../src/lib/session-snippet.ts";
 const SEC = 1_000;
 const MIN = 60_000;
 // The thresholds as they are today (WRITING_MS, CHICK_TEXT_DONE_MS, DOZE_MS, CHICK_ABANDONED_MS, DONE_GRACE_MS,
-// BACKGROUND_TASK_STALE_MS, CHICK_SIGNAL_EPSILON_MS). Written out here so a change to any of them shows up
+// CHICK_SIGNAL_EPSILON_MS). Written out here so a change to any of them shows up
 const WRITING_MS = 6 * SEC;
 const CHICK_TEXT_DONE_MS = 2 * MIN;
 const DOZE_MS = 5 * MIN;
 const CHICK_ABANDONED_MS = 10 * MIN;
 const CHICK_TOOL_ABANDONED_MS = 120 * MIN;
 const DONE_GRACE_MS = 30 * SEC;
-const BACKGROUND_TASK_STALE_MS = 30 * MIN;
 const CHICK_SIGNAL_EPSILON_MS = 5 * SEC;
 
 // A tail ending on a tool call has that tool open, as readTail gives it
@@ -281,10 +280,8 @@ describe("deriveDoneEvent", () => {
     expect(done({ tasks: [{ startedAt: t }] })).toBeNull();
   });
 
-  test("an unfinished task older than BACKGROUND_TASK_STALE_MS is ignored", () => {
-    const stale = done({ tasks: [{ startedAt: now - BACKGROUND_TASK_STALE_MS }] });
-    expect(stale?.type).toBe("done");
-    expect(stale?.firedAt).toBeUndefined();
+  test("an unfinished task holds it back however long it has run (no fixed 30 minutes)", () => {
+    expect(done({ tasks: [{ startedAt: now - 3 * 60 * MIN }] })).toBeNull();
   });
 
   test("a task started after the turn end is ignored", () => {

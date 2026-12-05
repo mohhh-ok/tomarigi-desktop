@@ -242,6 +242,92 @@ pub(crate) struct PeerScan {
     /// Of those, the names a send to which failed / went through, by its tool result in the part read (TurnSends)
     unsent_before_turn: Vec<String>,
     delivered_before_turn: Vec<String>,
+    /// The lines in the part read that may start or end something that can wake the session (wake_line_of), cut down
+    /// to the fields the TS readers look at. The TS side reads them with the same functions as the tail window
+    /// (readWakeLines in lib/wake-lines.ts), so the rules stay in one place (docs/design/turn-verdicts.md "Turn verdicts")
+    wake_lines: Vec<serde_json::Value>,
+}
+
+/// What a line has to contain for wake_line_of to keep it, so the scan skips JSON parsing for the rest
+const WAKE_MARKERS: [&[u8]; 7] = [
+    b"<task-notification>",
+    b"\"backgroundTaskId\"",
+    b"\"scheduledFor\"",
+    b"\"nextFireAt\"",
+    b"\"timeoutMs\"",
+    b"\"CronDelete\"",
+    b"\"TaskStop\"",
+];
+
+fn may_carry_wake(line: &[u8]) -> bool {
+    WAKE_MARKERS.iter().any(|m| line.windows(m.len()).any(|w| w == *m))
+}
+
+/// The fields of a tool result that tell a wake's start or end (collectWakes and the background task starts in TS)
+const WAKE_RESULT_KEYS: [&str; 10] = [
+    "backgroundTaskId",
+    "backgroundOutputPath",
+    "scheduledFor",
+    "stopped",
+    "id",
+    "nextFireAt",
+    "recurring",
+    "taskId",
+    "timeoutMs",
+    "persistent",
+];
+
+/// A task notification cut down to its task id and whether it has a status, the two things taskNotificationOf reads.
+/// Its summary and events are left out: a monitor's events can be long
+fn short_notification(text: &str) -> Option<String> {
+    let i = text.find("<task-notification>")?;
+    let rest = &text[i..];
+    let id_start = rest.find("<task-id>")? + "<task-id>".len();
+    let id_len = rest[id_start..].find("</task-id>")?;
+    let status = if rest.contains("<status>") { "<status></status>\n" } else { "" };
+    Some(format!("<task-notification>\n<task-id>{}</task-id>\n{status}</task-notification>", &rest[id_start..id_start + id_len]))
+}
+
+/// The line cut down to what the TS wake readers look at, when it may start or end a wake: a task notification (a
+/// queue-operation's content, or a user line's text), a tool result with any of WAKE_RESULT_KEYS, or a CronDelete /
+/// TaskStop call. None for the rest
+fn wake_line_of(entry: &serde_json::Value) -> Option<serde_json::Value> {
+    use serde_json::{json, Map, Value};
+    let kind = entry.get("type").and_then(|t| t.as_str())?;
+    let timestamp = entry.get("timestamp").cloned().unwrap_or(Value::Null);
+    match kind {
+        "queue-operation" => {
+            let content = short_notification(entry.get("content")?.as_str()?)?;
+            Some(json!({ "type": kind, "timestamp": timestamp, "content": content }))
+        }
+        "user" => {
+            if let Some(text) = entry.pointer("/message/content").and_then(|c| c.as_str()) {
+                let content = short_notification(text)?;
+                return Some(json!({ "type": kind, "timestamp": timestamp, "message": { "content": content } }));
+            }
+            let result = entry.get("toolUseResult")?.as_object()?;
+            let kept: Map<String, Value> =
+                WAKE_RESULT_KEYS.iter().filter_map(|k| result.get(*k).map(|v| (k.to_string(), v.clone()))).collect();
+            if kept.is_empty() {
+                return None;
+            }
+            Some(json!({ "type": kind, "timestamp": timestamp, "toolUseResult": kept }))
+        }
+        "assistant" => {
+            let blocks: Vec<Value> = entry
+                .pointer("/message/content")?
+                .as_array()?
+                .iter()
+                .filter(|b| {
+                    b.get("type").and_then(|t| t.as_str()) == Some("tool_use")
+                        && matches!(b.get("name").and_then(|n| n.as_str()), Some("CronDelete" | "TaskStop"))
+                })
+                .map(|b| json!({ "type": "tool_use", "name": b.get("name"), "input": b.get("input") }))
+                .collect();
+            (!blocks.is_empty()).then(|| json!({ "type": kind, "timestamp": timestamp, "message": { "content": blocks } }))
+        }
+        _ => None,
+    }
 }
 
 #[derive(Serialize, Debug, PartialEq, Default)]
@@ -527,7 +613,17 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
     // Sends whose tool result hasn't been read yet, by tool_use id: the turn they belong to (None: before the first turn
     // start read) and the name
     let mut pending_sends: HashMap<String, (Option<usize>, String)> = HashMap::new();
+    let mut wake_lines: Vec<serde_json::Value> = Vec::new();
     for line in buf[..complete].split(|&b| b == b'\n') {
+        if may_carry_wake(line) {
+            if let Ok(entry) = serde_json::from_slice::<serde_json::Value>(line) {
+                if !is_foreign_line(&entry, &own) && !is_sidechain(&entry) {
+                    if let Some(kept) = wake_line_of(&entry) {
+                        wake_lines.push(kept);
+                    }
+                }
+            }
+        }
         // After the first prompt (read in an earlier scan when start isn't 0), the prompts that start a turn; the last
         // one read decides
         if !looking_for_first
@@ -695,6 +791,7 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
         sent_before_turn,
         unsent_before_turn,
         delivered_before_turn,
+        wake_lines,
     })
 }
 
@@ -800,6 +897,78 @@ fn app_server_pids(pids: &[u32]) -> Vec<u32> {
 #[cfg(windows)]
 fn app_server_pids(_pids: &[u32]) -> Vec<u32> {
     Vec::new()
+}
+
+/// Which of the files some process has open, in the order given; a missing file is not. None when the lookup failed.
+/// A background command Claude Code runs keeps its output file open until it exits, so a file no one holds is a
+/// command that has stopped (docs/design/turn-verdicts.md "Turn verdicts"). Runs off the main thread
+#[tauri::command]
+pub(crate) async fn held_files(paths: Vec<String>) -> Option<Vec<bool>> {
+    tauri::async_runtime::spawn_blocking(move || held_files_blocking(&paths)).await.ok().flatten()
+}
+
+pub(crate) fn held_files_blocking(paths: &[String]) -> Option<Vec<bool>> {
+    let files: Vec<std::path::PathBuf> = paths.iter().map(|p| expand(p)).collect();
+    let present: Vec<&std::path::PathBuf> = files.iter().filter(|f| f.is_file()).collect();
+    let held = if present.is_empty() { Vec::new() } else { open_files_among(&present)? };
+    Some(files.iter().map(|f| f.is_file() && held.iter().any(|h| h == f)).collect())
+}
+
+/// The ones of files (all existing) that some process has open
+#[cfg(target_os = "macos")]
+fn open_files_among(files: &[&std::path::PathBuf]) -> Option<Vec<std::path::PathBuf>> {
+    // As lock_holders: the exit code is 1 both when nothing is open and when something is; anything on stderr (with -w)
+    // or no exit code is a failure. lsof names each file as given
+    let out = output_with_timeout(Command::new("lsof").arg("-w").args(["-F", "n"]).args(files), LIVENESS_CMD_TIMEOUT)?;
+    if !out.stderr.is_empty() || out.status.code().is_none() {
+        return None;
+    }
+    let names: Vec<std::path::PathBuf> =
+        String::from_utf8_lossy(&out.stdout).lines().filter_map(|l| l.strip_prefix('n')).map(std::path::PathBuf::from).collect();
+    // lsof writes the resolved path (/private/tmp/… for /tmp/…), so both sides are compared resolved
+    Some(
+        files
+            .iter()
+            .filter(|f| {
+                let real = f.canonicalize().ok();
+                names.iter().any(|n| n == **f || real.as_ref() == Some(n) || n.canonicalize().ok() == real)
+            })
+            .map(|f| (*f).clone())
+            .collect(),
+    )
+}
+
+#[cfg(target_os = "linux")]
+fn open_files_among(files: &[&std::path::PathBuf]) -> Option<Vec<std::path::PathBuf>> {
+    let wanted: Vec<(std::path::PathBuf, std::path::PathBuf)> =
+        files.iter().filter_map(|f| f.canonicalize().ok().map(|c| ((*f).clone(), c))).collect();
+    let mut held = Vec::new();
+    for item in std::fs::read_dir("/proc").ok()?.flatten() {
+        if item.file_name().to_str().and_then(|n| n.parse::<u32>().ok()).is_none() {
+            continue;
+        }
+        let Ok(fds) = std::fs::read_dir(item.path().join("fd")) else { continue };
+        for fd in fds.flatten() {
+            let Ok(target) = std::fs::read_link(fd.path()) else { continue };
+            if let Some((f, _)) = wanted.iter().find(|(_, c)| *c == target) {
+                if !held.contains(f) {
+                    held.push(f.clone());
+                }
+            }
+        }
+    }
+    Some(held)
+}
+
+#[cfg(windows)]
+fn open_files_among(files: &[&std::path::PathBuf]) -> Option<Vec<std::path::PathBuf>> {
+    let mut held = Vec::new();
+    for f in files {
+        if !win_rm::holders(f)?.is_empty() {
+            held.push((*f).clone());
+        }
+    }
+    Some(held)
 }
 
 /// The thread id of a lock file name: only `<threadId>.lock` (not .coordination.lock etc.)
@@ -1138,6 +1307,43 @@ fn alive_pids_blocking(pids: &[u32]) -> PidScan {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The wake lines of the shared fixture are the ones the TS test reads as scan_peer_names' answer
+    /// (tests/wake-ledger.test.ts reads the same two files): each start or end of something that can wake the session,
+    /// cut down, and nothing from a subagent's line, a copied line or a tool result that only mentions the words
+    #[test]
+    fn scan_peer_names_picks_the_wake_lines_of_the_shared_fixture() {
+        let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../tests/fixtures");
+        let path = fixtures.join("wake-lines.jsonl");
+        let want: Vec<serde_json::Value> =
+            serde_json::from_str(&std::fs::read_to_string(fixtures.join("wake-lines.expected.json")).unwrap()).unwrap();
+        let dir = test_dir::TestDir::new("tomarigi-wake");
+        // scan_peer_names reads only the lines of the session named by the file
+        let own = dir.join("5e5e5e5e-0000-4000-8000-0000000000aa.jsonl");
+        std::fs::copy(&path, &own).unwrap();
+        let scan = scan_peer_names(own.to_str().unwrap(), 0).unwrap();
+        assert_eq!(scan.wake_lines, want);
+        // Read again from where the first read ended: nothing new
+        assert!(scan_peer_names(own.to_str().unwrap(), scan.end).unwrap().wake_lines.is_empty());
+    }
+
+    /// A background command's output file counts as running while some process holds it open
+    #[cfg(unix)]
+    #[test]
+    fn held_files_tells_a_file_a_process_holds_open() {
+        let dir = test_dir::TestDir::new("tomarigi-held");
+        let out = dir.join("task.output");
+        let idle = dir.join("done.output");
+        std::fs::write(&idle, "").unwrap();
+        let file = std::fs::File::create(&out).unwrap();
+        let mut child = Command::new("sleep").arg("30").stdout(file).spawn().unwrap();
+        let missing = dir.join("gone.output");
+        let paths: Vec<String> = [&out, &idle, &missing].iter().map(|p| p.to_str().unwrap().to_string()).collect();
+        assert_eq!(held_files_blocking(&paths), Some(vec![true, false, false]));
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert_eq!(held_files_blocking(&paths), Some(vec![false, false, false]));
+    }
 
     /// Watching links (docs/design/watching.md "Watching"): each kind of trace, one line each, and the names it gives
     #[test]
