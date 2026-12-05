@@ -42,6 +42,9 @@ const WHY: Record<MediaFailure, MessageName> = {
   unplayable: "reportMediaWhyUnplayable",
 };
 
+/** The message that names a reason */
+export const whyKey = (failed: MediaFailure): MessageName => WHY[failed];
+
 function escape(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }

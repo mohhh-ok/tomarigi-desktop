@@ -206,7 +206,8 @@ const MEDIA_WHY = {
   },
 };
 
-// Audio and video have their own limits (200 MB a file, 120 s a download); the words are the image ones with the number
+// The limits of every kind, images included since "A large image (R13)" (200 MB a file, 120 s a download); the words are
+// the old image ones with the number, which stay for reports written before
 const withNumber = (reasons, from, to) =>
   Object.fromEntries(
     Object.entries(reasons).map(([locale, text]) => [locale, text.replace(from[0], to[0]).replace(from[1], to[1])]),

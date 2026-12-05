@@ -3,7 +3,8 @@
 // its bytes are the command's, tested in Rust on the tables in tests/fixtures/reports/
 import { describe, expect, test } from "bun:test";
 import { mediaSources, reportMarkdown, urlTail } from "../src/lib/report-media.ts";
-import { renderReport } from "../src/lib/report-markdown.ts";
+import { renderReport, whyKey } from "../src/lib/report-markdown.ts";
+import ja from "../public/_locales/ja/messages.json";
 import sourcesTable from "./fixtures/reports/sources.json";
 
 const md = reportMarkdown();
@@ -44,6 +45,18 @@ describe("laying out images, audio and video", () => {
     const html = renderReport(markdown, [{ src: "gone.png", failed: "missing" }]);
     expect(html).toContain('class="report-image-alt"');
     expect(html).toContain('class="report-image-note"');
+  });
+  test("a large image fails with the one limit for every kind, and an old report's image reasons still have words", () => {
+    const message = (key: string) => (ja as Record<string, { message: string }>)[key]?.message ?? "";
+    for (const failed of ["too-large-media", "total", "timeout-media", "too-large-image", "total-images", "timeout-image"] as const) {
+      expect(renderReport(markdown, [{ src: "gone.png", failed }])).toContain('class="report-image-note"');
+      expect(message(whyKey(failed))).not.toBe("");
+      expect(message(whyKey(failed).replace("reportMediaWhy", "reportRemoteWhy"))).not.toBe("");
+    }
+    expect(message(whyKey("too-large-media"))).toContain("200 MB");
+    expect(message(whyKey("timeout-media"))).toContain("120");
+    expect(message(whyKey("total"))).toContain("500 MB");
+    expect(message(whyKey("too-large-image"))).toContain("10 MB");
   });
   test("with no list (an older command), the alt text alone", () => {
     const html = renderReport(markdown);

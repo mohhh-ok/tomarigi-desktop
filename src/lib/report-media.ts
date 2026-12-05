@@ -5,6 +5,7 @@ import MarkdownIt, { type Token } from "markdown-it";
 
 export type MediaKind = "image" | "audio" | "video";
 
+// The `-image` reasons are written no more (images have the media limits); a report written before may still hold them
 export type MediaFailure =
   | "missing"
   | "not-media"

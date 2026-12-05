@@ -48,7 +48,7 @@ describe("remoteLine", () => {
 
   test("all ended, some not shown: how many of how many, and Try again only when one of them can pass, and which", () => {
     const signIn = item("https://a.example/1.png", "a.example", { state: "failed", failed: "sign-in" });
-    const slow = item("https://b.example/2.png", "b.example", { state: "failed", failed: "timeout-image", retry: true });
+    const slow = item("https://b.example/2.png", "b.example", { state: "failed", failed: "timeout-media", retry: true });
     const shown = item("https://c.example/3.png", "c.example", { state: "shown" });
     expect(remoteLine([signIn, shown])).toEqual({ kind: "failed", count: 1, total: 2, retry: 0, retryHosts: [], failures: [{ src: signIn.src, failed: "sign-in", retry: false }] });
     expect(remoteLine([signIn, slow, shown])).toEqual({
@@ -59,7 +59,7 @@ describe("remoteLine", () => {
       retryHosts: ["b.example"],
       failures: [
         { src: signIn.src, failed: "sign-in", retry: false },
-        { src: slow.src, failed: "timeout-image", retry: true },
+        { src: slow.src, failed: "timeout-media", retry: true },
       ],
     });
   });

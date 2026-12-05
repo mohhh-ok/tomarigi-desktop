@@ -293,10 +293,10 @@ export function mockImages(): ShownMedia[] {
     { ...mockCopy("3.svg"), kind: "image", url: dotUrl },
     { src: "missing.png", failed: "missing" },
     { src: "notes.txt", failed: "not-media" },
-    { src: "big.jpg", failed: "too-large-image" },
-    { src: "late.png", failed: "total-images" },
+    { src: "big.jpg", failed: "too-large-media" },
+    { src: "late.png", failed: "total" },
     { src: "https://example.com/404.png", failed: "download-failed" },
-    { src: "https://example.com/slow.png", failed: "timeout-image" },
+    { src: "https://example.com/slow.png", failed: "timeout-media" },
     { src: "ftp://example.com/a.png", failed: "unsupported" },
     { src: "gone.png", failed: "unreadable" },
   ];
@@ -394,12 +394,12 @@ export function mockRemote(kind: string): { items: RemoteItem[]; progress?: Prog
       : kind === "remote-failed"
         ? ["shown", "failed", "failed", "failed", "failed"]
         : ["waiting", "waiting", "waiting", "waiting", "waiting"];
-  const failures: Record<number, MediaFailure> = { 1: "sign-in", 2: "redirect", 3: "timeout-image", 4: "place-changed" };
+  const failures: Record<number, MediaFailure> = { 1: "sign-in", 2: "redirect", 3: "timeout-media", 4: "place-changed" };
   const items: RemoteItem[] = REMOTE.map((r, i) => ({
     ...r,
     state: states[i],
     failed: states[i] === "failed" ? failures[i] : undefined,
-    retry: states[i] === "failed" && failures[i] === "timeout-image",
+    retry: states[i] === "failed" && failures[i] === "timeout-media",
   }));
   const media: ShownMedia[] = [
     chart,
