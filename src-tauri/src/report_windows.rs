@@ -16,8 +16,8 @@ struct Shown {
 #[derive(Debug)]
 pub(crate) struct ReportWindows {
     open: HashMap<String, Shown>,
-    /// Hidden windows, each with the URL its page had, so the next report's page is on the same origin
-    spare: Vec<(String, String)>,
+    /// Hidden windows
+    spare: Vec<String>,
     built: u64,
     /// False where a window built hidden and shown later takes the foreground (Windows, Linux): nothing is kept
     keep_spare: bool,
@@ -31,8 +31,8 @@ impl Default for ReportWindows {
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Opening {
-    /// A hidden window (label, its page's last URL), to be shown with this report
-    Reuse(String, String),
+    /// A hidden window, to be shown with this report
+    Reuse(String),
     /// A new window to build under this label
     Build(String),
 }
@@ -70,14 +70,14 @@ impl ReportWindows {
     pub(crate) fn open(&mut self, id: &str, by_itself: bool) -> Opening {
         let spare_on_close = by_itself && self.keep_spare;
         let opening = match if spare_on_close { self.spare.pop() } else { None } {
-            Some((label, url)) => Opening::Reuse(label, url),
+            Some(label) => Opening::Reuse(label),
             None => {
                 self.built += 1;
                 Opening::Build(format!("{PREFIX}{}", self.built))
             }
         };
         let label = match &opening {
-            Opening::Reuse(l, _) | Opening::Build(l) => l.clone(),
+            Opening::Reuse(l) | Opening::Build(l) => l.clone(),
         };
         self.open.insert(id.to_string(), Shown { label, spare_on_close });
         opening
@@ -95,15 +95,15 @@ impl ReportWindows {
     }
 
     /// A window hidden by `Closing::Hide` may be used again
-    pub(crate) fn kept(&mut self, label: &str, url: &str) {
-        if !self.spare.iter().any(|(l, _)| l == label) {
-            self.spare.push((label.to_string(), url.to_string()));
+    pub(crate) fn kept(&mut self, label: &str) {
+        if !self.spare.iter().any(|l| l == label) {
+            self.spare.push(label.to_string());
         }
     }
 
     /// The window is gone (quitting): the report it showed, if any
     pub(crate) fn destroyed(&mut self, label: &str) -> Option<String> {
-        self.spare.retain(|(l, _)| l != label);
+        self.spare.retain(|l| l != label);
         let id = self.open.iter().find(|(_, s)| s.label == label).map(|(id, _)| id.clone())?;
         self.open.remove(&id);
         Some(id)
@@ -119,17 +119,15 @@ impl ReportWindows {
 mod tests {
     use super::*;
 
-    const URL: &str = "tauri://localhost/index.html?view=report&id=a";
-
     fn label(o: Opening) -> String {
         match o {
-            Opening::Reuse(l, _) | Opening::Build(l) => l,
+            Opening::Reuse(l) | Opening::Build(l) => l,
         }
     }
 
     fn close_and_keep(w: &mut ReportWindows, id: &str) {
         match w.close(id) {
-            Some(Closing::Hide(l)) => w.kept(&l, URL),
+            Some(Closing::Hide(l)) => w.kept(&l),
             other => panic!("{id}: {other:?}"),
         }
     }
@@ -141,7 +139,7 @@ mod tests {
         assert_eq!(w.label_of("a"), Some(first.as_str()));
         close_and_keep(&mut w, "a");
         assert_eq!(w.label_of("a"), None, "nothing reaches a closed report's window");
-        assert_eq!(w.open("b", true), Opening::Reuse(first.clone(), URL.into()));
+        assert_eq!(w.open("b", true), Opening::Reuse(first.clone()));
         assert_eq!(w.label_of("b"), Some(first.as_str()));
         assert_eq!(w.built(), 1);
     }
@@ -173,8 +171,8 @@ mod tests {
         w.open("a", true);
         let Some(Closing::Hide(l)) = w.close("a") else { panic!() };
         assert!(matches!(w.open("b", true), Opening::Build(_)));
-        w.kept(&l, URL);
-        assert_eq!(w.open("c", true), Opening::Reuse(l, URL.into()));
+        w.kept(&l);
+        assert_eq!(w.open("c", true), Opening::Reuse(l));
     }
 
     #[test]

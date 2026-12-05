@@ -271,6 +271,36 @@ pub(crate) fn build<'a>(
     Ok(win)
 }
 
+/// The URL `build` gives a window for `page`, to navigate a window already built to another of the app's pages. Tauri
+/// resolves `WebviewUrl::App` only inside the builder (its app URL is crate-private), so this follows the same steps:
+/// the dev server in a dev build, `frontendDist` when it is a URL, else the app's own scheme
+pub(crate) fn app_page_url(app: &AppHandle, page: &str) -> Option<tauri::Url> {
+    let build = &app.config().build;
+    let dist = match &build.frontend_dist {
+        Some(tauri::utils::config::FrontendDist::Url(u)) => Some(u),
+        _ => None,
+    };
+    page_url(tauri::is_dev(), build.dev_url.as_ref(), dist, cfg!(windows), page)
+}
+
+fn page_url(
+    dev: bool,
+    dev_url: Option<&tauri::Url>,
+    dist_url: Option<&tauri::Url>,
+    http_scheme: bool,
+    page: &str,
+) -> Option<tauri::Url> {
+    let base = match if dev { dev_url } else { dist_url } {
+        Some(u) => u.clone(),
+        None => (if http_scheme { "http://tauri.localhost" } else { "tauri://localhost" }).parse().ok()?,
+    };
+    if page == "index.html" {
+        Some(base)
+    } else {
+        base.join(page).ok()
+    }
+}
+
 /// A report panel hidden to be used again instead of destroyed: closed as for `Destroyed` (docs/design/reports.md
 /// "Opening by itself", Closing it)
 pub(crate) fn closed(win: &WebviewWindow) {
@@ -512,6 +542,33 @@ mod tests {
 
     const TERMINAL: Option<i32> = Some(100);
     const FINDER: Option<i32> = Some(200);
+
+    fn url(s: &str) -> tauri::Url {
+        s.parse().unwrap()
+    }
+
+    #[test]
+    fn a_page_url_is_on_the_origin_a_built_window_gets() {
+        let dev = url("http://localhost:4842");
+        let page = "index.html?view=report&id=a";
+        let at = |d, h| page_url(d, Some(&dev), None, h, page).map(|u| u.to_string());
+        assert_eq!(at(true, false).as_deref(), Some("http://localhost:4842/index.html?view=report&id=a"));
+        assert_eq!(at(false, false).as_deref(), Some("tauri://localhost/index.html?view=report&id=a"));
+        assert_eq!(at(false, true).as_deref(), Some("http://tauri.localhost/index.html?view=report&id=a"));
+        let dist = url("https://example.com/app/");
+        assert_eq!(
+            page_url(false, Some(&dev), Some(&dist), false, page).map(|u| u.to_string()).as_deref(),
+            Some("https://example.com/app/index.html?view=report&id=a")
+        );
+        assert_eq!(page_url(true, None, None, false, page).map(|u| u.to_string()).as_deref(), at(false, false).as_deref());
+        assert_eq!(page_url(true, Some(&dev), None, false, "index.html"), Some(dev.clone()));
+    }
+
+    #[test]
+    fn reports_never_take_a_page_url_from_a_window() {
+        let src = include_str!("reports.rs");
+        assert!(!src.contains(".url()"), "reports.rs reads a window's URL: build it with app_page_url");
+    }
 
     fn tracked(opened: Opened) -> Tracked {
         Tracked { opened: Some(opened), ..Tracked::default() }

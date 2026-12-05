@@ -657,19 +657,13 @@ fn hide_to_keep(app: &AppHandle, label: &str, id: &str) {
         return;
     };
     crate::report_drag_out::forget_window(label);
-    let url = win.url().map(|u| u.to_string()).unwrap_or_default();
     win.hide().ok();
     if let Ok(blank) = "about:blank".parse() {
         win.navigate(blank).ok();
     }
     window_front::closed(&win);
     if let Some(state) = STATE.lock().unwrap().as_mut() {
-        if url.is_empty() {
-            // Its page couldn't be put back on the app's origin: left hidden, not used again
-            state.windows.destroyed(label);
-        } else {
-            state.windows.kept(label, &url);
-        }
+        state.windows.kept(label);
     }
     append_log(&format!("[reports] {label} hidden to be used again ({id} closed)"));
 }
@@ -1030,7 +1024,6 @@ fn make_nonactivating_again(win: &tauri::WebviewWindow) {
 fn show_kept(
     app: &AppHandle,
     label: &str,
-    url: &str,
     id: &str,
     title: &str,
     place: Option<(f64, f64, f64, f64)>,
@@ -1040,7 +1033,7 @@ fn show_kept(
         append_log(&format!("[reports] open {id} in {label}: {why}"));
         if let Some(state) = STATE.lock().unwrap().as_mut() {
             state.windows.failed(id);
-            state.windows.kept(label, url);
+            state.windows.kept(label);
         }
     };
     let Some(win) = app.get_webview_window(label) else {
@@ -1050,11 +1043,10 @@ fn show_kept(
         }
         return;
     };
-    let Ok(mut page) = url.parse::<tauri::Url>() else {
-        give_up("its last URL doesn't parse");
+    let Some(page) = window_front::app_page_url(app, &report_page(id)) else {
+        give_up("its page's URL couldn't be made");
         return;
     };
-    page.set_query(Some(&format!("view=report&id={id}")));
     if let Err(e) = win.navigate(page) {
         give_up(&format!("navigate failed: {e}"));
         return;
@@ -1069,6 +1061,10 @@ fn show_kept(
     mark_opened(id);
     show_without_keys(&win);
     append_log(&format!("[reports] opened {label} by itself again, for {id}"));
+}
+
+fn report_page(id: &str) -> String {
+    format!("index.html?view=report&id={id}")
 }
 
 /// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
@@ -1137,14 +1133,13 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         if auto { Opened::ByItself { front_before: window_front::front_app(), focused: false } } else { Opened::ByClick };
     let place = if auto { pointer_work_area(app).map(|area| cascade_place(area, on_screen)) } else { None };
     let label = match opening {
-        Opening::Reuse(label, url) => {
-            show_kept(app, &label, &url, id, title, place, opened);
+        Opening::Reuse(label) => {
+            show_kept(app, &label, id, title, place, opened);
             return;
         }
         Opening::Build(label) => label,
     };
-    let url = format!("index.html?view=report&id={id}");
-    let built = window_front::build(app, &label, url, opened, |b| {
+    let built = window_front::build(app, &label, report_page(id), opened, |b| {
         let b = b
             .title(title)
             .inner_size(REPORT_SIZE.0, REPORT_SIZE.1)
