@@ -54,6 +54,15 @@ export function requestsMockSessions(): SessionView[] {
   ];
 }
 
+/** The sessions of ?preset=requests-partly: the same, with the handed-to ui-check partly done (it finished work of its
+    own while it still watches a session it handed work to; docs/design/concierge.md "Concierge", Order), so the row it
+    is linked to says 「一部完了」 for it */
+export function requestsPartlyMockSessions(): SessionView[] {
+  return requestsMockSessions().map((s) =>
+    s.id === "mock/req/ui-check" ? { ...s, state: "dozing", continuing: true, watching: 1, resultWhileWatching: true } : s,
+  );
+}
+
 const row = (r: Omit<RequestRow, "links"> & { links?: RequestRow["links"] }): RequestRow => ({ links: [], ...r });
 
 /** ?requests=rows | typed | empty | sent | summarized with ?preset=requests */
