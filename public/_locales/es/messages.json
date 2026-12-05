@@ -1149,10 +1149,10 @@
     "message": "Arrastra a otra app"
   },
   "reportCommentsMediaDrag": {
-    "message": "Arrastra una imagen, audio o vídeo del informe a un comentario o a la nota para adjuntarlo. Suéltalo sobre el texto para crear ahí un comentario nuevo."
+    "message": "Arrastra una imagen, audio o vídeo del informe por la pestaña de su esquina superior izquierda a un comentario o a la nota para adjuntarlo. Suéltalo sobre el texto para crear ahí un comentario nuevo."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Arrastra una imagen, audio o vídeo del informe a un comentario o a la nota para adjuntarlo. Suéltalo sobre el texto para crear ahí un comentario nuevo. Arrástralo fuera de la ventana para pasarlo a otra app como archivo."
+    "message": "Arrastra una imagen, audio o vídeo del informe por la pestaña de su esquina superior izquierda a un comentario o a la nota para adjuntarlo. Suéltalo sobre el texto para crear ahí un comentario nuevo. Arrástralo fuera de la ventana para pasarlo a otra app como archivo."
   },
   "reportAttachNotSent": {
     "message": "Los archivos adjuntos no han llegado a la IA. Se borran al cerrar esta ventana."

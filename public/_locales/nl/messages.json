@@ -1149,10 +1149,10 @@
     "message": "Sleep naar een andere app"
   },
   "reportCommentsMediaDrag": {
-    "message": "Sleep een afbeelding, audio of video uit het rapport naar een opmerking of de notitie om die bij te voegen. Laat je hem op de tekst los, dan komt daar een nieuwe opmerking."
+    "message": "Sleep een afbeelding, audio of video uit het rapport aan het tabje linksboven naar een opmerking of de notitie om die bij te voegen. Laat je hem op de tekst los, dan komt daar een nieuwe opmerking."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Sleep een afbeelding, audio of video uit het rapport naar een opmerking of de notitie om die bij te voegen. Laat je hem op de tekst los, dan komt daar een nieuwe opmerking. Sleep hem buiten het venster om hem als bestand aan een andere app te geven."
+    "message": "Sleep een afbeelding, audio of video uit het rapport aan het tabje linksboven naar een opmerking of de notitie om die bij te voegen. Laat je hem op de tekst los, dan komt daar een nieuwe opmerking. Sleep hem buiten het venster om hem als bestand aan een andere app te geven."
   },
   "reportAttachNotSent": {
     "message": "De bijgevoegde bestanden zijn niet bij de AI aangekomen. Ze worden verwijderd als dit venster sluit."

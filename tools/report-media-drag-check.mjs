@@ -507,7 +507,7 @@ for (const engine of ENGINES) {
         const hint = await page.locator(".report-select-hint:visible .report-select-hint-more").allTextContents();
         // Phrase puts zero-width spaces where a line may break
         check(engine, size, "the tab's label names other apps too", "ドラッグしてコメントに添付、またはほかのアプリへ", await page.locator(IMAGE_TAB).first().getAttribute("title"));
-        check(engine, size, "how-to line with media: the drag sentence, with other apps (issue #47)", "報告の画像・音声・動画は、コメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。窓の外へドラッグすると、ほかのアプリにファイルとして渡せます。", hint.join("").replace(/\u200b/g, ""));
+        check(engine, size, "how-to line with media: the drag sentence, with other apps (issue #47)", "報告の画像・音声・動画は、左上のつまみをコメントやひとことへドラッグすると添付できます。本文に落とすと、そこに新しいコメントができます。窓の外へドラッグすると、ほかのアプリにファイルとして渡せます。", hint.join("").replace(/\u200b/g, ""));
         if (size === "narrow") await page.locator(".report-compose").scrollIntoViewIfNeeded();
         await shot(page, `${engine}-${size}-hint-with-media`);
         await ctx.close();

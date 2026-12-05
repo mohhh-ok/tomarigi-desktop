@@ -1149,10 +1149,10 @@
     "message": "Vedä toiseen sovellukseen"
   },
   "reportCommentsMediaDrag": {
-    "message": "Vedä raportin kuva, ääni tai video kommenttiin tai huomautukseen liittääksesi sen. Pudota se tekstin päälle, niin siihen tulee uusi kommentti."
+    "message": "Vedä raportin kuvaa, ääntä tai videota sen vasemman yläkulman välilehdestä kommenttiin tai huomautukseen liittääksesi sen. Pudota se tekstin päälle, niin siihen tulee uusi kommentti."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Vedä raportin kuva, ääni tai video kommenttiin tai huomautukseen liittääksesi sen. Pudota se tekstin päälle, niin siihen tulee uusi kommentti. Vedä se ikkunan ulkopuolelle, niin voit antaa sen toiselle sovellukselle tiedostona."
+    "message": "Vedä raportin kuvaa, ääntä tai videota sen vasemman yläkulman välilehdestä kommenttiin tai huomautukseen liittääksesi sen. Pudota se tekstin päälle, niin siihen tulee uusi kommentti. Vedä se ikkunan ulkopuolelle, niin voit antaa sen toiselle sovellukselle tiedostona."
   },
   "reportAttachNotSent": {
     "message": "Liitetyt tiedostot eivät ole menneet tekoälylle. Ne poistetaan, kun tämä ikkuna suljetaan."

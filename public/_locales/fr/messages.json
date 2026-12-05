@@ -1149,10 +1149,10 @@
     "message": "Faites glisser vers une autre app"
   },
   "reportCommentsMediaDrag": {
-    "message": "Faites glisser une image, un son ou une vidéo du rapport sur un commentaire ou la note pour le joindre. Déposez-le sur le texte pour y créer un nouveau commentaire."
+    "message": "Faites glisser une image, un son ou une vidéo du rapport par l'onglet en haut à gauche sur un commentaire ou la note pour le joindre. Déposez-le sur le texte pour y créer un nouveau commentaire."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Faites glisser une image, un son ou une vidéo du rapport sur un commentaire ou la note pour le joindre. Déposez-le sur le texte pour y créer un nouveau commentaire. Faites-le glisser hors de la fenêtre pour le donner à une autre app sous forme de fichier."
+    "message": "Faites glisser une image, un son ou une vidéo du rapport par l'onglet en haut à gauche sur un commentaire ou la note pour le joindre. Déposez-le sur le texte pour y créer un nouveau commentaire. Faites-le glisser hors de la fenêtre pour le donner à une autre app sous forme de fichier."
   },
   "reportAttachNotSent": {
     "message": "Les fichiers joints ne sont pas parvenus à l'IA. Ils sont supprimés à la fermeture de cette fenêtre."

@@ -1149,10 +1149,10 @@
     "message": "Lohistage teise rakendusse"
   },
   "reportCommentsMediaDrag": {
-    "message": "Lohistage aruande pilt, heli või video kommentaarile või märkusele, et see lisada. Tekstile lohistades tekib sinna uus kommentaar."
+    "message": "Lohistage aruande pilti, heli või videot vasakus ülanurgas olevast sakist kommentaarile või märkusele, et see lisada. Tekstile lohistades tekib sinna uus kommentaar."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Lohistage aruande pilt, heli või video kommentaarile või märkusele, et see lisada. Tekstile lohistades tekib sinna uus kommentaar. Lohistage see aknast välja, et anda see teisele rakendusele failina."
+    "message": "Lohistage aruande pilti, heli või videot vasakus ülanurgas olevast sakist kommentaarile või märkusele, et see lisada. Tekstile lohistades tekib sinna uus kommentaar. Lohistage see aknast välja, et anda see teisele rakendusele failina."
   },
   "reportAttachNotSent": {
     "message": "Lisatud failid ei jõudnud tehisintellektini. Need kustutatakse, kui see aken suletakse."
