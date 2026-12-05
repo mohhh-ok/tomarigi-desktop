@@ -42,18 +42,18 @@ const WHY: Record<MediaFailure, MessageName> = {
   unplayable: "reportMediaWhyUnplayable",
 };
 
-/** The message that names a reason */
-export const whyKey = (failed: MediaFailure): MessageName => WHY[failed];
+/** The message that names why a media isn't shown */
+export const mediaWhyKey = (failed: MediaFailure): MessageName => WHY[failed];
 
 function escape(text: string): string {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 /** Why a file isn't shown, in the user's language */
-export const whyText = (failed: MediaFailure): string => t(WHY[failed]);
+export const whyText = (failed: MediaFailure): string => t(mediaWhyKey(failed));
 
 /** The same reason without "Not included: ", for a list whose heading already says they weren't shown */
-export const bareWhyText = (failed: MediaFailure): string => t(WHY[failed].replace("reportMediaWhy", "reportRemoteWhy") as MessageName);
+export const bareWhyText = (failed: MediaFailure): string => t(mediaWhyKey(failed).replace("reportMediaWhy", "reportRemoteWhy") as MessageName);
 
 // Material "Drag Indicator", the grip a media is dragged by
 export const GRIP =
@@ -100,7 +100,7 @@ export function draggableHtml(d: Draggable | undefined, alt: string, inner: stri
  * from. One whose copy the report has (`drag`: the window can't show or play it) keeps its tab to drag it by */
 export function notShownHtml(alt: string, failed?: MediaFailure, host?: string, drag?: Draggable): string {
   const text = `<span class="report-image-alt">${escape(t("reportImage", alt || "—"))}</span>`;
-  const note = failed ? t(WHY[failed]) : (host ?? "");
+  const note = failed ? whyText(failed) : (host ?? "");
   const shown = failed || host ? `${text} <span class="report-image-note">(${escape(note)})</span>` : text;
   if (!drag) return shown;
   return draggableHtml(drag, alt, shown, false, " report-media-alt");
@@ -140,8 +140,8 @@ function renderer(): MarkdownIt {
     const alone = tokens.every(
       (o, i) => i === idx || o.type === "link_open" || o.type === "link_close" || o.type === "softbreak" || (o.type === "text" && !o.content.trim()),
     );
-    // An image is dragged by its tab and by itself too
-    const dragged = drag ? ` data-media-drag draggable="false"` : "";
+    // Dragged by its tab only, not by the image itself (R15)
+    const dragged = drag ? ` draggable="false"` : "";
     const img = `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}${dragged}>`;
     return draggableHtml(drag, alt, img, alone, "", true);
   };

@@ -1149,10 +1149,10 @@
     "message": "Kéo sang ứng dụng khác"
   },
   "reportCommentsMediaDrag": {
-    "message": "Kéo ảnh, âm thanh hoặc video trong báo cáo vào một bình luận hoặc ghi chú để đính kèm. Thả lên phần văn bản để tạo bình luận mới tại đó."
+    "message": "Kéo ảnh, âm thanh hoặc video trong báo cáo bằng thẻ ở góc trên bên trái vào một bình luận hoặc ghi chú để đính kèm. Thả lên phần văn bản để tạo bình luận mới tại đó."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Kéo ảnh, âm thanh hoặc video trong báo cáo vào một bình luận hoặc ghi chú để đính kèm. Thả lên phần văn bản để tạo bình luận mới tại đó. Kéo ra ngoài cửa sổ để chuyển cho ứng dụng khác dưới dạng tệp."
+    "message": "Kéo ảnh, âm thanh hoặc video trong báo cáo bằng thẻ ở góc trên bên trái vào một bình luận hoặc ghi chú để đính kèm. Thả lên phần văn bản để tạo bình luận mới tại đó. Kéo ra ngoài cửa sổ để chuyển cho ứng dụng khác dưới dạng tệp."
   },
   "reportAttachNotSent": {
     "message": "Các tệp đính kèm chưa đến được AI. Chúng sẽ bị xóa khi đóng cửa sổ này."

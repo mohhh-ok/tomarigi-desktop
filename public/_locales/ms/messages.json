@@ -1149,10 +1149,10 @@
     "message": "Seret ke aplikasi lain"
   },
   "reportCommentsMediaDrag": {
-    "message": "Seret imej, audio atau video dalam laporan ke ulasan atau nota untuk melampirkannya. Lepaskan di atas teks untuk membuat ulasan baharu di situ."
+    "message": "Seret imej, audio atau video dalam laporan melalui tab di kiri atasnya ke ulasan atau nota untuk melampirkannya. Lepaskan di atas teks untuk membuat ulasan baharu di situ."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Seret imej, audio atau video dalam laporan ke ulasan atau nota untuk melampirkannya. Lepaskan di atas teks untuk membuat ulasan baharu di situ. Seret ke luar tetingkap untuk memberikannya kepada aplikasi lain sebagai fail."
+    "message": "Seret imej, audio atau video dalam laporan melalui tab di kiri atasnya ke ulasan atau nota untuk melampirkannya. Lepaskan di atas teks untuk membuat ulasan baharu di situ. Seret ke luar tetingkap untuk memberikannya kepada aplikasi lain sebagai fail."
   },
   "reportAttachNotSent": {
     "message": "Fail yang dilampirkan tidak sampai kepada AI. Fail dipadam apabila tetingkap ini ditutup."

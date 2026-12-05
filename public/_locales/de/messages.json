@@ -1149,10 +1149,10 @@
     "message": "In eine andere App ziehen"
   },
   "reportCommentsMediaDrag": {
-    "message": "Ziehen Sie ein Bild, Audio oder Video aus dem Bericht auf einen Kommentar oder die Notiz, um es anzuhängen. Auf dem Text abgelegt, entsteht dort ein neuer Kommentar."
+    "message": "Ziehen Sie ein Bild, Audio oder Video aus dem Bericht am Reiter oben links auf einen Kommentar oder die Notiz, um es anzuhängen. Auf dem Text abgelegt, entsteht dort ein neuer Kommentar."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Ziehen Sie ein Bild, Audio oder Video aus dem Bericht auf einen Kommentar oder die Notiz, um es anzuhängen. Auf dem Text abgelegt, entsteht dort ein neuer Kommentar. Aus dem Fenster gezogen, geht es als Datei an eine andere App."
+    "message": "Ziehen Sie ein Bild, Audio oder Video aus dem Bericht am Reiter oben links auf einen Kommentar oder die Notiz, um es anzuhängen. Auf dem Text abgelegt, entsteht dort ein neuer Kommentar. Aus dem Fenster gezogen, geht es als Datei an eine andere App."
   },
   "reportAttachNotSent": {
     "message": "Die angehängten Dateien sind nicht bei der KI angekommen. Sie werden gelöscht, wenn dieses Fenster geschlossen wird."

@@ -1149,10 +1149,10 @@
     "message": "Başka bir uygulamaya sürükleyin"
   },
   "reportCommentsMediaDrag": {
-    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için bir yoruma ya da nota sürükleyin. Metnin üzerine bırakırsanız orada yeni bir yorum oluşur."
+    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için sol üstteki sekmesinden tutup bir yoruma ya da nota sürükleyin. Metnin üzerine bırakırsanız orada yeni bir yorum oluşur."
   },
   "reportCommentsMediaDragOut": {
-    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için bir yoruma ya da nota sürükleyin. Metnin üzerine bırakırsanız orada yeni bir yorum oluşur. Pencerenin dışına sürükleyerek başka bir uygulamaya dosya olarak verebilirsiniz."
+    "message": "Rapordaki bir görseli, sesi veya videoyu eklemek için sol üstteki sekmesinden tutup bir yoruma ya da nota sürükleyin. Metnin üzerine bırakırsanız orada yeni bir yorum oluşur. Pencerenin dışına sürükleyerek başka bir uygulamaya dosya olarak verebilirsiniz."
   },
   "reportAttachNotSent": {
     "message": "Eklenen dosyalar yapay zekâya ulaşmadı. Bu pencere kapanınca silinir."

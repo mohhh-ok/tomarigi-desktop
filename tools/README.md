@@ -267,13 +267,13 @@ the rules at the top of `styles/report.css` when it is a button, a link or has t
 ## report-media-drag-check.mjs
 
 Checks dragging a media of the report onto a comment or the note (docs/design/reports.md "Dragging the report's media
-(R15)") in the mock, in Chromium and WebKit, wide and narrow: an image, an audio's tab and a video's tab onto the note,
+(R15)") in the mock, in Chromium and WebKit, wide and narrow: an image's tab, an audio's tab and a video's tab onto the note,
 a comment in the side list, its mark and the box by a selection; onto each kind of part of the report's text with no
 comment, a new comment there with the quote and lines the agent gets, and an image's own line marked on the image;
 nothing on a margin between parts or after Esc; taken out of the window, the drag going out to the OS (`[mock] drag out`,
 issue #47), and one ended inside letting its copy go (`[mock] drag forget`); the outline only while over a target; the
-edges scrolling, but not over the note in the narrow band; a press on a player itself, a selection across an image and
-a click on a linked image doing what they did; in a withdrawn report, a drag that targets nothing in the window and
+edges scrolling, but not over the note in the narrow band; a press on an image or a player itself starting no drag, a
+selection across an image and a click on a linked image doing what they did; in a withdrawn report, a drag that targets nothing in the window and
 still goes out; with `noDragOut` in the mock's address (Linux), nothing going out and nothing in a withdrawn report.
 Same `DIST` as `report-window-shot.mjs`:
 
@@ -337,6 +337,16 @@ end, for the seek check (the dev run's app log has a line for each range the win
 
 ```sh
 sh tools/report-media-samples.sh /tmp/tomarigi-desktop/media-samples big
+```
+
+## report-large-png.py
+
+Writes a PNG of about the given size in MB, to send in a report and see the window show a large image in place and
+enlarged (docs/design/reports.md "A large image (R13)"). The size is written in large digits on it, so the enlarged
+view at its own pixels has something to read:
+
+```sh
+python3 -I tools/report-large-png.py 120 /tmp/tomarigi-desktop/large-png/onetwenty.png
 ```
 
 ## report-media-play-check.mjs
