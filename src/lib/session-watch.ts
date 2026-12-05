@@ -9,13 +9,17 @@ import {
   firstPromptCache,
   latestTurns,
   lastPeerStates,
+  launchCallCache,
+  loggedLaunchLinks,
   peerLastActiveAt,
   peerNameCache,
   peerScanOffset,
   scanState,
   startedCardCache,
+  toolMarkCache,
   turnSendsCache,
 } from "./session-store";
+import { AT_WORK_BEFORE_MS, launchedNames, launchLinks, promptRecipients, type LaunchSession } from "./launch-links";
 import { rememberTurnSends, turnSendsOfScan, type TurnSendsScan } from "./turn-sends";
 import { pendingProposalsOf } from "./transcript-desktop";
 import { cardKey } from "./proposals";
@@ -59,11 +63,15 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
       const start = peerScanOffset.get(f.id) ?? 0;
       try {
         const scan = await invoke<
-          TurnRead & { names: [string, string][]; firstPrompt?: FirstPrompt | null; end: number; wakeLines?: TranscriptEntry[] } & TurnSendsScan
-        >(
-          "scan_peer_names",
-          { path: f.file.path, start },
-        );
+          TurnRead & {
+            names: [string, string][];
+            firstPrompt?: FirstPrompt | null;
+            end: number;
+            wakeLines?: TranscriptEntry[];
+          } & TurnSendsScan &
+            LaunchScan
+        >("scan_peer_names", { path: f.file.path, start, pendingLaunchIds: start === 0 ? [] : pendingLaunchIdsOf(f.id) });
+        rememberLaunchTraces(f.id, scan);
         if (scan.firstPrompt) firstPromptCache.set(f.id, scan.firstPrompt);
         rememberLatestTurn(latestTurns, f.id, scan);
         rememberTurnSends(turnSendsCache, f.id, turnSendsOfScan(scan), { replace: scan.start === 0 });
@@ -91,6 +99,21 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
       link(peer.sessionId, ownSessionId);
       const key = pairKey(ownSessionId, peer.sessionId);
       firstLinkAt.set(key, Math.min(firstLinkAt.get(key) ?? Infinity, first));
+    }
+  }
+  // Sessions started in a terminal by another, linked from their start (docs/design/watching.md "Watching")
+  pruneToolMarks(liveSessions, viewIdBySessionId, Date.now());
+  const launchSessions = liveSessions.map((live) => launchSessionOf(live, viewIdBySessionId.get(live.sessionId)));
+  for (const l of launchLinks(launchSessions)) {
+    link(l.parent, l.child);
+    link(l.child, l.parent);
+    const key = pairKey(l.parent, l.child);
+    firstLinkAt.set(key, Math.min(firstLinkAt.get(key) ?? Infinity, l.at));
+    const logged = `${l.parent} ${l.child}`;
+    if (!loggedLaunchLinks.has(logged)) {
+      loggedLaunchLinks.add(logged);
+      const nameOf = (id: string) => liveBySessionId.get(id)?.name ?? id.slice(0, 8);
+      void invoke("log", { line: `[watch] started ${nameOf(l.parent)} -> ${nameOf(l.child)} by ${l.by}` }).catch(() => {});
     }
   }
   const peerLinksOf = (ownSessionId: string): PeerLink[] =>
@@ -142,6 +165,80 @@ function rememberPeerName(viewId: string, name: string, at: number): void {
   }
   const seen = names.get(name);
   names.set(name, seen ? { first: Math.min(seen.first, at), last: Math.max(seen.last, at) } : { first: at, last: at });
+}
+
+/** What scan_peer_names gives for sessions started in a terminal by another (docs/design/watching.md "Watching") */
+interface LaunchScan {
+  start?: number;
+  launchCalls?: { id: string; command: string; at: string }[];
+  launchResults?: { id: string; failed: boolean }[];
+  toolMarks?: string[];
+}
+
+/** The launch calls of a session whose result hasn't been read yet, for the next read to pick it up */
+function pendingLaunchIdsOf(viewId: string): string[] {
+  return [...(launchCallCache.get(viewId) ?? [])].filter(([, c]) => c.failed === undefined).map(([id]) => id);
+}
+
+/** Keeps a read's launch calls (those that start a named session), their results, and its tool marks. A read from the
+ * top replaces what earlier reads left */
+function rememberLaunchTraces(viewId: string, scan: LaunchScan): void {
+  if (scan.start === 0) {
+    launchCallCache.delete(viewId);
+    toolMarkCache.delete(viewId);
+  }
+  let calls = launchCallCache.get(viewId);
+  for (const call of scan.launchCalls ?? []) {
+    const names = launchedNames(call.command);
+    const at = Date.parse(call.at);
+    if (names.length === 0 || !Number.isFinite(at)) continue;
+    if (!calls) {
+      calls = new Map();
+      launchCallCache.set(viewId, calls);
+    }
+    calls.set(call.id, { names, at });
+  }
+  for (const result of scan.launchResults ?? []) {
+    const call = calls?.get(result.id);
+    if (call) call.failed = result.failed;
+  }
+  const marks = (scan.toolMarks ?? []).map(Date.parse).filter(Number.isFinite);
+  if (marks.length > 0) toolMarkCache.set(viewId, [...(toolMarkCache.get(viewId) ?? []), ...marks]);
+}
+
+/**
+ * Drops the tool marks no child could need: a child to come starts after now, and a running session that may be a
+ * child (its first prompt not read yet, or read as a child's) needs those from AT_WORK_BEFORE_MS before its start
+ */
+function pruneToolMarks(liveSessions: readonly LiveSession[], viewIdBySessionId: ReadonlyMap<string, string>, now: number): void {
+  let from = now;
+  for (const live of liveSessions) {
+    const viewId = viewIdBySessionId.get(live.sessionId);
+    const first = viewId === undefined ? undefined : firstPromptCache.get(viewId);
+    const mayBeChild = viewId !== undefined && (first === undefined || isChildSession(first));
+    if (mayBeChild && live.startedAt !== undefined) from = Math.min(from, live.startedAt);
+  }
+  const cutoff = from - AT_WORK_BEFORE_MS;
+  for (const [viewId, marks] of toolMarkCache) {
+    const kept = marks.filter((t) => t >= cutoff);
+    if (kept.length === 0) toolMarkCache.delete(viewId);
+    else if (kept.length !== marks.length) toolMarkCache.set(viewId, kept);
+  }
+}
+
+/** A running session as launchLinks reads it; one off screen (no view id) has no transcript traces */
+function launchSessionOf(live: LiveSession, viewId: string | undefined): LaunchSession {
+  const first = viewId === undefined ? undefined : firstPromptCache.get(viewId);
+  return {
+    sessionId: live.sessionId,
+    name: live.name,
+    hostSessionId: live.hostSessionId,
+    startedAt: live.startedAt,
+    isChild: isChildSession(first),
+    launches: viewId === undefined ? [] : [...(launchCallCache.get(viewId)?.values() ?? [])],
+    recipients: promptRecipients(first?.sendLines ?? []),
+    toolMarks: viewId === undefined ? [] : (toolMarkCache.get(viewId) ?? []),
+  };
 }
 
 /**

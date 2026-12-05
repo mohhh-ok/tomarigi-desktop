@@ -722,6 +722,82 @@ describe("a Claude desktop app session that leaves a proposal card", () => {
   });
 });
 
+describe("a session started in a terminal by another", () => {
+  // docs/design/watching.md "Watching": the parent watches the child from the child's first prompt, before either sends
+  // a message. The parent ran a script that opened a pane (its command doesn't show the name); the child's first prompt
+  // says to report to the parent with SendMessage
+  function fixture(name: string, scene: number, opts: { prompt: string; parentToolMsAgo: number }) {
+    const config = path.join(base, name);
+    const proj = path.join(config, "projects", "-tmp-" + name);
+    fs.mkdirSync(proj, { recursive: true });
+    const parentId = `88888888-0000-4000-8000-${String(scene * 2).padStart(12, "0")}`;
+    const childId = `88888888-0000-4000-8000-${String(scene * 2 + 1).padStart(12, "0")}`;
+    const parentFile = path.join(proj, `${parentId}.jsonl`);
+    const childFile = path.join(proj, `${childId}.jsonl`);
+    const at = (msAgo: number, o: object) => line({ timestamp: iso(msAgo), cwd: `/tmp/${name}`, ...o });
+    fs.writeFileSync(
+      parentFile,
+      at(MIN, { type: "user", turnOrigin: "human", message: { content: "子に任せて" } }) +
+        at(opts.parentToolMsAgo + 500, {
+          type: "assistant",
+          message: { content: [{ type: "tool_use", id: "b1", name: "Bash", input: { command: "sh spawn.sh /w /tmp/brief.md" } }] },
+        }) +
+        at(opts.parentToolMsAgo, { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "b1", content: "ok" }] } }) +
+        at(opts.parentToolMsAgo - 200, { type: "assistant", message: { content: [{ type: "text", text: "子を立てました。" }] } }),
+    );
+    fs.writeFileSync(
+      childFile,
+      line({ type: "agent-name", agentName: `${name}-kid` }) +
+        at(1_000, { type: "attachment", attachment: { hookEvent: "SessionStart" } }) +
+        at(990, { type: "user", turnOrigin: "human", message: { content: opts.prompt } }) +
+        at(100, { type: "assistant", message: { content: [{ type: "tool_use", id: "c1", name: "Read", input: { file_path: "/w/a" } }] } }),
+    );
+    const sendLines = opts.prompt.split("\n").filter((l) => l.includes("SendMessage"));
+    peerScans.set(childFile, {
+      names: [],
+      firstPrompt: { turnOrigin: "human", namedAtLaunch: true, sessionStartAt: iso(1_000), at: iso(990), ...(sendLines.length > 0 && { sendLines }) },
+      end: 0,
+      start: 0,
+      toolMarks: [iso(100)],
+    });
+    peerScans.set(parentFile, {
+      names: [],
+      firstPrompt: { turnOrigin: "human", namedAtLaunch: false, at: iso(MIN) },
+      end: 0,
+      start: 0,
+      toolMarks: [iso(opts.parentToolMsAgo + 500), iso(opts.parentToolMsAgo)],
+    });
+    liveOverride.set(config, {
+      sessions: [
+        { pid: 1, sessionId: parentId, name: `${name}-45`, status: "idle", startedAt: Date.now() - 60 * MIN },
+        { pid: 2, sessionId: childId, name: `${name}-kid`, status: "busy", startedAt: Date.now() - 1_500 },
+      ],
+      reliable: true,
+    });
+    const roots = [rootOf(name, "claude", path.join(config, "projects"))];
+    return async () => {
+      const r = await scanSessions(roots);
+      return { parent: r.views.find((v) => v.id.endsWith(`${parentId}.jsonl`)), child: r.views.find((v) => v.id.endsWith(`${childId}.jsonl`)), childId };
+    };
+  }
+
+  test("its parent watches it from its first prompt", async () => {
+    const scan = fixture("launchp", 1, { prompt: "直して\n- 区切りごとに SendMessage で `launchp-45` に報告する", parentToolMsAgo: 20_000 });
+    const { parent, child, childId } = await scan();
+    expect(parent?.peers?.map((p) => p.sessionId)).toEqual([childId]);
+    expect(parent?.watching).toBe(1);
+    expect(child?.parentTakesOver).toBe(true);
+  });
+
+  test("not when the prompt names no running session, or the parent wasn't at work then", async () => {
+    const none = await fixture("launchq", 2, { prompt: "直して\n- SendMessage で `someone-else` に報告する", parentToolMsAgo: 20_000 })();
+    expect(none.parent?.watching).toBeUndefined();
+    expect(none.parent?.peers ?? []).toEqual([]);
+    const idle = await fixture("launchr", 3, { prompt: "- SendMessage で `launchr-45` に報告する", parentToolMsAgo: 5 * MIN })();
+    expect(idle.parent?.watching).toBeUndefined();
+  });
+});
+
 describe("Codex", () => {
   const codexDir = path.join(base, "codex");
   const pad = (n: number) => String(n).padStart(2, "0");

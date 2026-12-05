@@ -71,6 +71,14 @@ export const peerScanOffset = new Map<string, number>();
 // The first prompt of each session's transcript (view id), read once from the top of the file (FirstPrompt in
 // lib/watching.ts). Tells a session started by another session (docs/design/watching.md "Watching")
 export const firstPromptCache = new Map<string, FirstPrompt>();
+// Per session (view id), its Bash calls that may start a named session, by tool_use id: the names (launchedNames in
+// lib/launch-links.ts), when, and whether the result failed (absent until read); and the times of its tool calls and
+// results, from the oldest start a session not yet known as no child could have (docs/design/watching.md "Watching", a
+// session started in a terminal by another)
+export const launchCallCache = new Map<string, Map<string, { names: string[]; at: number; failed?: boolean }>>();
+export const toolMarkCache = new Map<string, number[]>();
+// The launch links logged already ("parent child"), so each is logged once
+export const loggedLaunchLinks = new Set<string>();
 export const latestTurns = new Map<string, LatestTurn>();
 // key: session (view id). What its last few turns sent to other sessions (lib/turn-sends.ts), from the whole-file read
 // and the tail window. Kept across scans: a long turn's prompt and its early messages fall out of the tail window
@@ -162,6 +170,8 @@ export function pruneCaches(found: FoundEntry[], skippedIds: Set<string>): void 
   for (const key of peerNameCache.keys()) if (!liveIds.has(key)) peerNameCache.delete(key);
   for (const key of peerScanOffset.keys()) if (!liveIds.has(key)) peerScanOffset.delete(key);
   for (const key of firstPromptCache.keys()) if (!liveIds.has(key)) firstPromptCache.delete(key);
+  for (const key of launchCallCache.keys()) if (!liveIds.has(key)) launchCallCache.delete(key);
+  for (const key of toolMarkCache.keys()) if (!liveIds.has(key)) toolMarkCache.delete(key);
   for (const key of latestTurns.keys()) if (!liveIds.has(key)) latestTurns.delete(key);
   for (const key of turnSendsCache.keys()) if (!liveIds.has(key)) turnSendsCache.delete(key);
   for (const key of desktopHostByViewId.keys()) if (!liveIds.has(key)) desktopHostByViewId.delete(key);

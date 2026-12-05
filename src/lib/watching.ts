@@ -128,6 +128,8 @@ export interface FirstPrompt {
   sessionStartAt?: string | null;
   /** Timestamp of the first prompt */
   at: string;
+  /** The lines of its text that name where to send messages (promptRecipients in lib/launch-links.ts); absent when none */
+  sendLines?: string[];
 }
 
 /** A first prompt at most this long after the SessionStart hook's line was given at launch (`claude "<prompt>"`), not

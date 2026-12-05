@@ -151,6 +151,27 @@ export interface LaunchLink {
 }
 
 /**
+ * The running session a child's first prompt names as where to send its messages: "none" when its recipients name no
+ * running session other than itself, "ambiguous" when they name two or more, or a word is the name of two or more
+ */
+export function promptNamed(child: LaunchSession, sessions: readonly LaunchSession[]): { session: LaunchSession } | "none" | "ambiguous" {
+  const named = new Map<string, LaunchSession>();
+  for (const word of child.recipients) {
+    const matches = sessions.filter((s) => s.sessionId !== child.sessionId && (s.name === word || s.hostSessionId === word));
+    if (matches.length > 1) return "ambiguous";
+    for (const s of matches) named.set(s.sessionId, s);
+  }
+  if (named.size > 1) return "ambiguous";
+  const [session] = named.values();
+  return session ? { session } : "none";
+}
+
+/** Whether the session had a tool call or result from AT_WORK_BEFORE_MS before t to AT_WORK_AFTER_MS after it */
+export function atWorkAt(session: LaunchSession, t: number): boolean {
+  return session.toolMarks.some((m) => m >= t - AT_WORK_BEFORE_MS && m <= t + AT_WORK_AFTER_MS);
+}
+
+/**
  * The parent and child pairs started in a terminal (docs/design/watching.md "Watching", detailed design): by command (a
  * launch call naming exactly one session that started within LAUNCH_WINDOW_MS after it, and no other call naming it
  * then) or by prompt (the child's recipients name exactly one running session, which was at work at the child's start).
@@ -183,20 +204,11 @@ export function launchLinks(sessions: readonly LaunchSession[]): LaunchLink[] {
   }
 
   for (const child of sessions) {
-    if (!child.isChild || child.startedAt === undefined || child.recipients.length === 0) continue;
-    const named = new Set<string>();
-    let ambiguous = false;
-    for (const word of child.recipients) {
-      const matches = sessions.filter((s) => s.sessionId !== child.sessionId && (s.name === word || s.hostSessionId === word));
-      if (matches.length > 1) ambiguous = true;
-      for (const s of matches) named.add(s.sessionId);
-    }
-    if (ambiguous || named.size !== 1) continue;
-    const parent = sessions.find((s) => named.has(s.sessionId));
-    if (!parent || !isChildOf(parent, child)) continue;
-    const from = child.startedAt - AT_WORK_BEFORE_MS;
-    const to = child.startedAt + AT_WORK_AFTER_MS;
-    if (!parent.toolMarks.some((t) => t >= from && t <= to)) continue;
+    if (!child.isChild || child.startedAt === undefined) continue;
+    const named = promptNamed(child, sessions);
+    if (typeof named !== "object") continue;
+    const parent = named.session;
+    if (!isChildOf(parent, child) || !atWorkAt(parent, child.startedAt)) continue;
     byPrompt.set(child.sessionId, { parent: parent.sessionId, child: child.sessionId, at: child.startedAt, by: "prompt" });
   }
 
