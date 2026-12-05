@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "частично завършено"
+  },
   "conciergeSummaryMore": {
     "message": "още: $COUNT$",
     "placeholders": {

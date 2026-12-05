@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "xong một phần"
+  },
   "conciergeSummaryMore": {
     "message": "thêm $COUNT$ mục",
     "placeholders": {

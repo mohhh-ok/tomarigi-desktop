@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "sebahagian selesai"
+  },
   "conciergeSummaryMore": {
     "message": "$COUNT$ lagi",
     "placeholders": {

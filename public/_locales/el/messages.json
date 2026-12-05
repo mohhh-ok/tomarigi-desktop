@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "ολοκληρώθηκε εν μέρει"
+  },
   "conciergeSummaryMore": {
     "message": "ακόμη: $COUNT$",
     "placeholders": {

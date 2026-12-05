@@ -9,15 +9,22 @@ import { waitsOnDeveloper } from "./turn-verdict";
 // decision: the bubble stays readable in a 260px window)
 export const MAX_STATUS_LINES = 6;
 
-/** Where a session stands, from the app's facts: needs a reply, finished (done or dozing, and not continuing in the
-    background), or working */
-export type ConciergeStatus = "reply" | "done" | "working";
+/** Where a session stands, from the app's facts: needs a reply, partly done (stopped with a result of its own while it
+    still watches another, resultWhileWatching), finished (done or dozing, and not continuing in the background), or
+    working */
+export type ConciergeStatus = "reply" | "result" | "done" | "working";
 
 export function conciergeStatusOf(view: SessionView): ConciergeStatus {
   if (waitsOnDeveloper(view)) return "reply";
   const stopped = view.state === "done" || view.state === "dozing";
-  return stopped && (!view.continuing || view.resultWhileWatching) ? "done" : "working";
+  if (!stopped) return "working";
+  if (!view.continuing) return "done";
+  return view.resultWhileWatching ? "result" : "working";
 }
+
+/** Whether the status is a finished one, partly or whole: what reads a link's or a request's state treats them alike */
+export const isFinished = (status: ConciergeStatus | "ended"): status is "result" | "done" =>
+  status === "result" || status === "done";
 
 /** A line of the bubble: the session, its name, its text (absent when the app has none for it), its state, and for a
     finished one the time since it finished (the bird's sinceMs, shown after the done word as the bird's status line
@@ -31,13 +38,13 @@ export interface StatusLine {
   /** A child session (SessionView.child): its dot is ◎ (docs/design/concierge.md "Concierge") */
   child?: true;
   /** A working line of a watching session (SessionView.watching, the grace period too): it says the bird's watching word.
-      A done line with a result while watching (resultWhileWatching) says it in parentheses after its time */
+      A result line says it in parentheses after its time */
   watching?: true;
 }
 
 /**
- * Every session's line, in order: needs a reply (the longest waiting first), then finished (the most recently finished
- * first), then working (in the order given). The text is the speech bubble's text (bubbleOf: the question for one that
+ * Every session's line, in order: needs a reply (the longest waiting first), then partly done, then finished (each the
+ * most recently finished first), then working (in the order given). The text is the speech bubble's text (bubbleOf: the question for one that
  * waits on a question tool, the turn's summary line for a stopped one) for one that needs a reply or finished, and the
  * current tool for one working; a finished turn that goes on in the background (continuing) has no tool, so it shows its
  * line (Claude's own decision). At most MAX_STATUS_LINES; more is how many were cut
@@ -46,8 +53,11 @@ export function conciergeStatusLines(
   views: SessionView[],
   bubbleOf: (view: SessionView) => string | undefined,
 ): { lines: StatusLine[]; more: number } {
-  const place = (v: SessionView, status: ConciergeStatus): [number, number] =>
-    status === "reply" ? [0, -v.sinceMs] : status === "done" ? [1, v.sinceMs] : [2, 0];
+  const GROUP: Record<ConciergeStatus, number> = { reply: 0, result: 1, done: 2, working: 3 };
+  const place = (v: SessionView, status: ConciergeStatus): [number, number] => [
+    GROUP[status],
+    status === "reply" ? -v.sinceMs : status === "working" ? 0 : v.sinceMs,
+  ];
   const all = views.map((v) => {
     const status = conciergeStatusOf(v);
     const raw = status === "working" ? (v.toolName ?? bubbleOf(v)) : bubbleOf(v);
@@ -59,10 +69,9 @@ export function conciergeStatusLines(
       name: v.project,
       ...(text && { text }),
       status,
-      ...(status === "done" && { sinceMs: v.sinceMs }),
+      ...(isFinished(status) && { sinceMs: v.sinceMs }),
       ...(v.child && { child: true as const }),
-      // A done one with a result while watching keeps the watching word after its time
-      ...(((status === "working" && v.watching !== undefined) || (status === "done" && v.resultWhileWatching)) && {
+      ...(((status === "working" && v.watching !== undefined) || status === "result") && {
         watching: true as const,
       }),
     };

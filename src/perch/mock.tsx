@@ -10,7 +10,7 @@ import { REQUESTS_ENABLED } from "@/lib/requests-enabled";
 import { GARDEN_ARRANGE_EVENT } from "./garden-menu";
 import { waitsOnDeveloper } from "@/lib/turn-verdict";
 import type { ConciergeAdvice } from "@/lib/concierge";
-import { conciergeStatusOf, type ShownSuggestion } from "@/lib/concierge-status";
+import { conciergeStatusOf, isFinished, type ShownSuggestion } from "@/lib/concierge-status";
 
 // Presets at launch. Choose with ?preset=<id> (TOMARIGI_QUERY="preset=asking" etc.). For checking screenshots
 const INITIAL_PRESET =
@@ -92,7 +92,7 @@ function mockConciergeSuggestions(sessions: SessionView[]): ShownSuggestion[] | 
   // Picked as the concierge's facts read them: a question the parent takes over isn't the user's (waitsOnDeveloper), and
   // the result of a session its parent takes over is the parent's to check
   const waiting = sessions.filter(waitsOnDeveloper);
-  const finished = sessions.filter((s) => conciergeStatusOf(s) === "done" && !s.parentTakesOver);
+  const finished = sessions.filter((s) => isFinished(conciergeStatusOf(s)) && !s.parentTakesOver);
   const picked: ShownSuggestion[] = [...waiting, ...finished]
     .slice(0, 2)
     .map((s, i) => {

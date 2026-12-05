@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "आंशिक रूप से पूर्ण"
+  },
   "conciergeSummaryMore": {
     "message": "और: $COUNT$",
     "placeholders": {

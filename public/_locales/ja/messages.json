@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "一部完了"
+  },
   "conciergeSummaryMore": {
     "message": "ほか $COUNT$ 件",
     "placeholders": {

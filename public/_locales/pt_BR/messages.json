@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "concluída em parte"
+  },
   "conciergeSummaryMore": {
     "message": "mais: $COUNT$",
     "placeholders": {

@@ -2,7 +2,7 @@
 // from the messages the user typed and the AI's answer for each finished turn, with where each one stands now. Pure
 // functions over the kept list and the current views; doesn't depend on UI components or Tauri
 import { z } from "zod";
-import { conciergeStatusOf, type ConciergeStatus } from "./concierge-status";
+import { conciergeStatusOf, isFinished, type ConciergeStatus } from "./concierge-status";
 import type { RequestsAnswer, SentLink, SentRequest, SentRequestsAnswer } from "./requests-judge";
 import { CLOSED_REQUESTS_SENT, OPEN_REQUESTS_SENT } from "./requests-judge";
 import type { SessionView } from "./session-types";
@@ -555,7 +555,7 @@ export function linkFinishes(
       const status = linked ? conciergeStatusOf(linked) : "ended";
       now.set(key, status);
       const was = prev.get(key);
-      const finished = (was === "working" || was === "reply") && (status === "done" || status === "ended");
+      const finished = (was === "working" || was === "reply") && (isFinished(status) || status === "ended");
       if (finished && own && !own.reply) sessions.add(r.viewId);
     }
   }

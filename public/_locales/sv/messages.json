@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "delvis klar"
+  },
   "conciergeSummaryMore": {
     "message": "fler: $COUNT$",
     "placeholders": {

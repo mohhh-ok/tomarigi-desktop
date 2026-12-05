@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "částečně dokončeno"
+  },
   "conciergeSummaryMore": {
     "message": "další: $COUNT$",
     "placeholders": {

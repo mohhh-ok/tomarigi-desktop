@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "finalizat parțial"
+  },
   "conciergeSummaryMore": {
     "message": "încă: $COUNT$",
     "placeholders": {

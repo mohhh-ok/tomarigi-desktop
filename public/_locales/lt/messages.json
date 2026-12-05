@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "iš dalies baigta"
+  },
   "conciergeSummaryMore": {
     "message": "daugiau: $COUNT$",
     "placeholders": {

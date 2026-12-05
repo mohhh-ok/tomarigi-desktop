@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "bahagyang tapos"
+  },
   "conciergeSummaryMore": {
     "message": "iba pa: $COUNT$",
     "placeholders": {

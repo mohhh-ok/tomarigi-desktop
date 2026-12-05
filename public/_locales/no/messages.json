@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "delvis ferdig"
+  },
   "conciergeSummaryMore": {
     "message": "flere: $COUNT$",
     "placeholders": {
