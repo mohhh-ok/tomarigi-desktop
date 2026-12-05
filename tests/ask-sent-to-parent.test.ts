@@ -7,7 +7,7 @@ import { describe, expect, test } from "bun:test";
 import { buildConciergePayload, dropReason } from "../src/lib/concierge.ts";
 import { readTail } from "../src/lib/transcript.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
-import { askSentToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
+import { askSentToParent, messagesToParent, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
 import { rememberTurnSends, turnSentToAt } from "../src/lib/turn-sends.ts";
 import type { TailInfo } from "../src/lib/transcript.ts";
 import { fileOf } from "./helpers/native-file.ts";
@@ -120,6 +120,35 @@ describe("the question a child's reply asks, by whether its turn sent its parent
     expect(askSentToParent("child", replySentTo(tail), world)).toBe(true);
     const child = takenOverChildView({ sinceMs: 10_000, askSentToParent: true });
     expect(waitsOnDeveloper(child)).toBe(false);
+  });
+
+  // A SendMessage reply copies the sender's `from` into `to`, so a child answers its parent at `uds:…/<pid>.sock`
+  test("a question sent to the parent's socket address is taken over too", async () => {
+    const tail = await readTail(
+      fileOf([
+        ...CHILD_LINES,
+        fromPeer(500, HUB.name, HUB.pid),
+        tool(510, "SendMessage", { to: `uds:/tmp/cc-socks/${HUB.pid}.sock`, message: "ここで止まり、了解を待ちます。" }),
+        result(511),
+        say(520, "了解が出るまで止まっています。"),
+      ]),
+    );
+    const sentTo = replySentTo(tail);
+    expect(sentTo).toEqual([`uds:/tmp/cc-socks/${HUB.pid}.sock`]);
+    const world = takenOverWorld(watchOf());
+    expect(askSentToParent("child", sentTo, world)).toBe(true);
+    expect(messagesToParent("child", [{ to: sentTo![0]!, text: "ここで止まり、了解を待ちます。" }], world)).toEqual([
+      "ここで止まり、了解を待ちます。",
+    ]);
+  });
+
+  test("a socket address of its own child, or of a pid no running session has, isn't the parent", () => {
+    const world = takenOverWorld(watchOf());
+    expect(askSentToParent("child", [`uds:/tmp/cc-socks/${GRANDCHILD.pid}.sock`], world)).toBe(false);
+    // The parent closed, or was resumed under a new pid: the address names no running session, so the question stays
+    // the user's, as a send to a name no running session has
+    expect(askSentToParent("child", ["uds:/tmp/cc-socks/999.sock"], world)).toBe(false);
+    expect(messagesToParent("child", [{ to: "uds:/tmp/cc-socks/999.sock", text: "x" }], world)).toEqual([]);
   });
 
   test("a window that doesn't reach the turn's prompt still counts the messages it read", async () => {

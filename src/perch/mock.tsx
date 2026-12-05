@@ -8,7 +8,7 @@ import { DEFAULT_PRESET, PRESETS, gallerySuggestionText } from "./mock-presets";
 import { requestsMockSeed } from "./mock-requests";
 import { REQUESTS_ENABLED } from "@/lib/requests-enabled";
 import { GARDEN_ARRANGE_EVENT } from "./garden-menu";
-import { needsAnswer } from "@/lib/turn-verdict";
+import { waitsOnDeveloper } from "@/lib/turn-verdict";
 import type { ConciergeAdvice } from "@/lib/concierge";
 import { conciergeStatusOf, type ShownSuggestion } from "@/lib/concierge-status";
 
@@ -71,7 +71,7 @@ const MOCK_CONCIERGE = new URLSearchParams(location.search).get("concierge");
 function mockConciergeAdvice(sessions: SessionView[]): ConciergeAdvice | null | undefined {
   if (MOCK_CONCIERGE === null) return undefined;
   if (MOCK_CONCIERGE === "none") return null;
-  const target = sessions.find((s) => needsAnswer(s.state, s.ask)) ?? sessions[0];
+  const target = sessions.find(waitsOnDeveloper) ?? sessions[0];
   if (!target) return null;
   const line = navigator.language.startsWith("ja")
     ? `${target.project}に先に返事をしましょう。いちばん長く待っています`
@@ -89,8 +89,11 @@ function mockConciergeSuggestions(sessions: SessionView[]): ShownSuggestion[] | 
   if (MOCK_CONCIERGE === null) return undefined;
   if (MOCK_SUGGESTIONS === "none") return [];
   const ja = navigator.language.startsWith("ja");
-  const waiting = sessions.filter((s) => needsAnswer(s.state, s.ask));
-  const picked: ShownSuggestion[] = [...waiting, ...sessions.filter((s) => conciergeStatusOf(s) === "done")]
+  // Picked as the concierge's facts read them: a question the parent takes over isn't the user's (waitsOnDeveloper), and
+  // the result of a session its parent takes over is the parent's to check
+  const waiting = sessions.filter(waitsOnDeveloper);
+  const finished = sessions.filter((s) => conciergeStatusOf(s) === "done" && !s.parentTakesOver);
+  const picked: ShownSuggestion[] = [...waiting, ...finished]
     .slice(0, 2)
     .map((s, i) => {
       const status = conciergeStatusOf(s);

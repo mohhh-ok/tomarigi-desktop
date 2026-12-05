@@ -987,6 +987,42 @@ export const PRESETS: Preset[] = [
     }),
   },
   {
+    // A child reported its draft to its parent and stopped for the approval the parent brings back (asks_parent yes,
+    // docs/design/turn-verdicts.md "Whether a question is put to the parent"); the parent waits on the user. The
+    // suggestion is the parent, not the child (docs/design/watching.md "Sessions started by another session")
+    id: "concierge-child-asks-parent",
+    label: "Concierge: a child waits on its parent",
+    build: () => ({
+      sessions: [
+        {
+          id: "mock/ask-parent/app-x",
+          project: "app-x",
+          slug: "app-x",
+          state: "done",
+          sinceMs: 2 * 60_000,
+          reply: { at: BASE - 2 * 60_000, text: "Showed the drafts. OK to go on?" },
+          ask: { status: "asking" },
+          summary: tr("Asks whether the 3 drafts are OK", "下書き 3 本でよいかを聞いています"),
+        },
+        {
+          id: "mock/ask-parent/app-x-guide",
+          project: "app-x-guide",
+          child: true,
+          slug: "app-x",
+          state: "done",
+          sinceMs: 2 * 60_000 + 30_000,
+          reply: { at: BASE - 2 * 60_000 - 30_000, text: "Stopped until the drafts are approved." },
+          ask: { status: "asking" },
+          parentTakesOver: true,
+          askSentToParent: true,
+          summary: tr("Stopped until the drafts are approved", "下書きの了解が出るまで止まっています"),
+        },
+        { id: "mock/ask-parent/tomarigi", project: "tomarigi", slug: "tomarigi", state: "working", sinceMs: 5_000, toolName: "Edit" },
+      ],
+      events: [],
+    }),
+  },
+  {
     // The Concierge tab's state lines with a session that is watching (docs/design/concierge.md "Concierge", the watching word):
     // tomarigi stopped and waits on the child it handed work to, whose own child still works; it says 見守り中 with the working
     // white dot, in the working group, beside one needing a reply, one done and one working
