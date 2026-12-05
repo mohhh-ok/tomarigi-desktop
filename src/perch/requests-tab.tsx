@@ -5,6 +5,7 @@ import { MdCheck, MdClose } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import type { ShownLink, ShownRequest } from "@/lib/requests";
 import { stateLabel } from "./bird-glyph";
+import { conciergeStateWord } from "./concierge-state-word";
 import { LiveDots } from "./bird-status";
 import { focusProps } from "./focus";
 import { Phrase } from "./phrase";
@@ -12,9 +13,7 @@ import { Phrase } from "./phrase";
 /** A session's state in the birds' words */
 function sessionWord(status: ShownLink["status"]): string {
   if (status === "ended") return t("requestSessionEndedShort");
-  // A session that finished work of its own while it still watches another isn't 「完了」 here either (docs/design/concierge.md)
-  if (status === "result") return t("conciergeSummaryResult");
-  return stateLabel(status === "reply" ? "waiting" : status === "working" ? "working" : "done", status === "reply");
+  return conciergeStateWord(status);
 }
 
 /** The state word; "" for a row without a provider that shows none */

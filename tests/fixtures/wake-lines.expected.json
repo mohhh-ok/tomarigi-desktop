@@ -3,8 +3,8 @@
     "type": "user",
     "timestamp": "2026-03-01T10:00:06.000Z",
     "toolUseResult": {
-      "backgroundTaskId": "bgdraw1",
-      "backgroundOutputPath": "/tmp/claude-test/project/session/tasks/bgdraw1.output"
+      "backgroundTaskId": "bgrender1",
+      "backgroundOutputPath": "/tmp/claude-test/project/session/tasks/bgrender1.output"
     }
   },
   { "type": "user", "timestamp": "2026-03-01T10:00:07.000Z", "toolUseResult": { "backgroundTaskId": "bgold1" } },

@@ -51,9 +51,9 @@ describe("the whole-transcript read gives the same ledgers as the tail window", 
   test("what the fixture starts and ends", () => {
     rememberWakeLines("scan", scannedLines);
     const tasks = backgroundTaskCache.get("scan");
-    expect(tasks?.get("bgdraw1")).toEqual({
+    expect(tasks?.get("bgrender1")).toEqual({
       startedAt: at("2026-03-01T10:00:06.000Z"),
-      outputPath: "/tmp/claude-test/project/session/tasks/bgdraw1.output",
+      outputPath: "/tmp/claude-test/project/session/tasks/bgrender1.output",
     });
     expect(tasks?.get("bgold1")).toEqual({ startedAt: at("2026-03-01T10:00:07.000Z"), endedAt: at("2026-03-01T10:01:00.000Z") });
     // A subagent's command and a copied line of another session's are not this session's
@@ -68,7 +68,7 @@ describe("the whole-transcript read gives the same ledgers as the tail window", 
 });
 
 describe("the case: a command started before the last 64KB, the ledgers emptied by a reload", () => {
-  // The image generation started, then more than 64KB was written in the same turn, then the reply
+  // The background command started, then more than 64KB was written in the same turn, then the reply
   const filler = (i: number) => ({
     type: "user",
     sessionId: OWN,
@@ -84,7 +84,7 @@ describe("the case: a command started before the last 64KB, the ledgers emptied 
       sessionId: OWN,
       isSidechain: false,
       timestamp: "2026-03-01T10:06:00.000Z",
-      message: { content: [{ type: "text", text: "Wrote the lines for the three stories; waiting for the 14 panels." }] },
+      message: { content: [{ type: "text", text: "Wrote the summary; waiting for the 14 reports." }] },
     },
   ];
   const NOW = at("2026-03-01T10:06:00.000Z") + 33 * MIN;
@@ -92,7 +92,7 @@ describe("the case: a command started before the last 64KB, the ledgers emptied 
 
   test("the tail window alone no longer sees the start: nothing can wake it", async () => {
     const tail = await readTail(fileOf(lines), { ownSessionId: OWN });
-    expect(tail.backgroundTaskStarts.has("bgdraw1")).toBe(false);
+    expect(tail.backgroundTaskStarts.has("bgrender1")).toBe(false);
     expect(wakeSourceOf({ backgroundTasks: updateBackgroundTasks(OWN, tail), wakes: updateWakes(OWN, tail), ...stopped })).toBe(false);
   });
 

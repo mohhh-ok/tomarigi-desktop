@@ -15,7 +15,7 @@ export function collectWakes(
   ends: Map<string, number>,
 ): void {
   if (entry.type === "queue-operation" || (entry.type === "user" && typeof entry.message?.content === "string")) {
-    const n = taskNotificationOf(entry.type === "queue-operation" ? entry.content : entry.message?.content);
+    const n = taskNotificationOfLine(entry);
     if (n?.hasStatus) ends.set(`monitor:${n.taskId}`, at);
     return;
   }

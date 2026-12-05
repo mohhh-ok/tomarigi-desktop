@@ -210,6 +210,7 @@
 }
 
 .request-link .request-state[data-status="done"],
+.request-link .request-state[data-status="result"],
 .request-link .request-state[data-status="ended"] {
   color: #7a766b;
 }

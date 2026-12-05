@@ -260,7 +260,11 @@ const WAKE_MARKERS: [&[u8]; 7] = [
 ];
 
 fn may_carry_wake(line: &[u8]) -> bool {
-    WAKE_MARKERS.iter().any(|m| line.windows(m.len()).any(|w| w == *m))
+    WAKE_MARKERS.iter().any(|m| contains_bytes(line, m))
+}
+
+fn contains_bytes(line: &[u8], needle: &[u8]) -> bool {
+    line.windows(needle.len()).any(|w| w == needle)
 }
 
 /// The fields of a tool result that tell a wake's start or end (collectWakes and the background task starts in TS)
@@ -627,7 +631,7 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
         // After the first prompt (read in an earlier scan when start isn't 0), the prompts that start a turn; the last
         // one read decides
         if !looking_for_first
-            && (line.windows(12).any(|w| w == b"\"turnOrigin\"") || line.windows(8).any(|w| w == b"\"origin\""))
+            && (contains_bytes(line, b"\"turnOrigin\"") || contains_bytes(line, b"\"origin\""))
         {
             if let Ok(entry) = serde_json::from_slice::<serde_json::Value>(line) {
                 if is_foreign_line(&entry, &own) {
@@ -667,12 +671,12 @@ pub(crate) fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String
                 }
             }
         }
-        let is_send = line.windows(13).any(|w| w == b"\"SendMessage\"");
-        let is_peer = line.windows(8).any(|w| w == b"\"origin\"")
-            || line.windows(21).any(|w| w == b"cross-session-message");
+        let is_send = contains_bytes(line, b"\"SendMessage\"");
+        let is_peer = contains_bytes(line, b"\"origin\"")
+            || contains_bytes(line, b"cross-session-message");
         // The desktop app's traces all carry a local_… id (start_session's result, send_message's input)
-        let is_host = line.windows(6).any(|w| w == b"local_");
-        let is_send_result = !pending_sends.is_empty() && line.windows(13).any(|w| w == b"\"tool_use_id\"");
+        let is_host = contains_bytes(line, b"local_");
+        let is_send_result = !pending_sends.is_empty() && contains_bytes(line, b"\"tool_use_id\"");
         if !is_send && !is_peer && !is_host && !is_send_result {
             continue;
         }
@@ -917,14 +921,10 @@ pub(crate) fn held_files_blocking(paths: &[String]) -> Option<Vec<bool>> {
 /// The ones of files (all existing) that some process has open
 #[cfg(target_os = "macos")]
 fn open_files_among(files: &[&std::path::PathBuf]) -> Option<Vec<std::path::PathBuf>> {
-    // As lock_holders: the exit code is 1 both when nothing is open and when something is; anything on stderr (with -w)
-    // or no exit code is a failure. lsof names each file as given
-    let out = output_with_timeout(Command::new("lsof").arg("-w").args(["-F", "n"]).args(files), LIVENESS_CMD_TIMEOUT)?;
-    if !out.stderr.is_empty() || out.status.code().is_none() {
-        return None;
-    }
-    let names: Vec<std::path::PathBuf> =
-        String::from_utf8_lossy(&out.stdout).lines().filter_map(|l| l.strip_prefix('n')).map(std::path::PathBuf::from).collect();
+    let out = lsof_fields(|cmd| {
+        cmd.args(["-F", "n"]).args(files);
+    })?;
+    let names: Vec<std::path::PathBuf> = out.lines().filter_map(|l| l.strip_prefix('n')).map(std::path::PathBuf::from).collect();
     // lsof writes the resolved path (/private/tmp/… for /tmp/…), so both sides are compared resolved
     Some(
         files
@@ -943,20 +943,13 @@ fn open_files_among(files: &[&std::path::PathBuf]) -> Option<Vec<std::path::Path
     let wanted: Vec<(std::path::PathBuf, std::path::PathBuf)> =
         files.iter().filter_map(|f| f.canonicalize().ok().map(|c| ((*f).clone(), c))).collect();
     let mut held = Vec::new();
-    for item in std::fs::read_dir("/proc").ok()?.flatten() {
-        if item.file_name().to_str().and_then(|n| n.parse::<u32>().ok()).is_none() {
-            continue;
-        }
-        let Ok(fds) = std::fs::read_dir(item.path().join("fd")) else { continue };
-        for fd in fds.flatten() {
-            let Ok(target) = std::fs::read_link(fd.path()) else { continue };
-            if let Some((f, _)) = wanted.iter().find(|(_, c)| *c == target) {
-                if !held.contains(f) {
-                    held.push(f.clone());
-                }
+    for_each_open_file(|_, target| {
+        if let Some((f, _)) = wanted.iter().find(|(_, c)| *c == target) {
+            if !held.contains(f) {
+                held.push(f.clone());
             }
         }
-    }
+    })?;
     Some(held)
 }
 
@@ -980,16 +973,12 @@ fn thread_of_lock(file: &str) -> Option<&str> {
 /// (file name, pid) for each file in dir that a process has open. None when the lookup failed
 #[cfg(target_os = "macos")]
 fn lock_holders(dir: &std::path::Path) -> Option<Vec<(String, u32)>> {
-    // lsof exits with 1 both when nothing is open and when something is found (measured on macOS), so the exit
-    // code value isn't used. -w silences warnings, so anything on stderr is a failure. Failing to launch, timing
-    // out, or dying from a signal (no exit code) is a failure too
-    let out = output_with_timeout(Command::new("lsof").arg("-w").args(["-F", "pn", "+d"]).arg(dir), LIVENESS_CMD_TIMEOUT)?;
-    if !out.stderr.is_empty() || out.status.code().is_none() {
-        return None;
-    }
+    let out = lsof_fields(|cmd| {
+        cmd.args(["-F", "pn", "+d"]).arg(dir);
+    })?;
     let mut held = Vec::new();
     let mut pid: Option<u32> = None;
-    for line in String::from_utf8_lossy(&out.stdout).lines() {
+    for line in out.lines() {
         if let Some(p) = line.strip_prefix('p') {
             pid = p.parse().ok();
         } else if let (Some(name), Some(pid)) = (line.strip_prefix('n'), pid) {
@@ -1004,20 +993,45 @@ fn lock_holders(dir: &std::path::Path) -> Option<Vec<(String, u32)>> {
 fn lock_holders(dir: &std::path::Path) -> Option<Vec<(String, u32)>> {
     let dir = dir.canonicalize().ok()?;
     let mut held = Vec::new();
+    for_each_open_file(|pid, target| {
+        if target.parent() == Some(dir.as_path()) {
+            if let Some(name) = target.file_name().and_then(|n| n.to_str()) {
+                held.push((name.to_string(), pid));
+            }
+        }
+    })?;
+    Some(held)
+}
+
+/// lsof's -F output (with -w), or None when it failed. lsof exits with 1 both when nothing is open and when something is
+/// found (measured on macOS), so the exit code value isn't used. -w silences warnings, so anything on stderr is a
+/// failure. Failing to launch, timing out, or dying from a signal (no exit code) is a failure too
+#[cfg(target_os = "macos")]
+fn lsof_fields(args: impl FnOnce(&mut Command)) -> Option<String> {
+    let mut cmd = Command::new("lsof");
+    cmd.arg("-w");
+    args(&mut cmd);
+    let out = output_with_timeout(&mut cmd, LIVENESS_CMD_TIMEOUT)?;
+    if !out.stderr.is_empty() || out.status.code().is_none() {
+        return None;
+    }
+    Some(String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+/// Linux: calls visit with (pid, the file it points to) for each open file of every process this user can read, from
+/// the /proc/<pid>/fd links. Other users' processes can't be read; codex and Claude Code run as this user. None when
+/// /proc can't be read
+#[cfg(target_os = "linux")]
+fn for_each_open_file(mut visit: impl FnMut(u32, std::path::PathBuf)) -> Option<()> {
     for item in std::fs::read_dir("/proc").ok()?.flatten() {
         let Some(pid) = item.file_name().to_str().and_then(|n| n.parse::<u32>().ok()) else { continue };
-        // Other users' processes can't be read; codex runs as this user
         let Ok(fds) = std::fs::read_dir(item.path().join("fd")) else { continue };
         for fd in fds.flatten() {
             let Ok(target) = std::fs::read_link(fd.path()) else { continue };
-            if target.parent() == Some(dir.as_path()) {
-                if let Some(name) = target.file_name().and_then(|n| n.to_str()) {
-                    held.push((name.to_string(), pid));
-                }
-            }
+            visit(pid, target);
         }
     }
-    Some(held)
+    Some(())
 }
 
 /// Windows: a file some process has open can't be opened without sharing (ERROR_SHARING_VIOLATION); the Restart

@@ -11,19 +11,13 @@ import {
   type ShownSuggestion,
   type StatusLine,
 } from "@/lib/concierge-status";
-import type { BirdState, SessionView } from "@/lib/sessions";
-import { stateLabel } from "./bird-glyph";
+import type { SessionView } from "@/lib/sessions";
+import { conciergeStateWord } from "./concierge-state-word";
 import { sinceAfterState } from "./format-time";
 import { drawn, Phrase } from "./phrase";
 
-// The birds' own state words (docs/design/bird-states.md "Bird states"), so a state reads the same here as at the bird.
-// From the concierge's status, not the view's state: a done session that is continuing is working here. Partly done has
-// no bird word (the bird of such a session says its watching word), so it has its own
-const BIRD_STATE_OF: Record<Exclude<ConciergeStatus, "result">, BirdState> = { reply: "waiting", done: "done", working: "working" };
-const conciergeStateLabel = (status: ConciergeStatus, watching?: true) =>
-  status === "result" ? t("conciergeSummaryResult") : stateLabel(BIRD_STATE_OF[status], false, watching);
 const nowLabel = (now: ConciergeStatus | "gone") =>
-  now === "gone" ? t("conciergeSummaryGone") : t("conciergeSummaryNow", [conciergeStateLabel(now)]);
+  now === "gone" ? t("conciergeSummaryGone") : t("conciergeSummaryNow", [conciergeStateWord(now)]);
 
 // What comes before a suggestion's or a state line's text, after the name
 const TEXT_PREFIX = ": ";
@@ -111,7 +105,7 @@ export function ConciergeStatusReport({
   const state = (status: ConciergeStatus, sinceMs?: number, watching?: true) => (
     <span className="concierge-status-state" data-status={status}>
       {" "}
-      {conciergeStateLabel(status, watching)}
+      {conciergeStateWord(status, watching)}
       {sinceMs !== undefined && sinceAfterState(sinceMs)}
       {status === "result" && watching && t("conciergeSummaryAlsoWatching", [t("birdWatchingLabel")])}
     </span>
