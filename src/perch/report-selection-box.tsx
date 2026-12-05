@@ -9,6 +9,7 @@ import { confirmsByEnter, type ReportComment } from "@/lib/reports";
 import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-attachments";
 import type { AttachmentsState } from "./use-report-attachments";
 import { useCopyStatus } from "./use-copy-status";
+import { reportCopy, type ReportCopy } from "@/lib/copy-status";
 
 const BY_SELECTION_COPY = "report-copy-by-selection";
 /** The box and its Copy button: a press or a selection in them isn't one in the report */
@@ -69,7 +70,7 @@ export function SelectionBox({
   const anchor = useRef<"sel" | "at" | null>(null);
   const copyBtn = useRef<HTMLButtonElement>(null);
   // What the last Copy did, said for a moment in the line under the field
-  const [copied, showCopied] = useCopyStatus();
+  const [copied, showCopied] = useCopyStatus<ReportCopy>();
   const target = { comment: box.id };
 
   // Placed before it is painted: the side is chosen once, and kept as the box grows (more lines, attachments), so a box
@@ -135,7 +136,7 @@ export function SelectionBox({
   };
 
   const copy = async () => {
-    showCopied(await onCopy());
+    showCopied(...reportCopy(await onCopy()));
     field.current?.focus({ preventScroll: true });
   };
 

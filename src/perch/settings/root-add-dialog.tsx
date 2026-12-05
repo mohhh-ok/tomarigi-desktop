@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { MdCheckCircle, MdClose, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { copyText } from "@/lib/clipboard";
+import { SETTINGS_COPIED_MS } from "@/lib/copy-status";
+import { useCopyStatus } from "../use-copy-status";
 import type { RootKind } from "@/lib/settings-store";
 import { AGENTS } from "@/lib/agents";
 
@@ -29,8 +31,7 @@ export function RootAddDialog({
   onChoose: (kind: RootKind) => void;
 }) {
   const overlayRef = useRef<HTMLDivElement>(null);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [copiedKind, setCopiedKind] = useState<RootKind | null>(null);
+  const [copiedKind, showCopied] = useCopyStatus<RootKind>();
 
   useEffect(() => {
     const doc = overlayRef.current?.ownerDocument ?? document;
@@ -41,19 +42,10 @@ export function RootAddDialog({
     return () => doc.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  useEffect(
-    () => () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    },
-    [],
-  );
-
   const copyPath = async (choice: RootChoice) => {
     if (!(await copyText(choice.path, overlayRef.current?.ownerDocument)))
       return console.warn("[tomarigi] failed to copy the path to the clipboard");
-    setCopiedKind(choice.kind);
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => setCopiedKind(null), 1_500);
+    showCopied(choice.kind, SETTINGS_COPIED_MS);
   };
 
   return (

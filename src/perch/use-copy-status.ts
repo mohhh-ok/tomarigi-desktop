@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { copyStatus, type CopyStatus } from "@/lib/copy-status";
+import { copyStatus } from "@/lib/copy-status";
 
-/** What the last press of a Copy button did, for a moment (`copyStatus`): `[status, show]` */
-export function useCopyStatus(): [CopyStatus, (copied: boolean) => void] {
-  const [status, setStatus] = useState<CopyStatus>(null);
-  const [control] = useState(() => copyStatus(setStatus));
+/** What the last press of a Copy button said, for a moment (`copyStatus`): `[value, show(value, ms)]`; the timer goes
+ * with the component */
+export function useCopyStatus<T>(): [T | null, (value: T, ms: number) => void] {
+  const [value, setValue] = useState<T | null>(null);
+  const [control] = useState(() => copyStatus<T>(setValue));
   useEffect(() => control.stop, [control]);
-  return [status, control.show];
+  return [value, control.show];
 }
