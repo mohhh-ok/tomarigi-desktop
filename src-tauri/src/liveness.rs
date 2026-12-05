@@ -37,6 +37,21 @@ pub(crate) struct LiveSession {
     /// The Claude desktop app's `local_…` id of this session (watching links; docs/design/watching.md "Watching")
     #[serde(default)]
     host_session_id: Option<String>,
+    /// When the process started (ms). Not in the file: read with the liveness check, kept only when it fits
+    /// started_at (`process_start_of`; docs/design/watching.md "Watching", a session's start)
+    #[serde(default, skip_deserializing)]
+    proc_started_at: Option<f64>,
+}
+
+/// etime is in whole seconds, so a process start read from it may be up to a second after the true one
+const PROC_START_SLACK_MS: f64 = 2_000.0;
+
+/// The process start to use for a session: Claude Code writes started_at once the session is past the folder trust
+/// dialog, so its process started at or before it. A later start is another process that got the pid of a session
+/// that ended without removing its file
+fn process_start_of(started_at: Option<f64>, proc_start: Option<f64>) -> Option<f64> {
+    let (started_at, proc_start) = (started_at?, proc_start?);
+    (proc_start <= started_at + PROC_START_SLACK_MS).then_some(proc_start)
 }
 
 /// Result of live_sessions. present is whether `<config_dir>/sessions` exists (older versions without it are not
@@ -135,34 +150,74 @@ fn live_sessions_blocking(config_dir: &str) -> LiveScan {
     let Some((alive, ps_ok)) = running_pids(&pids) else {
         return LiveScan { present: true, sessions: Vec::new(), reliable: false };
     };
-    sessions.retain(|s| alive.contains(&s.pid));
+    sessions.retain(|s| alive.contains_key(&s.pid));
+    for s in &mut sessions {
+        s.proc_started_at = process_start_of(s.started_at, alive.get(&s.pid).copied().flatten());
+    }
     LiveScan { present: true, sessions, reliable: ps_ok && unreadable == 0 }
 }
 
-/// Which of pids are running, and whether the answer can be trusted. None when the lookup couldn't be made at all
+/// pid -> when it started (ms), for the running ones
+type RunningPids = std::collections::HashMap<u32, Option<f64>>;
+
+/// Which of pids are running with their start times, and whether the answer can be trusted. None when the lookup
+/// couldn't be made at all
 #[cfg(target_os = "macos")]
-fn running_pids(pids: &[u32]) -> Option<(std::collections::HashSet<u32>, bool)> {
-    let list = pids.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
     // ps -p returns exit code 1 when some of the given pids don't exist (the output is correct). Failing to
     // launch, timing out, or dying from a signal (no exit code) counts as failure
-    let out = output_with_timeout(Command::new("ps").args(["-o", "pid=", "-p", &list]), LIVENESS_CMD_TIMEOUT)?;
-    let alive = String::from_utf8_lossy(&out.stdout).split_whitespace().filter_map(|p| p.parse().ok()).collect();
+    let out = ps_pid_etime(pids)?;
+    let alive = parse_pid_etime(&String::from_utf8_lossy(&out.stdout), crate::now_ms() as f64);
     Some((alive, out.status.code().is_some_and(|c| c == 0 || c == 1)))
 }
 
-/// Linux: a running process has /proc/<pid>
+/// Linux: a running process has /proc/<pid>. The start times come from ps (procps), when it runs
 #[cfg(target_os = "linux")]
-fn running_pids(pids: &[u32]) -> Option<(std::collections::HashSet<u32>, bool)> {
+fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
     if !std::path::Path::new("/proc/self").exists() {
         return None;
     }
-    Some((pids.iter().copied().filter(|p| std::path::Path::new(&format!("/proc/{p}")).exists()).collect(), true))
+    let starts = ps_pid_etime(pids)
+        .map(|out| parse_pid_etime(&String::from_utf8_lossy(&out.stdout), crate::now_ms() as f64))
+        .unwrap_or_default();
+    let alive = pids
+        .iter()
+        .copied()
+        .filter(|p| std::path::Path::new(&format!("/proc/{p}")).exists())
+        .map(|p| (p, starts.get(&p).copied().flatten()))
+        .collect();
+    Some((alive, true))
+}
+
+#[cfg(not(windows))]
+fn ps_pid_etime(pids: &[u32]) -> Option<std::process::Output> {
+    let list = pids.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+    output_with_timeout(Command::new("ps").args(["-o", "pid=,etime=", "-p", &list]), LIVENESS_CMD_TIMEOUT)
+}
+
+/// Lines of `ps -o pid=,etime=`. A line whose etime doesn't parse still counts the pid as running
+#[cfg_attr(windows, allow(dead_code))]
+fn parse_pid_etime(stdout: &str, now_ms: f64) -> RunningPids {
+    stdout
+        .lines()
+        .filter_map(|line| {
+            let mut fields = line.split_whitespace();
+            let pid = fields.next()?.parse().ok()?;
+            let start = fields.next().and_then(elapsed_secs).map(|e| now_ms - e as f64 * 1000.0);
+            Some((pid, start))
+        })
+        .collect()
 }
 
 #[cfg(windows)]
-fn running_pids(pids: &[u32]) -> Option<(std::collections::HashSet<u32>, bool)> {
+fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
     let sys = win::snapshot(win::Detail::Bare)?;
-    Some((pids.iter().copied().filter(|p| sys.process(sysinfo::Pid::from_u32(*p)).is_some()).collect(), true))
+    let alive = pids
+        .iter()
+        .copied()
+        .filter_map(|p| sys.process(sysinfo::Pid::from_u32(p)).map(|proc_| (p, Some(proc_.start_time() as f64 * 1000.0))))
+        .collect();
+    Some((alive, true))
 }
 
 /// sysinfo on Windows: a snapshot of the processes, with only the details a caller needs
@@ -1441,7 +1496,7 @@ fn alive_pids_blocking(pids: &[u32]) -> PidScan {
         return PidScan { alive: Vec::new(), reliable: false };
     };
     // In the order asked for
-    PidScan { alive: pids.iter().copied().filter(|p| alive.contains(p)).collect(), reliable: ok }
+    PidScan { alive: pids.iter().copied().filter(|p| alive.contains_key(p)).collect(), reliable: ok }
 }
 
 #[cfg(test)]
@@ -1958,6 +2013,33 @@ mod tests {
         let again = scan_peer_names(p, 10_000).unwrap();
         assert_eq!((again.start, again.last_turn_starter), (0, Some(TurnStarter::Peer(a.clone()))));
         assert_eq!(scan_peer_names(p, offset as u64).unwrap().start, offset as u64);
+    }
+
+    #[test]
+    fn pid_etime_lines_give_each_running_pid_its_start() {
+        let got = parse_pid_etime("  4242    01:02:03\n 77 bad\n\n", 10_000_000.0);
+        assert_eq!(got.get(&4242), Some(&Some(10_000_000.0 - 3723.0 * 1000.0)));
+        assert_eq!(got.get(&77), Some(&None));
+        assert_eq!(got.len(), 2);
+    }
+
+    #[test]
+    fn a_process_start_after_the_session_registered_is_another_process() {
+        // Past the trust dialog 3 minutes after the process started
+        assert_eq!(process_start_of(Some(1_000_000.0), Some(820_000.0)), Some(820_000.0));
+        // etime's whole seconds
+        assert_eq!(process_start_of(Some(1_000_000.0), Some(1_001_500.0)), Some(1_001_500.0));
+        // A pid reused by a process that started after the session's file was written
+        assert_eq!(process_start_of(Some(1_000_000.0), Some(1_005_000.0)), None);
+        assert_eq!(process_start_of(None, Some(1.0)), None);
+        assert_eq!(process_start_of(Some(1.0), None), None);
+    }
+
+    #[test]
+    fn live_sessions_do_not_read_a_process_start_from_the_file() {
+        let s: LiveSession =
+            serde_json::from_str(r#"{"pid":1,"sessionId":"a","startedAt":5,"procStartedAt":3}"#).unwrap();
+        assert_eq!(s.proc_started_at, None);
     }
 
     #[test]

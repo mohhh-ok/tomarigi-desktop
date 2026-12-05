@@ -260,6 +260,9 @@ export interface LiveSession {
    * "sandbox request", "worker request", "dialog open", ... (Claude Code's own values) */
   waitingFor?: string;
   startedAt?: number;
+  /** When the process started, read with the liveness check; absent when it couldn't be read or came after startedAt
+   * (a reused pid). startedAt is when the session got past the folder trust dialog (docs/design/watching.md "Watching") */
+  procStartedAt?: number;
   /** The Claude desktop app's local_… id of the session (watching links; docs/design/watching.md "Watching") */
   hostSessionId?: string;
 }

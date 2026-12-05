@@ -19,7 +19,7 @@ import {
   toolMarkCache,
   turnSendsCache,
 } from "./session-store";
-import { AT_WORK_BEFORE_MS, launchedNames, launchLinks, promptRecipients, type LaunchSession } from "./launch-links";
+import { launchedNames, launchLinks, promptRecipients, type LaunchSession } from "./launch-links";
 import { rememberTurnSends, turnSendsOfScan, type TurnSendsScan } from "./turn-sends";
 import { pendingProposalsOf } from "./transcript-desktop";
 import { cardKey } from "./proposals";
@@ -102,7 +102,6 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
     }
   }
   // Sessions started in a terminal by another, linked from their start (docs/design/watching.md "Watching")
-  pruneToolMarks(liveSessions, viewIdBySessionId, Date.now());
   const launchSessions = liveSessions.map((live) => launchSessionOf(live, viewIdBySessionId.get(live.sessionId)));
   for (const l of launchLinks(launchSessions)) {
     link(l.parent, l.child);
@@ -203,28 +202,14 @@ function rememberLaunchTraces(viewId: string, scan: LaunchScan): void {
     if (call) call.failed = result.failed;
   }
   const marks = (scan.toolMarks ?? []).map(Date.parse).filter(Number.isFinite);
-  if (marks.length > 0) toolMarkCache.set(viewId, [...(toolMarkCache.get(viewId) ?? []), ...marks]);
+  if (marks.length > 0) toolMarkCache.set(viewId, [...(toolMarkCache.get(viewId) ?? []), ...marks].slice(-TOOL_MARKS_KEPT));
 }
 
 /**
- * Drops the tool marks no child could need: a child to come starts after now, and a running session that may be a
- * child (its first prompt not read yet, or read as a child's) needs those from AT_WORK_BEFORE_MS before its start
+ * Tool marks kept per session, the newest. Kept by count, not by the running sessions' starts: a child waiting at the
+ * folder trust dialog isn't a running session yet, and the marks from its start are needed when it gets past it
  */
-function pruneToolMarks(liveSessions: readonly LiveSession[], viewIdBySessionId: ReadonlyMap<string, string>, now: number): void {
-  let from = now;
-  for (const live of liveSessions) {
-    const viewId = viewIdBySessionId.get(live.sessionId);
-    const first = viewId === undefined ? undefined : firstPromptCache.get(viewId);
-    const mayBeChild = viewId !== undefined && (first === undefined || isChildSession(first));
-    if (mayBeChild && live.startedAt !== undefined) from = Math.min(from, live.startedAt);
-  }
-  const cutoff = from - AT_WORK_BEFORE_MS;
-  for (const [viewId, marks] of toolMarkCache) {
-    const kept = marks.filter((t) => t >= cutoff);
-    if (kept.length === 0) toolMarkCache.delete(viewId);
-    else if (kept.length !== marks.length) toolMarkCache.set(viewId, kept);
-  }
-}
+export const TOOL_MARKS_KEPT = 2_000;
 
 /** A running session as launchLinks reads it; one off screen (no view id) has no transcript traces */
 function launchSessionOf(live: LiveSession, viewId: string | undefined): LaunchSession {
@@ -233,7 +218,8 @@ function launchSessionOf(live: LiveSession, viewId: string | undefined): LaunchS
     sessionId: live.sessionId,
     name: live.name,
     hostSessionId: live.hostSessionId,
-    startedAt: live.startedAt,
+    // The process's start: startedAt is when the session got past the folder trust dialog
+    startedAt: live.procStartedAt ?? live.startedAt,
     isChild: isChildSession(first),
     launches: viewId === undefined ? [] : [...(launchCallCache.get(viewId)?.values() ?? [])],
     recipients: promptRecipients(first?.sendLines ?? []),

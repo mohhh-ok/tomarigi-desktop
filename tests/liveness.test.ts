@@ -726,7 +726,7 @@ describe("a session started in a terminal by another", () => {
   // docs/design/watching.md "Watching": the parent watches the child from the child's first prompt, before either sends
   // a message. The parent ran a script that opened a pane (its command doesn't show the name); the child's first prompt
   // says to report to the parent with SendMessage
-  function fixture(name: string, scene: number, opts: { prompt: string; parentToolMsAgo: number }) {
+  function fixture(name: string, scene: number, opts: { prompt: string; parentToolMsAgo: number; childProcMsAgo?: number }) {
     const config = path.join(base, name);
     const proj = path.join(config, "projects", "-tmp-" + name);
     fs.mkdirSync(proj, { recursive: true });
@@ -770,7 +770,14 @@ describe("a session started in a terminal by another", () => {
     liveOverride.set(config, {
       sessions: [
         { pid: 1, sessionId: parentId, name: `${name}-45`, status: "idle", startedAt: Date.now() - 60 * MIN },
-        { pid: 2, sessionId: childId, name: `${name}-kid`, status: "busy", startedAt: Date.now() - 1_500 },
+        {
+          pid: 2,
+          sessionId: childId,
+          name: `${name}-kid`,
+          status: "busy",
+          startedAt: Date.now() - 1_500,
+          ...(opts.childProcMsAgo !== undefined && { procStartedAt: Date.now() - opts.childProcMsAgo }),
+        },
       ],
       reliable: true,
     });
@@ -795,6 +802,13 @@ describe("a session started in a terminal by another", () => {
     expect(none.parent?.peers ?? []).toEqual([]);
     const idle = await fixture("launchr", 3, { prompt: "- SendMessage で `launchr-45` に報告する", parentToolMsAgo: 5 * MIN })();
     expect(idle.parent?.watching).toBeUndefined();
+  });
+
+  test("also when the child got past the folder trust dialog minutes after its process started", async () => {
+    // The parent started it 5 minutes ago and has done nothing since; the child's file appeared only now
+    const late = await fixture("launchs", 4, { prompt: "- SendMessage で `launchs-45` に報告する", parentToolMsAgo: 5 * MIN, childProcMsAgo: 5 * MIN - 3_000 })();
+    expect(late.parent?.peers?.map((p) => p.sessionId)).toEqual([late.childId]);
+    expect(late.parent?.watching).toBe(1);
   });
 });
 
