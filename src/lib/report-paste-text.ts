@@ -1,6 +1,7 @@
 // The text the settings' "Reports" section offers to paste into the agent's instruction file (R19 in
 // docs/design/reports.md, "The text to paste into the instruction file (R19)"). tools/report-trigger-measure.ts
 // measures this same text, so what is shown is what was measured
+import { isJapaneseLanguage } from "./i18n";
 
 const JA = `## 返事を tomarigi-report スキルで報告として送る
 
@@ -34,5 +35,5 @@ Where other lines of this file say to write replies, reports or questions in the
 
 /** The text in the UI language: Japanese for `ja…`, English for every other language (R19: ja / en) */
 export function pasteText(lang: string): string {
-  return lang.toLowerCase().startsWith("ja") ? JA : EN;
+  return isJapaneseLanguage(lang) ? JA : EN;
 }

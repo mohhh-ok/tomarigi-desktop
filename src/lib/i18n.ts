@@ -44,6 +44,11 @@ export function uiLanguage(): string {
   return navigator.language;
 }
 
+/** Whether a language tag is Japanese (`ja`, `ja-JP`, `JA`…). Defaults to the UI language */
+export function isJapaneseLanguage(lang: string = uiLanguage()): boolean {
+  return lang.toLowerCase().startsWith("ja");
+}
+
 /**
  * Loads the dictionary. Builds candidate locales from navigator.language and, in order,
  * fetches("./_locales/<candidate>/messages.json"), using the first that succeeds

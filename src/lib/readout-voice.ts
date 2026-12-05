@@ -1,5 +1,6 @@
 // Which voice reads aloud: the system's (speechSynthesis) or a local TTS server (docs/design/readout-voice.md "Readout voice (local
 // TTS server)"). Settings, not secrets: kept in IndexedDB with the others, like Local AI's base URL and model
+import { isJapaneseLanguage } from "./i18n";
 import { kvGet, kvPut } from "./settings-store";
 
 export type TtsKind = "openai" | "voicevox";
@@ -70,7 +71,7 @@ export async function saveReadoutVoice(voice: ReadoutVoice): Promise<void> {
 
 /** VOICEVOX-compatible servers read Japanese only */
 export function serverReadsLanguage(kind: TtsKind, lang: string): boolean {
-  return kind === "openai" || lang.toLowerCase().startsWith("ja");
+  return kind === "openai" || isJapaneseLanguage(lang);
 }
 
 /** "system-audio": the system voice synthesized into audio by the app and played louder than speechSynthesis can
