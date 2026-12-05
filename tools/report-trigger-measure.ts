@@ -5,7 +5,7 @@
 // CLAUDE.md, plugins and hooks are left out); Codex with HOME and CODEX_HOME in a temporary folder (auth.json is
 // linked, not copied)
 // Usage: bun tools/report-trigger-measure.ts --agent claude|codex --skill <skill folder> --out <folder>
-//          [--scenes S1-triage,C1-short] [--runs S=8,C=4] [--parallel 3] [--model <model>]
+//          [--scenes S1-triage,C1-short] [--runs S=8,C=4] [--parallel 3] [--model <model>] [--paste ja|en]
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { scenes, writeProject, writeSkills, type Scene } from "./report-trigger/fixture.ts";
 import { writeStubSend } from "./report-trigger/stub-send.ts";
+import { pasteText } from "../src/lib/report-paste-text.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string, def?: string) => {
@@ -31,7 +32,14 @@ const parallel = Number(opt("parallel", "3"));
 const model = opt("model", agent === "claude" ? "opus" : undefined);
 const only = opt("scenes")?.split(",");
 const chosen = scenes.filter((s) => !only || only.includes(s.id));
-const instructions = readFileSync(join(import.meta.dir, "report-trigger/instructions.md"), "utf8");
+// --paste ja|en: the settings' text to paste (R19) added at the end of the instruction file, as a user pasting it would
+const paste = opt("paste");
+if (paste !== undefined && paste !== "ja" && paste !== "en") {
+  console.error("--paste takes ja or en");
+  process.exit(2);
+}
+const baseInstructions = readFileSync(join(import.meta.dir, "report-trigger/instructions.md"), "utf8");
+const instructions = paste ? `${baseInstructions.trimEnd()}\n\n${pasteText(paste)}` : baseInstructions;
 const skillMd = readFileSync(join(skill, "SKILL.md"), "utf8");
 const timeoutMs = 20 * 60 * 1000;
 
