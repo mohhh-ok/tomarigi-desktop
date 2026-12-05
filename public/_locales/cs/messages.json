@@ -1185,7 +1185,7 @@
     "message": "Zůstalo tu něco po dříve nainstalovaném Tomarigi, takže zprávy nechodí. Stiskněte „Zapnout“ a opraví se to."
   },
   "reportsSkillForeign": {
-    "message": "Už tam je složka se stejným názvem, která nepatří Tomarigi, proto se jí nedotýkáme. Chcete-li používat zprávy, otevřete ji tlačítkem vpravo a složku přesuňte nebo přejmenujte; pak se tu objeví „Zapnout“."
+    "message": "Už tam je složka se stejným názvem, která nepatří Tomarigi, proto se jí nedotýkáme. Chcete-li používat zprávy, otevřete ji tlačítkem níže a složku přesuňte nebo přejmenujte; pak se tu objeví „Zapnout“."
   },
   "reportsSkillNotInstalled": {
     "message": "V tomto počítači není nainstalováno"

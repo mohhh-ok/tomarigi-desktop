@@ -1185,7 +1185,7 @@
     "message": "Ostalo je nekaj od prej nameščenega Tomarigija, zato poročila ne prihajajo. Za popravilo pritisnite »Vklopi«."
   },
   "reportsSkillForeign": {
-    "message": "Tam že je mapa z enakim imenom, ki ni Tomarigijeva, zato je ostala nedotaknjena. Za uporabo poročil jo odprite z gumbom na desni in mapo premaknite ali preimenujte; nato se tukaj prikaže »Vklopi«."
+    "message": "Tam že je mapa z enakim imenom, ki ni Tomarigijeva, zato je ostala nedotaknjena. Za uporabo poročil jo odprite z gumbom spodaj in mapo premaknite ali preimenujte; nato se tukaj prikaže »Vklopi«."
   },
   "reportsSkillNotInstalled": {
     "message": "Ni nameščeno v tem računalniku"

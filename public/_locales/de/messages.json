@@ -1185,7 +1185,7 @@
     "message": "Etwas von einem früher installierten Tomarigi ist noch da, daher kommen keine Berichte an. Drücken Sie „Aktivieren“, um es zu beheben."
   },
   "reportsSkillForeign": {
-    "message": "Dort liegt bereits ein gleichnamiger Ordner, der nicht von Tomarigi stammt, daher bleibt er unangetastet. Um Berichte zu nutzen, öffnen Sie ihn mit der Schaltfläche rechts und verschieben oder benennen Sie den Ordner um; danach erscheint hier „Aktivieren“."
+    "message": "Dort liegt bereits ein gleichnamiger Ordner, der nicht von Tomarigi stammt, daher bleibt er unangetastet. Um Berichte zu nutzen, öffnen Sie ihn mit der Schaltfläche darunter und verschieben oder benennen Sie den Ordner um; danach erscheint hier „Aktivieren“."
   },
   "reportsSkillNotInstalled": {
     "message": "Auf diesem Computer nicht installiert"

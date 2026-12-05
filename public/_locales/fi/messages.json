@@ -1185,7 +1185,7 @@
     "message": "Aiemmin asennetusta Tomarigista on jäänyt jotain jäljelle, joten raportit eivät tule perille. Korjaa se painamalla ”Ota käyttöön”."
   },
   "reportsSkillForeign": {
-    "message": "Siellä on jo samanniminen kansio, joka ei ole Tomarigin, joten siihen ei kosketa. Käyttääksesi raportteja avaa se oikealla olevalla painikkeella ja siirrä tai nimeä kansio uudelleen; sen jälkeen tähän tulee ”Ota käyttöön”."
+    "message": "Siellä on jo samanniminen kansio, joka ei ole Tomarigin, joten siihen ei kosketa. Käyttääksesi raportteja avaa se alla olevalla painikkeella ja siirrä tai nimeä kansio uudelleen; sen jälkeen tähän tulee ”Ota käyttöön”."
   },
   "reportsSkillNotInstalled": {
     "message": "Ei asennettu tälle tietokoneelle"

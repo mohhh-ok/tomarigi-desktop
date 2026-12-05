@@ -1185,7 +1185,7 @@
     "message": "Er staat nog iets van een eerder geïnstalleerde Tomarigi, dus rapporten komen niet aan. Druk op ‘Inschakelen’ om het te herstellen."
   },
   "reportsSkillForeign": {
-    "message": "Er staat al een map met dezelfde naam die niet van Tomarigi is, dus die blijft ongemoeid. Open hem om rapporten te gebruiken met de knop rechts en verplaats of hernoem die map; daarna verschijnt hier ‘Inschakelen’."
+    "message": "Er staat al een map met dezelfde naam die niet van Tomarigi is, dus die blijft ongemoeid. Open hem om rapporten te gebruiken met de knop eronder en verplaats of hernoem die map; daarna verschijnt hier ‘Inschakelen’."
   },
   "reportsSkillNotInstalled": {
     "message": "Niet geïnstalleerd op deze computer"

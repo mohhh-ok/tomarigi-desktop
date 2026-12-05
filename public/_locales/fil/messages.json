@@ -1185,7 +1185,7 @@
     "message": "May naiwan pa mula sa Tomarigi na in-install mo dati, kaya hindi dumarating ang mga ulat. Pindutin ang “I-on” para maayos ito."
   },
   "reportsSkillForeign": {
-    "message": "May folder na kapareho ng pangalan na hindi sa Tomarigi, kaya hindi ito ginalaw. Para magamit ang mga ulat, buksan ito gamit ang button sa kanan at ilipat o palitan ang pangalan ng folder na iyon; saka lalabas dito ang “I-on”."
+    "message": "May folder na kapareho ng pangalan na hindi sa Tomarigi, kaya hindi ito ginalaw. Para magamit ang mga ulat, buksan ito gamit ang button sa ibaba at ilipat o palitan ang pangalan ng folder na iyon; saka lalabas dito ang “I-on”."
   },
   "reportsSkillNotInstalled": {
     "message": "Hindi naka-install sa computer na ito"

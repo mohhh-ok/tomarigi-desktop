@@ -1185,7 +1185,7 @@
     "message": "Något från en Tomarigi du installerade tidigare finns kvar, så rapporter kommer inte fram. Tryck på ”Aktivera” för att åtgärda det."
   },
   "reportsSkillForeign": {
-    "message": "Där finns redan en mapp med samma namn som inte är Tomarigis, så den lämnas orörd. För att använda rapporter, öppna den med knappen till höger och flytta eller byt namn på mappen; då visas ”Aktivera” här."
+    "message": "Där finns redan en mapp med samma namn som inte är Tomarigis, så den lämnas orörd. För att använda rapporter, öppna den med knappen nedanför och flytta eller byt namn på mappen; då visas ”Aktivera” här."
   },
   "reportsSkillNotInstalled": {
     "message": "Inte installerad på den här datorn"

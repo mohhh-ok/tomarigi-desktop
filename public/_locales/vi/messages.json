@@ -1185,7 +1185,7 @@
     "message": "Vẫn còn phần sót lại của một Tomarigi bạn đã cài trước đây, nên báo cáo không đến. Nhấn “Bật” để sửa."
   },
   "reportsSkillForeign": {
-    "message": "Ở đó đã có một thư mục cùng tên không phải của Tomarigi, nên nó được giữ nguyên. Để dùng báo cáo, hãy mở bằng nút bên phải rồi di chuyển hoặc đổi tên thư mục đó; sau đó “Bật” sẽ xuất hiện ở đây."
+    "message": "Ở đó đã có một thư mục cùng tên không phải của Tomarigi, nên nó được giữ nguyên. Để dùng báo cáo, hãy mở bằng nút bên dưới rồi di chuyển hoặc đổi tên thư mục đó; sau đó “Bật” sẽ xuất hiện ở đây."
   },
   "reportsSkillNotInstalled": {
     "message": "Chưa cài trên máy tính này"

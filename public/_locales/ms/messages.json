@@ -1185,7 +1185,7 @@
     "message": "Masih ada sisa daripada Tomarigi yang dipasang sebelum ini, jadi laporan tidak tiba. Tekan “Aktifkan” untuk membetulkannya."
   },
   "reportsSkillForeign": {
-    "message": "Sudah ada folder dengan nama yang sama yang bukan milik Tomarigi, jadi ia dibiarkan. Untuk menggunakan laporan, bukanya dengan butang di sebelah kanan dan alihkan atau namakan semula folder itu; kemudian “Aktifkan” muncul di sini."
+    "message": "Sudah ada folder dengan nama yang sama yang bukan milik Tomarigi, jadi ia dibiarkan. Untuk menggunakan laporan, bukanya dengan butang di bawah dan alihkan atau namakan semula folder itu; kemudian “Aktifkan” muncul di sini."
   },
   "reportsSkillNotInstalled": {
     "message": "Tidak dipasang pada komputer ini"

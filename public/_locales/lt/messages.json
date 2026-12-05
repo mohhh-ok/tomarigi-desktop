@@ -1185,7 +1185,7 @@
     "message": "Liko kai kas nuo anksčiau įdiegto Tomarigi, todėl ataskaitos neateina. Paspauskite „Įjungti“, kad pataisytumėte."
   },
   "reportsSkillForeign": {
-    "message": "Ten jau yra tokio paties pavadinimo aplankas, kuris nepriklauso Tomarigi, todėl jis neliečiamas. Norėdami naudoti ataskaitas, atidarykite jį mygtuku dešinėje ir perkelkite arba pervadinkite tą aplanką; tada čia atsiras „Įjungti“."
+    "message": "Ten jau yra tokio paties pavadinimo aplankas, kuris nepriklauso Tomarigi, todėl jis neliečiamas. Norėdami naudoti ataskaitas, atidarykite jį mygtuku apačioje ir perkelkite arba pervadinkite tą aplanką; tada čia atsiras „Įjungti“."
   },
   "reportsSkillNotInstalled": {
     "message": "Neįdiegta šiame kompiuteryje"

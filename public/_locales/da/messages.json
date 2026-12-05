@@ -1185,7 +1185,7 @@
     "message": "Noget fra en Tomarigi, du installerede før, ligger stadig her, så rapporter kommer ikke frem. Tryk på “Slå til” for at rette det."
   },
   "reportsSkillForeign": {
-    "message": "Der findes allerede en mappe med samme navn, som ikke er Tomarigis, så den bliver ladt være. For at bruge rapporter skal du åbne den med knappen til højre og flytte eller omdøbe mappen; så vises “Slå til” her."
+    "message": "Der findes allerede en mappe med samme navn, som ikke er Tomarigis, så den bliver ladt være. For at bruge rapporter skal du åbne den med knappen nedenfor og flytte eller omdøbe mappen; så vises “Slå til” her."
   },
   "reportsSkillNotInstalled": {
     "message": "Ikke installeret på denne computer"

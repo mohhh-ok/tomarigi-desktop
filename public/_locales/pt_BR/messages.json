@@ -1185,7 +1185,7 @@
     "message": "Ainda há algo de um Tomarigi que você instalou antes, então os relatórios não chegam. Clique em “Ativar” para corrigir."
   },
   "reportsSkillForeign": {
-    "message": "Já existe uma pasta com o mesmo nome que não é do Tomarigi, então ela não é alterada. Para usar os relatórios, abra-a com o botão à direita e mova ou renomeie essa pasta; então “Ativar” aparece aqui."
+    "message": "Já existe uma pasta com o mesmo nome que não é do Tomarigi, então ela não é alterada. Para usar os relatórios, abra-a com o botão abaixo e mova ou renomeie essa pasta; então “Ativar” aparece aqui."
   },
   "reportsSkillNotInstalled": {
     "message": "Não instalado neste computador"

@@ -1185,7 +1185,7 @@
     "message": "Queda algo de un Tomarigi que instalaste antes, así que no llegan informes. Presiona «Activar» para arreglarlo."
   },
   "reportsSkillForeign": {
-    "message": "Ya hay una carpeta con el mismo nombre que no es de Tomarigi, así que no se toca. Para usar los informes, ábrela con el botón de la derecha y mueve o cambia el nombre de esa carpeta; entonces aparecerá «Activar» aquí."
+    "message": "Ya hay una carpeta con el mismo nombre que no es de Tomarigi, así que no se toca. Para usar los informes, ábrela con el botón de abajo y mueve o cambia el nombre de esa carpeta; entonces aparecerá «Activar» aquí."
   },
   "reportsSkillNotInstalled": {
     "message": "No instalado en esta computadora"

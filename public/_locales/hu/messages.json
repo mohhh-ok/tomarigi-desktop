@@ -1185,7 +1185,7 @@
     "message": "Egy korábban telepített Tomarigi hagyott itt valamit, ezért nem érkeznek jelentések. A javításhoz nyomja meg a „Bekapcsolás” gombot."
   },
   "reportsSkillForeign": {
-    "message": "Már van ott egy azonos nevű mappa, amely nem a Tomarigié, ezért nem nyúlunk hozzá. A jelentések használatához nyissa meg a jobb oldali gombbal, és helyezze át vagy nevezze át a mappát; ezután itt megjelenik a „Bekapcsolás”."
+    "message": "Már van ott egy azonos nevű mappa, amely nem a Tomarigié, ezért nem nyúlunk hozzá. A jelentések használatához nyissa meg az alatta lévő gombbal, és helyezze át vagy nevezze át a mappát; ezután itt megjelenik a „Bekapcsolás”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nincs telepítve ezen a számítógépen"

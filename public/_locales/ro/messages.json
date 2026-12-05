@@ -1185,7 +1185,7 @@
     "message": "A rămas ceva de la un Tomarigi instalat anterior, așa că rapoartele nu ajung. Apăsați „Activează” ca să reparați."
   },
   "reportsSkillForeign": {
-    "message": "Există deja un dosar cu același nume care nu este al Tomarigi, așa că rămâne neatins. Ca să folosiți rapoartele, deschideți-l cu butonul din dreapta și mutați sau redenumiți dosarul; apoi aici apare „Activează”."
+    "message": "Există deja un dosar cu același nume care nu este al Tomarigi, așa că rămâne neatins. Ca să folosiți rapoartele, deschideți-l cu butonul de dedesubt și mutați sau redenumiți dosarul; apoi aici apare „Activează”."
   },
   "reportsSkillNotInstalled": {
     "message": "Neinstalat pe acest computer"

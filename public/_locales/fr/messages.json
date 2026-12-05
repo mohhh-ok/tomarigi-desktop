@@ -1185,7 +1185,7 @@
     "message": "Il reste quelque chose d'un Tomarigi installé auparavant, donc les rapports n'arrivent pas. Appuyez sur « Activer » pour corriger."
   },
   "reportsSkillForeign": {
-    "message": "Un dossier du même nom qui n'est pas celui de Tomarigi existe déjà, il n'est donc pas modifié. Pour utiliser les rapports, ouvrez-le avec le bouton de droite, puis déplacez ou renommez ce dossier ; « Activer » apparaîtra alors ici."
+    "message": "Un dossier du même nom qui n'est pas celui de Tomarigi existe déjà, il n'est donc pas modifié. Pour utiliser les rapports, ouvrez-le avec le bouton ci-dessous, puis déplacez ou renommez ce dossier ; « Activer » apparaîtra alors ici."
   },
   "reportsSkillNotInstalled": {
     "message": "Non installé sur cet ordinateur"

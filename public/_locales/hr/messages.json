@@ -1185,7 +1185,7 @@
     "message": "Ostalo je nešto od ranije instaliranog Tomarigija, pa izvješća ne stižu. Pritisnite „Uključi” da se to popravi."
   },
   "reportsSkillForeign": {
-    "message": "Ondje već postoji mapa istog imena koja nije Tomarigijeva, pa je ostavljena kakva jest. Za korištenje izvješća otvorite je gumbom desno i premjestite ili preimenujte tu mapu; tada će se ovdje pojaviti „Uključi”."
+    "message": "Ondje već postoji mapa istog imena koja nije Tomarigijeva, pa je ostavljena kakva jest. Za korištenje izvješća otvorite je gumbom ispod i premjestite ili preimenujte tu mapu; tada će se ovdje pojaviti „Uključi”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nije instalirano na ovom računalu"

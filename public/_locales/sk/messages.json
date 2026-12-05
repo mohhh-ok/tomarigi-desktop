@@ -1185,7 +1185,7 @@
     "message": "Zostalo tu niečo po predtým nainštalovanom Tomarigi, takže správy nechodia. Stlačte „Zapnúť“ a opraví sa to."
   },
   "reportsSkillForeign": {
-    "message": "Už je tam priečinok s rovnakým názvom, ktorý nepatrí Tomarigi, preto sa ho nedotýkame. Ak chcete používať správy, otvorte ho tlačidlom vpravo a priečinok presuňte alebo premenujte; potom sa tu zobrazí „Zapnúť“."
+    "message": "Už je tam priečinok s rovnakým názvom, ktorý nepatrí Tomarigi, preto sa ho nedotýkame. Ak chcete používať správy, otvorte ho tlačidlom nižšie a priečinok presuňte alebo premenujte; potom sa tu zobrazí „Zapnúť“."
   },
   "reportsSkillNotInstalled": {
     "message": "V tomto počítači nie je nainštalované"

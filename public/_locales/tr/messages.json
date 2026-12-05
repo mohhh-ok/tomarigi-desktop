@@ -1185,7 +1185,7 @@
     "message": "Daha önce kurduğunuz bir Tomarigi'den kalan bir şey var, bu yüzden raporlar gelmiyor. Düzeltmek için “Etkinleştir”e basın."
   },
   "reportsSkillForeign": {
-    "message": "Orada Tomarigi'ye ait olmayan aynı adlı bir klasör var, bu yüzden ona dokunulmadı. Raporları kullanmak için sağdaki düğmeyle açıp o klasörü taşıyın ya da adını değiştirin; ardından burada “Etkinleştir” görünür."
+    "message": "Orada Tomarigi'ye ait olmayan aynı adlı bir klasör var, bu yüzden ona dokunulmadı. Raporları kullanmak için aşağıdaki düğmeyle açıp o klasörü taşıyın ya da adını değiştirin; ardından burada “Etkinleştir” görünür."
   },
   "reportsSkillNotInstalled": {
     "message": "Bu bilgisayarda yüklü değil"

@@ -1185,7 +1185,7 @@
     "message": "È rimasto qualcosa di un Tomarigi installato in precedenza, quindi i report non arrivano. Premi «Attiva» per sistemarlo."
   },
   "reportsSkillForeign": {
-    "message": "C'è già una cartella con lo stesso nome che non è di Tomarigi, quindi non viene toccata. Per usare i report, aprila con il pulsante a destra e sposta o rinomina quella cartella; poi qui apparirà «Attiva»."
+    "message": "C'è già una cartella con lo stesso nome che non è di Tomarigi, quindi non viene toccata. Per usare i report, aprila con il pulsante qui sotto e sposta o rinomina quella cartella; poi qui apparirà «Attiva»."
   },
   "reportsSkillNotInstalled": {
     "message": "Non installato su questo computer"

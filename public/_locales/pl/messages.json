@@ -1185,7 +1185,7 @@
     "message": "Zostało coś po wcześniej zainstalowanym Tomarigi, więc raporty nie przychodzą. Naciśnij „Włącz”, aby to naprawić."
   },
   "reportsSkillForeign": {
-    "message": "Jest już folder o tej samej nazwie, który nie należy do Tomarigi, więc pozostaje nietknięty. Aby korzystać z raportów, otwórz go przyciskiem po prawej i przenieś lub zmień nazwę tego folderu; wtedy pojawi się tu „Włącz”."
+    "message": "Jest już folder o tej samej nazwie, który nie należy do Tomarigi, więc pozostaje nietknięty. Aby korzystać z raportów, otwórz go przyciskiem poniżej i przenieś lub zmień nazwę tego folderu; wtedy pojawi się tu „Włącz”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nie zainstalowano na tym komputerze"

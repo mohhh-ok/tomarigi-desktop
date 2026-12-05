@@ -1185,7 +1185,7 @@
     "message": "Ir palicis kaut kas no agrāk instalēta Tomarigi, tāpēc ziņojumi nepienāk. Nospiediet “Ieslēgt”, lai to salabotu."
   },
   "reportsSkillForeign": {
-    "message": "Tur jau ir mape ar tādu pašu nosaukumu, kas nav Tomarigi, tāpēc tā netiek aiztikta. Lai lietotu ziņojumus, atveriet to ar pogu labajā pusē un pārvietojiet vai pārdēvējiet šo mapi; tad šeit parādīsies “Ieslēgt”."
+    "message": "Tur jau ir mape ar tādu pašu nosaukumu, kas nav Tomarigi, tāpēc tā netiek aiztikta. Lai lietotu ziņojumus, atveriet to ar pogu zemāk un pārvietojiet vai pārdēvējiet šo mapi; tad šeit parādīsies “Ieslēgt”."
   },
   "reportsSkillNotInstalled": {
     "message": "Nav instalēts šajā datorā"

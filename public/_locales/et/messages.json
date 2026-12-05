@@ -1185,7 +1185,7 @@
     "message": "Varem paigaldatud Tomarigist on midagi alles, nii et aruanded ei jõua kohale. Parandamiseks vajuta „Lülita sisse”."
   },
   "reportsSkillForeign": {
-    "message": "Seal on juba samanimeline kaust, mis pole Tomarigi oma, nii et seda ei puudutata. Aruannete kasutamiseks ava see paremal oleva nupuga ning teisalda kaust või nimeta see ümber; siis ilmub siia „Lülita sisse”."
+    "message": "Seal on juba samanimeline kaust, mis pole Tomarigi oma, nii et seda ei puudutata. Aruannete kasutamiseks ava see all oleva nupuga ning teisalda kaust või nimeta see ümber; siis ilmub siia „Lülita sisse”."
   },
   "reportsSkillNotInstalled": {
     "message": "Pole sellesse arvutisse installitud"

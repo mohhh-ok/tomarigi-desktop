@@ -1185,7 +1185,7 @@
     "message": "Something left by a Tomarigi you installed before is still here, so reports don't come. Press “Turn on” to fix it."
   },
   "reportsSkillForeign": {
-    "message": "A folder with the same name that isn't Tomarigi's is already there, so it's left alone. To use reports, open it with the button on the right and move or rename that folder; then “Turn on” appears here."
+    "message": "A folder with the same name that isn't Tomarigi's is already there, so it's left alone. To use reports, open it with the button below and move or rename that folder; then “Turn on” appears here."
   },
   "reportsSkillNotInstalled": {
     "message": "Not installed on this computer"
