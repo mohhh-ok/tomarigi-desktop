@@ -40,6 +40,7 @@ import { deriveSessionEvents, updateBackgroundTasks } from "./session-events";
 import { rootsWithFreshUnlinkedChild, unwakeableForMsOf, updateWakes, wakeSourceOf } from "./session-wake";
 import { cacheEvent, recentEvents, saveEventLogIfDirty } from "./session-event-log";
 import { rememberPeerStates, resolveWatchLinks, type WatchLinks } from "./session-watch";
+import { endStoppedBackgroundTasks } from "./background-check";
 import { displayNamesOf, type DisplayName } from "./display-names";
 
 export type { AskJudgement, BirdState, ChickView, PeerLink, ScanResult, SessionEvent, SessionView } from "./session-types";
@@ -104,6 +105,8 @@ export async function scanSessions(roots: RootEntry[]): Promise<ScanResult> {
   const { displayEntries, sdkChicksByParentId } = assignSdkChicks(found, now);
   const withTail = baseNames(roots, found, displayEntries);
   const watch = await resolveWatchLinks(withTail, liveSessions);
+  // The ledgers were just filled from the whole transcripts (resolveWatchLinks); a command no process runs any more ends
+  await endStoppedBackgroundTasks(now);
   const names = displayNamesOf(
     withTail.map((f) => {
       const live = f.isSdk ? undefined : watch.liveBySessionId.get(sessionIdOfViewId(f.id));
@@ -302,6 +305,7 @@ function buildViews(
       cwd: tail.cwd,
       startedAt: watch.liveBySessionId.get(sessionIdOfViewId(id))?.startedAt,
       ...(unwakeableForMs !== undefined && { unwakeableForMs }),
+      ...(wakeable === true && { wakeable: true as const }),
     });
     // Only done also looks at the chicks' (subagents') status: while a chick is running it is still too early
     // as a "come back" signal. SDK chicks are not included here (see the comment above)

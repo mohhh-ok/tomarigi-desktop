@@ -8,15 +8,12 @@ export const CHICK_ABANDONED_MS = 10 * 60_000;
     minutes), so a long Bash or browser run isn't cut, while a chick that died in a tool stops holding its parent
     (docs/design/finished-chicks.md "Chicks that have finished") */
 export const CHICK_TOOL_ABANDONED_MS = 2 * 60 * 60_000;
-// Background tasks older than this with no completion notification are not treated as running.
-// An escape hatch for when the notification line is missed (more than 64KB written between 3-second polls,
-// timers throttled in a hidden tab, etc.) and suppression would never lift. A done released this way has an
-// old at=T, so App.tsx's freshness guard keeps it silent (i.e. this value doesn't cause false fires)
-export const BACKGROUND_TASK_STALE_MS = 30 * 60_000;
-
-/** A background command with no completion notification yet, started less than BACKGROUND_TASK_STALE_MS ago */
-export function isBackgroundTaskRunning(task: BackgroundTask, now: number): boolean {
-  return task.endedAt === undefined && now - task.startedAt < BACKGROUND_TASK_STALE_MS;
+/** A background command not seen to end: no completion notification yet, and no check found it stopped
+    (endStoppedBackgroundTasks in lib/background-check.ts). The ledger is read from the whole transcript, so a
+    notification isn't missed; a command whose notification never comes ends by that check instead
+    (docs/design/turn-verdicts.md "Turn verdicts") */
+export function isBackgroundTaskRunning(task: BackgroundTask): boolean {
+  return task.endedAt === undefined;
 }
 
 /** A chick that is running. Abandonment is already in its state (deriveState), so every reader (holding done back, what

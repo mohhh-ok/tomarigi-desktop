@@ -46,8 +46,10 @@ export const turnMessageCache = new Map<
 >();
 // key: parent session id. Ledger of background tasks (run_in_background) (key: task-id).
 // Start lines (TailInfo.backgroundTaskStarts) scroll out of the tail window within tens of seconds (measured:
-// already outside the window at the turn end 50 seconds after start), so remember them while visible.
-// Completion is filled from the parent tail's chickSignals (task-id → time from <task-notification>).
+// already outside the window at the turn end 50 seconds after start), so remember them while visible. A reload or a
+// restart empties it, so it is also filled from the whole transcript (rememberWakeLines in lib/background-check.ts).
+// Completion is filled from the parent tail's chickSignals (task-id → time from <task-notification>), the whole
+// transcript's notifications, and the check that the command still runs (endStoppedBackgroundTasks).
 // Used for the suppression check in deriveDoneEvent
 export const backgroundTaskCache = new Map<string, Map<string, BackgroundTask>>();
 // key: session id. Ledger of what the session set up to wake itself (TailInfo.wakes; key as there), kept for the same

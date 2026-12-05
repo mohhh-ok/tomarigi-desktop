@@ -16,17 +16,23 @@ export const FRESH_UNLINKED_CHILD_MS = 30 * 60_000;
 
 /** Adds the wakes seen in the tail to wakeCache and returns that session's ledger */
 export function updateWakes(sessionId: string, tail: TailInfo): Map<string, Wake> {
+  return addWakes(sessionId, tail.wakes);
+}
+
+/** Adds wake starts and ends to the session's ledger in wakeCache and returns it. Both the tail window and the
+    whole-transcript read (scan_peer_names' wake lines) feed it */
+export function addWakes(sessionId: string, read: TailInfo["wakes"]): Map<string, Wake> {
   let wakes = wakeCache.get(sessionId);
   if (!wakes) {
     wakes = new Map();
     wakeCache.set(sessionId, wakes);
   }
-  for (const [key, start] of tail.wakes?.starts ?? []) {
+  for (const [key, start] of read?.starts ?? []) {
     const known = wakes.get(key);
     // A later ScheduleWakeup replaces the pending one (the same key), and its end starts over
     if (!known || start.at > known.at) wakes.set(key, { ...start });
   }
-  for (const [key, endedAt] of tail.wakes?.ends ?? []) {
+  for (const [key, endedAt] of read?.ends ?? []) {
     const known = wakes.get(key);
     if (known && endedAt >= known.at) known.endedAt = endedAt;
   }
@@ -79,7 +85,7 @@ export function wakeSourceOf(input: {
 }): boolean {
   const { backgroundTasks, wakes, chicks, freshUnlinkedChild, now } = input;
   return (
-    [...backgroundTasks.values()].some((t) => isBackgroundTaskRunning(t, now)) ||
+    [...backgroundTasks.values()].some(isBackgroundTaskRunning) ||
     chicks.some(isChickRunning) ||
     pendingWakeOf(wakes, now) ||
     freshUnlinkedChild

@@ -100,16 +100,35 @@ function turnWaitAt(events: TailInfo["events"], i: number): ReturnType<typeof ta
 
 /** Adds the starts and completions seen in the parent tail to backgroundTaskCache and returns that session's ledger */
 export function updateBackgroundTasks(sessionId: string, tail: TailInfo): Map<string, BackgroundTask> {
+  const starts = [...tail.backgroundTaskStarts].map(([taskId, at]): [string, { at: number; outputPath?: string }] => {
+    const outputPath = tail.backgroundTaskPaths?.get(taskId);
+    return [taskId, outputPath ? { at, outputPath } : { at }];
+  });
+  return addBackgroundTasks(sessionId, starts, tail.chickSignals);
+}
+
+/**
+ * Adds starts and ends (a task notification's time, by task id) to the session's ledger in backgroundTaskCache and
+ * returns it. Both the tail window and the whole-transcript read (scan_peer_names' wake lines) feed it; a start already
+ * there keeps its entry, and an end counts only at or after the start
+ */
+export function addBackgroundTasks(
+  sessionId: string,
+  starts: Iterable<[string, { at: number; outputPath?: string }]>,
+  ends: ReadonlyMap<string, number>,
+): Map<string, BackgroundTask> {
   let tasks = backgroundTaskCache.get(sessionId);
   if (!tasks) {
     tasks = new Map();
     backgroundTaskCache.set(sessionId, tasks);
   }
-  for (const [taskId, startedAt] of tail.backgroundTaskStarts) {
-    if (!tasks.has(taskId)) tasks.set(taskId, { startedAt });
+  for (const [taskId, { at, outputPath }] of starts) {
+    const known = tasks.get(taskId);
+    if (!known) tasks.set(taskId, { startedAt: at, ...(outputPath && { outputPath }) });
+    else if (outputPath && !known.outputPath) known.outputPath = outputPath;
   }
   for (const [taskId, task] of tasks) {
-    const endedAt = tail.chickSignals.get(taskId);
+    const endedAt = ends.get(taskId);
     if (endedAt !== undefined && endedAt >= task.startedAt) task.endedAt = endedAt;
   }
   return tasks;
@@ -170,13 +189,13 @@ export function updateBackgroundTasks(sessionId: string, tail: TailInfo): Map<st
  * chicks: even if the parent writes "running it in the background" and stops at T, the task's
  * <task-notification> always resumes the parent, which emits done at the report turn's end T2. The T done is
  * redundant, and chirping it makes one request speak twice (actual problem: the waiting announcement while
- * running five `claude -p` in the background was read out). Unlike chicks there is no dedicated transcript and
- * liveness can't be seen, so the check uses only the start and completion notification times:
- * - A task started at or before T with no completion notification yet → suppress (null)
- * - Started at or before T, with a completion notification after T → same as chick release (muted if the
+ * running five `claude -p` in the background was read out). Unlike chicks there is no dedicated transcript, so
+ * the check uses only the start and end times (its completion notification, or when the app saw that no process holds
+ * its output file any more, lib/background-check.ts):
+ * - A task started at or before T that hasn't ended → suppress (null)
+ * - Started at or before T, ended after T → same as chick release (muted if the
  *   parent has resumed; otherwise timeout fire after the DONE_GRACE_MS grace)
- * Completion notifications come for both completed and failed (confirmed in real data). The escape hatch for
- * a missed notification line is BACKGROUND_TASK_STALE_MS.
+ * Completion notifications come for both completed and failed (confirmed in real data).
  * As with chicks, the done of a turn that ended after talking with the user while a task was running is also
  * suppressed.
  */
@@ -198,8 +217,8 @@ export function deriveDoneEvent(
   let lastTaskEndAfterT: number | undefined;
   for (const task of backgroundTasks.values()) {
     if (task.startedAt > t) continue;
-    if (isBackgroundTaskRunning(task, now)) return null; // running → suppress
-    if (task.endedAt === undefined) continue; // the notification may have been missed (see BACKGROUND_TASK_STALE_MS)
+    if (isBackgroundTaskRunning(task)) return null; // running → suppress
+    if (task.endedAt === undefined) continue;
     if (task.endedAt > t) lastTaskEndAfterT = Math.max(lastTaskEndAfterT ?? 0, task.endedAt);
   }
 

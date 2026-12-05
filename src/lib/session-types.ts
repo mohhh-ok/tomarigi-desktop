@@ -117,6 +117,9 @@ export interface SessionView {
   // Makes continuing from the reply's text false at once (sessionContinuing in lib/turn-verdict.ts). Absent while
   // something can wake it, and where the app can't tell (Codex, SDK sessions)
   unwakeableForMs?: number;
+  // Claude Code only: something the app sees can start the session's next turn (wakeSourceOf). TEXT_CONTINUING_EXPIRES_MS
+  // doesn't end continuing from the reply's text then (sessionContinuing). Absent when nothing can, and for Codex and SDK
+  wakeable?: true;
   // The messages a person typed in the stopped turn, oldest first (turnUserMessages in lib/session-tail.ts). Input
   // for the abuse verdict (docs/design/anger-mark.md "Anger mark for abuse toward the AI"). Untrusted input; never shown
   userMessages?: { at: number; text: string }[];
@@ -238,7 +241,8 @@ export interface ChickScan {
 }
 
 // A background task (run_in_background) in the parent's ledger (backgroundTaskCache in lib/session-store.ts)
-export type BackgroundTask = { startedAt: number; endedAt?: number };
+// endedAt: its completion notification, or when the app saw no process holding its output file (outputPath) open
+export type BackgroundTask = { startedAt: number; endedAt?: number; outputPath?: string };
 
 // Something the session set up to wake itself (ScheduleWakeup, CronCreate, Monitor) in its ledger (wakeCache in
 // lib/session-store.ts): when it was set up, when it fires or expires (absent: no end of its own), and when it was cancelled

@@ -31,6 +31,8 @@ export interface TranscriptEntry {
   toolUseResult?: {
     isAsync?: boolean;
     backgroundTaskId?: string;
+    // The file the background command's output goes to, held open while it runs (backgroundStartOf in lib/transcript-wakes.ts)
+    backgroundOutputPath?: unknown;
     scheduledFor?: unknown;
     stopped?: unknown;
     id?: unknown;
