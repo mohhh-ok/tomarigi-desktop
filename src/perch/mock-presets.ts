@@ -1066,12 +1066,20 @@ export const PRESETS: Preset[] = [
   },
   {
     // A session watching its measuring child that finished other work it was asked for, among more working sessions
-    // than the bubble shows (docs/design/concierge.md "Concierge", Order): it is in the finished group as
-    // 「完了 · 9分（見守り中）」, not cut into 「ほか N 件」
+    // than the bubble shows (docs/design/concierge.md "Concierge", Order): it is partly done,
+    // 「一部完了 · 9分（見守り中）」, after the one needing a reply and before the finished one, not cut into 「ほか N 件」
     id: "concierge-watch-result",
     label: "Concierge: a result while watching",
     build: () => ({
       sessions: [
+        {
+          id: "mock/wr/app-r",
+          project: "app-r",
+          slug: "app-r",
+          state: "waiting",
+          sinceMs: 2 * 60_000,
+          question: tr("Deploy to staging now?", "staging に出してよいですか？"),
+        },
         { id: "mock/wr/app-a", project: "app-a", slug: "app-a", state: "done", ...finished(60_000, "Explained the stand options.", "スタンドの形による違いを説明しました") },
         {
           id: "mock/wr/app-b",

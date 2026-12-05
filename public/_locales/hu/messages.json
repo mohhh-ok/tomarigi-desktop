@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "részben kész"
+  },
   "conciergeSummaryMore": {
     "message": "további $COUNT$",
     "placeholders": {

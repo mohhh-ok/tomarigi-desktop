@@ -53,6 +53,63 @@ describe("where a session stands comes from the app's facts", () => {
   });
 });
 
+describe("partly done: stopped with a result of its own while it still watches another", () => {
+  // The shape of a parent that finished its own work while its child still works (docs/design/concierge.md, Order)
+  const partly = (id: string, sinceMs: number) =>
+    view(id, { state: "dozing", sinceMs, continuing: true, watching: 1, resultWhileWatching: true, summary: `${id} closed the issue` });
+  const R1 = partly("r1", 240_000);
+  const R2 = partly("r2", 60_000);
+
+  test("is its own state, not done", () => {
+    expect(conciergeStatusOf(R1)).toBe("result");
+    // Watching without a result to read stays working
+    expect(conciergeStatusOf(view("x", { state: "dozing", continuing: true, watching: 1 }))).toBe("working");
+  });
+
+  test("its line has its time and the watching word", () => {
+    expect(conciergeStatusLines([R1], bubbleOf).lines).toEqual([
+      { sessionId: "r1", name: "r1", text: "r1 closed the issue", status: "result", sinceMs: 240_000, watching: true },
+    ]);
+  });
+
+  test("ordered: needs a reply, partly done (latest first), done, working", () => {
+    const views = [MIXED[0], MIXED[2], R1, MIXED[1], R2];
+    expect(conciergeStatusLines(views, bubbleOf).lines.map((l) => [l.sessionId, l.status])).toEqual([
+      ["w1", "reply"],
+      ["r2", "result"],
+      ["r1", "result"],
+      ["d1", "done"],
+      ["k1", "working"],
+    ]);
+  });
+
+  test("the cap cuts working ones, then done ones, and keeps the partly done", () => {
+    const done = Array.from({ length: 4 }, (_, i) => view(`d${i}`, { state: "done", sinceMs: 1_000 * (i + 1) }));
+    const working = Array.from({ length: 3 }, (_, i) => view(`k${i}`));
+    const { lines, more } = conciergeStatusLines([...working, ...done, R1, R2, MIXED[1]], bubbleOf);
+    expect(lines.map((l) => l.sessionId)).toEqual(["w1", "r2", "r1", "d0", "d1", "d2"]);
+    expect(more).toBe(4);
+  });
+
+  test("once the watching ends it is done as any other, without the watching word", () => {
+    const ended = view("r1", { state: "dozing", sinceMs: 240_000, continuing: false, summary: "r1 closed the issue" });
+    expect(conciergeStatusOf(ended)).toBe("done");
+    expect(conciergeStatusLines([ended], bubbleOf).lines[0]).toEqual({
+      sessionId: "r1",
+      name: "r1",
+      text: "r1 closed the issue",
+      status: "done",
+      sinceMs: 240_000,
+    });
+  });
+
+  test("moving from partly done to done makes the suggestions out of date", () => {
+    const at = statusesAt([R1]);
+    expect(suggestionsOutdated(at, [R1])).toBe(false);
+    expect(suggestionsOutdated(at, [{ ...R1, watching: undefined, continuing: false, resultWhileWatching: undefined }])).toBe(true);
+  });
+});
+
 describe("the state lines", () => {
   test("ordered: needs a reply (longest waiting first), finished (latest first), working (as given)", () => {
     const { lines, more } = conciergeStatusLines(MIXED.slice(0, 7), bubbleOf);

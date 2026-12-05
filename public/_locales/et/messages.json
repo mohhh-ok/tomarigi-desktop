@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "osaliselt valmis"
+  },
   "conciergeSummaryMore": {
     "message": "veel: $COUNT$",
     "placeholders": {

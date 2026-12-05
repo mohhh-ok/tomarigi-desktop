@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "daļēji pabeigts"
+  },
   "conciergeSummaryMore": {
     "message": "vēl: $COUNT$",
     "placeholders": {

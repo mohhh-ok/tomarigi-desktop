@@ -17,9 +17,11 @@ import { sinceAfterState } from "./format-time";
 import { drawn, Phrase } from "./phrase";
 
 // The birds' own state words (docs/design/bird-states.md "Bird states"), so a state reads the same here as at the bird.
-// From the concierge's status, not the view's state: a done session that is continuing is working here
-const BIRD_STATE_OF: Record<ConciergeStatus, BirdState> = { reply: "waiting", done: "done", working: "working" };
-const conciergeStateLabel = (status: ConciergeStatus, watching?: true) => stateLabel(BIRD_STATE_OF[status], false, watching);
+// From the concierge's status, not the view's state: a done session that is continuing is working here. Partly done has
+// no bird word (the bird of such a session says its watching word), so it has its own
+const BIRD_STATE_OF: Record<Exclude<ConciergeStatus, "result">, BirdState> = { reply: "waiting", done: "done", working: "working" };
+const conciergeStateLabel = (status: ConciergeStatus, watching?: true) =>
+  status === "result" ? t("conciergeSummaryResult") : stateLabel(BIRD_STATE_OF[status], false, watching);
 const nowLabel = (now: ConciergeStatus | "gone") =>
   now === "gone" ? t("conciergeSummaryGone") : t("conciergeSummaryNow", [conciergeStateLabel(now)]);
 
@@ -104,14 +106,14 @@ export function ConciergeStatusReport({
     );
   // The state with, for a finished line, the time since it finished, as the bird's status line shows it. One nowrap
   // part, so a line too wide wraps before it and the time is never cut off on its own
-  // A watching session is working but says the bird's watching word; a done one with a result while watching says it in
-  // parentheses after its time (docs/design/concierge.md "Concierge")
+  // A watching session is working but says the bird's watching word; a partly done one says it in parentheses after its
+  // time (docs/design/concierge.md "Concierge")
   const state = (status: ConciergeStatus, sinceMs?: number, watching?: true) => (
     <span className="concierge-status-state" data-status={status}>
       {" "}
-      {conciergeStateLabel(status, status === "done" ? undefined : watching)}
+      {conciergeStateLabel(status, watching)}
       {sinceMs !== undefined && sinceAfterState(sinceMs)}
-      {status === "done" && watching && t("conciergeSummaryAlsoWatching", [t("birdWatchingLabel")])}
+      {status === "result" && watching && t("conciergeSummaryAlsoWatching", [t("birdWatchingLabel")])}
     </span>
   );
   // The state lines' width: a change (the window resized) renders again, which cuts their texts again

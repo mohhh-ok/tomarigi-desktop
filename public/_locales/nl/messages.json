@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "deels klaar"
+  },
   "conciergeSummaryMore": {
     "message": "meer: $COUNT$",
     "placeholders": {

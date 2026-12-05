@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "เสร็จบางส่วน"
+  },
   "conciergeSummaryMore": {
     "message": "อีก $COUNT$ รายการ",
     "placeholders": {

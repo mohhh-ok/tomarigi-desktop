@@ -1109,6 +1109,16 @@ describe("asked in the middle of a turn", () => {
     // The session itself has replied: the turn end reads it
     expect(linkFinishes(k, vs("done", "working", { state: "done", reply: { at: 9, text: "" } }), first.now).sessions.size).toBe(0);
   });
+  test("a handed-to session that became partly done is a finish, as done was; partly done to done isn't another", () => {
+    const k = kept([row({ id: "x", links: [{ viewId: "k1", name: "k1" }] })]);
+    const partly: Partial<SessionView> = { state: "dozing", continuing: true, watching: 1, resultWhileWatching: true };
+    const vs = (k1: Partial<SessionView>) => new Map([view("a", { state: "working" }), view("k1", k1)].map((v) => [v.id, v]));
+    const first = linkFinishes(k, vs({ state: "working" }), new Map());
+    const toPartly = linkFinishes(k, vs(partly), first.now);
+    expect(toPartly.sessions).toEqual(new Set(["a"]));
+    expect(toPartly.now.get("a>k1")).toBe("result");
+    expect(linkFinishes(k, vs({ state: "dozing" }), toPartly.now).sessions.size).toBe(0);
+  });
 });
 
 test("the running turn's text: its assistant text lines since the turn began, reset by the next turn", async () => {

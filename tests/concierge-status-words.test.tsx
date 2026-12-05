@@ -81,19 +81,38 @@ describe("the state words", () => {
 describe("one word picker for the bird and the concierge", () => {
   test("every status with and without watching says the word it said before", () => {
     const want = { reply: "birdWaitingLabel[]", done: "eventDoneLabel[]", working: "birdWorkingLabel[]" } as const;
-    for (const status of ["reply", "done", "working"] as const) {
+    for (const status of ["reply", "working"] as const) {
       for (const watching of [undefined, true] as const) {
         const html = render([{ sessionId: "s", name: "s", status, ...(watching && { watching }) }]);
-        // A done line that watches says the done word, then the watching word in parentheses (after its time, when given)
-        const word = !watching ? want[status] : status === "done" ? "eventDoneLabel[]conciergeSummaryAlsoWatching[birdWatchingLabel[]]" : "birdWatchingLabel[]";
+        const word = !watching ? want[status] : "birdWatchingLabel[]";
         expect(html).toContain(`data-status="${status}"> ${word}</span>`);
       }
     }
+    expect(render([{ sessionId: "s", name: "s", status: "done" }])).toContain(`data-status="done"> eventDoneLabel[]</span>`);
   });
 
-  test("a done line with a result while watching: the done word, its time, then the watching word in parentheses", () => {
-    const html = render([{ sessionId: "s", name: "s", status: "done", sinceMs: 60_000, watching: true }]);
-    expect(html).toMatch(/data-status="done"> eventDoneLabel\[\][^<]*·[^<]*conciergeSummaryAlsoWatching\[birdWatchingLabel\[\]\]<\/span>/);
+  test("a partly done line: its own word, its time, then the watching word in parentheses", () => {
+    const html = render([{ sessionId: "s", name: "s", status: "result", sinceMs: 60_000, watching: true }]);
+    expect(html).toMatch(/data-status="result"> conciergeSummaryResult\[\][^<]*·[^<]*conciergeSummaryAlsoWatching\[birdWatchingLabel\[\]\]<\/span>/);
+    expect(html).not.toContain("eventDoneLabel");
+  });
+
+  test("a done line has no parentheses, with its time", () => {
+    const html = render([{ sessionId: "s", name: "s", status: "done", sinceMs: 60_000 }]);
+    expect(html).toMatch(/data-status="done"> eventDoneLabel\[\][^<]*·[^<]*<\/span>/);
+    expect(html).not.toContain("conciergeSummaryAlsoWatching");
+  });
+
+  test("a suggestion whose session became partly done says the same word", () => {
+    const partly: SessionView = { ...view("blog", "dozing"), continuing: true, watching: 1, resultWhileWatching: true };
+    expect(render([], [suggestion("reply")], [partly])).toContain("conciergeSummaryNow[conciergeSummaryResult[]]");
+  });
+
+  test("the word in ja and en", async () => {
+    const word = async (lang: string) =>
+      (await Bun.file(`${import.meta.dir}/../public/_locales/${lang}/messages.json`).json()).conciergeSummaryResult.message;
+    expect(await word("ja")).toBe("一部完了");
+    expect(await word("en")).toBe("partly done");
   });
 
   test("a bird: asking says the needs-reply word over watching, watching over its state", () => {

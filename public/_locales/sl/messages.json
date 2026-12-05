@@ -446,6 +446,9 @@
       }
     }
   },
+  "conciergeSummaryResult": {
+    "message": "delno končano"
+  },
   "conciergeSummaryMore": {
     "message": "še: $COUNT$",
     "placeholders": {

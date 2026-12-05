@@ -185,6 +185,7 @@ export const KEYS = [
   "conciergeSummaryNow",
   "conciergeSummaryGone",
   "conciergeSummaryAlsoWatching",
+  "conciergeSummaryResult",
   "conciergeSummaryMore",
   "conciergeSetupNeeds",
   "conciergeSetupFree",

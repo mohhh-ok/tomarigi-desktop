@@ -145,15 +145,15 @@ describe("the Concierge tab's state lines", () => {
   const bubbleOf = (v: SessionView) => v.summary;
   const working = Array.from({ length: 9 }, (_, i) => view(`w${i}`, { toolName: "Bash" }));
 
-  test("the watcher is done, with its time and the watching word, and isn't cut behind nine working sessions", () => {
+  test("the watcher is partly done, with its time and the watching word, and isn't cut behind nine working sessions", () => {
     const watcher = withTurnVerdict(WATCHER, { continuing: true, finishedOwnWork: true, line: "まとめ終えました" });
-    expect(conciergeStatusOf(watcher)).toBe("done");
+    expect(conciergeStatusOf(watcher)).toBe("result");
     const { lines, more } = conciergeStatusLines([...working, watcher], bubbleOf);
     expect(lines[0]).toEqual({
       sessionId: "watcher",
       name: "watcher",
       text: "まとめ終えました",
-      status: "done",
+      status: "result",
       sinceMs: 9 * MIN,
       watching: true,
     });

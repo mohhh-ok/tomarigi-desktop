@@ -226,6 +226,8 @@
   --dot-color: var(--concierge-reply);
 }
 
+/* Partly done is blue as done: what the user does with it is the same, read the result; its word tells it apart */
+.concierge-status-dot[data-status="result"],
 .concierge-status-dot[data-status="done"] {
   --dot-color: var(--concierge-done);
 }
