@@ -6,7 +6,7 @@ import type { WatchLinks } from "./session-watch";
 import { parentCanAnswer } from "./turn-verdict";
 import { writtenByApp } from "./transcript-peers";
 import { sentToOf, type TurnSends } from "./turn-sends";
-import { latestTurnBy, turnStarterSession, type PeerRef, type TurnBy } from "./watching-turns";
+import { latestTurnBy, pidOfSocket, turnStarterSession, type PeerRef, type TurnBy } from "./watching-turns";
 
 /** For this long after the linked session last moved, it stays watching */
 export const WATCH_GRACE_MS = 5 * 60_000;
@@ -397,15 +397,25 @@ export function silentForParent<E extends Pick<SessionEvent, "type" | "silent" |
 
 /**
  * Looks up the running session a peer trace names (docs/design/watching.md "Watching", "How links are found"). A trace is a
- * name (matched against `name` in sessions/<pid>.json) or a Claude desktop app id `local_…` (matched against
- * `hostSessionId`). Returns a lookup over the given running sessions
+ * name (matched against `name` in sessions/<pid>.json), a Claude desktop app id `local_…` (matched against
+ * `hostSessionId`), or a messaging socket address `uds:…/<pid>.sock` (matched against `pid`; a SendMessage reply copies
+ * the sender's `from` into `to`). A socket whose pid no running session has names none. Returns a lookup over the given
+ * running sessions
  */
 export function peerLookup(liveSessions: readonly LiveSession[]): (trace: string) => LiveSession | undefined {
   const byName = new Map<string, LiveSession>();
   const byHostId = new Map<string, LiveSession>();
+  const byPid = new Map<number, LiveSession>();
   for (const live of liveSessions) {
     if (live.name) byName.set(live.name, live);
     if (live.hostSessionId) byHostId.set(live.hostSessionId, live);
+    byPid.set(live.pid, live);
   }
-  return (trace) => byHostId.get(trace) ?? byName.get(trace);
+  return (trace) => {
+    if (trace.startsWith("uds:")) {
+      const pid = pidOfSocket(trace);
+      return pid === undefined ? undefined : byPid.get(pid);
+    }
+    return byHostId.get(trace) ?? byName.get(trace);
+  };
 }

@@ -58,7 +58,7 @@ export function rememberLatestTurn(turns: Map<string, LatestTurn>, viewId: strin
 }
 
 /** The pid in a Claude Code messaging socket path, `…/<pid>.sock` */
-function pidOfSocket(from: string | undefined): number | undefined {
+export function pidOfSocket(from: string | undefined): number | undefined {
   const m = from?.match(/\/(\d+)\.sock$/);
   return m ? Number(m[1]) : undefined;
 }
