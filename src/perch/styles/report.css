@@ -62,10 +62,9 @@ html[data-view="report"] button {
   cursor: pointer;
 }
 
-/* What a media is dragged by (R15) shows the grabbing hand, an image in a link too (a click still opens the link); a
-   closed hand everywhere while dragging. Withdrawn, nothing can be attached: the arrow */
-.report-markdown [data-media-drag],
-.report-markdown a[href] img[data-media-drag] {
+/* What a media is dragged by (R15), its tab, shows the grabbing hand; a closed hand everywhere while dragging.
+   Withdrawn, nothing can be attached: the arrow */
+.report-markdown [data-media-drag] {
   cursor: grab;
 }
 
@@ -617,12 +616,6 @@ body.report-media-dragging * {
 
 video.report-lightbox-media {
   background: #000;
-}
-
-/* Fitted, an image the window has a copy of is dragged out by itself too (#47); one larger than the area zooms on a
-   click, which the cursor says instead */
-.report-lightbox img[data-media-drag] {
-  cursor: grab;
 }
 
 .report-lightbox img.report-lightbox-zoomable {

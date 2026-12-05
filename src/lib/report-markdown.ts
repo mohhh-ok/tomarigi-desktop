@@ -140,8 +140,8 @@ function renderer(): MarkdownIt {
     const alone = tokens.every(
       (o, i) => i === idx || o.type === "link_open" || o.type === "link_close" || o.type === "softbreak" || (o.type === "text" && !o.content.trim()),
     );
-    // An image is dragged by its tab and by itself too
-    const dragged = drag ? ` data-media-drag draggable="false"` : "";
+    // Dragged by its tab only, not by the image itself (R15)
+    const dragged = drag ? ` draggable="false"` : "";
     const img = `<img class="report-image${alone ? " report-image-block" : ""}" src="${src}" alt="${escape(alt)}"${titled}${dragged}>`;
     return draggableHtml(drag, alt, img, alone, "", true);
   };

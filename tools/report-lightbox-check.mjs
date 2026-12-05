@@ -121,7 +121,7 @@ for (const engine of ENGINES) {
           const img = v.querySelector("img");
           return `${v.dataset.media} ${v.dataset.mediaKind} ${v.dataset.alt} ${img.draggable} ${!!v.closest(".report-markdown")}`;
         }));
-        check(engine, size, "the tab and the fitted image are drag handles", "true true", await page.evaluate(() => {
+        check(engine, size, "the tab is a drag handle, the fitted image is not (R15)", "true false", await page.evaluate(() => {
           const v = document.querySelector(".report-lightbox");
           return `${v.querySelector(".report-lightbox-tab").hasAttribute("data-media-drag")} ${v.querySelector("img").hasAttribute("data-media-drag")}`;
         }));
@@ -255,7 +255,7 @@ for (const engine of ENGINES) {
         await page.mouse.up();
         await page.waitForTimeout(200);
         check(engine, size, "a drag from the view's tab: the ghost follows, nothing attached, the view stays", "1 0 1", `${ghost} ${logs.filter((l) => l.startsWith("[mock] attach")).length} ${await shown(page)}`);
-        // Taken out of the window, it goes out to the other app (#47), from the tab and from the fitted image
+        // Taken out of the window by the tab, it goes out to the other app (#47); from the fitted image, nothing (R15)
         const out = async (from) => {
           await page.mouse.move(from.x, from.y);
           await page.mouse.down();
@@ -270,7 +270,7 @@ for (const engine of ENGINES) {
         check(engine, size, "the view's tab taken out of the window: it goes out (#47)", "[mock] drag out 1.png", await out({ x: tab.x + 10, y: tab.y + tab.height / 2 }));
         const img = await page.locator(".report-lightbox-media").boundingBox();
         logs.length = 0;
-        check(engine, size, "the fitted image taken out of the window: it goes out (#47)", "[mock] drag out 1.png", await out({ x: img.x + img.width / 2, y: img.y + img.height / 2 }));
+        check(engine, size, "the fitted image pressed and taken out of the window: no drag (R15)", undefined, await out({ x: img.x + img.width / 2, y: img.y + img.height / 2 }));
         check(engine, size, "the view's tab says what the report's tab says", "true", await page.evaluate(
           () => document.querySelector(".report-lightbox-tab").getAttribute("title") === document.querySelector('.report-markdown p > [data-media="1.png"] > .report-media-handle').getAttribute("title"),
         ));

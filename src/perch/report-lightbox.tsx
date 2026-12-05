@@ -288,7 +288,6 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
               src={item.url}
               alt={item.alt}
               draggable={false}
-              data-media-drag={item.file && !big ? "" : undefined}
               style={size.w ? { width: size.w, height: size.h } : { visibility: "hidden" }}
               onLoad={(e) => setNatural({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
               onError={() => setFailed(true)}

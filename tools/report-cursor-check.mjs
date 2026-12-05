@@ -37,13 +37,13 @@ const SCENES = [
     name: "window, images",
     query: "view=report&mockReport=images",
     parts: [
-      // An image is dragged onto a comment by its tab and by itself (R15), in a link too
-      ["image", '.report-markdown [data-media="1.png"] > .report-image', "grab"],
+      // An image is dragged onto a comment by its tab only (R15), in a link too; the image itself is no handle
+      ["image", '.report-markdown [data-media="1.png"] > .report-image', "default"],
       ["image's tab", '.report-markdown p > [data-media="1.png"] > .report-media-handle', "grab"],
       ["image's tab name", '.report-markdown p > [data-media="1.png"] .report-media-handle-name', "grab"],
-      ["image in a line", '.report-markdown [data-media="2.svg"] > .report-image', "grab"],
+      ["image in a line", '.report-markdown [data-media="2.svg"] > .report-image', "default"],
       ["image in a line, its tab", '.report-markdown [data-media="2.svg"] > .report-media-handle', "grab"],
-      ["image inside a link", ".report-markdown a .report-image", "grab"],
+      ["image inside a link", ".report-markdown a .report-image", "pointer"],
       ["image inside a link, its tab", ".report-markdown a .report-media-handle", "grab"],
       // The button that enlarges it (R18), over a block image's corner and beside a tab in a line
       ["enlarge button on an image", '.report-markdown p > [data-media="1.png"] > .report-media-enlarge', "pointer"],
