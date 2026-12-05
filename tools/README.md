@@ -51,6 +51,22 @@ messages by `readTypedInRange`. Prints counts only. Read only.
 bun tools/child-brief-measure.ts ~/.claude/projects/<project> --since 2026-12-02T00:00:00+09:00
 ```
 
+## launch-link-measure.ts
+
+Counts, over all the transcripts of the given Claude Code config folders, the sessions another session started in a
+terminal (`isChildSession`) that `launchLinks` (src/lib/launch-links.ts) links to a parent from their start, by command
+and by prompt, how many of those links join two sessions that never exchanged a message, and why the rest aren't linked
+(the prompt names no running session, two or more, or one that wasn't at work at the child's start). The traces are read
+by the app's own `scan_peer_names` through the ignored Rust test `print_peer_scans` (so `cargo` has to be on the PATH);
+which sessions ran at a child's start, their names and start times are rebuilt from the transcripts (see the file's
+head). `--details` writes the links to sessions never messaged and the children whose named session wasn't at work, with
+names and prompt lines from the transcripts: keep that file under /tmp, not in the repo. Read only; takes a few minutes
+over a thousand transcripts.
+
+```sh
+bun tools/launch-link-measure.ts ~/.claude ~/.claude2 --details /tmp/tomarigi-desktop/launch-measure-details.txt
+```
+
 ## requests-replay.ts
 
 Replays the Requests tab's list for one Claude Code session: loads the app's kept list from a copy of its WebKit
