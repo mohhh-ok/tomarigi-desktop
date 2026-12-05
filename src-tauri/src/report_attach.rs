@@ -501,11 +501,13 @@ fn start_copies(app: &AppHandle, report: &str, folder: PathBuf, jobs: Vec<(PathB
     }
     let app = app.clone();
     let report = report.to_string();
-    let label = format!("report-{report}");
     std::thread::spawn(move || {
         for (src, name) in jobs {
             copy_one(&report, &folder, &src, &name, &mut |event, payload| {
-                app.emit_to(label.as_str(), event, payload).ok();
+                // Asked on each event: once the report's window closes, its window may show another report
+                if let Some(label) = crate::reports::window_of(&report) {
+                    app.emit_to(label.as_str(), event, payload).ok();
+                }
             });
         }
     });

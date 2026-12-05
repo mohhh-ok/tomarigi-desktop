@@ -2,7 +2,7 @@
 // button (docs/design/reports.md "Images on the network, fetched by the app on the button (R13)"). The command never
 // fetches and the page loads nothing from the network: this writes copies into the report's folder, which the window
 // reads through the tomarigi-report scheme as it reads the local ones
-use crate::reports::{is_known, reports_dir, window_label};
+use crate::reports::{is_known, reports_dir, window_of};
 use crate::{append_log, private_fs};
 use report_core::media::{check_one, limit_of, sniff_image, too_large, Failure, Kind, Limits, Sniffed, Totals, HEAD_BYTES, LIMITS};
 use reqwest::Url;
@@ -608,7 +608,12 @@ pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static
     let folder = reports_dir().join(&id);
     let shown = SHOWN.lock().unwrap().get(&id).cloned().unwrap_or_default();
     tauri::async_runtime::spawn(async move {
-        let label = window_label(&id);
+        // Asked on each event: once the report's window closes, its window may show another report
+        let to_window = |payload: Value| {
+            if let Some(label) = window_of(&id) {
+                app.emit_to(label.as_str(), "report-fetch", payload).ok();
+            }
+        };
         let log_id = id.clone();
         let result = run(
             folder,
@@ -621,7 +626,7 @@ pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static
                 append_log(&format!("[reports] {id}: {}", log_line(entry, detail)));
                 let mut entry = entry.clone();
                 crate::report_attach::with_name(&mut entry);
-                app.emit_to(label.as_str(), "report-fetch", json!({ "id": id, "done": done, "total": total, "entry": entry })).ok();
+                to_window(json!({ "id": id, "done": done, "total": total, "entry": entry }));
             },
         )
         .await;
@@ -629,7 +634,7 @@ pub(crate) fn reports_fetch(app: AppHandle, id: String, retry: bool) -> &'static
             append_log(&format!("[reports] {id}: fetch ended: {e}"));
         }
         end(&id);
-        app.emit_to(label.as_str(), "report-fetch", json!({ "id": id, "finished": true })).ok();
+        to_window(json!({ "id": id, "finished": true }));
     });
     "started"
 }

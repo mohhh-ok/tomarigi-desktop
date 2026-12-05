@@ -1,6 +1,7 @@
 // Reports (docs/design/reports.md "Detailed design", "In every build"): every build handles the reports in its own
 // folder (`<build folder>/reports/`, report_core::dir_for), and talks to the waiting command (src-tauri/report-send)
 // by files there
+use crate::report_windows::{Closing, Opening, ReportWindows};
 use crate::window_front::{self, Opened};
 use crate::window::{current_mode, WindowMode};
 use crate::{append_log, now_ms, private_fs};
@@ -21,11 +22,12 @@ const HANDLER_EVERY_MS: u64 = 2_000;
 const WAITER_EVERY_MS: u64 = 3_000;
 // A chick's Bash call reaches its transcript once the background command has returned; looked for this long
 const CHICK_LOOK_MS: u64 = 30_000;
-const WINDOW_PREFIX: &str = "report-";
 const OPENED_FILE: &str = "opened";
 
-pub(crate) fn window_label(id: &str) -> String {
-    format!("{WINDOW_PREFIX}{id}")
+/// The label of the window showing the report now, asked each time something is sent to it: a window opened by itself
+/// shows another report after it is closed (report_windows.rs)
+pub(crate) fn window_of(id: &str) -> Option<String> {
+    STATE.lock().unwrap().as_ref().and_then(|s| s.windows.label_of(id).map(str::to_string))
 }
 
 static QUITTING: AtomicBool = AtomicBool::new(false);
@@ -65,7 +67,7 @@ struct State {
     handling: bool,
     logged_other: bool,
     reports: BTreeMap<String, Known>,
-    open_windows: HashSet<String>,
+    windows: ReportWindows,
     last_handler_ms: u64,
     last_waiter_ms: u64,
 }
@@ -133,7 +135,7 @@ fn session_id(raw: &str) -> String {
 /// commands (app-commands.rs), not the files, keys or settings the other windows use
 pub(crate) fn window_capability() -> tauri::ipc::CapabilityBuilder {
     tauri::ipc::CapabilityBuilder::new("reports")
-        .window(format!("{WINDOW_PREFIX}*"))
+        .window(format!("{}*", crate::report_windows::PREFIX))
         .permission("core:default")
         .permission("core:window:allow-close")
         .permission("core:window:allow-set-title")
@@ -327,7 +329,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                 if check_waiters
                     && read_json(&path.join("meta.json"))
                         .is_some_and(|m| crate::report_handover::answered_and_done(&m, now, &Waiter::alive))
-                    && !state.open_windows.contains(&id)
+                    && !state.windows.is_open(&id)
                 {
                     fs::remove_dir_all(&path).ok();
                 }
@@ -361,7 +363,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
         }
     }
     let roots = crate::report_skill::claude_roots();
-    let open = state.open_windows.clone();
+    let open: HashSet<String> = state.windows.open_ids().cloned().collect();
     state.reports.retain(|id, known| {
         let went = !seen.contains(id) || (check_waiters && !known.waited_for());
         if went && !known.entry.withdrawn {
@@ -629,9 +631,47 @@ fn waiter_alive(id: &str) -> bool {
 }
 
 fn close_window(app: &AppHandle, id: &str) {
-    if let Some(w) = app.get_webview_window(&window_label(id)) {
-        w.destroy().ok();
+    let closing = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.close(id));
+    let Some(closing) = closing else { return };
+    crate::report_fetch::stop(id);
+    let handle = app.clone();
+    let id = id.to_string();
+    app.run_on_main_thread(move || match closing {
+        Closing::Destroy(label) => {
+            if let Some(w) = handle.get_webview_window(&label) {
+                w.destroy().ok();
+            }
+        }
+        Closing::Hide(label) => hide_to_keep(&handle, &label, &id),
+    })
+    .ok();
+}
+
+/// A report panel isn't destroyed while the app runs (docs/design/reports.md "Opening by itself", Closing it): hidden
+/// with nothing of its report left, then kept for the next report opened by itself
+fn hide_to_keep(app: &AppHandle, label: &str, id: &str) {
+    let Some(win) = app.get_webview_window(label) else {
+        if let Some(state) = STATE.lock().unwrap().as_mut() {
+            state.windows.destroyed(label);
+        }
+        return;
+    };
+    crate::report_drag_out::forget_window(label);
+    let url = win.url().map(|u| u.to_string()).unwrap_or_default();
+    win.hide().ok();
+    if let Ok(blank) = "about:blank".parse() {
+        win.navigate(blank).ok();
     }
+    window_front::closed(&win);
+    if let Some(state) = STATE.lock().unwrap().as_mut() {
+        if url.is_empty() {
+            // Its page couldn't be put back on the app's origin: left hidden, not used again
+            state.windows.destroyed(label);
+        } else {
+            state.windows.kept(label, &url);
+        }
+    }
+    append_log(&format!("[reports] {label} hidden to be used again ({id} closed)"));
 }
 
 /// Writes the user's comments for the waiting command. Withdrawn when the agent no longer waits and failed when the
@@ -653,7 +693,7 @@ pub(crate) async fn reports_send(app: AppHandle, id: String, result: Value) -> S
 #[tauri::command]
 pub(crate) async fn reports_discard(app: AppHandle, id: String) {
     let closing = app.clone();
-    let label = window_label(&id);
+    let closed = id.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let folders = Folders::of_this_build();
         discard(&folders, &id, |ended| after_end(&app, &id, ended));
@@ -661,9 +701,7 @@ pub(crate) async fn reports_discard(app: AppHandle, id: String) {
     .await
     .ok();
     // Also when the work panicked: a window the user closed never stays
-    if let Some(w) = closing.get_webview_window(&label) {
-        w.destroy().ok();
-    }
+    close_window(&closing, &closed);
 }
 
 struct Folders {
@@ -854,7 +892,6 @@ fn forget_in_state(id: &str) -> Option<Vec<ReportEntry>> {
     let mut guard = STATE.lock().unwrap();
     let state = guard.as_mut()?;
     state.reports.remove(id);
-    state.open_windows.remove(id);
     Some(state.reports.values().map(|k| k.entry.clone()).collect())
 }
 
@@ -891,7 +928,7 @@ pub(crate) fn reports_set_title(app: AppHandle, id: String, title: String) {
     if !is_known(&id) {
         return;
     }
-    if let Some(w) = app.get_webview_window(&window_label(&id)) {
+    if let Some(w) = window_of(&id).and_then(|l| app.get_webview_window(&l)) {
         w.set_title(&title).ok();
     }
 }
@@ -969,6 +1006,71 @@ fn make_report_panel(win: &tauri::WebviewWindow) {
     let _ = win;
 }
 
+/// Puts `NonactivatingPanel` back on a kept report panel the user had pressed (`window_front::make_activating` took it
+/// off). Only that flag: changing the title bar of a window made a panel crashed the app
+fn make_nonactivating_again(win: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        use objc2_app_kit::NSWindowStyleMask;
+        use tauri_nspanel::ManagerExt;
+        if let Ok(p) = win.app_handle().get_webview_panel(win.label()) {
+            let mask = p.as_panel().styleMask();
+            if !mask.contains(NSWindowStyleMask::NonactivatingPanel) {
+                if let Err(e) = p.set_style_mask(mask | NSWindowStyleMask::NonactivatingPanel) {
+                    append_log(&format!("[reports] {} not made non-activating again: {e:?}", win.label()));
+                }
+            }
+        }
+    }
+    let _ = win;
+}
+
+/// A kept report panel shown with another report (docs/design/reports.md "Opening by itself", Closing it). Its page
+/// is loaded anew, so nothing of the report it showed before is left
+fn show_kept(
+    app: &AppHandle,
+    label: &str,
+    url: &str,
+    id: &str,
+    title: &str,
+    place: Option<(f64, f64, f64, f64)>,
+    opened: Opened,
+) {
+    let give_up = |why: &str| {
+        append_log(&format!("[reports] open {id} in {label}: {why}"));
+        if let Some(state) = STATE.lock().unwrap().as_mut() {
+            state.windows.failed(id);
+            state.windows.kept(label, url);
+        }
+    };
+    let Some(win) = app.get_webview_window(label) else {
+        give_up("the window is gone");
+        if let Some(state) = STATE.lock().unwrap().as_mut() {
+            state.windows.destroyed(label);
+        }
+        return;
+    };
+    let Ok(mut page) = url.parse::<tauri::Url>() else {
+        give_up("its last URL doesn't parse");
+        return;
+    };
+    page.set_query(Some(&format!("view=report&id={id}")));
+    if let Err(e) = win.navigate(page) {
+        give_up(&format!("navigate failed: {e}"));
+        return;
+    }
+    win.set_title(title).ok();
+    if let Some((x, y, w, h)) = place {
+        win.set_size(tauri::LogicalSize::new(w, h)).ok();
+        win.set_position(tauri::LogicalPosition::new(x, y)).ok();
+    }
+    make_nonactivating_again(&win);
+    window_front::reopened(&win, opened);
+    mark_opened(id);
+    show_without_keys(&win);
+    append_log(&format!("[reports] opened {label} by itself again, for {id}"));
+}
+
 /// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
 fn show_without_keys(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
@@ -1008,8 +1110,7 @@ fn mark_opened(id: &str) {
 /// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window").
 /// Opened by itself (R17) it does none of that until the user clicks into it
 fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
-    let label = window_label(id);
-    if let Some(w) = app.get_webview_window(&label) {
+    if let Some(w) = window_of(id).and_then(|l| app.get_webview_window(&l)) {
         if auto {
             append_log(&format!("[reports] open {id} by itself: its window is already open"));
             return;
@@ -1021,23 +1122,28 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         window_front::focus(&w);
         return;
     }
-    let known = STATE.lock().unwrap().as_ref().is_some_and(|s| s.reports.contains_key(id));
-    if !known {
+    let taken = {
+        let mut guard = STATE.lock().unwrap();
+        guard.as_mut().filter(|s| s.reports.contains_key(id)).map(|s| (s.windows.on_screen(), s.windows.open(id, auto)))
+    };
+    let Some((on_screen, opening)) = taken else {
         append_log(&format!("[reports] open {id}: gone before its window was built"));
         return;
-    }
+    };
     if !auto && current_mode() == WindowMode::Floating {
         window_front::remember_front_app();
     }
     let opened =
         if auto { Opened::ByItself { front_before: window_front::front_app(), focused: false } } else { Opened::ByClick };
-    let url = format!("index.html?view=report&id={id}");
-    let place = if auto {
-        let open = STATE.lock().unwrap().as_ref().map_or(0, |s| s.open_windows.len());
-        pointer_work_area(app).map(|area| cascade_place(area, open))
-    } else {
-        None
+    let place = if auto { pointer_work_area(app).map(|area| cascade_place(area, on_screen)) } else { None };
+    let label = match opening {
+        Opening::Reuse(label, url) => {
+            show_kept(app, &label, &url, id, title, place, opened);
+            return;
+        }
+        Opening::Build(label) => label,
     };
+    let url = format!("index.html?view=report&id={id}");
     let built = window_front::build(app, &label, url, opened, |b| {
         let b = b
             .title(title)
@@ -1063,18 +1169,17 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         Ok(w) => w,
         Err(e) => {
             append_log(&format!("[reports] window failed: {e}"));
+            if let Some(state) = STATE.lock().unwrap().as_mut() {
+                state.windows.failed(id);
+            }
             return;
         }
     };
     if auto {
         make_report_panel(&win);
     }
-    if let Some(state) = STATE.lock().unwrap().as_mut() {
-        state.open_windows.insert(id.to_string());
-    }
     mark_opened(id);
     let w = win.clone();
-    let id = id.to_string();
     // The focus, and giving the front back on close, are window_front's (docs/design/reports.md "One state per window")
     win.on_window_event(move |event| match event {
         // Closed by the user: the page decides (R8). Closed by quitting: nothing is written, so the report waits on and
@@ -1090,9 +1195,10 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
                 use tauri_nspanel::ManagerExt;
                 w.app_handle().remove_webview_panel(w.label());
             }
-            crate::report_fetch::stop(&id);
-            if let Some(state) = STATE.lock().unwrap().as_mut() {
-                state.open_windows.remove(&id);
+            // Only when quitting for a report panel, as closing one hides it
+            let shown = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.destroyed(w.label()));
+            if let Some(id) = shown {
+                crate::report_fetch::stop(&id);
             }
         }
         _ => {}
@@ -1366,7 +1472,7 @@ mod tests {
             let state = guard.get_or_insert_with(State::default);
             for id in [a, b] {
                 state.reports.insert(id.into(), waiting_entry(id));
-                state.open_windows.insert(id.into());
+                state.windows.open(id, true);
             }
         }
 
@@ -1382,7 +1488,7 @@ mod tests {
         assert_eq!(read(a), None, "nothing is written for the other report");
         assert!(folders.attachments.join(a).join("a.png").is_file(), "its attachments stay");
         assert!(is_known(a) && is_waiting(a) && waiter_alive(a), "its agent waits on");
-        assert!(STATE.lock().unwrap().as_ref().unwrap().open_windows.contains(a), "its window stays open");
+        assert!(STATE.lock().unwrap().as_ref().unwrap().windows.is_open(a), "its window stays open");
         assert!(!is_known(b));
         *STATE.lock().unwrap() = before;
     }

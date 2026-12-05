@@ -33,6 +33,7 @@ mod report_drag_out;
 mod report_fetch;
 mod report_handover;
 mod report_skill;
+mod report_windows;
 mod reports;
 mod settings_file;
 mod settings_window;

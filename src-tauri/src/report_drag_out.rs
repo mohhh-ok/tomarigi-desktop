@@ -250,6 +250,30 @@ pub(crate) fn reports_drag_out_forget(token: String) {
     }
 }
 
+/// The report window `label` is hidden to be used for another report: what was kept by its label would take that
+/// report's drags for the old one's. The copy of a drag already out stays, as the app it went to may still read it
+pub(crate) fn forget_window(label: &str) {
+    let mut prepared = PREPARED.lock().unwrap();
+    if let Some(map) = prepared.as_mut() {
+        map.retain(|_, p| {
+            let keep = p.label != label;
+            if !keep {
+                forget_folder(&p.path);
+            }
+            keep
+        });
+    }
+    drop(prepared);
+    let mut out = OUT.lock().unwrap();
+    if out.as_ref().is_some_and(|o| o.label == label) {
+        *out = None;
+    }
+    drop(out);
+    if let Some(seen) = SEEN.lock().unwrap().as_mut() {
+        seen.remove(label);
+    }
+}
+
 /// The page's drag left the window: the OS's file drag starts with the prepared copy, if the button is still held
 #[tauri::command]
 pub(crate) async fn reports_drag_out_start(app: AppHandle, window: WebviewWindow, token: String) -> bool {

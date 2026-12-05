@@ -265,6 +265,20 @@ pub(crate) fn build<'a>(
     Ok(win)
 }
 
+/// A report panel hidden to be used again instead of destroyed: closed as for `Destroyed` (docs/design/reports.md
+/// "Opening by itself", Closing it)
+pub(crate) fn closed(win: &WebviewWindow) {
+    run(win.app_handle(), win.label(), apply(win.label(), Event::Closed));
+}
+
+/// A kept report panel shown again: its state starts anew, as for a window just built
+pub(crate) fn reopened(win: &WebviewWindow, opened: Opened) {
+    if let Some(windows) = WINDOWS.lock().unwrap().as_mut() {
+        windows.remove(win.label());
+    }
+    run(win.app_handle(), win.label(), apply(win.label(), Event::Built(opened)));
+}
+
 /// Focuses the window again once it is on screen and its page has started: right after building, macOS sometimes left
 /// the key window where it was (observed with the self-test)
 pub(crate) fn focus_later(app: &AppHandle, label: &str) {
