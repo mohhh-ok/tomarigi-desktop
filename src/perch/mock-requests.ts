@@ -2,12 +2,12 @@
 // ?requests=rows (each state, sessions handed to, an ended session), ?requests=sent / summarized (those rows and a
 // message just sent to a working session, before and after its summary) or ?requests=typed (without a provider: rows as
 // typed). Nothing is asked or saved
-import { isJapaneseLanguage } from "@/lib/i18n";
+import { uiIsJapanese } from "@/lib/i18n";
 import { addTypedRows, applySentAnswer, sentAsk, type RequestRow, type RequestsKept } from "@/lib/requests";
 import type { SessionView } from "@/lib/sessions";
 
 const BASE = Math.floor(Date.now() / 60_000) * 60_000;
-const tr = (en: string, ja: string) => (isJapaneseLanguage() ? ja : en);
+const tr = (en: string, ja: string) => (uiIsJapanese() ? ja : en);
 const min = (n: number) => BASE - n * 60_000;
 
 export function requestsMockSessions(): SessionView[] {

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { invoke } from "@tauri-apps/api/core";
 import { listenAll, listenHere } from "@/lib/window-events";
 import { MdOutlineComment } from "react-icons/md";
-import { isJapaneseLanguage, t } from "@/lib/i18n";
+import { t, uiIsJapanese } from "@/lib/i18n";
 import {
   confirmsByEnter,
   noteKey,
@@ -136,7 +136,7 @@ function mockLoaded(kind: Mock): Loaded {
   if (kind === "lightbox") return { entry, markdown: MOCK_LIGHTBOX_MARKDOWN, media: mockLightbox() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   if (kind === "gallery") {
-    const g = mockGalleryReport(isJapaneseLanguage());
+    const g = mockGalleryReport(uiIsJapanese());
     const lines = g.markdown.split("\n");
     const comments = g.comments.map(({ quote, comment }, i) => {
       const line = lines.findIndex((l) => l.includes(quote)) + 1;

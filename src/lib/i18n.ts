@@ -7,6 +7,7 @@
 // completed before they are imported (see src/perch/main.tsx).
 
 import en from "../../public/_locales/en/messages.json";
+import { isJapaneseLanguage } from "./language";
 
 type MessagePlaceholder = { content: string; description?: string };
 type MessageEntry = { message: string; placeholders?: Record<string, MessagePlaceholder> };
@@ -44,9 +45,9 @@ export function uiLanguage(): string {
   return navigator.language;
 }
 
-/** Whether a language tag is Japanese (`ja`, `ja-JP`, `JA`…). Defaults to the UI language */
-export function isJapaneseLanguage(lang: string = uiLanguage()): boolean {
-  return lang.toLowerCase().startsWith("ja");
+/** Whether the UI language is Japanese */
+export function uiIsJapanese(): boolean {
+  return isJapaneseLanguage(uiLanguage());
 }
 
 /**
