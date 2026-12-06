@@ -2,7 +2,7 @@
 // - fs: reading watched folders for src/lib/native-fs.ts (fs_list / fs_stat / fs_read), saving downloads, and the
 //   initial registration and adding of watched folders (default_roots / pick_folder)
 // - keys: BYOK API keys and the API calls that use them
-// - liveness: which sessions are alive (ps / lsof on macOS, /proc on Linux, sysinfo and the Restart Manager on Windows)
+// - liveness: which sessions are alive (ps / lsof on macOS, /proc on Linux, a sysinfo snapshot and the Restart Manager on Windows)
 //   and the peer names of watching links
 // - focus: jump to the terminal pane where an agent runs: focus_pid (pid → tty → owning terminal app → its adapter),
 //   and focus_session / focus_codex that find the pid and go through focus_pid

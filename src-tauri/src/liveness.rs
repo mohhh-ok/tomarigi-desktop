@@ -1,7 +1,8 @@
 // ---- Liveness of sessions and watching links ----
-// The process lookups behind liveness are one implementation per OS (docs/design/platforms.md "Platforms"): ps and lsof on
-// macOS; /proc on Linux (ps only for the list of processes with a terminal); sysinfo and the Restart Manager on
-// Windows, which has neither ps nor lsof. A process's start time is sysinfo's on every OS
+// The process lookups behind liveness are one implementation per OS (docs/design/platforms.md "Platforms"): `ps -p` and
+// lsof on macOS; /proc on Linux (ps only for the list of processes with a terminal); a sysinfo snapshot and the Restart
+// Manager on Windows, which has neither ps nor lsof. A process's start time is read from sysinfo on every OS, apart from
+// the liveness lookup: a start that cannot be read never changes whether a process is alive
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -58,8 +59,8 @@ fn process_start_of(started_at: Option<f64>, proc_start: Option<f64>) -> Option<
 /// Result of live_sessions. present is whether `<config_dir>/sessions` exists (older versions without it are not
 /// supported: there is no pid to check, so their sessions get no birds. docs/design/removing-ended-birds.md "Removing birds of ended
 /// sessions").
-/// reliable is whether this run's result can be used to say "not alive". It is false on runs where ps didn't
-/// work and on runs where reading or parsing some sessions/*.json file failed (Claude Code rewrites this file on
+/// reliable is whether this run's result can be used to say "not alive". It is false on runs where the process lookup (ps on macOS) didn't
+/// work or timed out and on runs where reading or parsing some sessions/*.json file failed (Claude Code rewrites this file on
 /// every state change, so a half-written file may be read). Birds are not removed on runs where it is false
 #[derive(Serialize)]
 pub(crate) struct LiveScan {
@@ -113,7 +114,7 @@ fn output_with_timeout(cmd: &mut Command, timeout: std::time::Duration) -> Optio
     Some(std::process::Output { status, stdout: out_reader.join().ok()?, stderr: err_reader.join().ok()? })
 }
 
-/// The `<config_dir>/sessions/*.json` entries whose process is alive. Calls ps once and narrows to live pids, so
+/// The `<config_dir>/sessions/*.json` entries whose process is alive. Looks up the pids once and narrows to live ones, so
 /// that files left behind by crashed processes are not counted as watching peers and their birds can be removed.
 /// Runs off the main thread (it is polled every few seconds)
 #[tauri::command]
@@ -147,50 +148,72 @@ fn live_sessions_blocking(config_dir: &str) -> LiveScan {
     if sessions.is_empty() {
         return LiveScan { present: true, sessions, reliable: unreadable == 0 };
     }
+    alive_sessions(sessions, unreadable, running_pids, process_starts)
+}
+
+/// Keeps the sessions whose process is running. Whether they are alive and whether that can be trusted come from
+/// `running` alone; `starts` only fills in proc_started_at, so a start it can't read leaves the session alive with
+/// no start
+fn alive_sessions(
+    mut sessions: Vec<LiveSession>,
+    unreadable: usize,
+    running: impl FnOnce(&[u32]) -> Option<Running>,
+    starts: impl FnOnce(&[u32]) -> HashMap<u32, f64>,
+) -> LiveScan {
     let pids: Vec<u32> = sessions.iter().map(|s| s.pid).collect();
-    let Some((alive, ps_ok)) = running_pids(&pids) else {
+    let Some((alive, running_ok)) = running(&pids) else {
         return LiveScan { present: true, sessions: Vec::new(), reliable: false };
     };
-    sessions.retain(|s| alive.contains_key(&s.pid));
+    sessions.retain(|s| alive.contains(&s.pid));
+    let alive_pids: Vec<u32> = sessions.iter().map(|s| s.pid).collect();
+    let starts = starts(&alive_pids);
     for s in &mut sessions {
-        s.proc_started_at = process_start_of(s.started_at, alive.get(&s.pid).copied().flatten());
+        s.proc_started_at = process_start_of(s.started_at, starts.get(&s.pid).copied());
     }
-    LiveScan { present: true, sessions, reliable: ps_ok && unreadable == 0 }
+    LiveScan { present: true, sessions, reliable: running_ok && unreadable == 0 }
 }
 
-/// pid -> when it started (ms), for the running ones
-type RunningPids = std::collections::HashMap<u32, Option<f64>>;
+/// The pids that are running, and whether the answer can be trusted
+type Running = (std::collections::HashSet<u32>, bool);
 
-/// Which of pids are running with their start times, and whether the answer can be trusted. None when the lookup
-/// couldn't be made at all
-#[cfg(not(target_os = "linux"))]
-fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
-    let sys = procs::snapshot(procs::Detail::Bare, Some(pids))?;
-    let alive = pids
-        .iter()
-        .copied()
-        .filter_map(|p| sys.process(sysinfo::Pid::from_u32(p)).map(|proc_| (p, start_from_unix_secs(proc_.start_time()))))
-        .collect();
-    Some((alive, true))
+/// macOS: `ps -p`. It exits with 1 when some of the given pids don't exist (the output is still correct). Failing to
+/// launch, timing out, or dying from a signal (no exit code) is a failure, so nothing is concluded from it
+#[cfg(target_os = "macos")]
+fn running_pids(pids: &[u32]) -> Option<Running> {
+    let list = pids.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+    let out = output_with_timeout(Command::new("ps").args(["-o", "pid=", "-p", &list]), LIVENESS_CMD_TIMEOUT)?;
+    let alive = String::from_utf8_lossy(&out.stdout).lines().filter_map(|l| l.trim().parse().ok()).collect();
+    Some((alive, out.status.code().is_some_and(|c| c == 0 || c == 1)))
 }
 
-/// Linux: a running process has /proc/<pid>. The start times come from sysinfo
+/// Linux: a running process has /proc/<pid>
 #[cfg(target_os = "linux")]
-fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
+fn running_pids(pids: &[u32]) -> Option<Running> {
     if !std::path::Path::new("/proc/self").exists() {
         return None;
     }
-    let sys = procs::snapshot(procs::Detail::Bare, Some(pids));
-    let alive = pids
-        .iter()
-        .copied()
-        .filter(|p| std::path::Path::new(&format!("/proc/{p}")).exists())
-        .map(|p| {
-            let seen = sys.as_ref().and_then(|s| s.process(sysinfo::Pid::from_u32(p)));
-            (p, seen.and_then(|proc_| start_from_unix_secs(proc_.start_time())))
-        })
-        .collect();
+    let alive = pids.iter().copied().filter(|p| std::path::Path::new(&format!("/proc/{p}")).exists()).collect();
     Some((alive, true))
+}
+
+/// Windows: a snapshot of every process
+#[cfg(windows)]
+fn running_pids(pids: &[u32]) -> Option<Running> {
+    let sys = procs::snapshot(procs::Detail::Bare, None)?;
+    let alive = pids.iter().copied().filter(|p| sys.process(sysinfo::Pid::from_u32(*p)).is_some()).collect();
+    Some((alive, true))
+}
+
+/// When each of pids started (ms), from one sysinfo snapshot of just those pids. A start that can't be read (0, a
+/// process that ended since, no snapshot) is missing from the result, which doesn't change whether the pid is alive
+fn process_starts(pids: &[u32]) -> HashMap<u32, f64> {
+    let Some(sys) = procs::snapshot(procs::Detail::Bare, Some(pids)) else {
+        return HashMap::new();
+    };
+    pids.iter()
+        .copied()
+        .filter_map(|p| Some((p, start_from_unix_secs(sys.process(sysinfo::Pid::from_u32(p))?.start_time())?)))
+        .collect()
 }
 
 /// A process start from sysinfo's seconds since the epoch. sysinfo gives 0 when the start can't be read (the process
@@ -1357,15 +1380,15 @@ fn tty_processes_blocking() -> ProcessScan {
     let listed: Vec<(u32, String, String)> =
         String::from_utf8_lossy(&out.stdout).lines().filter_map(parse_ps_line).collect();
     let pids: Vec<u32> = listed.iter().map(|(pid, _, _)| *pid).collect();
-    let Some(sys) = procs::snapshot(procs::Detail::Bare, Some(&pids)) else {
+    let starts = process_starts(&pids);
+    // sysinfo gives an empty snapshot, not an error, when it can't list processes. Processes ps listed a moment ago
+    // can't all have ended, so no start at all is a failed lookup, not an empty list
+    if !pids.is_empty() && starts.is_empty() {
         return ProcessScan { processes: Vec::new(), reliable: false };
-    };
+    }
     let processes = listed
         .into_iter()
-        .filter_map(|(pid, tty, command)| {
-            let started_at_ms = start_from_unix_secs(sys.process(sysinfo::Pid::from_u32(pid))?.start_time())?;
-            Some(TtyProcess { pid, tty, started_at_ms, command })
-        })
+        .filter_map(|(pid, tty, command)| Some(TtyProcess { pid, tty, started_at_ms: *starts.get(&pid)?, command }))
         .collect();
     ProcessScan { processes, reliable: true }
 }
@@ -1482,12 +1505,12 @@ fn alive_pids_blocking(pids: &[u32]) -> PidScan {
     if pids.is_empty() {
         return PidScan { alive: Vec::new(), reliable: true };
     }
-    // Same as live_sessions (on macOS ps -p exits with 1 when some pids don't exist)
+    // Same lookup and reliability as live_sessions
     let Some((alive, ok)) = running_pids(pids) else {
         return PidScan { alive: Vec::new(), reliable: false };
     };
     // In the order asked for
-    PidScan { alive: pids.iter().copied().filter(|p| alive.contains_key(p)).collect(), reliable: ok }
+    PidScan { alive: pids.iter().copied().filter(|p| alive.contains(p)).collect(), reliable: ok }
 }
 
 #[cfg(test)]
@@ -2024,18 +2047,48 @@ mod tests {
     fn a_process_start_is_the_same_from_one_scan_to_the_next() {
         let mut child = Command::new("sleep").arg("30").spawn().unwrap();
         let pid = child.id();
-        let read = || running_pids(&[pid]).map(|(alive, _)| alive[&pid]);
-        let first = read();
+        let first = process_starts(&[pid]);
         std::thread::sleep(std::time::Duration::from_millis(1_200));
-        let second = read();
+        let second = process_starts(&[pid]);
+        let running = running_pids(&[pid]);
         let tty = tty_processes_blocking();
         let _ = child.kill();
         let _ = child.wait();
-        let start = first.unwrap().expect("sysinfo reads the start of a running process");
-        assert_eq!(second.unwrap(), Some(start));
+        let start = *first.get(&pid).expect("sysinfo reads the start of a running process");
+        assert_eq!(second.get(&pid), Some(&start));
         assert!(start <= crate::now_ms() as f64 && start > crate::now_ms() as f64 - 60_000.0);
+        assert_eq!(running.map(|(alive, ok)| (alive.contains(&pid), ok)), Some((true, true)));
         // The tty listing reads every start the same way
         assert!(tty.processes.iter().all(|p| p.started_at_ms > 0.0));
+    }
+
+    fn session(pid: u32, started_at: f64) -> LiveSession {
+        serde_json::from_value(serde_json::json!({ "pid": pid, "sessionId": format!("s{pid}"), "startedAt": started_at }))
+            .unwrap()
+    }
+
+    /// Whether a session is alive, and whether the run can be trusted, come from the liveness lookup only
+    #[test]
+    fn an_unreadable_process_start_changes_neither_alive_nor_reliable() {
+        let running = |_: &[u32]| Some(([1, 2].into_iter().collect::<std::collections::HashSet<u32>>(), true));
+        let all = || vec![session(1, 5_000.0), session(2, 5_000.0), session(3, 5_000.0)];
+        let readable = alive_sessions(all(), 0, running, |_| [(1, 4_000.0), (2, 4_000.0)].into_iter().collect());
+        let unreadable = alive_sessions(all(), 0, running, |_| HashMap::new());
+        let pids = |scan: &LiveScan| scan.sessions.iter().map(|s| s.pid).collect::<Vec<_>>();
+        assert_eq!((pids(&readable), readable.reliable), (vec![1, 2], true));
+        assert_eq!((pids(&unreadable), unreadable.reliable), (vec![1, 2], true));
+        assert_eq!(readable.sessions[0].proc_started_at, Some(4_000.0));
+        assert_eq!(unreadable.sessions[0].proc_started_at, None);
+    }
+
+    /// A lookup that failed or timed out concludes nothing, whatever the starts are
+    #[test]
+    fn a_liveness_lookup_that_failed_removes_nothing_reliably() {
+        let starts = |_: &[u32]| HashMap::from([(1, 4_000.0)]);
+        let failed = alive_sessions(vec![session(1, 5_000.0)], 0, |_| None, starts);
+        assert!(failed.sessions.is_empty() && !failed.reliable);
+        let untrusted = alive_sessions(vec![session(1, 5_000.0)], 0, |_| Some((std::collections::HashSet::from([1]), false)), starts);
+        assert!(untrusted.sessions.len() == 1 && !untrusted.reliable);
     }
 
     #[test]
