@@ -82,11 +82,12 @@ describe("launchLinks", () => {
     expect(pairs([parent({ toolMarks: [], launches: [{ names: ["proj-kid"], at: T + PROC_START_SLACK_MS + 1 }] }), child()])).toEqual([]);
   });
 
-  test("starts cut down to the second still link: the call and the parent's start in the same second as the child's", () => {
+  test("starts cut down to the second: a call in the child's second links, but a parent that started in the child's second isn't before it", () => {
     const second = Math.floor(T / 1000) * 1000;
     const call = second + 400;
-    const p = parent({ startedAt: second, toolMarks: [], launches: [{ names: ["proj-kid"], at: call }] });
+    const p = parent({ startedAt: second - 1_000, toolMarks: [], launches: [{ names: ["proj-kid"], at: call }] });
     expect(launchLinks([p, child({ startedAt: second })])).toEqual([{ parent: "p", child: "c", at: second, by: "command" }]);
+    expect(pairs([parent({ startedAt: second, toolMarks: [], launches: [{ names: ["proj-kid"], at: call }] }), child({ startedAt: second })])).toEqual([]);
     expect(pairs([parent({ startedAt: second, toolMarks: [], launches: [{ names: ["proj-kid"], at: second + PROC_START_SLACK_MS + 1 }] }), child({ startedAt: second })])).toEqual([]);
   });
 

@@ -108,6 +108,8 @@ export interface ProcessMatch {
 // epoch where the earliest start is taken: it can't rule out any session, so no running agent is counted as ended
 const UNKNOWN_START = 0;
 const startOf = (p: { startedAt?: number }) => p.startedAt ?? UNKNOWN_START;
+// ...but it can't be a thread's owner: nothing says the thread was created after it started. Its threads are left over
+const canOwnThreads = (p: { startedAt?: number }) => p.startedAt !== undefined;
 
 /** Earliest start among the processes; sessions last written before it can't belong to any of them */
 export function earliestStart(processes: { startedAt?: number }[]): number | undefined {
@@ -162,17 +164,23 @@ export function matchThreadsToProcesses(
   for (const [key, group] of byKey) {
     const byProcess = new Map<number, ThreadCandidate>();
     const leftover: ThreadCandidate[] = [];
+    // An ended owner can't say whether the thread was made under a live TUI whose start is unknown, so the thread is
+    // left over for it rather than ended
+    const liveWithUnknownStart = group.some((p) => p.alive && !canOwnThreads(p));
     for (const t of threads.filter((t) => t.key === key)) {
       const created = t.createdAt;
       const owner =
         created === undefined
           ? undefined
-          : group.filter((p) => p.startedAt !== undefined && p.startedAt - START_SLACK_MS <= created).sort((a, b) => startOf(b) - startOf(a))[0];
+          : group.filter((p) => canOwnThreads(p) && (p.startedAt as number) - START_SLACK_MS <= created).sort((a, b) => startOf(b) - startOf(a))[0];
       if (!owner) {
         leftover.push(t);
         continue;
       }
-      if (!owner.alive) continue;
+      if (!owner.alive) {
+        if (liveWithUnknownStart) leftover.push(t);
+        continue;
+      }
       const before = byProcess.get(owner.pid);
       if (before && before.writtenAt >= t.writtenAt) {
         leftover.push(t);

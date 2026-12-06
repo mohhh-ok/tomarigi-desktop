@@ -101,15 +101,20 @@ pub mod process {
         Some(p.start_time().to_string())
     }
 
+    /// A process's start (seconds since the epoch). None when sysinfo couldn't read it: it gives 0 then, which isn't a
+    /// start in 1970
+    pub fn start_secs(p: &sysinfo::Process) -> Option<u64> {
+        Some(p.start_time()).filter(|&s| s > 0)
+    }
+
     /// The start times (seconds since the epoch) of these processes from one snapshot. A process that isn't running
-    /// or whose start can't be read is missing: sysinfo gives 0 for a start it can't read, which isn't a start in 1970
+    /// or whose start can't be read is missing
     pub fn start_times(pids: &[u32]) -> HashMap<u32, u64> {
         let Some(sys) = snapshot(pids) else {
             return HashMap::new();
         };
         pids.iter()
-            .filter_map(|&pid| Some((pid, sys.process(Pid::from_u32(pid))?.start_time())))
-            .filter(|&(_, start)| start > 0)
+            .filter_map(|&pid| Some((pid, start_secs(sys.process(Pid::from_u32(pid))?)?)))
             .collect()
     }
 

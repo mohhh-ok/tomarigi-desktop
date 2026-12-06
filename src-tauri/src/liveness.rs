@@ -213,18 +213,14 @@ fn process_starts(pids: &[u32]) -> HashMap<u32, f64> {
 /// sysinfo: a snapshot of the processes, with only the details a caller needs
 #[cfg(windows)]
 pub(crate) mod procs {
-    #[cfg(windows)]
-    use sysinfo::UpdateKind;
-    use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
+    use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
     pub(crate) enum Detail {
         /// pid, parent and start time only
         Bare,
         /// with command lines (tty_processes on Windows)
-        #[cfg(windows)]
         Command,
         /// with working directories (process_cwds on Windows)
-        #[cfg(windows)]
         Cwd,
     }
 
@@ -234,9 +230,7 @@ pub(crate) mod procs {
         let kind = ProcessRefreshKind::nothing();
         let kind = match detail {
             Detail::Bare => kind,
-            #[cfg(windows)]
             Detail::Command => kind.with_cmd(UpdateKind::Always).with_exe(UpdateKind::Always),
-            #[cfg(windows)]
             Detail::Cwd => kind.with_cwd(UpdateKind::Always),
         };
         let mut sys = System::new().ok()?;
@@ -1329,8 +1323,6 @@ fn tty_processes_blocking() -> ProcessScan {
         return ProcessScan { processes: Vec::new(), reliable: false };
     };
     let listed: Vec<_> = sys.processes().iter().filter(|(_, p)| !p.cmd().is_empty()).collect();
-    let pids: Vec<u32> = listed.iter().map(|(pid, _)| pid.as_u32()).collect();
-    let starts = process_starts(&pids);
     let processes = listed
         .into_iter()
         .map(|(pid, p)| {
@@ -1348,7 +1340,7 @@ fn tty_processes_blocking() -> ProcessScan {
             TtyProcess {
                 pid: pid.as_u32(),
                 tty: String::new(),
-                started_at_ms: starts.get(&pid.as_u32()).copied(),
+                started_at_ms: report_core::process::start_secs(p).map(|secs| secs as f64 * 1000.0),
                 command: command.chars().take(400).collect(),
             }
         })

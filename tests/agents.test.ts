@@ -267,6 +267,13 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
     expect(pids(m)).toEqual({ a: 1 });
   });
 
+  test("a thread whose owner exited goes to a live TUI of unknown start in the cwd; with none, it is not alive", () => {
+    const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
+    const m = matchThreadsToProcesses([thread("b", 59_000, 95_000)], [tui(2, 50_000, false), unknown]);
+    expect(pids(m)).toEqual({ b: 3 });
+    expect(pids(matchThreadsToProcesses([thread("b", 59_000, 95_000)], [tui(2, 50_000, false)]))).toEqual({});
+  });
+
   test("a TUI that moved to a new thread keeps the one written last; a resumed thread takes a TUI left over", () => {
     const moved = matchThreadsToProcesses([thread("old", 9_000, 20_000), thread("new", 30_000, 40_000)], [tui(1, 0)]);
     expect(pids(moved)).toEqual({ new: 1 });

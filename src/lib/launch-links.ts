@@ -203,7 +203,7 @@ export function atWorkAt(session: LaunchSession, t: number): boolean {
  * The parent and child pairs started in a terminal (docs/design/watching.md "Watching", detailed design): by command (a
  * launch call naming exactly one session that started within LAUNCH_WINDOW_MS after it, and no other call naming it
  * then) or by prompt (the child's recipients name exactly one running session, which was at work at the child's start).
- * Both need the child to be a child by its first prompt and the parent to have started no later than it (starts are in whole seconds). A child linked both
+ * Both need the child to be a child by its first prompt and the parent to have started before it (startedBefore in watching.ts). A child linked both
  * ways to different parents keeps the command's
  */
 export function launchLinks(sessions: readonly LaunchSession[]): LaunchLink[] {
@@ -214,7 +214,7 @@ export function launchLinks(sessions: readonly LaunchSession[]): LaunchLink[] {
     child.sessionId !== parent.sessionId &&
     child.startedAt !== undefined &&
     parent.startedAt !== undefined &&
-    parent.startedAt <= child.startedAt;
+    parent.startedAt < child.startedAt;
 
   const calls = sessions.flatMap((s) =>
     s.launches.filter((l) => l.failed !== true).flatMap((l) => l.names.map((name) => ({ from: s, name, at: l.at }))),
