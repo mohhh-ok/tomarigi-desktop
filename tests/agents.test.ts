@@ -267,20 +267,13 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
     expect(pids(m)).toEqual({ a: 1 });
   });
 
-  test("a thread whose owner exited goes to a live TUI of unknown start in the cwd; with none, it is not alive", () => {
+  test("the thread of an ended owner is not alive, even with a live TUI of unknown start or a known start in the cwd", () => {
     const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
-    const m = matchThreadsToProcesses([thread("b", 59_000, 95_000)], [tui(2, 50_000, false), unknown]);
-    expect(pids(m)).toEqual({ b: 3 });
-    expect(pids(matchThreadsToProcesses([thread("b", 59_000, 95_000)], [tui(2, 50_000, false)]))).toEqual({});
+    expect(pids(matchThreadsToProcesses([thread("b", 59_000, 95_000)], [tui(2, 50_000, false), unknown]))).toEqual({});
+    expect(pids(matchThreadsToProcesses([thread("t", 59_000, 95_000)], [tui(2, 50_000, false), tui(4, 70_000), unknown]))).toEqual({});
   });
 
-  test("the thread of an ended owner goes to the live TUI of unknown start, not to a TUI with a known start", () => {
-    const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
-    const m = matchThreadsToProcesses([thread("t", 59_000, 95_000)], [tui(2, 50_000, false), tui(4, 70_000), unknown]);
-    expect(pids(m)).toEqual({ t: 3 });
-  });
-
-  test("a newer thread with no owner takes the TUI of unknown start before the older thread of an ended owner", () => {
+  test("a thread with no owner goes to a live TUI of unknown start, and the thread of an ended owner is left out", () => {
     const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
     const m = matchThreadsToProcesses([thread("t1", 59_000, 80_000), thread("t2", -86_400_000, 95_000)], [tui(2, 50_000, false), unknown]);
     expect(pids(m)).toEqual({ t2: 3 });

@@ -108,7 +108,7 @@ export interface ProcessMatch {
 // epoch where the earliest start is taken: it can't rule out any session, so no running agent is counted as ended
 const UNKNOWN_START = 0;
 const startOf = (p: { startedAt?: number }) => p.startedAt ?? UNKNOWN_START;
-// ...but it can't be a thread's owner: nothing says the thread was created after it started. Its threads are left over
+// ...but it can't be a thread's owner: nothing says the thread was created after it started
 const canOwnThreads = (p: { startedAt?: number }): p is { startedAt: number } => p.startedAt !== undefined;
 
 /** Earliest start among the processes; sessions last written before it can't belong to any of them */
@@ -151,9 +151,9 @@ export interface ThreadCandidate extends SessionCandidate {
  * (docs/design/agents.md "Agents"). processes also holds TUIs seen before that have exited (alive: false). A thread
  * belongs to the TUI that started last before it was created, and ends with it; of two threads for one live TUI,
  * the one written last is the one it is on. The others (resumed threads created before every known TUI there,
- * threads it left, and threads whose owner ended while a live TUI of unknown start is there) take the live TUIs
- * left over one at a time, written last first, each the TUI started last. A thread whose owner ended takes only a
- * TUI of unknown start. A thread left without a TUI is not alive
+ * threads it left) take the live TUIs left over, written last to started last. A TUI whose start couldn't be read
+ * never owns a thread but takes leftover ones like any other live TUI. A thread whose owner ended is not alive,
+ * whatever other TUIs are there; neither is a thread left without a TUI
  */
 export function matchThreadsToProcesses(
   threads: ThreadCandidate[],
@@ -164,11 +164,7 @@ export function matchThreadsToProcesses(
   for (const p of processes) byKey.set(p.key, [...(byKey.get(p.key) ?? []), p]);
   for (const [key, group] of byKey) {
     const byProcess = new Map<number, ThreadCandidate>();
-    // An ended owner can't say whether the thread was made under a live TUI whose start is unknown, so such a thread
-    // (unknownStartOnly) may only take those TUIs: a live TUI whose start is known started after the owner or before
-    // the thread, and says nothing about it
-    const leftover: { thread: ThreadCandidate; unknownStartOnly: boolean }[] = [];
-    const liveWithUnknownStart = group.some((p) => p.alive && !canOwnThreads(p));
+    const leftover: ThreadCandidate[] = [];
     for (const t of threads.filter((t) => t.key === key)) {
       const created = t.createdAt;
       const owner =
@@ -176,28 +172,20 @@ export function matchThreadsToProcesses(
           ? undefined
           : group.filter((p): p is typeof p & { startedAt: number } => canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created).sort((a, b) => startOf(b) - startOf(a))[0];
       if (!owner) {
-        leftover.push({ thread: t, unknownStartOnly: false });
+        leftover.push(t);
         continue;
       }
-      if (!owner.alive) {
-        if (liveWithUnknownStart) leftover.push({ thread: t, unknownStartOnly: true });
-        continue;
-      }
+      if (!owner.alive) continue;
       const before = byProcess.get(owner.pid);
       if (before && before.writtenAt >= t.writtenAt) {
-        leftover.push({ thread: t, unknownStartOnly: false });
+        leftover.push(t);
         continue;
       }
-      if (before) leftover.push({ thread: before, unknownStartOnly: false });
+      if (before) leftover.push(before);
       byProcess.set(owner.pid, t);
     }
     const free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => startOf(b) - startOf(a));
-    for (const { thread, unknownStartOnly } of leftover.sort((a, b) => b.thread.writtenAt - a.thread.writtenAt)) {
-      const i = free.findIndex((p) => !unknownStartOnly || !canOwnThreads(p));
-      if (i < 0) continue;
-      byProcess.set(free[i].pid, thread);
-      free.splice(i, 1);
-    }
+    leftover.sort((a, b) => b.writtenAt - a.writtenAt).slice(0, free.length).forEach((t, i) => byProcess.set(free[i].pid, t));
     for (const p of group) {
       const t = byProcess.get(p.pid);
       if (t) result.set(t.id, { pid: p.pid, cwd: p.cwd });
