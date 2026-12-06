@@ -3,7 +3,7 @@
 - Each agent is one adapter in one place: list sessions under its root → read the tail into the shared `TailInfo` → liveness (which sessions have a live process, and their pid) → the pid used for jumping. State (`deriveState`) and everything after it don't know which agent a session is
 - Supported agents and where they are read (each standard location is watched when it exists, the same as the defaults in "Watched folders"):
   - Claude Code: `~/.claude/projects`. pid from `<config>/sessions/<pid>.json`
-  - Codex: `~/.codex/sessions`. pid from `thread-writer-locks`, or the TUI matched to the thread when the shared app-server holds the lock (see "Removing birds of ended sessions"). A TUI whose start can't be read never owns a thread (nothing says the thread was created after it started); a thread whose owner has ended goes to such a live TUI in the cwd when there is one, and otherwise ends with its owner
+  - Codex: `~/.codex/sessions`. pid from `thread-writer-locks`, or the TUI matched to the thread when the shared app-server holds the lock (see "Removing birds of ended sessions"). A TUI whose start can't be read never owns a thread (nothing says the thread was created after it started); a thread whose owner has ended goes to such a live TUI in the cwd when there is one (together with the threads that have no owner, newest write first), and otherwise ends with its owner
   - Qwen Code: `~/.qwen/projects/<project>/chats/<sessionId>.jsonl`. pid from `<sessionId>.runtime.json`
   - GitHub Copilot CLI: `~/.copilot/session-state/<sessionId>/events.jsonl`
   - Gemini CLI: `~/.gemini/tmp/<project>/chats/session-*.jsonl`; cwd from `<project>/.project_root`, or else `~/.gemini/projects.json`

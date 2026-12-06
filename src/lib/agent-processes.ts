@@ -151,8 +151,9 @@ export interface ThreadCandidate extends SessionCandidate {
  * (docs/design/agents.md "Agents"). processes also holds TUIs seen before that have exited (alive: false). A thread
  * belongs to the TUI that started last before it was created, and ends with it; of two threads for one live TUI,
  * the one written last is the one it is on. The others (resumed threads created before every known TUI there,
- * threads it left) take the live TUIs left over, written last to started last. A thread left without one is not
- * alive
+ * threads it left, and threads whose owner ended while a live TUI of unknown start is there) take the live TUIs
+ * left over one at a time, written last first, each the TUI started last. A thread whose owner ended takes only a
+ * TUI of unknown start. A thread left without a TUI is not alive
  */
 export function matchThreadsToProcesses(
   threads: ThreadCandidate[],
@@ -163,11 +164,10 @@ export function matchThreadsToProcesses(
   for (const p of processes) byKey.set(p.key, [...(byKey.get(p.key) ?? []), p]);
   for (const [key, group] of byKey) {
     const byProcess = new Map<number, ThreadCandidate>();
-    const leftover: ThreadCandidate[] = [];
-    // An ended owner can't say whether the thread was made under a live TUI whose start is unknown, so the thread is
-    // kept for those TUIs only: a live TUI whose start is known started after the owner or before the thread, and
-    // says nothing about it
-    const ownerEnded: ThreadCandidate[] = [];
+    // An ended owner can't say whether the thread was made under a live TUI whose start is unknown, so such a thread
+    // (unknownStartOnly) may only take those TUIs: a live TUI whose start is known started after the owner or before
+    // the thread, and says nothing about it
+    const leftover: { thread: ThreadCandidate; unknownStartOnly: boolean }[] = [];
     const liveWithUnknownStart = group.some((p) => p.alive && !canOwnThreads(p));
     for (const t of threads.filter((t) => t.key === key)) {
       const created = t.createdAt;
@@ -176,26 +176,28 @@ export function matchThreadsToProcesses(
           ? undefined
           : group.filter((p): p is typeof p & { startedAt: number } => canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created).sort((a, b) => startOf(b) - startOf(a))[0];
       if (!owner) {
-        leftover.push(t);
+        leftover.push({ thread: t, unknownStartOnly: false });
         continue;
       }
       if (!owner.alive) {
-        if (liveWithUnknownStart) ownerEnded.push(t);
+        if (liveWithUnknownStart) leftover.push({ thread: t, unknownStartOnly: true });
         continue;
       }
       const before = byProcess.get(owner.pid);
       if (before && before.writtenAt >= t.writtenAt) {
-        leftover.push(t);
+        leftover.push({ thread: t, unknownStartOnly: false });
         continue;
       }
-      if (before) leftover.push(before);
+      if (before) leftover.push({ thread: before, unknownStartOnly: false });
       byProcess.set(owner.pid, t);
     }
-    let free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => startOf(b) - startOf(a));
-    const unknownStart = free.filter((p) => !canOwnThreads(p));
-    ownerEnded.sort((a, b) => b.writtenAt - a.writtenAt).slice(0, unknownStart.length).forEach((t, i) => byProcess.set(unknownStart[i].pid, t));
-    free = free.filter((p) => !byProcess.has(p.pid));
-    leftover.sort((a, b) => b.writtenAt - a.writtenAt).slice(0, free.length).forEach((t, i) => byProcess.set(free[i].pid, t));
+    const free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => startOf(b) - startOf(a));
+    for (const { thread, unknownStartOnly } of leftover.sort((a, b) => b.thread.writtenAt - a.thread.writtenAt)) {
+      const i = free.findIndex((p) => !unknownStartOnly || !canOwnThreads(p));
+      if (i < 0) continue;
+      byProcess.set(free[i].pid, thread);
+      free.splice(i, 1);
+    }
     for (const p of group) {
       const t = byProcess.get(p.pid);
       if (t) result.set(t.id, { pid: p.pid, cwd: p.cwd });

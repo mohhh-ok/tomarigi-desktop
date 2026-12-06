@@ -280,6 +280,12 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
     expect(pids(m)).toEqual({ t: 3 });
   });
 
+  test("a newer thread with no owner takes the TUI of unknown start before the older thread of an ended owner", () => {
+    const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
+    const m = matchThreadsToProcesses([thread("t1", 59_000, 80_000), thread("t2", -86_400_000, 95_000)], [tui(2, 50_000, false), unknown]);
+    expect(pids(m)).toEqual({ t2: 3 });
+  });
+
   test("a thread with no owner takes the newest live TUI left, known start or not", () => {
     const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
     const m = matchThreadsToProcesses([thread("yesterday", -86_400_000, 70_000)], [tui(4, 70_000), unknown]);
