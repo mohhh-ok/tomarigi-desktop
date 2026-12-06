@@ -15,7 +15,7 @@ use crate::liveness::procs::{snapshot as sys_snapshot, Detail};
 
 /// Every process, with its parent. comm is the executable path; tty is empty (Windows has none)
 pub(super) fn snapshot() -> Option<HashMap<u32, Proc>> {
-    let sys = sys_snapshot(Detail::Command, None)?;
+    let sys = sys_snapshot(Detail::Command)?;
     Some(
         sys.processes()
             .iter()

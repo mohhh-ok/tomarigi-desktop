@@ -199,7 +199,7 @@ fn running_pids(pids: &[u32]) -> Option<Running> {
 /// Windows: a snapshot of every process
 #[cfg(windows)]
 fn running_pids(pids: &[u32]) -> Option<Running> {
-    let sys = procs::snapshot(procs::Detail::Bare, None)?;
+    let sys = procs::snapshot(procs::Detail::Bare)?;
     let alive = pids.iter().copied().filter(|p| sys.process(sysinfo::Pid::from_u32(*p)).is_some()).collect();
     Some((alive, true))
 }
@@ -213,7 +213,7 @@ fn process_starts(pids: &[u32]) -> HashMap<u32, f64> {
 /// sysinfo: a snapshot of the processes, with only the details a caller needs
 #[cfg(windows)]
 pub(crate) mod procs {
-    use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
     pub(crate) enum Detail {
         /// pid, parent and start time only
@@ -224,9 +224,8 @@ pub(crate) mod procs {
         Cwd,
     }
 
-    /// The processes `only` names (every process when None). None when sysinfo cannot make a System (sysinfo 0.40
-    /// made System::new fallible)
-    pub(crate) fn snapshot(detail: Detail, only: Option<&[u32]>) -> Option<System> {
+    /// Every process. None when sysinfo cannot make a System (sysinfo 0.40 made System::new fallible)
+    pub(crate) fn snapshot(detail: Detail) -> Option<System> {
         let kind = ProcessRefreshKind::nothing();
         let kind = match detail {
             Detail::Bare => kind,
@@ -234,13 +233,7 @@ pub(crate) mod procs {
             Detail::Cwd => kind.with_cwd(UpdateKind::Always),
         };
         let mut sys = System::new().ok()?;
-        match only {
-            None => sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind),
-            Some(pids) => {
-                let pids: Vec<Pid> = pids.iter().copied().map(Pid::from_u32).collect();
-                sys.refresh_processes_specifics(ProcessesToUpdate::Some(&pids), true, kind)
-            }
-        };
+        sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
         Some(sys)
     }
 }
@@ -1319,7 +1312,7 @@ pub(crate) async fn tty_processes() -> ProcessScan {
 #[cfg(windows)]
 fn tty_processes_blocking() -> ProcessScan {
     // Windows has no ttys, so every process with a command line is listed (tty is left empty)
-    let Some(sys) = procs::snapshot(procs::Detail::Command, None) else {
+    let Some(sys) = procs::snapshot(procs::Detail::Command) else {
         return ProcessScan { processes: Vec::new(), reliable: false };
     };
     let listed: Vec<_> = sys.processes().iter().filter(|(_, p)| !p.cmd().is_empty()).collect();
@@ -1422,7 +1415,7 @@ fn process_cwds_blocking(pids: &[u32]) -> CwdScan {
     if pids.is_empty() {
         return CwdScan { cwds: Vec::new(), reliable: true };
     }
-    let Some(sys) = procs::snapshot(procs::Detail::Cwd, None) else {
+    let Some(sys) = procs::snapshot(procs::Detail::Cwd) else {
         return CwdScan { cwds: Vec::new(), reliable: false };
     };
     let cwds = pids

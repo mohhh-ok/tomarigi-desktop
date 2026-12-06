@@ -109,7 +109,7 @@ export interface ProcessMatch {
 const UNKNOWN_START = 0;
 const startOf = (p: { startedAt?: number }) => p.startedAt ?? UNKNOWN_START;
 // ...but it can't be a thread's owner: nothing says the thread was created after it started. Its threads are left over
-const canOwnThreads = (p: { startedAt?: number }) => p.startedAt !== undefined;
+const canOwnThreads = (p: { startedAt?: number }): p is { startedAt: number } => p.startedAt !== undefined;
 
 /** Earliest start among the processes; sessions last written before it can't belong to any of them */
 export function earliestStart(processes: { startedAt?: number }[]): number | undefined {
@@ -165,20 +165,22 @@ export function matchThreadsToProcesses(
     const byProcess = new Map<number, ThreadCandidate>();
     const leftover: ThreadCandidate[] = [];
     // An ended owner can't say whether the thread was made under a live TUI whose start is unknown, so the thread is
-    // left over for it rather than ended
+    // kept for those TUIs only: a live TUI whose start is known started after the owner or before the thread, and
+    // says nothing about it
+    const ownerEnded: ThreadCandidate[] = [];
     const liveWithUnknownStart = group.some((p) => p.alive && !canOwnThreads(p));
     for (const t of threads.filter((t) => t.key === key)) {
       const created = t.createdAt;
       const owner =
         created === undefined
           ? undefined
-          : group.filter((p) => canOwnThreads(p) && (p.startedAt as number) - START_SLACK_MS <= created).sort((a, b) => startOf(b) - startOf(a))[0];
+          : group.filter((p): p is typeof p & { startedAt: number } => canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created).sort((a, b) => startOf(b) - startOf(a))[0];
       if (!owner) {
         leftover.push(t);
         continue;
       }
       if (!owner.alive) {
-        if (liveWithUnknownStart) leftover.push(t);
+        if (liveWithUnknownStart) ownerEnded.push(t);
         continue;
       }
       const before = byProcess.get(owner.pid);
@@ -189,7 +191,10 @@ export function matchThreadsToProcesses(
       if (before) leftover.push(before);
       byProcess.set(owner.pid, t);
     }
-    const free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => startOf(b) - startOf(a));
+    let free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => startOf(b) - startOf(a));
+    const unknownStart = free.filter((p) => !canOwnThreads(p));
+    ownerEnded.sort((a, b) => b.writtenAt - a.writtenAt).slice(0, unknownStart.length).forEach((t, i) => byProcess.set(unknownStart[i].pid, t));
+    free = free.filter((p) => !byProcess.has(p.pid));
     leftover.sort((a, b) => b.writtenAt - a.writtenAt).slice(0, free.length).forEach((t, i) => byProcess.set(free[i].pid, t));
     for (const p of group) {
       const t = byProcess.get(p.pid);

@@ -274,6 +274,18 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
     expect(pids(matchThreadsToProcesses([thread("b", 59_000, 95_000)], [tui(2, 50_000, false)]))).toEqual({});
   });
 
+  test("the thread of an ended owner goes to the live TUI of unknown start, not to a TUI with a known start", () => {
+    const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
+    const m = matchThreadsToProcesses([thread("t", 59_000, 95_000)], [tui(2, 50_000, false), tui(4, 70_000), unknown]);
+    expect(pids(m)).toEqual({ t: 3 });
+  });
+
+  test("a thread with no owner takes the newest live TUI left, known start or not", () => {
+    const unknown = { pid: 3, cwd: "/w/a", key: "/w/a", alive: true };
+    const m = matchThreadsToProcesses([thread("yesterday", -86_400_000, 70_000)], [tui(4, 70_000), unknown]);
+    expect(pids(m)).toEqual({ yesterday: 4 });
+  });
+
   test("a TUI that moved to a new thread keeps the one written last; a resumed thread takes a TUI left over", () => {
     const moved = matchThreadsToProcesses([thread("old", 9_000, 20_000), thread("new", 30_000, 40_000)], [tui(1, 0)]);
     expect(pids(moved)).toEqual({ new: 1 });
