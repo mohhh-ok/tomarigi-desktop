@@ -207,22 +207,11 @@ fn running_pids(pids: &[u32]) -> Option<Running> {
 /// When each of pids started (ms), from one sysinfo snapshot of just those pids. A start that can't be read (0, a
 /// process that ended since, no snapshot) is missing from the result, which doesn't change whether the pid is alive
 fn process_starts(pids: &[u32]) -> HashMap<u32, f64> {
-    let Some(sys) = procs::snapshot(procs::Detail::Bare, Some(pids)) else {
-        return HashMap::new();
-    };
-    pids.iter()
-        .copied()
-        .filter_map(|p| Some((p, start_from_unix_secs(sys.process(sysinfo::Pid::from_u32(p))?.start_time())?)))
-        .collect()
-}
-
-/// A process start from sysinfo's seconds since the epoch. sysinfo gives 0 when the start can't be read (the process
-/// can't be opened), which is not a start in 1970
-fn start_from_unix_secs(secs: u64) -> Option<f64> {
-    (secs > 0).then(|| secs as f64 * 1000.0)
+    report_core::process::start_times(pids).into_iter().map(|(pid, secs)| (pid, secs as f64 * 1000.0)).collect()
 }
 
 /// sysinfo: a snapshot of the processes, with only the details a caller needs
+#[cfg(windows)]
 pub(crate) mod procs {
     #[cfg(windows)]
     use sysinfo::UpdateKind;
@@ -1307,13 +1296,14 @@ mod win_rm {
 
 // ---- Agents without a pid file (docs/design/agents.md "Agents") ----
 
-/// A process with a terminal. started_at_ms is sysinfo's start time, in whole seconds
+/// A process with a terminal. started_at_ms is sysinfo's start time, in whole seconds; None when it can't be read
+/// (the process stays listed: leaving it out would make a running agent count as ended)
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TtyProcess {
     pid: u32,
     tty: String,
-    started_at_ms: f64,
+    started_at_ms: Option<f64>,
     command: String,
 }
 
@@ -1338,12 +1328,12 @@ fn tty_processes_blocking() -> ProcessScan {
     let Some(sys) = procs::snapshot(procs::Detail::Command, None) else {
         return ProcessScan { processes: Vec::new(), reliable: false };
     };
-    let processes = sys
-        .processes()
-        .iter()
-        .filter(|(_, p)| !p.cmd().is_empty())
-        .filter_map(|(pid, p)| {
-            let started_at_ms = start_from_unix_secs(p.start_time())?;
+    let listed: Vec<_> = sys.processes().iter().filter(|(_, p)| !p.cmd().is_empty()).collect();
+    let pids: Vec<u32> = listed.iter().map(|(pid, _)| pid.as_u32()).collect();
+    let starts = process_starts(&pids);
+    let processes = listed
+        .into_iter()
+        .map(|(pid, p)| {
             // Arguments with spaces (C:\Program Files\..., a user name with a space) are quoted, so argvOf in
             // src/lib/agent-processes.ts reads them as one
             let command = p
@@ -1355,19 +1345,19 @@ fn tty_processes_blocking() -> ProcessScan {
                 })
                 .collect::<Vec<_>>()
                 .join(" ");
-            Some(TtyProcess {
+            TtyProcess {
                 pid: pid.as_u32(),
                 tty: String::new(),
-                started_at_ms,
+                started_at_ms: starts.get(&pid.as_u32()).copied(),
                 command: command.chars().take(400).collect(),
-            })
+            }
         })
         .collect();
     ProcessScan { processes, reliable: true }
 }
 
 /// `ps` on macOS and Linux (procps prints the same columns; a process without a tty shows "?" there). The starts come
-/// from one sysinfo snapshot of the listed pids; a process it can't read a start of (0, or gone) is left out
+/// from one sysinfo snapshot of the listed pids; a process it can't read a start of (0, or gone) stays listed without one
 #[cfg(not(windows))]
 fn tty_processes_blocking() -> ProcessScan {
     let Some(out) = output_with_timeout(Command::new("ps").args(["axww", "-o", "pid=,tty=,command="]), LIVENESS_CMD_TIMEOUT)
@@ -1381,14 +1371,9 @@ fn tty_processes_blocking() -> ProcessScan {
         String::from_utf8_lossy(&out.stdout).lines().filter_map(parse_ps_line).collect();
     let pids: Vec<u32> = listed.iter().map(|(pid, _, _)| *pid).collect();
     let starts = process_starts(&pids);
-    // sysinfo gives an empty snapshot, not an error, when it can't list processes. Processes ps listed a moment ago
-    // can't all have ended, so no start at all is a failed lookup, not an empty list
-    if !pids.is_empty() && starts.is_empty() {
-        return ProcessScan { processes: Vec::new(), reliable: false };
-    }
     let processes = listed
         .into_iter()
-        .filter_map(|(pid, tty, command)| Some(TtyProcess { pid, tty, started_at_ms: *starts.get(&pid)?, command }))
+        .map(|(pid, tty, command)| TtyProcess { pid, tty, started_at_ms: starts.get(&pid).copied(), command })
         .collect();
     ProcessScan { processes, reliable: true }
 }
@@ -2059,7 +2044,7 @@ mod tests {
         assert!(start <= crate::now_ms() as f64 && start > crate::now_ms() as f64 - 60_000.0);
         assert_eq!(running.map(|(alive, ok)| (alive.contains(&pid), ok)), Some((true, true)));
         // The tty listing reads every start the same way
-        assert!(tty.processes.iter().all(|p| p.started_at_ms > 0.0));
+        assert!(tty.processes.iter().filter(|p| p.pid == pid).all(|p| p.started_at_ms == Some(start)));
     }
 
     fn session(pid: u32, started_at: f64) -> LiveSession {
@@ -2089,12 +2074,6 @@ mod tests {
         assert!(failed.sessions.is_empty() && !failed.reliable);
         let untrusted = alive_sessions(vec![session(1, 5_000.0)], 0, |_| Some((std::collections::HashSet::from([1]), false)), starts);
         assert!(untrusted.sessions.len() == 1 && !untrusted.reliable);
-    }
-
-    #[test]
-    fn a_start_sysinfo_could_not_read_is_none() {
-        assert_eq!(start_from_unix_secs(0), None);
-        assert_eq!(start_from_unix_secs(1_700_000_000), Some(1_700_000_000_000.0));
     }
 
     #[test]

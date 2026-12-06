@@ -4,6 +4,7 @@ import {
   AT_WORK_AFTER_MS,
   AT_WORK_BEFORE_MS,
   LAUNCH_WINDOW_MS,
+  PROC_START_SLACK_MS,
   launchedNames,
   launchLinks,
   promptRecipients,
@@ -78,7 +79,15 @@ describe("launchLinks", () => {
   test("a session of that name started outside the call's window isn't linked", () => {
     const p = parent({ toolMarks: [], launches: [{ names: ["proj-kid"], at: T - LAUNCH_WINDOW_MS - 1 }] });
     expect(pairs([p, child()])).toEqual([]);
-    expect(pairs([parent({ toolMarks: [], launches: [{ names: ["proj-kid"], at: T + 1 }] }), child()])).toEqual([]);
+    expect(pairs([parent({ toolMarks: [], launches: [{ names: ["proj-kid"], at: T + PROC_START_SLACK_MS + 1 }] }), child()])).toEqual([]);
+  });
+
+  test("starts cut down to the second still link: the call and the parent's start in the same second as the child's", () => {
+    const second = Math.floor(T / 1000) * 1000;
+    const call = second + 400;
+    const p = parent({ startedAt: second, toolMarks: [], launches: [{ names: ["proj-kid"], at: call }] });
+    expect(launchLinks([p, child({ startedAt: second })])).toEqual([{ parent: "p", child: "c", at: second, by: "command" }]);
+    expect(pairs([parent({ startedAt: second, toolMarks: [], launches: [{ names: ["proj-kid"], at: second + PROC_START_SLACK_MS + 1 }] }), child({ startedAt: second })])).toEqual([]);
   });
 
   test("two sessions of that name started in the window: none", () => {

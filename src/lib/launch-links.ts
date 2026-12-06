@@ -4,6 +4,12 @@
 
 /** A session started by a launch call this long after the call counts as started by it */
 export const LAUNCH_WINDOW_MS = 60_000;
+
+/**
+ * A process start is in whole seconds, cut down, so a process that started after a moment can read up to a second
+ * before it. Same reason as PROC_START_SLACK_MS in src-tauri/src/liveness.rs
+ */
+export const PROC_START_SLACK_MS = 1_000;
 /** The session a child's first prompt names was at work when it had a tool call (a tool_use or tool_result line) from
  * this long before the child's start to AT_WORK_AFTER_MS after it */
 export const AT_WORK_BEFORE_MS = 60_000;
@@ -197,7 +203,7 @@ export function atWorkAt(session: LaunchSession, t: number): boolean {
  * The parent and child pairs started in a terminal (docs/design/watching.md "Watching", detailed design): by command (a
  * launch call naming exactly one session that started within LAUNCH_WINDOW_MS after it, and no other call naming it
  * then) or by prompt (the child's recipients name exactly one running session, which was at work at the child's start).
- * Both need the child to be a child by its first prompt and the parent to have started before it. A child linked both
+ * Both need the child to be a child by its first prompt and the parent to have started no later than it (starts are in whole seconds). A child linked both
  * ways to different parents keeps the command's
  */
 export function launchLinks(sessions: readonly LaunchSession[]): LaunchLink[] {
@@ -208,13 +214,13 @@ export function launchLinks(sessions: readonly LaunchSession[]): LaunchLink[] {
     child.sessionId !== parent.sessionId &&
     child.startedAt !== undefined &&
     parent.startedAt !== undefined &&
-    parent.startedAt < child.startedAt;
+    parent.startedAt <= child.startedAt;
 
   const calls = sessions.flatMap((s) =>
     s.launches.filter((l) => l.failed !== true).flatMap((l) => l.names.map((name) => ({ from: s, name, at: l.at }))),
   );
   const inWindow = (at: number, startedAt: number | undefined) =>
-    startedAt !== undefined && startedAt >= at && startedAt <= at + LAUNCH_WINDOW_MS;
+    startedAt !== undefined && startedAt >= at - PROC_START_SLACK_MS && startedAt <= at + LAUNCH_WINDOW_MS;
   for (const call of calls) {
     const started = sessions.filter((s) => s.name === call.name && s.sessionId !== call.from.sessionId && inWindow(call.at, s.startedAt));
     if (started.length !== 1) continue;

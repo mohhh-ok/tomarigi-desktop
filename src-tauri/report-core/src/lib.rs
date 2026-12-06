@@ -75,12 +75,20 @@ pub fn reports_dir(home: &Path, identifier: &str) -> PathBuf {
 }
 
 pub mod process {
+    use std::collections::HashMap;
     use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 
-    fn system_with(pid: u32) -> Option<System> {
+    /// One snapshot of just these processes. None when sysinfo can't make a System (0.40 made System::new fallible)
+    fn snapshot(pids: &[u32]) -> Option<System> {
         let mut sys = System::new().ok()?;
         let kind = ProcessRefreshKind::nothing().with_exe(UpdateKind::Never);
-        sys.refresh_processes_specifics(ProcessesToUpdate::Some(&[Pid::from_u32(pid)]), true, kind);
+        let pids: Vec<Pid> = pids.iter().copied().map(Pid::from_u32).collect();
+        sys.refresh_processes_specifics(ProcessesToUpdate::Some(&pids), true, kind);
+        Some(sys)
+    }
+
+    fn system_with(pid: u32) -> Option<System> {
+        let sys = snapshot(&[pid])?;
         sys.process(Pid::from_u32(pid))?;
         Some(sys)
     }
@@ -93,6 +101,18 @@ pub mod process {
         Some(p.start_time().to_string())
     }
 
+    /// The start times (seconds since the epoch) of these processes from one snapshot. A process that isn't running
+    /// or whose start can't be read is missing: sysinfo gives 0 for a start it can't read, which isn't a start in 1970
+    pub fn start_times(pids: &[u32]) -> HashMap<u32, u64> {
+        let Some(sys) = snapshot(pids) else {
+            return HashMap::new();
+        };
+        pids.iter()
+            .filter_map(|&pid| Some((pid, sys.process(Pid::from_u32(pid))?.start_time())))
+            .filter(|&(_, start)| start > 0)
+            .collect()
+    }
+
     /// Whether a process with that pid runs and, when `started_at` is given, started then
     pub fn alive(pid: u32, started_at: &str) -> bool {
         start_time(pid).is_some_and(|s| started_at.is_empty() || s == started_at)
@@ -103,5 +123,18 @@ pub mod process {
         let sys = system_with(pid)?;
         let p = sys.process(Pid::from_u32(pid))?;
         Some((p.parent()?.as_u32(), p.name().to_string_lossy().into_owned()))
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn start_times_read_running_processes_once_and_leave_out_the_rest() {
+            let own = std::process::id();
+            let starts = start_times(&[own, u32::MAX - 1]);
+            assert_eq!(starts.len(), 1);
+            assert_eq!(starts.get(&own).map(|s| s.to_string()), start_time(own));
+        }
     }
 }

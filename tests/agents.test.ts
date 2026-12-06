@@ -9,7 +9,7 @@ import { parseCopilotLines } from "../src/lib/copilot-transcript.ts";
 import { parseGeminiLines } from "../src/lib/gemini-transcript.ts";
 import { parseOpenCodeMessages, type OpenCodeMessage } from "../src/lib/opencode-transcript.ts";
 import { cursorProjectSlug, lineTimesOf, parseCursorLines } from "../src/lib/cursor-transcript.ts";
-import { argvOf, matchSessionsToProcesses, matchThreadsToProcesses, programNamed, uuidV7Time } from "../src/lib/agent-processes.ts";
+import { argvOf, earliestStart, matchSessionsToProcesses, matchThreadsToProcesses, programNamed, uuidV7Time } from "../src/lib/agent-processes.ts";
 import { extractQuestion } from "../src/lib/session-snippet.ts";
 import type { TailInfo } from "../src/lib/transcript.ts";
 
@@ -302,6 +302,16 @@ describe("process matching (sessions of agents without a pid file)", () => {
     expect([...m.keys()].sort()).toEqual(["s2", "s3"]);
     expect(m.get("s3")?.pid).toBe(2);
     expect(m.get("s2")?.pid).toBeUndefined();
+  });
+
+  test("a process whose start couldn't be read still keeps its session alive and can't rule out an older one", () => {
+    const unknown: { pid: number; startedAt?: number; cwd: string; key: string } = { pid: 9, cwd: "/w/a", key: "/w/a" };
+    const m = matchSessionsToProcesses([session("a", 500)], [unknown]);
+    expect([...m]).toEqual([["a", { pid: 9, cwd: "/w/a" }]]);
+    expect(earliestStart([unknown, proc(7, 100_000)])).toBeLessThan(0);
+    const both = matchSessionsToProcesses([session("a", 500), session("b", 150_000)], [unknown, proc(7, 100_000)]);
+    expect(both.get("b")?.pid).toBe(7);
+    expect([...both.keys()].sort()).toEqual(["a", "b"]);
   });
 
   test("processes in other folders don't count", () => {

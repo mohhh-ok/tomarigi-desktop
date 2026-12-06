@@ -7,7 +7,7 @@ import { basename } from "./paths";
 export interface AgentProcess {
   pid: number;
   tty: string;
-  startedAt: number; // epoch ms, to the second
+  startedAt?: number; // epoch ms, to the second; absent when the process's start couldn't be read
   cwd: string;
 }
 
@@ -60,16 +60,16 @@ export async function loadAgentProcesses<K extends string>(
   const byKind = new Map<K, AgentProcess[]>([...matchers.keys()].map((k) => [k, []]));
   if (matchers.size === 0) return { byKind, reliable: true };
   const ps = await invoke<{
-    processes: { pid: number; tty: string; startedAtMs: number; command: string }[];
+    processes: { pid: number; tty: string; startedAtMs: number | null; command: string }[];
     reliable: boolean;
   }>("tty_processes").catch(() => ({ processes: [], reliable: false }));
   if (!ps.reliable) return { byKind, reliable: false };
-  const picked: { kind: K; pid: number; tty: string; startedAt: number }[] = [];
+  const picked: { kind: K; pid: number; tty: string; startedAt?: number }[] = [];
   for (const p of ps.processes) {
     const argv = argvOf(p.command);
     for (const [kind, matches] of matchers) {
       if (matches(argv)) {
-        picked.push({ kind, pid: p.pid, tty: p.tty, startedAt: p.startedAtMs });
+        picked.push({ kind, pid: p.pid, tty: p.tty, ...(p.startedAtMs != null && { startedAt: p.startedAtMs }) });
         break;
       }
     }
@@ -84,7 +84,7 @@ export async function loadAgentProcesses<K extends string>(
     const cwd = cwdOf.get(p.pid);
     // Ended between ps and lsof
     if (cwd === undefined) continue;
-    byKind.get(p.kind)?.push({ pid: p.pid, tty: p.tty, startedAt: p.startedAt, cwd });
+    byKind.get(p.kind)?.push({ pid: p.pid, tty: p.tty, cwd, ...(p.startedAt !== undefined && { startedAt: p.startedAt }) });
   }
   return { byKind, reliable: true };
 }
@@ -104,9 +104,14 @@ export interface ProcessMatch {
   cwd: string;
 }
 
+// A process whose start couldn't be read counts as the oldest where processes are ordered, and as started at the
+// epoch where the earliest start is taken: it can't rule out any session, so no running agent is counted as ended
+const UNKNOWN_START = 0;
+const startOf = (p: { startedAt?: number }) => p.startedAt ?? UNKNOWN_START;
+
 /** Earliest start among the processes; sessions last written before it can't belong to any of them */
-export function earliestStart(processes: { startedAt: number }[]): number | undefined {
-  return processes.length === 0 ? undefined : Math.min(...processes.map((p) => p.startedAt)) - START_SLACK_MS;
+export function earliestStart(processes: { startedAt?: number }[]): number | undefined {
+  return processes.length === 0 ? undefined : Math.min(...processes.map(startOf)) - START_SLACK_MS;
 }
 
 /**
@@ -116,13 +121,13 @@ export function earliestStart(processes: { startedAt: number }[]): number | unde
  */
 export function matchSessionsToProcesses(
   sessions: SessionCandidate[],
-  processes: { pid: number; startedAt: number; cwd: string; key: string }[],
+  processes: { pid: number; startedAt?: number; cwd: string; key: string }[],
 ): Map<string, ProcessMatch> {
   const result = new Map<string, ProcessMatch>();
   const byKey = new Map<string, typeof processes>();
   for (const p of processes) byKey.set(p.key, [...(byKey.get(p.key) ?? []), p]);
   for (const [key, group] of byKey) {
-    const newestFirst = [...group].sort((a, b) => b.startedAt - a.startedAt);
+    const newestFirst = [...group].sort((a, b) => startOf(b) - startOf(a));
     const since = earliestStart(group) ?? Infinity;
     const alive = sessions
       .filter((s) => s.key === key && s.writtenAt >= since)
@@ -149,7 +154,7 @@ export interface ThreadCandidate extends SessionCandidate {
  */
 export function matchThreadsToProcesses(
   threads: ThreadCandidate[],
-  processes: { pid: number; startedAt: number; cwd: string; key: string; alive: boolean }[],
+  processes: { pid: number; startedAt?: number; cwd: string; key: string; alive: boolean }[],
 ): Map<string, ProcessMatch> {
   const result = new Map<string, ProcessMatch>();
   const byKey = new Map<string, typeof processes>();
@@ -162,7 +167,7 @@ export function matchThreadsToProcesses(
       const owner =
         created === undefined
           ? undefined
-          : group.filter((p) => p.startedAt - START_SLACK_MS <= created).sort((a, b) => b.startedAt - a.startedAt)[0];
+          : group.filter((p) => p.startedAt !== undefined && p.startedAt - START_SLACK_MS <= created).sort((a, b) => startOf(b) - startOf(a))[0];
       if (!owner) {
         leftover.push(t);
         continue;
@@ -176,7 +181,7 @@ export function matchThreadsToProcesses(
       if (before) leftover.push(before);
       byProcess.set(owner.pid, t);
     }
-    const free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => b.startedAt - a.startedAt);
+    const free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => startOf(b) - startOf(a));
     leftover.sort((a, b) => b.writtenAt - a.writtenAt).slice(0, free.length).forEach((t, i) => byProcess.set(free[i].pid, t));
     for (const p of group) {
       const t = byProcess.get(p.pid);
