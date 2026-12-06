@@ -203,10 +203,17 @@ fn parse_pid_etime(stdout: &str, now_ms: f64) -> RunningPids {
         .filter_map(|line| {
             let mut fields = line.split_whitespace();
             let pid = fields.next()?.parse().ok()?;
-            let start = fields.next().and_then(elapsed_secs).map(|e| now_ms - e as f64 * 1000.0);
+            let start = fields.next().and_then(elapsed_secs).map(|e| start_from_elapsed(now_ms, e));
             Some((pid, start))
         })
         .collect()
+}
+
+/// A process start from sysinfo's seconds since the epoch. sysinfo gives 0 when the start can't be read (the process
+/// can't be opened), which is not a start in 1970
+#[cfg_attr(not(windows), allow(dead_code))]
+fn start_from_unix_secs(secs: u64) -> Option<f64> {
+    (secs > 0).then(|| secs as f64 * 1000.0)
 }
 
 #[cfg(windows)]
@@ -215,7 +222,7 @@ fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
     let alive = pids
         .iter()
         .copied()
-        .filter_map(|p| sys.process(sysinfo::Pid::from_u32(p)).map(|proc_| (p, Some(proc_.start_time() as f64 * 1000.0))))
+        .filter_map(|p| sys.process(sysinfo::Pid::from_u32(p)).map(|proc_| (p, start_from_unix_secs(proc_.start_time()))))
         .collect();
     Some((alive, true))
 }
@@ -336,7 +343,7 @@ fn tool_mark_of(line: &[u8], own: &str) -> Option<String> {
         return None;
     }
     let fields: MarkFields = serde_json::from_slice(line).ok()?;
-    if fields.is_sidechain == Some(true) || fields.session_id.as_deref().is_some_and(|id| id != own) {
+    if fields.is_sidechain == Some(true) || is_foreign_id(fields.session_id.as_deref(), own) {
         return None;
     }
     fields.timestamp
@@ -667,7 +674,12 @@ fn message_text(content: Option<&serde_json::Value>) -> String {
 /// parent's `sessionId`; they aren't the session's own (docs/design/side-chats-and-forks.md "Side chats and forked sessions of the Claude
 /// desktop app"). A line without `sessionId` counts as own. isForeignLine in lib/transcript.ts is the same rule
 fn is_foreign_line(entry: &serde_json::Value, own: &str) -> bool {
-    entry.get("sessionId").and_then(|v| v.as_str()).is_some_and(|id| id != own)
+    is_foreign_id(entry.get("sessionId").and_then(|v| v.as_str()), own)
+}
+
+/// The rule of is_foreign_line for a `sessionId` already read: a string other than own
+fn is_foreign_id(session_id: Option<&str>, own: &str) -> bool {
+    session_id.is_some_and(|id| id != own)
 }
 
 /// What came before the first prompt, read line by line from the top of a transcript (the session's own lines only)
@@ -1383,7 +1395,13 @@ fn parse_ps_line(line: &str, now_ms: f64) -> Option<TtyProcess> {
     }
     // Long command lines (a prompt passed as an argument) are cut; only the program and its first arguments are used
     let command: String = rest.chars().take(400).collect();
-    Some(TtyProcess { pid, tty, started_at_ms: now_ms - elapsed as f64 * 1000.0, command })
+    Some(TtyProcess { pid, tty, started_at_ms: start_from_elapsed(now_ms, elapsed), command })
+}
+
+/// When a process started (ms), from the time it has run
+#[cfg_attr(windows, allow(dead_code))]
+fn start_from_elapsed(now_ms: f64, elapsed_secs: u64) -> f64 {
+    now_ms - elapsed_secs as f64 * 1000.0
 }
 
 /// ps's etime: `[[dd-]hh:]mm:ss`
@@ -2033,6 +2051,22 @@ mod tests {
         assert_eq!(got.get(&4242), Some(&Some(10_000_000.0 - 3723.0 * 1000.0)));
         assert_eq!(got.get(&77), Some(&None));
         assert_eq!(got.len(), 2);
+    }
+
+    #[test]
+    fn a_start_sysinfo_could_not_read_is_none() {
+        assert_eq!(start_from_unix_secs(0), None);
+        assert_eq!(start_from_unix_secs(1_700_000_000), Some(1_700_000_000_000.0));
+    }
+
+    #[test]
+    fn the_foreign_rule_is_one_for_lines_and_tool_marks() {
+        assert!(!is_foreign_id(None, "a"));
+        assert!(!is_foreign_id(Some("a"), "a"));
+        assert!(is_foreign_id(Some("b"), "a"));
+        let line = br#"{"type":"tool_use","timestamp":"t","sessionId":"b"}"#;
+        assert_eq!(tool_mark_of(line, "a"), None);
+        assert_eq!(tool_mark_of(line, "b"), Some("t".to_string()));
     }
 
     #[test]
