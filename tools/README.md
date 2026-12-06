@@ -41,10 +41,10 @@ bun tools/chick-scan-measure.ts ~/.claude/projects/<project>/<session id>.jsonl
 
 ## ignored-test-scan.ts
 
-Not run by itself. What `child-brief-measure.ts` and `launch-link-measure.ts` share: `runIgnoredScan` runs one of the
+Not run by itself. What `child-brief-measure.ts`, `launch-link-measure.ts` and `llm-regression/collect-watch-replies.ts` share: `runIgnoredScan` runs one of the
 app's ignored Rust tests (`cargo test --lib <test> -- --ignored --nocapture`, so `cargo` has to be on the PATH) with the
 transcript paths in an environment variable and reads the `<tag>\t<path>\t<json>` lines it prints; `jsonlFilesIn` lists a
-folder's transcripts.
+folder's transcripts (collect-watch-replies.ts uses only that).
 
 ## child-brief-measure.ts
 

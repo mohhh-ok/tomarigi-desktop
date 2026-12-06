@@ -81,7 +81,7 @@ export const launchCallCache = new Map<string, Map<string, { names: string[]; at
 export const toolMarkCache = new Map<string, number[]>();
 // The launch links logged already ("parent child"), so each is logged once
 export const loggedLaunchLinks = new Set<string>();
-// key: the child's session id. The pairs linked by prompt (launchLinks), kept until a session of the pair ends: the
+// key: the child's session id. The pairs linked by prompt (launchLinks), kept while both sessions run and dropped once neither is on screen any more (pruneCaches): the
 // link is read from tool marks that only the newest TOOL_MARKS_KEPT per session keep, so a parent that kept working
 // after the start would otherwise drop its link to a child that hasn't sent it anything yet
 export const promptLinkCache = new Map<string, LaunchLink>();

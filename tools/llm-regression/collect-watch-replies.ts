@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { asBlocks, messageText, type TranscriptEntry } from "../../src/lib/transcript-entry.ts";
 import { sendsOf, turnStarterOf } from "../../src/lib/transcript-peers.ts";
+import { jsonlFilesIn } from "../ignored-test-scan.ts";
 import type { TurnStarter } from "../../src/lib/watching-turns.ts";
 
 const { values, positionals } = parseArgs({
@@ -69,11 +70,7 @@ function* transcripts(dir: string): Generator<string> {
   for (const project of readdirSync(dir)) {
     const p = join(dir, project);
     if (!statSync(p).isDirectory()) continue;
-    for (const f of readdirSync(p)) {
-      if (!f.endsWith(".jsonl")) continue;
-      const file = join(p, f);
-      if (statSync(file).mtimeMs >= since) yield file;
-    }
+    for (const file of jsonlFilesIn(p)) if (statSync(file).mtimeMs >= since) yield file;
   }
 }
 
