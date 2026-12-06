@@ -1,6 +1,6 @@
 // Watching links between sessions (docs/design/watching.md "Watching")
 import { invoke } from "@tauri-apps/api/core";
-import { isChildSession, isPeerActive, peerLookup, startedBySession, type FirstPrompt, type PeerMotion } from "./watching";
+import { isChildSession, isPeerActive, peerLookup, sessionStartOf, startedBySession, type FirstPrompt, type PeerMotion } from "./watching";
 import { rememberLatestTurn, type LatestTurn, type TurnRead } from "./watching-turns";
 import type { FoundEntry, LiveSession, PeerLink, SessionView } from "./session-types";
 import {
@@ -14,6 +14,7 @@ import {
   peerLastActiveAt,
   peerNameCache,
   peerScanOffset,
+  promptLinkCache,
   scanState,
   startedCardCache,
   toolMarkCache,
@@ -103,7 +104,14 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
   }
   // Sessions started in a terminal by another, linked from their start (docs/design/watching.md "Watching")
   const launchSessions = liveSessions.map((live) => launchSessionOf(live, viewIdBySessionId.get(live.sessionId)));
-  for (const l of launchLinks(launchSessions)) {
+  const launched = launchLinks(launchSessions);
+  const launchedChildren = new Set(launched.map((l) => l.child));
+  for (const l of launched) if (l.by === "prompt") promptLinkCache.set(l.child, l);
+  // A pair once linked by prompt stays linked while both run (its marks may have been pushed out since)
+  const kept = [...promptLinkCache.values()].filter(
+    (l) => !launchedChildren.has(l.child) && liveBySessionId.has(l.parent) && liveBySessionId.has(l.child),
+  );
+  for (const l of [...launched, ...kept]) {
     link(l.parent, l.child);
     link(l.child, l.parent);
     const key = pairKey(l.parent, l.child);
@@ -123,7 +131,7 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
         viewId: viewIdBySessionId.get(sessionId),
         name: live?.name ?? sessionId.slice(0, 8),
         cwd: live?.cwd,
-        startedAt: live?.startedAt,
+        startedAt: live && sessionStartOf(live),
         ...peerMotion(sessionId, live?.status),
       };
     });
@@ -218,8 +226,7 @@ function launchSessionOf(live: LiveSession, viewId: string | undefined): LaunchS
     sessionId: live.sessionId,
     name: live.name,
     hostSessionId: live.hostSessionId,
-    // The process's start: startedAt is when the session got past the folder trust dialog
-    startedAt: live.procStartedAt ?? live.startedAt,
+    startedAt: sessionStartOf(live),
     isChild: isChildSession(first),
     launches: viewId === undefined ? [] : [...(launchCallCache.get(viewId)?.values() ?? [])],
     recipients: promptRecipients(first?.sendLines ?? []),

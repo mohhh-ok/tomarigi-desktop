@@ -3,6 +3,7 @@
 import type { BirdState } from "./sessions";
 import type { ChickView, LiveSession, PeerLink, SessionEvent } from "./session-types";
 import type { WatchLinks } from "./session-watch";
+import { sessionsByWord } from "./launch-links";
 import { parentCanAnswer } from "./turn-verdict";
 import { writtenByApp } from "./transcript-peers";
 import { sentToOf, type TurnSends } from "./turn-sends";
@@ -226,7 +227,10 @@ export function takenOverWorld(
       if (viewId === undefined) return undefined;
       return latestTurnBy(watch.latestTurnOf(viewId), { sessionId: own, pid: watch.liveBySessionId.get(own)?.pid }, lookup);
     },
-    startedAt: (sessionId) => watch.liveBySessionId.get(sessionId)?.startedAt,
+    startedAt: (sessionId) => {
+      const live = watch.liveBySessionId.get(sessionId);
+      return live && sessionStartOf(live);
+    },
     sessionOf: (trace) => lookup(trace)?.sessionId,
     firstLinkedAt: watch.firstLinkedAt,
     senderIs: (ref, sessionId) =>
@@ -398,6 +402,16 @@ export function silentForParent<E extends Pick<SessionEvent, "type" | "silent" |
 }
 
 /**
+ * When a session started, for every comparison watching makes between sessions' starts. The process's start when it is
+ * known: `startedAt` in sessions/<pid>.json is written only once the session is past the folder trust dialog, so the
+ * two differ for a session started in a new folder, and comparing one session's `startedAt` with another's process
+ * start (or with a turn's start) orders them wrongly (docs/design/watching.md "Watching")
+ */
+export function sessionStartOf(live: Pick<LiveSession, "startedAt" | "procStartedAt">): number | undefined {
+  return live.procStartedAt ?? live.startedAt;
+}
+
+/**
  * Looks up the running session a peer trace names (docs/design/watching.md "Watching", "How links are found"). A trace is a
  * name (matched against `name` in sessions/<pid>.json), a Claude desktop app id `local_…` (matched against
  * `hostSessionId`), or a messaging socket address `uds:…/<pid>.sock` (matched against `pid`; a SendMessage reply copies
@@ -405,19 +419,15 @@ export function silentForParent<E extends Pick<SessionEvent, "type" | "silent" |
  * running sessions
  */
 export function peerLookup(liveSessions: readonly LiveSession[]): (trace: string) => LiveSession | undefined {
-  const byName = new Map<string, LiveSession>();
-  const byHostId = new Map<string, LiveSession>();
+  const byWord = sessionsByWord(liveSessions);
   const byPid = new Map<number, LiveSession>();
-  for (const live of liveSessions) {
-    if (live.name) byName.set(live.name, live);
-    if (live.hostSessionId) byHostId.set(live.hostSessionId, live);
-    byPid.set(live.pid, live);
-  }
+  for (const live of liveSessions) byPid.set(live.pid, live);
   return (trace) => {
     if (trace.startsWith("uds:")) {
       const pid = pidOfSocket(trace);
       return pid === undefined ? undefined : byPid.get(pid);
     }
-    return byHostId.get(trace) ?? byName.get(trace);
+    const { byName, byHostId } = byWord(trace);
+    return byHostId.at(-1) ?? byName.at(-1);
   };
 }

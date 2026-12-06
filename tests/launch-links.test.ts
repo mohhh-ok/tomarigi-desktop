@@ -7,8 +7,10 @@ import {
   launchedNames,
   launchLinks,
   promptRecipients,
+  sessionsByWord,
   type LaunchSession,
 } from "../src/lib/launch-links";
+import { sessionStartOf, turnAfterWatch } from "../src/lib/watching";
 
 describe("launchedNames", () => {
   const scenes: [string, string, string[]][] = [
@@ -132,5 +134,35 @@ describe("launchLinks", () => {
   test("linked both ways to different parents: the command's", () => {
     const starter = parent({ sessionId: "s", name: "starter", toolMarks: [], launches: [{ names: ["proj-kid"], at: T - 500 }] });
     expect(pairs([starter, parent(), child({ recipients: ["proj-45"] })])).toEqual(["s->c command"]);
+  });
+});
+
+describe("sessionsByWord", () => {
+  test("gives the sessions a word names by name and by host id, in the order given", () => {
+    const a = { name: "x", hostSessionId: "local_1" };
+    const b = { name: "x" };
+    const c = { name: "y", hostSessionId: "x" };
+    const of = sessionsByWord([a, b, c]);
+    expect(of("x")).toEqual({ byName: [a, b], byHostId: [c] });
+    expect(of("local_1")).toEqual({ byName: [], byHostId: [a] });
+    expect(of("none")).toEqual({ byName: [], byHostId: [] });
+  });
+});
+
+describe("a session's start", () => {
+  test("is the process's start when it is known, else startedAt", () => {
+    expect(sessionStartOf({ startedAt: 1_000, procStartedAt: 400 })).toBe(400);
+    expect(sessionStartOf({ startedAt: 1_000 })).toBe(1_000);
+    expect(sessionStartOf({})).toBeUndefined();
+  });
+
+  test("a child that waited at the trust dialog is watched through a turn its parent started while it waited", () => {
+    // The process started at 0, the parent's turn at 120 s, and the child got past the dialog (startedAt) at 300 s
+    const child = { startedAt: 300_000, procStartedAt: 0 };
+    const ledger = [{ startAt: 120_000, sentTo: new Set<string>(), messages: [], starter: { kind: "typed" as const } }];
+    const world = { sessionOf: () => undefined, senderIs: () => "other" as const };
+    const watched = (start: number | undefined) => [{ sessionId: "c", startedAt: start }];
+    expect(turnAfterWatch(130_000, ledger, watched(sessionStartOf(child)), world)).toBe(true);
+    expect(turnAfterWatch(130_000, ledger, watched(child.startedAt), world)).toBe(false);
   });
 });

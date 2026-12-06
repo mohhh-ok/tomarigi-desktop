@@ -2,6 +2,8 @@
 // so the session-*.ts modules share the same instances. Values that are reassigned on a scan are properties of
 // scanState / eventLogState, since a module can't reassign a binding it imported
 import type { FirstPrompt } from "./watching";
+import type { LaunchLink } from "./launch-links";
+import { sessionIdOfViewId } from "./session-liveness";
 import type { LatestTurn } from "./watching-turns";
 import type { TurnSends } from "./turn-sends";
 import type { TailInfo } from "./transcript";
@@ -79,6 +81,10 @@ export const launchCallCache = new Map<string, Map<string, { names: string[]; at
 export const toolMarkCache = new Map<string, number[]>();
 // The launch links logged already ("parent child"), so each is logged once
 export const loggedLaunchLinks = new Set<string>();
+// key: the child's session id. The pairs linked by prompt (launchLinks), kept until a session of the pair ends: the
+// link is read from tool marks that only the newest TOOL_MARKS_KEPT per session keep, so a parent that kept working
+// after the start would otherwise drop its link to a child that hasn't sent it anything yet
+export const promptLinkCache = new Map<string, LaunchLink>();
 export const latestTurns = new Map<string, LatestTurn>();
 // key: session (view id). What its last few turns sent to other sessions (lib/turn-sends.ts), from the whole-file read
 // and the tail window. Kept across scans: a long turn's prompt and its early messages fall out of the tail window
@@ -172,6 +178,13 @@ export function pruneCaches(found: FoundEntry[], skippedIds: Set<string>): void 
   for (const key of firstPromptCache.keys()) if (!liveIds.has(key)) firstPromptCache.delete(key);
   for (const key of launchCallCache.keys()) if (!liveIds.has(key)) launchCallCache.delete(key);
   for (const key of toolMarkCache.keys()) if (!liveIds.has(key)) toolMarkCache.delete(key);
+  const liveSessionIds = new Set([...liveIds].map(sessionIdOfViewId));
+  for (const [child, link] of promptLinkCache) {
+    if (!liveSessionIds.has(link.parent) && !liveSessionIds.has(child)) promptLinkCache.delete(child);
+  }
+  for (const logged of loggedLaunchLinks) {
+    if (!logged.split(" ").some((id) => liveSessionIds.has(id))) loggedLaunchLinks.delete(logged);
+  }
   for (const key of latestTurns.keys()) if (!liveIds.has(key)) latestTurns.delete(key);
   for (const key of turnSendsCache.keys()) if (!liveIds.has(key)) turnSendsCache.delete(key);
   for (const key of desktopHostByViewId.keys()) if (!liveIds.has(key)) desktopHostByViewId.delete(key);

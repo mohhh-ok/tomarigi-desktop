@@ -5,6 +5,7 @@ import {
   askSentToParent,
   messagesToParent,
   peerHoldChicks,
+  sessionStartOf,
   silentForParent,
   takenOverByParent,
   takenOverWorld,
@@ -119,7 +120,7 @@ export async function scanSessions(roots: RootEntry[]): Promise<ScanResult> {
         // project's name with a random suffix (e.g. 「app-l-cc」), which says nothing about the session
         // (Claude's own decision, docs/design/display-names.md "Display names")
         sessionName: live?.nameSource === "user" ? live.name : undefined,
-        startedAt: live?.startedAt,
+        startedAt: live && sessionStartOf(live),
       };
     }),
   );
@@ -133,6 +134,11 @@ export async function scanSessions(roots: RootEntry[]): Promise<ScanResult> {
   saveEventLogIfDirty();
 
   return { views, brokenIds, events };
+}
+
+function startOfSession(watch: Pick<WatchLinks, "liveBySessionId">, sessionId: string): number | undefined {
+  const live = watch.liveBySessionId.get(sessionId);
+  return live && sessionStartOf(live);
 }
 
 /** Base names of the entries shown as birds (the project's name, before sessions with the same one are told apart) */
@@ -189,7 +195,7 @@ function buildViews(
           sessionId,
           startedBySession: watch.childOf(f.id),
           linked: watch.peerLinksOf(sessionId).length > 0,
-          startedAt: watch.liveBySessionId.get(sessionId)?.startedAt,
+          startedAt: startOfSession(watch, sessionId),
         };
       }),
     now,
@@ -303,7 +309,7 @@ function buildViews(
       ...(watch.childOf(id) && { child: true as const }),
       ...(watchParent && { watchParent }),
       cwd: tail.cwd,
-      startedAt: watch.liveBySessionId.get(sessionIdOfViewId(id))?.startedAt,
+      startedAt: startOfSession(watch, sessionIdOfViewId(id)),
       ...(unwakeableForMs !== undefined && { unwakeableForMs }),
       ...(wakeable === true && { wakeable: true as const }),
     });

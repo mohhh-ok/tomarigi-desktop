@@ -784,7 +784,12 @@ describe("a session started in a terminal by another", () => {
     const roots = [rootOf(name, "claude", path.join(config, "projects"))];
     return async () => {
       const r = await scanSessions(roots);
-      return { parent: r.views.find((v) => v.id.endsWith(`${parentId}.jsonl`)), child: r.views.find((v) => v.id.endsWith(`${childId}.jsonl`)), childId };
+      return {
+        parent: r.views.find((v) => v.id.endsWith(`${parentId}.jsonl`)),
+        child: r.views.find((v) => v.id.endsWith(`${childId}.jsonl`)),
+        childId,
+        parentFile,
+      };
     };
   }
 
@@ -809,6 +814,24 @@ describe("a session started in a terminal by another", () => {
     const late = await fixture("launchs", 4, { prompt: "- SendMessage で `launchs-45` に報告する", parentToolMsAgo: 5 * MIN, childProcMsAgo: 5 * MIN - 3_000 })();
     expect(late.parent?.peers?.map((p) => p.sessionId)).toEqual([late.childId]);
     expect(late.parent?.watching).toBe(1);
+    // Every comparison of starts reads the process's start: the child's view and the link to it agree
+    expect(late.parent?.peers?.[0].startedAt).toBeLessThan(Date.now() - 4 * MIN);
+    expect(late.child?.startedAt).toBe(late.parent?.peers?.[0].startedAt);
+  });
+
+  test("it stays linked after the parent's marks around the child's start are pushed out", async () => {
+    const scan = fixture("launcht", 5, { prompt: "- SendMessage で `launcht-45` に報告する", parentToolMsAgo: 20_000 });
+    const first = await scan();
+    expect(first.parent?.watching).toBe(1);
+    // The parent went on to make 2,000 more tool calls (the newest ones kept), all later than the window
+    peerScans.set(first.parentFile, {
+      names: [],
+      end: 0,
+      toolMarks: Array.from({ length: 2_000 }, (_, i) => iso(60 * MIN + i)),
+    });
+    const next = await scan();
+    expect(next.parent?.peers?.map((p) => p.sessionId)).toEqual([first.childId]);
+    expect(next.parent?.watching).toBe(1);
   });
 });
 

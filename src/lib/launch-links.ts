@@ -150,16 +150,38 @@ export interface LaunchLink {
   by: "command" | "prompt";
 }
 
+/** What a word names among sessions: those with that `name`, and those with that `hostSessionId`, in the order given */
+export function sessionsByWord<T extends { name?: string; hostSessionId?: string }>(
+  sessions: readonly T[],
+): (word: string) => { byName: readonly T[]; byHostId: readonly T[] } {
+  const byName = new Map<string, T[]>();
+  const byHostId = new Map<string, T[]>();
+  const push = (index: Map<string, T[]>, key: string | undefined, s: T) => {
+    if (!key) return;
+    const list = index.get(key);
+    if (list) list.push(s);
+    else index.set(key, [s]);
+  };
+  for (const s of sessions) {
+    push(byName, s.name, s);
+    push(byHostId, s.hostSessionId, s);
+  }
+  return (word) => ({ byName: byName.get(word) ?? [], byHostId: byHostId.get(word) ?? [] });
+}
+
 /**
  * The running session a child's first prompt names as where to send its messages: "none" when its recipients name no
  * running session other than itself, "ambiguous" when they name two or more, or a word is the name of two or more
  */
 export function promptNamed(child: LaunchSession, sessions: readonly LaunchSession[]): { session: LaunchSession } | "none" | "ambiguous" {
   const named = new Map<string, LaunchSession>();
+  const lookup = sessionsByWord(sessions);
   for (const word of child.recipients) {
-    const matches = sessions.filter((s) => s.sessionId !== child.sessionId && (s.name === word || s.hostSessionId === word));
-    if (matches.length > 1) return "ambiguous";
-    for (const s of matches) named.set(s.sessionId, s);
+    const { byName, byHostId } = lookup(word);
+    const matches = new Map<string, LaunchSession>();
+    for (const s of [...byName, ...byHostId]) if (s.sessionId !== child.sessionId) matches.set(s.sessionId, s);
+    if (matches.size > 1) return "ambiguous";
+    for (const s of matches.values()) named.set(s.sessionId, s);
   }
   if (named.size > 1) return "ambiguous";
   const [session] = named.values();
