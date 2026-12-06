@@ -49,6 +49,9 @@ tokio = { version = "1", features = ["time", "sync"] }
 rusqlite = { version = "0.43", features = ["bundled"] }
 # What the report command and the app agree on: the media kinds, the folders, a process's start time (reports.rs)
 report_core = { package = "tomarigi-report-core", path = "report-core" }
+# Processes: a process's start time on every OS, and on Windows (no `ps` / `lsof`) liveness, parents, command lines,
+# working directories (liveness.rs, focus/). The same 0.40 as report-core, so one copy is built
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 # Updates the app from latest.json on the newest GitHub Release (updater.rs; docs/design/updates.md "Updates"). 2.10 or later
 # for .deb; 2.14 or later for zip 9 (the Windows update's unzip; zip before 9.0.5 has Dependabot's alerts #6-#8)
 tauri-plugin-updater = "~2.14"
@@ -109,8 +112,6 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
 libc = "0.2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-# Processes without `ps` / `lsof` on Windows: liveness, parents, command lines, working directories (liveness.rs, focus/)
-sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 # The same 0.62 that tauri 2.12 pulls in (tao, wry), so only one copy is built. Window lookup and focus (focus/win32.rs),
 # mouse buttons (fade.rs), and the Restart Manager for Codex's lock holders (liveness.rs)
 windows = { version = "0.62", features = [

@@ -1,7 +1,7 @@
 // ---- Liveness of sessions and watching links ----
 // The process lookups behind liveness are one implementation per OS (docs/design/platforms.md "Platforms"): ps and lsof on
 // macOS; /proc on Linux (ps only for the list of processes with a terminal); sysinfo and the Restart Manager on
-// Windows, which has neither ps nor lsof
+// Windows, which has neither ps nor lsof. A process's start time is sysinfo's on every OS
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -43,8 +43,8 @@ pub(crate) struct LiveSession {
     proc_started_at: Option<f64>,
 }
 
-/// ps's lstart is in whole seconds, and procps works it out from the boot time and clock ticks, which can come out
-/// a second after the true start
+/// sysinfo's start is in whole seconds, and on Linux it is worked out from the boot time and clock ticks, which can
+/// come out a second after the true start
 const PROC_START_SLACK_MS: f64 = 1_000.0;
 
 /// The process start to use for a session: Claude Code writes started_at once the session is past the folder trust
@@ -163,103 +163,9 @@ type RunningPids = std::collections::HashMap<u32, Option<f64>>;
 
 /// Which of pids are running with their start times, and whether the answer can be trusted. None when the lookup
 /// couldn't be made at all
-#[cfg(target_os = "macos")]
+#[cfg(not(target_os = "linux"))]
 fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
-    // ps -p returns exit code 1 when some of the given pids don't exist (the output is correct). Failing to
-    // launch, timing out, or dying from a signal (no exit code) counts as failure
-    let out = ps_pid_lstart(pids)?;
-    let alive = parse_pid_lstart(&String::from_utf8_lossy(&out.stdout));
-    Some((alive, out.status.code().is_some_and(|c| c == 0 || c == 1)))
-}
-
-/// Linux: a running process has /proc/<pid>. The start times come from ps (procps), when it runs
-#[cfg(target_os = "linux")]
-fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
-    if !std::path::Path::new("/proc/self").exists() {
-        return None;
-    }
-    let starts = ps_pid_lstart(pids)
-        .map(|out| parse_pid_lstart(&String::from_utf8_lossy(&out.stdout)))
-        .unwrap_or_default();
-    let alive = pids
-        .iter()
-        .copied()
-        .filter(|p| std::path::Path::new(&format!("/proc/{p}")).exists())
-        .map(|p| (p, starts.get(&p).copied().flatten()))
-        .collect();
-    Some((alive, true))
-}
-
-#[cfg(not(windows))]
-fn ps_pid_lstart(pids: &[u32]) -> Option<std::process::Output> {
-    let list = pids.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
-    output_with_timeout(ps_command().args(["-o", "pid=,lstart=", "-p", &list]), LIVENESS_CMD_TIMEOUT)
-}
-
-/// `ps` with the C locale: lstart's month and day names are read by `start_from_lstart` in English
-#[cfg(not(windows))]
-fn ps_command() -> Command {
-    let mut cmd = Command::new("ps");
-    cmd.env("LC_ALL", "C");
-    cmd
-}
-
-/// Lines of `ps -o pid=,lstart=`. A line whose lstart doesn't parse still counts the pid as running
-#[cfg_attr(windows, allow(dead_code))]
-fn parse_pid_lstart(stdout: &str) -> RunningPids {
-    stdout
-        .lines()
-        .filter_map(|line| {
-            let mut fields = line.split_whitespace();
-            let pid = fields.next()?.parse().ok()?;
-            let lstart: Vec<&str> = fields.by_ref().take(LSTART_FIELDS).collect();
-            Some((pid, start_from_lstart(&lstart)))
-        })
-        .collect()
-}
-
-/// `Sun Dec  6 10:36:00 2026` is five fields
-#[cfg_attr(windows, allow(dead_code))]
-const LSTART_FIELDS: usize = 5;
-
-/// A process start (ms) from ps's lstart fields, read as local time. It is the same for the whole life of the
-/// process, unlike one worked out from etime (`now - seconds run`), which moves by up to a second between scans and
-/// would flip the order and numbering of two sessions started within a second
-#[cfg(unix)]
-fn start_from_lstart(fields: &[&str]) -> Option<f64> {
-    if fields.len() != LSTART_FIELDS {
-        return None;
-    }
-    let text = std::ffi::CString::new(fields.join(" ")).ok()?;
-    let format = std::ffi::CString::new("%a %b %d %H:%M:%S %Y").ok()?;
-    // SAFETY: both strings are NUL-terminated, and tm is zeroed (what strptime expects before it fills the fields)
-    let secs = unsafe {
-        let mut tm: libc::tm = std::mem::zeroed();
-        let end = libc::strptime(text.as_ptr(), format.as_ptr(), &mut tm);
-        if end.is_null() || *end != 0 {
-            return None;
-        }
-        tm.tm_isdst = -1;
-        libc::mktime(&mut tm)
-    };
-    (secs > 0).then(|| secs as f64 * 1000.0)
-}
-
-#[cfg(not(unix))]
-fn start_from_lstart(_fields: &[&str]) -> Option<f64> {
-    None
-}
-
-/// A process start from sysinfo's seconds since the epoch. sysinfo gives 0 when the start can't be read (the process
-/// can't be opened), which is not a start in 1970
-#[cfg_attr(not(windows), allow(dead_code))]
-fn start_from_unix_secs(secs: u64) -> Option<f64> {
-    (secs > 0).then(|| secs as f64 * 1000.0)
-}
-
-#[cfg(windows)]
-fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
-    let sys = win::snapshot(win::Detail::Bare)?;
+    let sys = procs::snapshot(procs::Detail::Bare, Some(pids))?;
     let alive = pids
         .iter()
         .copied()
@@ -268,30 +174,67 @@ fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
     Some((alive, true))
 }
 
-/// sysinfo on Windows: a snapshot of the processes, with only the details a caller needs
-#[cfg(windows)]
-pub(crate) mod win {
-    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+/// Linux: a running process has /proc/<pid>. The start times come from sysinfo
+#[cfg(target_os = "linux")]
+fn running_pids(pids: &[u32]) -> Option<(RunningPids, bool)> {
+    if !std::path::Path::new("/proc/self").exists() {
+        return None;
+    }
+    let sys = procs::snapshot(procs::Detail::Bare, Some(pids));
+    let alive = pids
+        .iter()
+        .copied()
+        .filter(|p| std::path::Path::new(&format!("/proc/{p}")).exists())
+        .map(|p| {
+            let seen = sys.as_ref().and_then(|s| s.process(sysinfo::Pid::from_u32(p)));
+            (p, seen.and_then(|proc_| start_from_unix_secs(proc_.start_time())))
+        })
+        .collect();
+    Some((alive, true))
+}
+
+/// A process start from sysinfo's seconds since the epoch. sysinfo gives 0 when the start can't be read (the process
+/// can't be opened), which is not a start in 1970
+fn start_from_unix_secs(secs: u64) -> Option<f64> {
+    (secs > 0).then(|| secs as f64 * 1000.0)
+}
+
+/// sysinfo: a snapshot of the processes, with only the details a caller needs
+pub(crate) mod procs {
+    #[cfg(windows)]
+    use sysinfo::UpdateKind;
+    use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
 
     pub(crate) enum Detail {
-        /// pid and parent only
+        /// pid, parent and start time only
         Bare,
-        /// with command lines (tty_processes)
+        /// with command lines (tty_processes on Windows)
+        #[cfg(windows)]
         Command,
-        /// with working directories (process_cwds)
+        /// with working directories (process_cwds on Windows)
+        #[cfg(windows)]
         Cwd,
     }
 
-    /// None when sysinfo cannot make a System (sysinfo 0.40 made System::new fallible)
-    pub(crate) fn snapshot(detail: Detail) -> Option<System> {
+    /// The processes `only` names (every process when None). None when sysinfo cannot make a System (sysinfo 0.40
+    /// made System::new fallible)
+    pub(crate) fn snapshot(detail: Detail, only: Option<&[u32]>) -> Option<System> {
         let kind = ProcessRefreshKind::nothing();
         let kind = match detail {
             Detail::Bare => kind,
+            #[cfg(windows)]
             Detail::Command => kind.with_cmd(UpdateKind::Always).with_exe(UpdateKind::Always),
+            #[cfg(windows)]
             Detail::Cwd => kind.with_cwd(UpdateKind::Always),
         };
         let mut sys = System::new().ok()?;
-        sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
+        match only {
+            None => sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind),
+            Some(pids) => {
+                let pids: Vec<Pid> = pids.iter().copied().map(Pid::from_u32).collect();
+                sys.refresh_processes_specifics(ProcessesToUpdate::Some(&pids), true, kind)
+            }
+        };
         Some(sys)
     }
 }
@@ -1341,7 +1284,7 @@ mod win_rm {
 
 // ---- Agents without a pid file (docs/design/agents.md "Agents") ----
 
-/// A process with a terminal. started_at_ms is derived from ps's elapsed time, so it is accurate to the second
+/// A process with a terminal. started_at_ms is sysinfo's start time, in whole seconds
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TtyProcess {
@@ -1357,7 +1300,7 @@ pub(crate) struct ProcessScan {
     reliable: bool,
 }
 
-/// Every process that has a tty (`ps axww -o pid=,tty=,lstart=,command=`). The JS side (src/lib/agent-processes.ts)
+/// Every process that has a tty (`ps axww -o pid=,tty=,command=`, the start times from sysinfo). The JS side (src/lib/agent-processes.ts)
 /// picks each agent's processes out of the command lines; processes without a tty (`??`) are left out here
 #[tauri::command]
 pub(crate) async fn tty_processes() -> ProcessScan {
@@ -1369,7 +1312,7 @@ pub(crate) async fn tty_processes() -> ProcessScan {
 #[cfg(windows)]
 fn tty_processes_blocking() -> ProcessScan {
     // Windows has no ttys, so every process with a command line is listed (tty is left empty)
-    let Some(sys) = win::snapshot(win::Detail::Command) else {
+    let Some(sys) = procs::snapshot(procs::Detail::Command, None) else {
         return ProcessScan { processes: Vec::new(), reliable: false };
     };
     let processes = sys
@@ -1400,27 +1343,37 @@ fn tty_processes_blocking() -> ProcessScan {
     ProcessScan { processes, reliable: true }
 }
 
-/// `ps` on macOS and Linux (procps prints the same columns; a process without a tty shows "?" there)
+/// `ps` on macOS and Linux (procps prints the same columns; a process without a tty shows "?" there). The starts come
+/// from one sysinfo snapshot of the listed pids; a process it can't read a start of (0, or gone) is left out
 #[cfg(not(windows))]
 fn tty_processes_blocking() -> ProcessScan {
-    let Some(out) =
-        output_with_timeout(ps_command().args(["axww", "-o", "pid=,tty=,lstart=,command="]), LIVENESS_CMD_TIMEOUT)
+    let Some(out) = output_with_timeout(Command::new("ps").args(["axww", "-o", "pid=,tty=,command="]), LIVENESS_CMD_TIMEOUT)
     else {
         return ProcessScan { processes: Vec::new(), reliable: false };
     };
     if !out.status.success() {
         return ProcessScan { processes: Vec::new(), reliable: false };
     }
-    let processes = String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .filter_map(parse_ps_line)
+    let listed: Vec<(u32, String, String)> =
+        String::from_utf8_lossy(&out.stdout).lines().filter_map(parse_ps_line).collect();
+    let pids: Vec<u32> = listed.iter().map(|(pid, _, _)| *pid).collect();
+    let Some(sys) = procs::snapshot(procs::Detail::Bare, Some(&pids)) else {
+        return ProcessScan { processes: Vec::new(), reliable: false };
+    };
+    let processes = listed
+        .into_iter()
+        .filter_map(|(pid, tty, command)| {
+            let started_at_ms = start_from_unix_secs(sys.process(sysinfo::Pid::from_u32(pid))?.start_time())?;
+            Some(TtyProcess { pid, tty, started_at_ms, command })
+        })
         .collect();
     ProcessScan { processes, reliable: true }
 }
 
-/// One line of `ps -o pid=,tty=,lstart=,command=`. None for processes without a tty and for lines that don't parse
-#[cfg_attr(windows, allow(dead_code))]
-fn parse_ps_line(line: &str) -> Option<TtyProcess> {
+/// One line of `ps -o pid=,tty=,command=`: (pid, tty, command). None for processes without a tty and for lines that
+/// don't parse
+#[cfg(not(windows))]
+fn parse_ps_line(line: &str) -> Option<(u32, String, String)> {
     let mut rest = line.trim_start();
     let mut field = || {
         let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
@@ -1430,14 +1383,12 @@ fn parse_ps_line(line: &str) -> Option<TtyProcess> {
     };
     let pid = field().parse().ok()?;
     let tty = field().to_string();
-    let lstart: Vec<&str> = (0..LSTART_FIELDS).map(|_| field()).collect();
-    let started_at_ms = start_from_lstart(&lstart)?;
     if tty == "??" || tty == "?" || tty == "-" || rest.is_empty() {
         return None;
     }
     // Long command lines (a prompt passed as an argument) are cut; only the program and its first arguments are used
     let command: String = rest.chars().take(400).collect();
-    Some(TtyProcess { pid, tty, started_at_ms, command })
+    Some((pid, tty, command))
 }
 
 #[derive(Serialize)]
@@ -1471,7 +1422,7 @@ fn process_cwds_blocking(pids: &[u32]) -> CwdScan {
     if pids.is_empty() {
         return CwdScan { cwds: Vec::new(), reliable: true };
     }
-    let Some(sys) = win::snapshot(win::Detail::Cwd) else {
+    let Some(sys) = procs::snapshot(procs::Detail::Cwd, None) else {
         return CwdScan { cwds: Vec::new(), reliable: false };
     };
     let cwds = pids
@@ -2067,32 +2018,21 @@ mod tests {
         assert_eq!(scan_peer_names(p, offset as u64).unwrap().start, offset as u64);
     }
 
-    #[test]
-    #[cfg(unix)]
-    fn pid_lstart_lines_give_each_running_pid_its_start() {
-        let got = parse_pid_lstart("  4242 Sun Dec  6 10:36:05 2026\n 77 bad\n 78 Sun Dec  6 10:36:00 2026\n\n");
-        assert_eq!(got.get(&4242).copied().flatten().unwrap() - got.get(&78).copied().flatten().unwrap(), 5_000.0);
-        assert_eq!(got.get(&77), Some(&None));
-        assert_eq!(got.len(), 3);
-        assert_eq!(start_from_lstart(&["Sun", "Dec", "6", "10:36:00", "2026", "x"]), None);
-        assert_eq!(start_from_lstart(&["Sun", "Dec", "6", "25:36:00", "2026"]), None);
-    }
-
     /// The start of a process is the same on every scan (names are numbered by it, docs/design/display-names.md)
     #[test]
     #[cfg(unix)]
     fn a_process_start_is_the_same_from_one_scan_to_the_next() {
         let mut child = Command::new("sleep").arg("30").spawn().unwrap();
-        let pids = [child.id()];
-        let first = ps_pid_lstart(&pids).map(|o| parse_pid_lstart(&String::from_utf8_lossy(&o.stdout)));
+        let pid = child.id();
+        let read = || running_pids(&[pid]).map(|(alive, _)| alive[&pid]);
+        let first = read();
         std::thread::sleep(std::time::Duration::from_millis(1_200));
-        let second = ps_pid_lstart(&pids).map(|o| parse_pid_lstart(&String::from_utf8_lossy(&o.stdout)));
+        let second = read();
         let tty = tty_processes_blocking();
         let _ = child.kill();
         let _ = child.wait();
-        let (first, second) = (first.unwrap(), second.unwrap());
-        let start = first[&pids[0]].expect("lstart of a running process parses");
-        assert_eq!(second[&pids[0]], Some(start));
+        let start = first.unwrap().expect("sysinfo reads the start of a running process");
+        assert_eq!(second.unwrap(), Some(start));
         assert!(start <= crate::now_ms() as f64 && start > crate::now_ms() as f64 - 60_000.0);
         // The tty listing reads every start the same way
         assert!(tty.processes.iter().all(|p| p.started_at_ms > 0.0));
@@ -2136,9 +2076,10 @@ mod tests {
     #[test]
     #[cfg(unix)]
     fn ps_lines_keep_only_processes_with_a_tty() {
-        let p = parse_ps_line("  4242 ttys010 Sun Dec  6 10:36:05 2026 /opt/homebrew/bin/opencode --model x").unwrap();
-        assert_eq!((p.pid, p.tty.as_str(), p.command.as_str()), (4242, "ttys010", "/opt/homebrew/bin/opencode --model x"));
-        assert!(parse_ps_line("  77 ??  Sun Dec  6 10:36:05 2026 /usr/sbin/cfprefsd agent").is_none());
+        let (pid, tty, command) = parse_ps_line("  4242 ttys010 /opt/homebrew/bin/opencode --model x").unwrap();
+        assert_eq!((pid, tty.as_str(), command.as_str()), (4242, "ttys010", "/opt/homebrew/bin/opencode --model x"));
+        assert!(parse_ps_line("  77 ??  /usr/sbin/cfprefsd agent").is_none());
+        assert!(parse_ps_line(" 78 ttys001").is_none());
     }
 
     /// A shell started in a temp folder is found with that folder as its cwd, and a pid that has ended is missing
