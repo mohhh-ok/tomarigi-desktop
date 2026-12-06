@@ -89,7 +89,9 @@ export async function loadAgentProcesses<K extends string>(
   return { byKind, reliable: true };
 }
 
-// ps gives the start time to the second, and a session file can be created in the same second
+// A process start (sysinfo's start_time) is in whole seconds, and on Linux it is worked out from the boot time and
+// clock ticks, so it can come out up to a second after the true start. A session file is compared against it and can
+// be created in the same second as the start, so the comparison allows this much before the start.
 const START_SLACK_MS = 2_000;
 
 export interface SessionCandidate {
