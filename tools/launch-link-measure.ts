@@ -8,11 +8,11 @@
 // sessions never messaged and of the children whose named session wasn't at work go to --details (names and lines of
 // the transcripts, so keep that file out of the repo)
 // Usage: bun tools/launch-link-measure.ts <config dir>... [--details <file>]
-import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { atWorkAt, launchedNames, launchLinks, promptNamed, promptRecipients, type LaunchSession } from "../src/lib/launch-links.ts";
 import { isChildSession, type FirstPrompt } from "../src/lib/watching.ts";
+import { jsonlFilesIn, runIgnoredScan } from "./ignored-test-scan.ts";
 
 const args = process.argv.slice(2);
 const detailsArg = args.indexOf("--details");
@@ -26,9 +26,7 @@ const paths = configs.flatMap((c) => {
   const projects = join(c, "projects");
   return readdirSync(projects).flatMap((d) => {
     try {
-      return readdirSync(join(projects, d))
-        .filter((n) => n.endsWith(".jsonl"))
-        .map((n) => join(projects, d, n));
+      return jsonlFilesIn(join(projects, d));
     } catch {
       return [];
     }
@@ -42,18 +40,7 @@ interface Scan {
   launchResults: { id: string; failed: boolean }[];
   toolMarks: string[];
 }
-const out = execFileSync("cargo", ["test", "--lib", "print_peer_scans", "--", "--ignored", "--nocapture"], {
-  cwd: join(import.meta.dir, "../src-tauri"),
-  env: { ...process.env, TOMARIGI_PEER_SCAN_FILES: paths.join("\n") },
-  encoding: "utf8",
-  stdio: ["ignore", "pipe", "ignore"],
-  maxBuffer: 2 * 1024 * 1024 * 1024,
-});
-const scans = new Map<string, Scan>();
-for (const line of out.split("\n")) {
-  const [tag, path, json] = line.split("\t");
-  if (tag === "PEER_SCAN" && path && json) scans.set(path, JSON.parse(json));
-}
+const scans = runIgnoredScan<Scan>({ test: "print_peer_scans", env: "TOMARIGI_PEER_SCAN_FILES", tag: "PEER_SCAN", paths, maxBuffer: 2 * 1024 * 1024 * 1024 });
 
 /** What sessions/<pid>.json would have said, rebuilt from the transcript */
 interface Rebuilt {

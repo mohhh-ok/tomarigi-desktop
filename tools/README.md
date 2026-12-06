@@ -39,6 +39,13 @@ instead of Tauri's `fs_read`. Read only.
 bun tools/chick-scan-measure.ts ~/.claude/projects/<project>/<session id>.jsonl
 ```
 
+## ignored-test-scan.ts
+
+Not run by itself. What `child-brief-measure.ts` and `launch-link-measure.ts` share: `runIgnoredScan` runs one of the
+app's ignored Rust tests (`cargo test --lib <test> -- --ignored --nocapture`, so `cargo` has to be on the PATH) with the
+transcript paths in an environment variable and reads the `<tag>\t<path>\t<json>` lines it prints; `jsonlFilesIn` lists a
+folder's transcripts.
+
 ## child-brief-measure.ts
 
 Counts, over the transcripts in one project folder, the sessions another session started (`isChildSession`) whose first

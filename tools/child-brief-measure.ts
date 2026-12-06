@@ -4,14 +4,13 @@
 // print_first_prompts); the typed messages by readTypedInRange over the whole file, then withoutChildBrief. Prints
 // counts only, no text
 // Usage: bun tools/child-brief-measure.ts <project folder of transcripts> [--since <ISO time>]
-import { execFileSync } from "node:child_process";
-import { readdirSync, statSync } from "node:fs";
-import { basename, join } from "node:path";
+import { statSync } from "node:fs";
+import { basename } from "node:path";
 import { fileAt } from "./native-file-at.ts";
 import { readTypedInRange } from "../src/lib/transcript.ts";
 import { childBriefAt, withoutChildBrief } from "../src/lib/typed-messages.ts";
 import type { FirstPrompt } from "../src/lib/watching.ts";
-
+import { jsonlFilesIn, runIgnoredScan } from "./ignored-test-scan.ts";
 
 const [dir, ...rest] = process.argv.slice(2);
 if (!dir) {
@@ -20,23 +19,15 @@ if (!dir) {
 }
 const sinceArg = rest.indexOf("--since");
 const since = sinceArg >= 0 ? Date.parse(rest[sinceArg + 1]) : 0;
-const paths = readdirSync(dir)
-  .filter((n) => n.endsWith(".jsonl"))
-  .map((n) => join(dir, n))
-  .filter((p) => statSync(p).mtimeMs >= since);
+const paths = jsonlFilesIn(dir).filter((p) => statSync(p).mtimeMs >= since);
 
-const out = execFileSync("cargo", ["test", "--lib", "print_first_prompts", "--", "--ignored", "--nocapture"], {
-  cwd: join(import.meta.dir, "../src-tauri"),
-  env: { ...process.env, TOMARIGI_FIRST_PROMPT_FILES: paths.join("\n") },
-  encoding: "utf8",
-  stdio: ["ignore", "pipe", "ignore"],
+const firstOf = runIgnoredScan<FirstPrompt | null>({
+  test: "print_first_prompts",
+  env: "TOMARIGI_FIRST_PROMPT_FILES",
+  tag: "FIRST_PROMPT",
+  paths,
   maxBuffer: 64 * 1024 * 1024,
 });
-const firstOf = new Map<string, FirstPrompt | null>();
-for (const line of out.split("\n")) {
-  const [tag, path, json] = line.split("\t");
-  if (tag === "FIRST_PROMPT" && path && json) firstOf.set(path, JSON.parse(json));
-}
 
 let sessions = 0;
 let children = 0;
