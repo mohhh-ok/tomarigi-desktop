@@ -24,7 +24,7 @@
     "@tauri-apps/plugin-opener": "^2",
     "budoux": "0.10.5",
     "idb": "^8.0.4",
-    "markdown-it": "14",
+    "markdown-it": "15",
     "motion": "^14.14.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
