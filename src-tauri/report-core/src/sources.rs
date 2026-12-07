@@ -44,34 +44,25 @@ fn host_to_ascii(host: &str) -> String {
         .join(".")
 }
 
-/// The host of `http(s)://…`, `mailto:…@host` or `//…` turned into punycode as markdown-it.js's normalizeLink does;
-/// anything else as it is
-fn recode_host(url: &str) -> String {
-    let lower = url.to_ascii_lowercase();
-    let start = if lower.starts_with("http://") {
-        7
-    } else if lower.starts_with("https://") {
-        8
-    } else if url.starts_with("//") {
-        2
-    } else {
-        return url.to_string();
-    };
-    let rest = &url[start..];
-    let end = rest.find(['/', '?', '#', '\\']).unwrap_or(rest.len());
-    let authority = &rest[..end];
-    if authority.is_ascii() {
-        return url.to_string();
+// The protocols whose host markdown-it.js turns into punycode (RECODE_HOSTNAME_FOR), compared as it does, with case
+const RECODE_HOSTNAME_FOR: [&str; 3] = ["http:", "https:", "mailto:"];
+
+fn encode(part: &str) -> String {
+    mdurl::urlencode::encode(part, mdurl::urlencode::ENCODE_DEFAULT_CHARS, true).into()
+}
+
+/// markdown-it.js's normalizeLink, step for step: parse with mdurl, the host to punycode, each part encoded, and
+/// formatted back, which puts an IPv6 host (one with `:`) back in its brackets
+fn normalize(url: &str) -> String {
+    let mut parsed = mdurl::parse_url(url);
+    let recode = parsed.protocol.as_deref().is_none_or(|p| RECODE_HOSTNAME_FOR.contains(&p));
+    if recode {
+        parsed.hostname = parsed.hostname.map(|h| host_to_ascii(&h));
     }
-    let (user, hostport) = match authority.rfind('@') {
-        Some(at) => (&authority[..=at], &authority[at + 1..]),
-        None => ("", authority),
-    };
-    let (host, port) = match hostport.rfind(':') {
-        Some(c) if hostport[c + 1..].bytes().all(|b| b.is_ascii_digit()) => (&hostport[..c], &hostport[c..]),
-        _ => (hostport, ""),
-    };
-    format!("{}{user}{}{port}{}", &url[..start], host_to_ascii(host), &rest[end..])
+    for part in [&mut parsed.auth, &mut parsed.hostname, &mut parsed.pathname, &mut parsed.search, &mut parsed.hash] {
+        *part = part.as_deref().map(encode);
+    }
+    parsed.to_string()
 }
 
 impl LinkFormatter for ReportLinks {
@@ -81,7 +72,7 @@ impl LinkFormatter for ReportLinks {
     }
 
     fn normalize_link(&self, url: &str) -> String {
-        mdurl::urlencode::encode(&recode_host(url), mdurl::urlencode::ENCODE_DEFAULT_CHARS, true).into()
+        normalize(url)
     }
 
     fn normalize_link_text(&self, url: &str) -> String {

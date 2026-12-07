@@ -271,5 +271,103 @@
     "name": "a bare URL is not an image",
     "markdown": "https://x.example/a.png",
     "srcs": []
+  },
+  {
+    "name": "an IPv6 host with a port keeps its brackets",
+    "markdown": "![a](http://[::1]:8080/a.png)",
+    "srcs": [
+      "http://[::1]:8080/a.png"
+    ]
+  },
+  {
+    "name": "an IPv6 host over https",
+    "markdown": "![a](https://[2001:db8::1]/a.png)",
+    "srcs": [
+      "https://[2001:db8::1]/a.png"
+    ]
+  },
+  {
+    "name": "an IPv6 host with no scheme",
+    "markdown": "![a](//[::1]/a.png)",
+    "srcs": [
+      "//[::1]/a.png"
+    ]
+  },
+  {
+    "name": "an IPv6 host with a user",
+    "markdown": "![a](http://user@[::1]/a.png)",
+    "srcs": [
+      "http://user@[::1]/a.png"
+    ]
+  },
+  {
+    "name": "brackets in a path are escaped",
+    "markdown": "![a](a[1].png)",
+    "srcs": [
+      "a%5B1%5D.png"
+    ]
+  },
+  {
+    "name": "brackets in a query are escaped",
+    "markdown": "![a](a.png?q=[1])",
+    "srcs": [
+      "a.png?q=%5B1%5D"
+    ]
+  },
+  {
+    "name": "an IPv6 host keeps its brackets, the path, query and fragment escape theirs",
+    "markdown": "![a](http://[::1]/a[1].png?q=[1]#[x])",
+    "srcs": [
+      "http://[::1]/a%5B1%5D.png?q=%5B1%5D#%5Bx%5D"
+    ]
+  },
+  {
+    "name": "an IPv6 host in upper case",
+    "markdown": "![a](http://[ABCD::1]/a.png)",
+    "srcs": [
+      "http://[ABCD::1]/a.png"
+    ]
+  },
+  {
+    "name": "an IPv6 host after a user with brackets",
+    "markdown": "![a](http://u[1]@[::1]/a.png)",
+    "srcs": [
+      "http://u%5B1%5D@[::1]/a.png"
+    ]
+  },
+  {
+    "name": "an IPv6 host of another scheme",
+    "markdown": "![a](file://[::1]/a.png)",
+    "srcs": [
+      "file://[::1]/a.png"
+    ]
+  },
+  {
+    "name": "an IDN host after an upper-case scheme is not punycode (markdown-it.js compares the scheme with case)",
+    "markdown": "![a](HTTPS://例え.テスト/a.png)",
+    "srcs": [
+      "HTTPS://%E4%BE%8B%E3%81%88.%E3%83%86%E3%82%B9%E3%83%88/a.png"
+    ]
+  },
+  {
+    "name": "an IDN host with no scheme is punycode",
+    "markdown": "![a](//例え.テスト/a.png)",
+    "srcs": [
+      "//xn--r8jz45g.xn--zckzah/a.png"
+    ]
+  },
+  {
+    "name": "an IDN host of another scheme is not punycode",
+    "markdown": "![a](ftp://例え.テスト/a.png)",
+    "srcs": [
+      "ftp://%E4%BE%8B%E3%81%88.%E3%83%86%E3%82%B9%E3%83%88/a.png"
+    ]
+  },
+  {
+    "name": "an IPv6-like part of a relative path is escaped",
+    "markdown": "![a](x/[::1]/a.png)",
+    "srcs": [
+      "x/%5B::1%5D/a.png"
+    ]
   }
 ]
