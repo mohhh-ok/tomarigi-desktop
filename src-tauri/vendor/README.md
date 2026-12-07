@@ -19,4 +19,4 @@ The changes:
 
 The publish-only files (`.cargo_vcs_info.json`, `.cargo-ok`, `.github`, `.gitignore`) were left out, and `Cargo.toml.orig` is the `Cargo.toml` here. `LICENSE` is the original.
 
-Remove this copy and the `[patch.crates-io]` entry only once a published mdurl (or markdown-it) takes idna 1.0.0 or later and `sources_never_panic.rs` and the `sources.json` table pass on it. The upstream issue above is about the trailing whitespace only; the other cases above aren't reported there.
+Remove this copy and the `[patch.crates-io]` entry only once a published mdurl (or markdown-it) takes idna 1.0.0 or later and `sources_never_panic.rs` and the `sources.json` table pass on it. report-core's `validate_link` calls `is_js_trimmed`, which only this copy has, so it moves into report-core when the copy goes. The upstream issue above is about the trailing whitespace only; the other cases above aren't reported there.
