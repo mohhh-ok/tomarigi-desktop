@@ -22,7 +22,7 @@
 pub mod urlencode;
 
 mod parse;
-pub use parse::parse_url;
+pub use parse::{is_js_trimmed, parse_url};
 
 mod url;
 pub use url::Url;

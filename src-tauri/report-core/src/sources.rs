@@ -69,7 +69,7 @@ fn normalize(url: &str) -> String {
 
 impl LinkFormatter for ReportLinks {
     fn validate_link(&self, url: &str) -> Option<()> {
-        let lower = url.trim().to_ascii_lowercase();
+        let lower = url.trim_matches(mdurl::is_js_trimmed).to_ascii_lowercase();
         (!bad_proto(&lower) || good_data(&lower)).then_some(())
     }
 

@@ -99,8 +99,9 @@ static HOSTNAME_PART_START : Lazy<Regex> = Lazy::new(||
 // mdurl.js's hostnameMaxLen, counted as JS counts a string's length, in UTF-16 units
 const HOSTNAME_MAX_LEN : usize = 255;
 
-// What JS's String.prototype.trim takes off: Rust's whitespace without U+0085, and U+FEFF
-fn is_js_trimmed(c: char) -> bool {
+/// What JS's String.prototype.trim takes off: Rust's whitespace without U+0085, and U+FEFF. Public so a caller trims
+/// as mdurl.js does too (report-core's validate_link)
+pub fn is_js_trimmed(c: char) -> bool {
     (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
 }
 

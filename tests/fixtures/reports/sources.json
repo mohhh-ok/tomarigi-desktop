@@ -258,6 +258,18 @@
     ]
   },
   {
+    "name": "javascript: after a byte order mark is not a src (JS's trim takes U+FEFF off)",
+    "markdown": "![a](<\ufeffjavascript:alert(1)>)",
+    "srcs": []
+  },
+  {
+    "name": "javascript: after a next-line character is a src (JS's trim leaves U+0085)",
+    "markdown": "![a](<\u0085javascript:alert(1)>)",
+    "srcs": [
+      "%C2%85javascript:alert(1)"
+    ]
+  },
+  {
     "name": "a link that is not an image",
     "markdown": "[a](link.png)",
     "srcs": []

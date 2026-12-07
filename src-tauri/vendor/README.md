@@ -13,8 +13,9 @@ The changes:
   - A hostname longer than 255 becomes empty (`hostnameMaxLen`), before an IPv6 host's brackets come off, and an emptied IPv6 host stays empty.
   - Lengths are counted in UTF-16 units, as JS counts a string's: the 255 above, and the `x` put in for each non-ASCII letter before a host part is checked against its 63 (an emoji is two).
   - The input is trimmed of what JS's `trim` takes off (U+FEFF too, U+0085 not), and the part of an invalid host part after its valid start (`hostnamePartStart`'s `(.*)`) stops at `\r`, U+2028 and U+2029 as JS's `.` does.
+  - `is_js_trimmed`, the test for what that trim takes off, is public, so report-core's `validate_link` trims the same way rather than with a copy of it.
 
-  `report-core/tests/sources_never_panic.rs` runs hosts made of non-ASCII letters, `:`, `.`, `@` and brackets, and hosts around 255 long, through it; `tests/fixtures/reports/sources.json` has a row for each case above, which the bun test checks against markdown-it.js and report-core's test against the command.
+  `report-core/tests/sources_never_panic.rs` runs hosts made of non-ASCII letters, `:`, `.`, `@` and brackets, and hosts around 255 long, through it; `tests/fixtures/reports/sources.json` has a row for each case above, which the bun test checks against markdown-it.js and report-core's test against the command, except `\r`: markdown reads it as a line break, so it never reaches a URL from a report.
 
 The publish-only files (`.cargo_vcs_info.json`, `.cargo-ok`, `.github`, `.gitignore`) were left out, and `Cargo.toml.orig` is the `Cargo.toml` here. `LICENSE` is the original.
 
