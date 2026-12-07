@@ -1,7 +1,7 @@
 // A report's images, audio and video as the window finds them (docs/design/reports.md "Images (R13)", "Audio and video
 // (R13)"). The command that takes them is Rust (src-tauri/report-send); it must find the very src this gives, which
 // tests/fixtures/reports/sources.json checks on both sides. No DOM, no i18n
-import MarkdownIt, { type Token } from "markdown-it";
+import markdownit, { type MarkdownIt, type Token } from "markdown-it";
 
 export type MediaKind = "image" | "audio" | "video";
 
@@ -93,7 +93,7 @@ function linkCodeUrls(md: MarkdownIt) {
 }
 
 export function reportMarkdown(): MarkdownIt {
-  const md = new MarkdownIt({ html: false, linkify: true, typographer: false });
+  const md = markdownit({ html: false, linkify: true, typographer: false });
   md.validateLink = (url) => {
     const str = url.trim().toLowerCase();
     return BAD_PROTO_RE.test(str) ? GOOD_DATA_RE.test(str) : true;
@@ -102,7 +102,7 @@ export function reportMarkdown(): MarkdownIt {
   md.linkify
     .set({ fuzzyLink: false, fuzzyEmail: false, fuzzyIP: false })
     .add("http:", { validate: urlTail })
-    .add("https:", "http:")
+    .add("https:", { validate: urlTail })
     .add("ftp:", null)
     .add("//", null);
   linkCodeUrls(md);
@@ -120,10 +120,16 @@ function eachImage(tokens: Token[], visit: (token: Token) => void) {
 export function mediaSources(md: MarkdownIt, markdown: string): string[] {
   const seen = new Set<string>();
   eachImage(md.parse(markdown, {}), (token) => {
-    const src = token.attrGet("src");
+    const src = attrText(token, "src");
     if (src) seen.add(src);
   });
   return [...seen];
+}
+
+/** An attribute as text: markdown-it types a value as a string or a number, as a plugin may set either */
+export function attrText(token: Token, name: string): string | undefined {
+  const value = token.attrGet(name);
+  return value === null ? undefined : String(value);
 }
 
 export const isTaken = (entry: MediaEntry): entry is TakenMedia => "file" in entry;

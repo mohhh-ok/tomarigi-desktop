@@ -80,6 +80,7 @@ describe("plain URLs are links (R13, issue #46)", () => {
   test.each([
     ["https", "see https://example.com/a?b=1 here", [self("https://example.com/a?b=1")]],
     ["http", "http://localhost:5173/x", [self("http://localhost:5173/x")]],
+    ["an IPv6 host keeps its brackets", "https://[::1]:8080/a", [self("https://[::1]:8080/a")]],
     ["mailto written out", `write to ${mail}`, [self(mail)]],
     ["Japanese right after it", "https://example.comを開く", [self("https://example.com")]],
     ["a Japanese full stop and more", "見る: https://example.com/a?b=1。次", [self("https://example.com/a?b=1")]],

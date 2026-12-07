@@ -2,9 +2,9 @@
 // report and may carry text from outside, so nothing in it is run or loaded: raw HTML is text, an image, audio or video
 // is shown only from the copy the command took when it sent (read through the tomarigi-report scheme, "Audio and video
 // (R13)"), and links only open on a click (report-app.tsx). Each block carries its source lines for placing comments
-import type MarkdownIt from "markdown-it";
+import type { MarkdownIt } from "markdown-it";
 import { t, type MessageName } from "./i18n";
-import { reportMarkdown, type MediaFailure, type MediaKind } from "./report-media";
+import { attrText, reportMarkdown, type MediaFailure, type MediaKind } from "./report-media";
 
 /** How the window has each file: the URL of its copy, or why there is none */
 export type ShownMedia =
@@ -119,10 +119,10 @@ function renderer(): MarkdownIt {
   md.renderer.rules.image = (tokens, idx) => {
     const token = tokens[idx];
     const alt = token.content;
-    const file = shown?.get(token.attrGet("src") ?? "");
+    const file = shown?.get(attrText(token, "src") ?? "");
     if (file && "waiting" in file) return notShownHtml(alt, undefined, file.waiting);
     if (!file || "failed" in file || !COPY_URL.test(file.url)) return notShownHtml(alt, file && "failed" in file ? file.failed : undefined);
-    const title = token.attrGet("title");
+    const title = attrText(token, "title");
     const titled = title ? ` title="${escape(title)}"` : "";
     const src = escape(file.url);
     const drag: Draggable | undefined = file.file ? { file: file.file, kind: file.kind, name: file.name, label: dragLabel } : undefined;
