@@ -364,6 +364,90 @@
     ]
   },
   {
+    "name": "an IPv6 host left open, as mdurl parses it",
+    "markdown": "![a](http://[::1/a.png)",
+    "srcs": [
+      "http://:1%5B:/a.png"
+    ]
+  },
+  {
+    "name": "an IPv6 host with a zone ID, as mdurl parses it",
+    "markdown": "![a](https://[fe80::1%25en0]/a)",
+    "srcs": [
+      "https://:1%5Bfe80:%25en0%5D/a"
+    ]
+  },
+  {
+    "name": "an IPv6 host after a user that opens a bracket",
+    "markdown": "![a](http://[u@[::1]/a.png)",
+    "srcs": [
+      "http://%5Bu@[::1]/a.png"
+    ]
+  },
+  {
+    "name": "two brackets around a user, neither closed",
+    "markdown": "![a](http://[a@[::1/a.png)",
+    "srcs": [
+      "http://%5Ba@:1%5B:/a.png"
+    ]
+  },
+  {
+    "name": "a non-ASCII host followed by colons (mdurl's Rust port panicked)",
+    "markdown": "![a](x:😀:::a::?)",
+    "srcs": [
+      "x:%F0%9F%98%80:::a:?"
+    ]
+  },
+  {
+    "name": "a non-ASCII mailto host followed by colons (mdurl's Rust port panicked)",
+    "markdown": "![a](<mailto:😀:::a::?>)",
+    "srcs": [
+      "mailto:%F0%9F%98%80:::a:?"
+    ]
+  },
+  {
+    "name": "a non-ASCII host with an empty port",
+    "markdown": "![a](<http://日本:/a.png>)",
+    "srcs": [
+      "http://xn--wgv71a:/a.png"
+    ]
+  },
+  {
+    "name": "a non-ASCII host before brackets",
+    "markdown": "![a](<http://😀[::1]/a.png>)",
+    "srcs": [
+      "http://%F0%9F%98%80%5B::1%5D/a.png"
+    ]
+  },
+  {
+    "name": "an invalid host with a no-break space after it (mdurl's Rust port panicked)",
+    "markdown": "![a](<http://a)\u00a0>)",
+    "srcs": [
+      "http://a)"
+    ]
+  },
+  {
+    "name": "an invalid host of another scheme with a no-break space after it (mdurl's Rust port panicked)",
+    "markdown": "![a](<p://)\u00a0>)",
+    "srcs": [
+      "p://)"
+    ]
+  },
+  {
+    "name": "an empty user is left out",
+    "markdown": "![a](http://@x.example/a.png)",
+    "srcs": [
+      "http://x.example/a.png"
+    ]
+  },
+  {
+    "name": "a non-ASCII first label of a host",
+    "markdown": "![a](http://😀.a.b/c.png)",
+    "srcs": [
+      "http://xn--e28h.a.b/c.png"
+    ]
+  },
+  {
     "name": "an IPv6-like part of a relative path is escaped",
     "markdown": "![a](x/[::1]/a.png)",
     "srcs": [

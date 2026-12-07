@@ -150,6 +150,8 @@ static SLASHED_PROTOCOL : Lazy<HashSet<&'static str>> = Lazy::new(||
 ///
 pub fn parse_url(url: &str) -> Url {
     let mut this = Url::default();
+    // what is left of the host after its first invalid part, joined back onto `rest` (`notHost.join('.') + rest`)
+    let not_host_and_rest: String;
     let mut rest = url;
 
     // trim before proceeding.
@@ -254,12 +256,11 @@ pub fn parse_url(url: &str) -> Url {
                         let mut not_host = hostparts[i+1..].to_vec();
                         if let Some(bit) = HOSTNAME_PART_START.captures(part) {
                             valid_parts.push(bit.get(1).unwrap().as_str());
-                            not_host.push(bit.get(2).unwrap().as_str());
+                            not_host.insert(0, bit.get(2).unwrap().as_str());
                         }
                         if !not_host.is_empty() {
-                            // same as:
-                            //rest = not_host.join(".") + rest;
-                            rest = &url[url.len()-rest.len()-not_host.join(".").len()..];
+                            not_host_and_rest = not_host.join(".") + rest;
+                            rest = &not_host_and_rest;
                         }
                         this.hostname = Some(valid_parts.join("."));
                         //this.hostname = Some(&url[url.len()-rest.len()-valid_parts.join(".").len()..url.len()-rest.len()]);

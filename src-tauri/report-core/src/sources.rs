@@ -62,6 +62,8 @@ fn normalize(url: &str) -> String {
     for part in [&mut parsed.auth, &mut parsed.hostname, &mut parsed.pathname, &mut parsed.search, &mut parsed.hash] {
         *part = part.as_deref().map(encode);
     }
+    // mdurl.js's format leaves out an empty auth with its `@` (`http://@a` → `http://a`); the Rust port's keeps it
+    parsed.auth = parsed.auth.filter(|auth| !auth.is_empty());
     parsed.to_string()
 }
 
