@@ -448,6 +448,83 @@
     ]
   },
   {
+    "name": "a host of 255 is kept",
+    "markdown": "![a](http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/p)",
+    "srcs": [
+      "http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/p"
+    ]
+  },
+  {
+    "name": "a host of 256 is dropped (mdurl's hostnameMaxLen)",
+    "markdown": "![a](http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.e/p)",
+    "srcs": [
+      "http:///p"
+    ]
+  },
+  {
+    "name": "a non-ASCII host longer than 255 is dropped",
+    "markdown": "![a](http://日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.日.jp/p)",
+    "srcs": [
+      "http:///p"
+    ]
+  },
+  {
+    "name": "a host's length is counted in UTF-16 units (85 emoji labels: 256)",
+    "markdown": "![a](http://😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.😀.a/p)",
+    "srcs": [
+      "http:///p"
+    ]
+  },
+  {
+    "name": "a label of 32 emoji is 64 UTF-16 units, over a label's 63",
+    "markdown": "![a](http://😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀/p)",
+    "srcs": [
+      "http://%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80/p"
+    ]
+  },
+  {
+    "name": "a label of 31 emoji and a letter is 63 UTF-16 units",
+    "markdown": "![a](http://😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀a/p)",
+    "srcs": [
+      "http://xn--a-iv3saaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/p"
+    ]
+  },
+  {
+    "name": "a byte order mark at the end is trimmed",
+    "markdown": "![a](<http://a.b/p\ufeff>)",
+    "srcs": [
+      "http://a.b/p"
+    ]
+  },
+  {
+    "name": "a next-line character at the end is not trimmed",
+    "markdown": "![a](<http://a.b/p\u0085>)",
+    "srcs": [
+      "http://a.b/p%C2%85"
+    ]
+  },
+  {
+    "name": "a line separator in a host",
+    "markdown": "![a](<http://a\u2028b/p>)",
+    "srcs": [
+      "http://xn--ab-x3t/p"
+    ]
+  },
+  {
+    "name": "a paragraph separator after an invalid host part drops the part",
+    "markdown": "![a](<http://a!\u2029b/p>)",
+    "srcs": [
+      "http:///p"
+    ]
+  },
+  {
+    "name": "an IPv6 host longer than 255 is dropped",
+    "markdown": "![a](http://[1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1:1]/p)",
+    "srcs": [
+      "http:///p"
+    ]
+  },
+  {
     "name": "an IPv6-like part of a relative path is escaped",
     "markdown": "![a](x/[::1]/a.png)",
     "srcs": [

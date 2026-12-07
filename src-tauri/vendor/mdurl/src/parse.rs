@@ -91,9 +91,18 @@ static HOSTNAME_PART_PATTERN : Lazy<Regex> = Lazy::new(||
     Regex::new(r#"^[+a-z0-9A-Z_-]{0,63}$"#).unwrap()
 );
 
+// JS's `.` matches neither line terminator, where the regex crate's only skips `\n`
 static HOSTNAME_PART_START : Lazy<Regex> = Lazy::new(||
-    Regex::new(r#"^([+a-z0-9A-Z_-]{0,63})(.*)$"#).unwrap()
+    Regex::new(r#"^([+a-z0-9A-Z_-]{0,63})([^\n\r\x{2028}\x{2029}]*)$"#).unwrap()
 );
+
+// mdurl.js's hostnameMaxLen, counted as JS counts a string's length, in UTF-16 units
+const HOSTNAME_MAX_LEN : usize = 255;
+
+// What JS's String.prototype.trim takes off: Rust's whitespace without U+0085, and U+FEFF
+fn is_js_trimmed(c: char) -> bool {
+    (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}'
+}
 
 // protocols that can allow "unsafe" and "unwise" chars.
 // protocols that never have a hostname.
@@ -156,7 +165,7 @@ pub fn parse_url(url: &str) -> Url {
 
     // trim before proceeding.
     // This is to support parse stuff like "  http://foo.com  \n"
-    rest = rest.trim();
+    rest = rest.trim_matches(is_js_trimmed);
 
     if let Some(proto_match) = PROTOCOL_PATTERN.captures(rest) {
         let proto = Some(proto_match.get(0).unwrap().as_str());
@@ -247,8 +256,9 @@ pub fn parse_url(url: &str) -> Url {
                     // we replace non-ASCII char with a temporary placeholder
                     // we need this to make sure size of hostname is not
                     // broken by replacing non-ASCII by nothing
+                    // one 'x' per UTF-16 unit, as JS does, so the 63 of the pattern counts what it counts in JS
                     let newpart = part.chars()
-                        .map(|c| if c as u32 > 127 { 'x' } else { c })
+                        .flat_map(|c| if c.is_ascii() { std::iter::repeat_n(c, 1) } else { std::iter::repeat_n('x', c.len_utf16()) })
                         .collect::<String>();
                     // we test again with ASCII char only
                     if !HOSTNAME_PART_PATTERN.is_match(&newpart) {
@@ -270,9 +280,14 @@ pub fn parse_url(url: &str) -> Url {
             }
         }
 
+        if this.hostname.as_ref().unwrap().encode_utf16().count() > HOSTNAME_MAX_LEN {
+            this.hostname = Some(String::new());
+        }
+
         // strip [ and ] from the hostname
         // the host field still retains them, though
-        if ipv6_hostname {
+        // (emptied above when too long, it stays empty, as JS's substr gives)
+        if ipv6_hostname && !this.hostname.as_ref().unwrap().is_empty() {
             let hostname = this.hostname.as_ref().unwrap().as_str();
             this.hostname = Some(hostname[1..hostname.len()-1].into());
         }

@@ -33,3 +33,22 @@ fn media_sources_never_panics_on_odd_hosts() {
     let _ = std::panic::take_hook();
     assert!(panicked.is_empty(), "{} hosts panicked, e.g. {:?}", panicked.len(), &panicked[..panicked.len().min(20)]);
 }
+
+// A host over 255 (in UTF-16 units) is emptied, an IPv6 one included, before its brackets come off
+#[test]
+fn media_sources_never_panics_on_long_hosts() {
+    std::panic::set_hook(Box::new(|_| {}));
+    let mut panicked = Vec::new();
+    for piece in ["a", "😀", "日", "1:", ":"] {
+        for n in 120..=260 {
+            for host in [piece.repeat(n), format!("[{}]", piece.repeat(n)), format!("[{}", piece.repeat(n))] {
+                let markdown = format!("![i](<http://{host}/p>) ![i](<x:{host}:>) ![i](<//{host}>)");
+                if catch_unwind(|| media_sources(&markdown)).is_err() {
+                    panicked.push(host);
+                }
+            }
+        }
+    }
+    let _ = std::panic::take_hook();
+    assert!(panicked.is_empty(), "{} hosts panicked, e.g. {:?}", panicked.len(), &panicked[..panicked.len().min(5)]);
+}
