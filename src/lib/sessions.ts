@@ -27,7 +27,7 @@ import type {
   SessionView,
 } from "./session-types";
 import { firstPromptCache, lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache, typedCache } from "./session-store";
-import { firstMessagesTo, rememberTurnSends, turnMessagesAt, turnSentToAt } from "./turn-sends";
+import { firstMessagesTo, rememberTurnSends, sendsLookupAt, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
 import { feedTurnMessages, feedTyped, turnStartOf, turnTextOf, turnUserMessages } from "./session-tail";
 import { REQUESTS_ENABLED } from "./requests-enabled";
@@ -244,19 +244,20 @@ function buildViews(
     const takenOver = takenOverByParent(sessionIdOfViewId(id), linkWorld);
     const watchParentSession = watchParentOf(sessionIdOfViewId(id), linkWorld);
     const watchParent = watchParentSession && watch.viewIdBySessionId.get(watchParentSession);
-    // The sends of the turn its reply (its last event) belongs to: a prompt after the reply starts a new turn that hasn't
-    // replied yet (docs/design/watching.md "Sessions started by another session")
-    if (tail.turnSends) rememberTurnSends(turnSendsCache, id, tail.turnSends);
-    const replyTurnSentTo = turnSentToAt(turnSendsCache.get(id), tail.events.at(-1)?.at);
-    const sentToParent = takenOver && askSentToParent(sessionIdOfViewId(id), replyTurnSentTo, linkWorld);
-    const parentMessages = sentToParent
-      ? messagesToParent(sessionIdOfViewId(id), turnMessagesAt(turnSendsCache.get(id), tail.events.at(-1)?.at), linkWorld)
-      : [];
     // A filler reply ("No response requested.") doesn't stand for the turn: the last reply that said something does
     // (docs/design/turn-verdicts.md "Turn verdicts", Input)
     const spoken =
       displayState === "done" || displayState === "dozing" || heldState ? spokenReplyOf(tail.events) : undefined;
     const spokenReply = spoken?.text ? { at: spoken.at, text: spoken.text } : undefined;
+    // The sends of the turn its reply belongs to: a prompt after the reply starts a new turn that hasn't replied yet
+    // (docs/design/watching.md "Sessions started by another session"), and a filler's turn isn't the reply's
+    if (tail.turnSends) rememberTurnSends(turnSendsCache, id, tail.turnSends);
+    const sendsAt = sendsLookupAt(spokenReply, tail.events);
+    const replyTurnSentTo = turnSentToAt(turnSendsCache.get(id), sendsAt);
+    const sentToParent = takenOver && askSentToParent(sessionIdOfViewId(id), replyTurnSentTo, linkWorld);
+    const parentMessages = sentToParent
+      ? messagesToParent(sessionIdOfViewId(id), turnMessagesAt(turnSendsCache.get(id), sendsAt), linkWorld)
+      : [];
     // While its own wake raised it to working, the reply is held for the turn verdict: an asking verdict brings it back
     // (withTurnVerdict; docs/design/turn-verdicts.md "Turn verdicts", the bird)
     const reply = heldState ? undefined : spokenReply;

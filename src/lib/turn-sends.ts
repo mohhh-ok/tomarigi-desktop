@@ -140,6 +140,16 @@ export function rememberTurnSends(
   else ledgers.set(viewId, ledger);
 }
 
+/** When a session's sends are looked up: at the reply that stands for its stopped turn, so a filler's turn after it
+ * isn't read in its place; at its newest event when there is none (a running turn) (docs/design/turn-verdicts.md
+ * "Turn verdicts", Input) */
+export function sendsLookupAt(
+  spokenReply: { at: number } | undefined,
+  events: readonly { at?: number }[],
+): number | undefined {
+  return spokenReply?.at ?? events.at(-1)?.at;
+}
+
 /** The sessions messaged in the turn that was running at `at` (the last turn that started at or before it); undefined
  * when the ledger has none */
 export function turnSentToAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): string[] | undefined {

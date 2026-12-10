@@ -10,7 +10,7 @@ import { buildConciergePayload, dropReason } from "../src/lib/concierge.ts";
 import type { FoundEntry } from "../src/lib/session-types.ts";
 import { pruneCaches, turnSendsCache } from "../src/lib/session-store.ts";
 import { readTail, TAIL_BYTES, type TailInfo } from "../src/lib/transcript.ts";
-import { firstMessagesTo, rememberTurnSends, turnSendsOfScan, turnSentToAt, TURN_SENDS_KEPT, type TurnSends } from "../src/lib/turn-sends.ts";
+import { firstMessagesTo, rememberTurnSends, sendsLookupAt, turnSendsOfScan, turnSentToAt, TURN_SENDS_KEPT, type TurnSends } from "../src/lib/turn-sends.ts";
 import type { LiveSession } from "../src/lib/session-types.ts";
 import { waitsOnDeveloper } from "../src/lib/turn-verdict.ts";
 import { askSentToParent, peerLookup, takenOverByParent, takenOverWorld } from "../src/lib/watching.ts";
@@ -160,6 +160,17 @@ describe("the reported child that asked its parent at the end of a long turn", (
     const fact = p.sessions.find((s) => s.id === "child")!;
     expect(fact.needs_reply).toBe(true);
     expect(fact.needs_reply_source).toBe("verdict");
+  });
+});
+
+describe("when the sends are looked up (docs/design/turn-verdicts.md \"Turn verdicts\", Input)", () => {
+  test("at the spoken reply when there is one, so a filler's turn after it isn't read in its place", () => {
+    expect(sendsLookupAt({ at: 100 }, [{ at: 100 }, { at: 200 }, { at: 300 }])).toBe(100);
+  });
+
+  test("at the newest event otherwise", () => {
+    expect(sendsLookupAt(undefined, [{ at: 100 }, { at: 300 }])).toBe(300);
+    expect(sendsLookupAt(undefined, [])).toBeUndefined();
   });
 });
 

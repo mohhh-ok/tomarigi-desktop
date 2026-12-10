@@ -893,6 +893,7 @@ describe("a session started in a terminal by another", () => {
         parent: r.views.find((v) => v.id.endsWith(`${parentId}.jsonl`)),
         child: r.views.find((v) => v.id.endsWith(`${childId}.jsonl`)),
         childId,
+        childFile,
         parentFile,
       };
     };
@@ -937,6 +938,82 @@ describe("a session started in a terminal by another", () => {
     const next = await scan();
     expect(next.parent?.peers?.map((p) => p.sessionId)).toEqual([first.childId]);
     expect(next.parent?.watching).toBe(1);
+  });
+
+  // docs/design/turn-verdicts.md "Turn verdicts", Input: what the reply's turn sent the parent is read at the reply's time,
+  // not at a filler's written after a background command's notification (made-up text)
+  describe("a question sent to the parent, then a filler after a background command's notification", () => {
+    const question = "Two ways to fix the cache: drop it, or key it by user. Which one?";
+    const spoken = "Sent the parent the two ways to fix the cache; I wait for its answer.";
+    const childLine = (msAgo: number, o: object) => line({ timestamp: iso(msAgo), ...o });
+    // Claude Code writes a notification as a queue line, then as the user line that starts the next turn
+    const notification = (taskId: string, msAgo: number) => {
+      const content = `<task-notification>\n<task-id>${taskId}</task-id>\n<status>completed</status>\n</task-notification>`;
+      return (
+        childLine(msAgo + 1, { type: "queue-operation", operation: "enqueue", content }) +
+        childLine(msAgo, { type: "user", origin: { kind: "task-notification" }, message: { role: "user", content } })
+      );
+    };
+    const text = (t: string, msAgo: number) => childLine(msAgo, { type: "assistant", message: { role: "assistant", content: [{ type: "text", text: t }] } });
+    const started = (taskId: string, toolUseId: string, msAgo: number) =>
+      childLine(msAgo, {
+        type: "user",
+        toolUseResult: { backgroundTaskId: taskId },
+        message: { role: "user", content: [{ type: "tool_result", tool_use_id: toolUseId, content: `running in background with ID: ${taskId}` }] },
+      });
+    const askParent = (name: string, msAgo: number) =>
+      childLine(msAgo, { type: "assistant", message: { content: [{ type: "tool_use", id: "q1", name: "SendMessage", input: { to: `${name}-45`, message: question } }] } }) +
+      childLine(msAgo - 2, { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "q1", content: '{"success":true}' }] } });
+    /** Claude Code marks the turn as over, so the recent writes don't keep it working */
+    const turnEnd = (msAgo: number) => childLine(msAgo, { type: "system", subtype: "turn_duration" });
+    /** The child's process has stopped its turn */
+    const childIdle = (name: string) => {
+      const live = liveOverride.get(path.join(base, name))!;
+      live.sessions = live.sessions.map((s) => ((s as { pid: number }).pid === 2 ? { ...s, status: "idle" } : s));
+    };
+
+    test("the reply's turn sent it: the question is the parent's, and its message goes to the asks_parent request", async () => {
+      const scan = fixture("launchu", 6, { prompt: "- SendMessage で `launchu-45` に報告する", parentToolMsAgo: 20_000 });
+      const { childFile } = await scan();
+      fs.appendFileSync(
+        childFile,
+        started("bgother1", "tb1", 90) +
+          askParent("launchu", 80) +
+          text(spoken, 70) +
+          notification("bgother1", 60) +
+          text("No response requested.", 50) +
+          turnEnd(45),
+      );
+      childIdle("launchu");
+      const { child } = await scan();
+      expect(child?.parentTakesOver).toBe(true);
+      expect(child?.state).toBe("done");
+      expect(child?.reply?.text).toBe(spoken);
+      expect(child?.askSentToParent).toBe(true);
+      expect(child?.parentMessages).toEqual([question]);
+    });
+
+    test("the same while its own background command still runs (the held reply)", async () => {
+      const scan = fixture("launchv", 7, { prompt: "- SendMessage で `launchv-45` に報告する", parentToolMsAgo: 20_000 });
+      const { childFile } = await scan();
+      fs.appendFileSync(
+        childFile,
+        started("bglong1", "tb1", 95) +
+          started("bgother1", "tb2", 90) +
+          askParent("launchv", 80) +
+          text(spoken, 70) +
+          notification("bgother1", 60) +
+          text("No response requested.", 50) +
+          turnEnd(45),
+      );
+      childIdle("launchv");
+      const { child } = await scan();
+      expect(child?.state).toBe("working");
+      expect(child?.reply).toBeUndefined();
+      expect(child?.heldByWake?.reply.text).toBe(spoken);
+      expect(child?.askSentToParent).toBe(true);
+      expect(child?.parentMessages).toEqual([question]);
+    });
   });
 });
 
