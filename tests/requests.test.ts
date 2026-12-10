@@ -1137,3 +1137,16 @@ test("the running turn's text: its assistant text lines since the turn began, re
   feedTurnMessages(id, [{ at: 8, kind: "assistant_text", text: "b is done" }, { at: 9, kind: "user", text: "next" }]);
   expect(turnTextOf(id)).toBeUndefined();
 });
+
+test("a filler reply neither goes into the running turn's text nor moves its time (docs/design/turn-verdicts.md, Input)", async () => {
+  const { feedTurnMessages, turnTextOf } = await import("@/lib/session-tail");
+  const id = "root/progress/turn-text-filler.jsonl";
+  feedTurnMessages(id, [
+    { at: 1, kind: "user", text: "build it and report" },
+    { at: 2, kind: "assistant_text", text: "The build runs in the background." },
+    { at: 3, kind: "user", text: "<task-notification>", machine: true },
+    { at: 4, kind: "assistant_text", text: "No response requested." },
+    { at: 5, kind: "assistant_text", text: "   " },
+  ]);
+  expect(turnTextOf(id)).toEqual({ at: 2, text: "The build runs in the background." });
+});

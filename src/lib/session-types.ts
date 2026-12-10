@@ -123,6 +123,11 @@ export interface SessionView {
   // Claude Code only: work the session itself started can still wake it (ownWakePending in lib/session-wake.ts). Makes it
   // continuing and its bird working (docs/design/turn-verdicts.md "Turn verdicts")
   wakePending?: true;
+  // Claude Code only: wakePending alone raised a stopped bird to working, so reply is unset. The state and the spoken reply
+  // from before the wake, with that reply's userMessages. Read only by useTurnJudgements (it asks about this reply) and
+  // withTurnVerdict (an asking verdict puts the view back to this state and reply, so a question stays in sight)
+  // (docs/design/turn-verdicts.md "Turn verdicts", the bird)
+  heldByWake?: { state: "done" | "dozing"; reply: { at: number; text: string }; userMessages?: { at: number; text: string }[] };
   // The messages a person typed in the stopped turn, oldest first (turnUserMessages in lib/session-tail.ts). Input
   // for the abuse verdict (docs/design/anger-mark.md "Anger mark for abuse toward the AI"). Untrusted input; never shown
   userMessages?: { at: number; text: string }[];

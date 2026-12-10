@@ -206,6 +206,7 @@ export function deriveSdkChickState(tail: TailInfo, sinceMs: number): BirdState 
  * - displayState: state escalated to a chick's urgency while the chick is running (escalateWithChicks), and working
  *   instead of done or dozing while work the session itself started can still wake it (wakePending: a background
  *   command, a Monitor, a ScheduleWakeup, a CronCreate; docs/design/turn-verdicts.md "Turn verdicts")
+ * - heldState: the done or dozing that wakePending alone raised to working, so a reply that asks can bring it back
  */
 export function birdStateOf(input: {
   tail: TailInfo;
@@ -215,14 +216,21 @@ export function birdStateOf(input: {
   cards: TurnProposals["proposals"];
   chickViews: ChickView[];
   wakePending?: boolean;
-}): { tailState: BirdState; wait: ReplyWait | undefined; state: BirdState; displayState: BirdState } {
+}): {
+  tailState: BirdState;
+  wait: ReplyWait | undefined;
+  state: BirdState;
+  displayState: BirdState;
+  heldState: "done" | "dozing" | undefined;
+} {
   const { tail, sinceMs, isSdk, live, cards, chickViews, wakePending = false } = input;
   const tailState = isSdk ? deriveSdkChickState(tail, sinceMs) : deriveState(tail, sinceMs, false);
   const wait = isSdk ? undefined : replyWaitOf(tail.events, tailState, live, cards);
   const state: BirdState = wait ? "waiting" : tailState;
   const escalated = escalateWithChicks(state, chickViews);
-  const displayState = wakePending && (escalated === "done" || escalated === "dozing") ? "working" : escalated;
-  return { tailState, wait, state, displayState };
+  const heldState = wakePending && (escalated === "done" || escalated === "dozing") ? escalated : undefined;
+  const displayState = heldState ? "working" : escalated;
+  return { tailState, wait, state, displayState, heldState };
 }
 
 /**

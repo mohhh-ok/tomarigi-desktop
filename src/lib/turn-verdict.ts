@@ -115,9 +115,16 @@ export function sessionContinuing(
  * directly (mock) isn't overwritten, and continuing it wrote doesn't expire. Rebuilt on every poll
  */
 export function withTurnVerdict(
-  s: SessionView,
+  view: SessionView,
   turn: { ask?: AskJudgement; line?: string; continuing?: boolean; finishedOwnWork?: boolean } | undefined,
 ): SessionView {
+  // A reply held while its own wake raised the bird to working stands again only when it asks: a pending wake never
+  // hides a question (docs/design/turn-verdicts.md "Turn verdicts", the bird)
+  const { heldByWake, ...rest } = view;
+  const s: SessionView =
+    heldByWake && turn?.ask?.status === "asking"
+      ? { ...rest, state: heldByWake.state, reply: heldByWake.reply, userMessages: heldByWake.userMessages }
+      : rest;
   const derived: ReturnType<typeof sessionContinuing> =
     s.continuing !== undefined
       ? { continuing: s.continuing, expired: false }

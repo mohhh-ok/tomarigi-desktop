@@ -190,10 +190,12 @@ describe("birdStateOf", () => {
 
   test("work the session itself started that can still wake it shows the bird working, not done or dozing", () => {
     const done = { ...base, sinceMs: 10 * SEC, tail: tailOf("assistant_text") };
-    expect(birdStateOf({ ...done, wakePending: true })).toMatchObject({ state: "done", displayState: "working" });
-    expect(birdStateOf({ ...base, tail: tailOf("assistant_text"), wakePending: true })).toMatchObject({ state: "dozing", displayState: "working" });
+    expect(birdStateOf({ ...done, wakePending: true })).toMatchObject({ state: "done", displayState: "working", heldState: "done" });
+    expect(birdStateOf({ ...base, tail: tailOf("assistant_text"), wakePending: true })).toMatchObject({ state: "dozing", displayState: "working", heldState: "dozing" });
     expect(birdStateOf({ ...done, live: { status: "waiting" }, wakePending: true }).displayState).toBe("waiting");
-    expect(birdStateOf({ ...done, wakePending: false }).displayState).toBe("done");
+    expect(birdStateOf({ ...done, wakePending: false })).toMatchObject({ displayState: "done", heldState: undefined });
+    // A running chick's working holds nothing: only the wake's does
+    expect(birdStateOf({ ...done, chickViews: [chick("working", 0)], wakePending: true }).heldState).toBeUndefined();
   });
 
   test("an SDK session is read by deriveSdkChickState and never waits", () => {

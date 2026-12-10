@@ -230,7 +230,7 @@ function buildViews(
         ? { backgroundTasks, wakes, chicks: subagentChickViews.filter((c) => !completedChickIds.has(c.id)), now }
         : undefined;
     const wakePending = ownWake !== undefined && ownWakePending(ownWake);
-    const { wait, displayState } = birdStateOf({ tail, sinceMs, isSdk, live, cards, chickViews, wakePending });
+    const { wait, displayState, heldState } = birdStateOf({ tail, sinceMs, isSdk, live, cards, chickViews, wakePending });
     const waitingOn = wait?.waitingOn;
     const wrapUpAsk = wait?.source === "wrap_up_ask";
     const snippet = pickSnippet(tail) ?? snippetCache.get(id);
@@ -254,8 +254,16 @@ function buildViews(
       : [];
     // A filler reply ("No response requested.") doesn't stand for the turn: the last reply that said something does
     // (docs/design/turn-verdicts.md "Turn verdicts", Input)
-    const spoken = displayState === "done" || displayState === "dozing" ? spokenReplyOf(tail.events) : undefined;
-    const reply = spoken?.text ? { at: spoken.at, text: spoken.text } : undefined;
+    const spoken =
+      displayState === "done" || displayState === "dozing" || heldState ? spokenReplyOf(tail.events) : undefined;
+    const spokenReply = spoken?.text ? { at: spoken.at, text: spoken.text } : undefined;
+    // While its own wake raised it to working, the reply is held for the turn verdict: an asking verdict brings it back
+    // (withTurnVerdict; docs/design/turn-verdicts.md "Turn verdicts", the bird)
+    const reply = heldState ? undefined : spokenReply;
+    const heldByWake =
+      heldState && spokenReply
+        ? { state: heldState, reply: spokenReply, userMessages: turnUserMessages(id, spokenReply.at) }
+        : undefined;
     // The question tool's question, the desktop app's wrap_up's ask, or the titles of the cards not started
     const question = displayState === "waiting" ? wait?.question : undefined;
     feedTurnMessages(id, tail.events);
@@ -307,6 +315,7 @@ function buildViews(
       ...(unwakeableForMs !== undefined && { unwakeableForMs }),
       ...(wakeable === true && { wakeable: true as const }),
       ...(wakePending && { wakePending: true as const }),
+      ...(heldByWake && { heldByWake }),
     });
     // Only done also looks at the chicks' (subagents') status: while a chick is running it is still too early
     // as a "come back" signal. SDK chicks are not included here (see the comment above)

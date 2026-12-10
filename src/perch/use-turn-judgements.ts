@@ -90,12 +90,15 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
     for (const view of views) {
       liveSessions.add(view.id);
       // Views that already have a summary or a verdict (mock) aren't sent
-      if (!view.reply || view.summary || view.ask) continue;
-      const key = turnKey(view.id, view.reply.at);
+      // A reply held by a pending wake is asked about too: its verdict tells whether it asks (withTurnVerdict)
+      const asked = view.reply ? { reply: view.reply, userMessages: view.userMessages } : view.heldByWake;
+      if (!asked || view.summary || view.ask) continue;
+      const { reply, userMessages = [] } = asked;
+      const key = turnKey(view.id, reply.at);
       liveTurns.add(key);
       if (!shouldAskTurn(key, setUpRef.current, requestedRef.current, keptRef.current)) continue;
       requestedRef.current.add(key);
-      const { id, project, reply, userMessages = [] } = view;
+      const { id, project } = view;
       setTurns((current) => ({ ...current, [key]: { ask: { status: "pending" } } }));
       void (async () => {
         const provider = await loadActiveAiProvider();
@@ -167,7 +170,8 @@ export function useTurnJudgements(sessions: SessionView[], summarySetUp: boolean
         // The anger mark only works while a summary provider is set up, so removing it clears the mark
         const angry = s.angry ?? (summarySetUp ? newerAnger(keptAnger(kept, s.id), anger[s.id])?.angry : undefined);
         if (angry !== undefined && s.angry === undefined) s = { ...s, angry };
-        const key = s.reply ? turnKey(s.id, s.reply.at) : undefined;
+        const reply = s.reply ?? s.heldByWake?.reply;
+        const key = reply ? turnKey(s.id, reply.at) : undefined;
         const turn = key ? (kept.get(key) ?? turns[key]) : undefined;
         return withTurnVerdict(s, turn);
       }),

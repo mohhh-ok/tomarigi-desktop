@@ -433,6 +433,51 @@ describe("Claude Code: filler replies while its own background command runs (doc
     expect(ended.wakePending).toBeUndefined();
     expect(ended.reply?.text).toBe(spoken);
   });
+
+  test("a reply that asks shows its question while its own background command runs; one that doesn't stays working", async () => {
+    const { withTurnVerdict, needsAnswer } = await import("../src/lib/turn-verdict.ts");
+    const asksSid = "77777777-0000-4000-8000-000000000008";
+    const asks = "The migration is drafted and the build runs in the background. May I apply it to the staging database?";
+    const fx = claudeFixture("filler-asks", asksSid, 3 * MIN);
+    fs.appendFileSync(
+      fx.transcript,
+      line({ type: "user", timestamp: iso(175_000), message: { role: "user", content: "draft the migration" } }) +
+        started("bgbuild1", "tb1", 170_000) +
+        reply(asks, 168_000),
+    );
+    setMtime(fx.transcript, 168_000);
+    const proc = startProcess();
+    fx.live(proc.pid!);
+    const scanned = await scanTwice(fx.roots);
+    const view = scanned.views.find((v) => v.id.endsWith(`${asksSid}.jsonl`))!;
+    // What the other readers get from the scan stays as the wake made it: working, no reply (the requests skip it), and
+    // no done read out while the build runs
+    expect(view.state).toBe("working");
+    expect(view.reply).toBeUndefined();
+    expect(view.heldByWake).toMatchObject({ state: "done", reply: { text: asks } });
+    expect(view.heldByWake?.userMessages?.map((m) => m.text)).toEqual(["draft the migration"]);
+    // (the fixture's own first turn, "done", has its done before the build started)
+    expect(scanned.events.filter((e) => e.sessionId === view.id && e.type === "done" && e.assistantText !== "done")).toEqual([]);
+
+    // An asking verdict puts it back to done with its reply, so the "?" and the line show
+    const asked = withTurnVerdict(view, { ask: { status: "asking" }, line: "Asks whether to apply the migration", continuing: true });
+    expect(asked.state).toBe("done");
+    expect(asked.reply?.text).toBe(asks);
+    expect(asked.summary).toBe("Asks whether to apply the migration");
+    expect(needsAnswer(asked.state, asked.ask)).toBe(true);
+    expect(asked.heldByWake).toBeUndefined();
+
+    // Not asking, or no answer yet: working, no reply, no "?", no line, continuing from the wake
+    for (const turn of [{ ask: { status: "not_asking" as const }, line: "Drafted the migration", continuing: false }, { ask: { status: "pending" as const } }, undefined]) {
+      const kept = withTurnVerdict(view, turn);
+      expect(kept.state).toBe("working");
+      expect(kept.reply).toBeUndefined();
+      expect(kept.ask).toBeUndefined();
+      expect(kept.summary).toBeUndefined();
+      expect(kept.continuing).toBe(true);
+      expect(kept.heldByWake).toBeUndefined();
+    }
+  });
 });
 
 describe("Claude Code liveness reads", () => {

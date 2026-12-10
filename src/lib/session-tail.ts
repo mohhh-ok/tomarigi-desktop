@@ -14,6 +14,7 @@ import { tailCache, turnMessageCache, typedCache } from "./session-store";
 import { mergeTyped, type TypedMessage } from "./typed-messages";
 import { isPersonMessage } from "./session-snippet";
 import { REQUESTS_ENABLED } from "./requests-enabled";
+import { isFillerReply } from "./turn-verdict";
 
 // Upper limit of the bytes appended between two polls that are scanned outside the tail window for user messages
 const MAX_GAP_BYTES = 2 * 1024 * 1024;
@@ -100,7 +101,9 @@ export function feedTurnMessages(id: string, events: TailEvent[]): void {
     }
     if (e.kind === "assistant_text") {
       state.afterText = true;
-      if (e.text) state.texts = [...(state.texts ?? []), { at: e.at, text: e.text }].slice(-MAX_KEPT_TURN_TEXTS);
+      // A filler ("No response requested.") neither moves the requests' progress check nor goes into its text
+      // (docs/design/turn-verdicts.md "Turn verdicts", Input)
+      if (e.text && !isFillerReply(e.text)) state.texts = [...(state.texts ?? []), { at: e.at, text: e.text }].slice(-MAX_KEPT_TURN_TEXTS);
     } else if (e.kind === "tool_use") {
       state.afterText = false;
     } else if (e.kind === "user" && !e.machine) {
