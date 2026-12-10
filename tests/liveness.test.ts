@@ -376,6 +376,65 @@ describe("Claude Code: whether something can wake a stopped session", () => {
   });
 });
 
+describe("Claude Code: filler replies while its own background command runs (docs/design/turn-verdicts.md, Input)", () => {
+  // The shape of the case: a reply saying it will push once its checks pass, a test run and a typecheck started in the
+  // background, the typecheck's notification and a report each answered with only "No response requested.", the
+  // test run still going (made-up text)
+  const sid = "77777777-0000-4000-8000-000000000007";
+  const spoken = "Merged the fix. The full test run and the typecheck are going; I push once both pass.";
+  // Claude Code writes a notification as a queue line, then as the user line that starts the next turn
+  const notification = (taskId: string, msAgo: number) => {
+    const content = `<task-notification>\n<task-id>${taskId}</task-id>\n<status>completed</status>\n</task-notification>`;
+    return (
+      line({ type: "queue-operation", operation: "enqueue", timestamp: iso(msAgo + 5), content }) +
+      line({ type: "user", timestamp: iso(msAgo), origin: { kind: "task-notification" }, message: { role: "user", content } })
+    );
+  };
+  const reply = (text: string, msAgo: number) =>
+    line({ type: "assistant", timestamp: iso(msAgo), message: { role: "assistant", content: [{ type: "text", text }] } });
+  const started = (taskId: string, toolUseId: string, msAgo: number) =>
+    line({
+      type: "user",
+      timestamp: iso(msAgo),
+      toolUseResult: { backgroundTaskId: taskId },
+      message: { role: "user", content: [{ type: "tool_result", tool_use_id: toolUseId, content: `running in background with ID: ${taskId}` }] },
+    });
+
+  test("the bird and the concierge show working, no done comes from the fillers, and the filler never stands for the turn", async () => {
+    const { conciergeStatusOf } = await import("../src/lib/concierge-status.ts");
+    const fx = claudeFixture("filler", sid, 3 * MIN);
+    fs.appendFileSync(
+      fx.transcript,
+      started("bgtestrun1", "tt1", 170_000) +
+        started("bgtypecheck1", "tt2", 169_000) +
+        reply(spoken, 168_000) +
+        notification("bgtypecheck1", 160_000) +
+        reply("No response requested.", 155_000) +
+        line({ type: "user", timestamp: iso(150_000), origin: { kind: "peer" }, message: { role: "user", content: "review: no findings" } }) +
+        reply("No response requested.", 149_000),
+    );
+    setMtime(fx.transcript, 149_000);
+    const proc = startProcess();
+    fx.live(proc.pid!);
+    const pending = await scanTwice(fx.roots);
+    const view = pending.views.find((v) => v.id.endsWith(`${sid}.jsonl`))!;
+    expect(view.state).toBe("working");
+    expect(view.wakePending).toBe(true);
+    expect(view.reply).toBeUndefined();
+    expect(conciergeStatusOf({ ...view, continuing: false })).toBe("working");
+    const doneAt = (r: typeof pending) => r.events.filter((e) => e.sessionId === view.id && e.type === "done");
+    expect(doneAt(pending)).toEqual([]);
+
+    // The test run has ended, and a filler answered its notification too: the bird stops, and the turn is still the spoken reply's
+    fs.appendFileSync(fx.transcript, notification("bgtestrun1", 61_000) + reply("No response requested.", 60_000));
+    setMtime(fx.transcript, 60_000);
+    const ended = (await scanSessions(fx.roots)).views.find((v) => v.id === view.id)!;
+    expect(ended.state).toBe("done");
+    expect(ended.wakePending).toBeUndefined();
+    expect(ended.reply?.text).toBe(spoken);
+  });
+});
+
 describe("Claude Code liveness reads", () => {
   const sid = (n: number) => `88888888-0000-4000-8000-${String(n).padStart(12, "0")}`;
   const liveRead = (config: string, sessions: object[], reliable = true) =>

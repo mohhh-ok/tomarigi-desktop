@@ -38,7 +38,8 @@ import { loadAgentProcesses, type AgentProcessScan } from "./agent-processes";
 import { birdStateOf, STATE_URGENCY } from "./bird-state";
 import { pickSnippet } from "./session-snippet";
 import { deriveSessionEvents, updateBackgroundTasks } from "./session-events";
-import { rootsWithFreshUnlinkedChild, unwakeableForMsOf, updateWakes, wakeSourceOf } from "./session-wake";
+import { ownWakePending, rootsWithFreshUnlinkedChild, unwakeableForMsOf, updateWakes, wakeSourceOf } from "./session-wake";
+import { spokenReplyOf } from "./turn-verdict";
 import { cacheEvent, recentEvents, saveEventLogIfDirty } from "./session-event-log";
 import { rememberPeerStates, resolveWatchLinks, type WatchLinks } from "./session-watch";
 import { endStoppedBackgroundTasks } from "./background-check";
@@ -220,7 +221,16 @@ function buildViews(
     const live = isSdk ? undefined : watch.liveBySessionId.get(sessionIdOfViewId(id));
     const peers = watch.peerLinksOf(sessionIdOfViewId(id));
     const cards = isSdk ? [] : unstartedProposals(pendingProposalsOf(tail.events), id, watch.startedCards);
-    const { wait, displayState } = birdStateOf({ tail, sinceMs, isSdk, live, cards, chickViews });
+    const backgroundTasks = updateBackgroundTasks(id, tail);
+    const wakes = updateWakes(id, tail);
+    // Only Claude Code's own sessions: a Codex session's wakes aren't read, and an SDK session is run by its caller.
+    // Not SDK chicks: they are processes running alongside, not work the session started (see subagentChickViews)
+    const ownWake =
+      agent === "claude" && !isSdk
+        ? { backgroundTasks, wakes, chicks: subagentChickViews.filter((c) => !completedChickIds.has(c.id)), now }
+        : undefined;
+    const wakePending = ownWake !== undefined && ownWakePending(ownWake);
+    const { wait, displayState } = birdStateOf({ tail, sinceMs, isSdk, live, cards, chickViews, wakePending });
     const waitingOn = wait?.waitingOn;
     const wrapUpAsk = wait?.source === "wrap_up_ask";
     const snippet = pickSnippet(tail) ?? snippetCache.get(id);
@@ -242,13 +252,10 @@ function buildViews(
     const parentMessages = sentToParent
       ? messagesToParent(sessionIdOfViewId(id), turnMessagesAt(turnSendsCache.get(id), tail.events.at(-1)?.at), linkWorld)
       : [];
-    const last = tail.events[tail.events.length - 1];
-    const reply =
-      (displayState === "done" || displayState === "dozing") &&
-      last?.kind === "assistant_text" &&
-      last.text
-        ? { at: last.at, text: last.text }
-        : undefined;
+    // A filler reply ("No response requested.") doesn't stand for the turn: the last reply that said something does
+    // (docs/design/turn-verdicts.md "Turn verdicts", Input)
+    const spoken = displayState === "done" || displayState === "dozing" ? spokenReplyOf(tail.events) : undefined;
+    const reply = spoken?.text ? { at: spoken.at, text: spoken.text } : undefined;
     // The question tool's question, the desktop app's wrap_up's ask, or the titles of the cards not started
     const question = displayState === "waiting" ? wait?.question : undefined;
     feedTurnMessages(id, tail.events);
@@ -263,20 +270,7 @@ function buildViews(
     const briefAt = REQUESTS_ENABLED ? childBriefAt(firstPrompt) : undefined;
     const typedMessages = REQUESTS_ENABLED ? withoutChildBrief(typedCache.get(id) ?? [], firstPrompt) : [];
     const linkFirstMessages = REQUESTS_ENABLED ? firstMessagesTo(peers, turnSendsCache.get(id), linkWorld.sessionOf) : undefined;
-    const backgroundTasks = updateBackgroundTasks(id, tail);
-    const wakes = updateWakes(id, tail);
-    // Only Claude Code's own sessions: a Codex session's wakes aren't read, and an SDK session is run by its caller
-    const wakeable =
-      agent === "claude" && !isSdk
-        ? wakeSourceOf({
-            backgroundTasks,
-            wakes,
-            // Not SDK chicks: they are processes running alongside, not work the session started (see subagentChickViews)
-            chicks: subagentChickViews.filter((c) => !completedChickIds.has(c.id)),
-            freshUnlinkedChild: freshChildRoots.has(rootId),
-            now,
-          })
-        : undefined;
+    const wakeable = ownWake ? wakeSourceOf({ ...ownWake, freshUnlinkedChild: freshChildRoots.has(rootId) }) : undefined;
     const unwakeableForMs = wakeable === undefined ? undefined : unwakeableForMsOf(id, wakeable, writtenAt, now);
     views.push({
       id,
@@ -312,6 +306,7 @@ function buildViews(
       startedAt: startOfSession(watch, sessionIdOfViewId(id)),
       ...(unwakeableForMs !== undefined && { unwakeableForMs }),
       ...(wakeable === true && { wakeable: true as const }),
+      ...(wakePending && { wakePending: true as const }),
     });
     // Only done also looks at the chicks' (subagents') status: while a chick is running it is still too early
     // as a "come back" signal. SDK chicks are not included here (see the comment above)

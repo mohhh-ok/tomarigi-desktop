@@ -76,20 +76,23 @@ export function rootsWithFreshUnlinkedChild(candidates: ChildCandidate[], now: n
  * running chick (not abandoned), a pending wakeup / cron / monitor, or, in its config root, a child started by another session that is
  * linked to no one yet. Watching is handled by sessionContinuing itself
  */
-export function wakeSourceOf(input: {
+export function wakeSourceOf(input: Parameters<typeof ownWakePending>[0] & { freshUnlinkedChild: boolean }): boolean {
+  return ownWakePending(input) || input.freshUnlinkedChild;
+}
+
+/**
+ * Whether work the session itself started can still wake it: a running background command, a running chick, a pending
+ * wakeup / cron / monitor. While it can, the session is continuing and its bird shows working, whatever its reply says
+ * (SessionView.wakePending; docs/design/turn-verdicts.md "Turn verdicts")
+ */
+export function ownWakePending(input: {
   backgroundTasks: ReadonlyMap<string, BackgroundTask>;
   wakes: ReadonlyMap<string, Wake>;
   chicks: Pick<ChickView, "state">[];
-  freshUnlinkedChild: boolean;
   now: number;
 }): boolean {
-  const { backgroundTasks, wakes, chicks, freshUnlinkedChild, now } = input;
-  return (
-    [...backgroundTasks.values()].some(isBackgroundTaskRunning) ||
-    chicks.some(isChickRunning) ||
-    pendingWakeOf(wakes, now) ||
-    freshUnlinkedChild
-  );
+  const { backgroundTasks, wakes, chicks, now } = input;
+  return [...backgroundTasks.values()].some(isBackgroundTaskRunning) || chicks.some(isChickRunning) || pendingWakeOf(wakes, now);
 }
 
 /**

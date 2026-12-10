@@ -16,7 +16,7 @@ import {
   type TurnVerdict,
 } from "../src/lib/summarize.ts";
 import type { JudgeRunner } from "../src/lib/ai-judge.ts";
-import { needsAnswer, sessionContinuing, TEXT_CONTINUING_EXPIRES_MS } from "../src/lib/turn-verdict.ts";
+import { isFillerReply, needsAnswer, sessionContinuing, spokenReplyOf, TEXT_CONTINUING_EXPIRES_MS } from "../src/lib/turn-verdict.ts";
 import { verdictSchema, type JudgeResult, type JudgeTaskDefinition } from "../src/lib/judge.ts";
 import { localChatBody, LOCAL_NO_MATCHING_JSON } from "../src/lib/local-judge.ts";
 import { feedTurnMessages, MAX_TURN_USER_MESSAGES, turnStartOf, turnUserMessages } from "../src/lib/session-tail.ts";
@@ -102,6 +102,50 @@ test("a watching session is continuing whatever its reply says; otherwise the tu
     [undefined, undefined, undefined],
   ];
   for (const [verdict, watching, want] of rows) expect(sessionContinuing(verdict, watching, 0).continuing).toBe(want);
+});
+
+test("work the session itself started that can still wake it makes it continuing whatever the verdict says", () => {
+  expect(sessionContinuing(false, undefined, 0, undefined, true, true)).toEqual({ continuing: true, expired: false });
+  expect(sessionContinuing(undefined, undefined, 0, undefined, true, true)).toEqual({ continuing: true, expired: false });
+  // A fresh unlinked child elsewhere in the root (wakeable without wakePending) only keeps a yes from expiring
+  expect(sessionContinuing(false, undefined, 0, undefined, true, false)).toEqual({ continuing: false, expired: false });
+});
+
+describe("a reply that says nothing to the user (filler)", () => {
+  test("empty, whitespace, and Claude Code's filler, case and the final period aside; nothing else", () => {
+    for (const text of [undefined, "", "  \n", "No response requested.", "no response requested", "  NO RESPONSE REQUESTED.\n"]) {
+      expect(isFillerReply(text)).toBe(true);
+    }
+    for (const text of ["了解です", "No response requested. Done.", "No response requested, the tests pass.", "OK"]) {
+      expect(isFillerReply(text)).toBe(false);
+    }
+  });
+
+  const ev = (kind: string, text?: string, machine?: boolean) => ({ kind, text, ...(machine && { machine }) });
+  test("the turn is stood for by the last reply that said something, past fillers, notifications and tool calls", () => {
+    const spoken = ev("assistant_text", "Merged the fix; the tests run, and I push once they pass.");
+    const events = [
+      ev("user", "go ahead"),
+      ev("tool_use"),
+      ev("tool_result"),
+      spoken,
+      ev("user", "<task-notification>typecheck</task-notification>", true),
+      ev("tool_use"),
+      ev("tool_result"),
+      ev("assistant_text", "No response requested."),
+      ev("user", "<task-notification>review</task-notification>", true),
+      ev("assistant_text", "No response requested."),
+    ];
+    expect(spokenReplyOf(events)).toBe(spoken);
+    expect(spokenReplyOf(events.slice(0, 4))).toBe(spoken);
+  });
+
+  test("no spoken reply after a person's message or a closed session, or none at all, gives none", () => {
+    const old = ev("assistant_text", "Done.");
+    expect(spokenReplyOf([old, ev("user", "and the docs?"), ev("assistant_text", "No response requested.")])).toBeUndefined();
+    expect(spokenReplyOf([old, ev("closed"), ev("assistant_text", "")])).toBeUndefined();
+    expect(spokenReplyOf([ev("user", "hi"), ev("assistant_text", "No response requested.")])).toBeUndefined();
+  });
 });
 
 test("continuing from the reply's text expires 30 minutes after the last write; continuing from watching doesn't", () => {

@@ -54,6 +54,29 @@ export function hasQuestion(s: SessionView): boolean {
 }
 
 /**
+ * A reply that says nothing to the user: empty, or Claude Code's "No response requested.", which the model writes when
+ * Claude Code lets it end a turn with an empty reply while its background work runs. Such a turn gets no verdict
+ * (docs/design/turn-verdicts.md "Turn verdicts", Input)
+ */
+export function isFillerReply(text: string | undefined): boolean {
+  const trimmed = (text ?? "").trim();
+  return trimmed === "" || /^no response requested\.?$/i.test(trimmed);
+}
+
+/**
+ * The newest reply that said something to the user, walking back past filler replies, notifications and tool calls.
+ * A person's message or a closed session stops the walk: a reply from before it doesn't stand for the turn after it
+ */
+export function spokenReplyOf<E extends { kind: string; text?: string; machine?: unknown }>(events: readonly E[]): E | undefined {
+  for (let i = events.length - 1; i >= 0; i--) {
+    const e = events[i];
+    if (e.kind === "assistant_text" && !isFillerReply(e.text)) return e;
+    if (e.kind === "closed" || (e.kind === "user" && !e.machine)) return undefined;
+  }
+  return undefined;
+}
+
+/**
  * How long continuing from the reply's text holds after the session last wrote to its transcript. Past it the session
  * counts as finished, so the concierge can suggest checking its result (docs/design/turn-verdicts.md "Turn verdicts"; the user: 「30min」)
  */
@@ -76,8 +99,9 @@ export function sessionContinuing(
   sinceMs: number,
   unwakeableForMs?: number,
   wakeable = false,
+  wakePending = false,
 ): { continuing: boolean | undefined; expired: false } | { continuing: false; expired: true; expiredForMs: number } {
-  if (watching !== undefined) return { continuing: true, expired: false };
+  if (watching !== undefined || wakePending) return { continuing: true, expired: false };
   if (verdict === true && !wakeable && (sinceMs >= TEXT_CONTINUING_EXPIRES_MS || unwakeableForMs !== undefined)) {
     const expiredForMs = Math.max(sinceMs - TEXT_CONTINUING_EXPIRES_MS, unwakeableForMs ?? -Infinity);
     return { continuing: false, expired: true, expiredForMs };
@@ -97,7 +121,7 @@ export function withTurnVerdict(
   const derived: ReturnType<typeof sessionContinuing> =
     s.continuing !== undefined
       ? { continuing: s.continuing, expired: false }
-      : sessionContinuing(turn?.continuing, s.watching, s.sinceMs, s.unwakeableForMs, s.wakeable === true);
+      : sessionContinuing(turn?.continuing, s.watching, s.sinceMs, s.unwakeableForMs, s.wakeable === true, s.wakePending === true);
   const { continuing } = derived;
   const expired = derived.expired ? { continuingExpired: { forMs: derived.expiredForMs } } : {};
   if (!s.reply) return continuing === undefined ? s : { ...s, continuing, ...expired };

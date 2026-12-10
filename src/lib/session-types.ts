@@ -120,6 +120,9 @@ export interface SessionView {
   // Claude Code only: something the app sees can start the session's next turn (wakeSourceOf). TEXT_CONTINUING_EXPIRES_MS
   // doesn't end continuing from the reply's text then (sessionContinuing). Absent when nothing can, and for Codex and SDK
   wakeable?: true;
+  // Claude Code only: work the session itself started can still wake it (ownWakePending in lib/session-wake.ts). Makes it
+  // continuing and its bird working (docs/design/turn-verdicts.md "Turn verdicts")
+  wakePending?: true;
   // The messages a person typed in the stopped turn, oldest first (turnUserMessages in lib/session-tail.ts). Input
   // for the abuse verdict (docs/design/anger-mark.md "Anger mark for abuse toward the AI"). Untrusted input; never shown
   userMessages?: { at: number; text: string }[];

@@ -203,7 +203,9 @@ export function deriveSdkChickState(tail: TailInfo, sinceMs: number): BirdState 
  *   cards not started (cards), or a wrap_up's ask (replyWaitOf; docs/design/waiting-question-mark.md "The "?" for sessions waiting on you").
  *   Not for an SDK session
  * - state: waiting when it waits, else tailState
- * - displayState: state escalated to a chick's urgency while the chick is running (escalateWithChicks)
+ * - displayState: state escalated to a chick's urgency while the chick is running (escalateWithChicks), and working
+ *   instead of done or dozing while work the session itself started can still wake it (wakePending: a background
+ *   command, a Monitor, a ScheduleWakeup, a CronCreate; docs/design/turn-verdicts.md "Turn verdicts")
  */
 export function birdStateOf(input: {
   tail: TailInfo;
@@ -212,12 +214,15 @@ export function birdStateOf(input: {
   live: { status?: string; waitingFor?: string } | undefined;
   cards: TurnProposals["proposals"];
   chickViews: ChickView[];
+  wakePending?: boolean;
 }): { tailState: BirdState; wait: ReplyWait | undefined; state: BirdState; displayState: BirdState } {
-  const { tail, sinceMs, isSdk, live, cards, chickViews } = input;
+  const { tail, sinceMs, isSdk, live, cards, chickViews, wakePending = false } = input;
   const tailState = isSdk ? deriveSdkChickState(tail, sinceMs) : deriveState(tail, sinceMs, false);
   const wait = isSdk ? undefined : replyWaitOf(tail.events, tailState, live, cards);
   const state: BirdState = wait ? "waiting" : tailState;
-  return { tailState, wait, state, displayState: escalateWithChicks(state, chickViews) };
+  const escalated = escalateWithChicks(state, chickViews);
+  const displayState = wakePending && (escalated === "done" || escalated === "dozing") ? "working" : escalated;
+  return { tailState, wait, state, displayState };
 }
 
 /**

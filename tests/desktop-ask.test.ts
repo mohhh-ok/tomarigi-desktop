@@ -72,7 +72,7 @@ describe("the machine state", () => {
       ["waiting", 2],
     ]);
     // Without an ask the closing text is a done
-    const plain = [ev("user", 1), ev("tool_use", 2, { toolName: WRAP_UP }), ev("tool_result", 3), ev("assistant_text", 4)];
+    const plain = [ev("user", 1), ev("tool_use", 2, { toolName: WRAP_UP }), ev("tool_result", 3), ev("assistant_text", 4, { text: "Wrapped up." })];
     expect(deriveSessionEvents(tailOf(plain), "s", "p", [], new Map(), undefined, 10 * 60_000).map((e) => e.type)).toEqual([
       "started",
       "done",

@@ -6,6 +6,7 @@ import { backgroundTaskCache } from "./session-store";
 import { isWaitingTool, tailWaitOf } from "./bird-state";
 import { formatSnippet } from "./session-snippet";
 import { isBackgroundTaskRunning, isChickRunning } from "./session-activity";
+import { isFillerReply } from "./turn-verdict";
 
 // Grace period, after a done suppressed while waiting on chicks is released, to wait for the parent to
 // restart (cancel). The harness auto-restart after a background chick finishes was measured at about 3
@@ -55,7 +56,8 @@ export function deriveSessionEvents(
     } else if (event.kind === "closed") {
       result.push(mkSessionEvent(sessionId, project, "closed", event.at, lastPrompt ?? snippet));
     } else if (event.kind === "assistant_text") {
-      if (asked) continue;
+      // A filler reply ("No response requested.") makes no done: the turn says nothing to the user
+      if (asked || isFillerReply(event.text)) continue;
       const next = events[i + 1];
       if (!next || (next.kind !== "tool_use" && next.kind !== "tool_result")) {
         // A desktop app turn that ends leaving a proposal card waits on the user to start it: a needs reply, like a
