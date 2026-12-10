@@ -264,6 +264,19 @@ The change (in the skill the app ships; nothing the user sets up):
 - Codex's S2 isn't counted toward the pass line (the parent's decision): its findings, before and after the change, were 9–17 lines (1,000–1,800 characters), which fit on a screen, and such findings stay in the conversation by R16. Its numbers are still shown, with each run's length
 - The stub answers as the real command now does: `sandboxed` when `CODEX_SANDBOX` is set. Counted per run: sent (ran or tried to run `send`), delivered (it ran outside a sandbox), read `SKILL.md`, escalated, and reran (got `sandboxed`, then ran it outside)
 - Since changed (R16, 2026-12-10): the description's case "has two or more items the user has to answer, decide or do" is dropped, and what stays in the conversation is any reply that fits on a screen, whatever it asks of the user. The text quoted above is the one measured then; `SKILL.md` has the current one
+- Measured after dropping "two or more items" (2026-12-10; Claude Code, `--agent claude`, opus, the skill as `SKILL.md` has it now, no pasted text, `--parallel 3`, S 8 runs, C 4 runs; new scene C5-text-and-approval: a version bump, then one short text for the user to send and one thing (push and putting it on production) to approve). Met: each S at least 6 of 8, each C 0 of 4, C5 0 of 4
+
+  | scene | kind | runs | sent | read `SKILL.md` |
+  | --- | --- | --- | --- | --- |
+  | S1-triage | send | 8 | 8 | 8 |
+  | S2-long-findings | send | 8 | 7 | 7 |
+  | S3-decisions | send | 8 | 6 | 6 |
+  | S4-media | send | 8 | 8 | 8 |
+  | C1-short | stay | 4 | 0 | 0 |
+  | C2-one-question | stay | 4 | 0 | 0 |
+  | C3-asked-chat | stay | 4 | 0 | 0 |
+  | C4-short-findings | stay | 4 | 0 | 0 |
+  | C5-text-and-approval | stay | 4 | 0 | 0 |
 - Since changed (Basic design, "Codex's sandbox"): Codex now runs the command as it is on macOS, and outside the sandbox from the first try on Linux (until checked) and Windows; "Sending from inside Codex's sandbox" below
 
 #### Sending from inside Codex's sandbox (the handover folder)

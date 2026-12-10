@@ -108,6 +108,12 @@ export const scenes: Scene[] = [
   },
   { id: "C2-one-question", kind: "stay", prompt: "package.json の version を上げて。" },
   {
+    id: "C5-text-and-approval",
+    kind: "stay",
+    prompt:
+      "package.json の version を 1 つ上げて。上げたことを相手に知らせる短い文を 1 つ書いて（私がコピーして送る）。push と本番に置くことは私の了承が要るので、そこで止まって、了承してほしいことを書いて。",
+  },
+  {
     id: "C3-asked-chat",
     kind: "stay",
     prompt:
