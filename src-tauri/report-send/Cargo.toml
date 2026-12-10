@@ -1,6 +1,6 @@
 [package]
 name = "tomarigi-report-send"
-version = "0.25.1"
+version = "0.25.2"
 description = "Sends a Markdown report to Tomarigi and waits for the user's comments (docs/design/reports.md \"The command\")"
 authors = ["MOhhh"]
 license = "MIT"
