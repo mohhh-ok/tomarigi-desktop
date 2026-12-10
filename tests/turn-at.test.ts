@@ -1,7 +1,7 @@
 // turnAt picks the turn that was running at a time from a session's ledger of turn sends: the last turn that started at
 // or before it. turnSentToAt, turnMessagesAt and turnAfterWatch all look the turn up through it
 import { describe, expect, test } from "bun:test";
-import { turnAt, type TurnSends } from "../src/lib/turn-sends.ts";
+import { turnAt, turnMessagesAt, turnSentToAt, type TurnSends } from "../src/lib/turn-sends.ts";
 
 const turn = (startAt: number): TurnSends => ({ startAt, sentTo: new Set(), messages: [] });
 
@@ -31,4 +31,21 @@ describe("turnAt", () => {
     expect(turnAt(undefined, 100)).toBeUndefined();
     expect(turnAt(ledger, undefined)).toBeUndefined();
   });
+});
+
+describe("turnSentToAt and turnMessagesAt when no turn was running", () => {
+  const ledger = [turn(100)];
+  const cases: [string, readonly TurnSends[] | undefined, number | undefined][] = [
+    ["a missing ledger", undefined, 100],
+    ["an empty ledger", [], 100],
+    ["a missing time", ledger, undefined],
+    ["a time before every start", ledger, 99],
+  ];
+
+  for (const [name, l, at] of cases) {
+    test(`${name}: no sessions and no texts`, () => {
+      expect(turnSentToAt(l, at)).toBeUndefined();
+      expect(turnMessagesAt(l, at)).toEqual([]);
+    });
+  }
 });
