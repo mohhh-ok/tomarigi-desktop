@@ -260,15 +260,15 @@ function buildViews(
     // While its own wake raised it to working, the reply is held for the turn verdict: an asking verdict brings it back
     // (withTurnVerdict; docs/design/turn-verdicts.md "Turn verdicts", the bird)
     const reply = heldState ? undefined : spokenReply;
-    const heldByWake =
-      heldState && spokenReply
-        ? { state: heldState, reply: spokenReply, userMessages: turnUserMessages(id, spokenReply.at) }
-        : undefined;
     // The question tool's question, the desktop app's wrap_up's ask, or the titles of the cards not started
     const question = displayState === "waiting" ? wait?.question : undefined;
     feedTurnMessages(id, tail.events);
     // The messages of the stopped turn go with its turn verdict (docs/design/turn-verdicts.md "Turn verdicts")
     const userMessages = reply ? turnUserMessages(id, reply.at) : undefined;
+    const heldByWake =
+      heldState && spokenReply
+        ? { state: heldState, reply: spokenReply, userMessages: turnUserMessages(id, spokenReply.at) }
+        : undefined;
     const turnFrom = REQUESTS_ENABLED && !reply ? turnStartOf(id) : undefined;
     const turnText = REQUESTS_ENABLED && !reply ? turnTextOf(id) : undefined;
     // Claude Code's are fed by its tail reads (readTailCached); the other agents' come from their user events

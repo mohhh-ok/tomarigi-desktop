@@ -448,7 +448,8 @@ describe("Claude Code: filler replies while its own background command runs (doc
     setMtime(fx.transcript, 168_000);
     const proc = startProcess();
     fx.live(proc.pid!);
-    const scanned = await scanTwice(fx.roots);
+    // One scan: the held reply's user messages come from the same scan that first reads them
+    const scanned = await scanSessions(fx.roots);
     const view = scanned.views.find((v) => v.id.endsWith(`${asksSid}.jsonl`))!;
     // What the other readers get from the scan stays as the wake made it: working, no reply (the requests skip it), and
     // no done read out while the build runs
