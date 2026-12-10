@@ -150,19 +150,24 @@ export function sendsLookupAt(
   return spokenReply?.at ?? events.at(-1)?.at;
 }
 
-/** The sessions messaged in the turn that was running at `at` (the last turn that started at or before it); undefined
- * when the ledger has none */
+/** The turn that was running at `at`: the last turn that started at or before it; undefined when the ledger has none */
+export function turnAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): TurnSends | undefined {
+  if (!ledger || at === undefined) return undefined;
+  return ledger.findLast((t) => t.startAt <= at);
+}
+
+/** The sessions messaged in the turn that was running at `at` (turnAt); undefined when the ledger has none */
 export function turnSentToAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): string[] | undefined {
   if (!ledger || at === undefined) return undefined;
-  const turn = ledger.findLast((t) => t.startAt <= at);
+  const turn = turnAt(ledger, at);
   return turn ? sentToOf(turn) : undefined;
 }
 
-/** The texts sent in the turn that was running at `at`, as turnSentToAt picks the turn; empty when none were read.
+/** The texts sent in the turn that was running at `at` (turnAt); empty when none were read.
  * A text to a name that wasn't sent (sentToOf) is left out */
 export function turnMessagesAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): SentMessage[] {
   if (!ledger || at === undefined) return [];
-  const turn = ledger.findLast((t) => t.startAt <= at);
+  const turn = turnAt(ledger, at);
   return turn ? turn.messages.filter((m) => !isUnsent(turn, m.to)) : [];
 }
 

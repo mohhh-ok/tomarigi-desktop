@@ -6,7 +6,7 @@ import type { WatchLinks } from "./session-watch";
 import { sessionsByWord } from "./launch-links";
 import { parentCanAnswer } from "./turn-verdict";
 import { writtenByApp } from "./transcript-peers";
-import { sentToOf, type TurnSends } from "./turn-sends";
+import { sentToOf, turnAt, type TurnSends } from "./turn-sends";
 import { latestTurnBy, pidOfSocket, turnStarterSession, type PeerRef, type TurnBy } from "./watching-turns";
 
 /** For this long after the linked session last moved, it stays watching */
@@ -62,7 +62,7 @@ export function turnAfterWatch(
   world: Pick<LinkWorld, "sessionOf" | "senderIs">,
 ): boolean {
   if (replyAt === undefined || !ledger || watched.length === 0) return false;
-  const turn = ledger.findLast((t) => t.startAt <= replyAt);
+  const turn = turnAt(ledger, replyAt);
   if (!turn || !Number.isFinite(turn.startAt) || !turn.starter) return false;
   if (watched.some((w) => w.startedAt === undefined || w.startedAt >= turn.startAt)) return false;
   const starter = turn.starter;
