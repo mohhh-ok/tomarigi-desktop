@@ -158,8 +158,7 @@ fn new_id(now: SystemTime) -> String {
 
 fn real_path(path: &Path) -> String {
     let real = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    let s = real.to_string_lossy().into_owned();
-    s.strip_prefix(r"\\?\").map(str::to_string).unwrap_or(s)
+    places::without_verbatim(&real.to_string_lossy()).to_string()
 }
 
 // The folder being filled, deleted if the command is stopped before it is sent

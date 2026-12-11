@@ -91,6 +91,11 @@ pub fn is_this_computer(server: &str, this: Option<&str>) -> bool {
     }
 }
 
+/// A Windows path without the `\\?\` that `canonicalize` puts before it
+pub fn without_verbatim(path: &str) -> &str {
+    path.strip_prefix(r"\\?\").unwrap_or(path)
+}
+
 /// The same for a Windows real path, as text so it is tested on every platform: the disk is the drive root
 /// (`\\?\X:\`) unless it is `system`, or `\\?\UNC\<server>\<share>` for a share reached through a mapped drive or a
 /// link (a `\\server\…` written in a report is `unsupported` and never gets here), unless the share is an
@@ -99,7 +104,7 @@ pub fn is_this_computer(server: &str, this: Option<&str>) -> bool {
 /// (`\\?\D:\`, `\\?\UNC\<server>\<share>\`) and the components below it
 pub fn below_windows_disk(real: &str, system: Option<&str>, this: Option<&str>) -> Option<(String, Vec<String>)> {
     let parts = |rest: &str| rest.split('\\').filter(|p| !p.is_empty()).map(str::to_string).collect::<Vec<_>>();
-    let verbatim = real.strip_prefix(r"\\?\").unwrap_or(real);
+    let verbatim = without_verbatim(real);
     let prefix = &real[..real.len() - verbatim.len()];
     if let Some(unc) = verbatim.strip_prefix(r"UNC\") {
         let mut it = unc.splitn(3, '\\');
@@ -117,7 +122,7 @@ pub fn below_windows_disk(real: &str, system: Option<&str>, this: Option<&str>) 
         return None;
     }
     let drive = &verbatim[..2];
-    let system_drive = system?.strip_prefix(r"\\?\").unwrap_or(system?).get(..2)?;
+    let system_drive = without_verbatim(system?).get(..2)?;
     if system_drive.eq_ignore_ascii_case(drive) {
         return None;
     }
