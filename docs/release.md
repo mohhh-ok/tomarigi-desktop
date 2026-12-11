@@ -6,7 +6,7 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`. A first job (`prep`) cr
 
 1. Set the same version in `package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, and `vscode-extension/package.json` (the workflow stops if any of them differ from the tag), and in the report crates `src-tauri/report-core/Cargo.toml` and `src-tauri/report-send/Cargo.toml` (not checked by the workflow; kept in step so they never read as another version, Claude's own decision). Run `cargo metadata --manifest-path src-tauri/Cargo.toml --format-version 1 > /dev/null` so `src-tauri/Cargo.lock` picks up the new version, and commit it too
 2. Commit, then `git tag v<version>` and `git push origin v<version>`
-3. When the workflow finishes (about as long as the slowest of the three builds plus `updater-json`, since they run at the same time: v0.22.0 took 12.5 minutes, with Windows the slowest at 12 minutes, macOS 8.5 and Linux 9; v0.23.0 took 17.5 minutes, with macOS the slowest at 17 minutes, Windows 12.5 and Linux 8.5, so the macOS job can take twice as long from one release to the next (which of its steps took the time wasn't measured); v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` lists macOS, Windows, and Linux, verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
+3. When the workflow finishes (about as long as the slowest of the three builds plus `updater-json`, since they run at the same time: v0.22.0 took 12.5 minutes, with Windows the slowest at 12 minutes, macOS 8.5 and Linux 9; v0.23.0 took 17.5 minutes, with macOS the slowest at 17 minutes, Windows 12.5 and Linux 8.5; v0.25.2, the first with the Rust cache restored, took 14 minutes, with macOS the slowest at 13.5 minutes, Windows 7 and Linux 4.5. The macOS job can take twice as long from one release to the next, as its runner's speed varies ("How long the macOS job takes" below); v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` lists macOS, Windows, and Linux, verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
 4. After publishing, check that the fixed-name links download (below)
 
 ## Building without a release
@@ -103,6 +103,27 @@ tauri-action lists the assets of the release, deletes one with the same name if 
 - The workflow also runs once a week on main (`schedule`, Monday 03:00 UTC) to save them there. It runs the three build jobs the way a manual run does (unsigned, no release) but keeps no artifacts, and skips `vsix`. Weekly, because a new rustc (stable comes out about every six weeks) changes the key and nothing matches until main saves again; a change to the dependencies still restores the closest cache through the restore key. GitHub drops a cache nobody has used for 7 days, and a tag run restoring it counts as a use. One weekly run costs about 21 (macOS), 13 (Windows), and 10 (Linux) runner minutes (free on a public repository) and about 2 GB of cache on main.
 - Not run on every push to main that changes `src-tauri/Cargo.lock`: the steps tell a tag run from the others with `github.event_name == 'push'`, so a branch push would run the release steps; supporting it would mean changing every condition to look at the ref instead (Claude's decision).
 - In the second manual run the macOS job waited 10 minutes for a runner (created 14:29:21, started 14:39:26 UTC; the other three started within 3 seconds). No other run of this repository was running then.
+- Dependencies built for one `[profile.release]` aren't reused for another: going from `lto = true` to `lto = "thin"` recompiled 340 crates in the same target dir. After a change to the profile, tag runs compile everything until the next weekly run saves again.
+
+### How long the macOS job takes
+
+Measured from the step times of the macOS job (`release`) and the lines of its tauri-action step (issue #11):
+
+| Part | v0.25.2, cache restored (run 48560213159) | v0.22.0, no cache (run 47464076801) |
+| --- | --- | --- |
+| Setup (checkout, bun, rustup, cache restore, `bun install`) | 39 s | 12 s |
+| `tomarigi-report-send` for both arches (`beforeBuildCommand`) | 1m14s | 45 s |
+| aarch64: dependencies / app crate (compile, LTO, link) | 5 s / 4m57s | 57 s / 2m16s |
+| x86_64: dependencies / app crate | 2 s / 4m08s | 44 s / 2m01s |
+| .app bundle, signing, notarization | 34 s | 30 s |
+| .dmg bundle and signing, upload | 43 s | 39 s |
+| .dmg notarization, staple, upload; fixed-name copy | 33 s | 31 s |
+| Whole job | 13m17s | 8m43s |
+
+- The cache only skips the dependencies. The app crate compiles and goes through LTO on every run, and that part took 4m17s to 9m05s for the two arches across seven runs on the same runner image and rustc (v0.22.0 to v0.25.2 and the weekly run). v0.25.1 and v0.25.2, nearly the same code, took 4m27s and 9m05s; the runs slow there were slow on the dependencies too, so it is the runner's speed, not the code. v0.25.2 drew the slowest yet, which is why it took longer than v0.22.0 with the cache.
+- Notarization (the .app and the .dmg) takes about a minute in every run.
+- With `lto = true` (fat) the app crate's LTO ran on one core. `lto = "thin"` (from the first release after v0.25.2) spreads it over the runner's 3 cores: rebuilding only the app crate for aarch64 with `-j3` took 33–36 s with fat and 17–20 s with thin, using 2.5 GB and 1.35 GB at most; the binary is 12.4 MB → 13.5 MB (6.40 MB → 6.63 MB gzipped). `codegen-units = 16` with thin took 25 s for a 15.2 MB binary, so it stays at 1 (Claude's decisions).
+- The two arches are still built one after the other (tauri-action builds a universal app that way). Building them at once would save little with thin LTO, which already uses the cores, and would need a step that builds both exactly as tauri-action's own build does, or cargo builds them again (Claude's decision).
 
 ### What can still go wrong
 
