@@ -384,7 +384,8 @@ fn administrative_shares_and_this_computer_are_no_disks() {
 #[test]
 fn the_files_not_taken_and_why() {
     let w = work();
-    let outside = if cfg!(windows) { r"C:\Windows\System32\drivers\etc\hosts" } else { "/etc/hosts" };
+    // `/` on Windows too: `src` is the link as Markdown normalizes it, which writes `\` as `%5C`
+    let outside = if cfg!(windows) { "C:/Windows/System32/drivers/etc/hosts" } else { "/etc/hosts" };
     let long = format!("{}.png", "x".repeat(400));
     let md = format!(
         "![a]({outside}) ![b](nope.png) ![c](over.mp4) ![d](notes.txt) ![e](https://example.com/a.png) ![f](img/a.png) ![g]({long})"
