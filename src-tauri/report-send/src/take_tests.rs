@@ -95,7 +95,20 @@ fn disks() -> Disks {
     let files = [
         "startup/etc/a.mp4",
         "Volumes/Ext/Movies/a.mp4",
+        "Volumes/Ext/System/Library/CoreServices/a.mp4",
         "Volumes/Ext/System/a.mp4",
+        "Volumes/Data/dev/project/a.mp4",
+        "Volumes/Data/opt/a.mp4",
+        "Volumes/Data/Library/a.mp4",
+        "Volumes/Data/run/a.mp4",
+        "Volumes/Data/Users/other/a.mp4",
+        "Volumes/Data/.Trashes/501/a.mp4",
+        "Volumes/Linux/etc/a.mp4",
+        "Volumes/Linux/usr/a.mp4",
+        "Volumes/Linux/root/a.mp4",
+        "Volumes/Linux/proc/a.mp4",
+        "Volumes/Linux/home/other/a.mp4",
+        "Volumes/Linux/home/me/a.mp4",
         "Volumes/Ext/library/a.mp4",
         "Volumes/Ext/private/var/a.mp4",
         "Volumes/Ext/Users/me/Movies/a.mp4",
@@ -180,20 +193,47 @@ fn a_video_on_a_mounted_disk_is_taken() {
 fn windows_disks_by_the_real_path() {
     let sys = Some(r"\\?\C:\");
     let below = |p: &str| places::below_windows_disk(p, sys);
-    let parts = |v: &[&str]| Some(v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    let on = |d: &str, v: &[&str]| Some((d.to_string(), v.iter().map(|s| s.to_string()).collect::<Vec<_>>()));
     assert_eq!(below(r"\\?\C:\Users\me\a.mp4"), None);
     assert_eq!(below(r"\\?\c:\a.mp4"), None, "the drive compared without case");
-    assert_eq!(below(r"\\?\D:\Movies\a.mp4"), parts(&["Movies", "a.mp4"]));
-    assert_eq!(below(r"\\?\UNC\nas\share\Movies\a.mp4"), parts(&["Movies", "a.mp4"]));
+    assert_eq!(below(r"\\?\D:\Movies\a.mp4"), on(r"\\?\D:\", &["Movies", "a.mp4"]));
+    assert_eq!(below(r"\\?\UNC\nas\share\Movies\a.mp4"), on(r"\\?\UNC\nas\share\", &["Movies", "a.mp4"]));
     assert_eq!(below(r"\\?\UNC\nas"), None, "a server without a share");
     assert_eq!(below(r"\\?\Volume{x}\a.mp4"), None);
-    let kept = |p: &str| places::kept_out(&below(p).unwrap(), Some("me"));
+    // As on a disk with Windows on it (`has_os`, which looks at the disk itself, is tested on fake disks)
+    let kept = |p: &str| places::kept_out(&below(p).unwrap().1, Some("me"), true);
     assert!(kept(r"\\?\D:\Windows\a.mp4"));
     assert!(kept(r"\\?\D:\Program Files (x86)\a.mp4"));
     assert!(kept(r"\\?\D:\Users\other\a.mp4"));
     assert!(!kept(r"\\?\D:\Users\ME\a.mp4"));
     assert!(kept(r"\\?\UNC\nas\share\ProgramData\a.mp4"));
     assert!(!kept(r"\\?\UNC\nas\share\Movies\a.mp4"));
+}
+
+// A disk tells it has an operating system by what is at its top; only then are its system folders kept out
+#[cfg(unix)]
+#[test]
+fn system_folders_only_on_a_disk_with_an_os() {
+    let d = disks();
+    let allowed = on_disks(&d);
+    let real = |p: &str| fs::canonicalize(d.volumes.join(p)).unwrap();
+    assert!(places::has_os(&d.volumes.join("Ext")), "macOS");
+    assert!(places::has_os(&d.volumes.join("Linux")), "a Linux root");
+    assert!(!places::has_os(&d.volumes.join("Data")));
+    for taken in ["Data/dev/project/a.mp4", "Data/opt/a.mp4", "Data/Library/a.mp4", "Data/run/a.mp4", "Linux/home/me/a.mp4"] {
+        assert!(allowed.contains(&real(taken)), "{taken} should be taken");
+    }
+    for out in [
+        "Data/Users/other/a.mp4",
+        "Data/.Trashes/501/a.mp4",
+        "Linux/etc/a.mp4",
+        "Linux/usr/a.mp4",
+        "Linux/root/a.mp4",
+        "Linux/proc/a.mp4",
+        "Linux/home/other/a.mp4",
+    ] {
+        assert!(!allowed.contains(&real(out)), "{out} should be outside");
+    }
 }
 
 fn below(v: &[&str]) -> Vec<String> {
@@ -205,18 +245,20 @@ fn below(v: &[&str]) -> Vec<String> {
 #[test]
 fn a_disks_hidden_and_dollar_folders_are_kept_out() {
     for out in [&[".Trashes", "501", "a.mp4"][..], &["$Recycle.Bin", "S-1-5-21", "a.mp4"], &[".Spotlight-V100", "a.mp4"]] {
-        assert!(places::kept_out(&below(out), Some("me")), "{out:?}");
+        assert!(places::kept_out(&below(out), Some("me"), false), "{out:?} on any disk");
     }
-    assert!(!places::kept_out(&below(&["Movies", ".hidden.mp4"]), Some("me")), "only at the disk's top");
+    assert!(!places::kept_out(&below(&["Movies", ".hidden.mp4"]), Some("me"), false), "only at the disk's top");
 }
 
-// An old Windows and a Linux root (also one bound under /mnt) are kept out
+// On a disk with an operating system, an old Windows and a Linux root's folders (also one bound under /mnt) are kept
+// out; on a disk of data the same names are the user's
 #[test]
 fn old_windows_and_linux_roots_are_kept_out() {
     for name in ["Windows.old", "Documents and Settings", "root", "boot", "srv", "lib", "lib64", "proc", "sys", "dev", "run", "snap"] {
-        assert!(places::kept_out(&below(&[name, "a.mp4"]), Some("me")), "{name}");
+        assert!(places::kept_out(&below(&[name, "a.mp4"]), Some("me"), true), "{name}");
+        assert!(!places::kept_out(&below(&[name, "a.mp4"]), Some("me"), false), "{name} on a disk of data");
     }
-    assert!(places::kept_out(&below(&["Windows.old", "Users", "me", "a.mp4"]), Some("me")), "a home inside a whole old system");
+    assert!(places::kept_out(&below(&["Windows.old", "Users", "me", "a.mp4"]), Some("me"), true), "a home inside a whole old system");
 }
 
 // WSL mounts the Windows system drive at /mnt/c: its system folders and other users' homes are kept out there too
@@ -225,7 +267,7 @@ fn old_windows_and_linux_roots_are_kept_out() {
 fn the_windows_drive_under_mnt_keeps_its_system_out() {
     let dir = TestDir::new("mnt");
     let mnt = fs::canonicalize(dir.to_path_buf()).unwrap();
-    for f in ["c/Windows/a.mp4", "c/Users/other/a.mp4", "c/$Recycle.Bin/a.mp4", "c/Users/me/a.mp4"] {
+    for f in ["c/Windows/System32/a.mp4", "c/Windows/a.mp4", "c/Users/other/a.mp4", "c/$Recycle.Bin/a.mp4", "c/Users/me/a.mp4"] {
         let p = mnt.join(f);
         fs::create_dir_all(p.parent().unwrap()).unwrap();
         fs::write(p, MP4).unwrap();

@@ -80,12 +80,12 @@ impl Allowed {
         if self.roots.iter().any(|r| real.starts_with(r)) {
             return true;
         }
-        let below = if cfg!(windows) {
-            places::below_windows_disk(&real.to_string_lossy(), self.system_drive.as_deref())
+        let on_disk = if cfg!(windows) {
+            places::below_windows_disk(&real.to_string_lossy(), self.system_drive.as_deref()).map(|(d, b)| (PathBuf::from(d), b))
         } else {
             places::below_disk(real, &self.disk_parents)
         };
-        below.is_some_and(|b| !places::kept_out(&b, self.user.as_deref()))
+        on_disk.is_some_and(|(disk, below)| !places::kept_out(&below, self.user.as_deref(), places::has_os(&disk)))
     }
 }
 

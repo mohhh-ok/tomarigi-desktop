@@ -30,21 +30,33 @@ pub fn system_drive() -> Option<String> {
 /// Names in a disks' folder that aren't disks: macOS mounts Time Machine's snapshots there
 const NOT_DISKS: &[&str] = &[".", "com.apple.TimeMachine."];
 
-/// The components of `real` below the disk it is on, when it is on one: `<parent>/<name>` for one of `parents`, an
-/// entry that isn't a link and whose name isn't in NOT_DISKS
-pub fn below_disk(real: &Path, parents: &[PathBuf]) -> Option<Vec<String>> {
+/// The disk `real` is on and the components of `real` below it, when it is on one: `<parent>/<name>` for one of
+/// `parents`, an entry that isn't a link and whose name isn't in NOT_DISKS
+pub fn below_disk(real: &Path, parents: &[PathBuf]) -> Option<(PathBuf, Vec<String>)> {
     parents.iter().find_map(|parent| {
         let mut rest = real.strip_prefix(parent).ok()?.components();
         let Some(Component::Normal(name)) = rest.next() else { return None };
         if NOT_DISKS.iter().any(|n| name.to_string_lossy().starts_with(n)) {
             return None;
         }
-        let meta = std::fs::symlink_metadata(parent.join(name)).ok()?;
+        let disk = parent.join(name);
+        let meta = std::fs::symlink_metadata(&disk).ok()?;
         if meta.file_type().is_symlink() {
             return None;
         }
-        Some(rest.filter(|c| matches!(c, Component::Normal(_))).map(|c| c.as_os_str().to_string_lossy().into_owned()).collect())
+        let below = rest.filter(|c| matches!(c, Component::Normal(_))).map(|c| c.as_os_str().to_string_lossy().into_owned());
+        Some((disk, below.collect()))
     })
+}
+
+/// What at a disk's top tells that an operating system is on it, each a set of paths that must all be there: macOS,
+/// Windows, a Linux root
+const HAS_OS: &[&[&str]] = &[&["System/Library/CoreServices"], &["Windows/System32"], &["etc", "usr"]];
+
+/// Whether an operating system is on the disk at `disk`: only then are its system folders kept out, so the same
+/// names on a disk of data (`dev/`, `opt/`, `Library/`) are the user's own
+pub fn has_os(disk: &Path) -> bool {
+    HAS_OS.iter().any(|all| all.iter().all(|p| disk.join(p).is_dir()))
 }
 
 /// Servers that are this computer: a share on one would reach the system drive by another way. `0--1.ipv6-literal.net`
@@ -56,9 +68,11 @@ const THIS_COMPUTER: &[&str] = &["localhost", "127.0.0.1", "::1", "[::1]", "0--1
 /// link (a `\\server\…` written in a report is `unsupported` and never gets here), unless the share is an
 /// administrative or hidden one (`…$`) or the server is this computer. Without a system drive no drive is a disk, as
 /// it can't be told which one holds the system
-pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<Vec<String>> {
+/// Gives the disk's root as written in `real` (`\\?\D:\`, `\\?\UNC\<server>\<share>\`) and the components below it
+pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<(String, Vec<String>)> {
     let parts = |rest: &str| rest.split('\\').filter(|p| !p.is_empty()).map(str::to_string).collect::<Vec<_>>();
     let verbatim = real.strip_prefix(r"\\?\").unwrap_or(real);
+    let prefix = &real[..real.len() - verbatim.len()];
     if let Some(unc) = verbatim.strip_prefix(r"UNC\") {
         let mut it = unc.splitn(3, '\\');
         let (server, share) = (it.next()?, it.next()?);
@@ -68,7 +82,7 @@ pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<Vec<String
         if THIS_COMPUTER.iter().any(|s| s.eq_ignore_ascii_case(server)) {
             return None;
         }
-        return Some(parts(it.next().unwrap_or("")));
+        return Some((format!(r"{prefix}UNC\{server}\{share}\"), parts(it.next().unwrap_or(""))));
     }
     let b = verbatim.as_bytes();
     if b.len() < 3 || !b[0].is_ascii_alphabetic() || b[1] != b':' || b[2] != b'\\' {
@@ -79,7 +93,7 @@ pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<Vec<String
     if system_drive.eq_ignore_ascii_case(drive) {
         return None;
     }
-    Some(parts(&verbatim[3..]))
+    Some((format!(r"{prefix}{drive}\"), parts(&verbatim[3..])))
 }
 
 /// What on a disk is kept out, by the components just below the disk, compared ASCII case-insensitively
@@ -94,7 +108,8 @@ enum KeptOut {
     Home(&'static str),
 }
 
-const KEPT_OUT: &[KeptOut] = &[
+/// Kept out only on a disk with an operating system on it (`has_os`): its system folders
+const KEPT_OUT_WITH_AN_OS: &[KeptOut] = &[
     KeptOut::Name("System"),
     KeptOut::Name("Library"),
     KeptOut::Name("private"),
@@ -122,6 +137,10 @@ const KEPT_OUT: &[KeptOut] = &[
     KeptOut::Name("dev"),
     KeptOut::Name("run"),
     KeptOut::Name("snap"),
+];
+
+/// Kept out on every disk
+const KEPT_OUT: &[KeptOut] = &[
     // Hidden and system folders: the trash of every user (`.Trashes`, `$Recycle.Bin`), Spotlight, versions
     KeptOut::Starting("."),
     KeptOut::Starting("$"),
@@ -135,13 +154,15 @@ const KEPT_OUT: &[KeptOut] = &[
     KeptOut::Home("home"),
 ];
 
-/// Whether a path below a disk (its components) is in the disk's system folders, another user's home or a backup of
-/// a machine. A home needs its name: `Users` itself holds no file of anyone's
-pub fn kept_out(below: &[String], user: Option<&str>) -> bool {
+/// Whether a path below a disk (its components) is in a hidden folder at its top, another user's home, a backup of a
+/// machine, or, when the disk has an operating system on it, its system folders. A home needs its name: `Users`
+/// itself holds no file of anyone's
+pub fn kept_out(below: &[String], user: Option<&str>, with_an_os: bool) -> bool {
     let Some(first) = below.first().map(|s| s.to_ascii_lowercase()) else { return false };
     let second = below.get(1).map(|s| s.to_ascii_lowercase());
     let user = user.map(str::to_ascii_lowercase);
-    KEPT_OUT.iter().any(|k| match k {
+    let lists: &[&[KeptOut]] = if with_an_os { &[KEPT_OUT, KEPT_OUT_WITH_AN_OS] } else { &[KEPT_OUT] };
+    lists.iter().flat_map(|l| l.iter()).any(|k| match k {
         KeptOut::Name(n) => first == n.to_ascii_lowercase(),
         KeptOut::Ending(e) => first.ends_with(e),
         KeptOut::Starting(s) => first.starts_with(s),
