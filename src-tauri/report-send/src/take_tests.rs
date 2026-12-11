@@ -196,6 +196,75 @@ fn windows_disks_by_the_real_path() {
     assert!(!kept(r"\\?\UNC\nas\share\Movies\a.mp4"));
 }
 
+fn below(v: &[&str]) -> Vec<String> {
+    v.iter().map(|s| s.to_string()).collect()
+}
+
+// Hidden and `$` folders at a disk's top are kept out: each user's trash (`.Trashes/<uid>`, `$Recycle.Bin\<SID>`)
+// holds other users' files
+#[test]
+fn a_disks_hidden_and_dollar_folders_are_kept_out() {
+    for out in [&[".Trashes", "501", "a.mp4"][..], &["$Recycle.Bin", "S-1-5-21", "a.mp4"], &[".Spotlight-V100", "a.mp4"]] {
+        assert!(places::kept_out(&below(out), Some("me")), "{out:?}");
+    }
+    assert!(!places::kept_out(&below(&["Movies", ".hidden.mp4"]), Some("me")), "only at the disk's top");
+}
+
+// An old Windows and a Linux root (also one bound under /mnt) are kept out
+#[test]
+fn old_windows_and_linux_roots_are_kept_out() {
+    for name in ["Windows.old", "Documents and Settings", "root", "boot", "srv", "lib", "lib64", "proc", "sys", "dev", "run", "snap"] {
+        assert!(places::kept_out(&below(&[name, "a.mp4"]), Some("me")), "{name}");
+    }
+    assert!(places::kept_out(&below(&["Windows.old", "Users", "me", "a.mp4"]), Some("me")), "a home inside a whole old system");
+}
+
+// WSL mounts the Windows system drive at /mnt/c: its system folders and other users' homes are kept out there too
+#[cfg(unix)]
+#[test]
+fn the_windows_drive_under_mnt_keeps_its_system_out() {
+    let dir = TestDir::new("mnt");
+    let mnt = fs::canonicalize(dir.to_path_buf()).unwrap();
+    for f in ["c/Windows/a.mp4", "c/Users/other/a.mp4", "c/$Recycle.Bin/a.mp4", "c/Users/me/a.mp4"] {
+        let p = mnt.join(f);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, MP4).unwrap();
+    }
+    let allowed = Allowed::with(vec![], vec![mnt.clone()], None, Some("me".into()));
+    assert!(!allowed.contains(&mnt.join("c/Windows/a.mp4")));
+    assert!(!allowed.contains(&mnt.join("c/Users/other/a.mp4")));
+    assert!(!allowed.contains(&mnt.join("c/$Recycle.Bin/a.mp4")));
+    assert!(allowed.contains(&mnt.join("c/Users/me/a.mp4")));
+}
+
+// When the system drive can't be found, no drive is a disk: which one holds the system can't be told
+#[test]
+fn without_a_system_drive_no_drive_is_a_disk() {
+    assert_eq!(places::below_windows_disk(r"\\?\D:\Movies\a.mp4", None), None);
+    assert_eq!(places::below_windows_disk(r"\\?\C:\Movies\a.mp4", None), None);
+    assert!(places::below_windows_disk(r"\\?\UNC\nas\share\a.mp4", None).is_some(), "a share is not a drive");
+}
+
+// A share that is administrative or hidden (`C$`, `ADMIN$`, `x$`), or on this computer, would reach the system drive
+// another way
+#[test]
+fn administrative_shares_and_this_computer_are_no_disks() {
+    let sys = Some(r"\\?\C:\");
+    for out in [
+        r"\\?\UNC\nas\C$\Users\other\a.mp4",
+        r"\\?\UNC\nas\ADMIN$\a.mp4",
+        r"\\?\UNC\nas\hidden$\a.mp4",
+        r"\\?\UNC\localhost\share\a.mp4",
+        r"\\?\UNC\LOCALHOST\share\a.mp4",
+        r"\\?\UNC\127.0.0.1\share\a.mp4",
+        r"\\?\UNC\::1\share\a.mp4",
+        r"\\?\UNC\0--1.ipv6-literal.net\share\a.mp4",
+    ] {
+        assert_eq!(places::below_windows_disk(out, sys), None, "{out}");
+    }
+    assert!(places::below_windows_disk(r"\\?\UNC\nas\media\a.mp4", sys).is_some());
+}
+
 // Every file not taken is named with its reason; one on the network, left for the app, isn't; a long source is cut
 #[test]
 fn the_files_not_taken_and_why() {

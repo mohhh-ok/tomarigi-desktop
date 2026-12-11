@@ -47,16 +47,25 @@ pub fn below_disk(real: &Path, parents: &[PathBuf]) -> Option<Vec<String>> {
     })
 }
 
+/// Servers that are this computer: a share on one would reach the system drive by another way. `0--1.ipv6-literal.net`
+/// is how a UNC path writes `::1`
+const THIS_COMPUTER: &[&str] = &["localhost", "127.0.0.1", "::1", "[::1]", "0--1.ipv6-literal.net"];
+
 /// The same for a Windows real path, as text so it is tested on every platform: the disk is the drive root
 /// (`\\?\X:\`) unless it is `system`, or `\\?\UNC\<server>\<share>` for a share reached through a mapped drive or a
-/// link (a `\\server\…` written in a report is `unsupported` and never gets here)
+/// link (a `\\server\…` written in a report is `unsupported` and never gets here), unless the share is an
+/// administrative or hidden one (`…$`) or the server is this computer. Without a system drive no drive is a disk, as
+/// it can't be told which one holds the system
 pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<Vec<String>> {
     let parts = |rest: &str| rest.split('\\').filter(|p| !p.is_empty()).map(str::to_string).collect::<Vec<_>>();
     let verbatim = real.strip_prefix(r"\\?\").unwrap_or(real);
     if let Some(unc) = verbatim.strip_prefix(r"UNC\") {
         let mut it = unc.splitn(3, '\\');
         let (server, share) = (it.next()?, it.next()?);
-        if server.is_empty() || share.is_empty() {
+        if server.is_empty() || share.is_empty() || share.ends_with('$') {
+            return None;
+        }
+        if THIS_COMPUTER.iter().any(|s| s.eq_ignore_ascii_case(server)) {
             return None;
         }
         return Some(parts(it.next().unwrap_or("")));
@@ -66,8 +75,8 @@ pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<Vec<String
         return None;
     }
     let drive = &verbatim[..2];
-    let system_drive = system.map(|s| s.strip_prefix(r"\\?\").unwrap_or(s).get(..2).unwrap_or(""));
-    if system_drive.is_some_and(|s| s.eq_ignore_ascii_case(drive)) {
+    let system_drive = system?.strip_prefix(r"\\?\").unwrap_or(system?).get(..2)?;
+    if system_drive.eq_ignore_ascii_case(drive) {
         return None;
     }
     Some(parts(&verbatim[3..]))
@@ -79,6 +88,8 @@ enum KeptOut {
     Name(&'static str),
     /// A folder whose name ends so
     Ending(&'static str),
+    /// A folder whose name starts so
+    Starting(&'static str),
     /// `<this>/<name>`, a home, unless `<name>` is the user's
     Home(&'static str),
 }
@@ -98,6 +109,22 @@ const KEPT_OUT: &[KeptOut] = &[
     KeptOut::Name("Program Files"),
     KeptOut::Name("Program Files (x86)"),
     KeptOut::Name("ProgramData"),
+    KeptOut::Name("Windows.old"),
+    KeptOut::Name("Documents and Settings"),
+    // A Linux root, also one bound under /mnt
+    KeptOut::Name("root"),
+    KeptOut::Name("boot"),
+    KeptOut::Name("srv"),
+    KeptOut::Name("lib"),
+    KeptOut::Name("lib64"),
+    KeptOut::Name("proc"),
+    KeptOut::Name("sys"),
+    KeptOut::Name("dev"),
+    KeptOut::Name("run"),
+    KeptOut::Name("snap"),
+    // Hidden and system folders: the trash of every user (`.Trashes`, `$Recycle.Bin`), Spotlight, versions
+    KeptOut::Starting("."),
+    KeptOut::Starting("$"),
     // Time Machine on HFS+
     KeptOut::Name("Backups.backupdb"),
     // Time Machine on APFS: each backup is `YYYY-MM-DD-HHMMSS.backup` at the backup volume's top
@@ -117,6 +144,7 @@ pub fn kept_out(below: &[String], user: Option<&str>) -> bool {
     KEPT_OUT.iter().any(|k| match k {
         KeptOut::Name(n) => first == n.to_ascii_lowercase(),
         KeptOut::Ending(e) => first.ends_with(e),
+        KeptOut::Starting(s) => first.starts_with(s),
         KeptOut::Home(h) => first == h.to_ascii_lowercase() && second.as_ref().is_some_and(|s| Some(s) != user.as_ref()),
     })
 }
