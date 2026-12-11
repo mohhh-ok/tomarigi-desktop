@@ -78,6 +78,143 @@ fn the_report_folder_widens_nothing() {
     assert!(allowed.contains(&dir), "a report folder inside the home is still allowed");
 }
 
+// A fake `/Volumes` (docs/design/reports.md "Mounted disks"): a start-up disk reached by a link, a disk with macOS on
+// it (system folders, two homes, backups), Time Machine's snapshots
+#[cfg(unix)]
+struct Disks {
+    _dir: TestDir,
+    volumes: PathBuf,
+    home: PathBuf,
+}
+
+#[cfg(unix)]
+fn disks() -> Disks {
+    let dir = TestDir::new("disks");
+    let root = fs::canonicalize(dir.to_path_buf()).unwrap();
+    let (volumes, startup, home) = (root.join("Volumes"), root.join("startup"), root.join("me"));
+    let files = [
+        "startup/etc/a.mp4",
+        "Volumes/Ext/Movies/a.mp4",
+        "Volumes/Ext/System/a.mp4",
+        "Volumes/Ext/library/a.mp4",
+        "Volumes/Ext/private/var/a.mp4",
+        "Volumes/Ext/Users/me/Movies/a.mp4",
+        "Volumes/Ext/Users/other/Movies/a.mp4",
+        "Volumes/Ext/Users/Shared/a.mp4",
+        "Volumes/Ext/Program Files/a.mp4",
+        "Volumes/Ext/Backups.backupdb/Mac/a.mp4",
+        "Volumes/TM/2026-01-01-000000.backup/Macintosh HD/Users/me/a.mp4",
+        "Volumes/TM/2026-01-02-000000.inprogress/a.mp4",
+        "Volumes/.timemachine/X/2026-01-01-000000.backup/a.mp4",
+        "Volumes/com.apple.TimeMachine.localsnapshots/a.mp4",
+        "outside/a.mp4",
+    ];
+    for f in files {
+        let path = root.join(f);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, MP4).unwrap();
+    }
+    fs::create_dir_all(&home).unwrap();
+    std::os::unix::fs::symlink(&startup, volumes.join("Macintosh HD")).unwrap();
+    std::os::unix::fs::symlink(root.join("outside"), volumes.join("Elsewhere")).unwrap();
+    Disks { _dir: dir, volumes, home }
+}
+
+#[cfg(unix)]
+fn on_disks(d: &Disks) -> Allowed {
+    Allowed::with(vec![d.home.clone()], vec![d.volumes.clone()], None, Some("me".into()))
+}
+
+// What on a mounted disk is taken: anything but its system folders, other users' homes and backups; the start-up
+// disk's link and Time Machine's snapshots are no disks
+#[cfg(unix)]
+#[test]
+fn on_a_mounted_disk_only_the_users_own_files() {
+    let d = disks();
+    let allowed = on_disks(&d);
+    let real = |p: &str| fs::canonicalize(d.volumes.join(p)).unwrap();
+    for taken in ["Ext/Movies/a.mp4", "Ext/Users/me/Movies/a.mp4"] {
+        assert!(allowed.contains(&real(taken)), "{taken} should be taken");
+    }
+    for out in [
+        "Macintosh HD/etc/a.mp4",
+        "Elsewhere/a.mp4",
+        "Ext/System/a.mp4",
+        "Ext/library/a.mp4",
+        "Ext/private/var/a.mp4",
+        "Ext/Users/other/Movies/a.mp4",
+        "Ext/Users/Shared/a.mp4",
+        "Ext/Program Files/a.mp4",
+        "Ext/Backups.backupdb/Mac/a.mp4",
+        "TM/2026-01-01-000000.backup/Macintosh HD/Users/me/a.mp4",
+        "TM/2026-01-02-000000.inprogress/a.mp4",
+        ".timemachine/X/2026-01-01-000000.backup/a.mp4",
+        "com.apple.TimeMachine.localsnapshots/a.mp4",
+    ] {
+        assert!(!allowed.contains(&real(out)), "{out} should be outside");
+    }
+    for system in ["/etc", "/System", "/usr"] {
+        if let Ok(p) = fs::canonicalize(system) {
+            assert!(!allowed.contains(&p.join("a.mp4")), "{system}");
+        }
+    }
+}
+
+// A video under `<disk>/<folder>/` goes into the report as one from the home does; one in a disk's system folder
+// fails as `outside`
+#[cfg(unix)]
+#[test]
+fn a_video_on_a_mounted_disk_is_taken() {
+    let d = disks();
+    let folder = TestDir::new("disks-folder");
+    let ext = d.volumes.join("Ext");
+    let md = format!("![v]({}) ![s]({})", ext.join("Movies/a.mp4").display(), ext.join("System/a.mp4").display());
+    let got = take_media_from(&md, &d.home, Some(&d.home), &folder, TEST_LIMITS, on_disks(&d)).unwrap();
+    assert_eq!(got.entries[0]["type"], "video/mp4", "{}", got.entries[0]);
+    assert_eq!(got.entries[1]["failed"], "outside", "{}", got.entries[1]);
+}
+
+// Windows real paths, as text: the system drive is out, another drive and a network share are disks, with the same
+// folders kept out below them
+#[test]
+fn windows_disks_by_the_real_path() {
+    let sys = Some(r"\\?\C:\");
+    let below = |p: &str| places::below_windows_disk(p, sys);
+    let parts = |v: &[&str]| Some(v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    assert_eq!(below(r"\\?\C:\Users\me\a.mp4"), None);
+    assert_eq!(below(r"\\?\c:\a.mp4"), None, "the drive compared without case");
+    assert_eq!(below(r"\\?\D:\Movies\a.mp4"), parts(&["Movies", "a.mp4"]));
+    assert_eq!(below(r"\\?\UNC\nas\share\Movies\a.mp4"), parts(&["Movies", "a.mp4"]));
+    assert_eq!(below(r"\\?\UNC\nas"), None, "a server without a share");
+    assert_eq!(below(r"\\?\Volume{x}\a.mp4"), None);
+    let kept = |p: &str| places::kept_out(&below(p).unwrap(), Some("me"));
+    assert!(kept(r"\\?\D:\Windows\a.mp4"));
+    assert!(kept(r"\\?\D:\Program Files (x86)\a.mp4"));
+    assert!(kept(r"\\?\D:\Users\other\a.mp4"));
+    assert!(!kept(r"\\?\D:\Users\ME\a.mp4"));
+    assert!(kept(r"\\?\UNC\nas\share\ProgramData\a.mp4"));
+    assert!(!kept(r"\\?\UNC\nas\share\Movies\a.mp4"));
+}
+
+// Every file not taken is named with its reason; one on the network, left for the app, isn't; a long source is cut
+#[test]
+fn the_files_not_taken_and_why() {
+    let w = work();
+    let outside = if cfg!(windows) { r"C:\Windows\System32\drivers\etc\hosts" } else { "/etc/hosts" };
+    let long = format!("{}.png", "x".repeat(400));
+    let md = format!(
+        "![a]({outside}) ![b](nope.png) ![c](over.mp4) ![d](notes.txt) ![e](https://example.com/a.png) ![f](img/a.png) ![g]({long})"
+    );
+    let (entries, _) = take(&w, &md, TEST_LIMITS);
+    let got = Taken { entries }.not_taken();
+    let reasons: Vec<&str> = got.iter().map(|n| n["reason"].as_str().unwrap()).collect();
+    assert_eq!(reasons, ["outside", "missing", "too-large-media", "not-media", "missing"]);
+    assert_eq!(got[0]["src"], outside);
+    let cut = got[4]["src"].as_str().unwrap();
+    assert_eq!(cut.chars().count(), 301);
+    assert!(cut.ends_with('…'));
+}
+
 // Without HOME only the temporary folders are roots: `/` is never one, and `~/…` names no file
 #[cfg(unix)]
 #[test]

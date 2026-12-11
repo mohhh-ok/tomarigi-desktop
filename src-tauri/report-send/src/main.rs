@@ -1,6 +1,7 @@
 // The report command (docs/design/reports.md "The command", "In every build"): copies a Markdown report into the reports
 // folder of the Tomarigi build it was built for, with its images, audio and video, and waits for the user's comments,
 // which it prints as one line of JSON. Run by an agent through the skill's `send` script
+mod places;
 mod take;
 
 use report_core::media::LIMITS;
@@ -242,9 +243,8 @@ fn main() {
         },
     };
     let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
-    if let Err(e) = fill(&folder, &markdown, &report_dir, &home) {
-        fail("not-found", &format!("Couldn't copy the report's files: {e}."));
-    }
+    let mut not_taken = fill(&folder, &markdown, &report_dir, &home)
+        .unwrap_or_else(|e| fail("not-found", &format!("Couldn't copy the report's files: {e}.")));
 
     // The same file sent again from the same session replaces the older one; another file waits beside it (R10). A
     // handover send can't write there: the app does it when it takes the report in
@@ -274,6 +274,10 @@ fn main() {
         fs::remove_dir_all(&folder).ok();
         fail_write(&format!("{}: {e}", folder.display()), "not tried", in_sandbox);
     }
+    // Written once: a handover written again below takes the files again without writing these again
+    for n in &not_taken {
+        eprintln!("Not taken ({}): {}", n["reason"].as_str().unwrap_or(""), n["src"]);
+    }
     eprintln!("Waiting for the user's comments on \"{title}\"…");
 
     // A handover send waits in the reports folder too, which the sandbox can read; the app deletes that folder when
@@ -282,7 +286,7 @@ fn main() {
     loop {
         std::thread::sleep(POLL);
         if let Some(result) = read_json(&result_path) {
-            println!("{result}");
+            println!("{}", with_not_taken(result, &not_taken));
             fs::remove_dir_all(&reports_folder).ok();
             if handover {
                 fs::remove_dir_all(&folder).ok();
@@ -295,7 +299,8 @@ fn main() {
                 // Ctrl-C and the end delete the folder written now, which may be in another handover folder
                 folder = again;
                 *HANDED.lock().unwrap() = Some(folder.clone());
-                if fill(&folder, &markdown, &report_dir, &home).is_ok() {
+                if let Ok(now) = fill(&folder, &markdown, &report_dir, &home) {
+                    not_taken = now;
                     write_private(&folder.join("meta.json"), &meta.to_string()).ok();
                 }
             }
@@ -303,14 +308,27 @@ fn main() {
     }
 }
 
-/// Takes the report's files and writes `media.json` and `report.md` into its folder (not `meta.json`); on failure the
-/// folder is deleted
-fn fill(folder: &Path, markdown: &str, report_dir: &Path, home: &Path) -> std::io::Result<()> {
+/// The result the app wrote, with the files not taken when there are any, so the agent doesn't tell the user they were
+/// sent (docs/design/reports.md "Mounted disks"); an error is printed as it is
+pub fn with_not_taken(mut result: Value, not_taken: &[Value]) -> Value {
+    let answered = matches!(result["status"].as_str(), Some("sent" | "closed" | "replaced"));
+    if answered && !not_taken.is_empty() {
+        result["notTaken"] = json!(not_taken);
+    }
+    result
+}
+
+/// Takes the report's files and writes `media.json` and `report.md` into its folder (not `meta.json`), and gives the
+/// files not taken; on failure the folder is deleted
+fn fill(folder: &Path, markdown: &str, report_dir: &Path, home: &Path) -> std::io::Result<Vec<Value>> {
     *TAKING.lock().unwrap() = Some(folder.to_path_buf());
     let taken = take::take_media(markdown, report_dir, Some(home), folder, LIMITS);
     *TAKING.lock().unwrap() = None;
-    let entries = match taken {
-        Ok(t) => t.entries,
+    let (entries, not_taken) = match taken {
+        Ok(t) => {
+            let n = t.not_taken();
+            (t.entries, n)
+        }
         Err(e) => {
             fs::remove_dir_all(folder).ok();
             return Err(e);
@@ -318,7 +336,7 @@ fn fill(folder: &Path, markdown: &str, report_dir: &Path, home: &Path) -> std::i
     };
     write_private(&folder.join("media.json"), &json!({ "v": 1, "media": entries }).to_string()).ok();
     write_private(&folder.join("report.md"), markdown).ok();
-    Ok(())
+    Ok(not_taken)
 }
 
 #[cfg(test)]
@@ -357,6 +375,18 @@ mod tests {
         assert_eq!(title_of("intro\n# Speed of the scan\n\nbody\n").as_deref(), Some("Speed of the scan"));
         assert_eq!(title_of("## Not this\n# This one ##\n").as_deref(), Some("This one"));
         assert_eq!(title_of("#nospace\n").as_deref(), None);
+    }
+
+    #[test]
+    fn the_files_not_taken_go_with_an_answer_only() {
+        let not_taken = [json!({ "src": "/etc/hosts", "reason": "outside" })];
+        for status in ["sent", "closed", "replaced"] {
+            let got = with_not_taken(json!({ "status": status }), &not_taken);
+            assert_eq!(got["notTaken"], json!(not_taken), "{status}");
+        }
+        let error = json!({ "status": "error", "reason": "refused" });
+        assert_eq!(with_not_taken(error.clone(), &not_taken), error);
+        assert_eq!(with_not_taken(json!({ "status": "sent" }), &[]), json!({ "status": "sent" }), "left out when none");
     }
 
     #[test]

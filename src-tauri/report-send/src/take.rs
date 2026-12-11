@@ -1,6 +1,7 @@
 // Takes a report's images, audio and video when it is sent (docs/design/reports.md "Images (R13)", "Audio and video
 // (R13)"): copies the local ones and decodes `data:` ones into the report's `media/`, so the window shows only copies
 // in the report's folder; one on the network is left for the app to fetch on the user's button. Files are written as they come, never held whole in memory
+use crate::places;
 use report_core::classify::{classify, decode, Source};
 use report_core::media::{check_one, read_head, Failure, Limits, Sniffed, Totals, HEAD_BYTES};
 use report_core::private_fs::{create_private, make_dir};
@@ -14,18 +15,46 @@ pub struct Taken {
     pub entries: Vec<Value>,
 }
 
+/// How much of a source the command prints when it says it wasn't taken
+const SRC_CHARS: usize = 300;
+
+impl Taken {
+    /// The sources not taken and why, in report order (docs/design/reports.md "Mounted disks"): the entries with
+    /// `failed`, so one on the network, left for the app, isn't here. A source is text from the report, cut to a length
+    pub fn not_taken(&self) -> Vec<Value> {
+        self.entries
+            .iter()
+            .filter(|e| e.get("failed").is_some())
+            .map(|e| {
+                let src = e["src"].as_str().unwrap_or("");
+                let src = match src.char_indices().nth(SRC_CHARS) {
+                    Some((at, _)) => format!("{}…", &src[..at]),
+                    None => src.to_string(),
+                };
+                json!({ "src": src, "reason": e["failed"] })
+            })
+            .collect()
+    }
+}
+
 enum Loaded {
     Ok { bytes: u64, sniffed: Sniffed },
     Failed(Failure),
 }
 
-/// Where local files may come from (RB13): the user's home and the system's temporary folders, each by its real path.
-/// The report's folder only as it is inside one of them: the agent chooses where the report is, so a report put in
-/// `/` or `/etc` must not widen what is taken (the feature's security review)
-pub struct Allowed(Vec<PathBuf>);
+/// Where local files may come from (RB13): the user's home and the system's temporary folders, each by its real path,
+/// and mounted disks outside their system folders, other users' homes and backups (docs/design/reports.md "Mounted
+/// disks"). The report's folder only as it is inside one of them: the agent chooses where the report is, so a report
+/// put in `/` or `/etc` must not widen what is taken (the feature's security review)
+pub struct Allowed {
+    roots: Vec<PathBuf>,
+    disk_parents: Vec<PathBuf>,
+    system_drive: Option<String>,
+    user: Option<String>,
+}
 
 impl Allowed {
-    /// Without a home (HOME unset), only the temporary folders
+    /// Without a home (HOME unset), only the temporary folders and the disks, with no home of the user's on them
     pub fn new(home: Option<&Path>) -> Self {
         let mut roots: Vec<PathBuf> = home.map(Path::to_path_buf).into_iter().chain([std::env::temp_dir()]).collect();
         if cfg!(unix) {
@@ -36,11 +65,27 @@ impl Allowed {
                 roots.push(PathBuf::from(v));
             }
         }
-        Allowed(roots.into_iter().filter_map(|r| fs::canonicalize(r).ok()).collect())
+        let user = home.and_then(Path::file_name).map(|n| n.to_string_lossy().into_owned());
+        let disk_parents = places::disk_parents(user.as_deref());
+        Self::with(roots, disk_parents, places::system_drive(), user)
+    }
+
+    /// `roots` are canonicalized here; `disk_parents` must be real paths already
+    pub fn with(roots: Vec<PathBuf>, disk_parents: Vec<PathBuf>, system_drive: Option<String>, user: Option<String>) -> Self {
+        let roots = roots.into_iter().filter_map(|r| fs::canonicalize(r).ok()).collect();
+        Allowed { roots, disk_parents, system_drive, user }
     }
 
     pub fn contains(&self, real: &Path) -> bool {
-        self.0.iter().any(|r| real.starts_with(r))
+        if self.roots.iter().any(|r| real.starts_with(r)) {
+            return true;
+        }
+        let below = if cfg!(windows) {
+            places::below_windows_disk(&real.to_string_lossy(), self.system_drive.as_deref())
+        } else {
+            places::below_disk(real, &self.disk_parents)
+        };
+        below.is_some_and(|b| !places::kept_out(&b, self.user.as_deref()))
     }
 }
 
@@ -140,6 +185,18 @@ fn failure_name(f: Failure) -> Value {
 /// fetched by the app on the button (R13)"). The command is allowed as a whole, never per address, so a fetch here
 /// would let a report's text send data to any address without the user seeing it
 pub fn take_media(markdown: &str, report_dir: &Path, home: Option<&Path>, folder: &Path, limits: Limits) -> std::io::Result<Taken> {
+    take_media_from(markdown, report_dir, home, folder, limits, Allowed::new(home))
+}
+
+/// `take_media` with the places files may come from given (the tests' fake disks)
+pub fn take_media_from(
+    markdown: &str,
+    report_dir: &Path,
+    home: Option<&Path>,
+    folder: &Path,
+    limits: Limits,
+    allowed: Allowed,
+) -> std::io::Result<Taken> {
     let sources = media_sources(markdown);
     let mut taken = Taken { entries: Vec::new() };
     if sources.is_empty() {
@@ -149,7 +206,7 @@ pub fn take_media(markdown: &str, report_dir: &Path, home: Option<&Path>, folder
     let home_s = home.map(|h| h.to_string_lossy().into_owned());
     let dir = folder.join("media");
     make_dir(&dir)?;
-    let ctx = Ctx { dir: dir.clone(), report_dir: report_dir_s, home: home_s, limits, allowed: Allowed::new(home) };
+    let ctx = Ctx { dir: dir.clone(), report_dir: report_dir_s, home: home_s, limits, allowed };
     let (mut totals, mut kept) = (Totals::default(), 0usize);
     for (i, src) in sources.iter().enumerate() {
         if matches!(classify(src, &ctx.report_dir, ctx.home.as_deref(), cfg!(windows)), Source::Remote(_)) {

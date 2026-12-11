@@ -144,7 +144,7 @@ describe("the report command", () => {
   test("a handover folder cleared before the app took it in is written again", async () => {
     handlerUp();
     const top = join(work, "handover");
-    writeFileSync(join(work, "r.md"), "# Again\n");
+    writeFileSync(join(work, "r.md"), "# Again\n\n![gone](gone.png)\n");
     chmodSync(dir, 0o555);
     const p = sendInCodex("r.md", "seatbelt", [top]);
     const build = join(top, "net.mohtech.tomarigi-desktop.dev");
@@ -153,12 +153,15 @@ describe("the report command", () => {
       const id = readdirSync(build)[0];
       rmSync(top, { recursive: true });
       await waitFor(() => existsSync(join(build, id, "meta.json")));
-      expect(readFileSync(join(build, id, "report.md"), "utf8")).toBe("# Again\n");
+      expect(readFileSync(join(build, id, "report.md"), "utf8")).toBe("# Again\n\n![gone](gone.png)\n");
     } finally {
       chmodSync(dir, 0o755);
       p.kill();
       await p.exited;
     }
+    // Taken again without saying again which files weren't taken
+    const stderr = await new Response(p.stderr).text();
+    expect(stderr.split("\n").filter((l) => l.startsWith("Not taken"))).toEqual(['Not taken (missing): "gone.png"']);
   });
 
   test("written again into another handover folder, Ctrl-C deletes that one", async () => {
@@ -398,5 +401,27 @@ describe("the report command", () => {
     const folder = join(dir, reportFolders()[0]);
     expect(JSON.parse(readFileSync(join(folder, "media.json"), "utf8")).media).toEqual([{ src: "/etc/hosts", failed: "outside" }]);
     p.kill();
+  });
+
+  // The agent learns which files weren't taken and why, so it doesn't say they were sent (RB13 "External disks")
+  test("the files not taken are in the result and on stderr once", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n\n![hosts](/etc/hosts)\n\n![gone](gone.png)\n");
+    const p = send("r.md");
+    await waitFor(() => reportFolders().length === 1 && existsSync(join(dir, reportFolders()[0], "meta.json")));
+    writeFileSync(join(dir, reportFolders()[0], "result.json"), JSON.stringify({ status: "closed" }));
+    expect(await p.exited).toBe(0);
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual({
+      status: "closed",
+      notTaken: [
+        { src: "/etc/hosts", reason: "outside" },
+        { src: "gone.png", reason: "missing" },
+      ],
+    });
+    const stderr = await new Response(p.stderr).text();
+    expect(stderr.split("\n").filter((l) => l.startsWith("Not taken"))).toEqual([
+      'Not taken (outside): "/etc/hosts"',
+      'Not taken (missing): "gone.png"',
+    ]);
   });
 });
