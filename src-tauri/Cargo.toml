@@ -57,9 +57,12 @@ sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 tauri-plugin-updater = "~2.14"
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
+# Thin LTO, not fat: the app crate's LTO runs on every release build (the Rust cache holds only the dependencies), and fat
+# LTO runs it on one core. Thin took the app crate's rebuild from 34 s to 19 s on 3 cores for a binary 8% larger
+# (docs/release.md "How long the macOS job takes")
 [profile.release]
 codegen-units = 1
-lto = true
+lto = "thin"
 opt-level = 3
 panic = "abort"
 strip = true
