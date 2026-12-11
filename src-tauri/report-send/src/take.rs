@@ -50,6 +50,8 @@ pub struct Allowed {
     roots: Vec<PathBuf>,
     disk_parents: Vec<PathBuf>,
     system_drive: Option<String>,
+    /// This computer's name (`COMPUTERNAME`, Windows), so a share on it isn't a disk
+    computer: Option<String>,
     user: Option<String>,
 }
 
@@ -67,13 +69,14 @@ impl Allowed {
         }
         let user = home.and_then(Path::file_name).map(|n| n.to_string_lossy().into_owned());
         let disk_parents = places::disk_parents(user.as_deref());
-        Self::with(roots, disk_parents, places::system_drive(), user)
+        let computer = if cfg!(windows) { std::env::var("COMPUTERNAME").ok().filter(|s| !s.is_empty()) } else { None };
+        Allowed { computer, ..Self::with(roots, disk_parents, places::system_drive(), user) }
     }
 
     /// `roots` are canonicalized here; `disk_parents` must be real paths already
     pub fn with(roots: Vec<PathBuf>, disk_parents: Vec<PathBuf>, system_drive: Option<String>, user: Option<String>) -> Self {
         let roots = roots.into_iter().filter_map(|r| fs::canonicalize(r).ok()).collect();
-        Allowed { roots, disk_parents, system_drive, user }
+        Allowed { roots, disk_parents, system_drive, computer: None, user }
     }
 
     pub fn contains(&self, real: &Path) -> bool {
@@ -81,7 +84,7 @@ impl Allowed {
             return true;
         }
         let on_disk = if cfg!(windows) {
-            places::below_windows_disk(&real.to_string_lossy(), self.system_drive.as_deref()).map(|(d, b)| (PathBuf::from(d), b))
+            places::below_windows_disk(&real.to_string_lossy(), self.system_drive.as_deref(), self.computer.as_deref()).map(|(d, b)| (PathBuf::from(d), b))
         } else {
             places::below_disk(real, &self.disk_parents)
         };

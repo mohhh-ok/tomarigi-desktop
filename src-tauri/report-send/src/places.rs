@@ -50,26 +50,54 @@ pub fn below_disk(real: &Path, parents: &[PathBuf]) -> Option<(PathBuf, Vec<Stri
 }
 
 /// What at a disk's top tells that an operating system is on it, each a set of paths that must all be there: macOS,
-/// Windows, a Linux root
-const HAS_OS: &[&[&str]] = &[&["System/Library/CoreServices"], &["Windows/System32"], &["etc", "usr"]];
+/// macOS's Data volume (`<name> - Data`, which has no `System/Library/CoreServices`), Windows, a Linux root
+const HAS_OS: &[&[&str]] = &[
+    &["System/Library/CoreServices"],
+    &["private/var/db"],
+    &["Library/Preferences/SystemConfiguration"],
+    &["Windows/System32"],
+    &["etc", "usr"],
+];
 
-/// Whether an operating system is on the disk at `disk`: only then are its system folders kept out, so the same
-/// names on a disk of data (`dev/`, `opt/`, `Library/`) are the user's own
+/// Whether an operating system is on the disk at `disk`: then only the user's own home on it is taken, and a disk of
+/// data keeps folders such as `dev/`, `opt/`, `Library/` as the user's own
 pub fn has_os(disk: &Path) -> bool {
     HAS_OS.iter().any(|all| all.iter().all(|p| disk.join(p).is_dir()))
 }
 
-/// Servers that are this computer: a share on one would reach the system drive by another way. `0--1.ipv6-literal.net`
-/// is how a UNC path writes `::1`
-const THIS_COMPUTER: &[&str] = &["localhost", "127.0.0.1", "::1", "[::1]", "0--1.ipv6-literal.net"];
+/// Whether a UNC server is this computer, where a share would reach the system drive another way: `localhost`, this
+/// computer's name (`this`), or a loopback address (`127.0.0.0/8`, `::1`, also as `[…]` and as UNC writes IPv6,
+/// `<address with - for :>.ipv6-literal.net`). Compared case-insensitively, without a trailing dot. A name of digits
+/// and dots that isn't a plain IPv4 address (`127.1`, `2130706433`, which Windows may read as loopback) is taken as
+/// this computer too. Its other addresses aren't known here (not looked up)
+pub fn is_this_computer(server: &str, this: Option<&str>) -> bool {
+    use std::net::{IpAddr, Ipv6Addr};
+    let s = server.trim_end_matches('.').to_ascii_lowercase();
+    if s == "localhost" || this.is_some_and(|t| t.trim_end_matches('.').eq_ignore_ascii_case(&s)) {
+        return true;
+    }
+    let ip = if let Some(v6) = s.strip_prefix('[').and_then(|v| v.strip_suffix(']')) {
+        v6.parse::<Ipv6Addr>().ok().map(IpAddr::V6)
+    } else if let Some(lit) = s.strip_suffix(".ipv6-literal.net") {
+        let without_zone = lit.split('s').next().unwrap_or("");
+        without_zone.replace('-', ":").parse::<Ipv6Addr>().ok().map(IpAddr::V6)
+    } else {
+        s.parse::<IpAddr>().ok()
+    };
+    match ip {
+        Some(IpAddr::V4(v4)) => v4.is_loopback(),
+        Some(IpAddr::V6(v6)) => v6.is_loopback() || v6.to_ipv4_mapped().is_some_and(|v4| v4.is_loopback()),
+        None => !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit() || b == b'.'),
+    }
+}
 
 /// The same for a Windows real path, as text so it is tested on every platform: the disk is the drive root
 /// (`\\?\X:\`) unless it is `system`, or `\\?\UNC\<server>\<share>` for a share reached through a mapped drive or a
 /// link (a `\\server\…` written in a report is `unsupported` and never gets here), unless the share is an
-/// administrative or hidden one (`…$`) or the server is this computer. Without a system drive no drive is a disk, as
-/// it can't be told which one holds the system
-/// Gives the disk's root as written in `real` (`\\?\D:\`, `\\?\UNC\<server>\<share>\`) and the components below it
-pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<(String, Vec<String>)> {
+/// administrative or hidden one (`…$`) or the server is this computer (`this` its name). Without a system drive no
+/// drive is a disk, as it can't be told which one holds the system. Gives the disk's root as written in `real`
+/// (`\\?\D:\`, `\\?\UNC\<server>\<share>\`) and the components below it
+pub fn below_windows_disk(real: &str, system: Option<&str>, this: Option<&str>) -> Option<(String, Vec<String>)> {
     let parts = |rest: &str| rest.split('\\').filter(|p| !p.is_empty()).map(str::to_string).collect::<Vec<_>>();
     let verbatim = real.strip_prefix(r"\\?\").unwrap_or(real);
     let prefix = &real[..real.len() - verbatim.len()];
@@ -79,7 +107,7 @@ pub fn below_windows_disk(real: &str, system: Option<&str>) -> Option<(String, V
         if server.is_empty() || share.is_empty() || share.ends_with('$') {
             return None;
         }
-        if THIS_COMPUTER.iter().any(|s| s.eq_ignore_ascii_case(server)) {
+        if is_this_computer(server, this) {
             return None;
         }
         return Some((format!(r"{prefix}UNC\{server}\{share}\"), parts(it.next().unwrap_or(""))));
@@ -108,38 +136,10 @@ enum KeptOut {
     Home(&'static str),
 }
 
-/// Kept out only on a disk with an operating system on it (`has_os`): its system folders
-const KEPT_OUT_WITH_AN_OS: &[KeptOut] = &[
-    KeptOut::Name("System"),
-    KeptOut::Name("Library"),
-    KeptOut::Name("private"),
-    KeptOut::Name("usr"),
-    KeptOut::Name("bin"),
-    KeptOut::Name("sbin"),
-    KeptOut::Name("etc"),
-    KeptOut::Name("var"),
-    KeptOut::Name("opt"),
-    KeptOut::Name("Applications"),
-    KeptOut::Name("Windows"),
-    KeptOut::Name("Program Files"),
-    KeptOut::Name("Program Files (x86)"),
-    KeptOut::Name("ProgramData"),
-    KeptOut::Name("Windows.old"),
-    KeptOut::Name("Documents and Settings"),
-    // A Linux root, also one bound under /mnt
-    KeptOut::Name("root"),
-    KeptOut::Name("boot"),
-    KeptOut::Name("srv"),
-    KeptOut::Name("lib"),
-    KeptOut::Name("lib64"),
-    KeptOut::Name("proc"),
-    KeptOut::Name("sys"),
-    KeptOut::Name("dev"),
-    KeptOut::Name("run"),
-    KeptOut::Name("snap"),
-];
+/// The folders that hold homes, `<this>/<name>`: on a disk with an operating system, only the user's own is taken
+const HOMES: &[&str] = &["Users", "home"];
 
-/// Kept out on every disk
+/// Kept out on a disk of data (no operating system on it)
 const KEPT_OUT: &[KeptOut] = &[
     // Hidden and system folders: the trash of every user (`.Trashes`, `$Recycle.Bin`), Spotlight, versions
     KeptOut::Starting("."),
@@ -154,15 +154,22 @@ const KEPT_OUT: &[KeptOut] = &[
     KeptOut::Home("home"),
 ];
 
-/// Whether a path below a disk (its components) is in a hidden folder at its top, another user's home, a backup of a
-/// machine, or, when the disk has an operating system on it, its system folders. A home needs its name: `Users`
-/// itself holds no file of anyone's
+/// Whether a path below a disk (its components) is kept out. On a disk with an operating system, everything but the
+/// user's own home (`Users/<user>/…`, `home/<user>/…`): outside a home there is only the system and other people's
+/// files, and a list of what to keep out would miss what each system has (the parent's decision). On a disk of data,
+/// what KEPT_OUT names; a home there needs its name: `Users` itself holds no file of anyone's
 pub fn kept_out(below: &[String], user: Option<&str>, with_an_os: bool) -> bool {
     let Some(first) = below.first().map(|s| s.to_ascii_lowercase()) else { return false };
     let second = below.get(1).map(|s| s.to_ascii_lowercase());
     let user = user.map(str::to_ascii_lowercase);
-    let lists: &[&[KeptOut]] = if with_an_os { &[KEPT_OUT, KEPT_OUT_WITH_AN_OS] } else { &[KEPT_OUT] };
-    lists.iter().flat_map(|l| l.iter()).any(|k| match k {
+    if with_an_os {
+        let in_own_home = HOMES.iter().any(|h| first == h.to_ascii_lowercase())
+            && user.is_some()
+            && second == user
+            && below.len() > 2;
+        return !in_own_home;
+    }
+    KEPT_OUT.iter().any(|k| match k {
         KeptOut::Name(n) => first == n.to_ascii_lowercase(),
         KeptOut::Ending(e) => first.ends_with(e),
         KeptOut::Starting(s) => first.starts_with(s),

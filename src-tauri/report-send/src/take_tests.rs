@@ -79,7 +79,8 @@ fn the_report_folder_widens_nothing() {
 }
 
 // A fake `/Volumes` (docs/design/reports.md "Mounted disks"): a start-up disk reached by a link, a disk with macOS on
-// it (system folders, two homes, backups), Time Machine's snapshots
+// it (`Ext`) and its Data volume (`Ext - Data`), a disk of data (`Data`), a Linux root (`Linux`), Time Machine's
+// backups and snapshots
 #[cfg(unix)]
 struct Disks {
     _dir: TestDir,
@@ -95,8 +96,20 @@ fn disks() -> Disks {
     let files = [
         "startup/etc/a.mp4",
         "Volumes/Ext/Movies/a.mp4",
+        "Volumes/Ext/a.mp4",
+        "Volumes/Ext/tmp/a.mp4",
+        "Volumes/Ext/media/a.mp4",
+        "Volumes/Ext/mnt/a.mp4",
+        "Volumes/Ext/Volumes/Other/a.mp4",
         "Volumes/Ext/System/Library/CoreServices/a.mp4",
         "Volumes/Ext/System/a.mp4",
+        "Volumes/Ext - Data/Users/me/Movies/a.mp4",
+        "Volumes/Ext - Data/Users/other/a.mp4",
+        "Volumes/Ext - Data/Library/a.mp4",
+        "Volumes/Ext - Data/private/var/db/a.mp4",
+        "Volumes/Data/Movies/a.mp4",
+        "Volumes/Data/System/a.mp4",
+        "Volumes/Data/Backups.backupdb/Mac/a.mp4",
         "Volumes/Data/dev/project/a.mp4",
         "Volumes/Data/opt/a.mp4",
         "Volumes/Data/Library/a.mp4",
@@ -138,20 +151,21 @@ fn on_disks(d: &Disks) -> Allowed {
     Allowed::with(vec![d.home.clone()], vec![d.volumes.clone()], None, Some("me".into()))
 }
 
-// What on a mounted disk is taken: anything but its system folders, other users' homes and backups; the start-up
-// disk's link and Time Machine's snapshots are no disks
+// What on a mounted disk is taken: on a disk with macOS, only the user's own home; on a disk of data, anything but
+// other users' homes and backups; the start-up disk's link and Time Machine's snapshots are no disks
 #[cfg(unix)]
 #[test]
 fn on_a_mounted_disk_only_the_users_own_files() {
     let d = disks();
     let allowed = on_disks(&d);
     let real = |p: &str| fs::canonicalize(d.volumes.join(p)).unwrap();
-    for taken in ["Ext/Movies/a.mp4", "Ext/Users/me/Movies/a.mp4"] {
+    for taken in ["Ext/Users/me/Movies/a.mp4", "Data/Movies/a.mp4", "Data/System/a.mp4"] {
         assert!(allowed.contains(&real(taken)), "{taken} should be taken");
     }
     for out in [
         "Macintosh HD/etc/a.mp4",
         "Elsewhere/a.mp4",
+        "Ext/Movies/a.mp4",
         "Ext/System/a.mp4",
         "Ext/library/a.mp4",
         "Ext/private/var/a.mp4",
@@ -159,6 +173,7 @@ fn on_a_mounted_disk_only_the_users_own_files() {
         "Ext/Users/Shared/a.mp4",
         "Ext/Program Files/a.mp4",
         "Ext/Backups.backupdb/Mac/a.mp4",
+        "Data/Backups.backupdb/Mac/a.mp4",
         "TM/2026-01-01-000000.backup/Macintosh HD/Users/me/a.mp4",
         "TM/2026-01-02-000000.inprogress/a.mp4",
         ".timemachine/X/2026-01-01-000000.backup/a.mp4",
@@ -180,8 +195,8 @@ fn on_a_mounted_disk_only_the_users_own_files() {
 fn a_video_on_a_mounted_disk_is_taken() {
     let d = disks();
     let folder = TestDir::new("disks-folder");
-    let ext = d.volumes.join("Ext");
-    let md = format!("![v]({}) ![s]({})", ext.join("Movies/a.mp4").display(), ext.join("System/a.mp4").display());
+    let (data, ext) = (d.volumes.join("Data"), d.volumes.join("Ext"));
+    let md = format!("![v]({}) ![s]({})", data.join("Movies/a.mp4").display(), ext.join("System/a.mp4").display());
     let got = take_media_from(&md, &d.home, Some(&d.home), &folder, TEST_LIMITS, on_disks(&d)).unwrap();
     assert_eq!(got.entries[0]["type"], "video/mp4", "{}", got.entries[0]);
     assert_eq!(got.entries[1]["failed"], "outside", "{}", got.entries[1]);
@@ -192,40 +207,65 @@ fn a_video_on_a_mounted_disk_is_taken() {
 #[test]
 fn windows_disks_by_the_real_path() {
     let sys = Some(r"\\?\C:\");
-    let below = |p: &str| places::below_windows_disk(p, sys);
-    let on = |d: &str, v: &[&str]| Some((d.to_string(), v.iter().map(|s| s.to_string()).collect::<Vec<_>>()));
+    let below = |p: &str| places::below_windows_disk(p, sys, None);
+    let on =|d: &str, v: &[&str]| Some((d.to_string(), v.iter().map(|s| s.to_string()).collect::<Vec<_>>()));
     assert_eq!(below(r"\\?\C:\Users\me\a.mp4"), None);
     assert_eq!(below(r"\\?\c:\a.mp4"), None, "the drive compared without case");
     assert_eq!(below(r"\\?\D:\Movies\a.mp4"), on(r"\\?\D:\", &["Movies", "a.mp4"]));
     assert_eq!(below(r"\\?\UNC\nas\share\Movies\a.mp4"), on(r"\\?\UNC\nas\share\", &["Movies", "a.mp4"]));
     assert_eq!(below(r"\\?\UNC\nas"), None, "a server without a share");
     assert_eq!(below(r"\\?\Volume{x}\a.mp4"), None);
-    // As on a disk with Windows on it (`has_os`, which looks at the disk itself, is tested on fake disks)
-    let kept = |p: &str| places::kept_out(&below(p).unwrap().1, Some("me"), true);
-    assert!(kept(r"\\?\D:\Windows\a.mp4"));
-    assert!(kept(r"\\?\D:\Program Files (x86)\a.mp4"));
-    assert!(kept(r"\\?\D:\Users\other\a.mp4"));
-    assert!(!kept(r"\\?\D:\Users\ME\a.mp4"));
-    assert!(kept(r"\\?\UNC\nas\share\ProgramData\a.mp4"));
-    assert!(!kept(r"\\?\UNC\nas\share\Movies\a.mp4"));
+    // On a drive or share with Windows on it (`has_os` looks at the disk itself; tested on fake disks), only the home
+    let with_os = |p: &str| places::kept_out(&below(p).unwrap().1, Some("me"), true);
+    assert!(with_os(r"\\?\D:\Windows\a.mp4"));
+    assert!(with_os(r"\\?\D:\Users\other\a.mp4"));
+    assert!(with_os(r"\\?\D:\Movies\a.mp4"));
+    assert!(!with_os(r"\\?\D:\Users\ME\a.mp4"));
+    assert!(with_os(r"\\?\UNC\nas\share\ProgramData\a.mp4"));
+    // On one of data, what KEPT_OUT names
+    let data = |p: &str| places::kept_out(&below(p).unwrap().1, Some("me"), false);
+    assert!(data(r"\\?\D:\Users\other\a.mp4"));
+    assert!(data(r"\\?\D:\$Recycle.Bin\a.mp4"));
+    assert!(!data(r"\\?\UNC\nas\share\Movies\a.mp4"));
+    assert!(!data(r"\\?\D:\Windows\a.mp4"), "a folder of that name on a disk of data");
 }
 
-// A disk tells it has an operating system by what is at its top; only then are its system folders kept out
+// A disk tells it has an operating system by what is at its top: on a disk of data the system folders' names are
+// the user's own, on a disk with an operating system only the user's home is taken
 #[cfg(unix)]
 #[test]
-fn system_folders_only_on_a_disk_with_an_os() {
+fn on_a_disk_with_an_os_only_the_users_home() {
     let d = disks();
     let allowed = on_disks(&d);
     let real = |p: &str| fs::canonicalize(d.volumes.join(p)).unwrap();
     assert!(places::has_os(&d.volumes.join("Ext")), "macOS");
+    assert!(places::has_os(&d.volumes.join("Ext - Data")), "macOS's Data volume");
     assert!(places::has_os(&d.volumes.join("Linux")), "a Linux root");
     assert!(!places::has_os(&d.volumes.join("Data")));
-    for taken in ["Data/dev/project/a.mp4", "Data/opt/a.mp4", "Data/Library/a.mp4", "Data/run/a.mp4", "Linux/home/me/a.mp4"] {
-        assert!(allowed.contains(&real(taken)), "{taken} should be taken");
+    let taken = [
+        "Data/dev/project/a.mp4",
+        "Data/opt/a.mp4",
+        "Data/Library/a.mp4",
+        "Data/run/a.mp4",
+        "Linux/home/me/a.mp4",
+        "Ext/Users/me/Movies/a.mp4",
+        "Ext - Data/Users/me/Movies/a.mp4",
+    ];
+    for t in taken {
+        assert!(allowed.contains(&real(t)), "{t} should be taken");
     }
     for out in [
         "Data/Users/other/a.mp4",
         "Data/.Trashes/501/a.mp4",
+        "Ext/a.mp4",
+        "Ext/tmp/a.mp4",
+        "Ext/media/a.mp4",
+        "Ext/mnt/a.mp4",
+        "Ext/Volumes/Other/a.mp4",
+        "Ext/Users/Shared/a.mp4",
+        "Ext - Data/Users/other/a.mp4",
+        "Ext - Data/Library/a.mp4",
+        "Ext - Data/private/var/db/a.mp4",
         "Linux/etc/a.mp4",
         "Linux/usr/a.mp4",
         "Linux/root/a.mp4",
@@ -234,6 +274,33 @@ fn system_folders_only_on_a_disk_with_an_os() {
     ] {
         assert!(!allowed.contains(&real(out)), "{out} should be outside");
     }
+}
+
+// A UNC server that is this computer, however it is written, isn't a disk: its shares reach the system drive
+#[test]
+fn every_way_of_naming_this_computer() {
+    for this in [
+        "localhost",
+        "LOCALHOST.",
+        "127.0.0.1",
+        "127.0.0.2",
+        "127.255.255.254",
+        "::1",
+        "[::1]",
+        "::ffff:127.0.0.1",
+        "0--1.ipv6-literal.net",
+        "0--1s4.ipv6-literal.net",
+        "127.1",
+        "2130706433",
+        "MYPC",
+        "mypc.",
+    ] {
+        assert!(places::is_this_computer(this, Some("MyPC")), "{this}");
+    }
+    for other in ["nas", "192.168.1.10", "fd00--1.ipv6-literal.net", "mypc2"] {
+        assert!(!places::is_this_computer(other, Some("MyPC")), "{other}");
+    }
+    assert_eq!(places::below_windows_disk(r"\\?\UNC\MyPC\share\a.mp4", Some(r"\\?\C:\"), Some("MyPC")), None);
 }
 
 fn below(v: &[&str]) -> Vec<String> {
@@ -250,15 +317,21 @@ fn a_disks_hidden_and_dollar_folders_are_kept_out() {
     assert!(!places::kept_out(&below(&["Movies", ".hidden.mp4"]), Some("me"), false), "only at the disk's top");
 }
 
-// On a disk with an operating system, an old Windows and a Linux root's folders (also one bound under /mnt) are kept
-// out; on a disk of data the same names are the user's
+// On a disk with an operating system, everything outside the user's own home is kept out, whatever its name (an old
+// Windows, a Linux root's folders, a `tmp` anyone writes, the mounts in `media`, `mnt`, `Volumes`); on a disk of data
+// the same names are the user's
 #[test]
-fn old_windows_and_linux_roots_are_kept_out() {
-    for name in ["Windows.old", "Documents and Settings", "root", "boot", "srv", "lib", "lib64", "proc", "sys", "dev", "run", "snap"] {
+fn on_a_disk_with_an_os_names_dont_matter() {
+    let names = ["Windows.old", "Documents and Settings", "root", "boot", "srv", "lib", "proc", "dev", "tmp", "media", "mnt", "Volumes"];
+    for name in names {
         assert!(places::kept_out(&below(&[name, "a.mp4"]), Some("me"), true), "{name}");
         assert!(!places::kept_out(&below(&[name, "a.mp4"]), Some("me"), false), "{name} on a disk of data");
     }
     assert!(places::kept_out(&below(&["Windows.old", "Users", "me", "a.mp4"]), Some("me"), true), "a home inside a whole old system");
+    assert!(places::kept_out(&below(&["a.mp4"]), Some("me"), true), "a file at the top");
+    assert!(places::kept_out(&below(&["Users", "me"]), Some("me"), true), "the home folder itself names no file in it");
+    assert!(places::kept_out(&below(&["Users", "me", "a.mp4"]), None, true), "no user, no home of theirs");
+    assert!(!places::kept_out(&below(&["home", "me", "a.mp4"]), Some("me"), true));
 }
 
 // WSL mounts the Windows system drive at /mnt/c: its system folders and other users' homes are kept out there too
@@ -282,9 +355,9 @@ fn the_windows_drive_under_mnt_keeps_its_system_out() {
 // When the system drive can't be found, no drive is a disk: which one holds the system can't be told
 #[test]
 fn without_a_system_drive_no_drive_is_a_disk() {
-    assert_eq!(places::below_windows_disk(r"\\?\D:\Movies\a.mp4", None), None);
-    assert_eq!(places::below_windows_disk(r"\\?\C:\Movies\a.mp4", None), None);
-    assert!(places::below_windows_disk(r"\\?\UNC\nas\share\a.mp4", None).is_some(), "a share is not a drive");
+    assert_eq!(places::below_windows_disk(r"\\?\D:\Movies\a.mp4", None, None), None);
+    assert_eq!(places::below_windows_disk(r"\\?\C:\Movies\a.mp4", None, None), None);
+    assert!(places::below_windows_disk(r"\\?\UNC\nas\share\a.mp4", None, None).is_some(), "a share is not a drive");
 }
 
 // A share that is administrative or hidden (`C$`, `ADMIN$`, `x$`), or on this computer, would reach the system drive
@@ -302,9 +375,9 @@ fn administrative_shares_and_this_computer_are_no_disks() {
         r"\\?\UNC\::1\share\a.mp4",
         r"\\?\UNC\0--1.ipv6-literal.net\share\a.mp4",
     ] {
-        assert_eq!(places::below_windows_disk(out, sys), None, "{out}");
+        assert_eq!(places::below_windows_disk(out, sys, None), None, "{out}");
     }
-    assert!(places::below_windows_disk(r"\\?\UNC\nas\media\a.mp4", sys).is_some());
+    assert!(places::below_windows_disk(r"\\?\UNC\nas\media\a.mp4", sys, None).is_some());
 }
 
 // Every file not taken is named with its reason; one on the network, left for the app, isn't; a long source is cut
