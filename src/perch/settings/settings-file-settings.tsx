@@ -3,6 +3,7 @@
 // the file. While it applies, the note that the MCP server was removed, with the command that unregisters it
 import { MdClose, MdFolderOpen } from "react-icons/md";
 import { t, type MessageName } from "@/lib/i18n";
+import { hostPlatform, type HostPlatform } from "@/lib/host-platform";
 import { CodeBlock, CopyButton } from "./copy-button";
 import type { FileNoteLine } from "../use-settings-file";
 
@@ -17,11 +18,12 @@ const REMOVE_COMMAND = "claude mcp remove --scope user tomarigi";
 const clock = (at: number) => new Date(at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
 /** "Show in Finder" (Explorer, the file manager): shared with the reports section */
-export const REVEAL: MessageName = navigator.userAgent.includes("Mac")
-  ? "settingsFileRevealMac"
-  : navigator.userAgent.includes("Windows")
-    ? "settingsFileRevealWindows"
-    : "settingsFileRevealLinux";
+export const REVEAL: MessageName = ({
+  mac: "settingsFileRevealMac",
+  windows: "settingsFileRevealWindows",
+  linux: "settingsFileRevealLinux",
+  other: "settingsFileRevealLinux",
+} as const satisfies Record<HostPlatform, MessageName>)[hostPlatform(navigator)];
 
 export function SettingsFileSettings({
   paths,

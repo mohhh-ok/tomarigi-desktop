@@ -1,6 +1,7 @@
 // docs/design/reports.md "Keyboard shortcuts (R20)"
 import { useEffect, useRef } from "react";
-import { escapeTarget, keyEffect, keyPlatform, reportKey, type EscTarget, type OpenParts, type ReportKeyAction } from "@/lib/report-keys";
+import { hostPlatform } from "@/lib/host-platform";
+import { escapeTarget, keyEffect, reportKey, type EscTarget, type OpenParts, type ReportKeyAction } from "@/lib/report-keys";
 
 function isField(el: Element | null): boolean {
   if (!el) return false;
@@ -19,7 +20,7 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
   const ref = useRef(handlers);
   ref.current = handlers;
   useEffect(() => {
-    const platform = keyPlatform(navigator as Navigator & { userAgentData?: { platform?: string } });
+    const platform = hostPlatform(navigator);
     // From compositionstart until the task after compositionend, so the Esc that ends a composition, whichever side of
     // compositionend WebKit puts its keydown, closes nothing
     let composing = false;

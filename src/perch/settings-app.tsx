@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { t } from "@/lib/i18n";
+import { hostPlatform } from "@/lib/host-platform";
 import { primeAudio } from "@/lib/chirp";
 import type { RootEntry } from "@/lib/settings-store";
 import { ConciergeSettings } from "./concierge-image-settings";
@@ -36,7 +37,7 @@ import { useSettings } from "./use-settings";
 import { useUpdates } from "./use-updates";
 import { useWindowMode } from "./window-mode";
 
-const isMac = navigator.userAgent.includes("Mac");
+const isMac = hostPlatform(navigator) === "mac";
 
 export default function SettingsApp({ source }: { source: PerchSource }) {
   const params = new URLSearchParams(location.search);

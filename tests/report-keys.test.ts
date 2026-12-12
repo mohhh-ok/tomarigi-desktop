@@ -1,15 +1,9 @@
 // docs/design/reports.md "Keyboard shortcuts (R20)"
 import { describe, expect, test } from "bun:test";
-import {
-  escapeTarget,
-  keyEffect,
-  keyPlatform,
-  reportKey,
-  type KeyEventLike,
-  type KeyPlatform,
-  type OpenParts,
-  type ReportKeyAction,
-} from "../src/lib/report-keys.ts";
+import type { HostPlatform } from "../src/lib/host-platform.ts";
+import { escapeTarget, keyEffect, reportKey, type KeyEventLike, type OpenParts, type ReportKeyAction } from "../src/lib/report-keys.ts";
+
+const PLATFORMS = ["mac", "windows", "linux"] as const;
 
 const ev = (key: string, mods: Partial<KeyEventLike> = {}): KeyEventLike => ({
   key,
@@ -21,7 +15,7 @@ const ev = (key: string, mods: Partial<KeyEventLike> = {}): KeyEventLike => ({
   ...mods,
 });
 
-const cmdOf = (p: KeyPlatform) => (p === "mac" ? { metaKey: true } : { ctrlKey: true });
+const cmdOf = (p: HostPlatform) => (p === "mac" ? { metaKey: true } : { ctrlKey: true });
 
 const ROWS: [string, Partial<KeyEventLike>, ReportKeyAction | null, ReportKeyAction | null][] = [
   // key, extra modifiers, on a Mac, elsewhere
@@ -47,7 +41,7 @@ const ROWS: [string, Partial<KeyEventLike>, ReportKeyAction | null, ReportKeyAct
 ];
 
 describe("the key table", () => {
-  for (const platform of ["mac", "other"] as const) {
+  for (const platform of PLATFORMS) {
     for (const [key, extra, mac, other] of ROWS) {
       const want = platform === "mac" ? mac : other;
       test(`${platform}: ${JSON.stringify(extra)} ${key} → ${want}`, () => {
@@ -58,23 +52,23 @@ describe("the key table", () => {
 
   test("Esc, with no modifier, on both", () => {
     expect(reportKey(ev("Escape"), "mac")).toBe("escape");
-    expect(reportKey(ev("Escape"), "other")).toBe("escape");
+    expect(reportKey(ev("Escape"), "windows")).toBe("escape");
     expect(reportKey(ev("Escape", { metaKey: true }), "mac")).toBeNull();
   });
 
   test("the other platform's command key is no shortcut", () => {
     expect(reportKey(ev("f", { ctrlKey: true }), "mac")).toBeNull();
-    expect(reportKey(ev("f", { metaKey: true }), "other")).toBeNull();
+    expect(reportKey(ev("f", { metaKey: true }), "windows")).toBeNull();
     expect(reportKey(ev("f", { metaKey: true, ctrlKey: true }), "mac")).toBeNull();
   });
 
   test("Alt makes every row no shortcut", () => {
-    for (const platform of ["mac", "other"] as const)
+    for (const platform of PLATFORMS)
       for (const [key, extra] of ROWS) expect(reportKey(ev(key, { ...cmdOf(platform), ...extra, altKey: true }), platform)).toBeNull();
   });
 
   test("nothing while the IME composes, nor on the key that ends a composition (keyCode 229)", () => {
-    for (const platform of ["mac", "other"] as const) {
+    for (const platform of PLATFORMS) {
       for (const [key, extra] of ROWS) {
         expect(reportKey(ev(key, { ...cmdOf(platform), ...extra, isComposing: true }), platform)).toBeNull();
         expect(reportKey(ev(key, { ...cmdOf(platform), ...extra, keyCode: 229 }), platform)).toBeNull();
@@ -91,26 +85,18 @@ describe("the key table", () => {
 
   test("a letter from the physical key on a layout without Latin letters", () => {
     expect(reportKey(ev("а", { metaKey: true, code: "KeyF" }), "mac")).toBe("find");
-    expect(reportKey(ev("п", { ctrlKey: true, code: "KeyG" }), "other")).toBe("findNext");
+    expect(reportKey(ev("п", { ctrlKey: true, code: "KeyG" }), "windows")).toBe("findNext");
   });
 
   test("⌘A in a field is the field's", () => {
     expect(reportKey(ev("a", { metaKey: true }), "mac", { inField: true })).toBeNull();
-    expect(reportKey(ev("a", { ctrlKey: true }), "other", { inField: true })).toBeNull();
+    expect(reportKey(ev("a", { ctrlKey: true }), "linux", { inField: true })).toBeNull();
     expect(reportKey(ev("f", { metaKey: true }), "mac", { inField: true })).toBe("find");
   });
 
   test("⌘W is the page's on a Mac where no app menu closes the window (the browser mock)", () => {
     expect(reportKey(ev("w", { metaKey: true }), "mac", { menuCloses: false })).toBe("close");
-    expect(reportKey(ev("w", { ctrlKey: true }), "other", { menuCloses: true })).toBeNull();
-  });
-
-  test("the platform", () => {
-    expect(keyPlatform({ userAgentData: { platform: "macOS" } })).toBe("mac");
-    expect(keyPlatform({ platform: "MacIntel" })).toBe("mac");
-    expect(keyPlatform({ platform: "Win32" })).toBe("other");
-    expect(keyPlatform({ platform: "Linux x86_64" })).toBe("other");
-    expect(keyPlatform({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" })).toBe("mac");
+    expect(reportKey(ev("w", { ctrlKey: true }), "linux", { menuCloses: true })).toBeNull();
   });
 });
 

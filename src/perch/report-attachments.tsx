@@ -5,6 +5,7 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { Menu } from "@tauri-apps/api/menu";
 import { MdAttachFile, MdClose, MdFolder, MdInsertDriveFile } from "react-icons/md";
 import { t } from "@/lib/i18n";
+import { hostPlatform } from "@/lib/host-platform";
 import { formatBytes, hasThumbnail, type Attachment, type Refused } from "@/lib/report-attachments";
 import type { Copying } from "@/lib/report-copies";
 import { Phrase } from "./phrase";
@@ -128,7 +129,7 @@ export function DropHint({ text }: { text: string }) {
  * take one kind, so there the button pops up a menu of the two (docs/design/reports.md "What is macOS-only today (RB5)") */
 export type PickKind = "any" | "files" | "folders";
 
-const PICKS_BOTH = navigator.userAgent.includes("Mac");
+const PICKS_BOTH = hostPlatform(navigator) === "mac";
 
 // The menu last popped up, closed when the next one is made. A native menu, as the Garden's, so it shows whole wherever
 // the button is (a comment at the top of the list, the note at the bottom)

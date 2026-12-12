@@ -1,6 +1,5 @@
 // docs/design/reports.md "Keyboard shortcuts (R20)"
-
-export type KeyPlatform = "mac" | "other";
+import type { HostPlatform } from "./host-platform";
 
 export type ReportKeyAction =
   | "find"
@@ -24,11 +23,6 @@ export interface KeyEventLike {
   keyCode?: number;
 }
 
-export function keyPlatform(nav: { userAgentData?: { platform?: string }; platform?: string; userAgent?: string }): KeyPlatform {
-  const said = nav.userAgentData?.platform || nav.platform || nav.userAgent || "";
-  return /mac/i.test(said) ? "mac" : "other";
-}
-
 /** A non-Latin layout gives a non-Latin `key`; browsers then take a shortcut's letter from the physical key */
 function letterOf(e: KeyEventLike): string | null {
   if (/^[a-z]$/i.test(e.key)) return e.key.toLowerCase();
@@ -44,7 +38,7 @@ function letterOf(e: KeyEventLike): string | null {
  */
 export function reportKey(
   e: KeyEventLike,
-  platform: KeyPlatform,
+  platform: HostPlatform,
   {
     inField = false,
     menuCloses = platform === "mac",
