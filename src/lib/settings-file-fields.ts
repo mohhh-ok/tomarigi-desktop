@@ -26,8 +26,8 @@ export const FILE_FIELDS = [
 ] as const;
 export type FileField = (typeof FILE_FIELDS)[number];
 
-/** The report windows' text sizes in percent, the steps ⌘+ and ⌘− go through (docs/design/reports.md R20). Rust has
- * the same list (TEXT_SIZES in src-tauri/src/reports.rs), which acts on them */
+/** The report windows' text sizes in percent (docs/design/reports.md R20). Rust has the same list (TEXT_SIZES in
+ * src-tauri/src/report_text_size.rs), which acts on them */
 export const REPORT_TEXT_SIZES = [80, 90, 100, 110, 125, 150, 175, 200] as const;
 export const DEFAULT_REPORT_TEXT_SIZE = 100;
 export const isReportTextSize = (v: unknown): v is number => (REPORT_TEXT_SIZES as readonly unknown[]).includes(v);
