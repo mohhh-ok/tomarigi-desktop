@@ -59,6 +59,36 @@ const focusedClass = (page) => page.evaluate(() => document.activeElement?.class
 const headingTop = (page) => page.evaluate(() => Math.round(document.querySelector(".report-markdown h2")?.getBoundingClientRect().top ?? -1));
 const scrolled = (page) => page.evaluate(() => Math.round((document.querySelector(".report-body")?.scrollTop ?? 0) + (document.querySelector(".report-columns")?.scrollTop ?? 0)));
 
+/** Where each match is on the screen, with the tag of the block it is in */
+const matchRects = (page) =>
+  page.evaluate(() =>
+    ["report-search", "report-search-current"].flatMap((n) =>
+      [...(CSS.highlights?.get(n) ?? [])].map((r) => {
+        const b = r.getBoundingClientRect();
+        const block = r.startContainer.parentElement?.closest("p, li, td, th, pre");
+        return { x: Math.floor(b.left), y: Math.floor(b.top), width: Math.ceil(b.width) + 1, height: Math.ceil(b.height) + 1, in: block?.tagName.toLowerCase() ?? "?" };
+      }),
+    ),
+  );
+
+/**
+ * The places of `rects` whose pixels change when the whole window is drawn again (the viewport resized and back): a mark
+ * the engine left drawn after its highlight went. "" when none
+ */
+async function stillDrawn(page, rects) {
+  const seen = (r) => page.screenshot({ clip: { x: r.x, y: r.y, width: r.width, height: r.height } });
+  const before = [];
+  for (const r of rects) before.push(await seen(r));
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.width + 1, height: size.height });
+  await page.waitForTimeout(100);
+  await page.setViewportSize(size);
+  await page.waitForTimeout(200);
+  const left = [];
+  for (const [i, r] of rects.entries()) if (!before[i].equals(await seen(r))) left.push(r.in);
+  return left.join(",");
+}
+
 async function searching(browser, engine) {
   const { ctx, page } = await open(browser);
   await step(engine, "search", async () => {
@@ -106,10 +136,13 @@ async function searching(browser, engine) {
     await page.waitForTimeout(150);
     check(engine, "full-width letters count as half-width", "1 / 5", await count(page));
     const scroll = await scrolled(page);
+    const where = await matchRects(page);
+    check(engine, "the matches looked at on the screen are in", "li,p,pre,td", [...new Set(where.map((r) => r.in))].sort().join(","));
     await page.keyboard.press("Escape");
     await page.waitForTimeout(100);
     check(engine, "Esc closes the bar", 0, await barOpen(page));
     check(engine, "the marks go", 0, (await marked(page, "report-search")) + (await marked(page, "report-search-current")));
+    check(engine, "the marks go from the screen too (in the paragraph, the list, the table, the code)", "", await stillDrawn(page, where));
     check(engine, "nothing scrolls on closing", scroll, await scrolled(page));
     await page.keyboard.press("Escape");
     check(engine, "Esc with nothing open does nothing", 0, await barOpen(page));

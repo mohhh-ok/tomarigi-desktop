@@ -32,9 +32,30 @@ function searchPieces(article: HTMLElement): { pieces: SearchPiece[]; nodes: Tex
 
 const highlights = () => (typeof CSS !== "undefined" && "highlights" in CSS ? CSS.highlights : undefined);
 
+/**
+ * Has the blocks the marks were in drawn again. WKWebView, unlike the WebKit Playwright runs, leaves a mark drawn in a
+ * list item, a table cell or code after its highlight goes, until something lays the report out again: changing each
+ * block's outline (transparent, so nothing is seen) makes WebKit repaint the whole block
+ */
+function repaintBlocksOf(hs: HighlightRegistry) {
+  const blocks = new Set<HTMLElement>();
+  for (const name of ["report-search", "report-search-current"])
+    for (const r of hs.get(name) ?? []) {
+      const el = r instanceof Range ? r.commonAncestorContainer : null;
+      const block = (el instanceof HTMLElement ? el : el?.parentElement)?.closest<HTMLElement>(BLOCKS);
+      if (block) blocks.add(block);
+    }
+  if (!blocks.size) return;
+  for (const b of blocks) b.style.setProperty("outline", "1px solid transparent");
+  requestAnimationFrame(() => requestAnimationFrame(() => blocks.forEach((b) => b.style.removeProperty("outline"))));
+}
+
 function clearHighlights() {
-  highlights()?.delete("report-search");
-  highlights()?.delete("report-search-current");
+  const hs = highlights();
+  if (!hs) return;
+  repaintBlocksOf(hs);
+  hs.delete("report-search");
+  hs.delete("report-search-current");
 }
 
 export interface ReportSearchState {
@@ -136,6 +157,7 @@ export function useReportSearch({
     currentAt.current = found.matches[current]?.start ?? -1;
     const hs = highlights();
     if (!hs || !open) return;
+    repaintBlocksOf(hs);
     const others = found.ranges.filter((_, i) => i !== current);
     hs.set("report-search", new Highlight(...others));
     if (found.ranges[current]) hs.set("report-search-current", new Highlight(found.ranges[current]));
