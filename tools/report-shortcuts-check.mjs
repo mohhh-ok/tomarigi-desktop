@@ -268,6 +268,32 @@ async function sizeShots(browser, engine) {
       await ctx.close();
     });
   }
+  await step(engine, "200-least search", async () => {
+    const { ctx, page } = await open(browser, { viewport: { width: 210, height: 180 }, scale: 2 });
+    await page.keyboard.press("Meta+f");
+    await page.keyboard.type("warm");
+    await page.waitForTimeout(150);
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("Enter");
+      await page.waitForTimeout(150);
+      // The current match between the bar's bottom and the band's top, wholly
+      const seen = await page.evaluate(() => {
+        const r = CSS.highlights.get("report-search-current")?.values().next().value?.getBoundingClientRect();
+        const bar = document.querySelector(".report-search")?.getBoundingClientRect();
+        const band = document.querySelector(".report-compose")?.getBoundingClientRect();
+        return !!r && !!bar && !!band && r.top >= bar.bottom && r.bottom <= band.top;
+      });
+      check(engine, `200-least: match ${i + 2} is seen under the bar, above the band`, true, seen);
+      if (i === 0) await shot(page, engine, "size-200-least-search");
+    }
+    const room = await page.evaluate(() => {
+      const bar = document.querySelector(".report-search").getBoundingClientRect();
+      const band = document.querySelector(".report-compose").getBoundingClientRect();
+      return Math.round(band.top - bar.bottom);
+    });
+    check(engine, "200-least: at least 3 lines (60 px) to read between the bar and the band", true, room >= 60 ? true : `${room} px`);
+    await ctx.close();
+  });
   await step(engine, "shot 200-least box", async () => {
     const { ctx, page } = await open(browser, { viewport: { width: 210, height: 180 }, scale: 2 });
     await page.evaluate(() => document.querySelector(".report-markdown p")?.scrollIntoView({ block: "start" }));
@@ -288,6 +314,14 @@ async function sizeShots(browser, engine) {
       return !!d && d.getBoundingClientRect().top >= 0 && d.getBoundingClientRect().left >= 0;
     });
     check(engine, "200-least: the dialog starts inside the window", true, reach);
+    // The three buttons seen at once, inside the dialog and the window
+    const buttons = await page.evaluate(() => {
+      const d = document.querySelector(".report-dialog").getBoundingClientRect();
+      return [...document.querySelectorAll(".report-dialog-actions button")]
+        .map((b) => b.getBoundingClientRect())
+        .filter((r) => r.top >= d.top && r.bottom <= d.bottom && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth).length;
+    });
+    check(engine, "200-least: the dialog's three buttons are seen at once", 3, buttons);
     await ctx.close();
   });
 }

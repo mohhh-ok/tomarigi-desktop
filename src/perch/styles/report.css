@@ -1328,6 +1328,20 @@ body.report-media-dragging {
     height: calc(2 * 1.5em + 14px);
   }
 
+  /* A low window (the least one, 360 px, at 125% and over): the band takes at most 40%, not 60%, so the report keeps
+     room to be read under the search bar (R20) */
+  @media (max-height: 299px) {
+    .report-compose {
+      max-height: 40vh;
+    }
+
+    /* The box by a selection is taller than what the band leaves: it lies over the band while open, so what is being
+       written is never under it (R20) */
+    .report-selection-box {
+      z-index: 6;
+    }
+  }
+
   .report-compose .report-attachments ul {
     max-height: 96px;
   }
@@ -1399,14 +1413,68 @@ body.report-media-dragging {
 
 .report-dialog {
   width: min(420px, calc(100% - 32px));
-  /* The least window at 200% is 210×180 CSS px (R20): the dialog scrolls inside rather than being cut off */
+  /* The least window at 200% is 210×180 CSS px (R20): the words scroll inside, the buttons stay in view together */
   max-height: calc(100% - 16px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
   padding: 18px 20px 16px;
   border: 1px solid #4a463c;
   border-radius: 10px;
   background: #22201a;
+}
+
+.report-dialog-text {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.report-dialog-actions {
+  flex: none;
+}
+
+/* A low window (the least one at 125% and over): less room around the words, and the buttons one under another at
+   the dialog's width, so all three are seen at once (R20) */
+@media (max-height: 299px) {
+  .report-dialog {
+    width: calc(100% - 12px);
+    max-height: calc(100% - 6px);
+    padding: 6px 8px;
+  }
+
+  .report-dialog-title {
+    font-size: 13px;
+    line-height: 1.3;
+    margin-bottom: 2px;
+  }
+
+  .report-dialog-detail {
+    font-size: 12px;
+    line-height: 1.35;
+    margin-bottom: 5px;
+  }
+
+  /* Keep writing and Discard side by side, Send to AI under them across the width: two rows leave the words room */
+  .report-dialog .report-dialog-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .report-dialog-actions button:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .report-dialog-actions button {
+    padding-left: 4px;
+    padding-right: 4px;
+    white-space: nowrap;
+  }
+
+  .report-dialog-actions button {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
 }
 
 .report-dialog-title {

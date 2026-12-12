@@ -890,10 +890,13 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
               all[e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : (at + 1) % all.length].focus();
             }}
           >
-            <p id="report-dialog-title" className="report-dialog-title">
-              {t("reportCloseAsk")}
-            </p>
-            <p className="report-dialog-detail">{t("reportCloseAskDetail")}</p>
+            {/* The words scroll inside when the window is low; the three buttons stay in view together (R20) */}
+            <div className="report-dialog-text">
+              <p id="report-dialog-title" className="report-dialog-title">
+                {t("reportCloseAsk")}
+              </p>
+              <p className="report-dialog-detail">{t("reportCloseAskDetail")}</p>
+            </div>
             <div className="report-dialog-actions">
               <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(false)}>
                 {t("reportKeepWriting")}
