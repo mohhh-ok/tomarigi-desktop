@@ -41,9 +41,14 @@ function letterOf(e: KeyEventLike): string | null {
 /**
  * The action of a key event in the report window, or null. ⌘ is Ctrl off a Mac; Alt makes it no shortcut; nothing
  * fires while the IME composes (WebKit gives the key that ends a composition keyCode 229 with isComposing false).
- * `inField`: the focus is in a text field, where ⌘A is the field's own
+ * `inField`: the focus is in a text field, where ⌘A is the field's own. `menuCloses`: an app menu has Close Window on ⌘W
+ * (the app on a Mac; not the browser mock), which goes the close button's way, so the page leaves ⌘W to it
  */
-export function reportKey(e: KeyEventLike, platform: KeyPlatform, inField = false): ReportKeyAction | null {
+export function reportKey(
+  e: KeyEventLike,
+  platform: KeyPlatform,
+  { inField = false, menuCloses = platform === "mac" }: { inField?: boolean; menuCloses?: boolean } = {},
+): ReportKeyAction | null {
   if (e.isComposing || e.keyCode === 229) return null;
   if (e.key === "Escape") return e.metaKey || e.ctrlKey || e.altKey ? null : "escape";
   const cmd = platform === "mac" ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
@@ -54,8 +59,7 @@ export function reportKey(e: KeyEventLike, platform: KeyPlatform, inField = fals
   const letter = letterOf(e);
   if (letter === "f") return e.shiftKey ? null : "find";
   if (letter === "g") return e.shiftKey ? "findPrev" : "findNext";
-  // On a Mac ⌘W is the app menu's Close Window, which goes the close button's way
-  if (letter === "w") return e.shiftKey || platform === "mac" ? null : "close";
+  if (letter === "w") return e.shiftKey || menuCloses ? null : "close";
   if (letter === "a") return e.shiftKey || inField ? null : "selectReport";
   return null;
 }

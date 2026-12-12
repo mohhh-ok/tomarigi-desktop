@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Kunde inte visas förstorad"
+  },
+  "reportSearchLabel": {
+    "message": "Sök i rapporten"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Inga träffar"
+  },
+  "reportSearchPrev": {
+    "message": "Föregående träff"
+  },
+  "reportSearchNext": {
+    "message": "Nästa träff"
+  },
+  "reportSearchClose": {
+    "message": "Stäng sökningen"
   }
 }

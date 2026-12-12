@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "No se pudo mostrar ampliado"
+  },
+  "reportSearchLabel": {
+    "message": "Buscar en el informe"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Sin resultados"
+  },
+  "reportSearchPrev": {
+    "message": "Coincidencia anterior"
+  },
+  "reportSearchNext": {
+    "message": "Coincidencia siguiente"
+  },
+  "reportSearchClose": {
+    "message": "Cerrar la búsqueda"
   }
 }

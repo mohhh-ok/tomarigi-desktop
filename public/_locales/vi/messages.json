@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Không thể hiển thị phóng to"
+  },
+  "reportSearchLabel": {
+    "message": "Tìm trong báo cáo"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Không có kết quả"
+  },
+  "reportSearchPrev": {
+    "message": "Kết quả trước"
+  },
+  "reportSearchNext": {
+    "message": "Kết quả tiếp theo"
+  },
+  "reportSearchClose": {
+    "message": "Đóng tìm kiếm"
   }
 }

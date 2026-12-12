@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Не вдалося показати збільшеним"
+  },
+  "reportSearchLabel": {
+    "message": "Пошук у звіті"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Нічого не знайдено"
+  },
+  "reportSearchPrev": {
+    "message": "Попередній збіг"
+  },
+  "reportSearchNext": {
+    "message": "Наступний збіг"
+  },
+  "reportSearchClose": {
+    "message": "Закрити пошук"
   }
 }

@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Kon niet vergroot worden weergegeven"
+  },
+  "reportSearchLabel": {
+    "message": "Zoeken in het rapport"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Geen resultaten"
+  },
+  "reportSearchPrev": {
+    "message": "Vorige overeenkomst"
+  },
+  "reportSearchNext": {
+    "message": "Volgende overeenkomst"
+  },
+  "reportSearchClose": {
+    "message": "Zoeken sluiten"
   }
 }

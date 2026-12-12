@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Nepavyko parodyti padidinto"
+  },
+  "reportSearchLabel": {
+    "message": "Ieškoti ataskaitoje"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Rezultatų nėra"
+  },
+  "reportSearchPrev": {
+    "message": "Ankstesnis atitikmuo"
+  },
+  "reportSearchNext": {
+    "message": "Kitas atitikmuo"
+  },
+  "reportSearchClose": {
+    "message": "Uždaryti paiešką"
   }
 }

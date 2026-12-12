@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Konnte nicht vergrößert angezeigt werden"
+  },
+  "reportSearchLabel": {
+    "message": "Im Bericht suchen"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Keine Treffer"
+  },
+  "reportSearchPrev": {
+    "message": "Vorheriger Treffer"
+  },
+  "reportSearchNext": {
+    "message": "Nächster Treffer"
+  },
+  "reportSearchClose": {
+    "message": "Suche schließen"
   }
 }

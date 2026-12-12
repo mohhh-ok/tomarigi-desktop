@@ -90,9 +90,14 @@ describe("the key table", () => {
   });
 
   test("⌘A in a field is the field's", () => {
-    expect(reportKey(ev("a", { metaKey: true }), "mac", true)).toBeNull();
-    expect(reportKey(ev("a", { ctrlKey: true }), "other", true)).toBeNull();
-    expect(reportKey(ev("f", { metaKey: true }), "mac", true)).toBe("find");
+    expect(reportKey(ev("a", { metaKey: true }), "mac", { inField: true })).toBeNull();
+    expect(reportKey(ev("a", { ctrlKey: true }), "other", { inField: true })).toBeNull();
+    expect(reportKey(ev("f", { metaKey: true }), "mac", { inField: true })).toBe("find");
+  });
+
+  test("⌘W is the page's on a Mac where no app menu closes the window (the browser mock)", () => {
+    expect(reportKey(ev("w", { metaKey: true }), "mac", { menuCloses: false })).toBe("close");
+    expect(reportKey(ev("w", { ctrlKey: true }), "other", { menuCloses: true })).toBeNull();
   });
 
   test("the platform", () => {

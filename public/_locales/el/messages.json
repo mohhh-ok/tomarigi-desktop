@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Δεν ήταν δυνατή η μεγεθυμένη προβολή"
+  },
+  "reportSearchLabel": {
+    "message": "Αναζήτηση στην αναφορά"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Κανένα αποτέλεσμα"
+  },
+  "reportSearchPrev": {
+    "message": "Προηγούμενο αποτέλεσμα"
+  },
+  "reportSearchNext": {
+    "message": "Επόμενο αποτέλεσμα"
+  },
+  "reportSearchClose": {
+    "message": "Κλείσιμο αναζήτησης"
   }
 }

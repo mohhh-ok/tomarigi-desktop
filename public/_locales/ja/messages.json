@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "拡大表示できませんでした"
+  },
+  "reportSearchLabel": {
+    "message": "報告内を検索"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "0 件"
+  },
+  "reportSearchPrev": {
+    "message": "前の一致へ"
+  },
+  "reportSearchNext": {
+    "message": "次の一致へ"
+  },
+  "reportSearchClose": {
+    "message": "検索を閉じる"
   }
 }

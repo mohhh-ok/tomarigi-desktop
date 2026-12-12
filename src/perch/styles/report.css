@@ -125,7 +125,6 @@ body.report-media-dragging * {
   user-select: text;
   -webkit-user-select: text;
 }
-
 @media (max-width: 719px) {
   .report-body {
     overflow: visible;
@@ -1390,7 +1389,8 @@ body.report-media-dragging {
 .report-dialog-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 10;
+  /* Above the enlarged view (15): ⌘W can open it while the view is open (R20); under the drag's ghost (20) */
+  z-index: 18;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1399,6 +1399,10 @@ body.report-media-dragging {
 
 .report-dialog {
   width: min(420px, calc(100% - 32px));
+  /* The least window at 200% is 210×180 CSS px (R20): the dialog scrolls inside rather than being cut off */
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  box-sizing: border-box;
   padding: 18px 20px 16px;
   border: 1px solid #4a463c;
   border-radius: 10px;
@@ -1423,4 +1427,100 @@ body.report-media-dragging {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* Searching the report (R20): a bar floating over the report's top right, placed by report-search.tsx, so nothing in
+   the report moves when it opens or closes. Above the band (5) and the box (3), under the dialog and the view */
+.report-search {
+  position: fixed;
+  z-index: 8;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 8px;
+  border: 1px solid #4a4334;
+  border-radius: 8px;
+  background: #22201a;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+  font-size: 13px;
+}
+
+.report-search-field {
+  flex: 1 1 auto;
+  min-width: 64px;
+  height: 26px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 1px solid #4a463c;
+  border-radius: 5px;
+  background: #16150f;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.report-search-field:focus {
+  border-color: #d9b06a;
+}
+
+/* The engines' own clear button for a search field: the bar has its own × */
+.report-search-field::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.report-search-count {
+  flex: none;
+  color: #cfcabe;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.report-search-count:empty {
+  display: none;
+}
+
+.report-search-none {
+  color: #e8a08a;
+}
+
+.report-search-button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #cfcabe;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.report-search-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.report-search-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.report-search-button:focus-visible {
+  outline: 2px solid #d9b06a;
+  outline-offset: -2px;
+}
+
+/* Every match, and the current one apart: colours of their own, not the comments' amber */
+::highlight(report-search) {
+  background-color: rgba(110, 160, 255, 0.35);
+}
+
+::highlight(report-search-current) {
+  background-color: #f5d547;
+  color: #15130d;
 }

@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "無法放大顯示"
+  },
+  "reportSearchLabel": {
+    "message": "在報告中搜尋"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "沒有結果"
+  },
+  "reportSearchPrev": {
+    "message": "上一個相符項目"
+  },
+  "reportSearchNext": {
+    "message": "下一個相符項目"
+  },
+  "reportSearchClose": {
+    "message": "關閉搜尋"
   }
 }

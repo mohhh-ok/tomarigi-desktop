@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Nu s-a putut afișa mărit"
+  },
+  "reportSearchLabel": {
+    "message": "Caută în raport"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Niciun rezultat"
+  },
+  "reportSearchPrev": {
+    "message": "Rezultatul anterior"
+  },
+  "reportSearchNext": {
+    "message": "Rezultatul următor"
+  },
+  "reportSearchClose": {
+    "message": "Închide căutarea"
   }
 }

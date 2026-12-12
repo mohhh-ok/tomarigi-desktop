@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "크게 표시할 수 없습니다"
+  },
+  "reportSearchLabel": {
+    "message": "보고서에서 검색"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "결과 없음"
+  },
+  "reportSearchPrev": {
+    "message": "이전 결과"
+  },
+  "reportSearchNext": {
+    "message": "다음 결과"
+  },
+  "reportSearchClose": {
+    "message": "검색 닫기"
   }
 }

@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "نمایش بزرگ‌شده ممکن نشد"
+  },
+  "reportSearchLabel": {
+    "message": "جستجو در گزارش"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "نتیجه‌ای نیست"
+  },
+  "reportSearchPrev": {
+    "message": "مورد قبلی"
+  },
+  "reportSearchNext": {
+    "message": "مورد بعدی"
+  },
+  "reportSearchClose": {
+    "message": "بستن جستجو"
   }
 }

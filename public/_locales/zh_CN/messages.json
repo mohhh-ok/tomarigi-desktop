@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "无法放大显示"
+  },
+  "reportSearchLabel": {
+    "message": "在报告中搜索"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "无结果"
+  },
+  "reportSearchPrev": {
+    "message": "上一个匹配"
+  },
+  "reportSearchNext": {
+    "message": "下一个匹配"
+  },
+  "reportSearchClose": {
+    "message": "关闭搜索"
   }
 }

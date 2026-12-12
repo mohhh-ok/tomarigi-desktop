@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "לא ניתן היה להציג בהגדלה"
+  },
+  "reportSearchLabel": {
+    "message": "חיפוש בדוח"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "אין תוצאות"
+  },
+  "reportSearchPrev": {
+    "message": "התאמה קודמת"
+  },
+  "reportSearchNext": {
+    "message": "ההתאמה הבאה"
+  },
+  "reportSearchClose": {
+    "message": "סגירת החיפוש"
   }
 }

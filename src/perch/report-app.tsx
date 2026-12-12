@@ -2,6 +2,7 @@
 // selected text, a note about the whole report, and one send
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listenAll, listenHere } from "@/lib/window-events";
 import { MdOutlineComment } from "react-icons/md";
 import { t, uiIsJapanese } from "@/lib/i18n";
@@ -44,6 +45,8 @@ import { useReportMediaDrag, useWithdrawnTabLabels } from "./use-report-media-dr
 import { useReportLinkSelection } from "./use-report-link-selection";
 import { useReportLightbox, useTinyEnlargeButtons } from "./use-report-lightbox";
 import { ReportLightbox } from "./report-lightbox";
+import { ReportSearch, useReportSearch } from "./report-search";
+import { useReportKeys } from "./use-report-keys";
 import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, mediaLabel, partQuote, partRange } from "@/lib/report-part";
 import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/report-marks";
@@ -112,6 +115,23 @@ function onMediaError(e: Event): boolean {
 function showActive(article: HTMLElement, active: string | null) {
   for (const m of article.querySelectorAll(ACTIVE_MARKS)) m.classList.remove("active");
   if (active) for (const m of article.querySelectorAll(marksOf(active))) m.classList.add("active");
+}
+
+/** ⌘A outside a field: the report's text, not the side list or the buttons (R20) */
+function selectArticle(article: HTMLElement | null) {
+  const sel = window.getSelection();
+  if (!article || !sel) return;
+  const range = document.createRange();
+  range.selectNodeContents(article);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+/** The range ⌘A selects: the article's contents whole, which a drag never gives (it ends in text) */
+function isWholeArticle(range: Range, article: HTMLElement): boolean {
+  return (
+    range.startContainer === article && range.startOffset === 0 && range.endContainer === article && range.endOffset === article.childNodes.length
+  );
 }
 
 // reports.rs SendOutcome
@@ -353,15 +373,22 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   // The user closes the window: with nothing written the report ends at once, otherwise ask first (R8). Quitting the
   // app doesn't come here (reports.rs)
+  // While the dialog is open, a second close (the Mac menu's ⌘W, R20) does nothing more
+  const closeRequested = useRef(() => {});
+  // Where the focus was when the dialog opened: read before its "Keep writing" takes it (autoFocus), and given back
+  // when it closes that way (R20)
+  const focusBeforeDialog = useRef<Element | null>(null);
+  closeRequested.current = () => {
+    if (finishingRef.current || asking) return;
+    if (withdrawn || !hasWriting(draftRef.current)) return discard();
+    focusBeforeDialog.current = document.activeElement;
+    setAsking(true);
+  };
   useEffect(() => {
     if (mock) return;
-    const off = listenHere("report-close-requested", () => {
-      if (finishingRef.current) return;
-      if (withdrawn || !hasWriting(draftRef.current)) discard();
-      else setAsking(true);
-    });
+    const off = listenHere("report-close-requested", () => closeRequested.current());
     return () => void off.then((f) => f());
-  }, [discard, mock, withdrawn]);
+  }, [mock]);
 
   const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media, dragOut) : ""), [loaded, dragOut]);
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
@@ -421,6 +448,8 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     if (withdrawn || finishingRef.current || !sel || sel.isCollapsed || !article || !body || !sel.toString().trim()) return;
     const range = sel.getRangeAt(0);
     if (!article.contains(range.commonAncestorContainer)) return;
+    // The whole report selected by ⌘A is for copying it: a comment on the whole report is the note (R20)
+    if (isWholeArticle(range, article)) return;
     const raw = range.toString();
     setBox(boxOf(article, body, range, normalize(raw)));
   };
@@ -567,6 +596,48 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   // The area of the window the report is seen in: narrow, above the band stuck to the bottom
   const areaOf = (): Rect => seenArea(isNarrow() ? columnsRef.current : bodyRef.current);
 
+  const search = useReportSearch({ articleRef, html, areaOf });
+  // The search bar's place: the report's column, inside its scroll bar (narrow, the page under the notices)
+  const searchPlace = useCallback((): Rect => {
+    const el = isNarrow() ? columnsRef.current : bodyRef.current;
+    const r = el?.getBoundingClientRect() ?? { top: 0, left: 0, bottom: innerHeight, right: innerWidth };
+    return { top: r.top, bottom: r.bottom, left: r.left, right: r.left + (el?.clientWidth ?? r.right - r.left) };
+  }, []);
+  const lightboxClose = useRef<(() => void) | null>(null);
+  const textSize = (change: "larger" | "smaller" | "reset") => {
+    if (mock) return console.info(`[mock] text size ${change}`);
+    void invoke("reports_text_size", { change }).catch(() => {});
+  };
+  useReportKeys({
+    open: () => ({ dialog: asking, lightbox: !!lightbox.view, box: !!box, search: search.open }),
+    closeOne: (target) => {
+      if (target === "dialog") setAsking(false);
+      else if (target === "lightbox") (lightboxClose.current ?? lightbox.close)();
+      else if (target === "box") closeBox("esc");
+      else search.close();
+    },
+    run: (action) => {
+      if (action === "find") search.find();
+      else if (action === "findNext") search.step(1);
+      else if (action === "findPrev") search.step(-1);
+      else if (action === "larger") textSize("larger");
+      else if (action === "smaller") textSize("smaller");
+      else if (action === "resetSize") textSize("reset");
+      else if (action === "selectReport") selectArticle(articleRef.current);
+      // The close button's way: Tauri turns it into CloseRequested, which reports.rs hands back as report-close-requested
+      else if (mock) closeRequested.current();
+      else void getCurrentWindow().close();
+    },
+  }, { menuCloses: !mock });
+
+  // The close dialog: the focus starts on "Keep writing" and comes back to where it was when it closes that way (R20)
+  useLayoutEffect(() => {
+    if (asking) return;
+    const back = focusBeforeDialog.current;
+    focusBeforeDialog.current = null;
+    if (back instanceof HTMLElement && back.isConnected && back !== document.body) back.focus({ preventScroll: true });
+  }, [asking]);
+
   const copyBox = async () => {
     if (!box) return false;
     if (mock) console.info("[mock] copy", box.raw);
@@ -623,7 +694,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   };
 
   // Stays until closed, whatever happens to the report meanwhile (R18)
-  const enlarged = lightbox.view && <ReportLightbox view={lightbox.view} onGo={lightbox.go} onClose={lightbox.close} />;
+  const enlarged = lightbox.view && <ReportLightbox view={lightbox.view} onGo={lightbox.go} onClose={lightbox.close} closeRef={lightboxClose} inert={asking} />;
   if (loaded === null)
     return (
       <div className="report-app report-gone">
@@ -798,15 +869,30 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           </div>
         </aside>
       </div>
+      {search.open && <ReportSearch search={search} placeOf={searchPlace} />}
       {asking && (
         <div className="report-dialog-backdrop">
-          <div className="report-dialog" role="alertdialog" aria-labelledby="report-dialog-title">
+          <div
+            className="report-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="report-dialog-title"
+            // Tab and Shift+Tab go round its three buttons (R20); Enter and Space press the focused one, as buttons do
+            onKeyDown={(e) => {
+              if (e.key !== "Tab") return;
+              const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
+              if (!all.length) return;
+              e.preventDefault();
+              const at = all.indexOf(document.activeElement as HTMLButtonElement);
+              all[e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : (at + 1) % all.length].focus();
+            }}
+          >
             <p id="report-dialog-title" className="report-dialog-title">
               {t("reportCloseAsk")}
             </p>
             <p className="report-dialog-detail">{t("reportCloseAskDetail")}</p>
             <div className="report-dialog-actions">
-              <button type="button" className="report-secondary" disabled={finishing} onClick={() => setAsking(false)}>
+              <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(false)}>
                 {t("reportKeepWriting")}
               </button>
               <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>

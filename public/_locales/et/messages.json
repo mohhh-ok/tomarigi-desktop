@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Suurendatult ei õnnestunud näidata"
+  },
+  "reportSearchLabel": {
+    "message": "Otsi aruandest"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Tulemusi pole"
+  },
+  "reportSearchPrev": {
+    "message": "Eelmine vaste"
+  },
+  "reportSearchNext": {
+    "message": "Järgmine vaste"
+  },
+  "reportSearchClose": {
+    "message": "Sulge otsing"
   }
 }

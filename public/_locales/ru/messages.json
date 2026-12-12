@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Не удалось показать увеличенным"
+  },
+  "reportSearchLabel": {
+    "message": "Поиск в отчёте"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Ничего не найдено"
+  },
+  "reportSearchPrev": {
+    "message": "Предыдущее совпадение"
+  },
+  "reportSearchNext": {
+    "message": "Следующее совпадение"
+  },
+  "reportSearchClose": {
+    "message": "Закрыть поиск"
   }
 }

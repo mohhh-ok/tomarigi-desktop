@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Büyütülmüş olarak gösterilemedi"
+  },
+  "reportSearchLabel": {
+    "message": "Raporda ara"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Sonuç yok"
+  },
+  "reportSearchPrev": {
+    "message": "Önceki eşleşme"
+  },
+  "reportSearchNext": {
+    "message": "Sonraki eşleşme"
+  },
+  "reportSearchClose": {
+    "message": "Aramayı kapat"
   }
 }

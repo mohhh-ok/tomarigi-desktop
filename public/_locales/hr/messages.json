@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Nije moguće prikazati uvećano"
+  },
+  "reportSearchLabel": {
+    "message": "Pretraži izvješće"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Nema rezultata"
+  },
+  "reportSearchPrev": {
+    "message": "Prethodni rezultat"
+  },
+  "reportSearchNext": {
+    "message": "Sljedeći rezultat"
+  },
+  "reportSearchClose": {
+    "message": "Zatvori pretraživanje"
   }
 }

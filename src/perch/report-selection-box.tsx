@@ -1,6 +1,6 @@
 // The box by a selection in the report window (docs/design/reports.md "The box by the selection"): a comment
 // field with the caret in it, Copy, attach and confirm, right by the selected text and never over it
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { MdCheck, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { boxPlace, boxTop, copyPlace, type Rect } from "@/lib/report-box";
@@ -113,19 +113,6 @@ export function SelectionBox({
     return () => seen.disconnect();
     // The box is made again for each selection (keyed by its id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Esc closes the box wherever the focus is in the window: a press on the box's padding leaves it on the body
-  const closeRef = useRef(onClose);
-  closeRef.current = onClose;
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing) return;
-      e.preventDefault();
-      closeRef.current("esc");
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   const grow = () => {

@@ -38,7 +38,21 @@ const reportPlayer = (item: LightboxItem) =>
 
 const FOCUSABLE = "button:not([disabled]), video[controls], [tabindex]:not([tabindex='-1'])";
 
-export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: (index: number) => void; onClose: () => void }) {
+export function ReportLightbox({
+  view,
+  onGo,
+  onClose,
+  closeRef,
+  inert = false,
+}: {
+  view: Lightbox;
+  onGo: (index: number) => void;
+  onClose: () => void;
+  /** Set to the view's own close, which hands a video's state back: the window's one Esc listener closes it with that (R20) */
+  closeRef?: React.RefObject<(() => void) | null>;
+  /** Under the close dialog (R20): its keys and presses do nothing meanwhile */
+  inert?: boolean;
+}) {
   const { items, index } = view;
   const item = items[index];
   const rootRef = useRef<HTMLDivElement>(null);
@@ -130,13 +144,18 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
   const actions = useRef({ close, goTo });
   actions.current = { close, goTo };
 
-  // Esc and the arrows are the view's while it is open: the box by a selection (Esc on window) doesn't see them. An Esc
-  // ending a media drag is taken by the drag's listener first, registered before this one
+  // Esc is the window's one key listener's (use-report-keys.ts), which closes the view by `closeRef` in R20's order. The
+  // arrows and Tab are the view's while it is open, and do nothing while the close dialog is over it
   useEffect(() => {
+    if (!closeRef) return;
+    closeRef.current = () => actions.current.close();
+    return () => void (closeRef.current = null);
+  }, [closeRef]);
+  useEffect(() => {
+    if (inert) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.isComposing) return;
-      if (e.key === "Escape") actions.current.close();
-      else if (e.key === "ArrowLeft") actions.current.goTo(stepIndex(index, -1, items.length));
+      if (e.key === "ArrowLeft") actions.current.goTo(stepIndex(index, -1, items.length));
       else if (e.key === "ArrowRight") actions.current.goTo(stepIndex(index, 1, items.length));
       else if (e.key === "Tab") {
         const all = [...(rootRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
@@ -150,7 +169,7 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [index, items.length]);
+  }, [index, items.length, inert]);
 
   const shownNatural = item.kind === "video" && natural.w === 0 ? { w: area.w, h: Math.round((area.w * 9) / 16) } : natural;
   const fitted = fitSize(shownNatural, area);
@@ -233,6 +252,7 @@ export function ReportLightbox({ view, onGo, onClose }: { view: Lightbox; onGo: 
       aria-modal="true"
       tabIndex={-1}
       aria-label={label}
+      inert={inert}
       {...drag}
       onDragStart={(e) => e.preventDefault()}
       onPointerDown={(e) => (downOnBackdrop.current = isBackdrop(e.target))}

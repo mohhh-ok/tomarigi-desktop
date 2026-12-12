@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "बड़ा करके नहीं दिखाया जा सका"
+  },
+  "reportSearchLabel": {
+    "message": "रिपोर्ट में खोजें"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "कोई परिणाम नहीं"
+  },
+  "reportSearchPrev": {
+    "message": "पिछला मिलान"
+  },
+  "reportSearchNext": {
+    "message": "अगला मिलान"
+  },
+  "reportSearchClose": {
+    "message": "खोज बंद करें"
   }
 }

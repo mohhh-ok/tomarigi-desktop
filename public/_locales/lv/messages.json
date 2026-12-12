@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Neizdevās parādīt palielinātu"
+  },
+  "reportSearchLabel": {
+    "message": "Meklēt pārskatā"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Nav rezultātu"
+  },
+  "reportSearchPrev": {
+    "message": "Iepriekšējā atbilstība"
+  },
+  "reportSearchNext": {
+    "message": "Nākamā atbilstība"
+  },
+  "reportSearchClose": {
+    "message": "Aizvērt meklēšanu"
   }
 }

@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Hindi maipakita nang malaki"
+  },
+  "reportSearchLabel": {
+    "message": "Maghanap sa ulat"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Walang resulta"
+  },
+  "reportSearchPrev": {
+    "message": "Nakaraang tugma"
+  },
+  "reportSearchNext": {
+    "message": "Susunod na tugma"
+  },
+  "reportSearchClose": {
+    "message": "Isara ang paghahanap"
   }
 }

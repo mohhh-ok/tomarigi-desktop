@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Не можа да се покаже уголемено"
+  },
+  "reportSearchLabel": {
+    "message": "Търсене в отчета"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Няма резултати"
+  },
+  "reportSearchPrev": {
+    "message": "Предишно съвпадение"
+  },
+  "reportSearchNext": {
+    "message": "Следващо съвпадение"
+  },
+  "reportSearchClose": {
+    "message": "Затваряне на търсенето"
   }
 }

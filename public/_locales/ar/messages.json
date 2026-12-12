@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "تعذّر عرضه مكبّرًا"
+  },
+  "reportSearchLabel": {
+    "message": "البحث في التقرير"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "لا نتائج"
+  },
+  "reportSearchPrev": {
+    "message": "التطابق السابق"
+  },
+  "reportSearchNext": {
+    "message": "التطابق التالي"
+  },
+  "reportSearchClose": {
+    "message": "إغلاق البحث"
   }
 }

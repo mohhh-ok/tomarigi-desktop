@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "বড় করে দেখানো গেল না"
+  },
+  "reportSearchLabel": {
+    "message": "রিপোর্টে খুঁজুন"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "কোনো ফলাফল নেই"
+  },
+  "reportSearchPrev": {
+    "message": "আগের মিল"
+  },
+  "reportSearchNext": {
+    "message": "পরের মিল"
+  },
+  "reportSearchClose": {
+    "message": "খোঁজা বন্ধ করুন"
   }
 }

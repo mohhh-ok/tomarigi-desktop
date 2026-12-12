@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "No s'ha pogut mostrar ampliat"
+  },
+  "reportSearchLabel": {
+    "message": "Cerca a l'informe"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Cap resultat"
+  },
+  "reportSearchPrev": {
+    "message": "Coincidència anterior"
+  },
+  "reportSearchNext": {
+    "message": "Coincidència següent"
+  },
+  "reportSearchClose": {
+    "message": "Tanca la cerca"
   }
 }

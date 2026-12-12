@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Nepodařilo se zobrazit zvětšené"
+  },
+  "reportSearchLabel": {
+    "message": "Hledat ve zprávě"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Žádné výsledky"
+  },
+  "reportSearchPrev": {
+    "message": "Předchozí shoda"
+  },
+  "reportSearchNext": {
+    "message": "Další shoda"
+  },
+  "reportSearchClose": {
+    "message": "Zavřít hledání"
   }
 }

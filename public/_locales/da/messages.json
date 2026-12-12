@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Kunne ikke vises forstørret"
+  },
+  "reportSearchLabel": {
+    "message": "Søg i rapporten"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Ingen resultater"
+  },
+  "reportSearchPrev": {
+    "message": "Forrige resultat"
+  },
+  "reportSearchNext": {
+    "message": "Næste resultat"
+  },
+  "reportSearchClose": {
+    "message": "Luk søgningen"
   }
 }

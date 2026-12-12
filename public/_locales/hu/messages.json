@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Nem sikerült nagyítva megjeleníteni"
+  },
+  "reportSearchLabel": {
+    "message": "Keresés a jelentésben"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Nincs találat"
+  },
+  "reportSearchPrev": {
+    "message": "Előző találat"
+  },
+  "reportSearchNext": {
+    "message": "Következő találat"
+  },
+  "reportSearchClose": {
+    "message": "Keresés bezárása"
   }
 }

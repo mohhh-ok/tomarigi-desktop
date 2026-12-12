@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Tidak dapat dipaparkan dalam saiz besar"
+  },
+  "reportSearchLabel": {
+    "message": "Cari dalam laporan"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Tiada hasil"
+  },
+  "reportSearchPrev": {
+    "message": "Padanan sebelumnya"
+  },
+  "reportSearchNext": {
+    "message": "Padanan seterusnya"
+  },
+  "reportSearchClose": {
+    "message": "Tutup carian"
   }
 }

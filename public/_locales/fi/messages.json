@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Suurennettua näkymää ei voitu näyttää"
+  },
+  "reportSearchLabel": {
+    "message": "Hae raportista"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Ei tuloksia"
+  },
+  "reportSearchPrev": {
+    "message": "Edellinen osuma"
+  },
+  "reportSearchNext": {
+    "message": "Seuraava osuma"
+  },
+  "reportSearchClose": {
+    "message": "Sulje haku"
   }
 }

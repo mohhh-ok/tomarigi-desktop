@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "แสดงแบบขยายไม่ได้"
+  },
+  "reportSearchLabel": {
+    "message": "ค้นหาในรายงาน"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "ไม่พบผลลัพธ์"
+  },
+  "reportSearchPrev": {
+    "message": "รายการก่อนหน้า"
+  },
+  "reportSearchNext": {
+    "message": "รายการถัดไป"
+  },
+  "reportSearchClose": {
+    "message": "ปิดการค้นหา"
   }
 }

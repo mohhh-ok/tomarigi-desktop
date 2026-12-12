@@ -1348,5 +1348,31 @@
   },
   "reportLightboxFailed": {
     "message": "Impossible de l'afficher en grand"
+  },
+  "reportSearchLabel": {
+    "message": "Rechercher dans le rapport"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "Aucun résultat"
+  },
+  "reportSearchPrev": {
+    "message": "Résultat précédent"
+  },
+  "reportSearchNext": {
+    "message": "Résultat suivant"
+  },
+  "reportSearchClose": {
+    "message": "Fermer la recherche"
   }
 }
