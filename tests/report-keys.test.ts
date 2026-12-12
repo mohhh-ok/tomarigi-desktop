@@ -76,12 +76,19 @@ describe("the key table", () => {
   });
 
   test("nothing while the IME composes, nor on the key that ends a composition (keyCode 229)", () => {
-    for (const platform of ["mac", "other"] as const)
-      for (const [key, extra] of [...ROWS, ["Escape", {}] as const]) {
-        const mods = key === "Escape" ? {} : cmdOf(platform);
-        expect(reportKey(ev(key, { ...mods, ...extra, isComposing: true }), platform)).toBeNull();
-        expect(reportKey(ev(key, { ...mods, ...extra, keyCode: 229 }), platform)).toBeNull();
+    for (const platform of ["mac", "other"] as const) {
+      for (const [key, extra] of ROWS) {
+        expect(reportKey(ev(key, { ...cmdOf(platform), ...extra, isComposing: true }), platform)).toBeNull();
+        expect(reportKey(ev(key, { ...cmdOf(platform), ...extra, keyCode: 229 }), platform)).toBeNull();
       }
+      expect(reportKey(ev("Escape", { isComposing: true }), platform)).toBeNull();
+      expect(reportKey(ev("Escape", { keyCode: 229 }), platform, { composing: true })).toBeNull();
+    }
+  });
+
+  test("Esc with keyCode 229 and no composition is Esc, as before R20", () => {
+    expect(reportKey(ev("Escape", { keyCode: 229 }), "mac")).toBe("escape");
+    expect(reportKey(ev("Escape", { keyCode: 229 }), "mac", { inField: true })).toBe("escape");
   });
 
   test("a letter from the physical key on a layout without Latin letters", () => {

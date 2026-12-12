@@ -24,8 +24,24 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
   ref.current = handlers;
   useEffect(() => {
     const platform = keyPlatform(navigator as Navigator & { userAgentData?: { platform?: string } });
+    // From compositionstart until the task after compositionend, so the Esc that ends a composition, whichever side of
+    // compositionend WebKit puts its keydown, closes nothing
+    let composing = false;
+    let settle = 0;
+    const onCompositionStart = () => {
+      clearTimeout(settle);
+      composing = true;
+    };
+    const onCompositionEnd = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(() => void (composing = false));
+    };
     const onKey = (e: KeyboardEvent) => {
-      const action = reportKey(e, platform, { inField: isField(document.activeElement), menuCloses: menuCloses && platform === "mac" });
+      const action = reportKey(e, platform, {
+        inField: isField(document.activeElement),
+        menuCloses: menuCloses && platform === "mac",
+        composing,
+      });
       if (!action) return;
       // A media drag past its 4 px: its own listener ends it on Esc (R15)
       const open: OpenParts = { ...ref.current.open(), dragging: document.body.classList.contains("report-media-dragging") };
@@ -40,6 +56,13 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
       } else ref.current.run(action);
     };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    window.addEventListener("compositionstart", onCompositionStart, true);
+    window.addEventListener("compositionend", onCompositionEnd, true);
+    return () => {
+      clearTimeout(settle);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("compositionstart", onCompositionStart, true);
+      window.removeEventListener("compositionend", onCompositionEnd, true);
+    };
   }, [menuCloses]);
 }

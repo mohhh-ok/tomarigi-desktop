@@ -41,16 +41,23 @@ function letterOf(e: KeyEventLike): string | null {
 /**
  * The action of a key event in the report window, or null. ⌘ is Ctrl off a Mac; Alt makes it no shortcut; nothing
  * fires while the IME composes (WebKit gives the key that ends a composition keyCode 229 with isComposing false).
+ * Esc goes by `composing` (a composition is open in the page or has just ended) instead of keyCode 229, as the box by
+ * a selection and the enlarged view did before R20, so an Esc given keyCode 229 outside a composition still closes.
  * `inField`: the focus is in a text field, where ⌘A is the field's own. `menuCloses`: an app menu has Close Window on ⌘W
  * (the app on a Mac; not the browser mock), which goes the close button's way, so the page leaves ⌘W to it
  */
 export function reportKey(
   e: KeyEventLike,
   platform: KeyPlatform,
-  { inField = false, menuCloses = platform === "mac" }: { inField?: boolean; menuCloses?: boolean } = {},
+  {
+    inField = false,
+    menuCloses = platform === "mac",
+    composing = false,
+  }: { inField?: boolean; menuCloses?: boolean; composing?: boolean } = {},
 ): ReportKeyAction | null {
-  if (e.isComposing || e.keyCode === 229) return null;
-  if (e.key === "Escape") return e.metaKey || e.ctrlKey || e.altKey ? null : "escape";
+  if (e.isComposing) return null;
+  if (e.key === "Escape") return composing || e.metaKey || e.ctrlKey || e.altKey ? null : "escape";
+  if (e.keyCode === 229) return null;
   const cmd = platform === "mac" ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
   if (!cmd || e.altKey) return null;
   if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") return "larger";
