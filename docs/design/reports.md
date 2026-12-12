@@ -887,7 +887,7 @@ Read in the sources of the versions in `Cargo.lock` (tauri 2.12.7, tauri-runtime
 | ⌘A, the focus not in a field | `selectReport` | page | page |
 | Esc | `escape` | page | page |
 
-A JIS keyboard types `+` with Shift and `;`, so ⌘⇧; reads as `+` (larger); its Shift+`-` types `=`, so ⌘⇧− reads as larger too, as in Chrome (accepted: rare, and nothing is lost). Enter, Shift+Enter in the search field and Tab in the close dialog are those parts' own keys (below), not rows. Tests: `tests/report-keys.test.ts`, a table of events per platform (mac, Windows and Linux as `"other"`): each row above; Ctrl+F on a Mac and ⌘F elsewhere give none; Alt with each gives none; composing and `keyCode` 229 give none for every row; Esc gives none with `isComposing` or `composing`, and `escape` with `keyCode` 229 and neither; Shift with ⌘F gives none; `code` `KeyF` with `key` `а` gives `find`; ⌘0 with Shift gives none; ⌘W on a Mac gives none
+A JIS keyboard types `+` with Shift and `;`, so ⌘⇧; reads as `+` (larger); its Shift+`-` types `=`, so ⌘⇧− reads as larger too, as in Chrome (accepted: rare, and nothing is lost). Enter, Shift+Enter in the search field and Tab in the close dialog are those parts' own keys (below), not rows. Tests: `tests/report-keys.test.ts`, a table of events per platform (`"mac"`, `"windows"` and `"linux"`): each row above; Ctrl+F on a Mac and ⌘F elsewhere give none; Alt with each gives none; composing and `keyCode` 229 give none for every row; Esc gives none with `isComposing` or `composing`, and `escape` with `keyCode` 229 and neither; Shift with ⌘F gives none; `code` `KeyF` with `key` `а` gives `find`; ⌘0 with Shift gives none; ⌘W on a Mac gives none
 
 #### One listener and what it does (`src/perch/use-report-keys.ts`)
 
