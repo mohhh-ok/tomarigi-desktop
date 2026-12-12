@@ -1,9 +1,7 @@
-// The report window's one key listener (docs/design/reports.md "Keyboard shortcuts (R20)"): the key table gives the
-// action, what is open decides whether it runs, and Esc closes one thing in R20's order wherever the focus is
+// docs/design/reports.md "Keyboard shortcuts (R20)"
 import { useEffect, useRef } from "react";
 import { escapeTarget, keyEffect, keyPlatform, reportKey, type EscTarget, type OpenParts, type ReportKeyAction } from "@/lib/report-keys";
 
-/** A field the user types in: its own ⌘A selects its text */
 function isField(el: Element | null): boolean {
   if (!el) return false;
   if (el instanceof HTMLTextAreaElement) return true;
@@ -13,12 +11,10 @@ function isField(el: Element | null): boolean {
 
 export interface ReportKeyHandlers {
   open: () => Omit<OpenParts, "dragging">;
-  /** Esc: close that one */
   closeOne: (target: Exclude<EscTarget, "drag">) => void;
   run: (action: Exclude<ReportKeyAction, "escape">) => void;
 }
 
-/** `menuCloses`: the app menu has Close Window on ⌘W (the app on a Mac), so ⌘W is left to it */
 export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { menuCloses: boolean }) {
   const ref = useRef(handlers);
   ref.current = handlers;

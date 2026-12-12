@@ -566,7 +566,6 @@ fn css_place(w: &WebviewWindow, p: &tauri::PhysicalPosition<f64>) -> (f64, f64) 
     css_of(p.x, p.y, scale, crate::report_text_size::zoom())
 }
 
-/// A place in the window (points or physical pixels, by `scale`) in CSS pixels at a zoom
 fn css_of(x: f64, y: f64, scale: f64, zoom: f64) -> (f64, f64) {
     (x / scale / zoom, y / scale / zoom)
 }
@@ -1062,7 +1061,7 @@ mod tests {
 
     #[test]
     fn a_drop_place_in_css_pixels_at_the_text_size() {
-        // macOS (points): at 100% as before, at 200% half, at 80% more
+        // macOS (points)
         assert_eq!(css_of(400.0, 300.0, 1.0, 1.0), (400.0, 300.0));
         assert_eq!(css_of(400.0, 300.0, 1.0, 2.0), (200.0, 150.0));
         assert_eq!(css_of(400.0, 300.0, 1.0, 0.8), (500.0, 375.0));

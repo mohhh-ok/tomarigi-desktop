@@ -1,12 +1,8 @@
 // Checks the report window's keyboard shortcuts (docs/design/reports.md "Keyboard shortcuts (R20)", Checking it) in the
-// mock, in Chromium and WebKit: searching (the bar, the marks, the count, moving, closing, nothing moving under it),
-// Esc's order with the dialog, the enlarged view, the box and the bar open at once, ⌘W, the dialog's Tab and Enter, the
-// text size keys, ⌘A, and the scroll keys. ⌘ is Meta: the mock runs on a Mac, where the page's table is the Mac's (with
-// no app menu, the mock takes ⌘W itself). Prints a table of expected and found. Headless, from a dev-flavoured
-// `vite build` (tools/README.md "report-window-shot.mjs"):
+// mock, in Chromium and WebKit. ⌘ is Meta: the mock runs on a Mac, where the page's table is the Mac's (with no app menu,
+// the mock takes ⌘W itself). Headless, from a dev-flavoured `vite build` (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-shortcuts-check.mjs
-// Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots: the bar with matches and with none, the sizes a
-// text size gives, Esc's order step by step, the dialog). Exits 1 when any check fails
+// Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots). Exits 1 when any check fails
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
@@ -50,7 +46,6 @@ const shot = async (page, engine, name) => {
   await page.screenshot({ path: join(SHOTS, `shortcuts-${engine}-${name}.png`) });
 };
 
-/** The number of ranges in a highlight, 0 when there is none */
 const marked = (page, name) => page.evaluate((n) => CSS.highlights?.get(n)?.size ?? 0, name);
 const count = (page) => page.locator(".report-search-count").innerText().catch(() => "");
 const barOpen = (page) => page.locator(".report-search").count();
@@ -59,7 +54,6 @@ const focusedClass = (page) => page.evaluate(() => document.activeElement?.class
 const headingTop = (page) => page.evaluate(() => Math.round(document.querySelector(".report-markdown h2")?.getBoundingClientRect().top ?? -1));
 const scrolled = (page) => page.evaluate(() => Math.round((document.querySelector(".report-body")?.scrollTop ?? 0) + (document.querySelector(".report-columns")?.scrollTop ?? 0)));
 
-/** Where each match is on the screen, with the tag of the block it is in */
 const matchRects = (page) =>
   page.evaluate(() =>
     ["report-search", "report-search-current"].flatMap((n) =>
@@ -114,7 +108,6 @@ async function searching(browser, engine) {
     check(engine, "⌘G goes on and wraps round", "1 / 5", await count(page));
     await page.keyboard.press("Meta+Shift+g");
     check(engine, "⇧⌘G goes back", "5 / 5", await count(page));
-    // ⌘F again: the caret back in the field with its text selected, from wherever the focus is
     await page.locator(".report-note-field, textarea").last().focus();
     await page.keyboard.press("Meta+f");
     await page.waitForTimeout(100);
@@ -228,7 +221,6 @@ async function sizes(browser, engine) {
     for (const k of ["Meta+Equal", "Meta+Shift+Equal", "Meta+NumpadAdd", "Meta+Minus", "Meta+NumpadSubtract", "Meta+0"]) await page.keyboard.press(k);
     const said = logs.filter((l) => l.startsWith("[mock] text size")).map((l) => l.replace("[mock] text size ", ""));
     check(engine, "⌘= ⇧⌘= keypad+ ⌘− keypad− ⌘0", "larger larger larger smaller smaller reset", said.join(" "));
-    // In a field, too
     await page.locator("textarea").last().focus();
     await page.keyboard.press("Meta+Minus");
     check(engine, "⌘− from the note field", 7, logs.filter((l) => l.startsWith("[mock] text size")).length);
@@ -237,7 +229,6 @@ async function sizes(browser, engine) {
     await page.locator(".report-markdown h1").click();
     await page.keyboard.press("Meta+a");
     await page.waitForTimeout(100);
-    // The range ⌘A leaves: the article's contents whole, nothing of the side list
     const whole = await page.evaluate(() => {
       const a = document.querySelector(".report-markdown");
       const r = getSelection()?.rangeCount ? getSelection().getRangeAt(0) : null;
@@ -262,7 +253,6 @@ async function scrolling(browser, engine) {
   await step(engine, "scroll keys", async () => {
     await page.locator(".report-markdown p").first().click();
     const at = () => page.evaluate(() => Math.round(document.querySelector(".report-body")?.scrollTop ?? 0));
-    // Said when a key scrolls nothing: how far the report can scroll and where the focus is
     const where = () =>
       page.evaluate(() => {
         const b = document.querySelector(".report-body");
@@ -295,7 +285,6 @@ async function sizeShots(browser, engine) {
       await page.keyboard.type("warm");
       await page.waitForTimeout(200);
       await shot(page, engine, `size-${name}`);
-      // Nothing wider than the window: everything reachable by scrolling up and down
       const wide = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
       check(engine, `${name}: nothing past the window's width`, true, wide);
       await ctx.close();
@@ -309,7 +298,6 @@ async function sizeShots(browser, engine) {
     for (let i = 0; i < 3; i++) {
       await page.keyboard.press("Enter");
       await page.waitForTimeout(150);
-      // The current match between the bar's bottom and the band's top, wholly
       const seen = await page.evaluate(() => {
         const r = CSS.highlights.get("report-search-current")?.values().next().value?.getBoundingClientRect();
         const bar = document.querySelector(".report-search")?.getBoundingClientRect();
@@ -347,7 +335,6 @@ async function sizeShots(browser, engine) {
       return !!d && d.getBoundingClientRect().top >= 0 && d.getBoundingClientRect().left >= 0;
     });
     check(engine, "200-least: the dialog starts inside the window", true, reach);
-    // The three buttons seen at once, inside the dialog and the window
     const buttons = await page.evaluate(() => {
       const d = document.querySelector(".report-dialog").getBoundingClientRect();
       return [...document.querySelectorAll(".report-dialog-actions button")]

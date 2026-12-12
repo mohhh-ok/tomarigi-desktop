@@ -1,6 +1,5 @@
-// Searching the report's text (docs/design/reports.md "Keyboard shortcuts (R20)", Searching): the text is folded so
-// upper and lower case, full-width and half-width count as the same, each folded character keeping the span of the
-// text it came from, so a match maps back to the text nodes it covers
+// docs/design/reports.md "Keyboard shortcuts (R20)", Searching. Each folded character keeps the span of the text it
+// came from, so a match maps back to the text nodes it covers
 
 /** A run of the article's text (one text node), with the block it is in: a match never runs from one block into the next */
 export interface SearchPiece {
@@ -14,7 +13,6 @@ export interface SearchIndex {
   /** Per folded character, where its text starts and ends in the pieces joined */
   starts: number[];
   ends: number[];
-  /** Where each piece starts in the pieces joined */
   pieceStarts: number[];
 }
 
@@ -24,7 +22,6 @@ export interface Match {
   end: number;
 }
 
-/** Where a match is in the pieces: from a piece's offset to a piece's offset */
 export interface PieceSpan {
   startPiece: number;
   startOffset: number;
@@ -39,17 +36,13 @@ const isHalfKana = (c: number) => c >= 0xff61 && c <= 0xff9f;
 const isVoicedMark = (c: number) => c === 0xff9e || c === 0xff9f;
 const needsCompat = (s: string) => /[　＀-￯]/.test(s);
 
-/**
- * A character (or a half-width kana with its voiced mark) folded: full-width ASCII and half-width katakana to their
- * usual forms (NFKC, only on those, so ① or ㌔ stay as they are), any whitespace to a space, then lower case.
- * Hiragana and katakana are left apart
- */
+/** NFKC only on full-width and half-width forms, so ① or ㌔ stay as they are. Hiragana and katakana are left apart */
 function foldChunk(chunk: string): string {
   const s = needsCompat(chunk) ? chunk.normalize("NFKC") : chunk;
   return s.replace(/\s/g, " ").toLowerCase();
 }
 
-/** The text cut into what is folded as one: a code point, or a half-width kana and the voiced mark after it */
+/** A half-width kana and the voiced mark after it are folded as one: NFKC makes one character of them */
 function chunks(text: string): { s: string; at: number }[] {
   const out: { s: string; at: number }[] = [];
   let i = 0;
@@ -83,7 +76,6 @@ export function searchIndex(pieces: readonly SearchPiece[]): SearchIndex {
       const to = from + c.s.length;
       // By code unit, so the folded text and its spans stay one to one for a character outside the BMP too
       for (const ch of foldChunk(c.s).split("")) {
-        // A run of spaces counts as one: the first stands for the whole run
         if (ch === " " && text.endsWith(" ")) {
           ends[ends.length - 1] = to;
           continue;
@@ -98,7 +90,6 @@ export function searchIndex(pieces: readonly SearchPiece[]): SearchIndex {
   return { text, starts, ends, pieceStarts };
 }
 
-/** The query folded as the text is; a query of spaces only is empty */
 export function foldQuery(query: string): string {
   let out = "";
   for (const c of chunks(query))
@@ -106,7 +97,6 @@ export function foldQuery(query: string): string {
   return out.trim() ? out : "";
 }
 
-/** Every match of the query, from the start, not overlapping */
 export function findAll(index: SearchIndex, query: string): Match[] {
   const q = foldQuery(query);
   if (!q) return [];
@@ -132,7 +122,6 @@ function pieceAt(index: SearchIndex, pos: number, end: boolean): number {
   return lo;
 }
 
-/** Where a match is in the pieces */
 export function matchSpan(index: SearchIndex, m: Match): PieceSpan {
   const from = index.starts[m.start];
   const to = index.ends[m.end - 1];
@@ -146,14 +135,12 @@ export function matchSpan(index: SearchIndex, m: Match): PieceSpan {
   };
 }
 
-/** The next or previous match, wrapping round at the ends; -1 with none. From none, forward is the first */
 export function stepMatch(index: number, step: 1 | -1, count: number): number {
   if (count === 0) return -1;
   if (index < 0) return step > 0 ? 0 : count - 1;
   return (index + step + count) % count;
 }
 
-/** The first match starting at or after a place in the folded text, else the first; -1 with none */
 export function matchFrom(matches: readonly Match[], at: number): number {
   if (!matches.length) return -1;
   const i = matches.findIndex((m) => m.start >= at);

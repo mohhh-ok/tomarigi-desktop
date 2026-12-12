@@ -1,5 +1,4 @@
-// The report window's key table and what each key does with what is open (docs/design/reports.md "Keyboard
-// shortcuts (R20)")
+// docs/design/reports.md "Keyboard shortcuts (R20)"
 import { describe, expect, test } from "bun:test";
 import {
   escapeTarget,
@@ -22,7 +21,6 @@ const ev = (key: string, mods: Partial<KeyEventLike> = {}): KeyEventLike => ({
   ...mods,
 });
 
-// ⌘ on a Mac, Ctrl on Windows and Linux
 const cmdOf = (p: KeyPlatform) => (p === "mac" ? { metaKey: true } : { ctrlKey: true });
 
 const ROWS: [string, Partial<KeyEventLike>, ReportKeyAction | null, ReportKeyAction | null][] = [

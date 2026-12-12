@@ -1,5 +1,4 @@
-// The report window's keyboard shortcuts (docs/design/reports.md "Keyboard shortcuts (R20)"): one table from a key
-// event to an action, per platform, and what an action does with what the window has open
+// docs/design/reports.md "Keyboard shortcuts (R20)"
 
 export type KeyPlatform = "mac" | "other";
 
@@ -25,13 +24,12 @@ export interface KeyEventLike {
   keyCode?: number;
 }
 
-/** Whether the app runs on a Mac, from what the engine says of its platform */
 export function keyPlatform(nav: { userAgentData?: { platform?: string }; platform?: string; userAgent?: string }): KeyPlatform {
   const said = nav.userAgentData?.platform || nav.platform || nav.userAgent || "";
   return /mac/i.test(said) ? "mac" : "other";
 }
 
-/** The letter of a key: from `key` when it is a Latin letter, else from the physical key (`KeyF`), as browsers do */
+/** A non-Latin layout gives a non-Latin `key`; browsers then take a shortcut's letter from the physical key */
 function letterOf(e: KeyEventLike): string | null {
   if (/^[a-z]$/i.test(e.key)) return e.key.toLowerCase();
   const m = /^Key([A-Z])$/.exec(e.code ?? "");
@@ -39,12 +37,10 @@ function letterOf(e: KeyEventLike): string | null {
 }
 
 /**
- * The action of a key event in the report window, or null. ⌘ is Ctrl off a Mac; Alt makes it no shortcut; nothing
- * fires while the IME composes (WebKit gives the key that ends a composition keyCode 229 with isComposing false).
- * Esc goes by `composing` (a composition is open in the page or has just ended) instead of keyCode 229, as the box by
- * a selection and the enlarged view did before R20, so an Esc given keyCode 229 outside a composition still closes.
- * `inField`: the focus is in a text field, where ⌘A is the field's own. `menuCloses`: an app menu has Close Window on ⌘W
- * (the app on a Mac; not the browser mock), which goes the close button's way, so the page leaves ⌘W to it
+ * WebKit gives the key that ends a composition keyCode 229 with isComposing false. Esc goes by `composing` (a
+ * composition is open in the page or has just ended) instead of keyCode 229, so an Esc given keyCode 229 outside a
+ * composition still closes. `menuCloses`: an app menu has Close Window on ⌘W (the app on a Mac; not the browser mock),
+ * which goes the close button's way, so the page leaves ⌘W to it
  */
 export function reportKey(
   e: KeyEventLike,
@@ -71,7 +67,6 @@ export function reportKey(
   return null;
 }
 
-/** What the window has open when a key comes */
 export interface OpenParts {
   /** A media drag that has started (past its 4 px) */
   dragging: boolean;
@@ -81,13 +76,11 @@ export interface OpenParts {
   lightbox: boolean;
   /** The box by a selection */
   box: boolean;
-  /** The search bar */
   search: boolean;
 }
 
 export type EscTarget = "drag" | "dialog" | "lightbox" | "box" | "search";
 
-/** What Esc closes: one thing per press, in R20's order, the media drag's own Esc first */
 export function escapeTarget(open: OpenParts): EscTarget | null {
   if (open.dragging) return "drag";
   if (open.dialog) return "dialog";
@@ -97,10 +90,6 @@ export function escapeTarget(open: OpenParts): EscTarget | null {
   return null;
 }
 
-/**
- * What an action does: `run` it (and cancel the event), `swallow` the event (cancel it, do nothing), or `pass` it on
- * untouched. The dialog is modal; the enlarged view keeps ⌘F and the size keys from acting under it, but not ⌘W
- */
 export function keyEffect(action: ReportKeyAction, open: OpenParts): "run" | "swallow" | "pass" {
   if (action === "escape") {
     const target = escapeTarget(open);

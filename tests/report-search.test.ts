@@ -1,11 +1,9 @@
-// Searching the report's text: folding, matching, the map back to the text nodes, moving through the matches
-// (docs/design/reports.md "Keyboard shortcuts (R20)", Searching)
+// docs/design/reports.md "Keyboard shortcuts (R20)", Searching
 import { describe, expect, test } from "bun:test";
 import { findAll, foldQuery, matchFrom, matchSpan, searchIndex, stepMatch, type SearchPiece } from "../src/lib/report-search.ts";
 
 const one = (text: string): SearchPiece[] => [{ text, block: 0 }];
 const count = (pieces: SearchPiece[], q: string) => findAll(searchIndex(pieces), q).length;
-/** The text each match covers, read back from the pieces */
 const found = (pieces: SearchPiece[], q: string) => {
   const index = searchIndex(pieces);
   return findAll(index, q).map((m) => {

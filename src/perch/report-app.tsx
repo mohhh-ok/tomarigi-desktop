@@ -117,7 +117,7 @@ function showActive(article: HTMLElement, active: string | null) {
   if (active) for (const m of article.querySelectorAll(marksOf(active))) m.classList.add("active");
 }
 
-/** ⌘A outside a field: the report's text, not the side list or the buttons (R20) */
+/** The page's own ⌘A would take the side list and the buttons too (R20) */
 function selectArticle(article: HTMLElement | null) {
   const sel = window.getSelection();
   if (!article || !sel) return;
@@ -633,7 +633,6 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     },
   }, { menuCloses: !mock });
 
-  // The close dialog: the focus starts on "Keep writing" and comes back to where it was when it closes that way (R20)
   useLayoutEffect(() => {
     if (asking) return;
     const back = focusBeforeDialog.current;
@@ -880,7 +879,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="report-dialog-title"
-            // Tab and Shift+Tab go round its three buttons (R20); Enter and Space press the focused one, as buttons do
+            // Enter and Space are left to the focused button
             onKeyDown={(e) => {
               if (e.key !== "Tab") return;
               const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];

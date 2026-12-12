@@ -1,5 +1,5 @@
-// Searching the report (docs/design/reports.md "Keyboard shortcuts (R20)", Searching): the bar ⌘F opens over the
-// report, every match drawn as a highlight (nothing is added to the article), the current one apart and scrolled to
+// docs/design/reports.md "Keyboard shortcuts (R20)", Searching. Matches are drawn as CSS highlights, so nothing is
+// added to the article
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdClose, MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 import { t } from "@/lib/i18n";
@@ -11,7 +11,6 @@ import { isNarrow } from "./report-narrow";
 const SKIPPED = "button, .report-media-handle, audio, video, style, script";
 const BLOCKS = "[data-lines], li, td, th";
 
-/** The article's text nodes in order, each with the block it is in */
 function searchPieces(article: HTMLElement): { pieces: SearchPiece[]; nodes: Text[] } {
   const blocks = new Map<Element, number>();
   const pieces: SearchPiece[] = [];
@@ -64,7 +63,6 @@ export interface ReportSearchState {
   setQuery: (q: string) => void;
   total: number;
   current: number;
-  /** ⌘F: opens the bar, or brings the caret back to it with its text selected */
   find: () => void;
   step: (by: 1 | -1) => void;
   close: () => void;
@@ -164,7 +162,6 @@ export function useReportSearch({
     else hs.delete("report-search-current");
   }, [found, current, open]);
 
-  // The current match into the middle of what is seen under the bar, when it isn't wholly seen
   useLayoutEffect(() => {
     if (!scrollNext.current) return;
     scrollNext.current = false;
@@ -185,7 +182,7 @@ export function useReportSearch({
       focusBefore.current = active && active !== document.body ? active : null;
       setOpen(true);
     }
-    // Once it is drawn: the caret in the field with its text selected
+    // The field is there only once the bar is drawn
     requestAnimationFrame(() => {
       inputRef.current?.focus({ preventScroll: true });
       inputRef.current?.select();

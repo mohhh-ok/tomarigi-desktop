@@ -547,7 +547,6 @@ pub(crate) fn settings_accept(app: AppHandle, field: String, value: Value) -> Re
         return Ok(());
     }
     with(|s| s.state.accept(&field, value));
-    // The report windows' text size edited in the file: the open report windows take it (docs/design/reports.md R20)
     if field == crate::report_text_size::TEXT_SIZE_FIELD {
         crate::report_text_size::apply_to_all(&app);
     }

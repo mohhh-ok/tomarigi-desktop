@@ -1,7 +1,5 @@
-// The report windows' text size (docs/design/reports.md "Keyboard shortcuts (R20)", Text size): one size for every
-// report window, saved as the settings file's `reportTextSize`, applied as the web view's zoom. The page's ⌘+ / ⌘− / ⌘0
-// call reports_text_size; the steps live here (src/lib/settings-file-fields.ts REPORT_TEXT_SIZES has the same list,
-// for checking an edit of the file)
+// docs/design/reports.md "Keyboard shortcuts (R20)", Text size. src/lib/settings-file-fields.ts REPORT_TEXT_SIZES has
+// the same steps, for checking an edit of the file
 
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -21,7 +19,6 @@ pub(crate) enum SizeChange {
     Reset,
 }
 
-/// The size after a key, or None when it doesn't change (past either end, or reset at 100)
 pub(crate) fn next_text_size(now: u32, change: SizeChange) -> Option<u32> {
     let at = TEXT_SIZES.iter().position(|&s| s == now);
     let next = match (change, at) {
@@ -32,7 +29,6 @@ pub(crate) fn next_text_size(now: u32, change: SizeChange) -> Option<u32> {
     (next != now).then_some(next)
 }
 
-/// The size a value of the file stands for: one of the steps, else 100 (missing, or not a step)
 pub(crate) fn text_size_of(value: Option<&Value>) -> u32 {
     value
         .and_then(Value::as_u64)
@@ -45,12 +41,11 @@ pub(crate) fn text_size() -> u32 {
     text_size_of(crate::settings_file::settings_get(TEXT_SIZE_FIELD.to_string()).as_ref())
 }
 
-/// The web view's zoom the size gives
 pub(crate) fn zoom() -> f64 {
     f64::from(text_size()) / 100.0
 }
 
-/// Every report window, hidden ones kept for reuse included, takes the size now
+/// Hidden report windows kept for reuse take it too
 pub(crate) fn apply_to_all(app: &AppHandle) {
     let z = zoom();
     for (label, w) in app.webview_windows() {
@@ -62,8 +57,6 @@ pub(crate) fn apply_to_all(app: &AppHandle) {
     }
 }
 
-/// ⌘+ / ⌘− / ⌘0 in a report window: the new size, saved and applied to every report window; the size as it stays when
-/// the key changes nothing
 #[tauri::command]
 pub(crate) fn reports_text_size(app: AppHandle, change: SizeChange) -> u32 {
     let now = text_size();
