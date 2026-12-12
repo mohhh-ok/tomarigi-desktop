@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Susunod na tugma"
   },
+  "reportsTextSizeLabel": {
+    "message": "Laki ng teksto ng mga window ng ulat"
+  },
   "reportSearchClose": {
     "message": "Isara ang paghahanap"
   }

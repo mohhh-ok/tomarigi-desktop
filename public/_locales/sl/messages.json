@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Naslednji zadetek"
   },
+  "reportsTextSizeLabel": {
+    "message": "Velikost besedila v oknih poročil"
+  },
   "reportSearchClose": {
     "message": "Zapri iskanje"
   }

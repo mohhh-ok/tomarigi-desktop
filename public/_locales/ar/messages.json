@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "التطابق التالي"
   },
+  "reportsTextSizeLabel": {
+    "message": "حجم نص نوافذ التقارير"
+  },
   "reportSearchClose": {
     "message": "إغلاق البحث"
   }

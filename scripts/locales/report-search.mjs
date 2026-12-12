@@ -61,6 +61,18 @@ export default {
     sk: "Ďalšia zhoda", bg: "Следващо съвпадение", hr: "Sljedeći rezultat", lt: "Kitas atitikmuo", lv: "Nākamā atbilstība",
     et: "Järgmine vaste", sl: "Naslednji zadetek", ca: "Coincidència següent",
   },
+  // The report windows' text size (⌘+ / ⌘− / ⌘0), as the settings file's change notices name it; not on the screen
+  reportsTextSizeLabel: {
+    en: "Text size of report windows", ja: "報告の文字の大きさ", zh_CN: "报告窗口的文字大小", zh_TW: "報告視窗的文字大小", ko: "보고서 창의 글자 크기",
+    es: "Tamaño del texto de los informes", es_419: "Tamaño del texto de los informes", pt_BR: "Tamanho do texto dos relatórios", pt_PT: "Tamanho do texto dos relatórios", fr: "Taille du texte des rapports",
+    de: "Textgröße der Berichtsfenster", it: "Dimensione del testo dei report", nl: "Tekstgrootte van rapportvensters", pl: "Rozmiar tekstu raportów", ru: "Размер текста отчётов",
+    uk: "Розмір тексту звітів", tr: "Rapor pencerelerinin yazı boyutu", ar: "حجم نص نوافذ التقارير", he: "גודל הטקסט בחלונות הדוחות", fa: "اندازهٔ متن پنجره‌های گزارش",
+    hi: "रिपोर्ट विंडो के टेक्स्ट का आकार", bn: "রিপোর্ট উইন্ডোর লেখার আকার", id: "Ukuran teks jendela laporan", ms: "Saiz teks tetingkap laporan", th: "ขนาดตัวอักษรของหน้าต่างรายงาน",
+    vi: "Cỡ chữ của cửa sổ báo cáo", fil: "Laki ng teksto ng mga window ng ulat", sv: "Textstorlek i rapportfönster", no: "Tekststørrelse i rapportvinduer", da: "Tekststørrelse i rapportvinduer",
+    fi: "Raporttiikkunoiden tekstikoko", cs: "Velikost textu oken zpráv", el: "Μέγεθος κειμένου στα παράθυρα αναφορών", hu: "A jelentésablakok szövegmérete", ro: "Dimensiunea textului ferestrelor de raport",
+    sk: "Veľkosť textu okien správ", bg: "Размер на текста в прозорците на отчетите", hr: "Veličina teksta u prozorima izvješća", lt: "Ataskaitų langų teksto dydis", lv: "Pārskatu logu teksta lielums",
+    et: "Aruandeakende teksti suurus", sl: "Velikost besedila v oknih poročil", ca: "Mida del text de les finestres d'informe",
+  },
   reportSearchClose: {
     en: "Close search", ja: "検索を閉じる", zh_CN: "关闭搜索", zh_TW: "關閉搜尋", ko: "검색 닫기",
     es: "Cerrar la búsqueda", es_419: "Cerrar la búsqueda", pt_BR: "Fechar a pesquisa", pt_PT: "Fechar a pesquisa", fr: "Fermer la recherche",

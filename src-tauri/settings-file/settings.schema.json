@@ -106,6 +106,7 @@
       "propertyNames": { "enum": ["claude", "codex", "qwen", "copilot", "gemini", "opencode", "cursor"] },
       "additionalProperties": { "type": "string", "minLength": 1 }
     },
-    "openReportsOnArrival": { "type": "boolean", "description": "Open a report's window by itself when an agent sends one, without taking the keyboard from the app in front." }
+    "openReportsOnArrival": { "type": "boolean", "description": "Open a report's window by itself when an agent sends one, without taking the keyboard from the app in front." },
+    "reportTextSize": { "enum": [80, 90, 100, 110, 125, 150, 175, 200], "description": "The text size of report windows, in percent. Changed by Cmd+plus, Cmd+minus and Cmd+0 (Ctrl elsewhere) in a report window." }
   }
 }

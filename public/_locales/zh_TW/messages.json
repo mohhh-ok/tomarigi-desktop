@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "下一個相符項目"
   },
+  "reportsTextSizeLabel": {
+    "message": "報告視窗的文字大小"
+  },
   "reportSearchClose": {
     "message": "關閉搜尋"
   }

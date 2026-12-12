@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Sonraki eşleşme"
   },
+  "reportsTextSizeLabel": {
+    "message": "Rapor pencerelerinin yazı boyutu"
+  },
   "reportSearchClose": {
     "message": "Aramayı kapat"
   }

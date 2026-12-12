@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "পরের মিল"
   },
+  "reportsTextSizeLabel": {
+    "message": "রিপোর্ট উইন্ডোর লেখার আকার"
+  },
   "reportSearchClose": {
     "message": "খোঁজা বন্ধ করুন"
   }

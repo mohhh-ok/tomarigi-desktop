@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Ďalšia zhoda"
   },
+  "reportsTextSizeLabel": {
+    "message": "Veľkosť textu okien správ"
+  },
   "reportSearchClose": {
     "message": "Zavrieť hľadanie"
   }

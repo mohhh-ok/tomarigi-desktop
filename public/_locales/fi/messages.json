@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Seuraava osuma"
   },
+  "reportsTextSizeLabel": {
+    "message": "Raporttiikkunoiden tekstikoko"
+  },
   "reportSearchClose": {
     "message": "Sulje haku"
   }

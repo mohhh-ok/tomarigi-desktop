@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Järgmine vaste"
   },
+  "reportsTextSizeLabel": {
+    "message": "Aruandeakende teksti suurus"
+  },
   "reportSearchClose": {
     "message": "Sulge otsing"
   }

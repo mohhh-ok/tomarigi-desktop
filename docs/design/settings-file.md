@@ -72,6 +72,7 @@ Written by the implementing session; Claude's own decisions unless said otherwis
   "iconSets": { "-Users-me-Dev-app": { "label": "app", "set": "cat" } },
   "localAi": { "baseUrl": "http://localhost:11434/v1", "model": "qwen3:8b" },
   "openReportsOnArrival": false,
+  "reportTextSize": 100,
   "readAloud": false,
   "readAloudVolume": 100,
   "readoutVoice": { "server": { "baseUrl": "http://localhost:50021", "kind": "voicevox", "voice": "2" }, "source": "local" },
@@ -96,6 +97,7 @@ Written by the implementing session; Claude's own decisions unless said otherwis
 | `watchedFolders` | `[{ agent, path, label, id? }]`, the folders the user added | `roots` | `checkOption` (agent), `checkTypedRootPath`, `checkNewRoot`, readable, `checkRootLabel`, per entry |
 | `defaultFolderLabels` | `{ <agent>: label }`, the labels of the default folders | `defaultRootLabels` | `checkOption` (agent), `checkRootLabel` |
 | `openReportsOnArrival` | boolean (default `false`) | `reportsAutoOpen` | boolean (docs/design/reports.md R17) |
+| `reportTextSize` | integer, one of 80, 90, 100, 110, 125, 150, 175, 200 (percent; default 100) | `reportTextSize` | one of the steps (`isReportTextSize`); not on the screen, changed by ⌘+ / ⌘− / ⌘0 in a report window, which Rust writes (docs/design/reports.md R20) |
 
 - `watchedFolders[].id` is the folder's id, which session ids start with (lib/agents.ts), so it stays across launches. The app writes it; an entry an agent adds without one gets `path:<pathKey(path)>`, the same on every launch without writing it back. An entry is matched to the current folders by `id`, else by `samePath`
 - The readout voice's label, speaker name and VOICEVOX credit are not in the file (an agent would leave them stale). They are looked up from the server when a server, kind or voice is applied (`GET /speakers` and the engine manifest, as the screen's card does) and kept in IndexedDB under `readoutVoiceInfo`, keyed by kind, base URL and voice: a cache, not a setting. A miss at launch (the file was edited while the app was closed) is looked up in the background; until then the voice shows by its id and no credit

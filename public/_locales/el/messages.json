@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Επόμενο αποτέλεσμα"
   },
+  "reportsTextSizeLabel": {
+    "message": "Μέγεθος κειμένου στα παράθυρα αναφορών"
+  },
   "reportSearchClose": {
     "message": "Κλείσιμο αναζήτησης"
   }

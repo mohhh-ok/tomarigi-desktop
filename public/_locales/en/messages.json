@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Next match"
   },
+  "reportsTextSizeLabel": {
+    "message": "Text size of report windows"
+  },
   "reportSearchClose": {
     "message": "Close search"
   }

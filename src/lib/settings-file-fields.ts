@@ -22,8 +22,15 @@ export const FILE_FIELDS = [
   "watchedFolders",
   "defaultFolderLabels",
   "openReportsOnArrival",
+  "reportTextSize",
 ] as const;
 export type FileField = (typeof FILE_FIELDS)[number];
+
+/** The report windows' text sizes in percent, the steps ⌘+ and ⌘− go through (docs/design/reports.md R20). Rust has
+ * the same list (TEXT_SIZES in src-tauri/src/reports.rs), which acts on them */
+export const REPORT_TEXT_SIZES = [80, 90, 100, 110, 125, 150, 175, 200] as const;
+export const DEFAULT_REPORT_TEXT_SIZE = 100;
+export const isReportTextSize = (v: unknown): v is number => (REPORT_TEXT_SIZES as readonly unknown[]).includes(v);
 
 /** The store key each field stands for. windowMode is Rust's (window.rs), so it has none */
 export const STORE_KEY_OF: Record<Exclude<FileField, "windowMode">, string> = {
@@ -39,6 +46,7 @@ export const STORE_KEY_OF: Record<Exclude<FileField, "windowMode">, string> = {
   watchedFolders: "roots",
   defaultFolderLabels: "defaultRootLabels",
   openReportsOnArrival: "reportsAutoOpen",
+  reportTextSize: "reportTextSize",
 };
 
 /** The fields whose value in the file may be null (the schema allows it: "not set"). Any other field read as null at
@@ -104,6 +112,8 @@ export function toFile(field: Exclude<FileField, "windowMode">, value: unknown):
     case "readAloud":
     case "openReportsOnArrival":
       return value === true;
+    case "reportTextSize":
+      return isReportTextSize(value) ? value : DEFAULT_REPORT_TEXT_SIZE;
     case "chirpVolume":
     case "readAloudVolume":
       return percent(value);
@@ -167,6 +177,8 @@ export function fromFile(
     case "readAloud":
     case "openReportsOnArrival":
       return typeof value === "boolean" ? value : undefined;
+    case "reportTextSize":
+      return isReportTextSize(value) ? value : undefined;
     case "chirpVolume":
     case "readAloudVolume":
       return fraction(value);

@@ -606,7 +606,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const lightboxClose = useRef<(() => void) | null>(null);
   const textSize = (change: "larger" | "smaller" | "reset") => {
     if (mock) return console.info(`[mock] text size ${change}`);
-    void invoke("reports_text_size", { change }).catch(() => {});
+    // The width the page lays out in after the zoom, for the machine check that the zoom is the web view's (R20)
+    void invoke<number>("reports_text_size", { change })
+      .then((size) => requestAnimationFrame(() => void invoke("log", { line: `[reports] text size ${size}%, inner width ${innerWidth}` })))
+      .catch(() => {});
   };
   useReportKeys({
     open: () => ({ dialog: asking, lightbox: !!lightbox.view, box: !!box, search: search.open }),

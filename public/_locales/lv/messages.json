@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Nākamā atbilstība"
   },
+  "reportsTextSizeLabel": {
+    "message": "Pārskatu logu teksta lielums"
+  },
   "reportSearchClose": {
     "message": "Aizvērt meklēšanu"
   }

@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "次の一致へ"
   },
+  "reportsTextSizeLabel": {
+    "message": "報告の文字の大きさ"
+  },
   "reportSearchClose": {
     "message": "検索を閉じる"
   }

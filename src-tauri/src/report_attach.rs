@@ -559,14 +559,16 @@ pub(crate) fn take_drop(token: &str) -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
-/// wry gives macOS's place in the web view's points, which are CSS pixels; elsewhere in physical pixels
+/// wry gives macOS's place in the web view's points, elsewhere in physical pixels. A point is a CSS pixel at the zoom
+/// of 1; the report windows' text size (R20) is the web view's zoom, so the place is divided by it too
 fn css_place(w: &WebviewWindow, p: &tauri::PhysicalPosition<f64>) -> (f64, f64) {
-    if cfg!(target_os = "macos") {
-        (p.x, p.y)
-    } else {
-        let s = w.scale_factor().unwrap_or(1.0);
-        (p.x / s, p.y / s)
-    }
+    let scale = if cfg!(target_os = "macos") { 1.0 } else { w.scale_factor().unwrap_or(1.0) };
+    css_of(p.x, p.y, scale, crate::report_text_size::zoom())
+}
+
+/// A place in the window (points or physical pixels, by `scale`) in CSS pixels at a zoom
+fn css_of(x: f64, y: f64, scale: f64, zoom: f64) -> (f64, f64) {
+    (x / scale / zoom, y / scale / zoom)
 }
 
 /// The report window's drag and drop (Tauri's native handler, which takes every drag, so the page gets no HTML drag
@@ -1057,6 +1059,17 @@ pub(crate) fn clean_now_and_then(force: bool) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_drop_place_in_css_pixels_at_the_text_size() {
+        // macOS (points): at 100% as before, at 200% half, at 80% more
+        assert_eq!(css_of(400.0, 300.0, 1.0, 1.0), (400.0, 300.0));
+        assert_eq!(css_of(400.0, 300.0, 1.0, 2.0), (200.0, 150.0));
+        assert_eq!(css_of(400.0, 300.0, 1.0, 0.8), (500.0, 375.0));
+        // Elsewhere (physical pixels at scale 2)
+        assert_eq!(css_of(800.0, 600.0, 2.0, 1.0), (400.0, 300.0));
+        assert_eq!(css_of(800.0, 600.0, 2.0, 2.0), (200.0, 150.0));
+    }
 
     #[test]
     fn drag_payloads_for_the_page() {

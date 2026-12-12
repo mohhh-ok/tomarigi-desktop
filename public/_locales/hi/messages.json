@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "अगला मिलान"
   },
+  "reportsTextSizeLabel": {
+    "message": "रिपोर्ट विंडो के टेक्स्ट का आकार"
+  },
   "reportSearchClose": {
     "message": "खोज बंद करें"
   }

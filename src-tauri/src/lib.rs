@@ -33,6 +33,7 @@ mod report_drag_out;
 mod report_fetch;
 mod report_handover;
 mod report_skill;
+mod report_text_size;
 mod report_windows;
 mod reports;
 mod settings_file;
@@ -413,6 +414,7 @@ pub fn run() {
             report_drag_out::reports_drag_out_prepare,
             report_drag_out::reports_drag_out_start,
             report_drag_out::reports_drag_out_forget,
+            report_text_size::reports_text_size,
             concierge_image::concierge_image_info,
             concierge_image::concierge_image_pick,
             concierge_image::concierge_image_drop,

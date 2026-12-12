@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Следващо съвпадение"
   },
+  "reportsTextSizeLabel": {
+    "message": "Размер на текста в прозорците на отчетите"
+  },
   "reportSearchClose": {
     "message": "Затваряне на търсенето"
   }

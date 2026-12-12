@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "다음 결과"
   },
+  "reportsTextSizeLabel": {
+    "message": "보고서 창의 글자 크기"
+  },
   "reportSearchClose": {
     "message": "검색 닫기"
   }

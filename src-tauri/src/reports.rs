@@ -1191,6 +1191,10 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             return;
         }
     };
+    // The text size (R20) before the window is shown, so its page is drawn at that size from the first paint
+    if let Err(e) = win.set_zoom(crate::report_text_size::zoom()) {
+        append_log(&format!("[reports] {label} zoom failed: {e}"));
+    }
     if auto {
         make_report_panel(&win);
     }

@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Neste treff"
   },
+  "reportsTextSizeLabel": {
+    "message": "Tekststørrelse i rapportvinduer"
+  },
   "reportSearchClose": {
     "message": "Lukk søket"
   }

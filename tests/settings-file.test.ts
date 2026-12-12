@@ -57,6 +57,7 @@ const APPLIED: FileDoc = {
   watchedFolders: [{ agent: "claude", path: "/Users/x/.claude-work/projects", label: "Work", id: "f1" }],
   defaultFolderLabels: {},
   openReportsOnArrival: false,
+  reportTextSize: 100,
 };
 
 /** A value saved for every store key the file stands for */
@@ -76,6 +77,7 @@ const STORE: Record<string, unknown> = {
   roots: [{ id: "f1", kind: "codex", label: "Codex work", path: "/Users/x/.codex-work" }],
   defaultRootLabels: { claude: "Mine" },
   reportsAutoOpen: true,
+  reportTextSize: 125,
 };
 
 const edit = (over: FileDoc) => ({ ...APPLIED, ...over });

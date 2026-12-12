@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Kết quả tiếp theo"
   },
+  "reportsTextSizeLabel": {
+    "message": "Cỡ chữ của cửa sổ báo cáo"
+  },
   "reportSearchClose": {
     "message": "Đóng tìm kiếm"
   }

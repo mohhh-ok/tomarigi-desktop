@@ -1372,6 +1372,9 @@
   "reportSearchNext": {
     "message": "Następny wynik"
   },
+  "reportsTextSizeLabel": {
+    "message": "Rozmiar tekstu raportów"
+  },
   "reportSearchClose": {
     "message": "Zamknij wyszukiwanie"
   }

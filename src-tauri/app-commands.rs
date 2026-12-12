@@ -90,6 +90,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_drag_out_prepare",
     "reports_drag_out_start",
     "reports_drag_out_forget",
+    "reports_text_size",
     "concierge_image_info",
     "concierge_image_pick",
     "concierge_image_drop",
@@ -117,4 +118,5 @@ pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     "reports_drag_out_prepare",
     "reports_drag_out_start",
     "reports_drag_out_forget",
+    "reports_text_size",
 ];

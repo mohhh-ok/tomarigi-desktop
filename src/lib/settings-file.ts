@@ -26,6 +26,7 @@ import {
 import {
   FILE_FIELDS,
   folderIdOf,
+  isReportTextSize,
   looksSecret,
   voiceInfoKey,
   type FileField,
@@ -110,6 +111,7 @@ export const FIELD_NAME: Record<FileField, MessageName[]> = {
   watchedFolders: ["rootsHeading"],
   defaultFolderLabels: ["rootsHeading"],
   openReportsOnArrival: ["reportsSettingsHeading", "reportsAutoOpenLabel"],
+  reportTextSize: ["reportsSettingsHeading", "reportsTextSizeLabel"],
 };
 
 /** Between the words of a setting's name, and before a list's entry */
@@ -200,6 +202,8 @@ export async function applyFileDoc(
       case "chirpVolume":
       case "readAloudVolume":
         return pct(v);
+      case "reportTextSize":
+        return typeof v === "number" ? `${v}%` : notSet;
       case "readoutVoice": {
         const server = (v as FileReadoutVoice | undefined)?.server;
         return describeVoice(say, v, server ? voiceInfo[voiceInfoKey(server)] : undefined);
@@ -250,6 +254,13 @@ export async function applyFileDoc(
       case "openReportsOnArrival": {
         if (typeof raw !== "boolean") refuse("wrong-type");
         else accept(raw, [{ setting: name, from: onOff(applied[field]), to: onOff(raw) }]);
+        break;
+      }
+      case "reportTextSize": {
+        const size = (v: unknown) => (typeof v === "number" ? `${v}%` : notSet);
+        if (typeof raw !== "number") refuse("wrong-type");
+        else if (!isReportTextSize(raw)) refuse("unknown-option");
+        else accept(raw, [{ setting: name, from: size(applied[field]), to: size(raw) }]);
         break;
       }
       case "chirpVolume":
