@@ -278,6 +278,9 @@ fn main() {
         eprintln!("Not taken ({}): {}", n["reason"].as_str().unwrap_or(""), n["src"]);
     }
     eprintln!("Waiting for the user's comments on \"{title}\"…");
+    if agent == "codex" {
+        eprintln!("Codex: keep this turn open. Poll the returned session_id with write_stdin (empty chars) until exit, then read the reply JSON and respond. Ending the turn leaves the reply unread.");
+    }
 
     // A handover send waits in the reports folder too, which the sandbox can read; the app deletes that folder when
     // the command can't

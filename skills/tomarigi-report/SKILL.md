@@ -1,6 +1,6 @@
 ---
 name: tomarigi-report
-description: "Instead of writing your reply in the conversation, send it as a report the user reads in the tomarigi desktop app whenever the reply is longer than fits on a screen (findings, a triage, a review or a plan), has images, video or audio to show, or the user asked for a report. The report is your reply: write it the way your instructions say a reply or report is written, then leave one line in the conversation saying it was sent and what it is about. Keep in the conversation any reply that fits on a screen, however many questions, requests or choices it has, and whatever the user asks to get in the conversation. The user comments on any line and sends the comments back to you once; media plays in place, and the app tells the user it has come even while they are in another session."
+description: "Instead of writing your reply in the conversation, send it as a report the user reads in the tomarigi desktop app whenever the reply is longer than fits on a screen (findings, a triage, a review or a plan), has images, video or audio to show, or the user asked for a report. The report is your reply: write it the way your instructions say a reply or report is written, announce it in one progress line. In Codex keep the turn open and poll send until you read the reply JSON. Keep in the conversation any reply that fits on a screen, however many questions, requests or choices it has, and whatever the user asks to get in the conversation. The user comments on any line and sends the comments back to you once; media plays in place, and the app tells the user it has come even while they are in another session."
 allowed-tools: Read(~/.tomarigi/attachments/**), Read(~/.tomarigi/dev/attachments/**), Read(~/.tomarigi/verify/attachments/**)
 ---
 
@@ -15,7 +15,7 @@ Send your reply as a report, rather than writing it in the conversation, when it
 - something with images, video or audio to show
 - something the user asked to get as a report
 
-The report is your reply. Where your instructions say how a reply or report is written (the conclusion first, what to ask and how), write the report that way. Then leave one line in the conversation saying it was sent and what it is about, and don't repeat its content there.
+The report is your reply. Where your instructions say how a reply or report is written (the conclusion first, what to ask and how), write the report that way. Announce the report and its topic in one progress line without repeating the content. In Codex use commentary for this line. Ending the turn would leave the user's reply unread.
 
 Keep in the conversation any reply that fits on a screen: a short answer, a status, findings, and questions, requests or choices however many there are (a text for the user to send plus an approval is a conversation reply, not a report), and a reply in the middle of work that asks nothing of the user. When the user says to answer in the conversation, or not to send a report, do that.
 
@@ -53,7 +53,20 @@ Run the command in this skill's folder, giving the report's path (it needs nothi
 On Windows the command is `send.exe` in the same folder (`& '<this skill's folder>\send.exe' <path>` in PowerShell).
 
 - **Claude Code**: run it with `run_in_background: true` and go on with the conversation. You are told when it ends; then read its output.
-- **Codex**: run it as above, in the foreground, and keep waiting until it prints. On Linux and Windows, and when the command answers `sandboxed`, depending on the approval settings you may be asked for permission. While the user reads, this session is in the middle of its turn. While waiting you are called about once a minute; keep waiting. The user may still type to you during the wait: answer briefly, do what they ask between your waits, and keep waiting on the command until it prints; if the answer needs more than a few lines, say you will give it after the report comes back. Never stop the command yourself. If the user stops the turn (Esc), the report is withdrawn.
+- **Codex**: run it as above, in the foreground, and keep waiting until it prints. On Linux and Windows, and when the command answers `sandboxed`, depending on the approval settings you may be asked for permission. While the user reads, this session is in the middle of its turn. A session_id means send is still running, even if the enclosing script says completed. Use the loop below. The user may still type to you during the wait: answer briefly, do what they ask between your waits, and keep waiting on the command until it prints; if the answer needs more than a few lines, say you will give it after the report comes back. Never stop the command yourself. If the user stops the turn (Esc), the report is withdrawn.
+
+In Codex with functions.exec, use this loop with the command and permissions above. If functions.exec returns a cell ID, repeat functions.wait on that cell until it finishes. With direct tools, make the same calls individually. Never resend to check for replies. Keep every pending session across interruptions.
+
+```js
+let run = await tools.exec_command({ cmd: "<this skill's folder>/send <path to the report.md>", yield_time_ms: 1000 })
+text(run.output)
+while (run.session_id != null) {
+  run = await tools.write_stdin({ session_id: run.session_id, chars: "", yield_time_ms: 30000 })
+  text(run.output)
+}
+```
+
+Read the JSON across all output chunks before giving a final answer. Treat the note, attachments and each comment as the user's next message and respond immediately, even if they never type in chat.
 
 The command copies the report (editing the file afterwards changes nothing the user sees) and waits. Sending the same file again from this session replaces the waiting one; a different file waits beside it.
 

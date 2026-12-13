@@ -225,13 +225,27 @@ describe("the report command", () => {
     }
   });
 
-  test("in Codex's sandbox but able to write (a writable root): sends as usual", async () => {
+  test("Codex gets the wait instruction before the reply and receives the user's note on the same command", async () => {
     handlerUp();
     writeFileSync(join(work, "r.md"), "# R\n");
     const p = sendInCodex("r.md", "seatbelt");
-    await waitFor(() => reportFolders().length === 1);
-    p.kill();
-    await p.exited;
+    try {
+      let diagnostic = "";
+      for await (const chunk of p.stderr) {
+        diagnostic += new TextDecoder().decode(chunk);
+        if (diagnostic.includes("write_stdin")) break;
+      }
+      expect(diagnostic).toContain("keep this turn open");
+      expect(p.exitCode).toBeNull();
+      const [name] = reportFolders();
+      expect(metaOf(name)).toMatchObject({ agent: "codex", sessionId: "thread-1" });
+      const result = { status: "sent", title: "R", file: "r.md", comments: [], note: "続けてください" };
+      writeFileSync(join(dir, name, "result.json"), JSON.stringify(result));
+      expect(await p.exited).toBe(0);
+      expect(JSON.parse(await new Response(p.stdout).text())).toEqual(result);
+    } finally {
+      if (p.exitCode === null) p.kill();
+    }
   });
 
   test("unable to write anywhere outside a sandbox: cant-write, not not-running", async () => {
