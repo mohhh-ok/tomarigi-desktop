@@ -159,7 +159,7 @@ export interface ThreadCandidate extends SessionCandidate {
  */
 export function matchThreadsToProcesses(
   threads: ThreadCandidate[],
-  processes: { pid: number; startedAt?: number; endedAt?: number; cwd: string; key: string; alive: boolean }[],
+  processes: { pid: number; startedAt?: number; lastSeenAt?: number; cwd: string; key: string; alive: boolean }[],
 ): Map<string, ProcessMatch> {
   const result = new Map<string, ProcessMatch>();
   const byKey = new Map<string, typeof processes>();
@@ -173,7 +173,7 @@ export function matchThreadsToProcesses(
         created === undefined
           ? undefined
           : group.filter((p) => canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created &&
-              (p.endedAt === undefined || created < p.endedAt)).sort((a, b) => startOf(b) - startOf(a))[0];
+              (p.alive || p.lastSeenAt === undefined || created <= p.lastSeenAt)).sort((a, b) => startOf(b) - startOf(a))[0];
       if (!owner) {
         leftover.push(t);
         continue;

@@ -6,7 +6,7 @@ Requirements. After another terminal in the same folder closes, starting a fresh
 
 Basic design. Limit the start-time matching rule below to terminals that could still have been open when the conversation began. As soon as the new conversation is visible in the rollout, replace the old result or question, even before the first reply. Treat context maintenance as transparent to the last known work state.
 
-Detailed design. Bound a remembered process by the first reliable scan missing its PID. When a rollout ends in an empty completion, look back for a compaction in that turn, past large context records. Keep the previous meaningful event and its timestamp.
+Detailed design. For a missing terminal, use the last reliable scan that saw it as the inclusive upper bound on thread creation. A conversation started between that scan and the first scan that sees the terminal gone can then appear on a surviving terminal. Polling cannot distinguish a conversation started and abandoned on the closing terminal entirely within that same interval. When a rollout ends in an empty completion, look back for a compaction in that turn, past large context records. Keep the previous meaningful event and its timestamp.
 
 ## Process detection
 

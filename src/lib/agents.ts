@@ -314,16 +314,13 @@ const codex: AgentAdapter = {
 
 // Codex TUIs seen alive (pid → start and cwd), kept after they exit so a thread created after a TUI started ends
 // with that TUI instead of moving to an older one in the same cwd
-const seenCodexTuis = new Map<number, AgentProcess & { endedAt?: number }>();
+const seenCodexTuis = new Map<number, AgentProcess & { lastSeenAt: number }>();
 const MAX_SEEN_CODEX_TUIS = 64;
 
 function rememberCodexTuis(processes: AgentProcess[], now: number): void {
-  for (const p of seenCodexTuis.values()) {
-    if (!processes.some(live => live.pid === p.pid)) p.endedAt ??= now;
-  }
   for (const p of processes) {
     seenCodexTuis.delete(p.pid);
-    seenCodexTuis.set(p.pid, { ...p });
+    seenCodexTuis.set(p.pid, { ...p, lastSeenAt: now });
   }
   for (const pid of [...seenCodexTuis.keys()].slice(0, Math.max(0, seenCodexTuis.size - MAX_SEEN_CODEX_TUIS))) {
     seenCodexTuis.delete(pid);

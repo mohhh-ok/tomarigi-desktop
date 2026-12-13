@@ -279,8 +279,8 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
   const pids = (m: Map<string, { pid?: number }>) => Object.fromEntries([...m].map(([id, v]) => [id, v.pid]));
 
   test("a new thread after another terminal closed replaces the surviving terminal's old thread", () => {
-    const threads = [thread("old", 9000, 20000), thread("closed", 59000, 99000), thread("fresh", 80000, 85000)];
-    expect(pids(matchThreadsToProcesses(threads, [tui(1, 0), { ...tui(2, 50000, false), endedAt: 70000 }]))).toEqual({ fresh: 1 });
+    const threads = [thread("old", 9000, 20000), thread("closed", 70000, 99000), thread("fresh", 70001, 85000)];
+    expect(pids(matchThreadsToProcesses(threads, [tui(1, 0), { ...tui(2, 50000, false), lastSeenAt: 70000 }]))).toEqual({ fresh: 1 });
   });
 
   test("two TUIs in one cwd each get the thread created after they started", () => {

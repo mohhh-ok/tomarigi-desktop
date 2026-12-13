@@ -1061,8 +1061,8 @@ describe("Codex", () => {
     expect((await scanTwice(roots)).views).toEqual([]);
   });
 
-  test("0.163.0: locks held by the shared app-server; each thread is alive while its TUI is, and jumps to that TUI", async () => {
-    const cwd = path.join(fs.realpathSync(base), "work", "codex-shared");
+  test.each([true, false])("Codex shared server: switch after closing a TUI (scan before switch: %s)", async (scanBeforeSwitch) => {
+    const cwd = path.join(fs.realpathSync(base), "work", `codex-shared-${scanBeforeSwitch}`);
     fs.mkdirSync(cwd, { recursive: true });
     /** A codex TUI in cwd, started `msAgo` ago */
     const startTui = (msAgo: number) => {
@@ -1092,11 +1092,12 @@ describe("Codex", () => {
 
     // Quitting a TUI ends its bird although the app-server keeps the lock
     await stop(tui2);
-    const afterQuit = await scanTwice(roots);
-    expect(byThread(afterQuit.views, second)).toBeUndefined();
-    // and stays gone while the app-server still holds its lock
-    expect(byThread((await scanSessions(roots)).views, second)).toBeUndefined();
-    expect(focusTargetOf(byThread(afterQuit.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid! });
+    if (scanBeforeSwitch) {
+      const afterQuit = await scanTwice(roots);
+      expect(byThread(afterQuit.views, second)).toBeUndefined();
+      expect(byThread((await scanSessions(roots)).views, second)).toBeUndefined();
+      expect(focusTargetOf(byThread(afterQuit.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid! });
+    }
     const fresh = threadIdAt(0, "00000000000d");
     const freshServer = startProcess(`exec 3<"${addThread(fresh, 0, cwd)}"; exec sleep 600`);
     appServerPids.add(freshServer.pid!);
