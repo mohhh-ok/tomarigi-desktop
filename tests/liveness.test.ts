@@ -1083,7 +1083,7 @@ describe("Codex", () => {
     await Bun.sleep(200);
 
     const shown = await scanTwice(roots);
-    const byThread = (views: { id: string }[], threadId: string) => views.find((v) => v.id.includes(threadId));
+    const byThread = (views: typeof shown.views, threadId: string) => views.find((v) => v.id.includes(threadId));
     expect(byThread(shown.views, first)).toBeDefined();
     expect(byThread(shown.views, second)).toBeDefined();
     expect(byThread(shown.views, exited)).toBeUndefined();
@@ -1097,6 +1097,17 @@ describe("Codex", () => {
     // and stays gone while the app-server still holds its lock
     expect(byThread((await scanSessions(roots)).views, second)).toBeUndefined();
     expect(focusTargetOf(byThread(afterQuit.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid! });
+    const fresh = threadIdAt(0, "00000000000d");
+    const freshServer = startProcess(`exec 3<"${addThread(fresh, 0, cwd)}"; exec sleep 600`);
+    appServerPids.add(freshServer.pid!);
+    await Bun.sleep(200);
+    const switched = (await scanTwice(roots)).views;
+    expect(byThread(switched, first)).toBeUndefined();
+    expect(byThread(switched, second)).toBeUndefined();
+    expect(byThread(switched, fresh)?.state).toBe("working");
+    expect(focusTargetOf(byThread(switched, fresh)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid! });
+    await stop(freshServer);
+    appServerPids.delete(freshServer.pid!);
     await stop(tui1);
     const none = (await scanTwice(roots)).views;
     expect([first, second, exited].map((t) => byThread(none, t))).toEqual([undefined, undefined, undefined]);

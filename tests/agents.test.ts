@@ -4,6 +4,8 @@
 import { describe, expect, test } from "bun:test";
 import { parseJsonl } from "../src/lib/agent-tail.ts";
 import { deriveState } from "../src/lib/bird-state.ts";
+import { readCodexTail } from "../src/lib/codex-transcript.ts";
+import { fileOf } from "./helpers/native-file.ts";
 import { parseQwenLines, parseQwenRuntime } from "../src/lib/qwen-transcript.ts";
 import { parseCopilotLines } from "../src/lib/copilot-transcript.ts";
 import { parseGeminiLines } from "../src/lib/gemini-transcript.ts";
@@ -252,10 +254,34 @@ describe("Cursor CLI", () => {
   });
 });
 
+test("Codex compaction preserves a question across large context records until a real reply", async () => {
+  const event = (type: string, second: number, last_agent_message?: string) => ({
+    timestamp: new Date(second * 1000).toISOString(), type: "event_msg", payload: { type, last_agent_message },
+  });
+  const lines = [
+    event("task_complete", 1, "Which file?"), event("task_started", 2),
+    { type: "compacted", payload: { message: "x".repeat(240000) } },
+    { type: "world_state", payload: { context: "x".repeat(99000) } },
+    event("task_complete", 3),
+  ];
+  const tail = await readCodexTail(fileOf(lines));
+  expect(tail.events.map(e => e.text)).toEqual(["Which file?"]);
+  expect(tail.lastEventAt).toBe(1000);
+  const next = await readCodexTail(fileOf([...lines, event("task_started", 4), event("task_complete", 5, "Saved")]));
+  expect(next.events.at(-1)?.text).toBe("Saved");
+  const working = await readCodexTail(fileOf([{ type: "response_item", payload: { type: "function_call" } }, ...lines.slice(1)]));
+  expect(working.kind).toBe("tool_use");
+});
+
 describe("Codex threads of the shared app-server matched to TUIs", () => {
   const tui = (pid: number, startedAt: number, alive = true) => ({ pid, startedAt, cwd: "/w/a", key: "/w/a", alive });
   const thread = (id: string, createdAt: number | undefined, writtenAt: number) => ({ id, key: "/w/a", createdAt, writtenAt });
   const pids = (m: Map<string, { pid?: number }>) => Object.fromEntries([...m].map(([id, v]) => [id, v.pid]));
+
+  test("a new thread after another terminal closed replaces the surviving terminal's old thread", () => {
+    const threads = [thread("old", 9000, 20000), thread("closed", 59000, 99000), thread("fresh", 80000, 85000)];
+    expect(pids(matchThreadsToProcesses(threads, [tui(1, 0), { ...tui(2, 50000, false), endedAt: 70000 }]))).toEqual({ fresh: 1 });
+  });
 
   test("two TUIs in one cwd each get the thread created after they started", () => {
     const m = matchThreadsToProcesses([thread("b", 59_000, 90_000), thread("a", 9_000, 80_000)], [tui(1, 0), tui(2, 50_000)]);

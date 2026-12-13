@@ -262,7 +262,7 @@ const codex: AgentAdapter = {
     const tuis = shared.length > 0 ? await listing.processes("codex") : { processes: [], reliable: true };
     const ownLocks = new Set([...threads.values()].filter((l) => !l.shared).map((l) => l.pid));
     const live = tuis.processes.filter((p) => !ownLocks.has(p.pid));
-    if (tuis.reliable) rememberCodexTuis(live);
+    if (shared.length && tuis.reliable) rememberCodexTuis(live, listing.now);
     const matches = matchThreadsToProcesses(
       shared.map((r) => ({ id: r.id, key: r.tail.cwd, writtenAt: r.file.lastModified, createdAt: uuidV7Time(r.threadId) })),
       [
@@ -314,13 +314,16 @@ const codex: AgentAdapter = {
 
 // Codex TUIs seen alive (pid → start and cwd), kept after they exit so a thread created after a TUI started ends
 // with that TUI instead of moving to an older one in the same cwd
-const seenCodexTuis = new Map<number, AgentProcess>();
+const seenCodexTuis = new Map<number, AgentProcess & { endedAt?: number }>();
 const MAX_SEEN_CODEX_TUIS = 64;
 
-function rememberCodexTuis(processes: AgentProcess[]): void {
+function rememberCodexTuis(processes: AgentProcess[], now: number): void {
+  for (const p of seenCodexTuis.values()) {
+    if (!processes.some(live => live.pid === p.pid)) p.endedAt ??= now;
+  }
   for (const p of processes) {
     seenCodexTuis.delete(p.pid);
-    seenCodexTuis.set(p.pid, p);
+    seenCodexTuis.set(p.pid, { ...p });
   }
   for (const pid of [...seenCodexTuis.keys()].slice(0, Math.max(0, seenCodexTuis.size - MAX_SEEN_CODEX_TUIS))) {
     seenCodexTuis.delete(pid);

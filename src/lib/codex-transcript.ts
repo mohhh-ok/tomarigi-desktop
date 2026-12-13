@@ -39,7 +39,8 @@ export async function readCodexTail(file: NativeFile): Promise<CodexTailInfo> {
   const cap = Math.min(MAX_TAIL_BYTES, file.size);
   let windowBytes = TAIL_BYTES;
   let result = await readWindow(file, windowBytes);
-  while (result.lastEventAt === undefined && windowBytes < cap) {
+  while (windowBytes < cap && (result.kind === "unknown" ||
+    (result.kind === "assistant_text" && !result.events.at(-1)?.text))) {
     windowBytes = Math.min(windowBytes * 2, cap);
     result = await readWindow(file, windowBytes);
   }
@@ -77,10 +78,18 @@ async function readWindow(file: NativeFile, windowBytes: number): Promise<TailIn
   let cwd: string | undefined;
   let lastEventAt: number | undefined;
   const events: TailEvent[] = [];
+  let compacted = false;
+  let beforeCompact: number | undefined;
 
   for (const line of lines) {
     const entry = parseLine(line);
     if (!entry) continue;
+    if (entry.type === "compacted") {
+      compacted = true;
+      beforeCompact = events.at(-1)?.at;
+      continue;
+    }
+    if (entry.type === "event_msg" && entry.payload?.type === "task_started") compacted = false;
     const at = parseTimestamp(entry.timestamp);
     if (at !== null) lastEventAt = lastEventAt === undefined ? at : Math.max(lastEventAt, at);
 
@@ -90,6 +99,13 @@ async function readWindow(file: NativeFile, windowBytes: number): Promise<TailIn
 
     const next = classify(entry);
     if (!next) continue;
+    // Manual compaction emits its own empty task_complete. Real work after automatic compaction still counts.
+    if (compacted && next.kind === "assistant_text" && !next.text) {
+      lastEventAt = beforeCompact;
+      compacted = false;
+      continue;
+    }
+    compacted = false;
     kind = next.kind;
     toolName = next.toolName;
     if (at !== null) events.push({ at, ...next });

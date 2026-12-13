@@ -1,5 +1,15 @@
 # Removing birds of ended sessions
 
+## Codex conversation changes
+
+Requirements. After another terminal in the same folder closes, starting a fresh conversation in the remaining terminal must show its current work and open that terminal on click. The closed conversation stays gone. Compacting context alone must neither announce completion nor replace a pending question. A subsequent real reply still counts.
+
+Basic design. Limit the start-time matching rule below to terminals that could still have been open when the conversation began. As soon as the new conversation is visible in the rollout, replace the old result or question, even before the first reply. Treat context maintenance as transparent to the last known work state.
+
+Detailed design. Bound a remembered process by the first reliable scan missing its PID. When a rollout ends in an empty completion, look back for a compaction in that turn, past large context records. Keep the previous meaningful event and its timestamp.
+
+## Process detection
+
 - Birds are never removed because of elapsed time. A bird stays while its process is alive, however long it has been idle, and is removed right away once the process ends. The decision is based on whether the process is alive, not on the pane, so it doesn't depend on the terminal (closing a pane also ends the process inside it)
 - Claude Code: match sessionId and pid from `<config>/sessions/<pid>.json` against the process list (`ps -p` on macOS, `/proc/<pid>` on Linux, a snapshot of all processes on Windows); sessions whose pid isn't alive fade out on the next load. The same applies after `/exit`. Chicks go away with their parent
 - A session whose transcript ends with a `continued-in` line (Claude Code moved the conversation to another session, e.g. a background process) is treated as ended even if its old process is still alive; the new session has its own bird
