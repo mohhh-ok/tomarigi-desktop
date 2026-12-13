@@ -151,8 +151,7 @@ export interface ThreadCandidate extends SessionCandidate {
 /**
  * Codex threads held open by the shared app-server, matched one to one to the TUI processes in their cwd
  * (docs/design/agents.md "Agents"). processes also holds TUIs seen before that have exited (alive: false). A thread
- * belongs to the TUI that started last before it was created, and ends with it; of two threads for one live TUI,
- * the one written last is the one it is on. The others (resumed threads created before every known TUI there,
+ * attributed to an exited TUI ends with it. The others (resumed threads created before every known TUI there,
  * threads it left) take the live TUIs left over, written last to started last. A TUI whose start couldn't be read
  * never owns a thread but takes leftover ones like any other live TUI. A thread whose owner ended is not alive,
  * whatever other TUIs are there; neither is a thread left without a TUI
@@ -167,6 +166,9 @@ export function matchThreadsToProcesses(
   for (const [key, group] of byKey) {
     const byProcess = new Map<number, ThreadCandidate>();
     const leftover: ThreadCandidate[] = [];
+    const candidates: { thread: ThreadCandidate; created: number; pid: number }[] = [];
+    const latestStart = new Map<number, number>();
+    const live = group.filter((p) => p.alive).sort((a, b) => startOf(b) - startOf(a));
     for (const t of threads.filter((t) => t.key === key)) {
       const created = t.createdAt;
       const owner =
@@ -174,21 +176,36 @@ export function matchThreadsToProcesses(
           ? undefined
           : group.filter((p) => canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created &&
               (p.alive || p.lastSeenAt === undefined || created <= p.lastSeenAt)).sort((a, b) => startOf(b) - startOf(a))[0];
-      if (!owner) {
+      if (!owner || created === undefined) {
         leftover.push(t);
         continue;
       }
       if (!owner.alive) continue;
-      const before = byProcess.get(owner.pid);
-      if (before && before.writtenAt >= t.writtenAt) {
-        leftover.push(t);
-        continue;
-      }
-      if (before) leftover.push(before);
-      byProcess.set(owner.pid, t);
+      candidates.push({ thread: t, created, pid: owner.pid });
+      latestStart.set(owner.pid, Math.max(created, latestStart.get(owner.pid) ?? created));
     }
-    const free = group.filter((p) => p.alive && !byProcess.has(p.pid)).sort((a, b) => startOf(b) - startOf(a));
-    leftover.sort((a, b) => b.writtenAt - a.writtenAt).slice(0, free.length).forEach((t, i) => byProcess.set(free[i].pid, t));
+    // /clear in an older terminal can give several active threads the same apparent owner.
+    // Use writes for membership only, so alternating writes cannot swap their focus targets.
+    const deferred: ThreadCandidate[] = [];
+    const concurrent = candidates.filter(({ thread, created, pid }) => {
+      const latest = latestStart.get(pid) ?? created;
+      if (created === latest || thread.writtenAt >= latest) return true;
+      deferred.push(thread);
+      return false;
+    });
+    const current = concurrent
+      .sort((a, b) => b.thread.writtenAt - a.thread.writtenAt || b.created - a.created || a.thread.id.localeCompare(b.thread.id))
+      .slice(0, live.length)
+      .sort((a, b) => a.created - b.created || a.thread.id.localeCompare(b.thread.id));
+    for (const { thread, created } of current) {
+      const target = live.find((p) => !byProcess.has(p.pid) && canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created);
+      if (target) byProcess.set(target.pid, thread);
+      else leftover.push(thread);
+    }
+    const free = live.filter((p) => !byProcess.has(p.pid));
+    const recentFirst = (a: ThreadCandidate, b: ThreadCandidate) => b.writtenAt - a.writtenAt;
+    leftover.sort(recentFirst).concat(deferred.sort(recentFirst)).slice(0, free.length)
+      .forEach((t, i) => byProcess.set(free[i].pid, t));
     for (const p of group) {
       const t = byProcess.get(p.pid);
       if (t) result.set(t.id, { pid: p.pid, cwd: p.cwd });

@@ -283,6 +283,25 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
     expect(pids(matchThreadsToProcesses(threads, [tui(1, 0), { ...tui(2, 50000, false), lastSeenAt: 70000 }]))).toEqual({ fresh: 1 });
   });
 
+  test("clearing the older terminal keeps both active conversations as writes alternate", () => {
+    const terminals = [tui(1, 0), tui(2, 50_000), tui(3, 120_000)];
+    for (const last of [110_000, 140_000]) {
+      const threads = [
+        thread("stale", 9_000, 60_000), thread("other", 59_000, last),
+        thread("before-clear", 75_000, 89_000), thread("fresh", 90_000, 130_000),
+        thread("third", 121_000, 125_000),
+      ];
+      expect(pids(matchThreadsToProcesses(threads, terminals))).toEqual({ fresh: 1, other: 2, third: 3 });
+    }
+  });
+
+  test("clearing the newer terminal preserves an idle or resumed conversation", () => {
+    for (const other of [thread("idle", 9_000, 20_000), thread("resumed", -90_000, 110_000)]) {
+      const threads = [other, thread("before", 59_000, 80_000), thread("fresh", 90_000, 100_000)];
+      expect(pids(matchThreadsToProcesses(threads, [tui(1, 0), tui(2, 50_000)]))).toEqual({ [other.id]: 1, fresh: 2 });
+    }
+  });
+
   test("two TUIs in one cwd each get the thread created after they started", () => {
     const m = matchThreadsToProcesses([thread("b", 59_000, 90_000), thread("a", 9_000, 80_000)], [tui(1, 0), tui(2, 50_000)]);
     expect(pids(m)).toEqual({ a: 1, b: 2 });
