@@ -62,6 +62,8 @@ test("only successful result messages in this turn count", async () => {
     [send("一部完了。実装完了")], [send("最終報告。失敗")], [send("未完了。実装しました")],
     [send("実装完了。検証は作業中です")], [send("実装完了。引き続き検証します")],
     [send("修正しました。検証はまだです")], [send("実装完了。未検証です")], [send("Done. Tests pending.")],
+    [send("最終報告。作業を中断しています")], [send("最終報告。保留です")], [send("Final report: deferred.")],
+    [send("最終報告。作業できませんでした")], [send("Final report: unable to finish.")],
     [send("Done. Tests failed.")], [send("Final report: partially done.")],
     [], [send("進捗です。実装完了")], [send("実装完了予定です")], [send("最終結果", other)], [send("最終報告", parent, "unknown")],
     [send("最終報告", parent, "accepted", null)], [send(), line(16, { type: "turn_aborted" })],

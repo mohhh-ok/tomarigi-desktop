@@ -43,11 +43,12 @@ function reported(item: Record<string, unknown>, parent: string): boolean {
   });
   if (!delivered || /未完了|未実装|未対応|失敗(?![：:\s]*0)|一部完了|部分完了|引き続き|これから|完了(?:予定|後|したら|していません)/.test(args.text)) return false;
   if (/(?:まだ|未検証|未確認|未実施|未着手|検証中|確認中|テスト中)(?:です|だ|[。！\s]|$)|\b(?:pending|not yet|still working)\b/i.test(args.text)) return false;
+  if (/でき(?:ません|なかった|ない[。！\s]|ない$)|できず|中断|未解決|\b(?:unable to|could not|couldn't|blocked|aborted)\b/i.test(args.text)) return false;
   // A final report can describe how progress indicators behaved during verification.
   const opening = args.text.split(/[。\n]/, 1)[0];
   if (/途中経過|進捗|作業中/.test(opening) || /作業中(?:です|だ|[。！\s]|$)|(?:^|[。\n])(?:途中経過|進捗)(?:です|報告|[：:])/.test(args.text)) return false;
   if (/\b(?:in progress|progress update|not (?:yet )?(?:done|complete)|failed|incomplete|partial(?:ly)?)\b/i.test(args.text)) return false;
-  return /最終結果|最終報告|(?:実装|作業|修正|対応|検証|確認|変更)(?:が|は|を)?(?:完了|終了|済み|しました)|(?:^|[。 \n])完了(?:です|しました|[。！\s]|$)|\b(?:final (?:results?|report)|work completed|implementation complete)\b|^done[.!:\s]/i.test(args.text);
+  return /(?:最終結果|最終報告)[。\s：:]*成功|(?:実装|作業|修正|対応|検証|確認|変更)(?:が|は|を)?(?:完了|終了|済み|しました)|(?:^|[。 \n])完了(?:です|しました|[。！\s]|$)|\b(?:work completed|implementation complete)\b|^done[.!:\s]/i.test(args.text);
 }
 
 function collect(state: Evidence, entry: Record<string, unknown>): void {
