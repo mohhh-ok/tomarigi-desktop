@@ -166,7 +166,7 @@ function extractMessageText(content: unknown, limit: number, fromEnd: boolean): 
   return fromEnd ? text.slice(-limit) : text.slice(0, limit);
 }
 
-function isMachineContext(text: string): boolean {
+export function isMachineContext(text: string): boolean {
   const trimmed = text.trimStart();
   return trimmed.startsWith("<environment_context>") || trimmed.startsWith("<turn_aborted>");
 }

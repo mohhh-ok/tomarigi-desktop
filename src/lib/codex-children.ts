@@ -1,3 +1,4 @@
+import { isMachineContext } from "./codex-transcript";
 import { isRecord, parseObject, parseTime, str } from "./agent-tail";
 import { LAUNCH_WINDOW_MS, codexLaunchCount } from "./launch-links";
 import type { NativeFile } from "./native-fs";
@@ -41,6 +42,7 @@ function reported(item: Record<string, unknown>, parent: string): boolean {
     return !!str(receipt?.messageId) && /^(socket-written|accepted|started|steered)$/.test(str(receipt?.status) ?? "");
   });
   if (!delivered || /未完了|未実装|未対応|失敗(?![：:\s]*0)|一部完了|部分完了|引き続き|これから|完了(?:予定|後|したら|していません)/.test(args.text)) return false;
+  if (/(?:まだ|未検証|未確認|未実施|未着手|検証中|確認中|テスト中)(?:です|だ|[。！\s]|$)|\b(?:pending|not yet|still working)\b/i.test(args.text)) return false;
   // A final report can describe how progress indicators behaved during verification.
   const opening = args.text.split(/[。\n]/, 1)[0];
   if (/途中経過|進捗|作業中/.test(opening) || /作業中(?:です|だ|[。！\s]|$)|(?:^|[。\n])(?:途中経過|進捗)(?:です|報告|[：:])/.test(args.text)) return false;
@@ -59,7 +61,7 @@ function collect(state: Evidence, entry: Record<string, unknown>): void {
   if (entry.type === "response_item") {
     if (p.type === "message" && p.role === "user" && Array.isArray(p.content)) {
       const text = p.content.filter(isRecord).map(b => str(b.text)).join("\n").trim();
-      if (!text || /^(# AGENTS\.md instructions\b|<environment_context>)/.test(text)) return;
+      if (!text || isMachineContext(text) || /^# AGENTS\.md instructions\b/.test(text)) return;
       if (!state.firstRead) {
         state.parent = replyAddress(text);
         state.firstRead = true;

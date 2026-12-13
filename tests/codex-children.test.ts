@@ -28,6 +28,7 @@ test("reports stay attached to their completed reply after exit, fresh input kee
   const scanner = new CodexChildren();
   const lines = [...start, send(), done];
   const scan = (data: object[]) => scanner.scan(files(data), closedParent);
+  expect((await scan([start[0], input("<turn_aborted>"), ...start.slice(1)])).has(child)).toBe(true);
   expect((await scan(start)).has(child)).toBe(true);
   expect((await scan(lines)).get(child)?.reportedAt).toBe(16000);
   expect((await scan([...lines, input("Next request")])).get(child)).toEqual({ reportedAt: undefined });
@@ -52,7 +53,7 @@ test("a second candidate, competing launches, a failed or printed command and in
 });
 
 test("only successful result messages in this turn count", async () => {
-  const summary = send("実装完了。途中経過や作業中の表示も確認しました。");
+  const summary = send("実装完了。途中経過や作業中の表示も確認しました。未確認の項目も表示されます。");
   const finished = await new CodexChildren().scan(files([...start, summary, done]), closedParent);
   expect(finished.get(child)?.reportedAt).toBe(16000);
   const english = await new CodexChildren().scan(files([...start, send("Done."), done]), closedParent);
@@ -60,6 +61,7 @@ test("only successful result messages in this turn count", async () => {
   for (const records of [
     [send("一部完了。実装完了")], [send("最終報告。失敗")], [send("未完了。実装しました")],
     [send("実装完了。検証は作業中です")], [send("実装完了。引き続き検証します")],
+    [send("修正しました。検証はまだです")], [send("実装完了。未検証です")], [send("Done. Tests pending.")],
     [send("Done. Tests failed.")], [send("Final report: partially done.")],
     [], [send("進捗です。実装完了")], [send("実装完了予定です")], [send("最終結果", other)], [send("最終報告", parent, "unknown")],
     [send("最終報告", parent, "accepted", null)], [send(), line(16, { type: "turn_aborted" })],
