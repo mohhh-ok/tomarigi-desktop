@@ -41,8 +41,8 @@ function reported(item: Record<string, unknown>, parent: string): boolean {
     const receipt = parseObject(str(block.text) ?? "");
     return !!str(receipt?.messageId) && /^(socket-written|accepted|started|steered)$/.test(str(receipt?.status) ?? "");
   });
-  if (!delivered || /未完了|未実装|未対応|失敗(?![：:\s]*0)|一部完了|部分完了|引き続き|これから|完了(?:予定|後|したら|していません)/.test(args.text)) return false;
-  if (/(?:まだ|未検証|未確認|未実施|未着手|検証中|確認中|テスト中)(?:です|だ|[。！\s]|$)|\b(?:pending|not yet|still working)\b/i.test(args.text)) return false;
+  if (!delivered || /未完了|未実装|未対応|失敗(?!していた|してた|[：:\s]*0)|一部完了|部分完了|引き続き|これから|完了(?:予定|後|したら|していません)/.test(args.text)) return false;
+  if (/保留|(?:まだ|未検証|未確認|未実施|未着手|検証中|確認中|テスト中)(?:です|だ|[。！\s]|$)|\b(?:pending|deferred|on hold|not yet|still working)\b/i.test(args.text)) return false;
   if (/でき(?:ません|なかった|ない[。！\s]|ない$)|できず|中断|未解決|\b(?:unable to|could not|couldn't|blocked|aborted)\b/i.test(args.text)) return false;
   // A final report can describe how progress indicators behaved during verification.
   const opening = args.text.split(/[。\n]/, 1)[0];

@@ -56,12 +56,15 @@ test("only successful result messages in this turn count", async () => {
   const summary = send("実装完了。途中経過や作業中の表示も確認しました。未確認の項目も表示されます。");
   const finished = await new CodexChildren().scan(files([...start, summary, done]), closedParent);
   expect(finished.get(child)?.reportedAt).toBe(16000);
+  const fixed = await new CodexChildren().scan(files([...start, send("失敗していた処理を修正しました。"), done]), closedParent);
+  expect(fixed.get(child)?.reportedAt).toBe(16000);
   const english = await new CodexChildren().scan(files([...start, send("Done."), done]), closedParent);
   expect(english.get(child)?.reportedAt).toBe(16000);
   for (const records of [
     [send("一部完了。実装完了")], [send("最終報告。失敗")], [send("未完了。実装しました")],
     [send("実装完了。検証は作業中です")], [send("実装完了。引き続き検証します")],
     [send("修正しました。検証はまだです")], [send("実装完了。未検証です")], [send("Done. Tests pending.")],
+    [send("実装完了。検証は保留です")], [send("実装完了。検証は保留しています")], [send("Done. Verification deferred.")],
     [send("最終報告。作業を中断しています")], [send("最終報告。保留です")], [send("Final report: deferred.")],
     [send("最終報告。作業できませんでした")], [send("Final report: unable to finish.")],
     [send("Done. Tests failed.")], [send("Final report: partially done.")],
