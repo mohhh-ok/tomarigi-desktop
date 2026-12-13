@@ -23,6 +23,7 @@ export type TailKind =
   | "unknown";
 
 export interface TailInfo {
+  codexChild?: { reportedAt?: number };
   kind: TailKind;
   toolName?: string;
   events: TailEvent[];

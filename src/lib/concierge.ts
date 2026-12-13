@@ -87,6 +87,7 @@ interface PayloadSession {
    * question tool still needs the developer (needs_reply true, source machine; docs/design/watching.md "Watching", "Sessions
    * started by another session") */
   parent_takes_over?: true;
+  result_reported?: true;
   chicks_working?: number;
   /** Needs a reply now, and since its current wait began the developer replied to or jumped to another session
    * (skippedWhileWaiting). Computed in code: the AI doesn't infer skips from recent_events (docs/design/concierge.md "Concierge") */
@@ -228,6 +229,7 @@ export function buildConciergePayload(
       }),
       ...(children.has(view.id) && { watch_children: children.get(view.id) }),
       ...(view.parentTakesOver && { parent_takes_over: true as const }),
+      ...(view.resultReported && { result_reported: true as const }),
       ...(chicksWorking > 0 && { chicks_working: chicksWorking }),
       ...(skipped.has(view.id) && { skipped: true as const }),
     };
@@ -556,7 +558,7 @@ export function dropReason(
   if (action === "check_result" && target.continuing && !resultReady) return "working";
   // Watch links (the prompt alone didn't hold): the watching parent takes a child's result, and a parent watching a
   // child that still works isn't finished
-  if (action === "check_result" && (target.watch_parent || target.parent_takes_over)) return "watched";
+  if (action === "check_result" && (target.watch_parent || target.parent_takes_over || target.result_reported)) return "watched";
   // Its parent takes what it can answer (a reply that asks in a turn that sent the parent a message, a wrap_up's ask),
   // but not a question tool or a permission prompt, which keep needs_reply (the prompt alone may not hold)
   if (action === "reply" && target.parent_takes_over && !target.needs_reply) return "parent_takes_over";
@@ -762,12 +764,14 @@ export async function askConcierge(
   const refs = new Map(payload.sessions.map((s, i) => [s.id, `s${i + 1}`]));
   const ids = new Map([...refs].map(([id, r]) => [r, id]));
   const back = (id: unknown) => (typeof id === "string" ? (ids.get(id.trim()) ?? id) : id);
-  const result = withSuggestions
-    ? await run<ConciergeVerdict & { suggestions?: unknown }>(
-        CONCIERGE_TASK_WITH_SUGGESTIONS,
-        withRefs(payload, (id) => refs.get(id) ?? id),
-      )
-    : await run<ConciergeVerdict & { suggestions?: unknown }>(CONCIERGE_TASK, withoutResultWhileWatching(payload));
+  const task = withSuggestions ? CONCIERGE_TASK_WITH_SUGGESTIONS : CONCIERGE_TASK;
+  const result = await run<ConciergeVerdict & { suggestions?: unknown }>(
+    payload.sessions.some(s => s.result_reported)
+      ? { ...task, systemPrompt: task.systemPrompt +
+          "\nNever advise checking a result_reported session's result. It still needs a reply if needs_reply is true." }
+      : task,
+    withSuggestions ? withRefs(payload, (id) => refs.get(id) ?? id) : withoutResultWhileWatching(payload),
+  );
   // A local model's answer that isn't JSON matching the schema is no advice, not an error (docs/design/byok-api-keys.md "BYOK API
   // keys", Local AI)
   if (!result.ok && result.kind === "malformed" && result.message === LOCAL_NO_MATCHING_JSON) {

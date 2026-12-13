@@ -83,6 +83,27 @@ function leadingWords(stretch: string): string[] {
 
 const baseName = (word: string) => word.replace(/^.*\//, "");
 
+/** Count actual commands, ignoring quoted examples and shell input. */
+export function codexLaunchCount(argv: string[]): number {
+  const shell = /^(?:ba|z)?sh$/.test(baseName(argv[0] ?? "")) && /^-[a-z]*c$/.test(argv[1] ?? "");
+  const text = withoutHeredocs(shell ? argv[2] ?? "" : argv.join(" "));
+  if (!text.includes("codex")) return 0;
+  const quotes = quoteStarts(text);
+  let count = 0;
+  let start = 0;
+  for (let i = 0; i <= text.length; i++) {
+    if (i < text.length && (quotes[i] >= 0 || !";&|\n".includes(text[i]))) continue;
+    const words = leadingWords(text.slice(start, i));
+    start = i + 1;
+    const program = baseName(words[0] ?? "");
+    if (program === "codex" && !/^(exec|resume|app-server|fork|--help|--version)$/.test(words[1] ?? "")) count++;
+    if (!program || READERS.has(program)) continue;
+    const mode = words.indexOf("--codex");
+    if (mode > 0 && /^\/dev\/(?:tty|pts\/)/.test(words[mode + 1] ?? "") && words.length >= mode + 4) count++;
+  }
+  return count;
+}
+
 /**
  * The names a Bash command starts Claude Code sessions with (docs/design/watching.md "Watching", by command). A `claude`
  * word counts where a command starts (after environment assignments), outside quotes or at the start of a quoted string

@@ -128,7 +128,7 @@ export function useConcierge(
   // doesn't ask again while they are still up to date
   const answeredAtRef = useRef<Map<string, ConciergeStatus> | undefined>(undefined);
   // The advice shown and its target's state when it came, to tell whether it still holds after a failed request
-  const shownRef = useRef<{ advice: ConciergeAdvice; targetState?: ConciergeStateClass } | null>(null);
+  const shownRef = useRef<{ advice: ConciergeAdvice; targetState?: ConciergeStateClass; checkResult: boolean } | null>(null);
   const inputsRef = useRef({ sessions, events, agentOf, withSuggestions });
   inputsRef.current = { sessions, events, agentOf, withSuggestions };
   // While the Concierge tab is open the voice reads only new suggestions (docs/design/concierge.md "Readout in the Concierge tab")
@@ -191,7 +191,9 @@ export function useConcierge(
         if (withSuggestions) readHeldEvents();
         return;
       }
-      const next = result.verdict;
+      const checkResult = result.action === "check_result";
+      const next = checkResult && inputsRef.current.sessions.some(s => s.id === result.verdict?.targetId && s.resultReported)
+        ? null : result.verdict;
       const tokens = result.usage
         ? ` tokens in=${result.usage.input} cached=${result.usage.cachedInput} out=${result.usage.output}`
         : "";
@@ -216,7 +218,7 @@ export function useConcierge(
         });
       }
       const target = next?.targetId ? sessions.find((s) => s.id === next.targetId) : undefined;
-      shownRef.current = next && { advice: next, targetState: target && conciergeStateOf(target) };
+      shownRef.current = next && { advice: next, targetState: target && conciergeStateOf(target), checkResult };
       setAdvice(next);
       // Only an answer asked with suggestions replaces them (the tab was open when it was asked); the states are the ones
       // now, so a suggestion is dimmed once its session moves after this
@@ -251,7 +253,14 @@ export function useConcierge(
   // request already on its way still shows its advice when it comes
   useEffect(() => {
     const shown = shownRef.current;
-    if (!shown || !adviceTargetChanged(shown.advice, shown.targetState, sessions)) return;
+    const reported = new Set(sessions.filter(s => s.resultReported).map(s => s.id));
+    if (reported.size) setSuggestions(previous => {
+      const kept = previous.filter(s => s.kind !== "check_result" || !reported.has(s.sessionId));
+      return kept.length === previous.length ? previous : kept;
+    });
+    if (!shown) return;
+    const delivered = shown.checkResult && shown.advice.targetId && reported.has(shown.advice.targetId);
+    if (!delivered && !adviceTargetChanged(shown.advice, shown.targetState, sessions)) return;
     shownRef.current = null;
     setAdvice(null);
   }, [sessions]);

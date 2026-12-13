@@ -111,6 +111,7 @@ export function suggestionsOutdated(answeredAt: ReadonlyMap<string, ConciergeSta
 export function suggestionsAt(suggestions: ConciergeSuggestion[], views: SessionView[]): ShownSuggestion[] {
   return suggestions.flatMap((s) => {
     const view = views.find((v) => v.id === s.sessionId);
+    if (s.kind === "check_result" && view?.resultReported) return [];
     return view ? [{ ...s, name: view.project, status: conciergeStatusOf(view) }] : [];
   });
 }

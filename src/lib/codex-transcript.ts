@@ -111,7 +111,6 @@ async function readWindow(file: NativeFile, windowBytes: number): Promise<TailIn
     if (at !== null) events.push({ at, ...next });
   }
 
-  // Codex has no cross-session messaging, so watching links (peerNames) are always empty
   return {
     kind,
     toolName,

@@ -11,6 +11,7 @@ import { askSideChats, forgetSideChats, hostIdOfTranscript, hostIdsToAsk, isSide
 import { codexDirOf, configDirOf, inNeverSeenGrace, sessionIdOfViewId } from "./session-liveness";
 import { codexSessionsDir, codexThreadIdOf, fileAt, findCodexRollout, forgetEndedRollouts, type CodexRollout } from "./codex-rollout";
 import { readCodexTailCached, readTailCached, readTailCachedWith } from "./session-tail";
+import { CodexChildren } from "./codex-children";
 import { scanChicks } from "./session-chicks";
 import {
   earliestStart,
@@ -191,6 +192,7 @@ interface CodexLock {
   shared: boolean;
 }
 
+const childrenByRoot = new Map<string, CodexChildren>();
 const codex: AgentAdapter = {
   kind: "codex",
   label: "Codex",
@@ -276,7 +278,11 @@ const codex: AgentAdapter = {
       ],
     );
     const unreliable = unreliableCodexDirs.has(codexDir);
-    for (const { id, file, tail, lock } of rows) {
+    const scanner = childrenByRoot.get(root.id) ?? new CodexChildren();
+    childrenByRoot.set(root.id, scanner);
+    const children = await scanner.scan(new Map(rows.map(r => [r.threadId, r.file])),
+      async id => (await findCodexRollout(root.id, sessionsDir, id))?.file);
+    for (const { id, file, tail, lock, threadId } of rows) {
       const cwd = tail.cwd;
       const match = lock?.shared ? matches.get(id) : undefined;
       // The app-server keeps an ended thread's lock: like a lock nobody holds, it only goes on for a bird on screen
@@ -299,7 +305,7 @@ const codex: AgentAdapter = {
         slug: cwd ? `codex:${cwd}` : `codex:${file.name}`,
         file,
         id,
-        tail,
+        tail: { ...tail, codexChild: children.get(threadId) },
         chicks: [],
         live: alive,
         pid: lock?.shared ? match?.pid : lock?.pid,
@@ -308,6 +314,7 @@ const codex: AgentAdapter = {
   },
   finish(roots, prepared) {
     const { threadsByCodexDir } = prepared as CodexPrepared;
+    for (const id of childrenByRoot.keys()) if (!roots.some(r => r.id === id)) childrenByRoot.delete(id);
     forgetEndedRollouts(
       roots,
       new Map([...threadsByCodexDir].map(([dir, threads]) => [dir, new Set(threads.keys())])),

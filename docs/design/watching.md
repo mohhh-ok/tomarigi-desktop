@@ -10,6 +10,16 @@ A person following work in Concierge can tell which Codex conversations were sta
 
 Use the existing child mark (◎) in the status list, including the compact view. Require a unique match between the parent's launch and the reply destination in the child's initial instructions. A shared folder, similar name or incidental mention of an ID is insufficient. Keep the normal dot (●) when uncertain. Keep the child mark after direct user input or parent exit. Only exclude results reported successfully to the matching parent in that turn. Never hide a later turn on the strength of a previous report. Internal Codex subagents still have no separate row. No new persistent copy of conversation text. A progress update alone does not count. Preserve the disposition of a completed, reported result if the parent closes. A new direct request is a new turn.
 
+### Detailed design
+
+| Requirement | Implementation and checks |
+| --- | --- |
+| Confirm the starter, keep uncertain sessions independent | Read the first actual user instruction after injected context. Extract a single explicitly addressed reply UUID. Locate that older thread's rollout in the same watched root, even after exit. Match a completed CommandExecution (Codex or a terminal launcher with a Codex argument, including a prompt file) against session metadata time during execution or up to 60 seconds after it. Require one match in both directions. Reject failed launches, competing matches, printed examples and bare IDs. |
+| Keep the child mark and terminal destination | Set the existing child flag on the Codex row. Leave lock matching, jump PID, internal thread filtering and Claude watch links unchanged. Later input never replaces the initial address. |
+| Exclude only a delivered result | Read the resolved arguments and receipt together from a completed McpToolCall for send_message, including calls made through stored functions. Require the matching destination, successful message ID and status, completion language in the sent text and a completed turn with no subsequent work. Reject progress, subscriptions, failures and unknown outcomes. Never interpret the calling code. |
+| Preserve questions and later results | Clear report evidence on new input, task start or abort. Match the completed reply timestamp. Pass the exclusion only to Concierge's result selection and validation, leaving reply, permission and notification decisions alone. Test both advice and suggestions. |
+| Preserve evidence after exit without storing conversation text | Read rollout slices incrementally, keeping derived IDs, timestamps and flags in memory for tracked sessions. Rebuild from the watched files on restart or truncation. Test split records and closed parents. |
+
 ## Claude Code
 
 - A session that handed work to another session and is waiting on it is shown as "watching". The other session isn't necessarily in the same directory
