@@ -43,7 +43,7 @@ function reported(item: Record<string, unknown>, parent: string): boolean {
   });
   if (!delivered || /未完了|未実装|未対応|失敗(?!していた|してた|[：:\s]*0)|一部完了|部分完了|引き続き|これから|完了(?:予定|後|したら|していません)/.test(args.text)) return false;
   if (/保留|(?:まだ|未検証|未確認|未実施|未着手|検証中|確認中|テスト中)(?:です|だ|[。！\s]|$)|\b(?:pending|deferred|on hold|not yet|still working)\b/i.test(args.text)) return false;
-  if (/でき(?:ません|なかった|ない[。！\s]|ない$)|できず|中断|未解決|\b(?:unable to|could not|couldn't|blocked|aborted)\b/i.test(args.text)) return false;
+  if (/(?:でき|動き|直ってい|解決してい)ません|でき(?:なかった|ない[。！\s]|ない$)|できず|中断|未解決|\b(?:unable to|could not|couldn't|blocked|aborted)\b/i.test(args.text)) return false;
   // A final report can describe how progress indicators behaved during verification.
   const opening = args.text.split(/[。\n]/, 1)[0];
   if (/途中経過|進捗|作業中/.test(opening) || /作業中(?:です|だ|[。！\s]|$)|(?:^|[。\n])(?:途中経過|進捗)(?:です|報告|[：:])/.test(args.text)) return false;
