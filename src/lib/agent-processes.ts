@@ -145,6 +145,7 @@ export function matchSessionsToProcesses(
 }
 
 export interface ThreadCandidate extends SessionCandidate {
+  previousPid?: number;
   createdAt: number | undefined; // epoch ms the thread was created (Codex: the time in its UUIDv7 id)
 }
 
@@ -158,7 +159,7 @@ export interface ThreadCandidate extends SessionCandidate {
  */
 export function matchThreadsToProcesses(
   threads: ThreadCandidate[],
-  processes: { pid: number; startedAt?: number; lastSeenAt?: number; cwd: string; key: string; alive: boolean }[],
+  processes: { pid: number; startedAt?: number; lastSeenAt?: number; firstMissingAt?: number; cwd: string; key: string; alive: boolean }[],
 ): Map<string, ProcessMatch> {
   const result = new Map<string, ProcessMatch>();
   const byKey = new Map<string, typeof processes>();
@@ -180,9 +181,15 @@ export function matchThreadsToProcesses(
         leftover.push(t);
         continue;
       }
-      if (!owner.alive) continue;
-      candidates.push({ thread: t, created, pid: owner.pid });
-      latestStart.set(owner.pid, Math.max(created, latestStart.get(owner.pid) ?? created));
+      // A newer terminal can close while a conversation begun via /clear in an older one continues.
+      const previous = live.find((p) => p.pid === t.previousPid && canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created);
+      const continued = owner.firstMissingAt !== undefined && t.writtenAt > owner.firstMissingAt;
+      const target = owner.alive ? owner : previous ?? (continued
+        ? live.find((p) => canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created)
+        : undefined);
+      if (!target) continue;
+      candidates.push({ thread: t, created, pid: target.pid });
+      latestStart.set(target.pid, Math.max(created, latestStart.get(target.pid) ?? created));
     }
     // /clear in an older terminal can give several active threads the same apparent owner.
     // Use writes for membership only, so alternating writes cannot swap their focus targets.
@@ -197,7 +204,11 @@ export function matchThreadsToProcesses(
       .sort((a, b) => b.thread.writtenAt - a.thread.writtenAt || b.created - a.created || a.thread.id.localeCompare(b.thread.id))
       .slice(0, live.length)
       .sort((a, b) => a.created - b.created || a.thread.id.localeCompare(b.thread.id));
-    for (const { thread, created } of current) {
+    for (const { thread, pid } of current) {
+      if (thread.previousPid === pid) byProcess.set(pid, thread);
+    }
+    for (const { thread, created, pid } of current) {
+      if (byProcess.get(pid) === thread) continue;
       const target = live.find((p) => !byProcess.has(p.pid) && canOwnThreads(p) && p.startedAt - START_SLACK_MS <= created);
       if (target) byProcess.set(target.pid, thread);
       else leftover.push(thread);

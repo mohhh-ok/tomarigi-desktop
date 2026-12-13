@@ -283,6 +283,23 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
     expect(pids(matchThreadsToProcesses(threads, [tui(1, 0), { ...tui(2, 50000, false), lastSeenAt: 70000 }]))).toEqual({ fresh: 1 });
   });
 
+  test("surviving terminals keep their previous click targets across another terminal's exit", () => {
+    const terminals = [tui(1, 0), tui(2, 30_000), { ...tui(3, 50_000, false), lastSeenAt: 100_000, firstMissingAt: 105_000 }];
+    const threads = [
+      { ...thread("first", 60_000, 120_000), previousPid: 1 },
+      { ...thread("second", 70_000, 90_000), previousPid: 2 },
+    ];
+    expect(pids(matchThreadsToProcesses(threads, terminals))).toEqual({ first: 1, second: 2 });
+  });
+
+  test("a later write recovers a conversation lost when a neighbouring terminal exited", () => {
+    const terminals = [tui(1, 0), { ...tui(2, 50_000, false), lastSeenAt: 100_000, firstMissingAt: 105_000 }, tui(3, 120_000)];
+    const threads = [thread("stale", 9_000, 20_000), thread("closed", 59_000, 105_000), thread("third", 121_000, 135_000)];
+    const scan = (written: number) => pids(matchThreadsToProcesses([...threads, thread("active", 90_000, written)], terminals));
+    expect(scan(104_000)).toEqual({ stale: 1, third: 3 });
+    expect(scan(110_000)).toEqual({ active: 1, third: 3 });
+  });
+
   test("clearing the older terminal keeps both active conversations as writes alternate", () => {
     const terminals = [tui(1, 0), tui(2, 50_000), tui(3, 120_000)];
     for (const last of [110_000, 140_000]) {

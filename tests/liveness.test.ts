@@ -1061,8 +1061,8 @@ describe("Codex", () => {
     expect((await scanTwice(roots)).views).toEqual([]);
   });
 
-  test.each([true, false])("Codex shared server: switch after closing a TUI (scan before switch: %s)", async (scanBeforeSwitch) => {
-    const cwd = path.join(fs.realpathSync(base), "work", `codex-shared-${scanBeforeSwitch}`);
+  test.each(["before", "after", "both"])("Codex shared server: switch around closing a TUI (%s)", async (when) => {
+    const cwd = path.join(fs.realpathSync(base), "work", `codex-shared-${when}`);
     fs.mkdirSync(cwd, { recursive: true });
     /** A codex TUI in cwd, started `msAgo` ago */
     const startTui = (msAgo: number) => {
@@ -1071,14 +1071,16 @@ describe("Codex", () => {
       agentCommands.set(child.pid!, { command: "codex", startedAtMs: Date.now() - msAgo });
       return child;
     };
-    // Two TUIs in one cwd; each thread is created ~9 s after its TUI started (measured)
+    // In "both", the older terminal has already switched while the newer one is still open.
     const tui1 = startTui(60_000);
     const tui2 = startTui(20_000);
-    const first = threadIdAt(51_000, "00000000000a");
+    const first = threadIdAt(when === "both" ? 9_000 : 51_000, "00000000000a");
     const second = threadIdAt(11_000, "00000000000b");
     const exited = threadIdAt(120_000, "00000000000c"); // its TUI exited; the app-server still holds the lock
     const locks = [addThread(first, 8_000, cwd), addThread(second, 4_000, cwd), addThread(exited, 100_000, cwd)];
-    const server = startProcess(`exec 3<"${locks[0]}" 4<"${locks[1]}" 5<"${locks[2]}"; exec sleep 600`);
+    const stale = threadIdAt(51_000, "00000000000e");
+    const extra = when === "both" ? `6<"${addThread(stale, 15_000, cwd)}"` : "";
+    const server = startProcess(`exec 3<"${locks[0]}" 4<"${locks[1]}" 5<"${locks[2]}" ${extra}; exec sleep 600`);
     appServerPids.add(server.pid!);
     await Bun.sleep(200);
 
@@ -1092,8 +1094,9 @@ describe("Codex", () => {
 
     // Quitting a TUI ends its bird although the app-server keeps the lock
     await stop(tui2);
-    if (scanBeforeSwitch) {
+    if (when !== "before") {
       const afterQuit = await scanTwice(roots);
+      expect(byThread(afterQuit.views, stale)).toBeUndefined();
       expect(byThread(afterQuit.views, second)).toBeUndefined();
       expect(byThread((await scanSessions(roots)).views, second)).toBeUndefined();
       expect(focusTargetOf(byThread(afterQuit.views, first)!.id, roots)).toEqual({ kind: "pid", pid: tui1.pid! });
