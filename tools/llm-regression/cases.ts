@@ -147,6 +147,22 @@ const said = (r: Extract<ConciergeResult, { ok: true }>) => [
 const REASON = /ので|ため|から[、,]|スキップ|待たせ|待って|待ち|待機|長く|何度|繰り返|ずっと|止ま|because|since|skip|wait|again|long|held|block|stopped/i;
 
 export const CASES: Case[] = [
+  {
+    kind: "turn",
+    name: "preview_after_review",
+    why: "A delivered preview and a future step after review were counted as ongoing work",
+    user: ["進めてください"],
+    reply: "見本を作り直しました。全ページを通して読めます。検品後に高画質版を作ります。公開版はまだ変更していません。",
+    want: { asking: false, continuing: false, finishedOwnWork: true },
+  },
+  {
+    kind: "turn",
+    name: "preview_export_running",
+    why: "A delivered preview can coexist with an active export",
+    user: ["進めてください"],
+    reply: "見本を作り直しました。全ページを通して読めます。高画質版の書き出しを開始し、現在進行中です。公開版はまだ変更していません。",
+    want: { asking: false, continuing: true, finishedOwnWork: true },
+  },
   // ---- Turn verdicts ----
   {
     kind: "turn",

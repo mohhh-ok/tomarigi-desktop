@@ -126,15 +126,23 @@ export const SUMMARIZE_TURN_TASK: JudgeTaskDefinition = {
     "instruction. false for ordinary instructions, questions, and criticism of the work, including frustrated or " +
     "blunt ones such as 'this is wrong again' or 'stop doing that', as long as they don't insult the AI itself, and " +
     "when user_messages is empty.\n" +
-    "continuing: true when work goes on after this turn: a job the agent itself started (a measurement, export, " +
+    "continuing: scan every section of assistant_text, including the middle of long reports. Silently list " +
+    "each distinct task and who is doing it. For each task use its latest status: running, finished, stopped, " +
+    "or only planned. A later completion or stop applies only to the same task and version. If even one task " +
+    "is still running, set continuing=true, even when the main result is complete. Include work the agent " +
+    "is having someone else do now (e.g. '別案を作り直させています'). " +
+    "True when work goes on after this turn: a job the agent itself started (a measurement, export, " +
     "build, or the like) is still running in the background; work it handed to another session or a sub-agent is " +
-    "still going on (e.g. 'the rest is still being done by the child session'); or the agent says it will itself " +
+    "still going on (e.g. 'the rest is still being done by the child session'); or a result is pending from " +
+    "work already underway and the agent says it will itself " +
     "receive, check, show, or report a result later (e.g. 'the measurement runs until 18:47; I'll report the " +
     "results then', 'I'll show you the photo candidates as soon as they arrive'). false when nothing goes on: the " +
     "work is finished, the agent only waits on the user, every other session it mentions is finished or stopped " +
     "waiting on the user, or the work starts only after the user answers, does a step, or says they're done (signs " +
     "in, presses a button, starts a proposed session, says 'done' after steps): what the agent says it will do " +
-    "after that reply is not going on yet.\n" +
+    "after that reply is not going on yet. A plan after review does not imply review has started, even if " +
+    "the reviewer is unspecified. Compare false: '試作版ができました。確認後に正式版を作ります。' " +
+    "with true: '試作版ができました。正式版を出力中です。'\n" +
     "finished_own_work: true when this turn itself finished some work the user or the agent's caller asked of it, " +
     "apart from another session's or a sub-agent's work (e.g. 'Cleaned up the old log files and checked " +
     "that none are left; the measurement in the child goes on'). false when the turn only handed work to another session or a " +
@@ -162,14 +170,15 @@ export const SUMMARIZE_TURN_TASK: JudgeTaskDefinition = {
       type: "boolean",
       description:
         "Whether work goes on after the turn: the agent's own background job, work handed to another session that " +
-        "is still going on, or a result the agent says it will itself receive, check, or report later. Not for work " +
-        "that starts only after the user answers or does a step.",
+        "is still going on, or a pending result from work already underway. A future plan alone is false, " +
+        "including a step conditional on review or a user response.",
     },
     finished_own_work: {
       type: "boolean",
       description:
         "Whether this turn finished work of its own, not only handing off, waiting on, or reporting another " +
-        "session's or a sub-agent's work.",
+        "session's or a sub-agent's work. Count each completed deliverable independently: a preview the agent " +
+        "finished counts even while a separate export is still running. Both fields can be true.",
     },
   },
   maxTokens: 256,
