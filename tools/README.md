@@ -74,6 +74,18 @@ over a thousand transcripts.
 bun tools/launch-link-measure.ts ~/.claude ~/.claude2 --details /tmp/tomarigi-desktop/launch-measure-details.txt
 ```
 
+## codex-child-measure.ts
+
+Counts, over the Codex rollouts of the given sessions folders, the conversations the app's own `CodexChildren`
+(src/lib/codex-children.ts) takes as started by another one (the ◎ in the Concierge tab; docs/design/watching.md "Codex
+conversations in separate terminals"), and the ones it doesn't take whose first instruction names an older
+conversation's id. `--details` writes the text around those ids, to read by eye why each one was left out: keep that
+file under /tmp, not in the repo. Read only; about a minute over 500 rollouts.
+
+```sh
+bun tools/codex-child-measure.ts ~/.codex/sessions --details /tmp/tomarigi-desktop/codex-child-details.txt
+```
+
 ## requests-replay.ts
 
 Replays the Requests tab's list for one Claude Code session: loads the app's kept list from a copy of its WebKit

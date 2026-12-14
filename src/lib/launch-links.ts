@@ -93,13 +93,35 @@ export function codexLaunchCount(argv: string[]): number {
   let start = 0;
   for (let i = 0; i <= text.length; i++) {
     if (i < text.length && (quotes[i] >= 0 || !";&|\n".includes(text[i]))) continue;
-    const words = leadingWords(text.slice(start, i));
+    const segment = text.slice(start, i);
+    const segmentQuotes = quotes.slice(start, i).map((q) => (q >= 0 ? q - start : q));
+    const words = leadingWords(segment);
     start = i + 1;
     const program = baseName(words[0] ?? "");
-    if (program === "codex" && !/^(exec|resume|app-server|fork|--help|--version)$/.test(words[1] ?? "")) count++;
+    if (program === "codex" && startsSession(words[1])) count++;
     if (!program || READERS.has(program)) continue;
     const mode = words.indexOf("--codex");
     if (mode > 0 && /^\/dev\/(?:tty|pts\/)/.test(words[mode + 1] ?? "") && words.length >= mode + 4) count++;
+    if (program !== "codex") count += handedToTerminal(segment, segmentQuotes);
+  }
+  return count;
+}
+
+const startsSession = (word: string | undefined) => !/^(exec|resume|app-server|fork|--help|--version)$/.test(word ?? "");
+
+/** Codex sessions a command that opens a terminal is given to run: a quoted argument that starts with `codex`
+ * (`ghostty split-exec … "codex '…'"`, `tmux new-window "codex …"`), or `codex` right after `--` or `-e`
+ * (`wezterm cli spawn -- codex`, `kitty -e codex`). Other unquoted `codex` words (`which codex`, a package name) aren't */
+function handedToTerminal(segment: string, quotes: number[]): number {
+  let count = 0;
+  for (const m of segment.matchAll(/(?:[\w./~-]*\/)?codex(?=[\s"'\\]|$)/g)) {
+    const at = m.index ?? 0;
+    if (at > 0 && /[\w.@-]/.test(segment[at - 1])) continue;
+    const q = quotes[at];
+    const after = segment.slice(at + m[0].length).trim().split(/[\s"']+/)[0];
+    if (q >= 0) {
+      if (leadingWords(segment.slice(q + 1, at)).length === 0 && startsSession(after)) count++;
+    } else if (/(?:^|\s)(?:--|-e)\s+$/.test(segment.slice(0, at)) && startsSession(after)) count++;
   }
   return count;
 }

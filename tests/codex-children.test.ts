@@ -36,13 +36,44 @@ test("reports stay attached to their completed reply after exit, fresh input kee
   expect((await scan([meta(child, 10), input("unrelated")])).size).toBe(0);
 });
 
+test("the parent is read however the brief words where to send results", async () => {
+  const handoff = "引継ぎ先 /tmp/p/item-" + parent + "-handoff.md。";
+  for (const prompt of [
+    "# 担当: item\n要件。親 " + parent + " に Claude UDS Bridgeで開始、詳細設計、進捗と完了を返す。担当は座標だけ。" + handoff,
+    "依頼。親" + parent + "へUDS Bridgeで各段階報告。" + handoff,
+    "合否は実体で確認。 親は " + parent + "。Claude UDS Bridgeに開始・進捗・完了を返す。" + handoff,
+    "Claude UDS Bridge の send_message で " + parent + " に「起動確認」と一度だけ返信して終了。",
+    "Report progress to `" + parent + "` when done.",
+  ]) {
+    const found = await new CodexChildren().scan(files([meta(child, 10), input(prompt)]), closedParent);
+    expect([prompt, found.has(child)]).toEqual([prompt, true]);
+  }
+});
+
+test("children started one after another, each inside the window of the launch before, are all taken", async () => {
+  const ids = ["00000000-0000-7000-8000-000000000011", "00000000-0000-7000-8000-000000000012", "00000000-0000-7000-8000-000000000013"];
+  const briefs = new Map(ids.map((id, i) => [id, fileOf([meta(id, 12 + i * 9), input("親 " + parent + " に完了を返す")])]));
+  const launches = [launch(12), launch(21), launch(30)];
+  const parentFile = async () => fileOf([meta(parent, 1), ...launches]);
+  expect([...(await new CodexChildren().scan(briefs, parentFile)).keys()].sort()).toEqual(ids);
+  const one = async () => fileOf([meta(parent, 1), launch(12, ["a", "b", "c"].map(() => "sh open.sh --codex /dev/ttys001 . b.md").join("; "))]);
+  const together = new Map(ids.map((id) => [id, fileOf([meta(id, 12), input("親 " + parent + " に完了を返す")])]));
+  expect((await new CodexChildren().scan(together, one)).size).toBe(3);
+  expect((await new CodexChildren().scan(briefs, async () => fileOf([meta(parent, 1), launch(12), launch(21)]))).size).toBe(0);
+});
+
 test("a second candidate, competing launches, a failed or printed command and incidental ids do not match", async () => {
   const scan = (cmds: object[], prompt = "report to " + parent) => new CodexChildren().scan(
     files([meta(child, 10), input(prompt), input("reply to " + parent)]), async () => fileOf([meta(parent, 1), ...cmds]));
-  for (const cmds of [[launch(9), launch(10)], [launch(20)], [launch(9, "codex task", 1)], [launch(9, "echo 'codex task'")]]) {
+  for (const cmds of [[launch(20)], [launch(9, "codex task", 1)], [launch(9, "echo 'codex task'")]]) {
     expect((await scan(cmds)).size).toBe(0);
   }
-  for (const prompt of ["read /notes/" + parent, "reply to " + parent + " or reply to " + other, "返信先 " + parent + "、" + other]) {
+  expect((await scan([launch(9), launch(10)])).size).toBe(1);
+  for (const prompt of [
+    "read /notes/" + parent, "reply to " + parent + " or reply to " + other, "返信先 " + parent + "、" + other,
+    "ログ " + parent + " を読む。作業する。", "結果を報告する。引継ぎ先 /tmp/p/item-" + parent + "-handoff.md",
+    "親 " + parent + " に返す。" + other + " から送られた結果も報告する",
+  ]) {
     expect((await scan([launch()], prompt)).size).toBe(0);
   }
   const pair = files(start);

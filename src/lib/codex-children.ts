@@ -18,14 +18,20 @@ interface Evidence {
   reportedAt?: number;
 }
 
-const ADDRESS = /(?:返信先|報告先|送り先|(?:reply|report|send (?:the )?results?) to)\s*(?:は|[:：])?\s*(?:Codex\s*)?(?:session(?:Id)?|セッション)?\s*[:：=]?\s*[\x60"']?([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b/gi;
+// An id on its own: not part of a path, a file name or a longer token
+const ID = /(?<![\w./-])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?![\w/-]|\.\w)/gi;
+const SENDING = /返[信すし]|報告|連絡|送[信るりっ]|\b(?:reply|report|send|notify)\b/i;
+const NAMED_PARENT = /(?:親|\bparent)\s*(?:session|セッション)?\s*(?:は|is)?\s*[:：=]?\s*[\x60"'(（]?$/i;
 
+/** The one id a brief tells to send results to. Parents phrase it freely (「親 <id> に…返す」, 「<id> へ報告」, "reply to
+ * <id>"), so an id counts when its sentence says to send something or it is named as the parent; any other id in such
+ * a sentence makes it ambiguous. Ids inside paths never count, as briefs carry the parent's id in file names */
 function replyAddress(text: string): string | undefined {
   const ids = new Set<string>();
-  for (const m of text.matchAll(ADDRESS)) {
-    const rest = text.slice(m.index + m[0].length);
-    if (/^[\x60"']?\s*(?:,|、|と|または|and|or|\/)\s*(?:Codex\s*)?[0-9a-f]{8}-/i.test(rest)) return undefined;
-    ids.add(m[1].toLowerCase());
+  for (const sentence of text.split(/[。！？!?\n]|\.\s/)) {
+    for (const m of sentence.matchAll(ID)) {
+      if (SENDING.test(sentence) || NAMED_PARENT.test(sentence.slice(0, m.index))) ids.add(m[0].toLowerCase());
+    }
   }
   return ids.size === 1 ? [...ids][0] : undefined;
 }
@@ -93,6 +99,38 @@ function collect(state: Evidence, entry: Record<string, unknown>): void {
   for (let i = 0; i < count; i++) state.launches.push({ start: at - ms, end: at });
 }
 
+interface Candidate { started: number; launches: Launch[] }
+
+/** The candidates each given a launch of their own. Candidates sharing a launch, directly or through others, form a
+ * group; a group is taken only when every one of them gets a distinct launch, so a parent starting children one after
+ * another, each within the window of the launch before, still gets all of them, while a launch two conversations
+ * claim alone leaves both out. Within a group, the earliest child takes the covering launch that ends first */
+export function matchedToLaunches(candidates: Map<string, Candidate>): string[] {
+  const groupOf = new Map<Launch | string, Launch | string>();
+  const root = (x: Launch | string): Launch | string => {
+    const up = groupOf.get(x) ?? x;
+    if (up === x) return x;
+    const top = root(up);
+    groupOf.set(x, top);
+    return top;
+  };
+  for (const [id, { launches }] of candidates) for (const l of launches) groupOf.set(root(id), root(l));
+  const groups = new Map<Launch | string, string[]>();
+  for (const id of candidates.keys()) groups.set(root(id), [...(groups.get(root(id)) ?? []), id]);
+  const taken: string[] = [];
+  for (const ids of groups.values()) {
+    const used = new Set<Launch>();
+    const ordered = ids.sort((a, b) => candidates.get(a)!.started - candidates.get(b)!.started);
+    const all = ordered.every((id) => {
+      const free = candidates.get(id)!.launches.filter((l) => !used.has(l)).sort((a, b) => a.end - b.end);
+      if (free[0]) used.add(free[0]);
+      return !!free[0];
+    });
+    if (all) taken.push(...ordered);
+  }
+  return taken;
+}
+
 // Stop after the first instruction for unrelated sessions. Re-read an unfinished line from its byte boundary.
 async function read(file: Rollout, state: Evidence, full: boolean): Promise<void> {
   let chunk = 256 * 1024;
@@ -137,8 +175,7 @@ export class CodexChildren {
       state.modified = file.lastModified;
       return state;
     };
-    const candidates = new Map<string, Launch[]>();
-    const counts = new Map<Launch, number>();
+    const candidates = new Map<string, Candidate>();
     const parents = new Map<string, Evidence>();
     for (const [id, file] of files) {
       const child = await evidence(id, file, false);
@@ -156,12 +193,10 @@ export class CodexChildren {
       }
       if (starter.id !== parent || starter.started === undefined || starter.started >= started) continue;
       const launches = starter.launches.filter(l => l.start <= started && started <= l.end + LAUNCH_WINDOW_MS);
-      candidates.set(id, launches);
-      for (const launch of launches) counts.set(launch, (counts.get(launch) ?? 0) + 1);
+      if (launches.length) candidates.set(id, { started, launches });
     }
     const children = new Map<string, { reportedAt?: number }>();
-    for (const [id, launches] of candidates) {
-      if (launches.length !== 1 || counts.get(launches[0]) !== 1) continue;
+    for (const id of matchedToLaunches(candidates)) {
       const child = await evidence(id, files.get(id)!, true);
       if (child) children.set(id, { reportedAt: child.reportedAt });
     }

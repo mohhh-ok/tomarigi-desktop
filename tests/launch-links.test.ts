@@ -5,6 +5,7 @@ import {
   AT_WORK_BEFORE_MS,
   LAUNCH_WINDOW_MS,
   PROC_START_SLACK_MS,
+  codexLaunchCount,
   launchedNames,
   launchLinks,
   promptRecipients,
@@ -12,6 +13,22 @@ import {
   type LaunchSession,
 } from "../src/lib/launch-links";
 import { sessionStartOf, turnAfterWatch } from "../src/lib/watching";
+
+describe("codexLaunchCount", () => {
+  const zsh = (command: string) => ["/bin/zsh", "-lc", command];
+  const scenes: [string, string, number][] = [
+    ["a direct start", `codex "do it"`, 1],
+    ["a launcher with --codex and a tty", `sh spawn.sh --codex /dev/ttys001 "$PWD" /tmp/p.md`, 1],
+    ["a terminal helper given a quoted codex command",
+      `sh load-check.sh && ghostty split-exec /dev/ttys011 down "$PWD" "codex --sandbox read-only '親 x に返信'"`, 1],
+    ["tmux with a quoted command", `tmux new-window 'codex "task"'`, 1],
+    ["after -- or -e", `wezterm cli spawn -- codex "task"; kitty -e codex`, 2],
+    ["codex exec and resume aren't new sessions", `codex exec "x"; tmux new-window "codex resume abc"`, 0],
+    ["printed, searched or named only", `echo "codex task"; ps aux | grep codex; which codex; npm i -g @openai/codex`, 0],
+    ["a quoted string that only mentions codex", `tmux new-window "vim codex.md"`, 0],
+  ];
+  for (const [name, command, count] of scenes) test(name, () => expect(codexLaunchCount(zsh(command))).toBe(count));
+});
 
 describe("launchedNames", () => {
   const scenes: [string, string, string[]][] = [
