@@ -30,6 +30,9 @@ describe("codexLaunchCount", () => {
       `gh issue comment 5 --body "codex fix"; bun run t.ts "codex children"; curl -d "codex x" http://a`, 0],
     ["a reader inside a subshell", `(echo "codex task")`, 0],
     ["a direct start inside a subshell", `(codex "task")`, 1],
+    ["a direct start right before a separator", `cd x; codex; (codex)`, 2],
+    ["a search pattern after -e", `grep -e codex; rg -e codex`, 0],
+    ["after -- in a command that isn't the last", `wezterm cli spawn -- codex; ls`, 1],
   ];
   for (const [name, command, count] of scenes) test(name, () => expect(codexLaunchCount(zsh(command))).toBe(count));
   test("a long word doesn't slow it", () => {

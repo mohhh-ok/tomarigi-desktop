@@ -91,7 +91,9 @@ export function codexLaunchCount(argv: string[]): number {
   const quotes = quoteStarts(text);
   let count = 0;
   for (const word of programWords(text, quotes, "codex")) {
-    const rest = text.slice(word.end);
+    let stop = word.end;
+    while (stop < text.length && !(quotes[stop] < 0 && /[;|&\n)]/.test(text[stop]))) stop++;
+    const rest = text.slice(word.end, stop);
     if (!startsSession(rest.trim().split(/[\s"']+/)[0])) continue;
     // A quoted string or the word after `--` / `-e` is handed to a terminal as a command when it reads as one: `codex`
     // alone or followed by an option or a quoted prompt, not by a plain word (`gh issue comment --body "codex fix"`)
@@ -121,7 +123,7 @@ function programWords(text: string, quotes: number[], name: string): { end: numb
   const found: { end: number; quote: number; via: "start" | "quote" | "dash" }[] = [];
   for (let i = text.indexOf(name); i >= 0; i = text.indexOf(name, i + 1)) {
     const end = i + name.length;
-    if (end < text.length && !/[\s"'\\]/.test(text[end])) continue;
+    if (end < text.length && !/[\s"'\\;|&)]/.test(text[end])) continue;
     let at = i;
     if (text[at - 1] === "/") while (at > 0 && /[\w./~-]/.test(text[at - 1])) at--;
     if (at > 0 && /[\w.@/-]/.test(text[at - 1])) continue;
@@ -133,7 +135,8 @@ function programWords(text: string, quotes: number[], name: string): { end: numb
     } else if (leadingWords(text.slice(simpleCommandStart(text, quotes, at), at)).length === 0) {
       found.push({ end, quote, via: "start" });
     } else if (/(?:^|\s)(?:--|-e)\s+$/.test(text.slice(0, at))) {
-      found.push({ end, quote, via: "dash" });
+      const head = leadingWords(text.slice(simpleCommandStart(text, quotes, at), at))[0];
+      if (head !== undefined && !READERS.has(baseName(head))) found.push({ end, quote, via: "dash" });
     }
   }
   return found;
