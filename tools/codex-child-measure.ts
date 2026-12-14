@@ -33,7 +33,7 @@ function rolloutsIn(dir: string): string[] {
   });
 }
 
-const ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+const UUID_ANY = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const all = new Map<string, string>();
 for (const dir of dirs) for (const path of rolloutsIn(dir)) {
   const id = codexThreadIdOf(path);
@@ -79,7 +79,7 @@ for (const [id, path] of user) {
     }
   }
   const text = texts[0] ?? "";
-  const named = [...new Set(text.match(ID) ?? [])].map((m) => m.toLowerCase())
+  const named = [...new Set(text.match(UUID_ANY) ?? [])].map((m) => m.toLowerCase())
     .filter((m) => m !== id && all.has(m) && (own === undefined || (started.get(m) ?? Infinity) < own));
   if (named.length === 0) continue;
   briefLike++;

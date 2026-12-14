@@ -90,40 +90,53 @@ export function codexLaunchCount(argv: string[]): number {
   if (!text.includes("codex")) return 0;
   const quotes = quoteStarts(text);
   let count = 0;
+  for (const word of programWords(text, quotes, "codex")) {
+    const rest = text.slice(word.end);
+    if (!startsSession(rest.trim().split(/[\s"']+/)[0])) continue;
+    // A quoted string or the word after `--` / `-e` is handed to a terminal as a command when it reads as one: `codex`
+    // alone or followed by an option or a quoted prompt, not by a plain word (`gh issue comment --body "codex fix"`)
+    if (word.via === "start" || /^(?:\s*$|\s*["']|\s+[-$\\"'])/.test(rest)) count++;
+  }
   let start = 0;
   for (let i = 0; i <= text.length; i++) {
     if (i < text.length && (quotes[i] >= 0 || !";&|\n".includes(text[i]))) continue;
-    const segment = text.slice(start, i);
-    const segmentQuotes = quotes.slice(start, i).map((q) => (q >= 0 ? q - start : q));
-    const words = leadingWords(segment);
+    const words = leadingWords(text.slice(start, i));
     start = i + 1;
     const program = baseName(words[0] ?? "");
-    if (program === "codex" && startsSession(words[1])) count++;
-    if (!program || READERS.has(program)) continue;
+    if (!program || program === "codex" || READERS.has(program)) continue;
     const mode = words.indexOf("--codex");
     if (mode > 0 && /^\/dev\/(?:tty|pts\/)/.test(words[mode + 1] ?? "") && words.length >= mode + 4) count++;
-    if (program !== "codex") count += handedToTerminal(segment, segmentQuotes);
   }
   return count;
 }
 
 const startsSession = (word: string | undefined) => !/^(exec|resume|app-server|fork|--help|--version)$/.test(word ?? "");
 
-/** Codex sessions a command that opens a terminal is given to run: a quoted argument that starts with `codex`
- * (`ghostty split-exec … "codex '…'"`, `tmux new-window "codex …"`), or `codex` right after `--` or `-e`
- * (`wezterm cli spawn -- codex`, `kitty -e codex`). Other unquoted `codex` words (`which codex`, a package name) aren't */
-function handedToTerminal(segment: string, quotes: number[]): number {
-  let count = 0;
-  for (const m of segment.matchAll(/(?:[\w./~-]*\/)?codex(?=[\s"'\\]|$)/g)) {
-    const at = m.index ?? 0;
-    if (at > 0 && /[\w.@-]/.test(segment[at - 1])) continue;
-    const q = quotes[at];
-    const after = segment.slice(at + m[0].length).trim().split(/[\s"']+/)[0];
-    if (q >= 0) {
-      if (leadingWords(segment.slice(q + 1, at)).length === 0 && startsSession(after)) count++;
-    } else if (/(?:^|\s)(?:--|-e)\s+$/.test(segment.slice(0, at)) && startsSession(after)) count++;
+/** Where a program is run in a command: its name (or a path ending in it) where a command starts (after environment
+ * assignments), at the start of a quoted string a command is given to run unless that command only reads or prints
+ * (READERS), or right after `--` / `-e` (`wezterm cli spawn -- codex`, `kitty -e codex`). Not inside a longer word, a
+ * package name (`@openai/codex`) or after other words of a command (`which codex`). Found with indexOf and a walk back
+ * over the path, not a regex, so a long word can't make it slow */
+function programWords(text: string, quotes: number[], name: string): { end: number; quote: number; via: "start" | "quote" | "dash" }[] {
+  const found: { end: number; quote: number; via: "start" | "quote" | "dash" }[] = [];
+  for (let i = text.indexOf(name); i >= 0; i = text.indexOf(name, i + 1)) {
+    const end = i + name.length;
+    if (end < text.length && !/[\s"'\\]/.test(text[end])) continue;
+    let at = i;
+    if (text[at - 1] === "/") while (at > 0 && /[\w./~-]/.test(text[at - 1])) at--;
+    if (at > 0 && /[\w.@/-]/.test(text[at - 1])) continue;
+    const quote = quotes[at];
+    if (quote >= 0) {
+      if (leadingWords(text.slice(quote + 1, at)).length > 0) continue;
+      const head = leadingWords(text.slice(simpleCommandStart(text, quotes, quote), quote))[0];
+      if (head !== undefined && !READERS.has(baseName(head))) found.push({ end, quote, via: "quote" });
+    } else if (leadingWords(text.slice(simpleCommandStart(text, quotes, at), at)).length === 0) {
+      found.push({ end, quote, via: "start" });
+    } else if (/(?:^|\s)(?:--|-e)\s+$/.test(text.slice(0, at))) {
+      found.push({ end, quote, via: "dash" });
+    }
   }
-  return count;
+  return found;
 }
 
 /**
@@ -137,25 +150,13 @@ export function launchedNames(command: string): string[] {
   const text = withoutHeredocs(command);
   const quotes = quoteStarts(text);
   const names: string[] = [];
-  for (const m of text.matchAll(/(?:[\w./~-]*\/)?claude(?=[\s"'\\]|$)/g)) {
-    const i = m.index ?? 0;
-    if (i > 0 && /[\w.-]/.test(text[i - 1])) continue;
-    const q = quotes[i];
-    let end: number;
-    if (q >= 0) {
-      // In a quoted string: it has to be the string's command
-      if (leadingWords(text.slice(q + 1, i)).length > 0) continue;
-      const head = leadingWords(text.slice(simpleCommandStart(text, quotes, q), q))[0];
-      if (head === undefined || READERS.has(baseName(head))) continue;
-      // To the end of the quoted string (its closing quote is the last position marked inside it)
-      end = i;
-      while (end < text.length && quotes[end] === q) end++;
-    } else {
-      if (leadingWords(text.slice(simpleCommandStart(text, quotes, i), i)).length > 0) continue;
-      end = i;
-      while (end < text.length && !(quotes[end] < 0 && /[;|&\n)]/.test(text[end]))) end++;
-    }
-    const invocation = text.slice(i + m[0].length, end).replace(/\\(["'])/g, "$1");
+  for (const { end: nameEnd, quote, via } of programWords(text, quotes, "claude")) {
+    if (via === "dash") continue;
+    let end = nameEnd;
+    // To the end of the quoted string (its closing quote is the last position marked inside it), or of the command
+    if (via === "quote") while (end < text.length && quotes[end] === quote) end++;
+    else while (end < text.length && !(quotes[end] < 0 && /[;|&\n)]/.test(text[end]))) end++;
+    const invocation = text.slice(nameEnd, end).replace(/\\(["'])/g, "$1");
     const flag = invocation.match(/(?:^|\s)(?:--name(?:=|\s+)|-n\s+)(["']?)([^\s"']+)\1/);
     if (flag && NAME.test(flag[2])) names.push(flag[2]);
   }

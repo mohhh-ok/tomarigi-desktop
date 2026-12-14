@@ -39,15 +39,19 @@ test("reports stay attached to their completed reply after exit, fresh input kee
 test("the parent is read however the brief words where to send results", async () => {
   const handoff = "引継ぎ先 /tmp/p/item-" + parent + "-handoff.md。";
   for (const prompt of [
-    "# 担当: item\n要件。親 " + parent + " に Claude UDS Bridgeで開始、詳細設計、進捗と完了を返す。担当は座標だけ。" + handoff,
-    "依頼。親" + parent + "へUDS Bridgeで各段階報告。" + handoff,
-    "合否は実体で確認。 親は " + parent + "。Claude UDS Bridgeに開始・進捗・完了を返す。" + handoff,
-    "Claude UDS Bridge の send_message で " + parent + " に「起動確認」と一度だけ返信して終了。",
+    "# 担当: item\n要件。親 " + parent + " に開始、詳細設計、進捗と完了を返す。担当は A だけ。" + handoff,
+    "依頼。親" + parent + "へ各段階報告。" + handoff,
+    "合否は実物で確認。 親は " + parent + "。開始・進捗・完了を伝える。" + handoff,
+    "send_message で " + parent + " に「ok」と一度だけ返信して終了。",
     "Report progress to `" + parent + "` when done.",
   ]) {
     const found = await new CodexChildren().scan(files([meta(child, 10), input(prompt)]), closedParent);
     expect([prompt, found.has(child)]).toEqual([prompt, true]);
   }
+  const started = performance.now();
+  const spaces = await new CodexChildren().scan(files([meta(child, 10), input("親" + " ".repeat(2000) + "x " + parent)]), closedParent);
+  expect(spaces.size).toBe(0);
+  expect(performance.now() - started).toBeLessThan(500);
 });
 
 test("children started one after another, each inside the window of the launch before, are all taken", async () => {

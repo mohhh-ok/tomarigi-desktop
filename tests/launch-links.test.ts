@@ -26,8 +26,18 @@ describe("codexLaunchCount", () => {
     ["codex exec and resume aren't new sessions", `codex exec "x"; tmux new-window "codex resume abc"`, 0],
     ["printed, searched or named only", `echo "codex task"; ps aux | grep codex; which codex; npm i -g @openai/codex`, 0],
     ["a quoted string that only mentions codex", `tmux new-window "vim codex.md"`, 0],
+    ["text that starts with codex, given to other commands",
+      `gh issue comment 5 --body "codex fix"; bun run t.ts "codex children"; curl -d "codex x" http://a`, 0],
+    ["a reader inside a subshell", `(echo "codex task")`, 0],
+    ["a direct start inside a subshell", `(codex "task")`, 1],
   ];
   for (const [name, command, count] of scenes) test(name, () => expect(codexLaunchCount(zsh(command))).toBe(count));
+  test("a long word doesn't slow it", () => {
+    const started = performance.now();
+    expect(codexLaunchCount(zsh("a".repeat(200_000) + "codex"))).toBe(0);
+    expect(launchedNames("a".repeat(200_000) + "claude")).toEqual([]);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
 });
 
 describe("launchedNames", () => {

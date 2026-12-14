@@ -30,7 +30,9 @@ function replyAddress(text: string): string | undefined {
   const ids = new Set<string>();
   for (const sentence of text.split(/[。！？!?\n]|\.\s/)) {
     for (const m of sentence.matchAll(ID)) {
-      if (SENDING.test(sentence) || NAMED_PARENT.test(sentence.slice(0, m.index))) ids.add(m[0].toLowerCase());
+      // Only the text just before the id: the words naming the parent are short, and a long run of spaces can't slow it
+      const before = sentence.slice(Math.max(0, m.index - 24), m.index);
+      if (SENDING.test(sentence) || NAMED_PARENT.test(before)) ids.add(m[0].toLowerCase());
     }
   }
   return ids.size === 1 ? [...ids][0] : undefined;
