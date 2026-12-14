@@ -154,7 +154,8 @@ export function launchedNames(command: string): string[] {
   const quotes = quoteStarts(text);
   const names: string[] = [];
   for (const { end: nameEnd, quote, via } of programWords(text, quotes, "claude")) {
-    if (via === "dash") continue;
+    // `claude;` and `(claude)` give no name, and inside a quoted string the words after the `;` are another command's
+    if (via === "dash" || /[;|&)]/.test(text[nameEnd] ?? "")) continue;
     let end = nameEnd;
     // To the end of the quoted string (its closing quote is the last position marked inside it), or of the command
     if (via === "quote") while (end < text.length && quotes[end] === quote) end++;

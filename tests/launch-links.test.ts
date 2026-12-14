@@ -46,6 +46,8 @@ describe("codexLaunchCount", () => {
 describe("launchedNames", () => {
   const scenes: [string, string, string[]][] = [
     ["a direct start", `claude --name kid "do it"`, ["kid"]],
+    ["claude right before a separator gives no name, even in a quoted command",
+      `sh -c "claude; tail -n 5 x"; ssh h "claude; echo -n x"; (claude) -n y`, []],
     ["-n and --name=", `claude -n kid; claude --name=kid2 "x"`, ["kid", "kid2"]],
     ["after environment assignments and a path", `CLAUDE_CONFIG_DIR=/x /usr/local/bin/claude --model sonnet --name kid "x"`, ["kid"]],
     ["a quoted string a terminal helper runs", `ghostty split /dev/ttys002 down /w "claude --resume abc --name kid --effort high \\"$(cat /tmp/p.md)\\""`, ["kid"]],
