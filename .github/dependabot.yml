@@ -72,3 +72,7 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "tauri-runtime-wry"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # The HWND tauri hands back (WebviewWindow::hwnd) is the windows type tauri/tao/wry are built on, so the app's
+      # windows has to be that same version or the Win32 calls on it don't compile; raised by hand when tauri moves
+      - dependency-name: "windows"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
