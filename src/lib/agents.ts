@@ -21,6 +21,7 @@ import {
   programNamed,
   programOf,
   basenameOf,
+  heldFilesByApp,
   type AgentProcess,
   type AgentProcessScan,
 } from "./agent-processes";
@@ -537,6 +538,27 @@ const gemini: AgentAdapter = {
   },
 };
 
+/**
+ * The sessions in an agent's SQLite database (session_db in Rust), or null when the database isn't there. A failed
+ * read keeps the birds already shown: it lists the last sessions this root read reliably
+ */
+async function scanSessionDb<T>(
+  command: string,
+  dbPath: string,
+  rootId: string,
+  lastByRoot: Map<string, T[]>,
+): Promise<T[] | null> {
+  const scan = await invoke<{ present: boolean; sessions: T[]; reliable: boolean }>(command, { dbPath }).catch(() => ({
+    present: true,
+    sessions: [] as T[],
+    reliable: false,
+  }));
+  if (!scan.present) return null;
+  if (!scan.reliable) return lastByRoot.get(rootId) ?? [];
+  lastByRoot.set(rootId, scan.sessions);
+  return scan.sessions;
+}
+
 const opencode: AgentAdapter = {
   kind: "opencode",
   label: "OpenCode",
@@ -545,13 +567,8 @@ const opencode: AgentAdapter = {
   async list(root, listing) {
     if (!(await hasWork("opencode", root, listing))) return;
     const dbPath = `${trimSeparators(root.path)}/opencode.db`;
-    const scan = await invoke<{ present: boolean; sessions: OpenCodeSession[]; reliable: boolean }>("opencode_sessions", {
-      dbPath,
-    }).catch(() => ({ present: true, sessions: [] as OpenCodeSession[], reliable: false }));
-    if (!scan.present) return;
-    // A failed read keeps the birds already shown: list them from the last sessions seen
-    const sessions = scan.reliable ? scan.sessions : (lastOpenCodeSessions.get(root.id) ?? []);
-    if (scan.reliable) lastOpenCodeSessions.set(root.id, scan.sessions);
+    const sessions = await scanSessionDb<OpenCodeSession>("opencode_sessions", dbPath, root.id, lastOpenCodeSessions);
+    if (!sessions) return;
     await listByProcess("opencode", root, listing, async function* (since) {
       for (const session of sessions) {
         // Subagent sessions point at their parent; like Codex's internal rollouts they get no bird of their own
@@ -648,12 +665,8 @@ const sakana: AgentAdapter = {
     const scans = await Promise.all(
       roots.map(async (root) => {
         const dbPath = `${trimSeparators(root.path)}/sessions.db`;
-        const scan = await invoke<{ present: boolean; sessions: SakanaSession[]; reliable: boolean }>("sakana_sessions", {
-          dbPath,
-        }).catch(() => ({ present: true, sessions: [] as SakanaSession[], reliable: false }));
-        if (!scan.present) return [root.id, [] as SakanaSession[]] as const;
-        if (scan.reliable) lastSakanaSessions.set(root.id, scan.sessions);
-        return [root.id, scan.reliable ? scan.sessions : (lastSakanaSessions.get(root.id) ?? [])] as const;
+        const sessions = await scanSessionDb<SakanaSession>("sakana_sessions", dbPath, root.id, lastSakanaSessions);
+        return [root.id, sessions ?? []] as const;
       }),
     );
     return { sessionsByRoot: new Map(scans) };
@@ -681,9 +694,7 @@ const sakana: AgentAdapter = {
       candidates.map(({ id, project, file }) => ({ id, key: pathKey(project), writtenAt: file.lastModified })),
       processScan.processes.map((p) => ({ ...p, key: pathKey(p.cwd) })),
     );
-    const held = candidates.length
-      ? await invoke<boolean[] | null>("held_files", { paths: candidates.map(({ file }) => file.path) }).catch(() => null)
-      : [];
+    const held = candidates.length ? await heldFilesByApp(candidates.map(({ file }) => file.path)) : [];
     const heldReliable = Array.isArray(held) && held.length === candidates.length;
 
     for (let i = 0; i < candidates.length; i++) {

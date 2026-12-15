@@ -50,6 +50,13 @@ export function programNamed(name: string): (argv: string[]) => boolean {
   };
 }
 
+/** For each path, whether some process holds it open (held_files in Rust: lsof on macOS / Linux). null when the lookup
+    failed, so no answer is read as "not held" */
+export type HeldFiles = (paths: string[]) => Promise<boolean[] | null>;
+
+export const heldFilesByApp: HeldFiles = (paths) =>
+  invoke<boolean[] | null>("held_files", { paths }).catch(() => null);
+
 /**
  * Processes with a tty per agent kind, with their cwd. One ps and one lsof per read, shared by every agent.
  * matchers: kind → whether a command line is that agent's process

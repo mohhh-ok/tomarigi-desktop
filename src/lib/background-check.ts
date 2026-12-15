@@ -2,7 +2,7 @@
 // (docs/design/turn-verdicts.md "Turn verdicts"): a restart or a reload empties them, and the lines that started a
 // command leave the tail window within seconds, so they are filled from the lines scan_peer_names picks out of the
 // whole transcript; and a background command whose completion never comes ends once no process holds its output file
-import { invoke } from "@tauri-apps/api/core";
+import { heldFilesByApp, type HeldFiles } from "./agent-processes";
 import { addBackgroundTasks } from "./session-events";
 import { addWakes } from "./session-wake";
 import { backgroundTaskCache } from "./session-store";
@@ -37,10 +37,6 @@ export function commandsToCheck(
   }
   return due;
 }
-
-export type HeldFiles = (paths: string[]) => Promise<boolean[] | null>;
-
-const heldFilesByApp: HeldFiles = (paths) => invoke<boolean[] | null>("held_files", { paths }).catch(() => null);
 
 let lastCheckAt = Number.NEGATIVE_INFINITY;
 

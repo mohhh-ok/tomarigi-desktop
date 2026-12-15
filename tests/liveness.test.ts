@@ -48,7 +48,7 @@ let psFails = false;
 const openCodeDbs = new Map<string, { sessions: object[]; tails: Map<string, object[]> }>();
 // Sakana Code's global session index (src-tauri/src/sakana.rs), by dbPath; heldFiles represents transcripts open by an
 // active Sakana session, including one in the desktop app
-const sakanaDbs = new Map<string, { sessions: { id: string; project: string }[] }>();
+const sakanaDbs = new Map<string, { sessions: { id: string; project: string }[]; unreadable?: boolean }>();
 const heldFiles = new Set<string>();
 // scan_peer_names answers by transcript path (the Rust command is tested in src-tauri); the rest get no traces
 const peerScans = new Map<string, object>();
@@ -148,6 +148,7 @@ mock.module("@tauri-apps/api/core", () => ({
         return openCodeDbs.get(args.dbPath)?.tails.get(args.sessionId) ?? null;
       case "sakana_sessions": {
         const db = sakanaDbs.get(args.dbPath);
+        if (db?.unreadable) return { present: true, sessions: [], reliable: false };
         return db ? { present: true, sessions: db.sessions, reliable: true } : { present: false, sessions: [], reliable: true };
       }
       case "held_files":
@@ -1173,6 +1174,11 @@ describe("agents matched by process and cwd", () => {
     const shown = await scanTwice(roots);
     expect(shown.views.map((v) => [v.id, v.project, v.state])).toEqual([[`sk/sakana/${sessionId}.jsonl`, "sakana-app", "working"]]);
     expect(jumpPidOf(shown.views[0].id)).toBeUndefined();
+
+    // A failed read of sessions.db lists the sessions read last, so the bird stays
+    sakanaDbs.set(dbPath, { sessions: [], unreadable: true });
+    expect((await scanTwice(roots)).views.map((v) => v.id)).toEqual([`sk/sakana/${sessionId}.jsonl`]);
+    sakanaDbs.set(dbPath, { sessions: [{ id: sessionId, project: cwd }] });
 
     heldFiles.delete(transcript);
     expect((await scanTwice(roots)).views).toEqual([]);
