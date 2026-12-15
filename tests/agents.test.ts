@@ -403,6 +403,13 @@ describe("Codex threads of the shared app-server matched to TUIs", () => {
     expect(pids(resumed)).toEqual({ yesterday: 1, b: 2 });
   });
 
+  test("a TUI switched back to a resumed thread shows it once it is written after the thread begun in the TUI", () => {
+    const resumed = (written: number) => thread("resumed", -86_400_000, written);
+    const begun = thread("begun", 30_000, 40_000);
+    expect(pids(matchThreadsToProcesses([resumed(50_000), begun], [tui(1, 0)]))).toEqual({ resumed: 1 });
+    expect(pids(matchThreadsToProcesses([resumed(35_000), begun], [tui(1, 0)]))).toEqual({ begun: 1 });
+  });
+
   test("the creation time of a thread id is its UUIDv7 time", () => {
     // Measured with codex-cli 0.163.0: thread 01a156c9-cc30-... created 09:50:28.16 JST, 9 s after its TUI started
     expect(uuidV7Time("01a156c9-cc30-70f3-a3c5-c4c883e914b1")).toBe(0x01a156c9cc30);

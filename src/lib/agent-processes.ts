@@ -200,9 +200,15 @@ export function matchThreadsToProcesses(
       deferred.push(thread);
       return false;
     });
+    // A terminal shows one conversation, and a resumed one is switched back to as easily as a new one is begun, so
+    // resumed threads compete with the owned ones by last write for the places (docs/design/removing-ended-birds.md)
+    const ranked = [
+      ...concurrent.map(({ thread, created }) => ({ thread, created })),
+      ...leftover.map((thread) => ({ thread, created: thread.createdAt ?? -Infinity })),
+    ].sort((a, b) => b.thread.writtenAt - a.thread.writtenAt || b.created - a.created || a.thread.id.localeCompare(b.thread.id));
+    const chosen = new Set(ranked.slice(0, live.length).map((r) => r.thread));
     const current = concurrent
-      .sort((a, b) => b.thread.writtenAt - a.thread.writtenAt || b.created - a.created || a.thread.id.localeCompare(b.thread.id))
-      .slice(0, live.length)
+      .filter(({ thread }) => chosen.has(thread))
       .sort((a, b) => a.created - b.created || a.thread.id.localeCompare(b.thread.id));
     for (const { thread, pid } of current) {
       if (thread.previousPid === pid) byProcess.set(pid, thread);
