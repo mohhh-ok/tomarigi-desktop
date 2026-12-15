@@ -291,7 +291,7 @@ button:hover {
    When it doesn't, the start and the end each start from half of the space the name has (flex-basis 0, equal grow) and
    stop at their own width (max-content), the other taking what is left, each cut with "…". A percentage max-width on
    the end was taken of the name's own width, since the element shrinks to its content, and cut 「app (Sakana Code)」
-   with room to spare. The end keeps its leading space */
+   with room to spare. The start keeps its trailing space (white-space: pre), which goes when the start is cut */
 .session-name-split {
   display: flex;
   min-width: 0;
@@ -303,7 +303,7 @@ button:hover {
   max-width: max-content;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre;
 }
 
 .session-name-tail {
