@@ -211,16 +211,19 @@ fn process_starts(pids: &[u32]) -> HashMap<u32, f64> {
 }
 
 /// sysinfo: a snapshot of the processes, with only the details a caller needs
-#[cfg(windows)]
 pub(crate) mod procs {
-    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+    #[cfg(windows)]
+    use sysinfo::UpdateKind;
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
 
     pub(crate) enum Detail {
         /// pid, parent and start time only
         Bare,
         /// with command lines (tty_processes on Windows)
+        #[cfg(windows)]
         Command,
         /// with working directories (process_cwds on Windows)
+        #[cfg(windows)]
         Cwd,
     }
 
@@ -229,12 +232,35 @@ pub(crate) mod procs {
         let kind = ProcessRefreshKind::nothing();
         let kind = match detail {
             Detail::Bare => kind,
+            #[cfg(windows)]
             Detail::Command => kind.with_cmd(UpdateKind::Always).with_exe(UpdateKind::Always),
+            #[cfg(windows)]
             Detail::Cwd => kind.with_cwd(UpdateKind::Always),
         };
         let mut sys = System::new().ok()?;
         sys.refresh_processes_specifics(ProcessesToUpdate::All, true, kind);
         Some(sys)
+    }
+
+    /// The pids of the processes whose program name is one of names (".exe" left off on Windows). None when sysinfo
+    /// can't make a System
+    pub(crate) fn pids_named(names: &[String]) -> Option<Vec<u32>> {
+        if names.is_empty() {
+            return Some(Vec::new());
+        }
+        let sys = snapshot(Detail::Bare)?;
+        let mut pids: Vec<u32> = sys
+            .processes()
+            .iter()
+            .filter(|(_, p)| {
+                let name = p.name().to_string_lossy();
+                let name = name.strip_suffix(".exe").unwrap_or(&name);
+                names.iter().any(|n| n == name)
+            })
+            .map(|(pid, _)| pid.as_u32())
+            .collect();
+        pids.sort_unstable();
+        Some(pids)
     }
 }
 
@@ -1114,7 +1140,7 @@ pub(crate) async fn program_open_files(pids: Vec<u32>, names: Vec<String>, suffi
 }
 
 pub(crate) fn program_open_files_blocking(pids: &[u32], names: &[String], suffix: &str) -> ProgramFiles {
-    let Some(named) = report_core::process::pids_named(names) else {
+    let Some(named) = procs::pids_named(names) else {
         return ProgramFiles { running: true, files: None, reliable: false };
     };
     let mut all: Vec<u32> = pids.iter().copied().chain(named).collect();
@@ -1659,6 +1685,15 @@ mod tests {
         child.kill().unwrap();
         child.wait().unwrap();
         assert_eq!(held_files_blocking(&paths), Some(vec![false, false, false]));
+    }
+
+    #[test]
+    fn pids_named_finds_processes_by_program_name() {
+        let own = std::process::id();
+        let (_, name) = report_core::process::parent_and_name(own).unwrap();
+        let name = name.strip_suffix(".exe").unwrap_or(&name).to_string();
+        assert!(procs::pids_named(&[name]).unwrap().contains(&own));
+        assert!(procs::pids_named(&["tomarigi-no-such-program".into()]).unwrap().is_empty());
     }
 
     #[cfg(unix)]
