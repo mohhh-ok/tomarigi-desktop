@@ -129,14 +129,14 @@ export function deriveState(
     default:
       // Of the TailKind variants, closed already returned early at the top of this function, and
       // tool_use/assistant_text/user/tool_result are handled by the cases above, so only "unknown" gets here
-      // (the case where readTail's window, even widened to MAX_TAIL_BYTES, found no line with a timestamp;
-      // see the MAX_TAIL_BYTES comment in lib/transcript.ts).
+      // (the case where readTail's window, even widened to MAX_TAIL_BYTES, found no line with a timestamp and
+      // there was no previous read of the file to carry over: carryOver in lib/session-tail.ts).
       // unknown has no basis for "finished" (it just couldn't be read), so it doesn't go through done —
       // that would be a source of false done events and chirps, so it stays working while writes are recent,
       // and returns only dozing once past DOZE_MS.
       // Note: for unknown, the caller's sinceMs comes from the mtime fallback (no lastEventAt). The mtime
       // dependency removed in 10f0aa5 remains only in this branch, but it is accepted because reaching it is
-      // limited to the extreme case of "zero timestamp lines even in a 2MB window".
+      // limited to the first read of a file whose last line is longer than the 2MB window.
       return unknownState(sinceMs);
   }
 }

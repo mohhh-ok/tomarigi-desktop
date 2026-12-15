@@ -203,7 +203,7 @@ What has been checked without real machines (on a Mac): the Linux build, `cargo 
 - [ ] Tray icon is visible on a dark and a light taskbar; left click shows / hides; the menu is in the system language (Japanese / English)
 - [ ] Claude Code (native install) sessions under `%USERPROFILE%\.claude\projects` appear as birds, and birds of ended sessions are removed (`%USERPROFILE%\.claude\sessions\<pid>.json` exists on Windows)
 - [ ] Codex sessions under `%USERPROFILE%\.codex\sessions` appear, and `thread-writer-locks\<threadId>.lock` is held open while codex runs (liveness through the Restart Manager). Check that a codex starting a new thread is not disturbed by Tomarigi's sharing check on the lock files
-- [ ] Agents found by their process (Qwen Code, Copilot CLI, Gemini CLI, OpenCode, Cursor CLI): their processes are recognised from the command line (node-based CLIs run as `node.exe <script>`, whose script name may not be the agent's name)
+- [ ] Agents found by their process (Qwen Code, Copilot CLI, Gemini CLI, OpenCode, Cursor CLI, Sakana Code's CLI): their processes are recognised from the command line (node-based CLIs run as `node.exe <script>`, whose script name may not be the agent's name)
 - [ ] Jumping: clicking a bird brings the terminal window forward (Windows Terminal, PowerShell / cmd in conhost, VS Code); check that SetForegroundWindow is allowed (the log line `[focus] ... foreground=true`)
 - [ ] API keys: saved to Credential Manager (`net.mohtech.tomarigi-desktop.byok`), kept after a restart, deleted from settings
 - [ ] Readout speaks with the system voice
