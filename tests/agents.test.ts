@@ -11,6 +11,7 @@ import { parseCopilotLines } from "../src/lib/copilot-transcript.ts";
 import { parseGeminiLines } from "../src/lib/gemini-transcript.ts";
 import { parseOpenCodeMessages, type OpenCodeMessage } from "../src/lib/opencode-transcript.ts";
 import { cursorProjectSlug, lineTimesOf, parseCursorLines } from "../src/lib/cursor-transcript.ts";
+import { parseSakanaLines } from "../src/lib/sakana-transcript.ts";
 import { argvOf, earliestStart, matchSessionsToProcesses, matchThreadsToProcesses, programNamed, uuidV7Time } from "../src/lib/agent-processes.ts";
 import { extractQuestion } from "../src/lib/session-snippet.ts";
 import type { TailInfo } from "../src/lib/transcript.ts";
@@ -21,6 +22,54 @@ const jsonl = (...lines: object[]) => parseJsonl(lines.map((l) => JSON.stringify
 /** State as seen `idleSec` after the last write */
 const stateOf = (tail: TailInfo, idleSec: number) => deriveState(tail, idleSec * 1000, false);
 const MIN = 60;
+
+describe("Sakana Code", () => {
+  const user = { type: "message", ts: T0, role: "user", content: "Add a test for this change" };
+  const tool = {
+    type: "message",
+    ts: T0 + 3000,
+    role: "assistant",
+    content: null,
+    tool_calls: [{ id: "call-1", kind: "function", function: { name: "shell", arguments: { command: "bun test" } } }],
+  };
+  const result = { type: "message", ts: T0 + 5000, role: "tool", tool_call_id: "call-1", content: "tests passed" };
+  const reply = { type: "message", ts: T0 + 8000, role: "assistant", content: "The test passes." };
+
+  test("reads flattened transcript records and derives working/done states", () => {
+    const working = parseSakanaLines(jsonl(user, tool), "/Users/me/app");
+    expect(working.cwd).toBe("/Users/me/app");
+    expect(working.kind).toBe("tool_use");
+    expect(working.toolName).toBe("shell");
+    expect(stateOf(working, 10)).toBe("working");
+
+    const afterTool = parseSakanaLines(jsonl(user, tool, result));
+    expect(afterTool.kind).toBe("tool_result");
+    expect(stateOf(afterTool, 10)).toBe("working");
+
+    const done = parseSakanaLines(jsonl(user, tool, result, reply), "/Users/me/app");
+    expect(done.lastEventAt).toBe(T0 + 8000);
+    expect(done.events[0]).toMatchObject({ kind: "user", text: "Add a test for this change" });
+    expect(done.events.at(-1)).toMatchObject({ kind: "assistant_text", text: "The test passes." });
+    expect(stateOf(done, 10)).toBe("done");
+    expect(stateOf(done, 6 * MIN)).toBe("dozing");
+  });
+
+  test("ignores system and indexing records, marks sub-agent input as machine text, and closes failed turns", () => {
+    const subAgent = { type: "message", ts: T0 + 1000, role: "user", author: "agent-child", content: "Child result" };
+    const tail = parseSakanaLines(jsonl(
+      { type: "message", ts: T0 - 1000, role: "system", content: "system prompt" },
+      subAgent,
+      { type: "token_usage", ts: T0 + 2000, context_tokens: 1 },
+      { type: "turn_failed", ts: T0 + 4000, turn_id: "turn-1", message: "failed", error_code: "error", params: {} },
+    ));
+    expect(tail.events).toEqual([
+      { at: T0 + 1000, kind: "user", text: "Child result", machine: true },
+      { at: T0 + 4000, kind: "closed" },
+    ]);
+    expect(tail.lastEventAt).toBe(T0 + 4000);
+    expect(tail.kind).toBe("closed");
+  });
+});
 
 describe("Qwen Code", () => {
   const base = { sessionId: "s-1", cwd: "/Users/me/app", version: "0.15.0" };

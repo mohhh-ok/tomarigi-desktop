@@ -3,7 +3,7 @@
 // and whether its process is alive (with the pid used for jumping). lib/sessions.ts walks the watched folders
 // through these, and everything after the listing (state, events, views) doesn't know which agent a session is
 import { invoke } from "@tauri-apps/api/core";
-import { NativeDirectoryHandle, NativeFile, type NativeFileHandle } from "./native-fs";
+import { NativeDirectoryHandle, NativeFile, NativeFileHandle } from "./native-fs";
 import type { RootEntry } from "./settings-store";
 import type { LiveFoundEntry, LiveSession } from "./session-types";
 import { knownTranscriptIds, listedRootIds, scanState, sideChatByHostId, transcriptAppearedAt } from "./session-store";
@@ -29,10 +29,11 @@ import { readCopilotStartCwd, readCopilotTail } from "./copilot-transcript";
 import { geminiProjectRoot, readGeminiTail } from "./gemini-transcript";
 import { parseOpenCodeMessages, type OpenCodeMessage, type OpenCodeSession } from "./opencode-transcript";
 import { cursorProjectSlug, forgetCursorFile, readCursorTail } from "./cursor-transcript";
+import { readSakanaTail } from "./sakana-transcript";
 import type { TailInfo } from "./transcript";
-import { basename, parentDir, trimSeparators } from "./paths";
+import { basename, isAbsolutePath, parentDir, pathKey, trimSeparators } from "./paths";
 
-export type AgentKind = "claude" | "codex" | "qwen" | "copilot" | "gemini" | "opencode" | "cursor";
+export type AgentKind = "claude" | "codex" | "qwen" | "copilot" | "gemini" | "opencode" | "cursor" | "sakana";
 
 /** What one scan shares between the adapters while walking the watched folders */
 export interface ScanListing {
@@ -625,7 +626,80 @@ const cursor: AgentAdapter = {
   },
 };
 
-export const AGENTS: AgentAdapter[] = [claude, codex, qwen, copilot, gemini, opencode, cursor];
+// Sakana Code indexes sessions in ~/.sakana/sessions.db; the JSONL transcripts themselves live in each workspace at
+// <project>/.sakana/sessions/<id>.jsonl. The database is read-only here, and the transcript file being open is used
+// to recognize sessions in the desktop app (which has no terminal process to match).
+interface SakanaSession {
+  id: string;
+  project: string;
+}
+
+interface SakanaPrepared {
+  sessionsByRoot: Map<string, SakanaSession[]>;
+}
+
+const lastSakanaSessions = new Map<string, SakanaSession[]>();
+const sakana: AgentAdapter = {
+  kind: "sakana",
+  label: "Sakana Code",
+  home: ".sakana",
+  matchesProcess: programNamed("sakana"),
+  async prepare(roots): Promise<SakanaPrepared> {
+    const scans = await Promise.all(
+      roots.map(async (root) => {
+        const dbPath = `${trimSeparators(root.path)}/sessions.db`;
+        const scan = await invoke<{ present: boolean; sessions: SakanaSession[]; reliable: boolean }>("sakana_sessions", {
+          dbPath,
+        }).catch(() => ({ present: true, sessions: [] as SakanaSession[], reliable: false }));
+        if (!scan.present) return [root.id, [] as SakanaSession[]] as const;
+        if (scan.reliable) lastSakanaSessions.set(root.id, scan.sessions);
+        return [root.id, scan.reliable ? scan.sessions : (lastSakanaSessions.get(root.id) ?? [])] as const;
+      }),
+    );
+    return { sessionsByRoot: new Map(scans) };
+  },
+  async list(root, listing, prepared) {
+    const { sessionsByRoot } = prepared as SakanaPrepared;
+    const rows = sessionsByRoot.get(root.id) ?? [];
+    const candidates: { id: string; project: string; file: NativeFile }[] = [];
+    for (const session of rows) {
+      // The session id is a file name, not a path. Ignore malformed/stale index rows rather than allowing a path
+      // separator in the database to escape the transcript directory.
+      if (!/^[A-Za-z0-9_-]+$/.test(session.id) || !isAbsolutePath(session.project)) continue;
+      const fileName = `${session.id}.jsonl`;
+      const path = `${trimSeparators(session.project)}/.sakana/sessions/${fileName}`;
+      try {
+        const file = await new NativeFileHandle(path, fileName).getFile();
+        candidates.push({ id: `${root.id}/sakana/${fileName}`, project: session.project, file });
+      } catch {
+        // A database row can outlive a transcript the user deleted.
+      }
+    }
+
+    const processScan = await listing.processes("sakana");
+    const matches = matchSessionsToProcesses(
+      candidates.map(({ id, project, file }) => ({ id, key: pathKey(project), writtenAt: file.lastModified })),
+      processScan.processes.map((p) => ({ ...p, key: pathKey(p.cwd) })),
+    );
+    const held = candidates.length
+      ? await invoke<boolean[] | null>("held_files", { paths: candidates.map(({ file }) => file.path) }).catch(() => null)
+      : [];
+    const heldReliable = Array.isArray(held) && held.length === candidates.length;
+
+    for (let i = 0; i < candidates.length; i++) {
+      const { id, project, file } = candidates[i];
+      const match = matches.get(id);
+      const isOpen = heldReliable && held[i] === true;
+      const tracked = scanState.trackedIds.has(id);
+      if (!isOpen && !match && !tracked) continue;
+      const live = isOpen || match ? true : processScan.reliable && heldReliable ? false : undefined;
+      const tail = await readTailCachedWith(id, file, (f) => readSakanaTail(f, project));
+      listing.found.push(entryOf("sakana", root, id, file, tail, live, match?.pid));
+    }
+  },
+};
+
+export const AGENTS: AgentAdapter[] = [claude, codex, qwen, copilot, gemini, opencode, cursor, sakana];
 
 export function agentOf(kind: AgentKind): AgentAdapter {
   return AGENTS.find((a) => a.kind === kind) ?? claude;

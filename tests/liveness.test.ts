@@ -46,6 +46,10 @@ const appServerPids = new Set<number>();
 let psFails = false;
 // OpenCode's database as the Rust side returns it (src-tauri/src/opencode.rs), by dbPath
 const openCodeDbs = new Map<string, { sessions: object[]; tails: Map<string, object[]> }>();
+// Sakana Code's global session index (src-tauri/src/sakana.rs), by dbPath; heldFiles represents transcripts open by an
+// active Sakana session, including one in the desktop app
+const sakanaDbs = new Map<string, { sessions: { id: string; project: string }[] }>();
+const heldFiles = new Set<string>();
 // scan_peer_names answers by transcript path (the Rust command is tested in src-tauri); the rest get no traces
 const peerScans = new Map<string, object>();
 // The desktop app's records, as desktop_started_cards reads them (the Rust command is tested in src-tauri): sessions
@@ -142,6 +146,12 @@ mock.module("@tauri-apps/api/core", () => ({
       }
       case "opencode_tail":
         return openCodeDbs.get(args.dbPath)?.tails.get(args.sessionId) ?? null;
+      case "sakana_sessions": {
+        const db = sakanaDbs.get(args.dbPath);
+        return db ? { present: true, sessions: db.sessions, reliable: true } : { present: false, sessions: [], reliable: true };
+      }
+      case "held_files":
+        return (args.paths as string[]).map((p) => heldFiles.has(p));
       case "scan_peer_names":
         return peerScans.get(args.path) ?? { names: [], end: 0 };
       case "desktop_started_cards": {
@@ -1136,6 +1146,37 @@ describe("agents matched by process and cwd", () => {
     fs.mkdirSync(dir, { recursive: true });
     return dir;
   };
+
+  test("Sakana Code: an open workspace transcript is shown and leaves after the session closes", async () => {
+    const cwd = workDir("sakana-app");
+    const sessionId = "20261215010000-1234abcd";
+    const sessionsDir = path.join(cwd, ".sakana", "sessions");
+    fs.mkdirSync(sessionsDir, { recursive: true });
+    const transcript = path.join(sessionsDir, `${sessionId}.jsonl`);
+    fs.writeFileSync(
+      transcript,
+      line({ type: "message", ts: Date.now() - 1000, role: "user", content: "Add a test" }) +
+        line({
+          type: "message",
+          ts: Date.now(),
+          role: "assistant",
+          tool_calls: [{ id: "call-1", kind: "function", function: { name: "shell", arguments: { command: "bun test" } } }],
+        }),
+    );
+    const home = path.join(base, "sakana-home");
+    fs.mkdirSync(home, { recursive: true });
+    const dbPath = path.join(home, "sessions.db");
+    sakanaDbs.set(dbPath, { sessions: [{ id: sessionId, project: cwd }] });
+    heldFiles.add(transcript);
+    const roots = [rootOf("sk", "sakana", home)];
+
+    const shown = await scanTwice(roots);
+    expect(shown.views.map((v) => [v.id, v.project, v.state])).toEqual([[`sk/sakana/${sessionId}.jsonl`, "sakana-app", "working"]]);
+    expect(jumpPidOf(shown.views[0].id)).toBeUndefined();
+
+    heldFiles.delete(transcript);
+    expect((await scanTwice(roots)).views).toEqual([]);
+  });
 
   test("OpenCode: a session in the process's cwd is a bird with its pid, and is removed two reads after it ends", async () => {
     const cwd = workDir("oc-app");

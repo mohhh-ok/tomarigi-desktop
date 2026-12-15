@@ -1,6 +1,6 @@
 # Tomarigi
 
-AI コーディングエージェント（Claude Code・Codex・Qwen Code・GitHub Copilot CLI・Gemini CLI・OpenCode・Cursor CLI）のセッションを、常に手前に出る窓の中の鳥として見守るデスクトップアプリです（macOS・Windows・Linux 向け。Windows と Linux 向けのビルドはまだ実機で確かめていません。下記参照）。セッションごとに 1 羽の鳥が「にわ」にいて、どれが作業中で、どれがあなたの返事を待っていて、どれが終わったかがひと目で分かります。鳥を押すと、そのセッションが動いているターミナルのペインへ飛びます。
+AI コーディングエージェント（Claude Code・Codex・Qwen Code・GitHub Copilot CLI・Gemini CLI・OpenCode・Cursor CLI・Sakana Code）のセッションを、常に手前に出る窓の中の鳥として見守るデスクトップアプリです（macOS・Windows・Linux 向け。Windows と Linux 向けのビルドはまだ実機で確かめていません。下記参照）。セッションごとに 1 羽の鳥が「にわ」にいて、どれが作業中で、どれがあなたの返事を待っていて、どれが終わったかがひと目で分かります。鳥を押すと、そのセッションが動いているターミナルのペインへ飛びます。
 
 | | |
 |---|---|
@@ -16,7 +16,7 @@ AI コーディングエージェント（Claude Code・Codex・Qwen Code・GitH
 
 - 浮遊窓の「にわ」では、鳥と吹き出しと「tomarigi」のハンドルだけが見え、それ以外の場所のクリックは下の窓に届きます。ハンドルを押すと窓全体が出て、ドラッグすると窓が動きます
 - アイコンセット: 鳥・小人・ネコ・ロボット・カエルから、プロジェクトごとに選べます
-- エージェント側のフックや設定の変更は要りません。各エージェントのセッションのファイル（`~/.claude/projects`・`~/.codex/sessions`・`~/.qwen/projects`・`~/.copilot/session-state`・`~/.gemini/tmp`・`~/.local/share/opencode`・`~/.cursor/projects`）を読むだけです
+- エージェント側のフックや設定の変更は要りません。各エージェントのセッションのファイル（`~/.claude/projects`・`~/.codex/sessions`・`~/.qwen/projects`・`~/.copilot/session-state`・`~/.gemini/tmp`・`~/.local/share/opencode`・`~/.cursor/projects`・Sakana Code の `~/.sakana/sessions.db` と各プロジェクトの `.sakana/sessions`）を読むだけです。Sakana Code のデータベースは読み取り専用で開きます
 - API キーは任意（BYOK）です。OpenAI か Anthropic のキー、またはキーの代わりに Ollama や LM Studio など OpenAI 互換のサーバーで動くローカルのモデルを使います。ターンが終わるたびに 2 回の問い合わせで、ターンを要約する吹き出しを出し、文章で聞かれた質問（「?」）と、そのターンのあなたの発言にある AI への暴言（怒りマーク）を見分けます。2 回目は質問かどうかを確かめ直し、報告を質問と取り違えないようにします。どちらにも送るのは、最後の応答と、そのターンのあなた自身の発言です。TypeSafe（Jev）は使わなくなりました。保存済みの TypeSafe のキーは、設定に削除だけの行として出ます。読み上げは OS の音声合成を使うので、キーは要りません。手元や LAN で動く TTS サーバーも使えます。OpenAI 互換（Kokoro-FastAPI、mlx-audio など）か VOICEVOX 互換（VOICEVOX、AivisSpeech など）を、設定の「読み上げの声」で選びます。サーバーが 5 秒以内に答えないときは、その読み上げを OS の音声で読みます。VOICEVOX 互換のサーバーは日本語だけを読みます
 - 報告: Claude Code と Codex が、画像・動画・音声も入る Markdown の報告を送ってきます。文にコメントを付けて、まとめて返せます（下の「エージェントからの報告」）
 
@@ -49,6 +49,8 @@ listen_on unix:/tmp/kitty
 ```
 
 VS Code・Cursor などの VS Code 系のエディタ: 統合ターミナルのタブへ飛ぶには、Tomarigi の拡張を入れてください。[Tomarigi-VSCode.vsix](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-VSCode.vsix) をダウンロードし（[Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases) の `tomarigi-v<バージョン>.vsix` と同じものです）、コマンドパレットの「Extensions: Install from VSIX...」で入れます（`code --install-extension <ファイル>`、`cursor --install-extension <ファイル>` でも入ります）。初めて飛ぶとき、エディタが「この拡張に URI を開かせるか」を聞くので、「Do not ask me again for this extension」に印を付けてください。拡張が無い場合は、エディタを手前に出すだけです。拡張は、ウィンドウごとにターミナルのプロセス ID を `~/.tomarigi/vscode/` に書き、Tomarigi がそれを読みます。
+
+Sakana Code: CLI のセッションは、鳥を押すと実行中のターミナルへ飛びます。デスクトップアプリのセッションも、作業中のものは表示しますが、そのセッションへ直接飛ぶ機能はまだありません。セッション一覧には `~/.sakana/sessions.db`（`SAKANA_HOME` を変えている場合は設定でそのフォルダを追加）を使います。
 
 Claude のデスクトップアプリ: デスクトップアプリの Code タブで動く Claude Code のセッションにはターミナルのペインが無いので、鳥を押すとデスクトップアプリでそのセッションを開きます。macOS で確かめています。Windows と Linux はまだ実機で確かめておらず、うまくいかない場合は今まで通りターミナルへ飛びます。
 

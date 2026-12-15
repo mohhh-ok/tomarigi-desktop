@@ -7,6 +7,7 @@
 // - focus: jump to the terminal pane where an agent runs: focus_pid (pid → tty → owning terminal app → its adapter),
 //   and focus_session / focus_codex that find the pid and go through focus_pid
 // - opencode: OpenCode's sessions, read from its SQLite database (read-only)
+// - sakana: Sakana Code's session index, read from its SQLite database (read-only)
 // - window: switches on the fly between the floating window (NSPanel on macOS; transparent, borderless, always on top,
 //   also shown above full-screen spaces) and the standard window (with title bar; can maximize and go full
 //   screen). Saves and restores the mode, and the position and size per mode
@@ -36,6 +37,7 @@ mod report_skill;
 mod report_text_size;
 mod report_windows;
 mod reports;
+mod sakana;
 mod settings_file;
 mod settings_window;
 mod tray;
@@ -383,6 +385,7 @@ pub fn run() {
             liveness::alive_pids,
             opencode::opencode_sessions,
             opencode::opencode_tail,
+            sakana::sakana_sessions,
             updater::update_status,
             updater::update_check,
             updater::update_install,

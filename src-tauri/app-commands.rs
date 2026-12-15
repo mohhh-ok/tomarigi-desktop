@@ -59,6 +59,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "alive_pids",
     "opencode_sessions",
     "opencode_tail",
+    "sakana_sessions",
     "update_status",
     "update_check",
     "update_install",

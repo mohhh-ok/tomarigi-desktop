@@ -16,6 +16,11 @@ dist-ssr
 # Written by the Playwright MCP into the working directory
 .playwright-mcp/
 
+# Sakana Code's workspace-local conversation history and generated middleware state
+.sakana/sessions/
+.sakana/history.jsonl
+.sakana/*-state.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

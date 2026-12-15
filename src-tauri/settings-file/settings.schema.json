@@ -89,8 +89,8 @@
         "type": "object",
         "properties": {
           "agent": {
-            "enum": ["claude", "codex", "qwen", "copilot", "gemini", "opencode", "cursor"],
-            "description": "Whose sessions the folder holds: claude (Claude Code, like ~/.claude/projects), codex (Codex, like ~/.codex), qwen (Qwen Code), copilot (GitHub Copilot CLI), gemini (Gemini CLI), opencode (OpenCode), cursor (Cursor CLI)."
+            "enum": ["claude", "codex", "qwen", "copilot", "gemini", "opencode", "cursor", "sakana"],
+            "description": "Whose sessions the folder holds: claude (Claude Code, like ~/.claude/projects), codex (Codex, like ~/.codex), qwen (Qwen Code), copilot (GitHub Copilot CLI), gemini (Gemini CLI), opencode (OpenCode), cursor (Cursor CLI), sakana (Sakana Code, like ~/.sakana)."
           },
           "path": { "type": "string", "description": "Absolute path of a folder on this computer that exists, without \"..\". Not a network path." },
           "label": { "type": "string", "minLength": 1, "description": "The name shown for the folder." },
@@ -103,7 +103,7 @@
     "defaultFolderLabels": {
       "type": "object",
       "description": "Names shown for the default folders, by agent.",
-      "propertyNames": { "enum": ["claude", "codex", "qwen", "copilot", "gemini", "opencode", "cursor"] },
+      "propertyNames": { "enum": ["claude", "codex", "qwen", "copilot", "gemini", "opencode", "cursor", "sakana"] },
       "additionalProperties": { "type": "string", "minLength": 1 }
     },
     "openReportsOnArrival": { "type": "boolean", "description": "Open a report's window by itself when an agent sends one, without taking the keyboard from the app in front." },

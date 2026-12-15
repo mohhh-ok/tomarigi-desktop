@@ -2,7 +2,7 @@
 
 [日本語](README.ja.md)
 
-A desktop app for macOS, Windows, and Linux (the Windows and Linux builds haven't been checked on real machines yet; see below) that watches your AI coding agent sessions (Claude Code, Codex, Qwen Code, GitHub Copilot CLI, Gemini CLI, OpenCode, Cursor CLI) as birds in an always-on-top window. Each session gets its own bird in the Garden, so you can tell at a glance which one is working, which one is waiting for your reply, and which one is done. Click a bird to jump to the terminal pane where that session is running.
+A desktop app for macOS, Windows, and Linux (the Windows and Linux builds haven't been checked on real machines yet; see below) that watches your AI coding agent sessions (Claude Code, Codex, Qwen Code, GitHub Copilot CLI, Gemini CLI, OpenCode, Cursor CLI, Sakana Code) as birds in an always-on-top window. Each session gets its own bird in the Garden, so you can tell at a glance which one is working, which one is waiting for your reply, and which one is done. Click a bird to jump to the terminal pane where that session is running.
 
 | | |
 |---|---|
@@ -18,7 +18,7 @@ A desktop app for macOS, Windows, and Linux (the Windows and Linux builds haven'
 
 - In the floating window's Garden, only the birds, their bubbles, and the "tomarigi" handle are shown, and clicks go through to the window below. Click the handle to show the whole window; drag it to move the window
 - Icon sets: Birds, Gnome, Cat, Robot, and Frog, assigned per project
-- No hooks or config changes on the agent side. It only reads each agent's session files (`~/.claude/projects`, `~/.codex/sessions`, `~/.qwen/projects`, `~/.copilot/session-state`, `~/.gemini/tmp`, `~/.local/share/opencode`, `~/.cursor/projects`)
+- No hooks or config changes on the agent side. It only reads each agent's session files (`~/.claude/projects`, `~/.codex/sessions`, `~/.qwen/projects`, `~/.copilot/session-state`, `~/.gemini/tmp`, `~/.local/share/opencode`, `~/.cursor/projects`, Sakana Code's `~/.sakana/sessions.db` and workspace-local `.sakana/sessions`). Sakana Code's database is opened read-only
 - Optional BYOK keys: OpenAI or Anthropic (or, without a key, a local model on an OpenAI-compatible server such as Ollama or LM Studio). Two requests per finished turn write the speech bubble that summarizes it, spot a question asked in plain text (the "?"), and spot abuse toward the AI in your messages of that turn (the anger mark); the second checks the question again, so a report isn't taken for one. The last reply and your own messages of that turn are sent with both. TypeSafe (Jev) is no longer used: a TypeSafe key still saved shows in settings with only Delete. Voice readout uses the system speech synthesizer and needs no key. It can also use a TTS server running on your machine or LAN: an OpenAI-compatible one (Kokoro-FastAPI, mlx-audio, …) or a VOICEVOX-compatible one (VOICEVOX, AivisSpeech, …), chosen under "Readout voice" in settings. When the server doesn't answer within 5 seconds, that readout uses the system voice. VOICEVOX-compatible servers read Japanese only
 - Reports: Claude Code and Codex send you reports in Markdown, images, video and audio included; comment on their lines and send the comments back together (see "Reports from your agents" below)
 
@@ -51,6 +51,8 @@ listen_on unix:/tmp/kitty
 ```
 
 VS Code, Cursor, and other VS Code forks: to jump to the integrated terminal tab, install Tomarigi's extension. Download [Tomarigi-VSCode.vsix](https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/Tomarigi-VSCode.vsix) (the same file as `tomarigi-v<version>.vsix` on [Releases](https://github.com/mohhh-ok/tomarigi-desktop/releases)) and install it with "Extensions: Install from VSIX..." in the command palette (or `code --install-extension <file>`, `cursor --install-extension <file>`). The first time you jump, the editor asks whether the extension may open the URI; check "Do not ask me again for this extension". Without the extension, the editor is only brought to the front. Each editor window writes the process ids of its terminals to `~/.tomarigi/vscode/` for Tomarigi to read.
+
+Sakana Code: CLI sessions jump to their running terminal. Active sessions in the desktop app are also shown, but jumping directly to a desktop session is not supported yet. Tomarigi reads `~/.sakana/sessions.db` to find sessions (add the changed folder in Settings if you use a custom `SAKANA_HOME`).
 
 Claude desktop app: a Claude Code session running in the Code tab of the Claude desktop app has no terminal pane, so clicking its bird opens that session in the desktop app instead. Checked on macOS; on Windows and Linux it is not checked on a real machine yet, and if it doesn't work there the click jumps to the terminal as before.
 
