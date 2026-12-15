@@ -119,6 +119,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   flex-shrink: 0;
+  max-width: 100%;
+}
+
+/* Room for the request excerpt after the name. Without one, the name takes the whole line: capped at 55% always, 「app
+   (Sakana Code)」 was cut with the rest of the line empty */
+.event-card-project:has(+ .event-snippet) {
   max-width: 55%;
 }
 

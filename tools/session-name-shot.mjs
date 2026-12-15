@@ -49,9 +49,23 @@ for (const engine of ENGINES) {
           .map((e) => {
             const head = e.querySelector(".session-name-head");
             const tail = e.querySelector(".session-name-tail");
+            // Empty room on the name's own line, right of it and of anything else on that line, inside the parent
+            const parent = e.parentElement;
+            const pr = parent.getBoundingClientRect();
+            const ps = getComputedStyle(parent);
+            const r = e.getBoundingClientRect();
+            const onLine = [...parent.children].filter((c) => {
+              const cr = c.getBoundingClientRect();
+              return cr.width > 0 && cr.top < r.bottom && cr.bottom > r.top;
+            });
+            const rightmost = Math.max(...onLine.map((c) => c.getBoundingClientRect().right));
+            // A fixed cap in px is the design's (the Garden's 110px), not room taken from the name
+            const max = getComputedStyle(e).maxWidth;
+            const atCap = max.endsWith("px") && r.width >= parseFloat(max) - 0.5;
             return {
               name: e.textContent,
               box: e.clientWidth,
+              room: atCap ? 0 : Math.round(pr.right - parseFloat(ps.paddingRight) - parseFloat(ps.borderRightWidth) - rightmost),
               head: [head.clientWidth, head.scrollWidth, cut(head)],
               tail: [tail.clientWidth, tail.scrollWidth, cut(tail)],
             };
@@ -59,10 +73,11 @@ for (const engine of ENGINES) {
       }, NAME_OF[tab]);
       const lines = rows.map((r) => {
         const whole = r.head[2] === " " && r.tail[2] === " ";
-        // Cut while the two parts' text would fit, or a part cut below half while the other has more than its text needs
-        const bad = (!whole && r.head[1] + r.tail[1] <= r.box) || r.box === 0;
+        // Cut while the two parts' text would fit in its width, or while its line has empty room after it (the parent
+        // could have given it more), or laid out with no width
+        const bad = (!whole && (r.head[1] + r.tail[1] <= r.box || r.room > 2)) || r.box === 0;
         if (bad) failed = true;
-        return `${bad ? "NG" : "ok"} box ${r.box}px | start ${r.head[0]}/${r.head[1]}${r.head[2]} | end ${r.tail[0]}/${r.tail[1]}${r.tail[2]} | ${r.name}`;
+        return `${bad ? "NG" : "ok"} box ${r.box}px room ${r.room}px | start ${r.head[0]}/${r.head[1]}${r.head[2]} | end ${r.tail[0]}/${r.tail[1]}${r.tail[2]} | ${r.name}`;
       });
       const txt = join(OUT, `${tab}-${engine}-${w}.txt`);
       writeFileSync(txt, `${lines.join("\n")}\n`);
