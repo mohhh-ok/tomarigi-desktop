@@ -15,6 +15,40 @@ interface Preset {
   build: () => { sessions: SessionView[]; events: SessionEvent[] };
 }
 
+type NamedRaw = Omit<SessionView, "project"> & { base: string; sessionName?: string; root?: [id: string, label: string] };
+
+/** Sessions named by the same function as in a real scan (docs/design/display-names.md "Display names"), and an event
+ * maker that names its event the same way */
+function namedSessions(raw: NamedRaw[]) {
+  const names = displayNamesOf(
+    raw.map((s) => ({
+      id: s.id,
+      base: s.base,
+      rootId: s.root?.[0] ?? "claude",
+      rootLabel: s.root?.[1] ?? "Claude Code",
+      sessionName: s.sessionName,
+      startedAt: s.startedAt,
+    })),
+  );
+  const sessions: SessionView[] = raw.map(({ base, sessionName: _, root: __, ...s }) => {
+    const name = names.get(s.id);
+    return {
+      ...s,
+      project: name?.name ?? base,
+      ...(name?.suffix && { projectSuffix: name.suffix }),
+      ...(name && name.name !== base && { projectBase: base }),
+    };
+  });
+  const ev = (id: string, type: SessionEvent["type"], at: number): SessionEvent => ({
+    key: `${id}/${type}`,
+    sessionId: id,
+    project: names.get(id)?.name ?? "",
+    type,
+    at,
+  });
+  return { sessions, ev };
+}
+
 export const PRESETS: Preset[] = [
   {
     id: "empty",
@@ -843,7 +877,7 @@ export const PRESETS: Preset[] = [
     id: "same-project",
     label: "Same project twice",
     build: () => {
-      const raw: (Omit<SessionView, "project"> & { base: string; sessionName?: string })[] = [
+      const raw: NamedRaw[] = [
         {
           id: "mock/same/bc-a",
           base: "app-l",
@@ -885,29 +919,82 @@ export const PRESETS: Preset[] = [
         },
         { id: "mock/same/blog", base: "blog", slug: "blog", startedAt: BASE - 50 * 60_000, state: "working", sinceMs: 9_000, toolName: "Read" },
       ];
-      const names = displayNamesOf(raw.map((s) => ({ id: s.id, base: s.base, rootId: "claude", rootLabel: "Claude Code", sessionName: s.sessionName, startedAt: s.startedAt })));
-      const sessions: SessionView[] = raw.map(({ base, sessionName: _, ...s }) => {
-        const name = names.get(s.id);
-        return {
-          ...s,
-          project: name?.name ?? base,
-          ...(name?.suffix && { projectSuffix: name.suffix }),
-          ...(name && name.name !== base && { projectBase: base }),
-        };
-      });
-      const ev = (id: string, type: SessionEvent["type"], at: number): SessionEvent => ({
-        key: `${id}/${type}`,
-        sessionId: id,
-        project: names.get(id)?.name ?? "",
-        type,
-        at,
-      });
+      const { sessions, ev } = namedSessions(raw);
       return {
         sessions,
         events: [
           ev("mock/same/bc-a", "waiting", BASE - 70_000),
           ev("mock/same/bc-b", "done", BASE - 2 * 60_000),
           ev("mock/same/td-b", "done", BASE - 5 * 60_000),
+        ],
+      };
+    },
+  },
+  {
+    // The same project in three agent folders, told apart by the folder's label at the end (「app (Sakana Code)」): a
+    // short start with a long end, which shows whole where there is room; a longer start with the same ends; and two
+    // sessions of a long-named project in one folder, told apart by a number
+    id: "same-project-folders",
+    label: "Same project in agent folders",
+    build: () => {
+      const claude: [string, string] = ["claude", "Claude Code"];
+      const codex: [string, string] = ["codex", "Codex"];
+      const sakana: [string, string] = ["sakana", "Sakana Code"];
+      const raw: NamedRaw[] = [
+        { id: "mock/folders/app-cc", base: "app", root: claude, slug: "app", startedAt: BASE - 50 * 60_000, state: "working", sinceMs: 6_000, toolName: "Edit" },
+        {
+          id: "mock/folders/app-cx",
+          base: "app",
+          root: codex,
+          slug: "app",
+          startedAt: BASE - 40 * 60_000,
+          state: "done",
+          sinceMs: 3 * 60_000,
+          reply: { at: BASE - 3 * 60_000, text: tr("Added the sign-up form.", "登録フォームを足しました") },
+          ask: { status: "not_asking" },
+        },
+        {
+          id: "mock/folders/app-sk",
+          base: "app",
+          root: sakana,
+          slug: "app",
+          startedAt: BASE - 30 * 60_000,
+          state: "waiting",
+          sinceMs: 50_000,
+          question: tr("Keep the old URL as a redirect?", "古い URL をリダイレクトで残しますか？"),
+        },
+        { id: "mock/folders/rp-cc", base: "recipe-planner", root: claude, slug: "recipe-planner", startedAt: BASE - 45 * 60_000, state: "working", sinceMs: 12_000, toolName: "Bash" },
+        {
+          id: "mock/folders/rp-sk",
+          base: "recipe-planner",
+          root: sakana,
+          slug: "recipe-planner",
+          startedAt: BASE - 25 * 60_000,
+          state: "done",
+          sinceMs: 6 * 60_000,
+          reply: { at: BASE - 6 * 60_000, text: tr("Fixed the shopping list.", "買い物リストを直しました") },
+          ask: { status: "not_asking" },
+        },
+        { id: "mock/folders/ds-a", base: "design-system-tokens", slug: "design-system-tokens", startedAt: BASE - 35 * 60_000, state: "working", sinceMs: 20_000, toolName: "Read" },
+        {
+          id: "mock/folders/ds-b",
+          base: "design-system-tokens",
+          slug: "design-system-tokens",
+          startedAt: BASE - 15 * 60_000,
+          state: "done",
+          sinceMs: 8 * 60_000,
+          reply: { at: BASE - 8 * 60_000, text: tr("Renamed the color tokens.", "色のトークン名を変えました") },
+          ask: { status: "not_asking" },
+        },
+      ];
+      const { sessions, ev } = namedSessions(raw);
+      return {
+        sessions,
+        events: [
+          ev("mock/folders/app-sk", "waiting", BASE - 50_000),
+          ev("mock/folders/app-cx", "done", BASE - 3 * 60_000),
+          ev("mock/folders/rp-sk", "done", BASE - 6 * 60_000),
+          ev("mock/folders/ds-b", "done", BASE - 8 * 60_000),
         ],
       };
     },

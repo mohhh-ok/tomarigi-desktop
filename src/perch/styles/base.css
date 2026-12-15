@@ -287,25 +287,29 @@ button:hover {
   padding: 0;
 }
 
-/* A display name whose end tells it apart from another session's (session-name.tsx): the end takes at most half the
-   width and the start the rest, each cut with "…", so both the project's name and what tells it apart stay readable.
-   A short end (" 2") shows whole. The end keeps its leading space */
+/* A display name whose end tells it apart from another session's (session-name.tsx): a name that fits shows whole.
+   When it doesn't, the start and the end each start from half of the space the name has (flex-basis 0, equal grow) and
+   stop at their own width (max-content), the other taking what is left, each cut with "…". A percentage max-width on
+   the end was taken of the name's own width, since the element shrinks to its content, and cut 「app (Sakana Code)」
+   with room to spare. The end keeps its leading space */
 .session-name-split {
   display: flex;
   min-width: 0;
 }
 
 .session-name-head {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-width: 0;
+  max-width: max-content;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .session-name-tail {
-  flex: 0 0 auto;
-  max-width: 50%;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: max-content;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: pre;
