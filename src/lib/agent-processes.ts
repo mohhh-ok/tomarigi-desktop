@@ -152,8 +152,9 @@ export interface ThreadCandidate extends SessionCandidate {
 /**
  * Codex threads held open by the shared app-server, matched one to one to the TUI processes in their cwd
  * (docs/design/agents.md "Agents"). processes also holds TUIs seen before that have exited (alive: false). A thread
- * attributed to an exited TUI ends with it. The others (resumed threads created before every known TUI there,
- * threads it left) take the live TUIs left over, written last to started last. A TUI whose start couldn't be read
+ * attributed to an exited TUI ends with it. Resumed threads created before every known TUI there compete with the
+ * owned ones by last write for as many places as there are live TUIs; the chosen resumed ones and the threads a TUI
+ * left take the live TUIs left over, written last to started last. A TUI whose start couldn't be read
  * never owns a thread but takes leftover ones like any other live TUI. A thread whose owner ended is not alive,
  * whatever other TUIs are there; neither is a thread left without a TUI
  */
