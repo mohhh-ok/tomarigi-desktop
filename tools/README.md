@@ -142,6 +142,24 @@ side, and writes the children's dots blown up side by side to `<OUT>/<NAME>-<wid
 be within ±0.5 device px of the ring's middle at `DPR=1` and `DPR=2` in both engines (scene with children:
 `QUERY='preset=concierge-children&tab=concierge&concierge='`).
 
+## session-name-shot.mjs
+
+Shoots the display names told apart by their end (「app (Sakana Code)」「design-system-tokens 2」,
+docs/design/display-names.md "Display names") in Perch, Recent activity and the Garden of the mock, in Chromium and
+WebKit at a narrow and a wide window, and prints each name as laid out: the width it has, its start's and end's widths
+against their text's, and which are cut with "…". A line starts with `NG` when a name is cut although its two parts'
+text would fit in its width; the tool then exits 1. Same `DIST` and `PLAYWRIGHT` as above.
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/name-shots \
+  node tools/session-name-shot.mjs
+```
+
+Env: `ENGINES` (default `chromium,webkit`), `PRESET` (default `same-project-folders`: the same project in three agent
+folders, a longer one in two, and a long one numbered), `SCENES` (`tab:width,…`, default
+`perch:260,perch:480,events:260,events:480,garden:340,garden:600`), `HEIGHT`, `SHOT_LANG`, `DPR`. Writes
+`<OUT>/<tab>-<engine>-<width>.png` and `.txt`.
+
 ## concierge-image-shot.mjs
 
 Shoots the concierge's own image (docs/design/concierge.md "Concierge", issue #42) in the mock for a UI check: the
