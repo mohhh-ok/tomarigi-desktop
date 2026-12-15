@@ -148,7 +148,8 @@ Shoots the display names told apart by their end (「app (Sakana Code)」「desi
 docs/design/display-names.md "Display names") in Perch, Recent activity and the Garden of the mock, in Chromium and
 WebKit at a narrow and a wide window, and prints each name as laid out: the width it has, its start's and end's widths
 against their text's, and which are cut with "…". A line starts with `NG` when a name is cut although its two parts'
-text would fit in its width; the tool then exits 1. Same `DIST` and `PLAYWRIGHT` as above.
+text would fit in its width, or although its line has empty room after it (`room`; a fixed cap in px such as the
+Garden's 110px isn't counted); the tool then exits 1. Same `DIST` and `PLAYWRIGHT` as above.
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/name-shots \
