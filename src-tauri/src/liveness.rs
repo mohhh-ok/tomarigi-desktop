@@ -1140,8 +1140,10 @@ pub(crate) fn program_open_files_blocking(pids: &[u32], names: &[String], suffix
 #[cfg(target_os = "macos")]
 fn open_files_of(pids: &[u32]) -> Option<Vec<String>> {
     let list = pids.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+    // Every fd of the processes is listed, sockets included: -n -P keep lsof from looking up host and port names,
+    // which can outlast LIVENESS_CMD_TIMEOUT
     let out = lsof_fields(|cmd| {
-        cmd.args(["-F", "n", "-p", &list]);
+        cmd.args(["-n", "-P", "-F", "n", "-p", &list]);
     })?;
     Some(out.lines().filter_map(|l| l.strip_prefix('n')).map(str::to_string).collect())
 }
@@ -1149,15 +1151,7 @@ fn open_files_of(pids: &[u32]) -> Option<Vec<String>> {
 #[cfg(target_os = "linux")]
 fn open_files_of(pids: &[u32]) -> Option<Vec<String>> {
     let mut files = Vec::new();
-    for pid in pids {
-        // A process that ended since it was found holds nothing
-        let Ok(fds) = std::fs::read_dir(format!("/proc/{pid}/fd")) else { continue };
-        for fd in fds.flatten() {
-            if let Ok(target) = std::fs::read_link(fd.path()) {
-                files.push(target.to_string_lossy().into_owned());
-            }
-        }
-    }
+    for_each_open_file(Some(pids), |_, target| files.push(target.to_string_lossy().into_owned()))?;
     Some(files)
 }
 
@@ -1191,7 +1185,7 @@ fn open_files_among(files: &[&std::path::PathBuf]) -> Option<Vec<std::path::Path
     let wanted: Vec<(std::path::PathBuf, std::path::PathBuf)> =
         files.iter().filter_map(|f| f.canonicalize().ok().map(|c| ((*f).clone(), c))).collect();
     let mut held = Vec::new();
-    for_each_open_file(|_, target| {
+    for_each_open_file(None, |_, target| {
         if let Some((f, _)) = wanted.iter().find(|(_, c)| *c == target) {
             if !held.contains(f) {
                 held.push(f.clone());
@@ -1241,7 +1235,7 @@ fn lock_holders(dir: &std::path::Path) -> Option<Vec<(String, u32)>> {
 fn lock_holders(dir: &std::path::Path) -> Option<Vec<(String, u32)>> {
     let dir = dir.canonicalize().ok()?;
     let mut held = Vec::new();
-    for_each_open_file(|pid, target| {
+    for_each_open_file(None, |pid, target| {
         if target.parent() == Some(dir.as_path()) {
             if let Some(name) = target.file_name().and_then(|n| n.to_str()) {
                 held.push((name.to_string(), pid));
@@ -1266,13 +1260,16 @@ fn lsof_fields(args: impl FnOnce(&mut Command)) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-/// Linux: calls visit with (pid, the file it points to) for each open file of every process this user can read, from
-/// the /proc/<pid>/fd links. Other users' processes can't be read; codex and Claude Code run as this user. None when
-/// /proc can't be read
+/// Linux: calls visit with (pid, the file it points to) for each open file of every process this user can read (or of
+/// pids only), from the /proc/<pid>/fd links. Other users' processes can't be read; codex and Claude Code run as this
+/// user. A process that ended since it was found holds nothing. None when /proc can't be read
 #[cfg(target_os = "linux")]
-fn for_each_open_file(mut visit: impl FnMut(u32, std::path::PathBuf)) -> Option<()> {
+fn for_each_open_file(pids: Option<&[u32]>, mut visit: impl FnMut(u32, std::path::PathBuf)) -> Option<()> {
     for item in std::fs::read_dir("/proc").ok()?.flatten() {
         let Some(pid) = item.file_name().to_str().and_then(|n| n.parse::<u32>().ok()) else { continue };
+        if pids.is_some_and(|only| !only.contains(&pid)) {
+            continue;
+        }
         let Ok(fds) = std::fs::read_dir(item.path().join("fd")) else { continue };
         for fd in fds.flatten() {
             let Ok(target) = std::fs::read_link(fd.path()) else { continue };

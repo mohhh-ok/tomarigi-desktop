@@ -705,7 +705,9 @@ const sakana: AgentAdapter = {
     const processScan = await listing.processes("sakana");
     const processKeys = new Set(processScan.processes.map((p) => pathKey(p.cwd)));
     // Only a transcript that is open, already a bird, or in the cwd of a Sakana process can be a bird, so only those
-    // are read: the index keeps every session ever made
+    // are read: the index keeps every session ever made. Where open files can't be listed per process (Windows),
+    // which ones are open is only known by asking for each, so while Sakana runs every row is asked
+    const askEach = heldScan.byName === null && heldScan.running;
     const candidates: { id: string; project: string; file: NativeFile }[] = [];
     for (const session of rows) {
       // The session id is a file name, not a path. Ignore malformed/stale index rows rather than allowing a path
@@ -714,7 +716,7 @@ const sakana: AgentAdapter = {
       const fileName = `${session.id}.jsonl`;
       const id = `${root.id}/sakana/${fileName}`;
       const open = heldScan.byName?.has(fileName) === true;
-      if (!open && !scanState.trackedIds.has(id) && !processKeys.has(pathKey(session.project))) continue;
+      if (!askEach && !open && !scanState.trackedIds.has(id) && !processKeys.has(pathKey(session.project))) continue;
       const path = `${trimSeparators(session.project)}/.sakana/sessions/${fileName}`;
       try {
         const file = await new NativeFileHandle(path, fileName).getFile();

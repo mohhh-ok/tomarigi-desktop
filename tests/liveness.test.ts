@@ -53,6 +53,8 @@ const heldFiles = new Set<string>();
 // program_open_files: the desktop app (sakanacode, no terminal) runs; a terminal process of the agent is given by pid.
 // With either, the agent holds the files in heldFiles. Each call and each fs_stat path is recorded
 let sakanaAppRunning = false;
+// Windows: a process's open files can't be listed (files: null), so the app asks held_files per file
+let programFilesListable = true;
 const programFileCalls: { pids: number[]; names: string[] }[] = [];
 const statPaths: string[] = [];
 const heldFileCalls: string[][] = [];
@@ -163,6 +165,7 @@ mock.module("@tauri-apps/api/core", () => ({
         const names = args.names as string[];
         programFileCalls.push({ pids, names });
         const running = pids.length > 0 || (sakanaAppRunning && names.includes("sakanacode"));
+        if (!programFilesListable) return { running, files: null, reliable: true };
         const files = running ? [...heldFiles].filter((f) => f.endsWith(args.suffix as string)) : [];
         return { running, files, reliable: true };
       }
@@ -1214,6 +1217,25 @@ describe("agents matched by process and cwd", () => {
 
     heldFiles.delete(transcripts[0]);
     expect((await scanTwice(roots)).views).toEqual([]);
+    sakanaAppRunning = false;
+  });
+
+  test("Sakana Code: where open files can't be listed per process (Windows), a transcript open only in the desktop app is still found", async () => {
+    const cwd = workDir("sakana-win");
+    const sessionId = "20261215040000-0badc0de";
+    const { transcripts, roots } = sakanaFixture("sk-win", cwd, [sessionId]);
+    heldFiles.add(transcripts[0]);
+    sakanaAppRunning = true;
+    programFilesListable = false;
+    heldFileCalls.length = 0;
+
+    const shown = await scanTwice(roots);
+    expect(shown.views.map((v) => [v.id, v.project, v.state])).toEqual([[`sk-win/sakana/${sessionId}.jsonl`, "sakana-win", "working"]]);
+    expect(heldFileCalls.flat()).toContain(transcripts[0]);
+
+    heldFiles.delete(transcripts[0]);
+    expect((await scanTwice(roots)).views).toEqual([]);
+    programFilesListable = true;
     sakanaAppRunning = false;
   });
 
