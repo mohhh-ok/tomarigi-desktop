@@ -11,6 +11,7 @@ import { parseGeminiLines } from "../src/lib/gemini-transcript.ts";
 import { parseOpenCodeMessages, type OpenCodeMessage } from "../src/lib/opencode-transcript.ts";
 import { lineTimesOf, parseCursorLines } from "../src/lib/cursor-transcript.ts";
 import { readCodexTail } from "../src/lib/codex-transcript.ts";
+import { parseSakanaLines } from "../src/lib/sakana-transcript.ts";
 import { fileOf } from "./helpers/native-file.ts";
 
 const T0 = Date.parse("2026-11-20T01:00:00.000Z");
@@ -125,6 +126,12 @@ describe("other agents, through their own readers", () => {
     const lines = jsonl(prompt);
     const tail = parseCursorLines(lines, lineTimesOf("/tmp/requests-cursor.jsonl", lines.at(-1)!.end, T0), "/Users/me/app");
     expect(typedFromEvents(tail.events).map((m) => m.text.trim())).toEqual(["Fix the build"]);
+  });
+
+  test("Sakana Code: a user message, not a subagent's (author) or a local slash command (is_cmd)", () => {
+    const user = (s: number, content: string, extra: object = {}) => ({ type: "message", ts: T0 + s * 1000, role: "user", content, ...extra });
+    const lines = jsonl(user(1, "Add a test"), user(2, "Review the diff", { author: "reviewer" }), user(3, "/model", { is_cmd: true }));
+    expect(typedFromEvents(parseSakanaLines(lines, "/Users/me/app").events).map((m) => m.text)).toEqual(["Add a test"]);
   });
 
   test("Codex: a user message, not the context Codex writes", async () => {
