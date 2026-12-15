@@ -35,7 +35,7 @@ export async function readTailCached(
   if (cached && cached.size === file.size && cached.lastModified === file.lastModified) {
     return cached.tail;
   }
-  const tail = carryOver(cached, await readTail(file, { ...opts, typed: REQUESTS_ENABLED }), file.size);
+  const tail = carryOver(cached, await readTail(file, { ...opts, typed: REQUESTS_ENABLED }), file);
   // Bytes appended since the last read that are already outside the tail window may hold user messages
   // (anger mark input). Scan only that gap. Main transcripts only (chicks have no user messages)
   if (cached && !opts?.includeSidechain && file.size - cached.size > TAIL_BYTES) {
@@ -152,7 +152,7 @@ export async function readTailCachedWith(
 ): Promise<TailInfo> {
   const cached = tailCache.get(id);
   if (cached && cached.size === file.size && cached.lastModified === file.lastModified) return cached.tail;
-  const tail = carryOver(cached, await read(file), file.size);
+  const tail = carryOver(cached, await read(file), file);
   tailCache.set(id, { size: file.size, lastModified: file.lastModified, tail });
   return tail;
 }
@@ -160,17 +160,16 @@ export async function readTailCachedWith(
 /**
  * The previous read of the same file when the new window holds no line that says what happened: the last line is longer
  * than the window can grow to (MAX_TAIL_BYTES), and reading past it on every poll costs more than the window. The file
- * only grows, so the previous read still stands; one that shrank was rewritten and isn't carried over
- * (docs/design/bird-states.md)
+ * only grows, so the previous read still stands; one that shrank was rewritten and isn't carried over. Its time moves on
+ * to the file's write: the long line being written shows the agent at work (docs/design/bird-states.md)
  */
 export function carryOver<T extends TailInfo>(
   previous: { size: number; tail: TailInfo } | undefined,
   next: T,
-  size: number,
+  file: { size: number; lastModified: number },
 ): T {
-  if (!previous || size < previous.size || next.kind !== "unknown" || next.events.length > 0) return next;
-  const times = [previous.tail.lastEventAt, next.lastEventAt].filter((t): t is number => t !== undefined);
-  return { ...(previous.tail as T), lastEventAt: times.length > 0 ? Math.max(...times) : undefined };
+  if (!previous || file.size < previous.size || next.kind !== "unknown" || next.events.length > 0) return next;
+  return { ...(previous.tail as T), lastEventAt: Math.max(previous.tail.lastEventAt ?? file.lastModified, file.lastModified) };
 }
 
 export async function readCodexTailCached(id: string, file: NativeFile): Promise<CodexTailInfo> {
@@ -178,7 +177,7 @@ export async function readCodexTailCached(id: string, file: NativeFile): Promise
   if (cached && cached.size === file.size && cached.lastModified === file.lastModified) {
     return cached.tail as CodexTailInfo;
   }
-  const tail = carryOver(cached, await readCodexTail(file), file.size);
+  const tail = carryOver(cached, await readCodexTail(file), file);
   tailCache.set(id, { size: file.size, lastModified: file.lastModified, tail });
   return tail;
 }

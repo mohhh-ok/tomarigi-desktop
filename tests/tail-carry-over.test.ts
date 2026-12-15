@@ -51,9 +51,11 @@ describe.each(agents)("$name: a last line longer than the window", ({ name, read
     tailCache.delete(id);
     const first = await read(id, fileOf(before, { lastModified: 1 }));
     expect(first.kind).toBe(kind);
-    const next = await read(id, fileOf([...before, long(3)], { lastModified: 2 }));
+    const next = await read(id, fileOf([...before, long(3)], { lastModified: 9_000 }));
     expect(next.kind).toBe(kind);
     expect(next.events).toEqual(first.events);
+    expect(first.lastEventAt).toBe(2_000);
+    expect(next.lastEventAt).toBe(9_000);
   });
 
   test("not from another file, nor from a file that shrank", async () => {
