@@ -651,8 +651,36 @@ interface SakanaSession {
   project: string;
 }
 
+/**
+ * The transcripts Sakana Code's processes hold open (program_open_files in Rust): its terminal processes and the
+ * desktop app's. byName: the file names open in a `.sakana/sessions` folder; null where open files can't be listed per
+ * process (Windows), so the candidates are asked one by one. Without a Sakana process nothing is held
+ */
+interface SakanaHeld {
+  running: boolean;
+  byName: Set<string> | null;
+  reliable: boolean;
+}
+
 interface SakanaPrepared {
   sessionsByRoot: Map<string, SakanaSession[]>;
+  held: SakanaHeld;
+}
+
+/** The desktop app's program (/Applications/Sakana Code.app/Contents/MacOS/sakanacode); it has no terminal */
+const SAKANA_APP_PROGRAMS = ["sakanacode"];
+
+async function sakanaHeld(listing: ScanListing): Promise<SakanaHeld> {
+  const { processes } = await listing.processes("sakana");
+  const scan = await invoke<{ running: boolean; files: string[] | null; reliable: boolean }>("program_open_files", {
+    pids: processes.map((p) => p.pid),
+    names: SAKANA_APP_PROGRAMS,
+    suffix: ".jsonl",
+  }).catch(() => ({ running: true, files: [] as string[], reliable: false }));
+  const byName = scan.files
+    ? new Set(scan.files.filter((f) => pathKey(parentDir(f)).endsWith("/.sakana/sessions")).map(basename))
+    : null;
+  return { running: scan.running, byName, reliable: scan.reliable };
 }
 
 const lastSakanaSessions = new Map<string, SakanaSession[]>();
@@ -661,7 +689,7 @@ const sakana: AgentAdapter = {
   label: "Sakana Code",
   home: ".sakana",
   matchesProcess: programNamed("sakana"),
-  async prepare(roots): Promise<SakanaPrepared> {
+  async prepare(roots, listing): Promise<SakanaPrepared> {
     const scans = await Promise.all(
       roots.map(async (root) => {
         const dbPath = `${trimSeparators(root.path)}/sessions.db`;
@@ -669,38 +697,48 @@ const sakana: AgentAdapter = {
         return [root.id, sessions ?? []] as const;
       }),
     );
-    return { sessionsByRoot: new Map(scans) };
+    return { sessionsByRoot: new Map(scans), held: await sakanaHeld(listing) };
   },
   async list(root, listing, prepared) {
-    const { sessionsByRoot } = prepared as SakanaPrepared;
+    const { sessionsByRoot, held: heldScan } = prepared as SakanaPrepared;
     const rows = sessionsByRoot.get(root.id) ?? [];
+    const processScan = await listing.processes("sakana");
+    const processKeys = new Set(processScan.processes.map((p) => pathKey(p.cwd)));
+    // Only a transcript that is open, already a bird, or in the cwd of a Sakana process can be a bird, so only those
+    // are read: the index keeps every session ever made
     const candidates: { id: string; project: string; file: NativeFile }[] = [];
     for (const session of rows) {
       // The session id is a file name, not a path. Ignore malformed/stale index rows rather than allowing a path
       // separator in the database to escape the transcript directory.
       if (!/^[A-Za-z0-9_-]+$/.test(session.id) || !isAbsolutePath(session.project)) continue;
       const fileName = `${session.id}.jsonl`;
+      const id = `${root.id}/sakana/${fileName}`;
+      const open = heldScan.byName?.has(fileName) === true;
+      if (!open && !scanState.trackedIds.has(id) && !processKeys.has(pathKey(session.project))) continue;
       const path = `${trimSeparators(session.project)}/.sakana/sessions/${fileName}`;
       try {
         const file = await new NativeFileHandle(path, fileName).getFile();
-        candidates.push({ id: `${root.id}/sakana/${fileName}`, project: session.project, file });
+        candidates.push({ id, project: session.project, file });
       } catch {
         // A database row can outlive a transcript the user deleted.
       }
     }
 
-    const processScan = await listing.processes("sakana");
     const matches = matchSessionsToProcesses(
       candidates.map(({ id, project, file }) => ({ id, key: pathKey(project), writtenAt: file.lastModified })),
       processScan.processes.map((p) => ({ ...p, key: pathKey(p.cwd) })),
     );
-    const held = candidates.length ? await heldFilesByApp(candidates.map(({ file }) => file.path)) : [];
+    let held: (boolean | undefined)[] | null;
+    if (!heldScan.reliable) held = null;
+    else if (heldScan.byName) held = candidates.map(({ file }) => heldScan.byName?.has(file.name));
+    else if (heldScan.running && candidates.length) held = await heldFilesByApp(candidates.map(({ file }) => file.path));
+    else held = candidates.map(() => false);
     const heldReliable = Array.isArray(held) && held.length === candidates.length;
 
     for (let i = 0; i < candidates.length; i++) {
       const { id, project, file } = candidates[i];
       const match = matches.get(id);
-      const isOpen = heldReliable && held[i] === true;
+      const isOpen = heldReliable && held?.[i] === true;
       const tracked = scanState.trackedIds.has(id);
       if (!isOpen && !match && !tracked) continue;
       const live = isOpen || match ? true : processScan.reliable && heldReliable ? false : undefined;

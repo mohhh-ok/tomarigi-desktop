@@ -50,6 +50,12 @@ const openCodeDbs = new Map<string, { sessions: object[]; tails: Map<string, obj
 // active Sakana session, including one in the desktop app
 const sakanaDbs = new Map<string, { sessions: { id: string; project: string }[]; unreadable?: boolean }>();
 const heldFiles = new Set<string>();
+// program_open_files: the desktop app (sakanacode, no terminal) runs; a terminal process of the agent is given by pid.
+// With either, the agent holds the files in heldFiles. Each call and each fs_stat path is recorded
+let sakanaAppRunning = false;
+const programFileCalls: { pids: number[]; names: string[] }[] = [];
+const statPaths: string[] = [];
+const heldFileCalls: string[][] = [];
 // scan_peer_names answers by transcript path (the Rust command is tested in src-tauri); the rest get no traces
 const peerScans = new Map<string, object>();
 // The desktop app's records, as desktop_started_cards reads them (the Rust command is tested in src-tauri): sessions
@@ -74,6 +80,7 @@ mock.module("@tauri-apps/api/core", () => ({
           fs.readdirSync(args.path).map((n) => entryOf(n, fs.statSync(path.join(args.path, n)))),
         );
       case "fs_stat":
+        statPaths.push(args.path);
         return wrap(() => entryOf(path.basename(args.path), fs.statSync(args.path)));
       case "fs_read":
         return wrap(() => {
@@ -151,7 +158,16 @@ mock.module("@tauri-apps/api/core", () => ({
         if (db?.unreadable) return { present: true, sessions: [], reliable: false };
         return db ? { present: true, sessions: db.sessions, reliable: true } : { present: false, sessions: [], reliable: true };
       }
+      case "program_open_files": {
+        const pids = args.pids as number[];
+        const names = args.names as string[];
+        programFileCalls.push({ pids, names });
+        const running = pids.length > 0 || (sakanaAppRunning && names.includes("sakanacode"));
+        const files = running ? [...heldFiles].filter((f) => f.endsWith(args.suffix as string)) : [];
+        return { running, files, reliable: true };
+      }
       case "held_files":
+        heldFileCalls.push(args.paths as string[]);
         return (args.paths as string[]).map((p) => heldFiles.has(p));
       case "scan_peer_names":
         return peerScans.get(args.path) ?? { names: [], end: 0 };
@@ -1148,40 +1164,88 @@ describe("agents matched by process and cwd", () => {
     return dir;
   };
 
-  test("Sakana Code: an open workspace transcript is shown and leaves after the session closes", async () => {
-    const cwd = workDir("sakana-app");
-    const sessionId = "20261215010000-1234abcd";
+  /** A Sakana Code index (sessions.db as sakana_sessions returns it) in its own home, with one transcript per id in cwd */
+  const sakanaFixture = (name: string, cwd: string, ids: string[]) => {
     const sessionsDir = path.join(cwd, ".sakana", "sessions");
     fs.mkdirSync(sessionsDir, { recursive: true });
-    const transcript = path.join(sessionsDir, `${sessionId}.jsonl`);
-    fs.writeFileSync(
-      transcript,
-      line({ type: "message", ts: Date.now() - 1000, role: "user", content: "Add a test" }) +
-        line({
-          type: "message",
-          ts: Date.now(),
-          role: "assistant",
-          tool_calls: [{ id: "call-1", kind: "function", function: { name: "shell", arguments: { command: "bun test" } } }],
-        }),
-    );
-    const home = path.join(base, "sakana-home");
+    const transcripts = ids.map((id) => {
+      const transcript = path.join(sessionsDir, `${id}.jsonl`);
+      fs.writeFileSync(
+        transcript,
+        line({ type: "message", ts: Date.now() - 1000, role: "user", content: "Add a test" }) +
+          line({
+            type: "message",
+            ts: Date.now(),
+            role: "assistant",
+            tool_calls: [{ id: "call-1", kind: "function", function: { name: "shell", arguments: { command: "bun test" } } }],
+          }),
+      );
+      return transcript;
+    });
+    const home = path.join(base, name);
     fs.mkdirSync(home, { recursive: true });
     const dbPath = path.join(home, "sessions.db");
-    sakanaDbs.set(dbPath, { sessions: [{ id: sessionId, project: cwd }] });
-    heldFiles.add(transcript);
-    const roots = [rootOf("sk", "sakana", home)];
+    const sessions = ids.map((id) => ({ id, project: cwd }));
+    sakanaDbs.set(dbPath, { sessions });
+    return { dbPath, sessions, transcripts, roots: [rootOf(name, "sakana", home)] };
+  };
+
+  test("Sakana Code: a transcript the desktop app holds open is shown and leaves after the session closes", async () => {
+    const cwd = workDir("sakana-app");
+    const sessionId = "20261215010000-1234abcd";
+    const { dbPath, sessions, transcripts, roots } = sakanaFixture("sk", cwd, [sessionId]);
+    // An old session of another project: no process there and not open, so its transcript isn't even looked at
+    const oldCwd = workDir("sakana-old");
+    const old = sakanaFixture("sk-old", oldCwd, ["20250101000000-00000000"]);
+    sakanaDbs.set(dbPath, { sessions: [...sessions, ...old.sessions] });
+    heldFiles.add(transcripts[0]);
+    sakanaAppRunning = true;
+    statPaths.length = 0;
 
     const shown = await scanTwice(roots);
     expect(shown.views.map((v) => [v.id, v.project, v.state])).toEqual([[`sk/sakana/${sessionId}.jsonl`, "sakana-app", "working"]]);
     expect(jumpPidOf(shown.views[0].id)).toBeUndefined();
+    expect(statPaths).not.toContain(old.transcripts[0]);
 
     // A failed read of sessions.db lists the sessions read last, so the bird stays
     sakanaDbs.set(dbPath, { sessions: [], unreadable: true });
     expect((await scanTwice(roots)).views.map((v) => v.id)).toEqual([`sk/sakana/${sessionId}.jsonl`]);
-    sakanaDbs.set(dbPath, { sessions: [{ id: sessionId, project: cwd }] });
+    sakanaDbs.set(dbPath, { sessions });
 
-    heldFiles.delete(transcript);
+    heldFiles.delete(transcripts[0]);
     expect((await scanTwice(roots)).views).toEqual([]);
+    sakanaAppRunning = false;
+  });
+
+  test("Sakana Code: a CLI session in the process's cwd is a bird with its pid, and is removed two reads after it ends", async () => {
+    const cwd = workDir("sakana-cli");
+    const sessionId = "20261215020000-5678abcd";
+    const { roots } = sakanaFixture("sk-cli", cwd, [sessionId]);
+    const proc = startAgent("/opt/homebrew/bin/sakana", cwd);
+
+    const shown = await scanTwice(roots);
+    expect(shown.views.map((v) => [v.id, v.project, v.state])).toEqual([[`sk-cli/sakana/${sessionId}.jsonl`, "sakana-cli", "working"]]);
+    expect(jumpPidOf(shown.views[0].id)).toBe(proc.pid!);
+
+    await stop(proc);
+    expect((await scanSessions(roots)).views.length).toBe(1);
+    expect((await scanSessions(roots)).views).toEqual([]);
+  });
+
+  test("Sakana Code: with no Sakana process and no bird, no transcript is looked at and no file is asked about", async () => {
+    const cwd = workDir("sakana-idle");
+    const { transcripts, roots } = sakanaFixture("sk-idle", cwd, ["20261215030000-9abcdef0", "20261215030001-9abcdef1"]);
+    // Open, but by no Sakana process: nothing of the agent runs, so it isn't asked about
+    heldFiles.add(transcripts[0]);
+    statPaths.length = 0;
+    heldFileCalls.length = 0;
+    programFileCalls.length = 0;
+
+    expect((await scanTwice(roots)).views).toEqual([]);
+    expect(statPaths.filter((p) => transcripts.includes(p))).toEqual([]);
+    expect(heldFileCalls.flat().filter((p) => transcripts.includes(p))).toEqual([]);
+    expect(programFileCalls.every((c) => c.pids.length === 0)).toBe(true);
+    heldFiles.delete(transcripts[0]);
   });
 
   test("OpenCode: a session in the process's cwd is a bird with its pid, and is removed two reads after it ends", async () => {

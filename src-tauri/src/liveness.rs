@@ -1094,6 +1094,78 @@ pub(crate) fn held_files_blocking(paths: &[String]) -> Option<Vec<bool>> {
     Some(files.iter().map(|f| f.is_file() && held.iter().any(|h| h == f)).collect())
 }
 
+#[derive(Serialize, Debug, PartialEq)]
+pub(crate) struct ProgramFiles {
+    /// Some process of the agent runs (one of the pids given, or one named)
+    running: bool,
+    /// The files with the suffix those processes have open, as the OS names them (resolved). None where open files
+    /// can't be listed per process (Windows: the Restart Manager answers per file), so the caller asks per file
+    files: Option<Vec<String>>,
+    reliable: bool,
+}
+
+/// The files an agent's processes have open: pids (its terminal processes, already found) plus every process named
+/// one of names (an app with no terminal). With no such process nothing more is run. Runs off the main thread
+#[tauri::command]
+pub(crate) async fn program_open_files(pids: Vec<u32>, names: Vec<String>, suffix: String) -> ProgramFiles {
+    tauri::async_runtime::spawn_blocking(move || program_open_files_blocking(&pids, &names, &suffix))
+        .await
+        .unwrap_or(ProgramFiles { running: true, files: None, reliable: false })
+}
+
+pub(crate) fn program_open_files_blocking(pids: &[u32], names: &[String], suffix: &str) -> ProgramFiles {
+    let Some(named) = report_core::process::pids_named(names) else {
+        return ProgramFiles { running: true, files: None, reliable: false };
+    };
+    let mut all: Vec<u32> = pids.iter().copied().chain(named).collect();
+    all.sort_unstable();
+    all.dedup();
+    if all.is_empty() {
+        return ProgramFiles { running: false, files: Some(Vec::new()), reliable: true };
+    }
+    if cfg!(windows) {
+        return ProgramFiles { running: true, files: None, reliable: true };
+    }
+    match open_files_of(&all) {
+        Some(files) => ProgramFiles {
+            running: true,
+            files: Some(files.into_iter().filter(|f| f.ends_with(suffix)).collect()),
+            reliable: true,
+        },
+        None => ProgramFiles { running: true, files: Some(Vec::new()), reliable: false },
+    }
+}
+
+/// The files the processes have open. None when the lookup failed
+#[cfg(target_os = "macos")]
+fn open_files_of(pids: &[u32]) -> Option<Vec<String>> {
+    let list = pids.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(",");
+    let out = lsof_fields(|cmd| {
+        cmd.args(["-F", "n", "-p", &list]);
+    })?;
+    Some(out.lines().filter_map(|l| l.strip_prefix('n')).map(str::to_string).collect())
+}
+
+#[cfg(target_os = "linux")]
+fn open_files_of(pids: &[u32]) -> Option<Vec<String>> {
+    let mut files = Vec::new();
+    for pid in pids {
+        // A process that ended since it was found holds nothing
+        let Ok(fds) = std::fs::read_dir(format!("/proc/{pid}/fd")) else { continue };
+        for fd in fds.flatten() {
+            if let Ok(target) = std::fs::read_link(fd.path()) {
+                files.push(target.to_string_lossy().into_owned());
+            }
+        }
+    }
+    Some(files)
+}
+
+#[cfg(windows)]
+fn open_files_of(_pids: &[u32]) -> Option<Vec<String>> {
+    None
+}
+
 /// The ones of files (all existing) that some process has open
 #[cfg(target_os = "macos")]
 fn open_files_among(files: &[&std::path::PathBuf]) -> Option<Vec<std::path::PathBuf>> {
@@ -1590,6 +1662,34 @@ mod tests {
         child.kill().unwrap();
         child.wait().unwrap();
         assert_eq!(held_files_blocking(&paths), Some(vec![false, false, false]));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn program_open_files_lists_what_the_agent_processes_hold() {
+        let dir = test_dir::TestDir::new("tomarigi-program-files");
+        let held = dir.join("held.jsonl");
+        let other = dir.join("other.log");
+        let mut child = Command::new("sleep")
+            .arg("30")
+            .stdout(std::fs::File::create(&held).unwrap())
+            .stderr(std::fs::File::create(&other).unwrap())
+            .spawn()
+            .unwrap();
+        let real = held.canonicalize().unwrap().to_string_lossy().into_owned();
+
+        let scan = program_open_files_blocking(&[child.id()], &[], ".jsonl");
+        assert!(scan.running && scan.reliable);
+        assert_eq!(scan.files, Some(vec![real]));
+
+        // No process of the agent: nothing is held and lsof isn't run
+        let none = program_open_files_blocking(&[], &["tomarigi-no-such-program".into()], ".jsonl");
+        assert_eq!(none, ProgramFiles { running: false, files: Some(Vec::new()), reliable: true });
+
+        child.kill().unwrap();
+        child.wait().unwrap();
+        let ended = program_open_files_blocking(&[child.id()], &[], ".jsonl");
+        assert_eq!(ended.files, Some(Vec::new()));
     }
 
     /// Watching links (docs/design/watching.md "Watching"): each kind of trace, one line each, and the names it gives

@@ -381,6 +381,7 @@ pub fn run() {
             liveness::live_sessions,
             liveness::scan_peer_names,
             liveness::held_files,
+            liveness::program_open_files,
             liveness::read_first_prompt,
             liveness::tty_processes,
             liveness::process_cwds,

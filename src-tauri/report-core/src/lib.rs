@@ -123,6 +123,28 @@ pub mod process {
         start_time(pid).is_some_and(|s| started_at.is_empty() || s == started_at)
     }
 
+    /// The pids of the processes whose program name is one of names (".exe" left off on Windows). None when sysinfo
+    /// can't make a System
+    pub fn pids_named(names: &[String]) -> Option<Vec<u32>> {
+        if names.is_empty() {
+            return Some(Vec::new());
+        }
+        let mut sys = System::new().ok()?;
+        sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
+        let mut pids: Vec<u32> = sys
+            .processes()
+            .iter()
+            .filter(|(_, p)| {
+                let name = p.name().to_string_lossy();
+                let name = name.strip_suffix(".exe").unwrap_or(&name);
+                names.iter().any(|n| n == name)
+            })
+            .map(|(pid, _)| pid.as_u32())
+            .collect();
+        pids.sort_unstable();
+        Some(pids)
+    }
+
     /// The parent pid and the program's name of a process
     pub fn parent_and_name(pid: u32) -> Option<(u32, String)> {
         let sys = system_with(pid)?;
@@ -140,6 +162,15 @@ pub mod process {
             let starts = start_times(&[own, u32::MAX - 1]);
             assert_eq!(starts.len(), 1);
             assert_eq!(starts.get(&own).map(|s| s.to_string()), start_time(own));
+        }
+
+        #[test]
+        fn pids_named_finds_processes_by_program_name() {
+            let own = std::process::id();
+            let (_, name) = parent_and_name(own).unwrap();
+            let name = name.strip_suffix(".exe").unwrap_or(&name).to_string();
+            assert!(pids_named(&[name]).unwrap().contains(&own));
+            assert!(pids_named(&["tomarigi-no-such-program".into()]).unwrap().is_empty());
         }
     }
 }
