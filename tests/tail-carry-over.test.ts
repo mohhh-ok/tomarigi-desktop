@@ -4,7 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { readCodexTailCached, readTailCached, readTailCachedWith } from "../src/lib/session-tail.ts";
 import { readSakanaTail } from "../src/lib/sakana-transcript.ts";
 import { tailCache } from "../src/lib/session-store.ts";
-import type { TailInfo } from "../src/lib/transcript.ts";
+import type { TailInfo, TailKind } from "../src/lib/transcript.ts";
 import { fileOf } from "./helpers/native-file.ts";
 
 const huge = "x".repeat(3 * 1024 * 1024);
@@ -12,7 +12,7 @@ const iso = (s: number) => new Date(s * 1000).toISOString();
 
 type Read = (id: string, file: ReturnType<typeof fileOf>) => Promise<TailInfo>;
 
-const agents: { name: string; read: Read; before: object[]; long: (s: number) => object; kind: string }[] = [
+const agents: { name: string; read: Read; before: object[]; long: (s: number) => object; kind: TailKind }[] = [
   {
     name: "Claude Code",
     read: (id, file) => readTailCached(id, file),
