@@ -1,9 +1,9 @@
 // Sakana Code's global session index (sessions.db), read-only. The transcript stays in each workspace at
 // <project>/.sakana/sessions/<id>.jsonl; the frontend reads those append-only records into the shared TailInfo.
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::Connection;
 use serde::Serialize;
 
-use crate::expand;
+use crate::session_db::{self, SessionScan};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -12,59 +12,17 @@ pub(crate) struct SakanaSession {
     project: String,
 }
 
-#[derive(Serialize)]
-pub(crate) struct SakanaScan {
-    present: bool,
-    sessions: Vec<SakanaSession>,
-    reliable: bool,
-}
-
 #[tauri::command]
-pub(crate) async fn sakana_sessions(db_path: String) -> SakanaScan {
-    tauri::async_runtime::spawn_blocking(move || sakana_sessions_blocking(&db_path))
-        .await
-        .unwrap_or(SakanaScan {
-            present: true,
-            sessions: Vec::new(),
-            reliable: false,
-        })
+pub(crate) async fn sakana_sessions(db_path: String) -> SessionScan<SakanaSession> {
+    session_db::scan("sakana", db_path, read_sessions).await
 }
 
-fn sakana_sessions_blocking(db_path: &str) -> SakanaScan {
-    let path = expand(db_path);
-    if !path.is_file() {
-        return SakanaScan {
-            present: false,
-            sessions: Vec::new(),
-            reliable: true,
-        };
-    }
-
-    match read_sessions(&path) {
-        Ok(sessions) => SakanaScan {
-            present: true,
-            sessions,
-            reliable: true,
-        },
-        Err(e) => {
-            crate::append_log(&format!("[sakana] sessions failed: {e}"));
-            SakanaScan {
-                present: true,
-                sessions: Vec::new(),
-                reliable: false,
-            }
-        }
-    }
+#[cfg(test)]
+fn sakana_sessions_blocking(db_path: &str) -> SessionScan<SakanaSession> {
+    session_db::scan_blocking("sakana", db_path, read_sessions)
 }
 
-fn read_sessions(path: &std::path::Path) -> rusqlite::Result<Vec<SakanaSession>> {
-    let conn = Connection::open_with_flags(
-        path,
-        OpenFlags::SQLITE_OPEN_READ_ONLY
-            | OpenFlags::SQLITE_OPEN_NO_MUTEX
-            | OpenFlags::SQLITE_OPEN_URI,
-    )?;
-    conn.busy_timeout(std::time::Duration::from_millis(500))?;
+fn read_sessions(conn: &Connection) -> rusqlite::Result<Vec<SakanaSession>> {
     let mut stmt = conn.prepare("SELECT id, project FROM sessions")?;
     let rows = stmt.query_map([], |row| {
         Ok(SakanaSession {
@@ -121,19 +79,5 @@ mod tests {
             )
             .unwrap();
         assert_eq!(updated, 20);
-    }
-
-    #[test]
-    fn missing_or_unreadable_indexes_are_distinguished() {
-        let missing = sakana_sessions_blocking("/nonexistent/tomarigi-sakana/sessions.db");
-        assert!(!missing.present);
-        assert!(missing.reliable);
-
-        let dir = test_dir::TestDir::new("tomarigi-sakana-invalid");
-        let db = dir.join("sessions.db");
-        std::fs::write(&db, "not sqlite").unwrap();
-        let broken = sakana_sessions_blocking(db.to_str().unwrap());
-        assert!(broken.present);
-        assert!(!broken.reliable);
     }
 }

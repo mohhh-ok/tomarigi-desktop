@@ -8,6 +8,7 @@
 //   and focus_session / focus_codex that find the pid and go through focus_pid
 // - opencode: OpenCode's sessions, read from its SQLite database (read-only)
 // - sakana: Sakana Code's session index, read from its SQLite database (read-only)
+// - session_db: the read-only open and the present / reliable scan shared by opencode and sakana
 // - window: switches on the fly between the floating window (NSPanel on macOS; transparent, borderless, always on top,
 //   also shown above full-screen spaces) and the standard window (with title bar; can maximize and go full
 //   screen). Saves and restores the mode, and the position and size per mode
@@ -38,6 +39,7 @@ mod report_text_size;
 mod report_windows;
 mod reports;
 mod sakana;
+mod session_db;
 mod settings_file;
 mod settings_window;
 mod tray;

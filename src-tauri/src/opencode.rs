@@ -4,11 +4,11 @@
 // opencode 1.19.0: session / message / part, with message.data and part.data as JSON); the JS adapter
 // (src/lib/opencode-transcript.ts) turns what is returned here into the shared TailInfo
 
-use rusqlite::{Connection, OpenFlags, OptionalExtension};
+use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
 use serde_json::{json, Value};
 
-use crate::expand;
+use crate::session_db::{self, open_read_only as open, SessionScan};
 
 const TEXT_HEAD_CHARS: usize = 500;
 const TEXT_TAIL_CHARS: usize = 2000;
@@ -28,46 +28,18 @@ pub(crate) struct OpenCodeSession {
     last_write_at: f64,
 }
 
-#[derive(Serialize)]
-pub(crate) struct OpenCodeScan {
-    /// Whether the database file exists
-    present: bool,
-    sessions: Vec<OpenCodeSession>,
-    reliable: bool,
-}
-
-fn open(db_path: &str) -> rusqlite::Result<Connection> {
-    let conn = Connection::open_with_flags(
-        expand(db_path),
-        OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX | OpenFlags::SQLITE_OPEN_URI,
-    )?;
-    conn.busy_timeout(std::time::Duration::from_millis(500))?;
-    Ok(conn)
-}
-
 /// Sessions that aren't archived, with when each was last written
 #[tauri::command]
-pub(crate) async fn opencode_sessions(db_path: String) -> OpenCodeScan {
-    tauri::async_runtime::spawn_blocking(move || opencode_sessions_blocking(&db_path))
-        .await
-        .unwrap_or(OpenCodeScan { present: true, sessions: Vec::new(), reliable: false })
+pub(crate) async fn opencode_sessions(db_path: String) -> SessionScan<OpenCodeSession> {
+    session_db::scan("opencode", db_path, read_sessions).await
 }
 
-fn opencode_sessions_blocking(db_path: &str) -> OpenCodeScan {
-    if !expand(db_path).is_file() {
-        return OpenCodeScan { present: false, sessions: Vec::new(), reliable: true };
-    }
-    match read_sessions(db_path) {
-        Ok(sessions) => OpenCodeScan { present: true, sessions, reliable: true },
-        Err(e) => {
-            crate::append_log(&format!("[opencode] sessions failed: {e}"));
-            OpenCodeScan { present: true, sessions: Vec::new(), reliable: false }
-        }
-    }
+#[cfg(test)]
+fn opencode_sessions_blocking(db_path: &str) -> SessionScan<OpenCodeSession> {
+    session_db::scan_blocking("opencode", db_path, read_sessions)
 }
 
-fn read_sessions(db_path: &str) -> rusqlite::Result<Vec<OpenCodeSession>> {
-    let conn = open(db_path)?;
+fn read_sessions(conn: &Connection) -> rusqlite::Result<Vec<OpenCodeSession>> {
     let mut stmt = conn.prepare(
         "SELECT s.id, s.directory, s.parent_id, s.time_created,
            MAX(s.time_updated,
