@@ -14,6 +14,8 @@ pub const APP_COMMANDS: &[&str] = &[
     "focus_pid",
     "focus_session",
     "focus_codex",
+    "focus_app",
+    "app_processes",
     "open_desktop_session",
     "desktop_started_cards",
     "desktop_side_chats",
