@@ -340,6 +340,8 @@ pub fn run() {
             fs::default_roots,
             fs::pick_folder,
             focus::focus_pid,
+            focus::focus_app,
+            focus::app_processes,
             focus::focus_session,
             focus::focus_codex,
             focus::desktop::open_desktop_session,

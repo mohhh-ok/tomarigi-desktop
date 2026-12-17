@@ -89,6 +89,8 @@ export function deriveState(
   // after it doesn't make it look "working". The local fact that the chick's own transcript was closed is
   // stronger information than the parent ledger's (possibly stale) signal, so it takes priority
   if (tail.kind === "closed") return "dozing";
+  // An agent whose log records no wait: needs reply once it has been quiet this long (docs/design/chatgpt-dots.md)
+  if (!isChick && tail.waitsWhenQuietMs !== undefined && sinceMs >= tail.waitsWhenQuietMs) return "waiting";
   // Stopped on a question tool for the user, or a Claude desktop app turn that ended asking the user (its wrap_up's ask,
   // with only the closing text after it): waiting regardless of recent writes, before any time check or turn verdict.
   // A proposal card needs the app's records too, so replyWaitOf adds it (docs/design/waiting-question-mark.md "The "?" for sessions waiting

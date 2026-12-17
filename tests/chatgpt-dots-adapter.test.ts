@@ -1,0 +1,107 @@
+// The ChatGPT dots adapter over an in-memory log folder (docs/design/chatgpt-dots.md): only the running app's own files are
+// read, the bird's pid (the jump target) is the app's main process, never a helper's, and a dot whose app quit is pushed
+// as ended. Room ids and file names are made up in the shape of the real ones
+import { describe, expect, mock, test } from "bun:test";
+
+const T0 = Date.parse("2026-12-17T05:00:00.000Z");
+const ROOM_APP = "0123456789abcdef0123456789abcdef";
+const ROOM_HELPER = "fedcba9876543210fedcba9876543210";
+const APP_PID = 4688;
+const HELPER_PID = 5217;
+
+const line = (s: number, stage: string, outcome: string, room: string) =>
+  `${new Date(T0 + s * 1000).toISOString()} info [electron-message-handler] Orbit messaging stage event=orbit.messaging.stage ` +
+  `messageId=m${s} outcome=${outcome} roomId=${room} roomKind=dot stage=${stage} surface=orbit`;
+
+const ROOT = "/logs";
+const day = new Date(T0);
+const DAY_DIR = `${ROOT}/${day.getFullYear()}/${String(day.getMonth() + 1).padStart(2, "0")}/${String(day.getDate()).padStart(2, "0")}`;
+const files = new Map<string, string>([
+  [
+    `${DAY_DIR}/codex-desktop-00000000-0000-4000-8000-000000000000-${APP_PID}-t0-i1-041613-0.log`,
+    [line(0, "client.send", "started", ROOM_APP), line(4, "client.pubsub_received", "unmatched", ROOM_APP)].join("\n") + "\n",
+  ],
+  // Not written by the app's main process: never read, even with dot lines in it
+  [
+    `${DAY_DIR}/codex-desktop-00000000-0000-4000-8000-000000000000-${HELPER_PID}-t0-i1-041616-0.log`,
+    line(1, "client.send", "started", ROOM_HELPER) + "\n",
+  ],
+]);
+const dirs = () => {
+  const out = new Set<string>();
+  for (const path of files.keys()) for (let d = path.slice(0, path.lastIndexOf("/")); d.length >= ROOT.length; d = d.slice(0, d.lastIndexOf("/"))) out.add(d);
+  return out;
+};
+
+let processes: { pid: number; startedAt?: number }[] = [{ pid: APP_PID, startedAt: T0 - 3600_000 }];
+const asked: unknown[] = [];
+mock.module("@tauri-apps/api/core", () => ({
+  isTauri: () => false,
+  invoke: async (command: string, args: Record<string, unknown>) => {
+    if (command === "app_processes") {
+      asked.push(args.bundleId);
+      return { processes, reliable: true };
+    }
+    if (command === "fs_stat") {
+      const path = args.path as string;
+      if (dirs().has(path)) return { name: path, kind: "directory", size: 0, mtimeMs: 0 };
+      const text = files.get(path);
+      if (text === undefined) throw `NotFound: ${path}`;
+      return { name: path, kind: "file", size: new TextEncoder().encode(text).length, mtimeMs: 0 };
+    }
+    if (command === "fs_list") {
+      const dir = args.path as string;
+      return [...files.entries()]
+        .filter(([p]) => p.slice(0, p.lastIndexOf("/")) === dir)
+        .map(([p, text]) => ({ name: p.slice(dir.length + 1), kind: "file", size: new TextEncoder().encode(text).length, mtimeMs: 0 }));
+    }
+    if (command === "fs_read") {
+      const bytes = new TextEncoder().encode(files.get(args.path as string) ?? "");
+      return new TextDecoder().decode(bytes.slice(args.start as number, args.end as number));
+    }
+    throw new Error(`unexpected ${command}`);
+  },
+}));
+
+const { agentOf } = await import("../src/lib/agents.ts");
+const { NativeDirectoryHandle } = await import("../src/lib/native-fs.ts");
+const { scanState } = await import("../src/lib/session-store.ts");
+const { focusTargetOf } = await import("../src/lib/terminal-focus.ts");
+import type { LiveFoundEntry } from "../src/lib/session-types.ts";
+import type { RootEntry } from "../src/lib/settings-store.ts";
+
+const root: RootEntry = { id: "r", kind: "chatgpt-dot", label: "ChatGPT dots", path: ROOT, builtin: true, handle: new NativeDirectoryHandle(ROOT) };
+
+async function list(): Promise<LiveFoundEntry[]> {
+  const adapter = agentOf("chatgpt-dot");
+  const listing = { now: T0 + 30_000, found: [] as LiveFoundEntry[] } as unknown as Parameters<typeof adapter.list>[1];
+  const prepared = await adapter.prepare?.([root], listing);
+  await adapter.list(root, listing, prepared);
+  return listing.found;
+}
+
+describe("the ChatGPT dots adapter", () => {
+  test("reads only the app's own log, and the bird's pid is the app's main process", async () => {
+    const found = await list();
+    expect(asked).toContain("com.openai.codex");
+    expect(found.map((f) => [f.id, f.pid, f.live, f.tail.kind])).toEqual([[`r/chatgpt-dot/${ROOM_APP}`, APP_PID, true, "tool_result"]]);
+    expect(found[0].slug).toBe("chatgpt-dot");
+  });
+
+  test("a click brings forward the app's main process by its bundle id, never a helper's pid", () => {
+    const id = `r/chatgpt-dot/${ROOM_APP}`;
+    scanState.jumpPids.set(id, APP_PID);
+    expect(focusTargetOf(id, [root])).toEqual({ kind: "app", pid: APP_PID, bundleId: "com.openai.codex" });
+    scanState.jumpPids.delete(id);
+    expect(focusTargetOf(id, [root])).toBeNull();
+  });
+
+  test("when the app quits, a dot already shown is pushed as ended; one not shown is dropped", async () => {
+    scanState.trackedIds.add(`r/chatgpt-dot/${ROOM_APP}`);
+    processes = [];
+    const found = await list();
+    expect(found.map((f) => [f.id, f.live])).toEqual([[`r/chatgpt-dot/${ROOM_APP}`, false]]);
+    scanState.trackedIds.clear();
+    expect(await list()).toEqual([]);
+  });
+});

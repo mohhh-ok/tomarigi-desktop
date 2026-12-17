@@ -6,10 +6,12 @@
 // that has thread-writer-locks/<threadId>.lock open for Codex (focus_codex), or the TUI matched to the thread when the
 // shared codex app-server holds the lock; other agents pass their pid to focusPid. A Claude Code session of the Claude
 // desktop app has no pane: it is opened in that app first (open_desktop_session, src-tauri/src/focus/desktop.rs).
+// A ChatGPT dot has no pane either: the ChatGPT app is brought forward (focus_app).
 // Anything that can't be mapped (ended sessions, mock) does nothing.
 import { invoke } from "@tauri-apps/api/core";
 import type { RootEntry } from "./settings-store";
 import { codexDirOf, codexThreadIdOf, configDirOf, jumpPidOf, predecessorsOf } from "./sessions";
+import { CHATGPT_APP_BUNDLE_ID } from "./chatgpt-dots";
 
 /** pane: the pane was focused. app: only the terminal app was brought to the front. none: nothing was done */
 export type FocusResult = { level: "pane" | "app" | "none"; detail: string };
@@ -35,6 +37,12 @@ type FocusTarget =
       // The other agents (docs/design/agents.md "Agents"): the pid their adapter matched on the last scan
       kind: "pid";
       pid: number;
+    }
+  | {
+      // An app with no terminal pane (ChatGPT dots: the app's main process, docs/design/chatgpt-dots.md)
+      kind: "app";
+      pid: number;
+      bundleId: string;
     };
 
 /**
@@ -46,6 +54,10 @@ export function focusTargetOf(id: string, roots: RootEntry[]): FocusTarget | nul
   const parts = id.split("/");
   const root = roots.find((r) => r.id === parts[0]);
   if (!root) return null;
+  if (root.kind === "chatgpt-dot") {
+    const pid = jumpPidOf(id);
+    return pid === undefined ? null : { kind: "app", pid, bundleId: CHATGPT_APP_BUNDLE_ID };
+  }
   // When several sessions share a cwd only the one written last has a pid; the others do nothing on click
   if (root.kind !== "claude" && root.kind !== "codex") {
     const pid = jumpPidOf(id);
@@ -69,6 +81,10 @@ export async function focusSession(id: string, roots: RootEntry[]): Promise<void
   if (!target) return;
   if (target.kind === "pid") {
     await focusPid(target.pid);
+    return;
+  }
+  if (target.kind === "app") {
+    await invoke<FocusResult>("focus_app", { pid: target.pid, bundleId: target.bundleId });
     return;
   }
   if (target.kind === "codex") {

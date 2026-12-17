@@ -76,16 +76,16 @@ No text, so no bubble, summary, "?" check or anger mark:
 - `spokenReplyOf` still skips it (no text), so the view has no `reply`: no speech bubble, no turn verdict ("?" check), no summary request. The done readout is the fallback that names the session (`speakDoneEvent` without `assistantText`). The anger mark reads the user's text, which a send doesn't have
 
 Reading the log (the adapter `chatgptDots` in `src/lib/agents.ts`, kind `chatgpt-dot`, label `ChatGPT dots`, home `Library/Logs/com.openai.codex`): a watched folder like the others, so it is a default only where that folder exists, and can be removed in Settings like any:
-- `prepare`: when the host isn't macOS, nothing (no call, no reading). Otherwise one new Rust command `app_processes(bundleId: "com.openai.codex")` → `{ processes: { pid, startedAt }[], reliable }` from `NSRunningApplication runningApplicationsWithBundleIdentifier:` and its `launchDate` (macOS only; elsewhere it returns none, reliable).
+- `prepare`: one new Rust command `app_processes(bundleId: "com.openai.codex")` → `{ processes: { pid, startedAt }[], reliable }` from `NSRunningApplication runningApplicationsWithBundleIdentifier:` (an exact match: the helpers are `com.openai.codex.helper`) and each pid's start from sysinfo. Off macOS it returns none (reliable), so nothing is read there
 - `list`: the day folders `<yyyy>/<mm>/<dd>` from the day before the oldest running launch started through today (local dates; whether the app names the folder by local or UTC date wasn't checked, the extra day covers both). Files are taken when their name matches the pattern above and its `<pid>` is a running launch's, so lines of earlier launches are never read
-- Each file is read from the offset reached last time to its size (`NativeFile.slice`), only up to the last newline (the rest is read next time), offsets in bytes as in `parseJsonl`. A file smaller than its offset was replaced: that launch's offsets and rooms are dropped and read again from the start (the rooms' new events are all older than `readFrom`, so this makes no events). The first read of a launch's file reads it whole (1.6 MB after 1.5 hours today), later polls only what was appended. Per poll the new lines of all the launch's files are parsed, sorted by time and applied, so lines spread over several files of one launch are one history
+- Each file is read from the offset reached last time to its size (`NativeFile.slice`), only up to the last newline (the rest is read next time), offsets in bytes as in `parseJsonl`. A file smaller than its offset was replaced: that launch's offsets and rooms are dropped and read again from the start (the rooms' new events are all older than `readFrom`, so this makes no events). A poll reads at most 8 MB of a file (1.6 MB after 1.5 hours today), so the first read of a long-running launch is spread over a few polls instead of going over IPC in one piece; later polls read only what was appended. Per poll the new lines of all the launch's files are parsed, sorted by time and applied, so lines spread over several files of one launch are one history
 - Rooms are kept per launch pid; a room is shown from the newest launch that has it. A launch that is no longer running has its offsets and rooms dropped
 - Each room becomes a found entry: id `<rootId>/chatgpt-dot/<roomId>`, `slug` `chatgpt-dot` (one row in the icon set settings for all dots, named "ChatGPT dot"), `file` a `NativeFile` named by the room (as OpenCode's), `live: true`, `pid` the launch's pid. Rooms already shown that no running launch has (the app quit) are pushed with `live: false`, or `undefined` when `app_processes` failed, so they leave through `settleLiveness` after two loads like an ended session's bird. After a restart the same room id continues from the new launch's lines
 - Not read on Windows or Linux, and nothing breaks where the folder or the dot lines are missing: no room, no entry
 
 Display name (`baseNames` in `src/lib/sessions.ts`): a new `TailInfo` field `name?: string` comes before the cwd's base name. Two dots both named "ChatGPT dot" are told apart by "Display names" as Codex threads are: a number, in start order (they have no start, so by id; the numbers stay the same from one scan to the next)
 
-Jumping (`src/lib/terminal-focus.ts`): a `chatgpt-dot` root gives a new target `{ kind: "app", pid }` from `jumpPidOf`, and a new Rust command `focus_app(pid)` brings it forward through LaunchServices (`sb::open_app`, as WezTerm's app is brought forward) and returns `app`, or `none` when the pid isn't running. The bird, the Perch row, Recent activity and the concierge's advice all go through `focusSession`, so all of them bring the app forward
+Jumping (`src/lib/terminal-focus.ts`): a `chatgpt-dot` root gives a new target `{ kind: "app", pid, bundleId }` from `jumpPidOf`, and a new Rust command `focus_app(pid, bundleId)` brings it forward through LaunchServices (`sb::open_app`, as WezTerm's app is brought forward) and returns `app`; it does nothing and returns `none` when the pid's bundle id isn't exactly `bundleId` (a helper, a pid reused after the app quit, or not running). The bird, the Perch row, Recent activity and the concierge's advice all go through `focusSession`, so all of them bring the app forward
 
 Tests (table tests calling the same functions as the app; lines shaped like the real ones, room ids and message ids made up):
 - `tests/chatgpt-dots.test.ts`, over `parseDotLine`, `applyDotLine`, `dotTail`, then `deriveState` and `deriveSessionEvents` on the result at a given `now`:
@@ -98,7 +98,9 @@ Tests (table tests calling the same functions as the app; lines shaped like the 
   - a launch's lines split over two files, read in two polls with a partial last line → the same history as read in one piece
   - lines from before `readFrom` → state as they give, no events; lines after it → events
   - lines of another app version (no `roomKind`, another `stage` name) and malformed lines → nothing
-- The adapter's listing (file names → pid, the day folders from a launch's start, offsets after a replaced file) in pure functions tested the same way; `app_processes` and `focus_app` are thin (one Rust test for `app_processes` returning none for a bundle id that isn't running)
+- `tests/chatgpt-dots.test.ts` also: the file name → pid, the day folders from a launch's start (across a month and a year), byte offsets, the last 50 events kept. Over a real log excerpt with made-up ids (`tests/fixtures/chatgpt-dot-lines.txt`): one send, its echo, two dot messages in the same second
+- `tests/chatgpt-dots-adapter.test.ts`, the adapter over an in-memory log folder: only the app's own files are read (a helper's file with dot lines is not), the entry's pid is the main process from `app_processes`, a click targets that pid with the bundle id, and a shown dot whose app quit is pushed with `live: false`
+- Rust (`src-tauri/src/focus/mod.rs`): `is_bundle` brings forward only `com.openai.codex` itself (not `com.openai.codex.helper`, not `com.openai.chat`, not an unknown pid); `app_processes` returns none for a bundle id that isn't running
 
 | Requirement / basic design | Where |
 |---|---|
@@ -109,13 +111,13 @@ Tests (table tests calling the same functions as the app; lines shaped like the 
 | Quiet for 10 minutes after the first answer or an unanswered send → needs reply | `waitsWhenQuietMs` set by `dotTail` while `sent` / `answered`; `deriveState`'s new check; no `waiting` event (Claude's decision above) |
 | Done turns to dozing | `deriveState`'s `assistant_text` case, unchanged |
 | Known wrong cases accepted | Follow from the rules above; nothing extra |
-| Click brings the ChatGPT app to the front | Target `{ kind: "app", pid }`, Rust `focus_app` |
+| Click brings the ChatGPT app to the front | Target `{ kind: "app", pid, bundleId }`, Rust `focus_app` (only the app itself, never a helper) |
 | No speech bubble, summary request, "?" check, anger mark; the concierge sees its state | No text: no `reply` (`spokenReplyOf`), no `assistantText`, no user text; state reaches the concierge as any view's |
 | Only the log is read; no login, private API, screen capture or accessibility; nothing written or sent | `NativeFile` reads and `app_processes` (running apps' list) only |
 | App not running → no bird; a shown bird goes as an ended session's; after a restart from the new launch's next line | Only running launches' files; tracked rooms pushed with `live: false` → `settleLiveness`; rooms per launch pid |
 | No event, chirp, readout or Recent activity for lines from before Tomarigi started | `dotTail` drops events before `readFrom`; `kind` / `lastEventAt` still from them |
 | Two dots told apart | `TailInfo.name` → same base name → "Display names" numbering |
-| No dot lines, another version, Windows or Linux → nothing shown, nothing breaks | `parseDotLine` skips; `prepare` reads nothing off macOS; no folder → no root |
+| No dot lines, another version, Windows or Linux → nothing shown, nothing breaks | `parseDotLine` skips; `app_processes` returns none off macOS; no folder → no root |
 | Lines written while the window is closed or hidden | Checked by the parent on this Mac; not in code |
 | Table tests listed in the requirements | `tests/chatgpt-dots.test.ts` above |
 | Adapter shape: list → `TailInfo` → liveness → jump pid; the 10 minutes is the one time-based exception | `chatgptDots` in `src/lib/agents.ts`; `waitsWhenQuietMs` in `TailInfo` + `deriveState` |
@@ -124,6 +126,6 @@ Tests (table tests calling the same functions as the app; lines shaped like the 
 | A session is one `roomId`; lines gathered across a launch's files and day folders | Day folders from the day before the launch started through today; all the launch's files merged by time |
 | Liveness: the app's main process; jump pid that process; rooms only from the running launch's files | `app_processes` by bundle id; file name's pid |
 | Display name "ChatGPT dot" | `TailInfo.name` |
-| macOS only | `prepare` returns nothing elsewhere |
+| macOS only | `app_processes` returns none elsewhere |
 | Read-only, incremental, only offsets and room state in memory | Offsets per file, `DotRoom` per launch and room, last 50 events |
 | Lines that don't match are skipped | `parseDotLine` returns nothing |

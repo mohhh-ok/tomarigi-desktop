@@ -166,9 +166,8 @@ function baseNames(
   // isSdkSession result is carried along here
   const withTail: (FoundEntry & { base: string; isSdk: boolean })[] = [];
   for (const f of displayEntries) {
-    const base = f.tail.cwd
-      ? basename(f.tail.cwd)
-      : (labelsByRoot.get(f.rootId)?.get(f.slug) ?? f.slug);
+    const base =
+      f.tail.name ?? (f.tail.cwd ? basename(f.tail.cwd) : (labelsByRoot.get(f.rootId)?.get(f.slug) ?? f.slug));
     withTail.push({ ...f, base, isSdk: isSdkSession(f) });
   }
   return withTail;

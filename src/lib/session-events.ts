@@ -57,7 +57,7 @@ export function deriveSessionEvents(
       result.push(mkSessionEvent(sessionId, project, "closed", event.at, lastPrompt ?? snippet));
     } else if (event.kind === "assistant_text") {
       // A filler reply ("No response requested.") makes no done: the turn says nothing to the user
-      if (asked || isFillerReply(event.text)) continue;
+      if (asked || (isFillerReply(event.text) && !event.textUnknown)) continue;
       const next = events[i + 1];
       if (!next || (next.kind !== "tool_use" && next.kind !== "tool_result")) {
         // A desktop app turn that ends leaving a proposal card waits on the user to start it: a needs reply, like a

@@ -235,6 +235,65 @@ pub(crate) async fn focus_pid(pid: u32, fallback_to_app: bool) -> FocusResult {
     result
 }
 
+#[derive(Serialize, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct AppProcess {
+    pid: u32,
+    /// ms since the epoch; absent when it can't be read
+    started_at: Option<f64>,
+}
+
+#[derive(Serialize, Debug)]
+pub(crate) struct AppProcesses {
+    processes: Vec<AppProcess>,
+    reliable: bool,
+}
+
+/// The running apps whose bundle id is exactly bundle_id (macOS; none elsewhere). Only the app's own process has it: its
+/// helpers have their own bundle ids (the ChatGPT app's are `com.openai.codex.helper`), so they are never returned. For
+/// apps without a terminal, such as the ChatGPT app whose log the dots are read from (docs/design/chatgpt-dots.md)
+#[tauri::command]
+pub(crate) async fn app_processes(bundle_id: String) -> AppProcesses {
+    tauri::async_runtime::spawn_blocking(move || {
+        let pids = sb::pids_of_bundle(&bundle_id);
+        let starts = report_core::process::start_times(&pids);
+        let processes = pids
+            .into_iter()
+            .map(|pid| AppProcess {
+                pid,
+                started_at: starts.get(&pid).map(|secs| *secs as f64 * 1000.0),
+            })
+            .collect();
+        AppProcesses { processes, reliable: true }
+    })
+    .await
+    .unwrap_or(AppProcesses { processes: Vec::new(), reliable: false })
+}
+
+/// Whether the app running as a pid is the one asked for: its bundle id is bundle_id itself, not a helper's that starts
+/// with it
+pub(crate) fn is_bundle(found: Option<&str>, bundle_id: &str) -> bool {
+    found == Some(bundle_id)
+}
+
+/// Brings forward the app running as pid, when it is still the app of bundle_id (a pid reused by another process is
+/// left alone). For apps with no terminal pane (ChatGPT dots)
+#[tauri::command]
+pub(crate) async fn focus_app(pid: u32, bundle_id: String) -> FocusResult {
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let found = sb::bundle_id_of(pid);
+        if !is_bundle(found.as_deref(), &bundle_id) {
+            return FocusResult::none(format!("pid={pid} bundle={found:?}"));
+        }
+        sb::open_app(pid);
+        FocusResult { level: FocusLevel::App, detail: format!("pid={pid} bundle={bundle_id}") }
+    })
+    .await
+    .unwrap_or_else(|e| FocusResult::none(format!("pid={pid} {e}")));
+    append_log(&format!("[focus] app {pid} -> {:?} {}", result.level, result.detail));
+    result
+}
+
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct ClaudeSessionFile {
@@ -299,6 +358,27 @@ pub(crate) async fn focus_codex(codex_dir: String, thread_id: String, fallback_t
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The ChatGPT app's own process is brought forward, never one of its helpers (docs/design/chatgpt-dots.md)
+    #[test]
+    fn only_the_app_of_the_bundle_id_itself_is_brought_forward() {
+        let app = "com.openai.codex";
+        for (found, expected) in [
+            (Some("com.openai.codex"), true),
+            (Some("com.openai.codex.helper"), false),
+            (Some("com.openai.chat"), false),
+            (None, false),
+        ] {
+            assert_eq!(is_bundle(found, app), expected, "{found:?}");
+        }
+    }
+
+    #[test]
+    fn app_processes_returns_none_for_an_app_that_isnt_running() {
+        let scan = tauri::async_runtime::block_on(app_processes("tomarigi.no-such-app".into()));
+        assert!(scan.reliable);
+        assert!(scan.processes.is_empty());
+    }
 
     const PS: &str = "    1     0 ??       /sbin/launchd
  4237     1 ??       /Applications/Ghostty.app/Contents/MacOS/ghostty

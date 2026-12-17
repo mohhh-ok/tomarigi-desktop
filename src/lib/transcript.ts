@@ -107,6 +107,11 @@ export interface TailInfo {
   continuedIn?: string;
   // The messages the user typed in the window, oldest first (typedMessageOf; the Requests tab, docs/design/requests.md)
   typed?: TypedMessage[];
+  // The session's name when the agent gives one but no folder (ChatGPT dots): the base name before cwd's
+  name?: string;
+  // The session waits on the user once nothing was written for this long (ChatGPT dots, after a send or the dot's first
+  // answer to it: docs/design/chatgpt-dots.md). Their log records no wait, so it is guessed from quiet
+  waitsWhenQuietMs?: number;
 }
 
 // Classified lines, in time order. Only for reconstructing transition events (experimental feature)
@@ -133,6 +138,9 @@ export interface TailEvent {
   // The Claude desktop app's session proposals in this line (docs/design/waiting-question-mark.md "The "?" for sessions waiting on you"): see
   // ProposalTrace
   proposal?: ProposalTrace;
+  // kind === "assistant_text" only: the agent's log says a message came but not what it says (ChatGPT dots). It is a
+  // reply for done, not a filler, though it has no text
+  textUnknown?: true;
 }
 
 /**

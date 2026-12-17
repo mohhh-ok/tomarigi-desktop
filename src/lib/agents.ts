@@ -31,10 +31,11 @@ import { geminiProjectRoot, readGeminiTail } from "./gemini-transcript";
 import { parseOpenCodeMessages, type OpenCodeMessage, type OpenCodeSession } from "./opencode-transcript";
 import { cursorProjectSlug, forgetCursorFile, readCursorTail } from "./cursor-transcript";
 import { readSakanaTail } from "./sakana-transcript";
+import { CHATGPT_APP_BUNDLE_ID, DotLaunch, dayFoldersSince, dotTail, pidOfLogFile } from "./chatgpt-dots";
 import type { TailInfo } from "./transcript";
 import { basename, isAbsolutePath, parentDir, pathKey, trimSeparators } from "./paths";
 
-export type AgentKind = "claude" | "codex" | "qwen" | "copilot" | "gemini" | "opencode" | "cursor" | "sakana";
+export type AgentKind = "claude" | "codex" | "qwen" | "copilot" | "gemini" | "opencode" | "cursor" | "sakana" | "chatgpt-dot";
 
 /** What one scan shares between the adapters while walking the watched folders */
 export interface ScanListing {
@@ -750,7 +751,110 @@ const sakana: AgentAdapter = {
   },
 };
 
-export const AGENTS: AgentAdapter[] = [claude, codex, qwen, copilot, gemini, opencode, cursor, sakana];
+// ---- ChatGPT dots: read from the ChatGPT desktop app's log (docs/design/chatgpt-dots.md) ----
+
+interface AppProcessScan {
+  processes: { pid: number; startedAt?: number }[];
+  reliable: boolean;
+}
+
+// A first read of a long-running launch's log is spread over polls rather than sent over IPC in one piece
+const DOT_READ_BYTES = 8 * 1024 * 1024;
+const dotLaunches = new Map<string, DotLaunch & { startedAt: number }>(); // key: `<rootId>:<pid>`
+const lastDotTails = new Map<string, { tail: TailInfo; pid: number }>(); // view id → last read, for a dot whose app quit
+
+/** The log files a launch (pid) wrote, in the day folders from the day before it started through today */
+async function dotLogFiles(root: NativeDirectoryHandle, pid: number, startedAt: number, now: number): Promise<NativeFile[]> {
+  const files: NativeFile[] = [];
+  for (const parts of dayFoldersSince(startedAt, now)) {
+    let dir: NativeDirectoryHandle = root;
+    try {
+      for (const part of parts) dir = await dir.getDirectoryHandle(part);
+    } catch {
+      continue;
+    }
+    for await (const child of dir.values()) {
+      if (child.kind === "file" && pidOfLogFile(child.name) === pid) files.push(await child.getFile());
+    }
+  }
+  return files;
+}
+
+async function readDotLaunch(launch: DotLaunch, files: NativeFile[]): Promise<void> {
+  // A file smaller than what was read of it was replaced: the launch is read again from the start
+  if (files.some((f) => f.size < (launch.offsets.get(f.path) ?? 0))) launch.reset();
+  const chunks: { path: string; text: string; start: number }[] = [];
+  for (const file of files) {
+    const start = launch.offsets.get(file.path) ?? 0;
+    if (file.size <= start) continue;
+    const end = Math.min(file.size, start + DOT_READ_BYTES);
+    chunks.push({ path: file.path, text: await file.slice(start, end).text(), start });
+  }
+  launch.feed(chunks);
+}
+
+const chatgptDots: AgentAdapter = {
+  kind: "chatgpt-dot",
+  label: "ChatGPT dots",
+  home: "Library/Logs/com.openai.codex",
+  // The app's main process by its bundle id (macOS only; app_processes returns none elsewhere, so nothing is read)
+  async prepare(): Promise<AppProcessScan> {
+    return invoke<AppProcessScan>("app_processes", { bundleId: CHATGPT_APP_BUNDLE_ID }).catch(() => ({
+      processes: [],
+      reliable: false,
+    }));
+  },
+  async list(root, { now, found }, prepared) {
+    const { processes, reliable } = prepared as AppProcessScan;
+    const prefix = `${root.id}/chatgpt-dot/`;
+    if (reliable) {
+      for (const key of dotLaunches.keys()) {
+        if (key.startsWith(`${root.id}:`) && !processes.some((p) => key === `${root.id}:${p.pid}`)) dotLaunches.delete(key);
+      }
+    }
+    // A room is shown from the newest launch that has it
+    const shown = new Map<string, { tail: TailInfo; pid: number; startedAt: number }>();
+    for (const { pid, startedAt = 0 } of processes) {
+      const key = `${root.id}:${pid}`;
+      let launch = dotLaunches.get(key);
+      if (!launch) dotLaunches.set(key, (launch = Object.assign(new DotLaunch(), { startedAt })));
+      await readDotLaunch(launch, await dotLogFiles(root.handle, pid, startedAt || now, now));
+      for (const [roomId, room] of launch.rooms) {
+        const id = `${prefix}${roomId}`;
+        const prev = shown.get(id);
+        if (!prev || prev.startedAt <= startedAt) shown.set(id, { tail: dotTail(room), pid, startedAt });
+      }
+    }
+    const entry = (id: string, tail: TailInfo, live: boolean | undefined, pid: number | undefined): LiveFoundEntry => ({
+      agent: "chatgpt-dot",
+      rootId: root.id,
+      rootLabel: root.label,
+      // One icon set row for all dots
+      slug: "chatgpt-dot",
+      file: new NativeFile(`${root.path}#${id.slice(prefix.length)}`, id.slice(prefix.length), 0, tail.lastEventAt ?? now),
+      id,
+      tail,
+      chicks: [],
+      live,
+      pid,
+    });
+    for (const [id, { tail, pid }] of shown) {
+      lastDotTails.set(id, { tail, pid });
+      found.push(entry(id, tail, true, pid));
+    }
+    // A dot shown before whose launch is gone (the app quit): it leaves as an ended session's bird does
+    for (const [id, last] of lastDotTails) {
+      if (!id.startsWith(prefix) || shown.has(id)) continue;
+      if (!scanState.trackedIds.has(id)) {
+        lastDotTails.delete(id);
+        continue;
+      }
+      found.push(entry(id, last.tail, reliable ? false : undefined, reliable ? undefined : last.pid));
+    }
+  },
+};
+
+export const AGENTS: AgentAdapter[] = [claude, codex, qwen, copilot, gemini, opencode, cursor, sakana, chatgptDots];
 
 export function agentOf(kind: AgentKind): AgentAdapter {
   return AGENTS.find((a) => a.kind === kind) ?? claude;
