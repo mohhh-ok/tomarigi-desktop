@@ -119,6 +119,8 @@ export const DOT_MARK_CHAIN_MS = 3_000;
 /** How long a status line that finds no room waits for one */
 export const DOT_ORPHAN_MS = 60_000;
 const DOT_TEXT_MAX = 200;
+/** Status lines a launch keeps to apply again after its log is read again; far more than the 50 events a room keeps */
+const DOT_STATUS_KEPT = 1000;
 
 /**
  * One dot's conversation in one launch of the app. phase: idle (no send since the dot's last message, also before any
@@ -368,6 +370,8 @@ export class DotLaunch {
   /** Status lines that found no room yet, given to a room that appears within DOT_ORPHAN_MS */
   private orphans: DotLine[] = [];
   private newestLogAt = Number.NEGATIVE_INFINITY;
+  /** The status lines fed to this launch (the newest DOT_STATUS_KEPT), applied again with the log when it is read again */
+  private statusFed: DotLine[] = [];
 
   /**
    * status: new lines of the dot's status file. caughtUp: false while a log file of the launch has bytes this poll
@@ -390,7 +394,9 @@ export class DotLaunch {
         this.newestLogAt = Math.max(this.newestLogAt, line.at);
       }
     }
-    for (const line of status) if (line.at >= this.startedAt) lines.push(line);
+    const own = status.filter((line) => line.at >= this.startedAt);
+    lines.push(...own);
+    if (own.length > 0) this.statusFed = [...this.statusFed, ...own].slice(-DOT_STATUS_KEPT);
     const ordered = orderDotLines(lines);
     const settled = now - DOT_REFETCH_PAIR_MS;
     // A line within the pairing time of a line still waiting is judged together with it, so the cut is at the first
@@ -443,10 +449,15 @@ export class DotLaunch {
     return best;
   }
 
+  /**
+   * Forgets the log read so far (a log file was replaced; it is read again from the start). The status lines already fed
+   * wait in pending, so they are applied again in time order with the log lines read again (the caughtUp hold keeps
+   * them behind log lines not read yet); the rebuilt events have the same times, so no event comes twice
+   */
   reset(): void {
     this.offsets.clear();
     this.rooms.clear();
-    this.pending = [];
+    this.pending = [...this.statusFed];
     this.recent = [];
     this.orphans = [];
     this.newestLogAt = Number.NEGATIVE_INFINITY;

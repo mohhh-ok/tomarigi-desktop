@@ -231,6 +231,44 @@ describe("time order and polls", () => {
   });
 });
 
+describe("the app's log replaced after status lines were applied", () => {
+  const status = [working(15), done(60)].map((r) => parseDotStatusLine(r, T0 + 1e9) as DotLine);
+  const log = `${[send(0), dot(16), dot(61)].join("\n")}\n`;
+  const snapshot = (launch: DotLaunch) => {
+    const room = launch.rooms.get(ROOM_A);
+    if (!room) throw new Error("no room");
+    const tail = dotTail(room, -Infinity);
+    const now = T0 + 70_000;
+    return {
+      state: deriveState(tail, now - (tail.lastEventAt ?? now), false),
+      events: deriveSessionEvents(tail, "dot", DOT_NAME, [], new Map(), undefined, now).map((e) => e.key),
+    };
+  };
+
+  test("read again from the start: the same bird and the same events, none of them twice", () => {
+    const launch = new DotLaunch();
+    launch.feed([{ path: "a.log", text: log, start: 0 }], Infinity, status);
+    const before = snapshot(launch);
+    expect(before.state).toBe("done");
+    launch.reset();
+    launch.feed([{ path: "a.log", text: log, start: 0 }], Infinity);
+    const after = snapshot(launch);
+    expect(after).toEqual(before);
+    expect(new Set(after.events).size).toBe(after.events.length);
+  });
+
+  test("read again over two polls: the status lines wait for the log lines older than them", () => {
+    const launch = new DotLaunch();
+    launch.feed([{ path: "a.log", text: log, start: 0 }], Infinity, status);
+    const before = snapshot(launch);
+    launch.reset();
+    const first = `${send(0)}\n`;
+    launch.feed([{ path: "a.log", text: first, start: 0 }], Infinity, [], false);
+    launch.feed([{ path: "a.log", text: `${dot(16)}\n${dot(61)}\n`, start: new TextEncoder().encode(first).length }], Infinity);
+    expect(snapshot(launch)).toEqual(before);
+  });
+});
+
 describe("which lines count", () => {
   test("lines from before the launch started are not applied", () => {
     const launch = new DotLaunch();
