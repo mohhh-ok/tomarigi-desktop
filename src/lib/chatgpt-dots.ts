@@ -18,13 +18,14 @@ export const DOTS_READ_FROM = Date.now();
  * while its page was shown but its window was not in front, which it does when the room changed (a dot message that
  * the live connection didn't deliver arrives this way, and none of these lines carries the message). resubscribe: the
  * app reconnected the room's live topic. transport: the app's whole live connection closed or opened (roomId "", for
- * every room); the app refetches rooms around it with nothing new
+ * every room); the app refetches rooms around it with nothing new. notice: the app handed a message of the room to its
+ * notifications, with or without its window in front; it carries no room kind, so it counts only for a dot room
  */
 export interface DotLine {
   at: number;
   roomId: string;
   /** status: a line of the dot's status file (roomId "", given to a room when applied) */
-  kind: "send" | "dot" | "refetch" | "resubscribe" | "transport" | "status";
+  kind: "send" | "dot" | "refetch" | "resubscribe" | "transport" | "status" | "notice";
   messageId?: string;
   state?: DotStatus;
   /** The dot's own note, for done / waiting only */
@@ -38,25 +39,37 @@ const LINE_TIME = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s/;
 const ROOM_TOPIC = "calpico-room-live:";
 const TRANSPORT = / chatgpt_pubsub_transport_(?:closed|opened) /;
 
-export function parseDotLine(line: string): DotLine | undefined {
+/** The time at the start of a log line of the app */
+export function logLineTime(line: string): number | undefined {
   const time = LINE_TIME.exec(line);
   if (!time) return undefined;
   const at = Date.parse(time[1]);
-  if (Number.isNaN(at)) return undefined;
+  return Number.isNaN(at) ? undefined : at;
+}
+
+function fieldsOf(line: string): Map<string, string> {
   const fields = new Map<string, string>();
   for (const token of line.split(" ")) {
     const eq = token.indexOf("=");
     if (eq > 0) fields.set(token.slice(0, eq), token.slice(eq + 1));
   }
+  return fields;
+}
+
+export function parseDotLine(line: string): DotLine | undefined {
+  const at = logLineTime(line);
+  if (at === undefined) return undefined;
+  const fields = fieldsOf(line);
   if (TRANSPORT.test(line)) return { at, roomId: "", kind: "transport" };
+  if (line.includes(" forward show ") && fields.get("kind") === "agent-message") return noticeOf(at, fields.get("notificationId"));
   const topic = fields.get("topicId");
   if (line.includes(" chatgpt_pubsub_topic_subscribed ") && topic?.startsWith(ROOM_TOPIC)) {
     const roomId = topic.slice(ROOM_TOPIC.length);
     return ROOM_ID.test(roomId) ? { at, roomId, kind: "resubscribe" } : undefined;
   }
-  if (fields.get("event") !== "orbit.messaging.stage" || fields.get("roomKind") !== "dot") return undefined;
-  const roomId = fields.get("roomId");
-  if (!roomId || !ROOM_ID.test(roomId)) return undefined;
+  if (fields.get("event") !== "orbit.messaging.stage") return undefined;
+  const roomId = dotRoomOfFields(fields);
+  if (!roomId) return undefined;
   const stage = fields.get("stage");
   const outcome = fields.get("outcome");
   if (stage === "client.send" && outcome === "started") return { at, roomId, kind: "send" };
@@ -73,6 +86,34 @@ export function parseDotLine(line: string): DotLine | undefined {
     return { at, roomId, kind: "refetch" };
   }
   return undefined;
+}
+
+const NOTICE_PREFIX = "orbit-message-";
+
+/** notificationId is orbit-message-["<uuid>","user-…","<roomId>","<messageId>"] */
+function noticeOf(at: number, notificationId: string | undefined): DotLine | undefined {
+  if (!notificationId?.startsWith(NOTICE_PREFIX)) return undefined;
+  let items: unknown;
+  try {
+    items = JSON.parse(notificationId.slice(NOTICE_PREFIX.length));
+  } catch {
+    return undefined;
+  }
+  if (!Array.isArray(items)) return undefined;
+  const [, , roomId, messageId] = items;
+  if (typeof roomId !== "string" || !ROOM_ID.test(roomId) || typeof messageId !== "string" || !messageId) return undefined;
+  return { at, roomId, kind: "notice", messageId };
+}
+
+/** The room of any log line of a dot room (roomKind=dot), so a notice is taken only for a dot */
+export function dotRoomOfLine(line: string): string | undefined {
+  return line.includes("roomKind=dot") ? dotRoomOfFields(fieldsOf(line)) : undefined;
+}
+
+function dotRoomOfFields(fields: Map<string, string>): string | undefined {
+  if (fields.get("roomKind") !== "dot") return undefined;
+  const roomId = fields.get("roomId");
+  return roomId && ROOM_ID.test(roomId) ? roomId : undefined;
 }
 
 /** How near another line of the room a refetch is taken as part of it, not as a message of its own */
@@ -104,6 +145,7 @@ export function messageLines(lines: DotLine[]): DotLine[] {
 /** The message line stands for, judged among context (which holds line) */
 function messageOf(line: DotLine, context: DotLine[]): DotLine | undefined {
   if (line.kind === "send" || line.kind === "dot" || line.kind === "status") return line;
+  if (line.kind === "notice") return { at: line.at, roomId: line.roomId, kind: "dot", messageId: line.messageId };
   if (line.kind !== "refetch" || refetchIsPartOfOther(line, context)) return undefined;
   return { at: line.at, roomId: line.roomId, kind: "dot" };
 }
@@ -176,7 +218,8 @@ export function applyDotLine(room: DotRoom, line: DotLine): void {
       return;
     }
   }
-  if (room.turn === "working") return;
+  // No done / waiting was written for this message: the log rules judge it, also under working, since a dot often
+  // forgets its end line (docs/design/chatgpt-dots.md "The dot's status file")
   if (room.phase === "sent") {
     // The dot's first answer to a send: read as "I'll start", the bird keeps working
     push(room, { at: line.at, kind: "tool_result" });
@@ -185,6 +228,7 @@ export function applyDotLine(room: DotRoom, line: DotLine): void {
   }
   push(room, { at: line.at, kind: "assistant_text", textUnknown: true });
   room.phase = "idle";
+  room.turn = "none";
 }
 
 function applyStatus(room: DotRoom, line: DotLine): void {
@@ -378,6 +422,8 @@ export class DotLaunch {
   private newestLogAt = Number.NEGATIVE_INFINITY;
   /** The status lines fed to this launch (the newest DOT_STATUS_KEPT), applied again with the log when it is read again */
   private statusFed: DotLine[] = [];
+  /** Rooms with a roomKind=dot line in this launch's log; a notice counts only for one of them */
+  private dotRooms = new Set<string>();
 
   /**
    * status: new lines of the dot's status file. caughtUp: false while a log file of the launch has bytes this poll
@@ -394,6 +440,8 @@ export class DotLaunch {
       const { lines: complete, end } = completeLines(text, start);
       this.offsets.set(path, end);
       for (const raw of complete) {
+        const dotRoom = dotRoomOfLine(raw);
+        if (dotRoom) this.dotRooms.add(dotRoom);
         const line = parseDotLine(raw);
         if (!line) continue;
         lines.push(line);
@@ -419,6 +467,7 @@ export class DotLaunch {
     this.pending = ordered.filter((l) => l.at >= cut);
     const context = [...this.recent, ...ready, ...this.pending];
     for (const readyLine of ready) {
+      if (readyLine.kind === "notice" && !this.dotRooms.has(readyLine.roomId)) continue;
       const line = messageOf(readyLine, context);
       if (!line) continue;
       if (line.kind === "status") {
@@ -467,5 +516,6 @@ export class DotLaunch {
     this.recent = [];
     this.orphans = [];
     this.newestLogAt = Number.NEGATIVE_INFINITY;
+    this.dotRooms.clear();
   }
 }

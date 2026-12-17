@@ -98,9 +98,24 @@ describe("the table of what the dot wrote", () => {
     expect(types(lines, 220)).toEqual({ state: "working", types: ["started", "done", "started"] });
   });
 
-  test("the first answer and a progress message under working: working, no event", () => {
+  test("the first answer under working: working, no event", () => {
+    const lines = [L(0, send(0)), S(15, working(15)), L(16, dot(16))];
+    expect(types(lines, 30)).toEqual({ state: "working", types: ["started"] });
+  });
+
+  test("a progress message under working with no done / waiting before it: done, and the working ends", () => {
     const lines = [L(0, send(0)), S(15, working(15)), L(16, dot(16)), L(120, dot(120))];
-    expect(types(lines, 130)).toEqual({ state: "working", types: ["started"] });
+    const bird = birdAfter(lines, 130);
+    expect(bird.state).toBe("done");
+    expect(bird.types).toEqual(["started", "done"]);
+    expect(bird.tail.waitsWhenQuietMs).toBeUndefined();
+    expect(birdAfter(lines, 120 + 61 * MIN).state).toBe("dozing");
+  });
+
+  test("the dot wrote working but no end line, then three messages: done at the first", () => {
+    const lines = [L(0, send(0)), L(3, dot(3)), S(35, working(35)), L(561, dot(561)), L(942, dot(942)), L(959, dot(959))];
+    expect(types(lines.slice(0, 4), 562)).toEqual({ state: "done", types: ["started", "done"] });
+    expect(types(lines, 960)).toEqual({ state: "done", types: ["started", "done", "done", "done"] });
   });
 
   test("done, then its message, then messages 2 s and 4 s after it: one done with the dot's note", () => {
@@ -193,8 +208,8 @@ describe("the table of what the dot wrote", () => {
     expect(birdAfter(lines, 100 + 60 * MIN).state).toBe("waiting");
   });
 
-  test("a progress message at 50 minutes starts the 60 minutes again", () => {
-    const lines = [L(0, send(0)), S(15, working(15)), L(16, dot(16)), L(16 + 50 * MIN, dot(16 + 50 * MIN))];
+  test("a first answer at 50 minutes starts the 60 minutes again", () => {
+    const lines = [L(0, send(0)), S(15, working(15)), L(16 + 50 * MIN, dot(16 + 50 * MIN))];
     expect(birdAfter(lines, 16 + 110 * MIN - 1).state).toBe("working");
     expect(birdAfter(lines, 16 + 110 * MIN).state).toBe("waiting");
   });
@@ -286,9 +301,9 @@ describe("which lines count", () => {
     launch.feed([{ path: "a.log", text: `${send(0)}\n${dot(3)}\n${dot(60)}\n`, start: 0 }], Infinity, status);
     const room = launch.rooms.get(ROOM_A);
     if (!room) throw new Error("no room");
-    // The done at 5 is dropped (before the launch); the working at 20 keeps the turn working through the message at 60
-    expect(dotTail(room, -Infinity).events.map((e) => e.kind)).toEqual(["user", "tool_result"]);
-    expect(room.turn).toBe("working");
+    // The done at 5 is dropped (before the launch), so it doesn't take the message at 60, which is done by the log rules
+    expect(dotTail(room, -Infinity).events.map((e) => e.kind)).toEqual(["user", "tool_result", "assistant_text"]);
+    expect(room.turn).toBe("none");
   });
 
   test("lines from before Tomarigi started give the state only", () => {
@@ -347,10 +362,11 @@ describe("one file for all dots", () => {
   });
 
   test("a status line before any room goes to a room appearing within a minute", () => {
+    // The bare working gives the started row; the messages, with no done / waiting written for them, are done
     const lines = [S(0, working(0)), L(30, dot(30)), L(50, dot(50))];
     const bird = birdAfter(lines, 55);
-    expect(bird.state).toBe("working");
-    expect(bird.types).toEqual(["started"]);
+    expect(bird.state).toBe("done");
+    expect(bird.types).toEqual(["started", "done", "done"]);
   });
 
   test("and is dropped after a minute", () => {

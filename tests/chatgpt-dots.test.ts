@@ -60,6 +60,11 @@ const resubscribe = (s: number, room = ROOM_A) =>
   `recovered=false rendererWebContentsId=1 rendererWindowAppearance=primary rendererWindowFocused=false rendererWindowId=1 ` +
   `rendererWindowVisible=true topicId=calpico-room-live:${room}`;
 
+/** The app handing a message to its notifications (the array as the app writes it, no spaces) */
+const notice = (s: number, room: string, messageId: string) =>
+  `${iso(s)} info [notifications-service] [desktop-notifications] forward show kind=agent-message ` +
+  `notificationId=orbit-message-["d0bc5a9f-0000-0000-0000-000000000000","user-x","${room}","${messageId}"]`;
+
 function roomsOf(lines: string[]): Map<string, DotRoom> {
   const launch = new DotLaunch();
   launch.feed([{ path: "a.log", text: `${lines.join("\n")}\n`, start: 0 }]);
@@ -110,6 +115,48 @@ describe("reading the lines", () => {
   test("lines that aren't messages don't move the last write", () => {
     const { tail } = birdAfter([send(0), echo(1), dot(4), ...timeouts(300), ...fetches(400)], 500);
     expect(tail.lastEventAt).toBe(T0 + 4000);
+  });
+
+  test("a notice line gives its room and message id", () => {
+    expect(parseDotLine(notice(0, ROOM_A, "m~x~CalpicoMessage~Sentinel_1"))).toEqual({
+      at: T0,
+      roomId: ROOM_A,
+      kind: "notice",
+      messageId: "m~x~CalpicoMessage~Sentinel_1",
+    });
+    expect(parseDotLine(notice(0, "abc", "m1"))).toBeUndefined();
+    expect(parseDotLine(notice(0, ROOM_A, "m1").replace("forward show", "show notification"))).toBeUndefined();
+    expect(parseDotLine(notice(0, ROOM_A, "m1").replace('"]', '"'))).toBeUndefined();
+  });
+
+  test("a notice with the message's own line counts once", () => {
+    const own = logLine(60, "client.pubsub_received", "unmatched", { messageId: "both" });
+    expect(birdAfter([send(0), dot(4), own, notice(60.1, ROOM_A, "both")], 61).events).toEqual(["started", "done"]);
+    expect(birdAfter([send(0), dot(4), notice(59.9, ROOM_A, "both"), own], 61).events).toEqual(["started", "done"]);
+  });
+
+  test("a notice alone is a dot message (no unmatched line, window in front or not)", () => {
+    expect(birdAfter([send(0), dot(4), notice(60, ROOM_A, "n1")], 61).events).toEqual(["started", "done"]);
+  });
+
+  test("a notice right after the live connection reopened, whose refetch is dropped, still counts", () => {
+    const lines = [send(0), dot(4), transport(100, "closed"), notice(101.5, ROOM_A, "n1"), refetch(101.6)];
+    const more = [...lines, transport(108.8, "opened"), notice(118.5, ROOM_A, "n2"), refetch(118.6)];
+    expect(birdAfter(lines, 104).events).toEqual(["started", "done"]);
+    expect(birdAfter(more, 121).events).toEqual(["started", "done", "done"]);
+  });
+
+  test("a refetch next to a notice is part of it", () => {
+    expect(birdAfter([send(0), dot(4), notice(60, ROOM_A, "n1"), refetch(60.1)], 63).events).toEqual(["started", "done"]);
+  });
+
+  test("a dot line with its room fields at the end of the line still lets a notice of the room count", () => {
+    const moved = (line: string) => `${line.replace(` roomId=${ROOM_A} roomKind=dot`, "")} roomId=${ROOM_A} roomKind=dot`;
+    expect(birdAfter([moved(send(0)), moved(dot(4)), notice(60, ROOM_A, "n1")], 61).events).toEqual(["started", "done"]);
+  });
+
+  test("a notice for a room with no dot line gives nothing", () => {
+    expect(roomsOf([send(0), dot(4), notice(60, ROOM_B, "n1")]).has(ROOM_B)).toBe(false);
   });
 
   test("a dot message delivered twice counts once", () => {

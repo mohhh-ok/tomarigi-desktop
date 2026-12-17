@@ -27,6 +27,19 @@ the Garden's positions as a drag does. That last one runs the app's own `saveGar
 (src/lib/garden-layout.ts), bundled with `bun build` when a tool starts and loaded into the page, so the tools don't
 keep their own copy of the database's names. `bun` has to be on the PATH.
 
+## chatgpt-dot-replay.ts
+
+Reads the ChatGPT desktop app's real log files of one launch (the files of one day folder whose name carries the
+launch's pid) and the dot's status file `~/.tomarigi/dots/status.jsonl` through the app's own `DotLaunch`, `dotTail`,
+`deriveState` and `deriveSessionEvents` (src/lib/chatgpt-dots.ts), and prints each dot's state and its last events as
+of `--at` (default now; lines after it are left out, so a past moment can be replayed from today's files). `--from`
+is the time Tomarigi started (default the launch's first line). Use it when a dot's bird is reported wrong: replay
+the moment of the report, then check the change gives what the user expected. Read only.
+
+```sh
+bun tools/chatgpt-dot-replay.ts ~/Library/Logs/com.openai.codex/<yyyy>/<mm>/<dd> <pid> --at <ISO time> --from <ISO time>
+```
+
 ## chick-scan-measure.ts
 
 Runs the app's own `scanChicks` (src/lib/session-chicks.ts) on a real parent transcript and its `subagents/` folder,
