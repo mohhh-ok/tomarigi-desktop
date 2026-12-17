@@ -77,7 +77,7 @@ The 10 minutes (`src/lib/bird-state.ts`):
 No text, so no bubble, summary, "?" check or anger mark:
 - New `TailEvent` field `textUnknown?: true`: the log says a message came but not what it says
 - `deriveSessionEvents` (`src/lib/session-events.ts`): an `assistant_text` with `textUnknown` isn't a filler reply (`isFillerReply(undefined)` is true today and would drop its done). That is the only change there; it gets the same done as any session's, with no `assistantText`
-- `spokenReplyOf` still skips it (no text), so the view has no `reply`: no speech bubble, no turn verdict ("?" check), no summary request. The done readout is the fallback that names the session (`speakDoneEvent` without `assistantText`). The anger mark reads the user's text, which a send doesn't have
+- `spokenReplyOf` stops at it (no text; changed from skipping it, "Status file: detailed design"), so the view has no `reply`: no speech bubble, no turn verdict ("?" check), no summary request. The done readout is the fallback that names the session (`speakDoneEvent` without `assistantText`). The anger mark reads the user's text, which a send doesn't have
 
 Reading the log (the adapter `chatgptDots` in `src/lib/agents.ts`, kind `chatgpt-dot`, label `ChatGPT dots`, home `Library/Logs/com.openai.codex`): a watched folder like the others, so it is a default only where that folder exists, and can be removed in Settings like any:
 - `prepare`: one new Rust command `app_processes(bundleId: "com.openai.codex")` → `{ processes: { pid, startedAt }[], reliable }` from `NSRunningApplication runningApplicationsWithBundleIdentifier:` (an exact match: the helpers are `com.openai.codex.helper`) and each pid's start from sysinfo. Off macOS it returns none (reliable), so nothing is read there
@@ -137,10 +137,10 @@ Tests (table tests calling the same functions as the app; lines shaped like the 
 
 ## The dot's status file
 
-Facts (tried on this machine on 2026-12-17, 15:51 to 16:13 JST):
+Facts (measured on a Mac with the ChatGPT desktop app whose Codex framework is 159.0.8154.108, over 9 exchanges with one dot):
 - A dot with local access runs shell commands on the Mac through the ChatGPT app's `codex exec-server` (its child processes, working folder the home folder), so it can write a file in the home folder
-- The user pasted into the dot's instructions a text asking it to append one JSON line to `~/.tomarigi/dots/status.jsonl` with a one-line `python3 -c` command (which creates the folder and takes the time from the system clock): `working` and what it is about to do, before anything else, on every message it gets; `done` and a summary of the result, or `waiting` and what it waits for, as its last step right before it answers; and not to mention this in its answers. Each line is `{"at": "<local ISO time with offset, seconds>", "state": "working" | "done" | "waiting", "text": "<30 characters or fewer>"}`
-- Against the app's log, all 9 exchanges in that time matched: each of the 7 sends got `working` 14 to 21 s later, and the dot's first answer 0 to 3 s after that; every dot message that ended a turn had `done` or `waiting` written 0 to 5 s before it (once in the same second); two dot messages that came with no send (the dot asking for a check) had `waiting` before them and no `working`; two short answers of one message each had `working` and `done` 1 to 2 s apart, which the log rules alone would have kept working (no second message). Not seen yet: a dot that forgets to write, a progress message in the middle of a turn, a dot working for longer than 10 minutes, a `done` followed by two messages
+- With a text in the dot's instructions asking it to append one JSON line to `~/.tomarigi/dots/status.jsonl` with a one-line `python3 -c` command (which creates the folder and takes the time from the system clock): `working` and what it is about to do, before anything else, on every message it gets; `done` and a summary of the result, or `waiting` and what it waits for, as its last step right before it answers; and not to mention this in its answers. Each line is `{"at": "<local ISO time with offset, seconds>", "state": "working" | "done" | "waiting", "text": "<30 characters or fewer>"}`
+- Against the app's log, all 9 exchanges matched: each of the 7 sends got `working` 14 to 21 s later, and the dot's first answer 0 to 3 s after that; every dot message that ended a turn had `done` or `waiting` written 0 to 5 s before it (once in the same second); two dot messages that came with no send (the dot asking for a check) had `waiting` before them and no `working`; two short answers of one message each had `working` and `done` 1 to 2 s apart, which the log rules alone would have kept working (no second message). Not seen yet: a dot that forgets to write, a progress message in the middle of a turn, a dot working for longer than 10 minutes, a `done` followed by two messages
 - Not checked: whether the app logs a dot's messages while its window is closed (as for the log rules). If it doesn't, a status line written then finds no dot and is dropped (below)
 
 ### Status file: requirements
@@ -224,7 +224,7 @@ Checked in the code before writing this (the existing paths the new events go th
 - `deriveState` (`src/lib/bird-state.ts`) is waiting for a tail whose last event is a `tool_use` of a question tool (`isWaitingTool`), working for `user` / `tool_result`, done / dozing for `assistant_text`, and done at once when `turnEnded`
 - `deriveSessionEvents` (`src/lib/session-events.ts`) makes `started` for every `user` event (its text, or the snippet, as the row's text), `waiting` for a question tool's `tool_use`, and `done` for an `assistant_text` not followed by a `tool_use` / `tool_result`, with the event's text as `assistantText`. A `tool_result` makes nothing
 - `tailWaitOf` takes a question tool's question from its text with `extractQuestion` (the `"question": "…"` field); that becomes the view's `question`, which is the speech bubble of a waiting bird and its Recent activity row (`bubbleText`, `lineByWaitingSession` in `src/perch/App.tsx`)
-- `spokenReplyOf` (`src/lib/turn-verdict.ts`) gives the view's `reply` for a done / dozing bird; it skips filler replies (`textUnknown` events have no text, so they count as filler) and walks back past `machine` user events. `requestJudgements` (`src/perch/use-turn-judgements.ts`) asks for the turn verdict ("?" check, the bubble's summary, the anger verdict) for a view with a `reply` unless the view already has a `summary`; `bubbleText` shows `summary` for done / dozing; `withTurnVerdict` keeps a `summary` the view already has
+- `spokenReplyOf` (`src/lib/turn-verdict.ts`) gives the view's `reply` for a done / dozing bird; it skips filler replies and walks back past `machine` user events. `requestJudgements` (`src/perch/use-turn-judgements.ts`) asks for the turn verdict ("?" check, the bubble's summary, the anger verdict) for a view with a `reply` unless the view already has a `summary`; `bubbleText` shows `summary` for done / dozing; `withTurnVerdict` keeps a `summary` the view already has
 - `speakDoneEvent` (`src/lib/voice.ts`) asks the AI provider to summarize `assistantText` before reading it. A `waiting` readout is the name and the snippet (the user's prompt), for every agent
 - The anger mark and the Requests tab read only events that are a person's message (`isPersonMessage`: a `user` event with text, not `machine`); the Requests tab asks only when there are such messages (`turnAsk`)
 
@@ -250,7 +250,7 @@ Fields added (the smallest set):
 - `SessionEvent.replyAsIs?: true` (done only): copied from `textAsIs` by `deriveSessionEvents`. `speakDoneEvent` then reads the name and `assistantText` (through `sanitizeSummaryForSpeech`) without asking the AI provider, also when no provider is set up
 - `buildViews` (`src/lib/sessions.ts`): when the spoken reply has `textAsIs`, the view gets `summary` = its text. So the bubble and the Recent activity row show the dot's text, `requestJudgements` asks nothing (no summary request, no "?" check, no anger verdict), and the concierge gets `reply` as for any session (`last_reply_tail`)
 - `WAITING_TOOLS` gets `tomarigi_dot_waiting` (`DOT_WAITING_TOOL` in `src/lib/chatgpt-dots.ts`). A waiting dot then has `waitingOn: "question"` and `question` = the dot's text for the concierge, the bubble and the Recent activity row. Its readout is as any waiting session's (the name; dots have no snippet)
-- `spokenReplyOf`: an `assistant_text` with `textUnknown` stops the walk (returns no reply) instead of being skipped as a filler. Without this, a dot message judged by the log rules after a `done` would show the older `done`'s text as its bubble (the `machine` user of a bare `working` doesn't stop the walk either). The log-only bird is unchanged by it: it had no reply with text to find
+- `spokenReplyOf`: an `assistant_text` with `textUnknown`, or with `textAsIs` and an empty note, stops the walk (returns no reply) instead of being skipped as a filler; `deriveSessionEvents` makes the done of such an empty note as of any dot turn end (the readout then names the session). Without this, a dot message judged by the log rules after a `done` would show the older `done`'s text as its bubble (the `machine` user of a bare `working` doesn't stop the walk either). The log-only bird is unchanged by it: it had no reply with text to find
 - `deriveSessionEvents`: an `assistant_text` with `textUnknown` or `textAsIs` makes its done whatever event comes next (found while building it: a `waiting` after a done, with no send between, is a `tool_use` next, which dropped the earlier done as if it were progress text). A dot's events are only sends, its messages and its status, so nothing after such a message is more work in the same turn
 
 `working` never reaches the user's words: the line's text is not kept, and its event is `machine` with no text, so the anger mark, the Requests tab and the snippet don't read it.
@@ -281,7 +281,7 @@ Japanese:
 
 - メッセージを受け取ったら、ほかの何よりも先に、状態 `working` と、これからすることを書く
 - 返事を送る直前の最後の手順で、作業を終えたなら状態 `done` と結果の要約を、ユーザーの返事や確認を待つなら状態 `waiting` と待っていることを書く
-- 説明は日本語で 30 文字以内にする
+- 説明は日本語で 30 文字以内にし、半角の `'` を入れない（コマンドが壊れるため）
 - 書くときは次のコマンドだけを使い、`STATE` と `TEXT` を置き換える。フォルダはコマンドが作り、時刻はコマンドがこの Mac の時計から取るので、自分で書かない
 
 ```
@@ -300,7 +300,7 @@ On this Mac, an app called Tomarigi shows your state as a bird. So that it shows
 
 - When you get a message, before anything else, write the state `working` and what you are about to do
 - As your last step right before you send your answer, write the state `done` and a summary of the result if you finished, or the state `waiting` and what you are waiting for if you need the user's reply or a check
-- Keep the description to 30 characters or fewer, in English
+- Keep the description to 30 characters or fewer, in English, with no apostrophe (`'`), which breaks the command: write "I will", not "I'll"
 - Write only with this command, replacing `STATE` and `TEXT`. The command creates the folder and takes the time from this Mac's clock, so don't write them yourself
 
 ```

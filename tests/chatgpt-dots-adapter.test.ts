@@ -5,6 +5,7 @@
 // mock of the Tauri core: two test files mocking it apart reach each other's adapter state. Room ids, file names and
 // notes are made up in the shape of the real ones
 import { describe, expect, mock, setSystemTime, test } from "bun:test";
+import { DOT_STATUS_PATH } from "../src/lib/chatgpt-dots.ts";
 
 const T0 = Date.parse("2026-12-17T05:00:00.000Z");
 const ROOM_APP = "0123456789abcdef0123456789abcdef";
@@ -48,7 +49,7 @@ let processes: { pid: number; startedAt?: number }[] = [{ pid: APP_PID, startedA
 const asked: unknown[] = [];
 const statted: string[] = [];
 // The dot's status file as the adapter asks Rust for it (Rust expands ~); in memory here, the real one is never touched
-const STATUS_PATH = "~/.tomarigi/dots/status.jsonl";
+const STATUS_PATH = DOT_STATUS_PATH;
 mock.module("@tauri-apps/api/core", () => ({
   isTauri: () => false,
   invoke: async (command: string, args: Record<string, unknown>) => {

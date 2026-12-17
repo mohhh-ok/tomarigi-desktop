@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DOT_STATUS_COMMAND, dotStatusPasteText } from "../src/lib/dot-status-paste-text.ts";
-import { parseDotStatusLine } from "../src/lib/chatgpt-dots.ts";
+import { DOT_STATUS_PATH, parseDotStatusLine } from "../src/lib/chatgpt-dots.ts";
 
 /** The command as written in the text, with STATE and TEXT replaced as the dot is asked to */
 function commandIn(text: string, state: string, note: string): string {
@@ -44,7 +44,7 @@ describe("dotStatusPasteText", () => {
       const before = Date.now();
       execFileSync("sh", ["-c", commandIn(dotStatusPasteText("ja"), "working", "ビルドを確かめる")], { env });
       execFileSync("sh", ["-c", commandIn(dotStatusPasteText("en"), "done", "Build fixed")], { env });
-      const lines = readFileSync(join(home, ".tomarigi/dots/status.jsonl"), "utf8").trimEnd().split("\n");
+      const lines = readFileSync(join(home, DOT_STATUS_PATH.replace(/^~\//, "")), "utf8").trimEnd().split("\n");
       const parsed = lines.map((l) => parseDotStatusLine(l, Date.now()));
       expect(parsed.map((l) => [l?.state, l?.text])).toEqual([
         ["working", undefined],

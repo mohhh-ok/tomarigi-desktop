@@ -332,7 +332,8 @@ button.remove {
 /* A heading inside a section: the same in every section that has one */
 .ai-key-provider h3,
 .settings-file h3,
-.report-settings h3 {
+.report-settings h3,
+.dot-status-settings h3 {
   margin: 0 0 10px;
   font-size: 13px;
   color: #d1cdc3;
@@ -778,9 +779,7 @@ button.settings-file-copy-main:hover {
 }
 
 .dot-status-settings h3 {
-  margin: 0 0 6px;
-  font-size: 13px;
-  color: #d1cdc3;
+  margin-bottom: 6px;
 }
 
 /* R17's switch: apart from the line above it as a block of its own, as the headings below are */

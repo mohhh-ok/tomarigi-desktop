@@ -115,6 +115,15 @@ describe("the table of what the dot wrote", () => {
     expect(doneEvent?.replyAsIs).toBe(true);
   });
 
+  test("done with an empty note: still one done, with no reply, not an older note", () => {
+    const lines = [L(0, send(0)), S(15, working(15)), S(30, done(30)), L(31, dot(31)), L(100, send(100))];
+    const empty = [...lines, S(120, done(120, " ")), L(121, dot(121))];
+    const bird = birdAfter(empty, 125);
+    expect(bird.state).toBe("done");
+    expect(bird.types).toEqual(["started", "done", "started", "done"]);
+    expect(bird.spoken).toBeUndefined();
+  });
+
   test("a message 2 minutes after done: a second done by the log rules, without the older note", () => {
     const lines = [L(0, send(0)), S(15, working(15)), S(60, done(60)), L(61, dot(61)), L(181, dot(181))];
     const bird = birdAfter(lines, 185);
@@ -386,6 +395,23 @@ describe("reading the status file", () => {
     expect(lines[lines.length - 1].state).toBe("done");
     expect(lines.length).toBeLessThan(DOT_STATUS_FIRST_BYTES / filler.length);
     expect(lines.every((l) => l.state === "done" || l.text === undefined)).toBe(true);
+  });
+
+  test("a first read starting inside a multibyte character still reads the next appended line", () => {
+    const filler = `${JSON.stringify({ at: localIso(0), state: "done", text: "日本語の説明です" })}\n`;
+    const body = filler.repeat(Math.ceil((DOT_STATUS_FIRST_BYTES * 2) / enc(filler)));
+    // Pads that put the first read's start on a continuation byte (inside a three-byte character)
+    const pads = Array.from({ length: enc(filler) }, (_, pad) => pad).filter((pad) => {
+      const bytes = new TextEncoder().encode(`${body}${"x".repeat(pad)}\n`);
+      return (bytes[bytes.length - DOT_STATUS_FIRST_BYTES] & 0xc0) === 0x80;
+    });
+    expect(pads.length).toBeGreaterThan(0);
+    for (const pad of pads.slice(0, 3)) {
+      const head = `${body}${"x".repeat(pad)}\n`;
+      const reader = new DotStatusReader();
+      read(reader, head);
+      expect(states(read(reader, `${head}${done(9)}\n`))).toEqual(["9:done"]);
+    }
   });
 
   test("a file cut shorter applies no line twice", () => {

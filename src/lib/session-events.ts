@@ -56,12 +56,13 @@ export function deriveSessionEvents(
     } else if (event.kind === "closed") {
       result.push(mkSessionEvent(sessionId, project, "closed", event.at, lastPrompt ?? snippet));
     } else if (event.kind === "assistant_text") {
-      // A filler reply ("No response requested.") makes no done: the turn says nothing to the user
-      if (asked || (isFillerReply(event.text) && !event.textUnknown)) continue;
-      const next = events[i + 1];
       // A ChatGPT dot's message that ends a turn (text unknown, or its own note) ends it whatever comes next: the dot's
       // events are only sends, its messages and its status, so a tool after it is a later turn, not more work
       const dotTurnEnd = event.textUnknown === true || event.textAsIs === true;
+      // A filler reply ("No response requested.") makes no done: the turn says nothing to the user. A dot's turn end
+      // is never one, even with an empty note: the dot said it is done
+      if (asked || (isFillerReply(event.text) && !dotTurnEnd)) continue;
+      const next = events[i + 1];
       if (!next || dotTurnEnd || (next.kind !== "tool_use" && next.kind !== "tool_result")) {
         // A desktop app turn that ends leaving a proposal card waits on the user to start it: a needs reply, like a
         // question tool, not a done (tailWaitOf in lib/bird-state.ts). Whether a card was started later isn't in the

@@ -67,13 +67,14 @@ export function isFillerReply(text: string | undefined): boolean {
  * The newest reply that said something to the user, walking back past filler replies, notifications and tool calls.
  * A person's message or a closed session stops the walk: a reply from before it doesn't stand for the turn after it
  */
-export function spokenReplyOf<E extends { kind: string; text?: string; machine?: unknown; textUnknown?: unknown }>(
-  events: readonly E[],
-): E | undefined {
+export function spokenReplyOf<
+  E extends { kind: string; text?: string; machine?: unknown; textUnknown?: unknown; textAsIs?: unknown },
+>(events: readonly E[]): E | undefined {
   for (let i = events.length - 1; i >= 0; i--) {
     const e = events[i];
-    // A reply whose text the app can't read (a ChatGPT dot's) stands for its turn: an older reply doesn't
-    if (e.kind === "assistant_text" && e.textUnknown) return undefined;
+    // A ChatGPT dot's turn end stands for its turn: an older reply doesn't, whether the app can't read its text or the
+    // dot's own note is empty
+    if (e.kind === "assistant_text" && (e.textUnknown || (e.textAsIs && isFillerReply(e.text)))) return undefined;
     if (e.kind === "assistant_text" && !isFillerReply(e.text)) return e;
     if (e.kind === "closed" || (e.kind === "user" && !e.machine)) return undefined;
   }

@@ -286,9 +286,15 @@ export class DotStatusReader {
   }
 
   /** The lines of text read at range, moving the offset past its last whole line */
-  take(text: string, range: { start: number; restart: boolean }, now: number): DotLine[] {
-    const { lines: raw, end } = completeLines(text, range.start);
-    this.offset = end;
+  take(text: string, range: { start: number; end: number; restart: boolean }, now: number): DotLine[] {
+    const cut = text.lastIndexOf("\n");
+    if (cut < 0) return [];
+    // The offset is counted back from the end of the range: a read that starts inside the file may start inside a
+    // character, whose bytes come back as replacement characters of another length. Counted from the end, a cut
+    // character in the unfinished last line can only make the next read start a little early, inside a line that
+    // doesn't parse
+    this.offset = range.end - new TextEncoder().encode(text.slice(cut + 1)).length;
+    const raw = text.slice(0, cut).split("\n");
     // A read that starts inside the file may start inside a line
     const whole = range.restart && range.start > 0 ? raw.slice(1) : raw;
     let lines = whole.flatMap((r) => parseDotStatusLine(r, now) ?? []);
