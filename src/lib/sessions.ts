@@ -260,6 +260,8 @@ function buildViews(
     // While its own wake raised it to working, the reply is held for the turn verdict: an asking verdict brings it back
     // (withTurnVerdict; docs/design/turn-verdicts.md "Turn verdicts", the bird)
     const reply = heldState ? undefined : spokenReply;
+    // The agent's own short note is the bubble as it is, so no summary or turn verdict is asked for it (requestJudgements)
+    const noteAsIs = reply && spoken?.textAsIs ? reply.text : undefined;
     // The question tool's question, the desktop app's wrap_up's ask, or the titles of the cards not started
     const question = displayState === "waiting" ? wait?.question : undefined;
     feedTurnMessages(id, tail.events);
@@ -292,6 +294,7 @@ function buildViews(
       chicks: shownChickViews.length > 0 ? shownChickViews : undefined,
       snippet,
       reply,
+      ...(noteAsIs && { summary: noteAsIs }),
       question,
       ...(waitingOn && { waitingOn }),
       ...(wrapUpAsk && { wrapUpAsk: true as const }),

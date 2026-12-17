@@ -497,6 +497,13 @@ export async function speakDoneEvent(
     return;
   }
   if (!readoutAvailable()) return; // Reject environments without speech before calling the summary API
+  // The agent's own short note (a ChatGPT dot's done) is read as it is
+  if (event.replyAsIs) {
+    const note = sanitizeSummaryForSpeech(event.assistantText);
+    if (note) enqueueNameThenBody(sanitizeProjectForSpeech(event.project), note, lang, "done");
+    else speakDoneFallback(event, lang);
+    return;
+  }
 
   const provider = await loadActiveAiProvider();
   if (!stillEnabled()) return;

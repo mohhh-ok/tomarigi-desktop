@@ -35,6 +35,9 @@ const dirs = () => {
 
 let processes: { pid: number; startedAt?: number }[] = [{ pid: APP_PID, startedAt: T0 - 3600_000 }];
 const asked: unknown[] = [];
+const statted: string[] = [];
+// The dot's status file as the adapter asks Rust for it (Rust expands ~); in memory here, the real one is never touched
+const STATUS_PATH = "~/.tomarigi/dots/status.jsonl";
 mock.module("@tauri-apps/api/core", () => ({
   isTauri: () => false,
   invoke: async (command: string, args: Record<string, unknown>) => {
@@ -44,6 +47,7 @@ mock.module("@tauri-apps/api/core", () => ({
     }
     if (command === "fs_stat") {
       const path = args.path as string;
+      statted.push(path);
       if (dirs().has(path)) return { name: path, kind: "directory", size: 0, mtimeMs: 0 };
       const text = files.get(path);
       if (text === undefined) throw `NotFound: ${path}`;
@@ -86,6 +90,16 @@ describe("the ChatGPT dots adapter", () => {
     expect(asked).toContain("com.openai.codex");
     expect(found.map((f) => [f.id, f.pid, f.live, f.tail.kind])).toEqual([[`r/chatgpt-dot/${ROOM_APP}`, APP_PID, true, "tool_result"]]);
     expect(found[0].slug).toBe("chatgpt-dot");
+    // The status file was looked for and is missing: nothing changed
+    expect(statted).toContain(STATUS_PATH);
+  });
+
+  // The lines are older than this run's start, so they give the state only (no events to look into)
+  test("the dot's status file reaches the room: its done ends the turn", async () => {
+    files.set(STATUS_PATH, `${JSON.stringify({ at: "2026-12-17T14:00:10+09:00", state: "done", text: "Report sent" })}\n`);
+    const found = await list();
+    files.delete(STATUS_PATH);
+    expect([found[0].tail.kind, found[0].tail.turnEnded, found[0].tail.lastEventAt]).toEqual(["assistant_text", true, T0 + 10_000]);
   });
 
   test("a click brings forward the app's main process by its bundle id, never a helper's pid", () => {

@@ -141,6 +141,9 @@ export interface TailEvent {
   // kind === "assistant_text" only: the agent's log says a message came but not what it says (ChatGPT dots). It is a
   // reply for done, not a filler, though it has no text
   textUnknown?: true;
+  // kind === "assistant_text" only: text is the agent's own short note on its turn (a ChatGPT dot's `done`), shown and
+  // read as it is: no summary request and no turn verdict
+  textAsIs?: true;
 }
 
 /**

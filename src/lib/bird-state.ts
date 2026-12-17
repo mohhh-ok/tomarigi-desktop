@@ -5,6 +5,7 @@ import type { BirdState, ChickView, WaitingOn } from "./session-types";
 import { extractQuestion } from "./session-snippet";
 import { proposalQuestion } from "./proposals";
 import { CHICK_ABANDONED_MS, CHICK_TOOL_ABANDONED_MS } from "./session-activity";
+import { DOT_WAITING_TOOL } from "./chatgpt-dots";
 
 const WRITING_MS = 6_000; // recent write = working
 export const DOZE_MS = 5 * 60_000; // dozing once this long has passed since done
@@ -38,8 +39,9 @@ export function escalateWithChicks(state: BirdState, chicks: ChickView[]): BirdS
 
 // Tools with which an agent stops to ask the user: Claude Code (AskUserQuestion / ExitPlanMode), Codex
 // (request_user_input), Qwen Code (ask_user_question / exit_plan_mode), Gemini CLI and Copilot CLI (ask_user /
-// exit_plan_mode), OpenCode (question). docs/design/agents.md "Agents"
+// exit_plan_mode), OpenCode (question), and a ChatGPT dot that wrote `waiting` (DOT_WAITING_TOOL). docs/design/agents.md "Agents"
 const WAITING_TOOLS = new Set([
+  DOT_WAITING_TOOL,
   "AskUserQuestion",
   "ExitPlanMode",
   "request_user_input",

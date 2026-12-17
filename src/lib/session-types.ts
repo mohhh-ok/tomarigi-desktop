@@ -52,6 +52,8 @@ export interface SessionEvent {
   // IndexedDB, so appendToEventLog strips it right before saving (it stays in the in-memory
   // sessionEventCache/events, so it can still be used for the readout at the moment App.tsx detects a new done)
   assistantText?: string;
+  // done only: assistantText is the agent's own short note (TailEvent.textAsIs), read as it is without a summary
+  replyAsIs?: true;
   // The turn verdict of the done turn (recordTurnVerdict): whether it waits on the user, whether a message the user
   // sent in that turn was abusive toward the AI, and whether its work goes on in the background (both absent when the
   // request failed). Shown in the debug log screen

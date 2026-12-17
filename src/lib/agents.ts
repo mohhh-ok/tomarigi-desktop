@@ -31,7 +31,16 @@ import { geminiProjectRoot, readGeminiTail } from "./gemini-transcript";
 import { parseOpenCodeMessages, type OpenCodeMessage, type OpenCodeSession } from "./opencode-transcript";
 import { cursorProjectSlug, forgetCursorFile, readCursorTail } from "./cursor-transcript";
 import { readSakanaTail } from "./sakana-transcript";
-import { CHATGPT_APP_BUNDLE_ID, DotLaunch, dayFoldersSince, dotTail, pidOfLogFile } from "./chatgpt-dots";
+import {
+  CHATGPT_APP_BUNDLE_ID,
+  DOT_STATUS_PATH,
+  DotLaunch,
+  DotStatusReader,
+  dayFoldersSince,
+  dotTail,
+  pidOfLogFile,
+  type DotLine,
+} from "./chatgpt-dots";
 import type { TailInfo } from "./transcript";
 import { basename, isAbsolutePath, parentDir, pathKey, trimSeparators } from "./paths";
 
@@ -762,6 +771,20 @@ interface AppProcessScan {
 const DOT_READ_BYTES = 8 * 1024 * 1024;
 const dotLaunches = new Map<string, DotLaunch & { startedAt: number }>(); // key: `<rootId>:<pid>`
 const lastDotTails = new Map<string, { tail: TailInfo; pid: number }>(); // view id → last read, for a dot whose app quit
+// Per root: one status file for all dots, read once a poll and handed to every running launch
+const dotStatusReaders = new Map<string, DotStatusReader>();
+
+/** The new lines of the dot's status file (none when it is missing or can't be read). Only read, never written */
+async function readDotStatus(reader: DotStatusReader, now: number): Promise<DotLine[]> {
+  try {
+    const file = await new NativeFileHandle(DOT_STATUS_PATH, "status.jsonl").getFile();
+    const range = reader.range(file.size);
+    if (!range) return [];
+    return reader.take(await file.slice(range.start, range.end).text(), range, now);
+  } catch {
+    return [];
+  }
+}
 
 /** The log files a launch (pid) wrote, in the day folders from the day before it started through today */
 async function dotLogFiles(root: NativeDirectoryHandle, pid: number, startedAt: number, now: number): Promise<NativeFile[]> {
@@ -780,17 +803,20 @@ async function dotLogFiles(root: NativeDirectoryHandle, pid: number, startedAt: 
   return files;
 }
 
-async function readDotLaunch(launch: DotLaunch, files: NativeFile[], now: number): Promise<void> {
+/** Reads what was appended to the launch's log files and feeds it with the status lines; caughtUp: every file read to its end */
+async function readDotLaunch(launch: DotLaunch, files: NativeFile[], now: number, status: DotLine[]): Promise<void> {
   // A file smaller than what was read of it was replaced: the launch is read again from the start
   if (files.some((f) => f.size < (launch.offsets.get(f.path) ?? 0))) launch.reset();
   const chunks: { path: string; text: string; start: number }[] = [];
+  let caughtUp = true;
   for (const file of files) {
     const start = launch.offsets.get(file.path) ?? 0;
     if (file.size <= start) continue;
     const end = Math.min(file.size, start + DOT_READ_BYTES);
+    if (end < file.size) caughtUp = false;
     chunks.push({ path: file.path, text: await file.slice(start, end).text(), start });
   }
-  launch.feed(chunks, now);
+  launch.feed(chunks, now, status, caughtUp);
 }
 
 const chatgptDots: AgentAdapter = {
@@ -814,11 +840,14 @@ const chatgptDots: AgentAdapter = {
     }
     // A room is shown from the newest launch that has it
     const shown = new Map<string, { tail: TailInfo; pid: number; startedAt: number }>();
+    let reader = dotStatusReaders.get(root.id);
+    if (!reader) dotStatusReaders.set(root.id, (reader = new DotStatusReader()));
+    const status = processes.length > 0 ? await readDotStatus(reader, now) : [];
     for (const { pid, startedAt = 0 } of processes) {
       const key = `${root.id}:${pid}`;
       let launch = dotLaunches.get(key);
       if (!launch) dotLaunches.set(key, (launch = Object.assign(new DotLaunch(), { startedAt })));
-      await readDotLaunch(launch, await dotLogFiles(root.handle, pid, startedAt || now, now), now);
+      await readDotLaunch(launch, await dotLogFiles(root.handle, pid, startedAt || now, now), now, status);
       for (const [roomId, room] of launch.rooms) {
         const id = `${prefix}${roomId}`;
         const prev = shown.get(id);
