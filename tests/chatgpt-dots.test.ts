@@ -52,6 +52,9 @@ const timeouts = (s: number) => [logLine(s, "client.round_trip", "timeout"), log
 const fetches = (s: number) => [logLine(s, "client.history_fetch", "started"), logLine(s, "client.room_fetch", "success")];
 /** The app fetching the room while its window is not in front (focused false), or in front */
 const refetch = (s: number, focused = false, room = ROOM_A) => logLine(s, "client.room_fetch", "started", { room, focused });
+const transport = (s: number, what: "closed" | "opened") =>
+  `${iso(s)} ${what === "closed" ? "warning" : "info"} [electron-message-handler] chatgpt_pubsub_transport_${what} ` +
+  `rendererWindowFocused=false rendererWindowVisible=true topicCount=6 windowFocused=false`;
 const resubscribe = (s: number, room = ROOM_A) =>
   `${iso(s)} info [electron-message-handler] chatgpt_pubsub_topic_subscribed catchupCount=0 hadPreviousOffset=false ` +
   `recovered=false rendererWebContentsId=1 rendererWindowAppearance=primary rendererWindowFocused=false rendererWindowId=1 ` +
@@ -181,6 +184,10 @@ describe("a dot message the live connection didn't deliver", () => {
     ["the fetch on reconnecting", [send(0), dot(3), resubscribe(60), refetch(61)], 1],
     ["a fetch with the window in front (the user browsing)", [send(0), dot(3), refetch(60, true)], 1],
     ["a fetch of another room", [send(0), dot(3), refetch(60, false, ROOM_B)], 1],
+    ["a fetch as the whole live connection closes", [send(0), dot(3), transport(60, "closed"), refetch(60)], 1],
+    ["a fetch up to 10 s after it opens again", [send(0), dot(3), transport(60, "opened"), refetch(69)], 1],
+    ["a fetch while the page isn't shown", [send(0), dot(3), refetch(60).replace("documentVisible=true", "documentVisible=false")], 1],
+    ["the second of two fetches 2 ms apart (counted once)", [send(0), dot(3), refetch(60), refetch(60.002)], 2],
   ])("%s is not a message of its own", (_, lines, dotMessages) => {
     const room = roomsOf(lines).get(ROOM_A);
     expect(room?.events.filter((e) => e.kind !== "user").length).toBe(dotMessages);
@@ -195,6 +202,15 @@ describe("a dot message the live connection didn't deliver", () => {
     expect(launch.rooms.get(ROOM_A)?.events.length).toBe(2);
     launch.feed([{ path: "a.log", text: `${dot(60)}\n`, start: Buffer.byteLength(firstText) }], T0 + 70_000);
     expect(launch.rooms.get(ROOM_A)?.events.map((e) => e.kind)).toEqual(["user", "tool_result", "assistant_text"]);
+  });
+
+  test("a fetch 10 s after the connection opened, read in a later poll, still sees it (no done)", () => {
+    const launch = new DotLaunch();
+    const first = [send(0), dot(3), transport(60, "opened")];
+    const firstText = `${first.join("\n")}\n`;
+    launch.feed([{ path: "a.log", text: firstText, start: 0 }], T0 + 65_000);
+    launch.feed([{ path: "a.log", text: `${refetch(68)}\n`, start: Buffer.byteLength(firstText) }], T0 + 80_000);
+    expect(launch.rooms.get(ROOM_A)?.events.map((e) => e.kind)).toEqual(["user", "tool_result"]);
   });
 
   test("a held refetch with nothing around it is applied once the pairing time has passed", () => {
