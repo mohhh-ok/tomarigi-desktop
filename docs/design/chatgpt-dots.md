@@ -29,7 +29,7 @@ Facts (checked on this machine on 2026-12-17 with the ChatGPT desktop app whose 
 - Starting Tomarigi (or reading log lines written before it started) makes no done event, chirp, readout or Recent activity row for messages from before; the bird just starts in the state they give
 - When two dots are shown they can be told apart, as for any two sessions with the same name ("Display names")
 - When the log has no dot lines (no dot, another app version that writes them differently, Windows or Linux), nothing is shown and nothing breaks
-- Not checked yet, checked by the parent before this is called done: whether the app writes these lines while its window is closed or hidden. If it doesn't, the bird is wrong while the window is away, and the user is told
+- Not checked: whether the app writes these lines while its window is closed. A dot message was logged once while the page was not visible (`documentVisible=false`, 2026-12-17). The user didn't want a dedicated check (「それひつよう？」), so it is checked from the logs of ordinary use; if lines stop while the window is closed, the bird is wrong then, and the user is told
 - Checked by table tests over log lines shaped like the real ones (room ids made up): each state above, two dots in one log, the user's echo ignored, the timeout lines ignored, a dot message before any send, a send never answered, two dot messages in the same second right after a send (first keeps working, second is done), a log written across files of one launch, lines from before Tomarigi started making no event; and on this Mac by the parent: send to a dot in the ChatGPT app and watch the bird go working, stay working on the first reply, go done on the next message, and go needs reply after a reply with no follow-up
 
 ## Basic design
