@@ -12,6 +12,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 import { pasteText } from "../src/lib/report-paste-text.ts";
+import { dotStatusPasteText } from "../src/lib/dot-status-paste-text.ts";
 import { SETTINGS_COPIED_MS } from "../src/lib/copy-status.ts";
 
 const { DIST, ORIGIN } = mockSite("settings-shot");
@@ -72,6 +73,18 @@ try {
           await page.screenshot({ path: editing });
           console.log(editing);
           await page.keyboard.press("Escape");
+          // The ChatGPT dot's paste text under the folders (macOS only; the browser here says Mac when the host is one):
+          // shot from its heading, and the text shown is the one for the page's language
+          const dot = page.locator(".dot-status-settings");
+          if ((await dot.count()) > 0) {
+            await dot.locator("h3").evaluate((e) => e.scrollIntoView({ block: "start" }));
+            await page.waitForTimeout(150);
+            const shot = join(OUT, `${section}-dot-${lang}-${w}x${h}.png`);
+            await page.screenshot({ path: shot });
+            console.log(shot);
+            const shown = (await dot.locator(".settings-file-code code").innerText()).trim();
+            if (shown !== dotStatusPasteText(lang).trim()) failures.push(`${lang} ${w}x${h}: the dot's text isn't dotStatusPasteText("${lang}")`);
+          }
         }
         // Reports: each state of the skill's rows (docs/design/reports.md "Registering the skill (RB2, RB8, RB10, RB11)"), right after
         // turning it on, and after "Delete kept copies now"

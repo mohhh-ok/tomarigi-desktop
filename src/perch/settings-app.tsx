@@ -15,6 +15,7 @@ import { IconSetSettings } from "./settings/icon-set-settings";
 import { RootAddDialog } from "./settings/root-add-dialog";
 import { finishEdit } from "./settings/edit-session";
 import { RootManager, type Editing } from "./settings/root-manager";
+import { DotStatusSettings } from "./settings/dot-status-settings";
 import { SoundSettings } from "./settings/sound-settings";
 import { ReportSettings } from "./settings/report-settings";
 import { UpdateSettings } from "./settings/update-settings";
@@ -201,6 +202,7 @@ export default function SettingsApp({ source }: { source: PerchSource }) {
         return <ConciergeSettings look={settings.conciergeLook} onChange={settings.changeConciergeLook} />;
       case "folders":
         return (
+          <>
           <RootManager
             roots={rootsApi.roots}
             perms={rootsApi.perms}
@@ -216,6 +218,9 @@ export default function SettingsApp({ source }: { source: PerchSource }) {
             onCommitEdit={commitEdit}
             onCancelEdit={cancelEdit}
           />
+          {/* ChatGPT dots are read on macOS only */}
+          {isMac && <DotStatusSettings />}
+          </>
         );
       case "icons":
         return (

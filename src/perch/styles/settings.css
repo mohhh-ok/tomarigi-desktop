@@ -770,6 +770,19 @@ button.settings-file-copy-main:hover {
   margin: 18px 0 6px;
 }
 
+/* The ChatGPT dot's paste text, under the watched folders: a block of its own, as the Reports paste text is */
+.dot-status-settings {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #2a2922;
+}
+
+.dot-status-settings h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: #d1cdc3;
+}
+
 /* R17's switch: apart from the line above it as a block of its own, as the headings below are */
 .report-auto-open {
   margin-top: 18px;

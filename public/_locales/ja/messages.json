@@ -1377,5 +1377,17 @@
   },
   "reportSearchClose": {
     "message": "検索を閉じる"
+  },
+  "dotStatusHeading": {
+    "message": "ChatGPT の dot の状態をもっと正確に出す"
+  },
+  "dotStatusAbout": {
+    "message": "下の文を dot の指示に貼ると、dot が作業中・完了・返事待ちをこの Mac のファイルに書くようになり、鳥がそれに合わせて変わります。完了と返事待ちのときは、dot が書いた一言が吹き出しに出ます。貼らなくても、鳥はこれまでどおり出ます。"
+  },
+  "dotStatusCopy": {
+    "message": "指示に貼る文をコピー"
+  },
+  "dotStatusPrivacy": {
+    "message": "吹き出しに出る一言は、コンシェルジュを使っているときは、ほかのセッションの返事と同じように、設定した AI に送られます。"
   }
 }
