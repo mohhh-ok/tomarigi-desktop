@@ -215,3 +215,149 @@ Facts (tried on this machine on 2026-12-17, 15:51 to 16:13 JST):
 | Tests and the on-Mac check | Detailed design's test list; the parent |
 
 Detailed design: written by the implementer under this section, checked by the parent against the requirements and the basic design before it is built.
+
+### Status file: detailed design
+
+May be changed (Claude's own decisions).
+
+Checked in the code before writing this (the existing paths the new events go through):
+- `deriveState` (`src/lib/bird-state.ts`) is waiting for a tail whose last event is a `tool_use` of a question tool (`isWaitingTool`), working for `user` / `tool_result`, done / dozing for `assistant_text`, and done at once when `turnEnded`
+- `deriveSessionEvents` (`src/lib/session-events.ts`) makes `started` for every `user` event (its text, or the snippet, as the row's text), `waiting` for a question tool's `tool_use`, and `done` for an `assistant_text` not followed by a `tool_use` / `tool_result`, with the event's text as `assistantText`. A `tool_result` makes nothing
+- `tailWaitOf` takes a question tool's question from its text with `extractQuestion` (the `"question": "…"` field); that becomes the view's `question`, which is the speech bubble of a waiting bird and its Recent activity row (`bubbleText`, `lineByWaitingSession` in `src/perch/App.tsx`)
+- `spokenReplyOf` (`src/lib/turn-verdict.ts`) gives the view's `reply` for a done / dozing bird; it skips filler replies (`textUnknown` events have no text, so they count as filler) and walks back past `machine` user events. `requestJudgements` (`src/perch/use-turn-judgements.ts`) asks for the turn verdict ("?" check, the bubble's summary, the anger verdict) for a view with a `reply` unless the view already has a `summary`; `bubbleText` shows `summary` for done / dozing; `withTurnVerdict` keeps a `summary` the view already has
+- `speakDoneEvent` (`src/lib/voice.ts`) asks the AI provider to summarize `assistantText` before reading it. A `waiting` readout is the name and the snippet (the user's prompt), for every agent
+- The anger mark and the Requests tab read only events that are a person's message (`isPersonMessage`: a `user` event with text, not `machine`); the Requests tab asks only when there are such messages (`turnAsk`)
+
+#### What each status line becomes
+
+| Rules row | `TailEvent` pushed | Text | Events made by `deriveSessionEvents` | Bird |
+|---|---|---|---|---|
+| 60 minutes passed under `working` | none | — | none | needs reply through `waitsWhenQuietMs` (10 minutes once the turn is `none`, already passed) |
+| send | `user` (as today) | none | `started` (as today) | working |
+| `working`, turn already `working` | none | — | none | unchanged |
+| `working`, phase `idle` | `user` with `machine: true` | none (the `working` text is dropped when parsed) | one `started` with no text of its own (the row shows the snippet, which dots don't have, so only the name) | working |
+| `working`, phase `sent` / `answered` | none (the send already made the started row) | — | none | working (the `user` / `tool_result` tail) |
+| `done` | `assistant_text` with `textAsIs: true` | the dot's text in `text` | `done`, carrying `assistantText` = the text and `replyAsIs: true` | done at once (`turnEnded`), then dozing |
+| `waiting` | `tool_use` with `toolName: "tomarigi_dot_waiting"` | `text: JSON.stringify({ question: <the dot's text> })` | `waiting` | needs reply until the next event |
+| dot message taken by the mark | none | — | none | unchanged |
+| dot message under `working` | none | — | none | unchanged |
+| dot message otherwise | as today (`tool_result` while `sent`, else `assistant_text` with `textUnknown`) | none | as today | as today |
+
+Every row but the first sets the room's new `lastAt` to the line's time; `dotTail` takes `lastEventAt` from `lastAt` instead of from the last event, because the rows that push nothing still move the quiet timer. `kind` and `toolName` come from the room's last event of all (not only the events after `readFrom`), so a `waiting` from before Tomarigi started still shows needs reply; its question is then not shown (no event, state only).
+
+Fields added (the smallest set):
+- `TailEvent.textAsIs?: true` (`assistant_text` only): the text is the agent's own short summary of its turn, shown and read as it is
+- `SessionEvent.replyAsIs?: true` (done only): copied from `textAsIs` by `deriveSessionEvents`. `speakDoneEvent` then reads the name and `assistantText` (through `sanitizeSummaryForSpeech`) without asking the AI provider, also when no provider is set up
+- `buildViews` (`src/lib/sessions.ts`): when the spoken reply has `textAsIs`, the view gets `summary` = its text. So the bubble and the Recent activity row show the dot's text, `requestJudgements` asks nothing (no summary request, no "?" check, no anger verdict), and the concierge gets `reply` as for any session (`last_reply_tail`)
+- `WAITING_TOOLS` gets `tomarigi_dot_waiting` (`DOT_WAITING_TOOL` in `src/lib/chatgpt-dots.ts`). A waiting dot then has `waitingOn: "question"` and `question` = the dot's text for the concierge, the bubble and the Recent activity row. Its readout is as any waiting session's (the name; dots have no snippet)
+- `spokenReplyOf`: an `assistant_text` with `textUnknown` stops the walk (returns no reply) instead of being skipped as a filler. Without this, a dot message judged by the log rules after a `done` would show the older `done`'s text as its bubble (the `machine` user of a bare `working` doesn't stop the walk either). The log-only bird is unchanged by it: it had no reply with text to find
+
+`working` never reaches the user's words: the line's text is not kept, and its event is `machine` with no text, so the anger mark, the Requests tab and the snippet don't read it.
+
+#### Reading the file
+
+`src/lib/chatgpt-dots.ts` (pure):
+- `parseDotStatusLine(raw, now)`: one JSON object with `at` a string matching `YYYY-MM-DDTHH:MM:SS(.fff)?` followed by `Z` or `±HH:MM`, `state` one of `working` / `done` / `waiting`, and for `done` / `waiting` a string `text` (trimmed; cut to 200 characters as a guard, the dot is asked for 30). Anything else, or `at` more than 60 s after `now`, gives nothing. Gives a `DotLine` of the new kind `status` with `state` and `text` (none for `working`) and `roomId: ""`
+- `DotStatusReader`: `offset` and the last line handed out. `chunk(size)` says what to read: on the first read and after the file got smaller than `offset`, from `max(0, size − 256 KB)`, dropping the partial first line when it doesn't start at 0; otherwise from `offset`; at most 8 MB per poll as for the log. `take(text, start, now)` keeps whole lines only (`completeLines`), moves `offset`, and after a restart from the end skips the lines up to and including one equal to the last line handed out (same `at`, state and text), or, when none is equal, those whose `at` is at or before its `at`
+- `DotLaunch.feed(chunks, now, status, caughtUp)`: status lines from the launch's start on (`at >= startedAt`; all when the start is unknown) join `pending` with the log's lines. While `caughtUp` is false (a log file of the launch still has bytes this poll didn't read, the first read of a long log), status lines later than the newest log line read so far stay in `pending`, so a status line is never applied before the log lines older than it
+- Order: by time; within a whole second that holds a status line of the batch, by rank `done` / `waiting` (0), send (1), `working` (2), dot message (3), then by time (the requirements' same-second order). Seconds without a status line keep the log's millisecond order, so the log-only bird is unchanged
+- Attribution, when a status line is applied: the launch's one room; with several, the room whose last send or dot message (`DotRoom.lastMessageAt`) is the latest at or before the line; with none, the line goes to `orphans`. When a log line creates a room, the orphans dated within 60 s before it are applied to it first, in order. Orphans older than 60 s before `now − 2 s` are dropped
+- `DotRoom` gets `turn: "none" | "working"`, `lastAt`, `lastMessageAt`, and `mark?: { at: number; usedAt?: number }`. `applyDotLine` runs the rules table of the basic design from the top. The mark takes a dot message when `usedAt` is unset and `0 <= message.at − mark.at <= 60 s`, or `0 <= message.at − usedAt <= 3 s`
+- `dotTail`: `waitsWhenQuietMs` 60 minutes (`DOT_WORKING_QUIET_MS`) while `turn` is `working`; absent while `phase` is `idle`; else 10 minutes
+
+`src/lib/agents.ts`: `chatgptDots.list` reads the status file once per poll, before the launches: `NativeFileHandle("~/.tomarigi/dots/status.jsonl").getFile()` (Rust's `fs_stat` / `fs_read` expand `~`); a missing file or a read error gives no lines. Its lines go to every running launch's `feed`. Reading happens only inside this adapter, so only on macOS (where `app_processes` finds the app), while the ChatGPT dots folder is watched and the app runs. Nothing writes the file or its folder.
+
+#### The paste text and the screen
+
+`src/lib/dot-status-paste-text.ts`, `dotStatusPasteText(lang)`: Japanese for `ja…`, English otherwise (as `src/lib/report-paste-text.ts`). The command is one constant used in both texts. The texts:
+
+Japanese:
+
+````
+## Tomarigi に状態を知らせる
+
+この Mac では Tomarigi というアプリが、あなたの状態を鳥の姿で表示しています。状態が正しく出るように、次のとおりファイルに 1 行ずつ書き足してください。
+
+- メッセージを受け取ったら、ほかの何よりも先に、状態 `working` と、これからすることを書く
+- 返事を送る直前の最後の手順で、作業を終えたなら状態 `done` と結果の要約を、ユーザーの返事や確認を待つなら状態 `waiting` と待っていることを書く
+- 説明は日本語で 30 文字以内にする
+- 書くときは次のコマンドだけを使い、`STATE` と `TEXT` を置き換える。フォルダはコマンドが作り、時刻はコマンドがこの Mac の時計から取るので、自分で書かない
+
+```
+python3 -c 'import datetime,json,os,sys;p=os.path.expanduser("~/.tomarigi/dots/status.jsonl");os.makedirs(os.path.dirname(p),exist_ok=True);open(p,"a",encoding="utf-8").write(json.dumps({"at":datetime.datetime.now().astimezone().isoformat(timespec="seconds"),"state":sys.argv[1],"text":sys.argv[2]},ensure_ascii=False)+"\n")' STATE 'TEXT'
+```
+
+- このファイルに書いていることは、返事の中で触れない
+````
+
+English:
+
+````
+## Tell Tomarigi your state
+
+On this Mac, an app called Tomarigi shows your state as a bird. So that it shows the right state, append one line to a file as follows.
+
+- When you get a message, before anything else, write the state `working` and what you are about to do
+- As your last step right before you send your answer, write the state `done` and a summary of the result if you finished, or the state `waiting` and what you are waiting for if you need the user's reply or a check
+- Keep the description to 30 characters or fewer, in English
+- Write only with this command, replacing `STATE` and `TEXT`. The command creates the folder and takes the time from this Mac's clock, so don't write them yourself
+
+```
+<the same command>
+```
+
+- Don't mention this file in your answers
+````
+
+The screen: the "Watched folders" section (`folders`), a card below the folder list, shown only on macOS (`hostPlatform(navigator) === "mac"`), since that is where the ChatGPT dots folder is. It is the section where the ChatGPT app's folder is listed, so a user looking at what is watched finds it (no section of its own: one card). The card uses `CodeBlock` with a copy button as the Reports card does. Words (keys in `scripts/locales/root.mjs`, every locale; ja / en here):
+
+| Key | ja | en |
+|---|---|---|
+| `dotStatusHeading` | ChatGPT の dot の状態をもっと正確に出す | Show a ChatGPT dot's state more accurately |
+| `dotStatusAbout` | 下の文を dot の指示に貼ると、dot が作業中・完了・返事待ちをこの Mac のファイルに書くようになり、鳥がそれに合わせて変わります。完了と返事待ちのときは、dot が書いた一言が吹き出しに出ます。貼らなくても、鳥はこれまでどおり出ます。 | Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before. |
+| `dotStatusCopy` | 指示に貼る文をコピー | Copy the text for the instructions |
+| `dotStatusPrivacy` | 吹き出しに出る一言は、コンシェルジュを使っているときは、ほかのセッションの返事と同じように、設定した AI に送られます。 | When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are. |
+
+These words go through user-reviewer with the screen shots before the parent is told the screen is done.
+
+Docs: `docs/design/settings-window.md` lists the card under Watched folders; the README's ChatGPT dots paragraph (both languages) gets: you can make the bird more exact by pasting a text into the dot's instructions, found in Settings → Watched folders.
+
+#### Tests
+
+`tests/chatgpt-dots-status.test.ts`, table tests over `DotLaunch.feed` with made-up room ids, message ids and texts, then `dotTail` → `deriveState` and `deriveSessionEvents` at a given `now` (and `spokenReplyOf` / the view's summary where the text matters):
+
+| Requirements' pass/fail item | Test |
+|---|---|
+| send then `working` → no started row beyond the send's | one `started` |
+| bare `working` while done → one started row, also after a turn the log rules ended | after `done` and after a log-rules done: one more `started`, bird working; a second `working` → still one |
+| first answer and a progress message under `working` → working, no event | send, `working`, two dot messages → working, only the send's `started` |
+| `done` then its message, then messages 2 s and 4 s after → one done event | one `done`, `reply.text` = the dot's text, view summary = the text |
+| a message 2 minutes after `done` → a second done by the log rules | two `done`, the second with no reply text (and not the older text: the `spokenReplyOf` change) |
+| `done` and its message in the same second | one `done` |
+| `done` and a send in the same second → done, then working | `done` event, then `started`, bird working |
+| one poll vs two polls | the same rooms, events and state for each case above split at every line |
+| `working` then `waiting` → needs reply and its event | `waiting` event, view `question` = the text, `waitingOn: "question"` |
+| `done` then 10 quiet minutes → dozing, not needs reply | dozing at 10 min (and at `DOZE_MS`) |
+| short one-message turn (`working`, `done`, message) → done | one `done` |
+| nothing written after a send → log rules | send, answer, quiet 10 min → needs reply; send, answer, message → done |
+| `working` then nothing → working at 59:59, needs reply at 60:00 with no event, a dot message at 61:00 → done | as stated |
+| bare `working` then nothing → needs reply at 60:00 | as stated |
+| a progress message at 50 minutes starts the 60 minutes again | working at 1:49:59, needs reply at 1:50:00 |
+| `waiting` with no send → needs reply and its event | as stated |
+| lines from before the launch / before Tomarigi started | before the launch: nothing; before `readFrom`: state only, no event |
+| malformed line, unknown state, future-dated line → nothing | each, also a line with no offset in `at` |
+| two dots get their lines by the latest send or message | interleaved sends to two rooms |
+| a status line before any room → given to a room appearing within a minute, dropped after | both |
+| replaced or shrunk file applies no line twice | `DotStatusReader` over a file cut shorter, and replaced with the same tail plus new lines |
+| first read takes at most the last 256 KB, partial first line dropped | `DotStatusReader.chunk` |
+| a status line is not applied before older log lines still unread | `caughtUp: false` holds it |
+| texts shown as they are, no summary request or "?" check | the view has `summary`; `speakDoneEvent` with `replyAsIs` reads the text without a provider (`tests/voice*.test.ts`) |
+| `working` text never reaches the user's words | the `user` event is `machine` and has no text |
+
+Also: `tests/dot-status-paste-text.test.ts`: ja for `ja`, en for `en` and other languages; both texts hold the same command, which, run with `python3` in a temporary home folder (`HOME` set to it), appends one line that `parseDotStatusLine` reads back with the given state and text. The adapter test (`tests/chatgpt-dots-adapter.test.ts`) gets: the status file's lines reach the room through `list`, and a missing file changes nothing. The real `~/.tomarigi/dots/status.jsonl` is never read or written by tests.
+
+#### Differences from the requirements and basic design
+
+- Same-second order: applied only within a second that holds a status line, so the log-only bird keeps its millisecond order (a dot message and a send in the same second, without a status line, stay in their order)
+- A `waiting` or `done` from before Tomarigi started shows its state but not its text (no event before `readFrom`, as the requirements say; the text lives on the event)
+- The status file is read in the adapter but not through `found` entries: it is one file for all dots, so no entry stands for it
