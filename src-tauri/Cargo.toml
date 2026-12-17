@@ -1,6 +1,6 @@
 [package]
 name = "tomarigi-desktop"
-version = "0.28.1"
+version = "0.29.0"
 description = "tomarigi desktop"
 authors = ["MOhhh"]
 license = "MIT"
