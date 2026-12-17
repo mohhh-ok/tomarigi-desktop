@@ -2,6 +2,7 @@
 // lib/agents.ts reads the files and hands the lines here
 import type { TailEvent, TailInfo } from "./transcript";
 import { tailFromEvents } from "./agent-tail";
+import { completeLines } from "./complete-lines";
 
 export const DOT_NAME = "ChatGPT dot";
 /** The ChatGPT desktop app's main process (its helpers are com.openai.codex.helper) */
@@ -135,17 +136,6 @@ export function dayFoldersSince(startedAt: number, now: number): string[][] {
   return out;
 }
 const MAX_LAUNCH_DAYS = 60;
-
-/**
- * The complete lines of text read from byte offset start, and the offset just after the last of them (a partial last
- * line is read again next time)
- */
-export function completeLines(text: string, start: number): { lines: string[]; end: number } {
-  const cut = text.lastIndexOf("\n");
-  if (cut < 0) return { lines: [], end: start };
-  const head = text.slice(0, cut);
-  return { lines: head.split("\n"), end: start + new TextEncoder().encode(head).length + 1 };
-}
 
 /**
  * The rooms of one launch: file offsets and rooms, fed with the appended text of its files. New lines of all its files

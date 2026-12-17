@@ -1,3 +1,4 @@
+import { completeLines } from "./complete-lines";
 import type { NativeFile } from "./native-fs";
 import type { TailKind, TranscriptReadOptions } from "./transcript";
 import { asBlocks, isForeignLine, parseTimestamp, taskNotificationOf, TASK_NOTIFICATION_TAG, type TranscriptEntry } from "./transcript-entry";
@@ -22,8 +23,8 @@ export async function scanChickSignals(
   let pos = start;
   while (pos < file.size) {
     const text = await file.slice(pos, Math.min(file.size, pos + CHICK_SIGNAL_CHUNK_BYTES)).text();
-    const cut = text.lastIndexOf("\n");
-    if (cut < 0) {
+    const { lines, end } = completeLines(text, pos);
+    if (end === pos) {
       // A single line longer than the chunk: read it whole
       if (pos + CHICK_SIGNAL_CHUNK_BYTES < file.size) {
         const whole = await file.slice(pos).text();
@@ -35,9 +36,8 @@ export async function scanChickSignals(
       }
       break;
     }
-    const complete = text.slice(0, cut + 1);
-    for (const line of complete.split("\n")) collectLine(line, signals);
-    pos += new TextEncoder().encode(complete).length;
+    for (const line of lines) collectLine(line, signals);
+    pos = end;
   }
   return { signals, end: pos };
 

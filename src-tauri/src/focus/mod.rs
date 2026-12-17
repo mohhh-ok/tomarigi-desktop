@@ -256,13 +256,10 @@ pub(crate) struct AppProcesses {
 pub(crate) async fn app_processes(bundle_id: String) -> AppProcesses {
     tauri::async_runtime::spawn_blocking(move || {
         let pids = sb::pids_of_bundle(&bundle_id);
-        let starts = report_core::process::start_times(&pids);
+        let starts = crate::liveness::process_starts(&pids);
         let processes = pids
             .into_iter()
-            .map(|pid| AppProcess {
-                pid,
-                started_at: starts.get(&pid).map(|secs| *secs as f64 * 1000.0),
-            })
+            .map(|pid| AppProcess { pid, started_at: starts.get(&pid).copied() })
             .collect();
         AppProcesses { processes, reliable: true }
     })

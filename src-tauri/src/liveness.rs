@@ -206,7 +206,7 @@ fn running_pids(pids: &[u32]) -> Option<Running> {
 
 /// When each of pids started (ms), from one sysinfo snapshot of just those pids. A start that can't be read (0, a
 /// process that ended since, no snapshot) is missing from the result, which doesn't change whether the pid is alive
-fn process_starts(pids: &[u32]) -> HashMap<u32, f64> {
+pub(crate) fn process_starts(pids: &[u32]) -> HashMap<u32, f64> {
     report_core::process::start_times(pids).into_iter().map(|(pid, secs)| (pid, secs as f64 * 1000.0)).collect()
 }
 

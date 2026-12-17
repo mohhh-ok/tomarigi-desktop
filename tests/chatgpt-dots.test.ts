@@ -7,7 +7,6 @@ import {
   DOT_QUIET_WAIT_MS,
   DotLaunch,
   applyDotLine,
-  completeLines,
   dayFoldersSince,
   dotTail,
   newDotRoom,
@@ -15,6 +14,7 @@ import {
   pidOfLogFile,
   type DotRoom,
 } from "../src/lib/chatgpt-dots.ts";
+import { completeLines } from "../src/lib/complete-lines.ts";
 import { deriveState } from "../src/lib/bird-state.ts";
 import { deriveSessionEvents } from "../src/lib/session-events.ts";
 import { spokenReplyOf } from "../src/lib/turn-verdict.ts";

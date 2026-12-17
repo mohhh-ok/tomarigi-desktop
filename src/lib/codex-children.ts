@@ -1,5 +1,6 @@
 import { isMachineContext } from "./codex-transcript";
 import { isRecord, parseObject, parseTime, str } from "./agent-tail";
+import { completeLines } from "./complete-lines";
 import { LAUNCH_WINDOW_MS, codexLaunchCount } from "./launch-links";
 import type { NativeFile } from "./native-fs";
 
@@ -139,18 +140,18 @@ async function read(file: Rollout, state: Evidence, full: boolean): Promise<void
   while (state.offset < file.size && (full || !state.firstRead)) {
     const end = Math.min(file.size, state.offset + chunk);
     const text = await file.slice(state.offset, end).text();
-    const complete = text.lastIndexOf("\n") + 1;
-    if (!complete) {
+    const complete = completeLines(text, state.offset);
+    if (complete.end === state.offset) {
       if (end === file.size) return;
       chunk *= 2;
       continue;
     }
-    for (const line of text.slice(0, complete).split("\n")) {
+    for (const line of complete.lines) {
       if (!line.includes('"session_meta"') && !line.includes('"event_msg"') && !line.includes('"response_item"')) continue;
       const entry = parseObject(line);
       if (entry) collect(state, entry);
     }
-    state.offset += new TextEncoder().encode(text.slice(0, complete)).length;
+    state.offset = complete.end;
     chunk = 1024 * 1024;
   }
 }
