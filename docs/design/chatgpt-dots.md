@@ -2,6 +2,8 @@
 
 The user runs a dot (ChatGPT's always-on agent) with local access from the ChatGPT desktop app and wants the dot itself as a bird, not the Codex threads or subagents it starts (the user: 「chatgptのdotsをろーかるでうごかしてるが、それもとれる？」, then 「ほしいのは、さぶえーじぇんととかではなく、dotsじしんなんだよ」). Reading only when messages went each way was too little (「んー、それだとじょうほうがすくないな」), so the state is guessed from the order of the messages on the user's assumption (「かりにdotが作業前に必ずいちどへんしんするとかていすると、2回目以降、こちらがめっせーじをおくっていないばあい、をつかまえる、ってのはどうや」). The state mapping below was Claude's proposal, which the user accepted (「うん」).
 
+The user then asked whether the dot itself should write its state into a folder for Tomarigi, since nothing makes it follow such an instruction exactly (「ちなみにdotだけtomarigiに直接情報を送らせる（というより指定ディレクトリに情報を書かせる）の方がいいかもしれんなどう思う？問題はちゃんと正確に従うほしょうがないってことよな」). Claude proposed keeping the log reading underneath and preferring what the dot writes; the user had it tried (「dotにしじするけいしきでためそうか」) and found it working (「なんかいかやってるがたぶんいけてる」). That is "The dot's status file" below.
+
 Facts (checked on this machine on 2026-12-17 with the ChatGPT desktop app whose Codex framework is 159.0.8154.108):
 - A dot's conversation and state live on OpenAI's servers. OpenAI has no API for dots. Nothing on this Mac holds the messages: the dot room id is found in no file of the app's data folder (`~/Library/Application Support/Codex`), its caches or `~/.codex/sqlite`, except a Sentry scope file. The app's window exposes no accessibility content (only the menu bar), and setting `AXManualAccessibility` / `AXEnhancedUserInterface` is refused (-25205 / -25208)
 - The app's log, `~/Library/Logs/com.openai.codex/<yyyy>/<mm>/<dd>/codex-desktop-<…>-<pid>-<…>.log` (several files per launch), has a line `event=orbit.messaging.stage` for each step of the dot chat, with `roomId=<32 hex>`, `roomKind=dot`, `stage=…` and `outcome=…`, and no message text (`replyTextCharacters=undefined`; a send has `inputTextCharacters=<n>`)
@@ -22,10 +24,11 @@ Facts (checked on this machine on 2026-12-17 with the ChatGPT desktop app whose 
   - When the dot sends something more without the user having written since its previous message, the user is told as when any session finishes: the bird is done, with the done event, Recent activity row, chirp and readout. This happens for each such message, so a progress report also notifies (accepted with the proposal)
   - When the dot has gone quiet after its first answer, or never answered a send, for a while, the bird shows needs reply: the dot most likely only answered, or something failed, and either way it is the user's turn (Claude's proposal, accepted with the rest)
   - Done turns to dozing as for any session
-- Known wrong cases, accepted with the assumption: a dot that answers once and is done shows needs reply after the quiet time, not done; a dot that reports progress notifies before it has finished; a dot that writes on its own (a scheduled run) notifies as done. Messages the user sends the dot elsewhere (phone, web, Slack) may not appear in this Mac's log, and then the dot's answer to them notifies as done
+- Known wrong cases, accepted with the assumption (a dot that writes its status file avoids the first three (a one-answer turn, a progress report, a dot writing on its own), "The dot's status file" below): a dot that answers once and is done shows needs reply after the quiet time, not done; a dot that reports progress notifies before it has finished; a dot that writes on its own (a scheduled run) notifies as done. Messages the user sends the dot elsewhere (phone, web, Slack) may not appear in this Mac's log, and then the dot's answer to them notifies as done
+- When the dot writes its state into its status file, the bird follows that instead of these guesses ("The dot's status file" below)
 - Clicking the bird brings the ChatGPT app to the front
-- The bird has no speech bubble, no summary request, no "?" check and no anger mark (no text to judge). The concierge sees its state like any session's
-- Nothing is sent anywhere and nothing is written for this: the app's log is only read. No ChatGPT login, private API, screen capture or accessibility is used (Claude's decision, explained to the user)
+- Without the status file, the bird has no speech bubble, no summary request, no "?" check and no anger mark (no text to judge). The concierge sees its state like any session's
+- Nothing is sent anywhere and nothing is written for this: the app's log (and the dot's status file) is only read. No ChatGPT login, private API, screen capture or accessibility is used (Claude's decision, explained to the user)
 - When the ChatGPT app is not running, no dot bird is shown. A bird already shown goes away as an ended session's does. After the app restarts, a dot shows again from its next line in the new launch's log
 - Starting Tomarigi (or reading log lines written before it started) makes no done event, chirp, readout or Recent activity row for messages from before; the bird just starts in the state they give
 - When two dots are shown they can be told apart, as for any two sessions with the same name ("Display names")
@@ -131,3 +134,84 @@ Tests (table tests calling the same functions as the app; lines shaped like the 
 | macOS only | `app_processes` returns none elsewhere |
 | Read-only, incremental, only offsets and room state in memory | Offsets per file, `DotRoom` per launch and room, last 50 events |
 | Lines that don't match are skipped | `parseDotLine` returns nothing |
+
+## The dot's status file
+
+Facts (tried on this machine on 2026-12-17, 15:51 to 16:13 JST):
+- A dot with local access runs shell commands on the Mac through the ChatGPT app's `codex exec-server` (its child processes, working folder the home folder), so it can write a file in the home folder
+- The user pasted into the dot's instructions a text asking it to append one JSON line to `~/.tomarigi/dots/status.jsonl` with a one-line `python3 -c` command (which creates the folder and takes the time from the system clock): `working` and what it is about to do, before anything else, on every message it gets; `done` and a summary of the result, or `waiting` and what it waits for, as its last step right before it answers; and not to mention this in its answers. Each line is `{"at": "<local ISO time with offset, seconds>", "state": "working" | "done" | "waiting", "text": "<30 characters or fewer>"}`
+- Against the app's log, all 9 exchanges in that time matched: each of the 7 sends got `working` 14 to 21 s later, and the dot's first answer 0 to 3 s after that; every dot message that ended a turn had `done` or `waiting` written 0 to 5 s before it (once in the same second); two dot messages that came with no send (the dot asking for a check) had `waiting` before them and no `working`; two short answers of one message each had `working` and `done` 1 to 2 s apart, which the log rules alone would have kept working (no second message). Not seen yet: a dot that forgets to write, a progress message in the middle of a turn, a dot working for longer than 10 minutes, a `done` followed by two messages
+- Not checked: whether the app logs a dot's messages while its window is closed (as for the log rules). If it doesn't, a status line written then finds no dot and is dropped (below)
+
+### Status file: requirements
+
+- A user who wants a more exact bird pastes a text Tomarigi gives into the dot's instructions; the dot then writes its state into its status file. Nothing else is set up. A user who doesn't paste it keeps the log-only bird described above, unchanged
+- Where the text is offered: the settings window, with a copy button, on macOS only (the only place dots are read). The screen's words around it say what the user does and what changes, not the design's words. The README's ChatGPT dots paragraph says that the text exists and where it is, in both languages
+- The text itself is read by the dot: one text per UI language, Japanese when the UI language is Japanese and English otherwise (as the Reports text, docs/design/reports.md R19); the Japanese text asks for the descriptions in Japanese, the English one in English. It carries the exact command, which creates the folder and takes the time from the system clock
+- What the user sees while the dot follows the text:
+
+  | The dot wrote | The bird | Told to the user |
+  |---|---|---|
+  | `working` | working | nothing new when the bird was already working (the user's send started the turn); when the dot started on its own (the bird was done, dozing or needs reply), the started row in Recent activity that any session gets when it starts working. A second `working` in the same turn tells nothing |
+  | `done` | done, then dozing as any session | the done event, Recent activity row, chirp and readout as any session's, with the dot's text as the reply |
+  | `waiting` | needs reply, until the next send or line | the needs-reply event, chirp and readout as any session that waits on the user, with the dot's text as what it waits for. The needs reply of the log rules (10 minutes) and of a forgotten `done` (60 minutes, below) tell nothing; only `waiting` notifies |
+
+- `done` and `waiting` always count, with or without a `working` before them. Lines from the log and the file are taken in the order of their times, whichever poll reads them
+- A send still turns the bird working at once (the dot writes `working` only 14 to 21 s later)
+- Between `working` and the dot's `done` / `waiting`, the dot's messages (its first answer, progress) keep the bird working and notify nothing
+- The dot's messages that a `done` or `waiting` was written for don't notify a second time: the first dot message within 60 seconds after the line's time, and each further dot message within 3 seconds of the one before it. A dot message later than that, with no new status line, is judged by the log rules
+- Accepted wrong cases (Claude's decision; the facts measured 0 to 5 s between a `done` and its message): a dot message of the dot's own within 60 s after a `done` is taken as that `done`'s and doesn't notify; a final message later than 60 s after its `done` notifies a second time; a `done` for the previous turn written after the user sent again shows done for the 14 to 21 s until the dot writes `working`
+- When the dot wrote nothing at all after a send, the turn is judged by the log rules, as without the file
+- When the dot wrote `working` and then forgets `done` / `waiting`, the bird stays working until 60 minutes pass with nothing new (no send, dot message or status line; each of them starts the 60 minutes again), then shows needs reply without notifying; from then on the turn is judged by the log rules, so the dot's next message is done (Claude's decision: the 10 minutes of the log rules would cut off real long work the dot said it is doing; how long a dot works wasn't measured). Under `working` the 10 minutes don't apply
+- The dot's `done` / `waiting` text is shown as it is (no summary request: it is already 30 characters or fewer) where a session's reply shows: the speech bubble, Recent activity, the readout. It gets no "?" check (the dot says `waiting` itself) and reaches the concierge as any session's reply does (so it goes to the AI provider the user chose for the concierge, as any session's words do). The `working` text is not shown (no surface shows a working session's text; Claude's decision) and never goes where the user's own words are read (the request text, the anger mark)
+- Lines dated before the running ChatGPT launch started are not applied. Lines dated before Tomarigi started give the state only, with no event, chirp, readout or Recent activity row (as for the log)
+- A line's time is its `at` with the offset it carries, compared as an instant with the log's UTC times and with this Mac's clock. A line that doesn't parse, an unknown state word, a line dated more than one minute after this Mac's time when it is read, or a missing file changes nothing. The file is never read whole: at most the last 256 KB on the first read, then only what was appended. A file that was replaced or cut shorter is read again the same way, and no line already applied is applied twice
+- Nothing is sent anywhere beyond the concierge as above, and Tomarigi doesn't write, create or change the file or its folder (the dot owns them). The file is read only on macOS, while the ChatGPT dots folder is watched and the ChatGPT app runs
+- One status file for all dots (the dot can't tell which dot it is). With one dot room in the running launch's log, every line is that dot's. With more than one, a line belongs to the room with the latest send or dot message before it; a user talking to two dots at once can see a state on the wrong bird (accepted; the user runs one dot; Claude's decision). A status line that finds no room is held until one appears, at most one minute after its time, and then dropped
+- Pass/fail:
+  - Table tests over log lines and status lines shaped like the facts above (made-up ids and texts), one per sentence above: send then `working` → no started row beyond the send's; bare `working` while done → one started row, also after a turn the log rules ended; first answer and a progress message under `working` → working, no event; `done` then its message, then messages 2 s and 4 s after that → one done event; a message 2 minutes after `done` → a second done by the log rules; `done` and its message in the same second → one done event; `done` and a send in the same second → done, then working; the same lines read in one poll and split over two polls → the same result; `working` then `waiting` → needs reply and its event; `done` then 10 quiet minutes → dozing, not needs reply; a short one-message turn (`working`, `done`, message) → done; nothing written after a send → log rules for the whole turn; `working` then nothing → working at 59:59, needs reply at 60:00 with no event, and a dot message at 61:00 → done; bare `working` then nothing → needs reply at 60:00; a progress message at 50 minutes starts the 60 minutes again; `waiting` with no send → needs reply and its event; lines from before the launch and from before Tomarigi started; a malformed line, an unknown state, a future-dated line → nothing; two dots get their lines by the latest send or message; a status line before any room is given to a room appearing within a minute and dropped after; a replaced or shrunk file applies no line twice
+  - On this Mac, by the parent, with the dot following the pasted text: at least 9 of 10 exchanges pass, an exchange passing when all of these hold: the bird goes working on the send, stays working through the first answer, turns done or needs reply with the dot's text when the dot finishes, and notifies once
+
+### Status file: basic design
+
+- The status file is `~/.tomarigi/dots/status.jsonl`, the same for every build of Tomarigi (the dot writes one place). Only the line format above is read
+- Read in the same adapter and poll as the log: incrementally from the last offset, only up to the last newline; the first read starts at most 256 KB before the end and drops the partial first line; a file smaller than its offset is read again in the same way, skipping lines at or before the last applied status line (same `at`, state and text)
+- Status lines and the log's sends and dot messages are applied to the room in time order, as instants (`at` with its offset; the log's UTC milliseconds). Status lines are held as the log's lines are (`DotLaunch.feed`'s 2 s), so a line read in a later poll still takes its place in time. Within the same whole second the order is: `done` / `waiting`, send, `working`, dot message
+- The room keeps, besides the log rules' phase (`idle` / `sent` / `answered`), the turn's status (`none` / `working`), and the mark (when the last `done` / `waiting` was, and when a dot message last used it). The rules, for one room, checked from the top:
+
+  | Line | Condition | Bird | Room after |
+  |---|---|---|---|
+  | any line | turn `working` and 60 minutes since `lastEventAt` before this line | needs reply, no event (applied first, then the line below) | turn `none`, phase `answered`; `lastEventAt` not moved |
+  | send | any | working (log rules) | phase `sent`, turn `none`, mark cleared |
+  | `working` | turn already `working` | unchanged | unchanged |
+  | `working` | otherwise | working; the started row when the phase was `idle` | turn `working` |
+  | `done` / `waiting` | any | done / needs reply, with its event and text | phase `idle`, turn `none`, mark set at the line's time |
+  | dot message | mark within 60 s before it and not used yet, or last used by a dot message up to 3 s before it | unchanged | mark used at this message's time |
+  | dot message | turn `working` | unchanged, no event | unchanged |
+  | dot message | otherwise | log rules | log rules |
+
+  Every row except the first moves the room's quiet timer (`lastEventAt`), including the rows that change nothing else. `waitsWhenQuietMs`, in this order: 60 minutes while the turn is `working` (whatever the phase); absent while the phase is `idle`; 10 minutes otherwise (the log rules). The 60 minutes shows through `waitsWhenQuietMs` between lines; the first row makes the room's own state agree when the next line comes. The basic design above says the 10 minutes is the one time-based state; the 60 minutes is the same mechanism with another length
+- Each bird and told column maps to the `TailEvent`s that make them through the existing `deriveState` / `deriveSessionEvents`. Where the existing kinds can't give it (a started row from a status line, a needs-reply event carrying the dot's text instead of a tool's input, the dot's text shown without a summary request or "?" check), the detailed design adds the smallest field, as `textUnknown` was added for the log, and writes the mapping as a table: row → event kind, text field, events made. The parent checks that table before it is built
+- Attribution: rooms of the running launch; one room → all lines; several → the room with the latest send or dot message before the line; none yet → held until a room appears, up to one minute after the line's time
+- The paste text lives with the other texts to paste (as `src/lib/report-paste-text.ts` for Reports), one function for ja / en, so the screen and any check use the same text. The settings window shows it in a section chosen in the detailed design (macOS only), and `settings-window.md` gets it in its list
+- The README's ChatGPT dots paragraph gets the sentence on the paste text in both languages; `docs/design/agents.md` names the 60 minutes beside the 10
+
+| Requirement | Where |
+|---|---|
+| Paste text offered in settings, macOS only, README says so | Paste-text function; settings section; README |
+| Text in ja / en, exact command | Paste-text function |
+| The table of what the dot wrote → bird and what is told | Rules table; row → `TailEvent` mapping (detailed design, checked by the parent) |
+| `done` / `waiting` always count; lines in time order whichever poll reads them | Rules table, `done` / `waiting` row; time order with the 2 s hold and the same-second order |
+| Send turns working at once | Send row (log rules) |
+| First answer and progress under `working` notify nothing | Dot message row under `working` |
+| The messages a `done` / `waiting` was written for don't notify again; the accepted wrong cases | Mark: 60 s from the line's time, then a chain of 3 s; same-second order |
+| Nothing written after a send → log rules | Turn `none` → dot message row "otherwise" |
+| Forgotten `done` → working, needs reply after 60 quiet minutes, then log rules | `waitsWhenQuietMs` 60 minutes; the 60-minute row |
+| Texts shown as they are, no "?" check, no summary request, `working` text not shown, never as the user's words | Row → `TailEvent` mapping and its fields (detailed design) |
+| Lines before the launch → not applied; before start → state only | Filter on the launch's start; `readFrom` |
+| Bad lines, future lines, missing file → nothing; never read whole; no line twice | Parser; 256 KB first read; offsets; skip after a reset |
+| Tomarigi doesn't write the file; macOS only, while watched and the app runs | Read in the dots adapter only |
+| One file for all dots; attribution; held lines | Attribution rule |
+| Tests and the on-Mac check | Detailed design's test list; the parent |
+
+Detailed design: written by the implementer under this section, checked by the parent against the requirements and the basic design before it is built.
