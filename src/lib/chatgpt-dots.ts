@@ -13,15 +13,22 @@ const MAX_ROOM_EVENTS = 50;
 /** Lines from before this Tomarigi started make no event (docs/design/chatgpt-dots.md "Requirements") */
 export const DOTS_READ_FROM = Date.now();
 
+/**
+ * send: the user sent. dot: a message from the dot came over the live connection. refetch: the app fetched the room
+ * while its window was not in front, which it does when the room changed (a dot message that the live connection
+ * didn't deliver arrives this way, and none of these lines carries the message). resubscribe: the app reconnected the
+ * room's live topic; it refetches the room right after, with nothing new
+ */
 export interface DotLine {
   at: number;
   roomId: string;
-  kind: "send" | "dot";
+  kind: "send" | "dot" | "refetch" | "resubscribe";
   messageId?: string;
 }
 
 const ROOM_ID = /^[0-9a-f]{32}$/;
 const LINE_TIME = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)\s/;
+const ROOM_TOPIC = "calpico-room-live:";
 
 export function parseDotLine(line: string): DotLine | undefined {
   const time = LINE_TIME.exec(line);
@@ -33,6 +40,11 @@ export function parseDotLine(line: string): DotLine | undefined {
     const eq = token.indexOf("=");
     if (eq > 0) fields.set(token.slice(0, eq), token.slice(eq + 1));
   }
+  const topic = fields.get("topicId");
+  if (line.includes(" chatgpt_pubsub_topic_subscribed ") && topic?.startsWith(ROOM_TOPIC)) {
+    const roomId = topic.slice(ROOM_TOPIC.length);
+    return ROOM_ID.test(roomId) ? { at, roomId, kind: "resubscribe" } : undefined;
+  }
   if (fields.get("event") !== "orbit.messaging.stage" || fields.get("roomKind") !== "dot") return undefined;
   const roomId = fields.get("roomId");
   if (!roomId || !ROOM_ID.test(roomId)) return undefined;
@@ -43,7 +55,29 @@ export function parseDotLine(line: string): DotLine | undefined {
     const messageId = fields.get("messageId");
     return { at, roomId, kind: "dot", ...(messageId && messageId !== "undefined" && { messageId }) };
   }
+  if (stage === "client.room_fetch" && outcome === "started" && fields.get("rendererWindowFocused") === "false") {
+    return { at, roomId, kind: "refetch" };
+  }
   return undefined;
+}
+
+/** How near another line of the room a refetch is taken as part of it, not as a message of its own */
+export const DOT_REFETCH_PAIR_MS = 2_000;
+
+/**
+ * The lines that stand for messages: a refetch is a dot message only when no send, dot message or resubscribe of the
+ * same room is within DOT_REFETCH_PAIR_MS of it (a message over the live connection is fetched at the same moment; the
+ * fetch on reconnecting brings nothing new). Resubscribe lines are dropped. lines are in time order
+ */
+export function messageLines(lines: DotLine[]): DotLine[] {
+  return lines.flatMap((line): DotLine[] => {
+    if (line.kind === "resubscribe") return [];
+    if (line.kind !== "refetch") return [line];
+    const paired = lines.some(
+      (other) => other !== line && other.kind !== "refetch" && other.roomId === line.roomId && Math.abs(other.at - line.at) <= DOT_REFETCH_PAIR_MS,
+    );
+    return paired ? [] : [{ at: line.at, roomId: line.roomId, kind: "dot" }];
+  });
 }
 
 /**
@@ -138,15 +172,17 @@ export function dayFoldersSince(startedAt: number, now: number): string[][] {
 const MAX_LAUNCH_DAYS = 60;
 
 /**
- * The rooms of one launch: file offsets and rooms, fed with the appended text of its files. New lines of all its files
- * in one poll are applied in time order
+ * The rooms of one launch: file offsets and rooms, fed with the appended text of its files. Lines are applied in time
+ * order once DOT_REFETCH_PAIR_MS has passed since them (until now), so a refetch is applied with the lines around it
+ * known, also when they come in the next poll; later lines wait in pending
  */
 export class DotLaunch {
   readonly offsets = new Map<string, number>();
   readonly rooms = new Map<string, DotRoom>();
+  private pending: DotLine[] = [];
 
-  feed(chunks: { path: string; text: string; start: number }[]): void {
-    const lines: DotLine[] = [];
+  feed(chunks: { path: string; text: string; start: number }[], now: number = Number.POSITIVE_INFINITY): void {
+    const lines = this.pending;
     for (const { path, text, start } of chunks) {
       const { lines: complete, end } = completeLines(text, start);
       this.offsets.set(path, end);
@@ -156,7 +192,15 @@ export class DotLaunch {
       }
     }
     lines.sort((a, b) => a.at - b.at);
-    for (const line of lines) {
+    const settled = now - DOT_REFETCH_PAIR_MS;
+    // A line within the pairing time of a line still waiting is judged together with it, so the cut is at the first
+    // waiting line less the pairing time
+    const firstWaiting = lines.find((l) => l.at > settled)?.at;
+    const cut = firstWaiting === undefined ? Number.POSITIVE_INFINITY : firstWaiting - DOT_REFETCH_PAIR_MS;
+    const ready = lines.filter((l) => l.at < cut);
+    this.pending = lines.filter((l) => l.at >= cut);
+    const context = [...ready, ...this.pending];
+    for (const line of messageLines(context).filter((l) => l.at < cut)) {
       let room = this.rooms.get(line.roomId);
       if (!room) this.rooms.set(line.roomId, (room = newDotRoom()));
       applyDotLine(room, line);
@@ -166,5 +210,6 @@ export class DotLaunch {
   reset(): void {
     this.offsets.clear();
     this.rooms.clear();
+    this.pending = [];
   }
 }

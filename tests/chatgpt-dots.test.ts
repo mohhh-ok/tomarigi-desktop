@@ -26,14 +26,19 @@ const T0 = Date.parse("2026-12-17T05:00:00.000Z");
 const iso = (s: number) => new Date(T0 + s * 1000).toISOString();
 
 /** A log line in the shape of the app's (fields in its order, values made up) */
-function logLine(s: number, stage: string, outcome: string, opts: { room?: string; kind?: string; messageId?: string } = {}): string {
-  const { room = ROOM_A, kind = "dot", messageId = "undefined" } = opts;
+function logLine(
+  s: number,
+  stage: string,
+  outcome: string,
+  opts: { room?: string; kind?: string; messageId?: string; focused?: boolean } = {},
+): string {
+  const { room = ROOM_A, kind = "dot", messageId = "undefined", focused = true } = opts;
   return (
     `${iso(s)} info [electron-message-handler] Orbit messaging stage clientRequestId=undefined clientTimestampMs=${T0 + s * 1000} ` +
     `documentVisible=true durationMs=undefined entryPoint=undefined event=orbit.messaging.stage failureStage=undefined ` +
     `inputTextCharacters=undefined isRetry=undefined measurement=instant measurementId=undefined messageId=${messageId} ` +
     `metadataKinds=undefined observationInterrupted=undefined outcome=${outcome} rendererWebContentsId=1 ` +
-    `rendererWindowAppearance=primary rendererWindowFocused=true rendererWindowId=1 rendererWindowVisible=true ` +
+    `rendererWindowAppearance=primary rendererWindowFocused=${focused} rendererWindowId=1 rendererWindowVisible=true ` +
     `replyTextCharacters=undefined replyToMessageId=undefined responseType=undefined roomId=${room} roomKind=${kind} ` +
     `serverRequestId=undefined sessionActive=true stage=${stage} surface=orbit traceId=undefined`
   );
@@ -45,6 +50,12 @@ const dot = (s: number, room = ROOM_A) =>
   logLine(s, "client.pubsub_received", "unmatched", { room, messageId: `m~${room}~CalpicoMessage~Sentinel_${nextMessage++}` });
 const timeouts = (s: number) => [logLine(s, "client.round_trip", "timeout"), logLine(s, "client.first_response", "timeout")];
 const fetches = (s: number) => [logLine(s, "client.history_fetch", "started"), logLine(s, "client.room_fetch", "success")];
+/** The app fetching the room while its window is not in front (focused false), or in front */
+const refetch = (s: number, focused = false, room = ROOM_A) => logLine(s, "client.room_fetch", "started", { room, focused });
+const resubscribe = (s: number, room = ROOM_A) =>
+  `${iso(s)} info [electron-message-handler] chatgpt_pubsub_topic_subscribed catchupCount=0 hadPreviousOffset=false ` +
+  `recovered=false rendererWebContentsId=1 rendererWindowAppearance=primary rendererWindowFocused=false rendererWindowId=1 ` +
+  `rendererWindowVisible=true topicId=calpico-room-live:${room}`;
 
 function roomsOf(lines: string[]): Map<string, DotRoom> {
   const launch = new DotLaunch();
@@ -153,6 +164,44 @@ describe("the bird's state, from the order of messages", () => {
     const { tail } = birdAfter([send(0)], 1);
     expect(tail.name).toBe("ChatGPT dot");
     expect(tail.cwd).toBeUndefined();
+  });
+});
+
+describe("a dot message the live connection didn't deliver", () => {
+  // The shape seen on 2026-12-17: send, the dot's first answer, the live topic reconnected, then the app fetched the
+  // room with its window not in front, which brought the dot's next message (no pubsub_received line for it)
+  test("a refetch with the window not in front, alone, is the dot's next message: done", () => {
+    const lines = [send(0), echo(1), dot(3), refetch(3), resubscribe(27), resubscribe(330), refetch(350)];
+    expect(birdAfter(lines, 360)).toMatchObject({ state: "done", events: ["started", "done"] });
+    expect(birdAfter(lines, 360).tail.lastEventAt).toBe(T0 + 350_000);
+  });
+
+  test.each([
+    ["the fetch of a message over the live connection", [send(0), dot(3), refetch(3), dot(60), refetch(61)], 2],
+    ["the fetch on reconnecting", [send(0), dot(3), resubscribe(60), refetch(61)], 1],
+    ["a fetch with the window in front (the user browsing)", [send(0), dot(3), refetch(60, true)], 1],
+    ["a fetch of another room", [send(0), dot(3), refetch(60, false, ROOM_B)], 1],
+  ])("%s is not a message of its own", (_, lines, dotMessages) => {
+    const room = roomsOf(lines).get(ROOM_A);
+    expect(room?.events.filter((e) => e.kind !== "user").length).toBe(dotMessages);
+  });
+
+  test("a refetch is held until the lines around it are known, also across polls", () => {
+    const launch = new DotLaunch();
+    const first = [send(0), dot(3), refetch(60)];
+    const firstText = `${first.join("\n")}\n`;
+    launch.feed([{ path: "a.log", text: firstText, start: 0 }], T0 + 60_500);
+    // Not applied yet: the live message of the same moment may come in the next poll
+    expect(launch.rooms.get(ROOM_A)?.events.length).toBe(2);
+    launch.feed([{ path: "a.log", text: `${dot(60)}\n`, start: Buffer.byteLength(firstText) }], T0 + 70_000);
+    expect(launch.rooms.get(ROOM_A)?.events.map((e) => e.kind)).toEqual(["user", "tool_result", "assistant_text"]);
+  });
+
+  test("a held refetch with nothing around it is applied once the pairing time has passed", () => {
+    const launch = new DotLaunch();
+    launch.feed([{ path: "a.log", text: `${[send(0), dot(3), refetch(60)].join("\n")}\n`, start: 0 }], T0 + 60_500);
+    launch.feed([], T0 + 63_000);
+    expect(launch.rooms.get(ROOM_A)?.events.map((e) => e.kind)).toEqual(["user", "tool_result", "assistant_text"]);
   });
 });
 

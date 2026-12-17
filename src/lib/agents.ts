@@ -780,7 +780,7 @@ async function dotLogFiles(root: NativeDirectoryHandle, pid: number, startedAt: 
   return files;
 }
 
-async function readDotLaunch(launch: DotLaunch, files: NativeFile[]): Promise<void> {
+async function readDotLaunch(launch: DotLaunch, files: NativeFile[], now: number): Promise<void> {
   // A file smaller than what was read of it was replaced: the launch is read again from the start
   if (files.some((f) => f.size < (launch.offsets.get(f.path) ?? 0))) launch.reset();
   const chunks: { path: string; text: string; start: number }[] = [];
@@ -790,7 +790,7 @@ async function readDotLaunch(launch: DotLaunch, files: NativeFile[]): Promise<vo
     const end = Math.min(file.size, start + DOT_READ_BYTES);
     chunks.push({ path: file.path, text: await file.slice(start, end).text(), start });
   }
-  launch.feed(chunks);
+  launch.feed(chunks, now);
 }
 
 const chatgptDots: AgentAdapter = {
@@ -818,7 +818,7 @@ const chatgptDots: AgentAdapter = {
       const key = `${root.id}:${pid}`;
       let launch = dotLaunches.get(key);
       if (!launch) dotLaunches.set(key, (launch = Object.assign(new DotLaunch(), { startedAt })));
-      await readDotLaunch(launch, await dotLogFiles(root.handle, pid, startedAt || now, now));
+      await readDotLaunch(launch, await dotLogFiles(root.handle, pid, startedAt || now, now), now);
       for (const [roomId, room] of launch.rooms) {
         const id = `${prefix}${roomId}`;
         const prev = shown.get(id);
