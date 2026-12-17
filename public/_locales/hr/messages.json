@@ -1379,15 +1379,15 @@
     "message": "Zatvori pretraživanje"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Točnije prikazivanje stanja ChatGPT dota"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Zalijepite tekst ispod u upute svog dota i ptica će točnije pratiti njegovo stanje. Dot će zapisivati u datoteku u ~/.tomarigi/dots/ na ovom Macu radi li, je li završio ili čeka vaš odgovor. Kad završi ili čeka, u oblačiću ptice prikazat će se kratka bilješka koju je napisao sam dot. Bez tog teksta ptica se prikazuje kao i dosad."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Kopiraj tekst za upute"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Kad koristite Concierge, kratka bilješka dota šalje se AI-ju koji ste postavili, kao i odgovori drugih sesija."
   }
 }

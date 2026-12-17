@@ -1382,7 +1382,7 @@
     "message": "Show a ChatGPT dot's state more accurately"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Paste the text below into your dot's instructions, and the bird will follow the dot's state more accurately. The dot will then write whether it is working, done or waiting for you to a file in ~/.tomarigi/dots/ on this Mac. When it is done or waiting, the bird's speech bubble shows the dot's own short note. Without the text, the bird shows as before."
   },
   "dotStatusCopy": {
     "message": "Copy the text for the instructions"

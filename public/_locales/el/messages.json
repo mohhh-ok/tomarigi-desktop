@@ -1379,15 +1379,15 @@
     "message": "Κλείσιμο αναζήτησης"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Πιο ακριβής εμφάνιση της κατάστασης ενός dot του ChatGPT"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Επικολλήστε το παρακάτω κείμενο στις οδηγίες του dot σας και το πουλί θα ακολουθεί την κατάστασή του με μεγαλύτερη ακρίβεια. Το dot θα γράφει σε ένα αρχείο στο ~/.tomarigi/dots/ σε αυτό το Mac αν δουλεύει, αν τελείωσε ή αν περιμένει την απάντησή σας. Όταν τελειώσει ή περιμένει, το συννεφάκι του πουλιού δείχνει μια σύντομη σημείωση που έγραψε το ίδιο το dot. Χωρίς το κείμενο, το πουλί εμφανίζεται όπως πριν."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Αντιγραφή του κειμένου για τις οδηγίες"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Όταν χρησιμοποιείτε τον Κονσιέρζ, η σύντομη σημείωση του dot στέλνεται στην AI που έχετε ρυθμίσει, όπως και οι απαντήσεις των άλλων συνεδριών."
   }
 }

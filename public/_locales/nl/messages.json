@@ -1379,15 +1379,15 @@
     "message": "Zoeken sluiten"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "De status van een ChatGPT-dot nauwkeuriger tonen"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Plak de tekst hieronder in de instructies van je dot, dan volgt de vogel de status van de dot nauwkeuriger. De dot schrijft dan in een bestand in ~/.tomarigi/dots/ op deze Mac of hij bezig is, klaar is of op je antwoord wacht. Als hij klaar is of wacht, toont het tekstballonnetje van de vogel een korte notitie van de dot zelf. Zonder de tekst verschijnt de vogel zoals voorheen."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Tekst voor de instructies kopiëren"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Als je de conciërge gebruikt, wordt de korte notitie van de dot naar de ingestelde AI gestuurd, net als de antwoorden van andere sessies."
   }
 }

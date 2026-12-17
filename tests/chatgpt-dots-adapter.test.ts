@@ -1,7 +1,10 @@
 // The ChatGPT dots adapter over an in-memory log folder (docs/design/chatgpt-dots.md): only the running app's own files are
 // read, the bird's pid (the jump target) is the app's main process, never a helper's, and a dot whose app quit is pushed
-// as ended. Room ids and file names are made up in the shape of the real ones
-import { describe, expect, mock, test } from "bun:test";
+// as ended. The dot's own status file reaches the bird, and through the whole scan (scanSessions → buildViews) a done
+// with the dot's note gives a view whose summary is that note, so requestJudgements asks nothing for it. One file with one
+// mock of the Tauri core: two test files mocking it apart reach each other's adapter state. Room ids, file names and
+// notes are made up in the shape of the real ones
+import { describe, expect, mock, setSystemTime, test } from "bun:test";
 
 const T0 = Date.parse("2026-12-17T05:00:00.000Z");
 const ROOM_APP = "0123456789abcdef0123456789abcdef";
@@ -9,13 +12,14 @@ const ROOM_HELPER = "fedcba9876543210fedcba9876543210";
 const APP_PID = 4688;
 const HELPER_PID = 5217;
 
-const line = (s: number, stage: string, outcome: string, room: string) =>
-  `${new Date(T0 + s * 1000).toISOString()} info [electron-message-handler] Orbit messaging stage event=orbit.messaging.stage ` +
+const line = (s: number, stage: string, outcome: string, room: string, from = T0) =>
+  `${new Date(from + s * 1000).toISOString()} info [electron-message-handler] Orbit messaging stage event=orbit.messaging.stage ` +
   `messageId=m${s} outcome=${outcome} roomId=${room} roomKind=dot stage=${stage} surface=orbit`;
 
 const ROOT = "/logs";
 const day = new Date(T0);
-const DAY_DIR = `${ROOT}/${day.getFullYear()}/${String(day.getMonth() + 1).padStart(2, "0")}/${String(day.getDate()).padStart(2, "0")}`;
+const dayPath = (d: Date) => `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+const DAY_DIR = `${ROOT}/${dayPath(day)}`;
 const files = new Map<string, string>([
   [
     `${DAY_DIR}/codex-desktop-00000000-0000-4000-8000-000000000000-${APP_PID}-t0-i1-041613-0.log`,
@@ -27,9 +31,16 @@ const files = new Map<string, string>([
     line(1, "client.send", "started", ROOM_HELPER) + "\n",
   ],
 ]);
+// A second watched folder for the scan, filled by its test
+const ROOT_SCAN = "/logs-scan";
+const ROOM_SCAN = "00112233445566778899aabbccddeeff";
 const dirs = () => {
   const out = new Set<string>();
-  for (const path of files.keys()) for (let d = path.slice(0, path.lastIndexOf("/")); d.length >= ROOT.length; d = d.slice(0, d.lastIndexOf("/"))) out.add(d);
+  for (const path of files.keys()) {
+    const root = [ROOT, ROOT_SCAN].find((r) => path.startsWith(`${r}/`));
+    if (!root) continue;
+    for (let d = path.slice(0, path.lastIndexOf("/")); d.length >= root.length; d = d.slice(0, d.lastIndexOf("/"))) out.add(d);
+  }
   return out;
 };
 
@@ -117,5 +128,48 @@ describe("the ChatGPT dots adapter", () => {
     expect(found.map((f) => [f.id, f.live])).toEqual([[`r/chatgpt-dot/${ROOM_APP}`, false]]);
     scanState.trackedIds.clear();
     expect(await list()).toEqual([]);
+  });
+});
+
+describe("a dot's done with its own note, through the whole scan", () => {
+  test("the view is done, its reply and summary are the note, and the done event reads it as it is", async () => {
+    // Lines after this run's start (DOTS_READ_FROM, whenever the module was first loaded in this test process) make events
+    const { DOTS_READ_FROM } = await import("../src/lib/chatgpt-dots.ts");
+    const base = Math.ceil((DOTS_READ_FROM + 1000) / 1000) * 1000;
+    const at = (s: number) => new Date(base + s * 1000).toISOString().replace(/\.000Z$/, "Z");
+    processes = [{ pid: APP_PID, startedAt: base - 3600_000 }];
+    const logPath = `${ROOT_SCAN}/${dayPath(new Date(base))}/codex-desktop-00000000-0000-4000-8000-000000000000-${APP_PID}-t0-i1-041613-0.log`;
+    files.set(
+      logPath,
+      [
+        line(1, "client.send", "started", ROOM_SCAN, base),
+        line(17, "client.pubsub_received", "unmatched", ROOM_SCAN, base),
+        line(41, "client.pubsub_received", "unmatched", ROOM_SCAN, base),
+      ].join("\n") + "\n",
+    );
+    files.set(
+      STATUS_PATH,
+      [
+        JSON.stringify({ at: at(16), state: "working", text: "Checking the build" }),
+        JSON.stringify({ at: at(40), state: "done", text: "Build fixed" }),
+      ].join("\n") + "\n",
+    );
+    const { scanSessions } = await import("../src/lib/sessions.ts");
+    const scanRoot: RootEntry = { id: "s", kind: "chatgpt-dot", label: "ChatGPT dots", path: ROOT_SCAN, builtin: true, handle: new NativeDirectoryHandle(ROOT_SCAN) };
+    setSystemTime(new Date(base + 50_000));
+    try {
+      const { views, events } = await scanSessions([scanRoot]);
+      expect(views.map((v) => [v.id, v.state, v.reply?.text, v.summary])).toEqual([
+        [`s/chatgpt-dot/${ROOM_SCAN}`, "done", "Build fixed", "Build fixed"],
+      ]);
+      // requestJudgements (src/perch/use-turn-judgements.ts) asks only for a view with a reply and no summary
+      expect(views.filter((v) => v.reply && !v.summary && !v.ask)).toEqual([]);
+      const done = events.filter((e) => e.sessionId === `s/chatgpt-dot/${ROOM_SCAN}` && e.type === "done");
+      expect(done.map((e) => [e.assistantText, e.replyAsIs])).toEqual([["Build fixed", true]]);
+    } finally {
+      setSystemTime();
+      files.delete(STATUS_PATH);
+      files.delete(logPath);
+    }
   });
 });

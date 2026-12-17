@@ -1379,15 +1379,15 @@
     "message": "Keresés bezárása"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "A ChatGPT-dot állapotának pontosabb megjelenítése"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Illeszd be az alábbi szöveget a dotod utasításai közé, és a madár pontosabban követi a dot állapotát. A dot ekkor egy fájlba írja ezen a Macen a ~/.tomarigi/dots/ mappában, hogy dolgozik, végzett, vagy a válaszodra vár. Amikor végzett vagy vár, a madár szövegbuborékában a dot saját rövid megjegyzése jelenik meg. A szöveg nélkül a madár ugyanúgy jelenik meg, mint eddig."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Szöveg másolása az utasításokhoz"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Ha a Concierge-t használod, a dot rövid megjegyzése a beállított MI-nek is elmegy, ugyanúgy, mint a többi munkamenet válaszai."
   }
 }

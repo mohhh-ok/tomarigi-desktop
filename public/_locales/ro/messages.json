@@ -1379,15 +1379,15 @@
     "message": "Închide căutarea"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Afișează mai exact starea unui dot ChatGPT"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Lipește textul de mai jos în instrucțiunile dot-ului tău, iar pasărea îi va urmări starea mai exact. Dot-ul va scrie într-un fișier din ~/.tomarigi/dots/ de pe acest Mac dacă lucrează, a terminat sau îți așteaptă răspunsul. Când a terminat sau așteaptă, balonul pasării arată o notă scurtă scrisă chiar de dot. Fără text, pasărea apare ca până acum."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Copiază textul pentru instrucțiuni"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Când folosești Concierge, nota scurtă a dot-ului este trimisă la AI-ul pe care l-ai configurat, la fel ca răspunsurile altor sesiuni."
   }
 }

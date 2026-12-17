@@ -1379,15 +1379,15 @@
     "message": "검색 닫기"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "ChatGPT dot의 상태를 더 정확하게 표시"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "아래 글을 dot의 지시사항에 붙여 넣으면 새가 dot의 상태를 더 정확하게 따라갑니다. dot이 작업 중인지, 완료했는지, 답을 기다리는지를 이 Mac의 ~/.tomarigi/dots/ 안 파일에 적게 되기 때문입니다. 완료했거나 답을 기다릴 때는 dot이 직접 적은 짧은 메모가 말풍선에 나옵니다. 붙여 넣지 않아도 새는 지금처럼 나옵니다."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "지시사항에 붙여 넣을 글 복사"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "컨시어지를 사용할 때는 dot의 짧은 메모도 다른 세션의 답변처럼 설정한 AI로 전송됩니다."
   }
 }

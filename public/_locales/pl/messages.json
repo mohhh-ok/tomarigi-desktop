@@ -1379,15 +1379,15 @@
     "message": "Zamknij wyszukiwanie"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Dokładniejszy stan dota ChatGPT"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Wklej poniższy tekst do instrukcji swojego dota, a ptak będzie dokładniej pokazywał jego stan. Dot będzie zapisywał w pliku w ~/.tomarigi/dots/ na tym Macu, czy pracuje, skończył, czy czeka na Twoją odpowiedź. Gdy skończy lub czeka, w dymku ptaka pojawi się krótka notatka napisana przez samego dota. Bez tego tekstu ptak wyświetla się jak dotąd."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Kopiuj tekst do instrukcji"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Gdy używasz konsjerża, krótka notatka dota jest wysyłana do skonfigurowanej AI, tak jak odpowiedzi innych sesji."
   }
 }

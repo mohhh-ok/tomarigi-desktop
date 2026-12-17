@@ -1379,15 +1379,15 @@
     "message": "Затваряне на търсенето"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "По-точно показване на състоянието на dot в ChatGPT"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Поставете текста по-долу в инструкциите на вашия dot и птицата ще следва състоянието му по-точно. Dot ще записва във файл в ~/.tomarigi/dots/ на този Mac дали работи, приключил ли е или чака вашия отговор. Когато е приключил или чака, балончето на птицата показва кратка бележка, написана от самия dot. Без текста птицата се показва както досега."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Копиране на текста за инструкциите"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Когато използвате консиержа, кратката бележка на dot се изпраща до настроения от вас ИИ, както отговорите на другите сесии."
   }
 }

@@ -1379,15 +1379,15 @@
     "message": "Sulje haku"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Näytä ChatGPT-dotin tila tarkemmin"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Liitä alla oleva teksti dotisi ohjeisiin, niin lintu seuraa dotin tilaa tarkemmin. Dot kirjoittaa silloin tämän Macin kansiossa ~/.tomarigi/dots/ olevaan tiedostoon, työskenteleekö se, onko se valmis vai odottaako se vastaustasi. Kun se on valmis tai odottaa, linnun puhekuplassa näkyy dotin itse kirjoittama lyhyt muistiinpano. Ilman tekstiä lintu näkyy kuten ennenkin."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Kopioi teksti ohjeisiin"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Kun käytät Conciergea, dotin lyhyt muistiinpano lähetetään määrittämällesi tekoälylle samoin kuin muiden istuntojen vastaukset."
   }
 }

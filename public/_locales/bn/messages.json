@@ -1379,15 +1379,15 @@
     "message": "খোঁজা বন্ধ করুন"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "ChatGPT dot-এর অবস্থা আরও নির্ভুলভাবে দেখান"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "নিচের লেখাটি আপনার dot-এর নির্দেশনায় পেস্ট করলে পাখিটি dot-এর অবস্থা আরও নির্ভুলভাবে অনুসরণ করবে। dot এই Mac-এ ~/.tomarigi/dots/-এর একটি ফাইলে লিখবে সে কাজ করছে, কাজ শেষ করেছে, নাকি আপনার উত্তরের অপেক্ষায় আছে। কাজ শেষ হলে বা অপেক্ষায় থাকলে পাখির কথার বুদবুদে dot-এর নিজের লেখা ছোট একটি নোট দেখা যাবে। লেখাটি পেস্ট না করলেও পাখি আগের মতোই দেখা যাবে।"
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "নির্দেশনার জন্য লেখাটি কপি করুন"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "কনসিয়ার্জ ব্যবহার করলে dot-এর ছোট নোটটিও অন্য সেশনের উত্তরের মতো আপনার সেট করা AI-তে পাঠানো হয়।"
   }
 }

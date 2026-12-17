@@ -1379,15 +1379,15 @@
     "message": "關閉搜尋"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "更準確地顯示 ChatGPT dot 的狀態"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "把下面的文字貼到 dot 的指示中，鳥就會更準確地跟隨 dot 的狀態。dot 會把自己是在工作、已完成還是在等你回覆，寫入這台 Mac 上 ~/.tomarigi/dots/ 中的檔案。完成或等待回覆時，鳥的對話框會顯示 dot 自己寫的一句話。不貼的話，鳥仍會像以前一樣顯示。"
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "複製要貼到指示中的文字"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "使用禮賓員時，dot 寫的那句話會像其他工作階段的回覆一樣，傳送給你設定的 AI。"
   }
 }

@@ -1379,15 +1379,15 @@
     "message": "Tutup pencarian"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Tampilkan status dot ChatGPT dengan lebih akurat"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Tempel teks di bawah ke instruksi dot Anda, dan burung akan mengikuti status dot dengan lebih akurat. Dot akan menulis apakah ia sedang bekerja, sudah selesai, atau menunggu balasan Anda ke sebuah file di ~/.tomarigi/dots/ di Mac ini. Saat selesai atau menunggu, balon ucapan burung menampilkan catatan singkat yang ditulis dot sendiri. Tanpa teks ini, burung tampil seperti sebelumnya."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Salin teks untuk instruksi"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Saat Anda memakai Concierge, catatan singkat dot dikirim ke AI yang Anda atur, sama seperti balasan sesi lain."
   }
 }

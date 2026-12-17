@@ -1379,15 +1379,15 @@
     "message": "Tanca la cerca"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Mostra amb més precisió l'estat d'un dot de ChatGPT"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Enganxa el text de sota a les instruccions del teu dot i l'ocell en seguirà l'estat amb més precisió. El dot escriurà en un fitxer de ~/.tomarigi/dots/ en aquest Mac si està treballant, si ha acabat o si espera la teva resposta. Quan acabi o estigui esperant, la bafarada de l'ocell mostrarà una nota breu escrita pel mateix dot. Sense el text, l'ocell es mostra com fins ara."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Copia el text per a les instruccions"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Quan fas servir el conserge, la nota breu del dot s'envia a la IA que has configurat, igual que les respostes d'altres sessions."
   }
 }

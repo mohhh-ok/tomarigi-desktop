@@ -315,7 +315,7 @@ The screen: the "Watched folders" section (`folders`), a card below the folder l
 | Key | ja | en |
 |---|---|---|
 | `dotStatusHeading` | ChatGPT の dot の状態をもっと正確に出す | Show a ChatGPT dot's state more accurately |
-| `dotStatusAbout` | 下の文を dot の指示に貼ると、dot が作業中・完了・返事待ちをこの Mac のファイルに書くようになり、鳥がそれに合わせて変わります。完了と返事待ちのときは、dot が書いた一言が吹き出しに出ます。貼らなくても、鳥はこれまでどおり出ます。 | Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before. |
+| `dotStatusAbout` | 下の文を dot の指示に貼ると、鳥が dot の状態に合わせて変わります。dot が、作業中・完了・返事待ちのどれかを、この Mac の ~/.tomarigi/dots/ にあるファイルに書くようになるためです。完了と返事待ちのときは、dot が書いた一言が吹き出しに出ます。貼らなくても、鳥はこれまでどおり出ます。 | Paste the text below into your dot's instructions, and the bird will follow the dot's state more accurately. The dot will then write whether it is working, done or waiting for you to a file in ~/.tomarigi/dots/ on this Mac. When it is done or waiting, the bird's speech bubble shows the dot's own short note. Without the text, the bird shows as before. |
 | `dotStatusCopy` | 指示に貼る文をコピー | Copy the text for the instructions |
 | `dotStatusPrivacy` | 吹き出しに出る一言は、コンシェルジュを使っているときは、ほかのセッションの返事と同じように、設定した AI に送られます。 | When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are. |
 
@@ -355,7 +355,7 @@ Docs: `docs/design/settings-window.md` lists the card under Watched folders; the
 | texts shown as they are, no summary request or "?" check | the view has `summary`; `speakDoneEvent` with `replyAsIs` reads the text without a provider (`tests/voice*.test.ts`) |
 | `working` text never reaches the user's words | the `user` event is `machine` and has no text |
 
-Also: `tests/dot-status-paste-text.test.ts`: ja for `ja`, en for `en` and other languages; both texts hold the same command, which, run with `python3` in a temporary home folder (`HOME` set to it), appends one line that `parseDotStatusLine` reads back with the given state and text. The adapter test (`tests/chatgpt-dots-adapter.test.ts`) gets: the status file's lines reach the room through `list`, and a missing file changes nothing. The real `~/.tomarigi/dots/status.jsonl` is never read or written by tests.
+Also: `tests/dot-status-paste-text.test.ts`: ja for `ja`, en for `en` and other languages; both texts hold the same command, which, run with `python3` in a temporary home folder (`HOME` set to it), appends one line that `parseDotStatusLine` reads back with the given state and text. The adapter test (`tests/chatgpt-dots-adapter.test.ts`) gets: the status file's lines reach the room through `list`, a missing file changes nothing, and through the whole scan (`scanSessions`, so `buildViews`) a `done` with its message gives a done view whose `reply` and `summary` are the dot's note and a done event with `replyAsIs` (the scan test is in the same file, under the same mock of the Tauri core: a second test file mocking it apart reached this file's adapter state). `tests/chatgpt-dots-status.test.ts` also: the app's log replaced after status lines were applied, read again in one poll and in two, gives the same bird and the same event keys, none twice (`DotLaunch.reset` puts the status lines fed to the launch, the newest 1000, back in `pending`). The real `~/.tomarigi/dots/status.jsonl` is never read or written by tests.
 
 #### Differences from the requirements and basic design
 

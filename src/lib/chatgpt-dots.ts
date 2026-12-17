@@ -143,7 +143,7 @@ export function newDotRoom(): DotRoom {
   return { phase: "idle", turn: "none", events: [], seenMessageIds: new Set() };
 }
 
-/** Applies one line, in time order (the rules of docs/design/chatgpt-dots.md "Requirements" and "Status file") */
+/** Applies one line, in time order (the rules of docs/design/chatgpt-dots.md "Requirements" and "Status file: basic design") */
 export function applyDotLine(room: DotRoom, line: DotLine): void {
   if (line.kind === "dot" && line.messageId !== undefined) {
     if (room.seenMessageIds.has(line.messageId)) return;
@@ -239,7 +239,7 @@ const STATUS_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:
 /** A line dated further ahead of this Mac's clock than this is not taken */
 const STATUS_FUTURE_MS = 60_000;
 
-/** One line of the status file, or undefined when it isn't one (docs/design/chatgpt-dots.md "Status file") */
+/** One line of the status file, or undefined when it isn't one (docs/design/chatgpt-dots.md "The dot's status file") */
 export function parseDotStatusLine(raw: string, now: number): DotLine | undefined {
   let value: unknown;
   try {

@@ -1379,15 +1379,15 @@
     "message": "Zavřít hledání"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Přesněji zobrazovat stav dotu ChatGPT"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Vložte text níže do pokynů svého dotu a pták bude přesněji sledovat jeho stav. Dot bude zapisovat do souboru v ~/.tomarigi/dots/ na tomto Macu, zda pracuje, skončil, nebo čeká na vaši odpověď. Když skončí nebo čeká, v bublině ptáka se zobrazí krátká poznámka, kterou napsal sám dot. Bez tohoto textu se pták zobrazuje jako dosud."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Zkopírovat text do pokynů"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Když používáte Concierge, krátká poznámka dotu se odesílá nastavené AI stejně jako odpovědi ostatních relací."
   }
 }

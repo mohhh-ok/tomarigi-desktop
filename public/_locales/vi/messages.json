@@ -1379,15 +1379,15 @@
     "message": "Đóng tìm kiếm"
   },
   "dotStatusHeading": {
-    "message": "Show a ChatGPT dot's state more accurately"
+    "message": "Hiển thị trạng thái của dot ChatGPT chính xác hơn"
   },
   "dotStatusAbout": {
-    "message": "Paste the text below into your dot's instructions, and the dot will write whether it is working, done or waiting for you into a file on this Mac, and the bird will follow it. When the dot is done or waiting, the bird's speech bubble shows the dot's own short note. Without it, the bird shows as before."
+    "message": "Dán đoạn văn bên dưới vào phần hướng dẫn của dot, chú chim sẽ theo trạng thái của dot chính xác hơn. Dot sẽ ghi vào một tệp trong ~/.tomarigi/dots/ trên máy Mac này rằng nó đang làm việc, đã xong hay đang chờ bạn trả lời. Khi đã xong hoặc đang chờ, bong bóng thoại của chú chim hiện một ghi chú ngắn do chính dot viết. Nếu không dán, chú chim vẫn hiển thị như trước."
   },
   "dotStatusCopy": {
-    "message": "Copy the text for the instructions"
+    "message": "Sao chép đoạn văn cho phần hướng dẫn"
   },
   "dotStatusPrivacy": {
-    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+    "message": "Khi bạn dùng Concierge, ghi chú ngắn của dot sẽ được gửi đến AI bạn đã thiết lập, giống như câu trả lời của các phiên khác."
   }
 }
