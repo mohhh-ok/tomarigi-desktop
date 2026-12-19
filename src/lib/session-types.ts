@@ -256,8 +256,9 @@ export interface ChickScan {
 export type BackgroundTask = { startedAt: number; endedAt?: number; outputPath?: string };
 
 // Something the session set up to wake itself (ScheduleWakeup, CronCreate, Monitor) in its ledger (wakeCache in
-// lib/session-store.ts): when it was set up, when it fires or expires (absent: no end of its own), and when it was cancelled
-export type Wake = { at: number; until?: number; endedAt?: number };
+// lib/session-store.ts): when it was set up, when it fires or expires (absent: no end of its own), and when it was cancelled.
+// ownTurnEndAt (a ScheduleWakeup only): the end of the turn that set it; a later turn end retires it (addWakes in lib/session-wake.ts)
+export type Wake = { at: number; until?: number; endedAt?: number; ownTurnEndAt?: number };
 
 export interface LiveSession {
   pid: number;

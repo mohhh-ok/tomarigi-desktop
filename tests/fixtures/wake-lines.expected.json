@@ -34,6 +34,7 @@
     "timestamp": "2026-03-01T10:03:10.000Z",
     "toolUseResult": { "id": "cron7", "nextFireAt": 1772361000000, "recurring": true }
   },
+  { "type": "system", "subtype": "turn_duration", "timestamp": "2026-03-01T10:03:20.000Z" },
   {
     "type": "assistant",
     "timestamp": "2026-03-01T10:04:00.000Z",
@@ -43,5 +44,6 @@
         { "type": "tool_use", "name": "CronDelete", "input": { "id": "cron6" } }
       ]
     }
-  }
+  },
+  { "type": "system", "subtype": "turn_duration", "timestamp": "2026-03-01T10:06:00.100Z" }
 ]

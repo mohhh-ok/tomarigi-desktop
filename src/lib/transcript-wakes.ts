@@ -1,19 +1,28 @@
-import { asBlocks, parseTimestamp, taskNotificationOf, type TranscriptEntry } from "./transcript-entry";
+import { asBlocks, isTurnEndLine, parseTimestamp, taskNotificationOf, type TranscriptEntry } from "./transcript-entry";
 // What a session set up to wake itself later, from its transcript lines (TailInfo.wakes)
 
 const finiteNumber = (v: unknown): number | undefined => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
 const nonEmptyString = (v: unknown): string | undefined => (typeof v === "string" && v ? v : undefined);
 
+/** The ledger key of the ScheduleWakeup: one is pending at a time, and a new one replaces it */
+export const SCHEDULED_WAKEUP_KEY = "wakeup";
+
 /**
  * Picks up what the session set up to wake itself and what cancelled or ended it (see TailInfo.wakes). Each result is
- * told by its own fields, as Claude Code writes them in toolUseResult; the cancelling calls by their tool_use input
+ * told by its own fields, as Claude Code writes them in toolUseResult; the cancelling calls by their tool_use input.
+ * turnEnds gets the time of each turn end
  */
 export function collectWakes(
   entry: TranscriptEntry,
   at: number,
   starts: Map<string, { at: number; until?: number }>,
   ends: Map<string, number>,
+  turnEnds?: number[],
 ): void {
+  if (isTurnEndLine(entry)) {
+    turnEnds?.push(at);
+    return;
+  }
   if (entry.type === "queue-operation" || (entry.type === "user" && typeof entry.message?.content === "string")) {
     const n = taskNotificationOfLine(entry);
     if (n?.hasStatus) ends.set(`monitor:${n.taskId}`, at);
@@ -37,8 +46,8 @@ export function collectWakes(
   if (!r || typeof r !== "object") return;
   const scheduledFor = finiteNumber(r.scheduledFor);
   if (scheduledFor !== undefined) {
-    if (r.stopped === true || scheduledFor <= 0) ends.set("wakeup", at);
-    else starts.set("wakeup", { at, until: scheduledFor });
+    if (r.stopped === true || scheduledFor <= 0) ends.set(SCHEDULED_WAKEUP_KEY, at);
+    else starts.set(SCHEDULED_WAKEUP_KEY, { at, until: scheduledFor });
     return;
   }
   const cronId = nonEmptyString(r.id);
@@ -80,12 +89,16 @@ export function taskNotificationOfLine(entry: TranscriptEntry): ReturnType<typeo
 export interface WakeRead {
   backgroundStarts: Map<string, { at: number; outputPath?: string }>;
   notifications: Map<string, number>;
-  wakes: { starts: Map<string, { at: number; until?: number }>; ends: Map<string, number> };
+  wakes: { starts: Map<string, { at: number; until?: number }>; ends: Map<string, number>; turnEnds: number[] };
 }
 
 /** Reads the lines with the same rules as the tail window (readTail): backgroundStartOf, taskNotificationOfLine, collectWakes */
 export function readWakeLines(entries: readonly TranscriptEntry[]): WakeRead {
-  const read: WakeRead = { backgroundStarts: new Map(), notifications: new Map(), wakes: { starts: new Map(), ends: new Map() } };
+  const read: WakeRead = {
+    backgroundStarts: new Map(),
+    notifications: new Map(),
+    wakes: { starts: new Map(), ends: new Map(), turnEnds: [] },
+  };
   for (const entry of entries) {
     const at = parseTimestamp(entry.timestamp);
     if (at === null) continue;
@@ -93,7 +106,7 @@ export function readWakeLines(entries: readonly TranscriptEntry[]): WakeRead {
     if (start) read.backgroundStarts.set(start.taskId, { at, ...(start.outputPath && { outputPath: start.outputPath }) });
     const n = taskNotificationOfLine(entry);
     if (n) read.notifications.set(n.taskId, Math.max(read.notifications.get(n.taskId) ?? 0, at));
-    collectWakes(entry, at, read.wakes.starts, read.wakes.ends);
+    collectWakes(entry, at, read.wakes.starts, read.wakes.ends, read.wakes.turnEnds);
   }
   return read;
 }

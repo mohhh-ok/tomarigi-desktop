@@ -6,6 +6,7 @@ import { readTail } from "../src/lib/transcript.ts";
 import { updateBackgroundTasks } from "../src/lib/session-events.ts";
 import { backgroundTaskCache, unwakeableCache, wakeCache } from "../src/lib/session-store.ts";
 import {
+  addWakes,
   FRESH_UNLINKED_CHILD_MS,
   pendingWakeOf,
   rootsWithFreshUnlinkedChild,
@@ -127,6 +128,41 @@ describe("continuing from the reply's text and what can wake the session", () =>
       turnEnd(64_000),
     ];
     expect(wakeSourceOf({ ...(await ledgersOf(cancelled)), ...stopped })).toBe(false);
+  });
+
+  test("a wakeup set as a fallback no longer holds it once a later turn has ended", async () => {
+    // The case: the wakeup is set while checks run, a background command's notification starts the next turn, and that
+    // turn ends with the report; the wakeup's time hasn't come
+    const fallback = [
+      prompt(0, "push it"),
+      toolResult(10_000, "tu1", "Command running in background with ID: bgcheck1.", { backgroundTaskId: "bgcheck1" }),
+      toolResult(11_000, "tu2", "Next wakeup scheduled", { scheduledFor: T0 + 26 * MIN, clampedDelaySeconds: 1500, wasClamped: false }),
+      turnEnd(12_000),
+      notice(5 * MIN, "<task-notification>\n<task-id>bgcheck1</task-id>\n<status>completed</status>\n</task-notification>"),
+      reply(6 * MIN, "Pushed; the CI runs passed."),
+      turnEnd(6 * MIN + 100),
+    ];
+    const ledgers = await ledgersOf(fallback);
+    expect(ledgers.wakes.get("wakeup")?.endedAt).toBe(T0 + 6 * MIN + 100);
+    expect(wakeSourceOf({ ...ledgers, ...stopped, now: T0 + 7 * MIN })).toBe(false);
+    // Before that turn ended, it still held the session (the turn that set it had ended, nothing else had)
+    wakeCache.clear();
+    backgroundTaskCache.clear();
+    expect(wakeSourceOf({ ...(await ledgersOf(fallback.slice(0, 4))), ...stopped, now: T0 + 2 * MIN })).toBe(true);
+  });
+
+  test("turn ends read out of order (the tail before the whole-transcript read) retire it the same", () => {
+    const start = { starts: new Map([["wakeup", { at: T0, until: T0 + 30 * MIN }]]), ends: new Map<string, number>() };
+    const empty = { starts: new Map(), ends: new Map<string, number>() };
+    addWakes("late", start);
+    addWakes("late", { ...empty, turnEnds: [T0 + 5 * MIN] });
+    addWakes("late", { ...empty, turnEnds: [T0 + MIN, T0 + 5 * MIN] });
+    expect(wakeCache.get("late")?.get("wakeup")).toEqual({ at: T0, until: T0 + 30 * MIN, ownTurnEndAt: T0 + MIN, endedAt: T0 + 5 * MIN });
+    // The same turn end read twice, or one before the start, is not another turn
+    addWakes("again", start);
+    addWakes("again", { ...empty, turnEnds: [T0 - MIN, T0 + MIN] });
+    addWakes("again", { ...empty, turnEnds: [T0 + MIN] });
+    expect(wakeCache.get("again")?.get("wakeup")?.endedAt).toBeUndefined();
   });
 
   test("a one-shot cron holds it until it fires; a recurring one until it is deleted", async () => {

@@ -99,6 +99,12 @@ export function isOutsideTurnLine(entry: TranscriptEntry): boolean {
   return (entry.type === "system" && entry.subtype === "away_summary") || entry.queueTranscriptOnly === true;
 }
 
+/** The line Claude Code writes once a turn is over. In the local transcripts it always came right after the turn's last
+ * assistant text (docs/design/bird-states.md "Bird states") */
+export function isTurnEndLine(entry: TranscriptEntry): boolean {
+  return entry.type === "system" && entry.subtype === "turn_duration";
+}
+
 export const TASK_NOTIFICATION_TAG = "<task-notification>";
 const TASK_STATUS_TAG = "<status>";
 const TASK_ID_PATTERN = /<task-id>([^<]+)<\/task-id>/;

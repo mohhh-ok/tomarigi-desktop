@@ -1,6 +1,6 @@
 import type { NativeFile } from "./native-fs";
 import { isAbsolutePath } from "./paths";
-import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
+import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, isTurnEndLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
 import { collectChickSignals, handBackOf, trackTools } from "./transcript-chicks";
 import { backgroundStartOf, collectWakes } from "./transcript-wakes";
 import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, toolResultsOf, turnStarterOf } from "./transcript-peers";
@@ -72,9 +72,11 @@ export interface TailInfo {
   // ScheduleWakeup (key "wakeup": one pending at a time, a new one replaces it), a CronCreate ("cron:<id>") and a Monitor
   // ("monitor:<task id>"), from the results confirming them. until is when it fires or expires (absent for a recurring
   // cron or a persistent monitor). ends are when one was cancelled or stopped: ScheduleWakeup's stop, CronDelete, TaskStop,
-  // or a monitor's <task-notification> with a <status> (its events come without one). Absent when there is none. Like
-  // backgroundTaskStarts, these lines leave the tail window, so lib/session-store.ts keeps a ledger (wakeCache)
-  wakes?: { starts: Map<string, { at: number; until?: number }>; ends: Map<string, number> };
+  // or a monitor's <task-notification> with a <status> (its events come without one). turnEnds are the times of the turn
+  // ends, which retire a ScheduleWakeup once a turn other than its own has ended (addWakes in lib/session-wake.ts).
+  // Absent when there is none. Like backgroundTaskStarts, these lines leave the tail window, so lib/session-store.ts
+  // keeps a ledger (wakeCache)
+  wakes?: { starts: Map<string, { at: number; until?: number }>; ends: Map<string, number>; turnEnds?: number[] };
   // Names of the peers exchanged with via cross-session messages (Claude Code's cross-session messaging).
   // On the sending side it is the recipient of the SendMessage tool call (input.to); on the receiving side
   // it is origin.name on the isMeta user line (or <cross-session-message from-name="…"> in the body if
@@ -178,12 +180,6 @@ const INTERRUPTED_PREFIX = "[Request interrupted by user";
 // the following user entry is the skill body without `<local-command-stdout>`, so it matches neither
 // check above and is treated as a normal user utterance (confirmed on real data)
 const CLOSING_SLASH_COMMANDS = ["/clear"];
-
-/** The line Claude Code writes once a turn is over. In the local transcripts it always came right after the turn's last
- * assistant text (docs/design/bird-states.md "Bird states") */
-function isTurnEndLine(entry: TranscriptEntry): boolean {
-  return entry.type === "system" && entry.subtype === "turn_duration";
-}
 
 const LOCAL_COMMAND_STDOUT_TAG = "<local-command-stdout>";
 
@@ -347,6 +343,7 @@ async function readWindow(
   const peerNames = new Map<string, number>();
   const wakeStarts = new Map<string, { at: number; until?: number }>();
   const wakeEnds = new Map<string, number>();
+  const wakeTurnEnds: number[] = [];
   // The first prompt is seen only when the window starts at the top of the file
   let lookingForFirst = !truncated;
   const startSessionCalls = new Set<string>();
@@ -390,7 +387,7 @@ async function readWindow(
       backgroundTaskStarts.set(backgroundStart.taskId, at);
       if (backgroundStart.outputPath) backgroundTaskPaths.set(backgroundStart.taskId, backgroundStart.outputPath);
     }
-    if (at !== null && !(entry.isSidechain && !includeSidechain)) collectWakes(entry, at, wakeStarts, wakeEnds);
+    if (at !== null && !(entry.isSidechain && !includeSidechain)) collectWakes(entry, at, wakeStarts, wakeEnds, wakeTurnEnds);
     // Traces of cross-session messages are picked up separately from classify() (which skips isMeta)
     if (at !== null && !(entry.isSidechain && !includeSidechain)) {
       for (const name of collectPeerNames(entry)) {
@@ -448,7 +445,9 @@ async function readWindow(
     chickSignals,
     backgroundTaskStarts,
     ...(backgroundTaskPaths.size > 0 && { backgroundTaskPaths }),
-    ...((wakeStarts.size > 0 || wakeEnds.size > 0) && { wakes: { starts: wakeStarts, ends: wakeEnds } }),
+    ...((wakeStarts.size > 0 || wakeEnds.size > 0 || wakeTurnEnds.length > 0) && {
+      wakes: { starts: wakeStarts, ends: wakeEnds, ...(wakeTurnEnds.length > 0 && { turnEnds: wakeTurnEnds }) },
+    }),
     peerNames,
     turnSends,
     ...(turnEnded && { turnEnded: true as const }),

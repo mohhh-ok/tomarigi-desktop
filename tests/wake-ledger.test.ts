@@ -62,7 +62,13 @@ describe("the whole-transcript read gives the same ledgers as the tail window", 
     const wakes = wakeCache.get("scan");
     // A monitor's event (no status) doesn't end it
     expect(wakes?.get("monitor:mon1")).toEqual({ at: at("2026-03-01T10:01:10.000Z"), until: at("2026-03-01T10:01:10.000Z") + 900_000 });
-    expect(wakes?.get("wakeup")).toEqual({ at: at("2026-03-01T10:03:00.000Z"), until: 1772360400000 });
+    // Its own turn ended at 10:03:20; the turn that ended at 10:06:00.100 retires it (another session's copied turn end doesn't)
+    expect(wakes?.get("wakeup")).toEqual({
+      at: at("2026-03-01T10:03:00.000Z"),
+      until: 1772360400000,
+      ownTurnEndAt: at("2026-03-01T10:03:20.000Z"),
+      endedAt: at("2026-03-01T10:06:00.100Z"),
+    });
     expect(wakes?.get("cron:cron7")).toEqual({ at: at("2026-03-01T10:03:10.000Z") });
   });
 });

@@ -405,7 +405,7 @@ pub(crate) struct PeerScan {
 }
 
 /// What a line has to contain for wake_line_of to keep it, so the scan skips JSON parsing for the rest
-const WAKE_MARKERS: [&[u8]; 7] = [
+const WAKE_MARKERS: [&[u8]; 8] = [
     b"<task-notification>",
     b"\"backgroundTaskId\"",
     b"\"scheduledFor\"",
@@ -413,6 +413,7 @@ const WAKE_MARKERS: [&[u8]; 7] = [
     b"\"timeoutMs\"",
     b"\"CronDelete\"",
     b"\"TaskStop\"",
+    b"\"turn_duration\"",
 ];
 
 fn may_carry_wake(line: &[u8]) -> bool {
@@ -449,13 +450,15 @@ fn short_notification(text: &str) -> Option<String> {
 }
 
 /// The line cut down to what the TS wake readers look at, when it may start or end a wake: a task notification (a
-/// queue-operation's content, or a user line's text), a tool result with any of WAKE_RESULT_KEYS, or a CronDelete /
-/// TaskStop call. None for the rest
+/// queue-operation's content, or a user line's text), a tool result with any of WAKE_RESULT_KEYS, a CronDelete /
+/// TaskStop call, or a turn end (it retires a ScheduleWakeup set in an earlier turn). None for the rest
 fn wake_line_of(entry: &serde_json::Value) -> Option<serde_json::Value> {
     use serde_json::{json, Map, Value};
     let kind = entry.get("type").and_then(|t| t.as_str())?;
     let timestamp = entry.get("timestamp").cloned().unwrap_or(Value::Null);
     match kind {
+        "system" => (entry.get("subtype").and_then(|s| s.as_str()) == Some("turn_duration"))
+            .then(|| json!({ "type": kind, "subtype": "turn_duration", "timestamp": timestamp })),
         "queue-operation" => {
             let content = short_notification(entry.get("content")?.as_str()?)?;
             Some(json!({ "type": kind, "timestamp": timestamp, "content": content }))

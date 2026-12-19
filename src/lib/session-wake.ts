@@ -6,6 +6,7 @@ import type { TailInfo } from "./transcript";
 import type { BackgroundTask, ChickView, Wake } from "./session-types";
 import { unwakeableCache, wakeCache } from "./session-store";
 import { isBackgroundTaskRunning, isChickRunning } from "./session-activity";
+import { SCHEDULED_WAKEUP_KEY } from "./transcript-wakes";
 
 /**
  * How long after its start a session another session started from a terminal, still linked to no one, counts as one that
@@ -36,7 +37,25 @@ export function addWakes(sessionId: string, read: TailInfo["wakes"]): Map<string
     const known = wakes.get(key);
     if (known && endedAt >= known.at) known.endedAt = endedAt;
   }
+  const wakeup = wakes.get(SCHEDULED_WAKEUP_KEY);
+  if (wakeup) for (const t of read?.turnEnds ?? []) retireOnLaterTurnEnd(wakeup, t);
   return wakes;
+}
+
+/**
+ * A ScheduleWakeup counts only until a turn other than the one that set it has ended: the earliest turn end after its
+ * start is its own turn's, and a later one ends it. The tail window and the whole-transcript read can bring the turn ends
+ * in any order (docs/design/turn-verdicts.md "Turn verdicts", the requirement under the wakeup)
+ */
+function retireOnLaterTurnEnd(wakeup: Wake, turnEndAt: number): void {
+  if (turnEndAt <= wakeup.at || turnEndAt === wakeup.ownTurnEndAt) return;
+  if (wakeup.ownTurnEndAt === undefined) {
+    wakeup.ownTurnEndAt = turnEndAt;
+    return;
+  }
+  const later = Math.max(turnEndAt, wakeup.ownTurnEndAt);
+  wakeup.ownTurnEndAt = Math.min(turnEndAt, wakeup.ownTurnEndAt);
+  wakeup.endedAt = wakeup.endedAt === undefined ? later : Math.min(wakeup.endedAt, later);
 }
 
 /** Whether a wake in the ledger can still fire: not cancelled, and its time hasn't passed */
