@@ -9,6 +9,8 @@ Pushing a `v*` tag runs `.github/workflows/release.yml`. A first job (`prep`) cr
 3. When the workflow finishes (about as long as the slowest of the three builds plus `updater-json`, since they run at the same time: v0.22.0 took 12.5 minutes, with Windows the slowest at 12 minutes, macOS 8.5 and Linux 9; v0.23.0 took 17.5 minutes, with macOS the slowest at 17 minutes, Windows 12.5 and Linux 8.5; v0.25.2, the first with the Rust cache restored, took 14 minutes, with macOS the slowest at 13.5 minutes, Windows 7 and Linux 4.5. The macOS job can take twice as long from one release to the next, as its runner's speed varies ("How long the macOS job takes" below); v0.21.0 took 30 minutes when Windows and Linux still waited for macOS), check that the tag has only one draft and that its `latest.json` lists macOS, Windows, and Linux, verify the .dmg and the fixed-name copies as below, write release notes on the draft, and publish
 4. After publishing, check that the fixed-name links download (below)
 
+Every job that uses Bun installs the version written in `.bun-version` (`bun-version-file` of `setup-bun`), the same as CI, so a new Bun can't change a release build or the tests before it has been tried (docs/design/requests.md "One switch").
+
 ## Building without a release
 
 To check that the macOS, Windows, Linux, and VS Code extension builds pass before cutting a tag, start the same workflow by hand. It runs the same jobs and build steps, but skips the version checks, signing, notarization, and everything that makes or uploads to a GitHub Release. The bundles are kept as workflow artifacts on the run instead (the .dmg is unsigned, so Gatekeeper blocks it; it is only for checking the build).
