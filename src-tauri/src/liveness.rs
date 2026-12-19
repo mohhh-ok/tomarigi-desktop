@@ -365,7 +365,8 @@ pub(crate) struct PeerScan {
     names: Vec<(String, String)>,
     /// Set when this scan read the first prompt (it starts at the top of the file)
     first_prompt: Option<FirstPrompt>,
-    /// Who started the last turn after the first prompt in the part read (turn_starter); None when the part read has
+    /// Who started the last turn after the first prompt in the part read (turn_starter), leaving out turns the session's
+    /// own background work starts (continues_own_work): they go on with the turn before. None when the part read has
     /// none, so the previous one stands. A session started by another session whose latest turn the user started isn't
     /// taken over by its parent, and between two sessions neither started, one watches the other only while the other
     /// works on what it sent (docs/design/watching.md "Watching")
@@ -373,7 +374,7 @@ pub(crate) struct PeerScan {
     /// The other sessions whose messages arrived while the last turn ran (queued_command), in the part read after the
     /// last turn's start (or from the start of the read when it has no new turn: they add to the previous ones)
     turn_peers: Vec<PeerRef>,
-    /// The part read has a prompt that starts a turn (turn_starter), so turn_peers are all of the last turn's. A prompt
+    /// The part read has a prompt that starts a turn (turn_starter, not continues_own_work), so turn_peers are all of the last turn's. A prompt
     /// the user typed into it while it worked sets last_turn_starter without this: it is handled in the running turn,
     /// whose senders stay
     turn_started: bool,
@@ -561,8 +562,23 @@ pub(crate) enum TurnStarter {
     /// A message from another session
     Peer(PeerRef),
     /// Anything else: the desktop app's own turns ("sdk", "host_synthetic"; its send_message leaves no sender), task
-    /// notifications, ...
+    /// notifications, a report of the session's own subagent, ...
     Other,
+}
+
+/// Claude Code writes a report of the session's own subagent as a message from another session ("peer") whose origin
+/// has senderTaskId, the subagent's id, and no pid or session name. It isn't another session's message
+fn from_own_subagent(origin: Option<&serde_json::Value>) -> bool {
+    origin.and_then(|o| o.get("senderTaskId")).and_then(|v| v.as_str()).is_some_and(|id| !id.is_empty())
+}
+
+/// Whether a prompt that starts a turn (turn_starter) comes from the session's own background work: a task notification
+/// or a report of its own subagent. Such a turn goes on with the turn before it, so it doesn't change who started the
+/// latest turn (docs/design/watching.md "Watching")
+fn continues_own_work(entry: &serde_json::Value) -> bool {
+    let turn_origin = entry.get("turnOrigin").and_then(|t| t.as_str());
+    let origin_kind = entry.pointer("/origin/kind").and_then(|k| k.as_str());
+    matches!(turn_origin.or(origin_kind), Some("task_notification" | "task-notification")) || from_own_subagent(entry.get("origin"))
 }
 
 fn peer_ref(origin: Option<&serde_json::Value>) -> PeerRef {
@@ -590,10 +606,10 @@ fn queued_origin(entry: &serde_json::Value) -> Option<&serde_json::Value> {
 }
 
 /// A message from another session that arrived while the session worked (a queued_command attachment with origin.kind
-/// "peer"); it is handled in the running turn
+/// "peer", not a report of its own subagent); it is handled in the running turn
 fn queued_peer(entry: &serde_json::Value) -> Option<PeerRef> {
     let origin = queued_origin(entry)?;
-    (origin.get("kind").and_then(|k| k.as_str()) == Some("peer")).then(|| peer_ref(Some(origin)))
+    (origin.get("kind").and_then(|k| k.as_str()) == Some("peer") && !from_own_subagent(Some(origin))).then(|| peer_ref(Some(origin)))
 }
 
 /// A prompt the user typed into the session while it worked (a queued_command attachment with origin.kind "human"):
@@ -628,7 +644,7 @@ fn turn_starter(entry: &serde_json::Value) -> Option<TurnStarter> {
     }
     let starter = |kind: &str| match kind {
         "human" => TurnStarter::Typed,
-        "peer" => TurnStarter::Peer(peer_ref(entry.get("origin"))),
+        "peer" if !from_own_subagent(entry.get("origin")) => TurnStarter::Peer(peer_ref(entry.get("origin"))),
         _ => TurnStarter::Other,
     };
     match (turn_origin, origin_kind) {
@@ -840,9 +856,11 @@ pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: 
                     continue;
                 }
                 if let Some(starter) = turn_starter(&entry) {
-                    last_turn_starter = Some(starter.clone());
-                    turn_peers.clear();
-                    turn_started = true;
+                    if !continues_own_work(&entry) {
+                        last_turn_starter = Some(starter.clone());
+                        turn_peers.clear();
+                        turn_started = true;
+                    }
                     if let Some(at) = entry.get("timestamp").and_then(|t| t.as_str()) {
                         turn_sends.push(TurnSends { start_at: at.to_string(), sent_to: Vec::new(), starter: Some(starter.clone()), ..Default::default() });
                     }
@@ -1977,6 +1995,7 @@ mod tests {
         const HOST_SYNTHETIC: &str = r#"{"type":"user","timestamp":"T2","turnOrigin":"host_synthetic","message":{"content":"x"}}"#;
         const TASK_TURN: &str = r#"{"type":"user","timestamp":"T2","turnOrigin":"task_notification","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>x"}}"#;
         const TASK_MIDWORK: &str = r#"{"type":"attachment","timestamp":"T2","attachment":{"type":"queued_command","commandMode":"task-notification","origin":{"kind":"task-notification"},"prompt":"x"}}"#;
+        const SUBAGENT_REPORT: &str = r#"{"type":"user","isMeta":true,"timestamp":"T2","turnOrigin":"peer","origin":{"kind":"peer","from":"a0000000000000001","senderTaskId":"a0000000000000001","handback":true},"message":{"content":"x"}}"#;
         const TURN_END: &str = r#"{"type":"system","subtype":"turn_duration","timestamp":"T3"}"#;
         const TASK_TRANSCRIPT_ONLY: &str = r#"{"type":"user","timestamp":"T4","origin":{"kind":"task-notification"},"promptSource":"system","queueTranscriptOnly":true,"message":{"role":"user","content":"<task-notification>x"}}"#;
         const TYPED_MIDWORK: &str = r#"{"type":"attachment","timestamp":"T2","attachment":{"type":"queued_command","commandMode":"prompt","origin":{"kind":"human"},"humanTurn":true,"prompt":"x"}}"#;
@@ -1992,7 +2011,11 @@ mod tests {
             ("desktop: then a turn started by its parent's message", vec![DESKTOP_FIRST, TYPED, REPLY, PEER, REPLY], Some(false), (3, Some(false))),
             ("desktop: a side-sessions-event starts the turn", vec![DESKTOP_FIRST, TYPED, REPLY, SIDE_EVENT, REPLY], Some(false), (3, Some(false))),
             ("desktop: a turn the app starts (host_synthetic)", vec![DESKTOP_FIRST, TYPED, REPLY, HOST_SYNTHETIC], Some(false), (3, Some(false))),
-            ("desktop: a task notification starts the turn", vec![DESKTOP_FIRST, TYPED, REPLY, TASK_TURN, REPLY], Some(false), (3, Some(false))),
+            // A turn its own background work starts goes on with the turn before it
+            ("desktop: a task notification starts the turn", vec![DESKTOP_FIRST, TYPED, REPLY, TASK_TURN, REPLY], Some(true), (3, None)),
+            ("desktop: its own subagent's report starts the turn", vec![DESKTOP_FIRST, TYPED, REPLY, SUBAGENT_REPORT, REPLY], Some(true), (3, None)),
+            ("desktop: its parent's turn, then its own subagent's report", vec![DESKTOP_FIRST, TYPED, REPLY, PEER, REPLY, SUBAGENT_REPORT, REPLY], Some(false), (5, None)),
+            ("desktop: only task notifications after its first prompt", vec![DESKTOP_FIRST, REPLY, TASK_TURN, REPLY], None, (2, None)),
             ("desktop: a task notification arrives while it works on a typed turn", vec![DESKTOP_FIRST, TYPED, TOOL_RESULT, TASK_MIDWORK, REPLY], Some(true), (1, Some(true))),
             ("ghostty: a notification written to the transcript only after the turn ended starts no turn", vec![NAME, SESSION_START, GHOSTTY_FIRST, REPLY, TYPED, REPLY, TURN_END, TASK_TRANSCRIPT_ONLY], Some(true), (6, None)),
             ("desktop: a later read sees only the notification while it works", vec![DESKTOP_FIRST, TYPED, TASK_MIDWORK, REPLY], Some(true), (2, None)),
@@ -2017,6 +2040,49 @@ mod tests {
             let offset: usize = lines[..*from].iter().map(|l| l.len() + 1).sum();
             assert_eq!(typed(scan_peer_names(p, offset as u64).unwrap()), *want_later, "{scene} (later scan from line {from})");
         }
+    }
+
+    /// A session another session once sent a notice, whose next turn a third session's message started, and whose later
+    /// turns its own subagents' reports and a task notification started (docs/design/watching.md "Watching"): the latest
+    /// turn stays the third session's, a report arriving while it works isn't a sender, and the ledger still has each
+    /// turn, the subagent's report started by something else, not by another session
+    #[test]
+    fn scan_peer_names_keeps_the_turn_its_own_background_work_goes_on_with() {
+        let dir = test_dir::TestDir::new("tomarigi-own-work");
+        const FIRST: &str = r#"{"type":"user","timestamp":"2026-01-01T00:00:00.000Z","turnOrigin":"human","origin":{"kind":"human"},"message":{"content":"task"}}"#;
+        const NOTICE: &str = r#"{"type":"user","isMeta":true,"timestamp":"2026-01-01T00:01:00.000Z","turnOrigin":"peer","origin":{"kind":"peer","from":"uds:/tmp/cc-socks/301.sock","verifiedPeerPid":301,"name":"notifier"},"message":{"content":"done, go ahead"}}"#;
+        const THIRD: &str = r#"{"type":"user","isMeta":true,"timestamp":"2026-01-01T00:02:00.000Z","turnOrigin":"peer","origin":{"kind":"peer","from":"uds:/tmp/cc-socks/302.sock","verifiedPeerPid":302,"name":"third"},"message":{"content":"report"}}"#;
+        const REPORT: &str = r#"{"type":"user","isMeta":true,"timestamp":"2026-01-01T00:03:00.000Z","turnOrigin":"peer","origin":{"kind":"peer","from":"a0000000000000001","senderTaskId":"a0000000000000001","handback":true},"message":{"content":"[Subagent hand-back] x"}}"#;
+        const REPORT_MIDWORK: &str = r#"{"type":"attachment","timestamp":"2026-01-01T00:03:05.000Z","attachment":{"type":"queued_command","origin":{"kind":"peer","from":"a0000000000000002","senderTaskId":"a0000000000000002","handback":true},"prompt":"x"}}"#;
+        const TASK_TURN: &str = r#"{"type":"user","timestamp":"2026-01-01T00:04:00.000Z","turnOrigin":"task_notification","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>x"}}"#;
+        const REPLY: &str = r#"{"type":"assistant","timestamp":"2026-01-01T00:04:10.000Z","message":{"content":[{"type":"text","text":"ok"}]}}"#;
+        let lines = [FIRST, REPLY, NOTICE, REPLY, THIRD, REPLY, REPORT, REPORT_MIDWORK, REPLY, TASK_TURN, REPLY];
+        let path = dir.join("0.jsonl");
+        std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+        let p = path.to_str().unwrap();
+        let peer = |from: &str, pid: u64, name: &str| TurnStarter::Peer(PeerRef { name: Some(name.into()), pid: Some(pid), from: Some(from.into()) });
+        let third = peer("uds:/tmp/cc-socks/302.sock", 302, "third");
+        let turn = |at: &str, starter: Option<TurnStarter>| TurnSends { start_at: at.into(), starter, ..Default::default() };
+        let top = scan_peer_names(p, 0).unwrap();
+        assert_eq!(top.last_turn_starter, Some(third.clone()));
+        assert!(top.turn_peers.is_empty());
+        assert!(top.turn_started);
+        assert_eq!(
+            top.turn_sends,
+            vec![
+                turn("2026-01-01T00:00:00.000Z", None),
+                turn("2026-01-01T00:01:00.000Z", Some(peer("uds:/tmp/cc-socks/301.sock", 301, "notifier"))),
+                turn("2026-01-01T00:02:00.000Z", Some(third)),
+                turn("2026-01-01T00:03:00.000Z", Some(TurnStarter::Other)),
+                turn("2026-01-01T00:04:00.000Z", Some(TurnStarter::Other)),
+            ]
+        );
+        // A later read of only the background work's turns leaves the previous latest turn as it was
+        let offset: usize = lines[..6].iter().map(|l| l.len() + 1).sum();
+        let later = scan_peer_names(p, offset as u64).unwrap();
+        assert_eq!(later.last_turn_starter, None);
+        assert!(later.turn_peers.is_empty());
+        assert!(!later.turn_started);
     }
 
     /// What each turn sent to other sessions, in the shape of a child that asked its parent: its first prompt, a

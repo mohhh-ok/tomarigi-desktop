@@ -46,7 +46,8 @@ export interface TranscriptEntry {
   };
   // Sender on the isMeta user line that received a cross-session message (kind: "peer" and name)
   // from is the sender's address; for a Claude desktop app session it is its local_… id (docs/design/watching.md "Watching")
-  origin?: { kind?: unknown; name?: unknown; from?: unknown; verifiedPeerPid?: unknown };
+  // senderTaskId: the line is a report of the session's own subagent, which Claude Code writes as a "peer" message
+  origin?: { kind?: unknown; name?: unknown; from?: unknown; verifiedPeerPid?: unknown; senderTaskId?: unknown };
   // Cross-session messages that arrive mid-work are recorded in an attachment (queued_command) with the same origin
   attachment?: { origin?: { kind?: unknown; name?: unknown; from?: unknown } };
 }

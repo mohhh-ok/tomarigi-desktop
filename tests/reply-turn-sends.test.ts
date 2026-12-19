@@ -252,9 +252,18 @@ describe("who started each turn is kept in the ledger (docs/design/concierge.md 
       message: { content: "x" },
     };
     const notified = { type: "user", turnOrigin: "task_notification", message: { content: "x" } };
+    // Its own subagent's report, which Claude Code writes as a message from another session
+    const subagentReport = {
+      type: "user",
+      isMeta: true,
+      turnOrigin: "peer",
+      origin: { kind: "peer", from: "a0000000000000001", senderTaskId: "a0000000000000001" },
+      message: { content: "[Subagent hand-back] x" },
+    };
     expect(turnStarterOf(typed as never)).toEqual({ kind: "typed" });
     expect(turnStarterOf(fromPeer as never)).toEqual({ kind: "peer", name: "child-job", pid: 42, from: "uds:/tmp/cc-socks/42.sock" });
     expect(turnStarterOf(notified as never)).toEqual({ kind: "other" });
+    expect(turnStarterOf(subagentReport as never)).toEqual({ kind: "other" });
     expect(turnStarterOf({ type: "assistant", message: { content: [] } } as never)).toBeUndefined();
   });
 });

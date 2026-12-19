@@ -168,9 +168,9 @@ export function turnStarterOf(entry: TranscriptEntry): TurnStarter | undefined {
   if (!startsTurn(entry)) return undefined;
   const kind = originOf(entry);
   if (kind === "human") return { kind: "typed" };
-  if (kind !== "peer") return { kind: "other" };
   const o = entry.origin;
   const str = (v: unknown) => (typeof v === "string" && v !== "" ? v : undefined);
+  if (kind !== "peer" || str(o?.senderTaskId)) return { kind: "other" };
   const pid = typeof o?.verifiedPeerPid === "number" ? o.verifiedPeerPid : undefined;
   const name = str(o?.name);
   const from = str(o?.from);
