@@ -69,8 +69,36 @@ export function reportButtons(md: MarkdownIt) {
     if (i >= end) return false;
     const folded = words.replace(/\s+/g, " ").trim();
     if (!folded) return false;
-    if (!silent) state.push("report_button", "button", 0).content = folded;
-    state.pos = i + 1;
+    const attrs = attributesAt(src, i + 1, state.posMax);
+    if (!silent) {
+      const token = state.push("report_button", "button", 0);
+      token.content = folded;
+      token.meta = { kind: attrs?.kind ?? "other" };
+    }
+    state.pos = attrs ? attrs.end : i + 1;
     return true;
   });
+}
+
+/** The three looks a button can have (R25); the kind changes nothing but the look */
+export const BUTTON_KINDS = ["go", "no", "other"] as const;
+export type ButtonKind = (typeof BUTTON_KINDS)[number];
+/** How far after `{` its `}` may be: braces not closed by then stay text after the button */
+export const MAX_ATTRIBUTES = 100;
+
+/** The directive's attributes `{…}` right after a button's `]` (at `pos`): the first class that is a kind, else other;
+ * the rest is read and dropped. Null when there are none, or the `{` isn't closed in time, so they stay text */
+export function attributesAt(src: string, pos: number, max: number): { kind: ButtonKind; end: number } | null {
+  if (src[pos] !== "{") return null;
+  // Searched only as far as the cap, so many `{` never closed don't each scan to the end of the paragraph
+  const inside = src.slice(pos + 1, Math.min(max, pos + 1 + MAX_ATTRIBUTES)).indexOf("}");
+  if (inside < 0) return null;
+  const close = pos + 1 + inside;
+  const kind = src
+    .slice(pos + 1, close)
+    .split(/\s+/)
+    .filter((part) => part.startsWith("."))
+    .map((part) => part.slice(1).toLowerCase())
+    .find((name): name is ButtonKind => (BUTTON_KINDS as readonly string[]).includes(name));
+  return { kind: kind ?? "other", end: close + 1 };
 }

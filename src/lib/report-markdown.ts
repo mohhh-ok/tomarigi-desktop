@@ -4,6 +4,7 @@
 // (R13)"), and links only open on a click (report-app.tsx). Each block carries its source lines for placing comments
 import type { MarkdownIt } from "markdown-it";
 import { t, type MessageName } from "./i18n";
+import type { ButtonKind } from "./report-buttons";
 import { attrText, reportMarkdown, type MediaFailure, type MediaKind } from "./report-media";
 
 /** How the window has each file: the URL of its copy, or why there is none */
@@ -119,7 +120,7 @@ function renderer(): MarkdownIt {
   });
   // A button's place among the report's buttons is what a comment made by it keeps (R25)
   md.renderer.rules.report_button = (tokens, idx) =>
-    `<button type="button" class="report-button" data-button="${buttonCount++}" aria-pressed="false">${escape(tokens[idx].content)}</button>`;
+    `<button type="button" class="report-button" data-kind="${(tokens[idx].meta as { kind: ButtonKind } | null)?.kind ?? "other"}" data-button="${buttonCount++}" aria-pressed="false">${escape(tokens[idx].content)}</button>`;
   md.renderer.rules.image = (tokens, idx) => {
     const token = tokens[idx];
     const alt = token.content;

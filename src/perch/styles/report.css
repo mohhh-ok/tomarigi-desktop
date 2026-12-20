@@ -1227,9 +1227,19 @@ body.report-media-dragging {
   outline-width: 3px;
 }
 
-/* A button the agent put in the report (R25): a pill in the line of text, in the primary button's amber; pressed, filled
-   with a check drawn by CSS, so the check isn't text of the report (a quote is the article's text nodes) */
+/* A button the agent put in the report (R25), in the line of text; pressed, filled with its kind's colour and a check
+   drawn by CSS, so the check isn't text of the report (a quote is the article's text nodes). Three kinds the agent
+   chooses (docs/design/reports.md "Buttons the agent puts in a report (R25)"), told apart by shape as well as colour:
+   go a bold pill with a thick amber border, no square corners in a cool slate (not red: a press deletes nothing),
+   other a thin pill in the report's text colour. The colours' contrast is measured by tools/report-buttons-check.mjs */
 .report-button {
+  --edge: #8f8b7e;
+  --tint: rgba(214, 209, 196, 0.06);
+  --tint-hover: rgba(214, 209, 196, 0.14);
+  --ink: #d6d1c4;
+  --fill: #9a9588;
+  --fill-ink: #1c1a15;
+  --border: 1px;
   display: inline;
   margin: 0 2px;
   padding: 1px 10px;
@@ -1239,10 +1249,10 @@ body.report-media-dragging {
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: start;
-  border: 1px solid #8a7550;
+  border: var(--border) solid var(--edge);
   border-radius: 999px;
-  background: rgba(217, 176, 106, 0.08);
-  color: #e8c27e;
+  background: var(--tint);
+  color: var(--ink);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -1250,15 +1260,44 @@ body.report-media-dragging {
   -webkit-box-decoration-break: clone;
 }
 
-.report-button:hover:not(:disabled) {
-  background: rgba(217, 176, 106, 0.2);
+.report-button[data-kind="go"] {
+  --edge: #d9b06a;
+  --tint: rgba(217, 176, 106, 0.16);
+  --tint-hover: rgba(217, 176, 106, 0.28);
+  --ink: #f0cd8a;
+  --fill: #d9b06a;
+  --border: 2px;
+  /* The thicker border is taken from the padding, so the three kinds are as tall */
+  padding: 0 9px;
+  font-weight: 600;
 }
 
-.report-button[aria-pressed="true"] {
-  border-color: #d9b06a;
-  background: #d9b06a;
-  color: #1c1a15;
-  font-weight: 600;
+.report-button[data-kind="no"] {
+  --edge: #7d8fa3;
+  --tint: rgba(125, 143, 163, 0.1);
+  --tint-hover: rgba(125, 143, 163, 0.22);
+  --ink: #b9c6d3;
+  --fill: #9fb0c2;
+  --fill-ink: #15181c;
+  border-radius: 4px;
+}
+
+.report-button:hover:not(:disabled) {
+  background: var(--tint-hover);
+}
+
+.report-button[aria-pressed="true"],
+.report-button[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: var(--fill);
+  background: var(--fill);
+  color: var(--fill-ink);
+}
+
+/* Pressed, the fills' lightness is close, so go keeps a shape of its own in greyscale too: a ring around the fill */
+.report-button[data-kind="go"][aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px #18181e,
+    0 0 0 3.5px #d9b06a;
 }
 
 .report-button[aria-pressed="true"]::before {

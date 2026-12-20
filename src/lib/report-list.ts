@@ -11,7 +11,7 @@ export interface ReportRow {
 }
 
 /** The rows in the concierge's order (newest first) */
-export function sortRows(rows: readonly ReportRow[]): ReportRow[] {
+export function sortRows<R extends ReportRow>(rows: readonly R[]): R[] {
   return [...rows].sort((a, b) => reportOrder(a.entry, b.entry));
 }
 
@@ -24,6 +24,25 @@ export function nextShown(rows: readonly ReportRow[], gone: string): string | un
   const at = rows.findIndex((r) => r.entry.id === gone);
   if (at < 0) return rows[0]?.entry.id;
   return (rows[at + 1] ?? rows[at - 1])?.entry.id;
+}
+
+/** Whether a row has something written: what the window last saw of its draft, else what the app's list says (R24:
+ * the list's says so only once the draft left a moment ago has been saved) */
+export function rowWriting(entry: ReportEntry, seen: ReadonlyMap<string, boolean>): boolean {
+  return seen.get(entry.id) ?? !!entry.writing;
+}
+
+/** What a row's close button does (R24), waiting or withdrawn alike: with nothing written the report ends at once (by
+ * the window when it isn't shown, so the report shown stays as it is; by the report's own close when it is); with
+ * something written it is shown and its own close asks first (R8's dialog, or the withdrawn report's) */
+export function rowCloseStep({ shown, writing }: { shown: boolean; writing: boolean }): "endHere" | "endShown" | "ask" {
+  if (writing) return "ask";
+  return shown ? "endShown" : "endHere";
+}
+
+/** What the window's close dialog counts (R24): every row now, and how many of them have something written */
+export function closeAllCounts(rows: readonly ReportRow[]): { ids: string[]; written: number } {
+  return { ids: rows.map((r) => r.entry.id), written: rows.filter((r) => r.writing).length };
 }
 
 /** The notice after a report ended in the window (R21): the words before and after the report's title, kept apart so

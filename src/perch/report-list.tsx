@@ -3,19 +3,28 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdClose, MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
-import { rowTime, rowTimeFull, type ReportRow } from "@/lib/report-list";
+import { rowTime, rowTimeFull, shortTitle, type ReportRow } from "@/lib/report-list";
 import { Phrase } from "./phrase";
 
 export function ReportList({
   rows,
   shown,
   onShow,
+  onCloseRow,
+  closing,
   focusShown,
   onClose,
+  held,
 }: {
+  // A dialog is open in the window: the rows and their close buttons can't be pressed or reached meanwhile (R24)
+  held?: boolean;
   rows: ReportRow[];
   shown: string;
   onShow: (id: string) => void;
+  // A row's close button: that report only (R24)
+  onCloseRow: (id: string) => void;
+  // Rows whose close is running: their close buttons can't be pressed again
+  closing?: ReadonlySet<string>;
   // Opened over a narrow window: the focus goes to the row shown, so the keys work in the list at once
   focusShown?: boolean;
   // Opened over a narrow window: a × beside the heading closes it
@@ -53,12 +62,14 @@ export function ReportList({
     next.focus();
   };
   return (
-    <nav className={`report-list${keyed ? " keyed" : ""}`} aria-label={t("reportListHeading", String(rows.length))}>
+    <nav className={`report-list${keyed ? " keyed" : ""}`} inert={held || undefined} aria-label={t("reportListHeading", String(rows.length))}>
       <div className="report-list-head">
         <h2 className="report-list-heading">{t("reportListHeading", String(rows.length))}</h2>
         {onClose && (
-          <button type="button" className="report-list-close" aria-label={t("reportListClose")} title={t("reportListClose")} onClick={onClose}>
+          // With its words, framed: the rows have × buttons of their own right under it, which end a report (R24)
+          <button type="button" className="report-list-close" onClick={onClose}>
             <MdClose aria-hidden />
+            {t("reportListClose")}
           </button>
         )}
       </div>
@@ -66,7 +77,8 @@ export function ReportList({
         {rows.map((r) => {
           const current = r.entry.id === shown;
           return (
-            <li key={r.entry.id}>
+            // Two controls side by side: the row, and its close button, which is not inside the row's button (R24)
+            <li key={r.entry.id} className={`report-list-item${current ? " current" : ""}`} data-report={r.entry.id}>
               <button
                 type="button"
                 className={`report-list-row${current ? " current" : ""}${r.entry.withdrawn ? " withdrawn" : ""}`}
@@ -93,6 +105,16 @@ export function ReportList({
                     </span>
                   )
                 )}
+              </button>
+              <button
+                type="button"
+                className="report-list-row-close"
+                aria-label={t("reportRowClose", shortTitle(r.entry.title))}
+                title={t("reportRowClose", shortTitle(r.entry.title))}
+                disabled={closing?.has(r.entry.id)}
+                onClick={() => onCloseRow(r.entry.id)}
+              >
+                <MdClose aria-hidden />
               </button>
             </li>
           );

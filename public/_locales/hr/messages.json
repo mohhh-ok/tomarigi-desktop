@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Kad koristite Concierge, kratka bilješka dota šalje se AI-ju koji ste postavili, kao i odgovori drugih sesija."
+  },
+  "reportRowClose": {
+    "message": "Zatvori „$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Zatvoriti izvješća u ovom prozoru ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Svaki AI saznat će samo da je izvješće zatvoreno."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI će saznati samo da je izvješće zatvoreno."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Izbriši skice i zatvori sve"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ono što ste napisali u $COUNT$ od njih neće se poslati i bit će izgubljeno.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Odustani"
+  },
+  "reportCloseAllDo": {
+    "message": "Zatvori sve"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Zatvoriti i izgubiti ono što ste napisali?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI više ne čeka: napisano se ne može poslati i briše se zatvaranjem. Da biste ga zadržali, odaberite Ostavi otvoreno i kopirajte ga s Kopiraj sve."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Izbriši i zatvori"
+  },
+  "reportKeepOpen": {
+    "message": "Ostavi otvoreno"
   }
 }

@@ -1,16 +1,31 @@
-// The report window around the report shown: the list of every report in it, from two on (docs/design/reports.md
-// "One window for every report (R21)"). The rows are every report on the app's list (reports_list, reports-changed);
+// The report window around the report shown: the list of every report in it (docs/design/reports.md "One window for
+// every report (R21)"), each row's close button and the window's close (R24, "Closing one report from its row, and
+// every report from the window (R24)"). The rows are every report on the app's list (reports_list, reports-changed);
 // the mock's come from `mockList`
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MdOutlineViewList } from "react-icons/md";
+import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { t } from "@/lib/i18n";
+import { hostPlatform } from "@/lib/host-platform";
+import { reportKey } from "@/lib/report-keys";
 import { hasWriting, rowName, type ReportDraft, type ReportEntry } from "@/lib/reports";
-import { endedNotice, nextShown, showsList, sortRows, type EndedNotice, type ReportRow } from "@/lib/report-list";
+import {
+  closeAllCounts,
+  endedNotice,
+  nextShown,
+  rowCloseStep,
+  rowWriting,
+  showsList,
+  sortRows,
+  type EndedNotice,
+  type ReportRow,
+} from "@/lib/report-list";
 import { listenHere } from "@/lib/window-events";
 import { MOCK_ROWS } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./report-app";
 import { ReportList } from "./report-list";
+import { ReportCloseAll } from "./report-close-all";
 import { useAppList } from "./use-app-list";
 import "./styles/report-list.css";
 
@@ -18,11 +33,26 @@ import "./styles/report-list.css";
 const WIDE_WITH_LIST = "(min-width: 960px)";
 const MOCK_ROW_EVERY_MS = 7 * 60_000;
 const ENDED_NOTICE_MS = 4_000;
+// The mock's report that comes while the window's close dialog is open (`mockArrive=1`)
+const MOCK_ARRIVE_MS = 2_000;
 
 const inTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 interface MockRow extends ReportRow {
   kind: Mock;
+}
+
+export interface MockList {
+  kinds: Mock[];
+  shown: number;
+  open: boolean;
+  end?: "sent" | "closed";
+  firstTitle?: string;
+  // Asked as soon as the window opens, for the shots (nothing presses in the app's window): the window's close dialog,
+  // or the shown row's close button
+  ask?: "all" | "row";
+  // A report comes 2 s after the window's close dialog opens
+  arrive?: boolean;
 }
 
 /** The mock's rows (`mockList=<kind>,…`, newest first): a session and title each, so the rows can be told apart */
@@ -55,7 +85,7 @@ function useWideWithList(): boolean {
   return wide;
 }
 
-export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; mockList?: { kinds: Mock[]; shown: number; open: boolean; end?: "sent" | "closed"; firstTitle?: string } }) {
+export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; mockList?: MockList }) {
   const [mockRowsNow, setMockRows] = useState<MockRow[]>(() => (mock && mockList ? mockRows(mockList.kinds, mockList.firstTitle) : []));
   const [shown, setShown] = useState(
     () => mockRowsNow[Math.min(mockRowsNow.length - 1, Math.max(0, (mockList?.shown ?? 1) - 1))]?.entry.id ?? id,
@@ -65,31 +95,33 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
   // Each report's draft (the mock's; a real one is in its draft.json) and where it was scrolled to, while the window is open
   const drafts = useRef(new Map<string, ReportDraft>());
   const scrolls = useRef(new Map<string, number>());
+  // Whether each row has something written, as this window last saw its draft: fresher than the app's list, which
+  // says so only once the draft left a moment ago has been saved (R24)
+  const [seen, setSeen] = useState<ReadonlyMap<string, boolean>>(() => new Map());
 
-  // The real list: every report on the app's list. The row shown says whether something is written as it is typed
+  // The real list: every report on the app's list
   const entries = useAppList<ReportEntry>("reports_list", "reports-changed", !mock, undefined, "");
-  const [shownWriting, setShownWriting] = useState<{ id: string; writing: boolean } | null>(null);
   const realRows = useMemo<ReportRow[]>(
-    () =>
-      entries.map((entry) => ({
-        entry,
-        name: rowName(entry),
-        writing: shownWriting?.id === entry.id ? shownWriting.writing : !!entry.writing,
-      })),
-    [entries, shownWriting],
+    () => entries.map((entry) => ({ entry, name: rowName(entry), writing: rowWriting(entry, seen) })),
+    [entries, seen],
   );
-  const sorted = sortRows(mock ? mockRowsNow : realRows);
+  const mockRowsSeen = useMemo<MockRow[]>(
+    () => mockRowsNow.map((r) => ({ ...r, writing: seen.get(r.entry.id) ?? r.writing })),
+    [mockRowsNow, seen],
+  );
+  const sorted = sortRows(mock ? mockRowsSeen : realRows);
   const withList = showsList(sorted);
   const row = sorted.find((r) => r.entry.id === shown);
   const mockRow = row as MockRow | undefined;
 
-  // The row shown left the list (sent, closed, its folder deleted): the next one, by the rows as they were (R21). With
-  // none left nothing changes, as the app closes the window
+  // The row shown left the list (sent, closed, its folder deleted, or every report closed at once): the next one still
+  // on the list, by the rows as they were (R21). With none left nothing changes, as the app closes the window
   const before = useRef<ReportRow[]>([]);
   useEffect(() => {
     if (mock) return;
-    const gone = !entries.some((e) => e.id === shown) && before.current.some((r) => r.entry.id === shown);
-    const next = gone ? nextShown(before.current, shown) : undefined;
+    const listed = (rid: string) => entries.some((e) => e.id === rid);
+    const gone = !listed(shown) && before.current.some((r) => r.entry.id === shown);
+    const next = gone ? nextShown(before.current.filter((r) => r.entry.id === shown || listed(r.entry.id)), shown) : undefined;
     before.current = sortRows(realRows);
     if (next) {
       setShown(next);
@@ -114,10 +146,29 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     setListOpen(false);
   }, []);
 
+  // One question at a time (R24): while the report's own dialog or the window's is open, the list can't be pressed,
+  // the closes do nothing, and a row asked for from the concierge waits until it closes
+  const [reportAsking, setReportAsking] = useState(false);
+  const [allAsk, setAllAsk] = useState<{ ids: string[]; written: number } | null>(null);
+  const [closingAll, setClosingAll] = useState(false);
+  const dialogOpen = reportAsking || !!allAsk;
+  const dialogOpenRef = useRef(dialogOpen);
+  dialogOpenRef.current = dialogOpen;
+  const pendingShow = useRef<string | null>(null);
+  useEffect(() => {
+    if (dialogOpen || !pendingShow.current) return;
+    const next = pendingShow.current;
+    pendingShow.current = null;
+    if (sorted.some((r) => r.entry.id === next)) show(next);
+  }, [dialogOpen, sorted, show]);
+
   // A click on another report's line in the concierge shows it here (reports.rs open_window)
   useEffect(() => {
     if (mock) return;
-    const off = listenHere<string>("report-show", (e) => show(e.payload));
+    const off = listenHere<string>("report-show", (e) => {
+      if (dialogOpenRef.current) pendingShow.current = e.payload;
+      else show(e.payload);
+    });
     return () => void off.then((f) => f());
   }, [mock, show]);
 
@@ -128,20 +179,21 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     const timer = setTimeout(() => setEnded(null), ENDED_NOTICE_MS);
     return () => clearTimeout(timer);
   }, [ended]);
+  const closedNotice = (how: Ended["how"], title: string) =>
+    endedNotice((t2) => t(how === "sent" ? "reportListSent" : "reportListClosed", t2), title, Date.now());
 
   // A report ended in this window. It names itself: the call that sent it may answer after the row has changed. The
-  // real row leaves with the app's list (above); the mock's here
+  // real row leaves with the app's list (above); the mock's here, and only the row shown moves on to the next
   const onEnded = useCallback(
     ({ id: gone, how, title }: Ended) => {
-      const notice = () => endedNotice((t2) => t(how === "sent" ? "reportListSent" : "reportListClosed", t2), title, Date.now());
-      if (!mock) return setEnded(notice());
-      const next = nextShown(sortRows(mockRowsNow), gone);
-      setMockRows(mockRowsNow.filter((r) => r.entry.id !== gone));
+      if (!mock) return setEnded(closedNotice(how, title));
+      const next = gone === shown ? nextShown(sortRows(mockRowsNow), gone) : shown;
+      setMockRows((now) => now.filter((r) => r.entry.id !== gone));
       if (!next) return console.info("[mock] window closed");
       setShown(next);
-      setEnded(notice());
+      setEnded(closedNotice(how, title));
     },
-    [mock, mockRowsNow],
+    [mock, mockRowsNow, shown],
   );
   // The mock's shot of that notice: the row shown ends as soon as the window opens (`mockEnd=sent|closed`)
   const endAtOnce = useRef(mockList?.end);
@@ -153,34 +205,138 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
 
   const onDraft = useCallback(
     (draft: ReportDraft) => {
-      drafts.current.set(shown, draft);
+      if (mock) drafts.current.set(shown, draft);
       const writing = hasWriting(draft);
-      if (!mock) return setShownWriting((now) => (now?.id === shown && now.writing === writing ? now : { id: shown, writing }));
-      setMockRows((now) => (now.some((r) => r.entry.id === shown && r.writing !== writing) ? now.map((r) => (r.entry.id === shown ? { ...r, writing } : r)) : now));
+      setSeen((now) => (now.get(shown) === writing ? now : new Map(now).set(shown, writing)));
     },
     [shown, mock],
   );
 
-  // The list over a narrow window: Esc closes it before anything in the report (the report's keys wait meanwhile).
-  // Closed without choosing a row (×, Esc, the backdrop), the focus goes back to the button that opened it
+  // A row's close button (R24): the report shown, or one with something written, is closed by its own page (which asks
+  // first when something is written); one not shown with nothing written ends here, and the report shown stays as it is
+  const [closeAsk, setCloseAsk] = useState<{ id: string; at: number } | null>(null);
+  const [closing, setClosing] = useState<ReadonlySet<string>>(() => new Set());
+  const closeRow = (rid: string) => {
+    const r = sorted.find((x) => x.entry.id === rid);
+    if (!r || dialogOpenRef.current || closing.has(rid)) return;
+    const step = rowCloseStep({ shown: rid === shown, writing: r.writing });
+    if (step !== "endHere") {
+      if (rid !== shown) show(rid);
+      else if (step === "ask") setListOpen(false);
+      return setCloseAsk({ id: rid, at: Date.now() });
+    }
+    if (mock) {
+      console.info(`[mock] report closed ${rid}`);
+      return onEnded({ id: rid, how: "closed", title: r.entry.title });
+    }
+    setClosing((now) => new Set(now).add(rid));
+    const done = () =>
+      setClosing((now) => {
+        const left = new Set(now);
+        left.delete(rid);
+        return left;
+      });
+    invoke("reports_discard", { id: rid }).then(() => {
+      done();
+      setEnded(closedNotice("closed", r.entry.title));
+    }, done);
+  };
+
+  // The window's close button and ⇧⌘W: every report, after asking, with one too (R24). The ids are counted now: a report
+  // that comes while it asks is not ended
+  const focusBeforeAll = useRef<Element | null>(null);
+  const askCloseAll = () => {
+    if (dialogOpenRef.current || !sorted.length) return;
+    focusBeforeAll.current = document.activeElement;
+    setListOpen(false);
+    setAllAsk(closeAllCounts(sorted));
+  };
+  const askCloseAllRef = useRef(askCloseAll);
+  askCloseAllRef.current = askCloseAll;
+  useEffect(() => {
+    if (mock) return;
+    const off = listenHere("report-close-requested", () => askCloseAllRef.current());
+    // Until this, Rust closes the window itself with every report left waiting (reports.rs `close_requested`)
+    void off.then(() => invoke("reports_page_ready"));
+    return () => void off.then((f) => f());
+  }, [mock]);
+  const cancelAll = () => {
+    setAllAsk(null);
+    const back = focusBeforeAll.current;
+    focusBeforeAll.current = null;
+    requestAnimationFrame(() => back instanceof HTMLElement && back.isConnected && back.focus({ preventScroll: true }));
+  };
+  const closeAll = () => {
+    if (!allAsk || closingAll) return;
+    const { ids } = allAsk;
+    if (mock) {
+      console.info(`[mock] close all ${ids.join(",")}`);
+      const left = sortRows(mockRowsNow.filter((r) => !ids.includes(r.entry.id)));
+      setMockRows(left);
+      setAllAsk(null);
+      if (!left.length) return console.info("[mock] window closed");
+      return setShown(left[0].entry.id);
+    }
+    setClosingAll(true);
+    // The rows go with the app's list; one that came meanwhile stays, and the effect above shows it
+    invoke("reports_discard_all", { ids }).then(
+      () => {
+        setClosingAll(false);
+        setAllAsk(null);
+      },
+      () => setClosingAll(false),
+    );
+  };
+  // The mock: a report comes while the window's dialog is open (`mockArrive=1`)
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (!mock || !mockList?.arrive || !allAsk || arrived.current) return;
+    arrived.current = true;
+    const timer = setTimeout(() => {
+      const [own] = mockRows(["sample"]);
+      const entry = { ...own.entry, id: "mock-came", title: MOCK_ROWS[3 % MOCK_ROWS.length].title, sentAt: Date.now() };
+      setMockRows((now) => [{ ...own, entry, name: MOCK_ROWS[3 % MOCK_ROWS.length].name }, ...now]);
+    }, MOCK_ARRIVE_MS);
+    return () => clearTimeout(timer);
+  }, [mock, mockList?.arrive, allAsk]);
+  // The mock's shots of the dialogs: asked as soon as the window opens (`mockAsk=all|row`)
+  const askAtOnce = useRef(mockList?.ask);
+  useEffect(() => {
+    const ask = askAtOnce.current;
+    askAtOnce.current = undefined;
+    if (ask === "all") askCloseAll();
+    if (ask === "row") closeRow(shown);
+  }, []);
+
+  // The list over a narrow window: Esc closes it before anything in the report (the report's keys wait meanwhile), and
+  // ⌘W and ⇧⌘W do what they do with it closed. Closed without choosing a row (×, Esc, the backdrop), the focus goes
+  // back to the button that opened it
   const overlay = withList && !wide && listOpen;
   const openRef = useRef<HTMLButtonElement>(null);
   const closeList = useCallback(() => {
     setListOpen(false);
     requestAnimationFrame(() => openRef.current?.focus());
   }, []);
+  const keysRef = useRef({ closeRow, askCloseAll, shown });
+  keysRef.current = { closeRow, askCloseAll, shown };
   useEffect(() => {
     if (!overlay) return;
+    const platform = hostPlatform(navigator);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing) return;
+      const action = reportKey(e, platform);
+      if (action !== "escape" && action !== "close" && action !== "closeAll") return;
       e.preventDefault();
-      closeList();
+      e.stopPropagation();
+      if (action === "escape") return closeList();
+      setListOpen(false);
+      if (action === "close") keysRef.current.closeRow(keysRef.current.shown);
+      else keysRef.current.askCloseAll();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [overlay, closeList]);
 
-  // Every row of the mock's list ended: the window would close (Rust, step 2)
+  // Every row of the mock's list ended: the window would close (Rust)
   if (mockList && !row) return <div className="report-window" />;
   const report = (
     <ReportApp
@@ -196,17 +352,34 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
         ended,
         scrollTop: scrolls.current.get(shown),
         onLeave: (top) => scrolls.current.set(shown, top),
-        keysPaused: overlay,
+        keysPaused: overlay || !!allAsk,
+        onCloseAll: askCloseAll,
+        closeAsk,
+        onCloseAskDone: () => setCloseAsk(null),
+        onAsking: setReportAsking,
+        endingAll: closingAll,
       }}
+    />
+  );
+  const list = (panel: boolean) => (
+    <ReportList
+      rows={sorted}
+      shown={shown}
+      onShow={show}
+      onCloseRow={closeRow}
+      closing={closing}
+      focusShown={panel}
+      onClose={panel ? closeList : undefined}
+      held={dialogOpen}
     />
   );
   return (
     <div className={`report-window${withList ? ` report-window-list${wide ? " wide" : " narrow"}` : ""}`}>
       {withList &&
         (wide ? (
-          <ReportList rows={sorted} shown={shown} onShow={show} />
+          list(false)
         ) : (
-          <div className="report-list-bar">
+          <div className="report-list-bar" inert={dialogOpen || undefined}>
             <button
               type="button"
               ref={openRef}
@@ -219,15 +392,16 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
             </button>
           </div>
         ))}
-      <div className="report-window-report" inert={overlay || undefined}>
+      <div className="report-window-report" inert={overlay || !!allAsk || undefined}>
         {report}
       </div>
       {overlay && (
-        <div className="report-list-backdrop" onMouseDown={(e) => e.target === e.currentTarget && closeList()}>
-          <div className="report-list-panel">
-            <ReportList rows={sorted} shown={shown} onShow={show} focusShown onClose={closeList} />
-          </div>
+        <div className="report-list-backdrop" onMouseDown={(e) => !dialogOpen && e.target === e.currentTarget && closeList()}>
+          <div className="report-list-panel">{list(true)}</div>
         </div>
+      )}
+      {allAsk && (
+        <ReportCloseAll count={allAsk.ids.length} written={allAsk.written} busy={closingAll} onCancel={cancelAll} onCloseAll={closeAll} />
       )}
     </div>
   );

@@ -212,24 +212,25 @@ scanSessions(roots, { warm: true })
 `;
 
 /** The mock window with buttons the agent put in the report (`mockReport=buttons`, `buttons-withdrawn`; R25): one in
- * each kind of part, two side by side, and the syntax in code and escaped, which stays text */
+ * each kind of part, two side by side, the three kinds and a mistyped one, and the syntax in code and escaped, which
+ * stays text */
 export const MOCK_BUTTONS_MARKDOWN = `# デプロイの進め方
 
-結論: 明日の朝に本番へ出す案を勧めます。この進め方でよいですか？ :button[進めて] :button[待って]
+結論: 明日の朝に本番へ出す案を勧めます。この進め方でよいですか？ :button[進めて]{.go} :button[待って]{.no}
 
 ## 案
 
-- 案 A: 明日の朝に出す :button[A にする]
+- 案 A: 明日の朝に出す :button[A にする]{.go}
 - 案 B: 来週まとめて出す :button[B にする]
 
 | 項目 | 確認 |
 | --- | --- |
-| DB のマイグレーション | :button[確認した] |
-| 告知文 | :button[まだ] |
+| DB のマイグレーション | :button[確認した]{.other} |
+| 告知文 | :button[まだ]{.no} |
 
-> 止める時間は 5 分ほどです。問題ありませんか？ :button[問題ない]
+> 止める時間は 5 分ほどです。問題ありませんか？ :button[問題ない]{.go}
 
-## 告知の文面 :button[この文面でよい]
+## 告知の文面 :button[この文面でよい]{.go}
 
 書き方の例: \`:button[はい]\` と書くとボタンになります。
 
@@ -240,6 +241,8 @@ export const MOCK_BUTTONS_MARKDOWN = `# デプロイの進め方
 \\:button[エスケープしたものも文字のまま]
 
 長い答えの例 :button[本番の前にステージングでもう一度通してから、夕方に出してください]
+
+種類を書き間違えた例 :button[あとで決める]{.yes}
 
 ![出す前と後の読み込み時間](chart.png)
 `;

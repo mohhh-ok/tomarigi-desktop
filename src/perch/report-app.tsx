@@ -2,8 +2,7 @@
 // selected text, a note about the whole report, and one send
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
-import { listenAll, listenHere } from "@/lib/window-events";
+import { listenAll } from "@/lib/window-events";
 import { MdCheck, MdOutlineComment, MdOutlineSmartButton } from "react-icons/md";
 import { t, uiIsJapanese } from "@/lib/i18n";
 import {
@@ -49,6 +48,7 @@ import { useReportLightbox, useTinyEnlargeButtons } from "./use-report-lightbox"
 import { ReportLightbox } from "./report-lightbox";
 import { ReportSearch, useReportSearch } from "./report-search";
 import { useReportKeys } from "./use-report-keys";
+import { cycleFocus } from "./report-dialog";
 import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, mediaLabel, PART, partQuote, partRange } from "@/lib/report-part";
 import { pressedButtons, pressOf } from "@/lib/report-buttons";
@@ -255,8 +255,18 @@ export interface InWindow {
   // Where it was scrolled to when its row was left, and where it is when the row is left now
   scrollTop?: number;
   onLeave?: (scrollTop: number) => void;
-  // The list is open over the report: the report's keys (R20) are left to it
+  // The list is open over the report, or the window's close dialog is open: the report's keys (R20) are left to it
   keysPaused?: boolean;
+  // ⇧⌘W: the window's close dialog (R24)
+  onCloseAll?: () => void;
+  // A row's close button or ⌘W asked to close this report: run its close once it is loaded (R24)
+  closeAsk?: { id: string; at: number } | null;
+  // That ask was taken: the window forgets it, so coming back to this row later doesn't ask again
+  onCloseAskDone?: () => void;
+  // This report's own dialog opened or closed, so the window holds the list and its keys meanwhile (R24)
+  onAsking?: (open: boolean) => void;
+  // The window's "Close all" runs: this report leaving the list is that, not the agent gone
+  endingAll?: boolean;
 }
 
 export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock; inWindow?: InWindow }) {
@@ -271,7 +281,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const [sendFailed, setSendFailed] = useState(mock === "send-failed");
   const [editing, setEditing] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
-  const [asking, setAsking] = useState(mock === "asking");
+  // The close dialog open: R8's for a report with something written, or the withdrawn report's (R24)
+  const [asking, setAsking] = useState<null | "write" | "withdrawn">(mock === "asking" ? "write" : null);
   const [copied, showCopied] = useCopyStatus<ReportCopy>();
   // Put in after the first paint, so the status line is already there when its words come and a screen reader says them
   const [endedText, setEndedText] = useState<EndedNotice | null>(null);
@@ -374,9 +385,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     const offs: Promise<() => void>[] = [
       listenAll<ReportEntry[]>("reports-changed", (e) => {
         const now = e.payload.find((r) => r.id === id);
-        // Off the list while its own send or close runs is that ending, not the agent gone (R21: the window shows the
-        // next report instead)
-        if (now ? now.withdrawn : !finishingRef.current) setWithdrawn(true);
+        // Off the list while its own send or close runs, or the window's "Close all" (R24), is that ending, not the
+        // agent gone (R21: the window shows the next report instead)
+        if (now ? now.withdrawn : !finishingRef.current && !inWindowRef.current.endingAll) setWithdrawn(true);
       }),
     ];
     return () => offs.forEach((off) => void off.then((f) => f()));
@@ -426,8 +437,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const title = loaded?.entry.title ?? "";
   const discard = useCallback(() => {
     const ended = () => inWindowRef.current.onEnded?.({ id, how: "closed", title });
+    setAsking(null);
     if (mock) {
-      console.info("[mock] report closed");
+      console.info(`[mock] report closed ${id}`);
       return ended();
     }
     if (!beginEnd()) return;
@@ -437,7 +449,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // closeRequest: the close request button (docs/design/close-requests.md "The button"), which sends what is written too
   const send = useCallback(async (closeRequest = false) => {
     if (!loaded) return;
-    setAsking(false);
+    setAsking(null);
     const result = {
       ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current),
       ...(closeRequest && { closeRequest: true as const }),
@@ -463,26 +475,35 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (outcome === "failed") setSendFailed(true);
   }, [id, loaded, mock, beginEnd, endEnd]);
 
-  // The user closes the window: with nothing written the report ends at once, otherwise ask first (R8). Quitting the
-  // app doesn't come here (reports.rs)
-  // While the dialog is open, a second close (the Mac menu's ⌘W, R20) does nothing more
+  // This report is closed (its row's close button or ⌘W, R24): with nothing written it ends at once, otherwise ask
+  // first (R8; a withdrawn report's own dialog, R24). The window's close button is the window's (report-window.tsx).
+  // While the dialog is open, a second close does nothing more (R20)
   const closeRequested = useRef(() => {});
   // Where the focus was when the dialog opened: read before its "Keep writing" takes it (autoFocus), and given back
   // when it closes that way (R20)
   const focusBeforeDialog = useRef<Element | null>(null);
   closeRequested.current = () => {
-    if (finishingRef.current || asking) return;
-    if (withdrawn || !hasWriting(draftRef.current)) return discard();
+    if (finishingRef.current || asking || loaded === undefined) return;
+    if (!hasWriting(draftRef.current)) return discard();
     focusBeforeDialog.current = document.activeElement;
-    setAsking(true);
+    setAsking(withdrawn ? "withdrawn" : "write");
   };
+  // Asked from its row, maybe before it was shown: once it is loaded (R24)
+  const closeAskAt = inWindow.closeAsk?.id === id ? inWindow.closeAsk.at : undefined;
   useEffect(() => {
-    if (mock) return;
-    const off = listenHere("report-close-requested", () => closeRequested.current());
-    // Until this, Rust closes the window itself with every report left waiting (reports.rs `close_requested`)
-    void off.then(() => invoke("reports_page_ready"));
-    return () => void off.then((f) => f());
-  }, [mock]);
+    if (closeAskAt === undefined || loaded === undefined) return;
+    inWindowRef.current.onCloseAskDone?.();
+    closeRequested.current();
+  }, [closeAskAt, loaded]);
+  // The window holds its list and keys while this report's dialog is open (R24)
+  useEffect(() => {
+    inWindowRef.current.onAsking?.(!!asking);
+  }, [asking]);
+  useEffect(() => () => inWindowRef.current.onAsking?.(false), []);
+  // Withdrawn while R8's dialog is open: there is nothing to send any more, so it is shown as R9 says (R24)
+  useEffect(() => {
+    if (withdrawn) setAsking((now) => (now === "write" ? null : now));
+  }, [withdrawn]);
 
   const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media, dragOut) : ""), [loaded, dragOut]);
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
@@ -720,9 +741,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   };
   useReportKeys({
     paused: () => !!inWindowRef.current.keysPaused,
-    open: () => ({ dialog: asking, lightbox: !!lightbox.view, box: !!box, search: search.open }),
+    open: () => ({ dialog: !!asking, lightbox: !!lightbox.view, box: !!box, search: search.open }),
     closeOne: (target) => {
-      if (target === "dialog") setAsking(false);
+      if (target === "dialog") setAsking(null);
       else if (target === "lightbox") (lightboxClose.current ?? lightbox.close)();
       else if (target === "box") closeBox("esc");
       else search.close();
@@ -735,11 +756,11 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       else if (action === "smaller") textSize("smaller");
       else if (action === "resetSize") textSize("reset");
       else if (action === "selectReport") selectArticle(articleRef.current);
-      // The close button's way: Tauri turns it into CloseRequested, which reports.rs hands back as report-close-requested
-      else if (mock) closeRequested.current();
-      else void getCurrentWindow().close();
+      // ⌘W ends the report shown, as its row's close button does; ⇧⌘W is the window's close button (R24)
+      else if (action === "close") closeRequested.current();
+      else inWindowRef.current.onCloseAll?.();
     },
-  }, { menuCloses: !mock });
+  });
 
   useLayoutEffect(() => {
     if (asking) return;
@@ -835,7 +856,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   };
 
   // Stays until closed, whatever happens to the report meanwhile (R18)
-  const enlarged = lightbox.view && <ReportLightbox view={lightbox.view} onGo={lightbox.go} onClose={lightbox.close} closeRef={lightboxClose} inert={asking} />;
+  const enlarged = lightbox.view && <ReportLightbox view={lightbox.view} onGo={lightbox.go} onClose={lightbox.close} closeRef={lightboxClose} inert={!!asking} />;
   if (loaded === null)
     return (
       <div className="report-app report-gone">
@@ -1047,33 +1068,38 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
             aria-modal="true"
             aria-labelledby="report-dialog-title"
             // Enter and Space are left to the focused button
-            onKeyDown={(e) => {
-              if (e.key !== "Tab") return;
-              const all = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
-              if (!all.length) return;
-              e.preventDefault();
-              const at = all.indexOf(document.activeElement as HTMLButtonElement);
-              all[e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : (at + 1) % all.length].focus();
-            }}
+            onKeyDown={cycleFocus}
           >
             {/* The words scroll inside when the window is low; the three buttons stay in view together (R20) */}
             <div className="report-dialog-text">
               <p id="report-dialog-title" className="report-dialog-title">
-                {t("reportCloseAsk")}
+                {t(asking === "withdrawn" ? "reportWithdrawnCloseAsk" : "reportCloseAsk")}
               </p>
-              <p className="report-dialog-detail">{t("reportCloseAskDetail")}</p>
+              <p className="report-dialog-detail">{t(asking === "withdrawn" ? "reportWithdrawnCloseAskDetail" : "reportCloseAskDetail")}</p>
             </div>
-            <div className="report-dialog-actions">
-              <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(false)}>
-                {t("reportKeepWriting")}
-              </button>
-              <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
-                {t("reportDiscard")}
-              </button>
-              <button type="button" className="report-primary" disabled={finishing} onClick={() => void send()}>
-                {t("reportSend")}
-              </button>
-            </div>
+            {asking === "withdrawn" ? (
+              // Nothing can be sent: keep it open (to copy what is written, R9) or close it (R24)
+              <div className="report-dialog-actions">
+                <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(null)}>
+                  {t("reportKeepOpen")}
+                </button>
+                <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
+                  {t("reportWithdrawnCloseDo")}
+                </button>
+              </div>
+            ) : (
+              <div className="report-dialog-actions">
+                <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(null)}>
+                  {t("reportKeepWriting")}
+                </button>
+                <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
+                  {t("reportDiscard")}
+                </button>
+                <button type="button" className="report-primary" disabled={finishing} onClick={() => void send()}>
+                  {t("reportSend")}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

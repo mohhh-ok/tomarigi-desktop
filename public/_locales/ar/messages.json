@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "عند استخدام الكونسيرج، تُرسَل ملاحظة الـ dot القصيرة إلى الذكاء الاصطناعي الذي أعددته، مثل ردود الجلسات الأخرى."
+  },
+  "reportRowClose": {
+    "message": "إغلاق «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "إغلاق التقارير في هذه النافذة ($COUNT$)؟",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "يُبلَّغ كل ذكاء اصطناعي فقط بأن تقريره أُغلق."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "يُبلَّغ الذكاء الاصطناعي فقط بأن التقرير أُغلق."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "حذف المسودات وإغلاق الكل"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "ما كتبته في $COUNT$ منها لن يُرسل وسيضيع.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "إلغاء"
+  },
+  "reportCloseAllDo": {
+    "message": "إغلاق الكل"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "الإغلاق وفقدان ما كتبته؟"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "لم يعد الذكاء الاصطناعي ينتظر: لا يمكن إرسال ما كتبته وسيُحذف عند الإغلاق. للاحتفاظ به اختر «إبقاء مفتوحًا» ثم انسخه بـ«نسخ الكل»."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "حذف وإغلاق"
+  },
+  "reportKeepOpen": {
+    "message": "إبقاء مفتوحًا"
   }
 }

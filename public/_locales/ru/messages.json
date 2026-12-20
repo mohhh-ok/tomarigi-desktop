@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Если вы пользуетесь консьержем, короткая заметка dot отправляется настроенному ИИ, как и ответы других сеансов."
+  },
+  "reportRowClose": {
+    "message": "Закрыть «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Закрыть отчёты в этом окне ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Каждый ИИ узнает только, что отчёт закрыт."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "ИИ узнает только, что отчёт закрыт."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Удалить черновики и закрыть все"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Написанное в $COUNT$ из них не будет отправлено и пропадёт.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Отмена"
+  },
+  "reportCloseAllDo": {
+    "message": "Закрыть все"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Закрыть и потерять написанное?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ИИ больше не ждёт: написанное нельзя отправить, и при закрытии оно удалится. Чтобы сохранить, выберите «Оставить открытым» и скопируйте через «Копировать всё»."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Удалить и закрыть"
+  },
+  "reportKeepOpen": {
+    "message": "Оставить открытым"
   }
 }
