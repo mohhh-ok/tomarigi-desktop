@@ -30,9 +30,9 @@ describe("the list's order", () => {
   test("a withdrawn report keeps its row", () => {
     expect(sortRows([row("a", 1, true), row("b", 2)]).map((r) => r.entry.id)).toEqual(["b", "a"]);
   });
-  test("shown from two rows on", () => {
+  test("shown with one row and more", () => {
     expect(showsList([])).toBe(false);
-    expect(showsList([row("a", 1)])).toBe(false);
+    expect(showsList([row("a", 1)])).toBe(true);
     expect(showsList([row("a", 1), row("b", 2)])).toBe(true);
   });
 });

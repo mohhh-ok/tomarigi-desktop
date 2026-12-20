@@ -10,26 +10,6 @@ struct Shown {
     label: String,
     /// Kept on closing, to be used again
     spare_on_close: bool,
-    sized: Sized,
-}
-
-/// What Rust did to the window's size, so a size the user set is left alone (R21, The width)
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub(crate) struct Sized {
-    /// The logical size Rust last gave it
-    pub(crate) set: (f64, f64),
-    /// What it added for the list, 0 when none
-    pub(crate) widened_by: f64,
-    pub(crate) user_sized: bool,
-}
-
-impl Sized {
-    /// A size the window reports (logical): one that isn't Rust's last is the user's
-    pub(crate) fn resized(&mut self, size: (f64, f64)) {
-        if (size.0 - self.set.0).abs() > 1.0 || (size.1 - self.set.1).abs() > 1.0 {
-            self.user_sized = true;
-        }
-    }
 }
 
 #[derive(Debug)]
@@ -78,8 +58,8 @@ impl ReportWindows {
     }
 
     /// No window is on screen: called only then. `by_itself`: opened when a report came, so the kept panel may be used and
-    /// the window is kept on closing. `size`: the size it is given
-    pub(crate) fn open(&mut self, by_itself: bool, size: (f64, f64), widened_by: f64) -> Opening {
+    /// the window is kept on closing
+    pub(crate) fn open(&mut self, by_itself: bool) -> Opening {
         let spare_on_close = by_itself && self.keep_spare;
         let opening = match if spare_on_close { self.spare.take() } else { None } {
             Some(label) => Opening::Reuse(label),
@@ -91,7 +71,7 @@ impl ReportWindows {
         let label = match &opening {
             Opening::Reuse(l) | Opening::Build(l) => l.clone(),
         };
-        self.window = Some(Shown { label, spare_on_close, sized: Sized { set: size, widened_by, user_sized: false } });
+        self.window = Some(Shown { label, spare_on_close });
         opening
     }
 
@@ -123,15 +103,6 @@ impl ReportWindows {
         false
     }
 
-    pub(crate) fn sized(&self, label: &str) -> Option<Sized> {
-        self.window.as_ref().filter(|s| s.label == label).map(|s| s.sized)
-    }
-
-    /// The size record of the window on screen, when `label` is it
-    pub(crate) fn sized_mut(&mut self, label: &str) -> Option<&mut Sized> {
-        self.window.as_mut().filter(|s| s.label == label).map(|s| &mut s.sized)
-    }
-
     #[cfg(test)]
     fn built(&self) -> u64 {
         self.built
@@ -141,8 +112,6 @@ impl ReportWindows {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    const SIZE: (f64, f64) = (960.0, 720.0);
 
     fn label(o: Opening) -> String {
         match o {
@@ -160,54 +129,54 @@ mod tests {
     #[test]
     fn a_window_opened_by_itself_is_kept_and_used_again() {
         let mut w = ReportWindows::new(true);
-        let first = label(w.open(true, SIZE, 0.0));
+        let first = label(w.open(true));
         assert_eq!(w.label(), Some(first.as_str()));
         close_and_keep(&mut w);
         assert_eq!(w.label(), None, "nothing reaches a closed window");
-        assert_eq!(w.open(true, SIZE, 0.0), Opening::Reuse(first.clone()));
+        assert_eq!(w.open(true), Opening::Reuse(first.clone()));
         assert_eq!(w.label(), Some(first.as_str()));
         close_and_keep(&mut w);
-        assert_eq!(w.open(true, SIZE, 0.0), Opening::Reuse(first));
+        assert_eq!(w.open(true), Opening::Reuse(first));
         assert_eq!(w.built(), 1);
     }
 
     #[test]
     fn a_spare_is_not_taken_before_it_is_hidden() {
         let mut w = ReportWindows::new(true);
-        w.open(true, SIZE, 0.0);
+        w.open(true);
         let Some(Closing::Hide(l)) = w.close() else { panic!() };
-        assert!(matches!(w.open(true, SIZE, 0.0), Opening::Build(_)));
+        assert!(matches!(w.open(true), Opening::Build(_)));
         w.close();
         w.kept(&l);
-        assert_eq!(w.open(true, SIZE, 0.0), Opening::Reuse(l));
+        assert_eq!(w.open(true), Opening::Reuse(l));
     }
 
     #[test]
     fn a_click_never_takes_the_spare_and_its_window_is_destroyed() {
         let mut w = ReportWindows::new(true);
-        w.open(true, SIZE, 0.0);
+        w.open(true);
         close_and_keep(&mut w);
-        let clicked = w.open(false, SIZE, 0.0);
+        let clicked = w.open(false);
         assert!(matches!(clicked, Opening::Build(_)));
         assert_eq!(w.close(), Some(Closing::Destroy(label(clicked))));
-        assert!(matches!(w.open(true, SIZE, 0.0), Opening::Reuse(..)));
+        assert!(matches!(w.open(true), Opening::Reuse(..)));
     }
 
     #[test]
     fn without_keeping_every_close_destroys() {
         let mut w = ReportWindows::new(false);
-        let l = label(w.open(true, SIZE, 0.0));
+        let l = label(w.open(true));
         assert_eq!(w.close(), Some(Closing::Destroy(l)));
-        assert!(matches!(w.open(true, SIZE, 0.0), Opening::Build(_)));
+        assert!(matches!(w.open(true), Opening::Build(_)));
         assert_eq!(w.built(), 2);
     }
 
     #[test]
     fn labels_never_repeat_and_never_name_a_report() {
         let mut w = ReportWindows::new(false);
-        let a = label(w.open(true, SIZE, 0.0));
+        let a = label(w.open(true));
         w.close();
-        let b = label(w.open(false, SIZE, 0.0));
+        let b = label(w.open(false));
         assert_ne!(a, b);
         assert!(a.starts_with(PREFIX));
     }
@@ -215,37 +184,22 @@ mod tests {
     #[test]
     fn a_window_destroyed_leaves_the_map_wherever_it_is() {
         let mut w = ReportWindows::new(true);
-        let a = label(w.open(true, SIZE, 0.0));
+        let a = label(w.open(true));
         close_and_keep(&mut w);
-        let b = label(w.open(false, SIZE, 0.0));
+        let b = label(w.open(false));
         assert!(!w.destroyed(&a), "the spare isn't the one on screen");
         assert!(w.destroyed(&b));
         assert!(!w.is_open());
-        assert!(matches!(w.open(true, SIZE, 0.0), Opening::Build(_)), "the spare went with it");
+        assert!(matches!(w.open(true), Opening::Build(_)), "the spare went with it");
     }
 
     #[test]
     fn a_window_not_built_leaves_the_map() {
         let mut w = ReportWindows::new(true);
-        w.open(true, SIZE, 0.0);
+        w.open(true);
         w.failed();
         assert!(!w.is_open());
         assert_eq!(w.close(), None);
-    }
-
-    #[test]
-    fn a_size_rust_did_not_set_is_the_users() {
-        let mut w = ReportWindows::new(false);
-        let l = label(w.open(false, SIZE, 0.0));
-        let sized = w.sized_mut(&l).unwrap();
-        sized.resized((960.4, 719.6));
-        assert!(!sized.user_sized, "Rust's own size, rounded");
-        sized.set = (1200.0, 720.0);
-        sized.resized((1200.0, 720.0));
-        assert!(!sized.user_sized);
-        sized.resized((1100.0, 720.0));
-        assert!(sized.user_sized);
-        assert!(w.sized_mut("report-other").is_none());
     }
 
     #[test]

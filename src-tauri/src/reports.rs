@@ -467,11 +467,8 @@ pub(crate) fn reports_list() -> Vec<ReportEntry> {
     guard.as_ref().map(State::list).unwrap_or_default()
 }
 
-/// Sends the list to every window, and fits the report window's width to it (R21)
 fn emit_list(app: &AppHandle, list: Vec<ReportEntry>) {
     app.emit("reports-changed", list).ok();
-    let handle = app.clone();
-    app.run_on_main_thread(move || fit_window(&handle)).ok();
 }
 
 /// The longest name kept for a report
@@ -1059,79 +1056,20 @@ pub(crate) fn reports_open(app: AppHandle, id: String, title: String, auto: Opti
     app.run_on_main_thread(move || open_window(&handle, &id, &title, auto)).ok();
 }
 
-const REPORT_SIZE: (f64, f64) = (960.0, 720.0);
+/// The report's 960 and the list's 240 beside it (report-list.css), which shows whatever the count of reports (R21)
+const REPORT_SIZE: (f64, f64) = (1200.0, 720.0);
 const REPORT_MIN_SIZE: (f64, f64) = (420.0, 360.0);
-/// The list's width at the window's left (report-list.css), by which the window is widened when it appears (R21)
-const LIST_WIDTH: f64 = 240.0;
 
-/// The size a new window is built at (logical), and how much of its width is for the list: the list's width more from
-/// two reports on, shrunk to the work area (`area`: x, y, width, height) when it is known
-pub(crate) fn opening_size(rows: usize, area: Option<(f64, f64, f64, f64)>) -> ((f64, f64), f64) {
+/// The size a new window is built at (logical), shrunk to the work area (`area`: x, y, width, height) when it is known
+pub(crate) fn opening_size(area: Option<(f64, f64, f64, f64)>) -> (f64, f64) {
     let (aw, ah) = area.map_or((f64::INFINITY, f64::INFINITY), |a| (a.2, a.3));
-    let w = REPORT_SIZE.0.min(aw).max(REPORT_MIN_SIZE.0);
-    let h = REPORT_SIZE.1.min(ah).max(REPORT_MIN_SIZE.1);
-    let add = if rows >= 2 { LIST_WIDTH.min(aw - w).max(0.0) } else { 0.0 };
-    ((w + add, h), add)
+    (REPORT_SIZE.0.min(aw).max(REPORT_MIN_SIZE.0), REPORT_SIZE.1.min(ah).max(REPORT_MIN_SIZE.1))
 }
 
 /// Where a window opened by itself goes (logical x, y, width, height): centred in the work area
 pub(crate) fn centre_place(area: (f64, f64, f64, f64), size: (f64, f64)) -> (f64, f64, f64, f64) {
     let (ax, ay, aw, ah) = area;
     (ax + ((aw - size.0) / 2.0).max(0.0), ay + ((ah - size.1) / 2.0).max(0.0), size.0, size.1)
-}
-
-/// The window's new left edge, width and width added for the list when the count of reports asks for a change (R21, The
-/// width), None when nothing changes. `frame`: its left edge and width; `area`: the work area's left edge and width. The
-/// list appears at the left, so the window grows to the left and the report stays where it is on the screen
-pub(crate) fn fit_width(
-    rows: usize,
-    frame: (f64, f64),
-    sized: &crate::report_windows::Sized,
-    area: (f64, f64),
-) -> Option<(f64, f64, f64)> {
-    let ((x, w), (ax, aw)) = (frame, area);
-    if sized.user_sized {
-        return None;
-    }
-    if rows >= 2 && sized.widened_by == 0.0 {
-        let add = LIST_WIDTH.min(aw - w);
-        if add <= 0.0 {
-            return None;
-        }
-        let x = (x - add).max(ax).min(ax + aw - (w + add));
-        return Some((x, w + add, add));
-    }
-    if rows <= 1 && sized.widened_by > 0.0 {
-        let narrow = (w - sized.widened_by).max(REPORT_MIN_SIZE.0);
-        return Some((x + (w - narrow), narrow, 0.0));
-    }
-    None
-}
-
-/// Fits the report window's width to the list (R21), unless the user has sized it. Main thread
-fn fit_window(app: &AppHandle) {
-    let (label, rows, sized) = {
-        let guard = STATE.lock().unwrap();
-        let Some(state) = guard.as_ref() else { return };
-        let Some(label) = state.windows.label().map(str::to_string) else { return };
-        let Some(sized) = state.windows.sized(&label) else { return };
-        (label, state.reports.len(), sized)
-    };
-    let Some(win) = app.get_webview_window(&label) else { return };
-    let Ok(scale) = win.scale_factor() else { return };
-    let (Ok(pos), Ok(size)) = (win.outer_position(), win.inner_size()) else { return };
-    let (x, w, h) = (pos.to_logical::<f64>(scale).x, size.to_logical::<f64>(scale).width, size.to_logical::<f64>(scale).height);
-    let Some(monitor) = win.current_monitor().ok().flatten() else { return };
-    let area = monitor.work_area();
-    let (ax, aw) = (area.position.to_logical::<f64>(scale).x, area.size.to_logical::<f64>(scale).width);
-    let Some((nx, nw, widened_by)) = fit_width(rows, (x, w), &sized, (ax, aw)) else { return };
-    if let Some(s) = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.sized_mut(&label)) {
-        s.set = (nw, h);
-        s.widened_by = widened_by;
-    }
-    win.set_size(tauri::LogicalSize::new(nw, h)).ok();
-    win.set_position(tauri::LogicalPosition::new(nx, pos.to_logical::<f64>(scale).y)).ok();
-    append_log(&format!("[reports] {label} width {w} → {nw} for {rows} reports"));
 }
 
 /// The work area (logical) of the monitor under the mouse pointer, else the primary monitor's
@@ -1311,10 +1249,10 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     let area = pointer_work_area(app);
     let taken = {
         let mut guard = STATE.lock().unwrap();
-        guard.as_mut().filter(|s| s.reports.contains_key(id) && !s.windows.is_open()).map(|s| {
-            let (size, widened_by) = opening_size(s.reports.len(), area);
-            (size, s.windows.open(auto, size, widened_by))
-        })
+        guard
+            .as_mut()
+            .filter(|s| s.reports.contains_key(id) && !s.windows.is_open())
+            .map(|s| (opening_size(area), s.windows.open(auto)))
     };
     let Some((size, opening)) = taken else {
         append_log(&format!("[reports] open {id}: gone, or the window is being built"));
@@ -1375,18 +1313,6 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             w.emit_to(w.label(), "report-close-requested", ()).ok();
         }
         WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
-        // A size Rust didn't set is the user's: from then on the window's size is left alone (R21, The width)
-        WindowEvent::Resized(size) => {
-            let Ok(scale) = w.scale_factor() else { return };
-            let size = size.to_logical::<f64>(scale);
-            if let Some(sized) = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.sized_mut(w.label())) {
-                let before = sized.user_sized;
-                sized.resized((size.width, size.height));
-                if sized.user_sized && !before {
-                    append_log(&format!("[reports] {} sized by the user: its size is left alone", w.label()));
-                }
-            }
-        }
         WindowEvent::Destroyed => {
             #[cfg(target_os = "macos")]
             {
@@ -1498,48 +1424,21 @@ mod tests {
     }
 
     #[test]
-    fn the_window_opens_wider_by_the_list_from_two_reports_and_centred_when_by_itself() {
+    fn the_window_opens_with_room_for_the_list_and_centred_when_by_itself() {
         let wide = (0.0, 25.0, 1920.0, 1055.0);
-        let cases: [(usize, Option<(f64, f64, f64, f64)>, ((f64, f64), f64)); 6] = [
-            (1, Some(wide), ((960.0, 720.0), 0.0)),
-            (2, Some(wide), ((1200.0, 720.0), 240.0)),
-            (2, None, ((1200.0, 720.0), 240.0)),
-            // Less room than the list: as much as there is
-            (3, Some((0.0, 0.0, 1100.0, 800.0)), ((1100.0, 720.0), 140.0)),
-            // A screen smaller than the window: shrunk to it, no room for more
-            (2, Some((0.0, 0.0, 800.0, 600.0)), ((800.0, 600.0), 0.0)),
+        let cases: [(Option<(f64, f64, f64, f64)>, (f64, f64)); 4] = [
+            (Some(wide), (1200.0, 720.0)),
+            (None, (1200.0, 720.0)),
+            // A work area narrower than the window: shrunk to it
+            (Some((0.0, 0.0, 1100.0, 600.0)), (1100.0, 600.0)),
             // Never below the minimum size
-            (1, Some((0.0, 0.0, 300.0, 200.0)), ((420.0, 360.0), 0.0)),
+            (Some((0.0, 0.0, 300.0, 200.0)), (420.0, 360.0)),
         ];
-        for (rows, area, want) in cases {
-            assert_eq!(opening_size(rows, area), want, "{rows} {area:?}");
+        for (area, want) in cases {
+            assert_eq!(opening_size(area), want, "{area:?}");
         }
         assert_eq!(centre_place(wide, (1200.0, 720.0)), (360.0, 192.5, 1200.0, 720.0));
         assert_eq!(centre_place((0.0, 0.0, 300.0, 200.0), (420.0, 360.0)), (0.0, 0.0, 420.0, 360.0));
-    }
-
-    #[test]
-    fn the_window_widens_to_the_left_for_the_list_and_narrows_back() {
-        use crate::report_windows::Sized;
-        let plain = Sized::default();
-        let widened = Sized { widened_by: 240.0, ..Sized::default() };
-        let by_user = Sized { user_sized: true, ..Sized::default() };
-        let screen = (0.0, 1920.0);
-        let cases: [(&str, usize, (f64, f64), Sized, (f64, f64), Option<(f64, f64, f64)>); 10] = [
-            ("1 → 2, room at the left", 2, (480.0, 960.0), plain, screen, Some((240.0, 1200.0, 240.0))),
-            ("at the area's left edge: moved right as far as needed", 2, (100.0, 960.0), plain, screen, Some((0.0, 1200.0, 240.0))),
-            ("a second screen's area", 2, (2000.0, 960.0), plain, (1920.0, 1920.0), Some((1920.0, 1200.0, 240.0))),
-            ("less room than the list", 2, (70.0, 960.0), plain, (0.0, 1100.0), Some((0.0, 1100.0, 140.0))),
-            ("no room", 2, (0.0, 960.0), plain, (0.0, 960.0), None),
-            ("2 → 3: nothing", 3, (240.0, 1200.0), widened, screen, None),
-            ("2 → 1: back", 1, (240.0, 1200.0), widened, screen, Some((480.0, 960.0, 0.0))),
-            ("1 → 2 after the user sized it", 2, (480.0, 960.0), by_user, screen, None),
-            ("2 → 1 after the user sized it", 1, (240.0, 1200.0), Sized { user_sized: true, ..widened }, screen, None),
-            ("never below the minimum", 1, (0.0, 500.0), widened, screen, Some((80.0, 420.0, 0.0))),
-        ];
-        for (what, rows, frame, sized, area, want) in cases {
-            assert_eq!(fit_width(rows, frame, &sized, area), want, "{what}");
-        }
     }
 
     // The same table as tests/report-list.test.ts's for the page's hasWriting, so the two rules can't drift
@@ -1574,7 +1473,7 @@ mod tests {
         let mut state = State::default();
         state.reports.insert(id.into(), waiting_entry(id));
         assert_eq!(state.window_of(id), None, "no window");
-        state.windows.open(false, REPORT_SIZE, 0.0);
+        state.windows.open(false);
         assert!(state.window_of(id).is_some());
         assert_eq!(state.window_of("20991231-000024-0badf00d"), None, "not on the list");
         state.windows.close();
@@ -1588,7 +1487,7 @@ mod tests {
         let mut state = State::default();
         let id = "20991231-000025-0badf00d";
         state.reports.insert(id.into(), known_entry(id, 99_999_999, false));
-        state.windows.open(false, REPORT_SIZE, 0.0);
+        state.windows.open(false);
         fs::create_dir_all(dir.join(id)).unwrap();
         fs::write(dir.join(id).join("meta.json"), json!({ "agent": "codex", "sentAt": 1 }).to_string()).unwrap();
         let gone = scan(&dir, &mut state, 2, true);
@@ -1806,7 +1705,7 @@ mod tests {
             for id in [a, b] {
                 state.reports.insert(id.into(), waiting_entry(id));
             }
-            state.windows.open(true, REPORT_SIZE, 0.0);
+            state.windows.open(true);
         }
 
         let mut ends = Vec::new();
