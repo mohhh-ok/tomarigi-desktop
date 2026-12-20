@@ -17,7 +17,7 @@
 //   13 10, with the same done at the release instead
 // Each window's title is its number. Every second it prints each window's frame, level and whether it is visible, so a
 // drag or another app's click can be checked from the output. Quits after <seconds> (default 120).
-// Usage: [PROBE_ORIGIN=x,y] swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
+// Usage: [PROBE_ORIGIN=x,y] [PROBE_POLICY=accessory] swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
 import AppKit
 import WebKit
 
@@ -29,7 +29,8 @@ let seconds = args.count > 1 ? Double(args[1]) ?? 120 : 120
 let only = args.count > 2 ? Set(args[2].split(separator: ",").compactMap { Int($0) }) : Set(probes)
 
 let app = NSApplication.shared
-app.setActivationPolicy(.regular)
+// PROBE_POLICY=accessory runs it as the app runs in floating mode (no Dock icon)
+app.setActivationPolicy(ProcessInfo.processInfo.environment["PROBE_POLICY"] == "accessory" ? .accessory : .regular)
 let mask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
 var windows: [(Int, NSWindow)] = []
 
