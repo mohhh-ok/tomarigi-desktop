@@ -575,6 +575,31 @@ pub(crate) fn reports_went<R: tauri::Runtime>(app: AppHandle<R>, id: String, lev
     app.emit_to(label.as_str(), "report-went", Went { id, level: level.to_string() }).ok();
 }
 
+/// TOMARIGI_OPEN_ON_FILE=<path> (debug builds only, the shot build): each time a file is put at that path it is taken
+/// away and the newest report opens as a click on its line opens it, so a check from `ssh` can press the line without
+/// knowing where it is drawn (docs/design/reports.md "Going behind a full-screen app's window")
+#[cfg(debug_assertions)]
+pub(crate) fn open_on_file_from_env(app: &AppHandle) {
+    let Some(path) = std::env::var_os("TOMARIGI_OPEN_ON_FILE").map(PathBuf::from) else { return };
+    let app = app.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(Duration::from_millis(300));
+        if std::fs::remove_file(&path).is_err() {
+            continue;
+        }
+        let newest = STATE.lock().unwrap().as_ref().and_then(|s| {
+            s.reports.values().max_by_key(|k| k.entry.sent_at).map(|k| (k.entry.id.clone(), k.entry.title.clone()))
+        });
+        match newest {
+            Some((id, title)) => {
+                append_log(&format!("[reports] {id} opened as a click on its line (TOMARIGI_OPEN_ON_FILE)"));
+                reports_open(app.clone(), id, title, Some(false));
+            }
+            None => append_log("[reports] TOMARIGI_OPEN_ON_FILE: no report"),
+        }
+    });
+}
+
 /// TOMARIGI_GO_PROBE=1 (debug builds only, the shot build): whether the main window's page answers `report-go` while
 /// the floating window is shown, hidden, and in the standard window mode shown and hidden (R22's check). Sends an id
 /// no report has, so nothing is focused: the page answers `none` and `reports_went` logs it
@@ -1384,35 +1409,10 @@ fn show_kept(
     append_log(&format!("[reports] opened {label} by itself again, for {id}"));
 }
 
-/// How long a kept panel stays on every Space after it is shown again. Taken off on the next turn of the main thread,
-/// the panel went back to the Space it was last on; after 100 ms and 500 ms it stayed on the Space in view (the M2,
-/// 2026-12-20)
-#[cfg(target_os = "macos")]
-const ON_EVERY_SPACE_FOR: std::time::Duration = std::time::Duration::from_millis(500);
-
 /// A kept panel ordered front goes back to the Space it was last shown on, so one last shown on the desktop stayed off
 /// a full-screen app's Space in view, where a panel just built shows (docs/design/reports.md "Opening by itself", How)
 fn show_on_space_in_view(win: &tauri::WebviewWindow) {
-    #[cfg(target_os = "macos")]
-    if let Some(ns) = crate::window::ns_window(win) {
-        use objc2_app_kit::NSWindowCollectionBehavior as B;
-        ns.setCollectionBehavior(ns.collectionBehavior() | B::CanJoinAllSpaces);
-        show_without_keys(win);
-        let app = win.app_handle().clone();
-        let label = win.label().to_string();
-        std::thread::spawn(move || {
-            std::thread::sleep(ON_EVERY_SPACE_FOR);
-            let on_main = app.clone();
-            on_main
-                .run_on_main_thread(move || {
-                    if let Some(ns) = app.get_webview_window(&label).as_ref().and_then(crate::window::ns_window) {
-                        ns.setCollectionBehavior(ns.collectionBehavior() & !B::CanJoinAllSpaces);
-                    }
-                })
-                .ok();
-        });
-        return;
-    }
+    window_front::on_every_space_briefly(win);
     show_without_keys(win);
 }
 

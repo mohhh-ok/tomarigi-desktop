@@ -378,6 +378,8 @@ pub(crate) fn focus_later(app: &AppHandle, label: &str) {
 /// `document.hasFocus()` stayed false (docs/design/reports.md, the report window). `show()` makes the window key too, so
 /// it waits as well
 pub(crate) fn focus(win: &WebviewWindow) {
+    // Before the app is activated: activating it takes the user to the Space its window is on
+    to_space_in_view(win);
     run(win.app_handle(), win.label(), apply(win.label(), Event::FocusAsked { active: app_is_active() }));
 }
 
@@ -501,22 +503,37 @@ pub(crate) fn install(app: &AppHandle) {
         let handle = app.clone();
         crate::mouse::on_left_press_in_other_apps("report-behind", move || lower_later(&handle));
         observe_other_app_active(app);
+        observe_space_changed(app);
     }
     let _ = app;
 }
 
-/// A window on screen, front to back: its number, its owner's pid and its layer
+/// A window on screen, front to back
+#[derive(Clone, Copy, PartialEq, Debug)]
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-type OnScreen = (i64, i32, i64);
+struct OnScreen {
+    number: i64,
+    pid: i32,
+    layer: i64,
+    /// x, y, width, height in screen points
+    bounds: (i64, i64, i64, i64),
+}
 
-/// The report windows in front of the first ordinary window of the app in front: on a full-screen app's Space macOS
-/// keeps the full-screen window under every other app's window, so a press there doesn't put them behind it
-/// (docs/design/reports.md "Going behind a full-screen app's window")
+/// The report windows in front of the first ordinary window of the app in front, each with that window: on a
+/// full-screen app's Space macOS keeps the full-screen window under every other app's window, so a press there doesn't
+/// put them behind it (docs/design/reports.md "Going behind a full-screen app's window")
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-fn windows_to_lower(order: &[OnScreen], reports: &[i64], front: Option<i32>) -> Vec<i64> {
+fn windows_to_lower(order: &[OnScreen], reports: &[i64], front: Option<i32>) -> Vec<(i64, OnScreen)> {
     let Some(front) = front else { return Vec::new() };
-    let Some(at) = order.iter().position(|&(_, pid, layer)| pid == front && layer == 0) else { return Vec::new() };
-    order[..at].iter().filter(|(n, _, layer)| *layer == 0 && reports.contains(n)).map(|(n, ..)| *n).collect()
+    let Some(at) = order.iter().position(|w| w.pid == front && w.layer == 0) else { return Vec::new() };
+    order[..at].iter().filter(|w| w.layer == 0 && reports.contains(&w.number)).map(|w| (w.number, order[at])).collect()
+}
+
+/// A lowered window goes back when the window it went behind is no longer on screen as it was: closed, or out of full
+/// screen (its bounds changed). Still there as it was: the user came back to the full-screen Space
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn back_from_lowered(order: &[OnScreen], behind: OnScreen) -> bool {
+    !order.iter().any(|w| w.number == behind.number && w.bounds == behind.bounds)
 }
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
@@ -524,21 +541,67 @@ fn is_report(label: &str) -> bool {
     label.starts_with("report-")
 }
 
+/// The lowered report windows by label, each with the window it went behind
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+static LOWERED: Mutex<Option<HashMap<String, OnScreen>>> = Mutex::new(None);
+
 /// The window server's order needs a moment after the press or the activation to change (seen by 300 ms on the M2)
 #[cfg(target_os = "macos")]
 const LOWER_AFTER: std::time::Duration = std::time::Duration::from_millis(200);
 
+/// Right at the Space change notice a window hasn't moved to the new Space yet; 500 ms later it had (the probe, M2)
 #[cfg(target_os = "macos")]
-fn lower_later(app: &AppHandle) {
-    if !app.webview_windows().keys().any(|l| is_report(l)) {
-        return;
-    }
+const SPACE_SETTLED_AFTER: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// How long a report window stays on every Space when it is brought to the Space in view. Taken off on the next turn of
+/// the main thread, a panel went back to the Space it was last on; after 100 ms and 500 ms it stayed on the Space in
+/// view (the M2, 2026-12-20)
+#[cfg(target_os = "macos")]
+const ON_EVERY_SPACE_FOR: std::time::Duration = std::time::Duration::from_millis(500);
+
+#[cfg(target_os = "macos")]
+fn on_main_later(app: &AppHandle, after: std::time::Duration, f: impl FnOnce(&AppHandle) + Send + 'static) {
     let app = app.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(LOWER_AFTER);
+        std::thread::sleep(after);
         let h = app.clone();
-        app.run_on_main_thread(move || lower_report_windows(&h)).ok();
+        app.run_on_main_thread(move || f(&h)).ok();
     });
+}
+
+/// Puts a window on every Space for `ON_EVERY_SPACE_FOR`, so showing it (and activating the app) brings it to the
+/// Space in view instead of taking the user to the Space it is on
+pub(crate) fn on_every_space_briefly(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    if let Some(ns) = crate::window::ns_window(win) {
+        use objc2_app_kit::NSWindowCollectionBehavior as B;
+        ns.setCollectionBehavior(ns.collectionBehavior() | B::CanJoinAllSpaces);
+        let label = win.label().to_string();
+        on_main_later(win.app_handle(), ON_EVERY_SPACE_FOR, move |app| {
+            if let Some(ns) = app.get_webview_window(&label).as_ref().and_then(crate::window::ns_window) {
+                ns.setCollectionBehavior(ns.collectionBehavior() & !B::CanJoinAllSpaces);
+            }
+        });
+    }
+    let _ = win;
+}
+
+/// A report window on another Space (left behind a full-screen app, or shown there before) is brought to the Space in
+/// view when the app brings it forward
+fn to_space_in_view(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    if is_report(win.label()) && crate::window::ns_window(win).is_some_and(|n| n.isVisible() && !n.isOnActiveSpace()) {
+        on_every_space_briefly(win);
+        append_log(&format!("[window] {} brought to the Space in view", win.label()));
+    }
+    let _ = win;
+}
+
+#[cfg(target_os = "macos")]
+fn lower_later(app: &AppHandle) {
+    if app.webview_windows().keys().any(|l| is_report(l)) {
+        on_main_later(app, LOWER_AFTER, lower_report_windows);
+    }
 }
 
 #[cfg(target_os = "macos")]
@@ -557,12 +620,44 @@ fn lower_report_windows(app: &AppHandle) {
         return;
     }
     let numbers: Vec<i64> = reports.iter().map(|r| r.2).collect();
-    for n in windows_to_lower(&on_screen_order(), &numbers, front) {
+    for (n, behind) in windows_to_lower(&on_screen_order(), &numbers, front) {
         let Some((label, w, _)) = reports.iter().find(|r| r.2 == n) else { continue };
         if let Some(ns) = crate::window::ns_window(w) {
             ns.setLevel(-1);
-            append_log(&format!("[window] {label} lowered behind {}'s window", front.unwrap_or(0)));
+            LOWERED.lock().unwrap().get_or_insert_with(HashMap::new).insert(label.clone(), behind);
+            append_log(&format!("[window] {label} lowered behind {}'s window {}", behind.pid, behind.number));
         }
+    }
+}
+
+/// Lowered windows on the Space in view whose full-screen window is gone go back to the normal level, behind the
+/// windows there
+#[cfg(target_os = "macos")]
+fn restore_after_space_changed(app: &AppHandle) {
+    let lowered: Vec<(String, OnScreen)> =
+        LOWERED.lock().unwrap().as_ref().map(|m| m.iter().map(|(l, b)| (l.clone(), *b)).collect()).unwrap_or_default();
+    if lowered.is_empty() {
+        return;
+    }
+    let order = on_screen_order();
+    for (label, behind) in lowered {
+        let Some(w) = app.get_webview_window(&label) else {
+            forget_lowered(&label);
+            continue;
+        };
+        let Some(ns) = crate::window::ns_window(&w) else { continue };
+        if ns.isOnActiveSpace() && back_from_lowered(&order, behind) {
+            level_normal(&w);
+            ns.orderBack(None);
+            append_log(&format!("[window] {label} back behind the windows of the Space in view"));
+        }
+    }
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn forget_lowered(label: &str) {
+    if let Some(m) = LOWERED.lock().unwrap().as_mut() {
+        m.remove(label);
     }
 }
 
@@ -570,6 +665,7 @@ fn lower_report_windows(app: &AppHandle) {
 pub(crate) fn level_normal(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
     if let Some(ns) = crate::window::ns_window(win) {
+        forget_lowered(win.label());
         if ns.level() < 0 {
             ns.setLevel(0);
             append_log(&format!("[window] {} level back to normal", win.label()));
@@ -578,8 +674,8 @@ pub(crate) fn level_normal(win: &WebviewWindow) {
     let _ = win;
 }
 
-/// The windows on screen front to back, as `tools/window-spaces.swift … order` reads them. Number, pid and layer only:
-/// reading a window's name would need the screen-recording permission
+/// The windows on screen front to back, as `tools/window-spaces.swift … order` reads them. Number, pid, layer and
+/// bounds only: reading a window's name would need the screen-recording permission
 #[cfg(target_os = "macos")]
 fn on_screen_order() -> Vec<OnScreen> {
     use objc2::msg_send;
@@ -600,33 +696,37 @@ fn on_screen_order() -> Vec<OnScreen> {
     if list.is_null() {
         return Vec::new();
     }
-    let (number, pid, layer) =
-        (NSString::from_str("kCGWindowNumber"), NSString::from_str("kCGWindowOwnerPID"), NSString::from_str("kCGWindowLayer"));
-    let read = |d: *mut AnyObject, key: &NSString| -> Option<i64> {
-        let v: *mut AnyObject = unsafe { msg_send![d, objectForKey: key] };
+    let key = NSString::from_str;
+    let (number, pid, layer, bounds) = (key("kCGWindowNumber"), key("kCGWindowOwnerPID"), key("kCGWindowLayer"), key("kCGWindowBounds"));
+    let (x, y, width, height) = (key("X"), key("Y"), key("Width"), key("Height"));
+    let get = |d: *mut AnyObject, k: &NSString| -> *mut AnyObject { unsafe { msg_send![d, objectForKey: k] } };
+    let read = |d: *mut AnyObject, k: &NSString| -> Option<i64> {
+        let v = get(d, k);
         (!v.is_null()).then(|| unsafe { msg_send![v, longLongValue] })
     };
     let count: usize = unsafe { msg_send![list, count] };
     let order = (0..count)
         .filter_map(|i| {
             let d: *mut AnyObject = unsafe { msg_send![list, objectAtIndex: i] };
-            Some((read(d, &number)?, read(d, &pid)? as i32, read(d, &layer)?))
+            let b = get(d, &bounds);
+            let b = if b.is_null() { (0, 0, 0, 0) } else {
+                (read(b, &x)?, read(b, &y)?, read(b, &width)?, read(b, &height)?)
+            };
+            Some(OnScreen { number: read(d, &number)?, pid: read(d, &pid)? as i32, layer: read(d, &layer)?, bounds: b })
         })
         .collect();
     unsafe { CFRelease(list as *const std::ffi::c_void) };
     order
 }
 
-/// Another app coming in front ("Open this session", the bird's jump, ⌘Tab)
 #[cfg(target_os = "macos")]
-fn observe_other_app_active(app: &AppHandle) {
+fn observe_workspace(name: &str, on: impl Fn() + 'static) {
     use block2::RcBlock;
     use objc2_app_kit::NSWorkspace;
     use objc2_foundation::{NSNotification, NSString};
     use std::ptr::NonNull;
-    let handle = app.clone();
-    let block = RcBlock::new(move |_: NonNull<NSNotification>| lower_later(&handle));
-    let name = NSString::from_str("NSWorkspaceDidActivateApplicationNotification");
+    let block = RcBlock::new(move |_: NonNull<NSNotification>| on());
+    let name = NSString::from_str(name);
     let observer = unsafe {
         NSWorkspace::sharedWorkspace().notificationCenter().addObserverForName_object_queue_usingBlock(
             Some(&name),
@@ -638,6 +738,24 @@ fn observe_other_app_active(app: &AppHandle) {
     // Kept for the app's life
     std::mem::forget(observer);
 }
+
+/// Another app coming in front ("Open this session", the bird's jump, ⌘Tab)
+#[cfg(target_os = "macos")]
+fn observe_other_app_active(app: &AppHandle) {
+    let handle = app.clone();
+    observe_workspace("NSWorkspaceDidActivateApplicationNotification", move || lower_later(&handle));
+}
+
+/// The Space in view changed: a full-screen Space closed (its app left full screen or closed the window), or the user
+/// went to another Space
+#[cfg(target_os = "macos")]
+fn observe_space_changed(app: &AppHandle) {
+    let handle = app.clone();
+    observe_workspace("NSWorkspaceActiveSpaceDidChangeNotification", move || {
+        on_main_later(&handle, SPACE_SETTLED_AFTER, restore_after_space_changed)
+    });
+}
+
 
 #[cfg(target_os = "macos")]
 fn observe_active(app: &AppHandle) {
@@ -1049,20 +1167,26 @@ mod tests {
         assert!(todo[1].is_empty());
     }
 
+    const OWN: i32 = 1;
+    const TEXT_EDIT: i32 = 2;
+    const OTHER: i32 = 3;
+    const FULL: (i64, i64, i64, i64) = (0, 30, 1600, 870);
+
+    fn win(number: i64, pid: i32, layer: i64) -> OnScreen {
+        OnScreen { number, pid, layer, bounds: (200, 100, 800, 600) }
+    }
+
     #[test]
     fn report_windows_in_front_of_the_front_apps_window_are_lowered() {
-        const OWN: i32 = 1;
-        const TEXT_EDIT: i32 = 2;
-        const OTHER: i32 = 3;
-        let bird = (10, OWN, 25);
-        let report = (11, OWN, 0);
-        let report2 = (12, OWN, 0);
-        let lowered = (13, OWN, -1);
-        let text_edit = (20, TEXT_EDIT, 0);
-        let text_edit_menu = (21, TEXT_EDIT, 24);
-        let other = (30, OTHER, 0);
+        let bird = win(10, OWN, 25);
+        let report = win(11, OWN, 0);
+        let report2 = win(12, OWN, 0);
+        let lowered = win(13, OWN, -1);
+        let text_edit = OnScreen { bounds: FULL, ..win(20, TEXT_EDIT, 0) };
+        let text_edit_menu = win(21, TEXT_EDIT, 24);
+        let other = win(30, OTHER, 0);
         let reports = [11, 12, 13];
-        // (order front to back, app in front) -> lowered
+        // (order front to back, app in front) -> lowered, each behind TextEdit's full-screen window
         let table: &[(&[OnScreen], Option<i32>, &[i64])] = &[
             // Above a full-screen TextEdit after it was pressed
             (&[bird, report, text_edit], Some(TEXT_EDIT), &[11]),
@@ -1081,9 +1205,31 @@ mod tests {
             (&[], Some(TEXT_EDIT), &[]),
         ];
         for (order, front, want) in table {
-            assert_eq!(windows_to_lower(order, &reports, *front), want.to_vec(), "{order:?} front={front:?}");
+            let got = windows_to_lower(order, &reports, *front);
+            assert_eq!(got.iter().map(|(n, _)| *n).collect::<Vec<_>>(), want.to_vec(), "{order:?} front={front:?}");
+            assert!(got.iter().all(|(_, behind)| *behind == text_edit), "{order:?}");
         }
         assert!(is_report("report-1") && !is_report("main") && !is_report("settings"));
+    }
+
+    #[test]
+    fn a_lowered_window_comes_back_once_its_full_screen_window_is_gone_or_changed() {
+        let behind = OnScreen { bounds: FULL, ..win(20, TEXT_EDIT, 0) };
+        let terminal = win(40, OTHER, 0);
+        let lowered = win(11, OWN, -1);
+        // (order on screen after the Space changed) -> back
+        let table: &[(&[OnScreen], bool)] = &[
+            // Back on the full-screen Space: stays lowered
+            (&[behind, lowered], false),
+            // The full-screen window closed: the desktop's windows
+            (&[terminal, lowered], true),
+            // Out of full screen: the same window, other bounds
+            (&[OnScreen { bounds: (165, 64, 830, 512), ..behind }, terminal, lowered], true),
+            (&[], true),
+        ];
+        for (order, want) in table {
+            assert_eq!(back_from_lowered(order, behind), *want, "{order:?}");
+        }
     }
 
     #[test]

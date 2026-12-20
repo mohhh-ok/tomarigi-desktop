@@ -340,6 +340,8 @@ pub fn run() {
             reports::start_go_probe(app.handle());
             #[cfg(debug_assertions)]
             reports::open_mock_from_env(app.handle());
+            #[cfg(debug_assertions)]
+            reports::open_on_file_from_env(app.handle());
             concierge_image::discard_in(&concierge_image::dir());
             append_log("[app] started");
             Ok(())
