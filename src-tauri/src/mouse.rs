@@ -129,6 +129,23 @@ pub(crate) fn add_local_monitor(kinds: &[MouseKind], name: &str, handler: impl F
     }
 }
 
+/// Calls `handler` on each left press that goes to another app, for the app's life. Mouse events need no permission
+/// for a global monitor (key events would need Accessibility)
+#[cfg(target_os = "macos")]
+pub(crate) fn on_left_press_in_other_apps(name: &str, handler: impl Fn() + 'static) {
+    use block2::RcBlock;
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    let mask: u64 = 1 << MouseKind::LeftDown.event_type();
+    let block = RcBlock::new(move |_: *mut AnyObject| handler());
+    let monitor: *mut AnyObject =
+        unsafe { msg_send![class!(NSEvent), addGlobalMonitorForEventsMatchingMask: mask, handler: &*block] };
+    std::mem::forget(block);
+    if monitor.is_null() {
+        crate::append_log(&format!("[window] {name} monitor not installed"));
+    }
+}
+
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
     use super::*;

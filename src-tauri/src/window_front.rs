@@ -384,6 +384,7 @@ pub(crate) fn focus(win: &WebviewWindow) {
 /// A window built hidden doesn't give its page the keyboard (wry does that only for a window built visible), so the
 /// page is made the first responder too
 fn show_and_key(win: &WebviewWindow) {
+    level_normal(win);
     win.show().ok();
     win.set_focus().ok();
     AsRef::<tauri::Webview>::as_ref(win).set_focus().ok();
@@ -497,8 +498,145 @@ pub(crate) fn install(app: &AppHandle) {
             }
         });
         observe_active(app);
+        let handle = app.clone();
+        crate::mouse::on_left_press_in_other_apps("report-behind", move || lower_later(&handle));
+        observe_other_app_active(app);
     }
     let _ = app;
+}
+
+/// A window on screen, front to back: its number, its owner's pid and its layer
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+type OnScreen = (i64, i32, i64);
+
+/// The report windows in front of the first ordinary window of the app in front: on a full-screen app's Space macOS
+/// keeps the full-screen window under every other app's window, so a press there doesn't put them behind it
+/// (docs/design/reports.md "Going behind a full-screen app's window")
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn windows_to_lower(order: &[OnScreen], reports: &[i64], front: Option<i32>) -> Vec<i64> {
+    let Some(front) = front else { return Vec::new() };
+    let Some(at) = order.iter().position(|&(_, pid, layer)| pid == front && layer == 0) else { return Vec::new() };
+    order[..at].iter().filter(|(n, _, layer)| *layer == 0 && reports.contains(n)).map(|(n, ..)| *n).collect()
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn is_report(label: &str) -> bool {
+    label.starts_with("report-")
+}
+
+/// The window server's order needs a moment after the press or the activation to change (seen by 300 ms on the M2)
+#[cfg(target_os = "macos")]
+const LOWER_AFTER: std::time::Duration = std::time::Duration::from_millis(200);
+
+#[cfg(target_os = "macos")]
+fn lower_later(app: &AppHandle) {
+    if !app.webview_windows().keys().any(|l| is_report(l)) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(LOWER_AFTER);
+        let h = app.clone();
+        app.run_on_main_thread(move || lower_report_windows(&h)).ok();
+    });
+}
+
+#[cfg(target_os = "macos")]
+fn lower_report_windows(app: &AppHandle) {
+    let front = front_app();
+    let reports: Vec<(String, WebviewWindow, i64)> = app
+        .webview_windows()
+        .into_iter()
+        .filter(|(l, _)| is_report(l))
+        .filter_map(|(l, w)| {
+            let n = crate::window::ns_window(&w).filter(|n| n.isVisible())?.windowNumber() as i64;
+            Some((l, w, n))
+        })
+        .collect();
+    if reports.is_empty() {
+        return;
+    }
+    let numbers: Vec<i64> = reports.iter().map(|r| r.2).collect();
+    for n in windows_to_lower(&on_screen_order(), &numbers, front) {
+        let Some((label, w, _)) = reports.iter().find(|r| r.2 == n) else { continue };
+        if let Some(ns) = crate::window::ns_window(w) {
+            ns.setLevel(-1);
+            append_log(&format!("[window] {label} lowered behind {}'s window", front.unwrap_or(0)));
+        }
+    }
+}
+
+/// Back to the ordinary level, wherever the app brings a report window forward
+pub(crate) fn level_normal(win: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    if let Some(ns) = crate::window::ns_window(win) {
+        if ns.level() < 0 {
+            ns.setLevel(0);
+            append_log(&format!("[window] {} level back to normal", win.label()));
+        }
+    }
+    let _ = win;
+}
+
+/// The windows on screen front to back, as `tools/window-spaces.swift … order` reads them. Number, pid and layer only:
+/// reading a window's name would need the screen-recording permission
+#[cfg(target_os = "macos")]
+fn on_screen_order() -> Vec<OnScreen> {
+    use objc2::msg_send;
+    use objc2::runtime::AnyObject;
+    use objc2_foundation::NSString;
+    #[link(name = "CoreGraphics", kind = "framework")]
+    unsafe extern "C" {
+        fn CGWindowListCopyWindowInfo(option: u32, relative_to: u32) -> *mut AnyObject;
+    }
+    #[link(name = "CoreFoundation", kind = "framework")]
+    unsafe extern "C" {
+        fn CFRelease(cf: *const std::ffi::c_void);
+    }
+    const ON_SCREEN_ONLY: u32 = 1 << 0;
+    const EXCLUDE_DESKTOP_ELEMENTS: u32 = 1 << 4;
+    // A CFArray of CFDictionary, toll-free bridged to NSArray and NSDictionary
+    let list = unsafe { CGWindowListCopyWindowInfo(ON_SCREEN_ONLY | EXCLUDE_DESKTOP_ELEMENTS, 0) };
+    if list.is_null() {
+        return Vec::new();
+    }
+    let (number, pid, layer) =
+        (NSString::from_str("kCGWindowNumber"), NSString::from_str("kCGWindowOwnerPID"), NSString::from_str("kCGWindowLayer"));
+    let read = |d: *mut AnyObject, key: &NSString| -> Option<i64> {
+        let v: *mut AnyObject = unsafe { msg_send![d, objectForKey: key] };
+        (!v.is_null()).then(|| unsafe { msg_send![v, longLongValue] })
+    };
+    let count: usize = unsafe { msg_send![list, count] };
+    let order = (0..count)
+        .filter_map(|i| {
+            let d: *mut AnyObject = unsafe { msg_send![list, objectAtIndex: i] };
+            Some((read(d, &number)?, read(d, &pid)? as i32, read(d, &layer)?))
+        })
+        .collect();
+    unsafe { CFRelease(list as *const std::ffi::c_void) };
+    order
+}
+
+/// Another app coming in front ("Open this session", the bird's jump, ⌘Tab)
+#[cfg(target_os = "macos")]
+fn observe_other_app_active(app: &AppHandle) {
+    use block2::RcBlock;
+    use objc2_app_kit::NSWorkspace;
+    use objc2_foundation::{NSNotification, NSString};
+    use std::ptr::NonNull;
+    let handle = app.clone();
+    let block = RcBlock::new(move |_: NonNull<NSNotification>| lower_later(&handle));
+    let name = NSString::from_str("NSWorkspaceDidActivateApplicationNotification");
+    let observer = unsafe {
+        NSWorkspace::sharedWorkspace().notificationCenter().addObserverForName_object_queue_usingBlock(
+            Some(&name),
+            None,
+            None,
+            &block,
+        )
+    };
+    // Kept for the app's life
+    std::mem::forget(observer);
 }
 
 #[cfg(target_os = "macos")]
@@ -508,6 +646,12 @@ fn observe_active(app: &AppHandle) {
     use std::ptr::NonNull;
     let handle = app.clone();
     let block = RcBlock::new(move |_: NonNull<NSNotification>| {
+        // A lowered window left on the desktop when its full-screen Space closed is pressed through the app becoming active
+        for (label, w) in handle.webview_windows() {
+            if is_report(&label) {
+                level_normal(&w);
+            }
+        }
         for label in labels() {
             run(&handle, &label, apply(&label, Event::BecameActive));
         }
@@ -903,6 +1047,43 @@ mod tests {
         let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: true, front: None, title_bar: false }));
         let (_, todo) = run_steps(tracked(opened), &[press, Event::Closed]);
         assert!(todo[1].is_empty());
+    }
+
+    #[test]
+    fn report_windows_in_front_of_the_front_apps_window_are_lowered() {
+        const OWN: i32 = 1;
+        const TEXT_EDIT: i32 = 2;
+        const OTHER: i32 = 3;
+        let bird = (10, OWN, 25);
+        let report = (11, OWN, 0);
+        let report2 = (12, OWN, 0);
+        let lowered = (13, OWN, -1);
+        let text_edit = (20, TEXT_EDIT, 0);
+        let text_edit_menu = (21, TEXT_EDIT, 24);
+        let other = (30, OTHER, 0);
+        let reports = [11, 12, 13];
+        // (order front to back, app in front) -> lowered
+        let table: &[(&[OnScreen], Option<i32>, &[i64])] = &[
+            // Above a full-screen TextEdit after it was pressed
+            (&[bird, report, text_edit], Some(TEXT_EDIT), &[11]),
+            (&[bird, report, report2, text_edit], Some(TEXT_EDIT), &[11, 12]),
+            // Behind it already (the desktop's Space)
+            (&[bird, text_edit, report], Some(TEXT_EDIT), &[]),
+            // In front of another app's window, but behind the front app's
+            (&[other, report, text_edit], Some(TEXT_EDIT), &[11]),
+            (&[report, other], Some(TEXT_EDIT), &[]),
+            // The front app's window of another layer doesn't count
+            (&[text_edit_menu, report, text_edit], Some(TEXT_EDIT), &[11]),
+            // Already lowered
+            (&[lowered, text_edit], Some(TEXT_EDIT), &[]),
+            // This app in front
+            (&[report, text_edit], None, &[]),
+            (&[], Some(TEXT_EDIT), &[]),
+        ];
+        for (order, front, want) in table {
+            assert_eq!(windows_to_lower(order, &reports, *front), want.to_vec(), "{order:?} front={front:?}");
+        }
+        assert!(is_report("report-1") && !is_report("main") && !is_report("settings"));
     }
 
     #[test]

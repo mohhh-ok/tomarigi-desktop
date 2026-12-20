@@ -1410,6 +1410,7 @@ fn show_without_keys(win: &tauri::WebviewWindow) {
         use objc2_app_kit::NSWindowCollectionBehavior;
         // Above a full-screen app's window too
         ns.setCollectionBehavior(ns.collectionBehavior() | NSWindowCollectionBehavior::FullScreenAuxiliary);
+        window_front::level_normal(win);
         ns.orderFrontRegardless();
     }
     // Built visible without activating (SW_SHOWNOACTIVATE); a background app's window is put above the foreground's
