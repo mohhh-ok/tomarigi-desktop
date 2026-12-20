@@ -15,6 +15,13 @@ export function codexCommand(skillFolder: string, lang: PasteLanguage, windows: 
   return `"${folder}${sep}${windows ? "send.exe" : "send"}" --print-text ${lang}`;
 }
 
+/** The hook's name: Codex shows `statusMessage` as the hook's title in its review and `/hooks` lists ("Unnamed hook"
+ * without one, `hooks_browser_view.rs`) and while it runs */
+export const CODEX_HOOK_NAME: Record<PasteLanguage, string> = {
+  ja: "Tomarigi: 報告の送り方を読み込む",
+  en: "Tomarigi: load how to send reports",
+};
+
 /** The tables pasted at the end of `~/.codex/config.toml`. A resumed or forked session has the text already */
 export function codexHook(skillFolder: string, lang: PasteLanguage, windows: boolean): string {
   return [
@@ -24,5 +31,6 @@ export function codexHook(skillFolder: string, lang: PasteLanguage, windows: boo
     'type = "command"',
     // A TOML basic string: JSON's escapes of `"` and `\` are TOML's
     `command = ${JSON.stringify(codexCommand(skillFolder, lang, windows))}`,
+    `statusMessage = ${JSON.stringify(CODEX_HOOK_NAME[lang])}`,
   ].join("\n");
 }

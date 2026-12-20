@@ -15,14 +15,14 @@ describe("claudeLine", () => {
 });
 
 describe("codexHook", () => {
-  const parse = (toml: string) => Bun.TOML.parse(toml) as { hooks: { SessionStart: { matcher: string; hooks: { type: string; command: string }[] }[] } };
+  const parse = (toml: string) => Bun.TOML.parse(toml) as { hooks: { SessionStart: { matcher: string; hooks: { type: string; command: string; statusMessage?: string }[] }[] } };
 
   test("pasted after other keys and tables, it is one SessionStart hook running the skill's command", () => {
     const existing = 'model = "gpt"\n\n[features]\nshell_snapshot = true\n\n[[hooks.SessionStart]]\n[[hooks.SessionStart.hooks]]\ntype = "command"\ncommand = "echo mine"\n';
     const toml = parse(`${existing}\n${codexHook("/Users/me/.agents/skills/tomarigi-report", "ja", false)}\n`);
     const ours = toml.hooks.SessionStart[1];
     expect(ours.matcher).toBe("startup|clear|compact");
-    expect(ours.hooks).toEqual([{ type: "command", command: '"/Users/me/.agents/skills/tomarigi-report/send" --print-text ja' }]);
+    expect(ours.hooks).toEqual([{ type: "command", command: '"/Users/me/.agents/skills/tomarigi-report/send" --print-text ja', statusMessage: "Tomarigi: 報告の送り方を読み込む" }]);
     expect(toml.hooks.SessionStart[0].hooks[0].command).toBe("echo mine");
   });
 

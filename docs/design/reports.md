@@ -1860,7 +1860,9 @@ Checked before designing (2026-12-20, codex-cli 0.179.0, Claude Code 2.1.353; in
   [[hooks.SessionStart.hooks]]
   type = "command"
   command = "\"/Users/me/.agents/skills/tomarigi-report/send\" --print-text ja"
+  statusMessage = "Tomarigi: 報告の送り方を読み込む"
   ```
+  - `statusMessage` is the hook's name: Codex shows it as the hook's title in "Hooks need review" → "Review hooks" and in `/hooks` ("Unnamed hook" without one, `codex-rs/tui/src/bottom_pane/hooks_browser_view.rs`), and while the hook runs. ja 「Tomarigi: 報告の送り方を読み込む」, en "Tomarigi: load how to send reports" (`CODEX_HOOK_NAME`; the user, 2026-12-20: 「hookなまえつけて」)
   - The program's path in quotes (`send.exe` on Windows), then the option; the whole a TOML basic string made with `JSON.stringify` (escapes `"` and `\`, which a Windows path has). On Windows the hook runs through `cmd.exe /C` (`command_runner.rs`); unchecked there (RB14)
   - `matcher`: a resumed or forked session already has the text from its start, so it isn't added again (`startup|clear|compact` is an exact list, `codex-rs/hooks/src/engine/matcher.rs`). After compacting it is added again, as whether Codex keeps a developer message through compaction is unchecked
   - Where: `~/.codex/config.toml`, at the end. A file whose `[hooks]` already has `SessionStart` as an inline array would refuse the paste (Codex says so at its start); not said on the screen (rare)
