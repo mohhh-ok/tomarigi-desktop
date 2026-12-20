@@ -1163,7 +1163,7 @@
     "message": "खोलने की जगह नहीं मिली"
   },
   "reportWentApp": {
-    "message": "सिर्फ़ टर्मिनल खुला"
+    "message": "सत्र तक नहीं पहुँच सके"
   },
   "reportWentNone": {
     "message": "नहीं खुला। फिर से आज़माएँ"

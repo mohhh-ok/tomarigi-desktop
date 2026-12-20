@@ -1163,7 +1163,7 @@
     "message": "Nu există unde deschide"
   },
   "reportWentApp": {
-    "message": "S-a deschis doar terminalul"
+    "message": "Nu s-a putut ajunge la sesiune"
   },
   "reportWentNone": {
     "message": "Nu s-a putut deschide. Încercați din nou"

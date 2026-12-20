@@ -1163,7 +1163,7 @@
     "message": "Niets om te openen"
   },
   "reportWentApp": {
-    "message": "Alleen de terminal geopend"
+    "message": "Kon de sessie niet bereiken"
   },
   "reportWentNone": {
     "message": "Openen mislukt. Probeer opnieuw"

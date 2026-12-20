@@ -1160,10 +1160,10 @@
     "message": "The session has ended"
   },
   "reportSessionUnknown": {
-    "message": "Nowhere to open"
+    "message": "Can't tell where to open"
   },
   "reportWentApp": {
-    "message": "Opened the terminal only"
+    "message": "Couldn't get to the session"
   },
   "reportWentNone": {
     "message": "Couldn't open. Try again"

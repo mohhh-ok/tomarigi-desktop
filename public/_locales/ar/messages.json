@@ -1163,7 +1163,7 @@
     "message": "لا يوجد مكان للفتح"
   },
   "reportWentApp": {
-    "message": "فُتحت الطرفية فقط"
+    "message": "تعذّر الوصول إلى الجلسة"
   },
   "reportWentNone": {
     "message": "تعذّر الفتح. حاول مرة أخرى"

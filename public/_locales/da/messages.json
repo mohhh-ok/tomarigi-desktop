@@ -1163,7 +1163,7 @@
     "message": "Intet at åbne"
   },
   "reportWentApp": {
-    "message": "Åbnede kun terminalen"
+    "message": "Kom ikke frem til sessionen"
   },
   "reportWentNone": {
     "message": "Kunne ikke åbne. Prøv igen"

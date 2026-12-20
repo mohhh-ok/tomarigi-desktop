@@ -1163,7 +1163,7 @@
     "message": "Không biết mở ở đâu"
   },
   "reportWentApp": {
-    "message": "Chỉ mở được terminal"
+    "message": "Không mở tới được phiên"
   },
   "reportWentNone": {
     "message": "Không mở được. Thử lại"

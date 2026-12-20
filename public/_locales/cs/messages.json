@@ -1163,7 +1163,7 @@
     "message": "Není co otevřít"
   },
   "reportWentApp": {
-    "message": "Otevřen jen terminál"
+    "message": "K relaci se nepodařilo dostat"
   },
   "reportWentNone": {
     "message": "Nelze otevřít. Zkuste to znovu"

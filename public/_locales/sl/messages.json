@@ -1163,7 +1163,7 @@
     "message": "Ni česa odpreti"
   },
   "reportWentApp": {
-    "message": "Odprt je le terminal"
+    "message": "Do seje ni bilo mogoče priti"
   },
   "reportWentNone": {
     "message": "Ni se odprlo. Poskusite znova"

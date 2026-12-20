@@ -1163,7 +1163,7 @@
     "message": "不知道该打开哪里"
   },
   "reportWentApp": {
-    "message": "只打开了终端"
+    "message": "没能打开到会话"
   },
   "reportWentNone": {
     "message": "无法打开，请重试"

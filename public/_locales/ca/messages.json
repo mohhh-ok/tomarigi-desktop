@@ -1163,7 +1163,7 @@
     "message": "No hi ha on obrir"
   },
   "reportWentApp": {
-    "message": "Només s'ha obert el terminal"
+    "message": "No s'ha pogut arribar a la sessió"
   },
   "reportWentNone": {
     "message": "No s'ha pogut obrir. Torna-ho a provar"

@@ -1163,7 +1163,7 @@
     "message": "Nema što otvoriti"
   },
   "reportWentApp": {
-    "message": "Otvoren je samo terminal"
+    "message": "Nije moguće doći do sesije"
   },
   "reportWentNone": {
     "message": "Nije otvoreno. Pokušajte ponovno"

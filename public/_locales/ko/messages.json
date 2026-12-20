@@ -1163,7 +1163,7 @@
     "message": "열 곳을 모릅니다"
   },
   "reportWentApp": {
-    "message": "터미널만 열었습니다"
+    "message": "세션까지는 열지 못했습니다"
   },
   "reportWentNone": {
     "message": "열지 못했습니다. 다시 눌러 보세요"
