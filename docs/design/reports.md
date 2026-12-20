@@ -1129,6 +1129,116 @@ The parent's decision: the shots are taken in a window built as a report window 
   - R17 on (the shot build's settings file), no window, a report comes → it opens without taking the keys; with the window open → only a row is added
   - Quit and start again → the waiting reports and what was written come back
 
+### Buttons the agent puts in a report (R25)
+
+Claude's own decisions within R25 and its basic design. Checked before designing, in the sources of markdown-it 15.0.3 (the version `bun.lock` has; `dist/markdown-it.cjs.js`): a link's text is parsed with `state.linkLevel` raised (the `link` rule, `linkLevel++` around `inline.tokenize`), and the inline `linkify` rule already returns at once when it is above 0, so a rule can tell it is inside a link's text the same way; `:` is one of the characters the `text` rule stops at, so a rule of our own is asked at every `:`; `\` before ASCII punctuation is taken by the `escape` rule before any rule after it sees the punctuation. No dependency is added: the syntax is one inline rule of about 40 lines (`remark-directive` is for the remark/unified parser, not markdown-it, and the markdown-it directive plugins found would add attributes and block forms R25 leaves out).
+
+#### The syntax (`src/lib/report-buttons.ts`, pure)
+
+- `reportButtons(md)` adds one inline rule, `report_button`, before `linkify` (`md.inline.ruler.before("linkify", …)`), called from `reportMarkdown()` so the window and the tests lay out the same. At a `:` it reads `:button[`, then the words up to the `]` that closes the `[` (brackets inside are counted, as in a link's text, so `:button[[a](b)]` has the words `[a](b)`); a backslash before ASCII punctuation is that punctuation (`\]`, `\[`, `\\`, `\|`), as CommonMark escapes are. It makes one token `report_button` with the words as its `content`: escapes taken away and each run of whitespace (a line break included) made one space, trimmed
+- Not a button, and left to the other rules (so it shows as written): no closing `]`; words empty or only whitespace; inside a link's text (`state.linkLevel > 0`: a button in a link would be a control inside a link); `\:button[` (the `escape` rule took the `:`). Code spans and code blocks never reach inline rules, so a button there is text (R25's "Not in code")
+- The words are text, not Markdown: `:button[**はい**]` shows `**はい**` on the button, and the comment's text is the same, so what the user sees on the button is what is sent (Claude's own decision: the comment's text has no Markdown either)
+- Rendered (`md.renderer.rules.report_button`) as `<button type="button" class="report-button" data-button="<n>" aria-pressed="false">words</button>`, the words escaped. `n` is the button's place among the report's buttons, counted from 0 while the report is laid out (`renderReport` resets the count), so the same report gives the same places after a restart (as `MediaRef` relies on the layout being the same). The words are a text node, not drawn by CSS as a media's tab name is: they are the report's own text, in the Markdown, so a selection's quote, `order`, the marks and R20's search take them as the text they are (the tab's name is drawn by CSS because it isn't in the Markdown)
+- Table cells: GFM splits a row at an unescaped `|` before inline rules run, so `:button[a|b]` in a cell is cut into two cells and is no button (the first cell shows `:button[a`); written `:button[a\|b]`, it is one button with the words `a|b`. `SKILL.md` says to write `\|` inside a table
+- Cases and what each shows (the test table, `tests/report-buttons.test.ts`):
+
+  | Written | Shows |
+  |---|---|
+  | `進めますか？ :button[進めて] :button[待って]` | text, then two buttons side by side |
+  | `- 案 A :button[A にする]` | a button in the list item |
+  | a cell `\| :button[承認] \|` | a button in the cell |
+  | `> 確認 :button[OK]` | a button in the quote's paragraph |
+  | `## 方針 :button[賛成]` | a button in the heading |
+  | `` `:button[x]` `` and in a fenced block | text as written |
+  | `\:button[x]` | the text `:button[x]` |
+  | `:button[]`, `:button[  ]` | text as written |
+  | `:button[x` (no `]`) | text as written |
+  | `:button[a \] b]` | a button `a ] b` |
+  | `:button[[a](b)]` | a button `[a](b)` |
+  | `[see :button[x]](https://a.b)` | a link whose text is `see :button[x]` |
+  | `**:button[x]**` | a button inside bold |
+  | `:button[x]y` / `前:button[x]後` | a button with text right before and after it |
+  | `:button[a` + line break + `b]` in a paragraph | a button `a b` |
+  | words of 300 characters | one button, wrapping inside the line (`white-space: normal`, `overflow-wrap: anywhere`, at most the line's width) |
+  | `:button[a\|b]` in a cell / `:button[a|b]` in a cell | a button `a|b` / the row cut at `|` |
+  | `::button[x]` | `:` then a button (the first `:` is text) |
+  | `:Button[x]`, `:buttons[x]` | text as written (only the lowercase name is read) |
+
+#### Pressing (`report-app.tsx`; `pressOf` in `report-buttons.ts`, pure)
+
+- `onArticleClick` takes a click on `.report-button` first (before the lightbox, marks and links). In a withdrawn report or while a send or close runs it does nothing. Otherwise `pressOf(comment, words)` decides from the comment that button made (the one in the draft with `button.at === n`): none → `add`; one whose text is still the button's words and has no attachments → `remove`; any other (its text edited, or files given) → `show`
+  - `add`: the part is `button.closest(PART)` (`report-part.ts`'s `PART`, as R15's drop: a paragraph, a list item without its nested lists, a cell, a heading; a paragraph in a quote is that paragraph). The comment is made from `partRange(part)` by the same `boxOf` fields as R15's new comment (`quote` from `partQuote`, `order`, `heading`, `startLine`, `endLine` from `locate`), with `comment: words` and `button: { at: n, words }`, no box opened. It becomes the shown comment (`setActive`, the side list scrolls to it when wide, as after a box closes)
+  - `remove`: that comment is taken out as a Delete in the side list does (with its undo notice, so a press by mistake is undone the same way)
+  - `show`: `showComment(id)`, as a click on its mark does
+  - A box by a selection open: closed first as a click elsewhere closes it (`closeBox("outside")`; R6 keeps what is written in it). A mouse press already does this on `mousedown`; the call covers Enter and Space on a focused button
+- The quote includes the words of every button in the part, as they are text the report shows there (R7's "the text it is on as shown"); the agent gets which button was pressed in `button`. The heading (`locate`) leaves the buttons' words out (`headingText(h)`: the heading's text without `.report-button`), so a heading with a button still names its section as written
+- `plainOf` (`reports.ts`, used by `narrowToQuote`) turns `:button[words]` into its words, so the lines are narrowed to the ones holding the quote as for any text
+- The press doesn't start or keep a selection: `.report-button` is `user-select: none`, and `onSelect` (the mouseup that opens a box) returns for a target in `.report-button`. A drag across a button from outside selects across it as across any text, and its words are in that quote
+- Keys: a `<button>` is reached by Tab and pressed by Enter and Space by itself. R20's key table (`report-keys.ts`) has no row for Enter or Space, so its listener leaves them to the focused button (read in `report-keys.ts` and `use-report-keys.ts`); the note field's Enter is the field's own handler
+
+#### What shows the state (an effect after the marks, `report-app.tsx`)
+
+- After `markComments` (whenever the comments or the laid-out report change: a row change in R21 lays out the other report and applies its draft), every `.report-button` gets `aria-pressed` from `pressedButtons(comments)` (pure: the `at`s of the comments with a `button`), and `disabled` in a withdrawn report (so a pressed one stays pressed and none can be pressed; R25). Deleting the comment (side list, undo) changes the draft, so the button is unpressed or pressed again by the same effect. A `button.at` with no button at that place (a draft of another layout; not expected) presses nothing
+- Marks: the part's comment is marked on the part's text as any comment; a `<mark>` inside a button (its words are in the quote) is drawn plain (`.report-button mark.report-mark { background: none; outline: none }`), so the button keeps its own look, and the pressed look is the sign the button made a comment there. A click on the button presses it, not the mark (taken first, above)
+- The look (to be fixed after `user-reviewer`, R25): not pressed, an outlined pill in the accent colour, the report's text size, a little smaller padding than the window's buttons so it sits in a line of text (line height kept as with the media tab: measured in the shot tool); pressed, filled with the accent and a check before the words drawn by CSS (`::before`, not a text node, so the quote doesn't change); disabled, the same at lower contrast with the default cursor; focus, the window's focus ring. Cursor: pointer (R6's cursor rows get the button, pressed and not, and default when disabled)
+- `title` (and so the screen reader's description) by state: not pressed 「押すと、この言葉がここへのコメントになります」, pressed 「もう一度押すと取り消します」, pressed and edited 「コメントを表示します」 (`reportButtonAdd` / `reportButtonUndo` / `reportButtonShow`, every locale; wording after `user-reviewer`)
+- The side list: a comment with `button` has a small sign in its card's header, a Material "Smart Button" icon and 「ボタン」 (`reportCommentFromButton`), with `title` 「報告のボタンから入れたコメント」; otherwise the card is as any comment's (edit, delete, attach)
+- The how-to line (`SelectHint`) adds one line when the report has a button (`hasButtons`: the laid-out HTML has `report-button`): 「報告の中のボタンを押すと、その言葉がその場所へのコメントになります。送るのは「AI に送る」を押したときです。」 (`reportCommentsButtons`, every locale, wording after `user-reviewer`), placed before the media line, in both the list and the band. The band's height is measured again in every locale with `tools/report-hint-measure.mjs` as for the media line
+
+#### The draft and the result
+
+- `ReportComment` gets `button?: { at: number; words: string }` (kept in `draft.json` as comments are, so the pressed state comes back after a restart or a row change from the draft alone, R9, R21). Rust reads the draft as JSON (`draft_has_writing` looks at `comment`, `note` and attachments), so nothing changes there: a comment made by a button has text and counts as written (R24's count includes it)
+- `sentResult` adds `"button": words` to a comment with `button`; left out for the others. Rust's `resolve_sent` only rewrites `attachments`, so the field reaches the waiting command as the page wrote it, and the command prints the result as it is. "Copy all" (withdrawn) lists such a comment as any other
+- The JSON (one comment):
+  ```json
+  { "quote": "この方針で進めてよいですか？ 進めて 待って", "comment": "進めて", "heading": "## 方針", "startLine": 8, "endLine": 8, "button": "進めて" }
+  ```
+
+#### `SKILL.md`
+
+In "1. Write the report", one item (draft; English as the rest of the file):
+
+> - Buttons: where you ask the user something with likely answers (approve or not, which of a few options, yes or no), put one button per answer right there: `:button[<the answer as the user would write it>]`, e.g. `Go ahead with this plan? :button[Go ahead] :button[Wait]`. Pressing one adds a comment on that paragraph, list item, table cell or heading with the button's words; nothing is sent until the user sends the report, and the user can still edit it or write anything else. Several buttons in one place can all be pressed, so say in the text when only one is meant. Not inside code. In the words, write `]` as `\]`, and `|` as `\|` inside a table. When you write the reply in the conversation instead (the report couldn't be sent), write the choices as plain text, without `:button[`
+
+In "3. Read what comes back", one item after the attachments:
+
+> - `button` (on a comment, only when there): the user pressed a button you put in the report; it is that button's words as you wrote them. `comment` is what the user sent: the same words, or the user's own text when they changed it. Take a pressed button as the user's answer to the question it stands by
+
+The example JSON is unchanged (a comment without a button). R16's measured descriptions are not touched.
+
+#### Where each item of R25 is met
+
+| R25 | Where |
+|---|---|
+| Anywhere the report has text: paragraph, list item, table cell, quote, heading, side by side | the inline rule (`report_button`), the test table |
+| Not in code | inline rules never see code; the test table |
+| Pressing makes a comment on the part, with the words as its text | `pressOf` `add`, `partRange` / `boxOf` / `locate` as R15 |
+| Side list, marks, edit, delete, files, sent with "Send to AI"; pressing sends nothing | the comment is an ordinary `ReportComment` in the draft |
+| Shows pressed while its comment is there | `pressedButtons` → `aria-pressed` |
+| Pressed again: removed while as made, shown once edited or given files | `pressOf` `remove` / `show` |
+| Deleting unpresses, editing keeps pressed | the state is derived from the draft |
+| A sign in the side list | `reportCommentFromButton` in the card's header |
+| The box by a selection closes as a click elsewhere | `closeBox("outside")` on press |
+| Several in one place each pressed | each button its own `at` |
+| The agent gets R7's fields and `button` | `sentResult`; `SKILL.md` |
+| Kept with the draft, after a restart and a row change | `button` in `draft.json`; the effect after the marks |
+| Tab, Enter, Space; R20's search finds the words; withdrawn shown, not pressable | `<button>`; search's `SKIPPED` changed from `button` to `button:not(.report-button)` (it skipped every button, which would leave the words out); `disabled` when withdrawn |
+| The how-to line mentions buttons | `reportCommentsButtons` in `SelectHint` |
+| `user-reviewer` on the look and the words | shots of `mockReport=buttons` before the words are fixed |
+| `SKILL.md`: how and when to write them, plain text in the conversation | the two items above |
+| Syntax `:button[…]`, `\]`, `\:button[`, the cases tested | `report-buttons.ts`, the test table |
+| The part and lines as R15's drop | the same `partRange` / `locate` |
+| `"button"` in the JSON, the draft keeps the place | `ReportComment.button`, `sentResult` |
+
+#### Tests and checks
+
+- `tests/report-buttons.test.ts`: the syntax table above (rendered HTML and the words); `pressOf` (none / as made / text edited / files given / text edited back to the words); `pressedButtons`; `renderReport` counts `data-button` from 0 in document order, the same on a second render
+- `tests/reports.test.ts`: `sentResult` with and without `button`; `narrowToQuote` with a line holding `:button[…]`
+- `tests/report-search.test.ts` or the search check: the words of a button are found
+- Mock: `mockReport=buttons` (a button in a paragraph, a list item, a table cell, a quote's paragraph, a heading, two side by side, one in inline code and in a code block, an escaped one, a long one) and `buttons-withdrawn` (one pressed, as kept in the draft). `tools/report-buttons-check.mjs` (Playwright, Chromium and WebKit, headless): each button is a `<button>`, code shows the syntax as text; pressing one adds a card with its words and the sign, marks its part, `aria-pressed` true; pressing again removes it; pressing, editing the text, pressing again shows the card and keeps it; deleting the card unpresses; undo presses again; Tab to a button and Enter, then Space; a box by a selection open, pressing a button closes it keeping its text; ⌘F finds a button's words; "Send to AI" logs the result with `button` and the lines; the withdrawn mock's buttons are disabled, the pressed one pressed. `report-window-shot.mjs` gets `buttons`, `buttons-pressed`, `buttons-narrow` and `buttons-withdrawn` for `user-reviewer`. `report-cursor-check.mjs` gets the button's rows
+- On the M2 (R25's Met when, tools/README.md "report-app-shot.sh"): the same report sent with the dev run's command; press, restart the app, open it, the same buttons pressed; change rows and back; send and read the JSON the command prints
+- Agents writing buttons: one Claude Code and one Codex run asked for a plan with choices to approve, with the reports folder pointed where no app watches it (R23's check) so nothing reaches the user; the report file they write is laid out with `renderReport` to see the buttons. Asked of the parent before running
+
 ### dev:web and the mock
 
 `bun run dev:web` is the browser mock (no Rust): `?mock=1&reports=<n>` seeds n reports from named sessions for the Garden and the Concierge tab; `?mock=1&view=report&mockReport=<sample|draft|withdrawn>` shows the window with a sample report, and `&mockList=<kind>,…` a window with several (R21, "The sample"). Clicks on lines log `[mock] report <id>`. Used for the screenshots in Chromium and WebKit.
