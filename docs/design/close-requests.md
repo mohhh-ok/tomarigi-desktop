@@ -4,7 +4,7 @@ From a report's window the user asks the session that sent it whether the sessio
 
 Decisions the user made (2026-12-20, answering Claude's questions): the answer is shown in the app, not only written in the conversation (「アプリにも出す」); the session does the preparations that can be undone before answering, not only judge (「片付けてから答える」).
 
-Status: requirements and basic design written; detailed design and building not started.
+Status: requirements, basic design and detailed design written; building not started.
 
 ## The user's first minutes
 
@@ -48,3 +48,121 @@ Status: requirements and basic design written; detailed design and building not 
 - A chick (C8): a chick shares its parent's session id, so the answer from the parent lands on the parent's line. How the chick hands the request up, and what happens when the chick has already ended, is for the detailed design to check in Claude Code and Codex
 - Not sent to the concierge's advice request or to the plugins (as the report lines aren't)
 - The button's label and the lines' words are checked by `user-reviewer` before the user sees them; 終了リクエスト is the user's word for the button and the starting point
+
+## Detailed design
+
+Claude's own decisions; may be changed.
+
+### Checked before designing
+
+The two points the basic design left open, checked on 2026-12-20 against real transcripts and by running a subagent (Claude Code 2.1.335; Codex rollouts of codex-cli 0.164.0):
+- **Claude Code wakes after the press, about a second later.** A session in `yokai-no-sensei` ran `send` with `run_in_background`, ended its turn (`system` / `turn_duration` at 02:40:02.913), and was idle for four minutes. When the user sent the report, the `<task-notification>` came as a `user` line with `origin.kind: "task-notification"` and no `queueTranscriptOnly` at 02:44:16.029, the session read the output and went on. So the line that wakes it is a write after the press that makes the bird working (it isn't one of `isOutsideTurnLine`'s). Between the press and that line the bird can still show the turn before as done: "working, then not" can't be read from the state the page sees at the press. It is read from the time of the session's last write (`lastEventAt`, `now - sinceMs` on the page) being after the press, which needs no poll to fall inside the working spell (the page polls every 3 s, `POLL_MS` in `App.tsx`, and a fast turn can start and end between two polls)
+- **Codex stays working while it waits and after the press, until its turn ends.** In a Codex rollout the waiting `send` shows as `custom_tool_call` / `function_call` lines (kind `tool_use`), and there are gaps of 10 to 15 s between lines in the middle of a turn. The 6-second rule doesn't make those done: `deriveState` keeps `tool_use`, `tool_result` and `user` tails working however long they are quiet, and only `event_msg` / `task_complete` (kind `assistant_text`) or `turn_aborted` (kind `closed`) makes a Codex bird done or dozing. Over the last 400 rollouts, 3,283 `task_started`, 3,272 `task_complete` and 10 `turn_aborted`. So in Codex "not working after a write after the press" is the turn's end
+- **A Claude Code chick that has handed back is woken by its background `send`, but can't hand back again.** A subagent ran `sleep 20` with `run_in_background` and handed back at once (`SubagentHandback`). When the sleep ended, the chick's transcript got a `task-notification` line, the chick ran again, and its second `SubagentHandback` was refused ("Nothing was sent: an earlier report of yours was already delivered"); the parent got a second task notification saying the chick finished, without the chick's text, telling it to ask the chick with `SendMessage`. So a chick that sent a report and finished does get the reply JSON, but can pass the request up only by `SendMessage` to `main` (the background subagent's address for its parent), not in its result. A chick still running (it hasn't handed back) gives it in its result as usual. A chick whose process is gone took its `send` with it: the report is withdrawn and has no button (C1), so nothing is asked
+- **A Codex child** has its own `CODEX_THREAD_ID` (a report from it carries the child's thread id; its rollout's `session_meta` gives `parent_thread_id`, read already as `parentThreadId` in `codex-transcript.ts`). It waits on `send` in the foreground, so it is in its turn at the press and puts the request in its last message. Not checked: whether a Codex parent whose turn has ended is woken by a child's last message. It isn't needed for C5: if the parent never works, the line ends as "no answer" (below), so the user isn't left waiting. Checked in the real-session pass (C11), with the parent's agreement
+
+### Pieces
+
+- `src-tauri/report-send/src/main.rs`: `send --closable` and `send --not-closable <reason>` (the answer)
+- `src-tauri/src/close_requests.rs` (new, every build): the request files, taking answers in, the Tauri commands, the `close-requests-changed` event
+- `src-tauri/src/reports.rs`: `send` writes the request when the result has `closeRequest: true`; the folder listing hands answer folders to `close_requests.rs`. `report_handover.rs`: takes answer folders in from the handover folder
+- Page: `src/lib/close-requests.ts` (pure: the next state from a bird, the lines, cutting the reason), `src/perch/use-close-requests.ts` (the list from Rust, the steps, readout), `src/perch/report-lines.tsx` (the lines beside the report lines), `src/perch/report-app.tsx` (the button)
+- `skills/tomarigi-report/SKILL.md`: what to do on `closeRequest`
+- `public/_locales/*/messages.json`: the button, its hint, the four lines
+
+### The button (C1)
+
+- In the report window's footer, beside "Send to AI" (`reportSend`), a second button `reportCloseRequest` 「終了リクエスト」 with a hint (`reportCloseRequestHint`, shown as the send button's hint is) saying it sends what is written and asks the session whether it can be closed. Enabled with nothing written (unlike "Send to AI", which needs writing or sends nothing); disabled with the rest while the window is ending, and absent on a withdrawn report
+- Press → `sentResult(...)` as for "Send to AI", plus `closeRequest: true`, through the same `reports_send`. The outcomes are the same: `withdrawn` shows the agent no longer waits and asks nothing (C1); `failed` lets the user press again
+- `reports_send` accepts `closeRequest` only as `true` (anything else is dropped from the result), and only with `status: "sent"`
+
+### The reply JSON
+
+`{ "status": "sent", "closeRequest": true, "title", "file", "comments": [...], "note": "", ... }`: `comments` may be `[]` and `note` `""`. `closed` and `replaced` never carry it.
+
+### The answer command
+
+`<skill folder>/send --closable` and `<skill folder>/send --not-closable "<reason>"`:
+1. The agent and session as for a report (`CLAUDE_CODE_SESSION_ID`, `CODEX_THREAD_ID`, `agent_of`); neither → `no-session`
+2. The app is up (`handler.json`, `app_is_up`), else `not-running`
+3. `--not-closable` needs a reason that isn't blank (else `usage`); it is kept to 2,000 characters (the full reason belongs in the conversation)
+4. Writes a folder `<new id>/` with only `answer.json` `{ v: 1, agent, sessionId, closable, reason?, at }` (0600, `.tmp` then rename) in the reports folder, or in a handover folder when that can't be written (Codex's sandbox), failing as a report does (`sandboxed`, `cant-write`). Using a report id for the folder lets the handover folder's checks (which delete anything not named like a report's folder) take it in unchanged
+5. Prints `{"status":"answered"}` and exits 0 at once; nothing waits. The app takes it in within a second (the folder listing runs every 1 s). An answer the app drops (no request standing, C7a) still prints `answered`: the command can't wait for the app's decision without making every answer slow, and the conversation has the full answer anyway
+
+### What is kept
+
+`<app dir>/close-requests/<agent>-<session id>.json` (`dir_for` of the build's identifier, beside `reports/`), 0700 folder, 0600 file, written to `.tmp` and renamed, keyed by the report's session:
+```json
+{ "v": 1, "agent": "claude", "sessionId": "<the report's session>", "decider": "<the session that answers>",
+  "reportId": "…", "requestedAt": 0, "state": "checking", "reason": "…", "answeredAt": 0, "idleAt": 0 }
+```
+- `state`: `checking | closable | not-yet | no-answer`. `decider`: the session id the answer must come from; the report's session for a Claude Code report (a chick shares its parent's id), the parent thread for a Codex child, set by the page (below). `idleAt`: when the page first saw the session not working after the answer (C7)
+- Written by Rust only: at the press (`state: "checking"`, `decider` = the report's session; replaces the session's file, C7), when an answer is taken in, and on the page's commands. Deleted when its line goes, and at start for sessions the page says have no bird (`close_requests_prune`, called once with the live sessions after the first full scan, `sessionsRead`)
+- Rust emits `close-requests-changed` with the list on every change, and `close_requests_list` gives it
+
+### Taking an answer in (C7a)
+
+For each answer folder (in the reports folder, or taken in from the handover folder): read `answer.json` (at most 8 KB, checked like `meta.json`: `v`, `agent`, short `sessionId`, boolean `closable`, `reason` a string when `closable` is false), delete the folder, then find the request with the same agent whose `decider` is the answer's session. None → dropped and logged (`[close-requests] answer from <session> with no request`). Found → `state` `closable` or `not-yet` with `reason`, `answeredAt` = now, `idleAt` cleared. A second answer replaces the first. A broken answer folder is deleted and logged.
+
+### The steps the page takes (C5, C7)
+
+`useCloseRequests(sessions)` in `App`, on every poll, for each request, with the decider's bird (`sessionIdOfViewId` / `codexThreadIdOf`, not a chick) and, for a chick's report, the chick's bird. `closeRequestStep(request, birds, now)` in `close-requests.ts` (pure) gives what to change, and the page calls the matching command:
+- **Decider of a Codex child** (C8): when the report's session is a Codex bird with `parentThreadId` and `decider` is still the report's session, `close_requests_set_decider(agent, sessionId, parent)`. Rust deletes any other request with the same decider (one line per session, C7). Done on the first poll that sees the request (the child still has to read the JSON and end its turn, so the parent's answer comes after)
+- **No answer** (C5): `state` is `checking`, the decider's bird (or, for a chick's report, the chick's) has written after the press (`now - sinceMs > requestedAt`), neither is working, and the newest write of the two is at least `NO_ANSWER_QUIET_MS` (10 s) old → `close_requests_set_state(…, "no-answer")`. The 10 s cover a Claude Code turn that ended just before the notification started the next one (a session working at the press), and a parent woken a moment after its chick ends. It stays `checking` while a write after the press hasn't come (the session hasn't woken yet), so the line can't turn "no answer" before the session had the chance. A `no-answer` taking an answer later turns into that answer (C7a: the request still stands)
+- **Starts working again** (C7): `state` is `closable`, `not-yet` or `no-answer`; the first poll that sees the decider not working sets `idleAt` (`close_requests_mark_idle`); a later poll that sees it working with a write after `idleAt` deletes the request (`close_requests_remove`). For `no-answer`, `idleAt` is the time it turned so. So the answer's own turn (Codex answers in the middle of its turn) doesn't remove the line, and any next turn does, whoever started it
+- **Closed** (C7): the decider has no bird (removed: "Removing birds of sessions that ended") for two polls in a row → `close_requests_remove`. Two polls, so a bird missing from one scan doesn't take the line
+- A request the page can't place (no bird at the press, as for a report from a session that isn't watched) is shown named by the report's folder (`cwd`'s last part, as a report line) and never turns "no answer" by itself; it goes with the next press or when the app restarts and prunes it
+
+### The lines (C5, C6, C8)
+
+- `closeRequestLines(requests, birds)`: one line per request, newest `requestedAt` first, named by the decider's bird name (`project`, as report lines are named). Words: `closeRequestChecking` 「<name> が閉じてよいか確かめています」, `closeRequestClosable` 「<name> は閉じて大丈夫です」, `closeRequestNotYet` 「<name> はまだ閉じられません：<reason>」, `closeRequestNoAnswer` 「<name> から閉じてよいかの返事がありません」 (the starting words; `user-reviewer` reads them before the user sees them)
+- The reason: whitespace runs made one space, cut to 80 graphemes (`Intl.Segmenter`) with 「…」 when longer
+- Placed with the report lines in `report-lines.tsx`, close request lines first then report lines, newest first in each, in the Garden's bubble and the Concierge tab, sharing the Garden limit of 3 and 「ほか N 件」. The icon is `MdLogout` (14px, hung as the report line's), the line drawn through `PhraseAround` as the report line's
+- Click: jumps to the decider's pane, the same `onFocus(viewId)` / `canFocus` the bird's click uses (`focusProps` in `src/perch/focus.ts`), with `stopPropagation`. A line whose bird can't be jumped to (no bird, or `canFocus` false) is shown without a link and does nothing on click
+- Readout (C6): when a request first seen by this run turns `closable`, `not-yet` or `no-answer` with the change under 60 s old, its line is read once through the concierge's readout queue when "Read aloud" is on (checking isn't read: the user just pressed)
+- Not in the concierge's prompt or the plugins' hook
+
+### `SKILL.md`
+
+A section "When the reply has `closeRequest`", agent-neutral:
+1. Answer the comments and the note first, as for any reply
+2. Decide whether this session can be closed now (C2's list: work in progress, background work it started, sub-sessions it started, results not saved, open questions to the user, promises to another session, its own uncommitted or unpushed work)
+3. Do the preparations that can be undone and need no decision (C3's list). Never what can't be undone, what is the user's or another session's, or what needs the user's say: each is a reason it can't be closed yet
+4. Run `send --closable`, or `send --not-closable "<short reason>"`, in the foreground (it returns at once), in the same way as sending (Codex: as "Send it" says for the sandbox)
+5. Then write the full answer in the conversation: what it did, and each reason with what would make it closable. When the command fails, say in one line that the app didn't get the answer (C9)
+- A subagent that gets `closeRequest`: it doesn't decide; it tells the session it belongs to that the user asked whether that session can be closed, with the comments: in its result while it is still running, or with `SendMessage` to `main` (Claude Code) when it has already handed back. That session then does steps 2 to 5 (C8)
+
+### Where each requirement is met
+
+| Requirement or basic design | Where |
+|---|---|
+| C1 button beside "Send to AI", pressable empty, comments go with it; none when withdrawn | "The button"; `report-app.tsx` |
+| C2 the session decides | `SKILL.md` step 2 |
+| C3 preparations that can be undone, never the rest | `SKILL.md` step 3 |
+| C4 answer in the conversation and to the app | `SKILL.md` steps 4 and 5; "The answer command" |
+| C5 four lines, click to the pane, both views, every build | "The lines"; "The steps" (no answer) |
+| C6 read aloud once | "The lines", readout |
+| C7 line goes when closed or working again; a new press replaces | "The steps" (starts working again, closed); "What is kept" (keyed per session, replaced at the press) |
+| C7a latest answer counts; none without a request | "Taking an answer in" |
+| C8 a chick's request is its session's | "Checked" (chicks); `SKILL.md` subagent paragraph; `decider` |
+| C9 the app didn't get it | `SKILL.md` step 5; the command's errors |
+| C10 Claude Code and Codex, every platform | the answer goes the report's way (reports folder or handover folder, same session variables) |
+| C11 pass | "Tests" and the real-session pass |
+| Reply JSON `closeRequest: true` | "The reply JSON"; `reports_send` |
+| `send --closable` / `--not-closable` | "The answer command" |
+| `SKILL.md` text | "`SKILL.md`" |
+| 80 characters with 「…」 | "The lines" |
+| With the report lines, limit 3, own icon | "The lines" |
+| One small file per session, pruned at start | "What is kept" |
+| No answer / working again from the bird's state | "Checked"; "The steps" |
+| Chick hands up | "Checked"; `SKILL.md` |
+| Not in advice or plugins | "The lines" |
+| `user-reviewer` reads the words | "The lines"; done before showing the user |
+
+### Tests
+
+- Rust (`close_requests.rs`): the press writes the file and replaces the session's; an answer with a request sets the state, a second replaces it, one without a request is dropped; a broken `answer.json` is deleted; `set_decider` removes another request with the same decider; prune keeps only the live sessions; the handover take-in takes an answer folder
+- `report-send`: argument parsing (`--closable`, `--not-closable` without a reason is `usage`), the answer folder's contents; `tests/reports-send.test.ts` runs `send --closable` against a written `handler.json` and reads the folder
+- Page (`tests/close-requests.test.ts`): `closeRequestStep` for Claude Code (idle at the press, then a write after the press, then quiet 10 s → no answer; still checking with no write after the press; working at the press, a turn end then a new turn within 10 s → still checking), Codex (working throughout, task_complete → no answer after 10 s), answered then idle then working → removed, answered within a turn → kept, decider gone two polls → removed, Codex child → set decider; `closeRequestLines` order, names, the 80-character cut, the shared limit with report lines
+- `report-app`: the button is there and enabled with nothing written, absent when withdrawn, and sends `closeRequest: true` (mock)
+- Screens: `dev:web` mock with each of the four lines and a report line, Garden and Concierge tab; a dev run pressing the button on a report from a Claude Code session; shots in `/tmp/tomarigi-desktop/`
