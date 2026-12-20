@@ -376,7 +376,24 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
 
 Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-deleted,draft,deleted,asking,withdrawn,copied-all,copied-all-back,send-failed,images,images-withdrawn,media,remote,remote-fetching,remote-failed,many,attachments-one,attachments,attachments-drop,attachments-withdrawn`; each is described at the top of the tool), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
-`reports=<n>` in `QUERY`.
+`reports=<n>` in `QUERY`. R24's states are named in `STATES` only (not in the default list): `list-close`,
+`list-close-hover`, `list-close-narrow`, `close-all`, `close-all-none`, `close-all-one`, `withdrawn-ask`
+(docs/design/reports.md "Closing one report from its row, and every report from the window (R24)").
+
+## report-row-close-check.mjs
+
+Closing one report from its row and every report from the window (docs/design/reports.md R24) in the mock, in Chromium
+and WebKit: each row's close button ends only its report and leaves the report shown, what is written in it and the
+focus; a written row is shown and asked about (R8's dialog), a withdrawn one with something written gets its own
+dialog; while a dialog is open the other rows and ⌘W / ⇧⌘W end nothing; three presses at one place end three rows;
+⇧⌘W asks with the counts, Esc and Cancel keep all, Close all ends them; one report still asks; a report coming while
+it asks stays; the narrow window's panel. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-row-close-check.mjs
+```
+
+Prints one line per check; exits 1 when any fails.
 
 ## report-lines-shots.sh
 
