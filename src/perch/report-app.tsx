@@ -1032,7 +1032,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                   {t("reportKeepOpen")}
                 </button>
                 <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
-                  {t("reportClose")}
+                  {t("reportWithdrawnCloseDo")}
                 </button>
               </div>
             ) : (

@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Igale tehisarule öeldakse, et aruanne suleti kommentaarideta."
+    "message": "Igale tehisarule öeldakse ainult, et aruanne suleti."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Tehisarule öeldakse ainult, et aruanne suleti."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Kustuta mustandid ja sulge kõik"
   },
   "reportCloseAllDetailWritten": {
     "message": "See, mida kirjutasid $COUNT$ aruandesse, jääb saatmata ja kaob.",
@@ -1526,7 +1532,10 @@
     "message": "Kas sulgeda ja kirjutatu kaotada?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "Tehisaru enam ei oota, seega kirjutatut ei saa saata. Selle hoidmiseks vali „Jäta avatuks“ ja kasuta „Kopeeri kõik“."
+    "message": "Tehisaru enam ei oota: kirjutatut ei saa saata ja sulgemisel see kustub. Selle hoidmiseks vali „Jäta avatuks“ ja kopeeri see nupuga „Kopeeri kõik“."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Kustuta ja sulge"
   },
   "reportKeepOpen": {
     "message": "Jäta avatuks"

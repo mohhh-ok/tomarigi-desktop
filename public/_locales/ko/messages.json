@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "각 AI에는 코멘트 없이 닫았다고 전달돼요."
+    "message": "각 AI에는 닫았다는 것만 알려요."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI에는 닫았다는 것만 알려요."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "작성 중인 내용을 지우고 모두 닫기"
   },
   "reportCloseAllDetailWritten": {
     "message": "작성 중인 $COUNT$건은 쓴 내용이 AI에 보내지지 않고 사라져요.",
@@ -1526,7 +1532,10 @@
     "message": "쓴 내용을 지우고 닫을까요?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI가 더 이상 기다리지 않아 쓴 내용을 보낼 수 없어요. 남기려면 '열어 두기'를 누르고 '모두 복사'로 복사하세요."
+    "message": "AI가 더 이상 기다리지 않아 쓴 내용을 보낼 수 없고, 닫으면 지워져요. 남기려면 '열어 두기'를 누른 뒤 '모두 복사'로 복사하세요."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "지우고 닫기"
   },
   "reportKeepOpen": {
     "message": "열어 두기"

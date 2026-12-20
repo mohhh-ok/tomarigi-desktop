@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Varje AI får veta att rapporten stängdes utan kommentarer."
+    "message": "Varje AI får bara veta att rapporten stängdes."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI:n får bara veta att rapporten stängdes."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Radera utkast och stäng alla"
   },
   "reportCloseAllDetailWritten": {
     "message": "Det du skrev i $COUNT$ av dem skickas inte och försvinner.",
@@ -1526,7 +1532,10 @@
     "message": "Stänga och förlora det du skrev?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI:n väntar inte längre, så det du skrev kan inte skickas. Välj Låt vara öppen och använd Kopiera alla för att behålla det."
+    "message": "AI:n väntar inte längre: det du skrev kan inte skickas och raderas när du stänger. Välj Låt vara öppen och kopiera med Kopiera alla för att behålla det."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Radera och stäng"
   },
   "reportKeepOpen": {
     "message": "Låt vara öppen"

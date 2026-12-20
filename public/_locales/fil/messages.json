@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Sasabihan ang bawat AI na isinara ang ulat nang walang komento."
+    "message": "Sasabihan lang ang bawat AI na isinara ang ulat."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Sasabihan lang ang AI na isinara ang ulat."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Burahin ang mga draft at isara lahat"
   },
   "reportCloseAllDetailWritten": {
     "message": "Ang isinulat mo sa $COUNT$ sa mga ito ay hindi ipapadala at mawawala.",
@@ -1526,7 +1532,10 @@
     "message": "Isara at itapon ang isinulat mo?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "Hindi na naghihintay ang AI kaya hindi maipapadala ang isinulat mo. Para itabi, piliin ang Panatilihing bukas at gamitin ang Kopyahin lahat."
+    "message": "Hindi na naghihintay ang AI: hindi maipapadala ang isinulat mo at mabubura ito pag isinara. Para itabi, piliin ang Panatilihing bukas at kopyahin gamit ang Kopyahin lahat."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Burahin at isara"
   },
   "reportKeepOpen": {
     "message": "Panatilihing bukas"

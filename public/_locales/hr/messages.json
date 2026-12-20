@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Svaki AI saznat će da je izvješće zatvoreno bez komentara."
+    "message": "Svaki AI saznat će samo da je izvješće zatvoreno."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI će saznati samo da je izvješće zatvoreno."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Izbriši skice i zatvori sve"
   },
   "reportCloseAllDetailWritten": {
     "message": "Ono što ste napisali u $COUNT$ od njih neće se poslati i bit će izgubljeno.",
@@ -1526,7 +1532,10 @@
     "message": "Zatvoriti i izgubiti ono što ste napisali?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI više ne čeka pa se napisano ne može poslati. Da biste ga zadržali, odaberite Ostavi otvoreno i upotrijebite Kopiraj sve."
+    "message": "AI više ne čeka: napisano se ne može poslati i briše se zatvaranjem. Da biste ga zadržali, odaberite Ostavi otvoreno i kopirajte ga s Kopiraj sve."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Izbriši i zatvori"
   },
   "reportKeepOpen": {
     "message": "Ostavi otvoreno"

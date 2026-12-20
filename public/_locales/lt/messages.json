@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Kiekvienam DI bus pranešta, kad ataskaita uždaryta be komentarų."
+    "message": "Kiekvienam DI bus pranešta tik tai, kad ataskaita uždaryta."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "DI bus pranešta tik tai, kad ataskaita uždaryta."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Ištrinti juodraščius ir uždaryti visas"
   },
   "reportCloseAllDetailWritten": {
     "message": "Tai, ką parašėte $COUNT$ iš jų, nebus išsiųsta ir dings.",
@@ -1526,7 +1532,10 @@
     "message": "Uždaryti ir prarasti, ką parašėte?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "DI nebelaukia, todėl to, ką parašėte, išsiųsti negalima. Kad išsaugotumėte, pasirinkite „Palikti atidarytą“ ir „Kopijuoti viską“."
+    "message": "DI nebelaukia: to, ką parašėte, išsiųsti negalima, o uždarius tai bus ištrinta. Kad išsaugotumėte, pasirinkite „Palikti atidarytą“ ir nukopijuokite „Kopijuoti viską“."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Ištrinti ir uždaryti"
   },
   "reportKeepOpen": {
     "message": "Palikti atidarytą"

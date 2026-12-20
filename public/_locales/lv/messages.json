@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Katram MI tiks paziņots, ka ziņojums aizvērts bez komentāriem."
+    "message": "Katram MI tiks paziņots tikai tas, ka ziņojums aizvērts."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "MI tiks paziņots tikai tas, ka ziņojums aizvērts."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Dzēst melnrakstus un aizvērt visus"
   },
   "reportCloseAllDetailWritten": {
     "message": "Tas, ko uzrakstījāt $COUNT$ no tiem, netiks nosūtīts un pazudīs.",
@@ -1526,7 +1532,10 @@
     "message": "Aizvērt un zaudēt uzrakstīto?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "MI vairs negaida, tāpēc uzrakstīto nevar nosūtīt. Lai to paturētu, izvēlieties “Atstāt atvērtu” un izmantojiet “Kopēt visu”."
+    "message": "MI vairs negaida: uzrakstīto nevar nosūtīt, un aizverot tas tiks dzēsts. Lai to paturētu, izvēlieties “Atstāt atvērtu” un nokopējiet ar “Kopēt visu”."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Dzēst un aizvērt"
   },
   "reportKeepOpen": {
     "message": "Atstāt atvērtu"

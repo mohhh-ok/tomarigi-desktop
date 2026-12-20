@@ -1506,10 +1506,16 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "どの AI にも、コメントなしで閉じたと伝わります。"
+    "message": "それぞれの AI には、閉じたことだけを伝えます。"
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI には、閉じたことだけを伝えます。"
+  },
+  "reportCloseAllDoWritten": {
+    "message": "書きかけを消してすべて閉じる"
   },
   "reportCloseAllDetailWritten": {
-    "message": "書きかけのある $COUNT$ 件は、書いた内容が AI に送られずに消えます。",
+    "message": "書きかけのある $COUNT$ 件は、書いた内容を AI に送らずに消します。",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1526,7 +1532,10 @@
     "message": "書いた内容を消して閉じますか？"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI はもう待っていないので、書いた内容は送れません。残すときは「開いたままにする」を押して、「すべてコピー」でコピーしてください。"
+    "message": "AI はもう待っていないので、書いた内容は送れず、閉じると消えます。書いた内容を残すなら、「開いたままにする」を押してから「すべてコピー」でコピーしてください。"
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "消して閉じる"
   },
   "reportKeepOpen": {
     "message": "開いたままにする"

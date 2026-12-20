@@ -113,19 +113,23 @@
   color: #a39d8f;
 }
 
-/* The × of the list over a narrow window: a quiet icon button, 28 px so it is easy to hit */
+/* Closing the list over a narrow window: a framed button with its words, 28 px high so it is easy to hit, told apart
+   from the rows' round × buttons right under it, which end a report (R24) */
 .report-list-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   flex: none;
-  width: 28px;
   height: 28px;
-  padding: 0;
-  border: 1px solid transparent;
+  padding: 0 10px 0 6px;
+  border: 1px solid #3a372e;
   border-radius: 6px;
   background: transparent;
   color: #e9e6de;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -140,8 +144,8 @@
 }
 
 .report-list-close svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
 }
 
 .report-list-rows {

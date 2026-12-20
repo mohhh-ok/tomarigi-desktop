@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Cada IA sabrà que el seu informe s'ha tancat sense comentaris."
+    "message": "A cada IA només se li diu que el seu informe s'ha tancat."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "A la IA només se li diu que l'informe s'ha tancat."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Esborra els esborranys i tanca-ho tot"
   },
   "reportCloseAllDetailWritten": {
     "message": "El que has escrit en $COUNT$ d'ells no s'envia i es perdrà.",
@@ -1526,7 +1532,10 @@
     "message": "Vols tancar i perdre el que has escrit?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "La IA ja no espera, així que el que has escrit no es pot enviar. Per conservar-ho, tria Mantén obert i fes servir Copia-ho tot."
+    "message": "La IA ja no espera: el que has escrit no es pot enviar i s'esborra en tancar. Per conservar-ho, tria Mantén obert i copia-ho amb Copia-ho tot."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Esborra i tanca"
   },
   "reportKeepOpen": {
     "message": "Mantén obert"

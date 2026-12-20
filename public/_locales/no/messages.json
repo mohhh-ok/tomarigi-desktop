@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Hver KI får beskjed om at rapporten ble lukket uten kommentarer."
+    "message": "Hver KI får bare vite at rapporten ble lukket."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "KI-en får bare vite at rapporten ble lukket."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Slett utkast og lukk alle"
   },
   "reportCloseAllDetailWritten": {
     "message": "Det du skrev i $COUNT$ av dem, sendes ikke og går tapt.",
@@ -1526,7 +1532,10 @@
     "message": "Lukke og miste det du skrev?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "KI-en venter ikke lenger, så det du skrev kan ikke sendes. Velg Hold åpen og bruk Kopier alle for å beholde det."
+    "message": "KI-en venter ikke lenger: det du skrev kan ikke sendes og slettes når du lukker. Velg Hold åpen og kopier med Kopier alle for å beholde det."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Slett og lukk"
   },
   "reportKeepOpen": {
     "message": "Hold åpen"

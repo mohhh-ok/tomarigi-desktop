@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Každá AI se dozví, že hlášení bylo zavřeno bez komentářů."
+    "message": "Každá AI se dozví jen to, že hlášení bylo zavřeno."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI se dozví jen to, že hlášení bylo zavřeno."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Smazat koncepty a zavřít vše"
   },
   "reportCloseAllDetailWritten": {
     "message": "Co jste napsali do $COUNT$ z nich, se neodešle a ztratí se.",
@@ -1526,7 +1532,10 @@
     "message": "Zavřít a přijít o napsané?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI už nečeká, takže napsané nelze odeslat. Chcete-li ho zachovat, zvolte Nechat otevřené a použijte Kopírovat vše."
+    "message": "AI už nečeká: napsané nelze odeslat a zavřením se smaže. Chcete-li ho zachovat, zvolte Nechat otevřené a zkopírujte ho přes Kopírovat vše."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Smazat a zavřít"
   },
   "reportKeepOpen": {
     "message": "Nechat otevřené"

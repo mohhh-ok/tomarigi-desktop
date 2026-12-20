@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Hver AI får besked om, at rapporten blev lukket uden kommentarer."
+    "message": "Hver AI får kun at vide, at rapporten blev lukket."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI'en får kun at vide, at rapporten blev lukket."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Slet kladder og luk alle"
   },
   "reportCloseAllDetailWritten": {
     "message": "Det, du skrev i $COUNT$ af dem, sendes ikke og går tabt.",
@@ -1526,7 +1532,10 @@
     "message": "Luk og mist det, du skrev?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI'en venter ikke længere, så det, du skrev, kan ikke sendes. Vælg Hold åben og brug Kopiér alle for at beholde det."
+    "message": "AI'en venter ikke længere: det, du skrev, kan ikke sendes og slettes, når du lukker. Vælg Hold åben og kopiér med Kopiér alle for at beholde det."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Slet og luk"
   },
   "reportKeepOpen": {
     "message": "Hold åben"

@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Fiecare IA va afla că raportul a fost închis fără comentarii."
+    "message": "Fiecare IA află doar că raportul a fost închis."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "IA află doar că raportul a fost închis."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Șterge ciornele și închide tot"
   },
   "reportCloseAllDetailWritten": {
     "message": "Ce ai scris în $COUNT$ dintre ele nu se trimite și se va pierde.",
@@ -1526,7 +1532,10 @@
     "message": "Închizi și pierzi ce ai scris?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "IA nu mai așteaptă, deci ce ai scris nu poate fi trimis. Ca să păstrezi, alege Lasă deschis și folosește Copiază tot."
+    "message": "IA nu mai așteaptă: ce ai scris nu poate fi trimis și se șterge la închidere. Ca să păstrezi, alege Lasă deschis și copiază cu Copiază tot."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Șterge și închide"
   },
   "reportKeepOpen": {
     "message": "Lasă deschis"

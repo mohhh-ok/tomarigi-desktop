@@ -66,8 +66,10 @@ export function ReportList({
       <div className="report-list-head">
         <h2 className="report-list-heading">{t("reportListHeading", String(rows.length))}</h2>
         {onClose && (
-          <button type="button" className="report-list-close" aria-label={t("reportListClose")} title={t("reportListClose")} onClick={onClose}>
+          // With its words, framed: the rows have × buttons of their own right under it, which end a report (R24)
+          <button type="button" className="report-list-close" onClick={onClose}>
             <MdClose aria-hidden />
+            {t("reportListClose")}
           </button>
         )}
       </div>

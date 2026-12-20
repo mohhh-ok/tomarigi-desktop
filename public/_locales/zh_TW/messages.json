@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "每個 AI 都會收到報告已關閉且沒有評論的通知。"
+    "message": "只會告訴每個 AI 報告已關閉。"
+  },
+  "reportCloseAllDetailOne": {
+    "message": "只會告訴 AI 報告已關閉。"
+  },
+  "reportCloseAllDoWritten": {
+    "message": "刪除草稿並全部關閉"
   },
   "reportCloseAllDetailWritten": {
     "message": "其中 $COUNT$ 份裡寫的內容不會傳送，將會遺失。",
@@ -1526,7 +1532,10 @@
     "message": "關閉並捨棄你寫的內容嗎？"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI 已不再等待，所以你寫的內容無法傳送。要保留，請選「保持開啟」，再用「全部複製」。"
+    "message": "AI 已不再等待，你寫的內容無法傳送，關閉後會被刪除。要保留，請選「保持開啟」，再用「全部複製」複製。"
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "刪除並關閉"
   },
   "reportKeepOpen": {
     "message": "保持開啟"

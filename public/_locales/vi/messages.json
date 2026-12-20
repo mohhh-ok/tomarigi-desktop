@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Mỗi AI sẽ được báo rằng báo cáo đã đóng mà không có nhận xét."
+    "message": "Mỗi AI chỉ được báo rằng báo cáo đã đóng."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI chỉ được báo rằng báo cáo đã đóng."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Xóa bản nháp và đóng tất cả"
   },
   "reportCloseAllDetailWritten": {
     "message": "Những gì bạn đã viết trong $COUNT$ báo cáo sẽ không được gửi và sẽ mất.",
@@ -1526,7 +1532,10 @@
     "message": "Đóng và bỏ những gì bạn đã viết?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI không còn chờ nên không thể gửi những gì bạn đã viết. Để giữ lại, chọn Giữ mở rồi dùng Sao chép tất cả."
+    "message": "AI không còn chờ: những gì bạn viết không gửi được và sẽ bị xóa khi đóng. Để giữ lại, chọn Giữ mở rồi sao chép bằng Sao chép tất cả."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Xóa và đóng"
   },
   "reportKeepOpen": {
     "message": "Giữ mở"

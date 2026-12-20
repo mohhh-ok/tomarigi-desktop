@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Elke AI hoort dat het rapport zonder opmerkingen is gesloten."
+    "message": "Elke AI hoort alleen dat het rapport is gesloten."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "De AI hoort alleen dat het rapport is gesloten."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Concepten wissen en alles sluiten"
   },
   "reportCloseAllDetailWritten": {
     "message": "Wat je in $COUNT$ ervan schreef, wordt niet verstuurd en gaat verloren.",
@@ -1526,7 +1532,10 @@
     "message": "Sluiten en wat je schreef kwijtraken?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "De AI wacht niet meer, dus wat je schreef kan niet worden verstuurd. Om het te bewaren: kies Open laten en gebruik Alles kopiëren."
+    "message": "De AI wacht niet meer: wat je schreef kan niet worden verstuurd en wordt bij sluiten gewist. Om het te bewaren: kies Open laten en kopieer het met Alles kopiëren."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Wissen en sluiten"
   },
   "reportKeepOpen": {
     "message": "Open laten"

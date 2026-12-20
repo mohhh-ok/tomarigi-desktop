@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Her yapay zekâya raporun yorumsuz kapatıldığı bildirilir."
+    "message": "Her yapay zekâya yalnızca raporun kapatıldığı bildirilir."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Yapay zekâya yalnızca raporun kapatıldığı bildirilir."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Taslakları sil ve tümünü kapat"
   },
   "reportCloseAllDetailWritten": {
     "message": "$COUNT$ tanesine yazdıkların gönderilmez ve kaybolur.",
@@ -1526,7 +1532,10 @@
     "message": "Kapatıp yazdıklarını kaybetmek istiyor musun?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "Yapay zekâ artık beklemiyor, yazdıkların gönderilemez. Saklamak için Açık bırak'ı seçip Tümünü kopyala'yı kullan."
+    "message": "Yapay zekâ artık beklemiyor: yazdıkların gönderilemez ve kapatınca silinir. Saklamak için Açık bırak'ı seçip Tümünü kopyala ile kopyala."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Sil ve kapat"
   },
   "reportKeepOpen": {
     "message": "Açık bırak"

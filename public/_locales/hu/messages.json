@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Minden MI megtudja, hogy a jelentést megjegyzés nélkül zártad be."
+    "message": "Minden MI csak annyit tud meg, hogy a jelentést bezártad."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Az MI csak annyit tud meg, hogy a jelentést bezártad."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Piszkozatok törlése és összes bezárása"
   },
   "reportCloseAllDetailWritten": {
     "message": "Amit $COUNT$ jelentésbe írtál, nem lesz elküldve, és elvész.",
@@ -1526,7 +1532,10 @@
     "message": "Bezárod, és elveted, amit írtál?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "Az MI már nem vár, így amit írtál, nem küldhető el. Megtartásához válaszd a Nyitva hagyás lehetőséget, és használd az Összes másolása gombot."
+    "message": "Az MI már nem vár: amit írtál, nem küldhető el, és bezáráskor törlődik. Megtartásához válaszd a Nyitva hagyás lehetőséget, és másold ki az Összes másolása gombbal."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Törlés és bezárás"
   },
   "reportKeepOpen": {
     "message": "Nyitva hagyás"

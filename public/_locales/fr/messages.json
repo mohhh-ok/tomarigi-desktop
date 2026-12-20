@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Chaque IA apprend que son rapport a été fermé sans commentaire."
+    "message": "Chaque IA apprend seulement que son rapport a été fermé."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "L'IA apprend seulement que le rapport a été fermé."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Effacer les brouillons et tout fermer"
   },
   "reportCloseAllDetailWritten": {
     "message": "Ce que vous avez écrit dans $COUNT$ d'entre eux n'est pas envoyé et sera perdu.",
@@ -1526,7 +1532,10 @@
     "message": "Fermer et perdre ce que vous avez écrit ?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "L'IA n'attend plus : ce que vous avez écrit ne peut pas être envoyé. Pour le garder, choisissez Garder ouvert puis Tout copier."
+    "message": "L'IA n'attend plus : ce que vous avez écrit ne peut pas être envoyé et sera effacé à la fermeture. Pour le garder, choisissez Garder ouvert puis copiez-le avec Tout copier."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Effacer et fermer"
   },
   "reportKeepOpen": {
     "message": "Garder ouvert"

@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Vsak UI izve, da je bilo poročilo zaprto brez komentarjev."
+    "message": "Vsak UI izve le, da je bilo poročilo zaprto."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "UI izve le, da je bilo poročilo zaprto."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Izbriši osnutke in zapri vse"
   },
   "reportCloseAllDetailWritten": {
     "message": "Kar ste napisali v $COUNT$ od njih, ne bo poslano in se bo izgubilo.",
@@ -1526,7 +1532,10 @@
     "message": "Zaprem in zavržem, kar ste napisali?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "UI ne čaka več, zato napisanega ni mogoče poslati. Če ga želite obdržati, izberite Pusti odprto in uporabite Kopiraj vse."
+    "message": "UI ne čaka več: napisanega ni mogoče poslati in se ob zaprtju izbriše. Če ga želite obdržati, izberite Pusti odprto in ga kopirajte s Kopiraj vse."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Izbriši in zapri"
   },
   "reportKeepOpen": {
     "message": "Pusti odprto"

@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Each AI is told its report was closed without comments."
+    "message": "Each AI is told only that its report was closed."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "The AI is told only that the report was closed."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Delete drafts and close all"
   },
   "reportCloseAllDetailWritten": {
     "message": "What you wrote in $COUNT$ of them isn't sent and will be lost.",
@@ -1526,7 +1532,10 @@
     "message": "Close and lose what you wrote?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "The AI is no longer waiting, so what you wrote can't be sent. To keep it, choose Keep open and use Copy all."
+    "message": "The AI is no longer waiting, so what you wrote can't be sent, and closing deletes it. To keep it, choose Keep open, then copy it with Copy all."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Delete and close"
   },
   "reportKeepOpen": {
     "message": "Keep open"

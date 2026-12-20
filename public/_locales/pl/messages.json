@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Każda AI dowie się, że raport zamknięto bez komentarzy."
+    "message": "Każda AI dowie się tylko, że raport zamknięto."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI dowie się tylko, że raport zamknięto."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Usuń wersje robocze i zamknij wszystkie"
   },
   "reportCloseAllDetailWritten": {
     "message": "To, co napisano w $COUNT$ z nich, nie zostanie wysłane i przepadnie.",
@@ -1526,7 +1532,10 @@
     "message": "Zamknąć i utracić to, co napisano?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI już nie czeka, więc napisanego nie da się wysłać. Aby to zachować, wybierz Zostaw otwarte i użyj Kopiuj wszystko."
+    "message": "AI już nie czeka: napisanego nie da się wysłać, a zamknięcie je usunie. Aby to zachować, wybierz Zostaw otwarte i skopiuj przez Kopiuj wszystko."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Usuń i zamknij"
   },
   "reportKeepOpen": {
     "message": "Zostaw otwarte"

@@ -48,7 +48,7 @@ export function ReportCloseAll({
           </p>
           <div id="report-close-all-detail">
             {written > 0 && <p className="report-dialog-detail">{t("reportCloseAllDetailWritten", String(written))}</p>}
-            <p className="report-dialog-detail">{t("reportCloseAllDetail")}</p>
+            <p className="report-dialog-detail">{t(count === 1 ? "reportCloseAllDetailOne" : "reportCloseAllDetail")}</p>
           </div>
         </div>
         <div className="report-dialog-actions">
@@ -56,7 +56,8 @@ export function ReportCloseAll({
             {t("reportCloseAllCancel")}
           </button>
           <button type="button" className="report-primary report-close-all-do" disabled={busy} onClick={onCloseAll}>
-            {t("reportCloseAllDo")}
+            {/* Says what is lost when something written goes with them */}
+            {t(written > 0 ? "reportCloseAllDoWritten" : "reportCloseAllDo")}
           </button>
         </div>
       </div>

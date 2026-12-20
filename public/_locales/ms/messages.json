@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Setiap AI dimaklumkan bahawa laporannya ditutup tanpa komen."
+    "message": "Setiap AI hanya dimaklumkan bahawa laporannya ditutup."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI hanya dimaklumkan bahawa laporan ditutup."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Padam draf dan tutup semua"
   },
   "reportCloseAllDetailWritten": {
     "message": "Apa yang anda tulis dalam $COUNT$ daripadanya tidak dihantar dan akan hilang.",
@@ -1526,7 +1532,10 @@
     "message": "Tutup dan buang apa yang anda tulis?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "AI tidak lagi menunggu, jadi apa yang anda tulis tidak boleh dihantar. Untuk menyimpannya, pilih Biarkan terbuka dan guna Salin semua."
+    "message": "AI tidak lagi menunggu: apa yang anda tulis tidak boleh dihantar dan dipadam apabila ditutup. Untuk menyimpannya, pilih Biarkan terbuka dan salin dengan Salin semua."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Padam dan tutup"
   },
   "reportKeepOpen": {
     "message": "Biarkan terbuka"

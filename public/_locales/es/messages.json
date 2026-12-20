@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Cada IA sabrá que su informe se cerró sin comentarios."
+    "message": "A cada IA solo se le dice que su informe se cerró."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "A la IA solo se le dice que el informe se cerró."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Borrar borradores y cerrar todos"
   },
   "reportCloseAllDetailWritten": {
     "message": "Lo que escribiste en $COUNT$ de ellos no se envía y se perderá.",
@@ -1526,7 +1532,10 @@
     "message": "¿Cerrar y perder lo que escribiste?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "La IA ya no espera, así que lo que escribiste no se puede enviar. Para conservarlo, elige Mantener abierto y usa Copiar todo."
+    "message": "La IA ya no espera: lo que escribiste no se puede enviar y se borra al cerrar. Para conservarlo, elige Mantener abierto y cópialo con Copiar todo."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Borrar y cerrar"
   },
   "reportKeepOpen": {
     "message": "Mantener abierto"

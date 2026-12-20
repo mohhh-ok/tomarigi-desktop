@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "Jede KI erfährt, dass ihr Bericht ohne Kommentare geschlossen wurde."
+    "message": "Jede KI erfährt nur, dass ihr Bericht geschlossen wurde."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Die KI erfährt nur, dass der Bericht geschlossen wurde."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Entwürfe löschen und alle schließen"
   },
   "reportCloseAllDetailWritten": {
     "message": "Was du in $COUNT$ davon geschrieben hast, wird nicht gesendet und geht verloren.",
@@ -1526,7 +1532,10 @@
     "message": "Schließen und das Geschriebene verwerfen?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "Die KI wartet nicht mehr, das Geschriebene kann nicht gesendet werden. Zum Behalten „Offen lassen“ wählen und „Alles kopieren“ nutzen."
+    "message": "Die KI wartet nicht mehr: Das Geschriebene kann nicht gesendet werden und wird beim Schließen gelöscht. Zum Behalten „Offen lassen“ wählen und mit „Alles kopieren“ kopieren."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Löschen und schließen"
   },
   "reportKeepOpen": {
     "message": "Offen lassen"

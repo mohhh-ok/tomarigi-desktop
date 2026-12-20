@@ -97,9 +97,9 @@ async function rowsClose(browser, engine) {
     check(engine, "and asked about before it is lost", "書いた内容を消して閉じますか？", await dialogTitle(page));
     check(engine, "its focus starts on 開いたままにする", "開いたままにする", await page.evaluate(() => document.activeElement?.textContent ?? ""));
     check(engine, "R9's copy is behind it", 1, await page.locator(".report-actions .report-primary").count());
-    await page.locator(".report-dialog-actions button", { hasText: /^閉じる$/ }).click();
+    await page.locator(".report-dialog-actions button", { hasText: "消して閉じる" }).click();
     await settle(page);
-    check(engine, "閉じる ends it", true, closedLogs(logs).includes("[mock] report closed mock-5"));
+    check(engine, "消して閉じる ends it", true, closedLogs(logs).includes("[mock] report closed mock-5"));
     check(engine, "the next row is shown", "mock-3", await shownId(page));
 
     logs.length = 0;
@@ -150,7 +150,7 @@ async function closeAll(browser, engine) {
     check(engine, "and how many lose what is written", true, detail.includes("書きかけのある 2 件"));
     check(engine, "the focus starts on やめる", "やめる", await page.evaluate(() => document.activeElement?.textContent ?? ""));
     await page.keyboard.press("Tab");
-    check(engine, "Tab goes to すべて閉じる", "すべて閉じる", await page.evaluate(() => document.activeElement?.textContent ?? ""));
+    check(engine, "Tab goes to the button that ends them, named by what is lost", "書きかけを消してすべて閉じる", await page.evaluate(() => document.activeElement?.textContent ?? ""));
     await page.keyboard.press("Tab");
     check(engine, "and round", "やめる", await page.evaluate(() => document.activeElement?.textContent ?? ""));
     await page.keyboard.press("Meta+w");

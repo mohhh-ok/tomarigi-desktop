@@ -1506,7 +1506,13 @@
     }
   },
   "reportCloseAllDetail": {
-    "message": "כל AI יקבל הודעה שהדוח נסגר בלי הערות."
+    "message": "כל AI יקבל הודעה רק שהדוח נסגר."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "ה-AI יקבל הודעה רק שהדוח נסגר."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "מחיקת הטיוטות וסגירת הכול"
   },
   "reportCloseAllDetailWritten": {
     "message": "מה שכתבת ב-$COUNT$ מהם לא נשלח וילך לאיבוד.",
@@ -1526,7 +1532,10 @@
     "message": "לסגור ולאבד את מה שכתבת?"
   },
   "reportWithdrawnCloseAskDetail": {
-    "message": "ה-AI כבר לא ממתין, ולכן אי אפשר לשלוח את מה שכתבת. כדי לשמור, בחר ”להשאיר פתוח” והשתמש ב”העתקת הכול”."
+    "message": "ה-AI כבר לא ממתין: אי אפשר לשלוח את מה שכתבת, והסגירה תמחק אותו. כדי לשמור, בחר ”להשאיר פתוח” והעתק עם ”העתקת הכול”."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "מחיקה וסגירה"
   },
   "reportKeepOpen": {
     "message": "להשאיר פתוח"
