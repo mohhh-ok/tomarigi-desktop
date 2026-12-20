@@ -53,4 +53,10 @@ describe("pasteLines", () => {
     const registered = states.map((s) => pasteLines(mockSkillRows(`${s},none`), "en")[0].registered);
     expect(registered).toEqual([true, false, false, false, false, false, false]);
   });
+
+  test("the note names the button the row shows, and is left out where the row has none", () => {
+    const states = ["ours", "missing", "other-build", "other-checkout", "broken", "foreign", "none"];
+    const buttons = states.map((s) => pasteLines(mockSkillRows(`${s},none`), "en")[0].button);
+    expect(buttons).toEqual([null, "reportsSkillRegister", "reportsSkillReplace", "reportsSkillReplace", "reportsSkillRegister", null, null]);
+  });
 });
