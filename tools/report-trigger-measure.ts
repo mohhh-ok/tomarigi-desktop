@@ -6,6 +6,7 @@
 // linked, not copied)
 // Usage: bun tools/report-trigger-measure.ts --agent claude|codex --skill <skill folder> --out <folder>
 //          [--scenes S1-triage,C1-short] [--runs S=8,C=4] [--parallel 3] [--model <model>] [--paste ja|en]
+//          [--paste-hook ja|en]
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -36,6 +37,14 @@ const chosen = scenes.filter((s) => !only || only.includes(s.id));
 const paste = opt("paste");
 if (paste !== undefined && paste !== "ja" && paste !== "en") {
   console.error("--paste takes ja or en");
+  process.exit(2);
+}
+// --paste-hook ja|en (Codex only): the text given as R27's SessionStart hook in config.toml instead, printing it from
+// the skill's folder. The run marks the hook reviewed (--dangerously-bypass-hook-trust), standing in for the user's one
+// review; the hook prints the file with `cat`, as the skill's `send` is the stub here
+const pasteHook = opt("paste-hook");
+if (pasteHook !== undefined && (pasteHook !== "ja" && pasteHook !== "en" || agent !== "codex" || paste)) {
+  console.error("--paste-hook takes ja or en, with --agent codex and without --paste");
   process.exit(2);
 }
 const baseInstructions = readFileSync(join(import.meta.dir, "report-trigger/instructions.md"), "utf8");
@@ -117,6 +126,13 @@ function runOne(scene: Scene, run: number): Promise<Result> {
     mkdirSync(codexHome, { recursive: true });
     if (!existsSync(join(codexHome, "auth.json"))) symlinkSync(join(homedir(), ".codex/auth.json"), join(codexHome, "auth.json"));
     putSkill(join(home, ".agents/skills"), runDir);
+    if (pasteHook) {
+      const textFile = join(home, ".agents/skills/tomarigi-report", `reply-as-report.${pasteHook}.md`);
+      writeFileSync(textFile, pasteText(pasteHook));
+      const hook = ["[[hooks.SessionStart]]", 'matcher = "startup|clear|compact"', "[[hooks.SessionStart.hooks]]", 'type = "command"',
+        `command = ${JSON.stringify(`cat "${textFile}"`)}`].join("\n");
+      writeFileSync(join(codexHome, "config.toml"), `${hook}\n`);
+    }
     env.HOME = home;
     env.CODEX_HOME = codexHome;
     cmd = "codex";
@@ -124,7 +140,7 @@ function runOne(scene: Scene, run: number): Promise<Result> {
     // for; --approve-for-me makes it on-request with the requests reviewed automatically, standing in for a user who
     // approves. It brings the workspace-write sandbox itself and refuses `-s`
     const sandbox = args.includes("--codex-approve-for-me") ? ["--approve-for-me"] : ["-s", "workspace-write"];
-    argv = ["exec", "--json", "--skip-git-repo-check", ...sandbox, "-C", proj, ...(model ? ["-m", model] : []), scene.prompt];
+    argv = ["exec", "--json", "--skip-git-repo-check", ...sandbox, ...(pasteHook ? ["--dangerously-bypass-hook-trust"] : []), "-C", proj, ...(model ? ["-m", model] : []), scene.prompt];
   }
   const started = Date.now();
   return new Promise((resolve) => {
