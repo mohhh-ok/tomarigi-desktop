@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter চাপলে AI-কে পাঠানো হয় (নতুন লাইনের জন্য Shift+Enter)"
   },
+  "reportListHeading": {
+    "message": "রিপোর্ট ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "রিপোর্টের তালিকা ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "পাঠানো হয়নি এমন খসড়া"
+  },
+  "reportListWithdrawn": {
+    "message": "AI আর অপেক্ষা করছে না"
+  },
   "reportAttach": {
     "message": "ফাইল সংযুক্ত করুন"
   },

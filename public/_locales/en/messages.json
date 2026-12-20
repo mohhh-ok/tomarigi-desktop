@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter sends to the AI (Shift+Enter for a new line)"
   },
+  "reportListHeading": {
+    "message": "Reports ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Report list ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Draft not sent"
+  },
+  "reportListWithdrawn": {
+    "message": "The AI is no longer waiting"
+  },
   "reportAttach": {
     "message": "Attach files"
   },

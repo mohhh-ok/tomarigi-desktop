@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter odošle AI (Shift+Enter pre nový riadok)"
   },
+  "reportListHeading": {
+    "message": "Správy ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Zoznam správ ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Neodoslaný koncept"
+  },
+  "reportListWithdrawn": {
+    "message": "AI už nečaká"
+  },
   "reportAttach": {
     "message": "Priložiť súbory"
   },

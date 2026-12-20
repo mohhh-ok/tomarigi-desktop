@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Eingabe sendet an die KI (Umschalt+Eingabe für eine neue Zeile)"
   },
+  "reportListHeading": {
+    "message": "Berichte ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Berichtsliste ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Entwurf nicht gesendet"
+  },
+  "reportListWithdrawn": {
+    "message": "Die KI wartet nicht mehr"
+  },
   "reportAttach": {
     "message": "Dateien anhängen"
   },

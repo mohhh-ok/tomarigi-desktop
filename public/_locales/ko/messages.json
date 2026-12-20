@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter로 AI에 보냅니다(줄바꿈은 Shift+Enter)"
   },
+  "reportListHeading": {
+    "message": "보고서 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "보고서 목록 ($COUNT$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "작성 중"
+  },
+  "reportListWithdrawn": {
+    "message": "AI가 더 이상 기다리지 않아요"
+  },
   "reportAttach": {
     "message": "파일 첨부"
   },

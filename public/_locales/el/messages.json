@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Το Enter στέλνει στην ΤΝ (Shift+Enter για νέα γραμμή)"
   },
+  "reportListHeading": {
+    "message": "Αναφορές ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Λίστα αναφορών ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Πρόχειρο που δεν στάλθηκε"
+  },
+  "reportListWithdrawn": {
+    "message": "Η ΤΝ δεν περιμένει πια"
+  },
   "reportAttach": {
     "message": "Επισύναψη αρχείων"
   },

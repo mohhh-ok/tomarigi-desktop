@@ -1,0 +1,77 @@
+// The list of reports at the report window's left, or over it in a narrow window (docs/design/reports.md "One window
+// for every report (R21)")
+import { useLayoutEffect, useRef } from "react";
+import { MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
+import { t, uiLanguage } from "@/lib/i18n";
+import { rowTime, rowTimeFull, type ReportRow } from "@/lib/report-list";
+
+export function ReportList({
+  rows,
+  shown,
+  onShow,
+  focusShown,
+}: {
+  rows: ReportRow[];
+  shown: string;
+  onShow: (id: string) => void;
+  // Opened over a narrow window: the focus goes to the row shown, so the keys work in the list at once
+  focusShown?: boolean;
+}) {
+  const listRef = useRef<HTMLOListElement>(null);
+  useLayoutEffect(() => {
+    if (focusShown) listRef.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus();
+  }, [focusShown]);
+  const now = Date.now();
+  const locale = uiLanguage();
+  // ↑ / ↓ go between the rows, as in a list of mail
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const all = [...(listRef.current?.querySelectorAll<HTMLButtonElement>(".report-list-row") ?? [])];
+    const at = all.indexOf(document.activeElement as HTMLButtonElement);
+    const next = all[at < 0 ? 0 : Math.min(all.length - 1, Math.max(0, at + (e.key === "ArrowDown" ? 1 : -1)))];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  };
+  return (
+    <nav className="report-list" aria-label={t("reportListHeading", String(rows.length))}>
+      <h2 className="report-list-heading">{t("reportListHeading", String(rows.length))}</h2>
+      <ol className="report-list-rows" ref={listRef} onKeyDown={onKeyDown}>
+        {rows.map((r) => {
+          const current = r.entry.id === shown;
+          return (
+            <li key={r.entry.id}>
+              <button
+                type="button"
+                className={`report-list-row${current ? " current" : ""}${r.entry.withdrawn ? " withdrawn" : ""}`}
+                aria-current={current ? "true" : undefined}
+                onClick={() => onShow(r.entry.id)}
+              >
+                <span className="report-list-top">
+                  <span className="report-list-name">{r.name}</span>
+                  <time className="report-list-time" dateTime={new Date(r.entry.sentAt).toISOString()} title={rowTimeFull(r.entry.sentAt, locale)}>
+                    {rowTime(r.entry.sentAt, now, locale)}
+                  </time>
+                </span>
+                <span className="report-list-title">{r.entry.title}</span>
+                {r.entry.withdrawn ? (
+                  <span className="report-list-state">
+                    <MdOutlineHourglassDisabled aria-hidden />
+                    {t("reportListWithdrawn")}
+                  </span>
+                ) : (
+                  r.writing && (
+                    <span className="report-list-state">
+                      <MdOutlineEditNote aria-hidden />
+                      {t("reportListWriting")}
+                    </span>
+                  )
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

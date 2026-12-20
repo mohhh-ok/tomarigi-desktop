@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter trimite la AI (Shift+Enter pentru rând nou)"
   },
+  "reportListHeading": {
+    "message": "Rapoarte ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lista rapoartelor ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Ciornă netrimisă"
+  },
+  "reportListWithdrawn": {
+    "message": "IA nu mai așteaptă"
+  },
   "reportAttach": {
     "message": "Atașează fișiere"
   },

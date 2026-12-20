@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter để gửi cho AI (Shift+Enter để xuống dòng)"
   },
+  "reportListHeading": {
+    "message": "Báo cáo ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Danh sách báo cáo ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Bản nháp chưa gửi"
+  },
+  "reportListWithdrawn": {
+    "message": "AI không còn chờ nữa"
+  },
   "reportAttach": {
     "message": "Đính kèm tệp"
   },

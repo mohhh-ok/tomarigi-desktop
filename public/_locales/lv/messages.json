@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter nosūta MI (Shift+Enter jaunai rindai)"
   },
+  "reportListHeading": {
+    "message": "Pārskati ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Pārskatu saraksts ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Nenosūtīts melnraksts"
+  },
+  "reportListWithdrawn": {
+    "message": "MI vairs negaida"
+  },
   "reportAttach": {
     "message": "Pievienot failus"
   },

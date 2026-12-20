@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter sender til AI'en (Shift+Enter for ny linje)"
   },
+  "reportListHeading": {
+    "message": "Rapporter ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapportliste ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Udkast ikke sendt"
+  },
+  "reportListWithdrawn": {
+    "message": "AI'en venter ikke længere"
+  },
   "reportAttach": {
     "message": "Vedhæft filer"
   },

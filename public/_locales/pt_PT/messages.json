@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter envia para a IA (Shift+Enter para nova linha)"
   },
+  "reportListHeading": {
+    "message": "Relatórios ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lista de relatórios ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Rascunho por enviar"
+  },
+  "reportListWithdrawn": {
+    "message": "A IA já não está à espera"
+  },
   "reportAttach": {
     "message": "Anexar ficheiros"
   },

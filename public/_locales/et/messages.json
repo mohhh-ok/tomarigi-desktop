@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter saadab tehisintellektile (uus rida: Shift+Enter)"
   },
+  "reportListHeading": {
+    "message": "Aruanded ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Aruannete loend ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Saatmata mustand"
+  },
+  "reportListWithdrawn": {
+    "message": "Tehisintellekt enam ei oota"
+  },
   "reportAttach": {
     "message": "Lisa faile"
   },

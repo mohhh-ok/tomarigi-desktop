@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter šalje AI-ju (Shift+Enter za novi red)"
   },
+  "reportListHeading": {
+    "message": "Izvješća ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Popis izvješća ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Neposlana skica"
+  },
+  "reportListWithdrawn": {
+    "message": "AI više ne čeka"
+  },
   "reportAttach": {
     "message": "Priloži datoteke"
   },

@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Ipinapadala ng Enter sa AI (Shift+Enter para sa bagong linya)"
   },
+  "reportListHeading": {
+    "message": "Mga ulat ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Listahan ng mga ulat ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Draft na hindi pa naipapadala"
+  },
+  "reportListWithdrawn": {
+    "message": "Hindi na naghihintay ang AI"
+  },
   "reportAttach": {
     "message": "Mag-attach ng file"
   },

@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter yapay zekâya gönderir (yeni satır için Shift+Enter)"
   },
+  "reportListHeading": {
+    "message": "Raporlar ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapor listesi ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Gönderilmemiş taslak"
+  },
+  "reportListWithdrawn": {
+    "message": "Yapay zekâ artık beklemiyor"
+  },
   "reportAttach": {
     "message": "Dosya ekle"
   },

@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter pošlje UI (Shift+Enter za novo vrstico)"
   },
+  "reportListHeading": {
+    "message": "Poročila ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Seznam poročil ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Neposlan osnutek"
+  },
+  "reportListWithdrawn": {
+    "message": "UI ne čaka več"
+  },
   "reportAttach": {
     "message": "Priloži datoteke"
   },

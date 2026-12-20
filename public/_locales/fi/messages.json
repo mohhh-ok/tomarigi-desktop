@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter lähettää tekoälylle (Vaihto+Enter uudelle riville)"
   },
+  "reportListHeading": {
+    "message": "Raportit ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Raporttiluettelo ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Luonnos lähettämättä"
+  },
+  "reportListWithdrawn": {
+    "message": "Tekoäly ei enää odota"
+  },
   "reportAttach": {
     "message": "Liitä tiedostoja"
   },

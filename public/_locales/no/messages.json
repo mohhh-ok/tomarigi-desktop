@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter sender til KI-en (Shift+Enter for ny linje)"
   },
+  "reportListHeading": {
+    "message": "Rapporter ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapportliste ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Utkast ikke sendt"
+  },
+  "reportListWithdrawn": {
+    "message": "KI-en venter ikke lenger"
+  },
   "reportAttach": {
     "message": "Legg ved filer"
   },

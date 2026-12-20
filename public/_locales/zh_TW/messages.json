@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "按 Enter 傳送給 AI（Shift+Enter 換行）"
   },
+  "reportListHeading": {
+    "message": "報告 $COUNT$ 份",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "報告列表（$COUNT$ 份）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "有未送出的草稿"
+  },
+  "reportListWithdrawn": {
+    "message": "AI 已不再等待"
+  },
   "reportAttach": {
     "message": "加入附件"
   },

@@ -1188,14 +1188,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         Opening::Build(label) => label,
     };
     let built = window_front::build(app, &label, report_page(id), opened, |b| {
-        let b = b
-            .title(title)
-            .inner_size(REPORT_SIZE.0, REPORT_SIZE.1)
-            .min_inner_size(REPORT_MIN_SIZE.0, REPORT_MIN_SIZE.1)
-            .resizable(true)
-            // A report's links open only through reports_open_link on a click; the web view never opens a window of
-            // its own
-            .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny);
+        let b = report_builder(b, title);
         let b = match place {
             Some((x, y, w, h)) => b.position(x, y).inner_size(w, h),
             None => b,
@@ -1260,12 +1253,65 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     append_log(&format!("[reports] opened {}", label));
 }
 
+/// What every report window's builder has, the mock's window (`open_mock`) included
+fn report_builder<'a>(
+    b: tauri::WebviewWindowBuilder<'a, tauri::Wry, AppHandle>,
+    title: &str,
+) -> tauri::WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    b.title(title)
+        .inner_size(REPORT_SIZE.0, REPORT_SIZE.1)
+        .min_inner_size(REPORT_MIN_SIZE.0, REPORT_MIN_SIZE.1)
+        .resizable(true)
+        // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
+        .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
+}
+
+/// `TOMARIGI_REPORT_MOCK_SIZE`'s `<w>x<h>`, kept at least the least report window
+#[cfg(debug_assertions)]
+fn mock_size(text: &str) -> Option<(f64, f64)> {
+    let (w, h) = text.split_once('x')?;
+    let (w, h): (f64, f64) = (w.trim().parse().ok()?, h.trim().parse().ok()?);
+    Some((w.max(REPORT_MIN_SIZE.0), h.max(REPORT_MIN_SIZE.1)))
+}
+
+/// A debug build started with `TOMARIGI_REPORT_MOCK=<query>` opens one report window on the mock's page with that
+/// query, built as a click builds one, so the mock is shot in a report window of the app and not in a browser
+/// (docs/design/reports.md "Shooting it in a report window")
+#[cfg(debug_assertions)]
+pub(crate) fn open_mock_from_env(app: &AppHandle) {
+    let Ok(query) = std::env::var("TOMARIGI_REPORT_MOCK") else { return };
+    let size = std::env::var("TOMARIGI_REPORT_MOCK_SIZE").ok().and_then(|s| mock_size(&s)).unwrap_or(REPORT_SIZE);
+    // Matches the report windows' capability (`report-*`) and never a label `ReportWindows` makes (`report-<n>`)
+    let label = "report-mock";
+    let page = format!("index.html?view=report&mock=1&{}", query.trim_start_matches(['?', '&']));
+    let built = window_front::build(app, label, page, Opened::ByClick, |b| {
+        report_builder(b, "Report").inner_size(size.0, size.1).visible(false)
+    });
+    match built {
+        Ok(win) => {
+            win.set_zoom(crate::report_text_size::zoom()).ok();
+            window_front::focus(&win);
+            append_log(&format!("[reports] opened the mock in {label}"));
+        }
+        Err(e) => append_log(&format!("[reports] the mock's window failed: {e}")),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     // Tests that put reports in the global state take this, so they don't see each other's
     static STATE_TESTS: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn the_mock_windows_size_is_read_and_kept_at_least_the_least() {
+        assert_eq!(mock_size("1200x720"), Some((1200.0, 720.0)));
+        assert_eq!(mock_size("100x100"), Some(REPORT_MIN_SIZE));
+        for bad in ["", "1200", "x720", "ax b"] {
+            assert_eq!(mock_size(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn only_a_plain_session_id_is_kept() {

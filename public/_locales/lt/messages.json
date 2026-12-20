@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter siunčia DI (Shift+Enter – nauja eilutė)"
   },
+  "reportListHeading": {
+    "message": "Ataskaitos ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Ataskaitų sąrašas ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Neišsiųstas juodraštis"
+  },
+  "reportListWithdrawn": {
+    "message": "DI nebelaukia"
+  },
   "reportAttach": {
     "message": "Pridėti failų"
   },

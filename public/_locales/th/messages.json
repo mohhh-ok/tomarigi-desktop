@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "กด Enter เพื่อส่งให้ AI (ขึ้นบรรทัดใหม่ด้วย Shift+Enter)"
   },
+  "reportListHeading": {
+    "message": "รายงาน ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "รายการรายงาน ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "ร่างที่ยังไม่ได้ส่ง"
+  },
+  "reportListWithdrawn": {
+    "message": "AI ไม่ได้รออยู่แล้ว"
+  },
   "reportAttach": {
     "message": "แนบไฟล์"
   },

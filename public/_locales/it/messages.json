@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Invio manda all'IA (Maiusc+Invio per andare a capo)"
   },
+  "reportListHeading": {
+    "message": "Report ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Elenco dei report ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Bozza non inviata"
+  },
+  "reportListWithdrawn": {
+    "message": "L'IA non aspetta più"
+  },
   "reportAttach": {
     "message": "Allega file"
   },

@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter به هوش مصنوعی می‌فرستد (برای خط تازه Shift+Enter)"
   },
+  "reportListHeading": {
+    "message": "گزارش‌ها ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "فهرست گزارش‌ها ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "پیش‌نویس ارسال‌نشده"
+  },
+  "reportListWithdrawn": {
+    "message": "هوش مصنوعی دیگر منتظر نیست"
+  },
   "reportAttach": {
     "message": "پیوست کردن فایل"
   },

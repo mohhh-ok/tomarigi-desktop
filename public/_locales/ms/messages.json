@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter menghantar kepada AI (Shift+Enter untuk baris baharu)"
   },
+  "reportListHeading": {
+    "message": "Laporan ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Senarai laporan ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Draf belum dihantar"
+  },
+  "reportListWithdrawn": {
+    "message": "AI tidak lagi menunggu"
+  },
   "reportAttach": {
     "message": "Lampirkan fail"
   },

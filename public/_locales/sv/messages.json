@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Retur skickar till AI:n (Skift+Retur för ny rad)"
   },
+  "reportListHeading": {
+    "message": "Rapporter ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapportlista ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Utkast ej skickat"
+  },
+  "reportListWithdrawn": {
+    "message": "AI:n väntar inte längre"
+  },
   "reportAttach": {
     "message": "Bifoga filer"
   },

@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter يرسل إلى الذكاء الاصطناعي (Shift+Enter لسطر جديد)"
   },
+  "reportListHeading": {
+    "message": "التقارير ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "قائمة التقارير ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "مسودة لم تُرسل"
+  },
+  "reportListWithdrawn": {
+    "message": "لم يعد الذكاء الاصطناعي ينتظر"
+  },
   "reportAttach": {
     "message": "إرفاق ملفات"
   },

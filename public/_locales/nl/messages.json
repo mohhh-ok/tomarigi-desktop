@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter verstuurt naar de AI (Shift+Enter voor een nieuwe regel)"
   },
+  "reportListHeading": {
+    "message": "Rapporten ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lijst met rapporten ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Concept niet verstuurd"
+  },
+  "reportListWithdrawn": {
+    "message": "De AI wacht niet meer"
+  },
   "reportAttach": {
     "message": "Bestanden bijvoegen"
   },

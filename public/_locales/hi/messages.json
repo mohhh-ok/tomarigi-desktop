@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter से AI को भेजें (नई पंक्ति के लिए Shift+Enter)"
   },
+  "reportListHeading": {
+    "message": "रिपोर्ट ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "रिपोर्ट की सूची ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "अधूरा मसौदा"
+  },
+  "reportListWithdrawn": {
+    "message": "AI अब इंतज़ार नहीं कर रहा"
+  },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"
   },

@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter надсилає ШІ (Shift+Enter — новий рядок)"
   },
+  "reportListHeading": {
+    "message": "Звіти ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Список звітів ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Чернетку не надіслано"
+  },
+  "reportListWithdrawn": {
+    "message": "ШІ більше не чекає"
+  },
   "reportAttach": {
     "message": "Прикріпити файли"
   },

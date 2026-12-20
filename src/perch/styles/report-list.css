@@ -1,0 +1,195 @@
+/* The report window holding several reports (docs/design/reports.md "One window for every report (R21)"): the list at
+   the left from 960 px, a bar with the list's button under that */
+
+.report-window {
+  height: 100%;
+  display: flex;
+}
+
+.report-window > .report-app,
+.report-window-report {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.report-window-report {
+  display: flex;
+  flex-direction: column;
+}
+
+.report-window-report > .report-app {
+  flex: 1;
+  min-height: 0;
+}
+
+.report-window-list.narrow {
+  flex-direction: column;
+}
+
+/* A step darker than the report, so the list reads as the window's frame and the report as what is read */
+.report-list {
+  width: 240px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 10px;
+  background: #131317;
+  border-right: 1px solid #2a2922;
+  cursor: default;
+}
+
+.report-list-heading {
+  margin: 0 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a39d8f;
+}
+
+.report-list-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-list-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #cfcabe;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.report-list-row:hover {
+  background: #1e1d19;
+}
+
+/* The row shown: the comment card's shown colours, filled */
+.report-list-row.current {
+  background: #2a271f;
+  border-color: #8a7550;
+}
+
+.report-list-row:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 1px;
+}
+
+.report-list-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.report-list-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e9e6de;
+}
+
+.report-list-time {
+  flex: none;
+  font-size: 11px;
+  color: #8f8a7e;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-list-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #cfcabe;
+  overflow-wrap: anywhere;
+}
+
+.report-list-state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #a39d8f;
+}
+
+.report-list-state svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.report-list-row.withdrawn :is(.report-list-name, .report-list-title) {
+  color: #8f8a7e;
+}
+
+/* Under 960 px: the button that opens the list over the report */
+.report-list-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  background: #131317;
+  border-bottom: 1px solid #2a2922;
+}
+
+.report-list-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 13px;
+  border: 1px solid #3a372e;
+  border-radius: 6px;
+  background: #1e1d19;
+  color: #e9e6de;
+  cursor: pointer;
+}
+
+.report-list-open:hover {
+  background: #26241e;
+}
+
+.report-list-open svg {
+  width: 16px;
+  height: 16px;
+}
+
+.report-list-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.report-list-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(280px, calc(100% - 48px));
+  display: flex;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
+}
+
+.report-list-panel > .report-list {
+  width: 100%;
+}

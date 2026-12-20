@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Retorn envia a la IA (Maj+Retorn per a una línia nova)"
   },
+  "reportListHeading": {
+    "message": "Informes ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Llista d'informes ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Esborrany no enviat"
+  },
+  "reportListWithdrawn": {
+    "message": "La IA ja no espera"
+  },
   "reportAttach": {
     "message": "Adjunta fitxers"
   },

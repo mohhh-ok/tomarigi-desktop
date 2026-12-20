@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Enter שולח ל-AI (Shift+Enter לשורה חדשה)"
   },
+  "reportListHeading": {
+    "message": "דוחות ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "רשימת הדוחות ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "טיוטה שלא נשלחה"
+  },
+  "reportListWithdrawn": {
+    "message": "ה-AI כבר לא ממתין"
+  },
   "reportAttach": {
     "message": "צירוף קבצים"
   },

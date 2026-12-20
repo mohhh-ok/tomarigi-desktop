@@ -1,0 +1,44 @@
+// One window for every report (docs/design/reports.md "One window for every report (R21)"): the list's rows, their
+// order, the time each shows and which row comes next when one ends
+import { reportOrder, type ReportEntry } from "./reports";
+
+export interface ReportRow {
+  entry: ReportEntry;
+  // The session's name, as the concierge's line and the window's title name it (R3)
+  name: string;
+  // Something is written in its draft and not sent yet
+  writing: boolean;
+}
+
+/** The rows in the concierge's order (newest first) */
+export function sortRows(rows: readonly ReportRow[]): ReportRow[] {
+  return [...rows].sort((a, b) => reportOrder(a.entry, b.entry));
+}
+
+/** The list is shown from two reports on; with one the window is as it was before R21 */
+export const showsList = (rows: readonly ReportRow[]) => rows.length >= 2;
+
+/** The report shown after `gone` ends: the row below it, else the one above; none when it was the only one */
+export function nextShown(rows: readonly ReportRow[], gone: string): string | undefined {
+  const at = rows.findIndex((r) => r.entry.id === gone);
+  if (at < 0) return rows[0]?.entry.id;
+  return (rows[at + 1] ?? rows[at - 1])?.entry.id;
+}
+
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/** When a report came, as its row shows it: the clock time today, the date and the clock time on another day */
+export function rowTime(sentAt: number, now: number, locale: string, timeZone?: string): string {
+  const at = new Date(sentAt);
+  const clock: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone };
+  // The day is compared in the same zone as it is shown
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const today = timeZone ? day(at) === day(new Date(now)) : sameDay(at, new Date(now));
+  return new Intl.DateTimeFormat(locale, today ? clock : { ...clock, month: "numeric", day: "numeric" }).format(at);
+}
+
+/** The full date and time, for the row's tooltip */
+export function rowTimeFull(sentAt: number, locale: string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date(sentAt));
+}

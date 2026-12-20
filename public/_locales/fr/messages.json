@@ -1084,6 +1084,28 @@
   "reportNoteEnterSends": {
     "message": "Entrée envoie à l'IA (Maj+Entrée pour aller à la ligne)"
   },
+  "reportListHeading": {
+    "message": "Rapports ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Liste des rapports ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Brouillon non envoyé"
+  },
+  "reportListWithdrawn": {
+    "message": "L'IA n'attend plus"
+  },
   "reportAttach": {
     "message": "Joindre des fichiers"
   },
