@@ -5,41 +5,18 @@
 // Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots). Exits 1 when any check fails
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { checkTable, launch, mockSite, openMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-shortcuts", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
 const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 
-const rows = [];
-let failed = 0;
-const check = (engine, what, want, found) => {
-  const ok = String(want) === String(found);
-  if (!ok) failed++;
-  rows.push(`| ${engine} | ${what} | ${want} | ${found} | ${ok ? "OK" : "NG"} |`);
-};
+const table = checkTable();
+const { rows, check, step } = table;
 
-async function step(engine, name, scene) {
-  try {
-    await scene();
-  } catch (e) {
-    failed++;
-    rows.push(`| ${engine} | ${name} (scene stopped) | — | ${String(e.message).split("\n")[0]} | NG |`);
-  }
-}
-
-async function open(browser, { mock = "sample", viewport = { width: 960, height: 720 }, scale = 1, locale = "ja-JP" } = {}) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale });
-  const page = await ctx.newPage();
-  const logs = [];
-  page.on("console", (m) => logs.push(m.text()));
-  await routeMock(page, ORIGIN, DIST);
-  await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mock}`)}`);
-  await page.waitForSelector(".report-markdown");
-  await page.waitForTimeout(300);
-  return { ctx, page, logs };
-}
+const open = (browser, { mock = "sample", viewport = { width: 960, height: 720 }, scale = 1, locale = "ja-JP" } = {}) =>
+  openMock(browser, { origin: ORIGIN, dist: DIST, query: `view=report&mockReport=${mock}`, viewport, scale, locale });
 
 const shot = async (page, engine, name) => {
   if (!SHOTS) return;
@@ -359,5 +336,5 @@ for (const engine of ENGINES) {
 
 console.log("| engine | check | expected | found | |\n|---|---|---|---|---|");
 console.log(rows.join("\n"));
-console.log(failed ? `${failed} failed` : "all passed");
-process.exit(failed ? 1 : 0);
+console.log(table.failed ? `${table.failed} failed` : "all passed");
+process.exit(table.failed ? 1 : 0);

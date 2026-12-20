@@ -252,7 +252,7 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                 if state.handling {
                     state.handling = false;
                     state.reports.clear();
-                    app.emit("reports-changed", Vec::<ReportEntry>::new()).ok();
+                    emit_list(app, Vec::new());
                     // The other run shows them now: the window has nothing left (R12)
                     let closing = state.windows.close();
                     drop(guard);
@@ -490,7 +490,7 @@ pub(crate) fn reports_set_names(app: AppHandle, names: std::collections::HashMap
         }
         state.list()
     };
-    app.emit("reports-changed", list).ok();
+    emit_list(&app, list);
 }
 
 /// Whether a name changed
@@ -726,7 +726,7 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
         known.entry.writing = writing;
         state.list()
     };
-    app.emit("reports-changed", list).ok();
+    emit_list(&app, list);
 }
 
 /// The most a saved draft may be (its JSON, bytes). Attachments are kept as files and only named in it, so the text
@@ -1064,7 +1064,7 @@ fn discard(folders: &Folders, id: &str, done: impl FnOnce(Ending)) {
 
 fn mark_withdrawn(app: &AppHandle, id: &str) {
     let Some(list) = mark_withdrawn_in_state(id) else { return };
-    app.emit("reports-changed", list).ok();
+    emit_list(app, list);
 }
 
 /// The list after the change, or None when there is no state yet
@@ -1086,10 +1086,7 @@ fn forget(app: &AppHandle, id: &str) {
 
 /// The list after the change, or None when there is no state yet or the report wasn't on it
 fn forget_in_state(id: &str) -> Option<Vec<ReportEntry>> {
-    let mut guard = STATE.lock().unwrap();
-    let state = guard.as_mut()?;
-    state.reports.remove(id)?;
-    Some(state.list())
+    forget_many_in_state(&[id.to_string()])
 }
 
 /// Opens a link from a report in the default browser, only on the user's click (R13)

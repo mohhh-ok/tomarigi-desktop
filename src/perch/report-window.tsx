@@ -7,8 +7,6 @@ import { MdOutlineViewList } from "react-icons/md";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { t } from "@/lib/i18n";
-import { hostPlatform } from "@/lib/host-platform";
-import { reportKey } from "@/lib/report-keys";
 import { hasWriting, rowName, type ReportDraft, type ReportEntry } from "@/lib/reports";
 import {
   closeAllCounts,
@@ -27,6 +25,7 @@ import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./r
 import { ReportList } from "./report-list";
 import { ReportCloseAll } from "./report-close-all";
 import { useAppList } from "./use-app-list";
+import { useReportKeysOver } from "./use-report-keys";
 import "./styles/report-list.css";
 
 // The list beside the report from this width: the report's own 720 px with its side list at the right, plus the list
@@ -317,24 +316,16 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     setListOpen(false);
     requestAnimationFrame(() => openRef.current?.focus());
   }, []);
-  const keysRef = useRef({ closeRow, askCloseAll, shown });
-  keysRef.current = { closeRow, askCloseAll, shown };
-  useEffect(() => {
-    if (!overlay) return;
-    const platform = hostPlatform(navigator);
-    const onKey = (e: KeyboardEvent) => {
-      const action = reportKey(e, platform);
-      if (action !== "escape" && action !== "close" && action !== "closeAll") return;
-      e.preventDefault();
-      e.stopPropagation();
+  useReportKeysOver(
+    overlay,
+    (action) => action === "escape" || action === "close" || action === "closeAll",
+    (action) => {
       if (action === "escape") return closeList();
       setListOpen(false);
-      if (action === "close") keysRef.current.closeRow(keysRef.current.shown);
-      else keysRef.current.askCloseAll();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [overlay, closeList]);
+      if (action === "close") closeRow(shown);
+      else askCloseAll();
+    },
+  );
 
   // Every row of the mock's list ended: the window would close (Rust)
   if (mockList && !row) return <div className="report-window" />;

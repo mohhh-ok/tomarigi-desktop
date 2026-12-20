@@ -11,7 +11,7 @@
 // Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots while dragging and after dropping). Exits 1 when any
 // check fails
 import { mkdirSync } from "node:fs";
-import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { checkTable, launch, mockPath, mockSite, openMock, routeMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-media-drag", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -19,39 +19,17 @@ const SHOTS = process.env.SHOTS;
 if (SHOTS) mkdirSync(SHOTS, { recursive: true });
 const SIZES = { wide: { width: 960, height: 720 }, narrow: { width: 600, height: 720 } };
 
-const rows = [];
-let failed = 0;
-const check = (engine, size, what, want, found) => {
-  const ok = String(want) === String(found);
-  if (!ok) failed++;
-  rows.push(`| ${engine} | ${size} | ${what} | ${want} | ${found} | ${ok ? "OK" : "NG"} |`);
-};
-
-/** Runs one scene; a scene that throws is a failed row with what it was waiting for, and the others still run */
-async function step(engine, size, scene) {
-  try {
-    await scene();
-  } catch (e) {
-    failed++;
-    rows.push(`| ${engine} | ${size} | (scene stopped) | — | ${String(e.message).split("\n")[0]} at ${String(e.stack).match(/check\.mjs:(\d+)/)?.[1]} | NG |`);
-  }
-}
+const table = checkTable({ sceneColumn: true });
+const { rows, check, step } = table;
 
 async function open(browser, query, size) {
-  const ctx = await browser.newContext({ viewport: SIZES[size], locale: "ja-JP" });
-  const page = await ctx.newPage();
-  const logs = [];
+  const opened = await openMock(browser, { origin: ORIGIN, dist: DIST, query, viewport: SIZES[size] });
   // What the mock's send logs: the result the agent would get
   const sent = [];
-  page.on("console", (m) => {
-    logs.push(m.text());
+  opened.page.on("console", (m) => {
     if (m.text().startsWith("[mock] report sent")) sent.push(m.args()[1]?.jsonValue());
   });
-  await routeMock(page, ORIGIN, DIST);
-  await page.goto(`${ORIGIN}${mockPath(query)}`);
-  await page.waitForSelector(".report-markdown");
-  await page.waitForTimeout(300);
-  return { ctx, page, logs, sent };
+  return { ...opened, sent };
 }
 
 const attaches = (logs) => logs.filter((l) => l.startsWith("[mock] attach"));
@@ -657,4 +635,4 @@ for (const engine of ENGINES) {
   }
 }
 console.log(["| engine | size | check | expected | found | |", "|---|---|---|---|---|---|", ...rows].join("\n"));
-process.exit(failed ? 1 : 0);
+process.exit(table.failed ? 1 : 0);

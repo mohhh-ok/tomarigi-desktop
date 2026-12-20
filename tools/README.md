@@ -25,7 +25,9 @@ What these tools share is in mock-browser.mjs: launching the browser, serving `D
 index.html, as the dev server does), no calls to api.github.com, the mock's address (`/?mock=1&panel=0&…`), and saving
 the Garden's positions as a drag does. That last one runs the app's own `saveGardenPositions`
 (src/lib/garden-layout.ts), bundled with `bun build` when a tool starts and loaded into the page, so the tools don't
-keep their own copy of the database's names. `bun` has to be on the PATH.
+keep their own copy of the database's names. `bun` has to be on the PATH. The report tools' table of checks
+(`checkTable`: a row per check, a scene that throws is a failed row and the others still run) and opening the mock's
+report page (`openMock`) are there too.
 
 ## chatgpt-dot-replay.ts
 

@@ -7,6 +7,7 @@ import { MdChevronLeft, MdChevronRight, MdClose, MdDragIndicator, MdFitScreen, M
 import { t } from "@/lib/i18n";
 import { canZoom, fitSize, stepIndex, zoomScroll, type Size } from "@/lib/report-lightbox";
 import { startsDrag } from "@/lib/report-media-drag";
+import { focusRound } from "./report-dialog";
 import type { Lightbox, LightboxItem } from "./use-report-lightbox";
 
 interface PlayerState {
@@ -158,11 +159,7 @@ export function ReportLightbox({
       if (e.key === "ArrowLeft") actions.current.goTo(stepIndex(index, -1, items.length));
       else if (e.key === "ArrowRight") actions.current.goTo(stepIndex(index, 1, items.length));
       else if (e.key === "Tab") {
-        const all = [...(rootRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
-        if (!all.length) return;
-        const at = all.indexOf(document.activeElement as HTMLElement);
-        const next = e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : at === all.length - 1 ? 0 : at + 1;
-        all[next].focus();
+        if (!focusRound(rootRef.current, FOCUSABLE, e.shiftKey)) return;
       } else return;
       e.preventDefault();
       e.stopPropagation();

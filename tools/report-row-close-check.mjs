@@ -3,39 +3,16 @@
 // on a Mac. Headless, from a dev-flavoured `vite build` (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-row-close-check.mjs
 // Env: ENGINES (default chromium,webkit). Exits 1 when any check fails
-import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
+import { checkTable, launch, mockSite, openMock } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-row-close", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
 
-const rows = [];
-let failed = 0;
-const check = (engine, what, want, found) => {
-  const ok = String(want) === String(found);
-  if (!ok) failed++;
-  rows.push(`| ${engine} | ${what} | ${want} | ${found} | ${ok ? "OK" : "NG"} |`);
-};
+const table = checkTable();
+const { rows, check, step } = table;
 
-async function step(engine, name, scene) {
-  try {
-    await scene();
-  } catch (e) {
-    failed++;
-    rows.push(`| ${engine} | ${name} (scene stopped) | — | ${String(e.message).split("\n")[0]} | NG |`);
-  }
-}
-
-async function open(browser, query, viewport = { width: 1200, height: 720 }) {
-  const ctx = await browser.newContext({ viewport, locale: "ja-JP" });
-  const page = await ctx.newPage();
-  const logs = [];
-  page.on("console", (m) => logs.push(m.text()));
-  await routeMock(page, ORIGIN, DIST);
-  await page.goto(`${ORIGIN}${mockPath(`view=report&${query}`)}`);
-  await page.waitForSelector(".report-markdown");
-  await page.waitForTimeout(300);
-  return { ctx, page, logs };
-}
+const open = (browser, query, viewport = { width: 1200, height: 720 }) =>
+  openMock(browser, { origin: ORIGIN, dist: DIST, query: `view=report&${query}`, viewport });
 
 const shownId = (page) => page.evaluate(() => document.querySelector(".report-list-item.current")?.dataset.report ?? "");
 const rowIds = (page) => page.evaluate(() => [...document.querySelectorAll(".report-list-item")].map((li) => li.dataset.report).join(","));
@@ -217,5 +194,5 @@ for (const engine of ENGINES) {
 
 console.log("| engine | check | expected | found | |\n|---|---|---|---|---|");
 console.log(rows.join("\n"));
-console.log(failed ? `${failed} failed` : "all passed");
-process.exit(failed ? 1 : 0);
+console.log(table.failed ? `${table.failed} failed` : "all passed");
+process.exit(table.failed ? 1 : 0);

@@ -1,10 +1,8 @@
 // The window's close dialog (docs/design/reports.md "Closing one report from its row, and every report from the window
 // (R24)"): asks before every report in the window ends, with how many, and how many lose what is written in them
-import { useEffect } from "react";
 import { t } from "@/lib/i18n";
-import { hostPlatform } from "@/lib/host-platform";
-import { reportKey } from "@/lib/report-keys";
 import { cycleFocus } from "./report-dialog";
+import { useReportKeysOver } from "./use-report-keys";
 
 export function ReportCloseAll({
   count,
@@ -20,18 +18,13 @@ export function ReportCloseAll({
   onCloseAll: () => void;
 }) {
   // Esc cancels; the window's other keys do nothing while it asks (⌘W and ⇧⌘W included, R24)
-  useEffect(() => {
-    const platform = hostPlatform(navigator);
-    const onKey = (e: KeyboardEvent) => {
-      const action = reportKey(e, platform);
-      if (!action) return;
-      e.preventDefault();
-      e.stopPropagation();
+  useReportKeysOver(
+    true,
+    () => true,
+    (action) => {
       if (action === "escape" && !busy) onCancel();
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [busy, onCancel]);
+    },
+  );
   return (
     <div className="report-dialog-backdrop report-close-all-backdrop">
       <div
