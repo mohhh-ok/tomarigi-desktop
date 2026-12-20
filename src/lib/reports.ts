@@ -22,6 +22,10 @@ export interface ReportEntry {
   chickFile?: string;
   // Its window has been opened once, by a click or by itself (R17)
   opened?: boolean;
+  // The session's name as the concierge names it (R3), once the main window has sent it (`reports_set_names`)
+  name?: string;
+  // Something is written in its draft (reports.rs `draft_has_writing`, the same rule as `hasWriting`), for its row (R21)
+  writing?: boolean;
 }
 
 /**
@@ -63,24 +67,28 @@ export function reportWindowTitle(report: ReportEntry, views: SessionView[]): st
 }
 
 /**
- * The open windows whose title is no longer the one their report would get now (a bird found after the window opened,
- * a chick told apart). `shown` (id → title given) is updated, and loses the reports that left the list
+ * The names to send to the app for the report window's rows (R3, R21): those of the reports on the list that differ
+ * from what was last sent (a new report, a bird found later, a chick told apart), or null when none does. `sent`
+ * (id → name) is updated, and loses the reports that left the list
  */
-export function staleTitles(shown: Map<string, string>, reports: readonly ReportEntry[], views: SessionView[]): [string, string][] {
-  const stale: [string, string][] = [];
+export function changedNames(sent: Map<string, string>, reports: readonly ReportEntry[], views: SessionView[]): Record<string, string> | null {
+  const changed: Record<string, string> = {};
   const listed = new Set(reports.map((r) => r.id));
-  for (const id of [...shown.keys()]) if (!listed.has(id)) shown.delete(id);
+  for (const id of [...sent.keys()]) if (!listed.has(id)) sent.delete(id);
+  let any = false;
   for (const r of reports) {
-    const before = shown.get(r.id);
-    if (before === undefined) continue;
-    const now = reportWindowTitle(r, views);
-    if (now !== before) {
-      shown.set(r.id, now);
-      stale.push([r.id, now]);
-    }
+    const name = reportOwner(r, views).name;
+    if (sent.get(r.id) === name) continue;
+    sent.set(r.id, name);
+    changed[r.id] = name;
+    any = true;
   }
-  return stale;
+  return any ? changed : null;
 }
+
+/** A row's name before the main window has sent it: the folder it was sent from, as `reportOwner` names a report
+ * with no bird */
+export const rowName = (entry: ReportEntry): string => entry.name || basename(entry.cwd);
 
 export interface ReportComment {
   id: string;

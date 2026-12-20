@@ -7,7 +7,7 @@ import {
   autoOpenChoices,
   reportOwner,
   reportWindowTitle,
-  staleTitles,
+  changedNames,
   type ReportEntry,
 } from "@/lib/reports";
 import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen } from "@/lib/settings-store";
@@ -79,11 +79,13 @@ export function useReports(
     }
   }, [reports, autoOpen, mock, sessionsRead, waitedForSessions]);
 
-  // The titles given to the windows opened this run, to name them again when their bird is known later (R3)
-  const titles = useRef(new Map<string, string>());
+  // Every report's name as the concierge names it, for the report window's rows and title (R3, R21): sent again when a
+  // bird is known later or a chick is told apart
+  const names = useRef(new Map<string, string>());
   useEffect(() => {
     if (mock !== undefined) return;
-    for (const [id, title] of staleTitles(titles.current, reports, sessions)) void invoke("reports_set_title", { id, title });
+    const changed = changedNames(names.current, reports, sessions);
+    if (changed) void invoke("reports_set_names", { names: changed });
   }, [reports, sessions, mock]);
 
   const openReport = (report: ReportEntry, auto: boolean) => {
@@ -91,8 +93,8 @@ export function useReports(
       console.info(`[mock] report ${report.id}`);
       return;
     }
+    // The title the window is built with, until its page has the list and titles it from the row shown
     const title = reportWindowTitle(report, sessionsRef.current);
-    titles.current.set(report.id, title);
     void invoke("reports_open", { id: report.id, title, auto });
   };
   const open = (report: ReportEntry) => openReport(report, false);

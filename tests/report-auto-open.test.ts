@@ -1,6 +1,6 @@
 // A report's window opening by itself when it comes (docs/design/reports.md R17, "Opening by itself")
 import { describe, expect, test } from "bun:test";
-import { autoOpenChoices, autoOpenIds, reportWindowTitle, staleTitles, type ReportEntry } from "@/lib/reports";
+import { autoOpenChoices, autoOpenIds, changedNames, reportWindowTitle, rowName, type ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
 import { fromFile, toFile } from "@/lib/settings-file-fields";
 
@@ -79,26 +79,40 @@ describe("autoOpenChoices, the reason logged for each report tried", () => {
   });
 });
 
-describe("naming an open window again once its bird is known (R3)", () => {
+describe("the names sent for the report window's rows (R3, R21)", () => {
   const sessionId = "11111111-2222-3333-4444-555555555555";
   const bird: SessionView = { id: `root/-w-app/${sessionId}.jsonl`, project: "app", slug: "s", state: "working", sinceMs: 0 };
   const r = report("a", { sessionId, cwd: "/w/somewhere", title: "Results" });
+  const other = report("b", { cwd: "/w/other" });
 
-  test("opened before the sessions were read: the folder's name, then the bird's", () => {
-    const shown = new Map([["a", reportWindowTitle(r, [])]]);
-    expect(shown.get("a")).toBe("somewhere — Results");
-    expect(staleTitles(shown, [r], [bird])).toEqual([["a", "app — Results"]]);
-    expect(staleTitles(shown, [r], [bird])).toEqual([]);
+  test("before the sessions are read, the folder's name; then the bird's", () => {
+    const sent = new Map<string, string>();
+    expect(reportWindowTitle(r, [])).toBe("somewhere — Results");
+    expect(changedNames(sent, [r], [])).toEqual({ a: "somewhere" });
+    expect(changedNames(sent, [r], [bird])).toEqual({ a: "app" });
   });
 
-  test("a window not opened this run is left alone", () => {
-    expect(staleTitles(new Map(), [r], [bird])).toEqual([]);
+  test("the same names: nothing to send", () => {
+    const sent = new Map<string, string>();
+    changedNames(sent, [r, other], [bird]);
+    expect(changedNames(sent, [r, other], [bird])).toBeNull();
+  });
+
+  test("a new report: only its name", () => {
+    const sent = new Map<string, string>();
+    changedNames(sent, [r], [bird]);
+    expect(changedNames(sent, [r, other], [bird])).toEqual({ b: "other" });
   });
 
   test("a report that left the list is forgotten", () => {
-    const shown = new Map([["a", "somewhere — Results"]]);
-    expect(staleTitles(shown, [], [bird])).toEqual([]);
-    expect(shown.size).toBe(0);
+    const sent = new Map([["a", "app"]]);
+    expect(changedNames(sent, [], [bird])).toBeNull();
+    expect(sent.size).toBe(0);
+  });
+
+  test("a row's name before one is sent is its folder's", () => {
+    expect(rowName(r)).toBe("somewhere");
+    expect(rowName({ ...r, name: "app" })).toBe("app");
   });
 });
 

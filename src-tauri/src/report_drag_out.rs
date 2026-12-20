@@ -201,7 +201,8 @@ fn drop_stale(map: &mut HashMap<String, Prepared>, life: Duration) {
 /// starts, so the drag out can begin at once when it leaves the window. The token, or None when refused
 #[tauri::command]
 pub(crate) async fn reports_drag_out_prepare(window: WebviewWindow, id: String, file: String, alt: String) -> Option<String> {
-    if !SUPPORTED || id.is_empty() || id.contains(['/', '\\']) || id == "." || id == ".." {
+    // Only a report on the window's list, as every report command takes (docs/design/reports.md "Step 2: one window")
+    if !SUPPORTED || !crate::reports::is_known(&id) {
         return None;
     }
     let report = crate::reports::reports_dir().join(&id);

@@ -24,10 +24,11 @@ const WAITER_EVERY_MS: u64 = 3_000;
 const CHICK_LOOK_MS: u64 = 30_000;
 const OPENED_FILE: &str = "opened";
 
-/// The label of the window showing the report now, asked each time something is sent to it: a window opened by itself
-/// shows another report after it is closed (report_windows.rs)
+/// The label of the report window while it is open and the report is on its list, asked each time something is sent to
+/// it: nothing reaches the window after the report has gone, and a kept panel is used again for other reports
+/// (report_windows.rs, docs/design/reports.md "Step 2: one window")
 pub(crate) fn window_of(id: &str) -> Option<String> {
-    STATE.lock().unwrap().as_ref().and_then(|s| s.windows.label_of(id).map(str::to_string))
+    STATE.lock().unwrap().as_ref().and_then(|s| s.window_of(id))
 }
 
 static QUITTING: AtomicBool = AtomicBool::new(false);
@@ -48,6 +49,11 @@ pub(crate) struct ReportEntry {
     chick_file: Option<String>,
     /// Its window was built once (R17): a report never opened opens by itself at launch when the setting is on
     opened: bool,
+    /// The session's name as the concierge names it (R3), given by the main window (`reports_set_names`)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    name: Option<String>,
+    /// Something is written in its draft (`draft_has_writing`), for its row in the window's list (R21)
+    writing: bool,
 }
 
 struct Known {
@@ -70,6 +76,30 @@ struct State {
     windows: ReportWindows,
     last_handler_ms: u64,
     last_waiter_ms: u64,
+}
+
+impl State {
+    fn window_of(&self, id: &str) -> Option<String> {
+        self.windows.label().filter(|_| self.reports.contains_key(id)).map(str::to_string)
+    }
+
+    fn list(&self) -> Vec<ReportEntry> {
+        self.reports.values().map(|k| k.entry.clone()).collect()
+    }
+}
+
+/// The same rule as the page's `hasWriting` (src/lib/reports.ts), checked on one table of drafts by both tests: a comment
+/// or the note with text, or any attachment
+pub(crate) fn draft_has_writing(draft: &Value) -> bool {
+    // JavaScript's trim: Unicode white space and the BOM
+    let text = |v: &Value| v.as_str().is_some_and(|s| !s.trim_matches(|c: char| c.is_whitespace() || c == '\u{feff}').is_empty());
+    let any = |v: &Value| v.as_array().is_some_and(|a| !a.is_empty());
+    let comments = draft["comments"].as_array().map(Vec::as_slice).unwrap_or_default();
+    comments.iter().any(|c| text(&c["comment"]) || any(&c["attachments"])) || text(&draft["note"]) || any(&draft["noteAttachments"])
+}
+
+fn draft_writing(folder: &Path) -> bool {
+    read_json(&folder.join("draft.json")).is_some_and(|d| draft_has_writing(&d))
 }
 
 pub(crate) fn reports_dir() -> PathBuf {
@@ -186,7 +216,7 @@ fn tick(app: &AppHandle) {
     let Some((check_waiters, gone)) = handle(app, &dir, now) else { return };
     // The folders of gone commands go before the scan, so it doesn't take them up again
     clean_up(&dir, gone);
-    after_handler(&dir, now, check_waiters, |list| drop(app.emit("reports-changed", list)));
+    after_handler(&dir, now, check_waiters, |list| emit_list(app, list));
     crate::close_requests::tick(app, &dir);
 }
 
@@ -223,6 +253,12 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                     state.handling = false;
                     state.reports.clear();
                     app.emit("reports-changed", Vec::<ReportEntry>::new()).ok();
+                    // The other run shows them now: the window has nothing left (R12)
+                    let closing = state.windows.close();
+                    drop(guard);
+                    if let Some(closing) = closing {
+                        close_now(app, closing, "the reports went to another run");
+                    }
                 }
                 return None;
             }
@@ -249,9 +285,9 @@ fn after_handler(dir: &Path, now: u64, check_waiters: bool, emit: impl Fn(Vec<Re
     let gone = {
         let mut guard = STATE.lock().unwrap();
         let Some(state) = guard.as_mut() else { return };
-        let before: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
+        let before = state.list();
         let gone = scan(dir, state, now, check_waiters);
-        let after: Vec<ReportEntry> = state.reports.values().map(|k| k.entry.clone()).collect();
+        let after = state.list();
         if before != after {
             for r in after.iter().filter(|r| !before.iter().any(|b| b.id == r.id)) {
                 append_log(&format!("[reports] came {} withdrawn={} opened={}", r.id, r.withdrawn, r.opened));
@@ -330,7 +366,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                 if check_waiters
                     && read_json(&path.join("meta.json"))
                         .is_some_and(|m| crate::report_handover::answered_and_done(&m, now, &Waiter::alive))
-                    && !state.windows.is_open(&id)
+                    && state.window_of(&id).is_none()
                 {
                     fs::remove_dir_all(&path).ok();
                 }
@@ -357,6 +393,8 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         withdrawn: false,
                         chick_file: None,
                         opened: path.join(OPENED_FILE).exists(),
+                        name: None,
+                        writing: draft_writing(&path),
                     },
                     waiter: Waiter::of(&meta),
                 },
@@ -364,14 +402,15 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
         }
     }
     let roots = crate::report_skill::claude_roots();
-    let open: HashSet<String> = state.windows.open_ids().cloned().collect();
+    // While the window is open it holds every report on the list, withdrawn ones too: they go when closed from their row
+    let window_open = state.windows.is_open();
     state.reports.retain(|id, known| {
         let went = !seen.contains(id) || (check_waiters && !known.waited_for());
         if went && !known.entry.withdrawn {
             known.entry.withdrawn = true;
             append_log(&format!("[reports] {id} withdrawn: the agent no longer waits"));
         }
-        if known.entry.withdrawn && !open.contains(id) {
+        if known.entry.withdrawn && !window_open {
             // A command still polling for its result.json (one replaced by a newer send) would wait for ever if its
             // folder went first: it deletes the folder itself once it has read the file
             let delete_folder = !answered.contains(id) || !known.waited_for();
@@ -425,7 +464,46 @@ fn find_chick(roots: &[PathBuf], entry: &ReportEntry) -> Option<String> {
 #[tauri::command]
 pub(crate) fn reports_list() -> Vec<ReportEntry> {
     let guard = STATE.lock().unwrap();
-    guard.as_ref().map(|s| s.reports.values().map(|k| k.entry.clone()).collect()).unwrap_or_default()
+    guard.as_ref().map(State::list).unwrap_or_default()
+}
+
+/// Sends the list to every window, and fits the report window's width to it (R21)
+fn emit_list(app: &AppHandle, list: Vec<ReportEntry>) {
+    app.emit("reports-changed", list).ok();
+    let handle = app.clone();
+    app.run_on_main_thread(move || fit_window(&handle)).ok();
+}
+
+/// The longest name kept for a report
+const NAME_MAX: usize = 200;
+
+/// The sessions' names as the concierge names them (R3), for the rows of the window's list: the main window sends them
+/// whenever one changes (`changedNames`)
+#[tauri::command]
+pub(crate) fn reports_set_names(app: AppHandle, names: std::collections::HashMap<String, String>) {
+    let list = {
+        let mut guard = STATE.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return };
+        if !set_names(state, names) {
+            return;
+        }
+        state.list()
+    };
+    app.emit("reports-changed", list).ok();
+}
+
+/// Whether a name changed
+fn set_names(state: &mut State, names: std::collections::HashMap<String, String>) -> bool {
+    let mut changed = false;
+    for (id, name) in names {
+        let Some(known) = state.reports.get_mut(&id).filter(|_| is_report_id(&id)) else { continue };
+        let name: String = name.chars().take(NAME_MAX).collect();
+        if known.entry.name.as_deref() != Some(name.as_str()) {
+            known.entry.name = Some(name);
+            changed = true;
+        }
+    }
+    changed
 }
 
 #[derive(Serialize)]
@@ -616,7 +694,7 @@ fn remove_unsent(dir: &Path) {
 }
 
 #[tauri::command]
-pub(crate) fn reports_save_draft(id: String, draft: Value) {
+pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
     if !is_known(&id) {
         return;
     }
@@ -630,6 +708,16 @@ pub(crate) fn reports_save_draft(id: String, draft: Value) {
         });
         write_private(&folder.join("draft.json"), &body.to_string()).ok();
     }
+    // Its row in the window's list says whether something is written (R21)
+    let writing = draft_has_writing(&draft);
+    let list = {
+        let mut guard = STATE.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return };
+        let Some(known) = state.reports.get_mut(&id).filter(|k| k.entry.writing != writing) else { return };
+        known.entry.writing = writing;
+        state.list()
+    };
+    app.emit("reports-changed", list).ok();
 }
 
 pub(crate) fn is_known(id: &str) -> bool {
@@ -652,26 +740,32 @@ fn waiter_alive(id: &str) -> bool {
         .is_some_and(|k| !k.entry.withdrawn && k.waited_for())
 }
 
-fn close_window(app: &AppHandle, id: &str) {
-    let closing = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.close(id));
-    let Some(closing) = closing else { return };
-    crate::report_fetch::stop(id);
+/// Closes the report window once no report is left on its list (R21: the window holds every report)
+fn close_window_if_empty(app: &AppHandle, why: &str) {
+    let closing = STATE.lock().unwrap().as_mut().filter(|s| s.reports.is_empty()).and_then(|s| s.windows.close());
+    if let Some(closing) = closing {
+        close_now(app, closing, why);
+    }
+}
+
+fn close_now(app: &AppHandle, closing: Closing, why: &str) {
     let handle = app.clone();
-    let id = id.to_string();
+    let why = why.to_string();
     app.run_on_main_thread(move || match closing {
         Closing::Destroy(label) => {
             if let Some(w) = handle.get_webview_window(&label) {
                 w.destroy().ok();
             }
+            append_log(&format!("[reports] {label} closed: {why}"));
         }
-        Closing::Hide(label) => hide_to_keep(&handle, &label, &id),
+        Closing::Hide(label) => hide_to_keep(&handle, &label, &why),
     })
     .ok();
 }
 
 /// A report panel isn't destroyed while the app runs (docs/design/reports.md "Opening by itself", Closing it): hidden
-/// with nothing of its report left, then kept for the next report opened by itself
-fn hide_to_keep(app: &AppHandle, label: &str, id: &str) {
+/// with nothing of its reports left, then kept for the next time the window opens by itself
+fn hide_to_keep(app: &AppHandle, label: &str, why: &str) {
     let Some(win) = app.get_webview_window(label) else {
         if let Some(state) = STATE.lock().unwrap().as_mut() {
             state.windows.destroyed(label);
@@ -687,7 +781,7 @@ fn hide_to_keep(app: &AppHandle, label: &str, id: &str) {
     if let Some(state) = STATE.lock().unwrap().as_mut() {
         state.windows.kept(label);
     }
-    append_log(&format!("[reports] {label} hidden to be used again ({id} closed)"));
+    append_log(&format!("[reports] {label} hidden to be used again: {why}"));
 }
 
 /// Writes the user's comments for the waiting command. Withdrawn when the agent no longer waits and failed when the
@@ -734,7 +828,7 @@ fn sender_of(id: &str) -> Option<(String, String, String)> {
 /// folder is deleted. The window closes in any case
 #[tauri::command]
 pub(crate) async fn reports_discard(app: AppHandle, id: String) {
-    let closing = app.clone();
+    let after = app.clone();
     let closed = id.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let folders = Folders::of_this_build();
@@ -742,8 +836,9 @@ pub(crate) async fn reports_discard(app: AppHandle, id: String) {
     })
     .await
     .ok();
-    // Also when the work panicked: a window the user closed never stays
-    close_window(&closing, &closed);
+    // Also when the work panicked: the report the user closed leaves the window, which moves on or closes
+    forget(&after, &closed);
+    close_window_if_empty(&after, "its last report was closed");
 }
 
 struct Folders {
@@ -920,21 +1015,22 @@ fn mark_withdrawn_in_state(id: &str) -> Option<Vec<ReportEntry>> {
     if let Some(k) = state.reports.get_mut(id) {
         k.entry.withdrawn = true;
     }
-    Some(state.reports.values().map(|k| k.entry.clone()).collect())
+    Some(state.list())
 }
 
+/// The report leaves the list; the window shows the next one, or closes when none is left (R21)
 fn forget(app: &AppHandle, id: &str) {
     let Some(list) = forget_in_state(id) else { return };
-    app.emit("reports-changed", list).ok();
-    close_window(app, id);
+    emit_list(app, list);
+    close_window_if_empty(app, "its last report ended");
 }
 
-/// The list after the change, or None when there is no state yet
+/// The list after the change, or None when there is no state yet or the report wasn't on it
 fn forget_in_state(id: &str) -> Option<Vec<ReportEntry>> {
     let mut guard = STATE.lock().unwrap();
     let state = guard.as_mut()?;
-    state.reports.remove(id);
-    Some(state.reports.values().map(|k| k.entry.clone()).collect())
+    state.reports.remove(id)?;
+    Some(state.list())
 }
 
 /// Opens a link from a report in the default browser, only on the user's click (R13)
@@ -963,39 +1059,79 @@ pub(crate) fn reports_open(app: AppHandle, id: String, title: String, auto: Opti
     app.run_on_main_thread(move || open_window(&handle, &id, &title, auto)).ok();
 }
 
-/// Names an open report window again, once its bird's name is known (R3: a window opened before the sessions were read
-/// got the folder's name)
-#[tauri::command]
-pub(crate) fn reports_set_title(app: AppHandle, id: String, title: String) {
-    if !is_known(&id) {
-        return;
-    }
-    if let Some(w) = window_of(&id).and_then(|l| app.get_webview_window(&l)) {
-        w.set_title(&title).ok();
-    }
-}
-
 const REPORT_SIZE: (f64, f64) = (960.0, 720.0);
 const REPORT_MIN_SIZE: (f64, f64) = (420.0, 360.0);
-/// How far each next window opened by itself is moved right and down, so the title bars of those under it show (R17)
-const CASCADE_STEP: f64 = 28.0;
+/// The list's width at the window's left (report-list.css), by which the window is widened when it appears (R21)
+const LIST_WIDTH: f64 = 240.0;
 
-/// Where a window opened by itself goes in the work area (logical x, y, width, height), the `index`-th of the report
-/// windows open: centred, shrunk to the area if larger, each next one a step right and down; past the area's edge it
-/// starts again from the centre, half a step off every other time
-pub(crate) fn cascade_place(area: (f64, f64, f64, f64), index: usize) -> (f64, f64, f64, f64) {
-    let (ax, ay, aw, ah) = area;
+/// The size a new window is built at (logical), and how much of its width is for the list: the list's width more from
+/// two reports on, shrunk to the work area (`area`: x, y, width, height) when it is known
+pub(crate) fn opening_size(rows: usize, area: Option<(f64, f64, f64, f64)>) -> ((f64, f64), f64) {
+    let (aw, ah) = area.map_or((f64::INFINITY, f64::INFINITY), |a| (a.2, a.3));
     let w = REPORT_SIZE.0.min(aw).max(REPORT_MIN_SIZE.0);
     let h = REPORT_SIZE.1.min(ah).max(REPORT_MIN_SIZE.1);
-    let x0 = ax + ((aw - w) / 2.0).max(0.0);
-    let y0 = ay + ((ah - h) / 2.0).max(0.0);
-    let room = |free: f64| ((free / 2.0).max(0.0) / CASCADE_STEP).floor() as usize;
-    let per_round = room(aw - w).min(room(ah - h)) + 1;
-    let (round, k) = (index / per_round, index % per_round);
-    let off = k as f64 * CASCADE_STEP + if round % 2 == 1 { CASCADE_STEP / 2.0 } else { 0.0 };
-    let x = (x0 + off).min(ax + (aw - w).max(0.0));
-    let y = (y0 + off).min(ay + (ah - h).max(0.0));
-    (x, y, w, h)
+    let add = if rows >= 2 { LIST_WIDTH.min(aw - w).max(0.0) } else { 0.0 };
+    ((w + add, h), add)
+}
+
+/// Where a window opened by itself goes (logical x, y, width, height): centred in the work area
+pub(crate) fn centre_place(area: (f64, f64, f64, f64), size: (f64, f64)) -> (f64, f64, f64, f64) {
+    let (ax, ay, aw, ah) = area;
+    (ax + ((aw - size.0) / 2.0).max(0.0), ay + ((ah - size.1) / 2.0).max(0.0), size.0, size.1)
+}
+
+/// The window's new left edge, width and width added for the list when the count of reports asks for a change (R21, The
+/// width), None when nothing changes. `frame`: its left edge and width; `area`: the work area's left edge and width. The
+/// list appears at the left, so the window grows to the left and the report stays where it is on the screen
+pub(crate) fn fit_width(
+    rows: usize,
+    frame: (f64, f64),
+    sized: &crate::report_windows::Sized,
+    area: (f64, f64),
+) -> Option<(f64, f64, f64)> {
+    let ((x, w), (ax, aw)) = (frame, area);
+    if sized.user_sized {
+        return None;
+    }
+    if rows >= 2 && sized.widened_by == 0.0 {
+        let add = LIST_WIDTH.min(aw - w);
+        if add <= 0.0 {
+            return None;
+        }
+        let x = (x - add).max(ax).min(ax + aw - (w + add));
+        return Some((x, w + add, add));
+    }
+    if rows <= 1 && sized.widened_by > 0.0 {
+        let narrow = (w - sized.widened_by).max(REPORT_MIN_SIZE.0);
+        return Some((x + (w - narrow), narrow, 0.0));
+    }
+    None
+}
+
+/// Fits the report window's width to the list (R21), unless the user has sized it. Main thread
+fn fit_window(app: &AppHandle) {
+    let (label, rows, sized) = {
+        let guard = STATE.lock().unwrap();
+        let Some(state) = guard.as_ref() else { return };
+        let Some(label) = state.windows.label().map(str::to_string) else { return };
+        let Some(sized) = state.windows.sized(&label) else { return };
+        (label, state.reports.len(), sized)
+    };
+    let Some(win) = app.get_webview_window(&label) else { return };
+    let Ok(scale) = win.scale_factor() else { return };
+    let (Ok(pos), Ok(size)) = (win.outer_position(), win.inner_size()) else { return };
+    let (x, w, h) = (pos.to_logical::<f64>(scale).x, size.to_logical::<f64>(scale).width, size.to_logical::<f64>(scale).height);
+    let Some(monitor) = win.current_monitor().ok().flatten() else { return };
+    let area = monitor.work_area();
+    let (ax, aw) = (area.position.to_logical::<f64>(scale).x, area.size.to_logical::<f64>(scale).width);
+    let Some((nx, nw, widened_by)) = fit_width(rows, (x, w), &sized, (ax, aw)) else { return };
+    if let Some(s) = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.sized_mut(&label)) {
+        s.set = (nw, h);
+        s.widened_by = widened_by;
+    }
+    win.set_size(tauri::LogicalSize::new(nw, h)).ok();
+    win.set_position(tauri::LogicalPosition::new(nx, pos.to_logical::<f64>(scale).y)).ok();
+    append_log(&format!("[reports] {label} width {w} → {nw} for {rows} reports"));
 }
 
 /// The work area (logical) of the monitor under the mouse pointer, else the primary monitor's
@@ -1080,7 +1216,7 @@ fn show_kept(
     let give_up = |why: &str| {
         append_log(&format!("[reports] open {id} in {label}: {why}"));
         if let Some(state) = STATE.lock().unwrap().as_mut() {
-            state.windows.failed(id);
+            state.windows.failed();
             state.windows.kept(label);
         }
     };
@@ -1154,11 +1290,17 @@ fn mark_opened(id: &str) {
 /// window key once the app is active, and closing gives the front back (docs/design/settings-window.md "Settings window").
 /// Opened by itself (R17) it does none of that until the user clicks into it
 fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
-    if let Some(w) = window_of(id).and_then(|l| app.get_webview_window(&l)) {
+    // One window holds every report (R21): with it open, a click shows the report there; one that came is on its list
+    if let Some(label) = window_of(id) {
         if auto {
-            append_log(&format!("[reports] open {id} by itself: its window is already open"));
+            // In the open window's list, so it doesn't open by itself again at the next launch
+            mark_opened(id);
+            append_log(&format!("[reports] {id} came while the window is open: added to its list"));
             return;
         }
+        // Not built yet (two opens in one moment): the first one's window shows its own report
+        let Some(w) = app.get_webview_window(&label) else { return };
+        w.emit_to(w.label(), "report-show", id).ok();
         if current_mode() == WindowMode::Floating {
             window_front::remember_front_app();
         }
@@ -1166,12 +1308,16 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         window_front::focus(&w);
         return;
     }
+    let area = pointer_work_area(app);
     let taken = {
         let mut guard = STATE.lock().unwrap();
-        guard.as_mut().filter(|s| s.reports.contains_key(id)).map(|s| (s.windows.on_screen(), s.windows.open(id, auto)))
+        guard.as_mut().filter(|s| s.reports.contains_key(id) && !s.windows.is_open()).map(|s| {
+            let (size, widened_by) = opening_size(s.reports.len(), area);
+            (size, s.windows.open(auto, size, widened_by))
+        })
     };
-    let Some((on_screen, opening)) = taken else {
-        append_log(&format!("[reports] open {id}: gone before its window was built"));
+    let Some((size, opening)) = taken else {
+        append_log(&format!("[reports] open {id}: gone, or the window is being built"));
         return;
     };
     if !auto && current_mode() == WindowMode::Floating {
@@ -1179,7 +1325,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     }
     let opened =
         if auto { Opened::ByItself { front_before: window_front::front_app(), focused: false } } else { Opened::ByClick };
-    let place = if auto { pointer_work_area(app).map(|area| cascade_place(area, on_screen)) } else { None };
+    let place = if auto { area.map(|area| centre_place(area, size)) } else { None };
     let label = match opening {
         Opening::Reuse(label) => {
             show_kept(app, &label, id, title, place, opened);
@@ -1191,7 +1337,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         let b = report_builder(b, title);
         let b = match place {
             Some((x, y, w, h)) => b.position(x, y).inner_size(w, h),
-            None => b,
+            None => b.inner_size(size.0, size.1),
         };
         // macOS: hidden until it is made a panel and ordered front by show_without_keys. Elsewhere tao skips the
         // activation only for a window built visible
@@ -1206,7 +1352,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         Err(e) => {
             append_log(&format!("[reports] window failed: {e}"));
             if let Some(state) = STATE.lock().unwrap().as_mut() {
-                state.windows.failed(id);
+                state.windows.failed();
             }
             return;
         }
@@ -1229,6 +1375,18 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             w.emit_to(w.label(), "report-close-requested", ()).ok();
         }
         WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
+        // A size Rust didn't set is the user's: from then on the window's size is left alone (R21, The width)
+        WindowEvent::Resized(size) => {
+            let Ok(scale) = w.scale_factor() else { return };
+            let size = size.to_logical::<f64>(scale);
+            if let Some(sized) = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.sized_mut(w.label())) {
+                let before = sized.user_sized;
+                sized.resized((size.width, size.height));
+                if sized.user_sized && !before {
+                    append_log(&format!("[reports] {} sized by the user: its size is left alone", w.label()));
+                }
+            }
+        }
         WindowEvent::Destroyed => {
             #[cfg(target_os = "macos")]
             {
@@ -1236,9 +1394,8 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
                 w.app_handle().remove_webview_panel(w.label());
             }
             // Only when quitting for a report panel, as closing one hides it
-            let shown = STATE.lock().unwrap().as_mut().and_then(|s| s.windows.destroyed(w.label()));
-            if let Some(id) = shown {
-                crate::report_fetch::stop(&id);
+            if let Some(state) = STATE.lock().unwrap().as_mut() {
+                state.windows.destroyed(w.label());
             }
         }
         _ => {}
@@ -1341,23 +1498,105 @@ mod tests {
     }
 
     #[test]
-    fn windows_opened_by_themselves_step_down_so_each_title_shows() {
+    fn the_window_opens_wider_by_the_list_from_two_reports_and_centred_when_by_itself() {
         let wide = (0.0, 25.0, 1920.0, 1055.0);
-        let cases: [((f64, f64, f64, f64), usize, (f64, f64, f64, f64)); 6] = [
-            // Centred
-            (wide, 0, (480.0, 192.5, 960.0, 720.0)),
-            (wide, 2, (536.0, 248.5, 960.0, 720.0)),
-            // 167.5 px free below the first: 5 steps fit, the 7th starts again half a step off
-            (wide, 6, (494.0, 206.5, 960.0, 720.0)),
-            (wide, 12, (480.0, 192.5, 960.0, 720.0)),
-            // A screen smaller than the window: shrunk to it, every one at its corner
-            ((0.0, 0.0, 800.0, 600.0), 1, (0.0, 0.0, 800.0, 600.0)),
+        let cases: [(usize, Option<(f64, f64, f64, f64)>, ((f64, f64), f64)); 6] = [
+            (1, Some(wide), ((960.0, 720.0), 0.0)),
+            (2, Some(wide), ((1200.0, 720.0), 240.0)),
+            (2, None, ((1200.0, 720.0), 240.0)),
+            // Less room than the list: as much as there is
+            (3, Some((0.0, 0.0, 1100.0, 800.0)), ((1100.0, 720.0), 140.0)),
+            // A screen smaller than the window: shrunk to it, no room for more
+            (2, Some((0.0, 0.0, 800.0, 600.0)), ((800.0, 600.0), 0.0)),
             // Never below the minimum size
-            ((0.0, 0.0, 300.0, 200.0), 0, (0.0, 0.0, 420.0, 360.0)),
+            (1, Some((0.0, 0.0, 300.0, 200.0)), ((420.0, 360.0), 0.0)),
         ];
-        for (area, index, want) in cases {
-            assert_eq!(cascade_place(area, index), want, "{area:?} #{index}");
+        for (rows, area, want) in cases {
+            assert_eq!(opening_size(rows, area), want, "{rows} {area:?}");
         }
+        assert_eq!(centre_place(wide, (1200.0, 720.0)), (360.0, 192.5, 1200.0, 720.0));
+        assert_eq!(centre_place((0.0, 0.0, 300.0, 200.0), (420.0, 360.0)), (0.0, 0.0, 420.0, 360.0));
+    }
+
+    #[test]
+    fn the_window_widens_to_the_left_for_the_list_and_narrows_back() {
+        use crate::report_windows::Sized;
+        let plain = Sized::default();
+        let widened = Sized { widened_by: 240.0, ..Sized::default() };
+        let by_user = Sized { user_sized: true, ..Sized::default() };
+        let screen = (0.0, 1920.0);
+        let cases: [(&str, usize, (f64, f64), Sized, (f64, f64), Option<(f64, f64, f64)>); 10] = [
+            ("1 → 2, room at the left", 2, (480.0, 960.0), plain, screen, Some((240.0, 1200.0, 240.0))),
+            ("at the area's left edge: moved right as far as needed", 2, (100.0, 960.0), plain, screen, Some((0.0, 1200.0, 240.0))),
+            ("a second screen's area", 2, (2000.0, 960.0), plain, (1920.0, 1920.0), Some((1920.0, 1200.0, 240.0))),
+            ("less room than the list", 2, (70.0, 960.0), plain, (0.0, 1100.0), Some((0.0, 1100.0, 140.0))),
+            ("no room", 2, (0.0, 960.0), plain, (0.0, 960.0), None),
+            ("2 → 3: nothing", 3, (240.0, 1200.0), widened, screen, None),
+            ("2 → 1: back", 1, (240.0, 1200.0), widened, screen, Some((480.0, 960.0, 0.0))),
+            ("1 → 2 after the user sized it", 2, (480.0, 960.0), by_user, screen, None),
+            ("2 → 1 after the user sized it", 1, (240.0, 1200.0), Sized { user_sized: true, ..widened }, screen, None),
+            ("never below the minimum", 1, (0.0, 500.0), widened, screen, Some((80.0, 420.0, 0.0))),
+        ];
+        for (what, rows, frame, sized, area, want) in cases {
+            assert_eq!(fit_width(rows, frame, &sized, area), want, "{what}");
+        }
+    }
+
+    // The same table as tests/report-list.test.ts's for the page's hasWriting, so the two rules can't drift
+    #[test]
+    fn writing_is_read_from_a_draft_as_the_page_reads_it() {
+        let table: Value = serde_json::from_str(include_str!("../../tests/fixtures/report-draft-writing.json")).unwrap();
+        let cases = table.as_array().unwrap();
+        assert!(cases.len() >= 8);
+        for c in cases {
+            assert_eq!(draft_has_writing(&c["draft"]), c["writing"].as_bool().unwrap(), "{}", c["name"]);
+        }
+    }
+
+    #[test]
+    fn names_are_kept_for_known_reports_only_and_cut() {
+        let id = "20991231-000021-0badf00d";
+        let mut state = State::default();
+        state.reports.insert(id.into(), waiting_entry(id));
+        let long = "あ".repeat(NAME_MAX + 10);
+        let names = |pairs: &[(&str, &str)]| pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect();
+        assert!(set_names(&mut state, names(&[(id, "codex-a"), ("20991231-000022-0badf00d", "x"), ("../x", "y")])));
+        assert_eq!(state.reports[id].entry.name.as_deref(), Some("codex-a"));
+        assert_eq!(state.reports.len(), 1);
+        assert!(!set_names(&mut state, names(&[(id, "codex-a")])), "the same name changes nothing");
+        assert!(set_names(&mut state, names(&[(id, &long)])));
+        assert_eq!(state.reports[id].entry.name.as_ref().unwrap().chars().count(), NAME_MAX);
+    }
+
+    #[test]
+    fn the_window_is_reached_for_a_listed_report_only_while_it_is_open() {
+        let id = "20991231-000023-0badf00d";
+        let mut state = State::default();
+        state.reports.insert(id.into(), waiting_entry(id));
+        assert_eq!(state.window_of(id), None, "no window");
+        state.windows.open(false, REPORT_SIZE, 0.0);
+        assert!(state.window_of(id).is_some());
+        assert_eq!(state.window_of("20991231-000024-0badf00d"), None, "not on the list");
+        state.windows.close();
+        assert_eq!(state.window_of(id), None, "closed");
+    }
+
+    // While the window is open a withdrawn report stays on its list; without it, it goes as before
+    #[test]
+    fn a_withdrawn_report_stays_on_the_list_while_the_window_is_open() {
+        let dir = test_dir::TestDir::new("reports-withdrawn-in-window");
+        let mut state = State::default();
+        let id = "20991231-000025-0badf00d";
+        state.reports.insert(id.into(), known_entry(id, 99_999_999, false));
+        state.windows.open(false, REPORT_SIZE, 0.0);
+        fs::create_dir_all(dir.join(id)).unwrap();
+        fs::write(dir.join(id).join("meta.json"), json!({ "agent": "codex", "sentAt": 1 }).to_string()).unwrap();
+        let gone = scan(&dir, &mut state, 2, true);
+        assert!(gone.is_empty() && state.reports[id].entry.withdrawn);
+        state.windows.close();
+        let gone = scan(&dir, &mut state, 3, true);
+        assert_eq!(gone.len(), 1);
+        assert!(state.reports.is_empty());
     }
 
     #[cfg(unix)]
@@ -1547,7 +1786,8 @@ mod tests {
         assert!(!sent);
     }
 
-    // Two windows open, the user closes one: the other report is untouched and its agent waits on
+    // Two reports in the window, the user closes one: the other report is untouched, its agent waits on, and the window
+    // stays for it (R21)
     #[test]
     fn closing_one_of_two_reports_leaves_the_other_waiting() {
         let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
@@ -1565,8 +1805,8 @@ mod tests {
             let state = guard.get_or_insert_with(State::default);
             for id in [a, b] {
                 state.reports.insert(id.into(), waiting_entry(id));
-                state.windows.open(id, true);
             }
+            state.windows.open(true, REPORT_SIZE, 0.0);
         }
 
         let mut ends = Vec::new();
@@ -1581,7 +1821,8 @@ mod tests {
         assert_eq!(read(a), None, "nothing is written for the other report");
         assert!(folders.attachments.join(a).join("a.png").is_file(), "its attachments stay");
         assert!(is_known(a) && is_waiting(a) && waiter_alive(a), "its agent waits on");
-        assert!(STATE.lock().unwrap().as_ref().unwrap().windows.is_open(a), "its window stays open");
+        assert!(window_of(a).is_some(), "the window stays open with it");
+        assert!(window_of(b).is_none(), "nothing reaches the window for the report that went");
         assert!(!is_known(b));
         *STATE.lock().unwrap() = before;
     }
@@ -1598,6 +1839,8 @@ mod tests {
             withdrawn,
             chick_file: None,
             opened: false,
+            name: None,
+            writing: false,
         };
         Known { entry, waiter: Some(Waiter { pid, started_at: String::new() }) }
     }

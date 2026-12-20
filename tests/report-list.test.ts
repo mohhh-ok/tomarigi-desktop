@@ -1,7 +1,19 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)")
 import { describe, expect, test } from "bun:test";
 import { endedNotice, nextShown, rowTime, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
-import { reportLines } from "../src/lib/reports";
+import { hasWriting, reportLines, type ReportDraft } from "../src/lib/reports";
+import drafts from "./fixtures/report-draft-writing.json";
+
+// The same table as reports.rs's test of draft_has_writing, so a row's 「書きかけ」 from the app and from the draft being
+// typed can't drift
+describe("whether a draft has something written", () => {
+  for (const c of drafts as { name: string; draft: Partial<ReportDraft>; writing: boolean }[]) {
+    test(c.name, () => {
+      const draft = { comments: [], note: "", ...c.draft } as ReportDraft;
+      expect(hasWriting(draft)).toBe(c.writing);
+    });
+  }
+});
 
 const row = (id: string, sentAt: number, withdrawn = false): ReportRow => ({
   entry: { id, agent: "claude", sessionId: "s", cwd: "/w", source: "r.md", title: id, sentAt, withdrawn },
