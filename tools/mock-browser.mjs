@@ -92,19 +92,23 @@ export function checkTable({ sceneColumn = false } = {}) {
 }
 
 /**
- * Opens the mock's page at `query` (after mockPath's own) in a new context, routed by routeMock, once the report's text
- * is there. `route(page)` adds the tool's own routes first. Gives the context, the page and its console's lines
+ * Opens the mock's page at `query` (after mockPath's own) in a new context, routed by routeMock, once `wait` (a
+ * selector; null waits for nothing) is there, and `settle` ms after. `before(page)` runs before the page loads (the
+ * tool's own routes, init scripts). Gives the context, the page and its console's lines
  */
-export async function openMock(browser, { origin, dist, query, viewport, scale = 1, locale = "ja-JP", route }) {
+export async function openMock(
+  browser,
+  { origin, dist, query, viewport, scale = 1, locale = "ja-JP", before, wait = ".report-markdown", settle = 300 },
+) {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale });
   const page = await ctx.newPage();
   const logs = [];
   page.on("console", (m) => logs.push(m.text()));
   await routeMock(page, origin, dist);
-  if (route) await route(page);
+  if (before) await before(page);
   await page.goto(`${origin}${mockPath(query)}`);
-  await page.waitForSelector(".report-markdown");
-  await page.waitForTimeout(300);
+  if (wait) await page.waitForSelector(wait);
+  if (settle) await page.waitForTimeout(settle);
   return { ctx, page, logs };
 }
 

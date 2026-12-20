@@ -11,7 +11,7 @@
 // Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots while dragging and after dropping). Exits 1 when any
 // check fails
 import { mkdirSync } from "node:fs";
-import { checkTable, launch, mockPath, mockSite, openMock, routeMock, selectText } from "./mock-browser.mjs";
+import { checkTable, launch, mockSite, openMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-media-drag", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -31,6 +31,9 @@ async function open(browser, query, size) {
   });
   return { ...opened, sent };
 }
+
+const openImages = (browser, viewport, settle = 300) =>
+  openMock(browser, { origin: ORIGIN, dist: DIST, query: "view=report&mockReport=images", viewport, settle });
 
 const attaches = (logs) => logs.filter((l) => l.startsWith("[mock] attach"));
 
@@ -559,11 +562,7 @@ for (const engine of ENGINES) {
     // A tall narrow window, the report ending well above the window's bottom: the edge a held media scrolls the page at
     // is still the band's top, not a band's height above it (EDGE_PX, 48, in report-media-drag.ts)
     await step(engine, "narrow 1545 high", async () => {
-      const ctx = await browser.newContext({ viewport: { width: 600, height: 1545 }, locale: "ja-JP" });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=images")}`);
-      await page.waitForSelector(".report-markdown");
+      const { ctx, page } = await openImages(browser, { width: 600, height: 1545 }, 0);
       const cols = ".report-columns";
       const band = await page.locator(".report-compose").boundingBox();
       const scrolled = async (y) => {
@@ -583,12 +582,7 @@ for (const engine of ENGINES) {
     // At the window's least width the 480 px chart is wider than the report: it shrinks to it, its wrapper with it, and
     // its tab stays on its top-left corner
     await step(engine, "420 wide", async () => {
-      const ctx = await browser.newContext({ viewport: { width: 420, height: 720 }, locale: "ja-JP" });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=images")}`);
-      await page.waitForSelector(".report-markdown");
-      await page.waitForTimeout(300);
+      const { ctx, page } = await openImages(browser, { width: 420, height: 720 });
       const got = await page.evaluate(() => {
         const article = document.querySelector(".report-markdown").getBoundingClientRect().width;
         const w = document.querySelector('.report-markdown [data-media="1.png"].report-media-block');
@@ -616,11 +610,7 @@ for (const engine of ENGINES) {
       await ctx.close();
     });
     await step(engine, "wide 420 high", async () => {
-      const ctx = await browser.newContext({ viewport: { width: 960, height: 420 }, locale: "ja-JP" });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=images")}`);
-      await page.waitForSelector(".report-markdown");
+      const { ctx, page } = await openImages(browser, { width: 960, height: 420 }, 0);
       const body = await page.locator(".report-body").boundingBox();
       const top0 = await page.$eval(".report-body", (e) => e.scrollTop);
       await drag(page, await center(page, IMAGE_TAB), { x: body.x + 200, y: body.y + body.height - 6 }, { hold: true });

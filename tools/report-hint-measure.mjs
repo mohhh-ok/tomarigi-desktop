@@ -8,7 +8,7 @@
 // LOCALES (default every folder in public/_locales), MOCK (the mock report, default images; buttons has a button and an
 // image, so both added lines show). Exits 1 when a band passes MAX_SHARE or text runs out sideways
 import { readdirSync } from "node:fs";
-import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
+import { launch, mockSite, openMock } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-hint-measure", { dev: true });
 const WIDTHS = (process.env.WIDTHS ?? "420,600").split(",").map(Number);
@@ -23,12 +23,14 @@ try {
   for (const locale of LOCALES) {
     const lang = locale.replace("_", "-");
     for (const width of WIDTHS) {
-      const ctx = await browser.newContext({ viewport: { width, height: HEIGHT }, locale: lang });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${process.env.MOCK ?? "images"}`)}`);
-      await page.waitForSelector(".report-markdown");
-      await page.waitForTimeout(200);
+      const { ctx, page } = await openMock(browser, {
+        origin: ORIGIN,
+        dist: DIST,
+        query: `view=report&mockReport=${process.env.MOCK ?? "images"}`,
+        viewport: { width, height: HEIGHT },
+        locale: lang,
+        settle: 200,
+      });
       const m = await page.evaluate(() => {
         const visible = [...document.querySelectorAll(".report-select-hint")].find((e) => e.getBoundingClientRect().height > 0);
         // The lines a range's text is laid on: its client rects' distinct tops

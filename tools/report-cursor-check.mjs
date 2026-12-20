@@ -7,7 +7,7 @@
 // chromium,webkit), OUT (also writes the table there as Markdown), CARET_SHOTS (a folder for a shot of each field with its
 // caret). Exits 1 when any part differs
 import { writeFileSync } from "node:fs";
-import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, openMock, routeMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-cursor", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -219,10 +219,7 @@ for (const engine of ENGINES) {
       ["note field", "view=report&mockReport=sample", null, ".report-note textarea"],
       ["comment field", "view=report&mockReport=draft", ".report-comment-text", ".report-comment-input"],
     ]) {
-      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP", deviceScaleFactor: 2 });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath(query)}`);
+      const { ctx, page } = await openMock(browser, { origin: ORIGIN, dist: DIST, query, viewport: { width: 760, height: 680 }, scale: 2, wait: null, settle: 0 });
       if (click) await page.click(click);
       await page.click(field);
       await page.keyboard.press("End");
@@ -240,11 +237,15 @@ for (const engine of ENGINES) {
     }
     // The box by a selection has the caret in its field as it opens, with nothing clicked (R6)
     {
-      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP", deviceScaleFactor: 2 });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
-      await page.waitForSelector(".report-markdown td");
+      const { ctx, page } = await openMock(browser, {
+        origin: ORIGIN,
+        dist: DIST,
+        query: "view=report&mockReport=sample",
+        viewport: { width: 760, height: 680 },
+        scale: 2,
+        wait: ".report-markdown td",
+        settle: 0,
+      });
       await selectText(page, ".report-markdown td");
       const field = ".report-selection-box textarea";
       await page.waitForSelector(field);

@@ -3,10 +3,13 @@
 // (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs
 // Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
-import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, openMock, routeMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-marks", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
+
+const open = (browser, mockReport, viewport, wait, before) =>
+  openMock(browser, { origin: ORIGIN, dist: DIST, query: `view=report&mockReport=${mockReport}`, viewport, wait, settle: 0, before });
 
 let failed = 0;
 const check = (engine, what, ok, detail = "") => {
@@ -22,11 +25,7 @@ const inView = (page, selector) =>
 for (const engine of ENGINES) {
   const browser = await launch(engine);
   try {
-    const ctx = await browser.newContext({ viewport: { width: 760, height: 400 }, locale: "ja-JP" });
-    const page = await ctx.newPage();
-    await routeMock(page, ORIGIN, DIST);
-    await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
-    await page.waitForSelector(".report-comment");
+    const { ctx, page } = await open(browser, "draft", { width: 760, height: 400 }, ".report-comment");
 
     const marked = await page.$$eval("mark.report-mark", (ms) => ms.map((m) => [m.dataset.comment, m.textContent]));
     check(engine, "each comment's text is marked", JSON.stringify(marked) === JSON.stringify([["c1", "2.4 s"], ["c2", "keep the "], ["c2", "tail cache"], ["c2", " warm across polls"]]), JSON.stringify(marked));
@@ -67,14 +66,11 @@ for (const engine of ENGINES) {
     // nothing when empty and the comment when written; Copy copies the selected text, new lines kept. A list item is
     // selected as a drag would and the mouse let go on it (headless WebKit selects no word on a double click at all)
     {
-      const bx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
-      const bp = await bx.newPage();
-      await routeMock(bp, ORIGIN, DIST);
-      await bp.addInitScript(() => {
-        Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => void (window.__copied = text) } });
-      });
-      await bp.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
-      await bp.waitForSelector(".report-markdown h1");
+      const { ctx: bx, page: bp } = await open(browser, "sample", { width: 760, height: 680 }, ".report-markdown h1", (p) =>
+        p.addInitScript(() => {
+          Object.defineProperty(navigator, "clipboard", { value: { writeText: async (text) => void (window.__copied = text) } });
+        }),
+      );
       const listed = () => bp.locator(".report-comment").count();
       const focused = () => bp.evaluate(() => !!document.activeElement?.closest(".report-selection-box"));
       const selectItem = async (n) => {
@@ -145,11 +141,7 @@ for (const engine of ENGINES) {
     }
     // Narrow, a comment confirmed in the box leaves the page where it is: the text just commented on stays in view
     {
-      const nx = await browser.newContext({ viewport: { width: 480, height: 640 }, locale: "ja-JP" });
-      const np = await nx.newPage();
-      await routeMock(np, ORIGIN, DIST);
-      await np.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
-      await np.waitForSelector(".report-markdown td");
+      const { ctx: nx, page: np } = await open(browser, "sample", { width: 480, height: 640 }, ".report-markdown td");
       await selectText(np, ".report-markdown td");
       await np.waitForSelector(".report-selection-box");
       await np.keyboard.type("x");
@@ -166,16 +158,13 @@ for (const engine of ENGINES) {
 
     // A browser that refuses the Clipboard API (it asks for permission first) still copies, through a field
     {
-      const rx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
-      const rp = await rx.newPage();
-      await routeMock(rp, ORIGIN, DIST);
-      await rp.addInitScript(() => {
-        Object.defineProperty(navigator, "clipboard", {
-          value: { writeText: async () => Promise.reject(new DOMException("refused", "NotAllowedError")) },
-        });
-      });
-      await rp.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
-      await rp.waitForSelector(".report-markdown li");
+      const { ctx: rx, page: rp } = await open(browser, "sample", { width: 760, height: 680 }, ".report-markdown li", (p) =>
+        p.addInitScript(() => {
+          Object.defineProperty(navigator, "clipboard", {
+            value: { writeText: async () => Promise.reject(new DOMException("refused", "NotAllowedError")) },
+          });
+        }),
+      );
       await selectText(rp, ".report-markdown li");
       await rp.click(".report-copy-by-selection");
       const said = await rp.locator(".report-selection-box .report-note-keys").getAttribute("class");
@@ -254,11 +243,7 @@ for (const engine of ENGINES) {
     }
 
     // Deleting a comment can be undone once, until the next change (R9)
-    const del = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
-    const dp = await del.newPage();
-    await routeMock(dp, ORIGIN, DIST);
-    await dp.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
-    await dp.waitForSelector(".report-comment");
+    const { ctx: del, page: dp } = await open(browser, "draft", { width: 760, height: 680 }, ".report-comment");
     const ids = () => dp.$$eval(".report-comment", (cs) => cs.map((c) => c.dataset.comment).join());
     await dp.click('.report-comment[data-comment="c1"] .report-comment-delete');
     check(engine, "deleting a comment leaves an undo where it was", (await dp.locator(".report-comments > li").first().getAttribute("class")) === "report-comment-deleted" && (await ids()) === "c2");
@@ -271,11 +256,7 @@ for (const engine of ENGINES) {
 
     // The note's block (the note, its attachments, the line and Send to AI) stays at the bottom with the button right
     // under the note (R6): stuck under the side list's comments when wide, a band at the window's bottom when narrow
-    const wide = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
-    const wp = await wide.newPage();
-    await routeMock(wp, ORIGIN, DIST);
-    await wp.goto(`${ORIGIN}${mockPath("view=report&mockReport=many")}`);
-    await wp.waitForSelector(".report-comment");
+    const { ctx: wide, page: wp } = await open(browser, "many", { width: 760, height: 680 }, ".report-comment");
     for (const end of ["top", "end"]) {
       await wp.locator(".report-side").evaluate((e, at) => (e.scrollTop = at === "top" ? 0 : e.scrollHeight), end);
       await wp.waitForTimeout(200);
@@ -293,11 +274,7 @@ for (const engine of ENGINES) {
     check(engine, "wide, scrolled to the end: the last comment is above the note's block", lastComment !== null && compose !== null && lastComment.y + lastComment.height <= compose.y + 1, `${lastComment?.y + lastComment?.height} <= ${compose?.y}`);
     await wide.close();
 
-    const narrow = await browser.newContext({ viewport: { width: 480, height: 640 }, locale: "ja-JP" });
-    const np = await narrow.newPage();
-    await routeMock(np, ORIGIN, DIST);
-    await np.goto(`${ORIGIN}${mockPath("view=report&mockReport=draft")}`);
-    await np.waitForSelector(".report-comment");
+    const { ctx: narrow, page: np } = await open(browser, "draft", { width: 480, height: 640 }, ".report-comment");
     const band = await np.locator(".report-compose").boundingBox();
     check(engine, "narrow: the note and Send to AI are in view at the start", band !== null && band.y + band.height <= 641 && (await inView(np, ".report-primary")) && (await inView(np, ".report-note textarea")), JSON.stringify(band));
     await np.locator(".report-columns").evaluate((e) => (e.scrollTop = e.scrollHeight));

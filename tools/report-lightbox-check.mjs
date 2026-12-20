@@ -32,7 +32,7 @@ const open = (browser, size) =>
     dist: DIST,
     query: "view=report&mockReport=lightbox",
     viewport: SIZES[size],
-    route: (page) => page.route(`${ORIGIN}/__tools/sample.mp4`, (route) => route.fulfill({ contentType: "video/mp4", body: VIDEO })),
+    before: (page) => page.route(`${ORIGIN}/__tools/sample.mp4`, (route) => route.fulfill({ contentType: "video/mp4", body: VIDEO })),
   });
 
 const CHART = '.report-markdown p > [data-media="1.png"]';

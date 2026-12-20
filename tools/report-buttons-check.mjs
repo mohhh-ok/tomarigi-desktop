@@ -3,7 +3,7 @@
 // (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-buttons-check.mjs
 // Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
-import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockPath, mockSite, openMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-buttons", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -64,15 +64,19 @@ async function checkContrast(engine, page, when) {
 for (const engine of ENGINES) {
   const browser = await launch(engine);
   try {
-    const ctx = await browser.newContext({ viewport: { width: 1000, height: 760 }, locale: "ja-JP" });
-    const page = await ctx.newPage();
     const sent = [];
-    page.on("console", async (m) => {
-      if (m.text().startsWith("[mock] report sent")) sent.push(await m.args()[1]?.jsonValue());
+    const { ctx, page } = await openMock(browser, {
+      origin: ORIGIN,
+      dist: DIST,
+      query: "view=report&mockReport=buttons",
+      viewport: { width: 1000, height: 760 },
+      wait: ".report-button",
+      settle: 0,
+      before: (p) =>
+        p.on("console", async (m) => {
+          if (m.text().startsWith("[mock] report sent")) sent.push(await m.args()[1]?.jsonValue());
+        }),
     });
-    await routeMock(page, ORIGIN, DIST);
-    await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=buttons")}`);
-    await page.waitForSelector(".report-button");
 
     const words = await page.$$eval(".report-button", (bs) => bs.map((b) => [b.tagName, b.closest("p, li, td, th, h1, h2, h3, blockquote")?.tagName, b.textContent]));
     check(engine, "a button in a paragraph, list items, cells, a quote and a heading", JSON.stringify(words.map((w) => w[1])) === JSON.stringify(["P", "P", "LI", "LI", "TD", "TD", "P", "H2", "P", "P"]), JSON.stringify(words));
