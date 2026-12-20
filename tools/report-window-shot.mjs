@@ -16,7 +16,7 @@
 // the note, a refusal), attachments-drop (files dragged over the note), attachments-withdrawn, many (eight comments, so
 // the side list scrolls under the note's block), buttons, buttons-pressed, buttons-edited, buttons-withdrawn (R25: the buttons report, two
 // pressed, the first then edited, withdrawn with one pressed); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
-// SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR (default 2), END=1 (scrolled to the end).
+// QUERY (added to the mock's query, e.g. mockList=buttons,sample for the list of reports), SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR (default 2), END=1 (scrolled to the end).
 // Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
@@ -87,7 +87,8 @@ try {
             : BUTTONS.includes(state)
               ? (state === "buttons-withdrawn" ? state : "buttons")
               : "sample";
-      await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);
+      // QUERY adds to the mock's query, e.g. `mockList=<kind>,…` for the list of reports at the left (R21), which the mock shows only with it
+      await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}${process.env.QUERY ? `&${process.env.QUERY}` : ""}`)}`);
       await page.waitForSelector(".report-markdown h1", { timeout: 15000 });
       if (BOX.includes(state)) {
         await selectCell(page, state === "selected-low");
