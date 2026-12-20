@@ -5,7 +5,7 @@
 export default {
   // A button not pressed (its tooltip)
   reportButtonAdd: {
-    en: "Press to add these words as a comment here", ja: "押すと、この言葉がここへのコメントになります",
+    en: "Press to add this button's words as a comment", ja: "押すと、このボタンの言葉がコメントとして入ります",
     zh_CN: "按下后，这段文字会成为对此处的评论", zh_TW: "按下後，這段文字會成為對此處的留言", ko: "누르면 이 말이 이곳에 대한 댓글이 됩니다",
     es: "Púlsalo para añadir estas palabras como comentario aquí", es_419: "Presiónalo para agregar estas palabras como comentario aquí",
     pt_BR: "Clique para adicionar estas palavras como comentário aqui", pt_PT: "Prima para adicionar estas palavras como comentário aqui",
@@ -44,7 +44,7 @@ export default {
   },
   // A button pressed whose comment the user changed: a press shows it rather than delete it (its tooltip)
   reportButtonShow: {
-    en: "Show the comment you changed", ja: "直したコメントを表示します", zh_CN: "显示你改过的评论", zh_TW: "顯示你改過的留言",
+    en: "You changed this comment: pressing shows it in the list", ja: "コメントを直してあるので、押すと一覧でそのコメントを表示します", zh_CN: "显示你改过的评论", zh_TW: "顯示你改過的留言",
     ko: "고친 댓글을 표시합니다", es: "Mostrar el comentario que cambiaste", es_419: "Mostrar el comentario que cambiaste",
     pt_BR: "Mostrar o comentário que você alterou", pt_PT: "Mostrar o comentário que alterou", fr: "Afficher le commentaire modifié",
     de: "Den geänderten Kommentar zeigen", it: "Mostra il commento che hai modificato", nl: "De gewijzigde opmerking tonen",
@@ -86,8 +86,8 @@ export default {
   },
   // The how-to line while there is no comment, when the report has buttons
   reportCommentsButtons: {
-    en: "Pressing a button in the report adds its words as a comment there. Nothing is sent until you press “Send to AI”.",
-    ja: "報告の中のボタンを押すと、その言葉がその場所へのコメントになります。送るのは「AI に送る」を押したときです。",
+    en: "Pressing a button in the report adds its words as a comment on the text it stands in. Nothing goes to the AI until you press “Send to AI”.",
+    ja: "報告の中のボタンを押すと、ボタンの言葉が、ボタンのある所へのコメントとして入ります。AI に送られるのは「AI に送る」を押したときです。",
     zh_CN: "按下报告中的按钮，按钮上的文字会成为对该处的评论。只有按下“发送给 AI”时才会发送。",
     zh_TW: "按下報告中的按鈕，按鈕上的文字會成為對該處的留言。只有按下「傳送給 AI」時才會傳送。",
     ko: "보고서의 버튼을 누르면 그 말이 그 자리에 대한 댓글이 됩니다. 「AI에게 보내기」를 눌러야 보내집니다.",

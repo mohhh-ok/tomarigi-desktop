@@ -170,8 +170,8 @@ function mockKind(kind: Mock): Loaded {
   if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
   if (kind === "images" || kind === "images-withdrawn") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
-  if (kind === "buttons") return { entry, markdown: MOCK_BUTTONS_MARKDOWN };
-  if (kind === "buttons-withdrawn") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, draft: structuredClone(MOCK_BUTTONS_DRAFT) };
+  if (kind === "buttons") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages() };
+  if (kind === "buttons-withdrawn") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages(), draft: structuredClone(MOCK_BUTTONS_DRAFT) };
   if (kind === "lightbox") return { entry, markdown: MOCK_LIGHTBOX_MARKDOWN, media: mockLightbox() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   if (kind === "gallery") {

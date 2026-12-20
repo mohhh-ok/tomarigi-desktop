@@ -240,6 +240,8 @@ export const MOCK_BUTTONS_MARKDOWN = `# デプロイの進め方
 \\:button[エスケープしたものも文字のまま]
 
 長い答えの例 :button[本番の前にステージングでもう一度通してから、夕方に出してください]
+
+![出す前と後の読み込み時間](chart.png)
 `;
 
 /** The withdrawn mock's draft: the first button pressed, as kept in \`draft.json\` */

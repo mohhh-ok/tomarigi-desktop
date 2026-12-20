@@ -1267,7 +1267,6 @@ body.report-media-dragging {
 
 .report-button:disabled {
   opacity: 0.55;
-  cursor: default;
 }
 
 .report-button:focus-visible {
