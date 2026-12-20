@@ -70,7 +70,7 @@ Claude Code と Codex は、Markdown で書いた報告（測った結果・調�
 
 スクリプトや別のエージェントから Claude Code・Codex を道具として起動し（`codex exec`・`claude -p` など）、その答えを受け取るときは、環境変数 `TOMARIGI_NO_REPORT=1` を付けて起動してください（例: `TOMARIGI_NO_REPORT=1 codex exec "…"`）。付けると、その実行からは報告が送られず、答えは起動した側に返ります。Codex の設定（`~/.codex/config.toml` の `shell_environment_policy`）で、Codex が動かすコマンドに渡す環境変数を絞っているときは、`TOMARIGI_NO_REPORT` も渡るようにしてください。
 
-報告の窓で使えるキー（Windows と Linux では Cmd の代わりに Ctrl）: Cmd+F で報告の中を検索します（次の一致は Enter か Cmd+G、前は Shift+Enter か Shift+Cmd+G）。Cmd+プラス・Cmd+マイナス・Cmd+0 で、すべての報告の窓の文字を大きく・小さく・元の大きさにします。Cmd+W で窓を閉じます（何か書いてあれば先に確かめます）。Esc は、窓の中で開いている物（拡大表示・コメント欄・検索欄）を 1 つずつ閉じます。
+報告の窓で使えるキー（Windows と Linux では Cmd の代わりに Ctrl）: Cmd+F で報告の中を検索します（次の一致は Enter か Cmd+G、前は Shift+Enter か Shift+Cmd+G）。Cmd+プラス・Cmd+マイナス・Cmd+0 で、すべての報告の窓の文字を大きく・小さく・元の大きさにします。Cmd+W で表示中の報告を閉じます（何か書いてあれば先に確かめます）。Shift+Cmd+W と窓の閉じるボタンは、確かめてから窓の報告をすべて閉じます。一覧の行の閉じるボタンは、その報告を閉じます。Esc は、窓の中で開いている物（拡大表示・コメント欄・検索欄）を 1 つずつ閉じます。
 
 Tomarigi を消す前に、設定で「使うのをやめる」を押してください。先に消してしまったときは、入れ直した Tomarigi の設定にその行が出て、「使えるようにする」で置き換えられます。
 
