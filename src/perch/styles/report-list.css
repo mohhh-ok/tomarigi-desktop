@@ -231,6 +231,11 @@
   color: #a39d8f;
 }
 
+/* On the shown row's lighter ground the quiet state text lost its contrast */
+.report-list-row.current .report-list-state {
+  color: #ddd7ca;
+}
+
 .report-list-state svg {
   flex: none;
   width: 14px;
