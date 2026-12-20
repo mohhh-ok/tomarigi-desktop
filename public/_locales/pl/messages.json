@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Gdy używasz konsjerża, krótka notatka dota jest wysyłana do skonfigurowanej AI, tak jak odpowiedzi innych sesji."
+  },
+  "reportRowClose": {
+    "message": "Zamknij „$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Zamknąć raporty w tym oknie ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Każda AI dowie się tylko, że raport zamknięto."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI dowie się tylko, że raport zamknięto."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Usuń wersje robocze i zamknij wszystkie"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "To, co napisano w $COUNT$ z nich, nie zostanie wysłane i przepadnie.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Anuluj"
+  },
+  "reportCloseAllDo": {
+    "message": "Zamknij wszystkie"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Zamknąć i utracić to, co napisano?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI już nie czeka: napisanego nie da się wysłać, a zamknięcie je usunie. Aby to zachować, wybierz Zostaw otwarte i skopiuj przez Kopiuj wszystko."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Usuń i zamknij"
+  },
+  "reportKeepOpen": {
+    "message": "Zostaw otwarte"
   }
 }

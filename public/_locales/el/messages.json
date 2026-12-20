@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Όταν χρησιμοποιείτε τον Κονσιέρζ, η σύντομη σημείωση του dot στέλνεται στην AI που έχετε ρυθμίσει, όπως και οι απαντήσεις των άλλων συνεδριών."
+  },
+  "reportRowClose": {
+    "message": "Κλείσιμο «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Κλείσιμο των αναφορών σε αυτό το παράθυρο ($COUNT$);",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Κάθε AI ενημερώνεται μόνο ότι η αναφορά έκλεισε."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Η AI ενημερώνεται μόνο ότι η αναφορά έκλεισε."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Διαγραφή προχείρων και κλείσιμο όλων"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ό,τι έγραψες σε $COUNT$ από αυτές δεν στέλνεται και θα χαθεί.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Ακύρωση"
+  },
+  "reportCloseAllDo": {
+    "message": "Κλείσιμο όλων"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Κλείσιμο και απώλεια όσων έγραψες;"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Η AI δεν περιμένει πια: όσα έγραψες δεν στέλνονται και διαγράφονται με το κλείσιμο. Για να τα κρατήσεις, επίλεξε «Να μείνει ανοιχτό» και αντέγραψέ τα με «Αντιγραφή όλων»."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Διαγραφή και κλείσιμο"
+  },
+  "reportKeepOpen": {
+    "message": "Να μείνει ανοιχτό"
   }
 }

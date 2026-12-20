@@ -220,7 +220,7 @@ export const MOCK_BUTTONS_MARKDOWN = `# デプロイの進め方
 
 ## 案
 
-- 案 A: 明日の朝に出す :button[A にする]
+- 案 A: 明日の朝に出す :button[A にする]{.go}
 - 案 B: 来週まとめて出す :button[B にする]
 
 | 項目 | 確認 |

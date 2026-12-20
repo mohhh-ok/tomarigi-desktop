@@ -259,6 +259,16 @@ came up over the user's work again and again. On the user's Mac, take what can b
 mock in headless WebKit or Chromium. How the M2 is set up: `/tmp/tomarigi-desktop/m2-check-prompt.md` on the M2 and
 issue #66.
 
+From `ssh`, read the windows only with `window-spaces.swift` and press only with `ui-drive` (below); don't run
+`osascript` (System Events, AppleScript to any app) or anything else that asks macOS for a permission. Such a call puts
+a permission dialog for `sshd-keygen-wrapper` on the M2's screen, which the user then has to answer, and while it is up
+the presses `ui-drive` sends don't reach the app (seen on 2026-12-20: an `osascript` asking System Events for the
+report window's elements waited 2 minutes, timed out with -1712, and the presses meanwhile did nothing). `screencapture`
+from `ssh` fails too (`could not create image from window`: the screen-recording permission isn't `sshd`'s), so with
+no shot, what happened is read from the waiting command's output, the reports folder (`~/.tomarigi/shot/reports/<id>/`,
+its `draft.json`) and the app log (`~/Library/Logs/tomarigi-desktop/app-log.txt`), and the look from the headless
+mock's shots.
+
 Shoots the report window's mock in a report window of the app itself (Tauri's web view, macOS), not in a browser: the
 web view's text widths differ from a browser's, so lines wrap and buttons line up differently
 (docs/design/reports.md "Shooting it in a report window"). A debug build started with `TOMARIGI_REPORT_MOCK=<query>`
@@ -376,7 +386,24 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
 
 Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-deleted,draft,deleted,asking,withdrawn,copied-all,copied-all-back,send-failed,images,images-withdrawn,media,remote,remote-fetching,remote-failed,many,attachments-one,attachments,attachments-drop,attachments-withdrawn`; each is described at the top of the tool), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
-`reports=<n>` in `QUERY`.
+`reports=<n>` in `QUERY`. R24's states are named in `STATES` only (not in the default list): `list-close`,
+`list-close-hover`, `list-close-narrow`, `close-all`, `close-all-none`, `close-all-one`, `withdrawn-ask`
+(docs/design/reports.md "Closing one report from its row, and every report from the window (R24)").
+
+## report-row-close-check.mjs
+
+Closing one report from its row and every report from the window (docs/design/reports.md R24) in the mock, in Chromium
+and WebKit: each row's close button ends only its report and leaves the report shown, what is written in it and the
+focus; a written row is shown and asked about (R8's dialog), a withdrawn one with something written gets its own
+dialog; while a dialog is open the other rows and ⌘W / ⇧⌘W end nothing; three presses at one place end three rows;
+⇧⌘W asks with the counts, Esc and Cancel keep all, Close all ends them; one report still asks; a report coming while
+it asks stays; the narrow window's panel. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-row-close-check.mjs
+```
+
+Prints one line per check; exits 1 when any fails.
 
 ## report-lines-shots.sh
 

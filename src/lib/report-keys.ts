@@ -9,6 +9,7 @@ export type ReportKeyAction =
   | "smaller"
   | "resetSize"
   | "close"
+  | "closeAll"
   | "selectReport"
   | "escape";
 
@@ -33,17 +34,13 @@ function letterOf(e: KeyEventLike): string | null {
 /**
  * WebKit gives the key that ends a composition keyCode 229 with isComposing false. Esc goes by `composing` (a
  * composition is open in the page or has just ended) instead of keyCode 229, so an Esc given keyCode 229 outside a
- * composition still closes. `menuCloses`: an app menu has Close Window on ⌘W (the app on a Mac; not the browser mock),
- * which goes the close button's way, so the page leaves ⌘W to it
+ * composition still closes. ⌘W is the page's on a Mac too: the app menu's Close Window would reach the app as the close
+ * button does, which ends every report (R24), while ⌘W ends the report shown
  */
 export function reportKey(
   e: KeyEventLike,
   platform: HostPlatform,
-  {
-    inField = false,
-    menuCloses = platform === "mac",
-    composing = false,
-  }: { inField?: boolean; menuCloses?: boolean; composing?: boolean } = {},
+  { inField = false, composing = false }: { inField?: boolean; composing?: boolean } = {},
 ): ReportKeyAction | null {
   if (e.isComposing) return null;
   if (e.key === "Escape") return composing || e.metaKey || e.ctrlKey || e.altKey ? null : "escape";
@@ -56,7 +53,7 @@ export function reportKey(
   const letter = letterOf(e);
   if (letter === "f") return e.shiftKey ? null : "find";
   if (letter === "g") return e.shiftKey ? "findPrev" : "findNext";
-  if (letter === "w") return e.shiftKey || menuCloses ? null : "close";
+  if (letter === "w") return e.shiftKey ? "closeAll" : "close";
   if (letter === "a") return e.shiftKey || inField ? null : "selectReport";
   return null;
 }
@@ -90,7 +87,7 @@ export function keyEffect(action: ReportKeyAction, open: OpenParts): "run" | "sw
     return target === null || target === "drag" ? "pass" : "run";
   }
   if (open.dialog) return "swallow";
-  if (open.lightbox) return action === "close" ? "run" : "swallow";
+  if (open.lightbox) return action === "close" || action === "closeAll" ? "run" : "swallow";
   if ((action === "findNext" || action === "findPrev") && !open.search) return "swallow";
   return "run";
 }

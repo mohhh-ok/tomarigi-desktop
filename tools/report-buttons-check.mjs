@@ -77,7 +77,7 @@ for (const engine of ENGINES) {
     const words = await page.$$eval(".report-button", (bs) => bs.map((b) => [b.tagName, b.closest("p, li, td, th, h1, h2, h3, blockquote")?.tagName, b.textContent]));
     check(engine, "a button in a paragraph, list items, cells, a quote and a heading", JSON.stringify(words.map((w) => w[1])) === JSON.stringify(["P", "P", "LI", "LI", "TD", "TD", "P", "H2", "P", "P"]), JSON.stringify(words));
     const kinds = await page.$$eval(".report-button", (bs) => bs.map((b) => b.dataset.kind));
-    check(engine, "each button's kind as written, a mistyped one other", JSON.stringify(kinds) === JSON.stringify(["go", "no", "other", "other", "other", "no", "go", "go", "other", "other"]), JSON.stringify(kinds));
+    check(engine, "each button's kind as written, a mistyped one other", JSON.stringify(kinds) === JSON.stringify(["go", "no", "go", "other", "other", "no", "go", "go", "other", "other"]), JSON.stringify(kinds));
     check(engine, "the kinds' braces don't show", !(await page.locator(".report-markdown").textContent()).match(/\{\.(go|no|other|yes)\}/));
     await checkContrast(engine, page, "not pressed");
     const code = await page.$$eval(".report-markdown code", (cs) => cs.map((c) => c.textContent.trim()));

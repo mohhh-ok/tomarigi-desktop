@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Se usi il concierge, la breve nota del dot viene inviata all'IA che hai configurato, come le risposte delle altre sessioni."
+  },
+  "reportRowClose": {
+    "message": "Chiudi «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Chiudere i report di questa finestra ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "A ogni IA viene detto solo che il suo report è stato chiuso."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "All'IA viene detto solo che il report è stato chiuso."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Elimina le bozze e chiudi tutti"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Quello che hai scritto in $COUNT$ di essi non viene inviato e andrà perso.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Annulla"
+  },
+  "reportCloseAllDo": {
+    "message": "Chiudi tutti"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Chiudere e perdere ciò che hai scritto?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "L'IA non è più in attesa: ciò che hai scritto non può essere inviato e viene eliminato alla chiusura. Per tenerlo, scegli Lascia aperto e copialo con Copia tutto."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Elimina e chiudi"
+  },
+  "reportKeepOpen": {
+    "message": "Lascia aperto"
   }
 }

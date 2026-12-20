@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Kad izmantojat konsjeržu, īsā dot piezīme tiek nosūtīta jūsu iestatītajam MI tāpat kā citu sesiju atbildes."
+  },
+  "reportRowClose": {
+    "message": "Aizvērt “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Aizvērt šī loga ziņojumus ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Katram MI tiks paziņots tikai tas, ka ziņojums aizvērts."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "MI tiks paziņots tikai tas, ka ziņojums aizvērts."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Dzēst melnrakstus un aizvērt visus"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Tas, ko uzrakstījāt $COUNT$ no tiem, netiks nosūtīts un pazudīs.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Atcelt"
+  },
+  "reportCloseAllDo": {
+    "message": "Aizvērt visus"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Aizvērt un zaudēt uzrakstīto?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "MI vairs negaida: uzrakstīto nevar nosūtīt, un aizverot tas tiks dzēsts. Lai to paturētu, izvēlieties “Atstāt atvērtu” un nokopējiet ar “Kopēt visu”."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Dzēst un aizvērt"
+  },
+  "reportKeepOpen": {
+    "message": "Atstāt atvērtu"
   }
 }

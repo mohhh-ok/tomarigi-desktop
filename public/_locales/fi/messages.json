@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Kun käytät Conciergea, dotin lyhyt muistiinpano lähetetään määrittämällesi tekoälylle samoin kuin muiden istuntojen vastaukset."
+  },
+  "reportRowClose": {
+    "message": "Sulje ”$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Suljetaanko tämän ikkunan raportit ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Jokaiselle tekoälylle kerrotaan vain, että raportti suljettiin."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Tekoälylle kerrotaan vain, että raportti suljettiin."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Poista luonnokset ja sulje kaikki"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Mitä kirjoitit $COUNT$ raporttiin, ei lähetetä ja se katoaa.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Peruuta"
+  },
+  "reportCloseAllDo": {
+    "message": "Sulje kaikki"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Suljetaanko ja hylätäänkö kirjoittamasi?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Tekoäly ei enää odota: kirjoittamaasi ei voi lähettää, ja sulkeminen poistaa sen. Säilytä se valitsemalla Pidä auki ja kopioimalla Kopioi kaikki -painikkeella."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Poista ja sulje"
+  },
+  "reportKeepOpen": {
+    "message": "Pidä auki"
   }
 }

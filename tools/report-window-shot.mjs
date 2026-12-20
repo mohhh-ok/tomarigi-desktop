@@ -32,6 +32,18 @@ const BOX = ["selected", "selected-low", "copied", "editing", "confirmed", "all-
 const COPY_ALL = ["copied-all", "copied-all-back"];
 const BUTTONS = ["buttons", "buttons-pressed", "buttons-edited", "buttons-withdrawn"];
 const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", ...COPY_ALL, "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS, ...BUTTONS];
+// Closing one report from its row and every report from the window (R24): the list with each row's close button (one
+// hovered), the window's close dialog (some written, none written, one report), a withdrawn report with something
+// written asked about, and the narrow window's panel. Not in ALL: STATES names them
+const R24 = {
+  "list-close": "mockList=sample,draft,withdrawn",
+  "list-close-hover": "mockList=sample,draft,withdrawn",
+  "list-close-narrow": "mockList=sample,draft,withdrawn&mockListOpen=1",
+  "close-all": "mockList=sample,draft,withdrawn&mockAsk=all",
+  "close-all-none": "mockList=sample,images-withdrawn&mockAsk=all",
+  "close-all-one": "mockList=sample&mockAsk=all",
+  "withdrawn-ask": "mockList=sample,withdrawn&mockShown=2&mockAsk=row",
+};
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -88,7 +100,9 @@ try {
               ? (state === "buttons-withdrawn" ? state : "buttons")
               : "sample";
       // QUERY adds to the mock's query, e.g. `mockList=<kind>,…` for the list of reports at the left (R21), which the mock shows only with it
-      await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}${process.env.QUERY ? `&${process.env.QUERY}` : ""}`)}`);
+      const query = R24[state] ?? `mockReport=${mockReport}${process.env.QUERY ? `&${process.env.QUERY}` : ""}`;
+      await page.goto(`${ORIGIN}${mockPath(`view=report&${query}`)}`);
+      if (state === "list-close-hover" && w >= 960) await page.hover('.report-list-item[data-report="mock-2"] .report-list-row-close');
       await page.waitForSelector(".report-markdown h1", { timeout: 15000 });
       if (BOX.includes(state)) {
         await selectCell(page, state === "selected-low");

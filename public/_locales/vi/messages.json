@@ -1506,5 +1506,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Khi bạn dùng Concierge, ghi chú ngắn của dot sẽ được gửi đến AI bạn đã thiết lập, giống như câu trả lời của các phiên khác."
+  },
+  "reportRowClose": {
+    "message": "Đóng “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Đóng các báo cáo trong cửa sổ này ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Mỗi AI chỉ được báo rằng báo cáo đã đóng."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI chỉ được báo rằng báo cáo đã đóng."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Xóa bản nháp và đóng tất cả"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Những gì bạn đã viết trong $COUNT$ báo cáo sẽ không được gửi và sẽ mất.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Hủy"
+  },
+  "reportCloseAllDo": {
+    "message": "Đóng tất cả"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Đóng và bỏ những gì bạn đã viết?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI không còn chờ: những gì bạn viết không gửi được và sẽ bị xóa khi đóng. Để giữ lại, chọn Giữ mở rồi sao chép bằng Sao chép tất cả."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Xóa và đóng"
+  },
+  "reportKeepOpen": {
+    "message": "Giữ mở"
   }
 }
