@@ -1366,7 +1366,8 @@ body.report-media-dragging {
 }
 
 /* What sending does, beside the button: a note, never a thing to press */
-.report-send-hint {
+.report-send-hint,
+.report-read-written {
   flex: 1 0 100%;
   margin: 0;
   font-size: 12px;
@@ -1381,6 +1382,8 @@ body.report-media-dragging {
   border-top: 1px solid #2a2922;
   user-select: none;
   -webkit-user-select: none;
+  /* In the report's column, whose text cursor is for the report's text */
+  cursor: default;
 }
 
 .report-read-button {
@@ -1516,8 +1519,10 @@ body.report-media-dragging {
   font-size: 12px;
 }
 
-/* The window's one main action (Send to AI, or Copy all once the AI no longer waits): the settings window's amber */
-.report-primary {
+/* The window's one main action (Send to AI, or Copy all once the AI no longer waits): the settings window's amber. The
+   read button at the end of the report (R26) sends too, so it looks the same, with a class of its own */
+.report-primary,
+.report-read-button {
   padding: 7px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -1532,11 +1537,13 @@ body.report-media-dragging {
   font-size: 12px;
 }
 
-.report-primary:hover:not(:disabled) {
+.report-primary:hover:not(:disabled),
+.report-read-button:hover:not(:disabled) {
   background: rgba(217, 176, 106, 0.26);
 }
 
-.report-primary:disabled {
+.report-primary:disabled,
+.report-read-button:disabled {
   /* Still readable: the button says why it can't be pressed (attachments copying) */
   opacity: 0.65;
 }

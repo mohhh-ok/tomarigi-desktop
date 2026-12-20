@@ -163,6 +163,20 @@ const SCENES = [
     parts: [["a button that can't be pressed (R6: not-allowed on a disabled button)", ".report-button", "not-allowed"]],
   },
   {
+    name: "window, the read button at the end (R26)",
+    query: "view=report&mockReport=read",
+    click: '.report-button[data-button="0"]',
+    parts: [
+      ["the read button", ".report-read-button", "pointer"],
+      ["the line under it", ".report-read-written", "default"],
+    ],
+  },
+  {
+    name: "window, the read button while attachments copy (R26)",
+    query: "view=report&mockReport=attachments",
+    parts: [["the read button, disabled (R6: not-allowed on a disabled button)", ".report-read-button", "not-allowed"]],
+  },
+  {
     name: "Garden, 5 reports",
     query: "preset=same-project&reports=5",
     parts: [

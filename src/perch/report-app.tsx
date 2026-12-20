@@ -31,6 +31,7 @@ import {
   MOCK_REMOTE_MARKDOWN,
   MOCK_REPORT_MARKDOWN,
   MOCK_BUTTONS_MARKDOWN,
+  MOCK_READ_MARKDOWN,
   MOCK_BUTTONS_DRAFT,
   mockGalleryReport,
   mockImages,
@@ -93,7 +94,9 @@ export type Mock =
   | "many"
   | "gallery"
   | "buttons"
-  | "buttons-withdrawn";
+  | "buttons-withdrawn"
+  | "read"
+  | "read-old";
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -174,6 +177,8 @@ function mockKind(kind: Mock): Loaded {
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
   if (kind === "buttons") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages() };
   if (kind === "buttons-withdrawn") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages(), draft: structuredClone(MOCK_BUTTONS_DRAFT) };
+  if (kind === "read") return { entry, markdown: MOCK_READ_MARKDOWN };
+  if (kind === "read-old") return { entry, markdown: `${MOCK_READ_MARKDOWN}\n:button[よんだ]{.go}\n` };
   if (kind === "lightbox") return { entry, markdown: MOCK_LIGHTBOX_MARKDOWN, media: mockLightbox() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   if (kind === "gallery") {
@@ -912,7 +917,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
             <div className="report-read">
               <button
                 type="button"
-                className="report-primary report-read-button"
+                className="report-read-button"
                 disabled={!canEndEmpty}
                 aria-describedby={written ? "report-read-written" : undefined}
                 onClick={() => void send({ read: true })}
@@ -920,7 +925,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {t("reportRead")}
               </button>
               {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
-              <p id="report-read-written" className="report-send-hint report-read-written" data-shown={written}>
+              <p id="report-read-written" className="report-read-written" data-shown={written}>
                 {t("reportReadWritten")}
               </p>
             </div>

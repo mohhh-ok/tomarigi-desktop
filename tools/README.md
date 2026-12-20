@@ -456,6 +456,21 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright n
 
 Prints one line per check; exits 1 when any fails.
 
+## report-read-check.mjs
+
+The read button at the end of every report (docs/design/reports.md R26) in the mock, in Chromium and WebKit: after
+the report's last part and outside the article (⌘F doesn't find it); pressable with nothing written, and Enter on it
+logs a sent result with `read: true`; the line under it with an R25 button's comment, the note or an attachment, gone
+again when taken away; the press sends them with `read: true`; an older agent's 「よんだ」 (`mockReport=read-old`) is an
+ordinary R25 button beside it; none in the withdrawn mocks; in the list of reports; narrow, between the report and the
+comments, the line coming without moving them. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-read-check.mjs
+```
+
+Prints one line per check; exits 1 when any fails.
+
 ## report-query-shot.mjs
 
 The report window's mock for any query, in a headless browser (WebKit by default), so nothing appears on the screen:
