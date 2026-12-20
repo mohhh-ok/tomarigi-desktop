@@ -1488,5 +1488,56 @@
   },
   "dotStatusPrivacy": {
     "message": "吹き出しに出る一言は、コンシェルジュを使っているときは、ほかのセッションの返事と同じように、設定した AI に送られます。"
+  },
+  "reportRowClose": {
+    "message": "「$TITLE$」を閉じる",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "この窓の報告 $COUNT$ 件を閉じますか？",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "それぞれの AI には、閉じたことだけを伝えます。"
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI には、閉じたことだけを伝えます。"
+  },
+  "reportCloseAllDoWritten": {
+    "message": "書きかけを消してすべて閉じる"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "書きかけのある $COUNT$ 件は、書いた内容を AI に送らずに消します。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "やめる"
+  },
+  "reportCloseAllDo": {
+    "message": "すべて閉じる"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "書いた内容を消して閉じますか？"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI はもう待っていないので、書いた内容は送れず、閉じると消えます。書いた内容を残すなら、「開いたままにする」を押してから「すべてコピー」でコピーしてください。"
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "消して閉じる"
+  },
+  "reportKeepOpen": {
+    "message": "開いたままにする"
   }
 }

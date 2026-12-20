@@ -1488,5 +1488,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Ko uporabljate Concierge, se kratka opomba dota pošlje AI-ju, ki ste ga nastavili, tako kot odgovori drugih sej."
+  },
+  "reportRowClose": {
+    "message": "Zapri »$TITLE$«",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Zaprem poročila v tem oknu ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Vsak UI izve le, da je bilo poročilo zaprto."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "UI izve le, da je bilo poročilo zaprto."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Izbriši osnutke in zapri vse"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Kar ste napisali v $COUNT$ od njih, ne bo poslano in se bo izgubilo.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Prekliči"
+  },
+  "reportCloseAllDo": {
+    "message": "Zapri vse"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Zaprem in zavržem, kar ste napisali?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "UI ne čaka več: napisanega ni mogoče poslati in se ob zaprtju izbriše. Če ga želite obdržati, izberite Pusti odprto in ga kopirajte s Kopiraj vse."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Izbriši in zapri"
+  },
+  "reportKeepOpen": {
+    "message": "Pusti odprto"
   }
 }

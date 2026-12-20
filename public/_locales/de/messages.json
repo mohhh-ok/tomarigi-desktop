@@ -1488,5 +1488,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Wenn du den Concierge nutzt, wird die kurze Notiz des Dots wie die Antworten anderer Sitzungen an die eingerichtete KI gesendet."
+  },
+  "reportRowClose": {
+    "message": "„$TITLE$“ schließen",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Berichte in diesem Fenster schließen ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Jede KI erfährt nur, dass ihr Bericht geschlossen wurde."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Die KI erfährt nur, dass der Bericht geschlossen wurde."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Entwürfe löschen und alle schließen"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Was du in $COUNT$ davon geschrieben hast, wird nicht gesendet und geht verloren.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Abbrechen"
+  },
+  "reportCloseAllDo": {
+    "message": "Alle schließen"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Schließen und das Geschriebene verwerfen?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Die KI wartet nicht mehr: Das Geschriebene kann nicht gesendet werden und wird beim Schließen gelöscht. Zum Behalten „Offen lassen“ wählen und mit „Alles kopieren“ kopieren."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Löschen und schließen"
+  },
+  "reportKeepOpen": {
+    "message": "Offen lassen"
   }
 }

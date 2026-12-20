@@ -1488,5 +1488,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Kui kasutad Concierge'i, saadetakse doti lühike märge sinu seadistatud tehisarule nagu teiste seansside vastusedki."
+  },
+  "reportRowClose": {
+    "message": "Sulge „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Kas sulgeda selle akna aruanded ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Igale tehisarule öeldakse ainult, et aruanne suleti."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Tehisarule öeldakse ainult, et aruanne suleti."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Kustuta mustandid ja sulge kõik"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "See, mida kirjutasid $COUNT$ aruandesse, jääb saatmata ja kaob.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Loobu"
+  },
+  "reportCloseAllDo": {
+    "message": "Sulge kõik"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Kas sulgeda ja kirjutatu kaotada?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Tehisaru enam ei oota: kirjutatut ei saa saata ja sulgemisel see kustub. Selle hoidmiseks vali „Jäta avatuks“ ja kopeeri see nupuga „Kopeeri kõik“."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Kustuta ja sulge"
+  },
+  "reportKeepOpen": {
+    "message": "Jäta avatuks"
   }
 }

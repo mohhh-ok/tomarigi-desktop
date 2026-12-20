@@ -425,6 +425,7 @@ pub fn run() {
             reports::reports_save_draft,
             reports::reports_send,
             reports::reports_discard,
+            reports::reports_discard_all,
             reports::reports_page_ready,
             report_fetch::reports_remote,
             report_fetch::reports_fetch,

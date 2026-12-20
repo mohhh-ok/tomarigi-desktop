@@ -1488,5 +1488,56 @@
   },
   "dotStatusPrivacy": {
     "message": "使用禮賓員時，dot 寫的那句話會像其他工作階段的回覆一樣，傳送給你設定的 AI。"
+  },
+  "reportRowClose": {
+    "message": "關閉「$TITLE$」",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "要關閉此視窗中的報告（$COUNT$ 份）嗎？",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "只會告訴每個 AI 報告已關閉。"
+  },
+  "reportCloseAllDetailOne": {
+    "message": "只會告訴 AI 報告已關閉。"
+  },
+  "reportCloseAllDoWritten": {
+    "message": "刪除草稿並全部關閉"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "其中 $COUNT$ 份裡寫的內容不會傳送，將會遺失。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "取消"
+  },
+  "reportCloseAllDo": {
+    "message": "全部關閉"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "關閉並捨棄你寫的內容嗎？"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI 已不再等待，你寫的內容無法傳送，關閉後會被刪除。要保留，請選「保持開啟」，再用「全部複製」複製。"
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "刪除並關閉"
+  },
+  "reportKeepOpen": {
+    "message": "保持開啟"
   }
 }

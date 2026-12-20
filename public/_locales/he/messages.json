@@ -1488,5 +1488,56 @@
   },
   "dotStatusPrivacy": {
     "message": "כשמשתמשים בקונסיירז׳, ההערה הקצרה של ה־dot נשלחת ל־AI שהגדרתם, כמו התשובות של סשנים אחרים."
+  },
+  "reportRowClose": {
+    "message": "סגירת ”$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "לסגור את הדוחות בחלון הזה ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "כל AI יקבל הודעה רק שהדוח נסגר."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "ה-AI יקבל הודעה רק שהדוח נסגר."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "מחיקת הטיוטות וסגירת הכול"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "מה שכתבת ב-$COUNT$ מהם לא נשלח וילך לאיבוד.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "ביטול"
+  },
+  "reportCloseAllDo": {
+    "message": "סגירת הכול"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "לסגור ולאבד את מה שכתבת?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ה-AI כבר לא ממתין: אי אפשר לשלוח את מה שכתבת, והסגירה תמחק אותו. כדי לשמור, בחר ”להשאיר פתוח” והעתק עם ”העתקת הכול”."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "מחיקה וסגירה"
+  },
+  "reportKeepOpen": {
+    "message": "להשאיר פתוח"
   }
 }
