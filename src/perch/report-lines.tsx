@@ -46,16 +46,16 @@ function CloseRequestLines({
   canJump?: (viewId: string) => boolean;
 }) {
   return lines.map((l) => {
+    const viewId = l.viewId;
+    const jumps = viewId !== undefined && onJump !== undefined && (canJump?.(viewId) ?? false);
     const body = (
       <>
         <CloseIcon className="report-line-icon" aria-hidden="true" />
         <span className="report-line-text">
-          <PhraseAround text={closeRequestText(l, NAME_MARK)} mark={NAME_MARK} name={l.name} />
+          <PhraseAround text={closeRequestText(l, NAME_MARK, jumps)} mark={NAME_MARK} name={l.name} />
         </span>
       </>
     );
-    const viewId = l.viewId;
-    const jumps = viewId !== undefined && onJump !== undefined && (canJump?.(viewId) ?? false);
     return (
       <span key={l.key} className="report-line close-request-line" data-state={l.state}>
         {jumps ? (

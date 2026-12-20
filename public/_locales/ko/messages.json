@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$은(는) 닫아도 괜찮아요",
+    "message": "$NAME$은(는) 닫아도 괜찮아요. 창에서 닫아 주세요.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$은(는) 닫아도 괜찮아요. 누르면 그 창으로 이동해요.",
     "placeholders": {
       "name": {
         "content": "$1"

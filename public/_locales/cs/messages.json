@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ lze zavřít",
+    "message": "$NAME$ lze zavřít. Zavřete ji v jejím panelu.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ lze zavřít. Kliknutím přejdete do jejího panelu.",
     "placeholders": {
       "name": {
         "content": "$1"

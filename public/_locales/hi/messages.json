@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ को बंद किया जा सकता है",
+    "message": "$NAME$ को बंद किया जा सकता है। उसे उसके पैन से बंद करें।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ को बंद किया जा सकता है। उसके पैन पर जाने के लिए क्लिक करें।",
     "placeholders": {
       "name": {
         "content": "$1"

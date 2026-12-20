@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ se može zatvoriti",
+    "message": "$NAME$ se može zatvoriti. Zatvorite je u njezinu oknu.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ se može zatvoriti. Kliknite za prijelaz u njezino okno.",
     "placeholders": {
       "name": {
         "content": "$1"

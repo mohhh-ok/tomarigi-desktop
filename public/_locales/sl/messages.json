@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ je mogoče zapreti",
+    "message": "$NAME$ je mogoče zapreti. Zaprite jo v njenem podoknu.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ je mogoče zapreti. Kliknite za prehod v njeno podokno.",
     "placeholders": {
       "name": {
         "content": "$1"

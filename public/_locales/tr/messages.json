@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ kapatılabilir",
+    "message": "$NAME$ kapatılabilir. Bölmesinden kapatın.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ kapatılabilir. Bölmesine gitmek için tıklayın.",
     "placeholders": {
       "name": {
         "content": "$1"

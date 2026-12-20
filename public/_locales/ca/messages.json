@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ es pot tancar",
+    "message": "$NAME$ es pot tancar. Tanca-la des del seu panell.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ es pot tancar. Fes clic per anar al seu panell.",
     "placeholders": {
       "name": {
         "content": "$1"

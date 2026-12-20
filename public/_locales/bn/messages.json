@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ বন্ধ করা যায়",
+    "message": "$NAME$ বন্ধ করা যায়। এর প্যান থেকে বন্ধ করুন।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ বন্ধ করা যায়। এর প্যানে যেতে ক্লিক করুন।",
     "placeholders": {
       "name": {
         "content": "$1"

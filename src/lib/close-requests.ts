@@ -153,13 +153,14 @@ export function closeRequestLines(requests: CloseRequest[], views: SessionView[]
     });
 }
 
-/** A line's words, with name standing for the session's name (a mark the caller draws the name into, or the name) */
-export function closeRequestText(line: Pick<CloseRequestLine, "state" | "reason">, name: string): string {
+/** A line's words, with name standing for the session's name (a mark the caller draws the name into, or the name). linked:
+    the line is a link to the pane, so closable says a click goes there; otherwise it only says to close it from its pane */
+export function closeRequestText(line: Pick<CloseRequestLine, "state" | "reason">, name: string, linked: boolean): string {
   switch (line.state) {
     case "checking":
       return t("closeRequestChecking", name);
     case "closable":
-      return t("closeRequestClosable", name);
+      return t(linked ? "closeRequestClosableLink" : "closeRequestClosable", name);
     case "not-yet":
       return t("closeRequestNotYet", [name, line.reason ?? ""]);
     case "no-answer":

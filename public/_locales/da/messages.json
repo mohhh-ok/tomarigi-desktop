@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ kan lukkes",
+    "message": "$NAME$ kan lukkes. Luk den i dens rude.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ kan lukkes. Klik for at gå til dens rude.",
     "placeholders": {
       "name": {
         "content": "$1"

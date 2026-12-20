@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "Có thể đóng $NAME$",
+    "message": "Có thể đóng $NAME$. Hãy đóng từ ngăn của nó.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "Có thể đóng $NAME$. Nhấp để chuyển đến ngăn của nó.",
     "placeholders": {
       "name": {
         "content": "$1"
