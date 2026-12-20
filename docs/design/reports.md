@@ -631,9 +631,9 @@ Where it misses:
 - A report that comes while the app is quitting or before the main window has loaded its list opens at the next list (at launch), as it isn't `opened`
 - The settings file edited to `true` by hand: read as any setting (`settings-changed` from the file); the reports already waiting are taken as tried, as for the switch
 
-#### Going behind a full-screen app's window (R17, "never kept above other apps' windows")
+#### Going behind a full-screen app's window
 
-The user, 2026-12-20, in floating mode with windows opened by a click: 「なぜかウィンドウがはいけいにいかないが。つねにぜんめんになる」, then 「macのぜんがめんひょうじがかんけいしてるかもしれん。」, and 「出たが移らなかったウィンドウがはいけいにいかない」 (after "Open this session" (R22) went to a Ghostty pane, the report window stayed in front of Ghostty).
+For R17's "never kept above other apps' windows". The user, 2026-12-20, in floating mode with windows opened by a click: 「なぜかウィンドウがはいけいにいかないが。つねにぜんめんになる」, then 「macのぜんがめんひょうじがかんけいしてるかもしれん。」, and 「出たが移らなかったウィンドウがはいけいにいかない」 (after "Open this session" (R22) went to a Ghostty pane, the report window stayed in front of Ghostty).
 
 Found on the M2 (2026-12-20, `tools/window-spaces.swift … order`, presses with `ui-drive`):
 - On the desktop's Space, floating mode, a window opened by itself went behind TextEdit when TextEdit's window was pressed, before and after the report window had been pressed (three rounds each)
