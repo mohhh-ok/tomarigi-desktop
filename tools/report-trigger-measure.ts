@@ -14,7 +14,8 @@ import { join } from "node:path";
 import { deflateSync } from "node:zlib";
 import { scenes, writeProject, writeSkills, type Scene } from "./report-trigger/fixture.ts";
 import { writeStubSend } from "./report-trigger/stub-send.ts";
-import { pasteText } from "../src/lib/report-paste-text.ts";
+import { pasteFileName, pasteText, type PasteLanguage } from "../src/lib/report-paste-text.ts";
+import { sessionStartHook } from "../src/lib/report-paste-lines.ts";
 
 const args = process.argv.slice(2);
 const opt = (name: string, def?: string) => {
@@ -42,11 +43,12 @@ if (paste !== undefined && paste !== "ja" && paste !== "en") {
 // --paste-hook ja|en (Codex only): the text given as R27's SessionStart hook in config.toml instead, printing it from
 // the skill's folder. The run marks the hook reviewed (--dangerously-bypass-hook-trust), standing in for the user's one
 // review; the hook prints the file with `cat`, as the skill's `send` is the stub here
-const pasteHook = opt("paste-hook");
-if (pasteHook !== undefined && (pasteHook !== "ja" && pasteHook !== "en" || agent !== "codex" || paste)) {
+const pasteHookOpt = opt("paste-hook");
+if (pasteHookOpt !== undefined && (pasteHookOpt !== "ja" && pasteHookOpt !== "en" || agent !== "codex" || paste)) {
   console.error("--paste-hook takes ja or en, with --agent codex and without --paste");
   process.exit(2);
 }
+const pasteHook = pasteHookOpt as PasteLanguage | undefined;
 const baseInstructions = readFileSync(join(import.meta.dir, "report-trigger/instructions.md"), "utf8");
 const instructions = paste ? `${baseInstructions.trimEnd()}\n\n${pasteText(paste)}` : baseInstructions;
 const skillMd = readFileSync(join(skill, "SKILL.md"), "utf8");
@@ -127,11 +129,9 @@ function runOne(scene: Scene, run: number): Promise<Result> {
     if (!existsSync(join(codexHome, "auth.json"))) symlinkSync(join(homedir(), ".codex/auth.json"), join(codexHome, "auth.json"));
     putSkill(join(home, ".agents/skills"), runDir);
     if (pasteHook) {
-      const textFile = join(home, ".agents/skills/tomarigi-report", `reply-as-report.${pasteHook}.md`);
+      const textFile = join(home, ".agents/skills/tomarigi-report", pasteFileName(pasteHook));
       writeFileSync(textFile, pasteText(pasteHook));
-      const hook = ["[[hooks.SessionStart]]", 'matcher = "startup|clear|compact"', "[[hooks.SessionStart.hooks]]", 'type = "command"',
-        `command = ${JSON.stringify(`cat "${textFile}"`)}`].join("\n");
-      writeFileSync(join(codexHome, "config.toml"), `${hook}\n`);
+      writeFileSync(join(codexHome, "config.toml"), `${sessionStartHook(`cat "${textFile}"`)}\n`);
     }
     env.HOME = home;
     env.CODEX_HOME = codexHome;

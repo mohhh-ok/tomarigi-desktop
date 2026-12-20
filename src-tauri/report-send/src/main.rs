@@ -179,10 +179,15 @@ static TAKING: Mutex<Option<PathBuf>> = Mutex::new(None);
 // The report's folder in the handover folder, deleted when the command is stopped before the app took it in
 static HANDED: Mutex<Option<PathBuf>> = Mutex::new(None);
 
+/// R23's variable is set: by whoever started this run as a tool, to anything not empty
+fn no_report_set() -> bool {
+    std::env::var(report_core::NO_REPORT_VAR).is_ok_and(|v| !v.is_empty())
+}
+
 fn main() {
     if std::env::args().nth(1).as_deref() == Some(print_text::OPTION) {
         let rest: Vec<String> = std::env::args().skip(2).collect();
-        let no_report = std::env::var(report_core::NO_REPORT_VAR).is_ok_and(|v| !v.is_empty());
+        let no_report = no_report_set();
         let own = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf));
         match print_text::run(&rest, no_report, own) {
             print_text::Outcome::Text(text) => print!("{text}"),
@@ -234,7 +239,7 @@ fn main() {
     };
     // Before the app is looked for and before `sandboxed`, so the agent has no reason to try again outside its sandbox.
     // An answer to a close request goes to the app, not to the user, so it is left to go
-    if answer.is_none() && std::env::var(report_core::NO_REPORT_VAR).is_ok_and(|v| !v.is_empty()) {
+    if answer.is_none() && no_report_set() {
         fail("no-report", report_core::NO_REPORT_MESSAGE)
     }
 

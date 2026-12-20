@@ -22,15 +22,20 @@ export const CODEX_HOOK_NAME: Record<PasteLanguage, string> = {
   en: "Tomarigi: load how to send reports",
 };
 
-/** The tables pasted at the end of `~/.codex/config.toml`. A resumed or forked session has the text already */
-export function codexHook(skillFolder: string, lang: PasteLanguage, windows: boolean): string {
+/** A SessionStart hook's tables for Codex's config.toml. A resumed or forked session has the text already */
+export function sessionStartHook(command: string, name?: string): string {
   return [
     "[[hooks.SessionStart]]",
     'matcher = "startup|clear|compact"',
     "[[hooks.SessionStart.hooks]]",
     'type = "command"',
-    // A TOML basic string: JSON's escapes of `"` and `\` are TOML's
-    `command = ${JSON.stringify(codexCommand(skillFolder, lang, windows))}`,
-    `statusMessage = ${JSON.stringify(CODEX_HOOK_NAME[lang])}`,
+    // TOML basic strings: JSON's escapes of `"` and `\` are TOML's
+    `command = ${JSON.stringify(command)}`,
+    ...(name === undefined ? [] : [`statusMessage = ${JSON.stringify(name)}`]),
   ].join("\n");
+}
+
+/** The tables pasted at the end of `~/.codex/config.toml` */
+export function codexHook(skillFolder: string, lang: PasteLanguage, windows: boolean): string {
+  return sessionStartHook(codexCommand(skillFolder, lang, windows), CODEX_HOOK_NAME[lang]);
 }

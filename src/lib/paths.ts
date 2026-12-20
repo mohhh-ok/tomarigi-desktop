@@ -20,7 +20,7 @@ export function samePath(a: string, b: string): boolean {
 
 /** Whether a path is absolute: "/…" or, on Windows, "C:\…", "C:/…" or "\\server\…" */
 export function isAbsolutePath(path: string): boolean {
-  return /^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(path);
+  return path.startsWith("/") || isWindowsPath(path);
 }
 
 /** Whether an absolute path is a Windows one: "C:\…", "C:/…" or "\\server\…" */

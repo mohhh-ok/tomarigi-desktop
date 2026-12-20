@@ -60,14 +60,12 @@ export function mockSkillRows(param: string | null): SkillRow[] {
  * watched second root of Claude Code is listed too, each naming its own skill folder */
 export function pasteLines(rows: SkillRow[], lang: string): { id: string; agent: SkillRow["agent"]; folder: string; text: string; file: string; installed: boolean }[] {
   const l = pasteLanguage(lang);
-  return rows.map((r) => ({
-    id: r.id,
-    agent: r.agent,
-    folder: r.folder,
-    installed: r.installed,
-    text: r.agent === "codex" ? codexHook(r.absolute, l, isWindowsPath(r.absolute)) : claudeLine(r.absolute, l),
-    file: `${r.folder}/${r.agent === "codex" ? "config.toml" : "CLAUDE.md"}`,
-  }));
+  return rows.map((r) => {
+    const [text, fileName] = r.agent === "codex"
+      ? [codexHook(r.absolute, l, isWindowsPath(r.absolute)), "config.toml"]
+      : [claudeLine(r.absolute, l), "CLAUDE.md"];
+    return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, text, file: `${r.folder}/${fileName}` };
+  });
 }
 
 /** The lines to paste into the agents' files, with where each goes (R19, R27) */
@@ -81,8 +79,7 @@ function PasteLines({ rows }: { rows: SkillRow[] }) {
         <Phrase text={t("reportsPasteLinesAbout")} />
       </p>
       {items.map((p) => (
-        // The agent and the file come before its lines, so which file a block goes into is read with it; an agent
-        // not installed is dimmed, its note on Codex's review is not (it is read before installing)
+        // Codex's note on its review isn't dimmed with an agent not installed: it is read before installing
         <div key={p.id} className={p.installed ? "report-paste-item" : "report-paste-item dimmed"} data-agent={p.agent}>
           <p className="report-paste-for">
             <span className="report-paste-agent">
