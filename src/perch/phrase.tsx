@@ -37,9 +37,13 @@ export function Phrase({
 const CJK_EDGE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const glued = (spaces: string, touchesCjk: boolean) => (touchesCjk ? NO_BREAK_SPACE.repeat(spaces.length) : spaces);
 
+/** A name's spaces made no-break spaces: a line broken inside 「codex-close-check 2」 left the 「2」 that tells it from
+    「codex-close-check」 on the next line. Its hyphens still break */
+export const unbrokenName = (name: string) => name.replace(/ /g, NO_BREAK_SPACE);
+
 /**
- * A message with `name` put where `mark` is: the words around it break only between phrases, the name not (keep-all would
- * stop a long name breaking after its hyphens in WebKit). Split off, the space between the name and a particle
+ * A message with `name` put where `mark` is: the words around it break only between phrases, the name not at its spaces
+ * (`unbrokenName`) nor through keep-all (which would stop a long name breaking after its hyphens in WebKit). Split off, the space between the name and a particle
  * (「 から」) would start a phrase and so be breakable, leaving 「から」 alone at a line's start; it is kept from breaking
  * when it touches a kana or kanji, as it would be with the whole message drawn as one
  */
@@ -51,7 +55,7 @@ export function PhraseAround({ text, mark, name }: { text: string; mark: string;
     <>
       {beforeText && <Phrase text={beforeText} />}
       {glued(beforeSpaces, CJK_EDGE.test(beforeText.at(-1) ?? ""))}
-      {name}
+      {unbrokenName(name)}
       {glued(afterSpaces, CJK_EDGE.test(afterText[0] ?? ""))}
       {afterText && <Phrase text={afterText} />}
     </>

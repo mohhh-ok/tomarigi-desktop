@@ -578,6 +578,8 @@ button.concierge-crop-use:hover {
   font-weight: 600;
   line-height: 1.4;
   text-wrap: pretty;
+  /* A name's spaces don't break (PhraseAround): one longer than the bubble with no hyphen breaks anywhere instead */
+  overflow-wrap: anywhere;
 }
 
 .report-lines + * {
