@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "使用礼宾员时，dot 写的那句话会像其他会话的回复一样，发送给你设置的 AI。"
+  },
+  "reportRowClose": {
+    "message": "关闭“$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "要关闭此窗口中的报告（$COUNT$ 份）吗？",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "每个 AI 都会收到报告已关闭且没有评论的通知。"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "其中 $COUNT$ 份里写的内容不会发送，将会丢失。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "取消"
+  },
+  "reportCloseAllDo": {
+    "message": "全部关闭"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "关闭并丢弃你写的内容吗？"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI 已不再等待，所以你写的内容无法发送。要保留，请选“保持打开”，再用“全部复制”。"
+  },
+  "reportKeepOpen": {
+    "message": "保持打开"
   }
 }

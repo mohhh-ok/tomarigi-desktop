@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "När du använder Concierge skickas dottens korta anteckning till den AI du har ställt in, precis som andra sessioners svar."
+  },
+  "reportRowClose": {
+    "message": "Stäng ”$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Stänga rapporterna i det här fönstret ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Varje AI får veta att rapporten stängdes utan kommentarer."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Det du skrev i $COUNT$ av dem skickas inte och försvinner.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Avbryt"
+  },
+  "reportCloseAllDo": {
+    "message": "Stäng alla"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Stänga och förlora det du skrev?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI:n väntar inte längre, så det du skrev kan inte skickas. Välj Låt vara öppen och använd Kopiera alla för att behålla det."
+  },
+  "reportKeepOpen": {
+    "message": "Låt vara öppen"
   }
 }

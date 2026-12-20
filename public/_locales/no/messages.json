@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Når du bruker Concierge, sendes den korte merknaden fra dot-en til KI-en du har satt opp, slik som svarene fra andre økter."
+  },
+  "reportRowClose": {
+    "message": "Lukk «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Lukke rapportene i dette vinduet ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Hver KI får beskjed om at rapporten ble lukket uten kommentarer."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Det du skrev i $COUNT$ av dem, sendes ikke og går tapt.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Avbryt"
+  },
+  "reportCloseAllDo": {
+    "message": "Lukk alle"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Lukke og miste det du skrev?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "KI-en venter ikke lenger, så det du skrev kan ikke sendes. Velg Hold åpen og bruk Kopier alle for å beholde det."
+  },
+  "reportKeepOpen": {
+    "message": "Hold åpen"
   }
 }

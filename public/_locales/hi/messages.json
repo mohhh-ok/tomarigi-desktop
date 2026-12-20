@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "कंसीयर्ज इस्तेमाल करने पर dot का छोटा नोट भी दूसरे सेशन के जवाबों की तरह आपके सेट किए AI को भेजा जाता है।"
+  },
+  "reportRowClose": {
+    "message": "“$TITLE$” बंद करें",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "इस विंडो की रिपोर्टें बंद करें ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "हर AI को बताया जाएगा कि उसकी रिपोर्ट बिना टिप्पणी के बंद की गई।"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "इनमें से $COUNT$ में आपने जो लिखा, वह भेजा नहीं जाएगा और मिट जाएगा।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "रद्द करें"
+  },
+  "reportCloseAllDo": {
+    "message": "सभी बंद करें"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "बंद करें और जो लिखा वह मिटा दें?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI अब इंतज़ार नहीं कर रहा, इसलिए जो लिखा वह भेजा नहीं जा सकता। रखने के लिए “खुला रखें” चुनें और “सभी कॉपी करें” से कॉपी करें।"
+  },
+  "reportKeepOpen": {
+    "message": "खुला रखें"
   }
 }

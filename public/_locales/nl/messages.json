@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Als je de conciërge gebruikt, wordt de korte notitie van de dot naar de ingestelde AI gestuurd, net als de antwoorden van andere sessies."
+  },
+  "reportRowClose": {
+    "message": "„$TITLE$” sluiten",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "De rapporten in dit venster sluiten ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Elke AI hoort dat het rapport zonder opmerkingen is gesloten."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Wat je in $COUNT$ ervan schreef, wordt niet verstuurd en gaat verloren.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Annuleren"
+  },
+  "reportCloseAllDo": {
+    "message": "Alles sluiten"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Sluiten en wat je schreef kwijtraken?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "De AI wacht niet meer, dus wat je schreef kan niet worden verstuurd. Om het te bewaren: kies Open laten en gebruik Alles kopiëren."
+  },
+  "reportKeepOpen": {
+    "message": "Open laten"
   }
 }

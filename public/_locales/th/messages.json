@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "เมื่อใช้คอนเซียร์จ ข้อความสั้น ๆ ของ dot จะถูกส่งไปยัง AI ที่คุณตั้งค่าไว้ เช่นเดียวกับคำตอบของเซสชันอื่น"
+  },
+  "reportRowClose": {
+    "message": "ปิด “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "ปิดรายงานในหน้าต่างนี้ ($COUNT$) ไหม",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "AI แต่ละตัวจะรู้ว่ารายงานถูกปิดโดยไม่มีความคิดเห็น"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "สิ่งที่คุณเขียนไว้ใน $COUNT$ รายการจะไม่ถูกส่งและจะหายไป",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "ยกเลิก"
+  },
+  "reportCloseAllDo": {
+    "message": "ปิดทั้งหมด"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "ปิดและทิ้งสิ่งที่เขียนไว้ไหม"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI ไม่รออีกแล้ว จึงส่งสิ่งที่เขียนไม่ได้ หากต้องการเก็บไว้ ให้เลือก “เปิดไว้” แล้วใช้ “คัดลอกทั้งหมด”"
+  },
+  "reportKeepOpen": {
+    "message": "เปิดไว้"
   }
 }

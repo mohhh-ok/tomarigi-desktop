@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Якщо ви користуєтеся консьєржем, коротка нотатка dot надсилається налаштованому ШІ, як і відповіді інших сеансів."
+  },
+  "reportRowClose": {
+    "message": "Закрити «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Закрити звіти в цьому вікні ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Кожен ШІ дізнається, що звіт закрито без коментарів."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Написане в $COUNT$ з них не буде надіслано й зникне.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Скасувати"
+  },
+  "reportCloseAllDo": {
+    "message": "Закрити всі"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Закрити й втратити написане?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ШІ більше не чекає, тож написане не можна надіслати. Щоб зберегти, виберіть «Залишити відкритим» і «Скопіювати все»."
+  },
+  "reportKeepOpen": {
+    "message": "Залишити відкритим"
   }
 }

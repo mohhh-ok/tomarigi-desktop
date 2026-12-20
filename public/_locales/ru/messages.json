@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Если вы пользуетесь консьержем, короткая заметка dot отправляется настроенному ИИ, как и ответы других сеансов."
+  },
+  "reportRowClose": {
+    "message": "Закрыть «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Закрыть отчёты в этом окне ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Каждый ИИ узнает, что отчёт закрыт без комментариев."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Написанное в $COUNT$ из них не будет отправлено и пропадёт.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Отмена"
+  },
+  "reportCloseAllDo": {
+    "message": "Закрыть все"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Закрыть и потерять написанное?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ИИ больше не ждёт, поэтому написанное нельзя отправить. Чтобы сохранить, выберите «Оставить открытым» и «Копировать всё»."
+  },
+  "reportKeepOpen": {
+    "message": "Оставить открытым"
   }
 }

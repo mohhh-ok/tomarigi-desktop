@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Kai naudojate konsjeržą, trumpa dot pastaba siunčiama jūsų nustatytam DI, kaip ir kitų sesijų atsakymai."
+  },
+  "reportRowClose": {
+    "message": "Uždaryti „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Uždaryti šio lango ataskaitas ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Kiekvienam DI bus pranešta, kad ataskaita uždaryta be komentarų."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Tai, ką parašėte $COUNT$ iš jų, nebus išsiųsta ir dings.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Atšaukti"
+  },
+  "reportCloseAllDo": {
+    "message": "Uždaryti visas"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Uždaryti ir prarasti, ką parašėte?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "DI nebelaukia, todėl to, ką parašėte, išsiųsti negalima. Kad išsaugotumėte, pasirinkite „Palikti atidarytą“ ir „Kopijuoti viską“."
+  },
+  "reportKeepOpen": {
+    "message": "Palikti atidarytą"
   }
 }

@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Когато използвате консиержа, кратката бележка на dot се изпраща до настроения от вас ИИ, както отговорите на другите сесии."
+  },
+  "reportRowClose": {
+    "message": "Затваряне на „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Да се затворят докладите в този прозорец ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Всеки ИИ ще разбере, че докладът е затворен без коментари."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Написаното в $COUNT$ от тях няма да бъде изпратено и ще се загуби.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Отказ"
+  },
+  "reportCloseAllDo": {
+    "message": "Затваряне на всички"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Да се затвори и написаното да се загуби?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ИИ вече не чака, затова написаното не може да бъде изпратено. За да го запазите, изберете „Остави отворено“ и „Копирай всичко“."
+  },
+  "reportKeepOpen": {
+    "message": "Остави отворено"
   }
 }

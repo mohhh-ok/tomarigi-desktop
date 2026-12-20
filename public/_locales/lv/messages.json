@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Kad izmantojat konsjeržu, īsā dot piezīme tiek nosūtīta jūsu iestatītajam MI tāpat kā citu sesiju atbildes."
+  },
+  "reportRowClose": {
+    "message": "Aizvērt “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Aizvērt šī loga ziņojumus ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Katram MI tiks paziņots, ka ziņojums aizvērts bez komentāriem."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Tas, ko uzrakstījāt $COUNT$ no tiem, netiks nosūtīts un pazudīs.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Atcelt"
+  },
+  "reportCloseAllDo": {
+    "message": "Aizvērt visus"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Aizvērt un zaudēt uzrakstīto?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "MI vairs negaida, tāpēc uzrakstīto nevar nosūtīt. Lai to paturētu, izvēlieties “Atstāt atvērtu” un izmantojiet “Kopēt visu”."
+  },
+  "reportKeepOpen": {
+    "message": "Atstāt atvērtu"
   }
 }

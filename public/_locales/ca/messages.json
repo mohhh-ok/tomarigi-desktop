@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Quan fas servir el conserge, la nota breu del dot s'envia a la IA que has configurat, igual que les respostes d'altres sessions."
+  },
+  "reportRowClose": {
+    "message": "Tanca «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Vols tancar els informes d'aquesta finestra ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Cada IA sabrà que el seu informe s'ha tancat sense comentaris."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "El que has escrit en $COUNT$ d'ells no s'envia i es perdrà.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Cancel·la"
+  },
+  "reportCloseAllDo": {
+    "message": "Tanca-ho tot"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Vols tancar i perdre el que has escrit?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "La IA ja no espera, així que el que has escrit no es pot enviar. Per conservar-ho, tria Mantén obert i fes servir Copia-ho tot."
+  },
+  "reportKeepOpen": {
+    "message": "Mantén obert"
   }
 }

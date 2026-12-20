@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Keď používate Concierge, krátka poznámka dotu sa odošle nastavenej AI rovnako ako odpovede ostatných relácií."
+  },
+  "reportRowClose": {
+    "message": "Zavrieť „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Zavrieť hlásenia v tomto okne ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Každá AI sa dozvie, že hlásenie bolo zatvorené bez komentárov."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Čo ste napísali do $COUNT$ z nich, sa neodošle a stratí sa.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Zrušiť"
+  },
+  "reportCloseAllDo": {
+    "message": "Zavrieť všetko"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Zavrieť a prísť o napísané?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI už nečaká, takže napísané sa nedá odoslať. Ak si ho chcete ponechať, zvoľte Nechať otvorené a použite Kopírovať všetko."
+  },
+  "reportKeepOpen": {
+    "message": "Nechať otvorené"
   }
 }

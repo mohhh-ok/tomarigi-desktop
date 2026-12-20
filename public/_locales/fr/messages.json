@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Si vous utilisez le concierge, la courte note du dot est envoyée à l'IA que vous avez configurée, comme les réponses des autres sessions."
+  },
+  "reportRowClose": {
+    "message": "Fermer « $TITLE$ »",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Fermer les rapports de cette fenêtre ($COUNT$) ?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Chaque IA apprend que son rapport a été fermé sans commentaire."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ce que vous avez écrit dans $COUNT$ d'entre eux n'est pas envoyé et sera perdu.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Annuler"
+  },
+  "reportCloseAllDo": {
+    "message": "Tout fermer"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Fermer et perdre ce que vous avez écrit ?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "L'IA n'attend plus : ce que vous avez écrit ne peut pas être envoyé. Pour le garder, choisissez Garder ouvert puis Tout copier."
+  },
+  "reportKeepOpen": {
+    "message": "Garder ouvert"
   }
 }

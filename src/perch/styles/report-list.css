@@ -168,8 +168,69 @@
   cursor: pointer;
 }
 
-.report-list-row:hover {
+/* A row and its close button (R24): the button lies over the row's top right corner, so the row shown is one block
+   with it, and the row's own press area is the rest of the row */
+.report-list-item {
+  position: relative;
+}
+
+.report-list-item:hover .report-list-row:not(.current) {
   background: #1e1d19;
+}
+
+/* On the name's line, at the same place in every row, so pressing it again and again ends the rows as they move up */
+.report-list-row-close {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #a39d8f;
+  cursor: pointer;
+}
+
+.report-list-row-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.report-list-row-close:hover {
+  background: #2e2b23;
+  color: #e9e6de;
+}
+
+.report-list-item.current .report-list-row-close {
+  color: #ddd7ca;
+}
+
+.report-list-item.current .report-list-row-close:hover {
+  background: #4a4229;
+}
+
+.report-list-row-close:focus {
+  outline: none;
+}
+
+.report-list.keyed .report-list-row-close:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 0;
+}
+
+.report-list-row-close:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* The time moves left by the close button's width */
+.report-list-top {
+  padding-right: 24px;
 }
 
 /* The row shown: the comment card's shown colours, filled, lighter than the hover's ground so the two aren't confused */

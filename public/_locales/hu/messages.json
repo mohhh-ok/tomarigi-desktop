@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Ha a Concierge-t használod, a dot rövid megjegyzése a beállított MI-nek is elmegy, ugyanúgy, mint a többi munkamenet válaszai."
+  },
+  "reportRowClose": {
+    "message": "„$TITLE$” bezárása",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Bezárod az ablak jelentéseit ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Minden MI megtudja, hogy a jelentést megjegyzés nélkül zártad be."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Amit $COUNT$ jelentésbe írtál, nem lesz elküldve, és elvész.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Mégse"
+  },
+  "reportCloseAllDo": {
+    "message": "Összes bezárása"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Bezárod, és elveted, amit írtál?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Az MI már nem vár, így amit írtál, nem küldhető el. Megtartásához válaszd a Nyitva hagyás lehetőséget, és használd az Összes másolása gombot."
+  },
+  "reportKeepOpen": {
+    "message": "Nyitva hagyás"
   }
 }

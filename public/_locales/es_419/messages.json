@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Si usas el conserje, la nota breve del dot se envía a la IA que configuraste, igual que las respuestas de otras sesiones."
+  },
+  "reportRowClose": {
+    "message": "Cerrar «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "¿Cerrar los informes de esta ventana ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Cada IA sabrá que su informe se cerró sin comentarios."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Lo que escribiste en $COUNT$ de ellos no se envía y se perderá.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Cancelar"
+  },
+  "reportCloseAllDo": {
+    "message": "Cerrar todos"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "¿Cerrar y perder lo que escribiste?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "La IA ya no espera, así que lo que escribiste no se puede enviar. Para conservarlo, elige Mantener abierto y usa Copiar todo."
+  },
+  "reportKeepOpen": {
+    "message": "Mantener abierto"
   }
 }

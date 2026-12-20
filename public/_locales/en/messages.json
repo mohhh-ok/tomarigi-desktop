@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+  },
+  "reportRowClose": {
+    "message": "Close “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Close the reports in this window ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Each AI is told its report was closed without comments."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "What you wrote in $COUNT$ of them isn't sent and will be lost.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Cancel"
+  },
+  "reportCloseAllDo": {
+    "message": "Close all"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Close and lose what you wrote?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "The AI is no longer waiting, so what you wrote can't be sent. To keep it, choose Keep open and use Copy all."
+  },
+  "reportKeepOpen": {
+    "message": "Keep open"
   }
 }

@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Când folosești Concierge, nota scurtă a dot-ului este trimisă la AI-ul pe care l-ai configurat, la fel ca răspunsurile altor sesiuni."
+  },
+  "reportRowClose": {
+    "message": "Închide „$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Închizi rapoartele din această fereastră ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Fiecare IA va afla că raportul a fost închis fără comentarii."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ce ai scris în $COUNT$ dintre ele nu se trimite și se va pierde.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Anulează"
+  },
+  "reportCloseAllDo": {
+    "message": "Închide tot"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Închizi și pierzi ce ai scris?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "IA nu mai așteaptă, deci ce ai scris nu poate fi trimis. Ca să păstrezi, alege Lasă deschis și folosește Copiază tot."
+  },
+  "reportKeepOpen": {
+    "message": "Lasă deschis"
   }
 }

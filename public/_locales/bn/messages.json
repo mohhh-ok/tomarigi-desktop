@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "কনসিয়ার্জ ব্যবহার করলে dot-এর ছোট নোটটিও অন্য সেশনের উত্তরের মতো আপনার সেট করা AI-তে পাঠানো হয়।"
+  },
+  "reportRowClose": {
+    "message": "“$TITLE$” বন্ধ করুন",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "এই উইন্ডোর রিপোর্টগুলো বন্ধ করবেন ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "প্রতিটি AI জানবে যে তার রিপোর্ট মন্তব্য ছাড়াই বন্ধ করা হয়েছে।"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "এর মধ্যে $COUNT$টিতে যা লিখেছেন তা পাঠানো হবে না এবং মুছে যাবে।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "বাতিল"
+  },
+  "reportCloseAllDo": {
+    "message": "সব বন্ধ করুন"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "বন্ধ করে যা লিখেছেন তা হারাবেন?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI আর অপেক্ষা করছে না, তাই যা লিখেছেন তা পাঠানো যাবে না। রাখতে “খোলা রাখুন” বেছে “সব কপি করুন” দিয়ে কপি করুন।"
+  },
+  "reportKeepOpen": {
+    "message": "খোলা রাখুন"
   }
 }

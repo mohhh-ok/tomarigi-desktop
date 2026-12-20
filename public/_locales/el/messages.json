@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Όταν χρησιμοποιείτε τον Κονσιέρζ, η σύντομη σημείωση του dot στέλνεται στην AI που έχετε ρυθμίσει, όπως και οι απαντήσεις των άλλων συνεδριών."
+  },
+  "reportRowClose": {
+    "message": "Κλείσιμο «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Κλείσιμο των αναφορών σε αυτό το παράθυρο ($COUNT$);",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Κάθε AI ενημερώνεται ότι η αναφορά έκλεισε χωρίς σχόλια."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ό,τι έγραψες σε $COUNT$ από αυτές δεν στέλνεται και θα χαθεί.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Ακύρωση"
+  },
+  "reportCloseAllDo": {
+    "message": "Κλείσιμο όλων"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Κλείσιμο και απώλεια όσων έγραψες;"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Η AI δεν περιμένει πια, οπότε όσα έγραψες δεν μπορούν να σταλούν. Για να τα κρατήσεις, επίλεξε «Να μείνει ανοιχτό» και «Αντιγραφή όλων»."
+  },
+  "reportKeepOpen": {
+    "message": "Να μείνει ανοιχτό"
   }
 }

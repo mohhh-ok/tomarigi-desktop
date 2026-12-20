@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "عند استخدام الكونسيرج، تُرسَل ملاحظة الـ dot القصيرة إلى الذكاء الاصطناعي الذي أعددته، مثل ردود الجلسات الأخرى."
+  },
+  "reportRowClose": {
+    "message": "إغلاق «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "إغلاق التقارير في هذه النافذة ($COUNT$)؟",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "سيُبلَّغ كل ذكاء اصطناعي بأن تقريره أُغلق دون تعليقات."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "ما كتبته في $COUNT$ منها لن يُرسل وسيضيع.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "إلغاء"
+  },
+  "reportCloseAllDo": {
+    "message": "إغلاق الكل"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "الإغلاق وفقدان ما كتبته؟"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "لم يعد الذكاء الاصطناعي ينتظر، لذا لا يمكن إرسال ما كتبته. للاحتفاظ به اختر «إبقاء مفتوحًا» ثم «نسخ الكل»."
+  },
+  "reportKeepOpen": {
+    "message": "إبقاء مفتوحًا"
   }
 }

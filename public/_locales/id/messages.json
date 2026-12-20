@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Saat Anda memakai Concierge, catatan singkat dot dikirim ke AI yang Anda atur, sama seperti balasan sesi lain."
+  },
+  "reportRowClose": {
+    "message": "Tutup “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Tutup laporan di jendela ini ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Setiap AI diberi tahu bahwa laporannya ditutup tanpa komentar."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Yang Anda tulis di $COUNT$ di antaranya tidak dikirim dan akan hilang.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Batal"
+  },
+  "reportCloseAllDo": {
+    "message": "Tutup semua"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Tutup dan buang yang Anda tulis?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI tidak lagi menunggu, jadi yang Anda tulis tidak bisa dikirim. Untuk menyimpannya, pilih Biarkan terbuka lalu Salin semua."
+  },
+  "reportKeepOpen": {
+    "message": "Biarkan terbuka"
   }
 }

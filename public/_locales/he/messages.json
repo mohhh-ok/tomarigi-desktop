@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "כשמשתמשים בקונסיירז׳, ההערה הקצרה של ה־dot נשלחת ל־AI שהגדרתם, כמו התשובות של סשנים אחרים."
+  },
+  "reportRowClose": {
+    "message": "סגירת ”$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "לסגור את הדוחות בחלון הזה ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "כל AI יקבל הודעה שהדוח נסגר בלי הערות."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "מה שכתבת ב-$COUNT$ מהם לא נשלח וילך לאיבוד.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "ביטול"
+  },
+  "reportCloseAllDo": {
+    "message": "סגירת הכול"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "לסגור ולאבד את מה שכתבת?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ה-AI כבר לא ממתין, ולכן אי אפשר לשלוח את מה שכתבת. כדי לשמור, בחר ”להשאיר פתוח” והשתמש ב”העתקת הכול”."
+  },
+  "reportKeepOpen": {
+    "message": "להשאיר פתוח"
   }
 }

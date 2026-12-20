@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Når du bruger Concierge, sendes dottens korte note til den AI, du har sat op, ligesom andre sessioners svar."
+  },
+  "reportRowClose": {
+    "message": "Luk »$TITLE$«",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Luk rapporterne i dette vindue ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Hver AI får besked om, at rapporten blev lukket uden kommentarer."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Det, du skrev i $COUNT$ af dem, sendes ikke og går tabt.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Annuller"
+  },
+  "reportCloseAllDo": {
+    "message": "Luk alle"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Luk og mist det, du skrev?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI'en venter ikke længere, så det, du skrev, kan ikke sendes. Vælg Hold åben og brug Kopiér alle for at beholde det."
+  },
+  "reportKeepOpen": {
+    "message": "Hold åben"
   }
 }

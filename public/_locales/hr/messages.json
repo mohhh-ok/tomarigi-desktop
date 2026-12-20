@@ -1488,5 +1488,47 @@
   },
   "dotStatusPrivacy": {
     "message": "Kad koristite Concierge, kratka bilješka dota šalje se AI-ju koji ste postavili, kao i odgovori drugih sesija."
+  },
+  "reportRowClose": {
+    "message": "Zatvori „$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Zatvoriti izvješća u ovom prozoru ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Svaki AI saznat će da je izvješće zatvoreno bez komentara."
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ono što ste napisali u $COUNT$ od njih neće se poslati i bit će izgubljeno.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Odustani"
+  },
+  "reportCloseAllDo": {
+    "message": "Zatvori sve"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Zatvoriti i izgubiti ono što ste napisali?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI više ne čeka pa se napisano ne može poslati. Da biste ga zadržali, odaberite Ostavi otvoreno i upotrijebite Kopiraj sve."
+  },
+  "reportKeepOpen": {
+    "message": "Ostavi otvoreno"
   }
 }

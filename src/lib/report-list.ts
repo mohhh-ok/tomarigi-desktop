@@ -11,7 +11,7 @@ export interface ReportRow {
 }
 
 /** The rows in the concierge's order (newest first) */
-export function sortRows(rows: readonly ReportRow[]): ReportRow[] {
+export function sortRows<R extends ReportRow>(rows: readonly R[]): R[] {
   return [...rows].sort((a, b) => reportOrder(a.entry, b.entry));
 }
 
