@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "검색 닫기"
   },
+  "reportButtonAdd": {
+    "message": "누르면 이 말이 이곳에 대한 댓글이 됩니다"
+  },
+  "reportButtonUndo": {
+    "message": "한 번 더 누르면 취소됩니다"
+  },
+  "reportButtonShow": {
+    "message": "고친 댓글을 표시합니다"
+  },
+  "reportCommentFromButton": {
+    "message": "버튼"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "보고서의 버튼을 눌러 넣은 댓글"
+  },
+  "reportCommentsButtons": {
+    "message": "보고서의 버튼을 누르면 그 말이 그 자리에 대한 댓글이 됩니다. 「AI에게 보내기」를 눌러야 보내집니다."
+  },
   "dotStatusHeading": {
     "message": "ChatGPT dot의 상태를 더 정확하게 표시"
   },

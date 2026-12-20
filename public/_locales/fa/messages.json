@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "بستن جستجو"
   },
+  "reportButtonAdd": {
+    "message": "برای افزودن این کلمات به‌عنوان نظر در اینجا فشار دهید"
+  },
+  "reportButtonUndo": {
+    "message": "برای لغو دوباره فشار دهید"
+  },
+  "reportButtonShow": {
+    "message": "نمایش نظری که تغییر دادید"
+  },
+  "reportCommentFromButton": {
+    "message": "دکمه"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "با فشار دادن دکمه‌ای در گزارش افزوده شد"
+  },
+  "reportCommentsButtons": {
+    "message": "فشار دادن دکمه‌ای در گزارش، کلمات آن را به‌عنوان نظر در همان جا می‌افزاید. تا «ارسال به AI» را نزنید چیزی فرستاده نمی‌شود."
+  },
   "dotStatusHeading": {
     "message": "نمایش دقیق‌تر وضعیت dot در ChatGPT"
   },

@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Aramayı kapat"
   },
+  "reportButtonAdd": {
+    "message": "Bu sözleri buraya yorum olarak eklemek için basın"
+  },
+  "reportButtonUndo": {
+    "message": "Geri almak için yeniden basın"
+  },
+  "reportButtonShow": {
+    "message": "Değiştirdiğiniz yorumu göster"
+  },
+  "reportCommentFromButton": {
+    "message": "Düğme"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Rapordaki bir düğmeye basılarak eklendi"
+  },
+  "reportCommentsButtons": {
+    "message": "Rapordaki bir düğmeye basmak, sözlerini o yere yorum olarak ekler. “AI'ya gönder”e basana kadar hiçbir şey gönderilmez."
+  },
   "dotStatusHeading": {
     "message": "Bir ChatGPT dot'unun durumunu daha doğru göster"
   },

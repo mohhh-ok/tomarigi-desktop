@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Tutup carian"
   },
+  "reportButtonAdd": {
+    "message": "Tekan untuk menambah perkataan ini sebagai ulasan di sini"
+  },
+  "reportButtonUndo": {
+    "message": "Tekan sekali lagi untuk membatalkan"
+  },
+  "reportButtonShow": {
+    "message": "Tunjukkan ulasan yang anda ubah"
+  },
+  "reportCommentFromButton": {
+    "message": "Butang"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Ditambah dengan menekan butang dalam laporan"
+  },
+  "reportCommentsButtons": {
+    "message": "Menekan butang dalam laporan menambah perkataannya sebagai ulasan di tempat itu. Tiada apa-apa dihantar sehingga anda menekan “Hantar kepada AI”."
+  },
   "dotStatusHeading": {
     "message": "Tunjukkan keadaan dot ChatGPT dengan lebih tepat"
   },

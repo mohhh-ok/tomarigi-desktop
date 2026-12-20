@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "ปิดการค้นหา"
   },
+  "reportButtonAdd": {
+    "message": "กดเพื่อเพิ่มข้อความนี้เป็นความคิดเห็นตรงนี้"
+  },
+  "reportButtonUndo": {
+    "message": "กดอีกครั้งเพื่อยกเลิก"
+  },
+  "reportButtonShow": {
+    "message": "แสดงความคิดเห็นที่คุณแก้ไข"
+  },
+  "reportCommentFromButton": {
+    "message": "ปุ่ม"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "เพิ่มโดยกดปุ่มในรายงาน"
+  },
+  "reportCommentsButtons": {
+    "message": "การกดปุ่มในรายงานจะเพิ่มข้อความบนปุ่มเป็นความคิดเห็นตรงนั้น จะยังไม่ส่งอะไรจนกว่าคุณจะกด “ส่งให้ AI”"
+  },
   "dotStatusHeading": {
     "message": "แสดงสถานะของ dot ใน ChatGPT ให้แม่นยำขึ้น"
   },

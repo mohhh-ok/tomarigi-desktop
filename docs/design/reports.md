@@ -1160,6 +1160,7 @@ Claude's own decisions within R25 and its basic design. Checked before designing
   | `:button[x]y` / `前:button[x]後` | a button with text right before and after it |
   | `:button[a` + line break + `b]` in a paragraph | a button `a b` |
   | words of 300 characters | one button, wrapping inside the line (`white-space: normal`, `overflow-wrap: anywhere`, at most the line's width) |
+  | words written in 1000 characters or more (escapes counted) | text as written: the scan stops there (`MAX_SCAN`), so many `:button[` with no `]` don't each scan to the end of the paragraph (found by the security review of the first build; 50,000 of them lay out in well under 2 s) |
   | `:button[a\|b]` in a cell / `:button[a|b]` in a cell | a button `a|b` / the row cut at `|` |
   | `::button[x]` | `:` then a button (the first `:` is text) |
   | `:Button[x]`, `:buttons[x]` | text as written (only the lowercase name is read) |

@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Sulge otsing"
   },
+  "reportButtonAdd": {
+    "message": "Vajutage, et lisada need sõnad siia kommentaarina"
+  },
+  "reportButtonUndo": {
+    "message": "Tagasivõtmiseks vajutage uuesti"
+  },
+  "reportButtonShow": {
+    "message": "Näita muudetud kommentaari"
+  },
+  "reportCommentFromButton": {
+    "message": "Nupp"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Lisatud aruande nupuga"
+  },
+  "reportCommentsButtons": {
+    "message": "Aruande nupu vajutamine lisab selle sõnad sinna kommentaarina. Midagi ei saadeta enne, kui vajutate „Saada AI-le“."
+  },
   "dotStatusHeading": {
     "message": "Näita ChatGPT doti olekut täpsemalt"
   },

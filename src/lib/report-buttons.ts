@@ -5,6 +5,42 @@ import type { MarkdownIt } from "markdown-it";
 const START = ":button[";
 // What a backslash escapes in CommonMark
 const ASCII_PUNCT = /[!-/:-@[-`{-~]/;
+/** The longest a button's words may be written, escapes included */
+export const MAX_SCAN = 1000;
+
+/** Which button made a comment: its place among the report's buttons (`data-button`) and its words */
+export interface ButtonRef {
+  at: number;
+  words: string;
+}
+
+interface Pressable {
+  id: string;
+  comment: string;
+  attachments?: unknown[];
+  button?: ButtonRef;
+}
+
+/** What pressing button `at` does: add its comment; take it away while it is as the button made it; else show it, so
+ * a press never loses what the user wrote */
+export function pressOf(comments: readonly Pressable[], at: number): { do: "add" } | { do: "remove" | "show"; id: string } {
+  const c = comments.find((x) => x.button?.at === at);
+  if (!c) return { do: "add" };
+  const asMade = c.comment === c.button!.words && !(c.attachments?.length ?? 0);
+  return { do: asMade ? "remove" : "show", id: c.id };
+}
+
+/** The buttons shown pressed: those a comment in the draft was made by */
+export const pressedButtons = (comments: readonly Pressable[]): Set<number> =>
+  new Set(comments.flatMap((c) => (c.button ? [c.button.at] : [])));
+
+/** A heading's text without its buttons' words, so a heading with a button still names its section as written */
+export function headingText(h: Element): string {
+  if (!h.querySelector(".report-button")) return h.textContent ?? "";
+  const copy = h.cloneNode(true) as Element;
+  for (const b of copy.querySelectorAll(".report-button")) b.remove();
+  return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
+}
 
 /** One inline rule, before `linkify`, which a `:` would reach first. Inside a link's text nothing is a button: it would
  * be a control inside a link */
@@ -14,9 +50,11 @@ export function reportButtons(md: MarkdownIt) {
     const src = state.src;
     if (!src.startsWith(START, state.pos)) return false;
     let i = state.pos + START.length;
+    // Many `:button[` with no `]` would each scan to the end of the paragraph: a cap keeps a report's layout linear
+    const end = Math.min(state.posMax, i + MAX_SCAN);
     let depth = 1;
     let words = "";
-    while (i < state.posMax) {
+    while (i < end) {
       const c = src[i];
       if (c === "\\" && i + 1 < state.posMax && ASCII_PUNCT.test(src[i + 1])) {
         words += src[i + 1];
@@ -28,7 +66,7 @@ export function reportButtons(md: MarkdownIt) {
       words += c;
       i++;
     }
-    if (i >= state.posMax) return false;
+    if (i >= end) return false;
     const folded = words.replace(/\s+/g, " ").trim();
     if (!folded) return false;
     if (!silent) state.push("report_button", "button", 0).content = folded;

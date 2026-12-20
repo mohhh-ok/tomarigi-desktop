@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Zoeken sluiten"
   },
+  "reportButtonAdd": {
+    "message": "Druk om deze woorden hier als opmerking toe te voegen"
+  },
+  "reportButtonUndo": {
+    "message": "Druk nogmaals om het ongedaan te maken"
+  },
+  "reportButtonShow": {
+    "message": "De gewijzigde opmerking tonen"
+  },
+  "reportCommentFromButton": {
+    "message": "Knop"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Toegevoegd met een knop in het rapport"
+  },
+  "reportCommentsButtons": {
+    "message": "Een knop in het rapport indrukken voegt de woorden daar als opmerking toe. Er wordt pas iets verstuurd als je op ‘Naar AI sturen’ drukt."
+  },
   "dotStatusHeading": {
     "message": "De status van een ChatGPT-dot nauwkeuriger tonen"
   },

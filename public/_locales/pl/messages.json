@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Zamknij wyszukiwanie"
   },
+  "reportButtonAdd": {
+    "message": "Naciśnij, aby dodać te słowa jako komentarz w tym miejscu"
+  },
+  "reportButtonUndo": {
+    "message": "Naciśnij ponownie, aby cofnąć"
+  },
+  "reportButtonShow": {
+    "message": "Pokaż zmieniony komentarz"
+  },
+  "reportCommentFromButton": {
+    "message": "Przycisk"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Dodano przyciskiem w raporcie"
+  },
+  "reportCommentsButtons": {
+    "message": "Naciśnięcie przycisku w raporcie dodaje jego słowa jako komentarz w tym miejscu. Nic nie zostanie wysłane, dopóki nie naciśniesz „Wyślij do AI”."
+  },
   "dotStatusHeading": {
     "message": "Dokładniejszy stan dota ChatGPT"
   },

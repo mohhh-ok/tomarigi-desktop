@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "إغلاق البحث"
   },
+  "reportButtonAdd": {
+    "message": "اضغط لإضافة هذه الكلمات تعليقًا هنا"
+  },
+  "reportButtonUndo": {
+    "message": "اضغط مرة أخرى للتراجع"
+  },
+  "reportButtonShow": {
+    "message": "عرض التعليق الذي عدّلته"
+  },
+  "reportCommentFromButton": {
+    "message": "زر"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "أُضيف بالضغط على زر في التقرير"
+  },
+  "reportCommentsButtons": {
+    "message": "الضغط على زر في التقرير يضيف كلماته تعليقًا في ذلك الموضع. لا يُرسل شيء حتى تضغط «إرسال إلى AI»."
+  },
   "dotStatusHeading": {
     "message": "عرض حالة dot في ChatGPT بدقة أكبر"
   },

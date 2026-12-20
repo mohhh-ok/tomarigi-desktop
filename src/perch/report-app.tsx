@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listenAll, listenHere } from "@/lib/window-events";
-import { MdCheck, MdOutlineComment } from "react-icons/md";
+import { MdCheck, MdOutlineComment, MdOutlineSmartButton } from "react-icons/md";
 import { t, uiIsJapanese } from "@/lib/i18n";
 import {
   confirmsByEnter,
@@ -48,7 +48,8 @@ import { ReportLightbox } from "./report-lightbox";
 import { ReportSearch, useReportSearch } from "./report-search";
 import { useReportKeys } from "./use-report-keys";
 import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
-import { lineAt, locate, mediaLabel, partQuote, partRange } from "@/lib/report-part";
+import { lineAt, locate, mediaLabel, PART, partQuote, partRange } from "@/lib/report-part";
+import { pressedButtons, pressOf } from "@/lib/report-buttons";
 import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
@@ -508,6 +509,19 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     const article = articleRef.current;
     if (article) showActive(article, active);
   }, [html, draft.comments, active]);
+  // The buttons the agent put in the report show whether their comment is there, from the draft alone (R25)
+  useLayoutEffect(() => {
+    const article = articleRef.current;
+    if (!article) return;
+    const pressed = pressedButtons(draft.comments);
+    for (const b of article.querySelectorAll<HTMLButtonElement>(".report-button")) {
+      const at = Number(b.dataset.button);
+      const on = pressed.has(at);
+      b.setAttribute("aria-pressed", String(on));
+      b.disabled = withdrawn;
+      b.title = withdrawn ? "" : !on ? t("reportButtonAdd") : t(pressOf(draft.comments, at).do === "remove" ? "reportButtonUndo" : "reportButtonShow");
+    }
+  }, [html, draft.comments, withdrawn]);
 
   const showMark = (cid: string) => {
     setActive(cid);
@@ -524,7 +538,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // Read after the event's default action, so a selection an engine sets while handling the mouseup (a double or triple
   // click's word or line) is there
   const onSelect = (e: React.SyntheticEvent) => {
-    if ((e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}`)) return;
+    if ((e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}, .report-button`)) return;
     setTimeout(openBox, 0);
   };
   const openBox = () => {
@@ -750,12 +764,43 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     setDraft((d) => ({ ...d, comments: [...d.comments, deleted] }));
     setDeleted(null);
   };
+  // A button the agent put in the report (R25): its words become a comment on the part it stands in, as R15's drop makes
+  // one there; pressed again, that comment goes while it is as the button made it, else it is shown
+  const pressButton = (button: HTMLButtonElement) => {
+    const article = articleRef.current;
+    const body = bodyRef.current;
+    if (withdrawn || finishingRef.current || !article || !body || !article.contains(button)) return;
+    // A mouse press closed the box already on its mousedown; Enter or Space on a focused button closes it here
+    if (box) closeBox("esc");
+    const at = Number(button.dataset.button);
+    const how = pressOf(draftRef.current.comments, at);
+    if (how.do !== "add") {
+      const c = draftRef.current.comments.find((x) => x.id === how.id);
+      if (how.do === "remove" && c) return deleteComment(c);
+      return showComment(how.id);
+    }
+    const part = button.closest(PART);
+    if (!part || !article.contains(part)) return;
+    const range = partRange(part);
+    const words = button.textContent ?? "";
+    const { id, quote, order, heading, startLine, endLine } = boxOf(article, body, range, partQuote(range.toString(), [], (alt) => alt));
+    setDeleted(null);
+    setActive(id);
+    setDraft((d) => ({
+      ...d,
+      comments: [...d.comments, { id, quote, comment: words, order, heading, startLine, endLine, button: { at, words } }],
+    }));
+    // Narrow, the list is under the report: the mark and the pressed button show it, as after a box closes
+    if (!isNarrow()) setTimeout(() => showComment(id), 0);
+  };
   const finishEditing = (c: ReportComment) => {
     if (!keepsComment(c, attach.copying({ comment: c.id }).length)) removeComment(c.id);
     setEditing(null);
   };
 
   const onArticleClick = (e: React.MouseEvent) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>(".report-button");
+    if (button) return pressButton(button);
     if (lightbox.takeClick(e)) return;
     // A media's tab is a handle, not the link around an image: a click on it does nothing (R15)
     if ((e.target as Element).closest(".report-media-handle")) return e.preventDefault();
@@ -803,6 +848,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const canAskToClose = !withdrawn && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
   const draggableMedia = hasDraggableMedia(loaded.media);
+  const hasButtons = html.includes('class="report-button"');
   const endedNotice = (
     <p className="report-ended" role="status">
       {endedText && <EndedLine key={endedText.at} notice={endedText} />}
@@ -850,7 +896,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
           <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
-          {selectHint && <SelectHint where="list" media={draggableMedia} dragOut={dragOut} />}
+          {selectHint && <SelectHint where="list" media={draggableMedia} dragOut={dragOut} buttons={hasButtons} />}
           <ol className="report-comments">
             {listed.map((c) =>
               c.gone ? (
@@ -884,7 +930,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
           {/* The note and "Send to AI" are one block, stuck under the comments (R6) */}
           <div className="report-compose" ref={composeRef}>
           {/* Under 720px the side list is under the report, out of sight at first, so the band says it (R6) */}
-          {selectHint && <SelectHint where="band" media={draggableMedia} dragOut={dragOut} />}
+          {selectHint && <SelectHint where="band" media={draggableMedia} dragOut={dragOut} buttons={hasButtons} />}
           <div
             className={`report-note${attach.dragOver === "note" ? " report-drop-target" : ""}`}
             data-attach-target="note"
@@ -1083,13 +1129,14 @@ function Notice({ role, title, detail }: { role: "status" | "alert"; title: stri
   );
 }
 
-function SelectHint({ where, media, dragOut }: { where: "list" | "band"; media: boolean; dragOut: boolean }) {
+function SelectHint({ where, media, dragOut, buttons }: { where: "list" | "band"; media: boolean; dragOut: boolean; buttons: boolean }) {
   return (
     <p className={`report-select-hint report-select-hint-${where}`}>
       <MdOutlineComment aria-hidden className="report-select-hint-icon" />
       <span>
         <Phrase text={t("reportCommentsEmpty")} />
         {/* A line of its own, so no space is needed between the sentences in any language */}
+        {buttons && <Phrase className="report-select-hint-more" text={t("reportCommentsButtons")} />}
         {media && <Phrase className="report-select-hint-more" text={t(dragOut ? "reportCommentsMediaDragOut" : "reportCommentsMediaDrag")} />}
       </span>
     </p>
@@ -1146,6 +1193,12 @@ function CommentItem({
       data-attach-target={`comment:${comment.id}`}
     >
       {dropping && <DropHint text={t("reportAttachDropComment")} />}
+      {comment.button && (
+        <p className="report-comment-from-button" title={t("reportCommentFromButtonTitle")}>
+          <MdOutlineSmartButton aria-hidden />
+          {t("reportCommentFromButton")}
+        </p>
+      )}
       <blockquote
         className="report-quote"
         role="button"

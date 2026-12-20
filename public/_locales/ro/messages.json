@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Închide căutarea"
   },
+  "reportButtonAdd": {
+    "message": "Apăsați pentru a adăuga aceste cuvinte ca comentariu aici"
+  },
+  "reportButtonUndo": {
+    "message": "Apăsați din nou pentru a anula"
+  },
+  "reportButtonShow": {
+    "message": "Afișează comentariul modificat"
+  },
+  "reportCommentFromButton": {
+    "message": "Buton"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Adăugat prin apăsarea unui buton din raport"
+  },
+  "reportCommentsButtons": {
+    "message": "Apăsarea unui buton din raport adaugă cuvintele lui ca un comentariu în acel loc. Nimic nu se trimite până nu apăsați „Trimite către IA”."
+  },
   "dotStatusHeading": {
     "message": "Afișează mai exact starea unui dot ChatGPT"
   },

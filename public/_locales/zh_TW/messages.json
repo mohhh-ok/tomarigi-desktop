@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "關閉搜尋"
   },
+  "reportButtonAdd": {
+    "message": "按下後，這段文字會成為對此處的留言"
+  },
+  "reportButtonUndo": {
+    "message": "再按一次即可取消"
+  },
+  "reportButtonShow": {
+    "message": "顯示你改過的留言"
+  },
+  "reportCommentFromButton": {
+    "message": "按鈕"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "按下報告中的按鈕加入的留言"
+  },
+  "reportCommentsButtons": {
+    "message": "按下報告中的按鈕，按鈕上的文字會成為對該處的留言。只有按下「傳送給 AI」時才會傳送。"
+  },
   "dotStatusHeading": {
     "message": "更準確地顯示 ChatGPT dot 的狀態"
   },

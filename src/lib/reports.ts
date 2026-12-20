@@ -2,6 +2,7 @@
 import { basename } from "./paths";
 import type { SessionView } from "./session-types";
 import type { Attachment, AttachTarget } from "./report-attachments";
+import type { ButtonRef } from "./report-buttons";
 import type { MediaRef } from "./report-marks";
 import type { MediaKind } from "./report-media";
 import { viewOfSession, type ReportAgent } from "./session-of-view";
@@ -107,6 +108,8 @@ export interface ReportComment {
   // How such a comment's quote is shown in its card ("Image: <alt>"): what each of those media is and its alt, or its
   // file's name. The agent still gets the quote ("[alt]")
   mediaLabels?: MediaLabel[];
+  // Made by pressing a button the agent put in the report (R25); sent as `button`, its words
+  button?: ButtonRef;
 }
 
 export interface MediaLabel {
@@ -158,6 +161,7 @@ function plainOf(line: string): string {
   return normalize(
     line
       .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, "")
+      .replace(/:button\[((?:\\.|[^\]\\])*)\]/g, (_, w: string) => w.replace(/\\(.)/g, "$1"))
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/[|`]/g, " ")
@@ -200,6 +204,7 @@ export function sentResult(title: string, source: string, draft: ReportDraft) {
         ...(c.heading !== undefined && { heading: c.heading }),
         ...(c.startLine !== undefined && c.endLine !== undefined && { startLine: c.startLine, endLine: c.endLine }),
         ...(c.attachments?.length ? { attachments: c.attachments.map(sentAttachment) } : {}),
+        ...(c.button && { button: c.button.words }),
       })),
     note: draft.note,
     ...(draft.noteAttachments?.length ? { noteAttachments: draft.noteAttachments.map(sentAttachment) } : {}),

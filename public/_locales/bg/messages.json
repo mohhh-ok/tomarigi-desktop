@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Затваряне на търсенето"
   },
+  "reportButtonAdd": {
+    "message": "Натиснете, за да добавите тези думи като коментар тук"
+  },
+  "reportButtonUndo": {
+    "message": "Натиснете отново, за да отмените"
+  },
+  "reportButtonShow": {
+    "message": "Показване на променения коментар"
+  },
+  "reportCommentFromButton": {
+    "message": "Бутон"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Добавен с бутон от отчета"
+  },
+  "reportCommentsButtons": {
+    "message": "Натискането на бутон в отчета добавя думите му като коментар на това място. Нищо не се изпраща, докато не натиснете „Изпрати до AI“."
+  },
   "dotStatusHeading": {
     "message": "По-точно показване на състоянието на dot в ChatGPT"
   },

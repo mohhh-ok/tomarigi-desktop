@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Zavřít hledání"
   },
+  "reportButtonAdd": {
+    "message": "Stisknutím přidáte tato slova jako komentář sem"
+  },
+  "reportButtonUndo": {
+    "message": "Dalším stisknutím to vrátíte"
+  },
+  "reportButtonShow": {
+    "message": "Zobrazit změněný komentář"
+  },
+  "reportCommentFromButton": {
+    "message": "Tlačítko"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Přidáno tlačítkem ve zprávě"
+  },
+  "reportCommentsButtons": {
+    "message": "Stisknutím tlačítka ve zprávě se jeho slova přidají jako komentář na to místo. Nic se neodešle, dokud nestisknete „Odeslat AI“."
+  },
   "dotStatusHeading": {
     "message": "Přesněji zobrazovat stav dotu ChatGPT"
   },

@@ -1227,6 +1227,71 @@ body.report-media-dragging {
   outline-width: 3px;
 }
 
+/* A button the agent put in the report (R25): a pill in the line of text, in the primary button's amber; pressed, filled
+   with a check drawn by CSS, so the check isn't text of the report (a quote is the article's text nodes) */
+.report-button {
+  display: inline;
+  margin: 0 2px;
+  padding: 1px 10px;
+  font: inherit;
+  font-size: 0.93em;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+  border: 1px solid #8a7550;
+  border-radius: 999px;
+  background: rgba(217, 176, 106, 0.08);
+  color: #e8c27e;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.report-button:hover:not(:disabled) {
+  background: rgba(217, 176, 106, 0.2);
+}
+
+.report-button[aria-pressed="true"] {
+  border-color: #d9b06a;
+  background: #d9b06a;
+  color: #1c1a15;
+  font-weight: 600;
+}
+
+.report-button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+
+.report-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.report-button:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 2px;
+}
+
+/* The part's mark runs through the button's words: the button keeps its own look */
+.report-button mark.report-mark {
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+/* The sign on a comment's card that a button of the report made it */
+.report-comment-from-button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: #c9a86e;
+}
+
 /* Where a deleted comment was, for a few seconds: a quiet line, not a card, with its one way back */
 .report-comment-deleted {
   display: flex;

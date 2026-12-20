@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Keresés bezárása"
   },
+  "reportButtonAdd": {
+    "message": "Nyomja meg, hogy ezek a szavak megjegyzésként ide kerüljenek"
+  },
+  "reportButtonUndo": {
+    "message": "Nyomja meg újra a visszavonáshoz"
+  },
+  "reportButtonShow": {
+    "message": "A módosított megjegyzés megjelenítése"
+  },
+  "reportCommentFromButton": {
+    "message": "Gomb"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "A jelentés egyik gombjával hozzáadva"
+  },
+  "reportCommentsButtons": {
+    "message": "A jelentés egyik gombjának megnyomása a gomb szavait megjegyzésként oda teszi. Semmi sem megy el, amíg meg nem nyomja a „Küldés az AI-nak” gombot."
+  },
   "dotStatusHeading": {
     "message": "A ChatGPT-dot állapotának pontosabb megjelenítése"
   },

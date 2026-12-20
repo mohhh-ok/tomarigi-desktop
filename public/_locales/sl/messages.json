@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Zapri iskanje"
   },
+  "reportButtonAdd": {
+    "message": "Pritisnite, da te besede dodate kot komentar tukaj"
+  },
+  "reportButtonUndo": {
+    "message": "Pritisnite znova za preklic"
+  },
+  "reportButtonShow": {
+    "message": "Pokaži spremenjeni komentar"
+  },
+  "reportCommentFromButton": {
+    "message": "Gumb"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Dodano z gumbom v poročilu"
+  },
+  "reportCommentsButtons": {
+    "message": "Pritisk na gumb v poročilu doda njegove besede kot komentar na tem mestu. Nič se ne pošlje, dokler ne pritisnete »Pošlji AI«."
+  },
   "dotStatusHeading": {
     "message": "Natančneje prikaži stanje ChatGPT dota"
   },

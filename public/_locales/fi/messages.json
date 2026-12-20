@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Sulje haku"
   },
+  "reportButtonAdd": {
+    "message": "Paina lisätäksesi nämä sanat kommentiksi tähän"
+  },
+  "reportButtonUndo": {
+    "message": "Paina uudelleen peruaksesi"
+  },
+  "reportButtonShow": {
+    "message": "Näytä muuttamasi kommentti"
+  },
+  "reportCommentFromButton": {
+    "message": "Painike"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Lisätty raportin painikkeella"
+  },
+  "reportCommentsButtons": {
+    "message": "Raportin painikkeen painaminen lisää sen sanat kommentiksi siihen kohtaan. Mitään ei lähetetä ennen kuin painat ”Lähetä AI:lle”."
+  },
   "dotStatusHeading": {
     "message": "Näytä ChatGPT-dotin tila tarkemmin"
   },

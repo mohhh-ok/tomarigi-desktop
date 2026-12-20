@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Luk søgningen"
   },
+  "reportButtonAdd": {
+    "message": "Tryk for at tilføje ordene som en kommentar her"
+  },
+  "reportButtonUndo": {
+    "message": "Tryk igen for at fortryde"
+  },
+  "reportButtonShow": {
+    "message": "Vis kommentaren, du ændrede"
+  },
+  "reportCommentFromButton": {
+    "message": "Knap"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Tilføjet med en knap i rapporten"
+  },
+  "reportCommentsButtons": {
+    "message": "Et tryk på en knap i rapporten tilføjer dens ord som en kommentar dér. Intet sendes, før du trykker på »Send til AI«."
+  },
   "dotStatusHeading": {
     "message": "Vis en ChatGPT-dots tilstand mere præcist"
   },

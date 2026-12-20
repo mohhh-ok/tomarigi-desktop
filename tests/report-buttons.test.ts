@@ -2,6 +2,8 @@
 // syntax makes a button and where it stays text as written
 import { describe, expect, test } from "bun:test";
 import { renderReport } from "../src/lib/report-markdown.ts";
+import { pressedButtons, pressOf } from "../src/lib/report-buttons.ts";
+import { narrowToQuote, sentResult } from "../src/lib/reports.ts";
 
 /** The words of each button in the laid-out HTML, in order */
 function buttons(html: string): string[] {
@@ -37,6 +39,8 @@ describe("the syntax", () => {
     { name: "a double colon leaves the first as text", markdown: "::button[x]", words: ["x"], has: [">:<button"] },
     { name: "another name is text", markdown: ":Button[x] :buttons[y]", words: [], has: [">:Button[x] :buttons[y]</p>"] },
     { name: "long words are one button", markdown: `:button[${"あ".repeat(300)}]`, words: ["あ".repeat(300)] },
+    { name: "words of 1000 characters are a button", markdown: `:button[${"a".repeat(999)}]`, words: ["a".repeat(999)] },
+    { name: "words past 1000 characters are text", markdown: `:button[${"a".repeat(1000)}]`, words: [] },
   ];
   for (const { name, markdown, words, has = [], hasNot = [] } of rows)
     test(name, () => {
@@ -47,6 +51,12 @@ describe("the syntax", () => {
     });
 });
 
+test("many unclosed buttons lay out in linear time", () => {
+  const started = performance.now();
+  renderReport(":button[".repeat(50_000));
+  expect(performance.now() - started).toBeLessThan(2_000);
+});
+
 describe("a button's place", () => {
   test("counted from 0 in report order, the same on a second layout", () => {
     const markdown = "## a :button[1]\n\n- :button[2]\n\n| x |\n|---|\n| :button[3] |\n\n:button[4] :button[5]";
@@ -55,5 +65,32 @@ describe("a button's place", () => {
   });
   test("a button not pressed says so", () => {
     expect(renderReport(":button[x]")).toContain('aria-pressed="false"');
+  });
+});
+
+describe("pressing", () => {
+  const made = { id: "c1", comment: "進めて", button: { at: 2, words: "進めて" } };
+  test("no comment from it: add", () => expect(pressOf([], 2)).toEqual({ do: "add" }));
+  test("as the button made it: remove", () => expect(pressOf([made], 2)).toEqual({ do: "remove", id: "c1" }));
+  test("its text edited: show", () => expect(pressOf([{ ...made, comment: "進めて。ただし" }], 2)).toEqual({ do: "show", id: "c1" }));
+  test("given a file: show", () => expect(pressOf([{ ...made, attachments: [{}] }], 2)).toEqual({ do: "show", id: "c1" }));
+  test("edited back to the words: remove", () => expect(pressOf([{ ...made, comment: "進めて" }], 2)).toEqual({ do: "remove", id: "c1" }));
+  test("another button's comment: add", () => expect(pressOf([made], 3)).toEqual({ do: "add" }));
+  test("pressed are those with a comment", () =>
+    expect([...pressedButtons([made, { id: "c2", comment: "x" }, { id: "c3", comment: "y", button: { at: 0, words: "y" } }])]).toEqual([2, 0]));
+});
+
+describe("what the agent gets", () => {
+  const comment = { id: "c1", quote: "進めますか？ 進めて 待って", comment: "進めて", order: 0, startLine: 3, endLine: 3 };
+  test("a comment made by a button has its words", () => {
+    const sent = sentResult("t", "f.md", { comments: [{ ...comment, button: { at: 0, words: "進めて" } }], note: "" });
+    expect(sent.comments[0]).toEqual({ quote: comment.quote, comment: "進めて", startLine: 3, endLine: 3, button: "進めて" });
+  });
+  test("one written by the user has none", () => {
+    expect(sentResult("t", "f.md", { comments: [comment], note: "" }).comments[0]).not.toHaveProperty("button");
+  });
+  test("the lines are narrowed through a button's syntax", () => {
+    const lines = ["段落の一行目", "進めますか？ :button[進めて] :button[待\\]って]", "次の行"];
+    expect(narrowToQuote(lines, { start: 1, end: 3 }, "進めますか？ 進めて 待]って")).toEqual({ start: 2, end: 2 });
   });
 });

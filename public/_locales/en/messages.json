@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Close search"
   },
+  "reportButtonAdd": {
+    "message": "Press to add these words as a comment here"
+  },
+  "reportButtonUndo": {
+    "message": "Press again to take it back"
+  },
+  "reportButtonShow": {
+    "message": "Show the comment you changed"
+  },
+  "reportCommentFromButton": {
+    "message": "Button"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Added by pressing a button in the report"
+  },
+  "reportCommentsButtons": {
+    "message": "Pressing a button in the report adds its words as a comment there. Nothing is sent until you press “Send to AI”."
+  },
   "dotStatusHeading": {
     "message": "Show a ChatGPT dot's state more accurately"
   },

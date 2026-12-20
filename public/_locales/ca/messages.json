@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Tanca la cerca"
   },
+  "reportButtonAdd": {
+    "message": "Premeu per afegir aquestes paraules com a comentari aquí"
+  },
+  "reportButtonUndo": {
+    "message": "Premeu de nou per desfer-ho"
+  },
+  "reportButtonShow": {
+    "message": "Mostra el comentari que heu canviat"
+  },
+  "reportCommentFromButton": {
+    "message": "Botó"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Afegit amb un botó de l'informe"
+  },
+  "reportCommentsButtons": {
+    "message": "Prémer un botó de l'informe hi afegeix les seves paraules com a comentari. No s'envia res fins que premeu «Envia a la IA»."
+  },
   "dotStatusHeading": {
     "message": "Mostra amb més precisió l'estat d'un dot de ChatGPT"
   },

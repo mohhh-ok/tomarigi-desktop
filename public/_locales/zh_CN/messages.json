@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "关闭搜索"
   },
+  "reportButtonAdd": {
+    "message": "按下后，这段文字会成为对此处的评论"
+  },
+  "reportButtonUndo": {
+    "message": "再按一次即可撤销"
+  },
+  "reportButtonShow": {
+    "message": "显示你改过的评论"
+  },
+  "reportCommentFromButton": {
+    "message": "按钮"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "按下报告中的按钮添加的评论"
+  },
+  "reportCommentsButtons": {
+    "message": "按下报告中的按钮，按钮上的文字会成为对该处的评论。只有按下“发送给 AI”时才会发送。"
+  },
   "dotStatusHeading": {
     "message": "更准确地显示 ChatGPT dot 的状态"
   },

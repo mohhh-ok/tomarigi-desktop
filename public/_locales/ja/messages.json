@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "検索を閉じる"
   },
+  "reportButtonAdd": {
+    "message": "押すと、この言葉がここへのコメントになります"
+  },
+  "reportButtonUndo": {
+    "message": "もう一度押すと取り消します"
+  },
+  "reportButtonShow": {
+    "message": "直したコメントを表示します"
+  },
+  "reportCommentFromButton": {
+    "message": "ボタン"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "報告のボタンを押して入れたコメント"
+  },
+  "reportCommentsButtons": {
+    "message": "報告の中のボタンを押すと、その言葉がその場所へのコメントになります。送るのは「AI に送る」を押したときです。"
+  },
   "dotStatusHeading": {
     "message": "ChatGPT の dot の状態をもっと正確に出す"
   },

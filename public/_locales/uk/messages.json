@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Закрити пошук"
   },
+  "reportButtonAdd": {
+    "message": "Натисніть, щоб додати ці слова як коментар тут"
+  },
+  "reportButtonUndo": {
+    "message": "Натисніть ще раз, щоб скасувати"
+  },
+  "reportButtonShow": {
+    "message": "Показати змінений коментар"
+  },
+  "reportCommentFromButton": {
+    "message": "Кнопка"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Додано кнопкою у звіті"
+  },
+  "reportCommentsButtons": {
+    "message": "Натискання кнопки у звіті додає її слова як коментар у цьому місці. Нічого не надсилається, доки ви не натиснете «Надіслати ШІ»."
+  },
   "dotStatusHeading": {
     "message": "Точніше показувати стан dot у ChatGPT"
   },
