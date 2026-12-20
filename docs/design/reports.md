@@ -1739,7 +1739,7 @@ The settings section "Reports" (ja 報告), after the AI section (`settings-wind
 
 #### The text to paste into the instruction file (R19)
 
-Since R27 (decided 2026-12-20, not built), the user no longer pastes this text but a line pointing at it in the skill's folder; the text below stays what the agent reads, and the screen's part of this section changes with R27's detailed design.
+Since R27 (decided 2026-12-20, not built), the user no longer pastes this text but a line pointing at it in the skill's folder; the text below stays what the agent reads, and the screen's part of this section is replaced by "What the user pastes (R27)" below once built.
 
 Claude's own decisions, unless marked; the parent checks them against R19 before anything is built.
 
@@ -1822,6 +1822,75 @@ Tests:
 - `tests/report-paste-text.test.ts`: `pasteText` gives the ja text for `ja`, `ja-JP`, and the en text for `en`, `en-US`, `fr`, `zh-CN`; each text names `tomarigi-report`, has the three cases (and not the dropped "two or more items" one) and the line on winning over the file's other lines (the strings looked for, so a rewrite that drops one fails)
 - The settings section, through the browser mock (Playwright, `tools/settings-window-shot.mjs reports`, which exits 1 when a check fails, as the tests have no DOM), at both sizes in ja and en: the text shown is `pasteText` of that language, whole; pressing Copy copies that text (the mock's origin isn't a secure context, so the page copies through a field and the copy event says what; with the Clipboard API it is read back from the clipboard) and the button says it copied; the places are `~/.claude/CLAUDE.md`, `~/.claude2/CLAUDE.md`, `~/.codex/AGENTS.md` from `mockSkills=ours,none,ours` (a third value adds a second Claude Code root), with Codex, not installed, dimmed. Shots `reports-paste-*`, `reports-paste-copied-*`, `reports-paste-places-*`
 - `bun run verify:locales` (every locale has the new keys)
+
+#### What the user pastes (R27)
+
+Designed, not built; the parent checks it against R27's requirements and basic design before anything is built. Claude's own decisions, unless marked.
+
+Checked before designing (2026-12-20, codex-cli 0.179.0, Claude Code 2.1.353; in temporary folders under `/tmp/tomarigi-desktop/r27-check/`, Codex with `HOME` and `CODEX_HOME` there and `auth.json` linked, as `tools/report-trigger-measure.ts` does; a made-up skill folder reached through a link, whose `send --print-text` printed a made-up text; the user's own agent folders untouched):
+- Codex reads `[[hooks.SessionStart]]` pasted at the end of `config.toml`, after other keys and tables (`model_reasoning_effort`, `[features]`), with nothing else to turn on (the `hooks` feature is stable and on by default, `codex-rs/features/src/lib.rs`). With the hook marked reviewed for the run (`--dangerously-bypass-hook-trust`), what it printed reached the model as a developer message before the user's message (the session's rollout), and the model followed it (asked "What is 2 + 3?", it ended with the word the text asked for). Asked to quote the text, it answered "I can't quote hidden developer instructions"; asked for a word the text gave, "I don't know": so a check of the text in Codex looks for a line of it being followed, not quoted (R27's Met when, changed by the parent)
+- With `TOMARIGI_NO_REPORT=1` in Codex's environment, the hook ran (it gets Codex's environment), printed nothing, and the model had no text
+- With the skill's folder gone (as after Turn off), Codex went on and answered; the hook's shell (`$SHELL -lc`) exits 127. `codex exec` shows nothing of it. The terminal (TUI) shows `• Hook failed` and `└ hook exited with code 127` at every start (from the source: `codex-rs/hooks/src/events/session_start.rs` makes a non-zero exit `Failed` with that line, `codex-rs/tui/src/history_cell/hook_cell.rs` and its snapshot `hook_blocked_failed_feedback_history_snapshot.snap` draw it; not seen in a TUI). This is why the screen says to take the line out when turning reports off (the parent's decision)
+- Claude Code with `@` in a project's `CLAUDE.md` naming a file that isn't there (`claude -p --setting-sources project`): no error, the rest of the file worked (the model followed another line of it), and the model saw the `@` line as text and said, asked, that the file's contents weren't in its context. So after Turn off a line left in `~/.claude/CLAUDE.md` costs nothing but the line
+- Claude Code with `@` in a project's `CLAUDE.md` naming a file outside the project, in an interactive session: not checked (the parent's decision). Approving writes into the user's `~/.claude.json`, which the check isn't to change. Claude Code's docs (code.claude.com/docs/en/memory, "Import additional files"): "The first time you start an interactive terminal session in a project with external imports, Claude Code shows an approval dialog listing the files. If you decline, the imports stay disabled and the dialog doesn't appear again." and, of `~/.claude/CLAUDE.md`, "Claude Code loads their imports without the dialog". With `claude -p` the import was skipped (R27)
+
+##### The files in the skill's folder
+
+- `skills/tomarigi-report/reply-as-report.ja.md` and `reply-as-report.en.md`: `pasteText(lang)` exactly (R19's text, unchanged), written by `bun scripts/write-paste-files.ts` and committed. `tests/report-paste-text.test.ts` reads both files and checks each equals `pasteText` of its language, so a change of the text without the files fails
+- The folder is bundled whole already (`tauri.bundle.conf.json` `resources`), so the macOS app and a .deb carry the files, and the link the skill is follows them to the installed version. A copy (Windows, AppImage): `write_copy` (`report_skill.rs`) copies the two files with `SKILL.md` (one list, `TEXT_FILES`), so `refresh` at launch brings the new text. `remove_marked` is unchanged: `SKILL.md` first, the mark last, the rest in between
+- The dev run's link is to the checkout, so it reads the checkout's files
+
+##### The command's option (`send --print-text ja|en`)
+
+- Read before anything else (before the session id, the app, the reports folder): with `TOMARIGI_NO_REPORT` set (not empty) it prints nothing and exits 0. Not the no-report JSON: a hook's stdout goes to the model, and exit 0 keeps Codex quiet (R23)
+- Else it prints `reply-as-report.<lang>.md` from the skill's folder as it is and exits 0. The text starts with `##`, so Codex takes it as plain text (stdout that looks like JSON is parsed as the hook's JSON)
+- The skill's folder: the `send` script passes `--skill-dir "$here"` (the script is in the folder: the macOS app's link, a .deb's, a checkout's); the program run as a copy (Windows `send.exe`, AppImage `send`) uses its own folder (`current_exe()`'s parent). Neither needs a session id or the app
+- The `send` script doesn't rebuild the program in a checkout for `--print-text` (it would run cargo at every Codex start)
+- A language other than `ja` / `en` → a usage line on stderr, exit 2; the file missing → a line on stderr, exit 1 (Codex shows `Hook failed`)
+- `SKILL.md` doesn't mention it (it's for the hook, not the agent)
+
+##### The lines shown (`src/lib/report-paste-lines.ts`, pure)
+
+- Language: the UI language, as R19's (`ja` for `ja*`, else `en`), named in the file and the option
+- Claude Code, one per Claude Code root: `@<the row's absolute skill folder>/reply-as-report.<lang>.md` (`claudeLine(absolute, lang)`). `\` becomes `/` and a space gets `\` before it, as Claude Code's docs say for Windows paths and spaces. An absolute path, not `~` (the docs show `@~/…` but don't say how it is read). Where: `<row.folder>/CLAUDE.md` (`~/.claude/CLAUDE.md`, `~/.claude2/CLAUDE.md`), at the end
+- Codex (`codexHook(absolute, lang, windows)`):
+  ```toml
+  [[hooks.SessionStart]]
+  matcher = "startup|clear|compact"
+  [[hooks.SessionStart.hooks]]
+  type = "command"
+  command = "\"/Users/me/.agents/skills/tomarigi-report/send\" --print-text ja"
+  ```
+  - The program's path in quotes (`send.exe` on Windows), then the option; the whole a TOML basic string made with `JSON.stringify` (escapes `"` and `\`, which a Windows path has). On Windows the hook runs through `cmd.exe /C` (`command_runner.rs`); unchecked there (RB14)
+  - `matcher`: a resumed or forked session already has the text from its start, so it isn't added again (`startup|clear|compact` is an exact list, `codex-rs/hooks/src/engine/matcher.rs`). After compacting it is added again, as whether Codex keeps a developer message through compaction is unchecked
+  - Where: `~/.codex/config.toml`, at the end. A file whose `[hooks]` already has `SessionStart` as an inline array would refuse the paste (Codex says so at its start); not said on the screen (rare)
+- Rows Rust made carry `absolute` already; the page builds the lines from them and sends nothing back (RB6)
+
+##### The screen (section "Reports", replacing R19's text box)
+
+Words are drafts; they and the look go through `user-reviewer` before the parent sees them.
+- The heading `reportsPasteHeading` 「報告が出ないときに貼る行」 / "Lines to paste if reports don't show up", and one line `reportsPasteAbout`: what pasting does (the agent reads how to send replies as reports) and that it is pasted once, as updating Tomarigi updates what is read
+- For each Claude Code row: its name and folder, the `@` line in `CodeBlock` with Copy (`useCopyStatus`, as now), and 「貼る場所: `~/.claude/CLAUDE.md` の最後」. For Codex: the hook's lines in `CodeBlock` (`lines`) with Copy, 「貼る場所: `~/.codex/config.toml` の最後」, and a line saying the next time Codex starts in a terminal it asks once whether to use this setting, to answer yes. A row whose agent isn't installed is shown dimmed with 「この PC に入っていません」, as now
+- Shown whatever the rows' states, as R19's; the app writes no file
+- One line for those who pasted R19's text before: take out the section headed 「## 返事を tomarigi-report スキルで報告として送る」 / "## Send replies as reports with the tomarigi-report skill" (both headings named, as the UI language may have changed since), as with both the agent reads it twice
+- One line on turning off: when you turn reports off, take the pasted lines out too; left in, Codex says 「Hook failed」 at every start (Claude Code skips it)
+- R19's line for one project only (`reportsPasteProject`) is dropped (proposal below); its key goes from every locale
+- Every new key in every locale (`scripts/locales/reports-settings.mjs`); the files' text stays ja / en
+
+##### Using it in one project only (R19's last line): proposal
+
+- Proposed: drop the line. Claude Code: a project's `CLAUDE.md` naming the skill's folder outside the project asks the user once per project in an interactive session and, if declined, never reads it, and is skipped in `claude -p` (above). Codex: a project's `.codex/config.toml` is read only when the project is trusted and its hook is reviewed again per project (unchecked). Each is another step with its own way of failing silently, for the rarer case, while the line in the user's own file already sends only the replies R16 lists
+- Not taken: keeping it for Claude Code with a line on the approval dialog (the user who declines has no way back on the screen: the dialog doesn't come again); pasting R19's text itself into the project's file (it goes stale on update, which R27 is to stop)
+
+##### Tests and checks
+
+- `tests/report-paste-text.test.ts`: the two files equal `pasteText`
+- `tests/report-paste-lines.test.ts`: `claudeLine` and `codexHook` with a macOS path, a Windows path (`C:\Users\a b\…`), a path with a space and with `"`; the Codex lines parse as TOML (`Bun.TOML.parse`) appended to a file with other tables, and give back the command
+- Rust (`report-send`): `--print-text ja` prints the file; with `TOMARIGI_NO_REPORT` nothing, exit 0; an unknown language exit 2; a missing file exit 1. `report_skill.rs`: a copy carries the two files
+- `tests/reports-send.test.ts`: the `send` script with `--print-text` prints the checkout's file without rebuilding
+- The settings section through the mock (`tools/settings-window-shot.mjs reports`, ja and en, both sizes): the lines from `mockSkills=ours,none,ours`, Copy copies each, the places, the two lines; shots `reports-paste-*`
+- `bun run verify:locales`
+- R27's Met when on the check machine is the parent's
 
 #### Images on the network, fetched by the app on the button (R13)
 
