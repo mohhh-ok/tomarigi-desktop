@@ -33,7 +33,8 @@ export interface ReportEntry {
   waiterTerminal?: boolean;
 }
 
-export type ReportReach = "open" | "ended" | "unknown";
+export const REPORT_REACHES = ["open", "ended", "unknown"] as const;
+export type ReportReach = (typeof REPORT_REACHES)[number];
 
 /**
  * The reports to open by themselves now (R17): with the setting on, those neither withdrawn, opened once nor tried this
@@ -119,13 +120,6 @@ export function reportReach(
   if (viewId) return canFocus(viewId) ? { reach: "open", viewId } : { reach: "unknown" };
   if (!report.withdrawn && report.waiterTerminal) return { reach: "open" };
   return { reach: seenBird.has(report.id) ? "ended" : "unknown" };
-}
-
-/** A message's text before and after its marker (the whole text before when it has none), so the part the marker
- * stands for can be its own element */
-export function splitAround(message: string, marker: string): [string, string] {
-  const at = message.indexOf(marker);
-  return at < 0 ? [message, ""] : [message.slice(0, at), message.slice(at + marker.length)];
 }
 
 /** A row's name before the main window has sent it: the folder it was sent from, as `reportOwner` names a report

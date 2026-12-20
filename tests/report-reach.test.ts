@@ -1,6 +1,6 @@
 // Going to the session's pane from the report window (docs/design/reports.md "Going to the session's pane (R22)")
 import { describe, expect, test } from "bun:test";
-import { changedOwners, reportReach, splitAround, type ReportEntry } from "@/lib/reports";
+import { changedOwners, reportReach, type ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
 
 const claudeId = "11111111-2222-3333-4444-555555555555";
@@ -66,14 +66,5 @@ describe("the names and reach sent for the report window (R3, R21, R22)", () => 
     changedOwners(sent, [report()], [parent], reach);
     expect(changedOwners(sent, [report({ id: "r2" })], [parent], reach)).toEqual({ r2: { name: "app", reach: "open" } });
     expect(sent.has("r1")).toBe(false);
-  });
-});
-
-describe("a message split around its marker", () => {
-  test("in the middle, first, last and missing", () => {
-    expect(splitAround("$NAME$ から · 13:42", "$NAME$")).toEqual(["", " から · 13:42"]);
-    expect(splitAround("From $NAME$ · 13:42", "$NAME$")).toEqual(["From ", " · 13:42"]);
-    expect(splitAround("13:42 · $NAME$", "$NAME$")).toEqual(["13:42 · ", ""]);
-    expect(splitAround("13:42", "$NAME$")).toEqual(["13:42", ""]);
   });
 });

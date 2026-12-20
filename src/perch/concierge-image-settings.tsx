@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { isTauri } from "@tauri-apps/api/core";
 import { t } from "@/lib/i18n";
+import { MESSAGE_MARK, splitAround } from "@/lib/message-mark";
 import type { ConciergeLook } from "@/lib/concierge-look";
 import {
   MIN_CROP,
@@ -244,11 +245,9 @@ export function ConciergeSettings({ look, onChange }: { look: ConciergeLook; onC
   );
 }
 
-const NAME_MARK = "\u0001";
-
 /** That the look stays as it was, with its name kept whole on one line (a line broke inside 「自分の画像」) */
 function KeptLine({ name }: { name: string }) {
-  const [before, after = ""] = t("conciergeImageKept", NAME_MARK).split(NAME_MARK);
+  const { before, after } = splitAround(t("conciergeImageKept", MESSAGE_MARK), MESSAGE_MARK);
   return (
     <>
       {before && <Phrase text={before} />}

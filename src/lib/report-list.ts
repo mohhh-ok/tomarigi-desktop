@@ -1,5 +1,6 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)"): the list's rows, their
 // order, the time each shows and which row comes next when one ends
+import { MESSAGE_MARK, splitAround } from "./message-mark";
 import { reportOrder, type ReportEntry } from "./reports";
 
 export interface ReportRow {
@@ -54,14 +55,10 @@ export interface EndedNotice {
   at: number;
 }
 
-const TITLE_MARK = "\u0001";
-
 /** The notice from a message whose one placeholder is the title (`message` puts what it is given where the title goes) */
 export function endedNotice(message: (title: string) => string, title: string, at: number): EndedNotice {
-  const text = message(TITLE_MARK);
-  const i = text.indexOf(TITLE_MARK);
-  if (i < 0) return { before: text, title: "", after: "", at };
-  return { before: text.slice(0, i), title: shortTitle(title), after: text.slice(i + TITLE_MARK.length), at };
+  const { before, after, found } = splitAround(message(MESSAGE_MARK), MESSAGE_MARK);
+  return { before, title: found ? shortTitle(title) : "", after, at };
 }
 
 /** A title cut to `max` characters with an ellipsis, so the notice that names it stays on one line with its verb (the

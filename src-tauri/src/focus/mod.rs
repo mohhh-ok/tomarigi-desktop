@@ -30,7 +30,7 @@ use crate::{append_log, expand};
 /// How far a jump got. Pane: the pane itself was focused. App: only the app was brought to the front (asked for with
 /// fallback_to_app). None: nothing was done. Permission: macOS refused this app's Apple Events to the terminal app,
 /// so its pane can't be found (the app is brought forward when fallback_to_app asked for it)
-#[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum FocusLevel {
     Pane,

@@ -2,9 +2,9 @@
 // the main window's side, which has the birds, and the report window's reading of the answer
 import { reportReach, type ReportEntry } from "./reports";
 import type { SessionView } from "./session-types";
-import type { FocusResult } from "./terminal-focus";
+import type { FocusLevel, FocusResult } from "./terminal-focus";
 
-export type GoLevel = FocusResult["level"];
+export type GoLevel = FocusLevel;
 
 /** The report window takes no answer within this as nothing done, so the button doesn't wait for ever */
 export const GO_ANSWER_MS = 5_000;
@@ -52,7 +52,16 @@ export function afterAnswer(now: GoState, id: string, level: GoLevel): GoState {
 
 /** The line the report window shows after a press: nothing when the pane was reached */
 export function wentLine(level: GoLevel): "reportWentApp" | "reportWentNone" | "reportWentPermission" | null {
-  if (level === "pane") return null;
-  if (level === "permission") return "reportWentPermission";
-  return level === "app" ? "reportWentApp" : "reportWentNone";
+  switch (level) {
+    case "pane":
+      return null;
+    case "app":
+      return "reportWentApp";
+    case "none":
+      return "reportWentNone";
+    case "permission":
+      return "reportWentPermission";
+    default:
+      return level satisfies never;
+  }
 }

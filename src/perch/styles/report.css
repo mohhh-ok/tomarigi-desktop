@@ -11,6 +11,13 @@ html[data-view="report"] button {
   font-family: inherit;
 }
 
+/* R9's notice, and the band that tells R22's missing permission as that notice does (report-session-line.css) */
+html[data-view="report"] {
+  --report-notice-ground: #3a2a1c;
+  --report-notice-edge: #7a5a3a;
+  --report-notice-ink: #f0dcc0;
+}
+
 /* What the cursor says, in one place for every part of the window (docs/design/reports.md R6): what is pressed (a
    button, a link, anything with the role of one) shows the hand, the report and the fields to write in show the text
    cursor, the send button while it can't be pressed shows not-allowed, and the rest the arrow. A part added with one
@@ -93,9 +100,9 @@ body.report-media-dragging * {
 .report-notice {
   flex: none;
   padding: 10px 16px;
-  background: #3a2a1c;
-  border-bottom: 1px solid #7a5a3a;
-  color: #f0dcc0;
+  background: var(--report-notice-ground);
+  border-bottom: 1px solid var(--report-notice-edge);
+  color: var(--report-notice-ink);
   font-size: 13px;
   line-height: 1.5;
 }

@@ -381,7 +381,7 @@ export function ReportWindow({
   }, [waitingFor, answered]);
   const resultShown = go && go.level !== "waiting" ? go : null;
   useEffect(() => {
-    // The permission's line has what to do on it (「設定を開く」), so it stays until the next press
+    // The permission's line has what to do on it (「システム設定を開く」), so it stays until the next press
     if (!resultShown || resultShown.level === "permission") return;
     const timer = setTimeout(() => setGo((now) => (now === resultShown ? null : now)), WENT_NOTICE_MS);
     return () => clearTimeout(timer);

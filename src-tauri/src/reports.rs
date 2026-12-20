@@ -1,6 +1,7 @@
 // Reports (docs/design/reports.md "Detailed design", "In every build"): every build handles the reports in its own
 // folder (`<build folder>/reports/`, report_core::dir_for), and talks to the waiting command (src-tauri/report-send)
 // by files there
+use crate::focus::FocusLevel;
 use crate::report_windows::{Closing, Opening, ReportWindows};
 use crate::window_front::{self, Opened};
 use crate::window::{current_mode, WindowMode};
@@ -546,13 +547,10 @@ pub(crate) fn reports_go_to_session<R: tauri::Runtime>(app: AppHandle<R>, id: St
 #[derive(Serialize, Clone)]
 struct Went {
     id: String,
-    level: String,
+    level: FocusLevel,
 }
 
-/// What `FocusLevel` serializes to: an answer with anything else isn't passed on
-const WENT_LEVELS: [&str; 4] = ["pane", "app", "none", "permission"];
-
-/// 「設定を開く」 by R22's line when macOS refused the control of the terminal app: System Settings at Automation, or
+/// 「システム設定を開く」 by R22's line when macOS refused the control of the terminal app: System Settings at Automation, or
 /// at Privacy & Security when that doesn't open (docs/design/jumping-to-terminal.md "Asking for that permission")
 #[tauri::command]
 pub(crate) fn reports_open_automation_settings() {
@@ -560,7 +558,11 @@ pub(crate) fn reports_open_automation_settings() {
     {
         const AUTOMATION: &str = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation";
         const SECURITY: &str = "x-apple.systempreferences:com.apple.preference.security";
-        let open = |url: &str| std::process::Command::new("/usr/bin/open").arg(url).status().is_ok_and(|s| s.success());
+        use crate::focus::desktop::{open_command, Os};
+        let open = |url: &str| {
+            let (program, args) = open_command(Os::MacOs, url);
+            std::process::Command::new(program).args(&args).status().is_ok_and(|s| s.success())
+        };
         let opened = open(AUTOMATION) || open(SECURITY);
         append_log(&format!("[reports] open the automation settings ({opened})"));
     }
@@ -571,8 +573,9 @@ pub(crate) fn reports_open_automation_settings() {
 pub(crate) fn reports_went<R: tauri::Runtime>(app: AppHandle<R>, id: String, level: String) {
     append_log(&format!("[reports] {id} go to its session: the main window answered {level}"));
     let Some(label) = window_of(&id) else { return };
-    let Some(level) = WENT_LEVELS.into_iter().find(|l| *l == level) else { return };
-    app.emit_to(label.as_str(), "report-went", Went { id, level: level.to_string() }).ok();
+    // An answer that isn't a FocusLevel isn't passed on
+    let Ok(level) = serde_json::from_value::<FocusLevel>(Value::String(level)) else { return };
+    app.emit_to(label.as_str(), "report-went", Went { id, level }).ok();
 }
 
 /// TOMARIGI_OPEN_ON_FILE=<path> (debug builds only, the shot build): each time a file is put at that path it is taken
@@ -1792,11 +1795,15 @@ mod tests {
     /// Every level a jump can answer is passed on to the report window
     #[test]
     fn went_passes_every_focus_level() {
-        use crate::focus::FocusLevel;
         for level in [FocusLevel::Pane, FocusLevel::App, FocusLevel::None, FocusLevel::Permission] {
+            // A level added to FocusLevel stops this match compiling until it is in the list above
+            match level {
+                FocusLevel::Pane | FocusLevel::App | FocusLevel::None | FocusLevel::Permission => {}
+            }
             let name = serde_json::to_value(level).unwrap();
-            assert!(WENT_LEVELS.contains(&name.as_str().unwrap()), "{name}");
+            assert_eq!(serde_json::from_value::<FocusLevel>(name.clone()).unwrap(), level, "{name}");
         }
+        assert!(serde_json::from_value::<FocusLevel>(json!("elsewhere")).is_err());
     }
 
     #[test]
