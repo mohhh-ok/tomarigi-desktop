@@ -1116,17 +1116,17 @@
     "message": "Luk rapporten"
   },
   "reportListSent": {
-    "message": "Sendt til $NAME$",
+    "message": "»$TITLE$« blev sendt til AI'en",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Rapporten fra $NAME$ blev lukket",
+    "message": "»$TITLE$« blev lukket",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

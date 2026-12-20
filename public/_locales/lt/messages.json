@@ -1116,17 +1116,17 @@
     "message": "Uždaryti šią ataskaitą"
   },
   "reportListSent": {
-    "message": "Išsiųsta į $NAME$",
+    "message": "„$TITLE$“ išsiųsta DI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Ataskaita iš $NAME$ uždaryta",
+    "message": "„$TITLE$“ uždaryta",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

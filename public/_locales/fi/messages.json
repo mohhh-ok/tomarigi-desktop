@@ -1116,17 +1116,17 @@
     "message": "Sulje tämä raportti"
   },
   "reportListSent": {
-    "message": "Lähetetty: $NAME$",
+    "message": "”$TITLE$” lähetetty tekoälylle",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Raportti istunnosta $NAME$ suljettu",
+    "message": "”$TITLE$” suljettu",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

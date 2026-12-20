@@ -1116,17 +1116,17 @@
     "message": "Закрити цей звіт"
   },
   "reportListSent": {
-    "message": "Надіслано в $NAME$",
+    "message": "«$TITLE$» надіслано ШІ",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Звіт із $NAME$ закрито",
+    "message": "«$TITLE$» закрито",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

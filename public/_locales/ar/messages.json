@@ -1116,17 +1116,17 @@
     "message": "إغلاق هذا التقرير"
   },
   "reportListSent": {
-    "message": "أُرسل إلى $NAME$",
+    "message": "أُرسل «$TITLE$» إلى الذكاء الاصطناعي",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "أُغلق تقرير $NAME$",
+    "message": "أُغلق «$TITLE$»",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

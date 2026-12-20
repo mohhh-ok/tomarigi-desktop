@@ -1116,17 +1116,17 @@
     "message": "Bu raporu kapat"
   },
   "reportListSent": {
-    "message": "$NAME$ oturumuna gönderildi",
+    "message": "“$TITLE$” yapay zekâya gönderildi",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "$NAME$ raporu kapatıldı",
+    "message": "“$TITLE$” kapatıldı",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

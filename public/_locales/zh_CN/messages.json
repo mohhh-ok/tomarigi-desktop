@@ -1116,17 +1116,17 @@
     "message": "关闭此报告"
   },
   "reportListSent": {
-    "message": "已发送给 $NAME$",
+    "message": "已将“$TITLE$”发送给 AI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "已关闭 $NAME$ 的报告",
+    "message": "已关闭“$TITLE$”",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

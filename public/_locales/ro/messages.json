@@ -1116,17 +1116,17 @@
     "message": "Închide acest raport"
   },
   "reportListSent": {
-    "message": "Trimis către $NAME$",
+    "message": "„$TITLE$” a fost trimis către IA",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Raportul de la $NAME$ a fost închis",
+    "message": "„$TITLE$” a fost închis",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

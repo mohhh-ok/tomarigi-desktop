@@ -1,6 +1,6 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)")
 import { describe, expect, test } from "bun:test";
-import { nextShown, rowTime, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
+import { nextShown, rowTime, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
 import { reportLines } from "../src/lib/reports";
 
 const row = (id: string, sentAt: number, withdrawn = false): ReportRow => ({
@@ -34,6 +34,17 @@ describe("the next report after one ends", () => {
   ])("after %s, %s", (gone, next) => expect(nextShown(rows, gone)).toBe(next));
   test("none after the only one", () => expect(nextShown([row("a", 1)], "a")).toBeUndefined());
   test("a report not on the list gives the first", () => expect(nextShown(rows, "x")).toBe("a"));
+});
+
+describe("the title in the notice after a report ends", () => {
+  test("a short title stays whole", () => expect(shortTitle("タグのページを作りました")).toBe("タグのページを作りました"));
+  test("a long one is cut with an ellipsis, as long as the limit", () => {
+    const cut = shortTitle("a".repeat(40), 10);
+    expect(cut).toBe(`${"a".repeat(9)}…`);
+    expect([...cut].length).toBe(10);
+  });
+  test("an emoji isn't split", () => expect(shortTitle("😀😀😀😀", 3)).toBe("😀😀…"));
+  test("no space before the ellipsis", () => expect(shortTitle("abc defgh", 5)).toBe("abc…"));
 });
 
 describe("when a report came", () => {

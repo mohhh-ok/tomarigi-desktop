@@ -25,7 +25,16 @@ export function nextShown(rows: readonly ReportRow[], gone: string): string | un
   return (rows[at + 1] ?? rows[at - 1])?.entry.id;
 }
 
-const sameDay = (a: Date, b: Date) =>
+/** A title cut to `max` characters with an ellipsis, so the notice that names it stays on one line with its verb (the
+ * cut is by character, not by UTF-16 unit, so an emoji isn't split) */
+export function shortTitle(title: string, max = NOTICE_TITLE_MAX): string {
+  const chars = [...title.trim()];
+  return chars.length <= max ? chars.join("") : `${chars.slice(0, max - 1).join("").trimEnd()}…`;
+}
+
+export const NOTICE_TITLE_MAX = 24;
+
+const sameDay =(a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 /** When a report came, as its row shows it: the clock time today, the date and the clock time on another day */

@@ -1116,17 +1116,17 @@
     "message": "この報告を閉じる"
   },
   "reportListSent": {
-    "message": "$NAME$ に送りました",
+    "message": "「$TITLE$」を AI に送りました",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "$NAME$ の報告を閉じました",
+    "message": "「$TITLE$」を閉じました",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

@@ -1116,17 +1116,17 @@
     "message": "Tutup laporan ini"
   },
   "reportListSent": {
-    "message": "Dihantar ke $NAME$",
+    "message": "“$TITLE$” dihantar kepada AI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Laporan daripada $NAME$ ditutup",
+    "message": "“$TITLE$” ditutup",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

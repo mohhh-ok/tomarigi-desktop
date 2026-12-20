@@ -1116,17 +1116,17 @@
     "message": "Κλείσιμο αυτής της αναφοράς"
   },
   "reportListSent": {
-    "message": "Στάλθηκε στο $NAME$",
+    "message": "Το «$TITLE$» στάλθηκε στην ΤΝ",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Η αναφορά από $NAME$ έκλεισε",
+    "message": "Το «$TITLE$» έκλεισε",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

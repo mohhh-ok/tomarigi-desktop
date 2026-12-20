@@ -1116,17 +1116,17 @@
     "message": "關閉此報告"
   },
   "reportListSent": {
-    "message": "已傳送給 $NAME$",
+    "message": "已將「$TITLE$」傳送給 AI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "已關閉 $NAME$ 的報告",
+    "message": "已關閉「$TITLE$」",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

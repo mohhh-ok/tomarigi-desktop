@@ -1116,17 +1116,17 @@
     "message": "이 보고 닫기"
   },
   "reportListSent": {
-    "message": "$NAME$에 보냈습니다",
+    "message": "'$TITLE$'을(를) AI에 보냈습니다",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "$NAME$의 보고를 닫았습니다",
+    "message": "'$TITLE$'을(를) 닫았습니다",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

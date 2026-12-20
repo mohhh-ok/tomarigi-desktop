@@ -1116,17 +1116,17 @@
     "message": "Zapri to poročilo"
   },
   "reportListSent": {
-    "message": "Poslano v $NAME$",
+    "message": "»$TITLE$« poslano UI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Poročilo iz $NAME$ je zaprto",
+    "message": "»$TITLE$« zaprto",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

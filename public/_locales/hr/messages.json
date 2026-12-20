@@ -1116,17 +1116,17 @@
     "message": "Zatvori ovo izvješće"
   },
   "reportListSent": {
-    "message": "Poslano u $NAME$",
+    "message": "„$TITLE$” poslano AI-ju",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Izvješće iz $NAME$ je zatvoreno",
+    "message": "„$TITLE$” zatvoreno",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

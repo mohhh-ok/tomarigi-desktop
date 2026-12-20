@@ -1116,17 +1116,17 @@
     "message": "Sulge see aruanne"
   },
   "reportListSent": {
-    "message": "Saadetud: $NAME$",
+    "message": "„$TITLE$” saadeti tehisintellektile",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Aruanne seansist $NAME$ suleti",
+    "message": "„$TITLE$” suleti",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

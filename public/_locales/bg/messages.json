@@ -1116,17 +1116,17 @@
     "message": "Затвори този доклад"
   },
   "reportListSent": {
-    "message": "Изпратено до $NAME$",
+    "message": "„$TITLE$“ е изпратен на ИИ",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Докладът от $NAME$ е затворен",
+    "message": "„$TITLE$“ е затворен",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

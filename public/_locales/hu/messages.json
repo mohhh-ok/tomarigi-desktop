@@ -1116,17 +1116,17 @@
     "message": "A jelentés bezárása"
   },
   "reportListSent": {
-    "message": "Elküldve: $NAME$",
+    "message": "„$TITLE$” elküldve az MI-nek",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "$NAME$ jelentése lezárva",
+    "message": "„$TITLE$” bezárva",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

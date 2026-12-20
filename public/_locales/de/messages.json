@@ -1116,17 +1116,17 @@
     "message": "Diesen Bericht schließen"
   },
   "reportListSent": {
-    "message": "An $NAME$ gesendet",
+    "message": "„$TITLE$“ an die KI gesendet",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Bericht von $NAME$ geschlossen",
+    "message": "„$TITLE$“ geschlossen",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

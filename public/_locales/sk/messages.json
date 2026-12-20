@@ -1116,17 +1116,17 @@
     "message": "Zavrieť toto hlásenie"
   },
   "reportListSent": {
-    "message": "Odoslané do $NAME$",
+    "message": "„$TITLE$“ odoslané AI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Hlásenie z $NAME$ bolo zatvorené",
+    "message": "„$TITLE$“ zatvorené",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

@@ -1116,17 +1116,17 @@
     "message": "Isara ang ulat na ito"
   },
   "reportListSent": {
-    "message": "Naipadala sa $NAME$",
+    "message": "Naipadala ang “$TITLE$” sa AI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Isinara ang ulat mula sa $NAME$",
+    "message": "Isinara ang “$TITLE$”",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

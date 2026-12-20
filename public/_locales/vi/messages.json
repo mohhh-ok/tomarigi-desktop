@@ -1116,17 +1116,17 @@
     "message": "Đóng báo cáo này"
   },
   "reportListSent": {
-    "message": "Đã gửi tới $NAME$",
+    "message": "Đã gửi “$TITLE$” cho AI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Đã đóng báo cáo từ $NAME$",
+    "message": "Đã đóng “$TITLE$”",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

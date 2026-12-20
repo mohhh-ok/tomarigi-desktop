@@ -1116,17 +1116,17 @@
     "message": "Закрыть этот отчёт"
   },
   "reportListSent": {
-    "message": "Отправлено в $NAME$",
+    "message": "«$TITLE$» отправлен ИИ",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Отчёт из $NAME$ закрыт",
+    "message": "«$TITLE$» закрыт",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

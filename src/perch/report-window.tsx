@@ -6,7 +6,7 @@ import { MdOutlineViewList } from "react-icons/md";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { t } from "@/lib/i18n";
 import { hasWriting, type ReportDraft } from "@/lib/reports";
-import { nextShown, showsList, sortRows, type ReportRow } from "@/lib/report-list";
+import { nextShown, shortTitle, showsList, sortRows, type ReportRow } from "@/lib/report-list";
 import { MOCK_ROWS } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Mock } from "./report-app";
 import { ReportList } from "./report-list";
@@ -95,7 +95,7 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
       setRows(rows.filter((r) => r.entry.id !== shown));
       if (!next) return;
       setShown(next);
-      if (gone) setEnded({ text: t(how === "sent" ? "reportListSent" : "reportListClosed", gone.name), at: Date.now() });
+      if (gone) setEnded({ text: t(how === "sent" ? "reportListSent" : "reportListClosed", shortTitle(gone.entry.title)), at: Date.now() });
     },
     [rows, shown],
   );

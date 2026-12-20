@@ -24,7 +24,8 @@
 .report-ended {
   flex: 1 0 100%;
   display: flex;
-  margin: 0;
+  /* Apart from the lines on sending above it, so it doesn't read as their last line */
+  margin: 4px 0 0;
 }
 
 /* Kept in the page (not display: none) so a screen reader hears what is put in it; its row gap taken back */

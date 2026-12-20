@@ -1116,17 +1116,17 @@
     "message": "यह रिपोर्ट बंद करें"
   },
   "reportListSent": {
-    "message": "$NAME$ को भेजा गया",
+    "message": "“$TITLE$” AI को भेजा गया",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "$NAME$ की रिपोर्ट बंद की गई",
+    "message": "“$TITLE$” बंद किया गया",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

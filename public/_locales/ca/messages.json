@@ -1116,17 +1116,17 @@
     "message": "Tanca aquest informe"
   },
   "reportListSent": {
-    "message": "Enviat a $NAME$",
+    "message": "S'ha enviat «$TITLE$» a la IA",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "S'ha tancat l'informe de $NAME$",
+    "message": "S'ha tancat «$TITLE$»",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

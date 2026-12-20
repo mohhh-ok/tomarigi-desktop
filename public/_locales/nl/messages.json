@@ -1116,17 +1116,17 @@
     "message": "Dit rapport sluiten"
   },
   "reportListSent": {
-    "message": "Verstuurd naar $NAME$",
+    "message": "„$TITLE$” naar de AI verstuurd",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Rapport van $NAME$ gesloten",
+    "message": "„$TITLE$” gesloten",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

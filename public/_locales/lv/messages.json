@@ -1116,17 +1116,17 @@
     "message": "Aizvērt šo ziņojumu"
   },
   "reportListSent": {
-    "message": "Nosūtīts uz $NAME$",
+    "message": "“$TITLE$” nosūtīts MI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Ziņojums no $NAME$ aizvērts",
+    "message": "“$TITLE$” aizvērts",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

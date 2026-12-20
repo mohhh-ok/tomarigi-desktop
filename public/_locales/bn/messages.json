@@ -1116,17 +1116,17 @@
     "message": "এই রিপোর্ট বন্ধ করুন"
   },
   "reportListSent": {
-    "message": "$NAME$-এ পাঠানো হয়েছে",
+    "message": "“$TITLE$” AI-কে পাঠানো হয়েছে",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "$NAME$-এর রিপোর্ট বন্ধ করা হয়েছে",
+    "message": "“$TITLE$” বন্ধ করা হয়েছে",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

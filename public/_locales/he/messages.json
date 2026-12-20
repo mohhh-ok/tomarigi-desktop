@@ -1116,17 +1116,17 @@
     "message": "סגירת הדוח הזה"
   },
   "reportListSent": {
-    "message": "נשלח אל $NAME$",
+    "message": "”$TITLE$” נשלח ל-AI",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "הדוח מ-$NAME$ נסגר",
+    "message": "”$TITLE$” נסגר",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

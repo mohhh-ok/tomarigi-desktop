@@ -1116,17 +1116,17 @@
     "message": "بستن این گزارش"
   },
   "reportListSent": {
-    "message": "به $NAME$ فرستاده شد",
+    "message": "«$TITLE$» به هوش مصنوعی فرستاده شد",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "گزارش $NAME$ بسته شد",
+    "message": "«$TITLE$» بسته شد",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

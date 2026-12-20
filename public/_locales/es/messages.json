@@ -1116,17 +1116,17 @@
     "message": "Cerrar este informe"
   },
   "reportListSent": {
-    "message": "Enviado a $NAME$",
+    "message": "Se envió «$TITLE$» a la IA",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "Se cerró el informe de $NAME$",
+    "message": "Se cerró «$TITLE$»",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }

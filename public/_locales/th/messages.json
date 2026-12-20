@@ -1116,17 +1116,17 @@
     "message": "ปิดรายงานนี้"
   },
   "reportListSent": {
-    "message": "ส่งไปยัง $NAME$ แล้ว",
+    "message": "ส่ง “$TITLE$” ให้ AI แล้ว",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
   },
   "reportListClosed": {
-    "message": "ปิดรายงานจาก $NAME$ แล้ว",
+    "message": "ปิด “$TITLE$” แล้ว",
     "placeholders": {
-      "name": {
+      "title": {
         "content": "$1"
       }
     }
