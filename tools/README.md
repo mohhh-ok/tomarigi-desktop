@@ -504,7 +504,10 @@ That a comment's text stays marked in the report window and that the mark and th
 on a selection across table cells; the box by a selection (it opens with the caret in it and off the selected text,
 Copy beside the text and off the box, Copy copying and through a field when the Clipboard API refuses, Esc and a press
 outside, the box and Copy not moving as the comment is typed, Esc after a press on the box's padding); deleting a
-comment and undoing it; and under 720px, Send to AI fixed at the bottom with the side list's end scrolling out from under it. Same `DIST` as `report-window-shot.mjs`:
+comment and undoing it; wide with many comments, the note and Send to AI in view with nothing but the note's own
+block between them (no comment card showing in the gap, read with `elementFromPoint`; no distance in pixels, as the
+close request's line between them changes with the locale); and under 720px, Send to AI fixed at the bottom with the
+side list's end scrolling out from under it. Same `DIST` as `report-window-shot.mjs`:
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs

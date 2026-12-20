@@ -262,11 +262,27 @@ for (const engine of ENGINES) {
       await wp.waitForTimeout(200);
       const note = await wp.locator(".report-note textarea").boundingBox();
       const send = await wp.locator(".report-primary").boundingBox();
+      // "Right under the note": no comment shows between them, only the note's own block (its lines, attach button and
+      // the close request's line, whose length changes with the locale). Read at points down the gap, at the note's left
+      // edge and centre, so a comment card scrolled out from under the block would be what is found there
+      const between = await wp.evaluate(
+        ([n, s]) => {
+          const xs = [n.x + 4, n.x + n.width / 2];
+          const found = [];
+          for (let y = n.y + n.height + 1; y < s.y; y += 8)
+            for (const x of xs) {
+              const el = document.elementFromPoint(x, y);
+              if (!el?.closest(".report-compose")) found.push(`${Math.round(x)},${Math.round(y)} ${el?.className ?? "nothing"}`);
+            }
+          return found;
+        },
+        [note, send],
+      );
       check(
         engine,
         `wide, many comments, side list at its ${end}: the note and Send to AI are in view, the button right under the note`,
-        note !== null && send !== null && send.y + send.height <= 680 && note.y >= 0 && send.y > note.y + note.height && send.y - (note.y + note.height) < 160,
-        JSON.stringify({ note, send }),
+        note !== null && send !== null && send.y + send.height <= 680 && note.y >= 0 && send.y > note.y + note.height && between.length === 0,
+        JSON.stringify({ note, send, between: between.slice(0, 3) }),
       );
     }
     const lastComment = await wp.locator(".report-comment").last().boundingBox();
