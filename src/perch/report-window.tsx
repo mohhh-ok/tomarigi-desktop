@@ -6,7 +6,7 @@ import { MdOutlineViewList } from "react-icons/md";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { t } from "@/lib/i18n";
 import { hasWriting, type ReportDraft } from "@/lib/reports";
-import { nextShown, shortTitle, showsList, sortRows, type ReportRow } from "@/lib/report-list";
+import { endedNotice, nextShown, showsList, sortRows, type EndedNotice, type ReportRow } from "@/lib/report-list";
 import { MOCK_ROWS } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Mock } from "./report-app";
 import { ReportList } from "./report-list";
@@ -80,7 +80,7 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
   }, []);
 
   // What just ended, said for a few seconds over the next report: the window stayed, so the user sees it went (R21)
-  const [ended, setEnded] = useState<{ text: string; at: number } | null>(null);
+  const [ended, setEnded] = useState<EndedNotice | null>(null);
   useEffect(() => {
     if (!ended) return;
     const timer = setTimeout(() => setEnded(null), ENDED_NOTICE_MS);
@@ -95,7 +95,7 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
       setRows(rows.filter((r) => r.entry.id !== shown));
       if (!next) return;
       setShown(next);
-      if (gone) setEnded({ text: t(how === "sent" ? "reportListSent" : "reportListClosed", shortTitle(gone.entry.title)), at: Date.now() });
+      if (gone) setEnded(endedNotice((title) => t(how === "sent" ? "reportListSent" : "reportListClosed", title), gone.entry.title, Date.now()));
     },
     [rows, shown],
   );

@@ -1,6 +1,6 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)")
 import { describe, expect, test } from "bun:test";
-import { nextShown, rowTime, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
+import { endedNotice, nextShown, rowTime, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
 import { reportLines } from "../src/lib/reports";
 
 const row = (id: string, sentAt: number, withdrawn = false): ReportRow => ({
@@ -36,9 +36,20 @@ describe("the next report after one ends", () => {
   test("a report not on the list gives the first", () => expect(nextShown(rows, "x")).toBe("a"));
 });
 
+describe("the notice after a report ends", () => {
+  test("the words around the title are kept apart from it", () => {
+    const n = endedNotice((title) => `「${title}」を AI に送りました`, "タグのページ", 5);
+    expect(n).toEqual({ before: "「", title: "タグのページ", after: "」を AI に送りました", at: 5 });
+  });
+  test("a title at the start or the end", () => {
+    expect(endedNotice((x) => `${x} closed`, "A", 0)).toMatchObject({ before: "", title: "A", after: " closed" });
+    expect(endedNotice((x) => `Closed ${x}`, "A", 0)).toMatchObject({ before: "Closed ", title: "A", after: "" });
+  });
+});
+
 describe("the title in the notice after a report ends", () => {
   test("a short title stays whole", () => expect(shortTitle("タグのページを作りました")).toBe("タグのページを作りました"));
-  test("a long one is cut with an ellipsis, as long as the limit", () => {
+  test("a very long one is cut with an ellipsis, as long as the limit", () => {
     const cut = shortTitle("a".repeat(40), 10);
     expect(cut).toBe(`${"a".repeat(9)}…`);
     expect([...cut].length).toBe(10);

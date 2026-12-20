@@ -56,6 +56,7 @@ import { copyText } from "@/lib/clipboard";
 import { useCopyStatus } from "./use-copy-status";
 import { reportCopy, type ReportCopy } from "@/lib/copy-status";
 import type { Rect } from "@/lib/report-box";
+import type { EndedNotice } from "@/lib/report-list";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
 
@@ -236,7 +237,7 @@ export interface InWindow {
   // Other reports are left in the window: ending this one shows the next, so the words say so instead of the window closing
   othersLeft?: boolean;
   // The report before this one just ended in this window: said for a few seconds right above the buttons pressed (R21)
-  ended?: { text: string; at: number } | null;
+  ended?: EndedNotice | null;
   // Where it was scrolled to when its row was left, and where it is when the row is left now
   scrollTop?: number;
   onLeave?: (scrollTop: number) => void;
@@ -259,7 +260,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const [asking, setAsking] = useState(mock === "asking");
   const [copied, showCopied] = useCopyStatus<ReportCopy>();
   // Put in after the first paint, so the status line is already there when its words come and a screen reader says them
-  const [endedText, setEndedText] = useState<{ text: string; at: number } | null>(null);
+  const [endedText, setEndedText] = useState<EndedNotice | null>(null);
   const endedAt = inWindow.ended?.at;
   useEffect(() => setEndedText(inWindowRef.current.ended ?? null), [endedAt]);
   // The comment shown on both sides: its marked text and its place in the list (R6)
@@ -796,7 +797,12 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       {endedText && (
         <span key={endedText.at} className="report-ended-text">
           <MdCheck aria-hidden className="report-ended-icon" />
-          {endedText.text}
+          {/* Only the title gives way to an ellipsis, so the words around it are always read whole */}
+          <span className="report-ended-words">{endedText.before}</span>
+          <span className="report-ended-title" title={endedText.title}>
+            {endedText.title}
+          </span>
+          <span className="report-ended-words">{endedText.after}</span>
         </span>
       )}
     </p>

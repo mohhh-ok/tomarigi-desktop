@@ -47,6 +47,17 @@
   animation: report-ended 4s ease forwards;
 }
 
+.report-ended-words {
+  flex: none;
+}
+
+.report-ended-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .report-ended-icon {
   flex: none;
   width: 15px;

@@ -25,6 +25,25 @@ export function nextShown(rows: readonly ReportRow[], gone: string): string | un
   return (rows[at + 1] ?? rows[at - 1])?.entry.id;
 }
 
+/** The notice after a report ended in the window (R21): the words before and after the report's title, kept apart so
+ * only the title gives way to an ellipsis on a narrow line */
+export interface EndedNotice {
+  before: string;
+  title: string;
+  after: string;
+  at: number;
+}
+
+const TITLE_MARK = "\u0001";
+
+/** The notice from a message whose one placeholder is the title (`message` puts what it is given where the title goes) */
+export function endedNotice(message: (title: string) => string, title: string, at: number): EndedNotice {
+  const text = message(TITLE_MARK);
+  const i = text.indexOf(TITLE_MARK);
+  if (i < 0) return { before: text, title: "", after: "", at };
+  return { before: text.slice(0, i), title: shortTitle(title), after: text.slice(i + TITLE_MARK.length), at };
+}
+
 /** A title cut to `max` characters with an ellipsis, so the notice that names it stays on one line with its verb (the
  * cut is by character, not by UTF-16 unit, so an emoji isn't split) */
 export function shortTitle(title: string, max = NOTICE_TITLE_MAX): string {
@@ -32,7 +51,9 @@ export function shortTitle(title: string, max = NOTICE_TITLE_MAX): string {
   return chars.length <= max ? chars.join("") : `${chars.slice(0, max - 1).join("").trimEnd()}…`;
 }
 
-export const NOTICE_TITLE_MAX = 24;
+// The line's own ellipsis cuts a long title to the width there is; this only keeps a very long one from being read
+// out whole by a screen reader
+export const NOTICE_TITLE_MAX = 60;
 
 const sameDay =(a: Date, b: Date) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
