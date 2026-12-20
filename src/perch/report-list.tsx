@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdClose, MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
 import { rowTime, rowTimeFull, type ReportRow } from "@/lib/report-list";
+import { Phrase } from "./phrase";
 
 export function ReportList({
   rows,
@@ -78,7 +79,7 @@ export function ReportList({
                     {rowTime(r.entry.sentAt, now, locale)}
                   </time>
                 </span>
-                <span className="report-list-title">{r.entry.title}</span>
+                <Phrase text={r.entry.title} className="report-list-title" />
                 {r.entry.withdrawn ? (
                   <span className="report-list-state">
                     <MdOutlineHourglassDisabled aria-hidden />
