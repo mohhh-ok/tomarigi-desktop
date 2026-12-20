@@ -421,7 +421,7 @@ pub fn run() {
             reports::reports_get,
             reports::reports_open,
             reports::reports_open_link,
-            reports::reports_set_title,
+            reports::reports_set_names,
             reports::reports_save_draft,
             reports::reports_send,
             reports::reports_discard,
@@ -519,7 +519,7 @@ mod app_commands {
             assert!(APP_COMMANDS.contains(c), "{c} isn't an app command");
             assert!(*c == "log" || c.starts_with("reports_"), "{c} isn't a report command");
         }
-        for c in ["reports_skill_set", "reports_skill_state", "reports_attachments_clear", "reports_list", "reports_open", "reports_set_title"] {
+        for c in ["reports_skill_set", "reports_skill_state", "reports_attachments_clear", "reports_open", "reports_set_names"] {
             assert!(!REPORT_WINDOW_COMMANDS.contains(&c), "a report window must not call {c}");
         }
     }

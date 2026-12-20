@@ -75,6 +75,7 @@ impl MouseKind {
 pub(crate) struct MouseEvent {
     pub kind: MouseKind,
     window: *mut objc2::runtime::AnyObject,
+    event: *mut objc2::runtime::AnyObject,
 }
 
 #[cfg(target_os = "macos")]
@@ -82,6 +83,15 @@ impl MouseEvent {
     /// Whether the event is in `win`
     pub(crate) fn is_in(&self, win: &tauri::WebviewWindow) -> bool {
         !self.window.is_null() && win.ns_window().is_ok_and(|p| std::ptr::eq(p as *const _, self.window as *const _))
+    }
+
+    /// Whether the event is above the window's content layout rect: its title bar (the web view runs under it)
+    pub(crate) fn in_title_bar(&self) -> bool {
+        use objc2::msg_send;
+        let Some(w) = (unsafe { (self.window as *const objc2_app_kit::NSWindow).as_ref() }) else { return false };
+        let at: objc2_foundation::NSPoint = unsafe { msg_send![self.event, locationInWindow] };
+        let content = w.contentLayoutRect();
+        at.y >= content.origin.y + content.size.height
     }
 
     /// Whether the event's window is a non-activating panel
@@ -107,7 +117,7 @@ pub(crate) fn add_local_monitor(kinds: &[MouseKind], name: &str, handler: impl F
         let ty: usize = unsafe { msg_send![ev, type] };
         if let Some(kind) = MouseKind::from_event_type(ty) {
             let window: *mut AnyObject = unsafe { msg_send![ev, window] };
-            handler(&MouseEvent { kind, window });
+            handler(&MouseEvent { kind, window, event: ev });
         }
         ev
     });

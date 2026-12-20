@@ -82,7 +82,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_get",
     "reports_open",
     "reports_open_link",
-    "reports_set_title",
+    "reports_set_names",
     "reports_save_draft",
     "reports_send",
     "reports_discard",
@@ -112,6 +112,8 @@ pub const APP_COMMANDS: &[&str] = &[
 /// Markdown from an agent, so should markup ever get through, the page can't read files, keys or settings
 pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     "log",
+    // The window holds every report on the list (R21)
+    "reports_list",
     "reports_get",
     "reports_open_link",
     "reports_save_draft",

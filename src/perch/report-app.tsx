@@ -226,14 +226,21 @@ function NewCommentTarget({ part }: { part: Element }) {
   );
 }
 
+/** A report that ended in the window, named by itself: the call may answer after another row is shown */
+export interface Ended {
+  id: string;
+  how: "sent" | "closed";
+  title: string;
+}
+
 /** What the window around one report gives it when it holds several (R21, `ReportWindow`) */
 export interface InWindow {
   // The mock's row: its entry and the draft it had when the row was left
   mockEntry?: Partial<ReportEntry>;
   mockDraft?: ReportDraft;
   onDraft?: (draft: ReportDraft) => void;
-  // The report ended in this window (sent, or closed), so the window shows the next one
-  onEnded?: (how: "sent" | "closed") => void;
+  // The report ended in this window (sent, or closed): the window says so over the next one
+  onEnded?: (ended: Ended) => void;
   // Other reports are left in the window: ending this one shows the next, so the words say so instead of the window closing
   othersLeft?: boolean;
   // The report before this one just ended in this window: said for a few seconds right above the buttons pressed (R21)
@@ -339,10 +346,6 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     });
   }, [id, mock]);
 
-  useEffect(() => {
-    if (loaded && !mock) document.title = loaded.entry.title;
-  }, [loaded, mock]);
-
   // Back where it was read when its row was shown before (R21); the scroller is the layout's
   const scroller = () => (isNarrow() ? columnsRef.current : bodyRef.current);
   const scrollPut = useRef(false);
@@ -364,7 +367,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     const offs: Promise<() => void>[] = [
       listenAll<ReportEntry[]>("reports-changed", (e) => {
         const now = e.payload.find((r) => r.id === id);
-        if (!now || now.withdrawn) setWithdrawn(true);
+        // Off the list while its own send or close runs is that ending, not the agent gone (R21: the window shows the
+        // next report instead)
+        if (now ? now.withdrawn : !finishingRef.current) setWithdrawn(true);
       }),
     ];
     return () => offs.forEach((off) => void off.then((f) => f()));
@@ -411,14 +416,16 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
 
   // The app closes the window once the close is done (reports.rs reports_discard); when the call itself fails, the
   // window can be closed again
+  const title = loaded?.entry.title ?? "";
   const discard = useCallback(() => {
+    const ended = () => inWindowRef.current.onEnded?.({ id, how: "closed", title });
     if (mock) {
       console.info("[mock] report closed");
-      return inWindowRef.current.onEnded?.("closed");
+      return ended();
     }
     if (!beginEnd()) return;
-    invoke("reports_discard", { id }).catch(endEnd);
-  }, [id, mock, beginEnd, endEnd]);
+    invoke("reports_discard", { id }).then(ended, endEnd);
+  }, [id, mock, title, beginEnd, endEnd]);
 
   // closeRequest: the close request button (docs/design/close-requests.md "The button"), which sends what is written too
   const send = useCallback(async (closeRequest = false) => {
@@ -428,9 +435,10 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current),
       ...(closeRequest && { closeRequest: true as const }),
     };
+    const ended = () => inWindowRef.current.onEnded?.({ id, how: "sent", title: loaded.entry.title });
     if (mock) {
       console.info("[mock] report sent", result);
-      return inWindowRef.current.onEnded?.("sent");
+      return ended();
     }
     if (!beginEnd()) return;
     setSendFailed(false);
@@ -442,6 +450,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     } finally {
       if (outcome !== "sent") endEnd();
     }
+    if (outcome === "sent") ended();
     // The agent no longer waits: the window stays, showing that, and can still be closed
     if (outcome === "withdrawn") setWithdrawn(true);
     if (outcome === "failed") setSendFailed(true);

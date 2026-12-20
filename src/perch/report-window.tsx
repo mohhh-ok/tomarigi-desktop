@@ -1,15 +1,17 @@
 // The report window around the report shown: the list of every report in it, from two on (docs/design/reports.md
-// "One window for every report (R21)"). Step 1: the list comes from the mock (`mockList`); a real window still holds its
-// own report only, until Rust gives it the list (step 2)
-import { useCallback, useEffect, useRef, useState } from "react";
+// "One window for every report (R21)"). The rows are every report on the app's list (reports_list, reports-changed);
+// the mock's come from `mockList`
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MdOutlineViewList } from "react-icons/md";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { t } from "@/lib/i18n";
-import { hasWriting, type ReportDraft } from "@/lib/reports";
+import { hasWriting, rowName, type ReportDraft, type ReportEntry } from "@/lib/reports";
 import { endedNotice, nextShown, showsList, sortRows, type EndedNotice, type ReportRow } from "@/lib/report-list";
+import { listenHere } from "@/lib/window-events";
 import { MOCK_ROWS } from "./mock-reports";
-import { mockLoaded, mockWithdrawn, ReportApp, type Mock } from "./report-app";
+import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./report-app";
 import { ReportList } from "./report-list";
+import { useAppList } from "./use-app-list";
 import "./styles/report-list.css";
 
 // The list beside the report from this width: the report's own 720 px with its side list at the right, plus the list
@@ -54,22 +56,55 @@ function useWideWithList(): boolean {
 }
 
 export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; mockList?: { kinds: Mock[]; shown: number; open: boolean; end?: "sent" | "closed"; firstTitle?: string } }) {
-  const [rows, setRows] = useState<MockRow[]>(() => (mock && mockList ? mockRows(mockList.kinds, mockList.firstTitle) : []));
-  const [shown, setShown] = useState(() => rows[Math.min(rows.length - 1, Math.max(0, (mockList?.shown ?? 1) - 1))]?.entry.id ?? id);
+  const [mockRowsNow, setMockRows] = useState<MockRow[]>(() => (mock && mockList ? mockRows(mockList.kinds, mockList.firstTitle) : []));
+  const [shown, setShown] = useState(
+    () => mockRowsNow[Math.min(mockRowsNow.length - 1, Math.max(0, (mockList?.shown ?? 1) - 1))]?.entry.id ?? id,
+  );
   const [listOpen, setListOpen] = useState(!!mockList?.open);
   const wide = useWideWithList();
   // Each report's draft (the mock's; a real one is in its draft.json) and where it was scrolled to, while the window is open
   const drafts = useRef(new Map<string, ReportDraft>());
   const scrolls = useRef(new Map<string, number>());
 
-  const sorted = sortRows(rows) as MockRow[];
+  // The real list: every report on the app's list. The row shown says whether something is written as it is typed
+  const entries = useAppList<ReportEntry>("reports_list", "reports-changed", !mock, undefined, "");
+  const [shownWriting, setShownWriting] = useState<{ id: string; writing: boolean } | null>(null);
+  const realRows = useMemo<ReportRow[]>(
+    () =>
+      entries.map((entry) => ({
+        entry,
+        name: rowName(entry),
+        writing: shownWriting?.id === entry.id ? shownWriting.writing : !!entry.writing,
+      })),
+    [entries, shownWriting],
+  );
+  const sorted = sortRows(mock ? mockRowsNow : realRows);
   const withList = showsList(sorted);
   const row = sorted.find((r) => r.entry.id === shown);
+  const mockRow = row as MockRow | undefined;
 
-  // The window's title follows the row shown (the mock's; a real window's is Rust's until step 2)
+  // The row shown left the list (sent, closed, its folder deleted): the next one, by the rows as they were (R21). With
+  // none left nothing changes, as the app closes the window
+  const before = useRef<ReportRow[]>([]);
   useEffect(() => {
-    if (!mock) return;
-    const title = row ? `${row.name} — ${row.entry.title}` : `${MOCK_ROWS[0].name} — ${mockLoaded(mock).entry.title}`;
+    if (mock) return;
+    const gone = !entries.some((e) => e.id === shown) && before.current.some((r) => r.entry.id === shown);
+    const next = gone ? nextShown(before.current, shown) : undefined;
+    before.current = sortRows(realRows);
+    if (next) {
+      setShown(next);
+      setListOpen(false);
+    }
+  }, [entries, realRows, shown, mock]);
+
+  // The window's title follows the row shown
+  useEffect(() => {
+    const title = row
+      ? `${row.name} — ${row.entry.title}`
+      : mock
+        ? `${MOCK_ROWS[0].name} — ${mockLoaded(mock).entry.title}`
+        : undefined;
+    if (!title) return;
     document.title = title;
     if (inTauri()) void getCurrentWindow().setTitle(title).catch(() => {});
   }, [mock, row]);
@@ -79,6 +114,13 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     setListOpen(false);
   }, []);
 
+  // A click on another report's line in the concierge shows it here (reports.rs open_window)
+  useEffect(() => {
+    if (mock) return;
+    const off = listenHere<string>("report-show", (e) => show(e.payload));
+    return () => void off.then((f) => f());
+  }, [mock, show]);
+
   // What just ended, said for a few seconds over the next report: the window stayed, so the user sees it went (R21)
   const [ended, setEnded] = useState<EndedNotice | null>(null);
   useEffect(() => {
@@ -87,33 +129,36 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     return () => clearTimeout(timer);
   }, [ended]);
 
+  // A report ended in this window. It names itself: the call that sent it may answer after the row has changed. The
+  // real row leaves with the app's list (above); the mock's here
   const onEnded = useCallback(
-    (how: "sent" | "closed") => {
-      const next = nextShown(sortRows(rows), shown);
-      const gone = rows.find((r) => r.entry.id === shown);
-      if (!next) console.info("[mock] window closed");
-      setRows(rows.filter((r) => r.entry.id !== shown));
-      if (!next) return;
+    ({ id: gone, how, title }: Ended) => {
+      const notice = () => endedNotice((t2) => t(how === "sent" ? "reportListSent" : "reportListClosed", t2), title, Date.now());
+      if (!mock) return setEnded(notice());
+      const next = nextShown(sortRows(mockRowsNow), gone);
+      setMockRows(mockRowsNow.filter((r) => r.entry.id !== gone));
+      if (!next) return console.info("[mock] window closed");
       setShown(next);
-      if (gone) setEnded(endedNotice((title) => t(how === "sent" ? "reportListSent" : "reportListClosed", title), gone.entry.title, Date.now()));
+      setEnded(notice());
     },
-    [rows, shown],
+    [mock, mockRowsNow],
   );
   // The mock's shot of that notice: the row shown ends as soon as the window opens (`mockEnd=sent|closed`)
   const endAtOnce = useRef(mockList?.end);
   useEffect(() => {
     const how = endAtOnce.current;
     endAtOnce.current = undefined;
-    if (how) onEnded(how);
-  }, [onEnded]);
+    if (how && mockRow) onEnded({ id: mockRow.entry.id, how, title: mockRow.entry.title });
+  }, [onEnded, mockRow]);
 
   const onDraft = useCallback(
     (draft: ReportDraft) => {
       drafts.current.set(shown, draft);
       const writing = hasWriting(draft);
-      setRows((now) => (now.some((r) => r.entry.id === shown && r.writing !== writing) ? now.map((r) => (r.entry.id === shown ? { ...r, writing } : r)) : now));
+      if (!mock) return setShownWriting((now) => (now?.id === shown && now.writing === writing ? now : { id: shown, writing }));
+      setMockRows((now) => (now.some((r) => r.entry.id === shown && r.writing !== writing) ? now.map((r) => (r.entry.id === shown ? { ...r, writing } : r)) : now));
     },
-    [shown],
+    [shown, mock],
   );
 
   // The list over a narrow window: Esc closes it before anything in the report (the report's keys wait meanwhile).
@@ -141,10 +186,10 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     <ReportApp
       key={shown}
       id={shown}
-      mock={row?.kind ?? mock}
+      mock={mockRow?.kind ?? mock}
       inWindow={{
-        mockEntry: row?.entry,
-        mockDraft: drafts.current.get(shown),
+        mockEntry: mockRow?.entry,
+        mockDraft: mock ? drafts.current.get(shown) : undefined,
         onDraft,
         onEnded,
         othersLeft: sorted.length > 1,

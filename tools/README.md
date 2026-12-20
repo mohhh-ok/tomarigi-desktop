@@ -276,6 +276,56 @@ first row's title (a long one, to see the notice cut it after two lines).
 In a worktree under `.claude/`, the dev server doesn't see changes (vite.config.ts ignores `**/.claude/**`): start
 `serve` again after a change
 
+With real reports (R21's checks, docs/design/reports.md "Step 2: one window"), never touching your own dev run's reports:
+
+```sh
+sh tools/report-app-shot.sh send-build                       # the real command, built to send to this build's folder
+sh tools/report-app-shot.sh run                              # the app without the mock (leave it running, with serve)
+sh tools/report-app-shot.sh send codex-a /path/to/report.md  # in the background: it waits and prints the result
+```
+
+`send` runs the command from `/tmp/tomarigi-desktop/report-sessions/<session>/` with a made-up Codex thread id that no
+session has, so the report has no bird and is named by that folder. `run` wraps the build as
+`/tmp/tomarigi-desktop/shot-app/tomarigi-shot.app` (`report-app-shot.Info.plist`) and opens it through Launch Services,
+so computer use can find it; computer use lists it only in the normal window mode (`windowMode: "normal"` in its
+settings file), not in floating mode. Its settings and reports are the shot build's own (`~/.tomarigi/shot/`), so R17
+is turned on in its settings window or file
+
+## window-spaces.swift
+
+Where a process's windows are, without computer use (which takes the screen): each window's number, layer, whether it
+is on screen in the Space in view, bounds and title, then the app in front (macOS, `CGWindowListCopyWindowInfo`).
+Used to see where a report window opened by itself shows (R17, R21) and whether the front app changed:
+
+```sh
+swift tools/window-spaces.swift <pid>
+```
+
+`onscreen=false` is a window on another Space or ordered out; the two can't be told apart from here.
+
+`swift tools/window-spaces.swift <pid> order` then prints the windows on screen from front to back (layer, owner,
+bounds; the process's own marked `<-`), to see whether a report window went behind another app's window that was
+pressed (R17, "never kept above other apps' windows").
+
+## panel-drag-probe.swift
+
+AppKit windows made the ways a report window can be made (an ordinary window; its class changed to an `NSPanel`
+subclass as tauri-nspanel's `to_panel` does; `NonactivatingPanel` added after; the window server's activation;
+`FullScreenAuxiliary`; a web view under a full-size title bar; what the app's press handling does at the press or at the
+release), to tell which step stops a title bar drag (docs/design/reports.md "The report window", the first press). The
+list is at the top of the file. Computer use acts only on windows of an app, so it is built into an app bundle:
+
+```sh
+mkdir -p /tmp/tomarigi-desktop/panel-probe.app/Contents/MacOS
+swiftc -o /tmp/tomarigi-desktop/panel-probe.app/Contents/MacOS/panel-probe tools/panel-drag-probe.swift
+# an Info.plist with CFBundleIdentifier net.mohtech.tomarigi-desktop.panel-probe and CFBundleExecutable panel-probe
+open -W -n /tmp/tomarigi-desktop/panel-probe.app --stdout /tmp/tomarigi-desktop/panel-probe.log --args 120 12,13
+```
+
+`PROBE_ORIGIN=x,y` (screen points from the bottom left, passed with `open --env`) moves the windows, e.g. onto another
+display. It prints each window's frame every second and each press and release, and quits after the seconds given. A drag is
+the user's (or computer use's full-screen mouse): the press must come while another app is in front.
+
 ## report-window-shot.mjs
 
 Shoots the mock's report window (docs/design/reports.md "dev:web and the mock") in each state, for a UI check: the

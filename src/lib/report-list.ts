@@ -15,8 +15,9 @@ export function sortRows(rows: readonly ReportRow[]): ReportRow[] {
   return [...rows].sort((a, b) => reportOrder(a.entry, b.entry));
 }
 
-/** The list is shown from two reports on; with one the window is as it was before R21 */
-export const showsList = (rows: readonly ReportRow[]) => rows.length >= 2;
+/** The list is shown whatever the count of reports (the user: 「左のタブはつねにひょうじしようか」). None only in the
+ * mock of one report without `mockList`, which shoots the report alone */
+export const showsList = (rows: readonly ReportRow[]) => rows.length >= 1;
 
 /** The report shown after `gone` ends: the row below it, else the one above; none when it was the only one */
 export function nextShown(rows: readonly ReportRow[], gone: string): string | undefined {

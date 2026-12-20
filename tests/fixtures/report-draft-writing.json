@@ -1,0 +1,18 @@
+[
+  { "name": "empty", "draft": { "comments": [], "note": "" }, "writing": false },
+  { "name": "fields missing", "draft": {}, "writing": false },
+  { "name": "spaces and new lines only", "draft": { "comments": [{ "id": "c", "quote": "q", "comment": " \n\t " }], "note": "  \n" }, "writing": false },
+  { "name": "a full-width space only", "draft": { "comments": [], "note": "\u3000" }, "writing": false },
+  { "name": "a BOM only", "draft": { "comments": [], "note": "\ufeff" }, "writing": false },
+  { "name": "a no-break space only", "draft": { "comments": [], "note": "\u00a0" }, "writing": false },
+  { "name": "a comment", "draft": { "comments": [{ "id": "c", "quote": "q", "comment": "ここ直して" }], "note": "" }, "writing": true },
+  { "name": "a note", "draft": { "comments": [], "note": " いいよ " }, "writing": true },
+  {
+    "name": "an empty comment with an attachment",
+    "draft": { "comments": [{ "id": "c", "quote": "q", "comment": "", "attachments": [{ "id": "a", "name": "a.png", "bytes": 1 }] }], "note": "" },
+    "writing": true
+  },
+  { "name": "an empty comment with no attachments", "draft": { "comments": [{ "id": "c", "quote": "q", "comment": "", "attachments": [] }], "note": "" }, "writing": false },
+  { "name": "a note's attachment", "draft": { "comments": [], "note": "", "noteAttachments": [{ "id": "a", "name": "log.txt", "bytes": 3 }] }, "writing": true },
+  { "name": "no note attachments", "draft": { "comments": [], "note": "", "noteAttachments": [] }, "writing": false }
+]

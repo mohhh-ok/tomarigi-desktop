@@ -1,0 +1,118 @@
+// Shows windows made the ways a report window can be made on macOS, to tell which step stops a window from being
+// dragged by its title bar or keeps it above other apps' windows (docs/design/reports.md "Opening by itself"):
+//   1 an ordinary titled window
+//   2 a titled window whose class is changed to an NSPanel subclass afterwards (what tauri-nspanel's to_panel does)
+//   3 the same, with NonactivatingPanel added afterwards (R17's report panel)
+//   4 an NSPanel made with NonactivatingPanel from the start
+//   5 3, and a press on it takes NonactivatingPanel off at once (what the app's press handling did, window_front.rs)
+//   6 3, and a press on it activates the app at once
+//   7 3, with the window server told to prevent activation (`_setPreventsActivation:`, what tauri-nspanel's
+//     set_style_mask does after the flag)
+//   8 3, with FullScreenAuxiliary added to its collection behaviour (show_without_keys)
+//   9 7 and 8 together, built hidden and shown by orderFrontRegardless (R17's panel as the app makes it)
+//   10 9, with FullSizeContentView and a web view filling the window under its title bar (as Tauri's window is)
+//   11 1, with FullSizeContentView and a web view filling the window (the ordinary report window)
+//   12 10, and a press on it does what the app's press handling did: NonactivatingPanel off, the window server told
+//      again (`_setPreventsActivation:` false) and the app activated, all while the button is held
+//   13 10, with the same done at the release instead
+// Each window's title is its number. Every second it prints each window's frame, level and whether it is visible, so a
+// drag or another app's click can be checked from the output. Quits after <seconds> (default 120).
+// Usage: [PROBE_ORIGIN=x,y] swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
+import AppKit
+import WebKit
+
+final class Sub: NSPanel {}
+let probes = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+
+let args = CommandLine.arguments
+let seconds = args.count > 1 ? Double(args[1]) ?? 120 : 120
+let only = args.count > 2 ? Set(args[2].split(separator: ",").compactMap { Int($0) }) : Set(probes)
+
+let app = NSApplication.shared
+app.setActivationPolicy(.regular)
+let mask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
+var windows: [(Int, NSWindow)] = []
+
+// PROBE_ORIGIN="x,y" (screen points, bottom-left origin) moves the windows, e.g. onto another display
+let origin = (ProcessInfo.processInfo.environment["PROBE_ORIGIN"] ?? "120,200").split(separator: ",").compactMap { Double($0) }
+
+func make(_ n: Int) -> NSWindow {
+  let rect = NSRect(x: (origin.first ?? 120) + Double(n * 60), y: (origin.last ?? 200) + Double(n * 60), width: 420, height: 260)
+  switch n {
+  case 4:
+    return NSPanel(contentRect: rect, styleMask: mask.union(.nonactivatingPanel), backing: .buffered, defer: false)
+  default:
+    let w = NSWindow(contentRect: rect, styleMask: mask, backing: .buffered, defer: false)
+    if n >= 10 {
+      w.styleMask.insert(.fullSizeContentView)
+      let web = WKWebView(frame: w.contentView!.bounds)
+      web.autoresizingMask = [.width, .height]
+      web.loadHTMLString("<body style='background:#18181e;color:#ccc'>probe \(n)</body>", baseURL: nil)
+      w.contentView!.addSubview(web)
+    }
+    if n == 11 { return w }
+    if n >= 2 { object_setClass(w, Sub.self) }
+    if n >= 3 { w.styleMask.insert(.nonactivatingPanel) }
+    if n == 7 || n == 9 || n >= 10 {
+      let sel = NSSelectorFromString("_setPreventsActivation:")
+      if w.responds(to: sel) {
+        typealias Set = @convention(c) (AnyObject, Selector, Bool) -> Void
+        unsafeBitCast(w.method(for: sel), to: Set.self)(w, sel, true)
+      } else {
+        print("probe \(n): no _setPreventsActivation:")
+      }
+    }
+    if n == 8 || n == 9 || n >= 10 { w.collectionBehavior.insert(.fullScreenAuxiliary) }
+    return w
+  }
+}
+
+func preventsActivation(_ w: NSWindow, _ value: Bool) {
+  let sel = NSSelectorFromString("_setPreventsActivation:")
+  guard w.responds(to: sel) else { return }
+  typealias Set = @convention(c) (AnyObject, Selector, Bool) -> Void
+  unsafeBitCast(w.method(for: sel), to: Set.self)(w, sel, value)
+}
+
+/// What the app's press handling does to a panel pressed while the app is inactive (window_front.rs make_activating
+/// through tauri-nspanel's set_style_mask, then activate_app)
+func activatePanel(_ w: NSWindow) {
+  guard w.styleMask.contains(.nonactivatingPanel) else { return }
+  w.styleMask.remove(.nonactivatingPanel)
+  preventsActivation(w, false)
+  app.activate(ignoringOtherApps: true)
+}
+
+NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { ev in
+  guard let w = ev.window, let n = windows.first(where: { $0.1 === w })?.0 else { return ev }
+  let down = ev.type == .leftMouseDown
+  if down && n == 5 && w.styleMask.contains(.nonactivatingPanel) { w.styleMask.remove(.nonactivatingPanel) }
+  if down && n == 6 { app.activate(ignoringOtherApps: true) }
+  if (down && n == 12) || (!down && n == 13) { activatePanel(w) }
+  print("\(down ? "pressed" : "released") probe \(n) origin=\(w.frame.origin)")
+  return ev
+}
+
+for n in probes where only.contains(n) {
+  let w = make(n)
+  w.title = "probe \(n)"
+  w.isReleasedWhenClosed = false
+  if let p = w as? NSPanel { p.hidesOnDeactivate = false }
+  w.orderFrontRegardless()
+  windows.append((n, w))
+}
+
+func report() {
+  for (n, w) in windows {
+    let f = w.frame
+    print("probe \(n) x=\(Int(f.minX)) y=\(Int(f.minY)) level=\(w.level.rawValue) movable=\(w.isMovable) visible=\(w.isVisible) key=\(w.isKeyWindow) class=\(type(of: w))")
+  }
+  let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "?"
+  print("front \(front)")
+  fflush(stdout)
+}
+
+Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in report() }
+Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in exit(0) }
+report()
+app.run()

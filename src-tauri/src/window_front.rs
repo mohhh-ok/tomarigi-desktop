@@ -26,6 +26,11 @@ enum AtRelease {
     FrontIfStill(Option<i32>),
     /// The first focus, kept for the release
     Focus,
+    /// The first focus during a press on a panel's title bar: the panel is made activating with it at the release
+    FocusActivating,
+    /// A panel pressed on its title bar while the app was inactive: made activating and the app activated at the
+    /// release, then focused when its first focus came during the press
+    Activate { focus: bool },
 }
 
 /// What waits for the app to become active
@@ -42,6 +47,8 @@ struct Tracked {
     /// None for a window only waiting for the app to become active (the floating window)
     opened: Option<Opened>,
     at_release: AtRelease,
+    /// The left button is held since a press on this window's title bar
+    title_bar_held: bool,
     at_active: AtActive,
     /// A press brought the app forward from behind this window: closing gives the front back even if the window never
     /// got the focus (a press on its close button)
@@ -68,6 +75,7 @@ struct PressedHere {
     kind: WindowKind,
     active: bool,
     front: Option<i32>,
+    title_bar: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -89,6 +97,7 @@ enum Event {
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Note {
     ActivatedAtPress,
+    ActivatedAtRelease,
     FocusKept,
     BroughtForward,
     ShownAnyway,
@@ -116,8 +125,15 @@ fn step(state: Tracked, event: Event) -> (Tracked, Vec<Action>) {
         Event::Press(here) => {
             // A release that went to AppKit's dragging loop never came: what that press kept goes
             t.at_release = AtRelease::Nothing;
+            t.title_bar_held = here.is_some_and(|p| p.title_bar);
             match here.filter(|p| t.opened.is_some() && !p.active) {
                 Some(PressedHere { kind: WindowKind::Ordinary, front, .. }) => t.at_release = AtRelease::FrontIfStill(front),
+                // Taking NonactivatingPanel off while the title bar is held stops the window's drag: the window server
+                // moves it and AppKit puts it back on the release (tools/panel-drag-probe.swift, 12 and 13)
+                Some(PressedHere { kind: WindowKind::NonactivatingPanel, title_bar: true, .. }) => {
+                    t.took_front = true;
+                    t.at_release = AtRelease::Activate { focus: false };
+                }
                 // The panel keeps the app inactive through the press, and WebKit made no drag selection then
                 Some(PressedHere { kind: WindowKind::NonactivatingPanel, .. }) => {
                     t.took_front = true;
@@ -126,21 +142,41 @@ fn step(state: Tracked, event: Event) -> (Tracked, Vec<Action>) {
                 None => {}
             }
         }
-        Event::Release { active, front } => match std::mem::take(&mut t.at_release) {
-            AtRelease::FrontIfStill(at_press) if !active && at_press == front => todo = vec![Log(Note::BroughtForward), Focus],
-            AtRelease::Focus => todo = vec![Focus],
-            _ => {}
-        },
+        Event::Release { active, front } => {
+            t.title_bar_held = false;
+            match std::mem::take(&mut t.at_release) {
+                AtRelease::FrontIfStill(at_press) if !active && at_press == front => {
+                    todo = vec![Log(Note::BroughtForward), Focus]
+                }
+                AtRelease::Focus => todo = vec![Focus],
+                AtRelease::FocusActivating => todo = vec![MakeActivating, Focus],
+                AtRelease::Activate { focus } => {
+                    todo = vec![MakeActivating, ActivateApp, Log(Note::ActivatedAtRelease)];
+                    if focus {
+                        todo.push(Focus);
+                    }
+                }
+                _ => {}
+            }
+        }
         Event::Focused { active, button_held } => match t.opened {
             Some(Opened::ByItself { front_before, focused: false }) => {
                 t.opened = Some(Opened::ByItself { front_before, focused: true });
-                todo.push(MakeActivating);
                 t.at_active.tell_key |= !active;
-                // Making the window key and its page the first responder in the middle of a drag cut the drag
-                if button_held {
+                // Making the window key and its page the first responder in the middle of a drag cut the drag; on the
+                // title bar, so did taking NonactivatingPanel off
+                if button_held && t.title_bar_held {
+                    t.at_release = match t.at_release {
+                        AtRelease::Activate { .. } => AtRelease::Activate { focus: true },
+                        _ => AtRelease::FocusActivating,
+                    };
+                    todo.push(Log(Note::FocusKept));
+                } else if button_held {
+                    todo.push(MakeActivating);
                     t.at_release = AtRelease::Focus;
                     todo.push(Log(Note::FocusKept));
                 } else {
+                    todo.push(MakeActivating);
                     todo.push(Focus);
                 }
             }
@@ -232,6 +268,7 @@ fn run(app: &AppHandle, label: &str, todo: Vec<Action>) {
             Action::GiveFrontTo(pid) => give_front_to(pid),
             Action::Log(note) => append_log(&match note {
                 Note::ActivatedAtPress => format!("[window] {label} pressed while inactive, activated"),
+                Note::ActivatedAtRelease => format!("[window] {label} title bar pressed while inactive, activated at the release"),
                 Note::FocusKept => format!("[window] {label} focus kept for the release"),
                 Note::BroughtForward => format!("[window] {label} brought forward after the press"),
                 // Without the app in front the caret and the mouse cursors don't show in this window
@@ -446,7 +483,7 @@ pub(crate) fn install(app: &AppHandle) {
                     labels
                         .iter()
                         .find(|l| handle.get_webview_window(l).is_some_and(|w| ev.is_in(&w)))
-                        .map(|l| (l.clone(), PressedHere { kind, active, front }))
+                        .map(|l| (l.clone(), PressedHere { kind, active, front, title_bar: ev.in_title_bar() }))
                 }
                 _ => None,
             };
@@ -656,7 +693,7 @@ mod tests {
                 Pressed::Panel => (tracked(unfocused), WindowKind::NonactivatingPanel),
             };
             let front = if active { None } else { TERMINAL };
-            let press = Event::Press(Some(PressedHere { kind, active, front }));
+            let press = Event::Press(Some(PressedHere { kind, active, front, title_bar: false }));
             let end = match released {
                 Released::Active => Event::Release { active: true, front: None },
                 Released::SameFront => Event::Release { active: false, front },
@@ -675,7 +712,7 @@ mod tests {
 
     #[test]
     fn no_other_app_in_front_at_the_press_nor_at_the_release_is_the_same_front() {
-        let press = Event::Press(Some(PressedHere { kind: WindowKind::Ordinary, active: false, front: None }));
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::Ordinary, active: false, front: None, title_bar: false }));
         let (_, todo) = run_steps(tracked(Opened::ByClick), &[press, Event::Release { active: false, front: None }]);
         assert_eq!(todo[1], vec![Log(Note::BroughtForward), Focus]);
     }
@@ -743,7 +780,7 @@ mod tests {
     fn a_first_click_behind_another_app_gets_its_focus_once_at_the_release() {
         // The panel pressed while inactive, then its first focus while the button is held
         let opened = Opened::ByItself { front_before: TERMINAL, focused: false };
-        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL }));
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL, title_bar: false }));
         let (_, todo) = run_steps(
             tracked(opened),
             &[press, Event::Focused { active: false, button_held: true }, Event::Release { active: false, front: TERMINAL }],
@@ -751,12 +788,41 @@ mod tests {
         assert_eq!(todo[2], vec![Focus]);
         // An ordinary window kept for coming forward and then for its first focus: one focus
         let opened = Opened::ByItself { front_before: TERMINAL, focused: false };
-        let press = Event::Press(Some(PressedHere { kind: WindowKind::Ordinary, active: false, front: TERMINAL }));
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::Ordinary, active: false, front: TERMINAL, title_bar: false }));
         let (_, todo) = run_steps(
             tracked(opened),
             &[press, Event::Focused { active: false, button_held: true }, Event::Release { active: false, front: TERMINAL }],
         );
         assert_eq!(todo[2], vec![Focus]);
+    }
+
+    #[test]
+    fn a_panel_held_by_its_title_bar_is_changed_only_at_the_release() {
+        let unfocused = Opened::ByItself { front_before: TERMINAL, focused: false };
+        let title = |active, front| {
+            Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active, front, title_bar: true }))
+        };
+        let held = Event::Focused { active: false, button_held: true };
+        let release = Event::Release { active: false, front: TERMINAL };
+        let activate = vec![MakeActivating, ActivateApp, Log(Note::ActivatedAtRelease)];
+        // From behind another app, with its first focus during the drag: nothing until the release, then all of it
+        let (state, todo) = run_steps(tracked(unfocused), &[title(false, TERMINAL), held, release]);
+        assert_eq!(todo[0], vec![]);
+        assert_eq!(todo[1], vec![Log(Note::FocusKept)]);
+        assert_eq!(todo[2], [activate.clone(), vec![Focus]].concat());
+        assert!(state.took_front && !state.title_bar_held);
+        // Without a focus during the press
+        let (_, todo) = run_steps(tracked(unfocused), &[title(false, TERMINAL), release]);
+        assert_eq!(todo[1], activate);
+        // With the app active: the first focus during the drag waits too
+        let (_, todo) = run_steps(tracked(unfocused), &[title(true, None), held, release]);
+        assert_eq!(todo[1], vec![Log(Note::FocusKept)]);
+        assert_eq!(todo[2], vec![MakeActivating, Focus]);
+        // A release lost in the dragging loop: the next press drops what was kept
+        let (state, todo) = run_steps(tracked(unfocused), &[title(false, TERMINAL), Event::Press(None)]);
+        assert_eq!(todo[1], vec![]);
+        assert_eq!(state.at_release, AtRelease::Nothing);
+        assert!(!state.title_bar_held);
     }
 
     #[test]
@@ -799,7 +865,7 @@ mod tests {
         let (after, _) = step(waiting, Event::BecameActive);
         assert!(after.is_empty());
         // A press in it is a press in no tracked window
-        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL }));
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL, title_bar: false }));
         assert!(step(waiting, press).1.is_empty());
     }
 
@@ -832,11 +898,11 @@ mod tests {
     #[test]
     fn a_press_on_the_panel_from_behind_then_its_close_gives_the_front_back() {
         let opened = Opened::ByItself { front_before: TERMINAL, focused: false };
-        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL }));
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: false, front: TERMINAL, title_bar: false }));
         let (_, todo) = run_steps(tracked(opened), &[press, Event::Closed]);
         assert_eq!(todo[1], vec![GiveFrontTo(100)]);
         // Pressed while the app was already in front: the press took nothing
-        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: true, front: None }));
+        let press = Event::Press(Some(PressedHere { kind: WindowKind::NonactivatingPanel, active: true, front: None, title_bar: false }));
         let (_, todo) = run_steps(tracked(opened), &[press, Event::Closed]);
         assert!(todo[1].is_empty());
     }
