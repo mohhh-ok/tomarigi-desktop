@@ -616,13 +616,18 @@ pub(crate) async fn reports_focus_waiter(id: String) -> crate::focus::FocusResul
             .filter(|k| !k.entry.withdrawn && k.waited_for())
             .and_then(|k| k.waiter.as_ref().map(|w| w.pid))
     };
-    let Some(pid) = pid else { return crate::focus::FocusResult::nothing(format!("report {id}: no waiting command")) };
-    tauri::async_runtime::spawn_blocking(move || match crate::focus::terminal_up_from(pid) {
-        Some(terminal) => crate::focus::focus_pid_sync(terminal, true),
-        None => crate::focus::FocusResult::nothing(format!("pid={pid} no terminal up its chain")),
-    })
-    .await
-    .unwrap_or_else(|e| crate::focus::FocusResult::nothing(e.to_string()))
+    let result = match pid {
+        None => crate::focus::FocusResult::nothing("no waiting command"),
+        Some(pid) => tauri::async_runtime::spawn_blocking(move || match crate::focus::terminal_up_from(pid) {
+            Some(terminal) => crate::focus::focus_pid_sync(terminal, true),
+            None => crate::focus::FocusResult::nothing(format!("pid={pid} no terminal up its chain")),
+        })
+        .await
+        .unwrap_or_else(|e| crate::focus::FocusResult::nothing(e.to_string())),
+    };
+    // The page logs only the level; why a press got only as far as the app is here, as for a bird's press
+    append_log(&format!("[focus] report {id} waiter -> {:?} {}", result.level, result.detail));
+    result
 }
 
 #[derive(Serialize)]
