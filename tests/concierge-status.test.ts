@@ -72,22 +72,22 @@ describe("partly done: stopped with a result of its own while it still watches a
     ]);
   });
 
-  test("ordered: needs a reply, partly done (latest first), done, working", () => {
+  test("ordered: needs a reply, done, partly done (latest first), working", () => {
     const views = [MIXED[0], MIXED[2], R1, MIXED[1], R2];
     expect(conciergeStatusLines(views, bubbleOf).lines.map((l) => [l.sessionId, l.status])).toEqual([
       ["w1", "reply"],
+      ["d1", "done"],
       ["r2", "result"],
       ["r1", "result"],
-      ["d1", "done"],
       ["k1", "working"],
     ]);
   });
 
-  test("the cap cuts working ones, then done ones, and keeps the partly done", () => {
+  test("the cap cuts working ones, then partly done ones, and keeps the done", () => {
     const done = Array.from({ length: 4 }, (_, i) => view(`d${i}`, { state: "done", sinceMs: 1_000 * (i + 1) }));
     const working = Array.from({ length: 3 }, (_, i) => view(`k${i}`));
     const { lines, more } = conciergeStatusLines([...working, ...done, R1, R2, MIXED[1]], bubbleOf);
-    expect(lines.map((l) => l.sessionId)).toEqual(["w1", "r2", "r1", "d0", "d1", "d2"]);
+    expect(lines.map((l) => l.sessionId)).toEqual(["w1", "d0", "d1", "d2", "d3", "r2"]);
     expect(more).toBe(4);
   });
 

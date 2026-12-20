@@ -1154,7 +1154,7 @@ export const PRESETS: Preset[] = [
   {
     // A session watching its measuring child that finished other work it was asked for, among more working sessions
     // than the bubble shows (docs/design/concierge.md "Concierge", Order): it is partly done,
-    // 「一部完了 · 9分（見守り中）」, after the one needing a reply and before the finished one, not cut into 「ほか N 件」
+    // 「一部完了 · 9分（見守り中）」, after the one needing a reply and the finished one, not cut into 「ほか N 件」
     id: "concierge-watch-result",
     label: "Concierge: a result while watching",
     build: () => ({

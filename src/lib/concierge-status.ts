@@ -43,7 +43,7 @@ export interface StatusLine {
 }
 
 /**
- * Every session's line, in order: needs a reply (the longest waiting first), then partly done, then finished (each the
+ * Every session's line, in order: needs a reply (the longest waiting first), then finished, then partly done (each the
  * most recently finished first), then working (in the order given). The text is the speech bubble's text (bubbleOf: the question for one that
  * waits on a question tool, the turn's summary line for a stopped one) for one that needs a reply or finished, and the
  * current tool for one working; a finished turn that goes on in the background (continuing) has no tool, so it shows its
@@ -53,7 +53,7 @@ export function conciergeStatusLines(
   views: SessionView[],
   bubbleOf: (view: SessionView) => string | undefined,
 ): { lines: StatusLine[]; more: number } {
-  const GROUP: Record<ConciergeStatus, number> = { reply: 0, result: 1, done: 2, working: 3 };
+  const GROUP: Record<ConciergeStatus, number> = { reply: 0, done: 1, result: 2, working: 3 };
   const place = (v: SessionView, status: ConciergeStatus): [number, number] => [
     GROUP[status],
     status === "reply" ? -v.sinceMs : status === "working" ? 0 : v.sinceMs,
