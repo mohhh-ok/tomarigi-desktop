@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listenAll, listenHere } from "@/lib/window-events";
-import { MdOutlineComment } from "react-icons/md";
+import { MdCheck, MdOutlineComment } from "react-icons/md";
 import { t, uiIsJapanese } from "@/lib/i18n";
 import {
   confirmsByEnter,
@@ -795,6 +795,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     <p className="report-ended" role="status">
       {endedText && (
         <span key={endedText.at} className="report-ended-text">
+          <MdCheck aria-hidden className="report-ended-icon" />
           {endedText.text}
         </span>
       )}

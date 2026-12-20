@@ -24,7 +24,6 @@
 .report-ended {
   flex: 1 0 100%;
   display: flex;
-  justify-content: flex-end;
   margin: 0;
 }
 
@@ -33,19 +32,25 @@
   margin-top: -8px;
 }
 
+/* A line of text with a check, not a box: boxed, it read as a third button above the two (the UI check) */
 .report-ended-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   max-width: 100%;
-  padding: 6px 12px;
-  border: 1px solid #5a4c35;
-  border-radius: 6px;
-  background: #2a271f;
-  color: #e9e6de;
-  font-size: 13px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  color: #cfcabe;
+  font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   animation: report-ended 4s ease forwards;
+}
+
+.report-ended-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: #e8c27e;
 }
 
 @keyframes report-ended {
@@ -97,18 +102,19 @@
   color: #a39d8f;
 }
 
-/* The × of the list over a narrow window: the lightbox's and search's quiet icon button */
+/* The × of the list over a narrow window: a quiet icon button, 28 px so it is easy to hit */
 .report-list-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  flex: none;
+  width: 28px;
+  height: 28px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #cfcabe;
+  color: #e9e6de;
   cursor: pointer;
 }
 
@@ -123,8 +129,8 @@
 }
 
 .report-list-close svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .report-list-rows {
