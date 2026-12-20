@@ -1594,6 +1594,6 @@
     "message": "読んだと伝えて閉じる"
   },
   "reportReadWritten": {
-    "message": "書いたコメントも一緒に送ります"
+    "message": "書いた内容も一緒に送ります"
   }
 }

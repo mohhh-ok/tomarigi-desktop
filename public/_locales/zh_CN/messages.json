@@ -1594,6 +1594,6 @@
     "message": "告诉 AI 已读并关闭"
   },
   "reportReadWritten": {
-    "message": "你写的评论也会一起发送"
+    "message": "你写的内容也会一起发送"
   }
 }

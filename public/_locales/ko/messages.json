@@ -1594,6 +1594,6 @@
     "message": "읽었다고 AI에 알리고 닫기"
   },
   "reportReadWritten": {
-    "message": "작성한 코멘트도 함께 보냅니다"
+    "message": "작성한 내용도 함께 보냅니다"
   }
 }

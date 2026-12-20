@@ -23,10 +23,11 @@ export default {
     lt: "Pranešti DI, kad perskaičiau, ir uždaryti", lv: "Pateikt MI, ka izlasīju, un aizvērt",
     et: "Ütle tehisarule, et lugesin, ja sulge", sl: "Povej UI, da sem prebral, in zapri", ca: "Dir a la IA que ho he llegit i tancar",
   },
-  // Right under the button while something is written: the press doesn't discard it
+  // Right under the button while something is written (a comment, the note or an attachment): the press doesn't
+  // discard it. "What you wrote", not "comments": the note and attachments aren't called comments in the window
   reportReadWritten: {
-    en: "What you wrote is sent with it", ja: "書いたコメントも一緒に送ります", zh_CN: "你写的评论也会一起发送",
-    zh_TW: "你寫的留言也會一起送出", ko: "작성한 코멘트도 함께 보냅니다", es: "Lo que escribiste se envía también",
+    en: "Anything you've written is sent too", ja: "書いた内容も一緒に送ります", zh_CN: "你写的内容也会一起发送",
+    zh_TW: "你寫的內容也會一起送出", ko: "작성한 내용도 함께 보냅니다", es: "Lo que escribiste se envía también",
     es_419: "Lo que escribiste se envía también", pt_BR: "O que você escreveu também é enviado", pt_PT: "O que escreveu também é enviado",
     fr: "Ce que vous avez écrit est envoyé aussi", de: "Was du geschrieben hast, wird mitgeschickt",
     it: "Anche quello che hai scritto viene inviato", nl: "Wat je hebt geschreven, wordt meegestuurd",
