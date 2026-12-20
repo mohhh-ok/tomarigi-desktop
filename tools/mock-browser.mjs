@@ -92,6 +92,28 @@ export function checkTable({ sceneColumn = false } = {}) {
 }
 
 /**
+ * A check that prints one line, `OK|NG <engine>: <what> (<detail>)`, for the report tools that print lines rather
+ * than checkTable's table. Read `check.failed` at the end for the exit code
+ */
+export function lineCheck() {
+  const check = (engine, what, ok, detail = "") => {
+    if (!ok) check.failed++;
+    console.log(`${ok ? "OK" : "NG"} ${engine}: ${what}${detail ? ` (${detail})` : ""}`);
+  };
+  check.failed = 0;
+  return check;
+}
+
+/**
+ * Pushes each result the report window's mock logs as sent (its `[mock] report sent` line) onto `sent`. Give it as
+ * openMock's `before`, or call it with a page
+ */
+export const recordSent = (sent) => (page) =>
+  page.on("console", async (m) => {
+    if (m.text().startsWith("[mock] report sent")) sent.push(await m.args()[1]?.jsonValue());
+  });
+
+/**
  * Opens the mock's page at `query` (after mockPath's own) in a new context, routed by routeMock, once `wait` (a
  * selector; null waits for nothing) is there, and `settle` ms after. `before(page)` runs before the page loads (the
  * tool's own routes, init scripts). Gives the context, the page and its console's lines

@@ -2,16 +2,12 @@
 // (R26)") in the report window's mock. Headless, from a dev-flavoured `vite build` (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-read-check.mjs
 // Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
-import { launch, mockSite, openMock } from "./mock-browser.mjs";
+import { launch, lineCheck, mockSite, openMock, recordSent } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-read", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
 
-let failed = 0;
-const check = (engine, what, ok, detail = "") => {
-  if (!ok) failed++;
-  console.log(`${ok ? "OK" : "NG"} ${engine}: ${what}${detail ? ` (${detail})` : ""}`);
-};
+const check = lineCheck();
 const READ = ".report-read-button";
 const lineShown = (page) =>
   page.$eval(".report-read-written", (p) => getComputedStyle(p).visibility === "visible" && p.dataset.shown === "true");
@@ -26,10 +22,7 @@ async function open(browser, query, viewport = { width: 1000, height: 760 }) {
     viewport,
     wait: ".report-markdown h1",
     settle: 200,
-    before: (p) =>
-      p.on("console", async (m) => {
-        if (m.text().startsWith("[mock] report sent")) sent.push(await m.args()[1]?.jsonValue());
-      }),
+    before: recordSent(sent),
   });
   return { ctx, page, sent };
 }
@@ -146,4 +139,4 @@ for (const engine of ENGINES) {
     await browser.close();
   }
 }
-process.exit(failed ? 1 : 0);
+process.exit(check.failed ? 1 : 0);

@@ -3,7 +3,7 @@
 // (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-marks-check.mjs
 // Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
-import { launch, mockPath, mockSite, openMock, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, lineCheck, mockPath, mockSite, openMock, recordSent, routeMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-marks", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -11,11 +11,7 @@ const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
 const open = (browser, mockReport, viewport, wait, before) =>
   openMock(browser, { origin: ORIGIN, dist: DIST, query: `view=report&mockReport=${mockReport}`, viewport, wait, settle: 0, before });
 
-let failed = 0;
-const check = (engine, what, ok, detail = "") => {
-  if (!ok) failed++;
-  console.log(`${ok ? "OK" : "NG"} ${engine}: ${what}${detail ? ` (${detail})` : ""}`);
-};
+const check = lineCheck();
 const inView = (page, selector) =>
   page.locator(selector).first().evaluate((e) => {
     const r = e.getBoundingClientRect();
@@ -180,11 +176,11 @@ for (const engine of ENGINES) {
       const up = await ux.newPage();
       await routeMock(up, ORIGIN, DIST);
       const opened = [];
-      let sent;
-      up.on("console", async (m) => {
+      const sent = [];
+      up.on("console", (m) => {
         if (m.text().startsWith("[mock] open ")) opened.push(m.text().slice("[mock] open ".length));
-        if (m.text().startsWith("[mock] report sent")) sent = await m.args()[1]?.jsonValue();
       });
+      recordSent(sent)(up);
       const url = "https://example.com/runs/48";
       const link = `.report-markdown a[href="${url}"]`;
       const load = async () => {
@@ -205,10 +201,10 @@ for (const engine of ENGINES) {
         await up.keyboard.type("x");
         await up.keyboard.press("Enter");
         const mark = await up.$$eval("mark.report-mark", (ms) => ms.map((m) => [m.textContent, !!m.closest("a")]));
-        sent = undefined;
+        sent.length = 0;
         await up.click(".report-primary");
         await up.waitForTimeout(300);
-        return { mark, comment: sent?.comments?.[0] };
+        return { mark, comment: sent.at(-1)?.comments?.[0] };
       };
       const want = (got) => got?.comment?.quote === url && got.comment.startLine === 17 && got.comment.endLine === 17 && JSON.stringify(got.mark) === JSON.stringify([[url, true]]);
 
@@ -302,4 +298,4 @@ for (const engine of ENGINES) {
     await browser.close();
   }
 }
-if (failed) process.exit(1);
+if (check.failed) process.exit(1);
