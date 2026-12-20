@@ -1,6 +1,6 @@
 // The list of reports at the report window's left, or over it in a narrow window (docs/design/reports.md "One window
 // for every report (R21)")
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
 import { rowTime, rowTimeFull, type ReportRow } from "@/lib/report-list";
@@ -18,6 +18,21 @@ export function ReportList({
   focusShown?: boolean;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
+  // The focus ring only once the keys move in the list: opened by the mouse, the focus is put on the row shown, which
+  // the engines may draw as a keyboard focus
+  const [keyed, setKeyed] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab" || e.key.startsWith("Arrow")) setKeyed(true);
+    };
+    const onPointer = () => setKeyed(false);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, []);
   useLayoutEffect(() => {
     if (focusShown) listRef.current?.querySelector<HTMLButtonElement>('[aria-current="true"]')?.focus();
   }, [focusShown]);
@@ -34,7 +49,7 @@ export function ReportList({
     next.focus();
   };
   return (
-    <nav className="report-list" aria-label={t("reportListHeading", String(rows.length))}>
+    <nav className={`report-list${keyed ? " keyed" : ""}`} aria-label={t("reportListHeading", String(rows.length))}>
       <h2 className="report-list-heading">{t("reportListHeading", String(rows.length))}</h2>
       <ol className="report-list-rows" ref={listRef} onKeyDown={onKeyDown}>
         {rows.map((r) => {
@@ -61,7 +76,7 @@ export function ReportList({
                   </span>
                 ) : (
                   r.writing && (
-                    <span className="report-list-state">
+                    <span className="report-list-state writing">
                       <MdOutlineEditNote aria-hidden />
                       {t("reportListWriting")}
                     </span>

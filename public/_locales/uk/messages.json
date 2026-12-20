@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "«Запитати про закриття» надсилає написане й запитує сесію, чи можна її закрити. Це вікно закриється само, а відповідь сесії з’явиться в бульбашці консьєржа."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Запитати про закриття» надсилає написане й запитує сесію, чи можна її закрити. Цей звіт закриється, а відповідь сесії з’явиться в бульбашці консьєржа."
+  },
   "reportQuoteShow": {
     "message": "Показати у звіті"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "ШІ більше не чекає"
+  },
+  "reportSendHintNext": {
+    "message": "Після надсилання цей звіт завершиться й відкриється наступний"
+  },
+  "reportCloseThis": {
+    "message": "Закрити цей звіт"
+  },
+  "reportListSent": {
+    "message": "Надіслано в $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Звіт із $NAME$ закрито",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Прикріпити файли"

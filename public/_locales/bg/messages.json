@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "„Заявка за затваряне“ изпраща написаното и пита сесията дали може да бъде затворена. След това този прозорец се затваря сам, а отговорът на сесията се появява в балончето на консиержа."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Заявка за затваряне“ изпраща написаното и пита сесията дали може да бъде затворена. След това този доклад се затваря, а отговорът на сесията се появява в балончето на консиержа."
+  },
   "reportQuoteShow": {
     "message": "Покажи в доклада"
   },
@@ -1085,7 +1088,7 @@
     "message": "Enter изпраща на ИИ (Shift+Enter за нов ред)"
   },
   "reportListHeading": {
-    "message": "Отчети ($COUNT$)",
+    "message": "Доклади ($COUNT$)",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1093,7 +1096,7 @@
     }
   },
   "reportListOpen": {
-    "message": "Списък с отчети ($COUNT$)",
+    "message": "Списък с доклади ($COUNT$)",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "ИИ вече не чака"
+  },
+  "reportSendHintNext": {
+    "message": "Изпращането приключва този доклад и показва следващия"
+  },
+  "reportCloseThis": {
+    "message": "Затвори този доклад"
+  },
+  "reportListSent": {
+    "message": "Изпратено до $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Докладът от $NAME$ е затворен",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Прикачване на файлове"

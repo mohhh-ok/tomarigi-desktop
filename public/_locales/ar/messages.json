@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "يرسل «طلب الإغلاق» ما كتبته ويسأل الجلسة عمّا إذا كان يمكن إغلاقها. تُغلق هذه النافذة بعد ذلك تلقائيًا، ويظهر جواب الجلسة في فقاعة الكونسيرج."
   },
+  "reportCloseRequestHintNext": {
+    "message": "يرسل «طلب الإغلاق» ما كتبته ويسأل الجلسة عمّا إذا كان يمكن إغلاقها. يُغلق هذا التقرير بعد ذلك، ويظهر جواب الجلسة في فقاعة الكونسيرج."
+  },
   "reportQuoteShow": {
     "message": "عرض في التقرير"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "لم يعد الذكاء الاصطناعي ينتظر"
+  },
+  "reportSendHintNext": {
+    "message": "يؤدي الإرسال إلى إنهاء هذا التقرير وعرض التالي"
+  },
+  "reportCloseThis": {
+    "message": "إغلاق هذا التقرير"
+  },
+  "reportListSent": {
+    "message": "أُرسل إلى $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "أُغلق تقرير $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "إرفاق ملفات"

@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovaj se prozor zatim sam zatvara, a odgovor sesije pojavljuje se u oblačiću concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovo se izvješće zatim zatvara, a odgovor sesije pojavljuje se u oblačiću concierge."
+  },
   "reportQuoteShow": {
     "message": "Prikaži u izvješću"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI više ne čeka"
+  },
+  "reportSendHintNext": {
+    "message": "Slanjem ovo izvješće završava i prikazuje se sljedeće"
+  },
+  "reportCloseThis": {
+    "message": "Zatvori ovo izvješće"
+  },
+  "reportListSent": {
+    "message": "Poslano u $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Izvješće iz $NAME$ je zatvoreno",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Priloži datoteke"

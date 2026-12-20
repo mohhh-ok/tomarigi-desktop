@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To okno se nato samo zapre, odgovor seje pa se prikaže v oblačku concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To poročilo se nato zapre, odgovor seje pa se prikaže v oblačku concierge."
+  },
   "reportQuoteShow": {
     "message": "Prikaži v poročilu"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "UI ne čaka več"
+  },
+  "reportSendHintNext": {
+    "message": "Pošiljanje konča to poročilo in prikaže naslednje"
+  },
+  "reportCloseThis": {
+    "message": "Zapri to poročilo"
+  },
+  "reportListSent": {
+    "message": "Poslano v $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Poročilo iz $NAME$ je zaprto",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Priloži datoteke"

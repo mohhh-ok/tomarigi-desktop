@@ -46,7 +46,12 @@ if (isReport) {
         mock={isMock ? asMock(mockReport) : undefined}
         mockList={
           isMock && kinds?.length
-            ? { kinds, shown: Number(params.get("mockShown") ?? 1) || 1, open: params.get("mockListOpen") === "1" }
+            ? {
+                kinds,
+                shown: Number(params.get("mockShown") ?? 1) || 1,
+                open: params.get("mockListOpen") === "1",
+                end: (["sent", "closed"] as const).find((e) => e === params.get("mockEnd")),
+              }
             : undefined
         }
       />

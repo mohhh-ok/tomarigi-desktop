@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます。この窓は自動で閉じ、セッションの答えはコンシェルジュの吹き出しに出ます"
   },
+  "reportCloseRequestHintNext": {
+    "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます。この報告は閉じ、セッションの答えはコンシェルジュの吹き出しに出ます"
+  },
   "reportQuoteShow": {
     "message": "本文で見る"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI はもう待っていません"
+  },
+  "reportSendHintNext": {
+    "message": "送るとこの報告は終わり、次の報告を表示します"
+  },
+  "reportCloseThis": {
+    "message": "この報告を閉じる"
+  },
+  "reportListSent": {
+    "message": "$NAME$ に送りました",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "$NAME$ の報告を閉じました",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "ファイルを添付"

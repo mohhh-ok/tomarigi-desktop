@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "“ขอปิด” จะส่งสิ่งที่คุณเขียนและถามเซสชันว่าปิดได้หรือไม่ จากนั้นหน้าต่างนี้จะปิดเอง และคำตอบของเซสชันจะแสดงในบอลลูนของคอนเซียร์จ"
   },
+  "reportCloseRequestHintNext": {
+    "message": "“ขอปิด” จะส่งสิ่งที่คุณเขียนและถามเซสชันว่าปิดได้หรือไม่ จากนั้นรายงานนี้จะปิด และคำตอบของเซสชันจะแสดงในบอลลูนของคอนเซียร์จ"
+  },
   "reportQuoteShow": {
     "message": "แสดงในรายงาน"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI ไม่ได้รออยู่แล้ว"
+  },
+  "reportSendHintNext": {
+    "message": "เมื่อส่ง รายงานนี้จะสิ้นสุดและจะแสดงรายงานถัดไป"
+  },
+  "reportCloseThis": {
+    "message": "ปิดรายงานนี้"
+  },
+  "reportListSent": {
+    "message": "ส่งไปยัง $NAME$ แล้ว",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "ปิดรายงานจาก $NAME$ แล้ว",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "แนบไฟล์"

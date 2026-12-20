@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aken sulgub seejärel ise ja seansi vastus ilmub concierge'i mulli."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aruanne suletakse seejärel ja seansi vastus ilmub concierge'i mulli."
+  },
   "reportQuoteShow": {
     "message": "Näita aruandes"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "Tehisintellekt enam ei oota"
+  },
+  "reportSendHintNext": {
+    "message": "Saatmine lõpetab selle aruande ja näitab järgmist"
+  },
+  "reportCloseThis": {
+    "message": "Sulge see aruanne"
+  },
+  "reportListSent": {
+    "message": "Saadetud: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Aruanne seansist $NAME$ suleti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Lisa faile"

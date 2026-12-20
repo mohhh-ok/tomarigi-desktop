@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "“Pedir para fechar” envia o que escreveu e pergunta à sessão se pode ser fechada. Esta janela fecha-se sozinha, e a resposta da sessão aparece no balão do concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Pedir para fechar” envia o que escreveu e pergunta à sessão se pode ser fechada. Este relatório é fechado, e a resposta da sessão aparece no balão do concierge."
+  },
   "reportQuoteShow": {
     "message": "Ver no relatório"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "A IA já não está à espera"
+  },
+  "reportSendHintNext": {
+    "message": "Ao enviar, este relatório termina e é mostrado o seguinte"
+  },
+  "reportCloseThis": {
+    "message": "Fechar este relatório"
+  },
+  "reportListSent": {
+    "message": "Enviado para $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "O relatório de $NAME$ foi fechado",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Anexar ficheiros"

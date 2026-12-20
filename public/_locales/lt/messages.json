@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Šis langas tada užsidaro savaime, o sesijos atsakymas parodomas konsjeržo debesėlyje."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Ši ataskaita tada užsidaro, o sesijos atsakymas parodomas konsjeržo debesėlyje."
+  },
   "reportQuoteShow": {
     "message": "Rodyti ataskaitoje"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "DI nebelaukia"
+  },
+  "reportSendHintNext": {
+    "message": "Išsiuntus ši ataskaita baigsis ir bus parodyta kita"
+  },
+  "reportCloseThis": {
+    "message": "Uždaryti šią ataskaitą"
+  },
+  "reportListSent": {
+    "message": "Išsiųsta į $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Ataskaita iš $NAME$ uždaryta",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Pridėti failų"

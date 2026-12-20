@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu pencere ardından kendiliğinden kapanır, oturumun yanıtı konsiyerjin balonunda görünür."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu rapor ardından kapanır, oturumun yanıtı konsiyerjin balonunda görünür."
+  },
   "reportQuoteShow": {
     "message": "Raporda göster"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "Yapay zekâ artık beklemiyor"
+  },
+  "reportSendHintNext": {
+    "message": "Gönderince bu rapor sona erer ve sonraki gösterilir"
+  },
+  "reportCloseThis": {
+    "message": "Bu raporu kapat"
+  },
+  "reportListSent": {
+    "message": "$NAME$ oturumuna gönderildi",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "$NAME$ raporu kapatıldı",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Dosya ekle"

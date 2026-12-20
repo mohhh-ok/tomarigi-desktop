@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas. Det här fönstret stängs sedan av sig självt, och sessionens svar visas i conciergens pratbubbla."
   },
+  "reportCloseRequestHintNext": {
+    "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas. Den här rapporten stängs sedan, och sessionens svar visas i conciergens pratbubbla."
+  },
   "reportQuoteShow": {
     "message": "Visa i rapporten"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI:n väntar inte längre"
+  },
+  "reportSendHintNext": {
+    "message": "När du skickar avslutas rapporten och nästa visas"
+  },
+  "reportCloseThis": {
+    "message": "Stäng rapporten"
+  },
+  "reportListSent": {
+    "message": "Skickat till $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Rapporten från $NAME$ stängdes",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Bifoga filer"

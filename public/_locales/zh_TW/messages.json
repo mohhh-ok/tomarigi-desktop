@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "按下「請求關閉」會送出你寫的內容，並詢問工作階段能否關閉。此視窗隨後會自動關閉，工作階段的答覆會顯示在禮賓處的泡泡裡。"
   },
+  "reportCloseRequestHintNext": {
+    "message": "按下「請求關閉」會送出你寫的內容，並詢問工作階段能否關閉。此報告隨後會關閉，工作階段的答覆會顯示在禮賓處的泡泡裡。"
+  },
   "reportQuoteShow": {
     "message": "在內文中查看"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI 已不再等待"
+  },
+  "reportSendHintNext": {
+    "message": "傳送後此報告結束，並顯示下一份報告"
+  },
+  "reportCloseThis": {
+    "message": "關閉此報告"
+  },
+  "reportListSent": {
+    "message": "已傳送給 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "已關閉 $NAME$ 的報告",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "加入附件"

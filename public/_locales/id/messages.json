@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "“Minta ditutup” mengirim tulisan Anda dan menanyakan ke sesi apakah sesi itu bisa ditutup. Jendela ini lalu tertutup sendiri, dan jawaban sesi muncul di gelembung concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Minta ditutup” mengirim tulisan Anda dan menanyakan ke sesi apakah sesi itu bisa ditutup. Laporan ini lalu ditutup, dan jawaban sesi muncul di gelembung concierge."
+  },
   "reportQuoteShow": {
     "message": "Tampilkan di laporan"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI tidak lagi menunggu"
+  },
+  "reportSendHintNext": {
+    "message": "Mengirim akan mengakhiri laporan ini dan menampilkan yang berikutnya"
+  },
+  "reportCloseThis": {
+    "message": "Tutup laporan ini"
+  },
+  "reportListSent": {
+    "message": "Terkirim ke $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Laporan dari $NAME$ ditutup",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Lampirkan file"

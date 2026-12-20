@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "“Ask to close” sends what you wrote and asks the session whether it can be closed. This window then closes by itself, and the session's answer shows in the concierge's bubble."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Ask to close” sends what you wrote and asks the session whether it can be closed. This report then closes, and the session's answer shows in the concierge's bubble."
+  },
   "reportQuoteShow": {
     "message": "Show in the report"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "The AI is no longer waiting"
+  },
+  "reportSendHintNext": {
+    "message": "Sending ends this report and shows the next one"
+  },
+  "reportCloseThis": {
+    "message": "Close this report"
+  },
+  "reportListSent": {
+    "message": "Sent to $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Closed the report from $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Attach files"

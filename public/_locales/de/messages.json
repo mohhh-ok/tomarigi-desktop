@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieses Fenster schließt sich dann von selbst, und die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieser Bericht wird dann geschlossen, und die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
+  },
   "reportQuoteShow": {
     "message": "Im Bericht zeigen"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "Die KI wartet nicht mehr"
+  },
+  "reportSendHintNext": {
+    "message": "Senden beendet diesen Bericht und zeigt den nächsten"
+  },
+  "reportCloseThis": {
+    "message": "Diesen Bericht schließen"
+  },
+  "reportListSent": {
+    "message": "An $NAME$ gesendet",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Bericht von $NAME$ geschlossen",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Dateien anhängen"

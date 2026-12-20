@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e. Ez az ablak ezután magától bezárul, a munkamenet válasza pedig a concierge buborékában jelenik meg."
   },
+  "reportCloseRequestHintNext": {
+    "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e. Ez a jelentés ezután lezárul, a munkamenet válasza pedig a concierge buborékában jelenik meg."
+  },
   "reportQuoteShow": {
     "message": "Megjelenítés a jelentésben"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "Az MI már nem vár"
+  },
+  "reportSendHintNext": {
+    "message": "A küldés lezárja ezt a jelentést, és megjeleníti a következőt"
+  },
+  "reportCloseThis": {
+    "message": "A jelentés bezárása"
+  },
+  "reportListSent": {
+    "message": "Elküldve: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "$NAME$ jelentése lezárva",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Fájlok csatolása"

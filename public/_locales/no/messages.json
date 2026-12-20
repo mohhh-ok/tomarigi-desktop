@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Dette vinduet lukkes deretter av seg selv, og øktens svar vises i concierge-boblen."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Denne rapporten lukkes deretter, og øktens svar vises i concierge-boblen."
+  },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "KI-en venter ikke lenger"
+  },
+  "reportSendHintNext": {
+    "message": "Når du sender, avsluttes rapporten og den neste vises"
+  },
+  "reportCloseThis": {
+    "message": "Lukk rapporten"
+  },
+  "reportListSent": {
+    "message": "Sendt til $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Rapporten fra $NAME$ ble lukket",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Legg ved filer"

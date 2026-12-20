@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit venster sluit daarna vanzelf, en het antwoord van de sessie verschijnt in de ballon van de conciërge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit rapport wordt daarna gesloten, en het antwoord van de sessie verschijnt in de ballon van de conciërge."
+  },
   "reportQuoteShow": {
     "message": "Tonen in het rapport"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "De AI wacht niet meer"
+  },
+  "reportSendHintNext": {
+    "message": "Versturen beëindigt dit rapport en toont het volgende"
+  },
+  "reportCloseThis": {
+    "message": "Dit rapport sluiten"
+  },
+  "reportListSent": {
+    "message": "Verstuurd naar $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Rapport van $NAME$ gesloten",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Bestanden bijvoegen"

@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Dette vindue lukker derefter af sig selv, og sessionens svar vises i concierge-boblen."
   },
+  "reportCloseRequestHintNext": {
+    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Denne rapport lukkes derefter, og sessionens svar vises i concierge-boblen."
+  },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI'en venter ikke længere"
+  },
+  "reportSendHintNext": {
+    "message": "Når du sender, afsluttes rapporten, og den næste vises"
+  },
+  "reportCloseThis": {
+    "message": "Luk rapporten"
+  },
+  "reportListSent": {
+    "message": "Sendt til $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Rapporten fra $NAME$ blev lukket",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Vedhæft filer"

@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "按下“请求关闭”会发送你写的内容，并询问会话能否关闭。此窗口随后会自动关闭，会话的答复会显示在礼宾处的气泡里。"
   },
+  "reportCloseRequestHintNext": {
+    "message": "按下“请求关闭”会发送你写的内容，并询问会话能否关闭。此报告随后会关闭，会话的答复会显示在礼宾处的气泡里。"
+  },
   "reportQuoteShow": {
     "message": "在正文中查看"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI 已不再等待"
+  },
+  "reportSendHintNext": {
+    "message": "发送后此报告结束，并显示下一份报告"
+  },
+  "reportCloseThis": {
+    "message": "关闭此报告"
+  },
+  "reportListSent": {
+    "message": "已发送给 $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "已关闭 $NAME$ 的报告",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "添加附件"

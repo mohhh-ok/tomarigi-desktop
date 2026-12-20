@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "“बंद करने का अनुरोध” आपका लिखा भेजता है और सत्र से पूछता है कि क्या उसे बंद किया जा सकता है। फिर यह विंडो अपने-आप बंद हो जाती है, और सत्र का जवाब कंसियर्ज के बुलबुले में दिखता है।"
   },
+  "reportCloseRequestHintNext": {
+    "message": "“बंद करने का अनुरोध” आपका लिखा भेजता है और सत्र से पूछता है कि क्या उसे बंद किया जा सकता है। फिर यह रिपोर्ट बंद हो जाती है, और सत्र का जवाब कंसियर्ज के बुलबुले में दिखता है।"
+  },
   "reportQuoteShow": {
     "message": "रिपोर्ट में दिखाएँ"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI अब इंतज़ार नहीं कर रहा"
+  },
+  "reportSendHintNext": {
+    "message": "भेजने पर यह रिपोर्ट समाप्त होगी और अगली रिपोर्ट दिखेगी"
+  },
+  "reportCloseThis": {
+    "message": "यह रिपोर्ट बंद करें"
+  },
+  "reportListSent": {
+    "message": "$NAME$ को भेजा गया",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "$NAME$ की रिपोर्ट बंद की गई",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"

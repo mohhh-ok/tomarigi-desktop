@@ -15,6 +15,7 @@ import "./styles/report-list.css";
 // The list beside the report from this width: the report's own 720 px with its side list at the right, plus the list
 const WIDE_WITH_LIST = "(min-width: 960px)";
 const MOCK_ROW_EVERY_MS = 7 * 60_000;
+const ENDED_NOTICE_MS = 4_000;
 
 const inTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -52,7 +53,7 @@ function useWideWithList(): boolean {
   return wide;
 }
 
-export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; mockList?: { kinds: Mock[]; shown: number; open: boolean } }) {
+export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; mockList?: { kinds: Mock[]; shown: number; open: boolean; end?: "sent" | "closed" } }) {
   const [rows, setRows] = useState<MockRow[]>(() => (mock && mockList ? mockRows(mockList.kinds) : []));
   const [shown, setShown] = useState(() => rows[Math.min(rows.length - 1, Math.max(0, (mockList?.shown ?? 1) - 1))]?.entry.id ?? id);
   const [listOpen, setListOpen] = useState(!!mockList?.open);
@@ -78,12 +79,33 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     setListOpen(false);
   }, []);
 
-  const onEnded = useCallback(() => {
-    const next = nextShown(sortRows(rows), shown);
-    if (!next) console.info("[mock] window closed");
-    setRows(rows.filter((r) => r.entry.id !== shown));
-    if (next) setShown(next);
-  }, [rows, shown]);
+  // What just ended, said for a few seconds over the next report: the window stayed, so the user sees it went (R21)
+  const [ended, setEnded] = useState<{ text: string; at: number } | null>(null);
+  useEffect(() => {
+    if (!ended) return;
+    const timer = setTimeout(() => setEnded(null), ENDED_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [ended]);
+
+  const onEnded = useCallback(
+    (how: "sent" | "closed") => {
+      const next = nextShown(sortRows(rows), shown);
+      const gone = rows.find((r) => r.entry.id === shown);
+      if (!next) console.info("[mock] window closed");
+      setRows(rows.filter((r) => r.entry.id !== shown));
+      if (!next) return;
+      setShown(next);
+      if (gone) setEnded({ text: t(how === "sent" ? "reportListSent" : "reportListClosed", gone.name), at: Date.now() });
+    },
+    [rows, shown],
+  );
+  // The mock's shot of that notice: the row shown ends as soon as the window opens (`mockEnd=sent|closed`)
+  const endAtOnce = useRef(mockList?.end);
+  useEffect(() => {
+    const how = endAtOnce.current;
+    endAtOnce.current = undefined;
+    if (how) onEnded(how);
+  }, [onEnded]);
 
   const onDraft = useCallback(
     (draft: ReportDraft) => {
@@ -119,26 +141,35 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
         mockDraft: drafts.current.get(shown),
         onDraft,
         onEnded,
+        othersLeft: sorted.length > 1,
         scrollTop: scrolls.current.get(shown),
         onLeave: (top) => scrolls.current.set(shown, top),
         keysPaused: overlay,
       }}
     />
   );
-  if (!withList) return <div className="report-window">{report}</div>;
   return (
-    <div className={`report-window report-window-list${wide ? " wide" : " narrow"}`}>
-      {wide ? (
-        <ReportList rows={sorted} shown={shown} onShow={show} />
-      ) : (
-        <div className="report-list-bar">
-          <button type="button" className="report-list-open" aria-expanded={listOpen} onClick={() => setListOpen(true)}>
-            <MdOutlineViewList aria-hidden />
-            {t("reportListOpen", String(sorted.length))}
-          </button>
-        </div>
-      )}
+    <div className={`report-window${withList ? ` report-window-list${wide ? " wide" : " narrow"}` : ""}`}>
+      {withList &&
+        (wide ? (
+          <ReportList rows={sorted} shown={shown} onShow={show} />
+        ) : (
+          <div className="report-list-bar">
+            <button type="button" className="report-list-open" aria-expanded={listOpen} onClick={() => setListOpen(true)}>
+              <MdOutlineViewList aria-hidden />
+              {t("reportListOpen", String(sorted.length))}
+            </button>
+          </div>
+        ))}
       <div className="report-window-report" inert={overlay || undefined}>
+        {/* Always there, so a screen reader hears the text put in it */}
+        <div className="report-ended" role="status">
+          {ended && (
+            <span key={ended.at} className="report-ended-text">
+              {ended.text}
+            </span>
+          )}
+        </div>
         {report}
       </div>
       {overlay && (

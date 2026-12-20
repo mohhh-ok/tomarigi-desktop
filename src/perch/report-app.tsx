@@ -232,7 +232,9 @@ export interface InWindow {
   mockDraft?: ReportDraft;
   onDraft?: (draft: ReportDraft) => void;
   // The report ended in this window (sent, or closed), so the window shows the next one
-  onEnded?: () => void;
+  onEnded?: (how: "sent" | "closed") => void;
+  // Other reports are left in the window: ending this one shows the next, so the words say so instead of the window closing
+  othersLeft?: boolean;
   // Where it was scrolled to when its row was left, and where it is when the row is left now
   scrollTop?: number;
   onLeave?: (scrollTop: number) => void;
@@ -405,7 +407,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const discard = useCallback(() => {
     if (mock) {
       console.info("[mock] report closed");
-      return inWindowRef.current.onEnded?.();
+      return inWindowRef.current.onEnded?.("closed");
     }
     if (!beginEnd()) return;
     invoke("reports_discard", { id }).catch(endEnd);
@@ -421,7 +423,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     };
     if (mock) {
       console.info("[mock] report sent", result);
-      return inWindowRef.current.onEnded?.();
+      return inWindowRef.current.onEnded?.("sent");
     }
     if (!beginEnd()) return;
     setSendFailed(false);
@@ -915,7 +917,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
             {withdrawn ? (
               <>
                 <button type="button" className="report-secondary" onClick={discard}>
-                  {t("reportClose")}
+                  {t(inWindow.othersLeft ? "reportCloseThis" : "reportClose")}
                 </button>
                 <button type="button" className="report-primary" onClick={() => void copyAll()}>
                   {copied === "copied" ? t("reportCopied") : copied === "failed" ? t("reportBoxCopyFailed") : t("reportCopyAll")}
@@ -928,13 +930,13 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {/* The line has the block's width, so it doesn't fold into a narrow column beside the button */}
                 <p className="report-send-hint">
                   <Phrase
-                    text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
+                    text={attach.busy ? t("reportAttachCopying") : written ? t(inWindow.othersLeft ? "reportSendHintNext" : "reportSendHint") : t("reportSendHintEmpty")}
                   />
                 </p>
                 {/* Right above the two buttons, seen without hovering: what the close request does and where its answer
                     comes. No heading with the button's name, which looked pressable (the user's review of the window) */}
                 <p className="report-send-hint report-close-request-hint">
-                  <Phrase text={t("reportCloseRequestHint")} />
+                  <Phrase text={t(inWindow.othersLeft ? "reportCloseRequestHintNext" : "reportCloseRequestHint")} />
                 </p>
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}

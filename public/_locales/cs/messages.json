@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto okno se pak zavře samo a odpověď relace se zobrazí v bublině concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto hlášení se pak zavře a odpověď relace se zobrazí v bublině concierge."
+  },
   "reportQuoteShow": {
     "message": "Zobrazit v hlášení"
   },
@@ -1085,7 +1088,7 @@
     "message": "Enter odešle AI (Shift+Enter pro nový řádek)"
   },
   "reportListHeading": {
-    "message": "Zprávy ($COUNT$)",
+    "message": "Hlášení ($COUNT$)",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1093,7 +1096,7 @@
     }
   },
   "reportListOpen": {
-    "message": "Seznam zpráv ($COUNT$)",
+    "message": "Seznam hlášení ($COUNT$)",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "AI už nečeká"
+  },
+  "reportSendHintNext": {
+    "message": "Odesláním toto hlášení skončí a zobrazí se další"
+  },
+  "reportCloseThis": {
+    "message": "Zavřít toto hlášení"
+  },
+  "reportListSent": {
+    "message": "Odesláno do $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Hlášení z $NAME$ bylo zavřeno",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Přiložit soubory"

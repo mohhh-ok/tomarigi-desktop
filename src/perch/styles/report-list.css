@@ -14,8 +14,46 @@
 }
 
 .report-window-report {
+  position: relative;
   display: flex;
   flex-direction: column;
+}
+
+/* "Sent to <name>": over the top of the next report for a few seconds, moving nothing under it */
+.report-ended {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.report-ended-text {
+  max-width: calc(100% - 32px);
+  padding: 7px 14px;
+  border: 1px solid #5a4c35;
+  border-radius: 6px;
+  background: #2a271f;
+  color: #e9e6de;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: report-ended 4s ease forwards;
+}
+
+@keyframes report-ended {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .report-window-report > .report-app {
@@ -82,7 +120,11 @@
   border-color: #8a7550;
 }
 
-.report-list-row:focus-visible {
+.report-list-row:focus {
+  outline: none;
+}
+
+.report-list.keyed .report-list-row:focus-visible {
   outline: 2px solid #e8c27e;
   outline-offset: 1px;
 }
@@ -137,16 +179,21 @@
   height: 14px;
 }
 
-.report-list-row.withdrawn :is(.report-list-name, .report-list-title) {
-  color: #8f8a7e;
+/* Something written and not sent: the icon in the accent, still quieter than "Send to AI" */
+.report-list-state.writing {
+  color: #cfcabe;
 }
 
-/* Under 960 px: the button that opens the list over the report */
+.report-list-state.writing svg {
+  color: #e8c27e;
+}
+
+/* Under 960 px: the button that opens the list over the report, on a low bar so the report keeps its height */
 .report-list-bar {
   flex: none;
   display: flex;
   align-items: center;
-  padding: 6px 10px;
+  padding: 3px 8px;
   background: #131317;
   border-bottom: 1px solid #2a2922;
 }
@@ -155,8 +202,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 10px;
-  font-size: 13px;
+  padding: 2px 8px;
+  font-size: 12px;
   border: 1px solid #3a372e;
   border-radius: 6px;
   background: #1e1d19;

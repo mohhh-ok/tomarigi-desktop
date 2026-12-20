@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "« Demander la fermeture » envoie ce que vous avez écrit et demande à la session si elle peut être fermée. Cette fenêtre se ferme ensuite d'elle-même, et la réponse de la session s'affiche dans la bulle du concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "« Demander la fermeture » envoie ce que vous avez écrit et demande à la session si elle peut être fermée. Ce rapport se ferme ensuite, et la réponse de la session s'affiche dans la bulle du concierge."
+  },
   "reportQuoteShow": {
     "message": "Voir dans le rapport"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "L'IA n'attend plus"
+  },
+  "reportSendHintNext": {
+    "message": "L'envoi termine ce rapport et affiche le suivant"
+  },
+  "reportCloseThis": {
+    "message": "Fermer ce rapport"
+  },
+  "reportListSent": {
+    "message": "Envoyé à $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Rapport de $NAME$ fermé",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Joindre des fichiers"

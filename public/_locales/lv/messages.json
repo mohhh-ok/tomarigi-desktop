@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "“Lūgt aizvērt” nosūta to, ko uzrakstījāt, un jautā sesijai, vai to var aizvērt. Šis logs pēc tam aizveras pats, un sesijas atbilde parādās konsjerža burbulī."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Lūgt aizvērt” nosūta to, ko uzrakstījāt, un jautā sesijai, vai to var aizvērt. Šis ziņojums pēc tam aizveras, un sesijas atbilde parādās konsjerža burbulī."
+  },
   "reportQuoteShow": {
     "message": "Rādīt ziņojumā"
   },
@@ -1085,7 +1088,7 @@
     "message": "Enter nosūta MI (Shift+Enter jaunai rindai)"
   },
   "reportListHeading": {
-    "message": "Pārskati ($COUNT$)",
+    "message": "Ziņojumi ($COUNT$)",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1093,7 +1096,7 @@
     }
   },
   "reportListOpen": {
-    "message": "Pārskatu saraksts ($COUNT$)",
+    "message": "Ziņojumu saraksts ($COUNT$)",
     "placeholders": {
       "count": {
         "content": "$1"
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "MI vairs negaida"
+  },
+  "reportSendHintNext": {
+    "message": "Nosūtot šis ziņojums beigsies un tiks parādīts nākamais"
+  },
+  "reportCloseThis": {
+    "message": "Aizvērt šo ziņojumu"
+  },
+  "reportListSent": {
+    "message": "Nosūtīts uz $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Ziņojums no $NAME$ aizvērts",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Pievienot failus"

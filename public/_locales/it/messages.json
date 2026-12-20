@@ -859,6 +859,9 @@
   "reportCloseRequestHint": {
     "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questa finestra si chiude da sola, e la risposta della sessione compare nel fumetto del concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questo report si chiude, e la risposta della sessione compare nel fumetto del concierge."
+  },
   "reportQuoteShow": {
     "message": "Mostra nel report"
   },
@@ -1105,6 +1108,28 @@
   },
   "reportListWithdrawn": {
     "message": "L'IA non aspetta più"
+  },
+  "reportSendHintNext": {
+    "message": "L'invio termina questo report e mostra il successivo"
+  },
+  "reportCloseThis": {
+    "message": "Chiudi questo report"
+  },
+  "reportListSent": {
+    "message": "Inviato a $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Report di $NAME$ chiuso",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
   },
   "reportAttach": {
     "message": "Allega file"
