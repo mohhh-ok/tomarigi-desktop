@@ -860,7 +860,7 @@
     "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Dette vinduet lukkes deretter av seg selv, og øktens svar vises i concierge-boblen."
   },
   "reportCloseRequestHintNext": {
-    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Denne rapporten lukkes deretter, og øktens svar vises i concierge-boblen."
+    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Denne rapporten lukkes deretter og den neste vises; øktens svar vises i concierge-boblen."
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Lukk listen"
   },
   "reportAttach": {
     "message": "Legg ved filer"

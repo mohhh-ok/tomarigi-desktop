@@ -860,7 +860,7 @@
     "message": "“Yêu cầu đóng” gửi những gì bạn viết và hỏi phiên xem có thể đóng không. Sau đó cửa sổ này tự đóng, và câu trả lời của phiên hiện trong bong bóng của concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "“Yêu cầu đóng” gửi những gì bạn viết và hỏi phiên xem có thể đóng không. Sau đó báo cáo này đóng lại, và câu trả lời của phiên hiện trong bong bóng của concierge."
+    "message": "“Yêu cầu đóng” gửi những gì bạn viết và hỏi phiên xem có thể đóng không. Sau đó báo cáo này đóng lại và báo cáo tiếp theo hiện ra; câu trả lời của phiên hiện trong bong bóng của concierge."
   },
   "reportQuoteShow": {
     "message": "Xem trong báo cáo"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Đóng danh sách"
   },
   "reportAttach": {
     "message": "Đính kèm tệp"

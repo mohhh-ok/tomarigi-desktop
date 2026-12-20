@@ -860,7 +860,7 @@
     "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To okno se nato samo zapre, odgovor seje pa se prikaže v oblačku concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To poročilo se nato zapre, odgovor seje pa se prikaže v oblačku concierge."
+    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To poročilo se nato zapre in prikaže se naslednje; odgovor seje se prikaže v oblačku concierge."
   },
   "reportQuoteShow": {
     "message": "Prikaži v poročilu"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Zapri seznam"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

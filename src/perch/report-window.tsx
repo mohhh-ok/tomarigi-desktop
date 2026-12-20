@@ -116,18 +116,24 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
     [shown],
   );
 
-  // The list over a narrow window: Esc closes it before anything in the report (the report's keys wait meanwhile)
+  // The list over a narrow window: Esc closes it before anything in the report (the report's keys wait meanwhile).
+  // Closed without choosing a row (×, Esc, the backdrop), the focus goes back to the button that opened it
   const overlay = withList && !wide && listOpen;
+  const openRef = useRef<HTMLButtonElement>(null);
+  const closeList = useCallback(() => {
+    setListOpen(false);
+    requestAnimationFrame(() => openRef.current?.focus());
+  }, []);
   useEffect(() => {
     if (!overlay) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.isComposing) return;
       e.preventDefault();
-      setListOpen(false);
+      closeList();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [overlay]);
+  }, [overlay, closeList]);
 
   // Every row of the mock's list ended: the window would close (Rust, step 2)
   if (mockList && !row) return <div className="report-window" />;
@@ -142,6 +148,7 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
         onDraft,
         onEnded,
         othersLeft: sorted.length > 1,
+        ended,
         scrollTop: scrolls.current.get(shown),
         onLeave: (top) => scrolls.current.set(shown, top),
         keysPaused: overlay,
@@ -155,27 +162,25 @@ export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; 
           <ReportList rows={sorted} shown={shown} onShow={show} />
         ) : (
           <div className="report-list-bar">
-            <button type="button" className="report-list-open" aria-expanded={listOpen} onClick={() => setListOpen(true)}>
+            <button
+              type="button"
+              ref={openRef}
+              className="report-list-open"
+              aria-expanded={listOpen}
+              onClick={() => setListOpen(true)}
+            >
               <MdOutlineViewList aria-hidden />
               {t("reportListOpen", String(sorted.length))}
             </button>
           </div>
         ))}
       <div className="report-window-report" inert={overlay || undefined}>
-        {/* Always there, so a screen reader hears the text put in it */}
-        <div className="report-ended" role="status">
-          {ended && (
-            <span key={ended.at} className="report-ended-text">
-              {ended.text}
-            </span>
-          )}
-        </div>
         {report}
       </div>
       {overlay && (
-        <div className="report-list-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setListOpen(false)}>
+        <div className="report-list-backdrop" onMouseDown={(e) => e.target === e.currentTarget && closeList()}>
           <div className="report-list-panel">
-            <ReportList rows={sorted} shown={shown} onShow={show} focusShown />
+            <ReportList rows={sorted} shown={shown} onShow={show} focusShown onClose={closeList} />
           </div>
         </div>
       )}

@@ -860,7 +860,7 @@
     "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Dette vindue lukker derefter af sig selv, og sessionens svar vises i concierge-boblen."
   },
   "reportCloseRequestHintNext": {
-    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Denne rapport lukkes derefter, og sessionens svar vises i concierge-boblen."
+    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Denne rapport lukkes derefter, og den næste vises; sessionens svar vises i concierge-boblen."
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Luk listen"
   },
   "reportAttach": {
     "message": "Vedhæft filer"

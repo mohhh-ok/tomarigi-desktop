@@ -860,7 +860,7 @@
     "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu pencere ardından kendiliğinden kapanır, oturumun yanıtı konsiyerjin balonunda görünür."
   },
   "reportCloseRequestHintNext": {
-    "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu rapor ardından kapanır, oturumun yanıtı konsiyerjin balonunda görünür."
+    "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu rapor ardından kapanır ve sonraki gösterilir; oturumun yanıtı konsiyerjin balonunda görünür."
   },
   "reportQuoteShow": {
     "message": "Raporda göster"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Listeyi kapat"
   },
   "reportAttach": {
     "message": "Dosya ekle"

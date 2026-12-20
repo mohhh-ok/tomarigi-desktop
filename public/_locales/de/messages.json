@@ -860,7 +860,7 @@
     "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieses Fenster schließt sich dann von selbst, und die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieser Bericht wird dann geschlossen, und die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
+    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieser Bericht wird dann geschlossen und der nächste angezeigt; die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
   },
   "reportQuoteShow": {
     "message": "Im Bericht zeigen"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Liste schließen"
   },
   "reportAttach": {
     "message": "Dateien anhängen"

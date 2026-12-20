@@ -860,7 +860,7 @@
     "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto okno se pak zavře samo a odpověď relace se zobrazí v bublině concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto hlášení se pak zavře a odpověď relace se zobrazí v bublině concierge."
+    "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto hlášení se pak zavře a zobrazí se další; odpověď relace se zobrazí v bublině concierge."
   },
   "reportQuoteShow": {
     "message": "Zobrazit v hlášení"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Zavřít seznam"
   },
   "reportAttach": {
     "message": "Přiložit soubory"

@@ -860,7 +860,7 @@
     "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Kusang magsasara ang window na ito, at lalabas ang sagot ng session sa bubble ng concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Magsasara ang ulat na ito, at lalabas ang sagot ng session sa bubble ng concierge."
+    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Magsasara ang ulat na ito at ipapakita ang susunod, at lalabas ang sagot ng session sa bubble ng concierge."
   },
   "reportQuoteShow": {
     "message": "Ipakita sa ulat"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Isara ang listahan"
   },
   "reportAttach": {
     "message": "Mag-attach ng file"

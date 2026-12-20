@@ -19,21 +19,23 @@
   flex-direction: column;
 }
 
-/* "Sent to <name>": over the top of the next report for a few seconds, moving nothing under it */
+/* "Sent to <name>": for a few seconds on its own row right above the buttons just pressed, in the next report's block
+   at the bottom (wide and narrow alike), so it is where the eyes are and covers no text. Empty, it takes no room */
 .report-ended {
-  position: absolute;
-  top: 10px;
-  left: 0;
-  right: 0;
-  z-index: 30;
+  flex: 1 0 100%;
   display: flex;
-  justify-content: center;
-  pointer-events: none;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+/* Kept in the page (not display: none) so a screen reader hears what is put in it; its row gap taken back */
+.report-ended:empty {
+  margin-top: -8px;
 }
 
 .report-ended-text {
-  max-width: calc(100% - 32px);
-  padding: 7px 14px;
+  max-width: 100%;
+  padding: 6px 12px;
   border: 1px solid #5a4c35;
   border-radius: 6px;
   background: #2a271f;
@@ -79,11 +81,50 @@
   cursor: default;
 }
 
+.report-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px 6px;
+  min-height: 24px;
+}
+
 .report-list-heading {
-  margin: 0 6px 10px;
+  margin: 0;
   font-size: 12px;
   font-weight: 600;
   color: #a39d8f;
+}
+
+/* The × of the list over a narrow window: the lightbox's and search's quiet icon button */
+.report-list-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #cfcabe;
+  cursor: pointer;
+}
+
+.report-list-close:hover {
+  background: #26241e;
+  border-color: #3a372e;
+}
+
+.report-list-close:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 1px;
+}
+
+.report-list-close svg {
+  width: 16px;
+  height: 16px;
 }
 
 .report-list-rows {

@@ -860,7 +860,7 @@
     "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questa finestra si chiude da sola, e la risposta della sessione compare nel fumetto del concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questo report si chiude, e la risposta della sessione compare nel fumetto del concierge."
+    "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questo report si chiude e viene mostrato il successivo; la risposta della sessione compare nel fumetto del concierge."
   },
   "reportQuoteShow": {
     "message": "Mostra nel report"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Chiudi l'elenco"
   },
   "reportAttach": {
     "message": "Allega file"

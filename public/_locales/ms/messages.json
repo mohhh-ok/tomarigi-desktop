@@ -860,7 +860,7 @@
     "message": "“Minta ditutup” menghantar tulisan anda dan bertanya kepada sesi sama ada ia boleh ditutup. Tetingkap ini kemudian tertutup sendiri, dan jawapan sesi muncul dalam gelembung concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "“Minta ditutup” menghantar tulisan anda dan bertanya kepada sesi sama ada ia boleh ditutup. Laporan ini kemudian ditutup, dan jawapan sesi muncul dalam gelembung concierge."
+    "message": "“Minta ditutup” menghantar tulisan anda dan bertanya kepada sesi sama ada ia boleh ditutup. Laporan ini kemudian ditutup dan yang seterusnya dipaparkan; jawapan sesi muncul dalam gelembung concierge."
   },
   "reportQuoteShow": {
     "message": "Tunjukkan dalam laporan"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Tutup senarai"
   },
   "reportAttach": {
     "message": "Lampirkan fail"

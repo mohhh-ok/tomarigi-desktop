@@ -860,7 +860,7 @@
     "message": "«Pedir cerrar» envía lo que escribiste y le pregunta a la sesión si se puede cerrar. Esta ventana se cierra sola, y la respuesta de la sesión aparece en la burbuja del conserje."
   },
   "reportCloseRequestHintNext": {
-    "message": "«Pedir cerrar» envía lo que escribiste y le pregunta a la sesión si se puede cerrar. Este informe se cierra, y la respuesta de la sesión aparece en la burbuja del conserje."
+    "message": "«Pedir cerrar» envía lo que escribiste y le pregunta a la sesión si se puede cerrar. Este informe se cierra y se muestra el siguiente; la respuesta de la sesión aparece en la burbuja del conserje."
   },
   "reportQuoteShow": {
     "message": "Ver en el informe"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Cerrar la lista"
   },
   "reportAttach": {
     "message": "Adjuntar archivos"

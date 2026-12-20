@@ -371,6 +371,7 @@ export const KEYS = [
   "reportCloseThis",
   "reportListSent",
   "reportListClosed",
+  "reportListClose",
   "reportAttach",
   "reportAttachRemove",
   "reportAttachPickFiles",

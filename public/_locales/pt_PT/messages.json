@@ -860,7 +860,7 @@
     "message": "“Pedir para fechar” envia o que escreveu e pergunta à sessão se pode ser fechada. Esta janela fecha-se sozinha, e a resposta da sessão aparece no balão do concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "“Pedir para fechar” envia o que escreveu e pergunta à sessão se pode ser fechada. Este relatório é fechado, e a resposta da sessão aparece no balão do concierge."
+    "message": "“Pedir para fechar” envia o que escreveu e pergunta à sessão se pode ser fechada. Este relatório é fechado e é mostrado o seguinte; a resposta da sessão aparece no balão do concierge."
   },
   "reportQuoteShow": {
     "message": "Ver no relatório"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Fechar a lista"
   },
   "reportAttach": {
     "message": "Anexar ficheiros"

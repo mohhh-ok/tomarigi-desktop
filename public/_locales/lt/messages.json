@@ -860,7 +860,7 @@
     "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Šis langas tada užsidaro savaime, o sesijos atsakymas parodomas konsjeržo debesėlyje."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Ši ataskaita tada užsidaro, o sesijos atsakymas parodomas konsjeržo debesėlyje."
+    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Ši ataskaita tada užsidaro ir parodoma kita; sesijos atsakymas parodomas konsjeržo debesėlyje."
   },
   "reportQuoteShow": {
     "message": "Rodyti ataskaitoje"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Uždaryti sąrašą"
   },
   "reportAttach": {
     "message": "Pridėti failų"

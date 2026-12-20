@@ -860,7 +860,7 @@
     "message": "”Pyydä sulkemista” lähettää kirjoittamasi ja kysyy istunnolta, voiko sen sulkea. Tämä ikkuna sulkeutuu sitten itsestään, ja istunnon vastaus näkyy conciergen puhekuplassa."
   },
   "reportCloseRequestHintNext": {
-    "message": "”Pyydä sulkemista” lähettää kirjoittamasi ja kysyy istunnolta, voiko sen sulkea. Tämä raportti suljetaan sitten, ja istunnon vastaus näkyy conciergen puhekuplassa."
+    "message": "”Pyydä sulkemista” lähettää kirjoittamasi ja kysyy istunnolta, voiko sen sulkea. Tämä raportti suljetaan sitten ja seuraava näytetään; istunnon vastaus näkyy conciergen puhekuplassa."
   },
   "reportQuoteShow": {
     "message": "Näytä raportissa"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Sulje luettelo"
   },
   "reportAttach": {
     "message": "Liitä tiedostoja"

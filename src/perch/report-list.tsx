@@ -1,7 +1,7 @@
 // The list of reports at the report window's left, or over it in a narrow window (docs/design/reports.md "One window
 // for every report (R21)")
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
+import { MdClose, MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
 import { rowTime, rowTimeFull, type ReportRow } from "@/lib/report-list";
 
@@ -10,12 +10,15 @@ export function ReportList({
   shown,
   onShow,
   focusShown,
+  onClose,
 }: {
   rows: ReportRow[];
   shown: string;
   onShow: (id: string) => void;
   // Opened over a narrow window: the focus goes to the row shown, so the keys work in the list at once
   focusShown?: boolean;
+  // Opened over a narrow window: a × beside the heading closes it
+  onClose?: () => void;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
   // The focus ring only once the keys move in the list: opened by the mouse, the focus is put on the row shown, which
@@ -50,7 +53,14 @@ export function ReportList({
   };
   return (
     <nav className={`report-list${keyed ? " keyed" : ""}`} aria-label={t("reportListHeading", String(rows.length))}>
-      <h2 className="report-list-heading">{t("reportListHeading", String(rows.length))}</h2>
+      <div className="report-list-head">
+        <h2 className="report-list-heading">{t("reportListHeading", String(rows.length))}</h2>
+        {onClose && (
+          <button type="button" className="report-list-close" aria-label={t("reportListClose")} title={t("reportListClose")} onClick={onClose}>
+            <MdClose aria-hidden />
+          </button>
+        )}
+      </div>
       <ol className="report-list-rows" ref={listRef} onKeyDown={onKeyDown}>
         {rows.map((r) => {
           const current = r.entry.id === shown;

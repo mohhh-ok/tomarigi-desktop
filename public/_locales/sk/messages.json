@@ -860,7 +860,7 @@
     "message": "„Požiadať o zatvorenie“ odošle, čo ste napísali, a spýta sa relácie, či ju možno zatvoriť. Toto okno sa potom zatvorí samo a odpoveď relácie sa zobrazí v bubline concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Požiadať o zatvorenie“ odošle, čo ste napísali, a spýta sa relácie, či ju možno zatvoriť. Toto hlásenie sa potom zatvorí a odpoveď relácie sa zobrazí v bubline concierge."
+    "message": "„Požiadať o zatvorenie“ odošle, čo ste napísali, a spýta sa relácie, či ju možno zatvoriť. Toto hlásenie sa potom zatvorí a zobrazí sa ďalšie; odpoveď relácie sa zobrazí v bubline concierge."
   },
   "reportQuoteShow": {
     "message": "Zobraziť v hlásení"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Zavrieť zoznam"
   },
   "reportAttach": {
     "message": "Priložiť súbory"

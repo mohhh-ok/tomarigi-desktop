@@ -860,7 +860,7 @@
     "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquesta finestra es tanca sola, i la resposta de la sessió apareix a la bombolla del conserge."
   },
   "reportCloseRequestHintNext": {
-    "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquest informe es tanca, i la resposta de la sessió apareix a la bombolla del conserge."
+    "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquest informe es tanca i es mostra el següent; la resposta de la sessió apareix a la bombolla del conserge."
   },
   "reportQuoteShow": {
     "message": "Mostra a l'informe"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Tanca la llista"
   },
   "reportAttach": {
     "message": "Adjunta fitxers"

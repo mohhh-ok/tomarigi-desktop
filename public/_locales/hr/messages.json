@@ -860,7 +860,7 @@
     "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovaj se prozor zatim sam zatvara, a odgovor sesije pojavljuje se u oblačiću concierge."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovo se izvješće zatim zatvara, a odgovor sesije pojavljuje se u oblačiću concierge."
+    "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovo se izvješće zatim zatvara i prikazuje se sljedeće; odgovor sesije pojavljuje se u oblačiću concierge."
   },
   "reportQuoteShow": {
     "message": "Prikaži u izvješću"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Zatvori popis"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

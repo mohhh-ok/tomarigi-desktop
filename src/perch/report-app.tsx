@@ -235,6 +235,8 @@ export interface InWindow {
   onEnded?: (how: "sent" | "closed") => void;
   // Other reports are left in the window: ending this one shows the next, so the words say so instead of the window closing
   othersLeft?: boolean;
+  // The report before this one just ended in this window: said for a few seconds right above the buttons pressed (R21)
+  ended?: { text: string; at: number } | null;
   // Where it was scrolled to when its row was left, and where it is when the row is left now
   scrollTop?: number;
   onLeave?: (scrollTop: number) => void;
@@ -256,6 +258,10 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const [box, setBox] = useState<Box | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
   const [copied, showCopied] = useCopyStatus<ReportCopy>();
+  // Put in after the first paint, so the status line is already there when its words come and a screen reader says them
+  const [endedText, setEndedText] = useState<{ text: string; at: number } | null>(null);
+  const endedAt = inWindow.ended?.at;
+  useEffect(() => setEndedText(inWindowRef.current.ended ?? null), [endedAt]);
   // The comment shown on both sides: its marked text and its place in the list (R6)
   // The gallery's shot shows its second comment as the shown one
   const [active, setActive] = useState<string | null>(mock === "gallery" ? "g2" : null);
@@ -785,6 +791,15 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const canAskToClose = !withdrawn && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
   const draggableMedia = hasDraggableMedia(loaded.media);
+  const endedNotice = (
+    <p className="report-ended" role="status">
+      {endedText && (
+        <span key={endedText.at} className="report-ended-text">
+          {endedText.text}
+        </span>
+      )}
+    </p>
+  );
 
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
@@ -916,6 +931,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
           <div className="report-actions">
             {withdrawn ? (
               <>
+                {endedNotice}
                 <button type="button" className="report-secondary" onClick={discard}>
                   {t(inWindow.othersLeft ? "reportCloseThis" : "reportClose")}
                 </button>
@@ -940,6 +956,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 </p>
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}
+                {endedNotice}
                 <span className="report-send-buttons">
                   {/* Pressable with nothing written, unlike sending */}
                   <button

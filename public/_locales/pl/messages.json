@@ -860,7 +860,7 @@
     "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. To okno zamknie się samo, a odpowiedź sesji pojawi się w dymku konsjerża."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. Ten raport zostanie zamknięty, a odpowiedź sesji pojawi się w dymku konsjerża."
+    "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. Ten raport zostanie zamknięty i pojawi się następny, a odpowiedź sesji pojawi się w dymku konsjerża."
   },
   "reportQuoteShow": {
     "message": "Pokaż w raporcie"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Zamknij listę"
   },
   "reportAttach": {
     "message": "Dołącz pliki"

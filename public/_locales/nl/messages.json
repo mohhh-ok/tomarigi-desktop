@@ -860,7 +860,7 @@
     "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit venster sluit daarna vanzelf, en het antwoord van de sessie verschijnt in de ballon van de conciërge."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit rapport wordt daarna gesloten, en het antwoord van de sessie verschijnt in de ballon van de conciërge."
+    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit rapport wordt daarna gesloten en het volgende getoond; het antwoord van de sessie verschijnt in de ballon van de conciërge."
   },
   "reportQuoteShow": {
     "message": "Tonen in het rapport"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Lijst sluiten"
   },
   "reportAttach": {
     "message": "Bestanden bijvoegen"

@@ -860,7 +860,7 @@
     "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aken sulgub seejärel ise ja seansi vastus ilmub concierge'i mulli."
   },
   "reportCloseRequestHintNext": {
-    "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aruanne suletakse seejärel ja seansi vastus ilmub concierge'i mulli."
+    "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aruanne suletakse seejärel ja näidatakse järgmist; seansi vastus ilmub concierge'i mulli."
   },
   "reportQuoteShow": {
     "message": "Näita aruandes"
@@ -1130,6 +1130,9 @@
         "content": "$1"
       }
     }
+  },
+  "reportListClose": {
+    "message": "Sulge loend"
   },
   "reportAttach": {
     "message": "Lisa faile"
