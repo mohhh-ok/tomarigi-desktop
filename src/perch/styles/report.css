@@ -1233,11 +1233,11 @@ body.report-media-dragging {
    go a bold pill with a thick amber border, no square corners in a cool slate (not red: a press deletes nothing),
    other a thin pill in the report's text colour. The colours' contrast is measured by tools/report-buttons-check.mjs */
 .report-button {
-  --edge: #757265;
-  --tint: transparent;
-  --tint-hover: rgba(214, 209, 196, 0.1);
+  --edge: #8f8b7e;
+  --tint: rgba(214, 209, 196, 0.06);
+  --tint-hover: rgba(214, 209, 196, 0.14);
   --ink: #d6d1c4;
-  --fill: #cfcabe;
+  --fill: #9a9588;
   --fill-ink: #1c1a15;
   --border: 1px;
   display: inline;
@@ -1291,6 +1291,13 @@ body.report-media-dragging {
   border-color: var(--fill);
   background: var(--fill);
   color: var(--fill-ink);
+}
+
+/* Pressed, the fills' lightness is close, so go keeps a shape of its own in greyscale too: a ring around the fill */
+.report-button[data-kind="go"][aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px #18181e,
+    0 0 0 3.5px #d9b06a;
 }
 
 .report-button[aria-pressed="true"]::before {
