@@ -27,7 +27,8 @@ the Garden's positions as a drag does. That last one runs the app's own `saveGar
 (src/lib/garden-layout.ts), bundled with `bun build` when a tool starts and loaded into the page, so the tools don't
 keep their own copy of the database's names. `bun` has to be on the PATH. The report tools' table of checks
 (`checkTable`: a row per check, a scene that throws is a failed row and the others still run) and opening the mock's
-report page (`openMock`) are there too.
+report page (`openMock`) are there too, with, for the tools that print a line per check, that line (`lineCheck`:
+`OK|NG <engine>: <what>`, the count of NG in `check.failed`) and the results the mock logs as sent (`recordSent`).
 
 ## chatgpt-dot-replay.ts
 
