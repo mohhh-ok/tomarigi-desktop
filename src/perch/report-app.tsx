@@ -399,9 +399,12 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // last keys typed before that aren't lost
   const unsaved = useRef<ReportDraft | null>(null);
   useEffect(() => {
+    // Before its draft is read, the empty draft here would mark the row as having nothing written, and its close
+    // button would then end it without asking (R24)
+    if (!mock && !loaded) return;
     // The row shows whether something is written as it is typed (R21)
     inWindowRef.current.onDraft?.(draft);
-    if (mock || !loaded) return;
+    if (mock) return;
     if (firstSave.current) {
       firstSave.current = false;
       return;
