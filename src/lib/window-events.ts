@@ -14,6 +14,7 @@ export async function listenHere<T>(event: string, handler: EventCallback<T>): P
 /** The events the app sends to every window (Rust `emit`, the page's `emit`); the test checks each is sent that way */
 export const APP_WIDE_EVENTS = [
   "reports-changed",
+  "close-requests-changed",
   "update-status",
   "window-mode",
   "window-user-size",

@@ -286,7 +286,7 @@ fn take_in_handovers(dir: &Path, now: u64) {
                     append_log(&format!("[reports] dropped handover {id}: {why}{answered}"));
                 }
                 Outcome::Removed { id, why } => append_log(&format!("[reports] removed handover {id}: {why}")),
-                Outcome::Answer { id, answer } => crate::close_requests::take(answer, &id),
+                Outcome::Answer { id, answer } => crate::close_requests::take(answer, &id, true),
             }
         }
     }
