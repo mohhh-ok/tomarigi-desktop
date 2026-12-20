@@ -1494,3 +1494,44 @@ describe("a build without the Requests tab reads nothing for it", () => {
     await stop(proc);
   });
 });
+
+// Close requests (docs/design/close-requests.md "The steps the page takes"): a deciding session with no bird whose transcript is in a
+// watched folder counts as closed, even when this run never saw its bird
+describe("close requests: deciders whose transcript is watched", () => {
+  test("a Claude Code transcript and a Codex user thread with no process are; a Codex child isn't, and its parent is remembered", async () => {
+    const { scanState } = await import("../src/lib/session-store.ts");
+    const { deciderKey } = await import("../src/lib/watched-deciders.ts");
+    const { codexParentOf } = await import("../src/lib/codex-rollout.ts");
+    const sid = "77777777-0000-4000-8000-0000000000c1";
+    const fx = claudeFixture("close-decider", sid, 2 * MIN);
+    const codexDir = path.join(base, "codex-close-decider");
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const d = new Date();
+    const day = path.join(codexDir, "sessions", `${d.getFullYear()}`, pad(d.getMonth() + 1), pad(d.getDate()));
+    fs.mkdirSync(day, { recursive: true });
+    const h = Date.now().toString(16).padStart(12, "0");
+    const thread = `${h.slice(0, 8)}-${h.slice(8, 12)}-7abc-8def-0000000000c2`;
+    const child = `${h.slice(0, 8)}-${h.slice(8, 12)}-7abc-8def-0000000000c3`;
+    const meta = (id: string, payload: object) => line({ timestamp: iso(0), type: "session_meta", payload: { id, cwd: "/tmp/x", ...payload } });
+    fs.writeFileSync(path.join(day, `rollout-x-${thread}.jsonl`), meta(thread, { thread_source: "user" }));
+    fs.writeFileSync(
+      path.join(day, `rollout-x-${child}.jsonl`),
+      meta(child, { thread_source: "subagent", source: { subagent: { thread_spawn: { parent_thread_id: thread } } } }),
+    );
+    const roots = [...fx.roots, rootOf("cx-close", "codex", path.join(codexDir, "sessions"))];
+    const unwatched = "77777777-0000-4000-8000-0000000000c4";
+    scanState.askedDeciders = new Set([
+      deciderKey("claude", sid),
+      deciderKey("codex", thread),
+      deciderKey("codex", child),
+      deciderKey("claude", unwatched),
+    ]);
+    try {
+      expect((await scanSessions(roots)).views).toEqual([]);
+      expect([...scanState.watchedDeciders].sort()).toEqual([deciderKey("claude", sid), deciderKey("codex", thread)].sort());
+      expect(codexParentOf(child)).toBe(thread);
+    } finally {
+      scanState.askedDeciders = new Set();
+    }
+  });
+});
