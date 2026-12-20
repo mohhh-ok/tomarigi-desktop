@@ -57,15 +57,15 @@ const SCENES = [
     fit: true,
     ready: ".garden-concierge-only .speech-bubble-below",
   },
-  // The report window (docs/design/download-page.md "Introducing reports (the release after v0.19.6)"): an ordinary
-  // window with its title bar alone on the wallpaper (no terminal behind it), two comments
-  // and the note written, just before "Send to AI". At least 720px wide, so the side list is beside the report
+  // The report window (docs/design/download-page.md "The report window as of v0.31.0"): an ordinary window with its
+  // title bar alone on the wallpaper (no terminal behind it), the list of three reports at its left, two comments and
+  // the note written, just before "Send to AI". At least 960px wide, so the list is beside the report
   {
     id: "5-report",
-    query: "view=report&mockReport=gallery",
-    // Tall enough for the whole report and both comments with the note's block, nothing scrolled out
-    win: { w: 740, h: 660, left: 24, top: 24, title: { ja: "blog — タグのページを作りました", en: "blog — Tag pages are done" } },
-    size: { w: 788, h: 708, term: null, wall: true },
+    query: "view=report&mockReport=gallery&mockList=gallery,sample,sample",
+    // Tall enough for the whole report, its read button at the end, and both comments with the note's block
+    win: { w: 1000, h: 860, left: 24, top: 24, title: { ja: "blog — タグのページを作りました", en: "blog — Tag pages are done" } },
+    size: { w: 1048, h: 908, term: null, wall: true },
     ready: "mark.report-mark",
   },
 ];

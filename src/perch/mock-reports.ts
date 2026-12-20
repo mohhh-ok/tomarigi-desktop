@@ -110,6 +110,21 @@ export const MOCK_ROWS = [
   { name: "release-notes", title: "What goes in the next release" },
 ];
 
+/** The list of the gallery's fifth image (`mockList=gallery,…`, docs/design/download-page.md "The report window as of
+ * v0.31.0"): the sessions of the other gallery images, in the browser's language, minutes apart as reports come */
+export function mockGalleryRows(ja: boolean): { name: string; title: string; agent: ReportEntry["agent"]; agoMs: number }[] {
+  return [
+    { name: "blog", title: ja ? "タグのページを作りました" : "Tag pages are done", agent: "claude", agoMs: 2 * 60_000 },
+    {
+      name: "src-tauri",
+      title: ja ? "窓の大きさをモードごとに保存しました" : "Window sizes are now saved per mode",
+      agent: "codex",
+      agoMs: 6 * 60_000,
+    },
+    { name: "docs", title: ja ? "設定画面の説明を書き直しました" : "Rewrote the guide to the settings screen", agent: "claude", agoMs: 15 * 60_000 },
+  ];
+}
+
 /** The gallery's fifth image (`mockReport=gallery`, docs/design/download-page.md "Introducing reports (the release after
  * v0.19.6)"): the blog session of the other images reports on the plan in their terminal, with a chart of the build
  * time (a PNG made by scripts/gallery/report-chart.mjs), two comments and the note written, just before sending. In the
@@ -143,6 +158,8 @@ export function mockGalleryReport(ja: boolean): {
 - ビルドの時間が 4.1 秒から 4.6 秒に伸びました
 - プルリクエスト #42 を作りました
 
+古い URL の転送は、1 年たったら消してよいですか？ :button[消してよい]{.go} :button[残す]{.no}
+
 ![ビルドの時間](build-time.png)
 `,
       comments: [
@@ -170,6 +187,8 @@ Pages are made for 12 of the 14 tags. The 2 tags with only one post are left out
 - Lowercased “React” and “react”, and redirected the 3 old URLs to the new ones
 - The build went from 4.1 s to 4.6 s
 - Opened pull request #42
+
+May I remove the redirects of the old URLs after a year? :button[Remove them]{.go} :button[Keep them]{.no}
 
 ![build time](build-time.png)
 `,

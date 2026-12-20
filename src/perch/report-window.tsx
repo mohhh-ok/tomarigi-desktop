@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MdOutlineViewList } from "react-icons/md";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { t } from "@/lib/i18n";
+import { t, uiIsJapanese } from "@/lib/i18n";
 import { hasWriting, rowName, type ReportDraft, type ReportEntry } from "@/lib/reports";
 import {
   closeAllCounts,
@@ -23,7 +23,7 @@ import { listenHere } from "@/lib/window-events";
 import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
 import { PermissionBand, ReportSessionLine } from "./report-session-line";
-import { MOCK_ROWS } from "./mock-reports";
+import { MOCK_ROWS, mockGalleryRows } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./report-app";
 import { ReportList } from "./report-list";
 import { ReportCloseAll } from "./report-close-all";
@@ -72,20 +72,24 @@ export interface MockList {
 function mockRows(kinds: Mock[], firstTitle?: string, reach?: MockGo["reach"]): MockRow[] {
   const now = Date.now();
   const titles = new Set<string>();
+  // The gallery's list has its own sessions and titles in the page's language (MOCK_ROWS is English)
+  const gallery = kinds[0] === "gallery" ? mockGalleryRows(uiIsJapanese()) : undefined;
   return kinds.map((kind, i) => {
     const { entry, draft } = mockLoaded(kind);
-    const own = MOCK_ROWS[i % MOCK_ROWS.length];
+    const own = gallery?.[i % gallery.length] ?? MOCK_ROWS[i % MOCK_ROWS.length];
     // A kind whose own title an earlier row has gets the table's; the first row's can be given (`mockTitle`, for a long one)
-    const title = i === 0 && firstTitle ? firstTitle : titles.has(entry.title) ? own.title : entry.title;
+    const title = gallery ? own.title : i === 0 && firstTitle ? firstTitle : titles.has(entry.title) ? own.title : entry.title;
     titles.add(title);
     const r = reach?.[i] ?? "open";
+    const g = gallery?.[i % gallery.length];
     return {
       kind,
       entry: {
         ...entry,
         id: `mock-${i + 1}`,
         title,
-        sentAt: now - i * MOCK_ROW_EVERY_MS,
+        ...(g && { agent: g.agent }),
+        sentAt: now - (g ? g.agoMs : i * MOCK_ROW_EVERY_MS),
         withdrawn: mockWithdrawn(kind),
         reach: r === "none" ? undefined : r,
       },
