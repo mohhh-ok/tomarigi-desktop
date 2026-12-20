@@ -1,6 +1,6 @@
 // The report window (docs/design/reports.md "The report window"), `?view=report&id=<id>`: the report laid out, comments on
 // selected text, a note about the whole report, and one send
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listenAll, listenHere } from "@/lib/window-events";
@@ -250,6 +250,8 @@ export interface InWindow {
   onLeave?: (scrollTop: number) => void;
   // The list is open over the report: the report's keys (R20) are left to it
   keysPaused?: boolean;
+  // Whose report it is, with the button to its session (R22): the first line, from 960 px (under it, in the list's bar)
+  sessionLine?: ReactNode;
 }
 
 export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock; inWindow?: InWindow }) {
@@ -809,7 +811,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
 
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
-      {withdrawn && <Notice role="status" title={t("reportWithdrawn")} detail={t("reportWithdrawnDetail")} />}
+      {inWindow.sessionLine}
+      {withdrawn &&<Notice role="status" title={t("reportWithdrawn")} detail={t("reportWithdrawnDetail")} />}
       {sendFailed && !withdrawn && (
         <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />
       )}

@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Luk listen"
   },
+  "reportSessionFrom": {
+    "message": "Fra $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Åbn denne session"
+  },
+  "reportSessionEnded": {
+    "message": "Sessionen er afsluttet"
+  },
+  "reportSessionUnknown": {
+    "message": "Kan ikke finde sessionen"
+  },
+  "reportWentApp": {
+    "message": "Kun terminalen blev hentet frem; sessionen blev ikke fundet"
+  },
+  "reportWentNone": {
+    "message": "Sessionen kunne ikke åbnes"
+  },
   "reportAttach": {
     "message": "Vedhæft filer"
   },

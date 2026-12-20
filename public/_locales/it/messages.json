@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Chiudi l'elenco"
   },
+  "reportSessionFrom": {
+    "message": "Da $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Apri questa sessione"
+  },
+  "reportSessionEnded": {
+    "message": "La sessione è terminata"
+  },
+  "reportSessionUnknown": {
+    "message": "Impossibile trovare la sessione"
+  },
+  "reportWentApp": {
+    "message": "Solo il terminale è stato portato in primo piano; sessione non trovata"
+  },
+  "reportWentNone": {
+    "message": "Impossibile aprire la sessione"
+  },
   "reportAttach": {
     "message": "Allega file"
   },

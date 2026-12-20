@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "তালিকা বন্ধ করুন"
   },
+  "reportSessionFrom": {
+    "message": "$NAME$ থেকে · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "এই সেশন খুলুন"
+  },
+  "reportSessionEnded": {
+    "message": "সেশন শেষ হয়ে গেছে"
+  },
+  "reportSessionUnknown": {
+    "message": "সেশনটি কোথায় তা পাওয়া যাচ্ছে না"
+  },
+  "reportWentApp": {
+    "message": "শুধু টার্মিনাল সামনে এসেছে; সেশন পাওয়া যায়নি"
+  },
+  "reportWentNone": {
+    "message": "সেশন খোলা যায়নি"
+  },
   "reportAttach": {
     "message": "ফাইল সংযুক্ত করুন"
   },

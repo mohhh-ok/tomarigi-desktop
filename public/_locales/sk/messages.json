@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Zavrieť zoznam"
   },
+  "reportSessionFrom": {
+    "message": "Od $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Otvoriť túto reláciu"
+  },
+  "reportSessionEnded": {
+    "message": "Relácia sa skončila"
+  },
+  "reportSessionUnknown": {
+    "message": "Reláciu nemožno nájsť"
+  },
+  "reportWentApp": {
+    "message": "Do popredia sa dostal len terminál; relácia nenájdená"
+  },
+  "reportWentNone": {
+    "message": "Reláciu sa nepodarilo otvoriť"
+  },
   "reportAttach": {
     "message": "Priložiť súbory"
   },

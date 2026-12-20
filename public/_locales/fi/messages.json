@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Sulje luettelo"
   },
+  "reportSessionFrom": {
+    "message": "Lähettäjä $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Avaa tämä istunto"
+  },
+  "reportSessionEnded": {
+    "message": "Istunto on päättynyt"
+  },
+  "reportSessionUnknown": {
+    "message": "Istuntoa ei löydy"
+  },
+  "reportWentApp": {
+    "message": "Vain pääte tuotiin esiin; istuntoa ei löytynyt"
+  },
+  "reportWentNone": {
+    "message": "Istuntoa ei voitu avata"
+  },
   "reportAttach": {
     "message": "Liitä tiedostoja"
   },

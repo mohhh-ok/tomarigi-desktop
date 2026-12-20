@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Закрыть список"
   },
+  "reportSessionFrom": {
+    "message": "От $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Открыть этот сеанс"
+  },
+  "reportSessionEnded": {
+    "message": "Сеанс завершён"
+  },
+  "reportSessionUnknown": {
+    "message": "Не удаётся найти сеанс"
+  },
+  "reportWentApp": {
+    "message": "Выведен только терминал; сеанс не найден"
+  },
+  "reportWentNone": {
+    "message": "Не удалось открыть сеанс"
+  },
   "reportAttach": {
     "message": "Прикрепить файлы"
   },

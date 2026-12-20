@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "목록 닫기"
   },
+  "reportSessionFrom": {
+    "message": "$NAME$에서 · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "이 세션 열기"
+  },
+  "reportSessionEnded": {
+    "message": "세션이 끝났습니다"
+  },
+  "reportSessionUnknown": {
+    "message": "세션 위치를 찾을 수 없습니다"
+  },
+  "reportWentApp": {
+    "message": "터미널만 앞으로 가져왔습니다. 세션은 찾지 못했습니다"
+  },
+  "reportWentNone": {
+    "message": "세션을 열지 못했습니다"
+  },
   "reportAttach": {
     "message": "파일 첨부"
   },

@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Stäng listan"
   },
+  "reportSessionFrom": {
+    "message": "Från $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Öppna den här sessionen"
+  },
+  "reportSessionEnded": {
+    "message": "Sessionen har avslutats"
+  },
+  "reportSessionUnknown": {
+    "message": "Hittar inte sessionen"
+  },
+  "reportWentApp": {
+    "message": "Bara terminalen togs fram; sessionen hittades inte"
+  },
+  "reportWentNone": {
+    "message": "Det gick inte att öppna sessionen"
+  },
   "reportAttach": {
     "message": "Bifoga filer"
   },

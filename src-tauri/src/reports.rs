@@ -5,7 +5,7 @@ use crate::report_windows::{Closing, Opening, ReportWindows};
 use crate::window_front::{self, Opened};
 use crate::window::{current_mode, WindowMode};
 use crate::{append_log, now_ms, private_fs};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashSet};
 use std::fs;
@@ -49,11 +49,17 @@ pub(crate) struct ReportEntry {
     chick_file: Option<String>,
     /// Its window was built once (R17): a report never opened opens by itself at launch when the setting is on
     opened: bool,
-    /// The session's name as the concierge names it (R3), given by the main window (`reports_set_names`)
+    /// The session's name as the concierge names it (R3), given by the main window (`reports_set_owners`)
     #[serde(skip_serializing_if = "Option::is_none")]
     name: Option<String>,
     /// Something is written in its draft (`draft_has_writing`), for its row in the window's list (R21)
     writing: bool,
+    /// Whether its session can be gone to from the window (R22): `open`, `ended` or `unknown`, given by the main window
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reach: Option<String>,
+    /// A process up the waiting command's chain has a terminal, so the pane can be found with no bird (R22). Read once
+    /// when the report is taken up: a running process's chain doesn't change
+    waiter_terminal: bool,
 }
 
 struct Known {
@@ -379,6 +385,8 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
             }
             let Some(meta) = read_json(&path.join("meta.json")) else { continue };
             let s = |k: &str| meta[k].as_str().unwrap_or("").to_string();
+            let waiter = Waiter::of(&meta);
+            let waiter_terminal = waiter.as_ref().is_some_and(|w| w.pid > 1 && crate::focus::terminal_up_from(w.pid).is_some());
             state.reports.insert(
                 id.clone(),
                 Known {
@@ -395,8 +403,10 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         opened: path.join(OPENED_FILE).exists(),
                         name: None,
                         writing: draft_writing(&path),
+                        reach: None,
+                        waiter_terminal,
                     },
-                    waiter: Waiter::of(&meta),
+                    waiter,
                 },
             );
         }
@@ -474,14 +484,21 @@ fn emit_list(app: &AppHandle, list: Vec<ReportEntry>) {
 /// The longest name kept for a report
 const NAME_MAX: usize = 200;
 
-/// The sessions' names as the concierge names them (R3), for the rows of the window's list: the main window sends them
-/// whenever one changes (`changedNames`)
+/// What the main window says of a report's session: its name (R3) and whether it can be gone to (R22)
+#[derive(Debug, Deserialize)]
+pub(crate) struct Owner {
+    name: String,
+    reach: String,
+}
+
+/// The sessions' names as the concierge names them (R3), for the rows of the window's list, and whether each can be
+/// gone to from the window (R22): the main window sends them whenever one changes (`changedOwners`)
 #[tauri::command]
-pub(crate) fn reports_set_names(app: AppHandle, names: std::collections::HashMap<String, String>) {
+pub(crate) fn reports_set_owners(app: AppHandle, owners: std::collections::HashMap<String, Owner>) {
     let list = {
         let mut guard = STATE.lock().unwrap();
         let Some(state) = guard.as_mut() else { return };
-        if !set_names(state, names) {
+        if !set_owners(state, owners) {
             return;
         }
         state.list()
@@ -489,18 +506,72 @@ pub(crate) fn reports_set_names(app: AppHandle, names: std::collections::HashMap
     app.emit("reports-changed", list).ok();
 }
 
-/// Whether a name changed
-fn set_names(state: &mut State, names: std::collections::HashMap<String, String>) -> bool {
+const REACHES: [&str; 3] = ["open", "ended", "unknown"];
+
+/// Whether a name or a reach changed. A reach that isn't one of the three is dropped
+fn set_owners(state: &mut State, owners: std::collections::HashMap<String, Owner>) -> bool {
     let mut changed = false;
-    for (id, name) in names {
+    for (id, owner) in owners {
         let Some(known) = state.reports.get_mut(&id).filter(|_| is_report_id(&id)) else { continue };
-        let name: String = name.chars().take(NAME_MAX).collect();
+        let name: String = owner.name.chars().take(NAME_MAX).collect();
         if known.entry.name.as_deref() != Some(name.as_str()) {
             known.entry.name = Some(name);
             changed = true;
         }
+        let reach = REACHES.iter().find(|r| **r == owner.reach).map(|r| r.to_string());
+        if reach.is_some() && known.entry.reach != reach {
+            known.entry.reach = reach;
+            changed = true;
+        }
     }
     changed
+}
+
+/// The report window's 「このセッションを開く」 (R22): the main window, which has the birds, goes and answers with
+/// `reports_went`. Whether it was sent to the main window
+#[tauri::command]
+pub(crate) fn reports_go_to_session<R: tauri::Runtime>(app: AppHandle<R>, id: String) -> bool {
+    if !is_known(&id) {
+        return false;
+    }
+    let sent = app.emit_to("main", "report-go", &id).is_ok();
+    append_log(&format!("[reports] {id} go to its session: asked the main window ({sent})"));
+    sent
+}
+
+#[derive(Serialize, Clone)]
+struct Went {
+    id: String,
+    level: String,
+}
+
+/// The main window's answer to `report-go`, to the report window while the report is on its list
+#[tauri::command]
+pub(crate) fn reports_went<R: tauri::Runtime>(app: AppHandle<R>, id: String, level: String) {
+    let Some(label) = window_of(&id) else { return };
+    let Some(level) = ["pane", "app", "none"].into_iter().find(|l| *l == level) else { return };
+    app.emit_to(label.as_str(), "report-went", Went { id, level: level.to_string() }).ok();
+}
+
+/// With no bird (R22): the pane of the terminal the waiting command runs under, while it waits
+#[tauri::command]
+pub(crate) async fn reports_focus_waiter(id: String) -> crate::focus::FocusResult {
+    let pid = {
+        let guard = STATE.lock().unwrap();
+        guard
+            .as_ref()
+            .filter(|_| is_report_id(&id))
+            .and_then(|s| s.reports.get(&id))
+            .filter(|k| !k.entry.withdrawn && k.waited_for())
+            .and_then(|k| k.waiter.as_ref().map(|w| w.pid))
+    };
+    let Some(pid) = pid else { return crate::focus::FocusResult::nothing(format!("report {id}: no waiting command")) };
+    tauri::async_runtime::spawn_blocking(move || match crate::focus::terminal_up_from(pid) {
+        Some(terminal) => crate::focus::focus_pid_sync(terminal, true),
+        None => crate::focus::FocusResult::nothing(format!("pid={pid} no terminal up its chain")),
+    })
+    .await
+    .unwrap_or_else(|e| crate::focus::FocusResult::nothing(e.to_string()))
 }
 
 #[derive(Serialize)]
@@ -1458,13 +1529,44 @@ mod tests {
         let mut state = State::default();
         state.reports.insert(id.into(), waiting_entry(id));
         let long = "あ".repeat(NAME_MAX + 10);
-        let names = |pairs: &[(&str, &str)]| pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect();
-        assert!(set_names(&mut state, names(&[(id, "codex-a"), ("20991231-000022-0badf00d", "x"), ("../x", "y")])));
+        let names = |pairs: &[(&str, &str)]| {
+            pairs.iter().map(|(a, b)| (a.to_string(), Owner { name: b.to_string(), reach: "open".into() })).collect()
+        };
+        assert!(set_owners(&mut state, names(&[(id, "codex-a"), ("20991231-000022-0badf00d", "x"), ("../x", "y")])));
         assert_eq!(state.reports[id].entry.name.as_deref(), Some("codex-a"));
         assert_eq!(state.reports.len(), 1);
-        assert!(!set_names(&mut state, names(&[(id, "codex-a")])), "the same name changes nothing");
-        assert!(set_names(&mut state, names(&[(id, &long)])));
+        assert!(!set_owners(&mut state, names(&[(id, "codex-a")])), "the same name changes nothing");
+        assert!(set_owners(&mut state, names(&[(id, &long)])));
         assert_eq!(state.reports[id].entry.name.as_ref().unwrap().chars().count(), NAME_MAX);
+    }
+
+    #[test]
+    fn the_reach_is_kept_and_one_of_three() {
+        let id = "20991231-000024-0badf00d";
+        let mut state = State::default();
+        state.reports.insert(id.into(), waiting_entry(id));
+        let owner = |reach: &str| [(id.to_string(), Owner { name: "a".into(), reach: reach.into() })].into_iter().collect();
+        assert!(set_owners(&mut state, owner("open")));
+        assert_eq!(state.reports[id].entry.reach.as_deref(), Some("open"));
+        assert!(!set_owners(&mut state, owner("open")), "the same reach changes nothing");
+        assert!(set_owners(&mut state, owner("ended")));
+        assert!(!set_owners(&mut state, owner("pane")), "not a reach: dropped");
+        assert_eq!(state.reports[id].entry.reach.as_deref(), Some("ended"));
+    }
+
+    #[test]
+    fn go_to_session_and_went_take_only_a_known_report() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let before = STATE.lock().unwrap().take();
+        let app = tauri::test::mock_app();
+        let known = "20991231-000025-0badf00d";
+        STATE.lock().unwrap().get_or_insert_with(State::default).reports.insert(known.into(), waiting_entry(known));
+        for id in ["20991231-000026-0badf00d", "../x", ""] {
+            assert!(!reports_go_to_session(app.handle().clone(), id.into()), "{id}");
+        }
+        // No window open: the answer reaches nothing, and nothing fails
+        reports_went(app.handle().clone(), known.into(), "pane".into());
+        *STATE.lock().unwrap() = before;
     }
 
     #[test]
@@ -1740,6 +1842,8 @@ mod tests {
             opened: false,
             name: None,
             writing: false,
+            reach: None,
+            waiter_terminal: false,
         };
         Known { entry, waiter: Some(Waiter { pid, started_at: String::new() }) }
     }

@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Zatvori popis"
   },
+  "reportSessionFrom": {
+    "message": "Od $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Otvori ovu sesiju"
+  },
+  "reportSessionEnded": {
+    "message": "Sesija je završila"
+  },
+  "reportSessionUnknown": {
+    "message": "Sesija nije pronađena"
+  },
+  "reportWentApp": {
+    "message": "Samo je terminal doveden naprijed; sesija nije pronađena"
+  },
+  "reportWentNone": {
+    "message": "Sesiju nije moguće otvoriti"
+  },
   "reportAttach": {
     "message": "Priloži datoteke"
   },

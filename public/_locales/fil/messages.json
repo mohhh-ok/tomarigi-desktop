@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Isara ang listahan"
   },
+  "reportSessionFrom": {
+    "message": "Mula sa $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Buksan ang session na ito"
+  },
+  "reportSessionEnded": {
+    "message": "Tapos na ang session"
+  },
+  "reportSessionUnknown": {
+    "message": "Hindi makita kung nasaan ang session"
+  },
+  "reportWentApp": {
+    "message": "Terminal lang ang naipakita; hindi nakita ang session"
+  },
+  "reportWentNone": {
+    "message": "Hindi mabuksan ang session"
+  },
   "reportAttach": {
     "message": "Mag-attach ng file"
   },

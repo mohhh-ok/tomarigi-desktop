@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "סגירת הרשימה"
   },
+  "reportSessionFrom": {
+    "message": "מאת $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "פתיחת הסשן הזה"
+  },
+  "reportSessionEnded": {
+    "message": "הסשן הסתיים"
+  },
+  "reportSessionUnknown": {
+    "message": "לא נמצא איפה הסשן"
+  },
+  "reportWentApp": {
+    "message": "רק הטרמינל הובא לחזית; הסשן לא נמצא"
+  },
+  "reportWentNone": {
+    "message": "לא ניתן לפתוח את הסשן"
+  },
   "reportAttach": {
     "message": "צירוף קבצים"
   },

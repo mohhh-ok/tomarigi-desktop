@@ -1,6 +1,6 @@
 // A report's window opening by itself when it comes (docs/design/reports.md R17, "Opening by itself")
 import { describe, expect, test } from "bun:test";
-import { autoOpenChoices, autoOpenIds, changedNames, reportWindowTitle, rowName, type ReportEntry } from "@/lib/reports";
+import { autoOpenChoices, autoOpenIds, changedOwners, reportWindowTitle, rowName, type ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
 import { fromFile, toFile } from "@/lib/settings-file-fields";
 
@@ -78,6 +78,12 @@ describe("autoOpenChoices, the reason logged for each report tried", () => {
     expect(autoOpenChoices([report("a")], tried, true)).toEqual([]);
   });
 });
+
+// The names alone of what is sent (the reach has its own tests in report-reach.test.ts)
+const changedNames = (sent: Map<string, string>, reports: ReportEntry[], views: SessionView[]) => {
+  const changed = changedOwners(sent, reports, views, () => "open");
+  return changed && Object.fromEntries(Object.entries(changed).map(([id, o]) => [id, o.name]));
+};
 
 describe("the names sent for the report window's rows (R3, R21)", () => {
   const sessionId = "11111111-2222-3333-4444-555555555555";

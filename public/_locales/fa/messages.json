@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "بستن فهرست"
   },
+  "reportSessionFrom": {
+    "message": "از $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "باز کردن این نشست"
+  },
+  "reportSessionEnded": {
+    "message": "نشست تمام شده است"
+  },
+  "reportSessionUnknown": {
+    "message": "جای نشست پیدا نشد"
+  },
+  "reportWentApp": {
+    "message": "فقط ترمینال جلو آمد؛ نشست پیدا نشد"
+  },
+  "reportWentNone": {
+    "message": "نشست باز نشد"
+  },
   "reportAttach": {
     "message": "پیوست کردن فایل"
   },

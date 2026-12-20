@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Закрити список"
   },
+  "reportSessionFrom": {
+    "message": "Від $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Відкрити цей сеанс"
+  },
+  "reportSessionEnded": {
+    "message": "Сеанс завершено"
+  },
+  "reportSessionUnknown": {
+    "message": "Не вдається знайти сеанс"
+  },
+  "reportWentApp": {
+    "message": "Виведено лише термінал; сеанс не знайдено"
+  },
+  "reportWentNone": {
+    "message": "Не вдалося відкрити сеанс"
+  },
   "reportAttach": {
     "message": "Прикріпити файли"
   },

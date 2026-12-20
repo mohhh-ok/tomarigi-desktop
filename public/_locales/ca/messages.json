@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Tanca la llista"
   },
+  "reportSessionFrom": {
+    "message": "De $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Obre aquesta sessió"
+  },
+  "reportSessionEnded": {
+    "message": "La sessió ha acabat"
+  },
+  "reportSessionUnknown": {
+    "message": "No es troba on és la sessió"
+  },
+  "reportWentApp": {
+    "message": "Només s'ha portat el terminal al davant; no s'ha trobat la sessió"
+  },
+  "reportWentNone": {
+    "message": "No s'ha pogut obrir la sessió"
+  },
   "reportAttach": {
     "message": "Adjunta fitxers"
   },

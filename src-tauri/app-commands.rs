@@ -82,7 +82,10 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_get",
     "reports_open",
     "reports_open_link",
-    "reports_set_names",
+    "reports_set_owners",
+    "reports_go_to_session",
+    "reports_went",
+    "reports_focus_waiter",
     "reports_save_draft",
     "reports_send",
     "reports_discard",
@@ -131,4 +134,6 @@ pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     "reports_drag_out_start",
     "reports_drag_out_forget",
     "reports_text_size",
+    // 「このセッションを開く」 (R22): asks the main window, which has the birds, to go
+    "reports_go_to_session",
 ];

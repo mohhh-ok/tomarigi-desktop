@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Liste schließen"
   },
+  "reportSessionFrom": {
+    "message": "Von $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Diese Sitzung öffnen"
+  },
+  "reportSessionEnded": {
+    "message": "Die Sitzung ist beendet"
+  },
+  "reportSessionUnknown": {
+    "message": "Sitzung nicht auffindbar"
+  },
+  "reportWentApp": {
+    "message": "Nur das Terminal wurde nach vorne geholt; Sitzung nicht gefunden"
+  },
+  "reportWentNone": {
+    "message": "Sitzung konnte nicht geöffnet werden"
+  },
   "reportAttach": {
     "message": "Dateien anhängen"
   },

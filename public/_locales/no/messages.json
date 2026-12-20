@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Lukk listen"
   },
+  "reportSessionFrom": {
+    "message": "Fra $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Åpne denne økten"
+  },
+  "reportSessionEnded": {
+    "message": "Økten er avsluttet"
+  },
+  "reportSessionUnknown": {
+    "message": "Finner ikke økten"
+  },
+  "reportWentApp": {
+    "message": "Bare terminalen ble hentet frem; økten ble ikke funnet"
+  },
+  "reportWentNone": {
+    "message": "Kunne ikke åpne økten"
+  },
   "reportAttach": {
     "message": "Legg ved filer"
   },

@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Listeyi kapat"
   },
+  "reportSessionFrom": {
+    "message": "$NAME$ oturumundan · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Bu oturumu aç"
+  },
+  "reportSessionEnded": {
+    "message": "Oturum sona erdi"
+  },
+  "reportSessionUnknown": {
+    "message": "Oturumun yeri bulunamadı"
+  },
+  "reportWentApp": {
+    "message": "Yalnızca terminal öne getirildi; oturum bulunamadı"
+  },
+  "reportWentNone": {
+    "message": "Oturum açılamadı"
+  },
   "reportAttach": {
     "message": "Dosya ekle"
   },

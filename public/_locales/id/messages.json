@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Tutup daftar"
   },
+  "reportSessionFrom": {
+    "message": "Dari $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Buka sesi ini"
+  },
+  "reportSessionEnded": {
+    "message": "Sesi sudah berakhir"
+  },
+  "reportSessionUnknown": {
+    "message": "Lokasi sesi tidak ditemukan"
+  },
+  "reportWentApp": {
+    "message": "Hanya terminal yang dimunculkan; sesi tidak ditemukan"
+  },
+  "reportWentNone": {
+    "message": "Sesi tidak dapat dibuka"
+  },
   "reportAttach": {
     "message": "Lampirkan file"
   },

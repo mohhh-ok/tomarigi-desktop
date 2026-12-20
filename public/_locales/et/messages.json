@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Sulge loend"
   },
+  "reportSessionFrom": {
+    "message": "Saatja $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Ava see seanss"
+  },
+  "reportSessionEnded": {
+    "message": "Seanss on lõppenud"
+  },
+  "reportSessionUnknown": {
+    "message": "Seanssi ei leita"
+  },
+  "reportWentApp": {
+    "message": "Esile toodi ainult terminal; seanssi ei leitud"
+  },
+  "reportWentNone": {
+    "message": "Seanssi ei õnnestunud avada"
+  },
   "reportAttach": {
     "message": "Lisa faile"
   },

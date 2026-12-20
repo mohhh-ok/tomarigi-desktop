@@ -48,6 +48,23 @@ impl FocusResult {
     fn none(detail: impl Into<String>) -> Self {
         FocusResult { level: FocusLevel::None, detail: detail.into() }
     }
+
+    pub(crate) fn nothing(detail: impl Into<String>) -> Self {
+        Self::none(detail)
+    }
+}
+
+/// The first process of the chain (the pid itself first) that has a terminal. A command an agent runs has none (Claude
+/// Code's Bash tool runs it in a shell with no tty) while the agent above it has its pane's (docs/design/reports.md
+/// "Going to the session's pane (R22)")
+pub(crate) fn first_with_terminal(chain: &[Proc]) -> Option<u32> {
+    chain.iter().find(|p| p.tty_path().is_some()).map(|p| p.pid)
+}
+
+/// `first_with_terminal` of pid's chain as `ps` lists it now; None where `ps` isn't there (Windows) or pid isn't listed
+pub(crate) fn terminal_up_from(pid: u32) -> Option<u32> {
+    let procs = ps_snapshot()?;
+    first_with_terminal(&ancestors(&procs, pid))
 }
 
 /// One row of `ps -axo pid=,ppid=,tty=,comm=`. tty is "ttys003" or "??"; comm is the executable path (may contain spaces)
@@ -407,6 +424,17 @@ mod tests {
     fn ancestors_stop_on_a_loop() {
         let procs = parse_ps("10 11 ?? a\n11 10 ?? b\n");
         assert_eq!(ancestors(&procs, 10).len(), 2);
+    }
+
+    #[test]
+    fn the_first_with_a_terminal_up_a_chain() {
+        // A command run by an agent's tool (no tty) under its shell, under the agent in the pane
+        let procs = parse_ps("30 20 ?? /bin/sleep\n20 10 ?? /bin/zsh\n10 5 ttys019 claude\n5 1 ?? /Applications/Ghostty.app/x\n");
+        assert_eq!(first_with_terminal(&ancestors(&procs, 30)), Some(10));
+        assert_eq!(first_with_terminal(&ancestors(&procs, 10)), Some(10));
+        // Under a daemon with no terminal (Codex's shared app-server)
+        let daemon = parse_ps("31 21 ?? /bin/zsh\n21 1 ?? codex\n");
+        assert_eq!(first_with_terminal(&ancestors(&daemon, 31)), None);
     }
 
     #[test]

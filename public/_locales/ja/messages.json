@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "一覧を閉じる"
   },
+  "reportSessionFrom": {
+    "message": "$NAME$ から · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "このセッションを開く"
+  },
+  "reportSessionEnded": {
+    "message": "セッションは終わっています"
+  },
+  "reportSessionUnknown": {
+    "message": "セッションの場所が分かりません"
+  },
+  "reportWentApp": {
+    "message": "ターミナルだけを前に出しました。セッションは見つかりませんでした"
+  },
+  "reportWentNone": {
+    "message": "セッションを開けませんでした"
+  },
   "reportAttach": {
     "message": "ファイルを添付"
   },

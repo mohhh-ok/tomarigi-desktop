@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Lista bezárása"
   },
+  "reportSessionFrom": {
+    "message": "Feladó: $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Munkamenet megnyitása"
+  },
+  "reportSessionEnded": {
+    "message": "A munkamenet véget ért"
+  },
+  "reportSessionUnknown": {
+    "message": "A munkamenet nem található"
+  },
+  "reportWentApp": {
+    "message": "Csak a terminál került előre; a munkamenet nem található"
+  },
+  "reportWentNone": {
+    "message": "Nem sikerült megnyitni a munkamenetet"
+  },
   "reportAttach": {
     "message": "Fájlok csatolása"
   },

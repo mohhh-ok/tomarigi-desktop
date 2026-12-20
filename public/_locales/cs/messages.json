@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Zavřít seznam"
   },
+  "reportSessionFrom": {
+    "message": "Od $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Otevřít tuto relaci"
+  },
+  "reportSessionEnded": {
+    "message": "Relace skončila"
+  },
+  "reportSessionUnknown": {
+    "message": "Relaci nelze najít"
+  },
+  "reportWentApp": {
+    "message": "Do popředí se dostal jen terminál; relace nenalezena"
+  },
+  "reportWentNone": {
+    "message": "Relaci se nepodařilo otevřít"
+  },
   "reportAttach": {
     "message": "Přiložit soubory"
   },

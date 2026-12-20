@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Κλείσιμο λίστας"
   },
+  "reportSessionFrom": {
+    "message": "Από $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Άνοιγμα αυτής της συνεδρίας"
+  },
+  "reportSessionEnded": {
+    "message": "Η συνεδρία έχει τελειώσει"
+  },
+  "reportSessionUnknown": {
+    "message": "Δεν βρέθηκε η συνεδρία"
+  },
+  "reportWentApp": {
+    "message": "Μόνο το τερματικό ήρθε μπροστά· η συνεδρία δεν βρέθηκε"
+  },
+  "reportWentNone": {
+    "message": "Δεν ήταν δυνατό το άνοιγμα της συνεδρίας"
+  },
   "reportAttach": {
     "message": "Επισύναψη αρχείων"
   },

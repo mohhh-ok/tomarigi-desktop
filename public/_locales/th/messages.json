@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "ปิดรายการ"
   },
+  "reportSessionFrom": {
+    "message": "จาก $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "เปิดเซสชันนี้"
+  },
+  "reportSessionEnded": {
+    "message": "เซสชันจบแล้ว"
+  },
+  "reportSessionUnknown": {
+    "message": "ไม่พบว่าเซสชันอยู่ที่ใด"
+  },
+  "reportWentApp": {
+    "message": "นำเทอร์มินัลขึ้นมาได้เท่านั้น ไม่พบเซสชัน"
+  },
+  "reportWentNone": {
+    "message": "เปิดเซสชันไม่ได้"
+  },
   "reportAttach": {
     "message": "แนบไฟล์"
   },

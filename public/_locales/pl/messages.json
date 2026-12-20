@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Zamknij listę"
   },
+  "reportSessionFrom": {
+    "message": "Od $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Otwórz tę sesję"
+  },
+  "reportSessionEnded": {
+    "message": "Sesja się zakończyła"
+  },
+  "reportSessionUnknown": {
+    "message": "Nie można znaleźć sesji"
+  },
+  "reportWentApp": {
+    "message": "Przywołano tylko terminal; nie znaleziono sesji"
+  },
+  "reportWentNone": {
+    "message": "Nie udało się otworzyć sesji"
+  },
   "reportAttach": {
     "message": "Dołącz pliki"
   },

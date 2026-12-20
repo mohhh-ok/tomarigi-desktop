@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "关闭列表"
   },
+  "reportSessionFrom": {
+    "message": "来自 $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "打开此会话"
+  },
+  "reportSessionEnded": {
+    "message": "会话已结束"
+  },
+  "reportSessionUnknown": {
+    "message": "找不到此会话所在的位置"
+  },
+  "reportWentApp": {
+    "message": "只把终端调到了前面，未找到会话"
+  },
+  "reportWentNone": {
+    "message": "无法打开会话"
+  },
   "reportAttach": {
     "message": "添加附件"
   },

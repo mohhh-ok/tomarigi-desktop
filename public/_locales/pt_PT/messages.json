@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Fechar a lista"
   },
+  "reportSessionFrom": {
+    "message": "De $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Abrir esta sessão"
+  },
+  "reportSessionEnded": {
+    "message": "A sessão terminou"
+  },
+  "reportSessionUnknown": {
+    "message": "Não foi possível encontrar a sessão"
+  },
+  "reportWentApp": {
+    "message": "Só o terminal veio para a frente; a sessão não foi encontrada"
+  },
+  "reportWentNone": {
+    "message": "Não foi possível abrir a sessão"
+  },
   "reportAttach": {
     "message": "Anexar ficheiros"
   },

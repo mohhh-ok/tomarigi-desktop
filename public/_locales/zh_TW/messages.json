@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "關閉列表"
   },
+  "reportSessionFrom": {
+    "message": "來自 $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "開啟此工作階段"
+  },
+  "reportSessionEnded": {
+    "message": "工作階段已結束"
+  },
+  "reportSessionUnknown": {
+    "message": "找不到此工作階段所在的位置"
+  },
+  "reportWentApp": {
+    "message": "只將終端機帶到前面，找不到工作階段"
+  },
+  "reportWentNone": {
+    "message": "無法開啟工作階段"
+  },
   "reportAttach": {
     "message": "加入附件"
   },

@@ -76,34 +76,33 @@ export function focusTargetOf(id: string, roots: RootEntry[]): FocusTarget | nul
   return { kind: "claude", configDir: configDirOf(root), sessionId: file.slice(0, -".jsonl".length) };
 }
 
-export async function focusSession(id: string, roots: RootEntry[]): Promise<void> {
+const NOTHING: FocusResult = { level: "none", detail: "no target" };
+
+/** Goes where a press on the bird goes; what it got, for the report window to say (R22). Invokes that answer nothing
+ * (a mock in tests) count as nothing done */
+export async function focusSession(id: string, roots: RootEntry[]): Promise<FocusResult> {
   const target = focusTargetOf(id, roots);
-  if (!target) return;
-  if (target.kind === "pid") {
-    await focusPid(target.pid);
-    return;
-  }
-  if (target.kind === "app") {
-    await invoke<FocusResult>("focus_app", { pid: target.pid, bundleId: target.bundleId });
-    return;
-  }
+  if (!target) return NOTHING;
+  const got = (r: FocusResult | undefined) => r ?? NOTHING;
+  if (target.kind === "pid") return got(await focusPid(target.pid));
+  if (target.kind === "app") return got(await invoke<FocusResult>("focus_app", { pid: target.pid, bundleId: target.bundleId }));
   if (target.kind === "codex") {
-    await invoke<FocusResult>("focus_codex", { codexDir: target.codexDir, threadId: target.threadId, fallbackToApp: true });
-    return;
+    return got(await invoke<FocusResult>("focus_codex", { codexDir: target.codexDir, threadId: target.threadId, fallbackToApp: true }));
   }
   // A session of the Claude desktop app opens there, before any terminal is looked for (a chick's target is its
   // parent's session, so a chick opens its parent's)
-  const desktop = await invoke<FocusResult>("open_desktop_session", { sessionId: target.sessionId });
-  if (desktop.level !== "none") return;
+  const desktop = got(await invoke<FocusResult>("open_desktop_session", { sessionId: target.sessionId }));
+  if (desktop.level !== "none") return desktop;
   // A conversation handed over to another session may run in a Claude Code background process whose tty isn't
   // a terminal pane; the pane showing it is the process of a session it came from, so try those in turn.
   // Only a pane-level focus counts as found; when none is, the app owning the first session is brought to the front
   const sessionIds = [target.sessionId, ...predecessorsOf(target.sessionId)];
-  const focus = (sessionId: string, fallbackToApp: boolean) =>
-    invoke<FocusResult>("focus_session", { configDir: target.configDir, sessionId, fallbackToApp });
+  const focus = async (sessionId: string, fallbackToApp: boolean) =>
+    got(await invoke<FocusResult>("focus_session", { configDir: target.configDir, sessionId, fallbackToApp }));
+  let last = NOTHING;
   for (const sessionId of sessionIds) {
-    const result = await focus(sessionId, sessionIds.length === 1);
-    if (result.level === "pane") return;
+    last = await focus(sessionId, sessionIds.length === 1);
+    if (last.level === "pane") return last;
   }
-  if (sessionIds.length > 1) await focus(target.sessionId, true);
+  return sessionIds.length > 1 ? focus(target.sessionId, true) : last;
 }

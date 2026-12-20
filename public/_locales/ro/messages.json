@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Închide lista"
   },
+  "reportSessionFrom": {
+    "message": "De la $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Deschide această sesiune"
+  },
+  "reportSessionEnded": {
+    "message": "Sesiunea s-a încheiat"
+  },
+  "reportSessionUnknown": {
+    "message": "Sesiunea nu poate fi găsită"
+  },
+  "reportWentApp": {
+    "message": "Doar terminalul a fost adus în față; sesiunea nu a fost găsită"
+  },
+  "reportWentNone": {
+    "message": "Sesiunea nu a putut fi deschisă"
+  },
   "reportAttach": {
     "message": "Atașează fișiere"
   },

@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Затвори списъка"
   },
+  "reportSessionFrom": {
+    "message": "От $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Отваряне на тази сесия"
+  },
+  "reportSessionEnded": {
+    "message": "Сесията е приключила"
+  },
+  "reportSessionUnknown": {
+    "message": "Сесията не може да бъде открита"
+  },
+  "reportWentApp": {
+    "message": "Само терминалът е изведен отпред; сесията не е намерена"
+  },
+  "reportWentNone": {
+    "message": "Сесията не можа да бъде отворена"
+  },
   "reportAttach": {
     "message": "Прикачване на файлове"
   },

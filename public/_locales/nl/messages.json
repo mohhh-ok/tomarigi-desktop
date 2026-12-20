@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Lijst sluiten"
   },
+  "reportSessionFrom": {
+    "message": "Van $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Deze sessie openen"
+  },
+  "reportSessionEnded": {
+    "message": "De sessie is beëindigd"
+  },
+  "reportSessionUnknown": {
+    "message": "Kan de sessie niet vinden"
+  },
+  "reportWentApp": {
+    "message": "Alleen de terminal is naar voren gehaald; sessie niet gevonden"
+  },
+  "reportWentNone": {
+    "message": "Kan de sessie niet openen"
+  },
   "reportAttach": {
     "message": "Bestanden bijvoegen"
   },

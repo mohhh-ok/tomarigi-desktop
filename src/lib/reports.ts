@@ -22,11 +22,17 @@ export interface ReportEntry {
   chickFile?: string;
   // Its window has been opened once, by a click or by itself (R17)
   opened?: boolean;
-  // The session's name as the concierge names it (R3), once the main window has sent it (`reports_set_names`)
+  // The session's name as the concierge names it (R3), once the main window has sent it (`reports_set_owners`)
   name?: string;
   // Something is written in its draft (reports.rs `draft_has_writing`, the same rule as `hasWriting`), for its row (R21)
   writing?: boolean;
+  // Whether its session can be gone to from the report window (R22), sent by the main window with the name
+  reach?: ReportReach;
+  // A process up the waiting command's chain has a terminal, so its pane can be found with no bird (R22)
+  waiterTerminal?: boolean;
 }
+
+export type ReportReach = "open" | "ended" | "unknown";
 
 /**
  * The reports to open by themselves now (R17): with the setting on, those neither withdrawn, opened once nor tried this
@@ -66,24 +72,59 @@ export function reportWindowTitle(report: ReportEntry, views: SessionView[]): st
   return `${reportOwner(report, views).name} — ${report.title}`;
 }
 
+export interface ReportOwnerSent {
+  name: string;
+  reach: ReportReach;
+}
+
 /**
- * The names to send to the app for the report window's rows (R3, R21): those of the reports on the list that differ
- * from what was last sent (a new report, a bird found later, a chick told apart), or null when none does. `sent`
- * (id → name) is updated, and loses the reports that left the list
+ * The names and reach to send to the app for the report window (R3, R21, R22): those of the reports on the list that
+ * differ from what was last sent (a new report, a bird found later or gone, a chick told apart), or null when none
+ * does. `sent` (id → what was sent, as a key) is updated, and loses the reports that left the list
  */
-export function changedNames(sent: Map<string, string>, reports: readonly ReportEntry[], views: SessionView[]): Record<string, string> | null {
-  const changed: Record<string, string> = {};
+export function changedOwners(
+  sent: Map<string, string>,
+  reports: readonly ReportEntry[],
+  views: SessionView[],
+  reachOf: (report: ReportEntry, views: SessionView[]) => ReportReach,
+): Record<string, ReportOwnerSent> | null {
+  const changed: Record<string, ReportOwnerSent> = {};
   const listed = new Set(reports.map((r) => r.id));
   for (const id of [...sent.keys()]) if (!listed.has(id)) sent.delete(id);
   let any = false;
   for (const r of reports) {
-    const name = reportOwner(r, views).name;
-    if (sent.get(r.id) === name) continue;
-    sent.set(r.id, name);
-    changed[r.id] = name;
+    const owner = { name: reportOwner(r, views).name, reach: reachOf(r, views) };
+    const key = `${owner.reach}\n${owner.name}`;
+    if (sent.get(r.id) === key) continue;
+    sent.set(r.id, key);
+    changed[r.id] = owner;
     any = true;
   }
   return any ? changed : null;
+}
+
+/**
+ * Whether the report's session can be gone to (R22), and through which bird. The bird's way first, withdrawn or not;
+ * with no bird, the waiting command's way while it waits under a terminal. `seenBird` holds the reports whose bird this
+ * run has seen: a bird goes only when its session's process has ended
+ */
+export function reportReach(
+  report: ReportEntry,
+  views: SessionView[],
+  canFocus: (viewId: string) => boolean,
+  seenBird: ReadonlySet<string>,
+): { reach: ReportReach; viewId?: string } {
+  const { viewId } = reportOwner(report, views);
+  if (viewId) return canFocus(viewId) ? { reach: "open", viewId } : { reach: "unknown" };
+  if (!report.withdrawn && report.waiterTerminal) return { reach: "open" };
+  return { reach: seenBird.has(report.id) ? "ended" : "unknown" };
+}
+
+/** A message's text before and after its marker (the whole text before when it has none), so the part the marker
+ * stands for can be its own element */
+export function splitAround(message: string, marker: string): [string, string] {
+  const at = message.indexOf(marker);
+  return at < 0 ? [message, ""] : [message.slice(0, at), message.slice(at + marker.length)];
 }
 
 /** A row's name before the main window has sent it: the folder it was sent from, as `reportOwner` names a report

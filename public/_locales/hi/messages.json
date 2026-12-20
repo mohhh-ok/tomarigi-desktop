@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "सूची बंद करें"
   },
+  "reportSessionFrom": {
+    "message": "$NAME$ से · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "यह सत्र खोलें"
+  },
+  "reportSessionEnded": {
+    "message": "सत्र समाप्त हो चुका है"
+  },
+  "reportSessionUnknown": {
+    "message": "सत्र कहाँ है, यह नहीं मिला"
+  },
+  "reportWentApp": {
+    "message": "सिर्फ़ टर्मिनल सामने आया; सत्र नहीं मिला"
+  },
+  "reportWentNone": {
+    "message": "सत्र नहीं खुल सका"
+  },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"
   },

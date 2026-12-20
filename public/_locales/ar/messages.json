@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "إغلاق القائمة"
   },
+  "reportSessionFrom": {
+    "message": "من $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "فتح هذه الجلسة"
+  },
+  "reportSessionEnded": {
+    "message": "انتهت الجلسة"
+  },
+  "reportSessionUnknown": {
+    "message": "تعذّر العثور على مكان الجلسة"
+  },
+  "reportWentApp": {
+    "message": "أُحضرت الطرفية فقط إلى الأمام؛ لم يُعثر على الجلسة"
+  },
+  "reportWentNone": {
+    "message": "تعذّر فتح الجلسة"
+  },
   "reportAttach": {
     "message": "إرفاق ملفات"
   },

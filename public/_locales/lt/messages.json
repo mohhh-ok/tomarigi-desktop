@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Uždaryti sąrašą"
   },
+  "reportSessionFrom": {
+    "message": "Iš $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Atidaryti šią sesiją"
+  },
+  "reportSessionEnded": {
+    "message": "Sesija baigėsi"
+  },
+  "reportSessionUnknown": {
+    "message": "Nepavyksta rasti sesijos"
+  },
+  "reportWentApp": {
+    "message": "Iškeltas tik terminalas; sesija nerasta"
+  },
+  "reportWentNone": {
+    "message": "Nepavyko atidaryti sesijos"
+  },
   "reportAttach": {
     "message": "Pridėti failų"
   },

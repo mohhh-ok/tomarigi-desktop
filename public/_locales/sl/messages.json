@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Zapri seznam"
   },
+  "reportSessionFrom": {
+    "message": "Od $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Odpri to sejo"
+  },
+  "reportSessionEnded": {
+    "message": "Seja se je končala"
+  },
+  "reportSessionUnknown": {
+    "message": "Seje ni mogoče najti"
+  },
+  "reportWentApp": {
+    "message": "V ospredje je prišel le terminal; seje ni bilo mogoče najti"
+  },
+  "reportWentNone": {
+    "message": "Seje ni bilo mogoče odpreti"
+  },
   "reportAttach": {
     "message": "Priloži datoteke"
   },

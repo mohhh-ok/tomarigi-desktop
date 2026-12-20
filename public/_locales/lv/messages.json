@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Aizvērt sarakstu"
   },
+  "reportSessionFrom": {
+    "message": "No $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Atvērt šo sesiju"
+  },
+  "reportSessionEnded": {
+    "message": "Sesija ir beigusies"
+  },
+  "reportSessionUnknown": {
+    "message": "Nevar atrast sesiju"
+  },
+  "reportWentApp": {
+    "message": "Priekšplānā tika tikai terminālis; sesija netika atrasta"
+  },
+  "reportWentNone": {
+    "message": "Neizdevās atvērt sesiju"
+  },
   "reportAttach": {
     "message": "Pievienot failus"
   },

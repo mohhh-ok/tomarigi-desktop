@@ -55,6 +55,18 @@ if (isReport) {
               }
             : undefined
         }
+        mockGo={
+          isMock
+            ? {
+                reach: params
+                  .get("mockReach")
+                  ?.split(",")
+                  .map((r) => (["open", "ended", "unknown", "none"] as const).find((k) => k === r) ?? "open"),
+                went: (["pane", "app", "none", "silent"] as const).find((w) => w === params.get("mockWent")),
+                press: params.get("mockPress") === "1",
+              }
+            : undefined
+        }
       />
     </React.StrictMode>,
   );

@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Đóng danh sách"
   },
+  "reportSessionFrom": {
+    "message": "Từ $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Mở phiên này"
+  },
+  "reportSessionEnded": {
+    "message": "Phiên đã kết thúc"
+  },
+  "reportSessionUnknown": {
+    "message": "Không tìm thấy phiên ở đâu"
+  },
+  "reportWentApp": {
+    "message": "Chỉ đưa được terminal lên trước; không tìm thấy phiên"
+  },
+  "reportWentNone": {
+    "message": "Không mở được phiên"
+  },
   "reportAttach": {
     "message": "Đính kèm tệp"
   },

@@ -7,9 +7,13 @@ import {
   autoOpenChoices,
   reportOwner,
   reportWindowTitle,
-  changedNames,
+  changedOwners,
+  reportReach,
   type ReportEntry,
 } from "@/lib/reports";
+import { goToReport, type GoWays } from "@/lib/report-go";
+import type { FocusResult } from "@/lib/terminal-focus";
+import { listenHere } from "@/lib/window-events";
 import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen } from "@/lib/settings-store";
 import { onSettingsChanged } from "@/lib/settings-sync";
 import type { SessionView } from "@/lib/sessions";
@@ -29,6 +33,8 @@ export function useReports(
   voiceEnabledRef: { current: boolean },
   // The first scan of the sessions has ended, so the birds are known
   sessionsRead: boolean,
+  // How a bird is gone to, for the report window's button (R22)
+  go: Omit<GoWays, "focusWaiter">,
 ): ReportsApi {
   const seen = useRef(new Set<string>());
   const sessionsRef = useRef(sessions);
@@ -79,14 +85,42 @@ export function useReports(
     }
   }, [reports, autoOpen, mock, sessionsRead, waitedForSessions]);
 
-  // Every report's name as the concierge names it, for the report window's rows and title (R3, R21): sent again when a
-  // bird is known later or a chick is told apart
-  const names = useRef(new Map<string, string>());
+  // Every report's name as the concierge names it, for the report window's rows and title (R3, R21), and whether its
+  // session can be gone to (R22): sent again when a bird is known later or goes, or a chick is told apart
+  const owners = useRef(new Map<string, string>());
+  const seenBird = useRef(new Set<string>());
+  const goRef = useRef(go);
+  goRef.current = go;
   useEffect(() => {
     if (mock !== undefined) return;
-    const changed = changedNames(names.current, reports, sessions);
-    if (changed) void invoke("reports_set_names", { names: changed });
-  }, [reports, sessions, mock]);
+    for (const r of reports) if (reportOwner(r, sessions).viewId) seenBird.current.add(r.id);
+    const reachOf = (r: ReportEntry, views: SessionView[]) => reportReach(r, views, goRef.current.canFocus, seenBird.current).reach;
+    const changed = changedOwners(owners.current, reports, sessions, reachOf);
+    if (changed) void invoke("reports_set_owners", { owners: changed });
+  }, [reports, sessions, mock, go.canFocus]);
+
+  // The report window's 「このセッションを開く」 (R22): go as from the bird and tell it what was got
+  const reportsRef = useRef(reports);
+  reportsRef.current = reports;
+  useEffect(() => {
+    if (!enabled || mock !== undefined) return;
+    const off = listenHere<string>("report-go", (e) => {
+      const id = e.payload;
+      const report = reportsRef.current.find((r) => r.id === id);
+      const ways = {
+        ...goRef.current,
+        focusWaiter: (rid: string) => invoke<FocusResult>("reports_focus_waiter", { id: rid }),
+      };
+      void goToReport(report, sessionsRef.current, seenBird.current, ways)
+        .catch(() => "none" as const)
+        .then((level) => {
+          void invoke("log", { line: `[reports] page: ${id} went to its session: ${level}` }).catch(() => {});
+          return invoke("reports_went", { id, level });
+        })
+        .catch(() => {});
+    });
+    return () => void off.then((f) => f());
+  }, [enabled, mock]);
 
   const openReport = (report: ReportEntry, auto: boolean) => {
     if (mock !== undefined) {

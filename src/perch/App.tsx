@@ -4,7 +4,7 @@ import { startWindowMove } from "./window-move";
 import { MdBugReport, MdChecklist, MdClose, MdNotifications, MdNotificationsOff, MdSettings } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { chirpDone, chirpWaiting, primeAudio } from "@/lib/chirp";
-import { focusSession, focusTargetOf } from "@/lib/terminal-focus";
+import { focusSession, focusTargetOf, type FocusResult } from "@/lib/terminal-focus";
 import { isAngry } from "@/lib/turn-verdict";
 import type { AskJudgement, SessionEvent, SessionView } from "@/lib/sessions";
 import { speakDoneEvent, speakEvent, speakSuggestions } from "@/lib/voice";
@@ -299,14 +299,22 @@ export default function App({
 
   // Clicking a bird or row jumps to its terminal pane. mock doesn't use roots, so it can't be matched and does nothing.
   // Jumps are an input of the concierge (which waiting session the user skipped)
-  const onFocusSession = useCallback(
-    (id: string) => {
-      if (source.focusLogOnly) return console.info(`[mock] focus ${id}`);
+  // The report window's button goes the same way (R22) and is told what it got
+  const goToSession = useCallback(
+    async (id: string): Promise<FocusResult> => {
+      if (source.focusLogOnly) {
+        console.info(`[mock] focus ${id}`);
+        return { level: "pane", detail: "mock" };
+      }
       recordJump(id);
-      void focusSession(id, roots).catch((e) => console.warn("[tomarigi] focus failed", e));
+      return focusSession(id, roots).catch((e) => {
+        console.warn("[tomarigi] focus failed", e);
+        return { level: "none", detail: String(e) } as FocusResult;
+      });
     },
     [roots, source.focusLogOnly],
   );
+  const onFocusSession = useCallback((id: string) => void goToSession(id), [goToSession]);
   const canFocus = useCallback(
     (id: string) => Boolean(source.focusLogOnly) || focusTargetOf(id, roots) !== null,
     [roots, source.focusLogOnly],
@@ -396,7 +404,7 @@ export default function App({
   conciergeReadoutEventRef.current = concierge.readoutEvent;
   // Reports (docs/design/reports.md); the mock seeds `?reports=<n>`
   const mockReportCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("reports") ?? 0);
-  const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef, sessionsRead);
+  const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef, sessionsRead, { goToSession, canFocus });
   // Close requests (docs/design/close-requests.md); the mock seeds `?closeRequests=1`
   const mockCloseCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("closeRequests") ?? 0);
   const closeLines = useCloseRequests(mockCloseCount, displaySessions, sessions, voiceEnabledRef, sessionsRead || !source.usesRoots);

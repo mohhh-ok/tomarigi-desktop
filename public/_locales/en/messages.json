@@ -1142,6 +1142,32 @@
   "reportListClose": {
     "message": "Close the list"
   },
+  "reportSessionFrom": {
+    "message": "From $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Open this session"
+  },
+  "reportSessionEnded": {
+    "message": "The session has ended"
+  },
+  "reportSessionUnknown": {
+    "message": "Can't find where this session is"
+  },
+  "reportWentApp": {
+    "message": "Only the terminal came forward; the session wasn't found"
+  },
+  "reportWentNone": {
+    "message": "Couldn't open the session"
+  },
   "reportAttach": {
     "message": "Attach files"
   },
