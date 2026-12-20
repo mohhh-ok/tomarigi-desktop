@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "Etter innliming vises skjermbildet «Hooks need review» én gang neste gang du starter Codex i en terminal. Velg «Review hooks», marker «Tomarigi: load how to send reports» i listen og trykk t for å stole på (trust) den. Codex som var åpent da du stolte på den, får ikke instruksjonene for å sende rapporter, så avslutt det og start Codex på nytt."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Trykk på «$BUTTON$» på raden til denne agenten ovenfor, så vises linjen du skal lime inn her.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Hvis du tidligere har limt inn selve teksten herfra, slett delen som begynner med overskriften «## Send replies as reports with the tomarigi-report skill» (eller «## 返事を tomarigi-report スキルで報告として送る»), og lim i stedet inn linjene over for agenten du bruker. Med begge leser agenten den samme teksten to ganger."
   },

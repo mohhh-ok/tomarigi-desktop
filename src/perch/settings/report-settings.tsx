@@ -58,13 +58,16 @@ export function mockSkillRows(param: string | null): SkillRow[] {
 /** What each listed agent folder gets to paste and where (R27): Claude Code an `@` line at the end of
  * `<root>/CLAUDE.md`, Codex a SessionStart hook at the end of `~/.codex/config.toml`; from the rows Rust made, so a
  * watched second root of Claude Code is listed too, each naming its own skill folder */
-export function pasteLines(rows: SkillRow[], lang: string): { id: string; agent: SkillRow["agent"]; folder: string; text: string; file: string; installed: boolean }[] {
+export function pasteLines(rows: SkillRow[], lang: string): { id: string; agent: SkillRow["agent"]; folder: string; text: string; file: string; installed: boolean; registered: boolean; replace: boolean }[] {
   const l = pasteLanguage(lang);
   return rows.map((r) => {
     const [text, fileName] = r.agent === "codex"
       ? [codexHook(r.absolute, l, isWindowsPath(r.absolute)), "config.toml"]
       : [claudeLine(r.absolute, l), "CLAUDE.md"];
-    return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, text, file: `${r.folder}/${fileName}` };
+    const registered = r.installed && r.state === "ours";
+    // The button the row above shows, which the note names
+    const replace = r.state === "other-build" || r.state === "other-checkout";
+    return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, registered, replace, text, file: `${r.folder}/${fileName}` };
   });
 }
 
@@ -79,7 +82,6 @@ function PasteLines({ rows }: { rows: SkillRow[] }) {
         <Phrase text={t("reportsPasteLinesAbout")} />
       </p>
       {items.map((p) => (
-        // Codex's note on its review isn't dimmed with an agent not installed: it is read before installing
         <div key={p.id} className={p.installed ? "report-paste-item" : "report-paste-item dimmed"} data-agent={p.agent}>
           <p className="report-paste-for">
             <span className="report-paste-agent">
@@ -88,14 +90,26 @@ function PasteLines({ rows }: { rows: SkillRow[] }) {
             </span>
             {!p.installed && <span className="report-paste-missing">{t("reportsSkillNotInstalled")}</span>}
           </p>
-          <p className="settings-note report-paste-where">
-            {t("reportsPasteLinesWhere")} <code className="report-paste-path">{p.file}</code>
-          </p>
-          <CodeBlock text={p.text} label={t("reportsPasteCopy")} main lines={p.agent === "codex"} />
-          {p.agent === "codex" && (
-            <p className="settings-note">
-              <Phrase text={t("reportsPasteCodexReview")} />
-            </p>
+          {p.registered ? (
+            <>
+              <p className="settings-note report-paste-where">
+                {t("reportsPasteLinesWhere")} <code className="report-paste-path">{p.file}</code>
+              </p>
+              <CodeBlock text={p.text} label={t("reportsPasteCopy")} main lines={p.agent === "codex"} />
+              {p.agent === "codex" && (
+                <p className="settings-note">
+                  <Phrase text={t("reportsPasteCodexReview")} />
+                </p>
+              )}
+            </>
+          ) : (
+            // A released app puts the skill there only on Turn on (RB2): a line pasted before points at nothing. An
+            // agent not installed has no button to name, and its heading already says so
+            p.installed && (
+              <p className="settings-note report-paste-needs-register">
+                <Phrase text={t("reportsPasteNeedsRegister", t(p.replace ? "reportsSkillReplace" : "reportsSkillRegister"))} />
+              </p>
+            )
           )}
         </div>
       ))}

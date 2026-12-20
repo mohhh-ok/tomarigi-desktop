@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "붙여 넣은 뒤 다음에 터미널에서 Codex를 시작하면 ‘Hooks need review’ 화면이 한 번 나와요. ‘Review hooks’를 고르고, 목록에서 ‘Tomarigi: load how to send reports’를 선택한 다음 t 키를 눌러 신뢰(trust)하세요. 신뢰할 때 열려 있던 Codex에는 보고서를 보내는 방법이 들어가지 않으니, 한 번 종료한 뒤 Codex를 다시 시작하세요."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "위의 이 에이전트 줄에서 ‘$BUTTON$’을 누르면 붙여 넣을 줄이 여기에 나와요.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "전에 여기서 글 자체를 붙여 넣었다면, ‘## Send replies as reports with the tomarigi-report skill’(또는 ‘## 返事を tomarigi-report スキルで報告として送る’) 제목으로 시작하는 부분을 지우고, 위에 있는, 사용하는 에이전트의 줄로 바꾸세요. 둘 다 있으면 에이전트가 같은 글을 두 번 읽어요."
   },

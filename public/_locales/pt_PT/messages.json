@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "Depois de colar, da próxima vez que iniciar o Codex num terminal, aparece uma única vez o ecrã “Hooks need review”. Escolha “Review hooks”, selecione “Tomarigi: load how to send reports” na lista e prima t para confiar (trust) nele. O Codex que estava aberto quando confiou não recebe as instruções para enviar relatórios, por isso feche-o e inicie o Codex novamente."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Clique em “$BUTTON$” na linha deste agente, acima, e a linha a colar aparece aqui.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Se já colou daqui o texto em si, apague a parte que começa com o título “## Send replies as reports with the tomarigi-report skill” (ou “## 返事を tomarigi-report スキルで報告として送る”) e cole, em vez dela, as linhas acima do agente que usa. Com as duas, o agente lê o mesmo texto duas vezes."
   },

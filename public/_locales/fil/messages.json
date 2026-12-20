@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "Pagkatapos mag-paste, sa susunod na simulan mo ang Codex sa terminal, isang beses na lalabas ang screen na “Hooks need review”. Piliin ang “Review hooks”, piliin ang “Tomarigi: load how to send reports” sa listahan at pindutin ang t para pagkatiwalaan (trust) ito. Ang Codex na bukas noong nagtiwala ka ay hindi makakakuha ng mga tagubilin sa pagpapadala ng ulat, kaya isara ito at simulan muli ang Codex."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Pindutin ang “$BUTTON$” sa hilera ng agent na ito sa itaas, at lalabas dito ang linyang ipe-paste.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Kung na-paste mo na dati rito mismo ang teksto, burahin ang bahaging nagsisimula sa pamagat na “## Send replies as reports with the tomarigi-report skill” (o “## 返事を tomarigi-report スキルで報告として送る”), at i-paste na lang ang mga linya sa itaas para sa agent na ginagamit mo. Kapag parehong naroon, dalawang beses babasahin ng agent ang iisang teksto."
   },

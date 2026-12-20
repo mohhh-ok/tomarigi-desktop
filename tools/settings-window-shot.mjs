@@ -103,11 +103,32 @@ try {
           }
         }
         // R27 (R19): the lines to paste, checked as well as shot: one block per agent folder (a second Claude Code root
-        // included) with the line for the page's language naming that folder's skill, the file it goes at the end of,
-        // Codex (not installed) dimmed; Copy puts Codex's lines on the clipboard and says so. A failed check is printed
-        // and the tool exits 1
+        // included) with the line for the page's language naming that folder's skill, the file it goes at the end of;
+        // Copy puts Codex's lines on the clipboard and says so. A row not turned on has no line, only the note to turn
+        // it on first. A failed check is printed and the tool exits 1
         if (section === "reports") {
-          await page.goto(`${ORIGIN}${mockPath("view=settings&section=reports&mockSkills=ours,none,ours")}`);
+          await page.goto(`${ORIGIN}${mockPath("view=settings&section=reports&mockSkills=missing,none,ours")}`);
+          await page.waitForSelector(".report-paste", { timeout: 15000 });
+          const rows = page.locator(".report-paste .report-paste-item");
+          // The rows' order: ~/.claude (missing: the note naming Turn on), ~/.claude2 (ours: the line), Codex (not
+          // installed: neither)
+          for (const [i, wantCode, wantNote] of [[0, 0, 1], [1, 1, 0], [2, 0, 0]]) {
+            const item = rows.nth(i);
+            const code = await item.locator(".settings-file-code").count();
+            const note = await item.locator(".report-paste-needs-register").count();
+            if (code !== wantCode || note !== wantNote)
+              failures.push(`${lang} ${w}x${h}: block ${i} has ${code} lines and ${note} notes, not ${wantCode} and ${wantNote}`);
+          }
+          // Phrase puts zero-width spaces between Japanese phrases for wrapping
+          const named = (await rows.nth(0).locator(".report-paste-needs-register").innerText()).replaceAll("\u200b", "");
+          if (!/Turn on|使えるようにする/.test(named)) failures.push(`${lang} ${w}x${h}: the note doesn't name the button: "${named}"`);
+          if ((await page.locator('.report-paste-item.dimmed[data-agent="codex"]').count()) !== 1)
+            failures.push(`${lang} ${w}x${h}: Codex, not installed, isn't dimmed`);
+          await rows.first().scrollIntoViewIfNeeded();
+          const needs = join(OUT, `${section}-paste-needs-register-${lang}-${w}x${h}.png`);
+          await page.screenshot({ path: needs });
+          console.log(needs);
+          await page.goto(`${ORIGIN}${mockPath("view=settings&section=reports&mockSkills=ours,ours,ours")}`);
           await page.waitForSelector(".report-paste", { timeout: 15000 });
           const l = pasteLanguage(lang);
           const want = [
@@ -125,8 +146,6 @@ try {
             const file = await item.locator(".report-paste-where .report-paste-path").innerText();
             if (file !== wi.file) failures.push(`${lang} ${w}x${h}: block ${i} goes into ${file}`);
           }
-          if ((await block.locator('.report-paste-item.dimmed[data-agent="codex"]').count()) !== 1)
-            failures.push(`${lang} ${w}x${h}: Codex, not installed, isn't dimmed`);
           await items.first().scrollIntoViewIfNeeded();
           const before = join(OUT, `${section}-paste-${lang}-${w}x${h}.png`);
           await page.screenshot({ path: before });

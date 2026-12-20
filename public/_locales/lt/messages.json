@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "Įklijavus, kitą kartą paleidus Codex terminale, vieną kartą pasirodys ekranas „Hooks need review“. Pasirinkite „Review hooks“, sąraše pasirinkite „Tomarigi: load how to send reports“ ir paspauskite t, kad jam patikėtumėte (trust). Codex, kuris buvo atidarytas, kai patikėjote, negauna ataskaitų siuntimo nurodymų, todėl jį uždarykite ir paleiskite Codex iš naujo."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Viršuje šio agento eilutėje paspauskite „$BUTTON$“, ir čia atsiras eilutė, kurią reikia įklijuoti.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Jei anksčiau iš čia įklijavote patį tekstą, ištrinkite dalį, prasidedančią antrašte „## Send replies as reports with the tomarigi-report skill“ (arba „## 返事を tomarigi-report スキルで報告として送る“), o vietoje jos įklijuokite aukščiau esančias naudojamo agento eilutes. Jei yra abi, agentas tą patį tekstą skaito du kartus."
   },

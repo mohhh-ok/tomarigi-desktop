@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "পেস্ট করার পর পরের বার টার্মিনালে Codex চালু করলে একবার “Hooks need review” স্ক্রিন দেখাবে। “Review hooks” বেছে নিন, তালিকা থেকে “Tomarigi: load how to send reports” নির্বাচন করুন এবং এটিকে বিশ্বাস (trust) করতে t চাপুন। বিশ্বাস করার সময় যে Codex খোলা ছিল সেটি রিপোর্ট পাঠানোর নির্দেশ পায় না, তাই সেটি বন্ধ করে Codex আবার চালু করুন।"
   },
+  "reportsPasteNeedsRegister": {
+    "message": "উপরে এই এজেন্টের সারিতে “$BUTTON$” চাপুন, তাহলে পেস্ট করার লাইনটি এখানে দেখাবে।",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "আগে এখান থেকে লেখাটি নিজেই পেস্ট করে থাকলে, “## Send replies as reports with the tomarigi-report skill” (অথবা “## 返事を tomarigi-report スキルで報告として送る”) শিরোনাম দিয়ে শুরু হওয়া অংশটি মুছে দিন, আর তার জায়গায় ওপরের, আপনি যে এজেন্ট ব্যবহার করেন তার লাইনগুলো পেস্ট করুন। দুটোই থাকলে এজেন্ট একই লেখা দুবার পড়ে।"
   },

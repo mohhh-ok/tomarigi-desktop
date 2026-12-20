@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "Sau khi dán, lần tới bạn khởi động Codex trong terminal, màn hình “Hooks need review” sẽ hiện ra một lần. Hãy chọn “Review hooks”, chọn “Tomarigi: load how to send reports” trong danh sách rồi nhấn t để tin cậy (trust). Codex đang mở lúc bạn tin cậy sẽ không nhận được hướng dẫn gửi báo cáo, vì vậy hãy thoát rồi khởi động lại Codex."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Nhấn “$BUTTON$” ở hàng của tác nhân này phía trên, dòng cần dán sẽ hiện ở đây.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Nếu trước đây bạn đã dán chính đoạn văn bản từ đây, hãy xóa phần bắt đầu bằng tiêu đề “## Send replies as reports with the tomarigi-report skill” (hoặc “## 返事を tomarigi-report スキルで報告として送る”), và dán các dòng ở trên của tác tử bạn dùng thay vào đó. Nếu có cả hai, tác tử sẽ đọc cùng một đoạn hai lần."
   },

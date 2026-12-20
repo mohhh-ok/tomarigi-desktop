@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "După lipire, data viitoare când porniți Codex într-un terminal, va apărea o singură dată ecranul „Hooks need review”. Alegeți „Review hooks”, selectați „Tomarigi: load how to send reports” din listă și apăsați t pentru a-i acorda încredere (trust). Codex-ul care era deschis când ați acordat încrederea nu primește instrucțiunile de trimitere a rapoartelor, așa că închideți-l și porniți din nou Codex."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Apăsați „$BUTTON$” pe rândul acestui agent, mai sus, și rândul de lipit va apărea aici.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Dacă ați lipit mai demult textul în sine de aici, ștergeți partea care începe cu titlul „## Send replies as reports with the tomarigi-report skill” (sau „## 返事を tomarigi-report スキルで報告として送る”) și lipiți în loc rândurile de mai sus pentru agentul pe care îl folosiți. Dacă le aveți pe amândouă, agentul citește același text de două ori."
   },

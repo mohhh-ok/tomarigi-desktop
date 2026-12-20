@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "貼上後，下次你在終端機中啟動 Codex 時，會出現一次「Hooks need review」畫面。請選擇「Review hooks」，在清單中選取「Tomarigi: load how to send reports」，然後按 t 鍵信任（trust）它。信任時已經開啟的 Codex 不會載入傳送報告的說明，所以請先結束，再重新啟動 Codex。"
   },
+  "reportsPasteNeedsRegister": {
+    "message": "在上方此代理的那一行按「$BUTTON$」後，要貼上的行會顯示在這裡。",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "如果你之前從這裡貼上過文字本身，請刪除以標題「## Send replies as reports with the tomarigi-report skill」（或「## 返事を tomarigi-report スキルで報告として送る」）開頭的部分，改為貼上上面你所用代理的行。兩者都有的話，代理會把同一段文字讀兩遍。"
   },

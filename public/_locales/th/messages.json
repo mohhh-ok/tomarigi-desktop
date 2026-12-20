@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "หลังวางแล้ว เมื่อคุณเริ่ม Codex ในเทอร์มินัลครั้งถัดไป จะมีหน้าจอ “Hooks need review” ขึ้นมาหนึ่งครั้ง ให้เลือก “Review hooks” เลือก “Tomarigi: load how to send reports” ในรายการ แล้วกด t เพื่อเชื่อถือ (trust) Codex ที่เปิดอยู่ตอนที่เชื่อถือจะไม่ได้รับวิธีส่งรายงาน ดังนั้นให้ปิดแล้วเริ่ม Codex ใหม่อีกครั้ง"
   },
+  "reportsPasteNeedsRegister": {
+    "message": "กด “$BUTTON$” ในแถวของเอเจนต์นี้ด้านบน แล้วบรรทัดที่ต้องวางจะขึ้นที่นี่",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "หากเคยวางตัวข้อความจากที่นี่ไปแล้ว ให้ลบส่วนที่ขึ้นต้นด้วยหัวข้อ “## Send replies as reports with the tomarigi-report skill” (หรือ “## 返事を tomarigi-report スキルで報告として送る”) แล้ววางบรรทัดด้านบนของเอเจนต์ที่คุณใช้แทน หากมีทั้งสองอย่าง เอเจนต์จะอ่านข้อความเดิมสองครั้ง"
   },

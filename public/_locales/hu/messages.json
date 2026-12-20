@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "A beillesztés után, amikor legközelebb terminálban elindítja a Codexet, egyszer megjelenik a „Hooks need review” képernyő. Válassza a „Review hooks” lehetőséget, jelölje ki a listában a „Tomarigi: load how to send reports” elemet, és nyomja meg a t billentyűt, hogy megbízhatónak jelölje (trust). Az a Codex, amely a megbízás pillanatában nyitva volt, nem kapja meg a jelentések küldésére vonatkozó utasításokat, ezért zárja be, és indítsa el újra a Codexet."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Kattintson fent ennek az ügynöknek a sorában a „$BUTTON$” gombra, és itt megjelenik a beillesztendő sor.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Ha korábban magát a szöveget illesztette be innen, törölje a „## Send replies as reports with the tomarigi-report skill” (vagy „## 返事を tomarigi-report スキルで報告として送る”) címsorral kezdődő részt, és helyette illessze be a fenti sorokat az Ön által használt ügynökhöz. Ha mindkettő megvan, az ügynök kétszer olvassa ugyanazt a szöveget."
   },

@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "پس از چسباندن، دفعهٔ بعد که Codex را در ترمینال اجرا کنید، یک بار صفحهٔ «Hooks need review» نمایش داده می‌شود. «Review hooks» را انتخاب کنید، در فهرست «Tomarigi: load how to send reports» را برگزینید و برای اعتماد (trust) به آن کلید t را بزنید. Codex‌ای که هنگام اعتماد باز بود دستورهای ارسال گزارش را دریافت نمی‌کند؛ پس آن را ببندید و Codex را دوباره اجرا کنید."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "در ردیف این عامل در بالا «$BUTTON$» را بزنید تا خطی که باید بچسبانید اینجا نمایش داده شود.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "اگر پیش‌تر خود متن را از اینجا چسبانده‌اید، بخشی را که با عنوان «## Send replies as reports with the tomarigi-report skill» (یا «## 返事を tomarigi-report スキルで報告として送る») شروع می‌شود حذف کنید و به‌جای آن خط‌های بالا را برای عاملی که به کار می‌برید بچسبانید. اگر هر دو باشند، عامل همان متن را دو بار می‌خواند."
   },

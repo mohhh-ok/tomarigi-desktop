@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "Setelah menempel, saat Anda menjalankan Codex di terminal lagi, layar “Hooks need review” akan muncul satu kali. Pilih “Review hooks”, pilih “Tomarigi: load how to send reports” di daftar, lalu tekan t untuk memercayainya (trust). Codex yang terbuka saat Anda memercayainya tidak mendapat petunjuk pengiriman laporan, jadi tutup lalu jalankan Codex lagi."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Tekan “$BUTTON$” di baris agen ini di atas, lalu baris yang perlu ditempel muncul di sini.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Jika sebelumnya Anda menempel teksnya langsung dari sini, hapus bagian yang diawali judul “## Send replies as reports with the tomarigi-report skill” (atau “## 返事を tomarigi-report スキルで報告として送る”), lalu tempel baris di atas untuk agen yang Anda pakai sebagai gantinya. Jika keduanya ada, agen membaca teks yang sama dua kali."
   },

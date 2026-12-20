@@ -47,4 +47,10 @@ describe("pasteLines", () => {
     expect(lines[2].installed).toBe(false);
     expect(pasteLines(mockSkillRows("ours,ours"), "fr")[0].text).toEndWith("reply-as-report.en.md");
   });
+
+  test("registered only where this build's skill is (a line pasted before Turn on points at nothing)", () => {
+    const states = ["ours", "missing", "other-build", "other-checkout", "broken", "foreign", "none"];
+    const registered = states.map((s) => pasteLines(mockSkillRows(`${s},none`), "en")[0].registered);
+    expect(registered).toEqual([true, false, false, false, false, false, false]);
+  });
 });

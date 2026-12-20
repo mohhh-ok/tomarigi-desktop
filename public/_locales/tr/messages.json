@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "Yapıştırdıktan sonra Codex'i bir terminalde bir sonraki başlatışınızda “Hooks need review” ekranı bir kez görünür. “Review hooks”u seçin, listeden “Tomarigi: load how to send reports”u seçip güvenmek (trust) için t tuşuna basın. Güvendiğiniz sırada açık olan Codex rapor gönderme talimatlarını almaz; bu yüzden onu kapatıp Codex'i yeniden başlatın."
   },
+  "reportsPasteNeedsRegister": {
+    "message": "Yukarıda bu ajanın satırındaki “$BUTTON$” düğmesine basın; yapıştırılacak satır burada görünür.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "Daha önce metnin kendisini buradan yapıştırdıysanız, “## Send replies as reports with the tomarigi-report skill” (veya “## 返事を tomarigi-report スキルで報告として送る”) başlığıyla başlayan bölümü silin ve yerine yukarıdaki, kullandığınız ajanın satırlarını yapıştırın. İkisi birden varsa ajan aynı metni iki kez okur."
   },

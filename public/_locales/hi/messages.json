@@ -1596,6 +1596,14 @@
   "reportsPasteCodexReview": {
     "message": "चिपकाने के बाद, अगली बार टर्मिनल में Codex शुरू करने पर एक बार “Hooks need review” स्क्रीन दिखेगी। “Review hooks” चुनें, सूची में “Tomarigi: load how to send reports” चुनें और उस पर भरोसा (trust) करने के लिए t दबाएँ। भरोसा करते समय जो Codex खुला था, उसे रिपोर्ट भेजने के निर्देश नहीं मिलते, इसलिए उसे बंद करें और Codex को फिर से शुरू करें।"
   },
+  "reportsPasteNeedsRegister": {
+    "message": "ऊपर इस एजेंट की पंक्ति में “$BUTTON$” दबाएँ, तो चिपकाने की पंक्ति यहाँ दिखेगी।",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteOld": {
     "message": "अगर आपने पहले यहाँ से पाठ ही चिपकाया था, तो “## Send replies as reports with the tomarigi-report skill” (या “## 返事を tomarigi-report スキルで報告として送る”) शीर्षक से शुरू होने वाला हिस्सा हटा दें, और उसकी जगह ऊपर की, आप जिस एजेंट का उपयोग करते हैं उसकी पंक्तियाँ चिपकाएँ। दोनों होने पर एजेंट वही पाठ दो बार पढ़ता है।"
   },
