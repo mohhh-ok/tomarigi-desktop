@@ -93,3 +93,21 @@ The fifth image (`gallery-5-report-<en|ja>.webp`, `scripts/gallery/shoot.mjs`):
 - The stage: the report window is an ordinary window with a title bar (not the floating glass), so the stage gets an option to draw a macOS title bar over the frame, with the title the app gives it (`reportWindowTitle`: 「blog — タグのページを作りました」), and no glass or fade. The window alone on the first image's light wallpaper, with no terminal behind it (the user, on a shot with the terminal behind: 「うらのwindowはいらないかな」; the stage's `term: null`). Stage 788×708 CSS px (2627×2360 at the gallery's 3.33 scale), the window 740×660 at (24, 24): from 720px the side list is beside the report (`docs/design/reports.md` "The report window"), and at 740 the report's text shows at about 85 % of its size where the page shows the image 680px wide. At 520 tall (the first value) the second comment and its mark were cut off at the bottom, so the window is tall enough for the whole report and both comments above the note's block
 - `docs/design/window-and-menu-bar.md` "Gallery images" gets the fifth image in its list (what it tells, the scene), and the count "four" there becomes "five"
 - Copied to moh-tech-net `public/tomarigi/desktop/shots/` with the other eight
+
+## The report window as of v0.31.0 (R21, R22, R25, R26)
+
+Status: requirements and basic design written (2026-12-21); the detailed design and the work are the next session's
+
+v0.31.0 shows every report in one window with a list of them on the left (docs/design/reports.md R21), a button to go to the sending session's terminal pane (R22), buttons the agent puts in a report (R25) and 「読んだと伝えて閉じる」 at the end of every report (R26). The fifth gallery image and the download page's paragraph on reports still show the window of before: one window a report, no list, and the line 「送ると窓が閉じ、この報告は終わります」, which the window no longer has. They are brought up to the window as released (the user, asked 「報告の窓のスクショと紹介の文を、今の画面に合わせて直しますか？」 after 「ぺーじもこうしんした？」, chose 「直す」, 2026-12-21).
+
+Requirements:
+- The fifth image (`docs/images/gallery-5-report-<en|ja>.webp`) shows the window as v0.31.0 draws it: the list on the left with more than one report in it (so a first-time visitor sees that every report comes to the one window), and the shown report with comments on its text and the note filled in, as before. What the window shows comes from the app's own mock, not drawn over
+- The download page (ja and en) and both READMEs describe the window as it is now: nothing on them says one window a report, or anything the window no longer has
+- The page's points say, in a visitor's words, that the reports that come are listed in one window to pick from, and that the agent can put answer buttons in a report that you press to reply. The two steps of "how to start" stay
+- The page goes live now: v0.31.0, which has this window, is published (unlike the first release with reports, which the page waited for)
+
+Basic design (the parent's decisions (Claude's)):
+- The image keeps the scene of "Introducing reports" (the blog session's report 「タグのページを作りました」, its two comments and note, the light wallpaper, no terminal behind), with the list showing that report selected and two more from other sessions of the other gallery images, one of them from Codex. Whether the R25 buttons, the R22 button or the R26 button are in the shot is the detailed design's call: the shot must still read at the page's 680px, and the list and the comments come first
+- The same file names and the same `scripts/gallery/shoot.mjs`, so README and the page change only their size attributes if the size changes; copied again to moh-tech-net `public/tomarigi/desktop/shots/`
+- The page's new words follow the app's own (checked in the locale files), and the page, the image and README's changed lines go through `user-reviewer` before they are shown to the user
+- "Introducing reports" above stays as the record of the first version; this section replaces what it says about the fifth image and the page's points
