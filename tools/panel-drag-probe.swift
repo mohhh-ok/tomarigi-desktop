@@ -17,7 +17,7 @@
 //   13 10, with the same done at the release instead
 // Each window's title is its number. Every second it prints each window's frame, level and whether it is visible, so a
 // drag or another app's click can be checked from the output. Quits after <seconds> (default 120).
-// Usage: swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
+// Usage: [PROBE_ORIGIN=x,y] swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
 import AppKit
 import WebKit
 
@@ -33,8 +33,11 @@ app.setActivationPolicy(.regular)
 let mask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable, .resizable]
 var windows: [(Int, NSWindow)] = []
 
+// PROBE_ORIGIN="x,y" (screen points, bottom-left origin) moves the windows, e.g. onto another display
+let origin = (ProcessInfo.processInfo.environment["PROBE_ORIGIN"] ?? "120,200").split(separator: ",").compactMap { Double($0) }
+
 func make(_ n: Int) -> NSWindow {
-  let rect = NSRect(x: 120 + n * 60, y: 200 + n * 60, width: 420, height: 260)
+  let rect = NSRect(x: (origin.first ?? 120) + Double(n * 60), y: (origin.last ?? 200) + Double(n * 60), width: 420, height: 260)
   switch n {
   case 4:
     return NSPanel(contentRect: rect, styleMask: mask.union(.nonactivatingPanel), backing: .buffered, defer: false)

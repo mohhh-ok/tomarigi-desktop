@@ -303,6 +303,10 @@ swift tools/window-spaces.swift <pid>
 
 `onscreen=false` is a window on another Space or ordered out; the two can't be told apart from here.
 
+`swift tools/window-spaces.swift <pid> order` then prints the windows on screen from front to back (layer, owner,
+bounds; the process's own marked `<-`), to see whether a report window went behind another app's window that was
+pressed (R17, "never kept above other apps' windows").
+
 ## panel-drag-probe.swift
 
 AppKit windows made the ways a report window can be made (an ordinary window; its class changed to an `NSPanel`
@@ -318,7 +322,8 @@ swiftc -o /tmp/tomarigi-desktop/panel-probe.app/Contents/MacOS/panel-probe tools
 open -W -n /tmp/tomarigi-desktop/panel-probe.app --stdout /tmp/tomarigi-desktop/panel-probe.log --args 120 12,13
 ```
 
-It prints each window's frame every second and each press and release, and quits after the seconds given. A drag is
+`PROBE_ORIGIN=x,y` (screen points from the bottom left, passed with `open --env`) moves the windows, e.g. onto another
+display. It prints each window's frame every second and each press and release, and quits after the seconds given. A drag is
 the user's (or computer use's full-screen mouse): the press must come while another app is in front.
 
 ## report-window-shot.mjs
