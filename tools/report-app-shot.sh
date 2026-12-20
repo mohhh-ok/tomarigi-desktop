@@ -73,7 +73,7 @@ case "${1:-}" in
     ;;
   send-build)
     # The real command, sending to this build's reports folder (report-send reads the identifier when it is built)
-    cd "$root" && TOMARIGI_IDENTIFIER=net.mohtech.tomarigi-desktop.shot CARGO_TARGET_DIR="$target" \
+    cd "$root" && TOMARIGI_IDENTIFIER="net.mohtech.tomarigi-desktop.$suffix" CARGO_TARGET_DIR="$target" \
       cargo build --manifest-path src-tauri/Cargo.toml -p tomarigi-report-send
     ;;
   send)
