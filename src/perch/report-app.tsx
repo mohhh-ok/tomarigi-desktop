@@ -2,7 +2,6 @@
 // selected text, a note about the whole report, and one send
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listenAll, listenHere } from "@/lib/window-events";
 import { MdCheck, MdOutlineComment } from "react-icons/md";
 import { t, uiIsJapanese } from "@/lib/i18n";
@@ -248,8 +247,16 @@ export interface InWindow {
   // Where it was scrolled to when its row was left, and where it is when the row is left now
   scrollTop?: number;
   onLeave?: (scrollTop: number) => void;
-  // The list is open over the report: the report's keys (R20) are left to it
+  // The list is open over the report, or the window's close dialog is open: the report's keys (R20) are left to it
   keysPaused?: boolean;
+  // ⇧⌘W: the window's close dialog (R24)
+  onCloseAll?: () => void;
+  // A row's close button or ⌘W asked to close this report: run its close once it is loaded (R24)
+  closeAsk?: { id: string; at: number } | null;
+  // This report's own dialog opened or closed, so the window holds the list and its keys meanwhile (R24)
+  onAsking?: (open: boolean) => void;
+  // The window's "Close all" runs: this report leaving the list is that, not the agent gone
+  endingAll?: boolean;
 }
 
 export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock; inWindow?: InWindow }) {
@@ -715,11 +722,11 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       else if (action === "smaller") textSize("smaller");
       else if (action === "resetSize") textSize("reset");
       else if (action === "selectReport") selectArticle(articleRef.current);
-      // The close button's way: Tauri turns it into CloseRequested, which reports.rs hands back as report-close-requested
-      else if (mock) closeRequested.current();
-      else void getCurrentWindow().close();
+      // ⌘W ends the report shown, as its row's close button does; ⇧⌘W is the window's close button (R24)
+      else if (action === "close") closeRequested.current();
+      else inWindowRef.current.onCloseAll?.();
     },
-  }, { menuCloses: !mock });
+  });
 
   useLayoutEffect(() => {
     if (asking) return;

@@ -1,6 +1,6 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)")
 import { describe, expect, test } from "bun:test";
-import { endedNotice, nextShown, rowTime, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
+import { closeAllCounts, endedNotice, nextShown, rowCloseStep, rowTime, rowWriting, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
 import { hasWriting, reportLines, type ReportDraft } from "../src/lib/reports";
 import drafts from "./fixtures/report-draft-writing.json";
 
@@ -46,6 +46,32 @@ describe("the next report after one ends", () => {
   ])("after %s, %s", (gone, next) => expect(nextShown(rows, gone)).toBe(next));
   test("none after the only one", () => expect(nextShown([row("a", 1)], "a")).toBeUndefined());
   test("a report not on the list gives the first", () => expect(nextShown(rows, "x")).toBe("a"));
+});
+
+// docs/design/reports.md "Closing one report from its row, and every report from the window (R24)"
+describe("a row's close button", () => {
+  test.each([
+    [false, false, "endHere"],
+    [true, false, "endShown"],
+    [false, true, "ask"],
+    [true, true, "ask"],
+  ] as const)("shown %p, written %p: %s", (shown, writing, step) => expect(rowCloseStep({ shown, writing })).toBe(step));
+
+  test("what the window last saw of a draft comes before the app's list, which says so only once it is saved", () => {
+    const entry = { ...row("a", 1).entry, writing: true };
+    expect(rowWriting(entry, new Map())).toBe(true);
+    expect(rowWriting(entry, new Map([["a", false]]))).toBe(false);
+    expect(rowWriting({ ...entry, writing: false }, new Map([["a", true]]))).toBe(true);
+    expect(rowWriting({ ...entry, writing: undefined }, new Map())).toBe(false);
+  });
+});
+
+describe("what the window's close dialog counts", () => {
+  test("every row, and those with something written", () => {
+    const rows = [row("a", 3), { ...row("b", 2), writing: true }, { ...row("c", 1, true), writing: true }];
+    expect(closeAllCounts(rows)).toEqual({ ids: ["a", "b", "c"], written: 2 });
+    expect(closeAllCounts([row("a", 1)])).toEqual({ ids: ["a"], written: 0 });
+  });
 });
 
 describe("the notice after a report ends", () => {

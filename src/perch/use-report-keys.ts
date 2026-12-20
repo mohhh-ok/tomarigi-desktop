@@ -18,7 +18,7 @@ export interface ReportKeyHandlers {
   paused?: () => boolean;
 }
 
-export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { menuCloses: boolean }) {
+export function useReportKeys(handlers: ReportKeyHandlers) {
   const ref = useRef(handlers);
   ref.current = handlers;
   useEffect(() => {
@@ -39,7 +39,6 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
       if (ref.current.paused?.()) return;
       const action = reportKey(e, platform, {
         inField: isField(document.activeElement),
-        menuCloses: menuCloses && platform === "mac",
         composing,
       });
       if (!action) return;
@@ -64,5 +63,5 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
       window.removeEventListener("compositionstart", onCompositionStart, true);
       window.removeEventListener("compositionend", onCompositionEnd, true);
     };
-  }, [menuCloses]);
+  }, []);
 }
