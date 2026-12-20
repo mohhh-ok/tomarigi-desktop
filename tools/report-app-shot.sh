@@ -51,8 +51,34 @@ case "${1:-}" in
     kill "$pid" 2>/dev/null
     echo "report-app-shot: $out"
     ;;
+  run)
+    # The built app without the mock: it handles the reports in its own data folder (R21's checks with real reports).
+    # Wrapped as an app (Info.plist beside this script), so tools that work on apps find it by its identifier
+    app=/tmp/tomarigi-desktop/shot-app/tomarigi-shot.app
+    mkdir -p "$app/Contents/MacOS"
+    cp "$root/tools/report-app-shot.Info.plist" "$app/Contents/Info.plist"
+    cp "$target/debug/tomarigi-desktop" "$app/Contents/MacOS/tomarigi-desktop"
+    # Opened through Launch Services (a bare exec isn't seen as an app); -W waits until it quits
+    exec open -W -n "$app"
+    ;;
+  send-build)
+    # The real command, sending to this build's reports folder (report-send reads the identifier when it is built)
+    cd "$root" && TOMARIGI_IDENTIFIER=net.mohtech.tomarigi-desktop.shot CARGO_TARGET_DIR="$target" \
+      cargo build --manifest-path src-tauri/Cargo.toml -p tomarigi-report-send
+    ;;
+  send)
+    # From a folder of the session's name, with a made-up Codex thread id that no session has, so the report has no
+    # bird and is named by its folder (R3). Waits for the user's comments as an agent's command does: run it in the
+    # background; it prints the result
+    session="$2"
+    file=$(cd "$(dirname "$3")" && pwd)/$(basename "$3")
+    dir="/tmp/tomarigi-desktop/report-sessions/$session"
+    mkdir -p "$dir"
+    thread=$(uuidgen | tr 'A-Z' 'a-z')
+    cd "$dir" && exec env -u CLAUDE_CODE_SESSION_ID -u CODEX_SANDBOX CODEX_THREAD_ID="$thread" "$target/debug/tomarigi-report-send" "$file"
+    ;;
   *)
-    echo "usage: sh tools/report-app-shot.sh build | serve | shot <name> <WxH> <query>" >&2
+    echo "usage: sh tools/report-app-shot.sh build | serve | shot <name> <WxH> <query> | run | send-build | send <session> <file.md>" >&2
     exit 2
     ;;
 esac

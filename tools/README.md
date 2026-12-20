@@ -276,6 +276,21 @@ first row's title (a long one, to see the notice cut it after two lines).
 In a worktree under `.claude/`, the dev server doesn't see changes (vite.config.ts ignores `**/.claude/**`): start
 `serve` again after a change
 
+With real reports (R21's checks, docs/design/reports.md "Step 2: one window"), never touching your own dev run's reports:
+
+```sh
+sh tools/report-app-shot.sh send-build                       # the real command, built to send to this build's folder
+sh tools/report-app-shot.sh run                              # the app without the mock (leave it running, with serve)
+sh tools/report-app-shot.sh send codex-a /path/to/report.md  # in the background: it waits and prints the result
+```
+
+`send` runs the command from `/tmp/tomarigi-desktop/report-sessions/<session>/` with a made-up Codex thread id that no
+session has, so the report has no bird and is named by that folder. `run` wraps the build as
+`/tmp/tomarigi-desktop/shot-app/tomarigi-shot.app` (`report-app-shot.Info.plist`) and opens it through Launch Services,
+so computer use can find it; computer use lists it only in the normal window mode (`windowMode: "normal"` in its
+settings file), not in floating mode. Its settings and reports are the shot build's own (`~/.tomarigi/shot/`), so R17
+is turned on in its settings window or file
+
 ## report-window-shot.mjs
 
 Shoots the mock's report window (docs/design/reports.md "dev:web and the mock") in each state, for a UI check: the
