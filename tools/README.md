@@ -784,8 +784,10 @@ its "Settings file" section and the floating window's note. Both need a
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/settings-shots \
-  node tools/settings-window-shot.mjs [section ids...]
+  bun tools/settings-window-shot.mjs [section ids...]
 ```
+
+Run it with `bun`: it imports the page's `.ts` files (the paste texts and lines), which `node` can't load.
 
 `settings-open-check.mjs` checks that the floating window's ⚙ and Cmd+, (Ctrl+, off macOS), and Cmd+, in the settings
 window, ask the app to open the settings window (`open_settings`); it exits 1 when one doesn't.
