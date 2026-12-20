@@ -24,14 +24,14 @@ interface MockRow extends ReportRow {
 }
 
 /** The mock's rows (`mockList=<kind>,…`, newest first): a session and title each, so the rows can be told apart */
-function mockRows(kinds: Mock[]): MockRow[] {
+function mockRows(kinds: Mock[], firstTitle?: string): MockRow[] {
   const now = Date.now();
   const titles = new Set<string>();
   return kinds.map((kind, i) => {
     const { entry, draft } = mockLoaded(kind);
     const own = MOCK_ROWS[i % MOCK_ROWS.length];
-    // A kind whose own title an earlier row has gets the table's
-    const title = titles.has(entry.title) ? own.title : entry.title;
+    // A kind whose own title an earlier row has gets the table's; the first row's can be given (`mockTitle`, for a long one)
+    const title = i === 0 && firstTitle ? firstTitle : titles.has(entry.title) ? own.title : entry.title;
     titles.add(title);
     return {
       kind,
@@ -53,8 +53,8 @@ function useWideWithList(): boolean {
   return wide;
 }
 
-export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; mockList?: { kinds: Mock[]; shown: number; open: boolean; end?: "sent" | "closed" } }) {
-  const [rows, setRows] = useState<MockRow[]>(() => (mock && mockList ? mockRows(mockList.kinds) : []));
+export function ReportWindow({ id, mock, mockList }: { id: string; mock?: Mock; mockList?: { kinds: Mock[]; shown: number; open: boolean; end?: "sent" | "closed"; firstTitle?: string } }) {
+  const [rows, setRows] = useState<MockRow[]>(() => (mock && mockList ? mockRows(mockList.kinds, mockList.firstTitle) : []));
   const [shown, setShown] = useState(() => rows[Math.min(rows.length - 1, Math.max(0, (mockList?.shown ?? 1) - 1))]?.entry.id ?? id);
   const [listOpen, setListOpen] = useState(!!mockList?.open);
   const wide = useWideWithList();

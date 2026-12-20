@@ -271,7 +271,8 @@ Each shot starts the app, finds the report window's number by the app's pid and 
 (`tools/window-number.swift`, `CGWindowListCopyWindowInfo`), waits `SHOT_WAIT` seconds (3) and takes
 `screencapture -x -o -l <number>` into `/tmp/tomarigi-desktop/report-app-<name>.png`, then quits the app. The mock's
 list (R21): `mockList=<kind>,…` newest first, `mockShown=<n>` the row shown, `mockListOpen=1` the list open over a
-window under 960 px, `mockEnd=sent|closed` the row shown ended at once (the notice over the next one).
+window under 960 px, `mockEnd=sent|closed` the row shown ended at once (the notice above the next one's buttons), `mockTitle=<text>` the
+first row's title (a long one, to see the notice cut it after two lines).
 In a worktree under `.claude/`, the dev server doesn't see changes (vite.config.ts ignores `**/.claude/**`): start
 `serve` again after a change
 

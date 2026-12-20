@@ -37,35 +37,30 @@
 }
 
 /* A line of text with a check, not a box: boxed, it read as a third button above the two (the UI check) */
+/* The sentence wraps as text does, the check hung beside its first line; a title past two lines is cut by the page
+   (EndedLine in report-app.tsx), not here */
 .report-ended-text {
-  display: inline-flex;
-  align-items: center;
+  display: flex;
+  align-items: flex-start;
   min-width: 0;
   max-width: 100%;
   color: #cfcabe;
   font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.45;
   animation: report-ended 4s ease forwards;
 }
 
-.report-ended-words {
-  flex: none;
-}
-
-.report-ended-title {
-  flex: 0 1 auto;
+.report-ended-sentence {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .report-ended-icon {
   flex: none;
   width: 15px;
   height: 15px;
-  margin-right: 5px;
+  /* On the first line's middle: 12 px text at 1.45 is about 17 px high */
+  margin: 1px 5px 0 0;
   color: #e8c27e;
 }
 

@@ -794,17 +794,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const draggableMedia = hasDraggableMedia(loaded.media);
   const endedNotice = (
     <p className="report-ended" role="status">
-      {endedText && (
-        <span key={endedText.at} className="report-ended-text">
-          <MdCheck aria-hidden className="report-ended-icon" />
-          {/* Only the title gives way to an ellipsis, so the words around it are always read whole */}
-          <span className="report-ended-words">{endedText.before}</span>
-          <span className="report-ended-title" title={endedText.title}>
-            {endedText.title}
-          </span>
-          <span className="report-ended-words">{endedText.after}</span>
-        </span>
-      )}
+      {endedText && <EndedLine key={endedText.at} notice={endedText} />}
     </p>
   );
 
@@ -1026,6 +1016,47 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       )}
       {enlarged}
     </div>
+  );
+}
+
+// The title in the notice after a report ended wraps onto at most this many lines (the parent session's decision: the
+// side column is about 250 px, so a title on one line was cut almost every time)
+const ENDED_TITLE_LINES = 2;
+
+/** "“<title>” was sent to the AI" (R21): the sentence wraps as text does; only a title longer than two lines is cut,
+ * with an ellipsis, so the words around it are always read whole */
+function EndedLine({ notice }: { notice: EndedNotice }) {
+  const titleRef = useRef<HTMLSpanElement>(null);
+  // Measured where it is laid out, before it is painted: the most characters whose title still takes two lines. The
+  // span's text is the effect's alone (it has no React children), so measuring by writing it clashes with nothing
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const lines = (text: string) => {
+      el.textContent = text;
+      return new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size;
+    };
+    if (lines(notice.title) <= ENDED_TITLE_LINES) return;
+    const chars = [...notice.title];
+    const cut = (n: number) => `${chars.slice(0, n).join("").trimEnd()}…`;
+    let fits = 0;
+    let over = chars.length;
+    while (over - fits > 1) {
+      const mid = (fits + over) >> 1;
+      if (lines(cut(mid)) <= ENDED_TITLE_LINES) fits = mid;
+      else over = mid;
+    }
+    lines(cut(fits));
+  }, [notice.title]);
+  return (
+    <span className="report-ended-text">
+      <MdCheck aria-hidden className="report-ended-icon" />
+      <span className="report-ended-sentence">
+        {notice.before}
+        <span ref={titleRef} className="report-ended-title" title={notice.title} />
+        {notice.after}
+      </span>
+    </span>
   );
 }
 
