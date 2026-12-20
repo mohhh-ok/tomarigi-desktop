@@ -26,6 +26,9 @@
   display: flex;
   /* Apart from the lines on sending above it, so it doesn't read as their last line */
   margin: 4px 0 0;
+  /* Never wider than the block: the row it is in is laid out from the right, so a wider line ran off the left edge */
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Kept in the page (not display: none) so a screen reader hears what is put in it; its row gap taken back */
@@ -37,7 +40,7 @@
 .report-ended-text {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  min-width: 0;
   max-width: 100%;
   color: #cfcabe;
   font-size: 12px;
@@ -62,6 +65,7 @@
   flex: none;
   width: 15px;
   height: 15px;
+  margin-right: 5px;
   color: #e8c27e;
 }
 
