@@ -263,7 +263,11 @@ From `ssh`, read the windows only with `window-spaces.swift` and press only with
 `osascript` (System Events, AppleScript to any app) or anything else that asks macOS for a permission. Such a call puts
 a permission dialog for `sshd-keygen-wrapper` on the M2's screen, which the user then has to answer, and while it is up
 the presses `ui-drive` sends don't reach the app (seen on 2026-12-20: an `osascript` asking System Events for the
-report window's elements waited 2 minutes, timed out with -1712, and the presses meanwhile did nothing). `screencapture`
+report window's elements waited 2 minutes, timed out with -1712, and the presses meanwhile did nothing). That call left
+`sshd-keygen-wrapper` allowed under Privacy & Security > Automation on the M2, and it is kept (the user's decision,
+2026-12-20, 「おすすめで」: only holders of the user's key can `ssh` in, so it adds little risk): its switch in System
+Settings doesn't turn off, and `tccutil reset AppleEvents com.apple.sshd-keygen-wrapper` fails with "No such bundle
+identifier" (a lone program, not an app), so taking it off would take every app's Automation permission off at once. `screencapture`
 from `ssh` fails too (`could not create image from window`: the screen-recording permission isn't `sshd`'s), so with
 no shot, what happened is read from the waiting command's output, the reports folder (`~/.tomarigi/shot/reports/<id>/`,
 its `draft.json`) and the app log (`~/Library/Logs/tomarigi-desktop/app-log.txt`), and the look from the headless
@@ -343,7 +347,11 @@ sh tools/ui-drive-build.sh run key 13 cmd    # ⌘W
 sh tools/ui-drive-build.sh run key 13 cmd+shift   # ⇧⌘W (cmd, shift, alt, ctrl, joined by +)
 sh tools/ui-drive-build.sh run key 48        # Tab (36 Return, 53 Esc)
 sh tools/ui-drive-build.sh run front net.mohtech.tomarigi-desktop.shot   # brings that app to the front
+sh tools/ui-drive-build.sh run ax <pid>      # its focused window's close button (centre) and the focused element
 ```
+
+`ax` reads through the Accessibility API with the permission the app already holds, so it is how to find a window's
+close button (its place differs by macOS version) and where the focus is, without `osascript`.
 
 A key goes to the app in front, so `key` and `front` print it (`front=<bundle id> pid=<n>`) after they run; read it
 to tell a key the app didn't take from a key that went to another app. `run` opens the app with `open -g`, so starting
