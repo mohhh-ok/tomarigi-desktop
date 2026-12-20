@@ -7,7 +7,7 @@
 // chromium,webkit), OUT (also writes the table there as Markdown), CARET_SHOTS (a folder for a shot of each field with its
 // caret). Exits 1 when any part differs
 import { writeFileSync } from "node:fs";
-import { launch, mockPath, mockSite, openMock, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockSite, openMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-cursor", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -183,10 +183,7 @@ for (const engine of ENGINES) {
   const browser = await launch(engine);
   try {
     for (const scene of SCENES) {
-      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath(scene.query)}`);
+      const { ctx, page } = await openMock(browser, { origin: ORIGIN, dist: DIST, query: scene.query, viewport: { width: 760, height: 680 }, wait: null, settle: 0 });
       await page.waitForSelector(scene.parts[0][1].split(" ")[0], { timeout: 15000 }).catch(() => {});
       if (scene.select) await selectText(page, ".report-markdown td");
       if (scene.click) await page.click(scene.click);
