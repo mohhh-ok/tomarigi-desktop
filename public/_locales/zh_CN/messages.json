@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ 正在确认能否关闭",
+    "message": "$NAME$ 正在确认能否关闭。答复会显示在这一行。",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ 还不能关闭。$REASON$",
+    "message": "$NAME$ 还不能关闭。还剩：$REASON$。详细答复在它的窗格里。",
     "placeholders": {
       "name": {
         "content": "$1"

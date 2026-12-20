@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ overuje, či ju možno zatvoriť",
+    "message": "$NAME$ overuje, či ju možno zatvoriť. Odpoveď sa zobrazí v tomto riadku.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ zatiaľ nemožno zatvoriť. $REASON$",
+    "message": "$NAME$ zatiaľ nemožno zatvoriť. Zostáva: $REASON$. Podrobnosti v jej paneli.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ ellenőrzi, bezárható-e",
+    "message": "$NAME$ ellenőrzi, bezárható-e. A válasz ebben a sorban jelenik meg.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ még nem zárható be. $REASON$",
+    "message": "$NAME$ még nem zárható be. Hátravan: $REASON$. A részletek a paneljén.",
     "placeholders": {
       "name": {
         "content": "$1"

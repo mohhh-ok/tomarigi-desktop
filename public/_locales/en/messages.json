@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ is checking whether it can be closed",
+    "message": "$NAME$ is checking if it can be closed. The answer will show on this line.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ can't be closed yet. $REASON$",
+    "message": "$NAME$ can't be closed yet. Still left: $REASON$. See its pane for details.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ دارد بررسی می‌کند که آیا می‌شود بست",
+    "message": "$NAME$ دارد بررسی می‌کند که آیا می‌شود بست. پاسخ در همین خط نمایش داده می‌شود.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ را هنوز نمی‌شود بست. $REASON$",
+    "message": "$NAME$ را هنوز نمی‌شود بست. باقی‌مانده: $REASON$. جزئیات در پنل آن است.",
     "placeholders": {
       "name": {
         "content": "$1"
