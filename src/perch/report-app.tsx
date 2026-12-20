@@ -872,19 +872,23 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                   <Phrase text={t("reportCloseRequestHint")} />
                 </p>
                 <AttachButton small onPick={(kind) => attach.pick("note", kind)} />
-                {/* Pressable with nothing written, unlike sending */}
-                <button
-                  type="button"
-                  className="report-secondary report-close-request"
-                  disabled={!canAskToClose}
-                  onClick={() => void send(true)}
-                >
-                  {t("reportCloseRequest")}
-                </button>
-                {/* Its label stays the same while attachments copy, so the row keeps its width; the line above says why */}
-                <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
-                  {t("reportSend")}
-                </button>
+                {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
+                    (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}
+                <span className="report-send-buttons">
+                  {/* Pressable with nothing written, unlike sending */}
+                  <button
+                    type="button"
+                    className="report-secondary report-close-request"
+                    disabled={!canAskToClose}
+                    onClick={() => void send(true)}
+                  >
+                    {t("reportCloseRequest")}
+                  </button>
+                  {/* Its label stays the same while attachments copy, so the row keeps its width; the line above says why */}
+                  <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
+                    {t("reportSend")}
+                  </button>
+                </span>
               </>
             )}
           </div>

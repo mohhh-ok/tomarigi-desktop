@@ -1277,6 +1277,12 @@ body.report-media-dragging {
   margin-right: auto;
 }
 
+.report-send-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
 /* The note about the whole report, its attachments, the line on sending and "Send to AI", as one block (R6): stuck to
    the bottom of the side list while the comments above scroll, so the button is right under the note */
 .report-compose {
