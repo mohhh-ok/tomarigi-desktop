@@ -17,6 +17,7 @@
 //   13 10, with the same done at the release instead
 // Each window's title is its number. Every second it prints each window's frame, level and whether it is visible, so a
 // drag or another app's click can be checked from the output. Quits after <seconds> (default 120).
+// kill -USR1 brings every window back as a press on the line does.
 // Usage: [PROBE_ORIGIN=x,y] [PROBE_POLICY=accessory] [PROBE_ON_OTHER=orderout|orderback|lower|noaux] swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
 import AppKit
 import WebKit
@@ -141,6 +142,48 @@ NSWorkspace.shared.notificationCenter.addObserver(
 // A press in another app's window while that app is already in front activates nothing (a full-screen app under a
 // window this app showed without activating): a global monitor sees it
 NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown]) { _ in onOtherApp(false, "pressed in another app") }
+
+// PROBE_SPACE=restore: when the Space in view changes, a lowered window now on it goes back to the normal level and
+// behind the windows there (orderBack), as when its full-screen app leaves full screen or closes its window
+if ProcessInfo.processInfo.environment["PROBE_SPACE"] == "restore" {
+  NSWorkspace.shared.notificationCenter.addObserver(
+    forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+  ) { _ in
+    for (n, w) in windows { print("probe \(n): Space changed, onActiveSpace=\(w.isOnActiveSpace) level=\(w.level.rawValue)") }
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+      for (n, w) in windows where w.level.rawValue < 0 && w.isOnActiveSpace {
+        w.level = .normal
+        w.orderBack(nil)
+        print("probe \(n): 500 ms after the Space changed, level back and ordered back")
+      }
+    }
+  }
+}
+
+// kill -USR1 <pid>: what a press on the report's line does in floating mode (window_front::focus): the app activated,
+// then each window back to the normal level, shown and made key
+signal(SIGUSR1, SIG_IGN)
+let bringBack = DispatchSource.makeSignalSource(signal: SIGUSR1, queue: .main)
+// PROBE_BACK=join|move: a window not on the Space in view first gets canJoinAllSpaces or moveToActiveSpace (taken off
+// 500 ms later), so it is brought to the Space in view instead of taking the user to its own
+let back = ProcessInfo.processInfo.environment["PROBE_BACK"] ?? ""
+bringBack.setEventHandler {
+  var added: [(NSWindow, NSWindow.CollectionBehavior)] = []
+  for (_, w) in windows where !w.isOnActiveSpace {
+    let b: NSWindow.CollectionBehavior? = back == "join" ? .canJoinAllSpaces : back == "move" ? .moveToActiveSpace : nil
+    if let b { w.collectionBehavior.insert(b); added.append((w, b)) }
+  }
+  app.activate(ignoringOtherApps: true)
+  for (n, w) in windows {
+    w.level = .normal
+    w.makeKeyAndOrderFront(nil)
+    print("probe \(n): brought back (\(back)) onActiveSpace=\(w.isOnActiveSpace)")
+  }
+  DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+    for (w, b) in added { w.collectionBehavior.remove(b) }
+  }
+}
+bringBack.resume()
 
 Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in report() }
 Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in exit(0) }

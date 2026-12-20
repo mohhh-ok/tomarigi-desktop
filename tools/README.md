@@ -403,7 +403,11 @@ open -W -n /tmp/tomarigi-desktop/panel-probe.app --stdout /tmp/tomarigi-desktop/
 display. `PROBE_POLICY=accessory` runs it as the app runs in floating mode. `PROBE_ON_OTHER=orderout|orderback|lower|noaux`
 does that to every window when another app's window is pressed or another app comes in front (`lower`: level -1, back
 to 0 when the probe comes in front), to see what puts a window behind a full-screen app's window
-(docs/design/reports.md "Going behind a full-screen app's window"). It prints each window's frame every second and each press and release, and quits after the seconds given. A drag is
+(docs/design/reports.md "Going behind a full-screen app's window"). `kill -USR1 <pid>` brings every window back as a
+press on the report's line does (the app activated, the level back, shown and made key); `PROBE_BACK=join|move` first
+adds `CanJoinAllSpaces` or `MoveToActiveSpace` to a window not on the Space in view (taken off 500 ms later).
+`PROBE_SPACE=restore` puts a lowered window back to level 0 and `orderBack` 500 ms after the Space in view changes,
+when it is on the new Space. It prints each window's frame every second and each press and release, and quits after the seconds given. A drag is
 the user's (or computer use's full-screen mouse): the press must come while another app is in front.
 
 ## report-window-shot.mjs
