@@ -96,7 +96,7 @@ The fifth image (`gallery-5-report-<en|ja>.webp`, `scripts/gallery/shoot.mjs`):
 
 ## The report window as of v0.31.0 (R21, R22, R25, R26)
 
-Status: requirements and basic design written (2026-12-21); detailed design written below, waiting for the parent's check before the work
+Status: done (2026-12-21) — the fifth image, README.md and README.ja.md, and the download page in Japanese and English. Left: pushing both repos (the parent)
 
 v0.31.0 shows every report in one window with a list of them on the left (docs/design/reports.md R21), a button to go to the sending session's terminal pane (R22), buttons the agent puts in a report (R25) and 「読んだと伝えて閉じる」 at the end of every report (R26). The fifth gallery image and the download page's paragraph on reports still show the window of before: one window a report, no list, and the line 「送ると窓が閉じ、この報告は終わります」, which the window no longer has. They are brought up to the window as released (the user, asked 「報告の窓のスクショと紹介の文を、今の画面に合わせて直しますか？」 after 「ぺーじもこうしんした？」, chose 「直す」, 2026-12-21).
 
@@ -130,14 +130,14 @@ The fifth image:
 - The second comment stays the shown one, as before
 
 The download page (`public/tomarigi/desktop/index.html`, `public/en/tomarigi/desktop/index.html`):
-- The image is shown at the page's full width (the `.wrap`'s content, 1116 px), not the body's 680: the window is 1000 px wide now, and at 680 its text would show at about 65 % of its size. A class `.shot-wide` (`max-width: none`) replaces `.shot-one` on this figure; `.whole-report` gets the new image's size
+- The image is shown up to 960 px wide, not the body's 680: the window is 1000 px wide now, and at 680 its text would show at about 65 % of its size. At the page's full width (the `.wrap`'s content, 1116 px, the first value) the image was about 970 px tall and didn't fit a laptop's screen whole; at 960 its text shows at about 92 % (the parent chose this). A class `.shot-wide` (`max-width: 960px`) replaces `.shot-one` on this figure; `.whole-report` gets the new image's size (3493×3027)
 - Points (ja), five, the first two new:
   - 「届いた報告は 1 つの窓の左に並び、選んで読める」
-  - 「エージェントが報告に答えのボタンを置くことがあり、押すとその場所への返事になる」
+  - 「エージェントが「消してよい」「残す」のような答えのボタンを報告に置くことがあり、押すとその場所へのコメントになる」 (after user-reviewer: first 「答えのボタンを置くことがあり、押すとその場所への返事になる」; the example from the image added, as "answer buttons" alone read abruptly, and 「返事」 became 「コメント」, README's word for the same thing. The same in README and en)
   - 「画像・動画・音声も、その場で見たり再生したりできる」 (as before)
   - 「文を選んでコメントを付け、「AI に送る」でまとめてそのエージェントに返す」 (as before)
   - 「届くとコンシェルジュが知らせる（API キーは要りません）」 (as before)
-- Points (en): "Reports that come are listed at the left of one window, to pick and read", "The agent may put answer buttons in a report; pressing one replies at that place", and the three as before
+- Points (en): "Reports that come are listed at the left of one window, to pick and read", "The agent may put answer buttons such as “Remove them” and “Keep them” in a report; pressing one adds a comment at that place", and the three as before. Left as they are after user-reviewer: 「コンシェルジュ」 unexplained in this section (the Concierge section right above it explains it), the caption wrapping beside "Open full size" at a phone's width (as the other figures)
 - The steps (始め方 / Getting started) as before
 - Caption and alt (the same text): ja 「報告: 届いた報告は窓の左に並ぶ。選んだ報告の文にコメントを付けて、まとめて返す」; en "Reports: the reports that come are listed at the window's left; comment on the text of the one you pick and send the comments back together"
 - The words checked in the locale files: 報告 $COUNT$ 件 / Reports ($COUNT$) (`reportListHeading`), このセッションを開く / Open this session (`reportOpenSession`, `scripts/locales/reports.mjs`), 読んだと伝えて閉じる / I've read it — tell the AI and close (`scripts/locales/report-read.mjs`); the page doesn't name the last two, the image shows them
