@@ -247,6 +247,27 @@ export const MOCK_BUTTONS_MARKDOWN = `# デプロイの進め方
 ![出す前と後の読み込み時間](chart.png)
 `;
 
+/** A short report for the read button at its end (`mockReport=read`; R26). `read-old` adds the 「よんだ」 button an
+ * agent with the older SKILL.md writes as its last line, which shows as an ordinary R25 button */
+export const MOCK_READ_MARKDOWN = `# ログイン画面の直し
+
+結論: ログインに失敗したときの文言を直し、テストを足しました。本番へ出すのは明日の朝の予定です。
+
+## 直したこと
+
+- パスワードを間違えたときに「メールアドレスかパスワードが違います」と出す
+- 5 回続けて失敗したら 10 分待つ案内を出す
+
+## 確かめたこと
+
+| 確かめ | 結果 |
+| --- | --- |
+| 単体テスト | 42 件通った |
+| ブラウザでのログイン | 成功・失敗とも文言どおり |
+
+明日の朝に出してよいですか？ :button[出してよい]{.go} :button[待って]{.no}
+`;
+
 /** The withdrawn mock's draft: the first button pressed, as kept in \`draft.json\` */
 export const MOCK_BUTTONS_DRAFT = {
   comments: [

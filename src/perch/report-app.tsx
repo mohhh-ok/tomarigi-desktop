@@ -31,6 +31,7 @@ import {
   MOCK_REMOTE_MARKDOWN,
   MOCK_REPORT_MARKDOWN,
   MOCK_BUTTONS_MARKDOWN,
+  MOCK_READ_MARKDOWN,
   MOCK_BUTTONS_DRAFT,
   mockGalleryReport,
   mockImages,
@@ -93,7 +94,9 @@ export type Mock =
   | "many"
   | "gallery"
   | "buttons"
-  | "buttons-withdrawn";
+  | "buttons-withdrawn"
+  | "read"
+  | "read-old";
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -142,6 +145,8 @@ function isWholeArticle(range: Range, article: HTMLElement): boolean {
 
 // reports.rs SendOutcome
 type SendOutcome = "sent" | "withdrawn" | "failed";
+// Added to the sent result; reports.rs keeps each only as `true` (keep_flag)
+type SendWith = { closeRequest?: true; read?: true };
 
 const SAVE_DELAY_MS = 300;
 // How long a deleted comment can be put back
@@ -172,6 +177,8 @@ function mockKind(kind: Mock): Loaded {
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
   if (kind === "buttons") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages() };
   if (kind === "buttons-withdrawn") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages(), draft: structuredClone(MOCK_BUTTONS_DRAFT) };
+  if (kind === "read") return { entry, markdown: MOCK_READ_MARKDOWN };
+  if (kind === "read-old") return { entry, markdown: `${MOCK_READ_MARKDOWN}\n:button[よんだ]{.go}\n` };
   if (kind === "lightbox") return { entry, markdown: MOCK_LIGHTBOX_MARKDOWN, media: mockLightbox() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   if (kind === "gallery") {
@@ -451,14 +458,12 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     invoke("reports_discard", { id }).then(ended, endEnd);
   }, [id, mock, title, beginEnd, endEnd]);
 
-  // closeRequest: the close request button (docs/design/close-requests.md "The button"), which sends what is written too
-  const send = useCallback(async (closeRequest = false) => {
+  // closeRequest: the close request button (docs/design/close-requests.md "The button"); read: the read button at the
+  // end of the report (R26). Both send what is written too
+  const send = useCallback(async (with_: SendWith = {}) => {
     if (!loaded) return;
     setAsking(null);
-    const result = {
-      ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current),
-      ...(closeRequest && { closeRequest: true as const }),
-    };
+    const result = { ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current), ...with_ };
     const ended = () => inWindowRef.current.onEnded?.({ id, how: "sent", title: loaded.entry.title });
     if (mock) {
       console.info("[mock] report sent", result);
@@ -877,7 +882,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     : comments;
   const written = hasWriting(draft);
   const canSend = !withdrawn && written && !attach.busy && !finishing;
-  const canAskToClose = !withdrawn && !attach.busy && !finishing;
+  const canEndEmpty = !withdrawn && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
   const draggableMedia = hasDraggableMedia(loaded.media);
   const hasButtons = html.includes('class="report-button"');
@@ -907,6 +912,24 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
             onAuxClick={(e) => (e.target as Element).closest("a") && e.preventDefault()}
             dangerouslySetInnerHTML={{ __html: html }}
           />
+          {/* Outside the article, so quotes, marks, parts and search never take its words (R26) */}
+          {!withdrawn && (
+            <div className="report-read">
+              <button
+                type="button"
+                className="report-read-button"
+                disabled={!canEndEmpty}
+                aria-describedby={written ? "report-read-written" : undefined}
+                onClick={() => void send({ read: true })}
+              >
+                {t("reportRead")}
+              </button>
+              {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
+              <p id="report-read-written" className="report-read-written" data-shown={written}>
+                {t("reportReadWritten")}
+              </p>
+            </div>
+          )}
           {box && (
             <SelectionBox
               key={box.id}
@@ -1049,8 +1072,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                   <button
                     type="button"
                     className="report-secondary report-close-request"
-                    disabled={!canAskToClose}
-                    onClick={() => void send(true)}
+                    disabled={!canEndEmpty}
+                    onClick={() => void send({ closeRequest: true })}
                   >
                     {t("reportCloseRequest")}
                   </button>

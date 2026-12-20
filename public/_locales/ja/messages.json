@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "開いたままにする"
+  },
+  "reportRead": {
+    "message": "読んだと伝えて閉じる"
+  },
+  "reportReadWritten": {
+    "message": "書いた内容も一緒に送ります"
   }
 }

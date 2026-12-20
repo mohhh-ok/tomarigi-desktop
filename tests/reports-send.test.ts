@@ -413,6 +413,17 @@ describe("the report command", () => {
     expect(existsSync(join(dir, name))).toBe(false);
   });
 
+  test("the read button's result reaches the agent with read: true (R26)", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# Read me\n\nbody\n");
+    const p = send("r.md");
+    await waitFor(() => reportFolders().length === 1 && existsSync(join(dir, reportFolders()[0], "meta.json")));
+    const result = { status: "sent", title: "Read me", file: "r.md", comments: [], note: "", read: true };
+    writeFileSync(join(dir, reportFolders()[0], "result.json"), JSON.stringify(result));
+    expect(await p.exited).toBe(0);
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual(result);
+  });
+
   test("the files are taken beside the report, private, before meta.json", async () => {
     handlerUp();
     mkdirSync(join(work, "img"));

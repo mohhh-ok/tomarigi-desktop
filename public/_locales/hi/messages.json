@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "खुला रखें"
+  },
+  "reportRead": {
+    "message": "AI को बताएँ कि पढ़ लिया और बंद करें"
+  },
+  "reportReadWritten": {
+    "message": "आपने जो लिखा वह भी साथ भेजा जाएगा"
   }
 }

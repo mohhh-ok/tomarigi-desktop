@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Pusti odprto"
+  },
+  "reportRead": {
+    "message": "Povej UI, da sem prebral, in zapri"
+  },
+  "reportReadWritten": {
+    "message": "Kar ste napisali, se pošlje zraven"
   }
 }

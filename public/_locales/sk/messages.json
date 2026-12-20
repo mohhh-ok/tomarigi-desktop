@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Nechať otvorené"
+  },
+  "reportRead": {
+    "message": "Povedať AI, že som to prečítal, a zavrieť"
+  },
+  "reportReadWritten": {
+    "message": "To, čo ste napísali, sa odošle tiež"
   }
 }

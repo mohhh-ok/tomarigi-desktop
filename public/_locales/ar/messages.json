@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "إبقاء مفتوحًا"
+  },
+  "reportRead": {
+    "message": "إخبار الذكاء الاصطناعي بأنني قرأته وإغلاقه"
+  },
+  "reportReadWritten": {
+    "message": "سيُرسَل ما كتبته معه"
   }
 }

@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Залишити відкритим"
+  },
+  "reportRead": {
+    "message": "Повідомити ШІ, що прочитано, і закрити"
+  },
+  "reportReadWritten": {
+    "message": "Написане теж буде надіслано"
   }
 }

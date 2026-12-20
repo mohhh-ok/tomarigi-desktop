@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "열어 두기"
+  },
+  "reportRead": {
+    "message": "읽었다고 AI에 알리고 닫기"
+  },
+  "reportReadWritten": {
+    "message": "작성한 내용도 함께 보냅니다"
   }
 }

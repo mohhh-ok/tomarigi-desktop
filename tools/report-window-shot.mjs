@@ -15,7 +15,9 @@
 // attachments-one (one image on a comment), attachments (an image and a PDF on a comment, a folder and a copy running on
 // the note, a refusal), attachments-drop (files dragged over the note), attachments-withdrawn, many (eight comments, so
 // the side list scrolls under the note's block), buttons, buttons-pressed, buttons-edited, buttons-withdrawn (R25: the buttons report, two
-// pressed, the first then edited, withdrawn with one pressed); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
+// pressed, the first then edited, withdrawn with one pressed); read, read-written, read-old (R26: the read button at the
+// end, nothing written / a button's comment written, so the line under it shows / an older agent's 「よんだ」 beside it;
+// named only); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
 // QUERY (added to the mock's query, e.g. mockList=buttons,sample for the list of reports), SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR (default 2), END=1 (scrolled to the end), GREY=1 (in greyscale, `-grey` added to the name).
 // Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
@@ -44,6 +46,9 @@ const R24 = {
   "close-all-one": "mockList=sample&mockAsk=all",
   "withdrawn-ask": "mockList=sample,withdrawn&mockShown=2&mockAsk=row",
 };
+// The read button at the end of the report (R26), scrolled so it is in sight: nothing written, a comment written (the
+// line under it shows), and an older agent's 「よんだ」 button beside it. Not in ALL: STATES names them
+const READ = { read: "read", "read-written": "read", "read-old": "read-old" };
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -89,8 +94,8 @@ try {
           value: { writeText: async (text) => void (window.__copied = text), readText: async () => window.__copied ?? "" },
         });
       });
-      const mockReport =
-        state === "deleted"
+      const mockReport = READ[state] ??
+        (state === "deleted"
           ? "draft"
           : COPY_ALL.includes(state)
             ? "withdrawn"
@@ -98,7 +103,7 @@ try {
             ? state
             : BUTTONS.includes(state)
               ? (state === "buttons-withdrawn" ? state : "buttons")
-              : "sample";
+              : "sample");
       // QUERY adds to the mock's query, e.g. `mockList=<kind>,…` for the list of reports at the left (R21), which the mock shows only with it
       const query = R24[state] ?? `mockReport=${mockReport}${process.env.QUERY ? `&${process.env.QUERY}` : ""}`;
       await page.goto(`${ORIGIN}${mockPath(`view=report&${query}`)}`);
@@ -124,6 +129,11 @@ try {
           await page.keyboard.press("Enter");
         }
         await page.mouse.move(0, 0);
+      }
+      if (state === "read-written") await page.click('.report-button[data-button="0"]');
+      if (READ[state]) {
+        await page.mouse.move(0, 0);
+        await page.evaluate(() => document.querySelector(".report-read")?.scrollIntoView({ block: "center" }));
       }
       if (COPY_ALL.includes(state)) {
         const button = page.locator(".report-actions .report-primary");

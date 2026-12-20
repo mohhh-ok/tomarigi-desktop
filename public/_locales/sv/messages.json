@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Låt vara öppen"
+  },
+  "reportRead": {
+    "message": "Säg till AI:n att jag har läst och stäng"
+  },
+  "reportReadWritten": {
+    "message": "Det du har skrivit skickas också"
   }
 }
