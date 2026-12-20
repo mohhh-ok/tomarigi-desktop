@@ -1358,6 +1358,8 @@ With the three kinds (R25), that item becomes (as written in `SKILL.md`):
 
 The item in "3. Read what comes back" doesn't get the kind (the agent wrote it). With 「やった」 and 「よんだ」, its last sentence also says how to take those (as written in `SKILL.md`): "Take a pressed button as the user's answer to the question it stands by, as the user saying they did the thing asked when it stands by a request (check it yourself before going on), or, for the read button at the end, as the user saying they read the report".
 
+R26 takes the 「よんだ」 sentences out of both items, as the app now puts the read button ("The read button at the end of every report (R26)", its `SKILL.md`).
+
 In "3. Read what comes back", one item after the attachments:
 
 > - `button` (on a comment, only when there): the user pressed a button you put in the report; it is that button's words as you wrote them. `comment` is what the user sent: the same words, or the user's own text when they changed it. Take a pressed button as the user's answer to the question it stands by
@@ -1427,6 +1429,71 @@ The item of R25 on the three looks, one part at a time:
     - Codex wrote 7 buttons: by the request to try signing in, 「ログインできた」 `go` and 「ログインできなかった」 `other`, and 「画面が開かなかった」 `other` by the request to open the page; under the closing question the plan it recommends (B) `go`, the others (A, C) `other`; 「よんだ」 `go` as the report's last line. It answered the request to try with the results rather than with 「やった」: read as a question about the result, this is as `SKILL.md` says, so it passes and `SKILL.md`'s words stay (the parent's decision). Its two calls of the send were refused by `codex exec`'s default sandbox as in the run before, and it again wrote that Tomarigi wasn't running
     - No path of the user's skills in the Claude Code transcript; in Codex's, only a listing of the user's `peer-session` skill that the user's own instructions in `~/.codex` (kept by `CODEX_HOME`) led it to, not the user's `tomarigi-report`. The user's reports folders, listed before and after: three reports came into the dev run's at 21:02–21:05, from the user's other sessions (their `meta.json` session IDs), none from these runs; the others the same
     - Kept in `/tmp/tomarigi-desktop/`: `run2-claude-report.md`, `run2-codex-report.md`, laid out by this branch's `renderReport` (`run2-claude-report.html`, `run2-codex-report.html`), their buttons, kinds and lines (`run2-claude-buttons.txt`, `run2-codex-buttons.txt`, made by `run2-buttons.ts`), the transcripts (`run2-claude.jsonl`, `run2-codex.jsonl`), the folders listed (`run2-folders-before.txt`, `run2-folders-after.txt`)
+
+### The read button at the end of every report (R26)
+
+Claude's own decisions within R26 and its basic design, unless said otherwise. The button is the window's own control, like the close request button (close-requests.md "The button"), and goes through the same send as "Send to AI"; nothing new is read from the report's Markdown.
+
+#### Where it is (`report-app.tsx`)
+
+- A block `report-read` right after the `<article>` in `main.report-body`, before the box by a selection and the new comment's target (both placed over the text), so it is after the report's last part: in the wide layout at the end of the report column, in the narrow one (under 720 px, the side list under the report) between the report and the comments. It is not in the article: the selection's quote and `order`, the marks, R15's parts and drop, R25's `.report-button` handling and R20's search read the article only, so the button's words never get into a quote, a comment's place or a search hit, and an agent's `:button[…]` is never taken for it
+- Shown while the report isn't withdrawn (`!withdrawn`). A send that comes back `withdrawn` sets it, so the block goes and the window shows that the agent no longer waits, as after "Send to AI" (R26, as close-requests.md C1). In R21 the page lays out the row's report, so each row's report has it at its own end
+- The report's text ends; then a rule (a top border on the block, the colour of the report's `hr`) and some space before the button, so it reads as the window's and not as the last line of the report
+
+#### The button and the line
+
+- `<button type="button" class="report-primary report-read-button">` with `reportRead` (「読んだと伝えて閉じる」). The look of "Send to AI" (`report-primary`: filled with the window's accent), as it sends: not R25's outlined or pill shapes, no check before its words (R25's pressed sign). Left-aligned under the rule, at most the column's width, its words wrapping inside it when the window is narrow
+- Disabled while attachments copy and while the window ends (the same condition as the close request button, `canAskToClose`, renamed `canEndEmpty` as both use it). Enabled with nothing written (R26)
+- Pressed → `send({ read: true })`. `send` takes `{ closeRequest?: true; read?: true }` instead of the boolean it has now; the result is `sentResult(...)` with `read: true` added. Everything after is "Send to AI"'s: `reports_send`; `sent` ends the report (the notice `reportListSent`, the next row shown, the window closed after the last, R21); `withdrawn` keeps the window showing that; `failed` shows the send failed and the button can be pressed again
+- While `hasWriting(draft)` (R21's `writing`: a comment, R25's comments made by a button included, the note, an attachment), a line right under the button: `reportReadWritten` (「書いたコメントも一緒に送ります」, the user's words), in the look of the footer's hints (`report-send-hint`). The button has `aria-describedby` pointing to it while it shows. Its room is kept while nothing is written (`visibility: hidden`), so the comments under it in the narrow layout don't move when the first comment is written
+- A box by a selection open: what it holds is already in the draft (`boxText` writes as it is typed), so the press sends it as "Send to AI" does; a mouse press closes the box first as any press outside it does. Keys: a `<button>`, reached by Tab after the report's own links and buttons and pressed by Enter or Space; no shortcut is added (R20's table unchanged; Enter in the note stays "Send to AI")
+- No tooltip: the words and the line say what it does
+
+#### The result and the command
+
+- The page sends `"read": true` on a `sent` result. `reports_send` keeps `read` only as `true` on a `sent` result and drops anything else the page put there, as it does `closeRequest`: `take_close_request` becomes `keep_flag(result, key)` used for both (a key kept as `true` only with `status: "sent"`). The waiting command prints the result as written, so `read` reaches the agent with no change in `report-send`
+- The JSON with nothing written:
+  ```json
+  { "status": "sent", "title": "…", "file": "…", "comments": [], "note": "", "read": true }
+  ```
+- `closeRequest` and `read` never come together from the window (two buttons); the command doesn't forbid it
+
+#### Words (`scripts/locales/report-read.mjs`, every locale)
+
+- `reportRead`: ja 「読んだと伝えて閉じる」 (the user's choice); en and the others after `user-reviewer`
+- `reportReadWritten`: ja 「書いたコメントも一緒に送ります」 (the user's choice); en and the others after `user-reviewer`
+- A group of its own, as R24's `report-close.mjs`, generated by `gen:locales` and checked by `verify:locales`
+
+#### `SKILL.md`
+
+- In "1. Write the report", the button item loses the sentences on the read button (from "End every report with a button for telling you it has been read" to "the other comments and the note do.") and the closing ", and leave out the button for telling you it has been read"
+- In "3. Read what comes back", the `button` item's last sentence loses ", or, for the read button at the end, as the user saying they read the report", and one item after `closeRequest`:
+
+  > - `read` (with `sent`, `true` when there): the user pressed the app's button at the end of the report that tells you they read it, which also sends whatever they wrote. It asks nothing more than the comments and the note do: answer those as for any `sent`; with no comments and an empty note, the user has read the report and has nothing to add, so go on with what it said comes next, or, if it waited on the user, say in one line that it was read
+- The example JSON is unchanged. An agent with the older `SKILL.md` still writing `:button[よんだ]{.go}` gets an ordinary R25 button at that place and the app's button after the report; pressing the app's alone gives `read: true` and no comment
+
+#### Where each part of R26 is met
+
+| R26 | Where |
+|---|---|
+| At the end of every report, the app puts it, the words fixed | `report-read` after the `<article>`; `reportRead` |
+| Wide and narrow layout | in `report-body`: end of the report column / between report and comments; the shots at 1200 and 480 |
+| Not in a withdrawn report; withdrawn at the press as "Send to AI" | `!withdrawn`; `send`'s `withdrawn` outcome |
+| Sends what is written with the read; ends as "Send to AI" (notice, next row, window closed after the last) | `send({ read: true })` → `sentResult` + `read`, `reports_send`, `onEnded("sent")` |
+| Pressable with nothing written | `canEndEmpty` (no `written`) |
+| The line under it while something is written | `reportReadWritten` while `hasWriting(draft)` |
+| The agent gets `status: "sent"` and `read: true` | `keep_flag` in `reports_send`; the command prints it as written |
+| `SKILL.md`: what `read` means, no read button of the agent's own | the two changes above |
+| An older `:button[よんだ]` shows as an R25 button | the R25 rule, unchanged; the check below |
+| Looks like a send, apart from R25's buttons and the report's text | `report-primary`, the rule above it; `user-reviewer` and the user on the shots |
+
+#### Tests and checks
+
+- `tests/reports.test.ts` or a test of the page's result: the result of the read press is `sentResult` plus `read: true`, with nothing written and with a comment, a button's comment, the note and attachments
+- Rust (`reports.rs`): `keep_flag` as a table: `read: true` with `sent` kept; `read: false`, `"yes"`, `1` dropped; `read: true` with `closed` dropped; `closeRequest` as before
+- `tests/reports-send.test.ts`: a result written with `read: true` is printed with it
+- `tools/report-read-check.mjs` (Playwright, Chromium and WebKit, headless, the mock): the button follows the report's last part and is outside the article, in `sample`, `buttons` (whose last line is an old `:button[よんだ]{.go}`, added to the mock: both show, the R25 one pressable as before) and with the list (`mockList`); enabled with nothing written, the line hidden; the line shown after an R25 button's press, after typing the note and with an attachment (`attachments` mock), and hidden again when they are taken away; a press logs `[mock] report sent` with `read: true` and the comments; ⌘F doesn't find its words; Tab reaches it and Enter presses it; `buttons-withdrawn` and the other withdrawn mocks have none; at 480 px it sits between the report and the comments. `report-window-shot.mjs` gets `read`, `read-written` and `read-narrow` (480×640) for `user-reviewer` and the user. `report-cursor-check.mjs` gets its rows (pointer, not-allowed when disabled)
+- On the M2 (R26's Met when, as R25's and R24's, `tools/report-app-shot.sh run` and `send`, presses by `ui-drive`, read from the waiting command's output and the reports folder): two reports sent; the button pressed on the first with nothing written prints `sent` with `read: true` and no comments, and the second is shown; on the second, with a comment and an attachment written, the line shows (read from the page as the app shows it), the press prints them with `read: true`, and the window closes; a report whose command was stopped (withdrawn) has no button. The Claude Code and Codex runs (reports sent from each with `SKILL.md` as changed, no 「よんだ」 of their own) as in R25's runs, only once the parent agrees to what they cost
 
 ### Closing one report from its row, and every report from the window (R24)
 
@@ -1960,6 +2027,7 @@ On Windows (the installer), and on Linux from the .deb and again from the AppIma
 | R25, Tab / Enter / Space, ⌘F finds the words, withdrawn shown and not pressable | `<button>`; search's `SKIPPED` lets `.report-button` through; `disabled` when withdrawn; `report-buttons-check.mjs` |
 | R25, the how-to line, the look and words through user-reviewer | `reportCommentsButtons` in `SelectHint`; `scripts/locales/report-buttons.mjs`; the three kinds' look in "Buttons the agent puts in a report (R25)" |
 | R25, `SKILL.md` says how and when, and the agents write them | `skills/tomarigi-report/SKILL.md`; one Claude Code and one Codex run wrote buttons with the kinds as they mean ("Tests and checks" above) |
+| R26, the read button at the end of every report, sending with `read: true` | `report-read` in `ReportApp`, `send({ read: true })`, `keep_flag` in `reports_send`; "The read button at the end of every report (R26)" |
 
 ### Tests
 
@@ -1975,6 +2043,7 @@ On Windows (the installer), and on Linux from the .deb and again from the AppIma
 - Dragging the report's media, Rust (`report_attach.rs`): `media_name` as a table (a path, an address with a query, one ending in `/`, `data:`, no alt, a wrong and a missing extension, the same-kind extensions, percent-escapes); `{ media }` refused for `../x`, `a/1.png`, a name not in `media.json`, a link in `media/`; accepted with `reportMedia` and a clashing name numbered; `report_media_path`, which the `report://` scheme finds a copy by too (`media/` before `images/`; none for a copy that is a link or a `media/` that is a link)
 - Dragging, in the browser: `tools/report-media-drag-check.mjs` (the mock paragraph of "Dragging the report's media (R15)"), and in the dev app
 - `tests/reports-release-build.test.ts` (above)
+- The read button (R26): the tests and checks in "The read button at the end of every report (R26)"
 - Opening by itself (R17), unit (`tests/report-auto-open.test.ts`): `autoOpenIds(list, tried, on)` as a table (off: none; on: new, withdrawn, `opened`, already tried, the ids at the moment it was turned on); the settings file’s `openReportsOnArrival` both ways (`toFile` / `fromFile`, missing → `false`). Rust (`reports.rs`): `centre_place(area, size)` as a table (centred, a work area smaller than the window, the minimum; before R21 `cascade_place`); the `opened` file read into `ReportEntry` (on a temporary folder). On the machine: with two displays, the pointer on one display and typing in an app on the other, the window opens on the pointer's display in floating mode, in standard mode with the pointer's display on the Space with the main window, and in standard mode with it on a Space without the app's windows; after that, the window is still there when moving to another Space and back; with a full-screen app in front on the pointer's display, the window opens above it in floating mode, and in standard mode where the panel reaches it (else on the other Space, as decided); the window becomes a panel without a crash; one click into it brings the app forward with the caret in the field, and the typing goes there
 - The first press on a window behind another app's (R6, R17's one click), Rust (`window_front.rs`): `step` on the tables of "One state per window", from the full product of their columns ("The report window", the first press, coming forward after the press). That the windows take the first mouse and the page sees an active window is seen only on the machine (macOS, the parent session): a report window behind a terminal, pressed and dragged over a paragraph and over a link: the text is selected and the app comes forward at the release (the menu bar and the front app are this one, not only the window key); a press on an image's enlarge button: the view opens and the app comes forward; a media dragged out to Finder: Finder stays in front; a media's tab dragged out at the first press; the settings window after a drop from Finder: 「この画像を使う」 works at the first click; an auto-opened window (R17), floating and standard: one click into the note shows the caret and typing goes there; the text and pointing-hand cursors show after that one click
 - Keyboard shortcuts (R20): `tests/report-keys.test.ts` (the key table per platform, `keyEffect`, `escapeTarget` over every combination), `tests/report-search.test.ts` (folding, matching, the map back, `stepMatch`); Rust `next_text_size`, the `reportTextSize` field, `css_place` with the zoom; `tools/report-shortcuts-check.mjs` and the machine checks in "Keyboard shortcuts (R20)", Checking it
