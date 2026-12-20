@@ -95,7 +95,15 @@ pub(crate) fn append_log(line: &str) {
     // Once per run, before the first line: logs written by older builds were readable by others
     static TIGHTEN: std::sync::Once = std::sync::Once::new();
     TIGHTEN.call_once(|| tighten_log_permissions(&dir));
-    append_log_in(&dir, &format!("{ts} {line}\n"), LOG_LIMIT);
+    append_log_in(&dir, &log_entry(ts, line), LOG_LIMIT);
+}
+
+/// One entry of the log. Its lines after the first are indented and a carriage return is written as `\r`, so a value
+/// with a line break in it (a session id from an answer, a report id) can't make a line that reads as an entry of its
+/// own. The page's scan writes several lines on purpose, so the breaks are kept rather than escaped
+fn log_entry(ts: u64, line: &str) -> String {
+    let body = line.replace('\r', "\\r").replace('\n', "\n  ");
+    format!("{ts} {body}\n")
 }
 
 /// Appends text to app-log.txt in dir. When the text would take the file past limit, the file is first renamed to
@@ -590,6 +598,14 @@ mod tests {
             let got = url_with_launch_query(&current.parse().unwrap(), mock, query);
             assert_eq!(got.as_ref().map(|u| u.as_str()), expected, "{current} mock={mock} query={query:?}");
         }
+    }
+
+    // A value with a line break (a session id from an answer folder) can't write a line that reads as an entry
+    #[test]
+    fn a_log_entry_starts_only_one_line_at_the_margin() {
+        let e = log_entry(5, "[close-requests] answer x from claude s\n9 [reports] forged\r");
+        assert_eq!(e, "5 [close-requests] answer x from claude s\n  9 [reports] forged\\r\n");
+        assert_eq!(e.lines().filter(|l| !l.starts_with(' ')).count(), 1);
     }
 
     #[test]

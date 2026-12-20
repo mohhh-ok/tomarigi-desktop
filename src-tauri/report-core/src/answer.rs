@@ -7,7 +7,6 @@ pub const FILE: &str = "answer.json";
 pub const REASON_MAX_CHARS: usize = 2_000;
 /// `answer.json` is never larger than this (a reason of 2,000 characters of up to 4 bytes, and the rest)
 pub const MAX_BYTES: u64 = 10 * 1024;
-const SESSION_MAX_CHARS: usize = 200;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Answer {
@@ -18,20 +17,24 @@ pub struct Answer {
     pub at: u64,
 }
 
+/// The reason as kept: control characters (a NUL, which the page uses as a mark inside its lines, or a line break)
+/// made spaces, trimmed, at most REASON_MAX_CHARS; None when nothing is left
+fn clean_reason(raw: &str) -> Option<String> {
+    let text: String = raw.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.chars().take(REASON_MAX_CHARS).collect())
+}
+
 /// What the command was asked to answer, from its arguments after the program's name; None when they aren't an
 /// answer (a report's path, say). Err when they are one but can't be used
 pub fn from_args(args: &[String]) -> Option<Result<Option<String>, &'static str>> {
     match args.first().map(String::as_str) {
         Some("--closable") if args.len() == 1 => Some(Ok(None)),
         Some("--closable") => Some(Err("`send --closable` takes nothing after it.")),
-        Some("--not-closable") => {
-            let reason = args[1..].join(" ");
-            let reason = reason.trim();
-            if reason.is_empty() {
-                return Some(Err("`send --not-closable` needs a reason: send --not-closable \"<why, in one line>\"."));
-            }
-            Some(Ok(Some(reason.chars().take(REASON_MAX_CHARS).collect())))
-        }
+        Some("--not-closable") => match clean_reason(&args[1..].join(" ")) {
+            Some(reason) => Some(Ok(Some(reason))),
+            None => Some(Err("`send --not-closable` needs a reason: send --not-closable \"<why, in one line>\".")),
+        },
         _ => None,
     }
 }
@@ -55,15 +58,15 @@ impl Answer {
             _ => return Err("names no agent"),
         };
         let session_id = match v["sessionId"].as_str() {
-            Some(s) if !s.is_empty() && s.chars().count() <= SESSION_MAX_CHARS => s.to_string(),
+            Some(s) if crate::plain_session_id(s) => s.to_string(),
             _ => return Err("names no session"),
         };
         let at = v["at"].as_u64().ok_or("has no time")?;
         let not_yet = match v["closable"].as_bool() {
             Some(true) => None,
-            Some(false) => match v["reason"].as_str() {
-                Some(r) if !r.trim().is_empty() => Some(r.chars().take(REASON_MAX_CHARS).collect()),
-                _ => return Err("not closable without a reason"),
+            Some(false) => match v["reason"].as_str().and_then(clean_reason) {
+                Some(r) => Some(r),
+                None => return Err("not closable without a reason"),
             },
             None => return Err("says neither closable nor not"),
         };
@@ -103,5 +106,19 @@ mod tests {
         assert!(Answer::from_json(&json!({ "v": 1, "agent": "other", "sessionId": "s", "closable": true, "at": 1 })).is_err());
         assert!(Answer::from_json(&json!({ "v": 2, "agent": "claude", "sessionId": "s", "closable": true, "at": 1 })).is_err());
         assert!(Answer::from_json(&json!({ "v": 1, "agent": "claude", "sessionId": "", "closable": true, "at": 1 })).is_err());
+        assert!(Answer::from_json(&json!({ "v": 1, "agent": "claude", "sessionId": "../s", "closable": true, "at": 1 })).is_err());
+        let long = "a".repeat(129);
+        assert!(Answer::from_json(&json!({ "v": 1, "agent": "claude", "sessionId": long, "closable": true, "at": 1 })).is_err());
+    }
+
+    // The page marks the name inside a line with a NUL: a reason holding one would cut the line
+    #[test]
+    fn control_characters_in_the_reason_become_spaces() {
+        let v = json!({ "v": 1, "agent": "claude", "sessionId": "s", "closable": false, "reason": "a\u{0}b\nc\u{1b}", "at": 1 });
+        assert_eq!(Answer::from_json(&v).unwrap().not_yet.as_deref(), Some("a b c"));
+        let only = json!({ "v": 1, "agent": "claude", "sessionId": "s", "closable": false, "reason": "\u{0}\n", "at": 1 });
+        assert!(Answer::from_json(&only).is_err());
+        assert_eq!(from_args(&args(&["--not-closable", "x\u{0}y"])), Some(Ok(Some("x y".into()))));
+        assert!(matches!(from_args(&args(&["--not-closable", "\u{7}"])), Some(Err(_))));
     }
 }

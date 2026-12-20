@@ -1,9 +1,9 @@
 // Close requests (docs/design/close-requests.md): the pure parts. What the page does next with a request, from its
 // deciding session's bird, and the concierge's lines
+import { cutAt, graphemes } from "./clamp-text";
 import { t } from "./i18n";
 import { basename } from "./paths";
-import { codexThreadIdOf } from "./codex-rollout";
-import { sessionIdOfViewId } from "./session-liveness";
+import { viewOfSession, type ReportAgent } from "./session-of-view";
 import type { SessionView } from "./session-types";
 
 export type CloseRequestState = "checking" | "closable" | "not-yet" | "no-answer";
@@ -11,7 +11,7 @@ export type CloseRequestState = "checking" | "closable" | "not-yet" | "no-answer
 /** As kept by the app (close_requests.rs) */
 export interface CloseRequest {
   v: 1;
-  agent: "claude" | "codex";
+  agent: ReportAgent;
   // The report's session
   sessionId: string;
   // The session that answers: the report's, or a Codex child's parent
@@ -35,18 +35,6 @@ export const NO_WAKE_MS = 5 * 60_000;
 // The reason shown on the line; the full reason is in the conversation
 export const REASON_MAX = 80;
 
-function isCodexView(view: SessionView): boolean {
-  return view.slug.startsWith("codex:");
-}
-
-/** The bird of a session, not a chick */
-export function viewOfSession(agent: CloseRequest["agent"], sessionId: string, views: SessionView[]): SessionView | undefined {
-  return views.find((v) =>
-    agent === "codex"
-      ? isCodexView(v) && codexThreadIdOf(basename(v.id)) === sessionId
-      : !isCodexView(v) && sessionIdOfViewId(v.id) === sessionId,
-  );
-}
 
 export type CloseRequestStep =
   | { kind: "none" }
@@ -87,15 +75,45 @@ export function closeRequestStep(
   return working && lastWrite > r.idleAt ? { kind: "remove" } : { kind: "none" };
 }
 
+// The deciding session's bird missing from this many polls in a row: the session was closed (C7)
+export const MISSING_POLLS = 2;
+
+/** Per request and decider: whether this run has seen the decider's bird, and the polls in a row it has been missing */
+export type MissingTrack = Map<string, { seen: boolean; polls: number }>;
+
+/**
+ * Whether to remove the request for its decider's bird having gone. Counted once per poll (newPoll), not per render,
+ * and only for a request whose bird this run has seen: one never placed (a session that isn't watched, a Codex child
+ * before its parent is known) stays until the next press or the prune at start ("The steps the page takes")
+ */
+export function missingRemoves(
+  track: MissingTrack,
+  r: Pick<CloseRequest, "agent" | "sessionId" | "decider">,
+  step: CloseRequestStep["kind"],
+  newPoll: boolean,
+): boolean {
+  const key = `${r.agent}-${r.sessionId}-${r.decider}`;
+  const t = track.get(key) ?? { seen: false, polls: 0 };
+  track.set(key, t);
+  if (step !== "missing") {
+    t.seen = true;
+    t.polls = 0;
+    return false;
+  }
+  if (!t.seen || !newPoll) return false;
+  t.polls += 1;
+  return t.polls >= MISSING_POLLS;
+}
+
 /** Whitespace runs made one space, a closing full stop dropped (the line puts its own after the reason), cut to
- * REASON_MAX characters as the user sees them, with 「…」 */
+ * REASON_MAX characters as the user sees them, with 「…」 (a space before the cut dropped, as the concierge's lines) */
 export function cutReason(reason: string, max = REASON_MAX): string {
   const text = reason
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[.。．।]+$/u, "");
-  const parts = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((s) => s.segment);
-  return parts.length <= max ? text : `${parts.slice(0, max).join("")}…`;
+  const parts = graphemes(text);
+  return parts.length <= max ? text : cutAt(parts, max);
 }
 
 export interface CloseRequestLine {

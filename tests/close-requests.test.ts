@@ -4,6 +4,8 @@ import {
   closeRequestLines,
   closeRequestStep,
   cutReason,
+  missingRemoves,
+  type MissingTrack,
   NO_ANSWER_QUIET_MS,
   NO_WAKE_MS,
   sharedLimit,
@@ -77,6 +79,36 @@ describe("checking, Claude Code", () => {
   });
 });
 
+describe("the bird gone", () => {
+  test("a bird seen then missing from two polls: removed; renders without a new poll don't count", () => {
+    const track: MissingTrack = new Map();
+    const r = request();
+    expect(missingRemoves(track, r, "none", true)).toBe(false);
+    expect(missingRemoves(track, r, "missing", true)).toBe(false);
+    for (let i = 0; i < 5; i++) expect(missingRemoves(track, r, "missing", false)).toBe(false);
+    expect(missingRemoves(track, r, "missing", true)).toBe(true);
+  });
+  test("back before the second poll: counted from zero again", () => {
+    const track: MissingTrack = new Map();
+    const r = request();
+    missingRemoves(track, r, "none", true);
+    missingRemoves(track, r, "missing", true);
+    missingRemoves(track, r, "none", true);
+    expect(missingRemoves(track, r, "missing", true)).toBe(false);
+  });
+  test("never placed (a session not watched, a Codex child before its parent): never removed", () => {
+    const track: MissingTrack = new Map();
+    const r = request();
+    for (let i = 0; i < 10; i++) expect(missingRemoves(track, r, "missing", true)).toBe(false);
+  });
+  test("a new decider starts unseen", () => {
+    const track: MissingTrack = new Map();
+    missingRemoves(track, request({ agent: "codex", sessionId: codexChild, decider: codexChild }), "none", true);
+    const moved = request({ agent: "codex", sessionId: codexChild, decider: codexParent });
+    for (let i = 0; i < 3; i++) expect(missingRemoves(track, moved, "missing", true)).toBe(false);
+  });
+});
+
 describe("checking, Codex", () => {
   const r = request({ agent: "codex", sessionId: codexParent, decider: codexParent });
   test("working throughout its turn, however quiet", () => {
@@ -144,6 +176,7 @@ describe("the lines", () => {
     expect(cutReason("未 push のコミット 2 件。")).toBe("未 push のコミット 2 件");
     expect(cutReason("2 commits not pushed.")).toBe("2 commits not pushed");
     expect(cutReason("👨‍👩‍👧".repeat(81))).toBe(`${"👨‍👩‍👧".repeat(80)}…`);
+    expect(cutReason(`${"a".repeat(79)} bc`), "no space before 「…」, as the concierge's lines").toBe(`${"a".repeat(79)}…`);
   });
   test("close requests come first in the Garden's limit", () => {
     expect(sharedLimit(2, 3, 3)).toEqual({ close: 2, reports: 1, more: 2 });

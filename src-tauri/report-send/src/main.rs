@@ -69,6 +69,18 @@ fn handover_folder(id: &str) -> Result<PathBuf, String> {
     Err(if why.is_empty() { "none on this platform".to_string() } else { why.join("; ") })
 }
 
+/// The folder `id` in the reports folder, or when that can't be written (Codex's sandbox) in a handover folder the app
+/// takes it in from (the second is true then); the command fails when neither can be
+fn open_folder(dir: &Path, id: &str, in_sandbox: bool) -> (PathBuf, bool) {
+    match make_dir(&dir.join(id)) {
+        Ok(()) => (dir.join(id), false),
+        Err(e) => match handover_folder(id) {
+            Ok(f) => (f, true),
+            Err(why) => fail_write(&format!("{}: {e}", dir.display()), &why, in_sandbox),
+        },
+    }
+}
+
 /// Tomarigi is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
 pub fn app_is_up(handler: Option<&Value>, now: u64, can_see: bool) -> bool {
     let Some(h) = handler else { return false };
@@ -251,13 +263,7 @@ fn main() {
     // folder can't be written (Codex's sandbox), the report goes to a handover folder the app takes it in from
     let id = new_id(SystemTime::now());
     let reports_folder = dir.join(&id);
-    let (mut folder, handover) = match make_dir(&reports_folder) {
-        Ok(()) => (reports_folder.clone(), false),
-        Err(e) => match handover_folder(&id) {
-            Ok(f) => (f, true),
-            Err(why) => fail_write(&format!("{}: {e}", dir.display()), &why, in_sandbox),
-        },
-    };
+    let (mut folder, handover) = open_folder(&dir, &id, in_sandbox);
     let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
     let mut not_taken = fill(&folder, &markdown, &report_dir, &home)
         .unwrap_or_else(|e| fail("not-found", &format!("Couldn't copy the report's files: {e}.")));
@@ -336,14 +342,7 @@ fn send_answer(dir: &Path, agent: &str, session: &str, not_yet: Option<String>, 
         not_yet,
         at: now_ms(),
     };
-    let id = new_id(SystemTime::now());
-    let folder = match make_dir(&dir.join(&id)) {
-        Ok(()) => dir.join(&id),
-        Err(e) => match handover_folder(&id) {
-            Ok(f) => f,
-            Err(why) => fail_write(&format!("{}: {e}", dir.display()), &why, in_sandbox),
-        },
-    };
+    let (folder, _) = open_folder(dir, &new_id(SystemTime::now()), in_sandbox);
     if let Err(e) = write_private(&folder.join(report_core::answer::FILE), &answer.to_json().to_string()) {
         fs::remove_dir_all(&folder).ok();
         fail_write(&format!("{}: {e}", folder.display()), "not tried", in_sandbox);

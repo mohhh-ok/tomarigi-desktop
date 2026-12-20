@@ -1,7 +1,8 @@
 // What the voice queues for each readout: the display name, then the body, as two utterances, and no utterance for a
 // text that is empty after sanitizing (docs/design/concierge.md "Readout in the Concierge tab")
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { isReadAloudType, speakDoneEvent, speakEvent, speakSuggestions } from "../src/lib/voice.ts";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { initI18n } from "../src/lib/i18n.ts";
+import { closeRequestSpeech, isReadAloudType, speakDoneEvent, speakEvent, speakSuggestions } from "../src/lib/voice.ts";
 import type { SessionEvent } from "../src/lib/session-types.ts";
 
 const g = globalThis as Record<string, unknown>;
@@ -70,5 +71,31 @@ describe("speakDoneEvent with the agent's own note (a ChatGPT dot's done)", () =
   test("reads the name, then the note as it is, without asking any AI provider", async () => {
     await speakDoneEvent(event({ project: "ChatGPT dot", assistantText: "Build fixed and tests pass", replyAsIs: true }), () => true);
     expect(spoken).toEqual(["ChatGPT dot", "Build fixed and tests pass"]);
+  });
+});
+
+describe("closeRequestSpeech", () => {
+  // A dictionary of the one line for this test, then an empty one, as before
+  const saved = { fetch: g.fetch, navigator: g.navigator, document: g.document };
+  const load = async (dict: object) => {
+    g.fetch = async () => ({ ok: true, json: async () => dict });
+    await initI18n();
+  };
+  beforeAll(async () => {
+    Object.defineProperty(globalThis, "navigator", { value: { language: "en" }, configurable: true, writable: true });
+    g.document = { documentElement: {} };
+    await load({ closeRequestNotYet: { message: "$NAME$ not yet: $REASON$.", placeholders: { name: { content: "$1" }, reason: { content: "$2" } } } });
+  });
+  afterAll(async () => {
+    await load({});
+    g.fetch = saved.fetch;
+    Object.defineProperty(globalThis, "navigator", { value: saved.navigator, configurable: true, writable: true });
+    g.document = saved.document;
+  });
+  test("the session's reason is cleaned as any other text read: no backquotes, emphasis or cut mark", () => {
+    const text = closeRequestSpeech({ state: "not-yet", name: "app", reason: "**the `dev` server** runs, tests unfinish…" });
+    expect(text).not.toMatch(/[`*…]/);
+    expect(text).toContain("the dev server runs, tests");
+    expect(text).not.toContain("unfinish");
   });
 });

@@ -5,7 +5,7 @@
 export const ELLIPSIS = "…";
 
 /** The text in user-perceived characters (graphemes), so a cut never splits an emoji or a letter with its mark */
-function graphemes(text: string): string[] {
+export function graphemes(text: string): string[] {
   if (typeof Intl !== "undefined" && "Segmenter" in Intl) {
     return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (s) => s.segment);
   }
@@ -13,7 +13,7 @@ function graphemes(text: string): string[] {
 }
 
 /** The text cut at `count` graphemes, with the spaces before the cut dropped and 「…」 after it */
-function cutAt(parts: string[], count: number): string {
+export function cutAt(parts: string[], count: number): string {
   return parts.slice(0, count).join("").trimEnd() + ELLIPSIS;
 }
 

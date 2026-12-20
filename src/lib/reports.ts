@@ -1,13 +1,12 @@
 // Reports (docs/design/reports.md): the pure parts the concierge's lines and the report window share
 import { basename } from "./paths";
-import { codexThreadIdOf } from "./codex-rollout";
-import { sessionIdOfViewId } from "./session-liveness";
 import type { SessionView } from "./session-types";
 import type { Attachment, AttachTarget } from "./report-attachments";
 import type { MediaRef } from "./report-marks";
 import type { MediaKind } from "./report-media";
+import { viewOfSession, type ReportAgent } from "./session-of-view";
 
-export type ReportAgent = "claude" | "codex";
+export type { ReportAgent };
 
 /** A report waiting, as the app handling reports lists it (reports.rs `ReportEntry`) */
 export interface ReportEntry {
@@ -125,21 +124,13 @@ export function reportLines(reports: ReportEntry[], max: number): { shown: Repor
   return { shown, more: waiting.length - shown.length };
 }
 
-function isCodexView(view: SessionView): boolean {
-  return view.slug.startsWith("codex:");
-}
-
 /**
  * Whose report it is: the bird whose session it came from, or that bird's chick once the chick's transcript has the
  * send in it (a chick has its parent's session id, docs/design/reports.md "Checked before designing"), or with no bird,
  * the folder it was sent from
  */
 export function reportOwner(report: ReportEntry, views: SessionView[]): { name: string; viewId?: string } {
-  const view = views.find((v) =>
-    report.agent === "codex"
-      ? isCodexView(v) && codexThreadIdOf(basename(v.id)) === report.sessionId
-      : !isCodexView(v) && sessionIdOfViewId(v.id) === report.sessionId,
-  );
+  const view = viewOfSession(report.agent, report.sessionId, views);
   if (!view) return { name: basename(report.cwd) };
   if (report.chickFile) {
     const chick = view.chicks?.find((c) => c.id === `${view.id}/${report.chickFile}`);

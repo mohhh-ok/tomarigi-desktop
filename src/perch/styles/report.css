@@ -1264,7 +1264,8 @@ body.report-media-dragging {
   color: #8f897b;
 }
 
-/* The line on sending on a row of its own, then the note's attach button at the left and "Send to AI" at the right */
+/* Top to bottom: the note's attach button at the left on a row of its own, the line on sending and the line on the
+   close request (each the row's width), then the close request and "Send to AI" as one unit at the right */
 .report-actions {
   display: flex;
   flex-wrap: wrap;

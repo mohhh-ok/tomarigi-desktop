@@ -25,6 +25,12 @@ pub fn handler_fresh(at_ms: u64, now_ms: u64) -> bool {
     now_ms.saturating_sub(at_ms) <= HANDLER_FRESH_MS
 }
 
+/// A session id as the command writes it from the agent's environment (letters, digits, `-`, `_`, at most 128): the
+/// app joins it into file names and paths, so a report or an answer naming any other is refused
+pub fn plain_session_id(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
 /// The home directory: HOME, or USERPROFILE on Windows (docs/design/platforms.md "Platforms"); None when it isn't set
 /// or is empty, so each side decides what to do without one (the command must not take `/` for the home)
 pub fn home() -> Option<PathBuf> {

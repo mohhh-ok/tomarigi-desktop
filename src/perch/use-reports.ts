@@ -2,7 +2,6 @@
 // Reads a new report's line aloud once
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listenAll } from "@/lib/window-events";
 import {
   AUTO_OPEN_WAIT_FOR_SESSIONS_MS,
   autoOpenChoices,
@@ -16,9 +15,7 @@ import { onSettingsChanged } from "@/lib/settings-sync";
 import type { SessionView } from "@/lib/sessions";
 import { speakReportCame } from "@/lib/voice";
 import { mockReports } from "./mock-reports";
-
-// A report sent longer ago than this when first seen (one left from before a restart) isn't read aloud
-const READ_ALOUD_FRESH_MS = 60_000;
+import { READ_ALOUD_FRESH_MS, useAppList } from "./use-app-list";
 
 export interface ReportsApi {
   reports: ReportEntry[];
@@ -33,30 +30,17 @@ export function useReports(
   // The first scan of the sessions has ended, so the birds are known
   sessionsRead: boolean,
 ): ReportsApi {
-  const [reports, setReports] = useState<ReportEntry[]>([]);
   const seen = useRef(new Set<string>());
   const sessionsRef = useRef(sessions);
   sessionsRef.current = sessions;
-
-  useEffect(() => {
-    if (!enabled) return;
-    // The mock's reports are made again once its birds are there, so they come from them
-    if (mock !== undefined) {
-      setReports(mockReports(mock, sessionsRef.current));
-      return;
-    }
-    let off: (() => void) | undefined;
-    let stopped = false;
-    void invoke<ReportEntry[]>("reports_list").then((list) => !stopped && setReports(list));
-    void listenAll<ReportEntry[]>("reports-changed", (e) => setReports(e.payload)).then((unlisten) => {
-      if (stopped) unlisten();
-      else off = unlisten;
-    });
-    return () => {
-      stopped = true;
-      off?.();
-    };
-  }, [enabled, mock, mock === undefined ? 0 : sessions.length]);
+  // The mock's reports are made again once its birds are there, so they come from them
+  const reports = useAppList<ReportEntry>(
+    "reports_list",
+    "reports-changed",
+    enabled,
+    mock === undefined ? undefined : () => mockReports(mock, sessionsRef.current),
+    `${mock}:${sessions.length}`,
+  );
 
   useEffect(() => {
     const now = Date.now();

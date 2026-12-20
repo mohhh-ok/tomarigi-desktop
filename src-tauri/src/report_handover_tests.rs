@@ -1,4 +1,5 @@
 use super::*;
+use crate::private_fs::read_json;
 
 const ID: &str = "20991231-000000-0badf00d";
 const PNG: [u8; 9] = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0];
