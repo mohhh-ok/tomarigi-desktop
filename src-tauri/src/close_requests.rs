@@ -10,7 +10,6 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 
-const EVENT: &str = "close-requests-changed";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum State {
@@ -141,9 +140,18 @@ pub(crate) fn is_answer_folder(folder: &Path) -> bool {
     fs::symlink_metadata(folder.join(answer::FILE)).is_ok() && fs::symlink_metadata(folder.join("meta.json")).is_err()
 }
 
-/// Takes an answer in and logs what became of it
-pub(crate) fn take(a: Result<Answer, String>, id: &str) {
+fn from_where_it_can_come(a: &Answer, via_handover: bool) -> bool {
+    !via_handover || a.agent == "codex"
+}
+
+/// Takes an answer in and logs what became of it. A handover folder is one Codex's sandbox can write, so an answer that
+/// came through one lands only on a Codex request: a sandboxed process can't answer for a Claude Code session
+pub(crate) fn take(a: Result<Answer, String>, id: &str, via_handover: bool) {
     match a {
+        Ok(a) if !from_where_it_can_come(&a, via_handover) => crate::append_log(&format!(
+            "[close-requests] removed answer {id}: from {} through a handover folder, which only Codex's sandbox uses",
+            a.agent
+        )),
         Ok(a) => {
             let landed = answer_in(&dir(), &a, now_ms());
             let how = if landed { "taken" } else { "dropped: no request stands" };
@@ -163,18 +171,18 @@ pub(crate) fn tick(app: &AppHandle, reports: &Path) {
             let id = e.file_name().to_string_lossy().into_owned();
             let path = e.path();
             if crate::reports::is_report_id(&id) && path.is_dir() && is_answer_folder(&path) {
-                take(read_answer_folder(&path), &id);
+                take(read_answer_folder(&path), &id, false);
             }
         }
     }
     let changed = std::mem::take(&mut *DIRTY.lock().unwrap());
     if changed {
-        app.emit(EVENT, list_in(&dir())).ok();
+        app.emit("close-requests-changed", list_in(&dir())).ok();
     }
 }
 
 fn changed(app: &AppHandle) {
-    app.emit(EVENT, list_in(&dir())).ok();
+    app.emit("close-requests-changed", list_in(&dir())).ok();
 }
 
 /// For a Codex child's report the request is its parent's (C8)
@@ -294,10 +302,11 @@ pub(crate) fn requested(app: &AppHandle, agent: &str, session: &str, report_id: 
 mod tests {
     use super::*;
 
-    fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("tomarigi-close-requests-{name}-{}", std::process::id()));
-        fs::remove_dir_all(&d).ok();
-        d
+    /// A folder of its own that goes with the test, and the requests folder inside it (made by the first write)
+    fn tmp(name: &str) -> (test_dir::TestDir, PathBuf) {
+        let root = test_dir::TestDir::new(&format!("tomarigi-close-requests-{name}"));
+        let d = root.path().join("close-requests");
+        (root, d)
     }
 
     fn answer(session: &str, not_yet: Option<&str>) -> Answer {
@@ -305,8 +314,18 @@ mod tests {
     }
 
     #[test]
+    fn through_a_handover_folder_only_codex_answers() {
+        let claude = answer("s", None);
+        let codex = Answer { agent: "codex".into(), ..answer("t", None) };
+        assert!(from_where_it_can_come(&claude, false));
+        assert!(from_where_it_can_come(&codex, false));
+        assert!(from_where_it_can_come(&codex, true));
+        assert!(!from_where_it_can_come(&claude, true), "Codex's sandbox can't answer for a Claude Code session");
+    }
+
+    #[test]
     fn a_press_writes_one_file_per_session_and_replaces_it() {
-        let d = tmp("press");
+        let (_root, d) = tmp("press");
         assert!(requested_in(&d, "claude", "s1", "r1", "/w", 10));
         assert!(requested_in(&d, "claude", "s1", "r2", "/w", 20));
         let l = list_in(&d);
@@ -316,12 +335,11 @@ mod tests {
         assert_eq!(l[0]["decider"], "s1");
         assert!(!requested_in(&d, "claude", "../x", "r", "/w", 1), "a session id names a file only when plain");
         assert!(!requested_in(&d, "gemini", "s", "r", "/w", 1));
-        fs::remove_dir_all(&d).ok();
     }
 
     #[test]
     fn answers_land_on_the_deciders_request_and_the_latest_counts() {
-        let d = tmp("answer");
+        let (_root, d) = tmp("answer");
         assert!(!answer_in(&d, &answer("s1", None), 5), "dropped with no request (C7a)");
         requested_in(&d, "claude", "s1", "r", "/w", 10);
         assert!(answer_in(&d, &answer("s1", Some("a server runs")), 20));
@@ -334,12 +352,11 @@ mod tests {
         assert!(r.get("reason").is_none() && r.get("idleAt").is_none());
         let codex = Answer { agent: "codex".into(), ..answer("s1", None) };
         assert!(!answer_in(&d, &codex, 40), "another agent's session of the same id");
-        fs::remove_dir_all(&d).ok();
     }
 
     #[test]
     fn a_codex_childs_request_is_answered_by_its_parent() {
-        let d = tmp("decider");
+        let (_root, d) = tmp("decider");
         requested_in(&d, "codex", "parent", "r0", "/w", 5);
         requested_in(&d, "codex", "child", "r1", "/w", 10);
         assert!(set_decider_in(&d, "codex", "child", "parent"));
@@ -350,12 +367,11 @@ mod tests {
         let from_parent = Answer { agent: "codex".into(), ..answer("parent", None) };
         assert!(answer_in(&d, &from_parent, 20));
         assert_eq!(list_in(&d)[0]["state"], "closable");
-        fs::remove_dir_all(&d).ok();
     }
 
     #[test]
     fn no_answer_only_from_checking_then_idle_and_removed() {
-        let d = tmp("noanswer");
+        let (_root, d) = tmp("noanswer");
         requested_in(&d, "claude", "s1", "r", "/w", 10);
         assert!(!mark_idle_in(&d, "claude", "s1", 11), "not answered yet");
         assert!(no_answer_in(&d, "claude", "s1", 20));
@@ -364,12 +380,11 @@ mod tests {
         assert!(answer_in(&d, &answer("s1", None), 30), "a late answer still lands");
         assert!(remove_in(&d, "claude", "s1"));
         assert!(list_in(&d).is_empty());
-        fs::remove_dir_all(&d).ok();
     }
 
     #[test]
     fn prune_keeps_the_live_sessions_only() {
-        let d = tmp("prune");
+        let (_root, d) = tmp("prune");
         requested_in(&d, "claude", "live", "r", "/w", 1);
         requested_in(&d, "claude", "gone", "r", "/w", 1);
         requested_in(&d, "codex", "child", "r", "/w", 1);
@@ -380,12 +395,11 @@ mod tests {
         left.sort();
         assert_eq!(left, ["child", "live"]);
         assert!(!d.join("x.tmp").exists());
-        fs::remove_dir_all(&d).ok();
     }
 
     #[test]
     fn an_answer_folder_is_read_once_and_a_broken_one_goes() {
-        let d = tmp("folder");
+        let (_root, d) = tmp("folder");
         let good = d.join("20261220-010203-0000000a");
         private_fs::make_dir(&d).unwrap();
         private_fs::make_dir(&good).unwrap();
@@ -403,6 +417,5 @@ mod tests {
         fs::write(report.join("meta.json"), "{}").unwrap();
         fs::write(report.join(answer::FILE), "{}").unwrap();
         assert!(!is_answer_folder(&report), "a report's folder isn't an answer");
-        fs::remove_dir_all(&d).ok();
     }
 }

@@ -70,7 +70,7 @@ The two points the basic design left open, checked on 2026-12-20 against real tr
 - `skills/tomarigi-report/SKILL.md`: what to do on `closeRequest`
 - `public/_locales/*/messages.json`: the button, its hint, the four lines
 
-### The button (C1)
+### The button
 
 - In the report window's footer, beside "Send to AI" (`reportSend`), a second button `reportCloseRequest` 「終了リクエスト」 with a hint (`reportCloseRequestHint`, shown as the send button's hint is) saying it sends what is written and asks the session whether it can be closed. Enabled with nothing written (unlike "Send to AI", which needs writing or sends nothing); disabled with the rest while the window is ending, and absent on a withdrawn report
 - Press → `sentResult(...)` as for "Send to AI", plus `closeRequest: true`, through the same `reports_send`. The outcomes are the same: `withdrawn` shows the agent no longer waits and asks nothing (C1); `failed` lets the user press again
@@ -100,11 +100,13 @@ The two points the basic design left open, checked on 2026-12-20 against real tr
 - Written by Rust only: at the press (`state: "checking"`, `decider` = the report's session; replaces the session's file, C7), when an answer is taken in, and on the page's commands. Deleted when its line goes, and at start for sessions the page says have no bird (`close_requests_prune`, called once with the live sessions after the first full scan, `sessionsRead`)
 - Rust emits `close-requests-changed` with the list on every change, and `close_requests_list` gives it
 
-### Taking an answer in (C7a)
+### Taking an answer in
 
 For each answer folder (in the reports folder, or taken in from the handover folder): read `answer.json` (at most 8 KB, checked like `meta.json`: `v`, `agent`, short `sessionId`, boolean `closable`, `reason` a string when `closable` is false), delete the folder, then find the request with the same agent whose `decider` is the answer's session. None → dropped and logged (`[close-requests] answer from <session> with no request`). Found → `state` `closable` or `not-yet` with `reason`, `answeredAt` = now, `idleAt` cleared. A second answer replaces the first. A broken answer folder is deleted and logged.
 
-### The steps the page takes (C5, C7)
+Who can answer (from the commit's security review): the reports folder is the user's own (0700), so an answer there is from one of the user's processes, as a report is. A handover folder is one Codex's sandbox can write, so an answer that came through one lands only on a Codex request: a sandboxed process can't answer for a Claude Code session (`from_where_it_can_come`). Not done (Claude's decision): binding an answer to its sender's process, or a per-request token the session must echo. Any process of the user can already write a report or a request file, and the token would add a step the agent can get wrong; the user still closes the session in its pane, with the full answer in the conversation.
+
+### The steps the page takes
 
 `useCloseRequests(sessions)` in `App`, on every poll, for each request, with the decider's bird (`sessionIdOfViewId` / `codexThreadIdOf`, not a chick) and, for a chick's report, the chick's bird. `closeRequestStep(request, birds, now)` in `close-requests.ts` (pure) gives what to change, and the page calls the matching command:
 - **Decider of a Codex child** (C8): a Codex child (spawn_agent) has no bird: the scan skips rollouts whose `thread_source` isn't `user` (`agents.ts`). As it skips one, it remembers the child's `parentThreadId` from its `session_meta` (`rememberCodexParent` in `codex-rollout.ts`, at most 500, the oldest forgotten first). When `decider` is still the report's session and the scan knows its parent, `close_requests_set_decider(agent, sessionId, parent)`. Rust deletes any other request with the same decider (one line per session, C7). Done on the first poll that sees the request (the child still has to read the JSON and end its turn, so the parent's answer comes after)
@@ -113,7 +115,7 @@ For each answer folder (in the reports folder, or taken in from the handover fol
 - **Closed** (C7): the decider has no bird (removed: "Removing birds of sessions that ended") for two polls in a row → `close_requests_remove`. Two polls, so a bird missing from one scan doesn't take the line
 - A request the page can't place (no bird at the press, as for a report from a session that isn't watched) is shown named by the report's folder (`cwd`'s last part, as a report line) and never turns "no answer" by itself; it goes with the next press or when the app restarts and prunes it
 
-### The lines (C5, C6, C8)
+### The lines
 
 - `closeRequestLines(requests, birds)`: one line per request, newest `requestedAt` first, named by the decider's bird name (`project`, as report lines are named), or with no bird the last part of the report's `cwd` (kept in the request file). Words (`scripts/locales/close-requests.mjs`, after `user-reviewer`): `closeRequestChecking` 「<name> が閉じてよいか確かめています」, `closeRequestClosable` 「<name> は閉じて大丈夫です」, `closeRequestNotYet` 「<name> はまだ閉じられません：<reason>」, `closeRequestNoAnswer` 「<name> から閉じてよいかの返事がありません。ペインを開いて確かめてください」 (the reviewer: without the second sentence the user can't tell whether to wait, go to the pane or press again; 「様子を見て」 was still too vague). The button: `reportCloseRequest` 「終了リクエスト」 / "Ask to close", its hint `reportCloseRequestHint` 「書いた内容と一緒に送ります。セッションは閉じてよいかを確かめ、片付けを済ませてから、コンシェルジュに答えを出します。この窓は閉じます」 (the reviewer: "確かめてもらいます" alone didn't say the session tidies up, nor that the window closes), shown under the send hint with the button's name in bold, not as a tooltip (the reviewer: someone who doesn't hover can't tell what pressing it does). `SKILL.md` asks for the reason as a short phrase without "I", most important first, since the line puts it after the session's name
 - The reason: whitespace runs made one space, cut to 80 graphemes (`Intl.Segmenter`) with 「…」 when longer
