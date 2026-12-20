@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ 正在確認能否關閉",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ 可以關閉了",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ 還不能關閉：$REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ 沒有答覆能否關閉。請到它的窗格查看",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "評論"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "傳送後視窗會關閉，此報告隨之結束"
+  },
+  "reportCloseRequest": {
+    "message": "請求關閉"
+  },
+  "reportCloseRequestHint": {
+    "message": "會一併送出你寫的內容。工作階段會確認能否關閉，先做好能安全完成的收尾，再在禮賓處給出答覆。此視窗會關閉"
   },
   "reportQuoteShow": {
     "message": "在內文中查看"

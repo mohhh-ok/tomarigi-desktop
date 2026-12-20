@@ -2,7 +2,8 @@
 // newest first, above the advice. The Garden shows 3 and 「ほか N 件」, which opens the Concierge tab; the tab shows all.
 // Links take clicks at rest (fade-target) and don't let the click reach the concierge, which jumps to a pane
 import type { KeyboardEvent, ReactNode } from "react";
-import { MdDescription as ReportIcon } from "react-icons/md";
+import { MdDescription as ReportIcon, MdLogout as CloseIcon } from "react-icons/md";
+import { closeRequestText, type CloseRequestLine } from "@/lib/close-requests";
 import { t } from "@/lib/i18n";
 import { reportOwner, type ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/sessions";
@@ -33,22 +34,65 @@ function Link({ onActivate, className, children }: { onActivate: () => void; cla
   );
 }
 
+// The close request lines (docs/design/close-requests.md "The lines"): above the report lines; a click jumps to the
+// deciding session's pane as its bird's does. A line whose bird can't be jumped to is text, not a link
+function CloseRequestLines({
+  lines,
+  onJump,
+  canJump,
+}: {
+  lines: CloseRequestLine[];
+  onJump?: (viewId: string) => void;
+  canJump?: (viewId: string) => boolean;
+}) {
+  return lines.map((l) => {
+    const body = (
+      <>
+        <CloseIcon className="report-line-icon" aria-hidden="true" />
+        <span className="report-line-text">
+          <PhraseAround text={closeRequestText(l, NAME_MARK)} mark={NAME_MARK} name={l.name} />
+        </span>
+      </>
+    );
+    const viewId = l.viewId;
+    const jumps = viewId !== undefined && onJump !== undefined && (canJump?.(viewId) ?? false);
+    return (
+      <span key={l.key} className="report-line close-request-line" data-state={l.state}>
+        {jumps ? (
+          <Link className="report-line-link" onActivate={() => onJump(viewId)}>
+            {body}
+          </Link>
+        ) : (
+          <span className="report-line-link report-line-plain">{body}</span>
+        )}
+      </span>
+    );
+  });
+}
+
 export function ReportLines({
   reports,
+  closeLines = [],
   more,
   sessions,
   onOpen,
   onMore,
+  onJump,
+  canJump,
 }: {
   reports: ReportEntry[];
+  closeLines?: CloseRequestLine[];
   more: number;
   sessions: SessionView[];
   onOpen: (report: ReportEntry) => void;
   onMore?: () => void;
+  onJump?: (viewId: string) => void;
+  canJump?: (viewId: string) => boolean;
 }) {
-  if (reports.length === 0) return null;
+  if (reports.length === 0 && closeLines.length === 0) return null;
   return (
     <span className="report-lines">
+      <CloseRequestLines lines={closeLines} onJump={onJump} canJump={canJump} />
       {reports.map((r) => (
         <span key={r.id} className="report-line">
           <Link className="report-line-link" onActivate={() => onOpen(r)}>

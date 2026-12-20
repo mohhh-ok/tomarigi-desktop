@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ está verificando se pode ser fechada",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ pode ser fechada",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ ainda não pode ser fechada: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ não respondeu se pode ser fechada. Confira o painel dela",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Comentar"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Ao enviar, a janela fecha e o relatório termina"
+  },
+  "reportCloseRequest": {
+    "message": "Pedir para fechar"
+  },
+  "reportCloseRequestHint": {
+    "message": "Envia o que você escreveu. A sessão verifica se pode ser fechada, arruma o que pode com segurança e responde no concierge. Esta janela fecha"
   },
   "reportQuoteShow": {
     "message": "Ver no relatório"

@@ -629,6 +629,15 @@ button.concierge-crop-use:hover {
   text-decoration-color: currentColor;
 }
 
+/* A close request line whose bird can't be jumped to: text, not a link */
+.report-line-plain {
+  cursor: default;
+}
+
+.report-line-plain .report-line-text {
+  text-decoration: none;
+}
+
 .report-line-link:focus-visible,
 .report-line-more:focus-visible {
   outline: 2px solid #8a5a12;

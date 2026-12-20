@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ проверяет, можно ли закрыть",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ можно закрыть",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ пока нельзя закрыть: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ не ответила, можно ли закрыть. Загляните в её панель",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Комментировать"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "После отправки окно закроется, а отчёт завершится"
+  },
+  "reportCloseRequest": {
+    "message": "Запросить закрытие"
+  },
+  "reportCloseRequestHint": {
+    "message": "Отправляет написанное. Сессия проверит, можно ли её закрыть, наведёт порядок там, где это безопасно, и ответит в консьерже. Это окно закроется"
   },
   "reportQuoteShow": {
     "message": "Показать в отчёте"

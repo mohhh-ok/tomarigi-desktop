@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ ověřuje, zda ji lze zavřít",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ lze zavřít",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ zatím nelze zavřít: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ neodpověděla, zda ji lze zavřít. Podívejte se do jejího panelu",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentovat"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Odesláním se okno zavře a hlášení skončí"
+  },
+  "reportCloseRequest": {
+    "message": "Požádat o zavření"
+  },
+  "reportCloseRequestHint": {
+    "message": "Odešle, co jste napsali. Relace ověří, zda ji lze zavřít, uklidí, co může bezpečně, a odpoví v concierge. Toto okno se zavře"
   },
   "reportQuoteShow": {
     "message": "Zobrazit v hlášení"

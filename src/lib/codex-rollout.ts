@@ -109,3 +109,20 @@ export function forgetEndedRollouts(roots: RootEntry[], threadIdsByCodexDir: Map
   );
   for (const key of codexRolloutPathCache.keys()) if (!liveThreadKeys.has(key)) codexRolloutPathCache.delete(key);
 }
+
+// A Codex child thread (spawn_agent: no bird of its own) and its parent's thread, from the child's session_meta, kept as
+// the scan skips it. A close request on a child's report is its parent's (docs/design/close-requests.md, C8). At most
+// CODEX_PARENTS_MAX, the oldest forgotten first
+const CODEX_PARENTS_MAX = 500;
+const codexParents = new Map<string, string>();
+
+export function rememberCodexParent(child: string, parent: string): void {
+  codexParents.delete(child);
+  codexParents.set(child, parent);
+  const oldest = codexParents.keys().next().value;
+  if (codexParents.size > CODEX_PARENTS_MAX && oldest !== undefined) codexParents.delete(oldest);
+}
+
+export function codexParentOf(child: string): string | undefined {
+  return codexParents.get(child);
+}

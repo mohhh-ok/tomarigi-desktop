@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ tarkistaa, voiko sen sulkea",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ voidaan sulkea",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ ei voi vielä sulkea: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ ei vastannut, voiko sen sulkea. Katso sen ruutu",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Kommentoi"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Lähettäminen sulkee ikkunan ja päättää raportin"
+  },
+  "reportCloseRequest": {
+    "message": "Pyydä sulkemista"
+  },
+  "reportCloseRequestHint": {
+    "message": "Lähettää kirjoittamasi. Istunto tarkistaa, voiko sen sulkea, siivoaa sen, minkä voi turvallisesti, ja vastaa conciergessa. Tämä ikkuna sulkeutuu"
   },
   "reportQuoteShow": {
     "message": "Näytä raportissa"

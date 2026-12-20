@@ -1,0 +1,408 @@
+// Close requests (docs/design/close-requests.md): one small file per session the user asked, the answers the sessions
+// give through the report command, and the commands the page moves a request on with
+use report_core::answer::{self, Answer};
+use report_core::now_ms;
+use report_core::private_fs::{self, read_json, write_private};
+use serde_json::{json, Value};
+use std::fs;
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use tauri::{AppHandle, Emitter};
+
+const EVENT: &str = "close-requests-changed";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum State {
+    Checking,
+    Closable,
+    NotYet,
+    NoAnswer,
+}
+
+impl State {
+    fn name(self) -> &'static str {
+        match self {
+            State::Checking => "checking",
+            State::Closable => "closable",
+            State::NotYet => "not-yet",
+            State::NoAnswer => "no-answer",
+        }
+    }
+}
+
+// Set when something changed that the page hasn't been told of (an answer taken in by the loop)
+static DIRTY: Mutex<bool> = Mutex::new(false);
+
+pub(crate) fn dir() -> PathBuf {
+    crate::reports::reports_dir().parent().map(|p| p.join("close-requests")).unwrap_or_default()
+}
+
+/// A session id as the report command writes it (letters, digits, `-`, `_`): it names a file
+fn plain(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+fn agent_ok(agent: &str) -> bool {
+    matches!(agent, "claude" | "codex")
+}
+
+fn file_of(dir: &Path, agent: &str, session: &str) -> Option<PathBuf> {
+    (agent_ok(agent) && plain(session)).then(|| dir.join(format!("{agent}-{session}.json")))
+}
+
+fn write(dir: &Path, request: &Value) -> bool {
+    let (Some(agent), Some(session)) = (request["agent"].as_str(), request["sessionId"].as_str()) else { return false };
+    let Some(path) = file_of(dir, agent, session) else { return false };
+    private_fs::make_dir(dir).and_then(|()| write_private(&path, &request.to_string())).is_ok()
+}
+
+/// The requests kept, each as the page reads it
+pub(crate) fn list_in(dir: &Path) -> Vec<Value> {
+    let Ok(names) = fs::read_dir(dir) else { return Vec::new() };
+    let mut out: Vec<Value> = names
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().ends_with(".json"))
+        .filter_map(|e| read_json(&e.path()))
+        .filter(|v| v["v"].as_u64() == Some(1))
+        .collect();
+    out.sort_by_key(|v| std::cmp::Reverse(v["requestedAt"].as_u64().unwrap_or(0)));
+    out
+}
+
+fn find(dir: &Path, agent: &str, session: &str) -> Option<(PathBuf, Value)> {
+    let path = file_of(dir, agent, session)?;
+    let v = read_json(&path)?;
+    Some((path, v))
+}
+
+/// The user pressed the close request button on a report from this session: a new request, replacing the session's
+/// (C7), and any other standing for the same deciding session
+pub(crate) fn requested_in(dir: &Path, agent: &str, session: &str, report_id: &str, cwd: &str, now: u64) -> bool {
+    if !agent_ok(agent) || !plain(session) {
+        return false;
+    }
+    remove_same_decider(dir, agent, session, session);
+    write(
+        dir,
+        &json!({ "v": 1, "agent": agent, "sessionId": session, "decider": session, "reportId": report_id, "cwd": cwd, "requestedAt": now, "state": State::Checking.name() }),
+    )
+}
+
+fn remove_same_decider(dir: &Path, agent: &str, decider: &str, keep_session: &str) {
+    for r in list_in(dir) {
+        let same = r["agent"].as_str() == Some(agent) && r["decider"].as_str() == Some(decider);
+        if same && r["sessionId"].as_str() != Some(keep_session) {
+            if let Some(path) = file_of(dir, agent, r["sessionId"].as_str().unwrap_or("")) {
+                fs::remove_file(path).ok();
+            }
+        }
+    }
+}
+
+/// An answer from a session: it lands on the request that session decides; with none standing it is dropped (C7a)
+pub(crate) fn answer_in(dir: &Path, a: &Answer, now: u64) -> bool {
+    let target = list_in(dir)
+        .into_iter()
+        .find(|r| r["agent"].as_str() == Some(&a.agent) && r["decider"].as_str() == Some(&a.session_id));
+    let Some(mut r) = target else { return false };
+    let state = if a.not_yet.is_some() { State::NotYet } else { State::Closable };
+    r["state"] = json!(state.name());
+    match &a.not_yet {
+        Some(reason) => r["reason"] = json!(reason),
+        None => drop(r.as_object_mut().map(|o| o.remove("reason"))),
+    }
+    r["answeredAt"] = json!(now);
+    if let Some(o) = r.as_object_mut() {
+        o.remove("idleAt");
+    }
+    write(dir, &r)
+}
+
+/// Reads an answer folder's `answer.json` (not following links, at most `answer::MAX_BYTES`), then deletes the folder
+pub(crate) fn read_answer_folder(folder: &Path) -> Result<Answer, String> {
+    let path = folder.join(answer::FILE);
+    let result = (|| {
+        let m = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
+        if !m.is_file() || m.len() > answer::MAX_BYTES {
+            return Err("answer.json isn't a small file".to_string());
+        }
+        let mut text = String::new();
+        fs::File::open(&path).and_then(|f| f.take(answer::MAX_BYTES).read_to_string(&mut text)).map_err(|e| e.to_string())?;
+        let v: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+        Answer::from_json(&v).map_err(str::to_string)
+    })();
+    fs::remove_dir_all(folder).ok();
+    result
+}
+
+/// Whether a report-id folder holds an answer rather than a report
+pub(crate) fn is_answer_folder(folder: &Path) -> bool {
+    fs::symlink_metadata(folder.join(answer::FILE)).is_ok() && fs::symlink_metadata(folder.join("meta.json")).is_err()
+}
+
+/// Takes an answer in and logs what became of it
+pub(crate) fn take(a: Result<Answer, String>, id: &str) {
+    match a {
+        Ok(a) => {
+            let landed = answer_in(&dir(), &a, now_ms());
+            let how = if landed { "taken" } else { "dropped: no request stands" };
+            crate::append_log(&format!("[close-requests] answer {id} from {} {}: {how}", a.agent, a.session_id));
+            if landed {
+                *DIRTY.lock().unwrap() = true;
+            }
+        }
+        Err(why) => crate::append_log(&format!("[close-requests] removed answer {id}: {why}")),
+    }
+}
+
+/// The answer folders in the reports folder, taken in on the reports loop's tick; the page is told when one landed
+pub(crate) fn tick(app: &AppHandle, reports: &Path) {
+    if let Ok(names) = fs::read_dir(reports) {
+        for e in names.flatten() {
+            let id = e.file_name().to_string_lossy().into_owned();
+            let path = e.path();
+            if crate::reports::is_report_id(&id) && path.is_dir() && is_answer_folder(&path) {
+                take(read_answer_folder(&path), &id);
+            }
+        }
+    }
+    let changed = std::mem::take(&mut *DIRTY.lock().unwrap());
+    if changed {
+        app.emit(EVENT, list_in(&dir())).ok();
+    }
+}
+
+fn changed(app: &AppHandle) {
+    app.emit(EVENT, list_in(&dir())).ok();
+}
+
+/// For a Codex child's report the request is its parent's (C8)
+pub(crate) fn set_decider_in(dir: &Path, agent: &str, session: &str, decider: &str) -> bool {
+    if !plain(decider) {
+        return false;
+    }
+    let Some((_, mut r)) = find(dir, agent, session) else { return false };
+    if r["decider"].as_str() == Some(decider) {
+        return false;
+    }
+    remove_same_decider(dir, agent, decider, session);
+    r["decider"] = json!(decider);
+    write(dir, &r)
+}
+
+/// The page saw the session finish without answering (C5): only a request still being checked turns so
+pub(crate) fn no_answer_in(dir: &Path, agent: &str, session: &str, now: u64) -> bool {
+    let Some((_, mut r)) = find(dir, agent, session) else { return false };
+    if r["state"].as_str() != Some(State::Checking.name()) {
+        return false;
+    }
+    r["state"] = json!(State::NoAnswer.name());
+    r["answeredAt"] = json!(now);
+    r["idleAt"] = json!(now);
+    write(dir, &r)
+}
+
+/// The page first saw the session not working after its answer (C7)
+pub(crate) fn mark_idle_in(dir: &Path, agent: &str, session: &str, at: u64) -> bool {
+    let Some((_, mut r)) = find(dir, agent, session) else { return false };
+    let answered = matches!(r["state"].as_str(), Some("closable" | "not-yet" | "no-answer"));
+    if !answered || r["idleAt"].as_u64().is_some() {
+        return false;
+    }
+    r["idleAt"] = json!(at);
+    write(dir, &r)
+}
+
+pub(crate) fn remove_in(dir: &Path, agent: &str, session: &str) -> bool {
+    file_of(dir, agent, session).is_some_and(|p| fs::remove_file(p).is_ok())
+}
+
+/// At start, the requests of sessions with no bird go (docs/design/close-requests.md "What is kept")
+pub(crate) fn prune_in(dir: &Path, live: &[(String, String)]) -> bool {
+    let mut any = false;
+    for r in list_in(dir) {
+        let (agent, session) = (r["agent"].as_str().unwrap_or(""), r["sessionId"].as_str().unwrap_or(""));
+        let decider = r["decider"].as_str().unwrap_or(session);
+        let alive = live.iter().any(|(a, s)| a == agent && (s == session || s == decider));
+        if !alive {
+            any |= remove_in(dir, agent, session);
+        }
+    }
+    // Files that aren't requests (a leftover `.tmp`, say)
+    if let Ok(names) = fs::read_dir(dir) {
+        for e in names.flatten() {
+            let keep = e.file_name().to_string_lossy().ends_with(".json") && read_json(&e.path()).is_some();
+            if !keep {
+                private_fs::remove_entry(&e.path()).ok();
+            }
+        }
+    }
+    any
+}
+
+#[tauri::command]
+pub(crate) fn close_requests_list() -> Vec<Value> {
+    list_in(&dir())
+}
+
+#[tauri::command]
+pub(crate) fn close_requests_set_decider(app: AppHandle, agent: String, session_id: String, decider: String) {
+    if set_decider_in(&dir(), &agent, &session_id, &decider) {
+        changed(&app);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn close_requests_no_answer(app: AppHandle, agent: String, session_id: String) {
+    if no_answer_in(&dir(), &agent, &session_id, now_ms()) {
+        crate::append_log(&format!("[close-requests] no answer from {agent} {session_id}"));
+        changed(&app);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn close_requests_mark_idle(app: AppHandle, agent: String, session_id: String) {
+    if mark_idle_in(&dir(), &agent, &session_id, now_ms()) {
+        changed(&app);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn close_requests_remove(app: AppHandle, agent: String, session_id: String) {
+    if remove_in(&dir(), &agent, &session_id) {
+        changed(&app);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn close_requests_prune(app: AppHandle, live: Vec<(String, String)>) {
+    if prune_in(&dir(), &live) {
+        changed(&app);
+    }
+}
+
+/// Called by the reports' send when the result asks to close (docs/design/close-requests.md "The button")
+pub(crate) fn requested(app: &AppHandle, agent: &str, session: &str, report_id: &str, cwd: &str) {
+    if requested_in(&dir(), agent, session, report_id, cwd, now_ms()) {
+        crate::append_log(&format!("[close-requests] requested {agent} {session} ({report_id})"));
+        changed(app);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tmp(name: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("tomarigi-close-requests-{name}-{}", std::process::id()));
+        fs::remove_dir_all(&d).ok();
+        d
+    }
+
+    fn answer(session: &str, not_yet: Option<&str>) -> Answer {
+        Answer { agent: "claude".into(), session_id: session.into(), not_yet: not_yet.map(str::to_string), at: 1 }
+    }
+
+    #[test]
+    fn a_press_writes_one_file_per_session_and_replaces_it() {
+        let d = tmp("press");
+        assert!(requested_in(&d, "claude", "s1", "r1", "/w", 10));
+        assert!(requested_in(&d, "claude", "s1", "r2", "/w", 20));
+        let l = list_in(&d);
+        assert_eq!(l.len(), 1);
+        assert_eq!(l[0]["reportId"], "r2");
+        assert_eq!(l[0]["state"], "checking");
+        assert_eq!(l[0]["decider"], "s1");
+        assert!(!requested_in(&d, "claude", "../x", "r", "/w", 1), "a session id names a file only when plain");
+        assert!(!requested_in(&d, "gemini", "s", "r", "/w", 1));
+        fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn answers_land_on_the_deciders_request_and_the_latest_counts() {
+        let d = tmp("answer");
+        assert!(!answer_in(&d, &answer("s1", None), 5), "dropped with no request (C7a)");
+        requested_in(&d, "claude", "s1", "r", "/w", 10);
+        assert!(answer_in(&d, &answer("s1", Some("a server runs")), 20));
+        let r = &list_in(&d)[0];
+        assert_eq!((r["state"].as_str(), r["reason"].as_str(), r["answeredAt"].as_u64()), (Some("not-yet"), Some("a server runs"), Some(20)));
+        assert!(mark_idle_in(&d, "claude", "s1", 25));
+        assert!(answer_in(&d, &answer("s1", None), 30));
+        let r = &list_in(&d)[0];
+        assert_eq!(r["state"], "closable");
+        assert!(r.get("reason").is_none() && r.get("idleAt").is_none());
+        let codex = Answer { agent: "codex".into(), ..answer("s1", None) };
+        assert!(!answer_in(&d, &codex, 40), "another agent's session of the same id");
+        fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn a_codex_childs_request_is_answered_by_its_parent() {
+        let d = tmp("decider");
+        requested_in(&d, "codex", "parent", "r0", "/w", 5);
+        requested_in(&d, "codex", "child", "r1", "/w", 10);
+        assert!(set_decider_in(&d, "codex", "child", "parent"));
+        let l = list_in(&d);
+        assert_eq!(l.len(), 1, "one line per deciding session");
+        assert_eq!(l[0]["sessionId"], "child");
+        assert!(!set_decider_in(&d, "codex", "child", "parent"), "nothing to change");
+        let from_parent = Answer { agent: "codex".into(), ..answer("parent", None) };
+        assert!(answer_in(&d, &from_parent, 20));
+        assert_eq!(list_in(&d)[0]["state"], "closable");
+        fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn no_answer_only_from_checking_then_idle_and_removed() {
+        let d = tmp("noanswer");
+        requested_in(&d, "claude", "s1", "r", "/w", 10);
+        assert!(!mark_idle_in(&d, "claude", "s1", 11), "not answered yet");
+        assert!(no_answer_in(&d, "claude", "s1", 20));
+        assert!(!no_answer_in(&d, "claude", "s1", 21));
+        assert_eq!(list_in(&d)[0]["idleAt"], 20);
+        assert!(answer_in(&d, &answer("s1", None), 30), "a late answer still lands");
+        assert!(remove_in(&d, "claude", "s1"));
+        assert!(list_in(&d).is_empty());
+        fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn prune_keeps_the_live_sessions_only() {
+        let d = tmp("prune");
+        requested_in(&d, "claude", "live", "r", "/w", 1);
+        requested_in(&d, "claude", "gone", "r", "/w", 1);
+        requested_in(&d, "codex", "child", "r", "/w", 1);
+        set_decider_in(&d, "codex", "child", "parent");
+        fs::write(d.join("x.tmp"), "").unwrap();
+        prune_in(&d, &[("claude".into(), "live".into()), ("codex".into(), "parent".into())]);
+        let mut left: Vec<String> = list_in(&d).iter().map(|r| r["sessionId"].as_str().unwrap().to_string()).collect();
+        left.sort();
+        assert_eq!(left, ["child", "live"]);
+        assert!(!d.join("x.tmp").exists());
+        fs::remove_dir_all(&d).ok();
+    }
+
+    #[test]
+    fn an_answer_folder_is_read_once_and_a_broken_one_goes() {
+        let d = tmp("folder");
+        let good = d.join("20261220-010203-0000000a");
+        private_fs::make_dir(&d).unwrap();
+        private_fs::make_dir(&good).unwrap();
+        fs::write(good.join(answer::FILE), answer("s", Some("why")).to_json().to_string()).unwrap();
+        assert!(is_answer_folder(&good));
+        assert_eq!(read_answer_folder(&good), Ok(answer("s", Some("why"))));
+        assert!(!good.exists());
+        let bad = d.join("20261220-010203-0000000b");
+        private_fs::make_dir(&bad).unwrap();
+        fs::write(bad.join(answer::FILE), "{}").unwrap();
+        assert!(read_answer_folder(&bad).is_err());
+        assert!(!bad.exists());
+        let report = d.join("20261220-010203-0000000c");
+        private_fs::make_dir(&report).unwrap();
+        fs::write(report.join("meta.json"), "{}").unwrap();
+        fs::write(report.join(answer::FILE), "{}").unwrap();
+        assert!(!is_answer_folder(&report), "a report's folder isn't an answer");
+        fs::remove_dir_all(&d).ok();
+    }
+}

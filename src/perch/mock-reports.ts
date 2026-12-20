@@ -1,5 +1,7 @@
 // Reports for the browser mock (`?mock=1&reports=<n>`, docs/design/reports.md "dev:web and the mock"): n reports from
 // the sessions on screen, newest from the first, for the screenshots of the concierge's lines and the report window
+import type { CloseRequest, CloseRequestState } from "@/lib/close-requests";
+import { uiLanguage } from "@/lib/i18n";
 import type { ReportEntry } from "@/lib/reports";
 import type { Attachment } from "@/lib/report-attachments";
 import type { ShownMedia } from "@/lib/report-markdown";
@@ -59,6 +61,40 @@ export function mockReports(n: number, sessions: SessionView[]): ReportEntry[] {
       title: MOCK_TITLES[i % MOCK_TITLES.length],
       sentAt: now - i * 60_000,
       withdrawn: false,
+    };
+  });
+}
+
+/** Close requests for the mock (`?mock=1&closeRequests=1`, docs/design/close-requests.md): one in each state, from the
+ * last birds on screen, so the report lines' birds (the first) differ */
+export function mockCloseRequests(sessions: SessionView[]): CloseRequest[] {
+  const now = Date.now();
+  const states: { state: CloseRequestState; reason?: string }[] = [
+    { state: "checking" },
+    { state: "closable" },
+    {
+      state: "not-yet",
+      reason:
+        uiLanguage() === "ja"
+          ? "未 push のコミット 2 件（push するかはあなたの判断）、起動した dev サーバー（5173 番）が動作中"
+          : "2 commits not pushed (yours to decide whether to push); the dev server it started on port 5173 still runs, and its branch has more work waiting on review",
+    },
+    { state: "no-answer" },
+  ];
+  return states.map(({ state, reason }, i) => {
+    const view = sessions.length > 0 ? sessions[(sessions.length - 1 - i + sessions.length * 4) % sessions.length] : undefined;
+    const sessionId = view ? sessionIdOfViewId(view.id) : `mock-close-${i + 1}`;
+    return {
+      v: 1 as const,
+      agent: "claude" as const,
+      sessionId,
+      decider: sessionId,
+      reportId: `mock-close-${i + 1}`,
+      cwd: `/work/closing-${i + 1}`,
+      requestedAt: now - i * 30_000,
+      state,
+      ...(reason && { reason }),
+      ...(state !== "checking" && { answeredAt: now - i * 30_000 + 10_000 }),
     };
   });
 }

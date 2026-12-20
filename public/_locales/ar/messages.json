@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "يتحقق $NAME$ مما إذا كان يمكن إغلاقه",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "يمكن إغلاق $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "لا يمكن إغلاق $NAME$ بعد: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "لم يُجب $NAME$ عمّا إذا كان يمكن إغلاقه. ألقِ نظرة على لوحته",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "علّق"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "يؤدي الإرسال إلى إغلاق النافذة وإنهاء التقرير"
+  },
+  "reportCloseRequest": {
+    "message": "طلب الإغلاق"
+  },
+  "reportCloseRequestHint": {
+    "message": "يرسل ما كتبته. تتحقق الجلسة مما إذا كان يمكن إغلاقها، وترتّب ما يمكنها ترتيبه بأمان، ثم تجيب في الكونسيرج. تُغلق هذه النافذة"
   },
   "reportQuoteShow": {
     "message": "عرض في التقرير"

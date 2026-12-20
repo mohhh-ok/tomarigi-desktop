@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ กำลังตรวจว่าปิดได้หรือไม่",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "ปิด $NAME$ ได้แล้ว",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "ยังปิด $NAME$ ไม่ได้: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ ไม่ได้ตอบว่าปิดได้หรือไม่ ลองดูที่บานหน้าต่างของมัน",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "แสดงความคิดเห็น"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "เมื่อส่ง หน้าต่างจะปิดและรายงานนี้จะสิ้นสุด"
+  },
+  "reportCloseRequest": {
+    "message": "ขอปิด"
+  },
+  "reportCloseRequestHint": {
+    "message": "ส่งสิ่งที่คุณเขียนไปด้วย เซสชันจะตรวจว่าปิดได้หรือไม่ จัดการเก็บงานที่ทำได้อย่างปลอดภัย แล้วตอบในคอนเซียร์จ หน้าต่างนี้จะปิด"
   },
   "reportQuoteShow": {
     "message": "แสดงในรายงาน"

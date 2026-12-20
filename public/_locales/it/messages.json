@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ sta verificando se può essere chiusa",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ può essere chiusa",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ non può ancora essere chiusa: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Nessuna risposta da $NAME$ sulla chiusura. Controlla il suo riquadro",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Commenta"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "L'invio chiude la finestra e termina il report"
+  },
+  "reportCloseRequest": {
+    "message": "Chiedi di chiudere"
+  },
+  "reportCloseRequestHint": {
+    "message": "Invia ciò che hai scritto. La sessione verifica se può essere chiusa, sistema ciò che può senza rischi e risponde nel concierge. Questa finestra si chiude"
   },
   "reportQuoteShow": {
     "message": "Mostra nel report"

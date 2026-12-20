@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ sprawdza, czy można zamknąć",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ można zamknąć",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ nie można jeszcze zamknąć: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Brak odpowiedzi od $NAME$, czy można zamknąć. Sprawdź jej panel",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentuj"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Wysłanie zamknie okno i zakończy raport"
+  },
+  "reportCloseRequest": {
+    "message": "Poproś o zamknięcie"
+  },
+  "reportCloseRequestHint": {
+    "message": "Wysyła to, co napisano. Sesja sprawdza, czy można ją zamknąć, porządkuje to, co może bezpiecznie, i odpowiada w konsjerżu. To okno się zamknie"
   },
   "reportQuoteShow": {
     "message": "Pokaż w raporcie"

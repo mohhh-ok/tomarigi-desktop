@@ -19,6 +19,7 @@
 // - tray: menu bar icon (show/hide, settings, window mode, updates, quit). Shown in the Dock and Cmd+Tab only in standard window mode
 // - updater: checks for, downloads, and installs app updates (docs/design/updates.md "Updates")
 // This file keeps the shared log / path helpers, startup (run), and the command registration
+mod close_requests;
 mod concierge_image;
 mod fade;
 mod fs;
@@ -401,6 +402,12 @@ pub fn run() {
             settings_file::settings_accept,
             settings_file::settings_file_paths,
             reports::reports_list,
+            close_requests::close_requests_list,
+            close_requests::close_requests_set_decider,
+            close_requests::close_requests_no_answer,
+            close_requests::close_requests_mark_idle,
+            close_requests::close_requests_remove,
+            close_requests::close_requests_prune,
             reports::reports_get,
             reports::reports_open,
             reports::reports_open_link,

@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ перевіряє, чи можна закрити",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ можна закрити",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ поки не можна закрити: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ не відповіла, чи можна закрити. Загляньте в її панель",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Коментувати"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Після надсилання вікно закриється, а звіт завершиться"
+  },
+  "reportCloseRequest": {
+    "message": "Запитати про закриття"
+  },
+  "reportCloseRequestHint": {
+    "message": "Надсилає написане. Сесія перевірить, чи можна її закрити, наведе лад там, де це безпечно, і відповість у консьєржі. Це вікно закриється"
   },
   "reportQuoteShow": {
     "message": "Показати у звіті"

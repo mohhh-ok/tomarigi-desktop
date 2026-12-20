@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ が閉じてよいか確かめています",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ は閉じて大丈夫です",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ はまだ閉じられません：$REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ から閉じてよいかの返事がありません。ペインを開いて確かめてください",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "コメントする"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "送ると窓が閉じ、この報告は終わります"
+  },
+  "reportCloseRequest": {
+    "message": "終了リクエスト"
+  },
+  "reportCloseRequestHint": {
+    "message": "書いた内容と一緒に送ります。セッションは閉じてよいかを確かめ、片付けを済ませてから、コンシェルジュに答えを出します。この窓は閉じます"
   },
   "reportQuoteShow": {
     "message": "本文で見る"

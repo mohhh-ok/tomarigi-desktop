@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ בודק אם אפשר לסגור",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "אפשר לסגור את $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "עדיין אי אפשר לסגור את $NAME$: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "אין תשובה מ-$NAME$ אם אפשר לסגור. כדאי להציץ בחלונית שלו",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "הוספת הערה"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "השליחה סוגרת את החלון ומסיימת את הדוח"
+  },
+  "reportCloseRequest": {
+    "message": "בקשת סגירה"
+  },
+  "reportCloseRequestHint": {
+    "message": "שולח את מה שכתבת. הסשן בודק אם אפשר לסגור אותו, מסדר את מה שאפשר בבטחה ועונה בקונסיירז'. החלון הזה ייסגר"
   },
   "reportQuoteShow": {
     "message": "הצגה בדוח"

@@ -45,7 +45,9 @@ import { ConciergeTabView } from "./concierge-tab-view";
 import { loadOpenTab, saveOpenTab, type RootEntry } from "@/lib/settings-store";
 import { recordJump } from "@/lib/concierge";
 import { reportLines } from "@/lib/reports";
+import { sharedLimit } from "@/lib/close-requests";
 import { useReports } from "./use-reports";
+import { useCloseRequests } from "./use-close-requests";
 import { ReportLines } from "./report-lines";
 
 // The Garden's concierge shows this many report lines, then 「ほか N 件」 (docs/design/reports.md "Requirements" R4)
@@ -395,11 +397,26 @@ export default function App({
   // Reports (docs/design/reports.md); the mock seeds `?reports=<n>`
   const mockReportCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("reports") ?? 0);
   const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef, sessionsRead);
-  const reportsWaiting = reportLines(reportsApi.reports, Infinity).shown.length > 0;
+  // Close requests (docs/design/close-requests.md); the mock seeds `?closeRequests=1`
+  const mockCloseCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("closeRequests") ?? 0);
+  const closeLines = useCloseRequests(mockCloseCount, displaySessions, voiceEnabledRef, sessionsRead || !source.usesRoots);
+  const reportsWaiting = reportLines(reportsApi.reports, Infinity).shown.length > 0 || closeLines.length > 0;
   const reportLinesIn = (max: number, onMore?: () => void) => {
     if (!reportsWaiting) return undefined;
-    const { shown, more } = reportLines(reportsApi.reports, max);
-    return <ReportLines reports={shown} more={more} sessions={displaySessions} onOpen={reportsApi.open} onMore={onMore} />;
+    const all = reportLines(reportsApi.reports, Infinity).shown;
+    const limit = sharedLimit(closeLines.length, all.length, max);
+    return (
+      <ReportLines
+        reports={all.slice(0, limit.reports)}
+        closeLines={closeLines.slice(0, limit.close)}
+        more={limit.more}
+        sessions={displaySessions}
+        onOpen={reportsApi.open}
+        onMore={onMore}
+        onJump={onFocusSession}
+        canJump={canFocus}
+      />
+    );
   };
 
   const grantedCount = roots.filter((r) => perms[r.id] === "granted").length;

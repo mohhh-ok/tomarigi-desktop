@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ sedang memeriksa apakah bisa ditutup",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ bisa ditutup",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ belum bisa ditutup: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Tidak ada jawaban dari $NAME$ apakah bisa ditutup. Periksa panelnya",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentari"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Mengirim akan menutup jendela dan mengakhiri laporan"
+  },
+  "reportCloseRequest": {
+    "message": "Minta ditutup"
+  },
+  "reportCloseRequestHint": {
+    "message": "Mengirim yang Anda tulis. Sesi memeriksa apakah bisa ditutup, merapikan yang aman dirapikan, lalu menjawab di concierge. Jendela ini tertutup"
   },
   "reportQuoteShow": {
     "message": "Tampilkan di laporan"

@@ -13,6 +13,7 @@ import { routeOf, speechSynthesisVolume, SYSTEM_VOICE, type LocalTtsConfig, type
 import { ReadoutQueue, TTS_WAIT_MS, type ReadoutTag, type SynthesisResult } from "./readout-queue";
 import { synthesize } from "./tts-server";
 import type { SessionEvent } from "./sessions";
+import { closeRequestText, type CloseRequestLine } from "./close-requests";
 
 /**
  * Whether the WebView can speak. Some Linux builds of WebKitGTK have no speechSynthesis; readout is off there and
@@ -565,6 +566,13 @@ export function speakSuggestions(list: readonly { name: string; text: string }[]
 export function speakReportCame(name: string): void {
   if (!readoutAvailable()) return;
   enqueueNameThenBody(t("reportCame", sanitizeProjectForSpeech(name)), undefined, uiLanguage(), "concierge", name);
+}
+
+/** Reads a close request's line once it is answered (docs/design/close-requests.md, C6). The caller applies "Read aloud" */
+export function speakCloseRequest(line: Pick<CloseRequestLine, "state" | "reason" | "name">): void {
+  if (!readoutAvailable()) return;
+  const text = closeRequestText(line, sanitizeProjectForSpeech(line.name));
+  enqueueNameThenBody(text, undefined, uiLanguage(), "concierge", line.name);
 }
 
 /** Stops all playing and queued utterances (for turning the readout toggle OFF) */

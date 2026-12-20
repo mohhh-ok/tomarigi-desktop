@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ provjerava može li se zatvoriti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ se može zatvoriti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ se još ne može zatvoriti: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ nije odgovorila može li se zatvoriti. Pogledajte njezino okno",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentiraj"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Slanjem se prozor zatvara i izvješće završava"
+  },
+  "reportCloseRequest": {
+    "message": "Zatraži zatvaranje"
+  },
+  "reportCloseRequestHint": {
+    "message": "Šalje ono što ste napisali. Sesija provjerava može li se zatvoriti, sređuje što može sigurno i odgovara u concierge. Ovaj se prozor zatvara"
   },
   "reportQuoteShow": {
     "message": "Prikaži u izvješću"

@@ -178,13 +178,21 @@ fn main() {
     })
     .ok();
 
-    let Some(arg) = std::env::args().nth(1) else { fail("usage", "Usage: send <report.md>") };
+    let Some(arg) = std::env::args().nth(1) else {
+        fail("usage", "Usage: send <report.md>, send --closable, or send --not-closable \"<reason>\"")
+    };
     // For the tests, which write a handler.json as the app would (a debug build only)
     if cfg!(debug_assertions) && arg == "--start-time" {
         let pid = std::env::args().nth(2).and_then(|p| p.parse().ok()).unwrap_or(0);
         println!("{}", process::start_time(pid).unwrap_or_default());
         return;
     }
+    let rest: Vec<String> = std::env::args().skip(1).collect();
+    let answer = match report_core::answer::from_args(&rest) {
+        Some(Err(why)) => fail("usage", why),
+        Some(Ok(not_yet)) => Some(not_yet),
+        None => None,
+    };
     let claude = std::env::var("CLAUDE_CODE_SESSION_ID").ok().filter(|s| !s.is_empty());
     let codex = std::env::var("CODEX_THREAD_ID").ok().filter(|s| !s.is_empty());
     let chain = if claude.is_some() && codex.is_some() { ancestors(std::process::id()) } else { None };
@@ -210,10 +218,21 @@ fn main() {
     let can_see = process::start_time(std::process::id()).is_some();
     if !app_is_up(read_json(&dir.join("handler.json")).as_ref(), now_ms(), can_see) {
         let start = if IDENTIFIER == report_core::DEV_IDENTIFIER { "start `bun run dev`" } else { "start Tomarigi" };
+        if answer.is_some() {
+            fail(
+                "not-running",
+                &format!("Tomarigi isn't running, so it didn't get the answer. Tell the user so in one line (they can {start}); your answer in the conversation stands."),
+            );
+        }
         fail(
             "not-running",
             &format!("Tomarigi isn't running to show the report. Tell the user to {start}, and show the report in the conversation instead."),
         );
+    }
+    let in_sandbox = agent == "codex"
+        && (std::env::var("CODEX_SANDBOX").is_ok_and(|s| !s.is_empty()) || !cfg!(target_os = "macos"));
+    if let Some(not_yet) = answer {
+        send_answer(&dir, agent, &session, not_yet, in_sandbox);
     }
 
     let path = std::path::absolute(&arg).unwrap_or_else(|_| PathBuf::from(&arg));
@@ -232,8 +251,6 @@ fn main() {
     // folder can't be written (Codex's sandbox), the report goes to a handover folder the app takes it in from
     let id = new_id(SystemTime::now());
     let reports_folder = dir.join(&id);
-    let in_sandbox = agent == "codex"
-        && (std::env::var("CODEX_SANDBOX").is_ok_and(|s| !s.is_empty()) || !cfg!(target_os = "macos"));
     let (mut folder, handover) = match make_dir(&reports_folder) {
         Ok(()) => (reports_folder.clone(), false),
         Err(e) => match handover_folder(&id) {
@@ -308,6 +325,31 @@ fn main() {
             }
         }
     }
+}
+
+/// The session's answer to a close request (docs/design/close-requests.md "The answer command"): a folder named like a
+/// report's holding only `answer.json`, so a handover folder's checks take it in unchanged. Nothing waits
+fn send_answer(dir: &Path, agent: &str, session: &str, not_yet: Option<String>, in_sandbox: bool) -> ! {
+    let answer = report_core::answer::Answer {
+        agent: agent.to_string(),
+        session_id: session.to_string(),
+        not_yet,
+        at: now_ms(),
+    };
+    let id = new_id(SystemTime::now());
+    let folder = match make_dir(&dir.join(&id)) {
+        Ok(()) => dir.join(&id),
+        Err(e) => match handover_folder(&id) {
+            Ok(f) => f,
+            Err(why) => fail_write(&format!("{}: {e}", dir.display()), &why, in_sandbox),
+        },
+    };
+    if let Err(e) = write_private(&folder.join(report_core::answer::FILE), &answer.to_json().to_string()) {
+        fs::remove_dir_all(&folder).ok();
+        fail_write(&format!("{}: {e}", folder.display()), "not tried", in_sandbox);
+    }
+    println!("{}", json!({ "status": "answered" }));
+    std::process::exit(0);
 }
 
 /// The result the app wrote, with the files not taken when there are any, so the agent doesn't tell the user they were

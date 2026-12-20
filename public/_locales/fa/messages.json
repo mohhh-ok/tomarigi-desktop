@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ دارد بررسی می‌کند که آیا می‌شود بست",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ را می‌شود بست",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ را هنوز نمی‌شود بست: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ پاسخ نداد که آیا می‌شود بست. پنل آن را ببینید",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "ثبت نظر"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "با ارسال، پنجره بسته می‌شود و گزارش پایان می‌یابد"
+  },
+  "reportCloseRequest": {
+    "message": "درخواست بستن"
+  },
+  "reportCloseRequestHint": {
+    "message": "آنچه نوشته‌اید را می‌فرستد. نشست بررسی می‌کند که آیا می‌شود آن را بست، کارهایی را که بی‌خطر است جمع‌وجور می‌کند و در کنسیرژ پاسخ می‌دهد. این پنجره بسته می‌شود"
   },
   "reportQuoteShow": {
     "message": "نمایش در گزارش"

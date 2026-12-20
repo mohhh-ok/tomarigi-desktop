@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ đang kiểm tra xem có thể đóng không",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "Có thể đóng $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "Chưa thể đóng $NAME$: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ chưa trả lời có thể đóng hay không. Hãy xem ngăn của nó",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Nhận xét"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Gửi sẽ đóng cửa sổ và kết thúc báo cáo"
+  },
+  "reportCloseRequest": {
+    "message": "Yêu cầu đóng"
+  },
+  "reportCloseRequestHint": {
+    "message": "Gửi những gì bạn đã viết. Phiên sẽ kiểm tra xem có thể đóng không, dọn dẹp những gì làm được an toàn, rồi trả lời trong concierge. Cửa sổ này sẽ đóng"
   },
   "reportQuoteShow": {
     "message": "Xem trong báo cáo"

@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ kontrollerar om den kan stängas",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ kan stängas",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ kan inte stängas än: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Inget svar från $NAME$ om den kan stängas. Titta i dess ruta",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Kommentera"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "När du skickar stängs fönstret och rapporten avslutas"
+  },
+  "reportCloseRequest": {
+    "message": "Be om att stänga"
+  },
+  "reportCloseRequestHint": {
+    "message": "Skickar det du skrev. Sessionen kontrollerar om den kan stängas, städar det den säkert kan och svarar i conciergen. Det här fönstret stängs"
   },
   "reportQuoteShow": {
     "message": "Visa i rapporten"

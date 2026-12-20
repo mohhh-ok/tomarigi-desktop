@@ -439,3 +439,50 @@ describe("the report command", () => {
     ]);
   });
 });
+
+// docs/design/close-requests.md "The answer command"
+describe("the answer to a close request", () => {
+  function answer(args: string[]) {
+    return Bun.spawn([SEND, ...args], {
+      cwd: work,
+      env: { PATH: "/usr/bin:/bin", HOME: work, TOMARIGI_REPORTS_DIR: dir, TOMARIGI_HANDOVER_DIRS: "", CLAUDE_CODE_SESSION_ID: "sess-1" },
+      stdout: "pipe",
+      stderr: "pipe",
+    });
+  }
+  const answerOf = (name: string) => JSON.parse(readFileSync(join(dir, name, "answer.json"), "utf8"));
+
+  test("closable: one folder holding only answer.json, and it returns at once", async () => {
+    handlerUp();
+    const p = answer(["--closable"]);
+    expect(await p.exited).toBe(0);
+    expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ status: "answered" });
+    const [name] = reportFolders();
+    expect(readdirSync(join(dir, name))).toEqual(["answer.json"]);
+    expect(answerOf(name)).toMatchObject({ v: 1, agent: "claude", sessionId: "sess-1", closable: true });
+  });
+
+  test("not closable: the reason goes with it", async () => {
+    handlerUp();
+    const p = answer(["--not-closable", "2 commits not pushed"]);
+    expect(await p.exited).toBe(0);
+    const [name] = reportFolders();
+    expect(answerOf(name)).toMatchObject({ closable: false, reason: "2 commits not pushed" });
+  });
+
+  test("no reason: usage, and nothing written", async () => {
+    handlerUp();
+    const p = answer(["--not-closable", " "]);
+    expect(await p.exited).toBe(1);
+    expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ status: "error", reason: "usage" });
+    expect(reportFolders()).toEqual([]);
+  });
+
+  test("no app: not-running, saying the answer in the conversation stands", async () => {
+    const p = answer(["--closable"]);
+    expect(await p.exited).toBe(1);
+    const out = JSON.parse(await new Response(p.stdout).text());
+    expect(out).toMatchObject({ status: "error", reason: "not-running" });
+    expect(out.message).toContain("didn't get the answer");
+  });
+});

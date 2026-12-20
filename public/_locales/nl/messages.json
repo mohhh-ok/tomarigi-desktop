@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ controleert of het kan worden gesloten",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ kan worden gesloten",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ kan nog niet worden gesloten: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Geen antwoord van $NAME$ of het kan worden gesloten. Kijk in het paneel",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Opmerking plaatsen"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Versturen sluit het venster en beëindigt het rapport"
+  },
+  "reportCloseRequest": {
+    "message": "Vragen om te sluiten"
+  },
+  "reportCloseRequestHint": {
+    "message": "Verstuurt wat je hebt geschreven. De sessie controleert of ze kan worden gesloten, ruimt op wat veilig kan en antwoordt in de conciërge. Dit venster sluit"
   },
   "reportQuoteShow": {
     "message": "Tonen in het rapport"

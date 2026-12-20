@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ जाँच रहा है कि क्या इसे बंद किया जा सकता है",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ को बंद किया जा सकता है",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ को अभी बंद नहीं किया जा सकता: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ से जवाब नहीं आया कि क्या इसे बंद किया जा सकता है। उसका पैन देखें",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "टिप्पणी करें"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "भेजने पर विंडो बंद हो जाएगी और रिपोर्ट समाप्त हो जाएगी"
+  },
+  "reportCloseRequest": {
+    "message": "बंद करने का अनुरोध"
+  },
+  "reportCloseRequestHint": {
+    "message": "आपने जो लिखा है वह भेजता है। सत्र जाँचता है कि क्या उसे बंद किया जा सकता है, जो सुरक्षित रूप से समेट सकता है उसे समेटता है, और कंसियर्ज में जवाब देता है। यह विंडो बंद हो जाएगी"
   },
   "reportQuoteShow": {
     "message": "रिपोर्ट में दिखाएँ"

@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "Tinitingnan ni $NAME$ kung puwede na itong isara",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "Puwede nang isara si $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "Hindi pa puwedeng isara si $NAME$: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Walang sagot si $NAME$ kung puwede na itong isara. Tingnan ang pane nito",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Magkomento"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Kapag ipinadala, magsasara ang window at matatapos ang ulat"
+  },
+  "reportCloseRequest": {
+    "message": "Hilinging isara"
+  },
+  "reportCloseRequestHint": {
+    "message": "Ipinapadala ang isinulat mo. Titingnan ng session kung puwede na itong isara, aayusin ang kayang ayusin nang ligtas, at sasagot sa concierge. Magsasara ang window na ito"
   },
   "reportQuoteShow": {
     "message": "Ipakita sa ulat"

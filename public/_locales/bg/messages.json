@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ проверява дали може да бъде затворена",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ може да бъде затворена",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ още не може да бъде затворена: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ не отговори дали може да бъде затворена. Вижте панела ѝ",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Коментирай"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Изпращането затваря прозореца и приключва доклада"
+  },
+  "reportCloseRequest": {
+    "message": "Заявка за затваряне"
+  },
+  "reportCloseRequestHint": {
+    "message": "Изпраща написаното. Сесията проверява дали може да бъде затворена, подрежда каквото може безопасно и отговаря в консиержа. Този прозорец се затваря"
   },
   "reportQuoteShow": {
     "message": "Покажи в доклада"

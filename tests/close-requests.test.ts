@@ -1,0 +1,142 @@
+// Close requests (docs/design/close-requests.md "The steps the page takes", "The lines")
+import { describe, expect, test } from "bun:test";
+import {
+  closeRequestLines,
+  closeRequestStep,
+  cutReason,
+  NO_ANSWER_QUIET_MS,
+  NO_WAKE_MS,
+  sharedLimit,
+  type CloseRequest,
+} from "../src/lib/close-requests.ts";
+import type { SessionView } from "../src/lib/session-types.ts";
+
+const claudeId = "11111111-2222-3333-4444-555555555555";
+const codexParent = "01a23a6c-a596-7b30-920b-26e3a0807b58";
+const codexChild = "01a23a6c-a596-7b30-920b-26e3a0807b59";
+
+const claudeView = (patch: Partial<SessionView> = {}): SessionView => ({
+  id: `root/-w-app/${claudeId}.jsonl`,
+  project: "app",
+  slug: "s",
+  state: "working",
+  sinceMs: 0,
+  ...patch,
+});
+const codexView = (patch: Partial<SessionView> = {}): SessionView => ({
+  id: `root/codex/2026/12/03/rollout-2026-12-03T14-42-08-${codexParent}.jsonl`,
+  project: "tool",
+  slug: "codex:/w/tool",
+  state: "working",
+  sinceMs: 0,
+  ...patch,
+});
+
+const T = 1_000_000;
+const request = (patch: Partial<CloseRequest> = {}): CloseRequest => ({
+  v: 1,
+  agent: "claude",
+  sessionId: claudeId,
+  decider: claudeId,
+  reportId: "r",
+  cwd: "/w/app",
+  requestedAt: T,
+  state: "checking",
+  ...patch,
+});
+const noParent = () => undefined;
+// The bird as a poll at `now` sees it, its last write at `wroteAt`
+const at = (now: number, wroteAt: number, state: SessionView["state"], view = claudeView) =>
+  [view({ state, sinceMs: now - wroteAt })];
+
+describe("checking, Claude Code", () => {
+  test("idle at the press: stays checking until it writes after the press", () => {
+    const r = request();
+    expect(closeRequestStep(r, at(T + 2_000, T - 60_000, "done"), T + 2_000, noParent).kind).toBe("none");
+    expect(closeRequestStep(r, at(T + 30_000, T - 60_000, "done"), T + 30_000, noParent).kind).toBe("none");
+  });
+  test("woke, wrote, ended its turn without answering: no answer once quiet 10 s", () => {
+    const r = request();
+    const ended = T + 5_000;
+    expect(closeRequestStep(r, at(ended + 3_000, ended, "done"), ended + 3_000, noParent).kind).toBe("none");
+    expect(closeRequestStep(r, at(ended + NO_ANSWER_QUIET_MS, ended, "done"), ended + NO_ANSWER_QUIET_MS, noParent).kind).toBe(
+      "no-answer",
+    );
+  });
+  test("working at the press, a turn end then the next turn within 10 s: still checking", () => {
+    const r = request();
+    expect(closeRequestStep(r, at(T + 4_000, T + 1_000, "done"), T + 4_000, noParent).kind).toBe("none");
+    expect(closeRequestStep(r, at(T + 7_000, T + 6_000, "working"), T + 7_000, noParent).kind).toBe("none");
+  });
+  test("never reached: no answer after NO_WAKE_MS", () => {
+    const r = request();
+    expect(closeRequestStep(r, at(T + NO_WAKE_MS, T - 1, "done"), T + NO_WAKE_MS, noParent).kind).toBe("no-answer");
+  });
+  test("the bird gone: missing", () => {
+    expect(closeRequestStep(request(), [], T + 1, noParent).kind).toBe("missing");
+  });
+});
+
+describe("checking, Codex", () => {
+  const r = request({ agent: "codex", sessionId: codexParent, decider: codexParent });
+  test("working throughout its turn, however quiet", () => {
+    expect(closeRequestStep(r, at(T + 60_000, T + 1_000, "working", codexView), T + 60_000, noParent).kind).toBe("none");
+  });
+  test("task_complete without an answer: no answer after 10 s", () => {
+    const end = T + 20_000;
+    expect(closeRequestStep(r, at(end + NO_ANSWER_QUIET_MS, end, "done", codexView), end + NO_ANSWER_QUIET_MS, noParent).kind).toBe(
+      "no-answer",
+    );
+  });
+  test("a child's report is decided by its parent", () => {
+    const child = request({ agent: "codex", sessionId: codexChild, decider: codexChild });
+    const parentOf = (t: string) => (t === codexChild ? codexParent : undefined);
+    expect(closeRequestStep(child, [codexView()], T, parentOf)).toEqual({ kind: "set-decider", decider: codexParent });
+    const set = { ...child, decider: codexParent };
+    expect(closeRequestStep(set, [codexView()], T, parentOf).kind).toBe("none");
+  });
+});
+
+describe("after the answer", () => {
+  const answered = request({ state: "closable", answeredAt: T + 5_000 });
+  test("answered within a turn: kept while working, idle once it stops", () => {
+    expect(closeRequestStep(answered, at(T + 6_000, T + 6_000, "working"), T + 6_000, noParent).kind).toBe("none");
+    expect(closeRequestStep(answered, at(T + 9_000, T + 7_000, "done"), T + 9_000, noParent).kind).toBe("idle");
+  });
+  test("working again after it was idle: removed", () => {
+    const idle = { ...answered, idleAt: T + 9_000 };
+    expect(closeRequestStep(idle, at(T + 12_000, T + 11_000, "working"), T + 12_000, noParent).kind).toBe("remove");
+  });
+  test("raised to working without a write (work it started may wake it): kept", () => {
+    const idle = { ...answered, idleAt: T + 9_000 };
+    expect(closeRequestStep(idle, at(T + 12_000, T + 7_000, "working"), T + 12_000, noParent).kind).toBe("none");
+  });
+});
+
+describe("the lines", () => {
+  test("newest press first, named by the bird, the reason cut", () => {
+    const long = "あ".repeat(100);
+    const lines = closeRequestLines(
+      [
+        request({ requestedAt: 1, state: "not-yet", reason: long, answeredAt: 5 }),
+        request({ sessionId: "other", decider: "other", cwd: "/w/elsewhere", requestedAt: 2 }),
+      ],
+      [claudeView()],
+    );
+    expect(lines.map((l) => [l.name, l.state, l.viewId])).toEqual([
+      ["elsewhere", "checking", undefined],
+      ["app", "not-yet", claudeView().id],
+    ]);
+    expect(lines[1].reason).toBe(`${"あ".repeat(80)}…`);
+    expect(lines[1].changedAt).toBe(5);
+  });
+  test("a reason's whitespace is one space, and a short one isn't cut", () => {
+    expect(cutReason("  two\n\nlines  ")).toBe("two lines");
+    expect(cutReason("👨‍👩‍👧".repeat(81))).toBe(`${"👨‍👩‍👧".repeat(80)}…`);
+  });
+  test("close requests come first in the Garden's limit", () => {
+    expect(sharedLimit(2, 3, 3)).toEqual({ close: 2, reports: 1, more: 2 });
+    expect(sharedLimit(4, 1, 3)).toEqual({ close: 3, reports: 0, more: 2 });
+    expect(sharedLimit(0, 2, Infinity)).toEqual({ close: 0, reports: 2, more: 0 });
+  });
+});

@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ ellenőrzi, bezárható-e",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ bezárható",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ még nem zárható be: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ nem válaszolt, bezárható-e. Nézz rá a paneljére",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Megjegyzés hozzáadása"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "A küldés bezárja az ablakot, és lezárja a jelentést"
+  },
+  "reportCloseRequest": {
+    "message": "Bezárás kérése"
+  },
+  "reportCloseRequestHint": {
+    "message": "Elküldi, amit írtál. A munkamenet ellenőrzi, bezárható-e, rendbe teszi, amit biztonságosan lehet, és a concierge-ben válaszol. Ez az ablak bezárul"
   },
   "reportQuoteShow": {
     "message": "Megjelenítés a jelentésben"

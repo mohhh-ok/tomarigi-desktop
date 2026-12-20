@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ comprova si es pot tancar",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ es pot tancar",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ encara no es pot tancar: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ no ha respost si es pot tancar. Mira'n el panell",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Comenta"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "En enviar, la finestra es tanca i l'informe acaba"
+  },
+  "reportCloseRequest": {
+    "message": "Demana tancar"
+  },
+  "reportCloseRequestHint": {
+    "message": "Envia el que has escrit. La sessió comprova si es pot tancar, endreça el que pot sense risc i respon al conserge. Aquesta finestra es tanca"
   },
   "reportQuoteShow": {
     "message": "Mostra a l'informe"

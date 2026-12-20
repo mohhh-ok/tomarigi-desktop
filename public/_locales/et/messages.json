@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ kontrollib, kas selle saab sulgeda",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ saab sulgeda",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ ei saa veel sulgeda: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ ei vastanud, kas selle saab sulgeda. Vaata selle paani",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Kommenteeri"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Saatmine sulgeb akna ja lõpetab aruande"
+  },
+  "reportCloseRequest": {
+    "message": "Palu sulgeda"
+  },
+  "reportCloseRequestHint": {
+    "message": "Saadab kirjutatu. Seanss kontrollib, kas selle saab sulgeda, korrastab selle, mida saab ohutult, ja vastab concierge'is. See aken sulgub"
   },
   "reportQuoteShow": {
     "message": "Näita aruandes"

@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "Το $NAME$ ελέγχει αν μπορεί να κλείσει",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "Το $NAME$ μπορεί να κλείσει",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "Το $NAME$ δεν μπορεί να κλείσει ακόμη: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Καμία απάντηση από το $NAME$ για το αν μπορεί να κλείσει. Δες το παράθυρό του",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Σχολιασμός"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Η αποστολή κλείνει το παράθυρο και τερματίζει την αναφορά"
+  },
+  "reportCloseRequest": {
+    "message": "Αίτημα κλεισίματος"
+  },
+  "reportCloseRequestHint": {
+    "message": "Στέλνει ό,τι έγραψες. Η συνεδρία ελέγχει αν μπορεί να κλείσει, τακτοποιεί ό,τι μπορεί με ασφάλεια και απαντά στον θυρωρό. Αυτό το παράθυρο κλείνει"
   },
   "reportQuoteShow": {
     "message": "Εμφάνιση στην αναφορά"

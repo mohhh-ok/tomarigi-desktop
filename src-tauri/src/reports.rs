@@ -188,6 +188,7 @@ fn tick(app: &AppHandle) {
     // The folders of gone commands go before the scan, so it doesn't take them up again
     clean_up(&dir, gone);
     after_handler(&dir, now, check_waiters, |list| drop(app.emit("reports-changed", list)));
+    crate::close_requests::tick(app, &dir);
 }
 
 /// Whether this run handles the reports (handler.json); None when it doesn't. Else whether the waiting commands are
@@ -285,6 +286,7 @@ fn take_in_handovers(dir: &Path, now: u64) {
                     append_log(&format!("[reports] dropped handover {id}: {why}{answered}"));
                 }
                 Outcome::Removed { id, why } => append_log(&format!("[reports] removed handover {id}: {why}")),
+                Outcome::Answer { id, answer } => crate::close_requests::take(answer, &id),
             }
         }
     }
@@ -694,13 +696,39 @@ fn hide_to_keep(app: &AppHandle, label: &str, id: &str) {
 // Send and close wait for the report's fetch to stop (up to 3 s): async commands doing their work off the main thread,
 // so the UI doesn't stop meanwhile (a command that isn't async runs on the main thread)
 #[tauri::command]
-pub(crate) async fn reports_send(app: AppHandle, id: String, result: Value) -> SendOutcome {
+pub(crate) async fn reports_send(app: AppHandle, id: String, mut result: Value) -> SendOutcome {
     tauri::async_runtime::spawn_blocking(move || {
+        let asks_to_close = take_close_request(&mut result);
+        let sender = asks_to_close.then(|| sender_of(&id)).flatten();
         let folders = Folders::of_this_build();
-        send(&folders, &id, result, |ended| after_end(&app, &id, ended))
+        let outcome = send(&folders, &id, result, |ended| after_end(&app, &id, ended));
+        if let (SendOutcome::Sent, Some((agent, session, cwd))) = (&outcome, sender) {
+            crate::close_requests::requested(&app, &agent, &session, &id, &cwd);
+        }
+        outcome
     })
     .await
     .unwrap_or(SendOutcome::Failed)
+}
+
+/// `closeRequest` is kept only as `true` on a sent result (docs/design/close-requests.md "The button"); anything else
+/// the page put there is dropped
+fn take_close_request(result: &mut Value) -> bool {
+    let asks = result["status"].as_str() == Some("sent") && result["closeRequest"].as_bool() == Some(true);
+    if let Some(o) = result.as_object_mut() {
+        o.remove("closeRequest");
+        if asks {
+            o.insert("closeRequest".into(), json!(true));
+        }
+    }
+    asks
+}
+
+fn sender_of(id: &str) -> Option<(String, String, String)> {
+    let guard = STATE.lock().unwrap();
+    let k = guard.as_ref()?.reports.get(id)?;
+    let e = &k.entry;
+    (!e.session_id.is_empty()).then(|| (e.agent.clone(), e.session_id.clone(), e.cwd.clone()))
 }
 
 /// The user closed the report without sending: the agent is told it was closed, or, when it no longer waits, the

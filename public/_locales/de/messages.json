@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ prüft, ob es geschlossen werden kann",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ kann geschlossen werden",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ kann noch nicht geschlossen werden: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Keine Antwort von $NAME$, ob es geschlossen werden kann. Sieh in seinem Bereich nach",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Kommentieren"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Senden schließt das Fenster und beendet den Bericht"
+  },
+  "reportCloseRequest": {
+    "message": "Schließen anfragen"
+  },
+  "reportCloseRequestHint": {
+    "message": "Sendet, was du geschrieben hast. Die Sitzung prüft, ob sie geschlossen werden kann, räumt auf, was sie gefahrlos kann, und antwortet im Concierge. Dieses Fenster schließt sich"
   },
   "reportQuoteShow": {
     "message": "Im Bericht zeigen"

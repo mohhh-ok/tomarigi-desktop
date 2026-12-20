@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ está revisando si se puede cerrar",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ se puede cerrar",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ todavía no se puede cerrar: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ no respondió si se puede cerrar. Revisa su panel",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Comentar"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Al enviar se cierra la ventana y termina el informe"
+  },
+  "reportCloseRequest": {
+    "message": "Pedir cerrar"
+  },
+  "reportCloseRequestHint": {
+    "message": "Envía lo que escribiste. La sesión revisa si se puede cerrar, deja en orden lo que puede sin riesgo y responde en el conserje. Esta ventana se cierra"
   },
   "reportQuoteShow": {
     "message": "Ver en el informe"

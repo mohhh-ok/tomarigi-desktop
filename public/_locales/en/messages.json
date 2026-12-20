@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ is checking whether it can be closed",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ can be closed",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ can't be closed yet: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "No answer from $NAME$ on whether it can be closed. Check its pane",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Comment"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Sending closes this window and ends the report"
+  },
+  "reportCloseRequest": {
+    "message": "Ask to close"
+  },
+  "reportCloseRequestHint": {
+    "message": "Sends what you wrote. The session checks whether it can be closed, tidies up what it safely can, and answers in the concierge. This window closes"
   },
   "reportQuoteShow": {
     "message": "Show in the report"

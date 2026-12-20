@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ kapatılabilir mi diye kontrol ediyor",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ kapatılabilir",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ henüz kapatılamaz: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ kapatılıp kapatılamayacağına yanıt vermedi. Bölmesine bakın",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Yorum yap"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Gönderince pencere kapanır ve rapor sona erer"
+  },
+  "reportCloseRequest": {
+    "message": "Kapatmayı sor"
+  },
+  "reportCloseRequestHint": {
+    "message": "Yazdıklarını gönderir. Oturum kapatılıp kapatılamayacağını kontrol eder, güvenle yapabildiği toparlamayı yapar ve konsiyerjde yanıt verir. Bu pencere kapanır"
   },
   "reportQuoteShow": {
     "message": "Raporda göster"

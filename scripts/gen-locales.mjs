@@ -33,6 +33,7 @@ import readoutVoice from "./locales/readout-voice.mjs";
 import settingsFile from "./locales/settings-file.mjs";
 import requests from "./locales/requests.mjs";
 import reports from "./locales/reports.mjs";
+import closeRequests from "./locales/close-requests.mjs";
 import reportAttachments from "./locales/report-attachments.mjs";
 import reportsSettings from "./locales/reports-settings.mjs";
 import conciergeImage from "./locales/concierge-image.mjs";
@@ -44,7 +45,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, dotStatus };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, dotStatus };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -275,6 +276,10 @@ export const KEYS = [
   "requestUnknownReason",
   "requestSessionState",
   "reportCame",
+  "closeRequestChecking",
+  "closeRequestClosable",
+  "closeRequestNotYet",
+  "closeRequestNoAnswer",
   "reportBoxConfirm",
   "reportBoxCopy",
   "reportBoxCopyFailed",
@@ -292,6 +297,8 @@ export const KEYS = [
   "reportSend",
   "reportSendHintEmpty",
   "reportSendHint",
+  "reportCloseRequest",
+  "reportCloseRequestHint",
   "reportQuoteShow",
   "reportCloseAsk",
   "reportCloseAskDetail",
@@ -450,6 +457,10 @@ export const PLACEHOLDERS = {
   conciergeSummaryAlsoWatching: { state: "$1" },
   requestSessionState: { state: "$1" },
   reportCame: { name: "$1" },
+  closeRequestChecking: { name: "$1" },
+  closeRequestClosable: { name: "$1" },
+  closeRequestNotYet: { name: "$1", reason: "$2" },
+  closeRequestNoAnswer: { name: "$1" },
   reportImage: { alt: "$1" },
   reportQuoteImage: { name: "$1" },
   reportQuoteVideo: { name: "$1" },

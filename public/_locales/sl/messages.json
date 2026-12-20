@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ preverja, ali jo je mogoče zapreti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ je mogoče zapreti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ še ni mogoče zapreti: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ ni odgovorila, ali jo je mogoče zapreti. Poglejte njeno podokno",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentiraj"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Pošiljanje zapre okno in konča poročilo"
+  },
+  "reportCloseRequest": {
+    "message": "Prosi za zaprtje"
+  },
+  "reportCloseRequestHint": {
+    "message": "Pošlje, kar ste napisali. Seja preveri, ali jo je mogoče zapreti, pospravi, kar lahko varno, in odgovori v concierge. To okno se zapre"
   },
   "reportQuoteShow": {
     "message": "Prikaži v poročilu"

@@ -351,10 +351,14 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     invoke("reports_discard", { id }).catch(endEnd);
   }, [id, mock, beginEnd, endEnd]);
 
-  const send = useCallback(async () => {
+  // closeRequest: the close request button (docs/design/close-requests.md "The button"), which sends what is written too
+  const send = useCallback(async (closeRequest = false) => {
     if (!loaded) return;
     setAsking(false);
-    const result = sentResult(loaded.entry.title, loaded.entry.source, draftRef.current);
+    const result = {
+      ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current),
+      ...(closeRequest && { closeRequest: true as const }),
+    };
     if (mock) return console.info("[mock] report sent", result);
     if (!beginEnd()) return;
     setSendFailed(false);
@@ -712,6 +716,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
     : comments;
   const written = hasWriting(draft);
   const canSend = !withdrawn && written && !attach.busy && !finishing;
+  const canAskToClose = !withdrawn && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
   const draggableMedia = hasDraggableMedia(loaded.media);
 
@@ -860,7 +865,22 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                     text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
                   />
                 </p>
+                {/* Seen without hovering: what the close request does (the window closes, the session tidies up) */}
+                <p className="report-send-hint report-close-request-hint">
+                  <strong>{t("reportCloseRequest")}</strong>
+                  <br />
+                  <Phrase text={t("reportCloseRequestHint")} />
+                </p>
                 <AttachButton small onPick={(kind) => attach.pick("note", kind)} />
+                {/* Pressable with nothing written, unlike sending */}
+                <button
+                  type="button"
+                  className="report-secondary report-close-request"
+                  disabled={!canAskToClose}
+                  onClick={() => void send(true)}
+                >
+                  {t("reportCloseRequest")}
+                </button>
                 {/* Its label stays the same while attachments copy, so the row keeps its width; the line above says why */}
                 <button type="button" className="report-primary" disabled={!canSend} onClick={() => void send()}>
                   {t("reportSend")}

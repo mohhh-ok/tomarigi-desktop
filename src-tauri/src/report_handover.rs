@@ -26,6 +26,8 @@ pub(crate) enum Outcome {
     Taken(String),
     Dropped { id: String, why: String, refused: bool },
     Removed { id: String, why: &'static str },
+    /// A session's answer to a close request, read and its folder deleted
+    Answer { id: String, answer: Result<report_core::answer::Answer, String> },
 }
 
 struct Valid {
@@ -256,6 +258,12 @@ pub(crate) fn take_in(
         if !crate::reports::is_report_id(&id) || !m.is_dir() {
             private_fs::remove_entry(&path).ok();
             out.push(Outcome::Removed { id, why: "not a report's folder" });
+            continue;
+        }
+        // A session's answer to a close request (docs/design/close-requests.md "The answer command")
+        if crate::close_requests::is_answer_folder(&path) {
+            let answer = crate::close_requests::read_answer_folder(&path);
+            out.push(Outcome::Answer { id, answer });
             continue;
         }
         if fs::symlink_metadata(path.join("meta.json")).is_err() {

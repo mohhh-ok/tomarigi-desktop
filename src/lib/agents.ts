@@ -9,7 +9,7 @@ import type { LiveFoundEntry, LiveSession } from "./session-types";
 import { knownTranscriptIds, listedRootIds, scanState, sideChatByHostId, transcriptAppearedAt } from "./session-store";
 import { askSideChats, forgetSideChats, hostIdOfTranscript, hostIdsToAsk, isSideChat } from "./side-chats";
 import { codexDirOf, configDirOf, inNeverSeenGrace, sessionIdOfViewId } from "./session-liveness";
-import { codexSessionsDir, codexThreadIdOf, fileAt, findCodexRollout, forgetEndedRollouts, type CodexRollout } from "./codex-rollout";
+import { codexSessionsDir, codexThreadIdOf, fileAt, findCodexRollout, forgetEndedRollouts, rememberCodexParent, type CodexRollout } from "./codex-rollout";
 import { readCodexTailCached, readTailCached, readTailCachedWith } from "./session-tail";
 import { CodexChildren } from "./codex-children";
 import { scanChicks } from "./session-chicks";
@@ -265,6 +265,7 @@ const codex: AgentAdapter = {
       // thread_source, so keep those for backward compatibility and reject only explicit
       // non-user sources.
       if (tail.threadSource !== undefined && tail.threadSource !== "user") {
+        if (tail.parentThreadId) rememberCodexParent(threadId, tail.parentThreadId);
         skippedIds.add(id);
         continue;
       }

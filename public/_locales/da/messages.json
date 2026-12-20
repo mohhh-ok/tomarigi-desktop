@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ tjekker, om den kan lukkes",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ kan lukkes",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ kan ikke lukkes endnu: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "Intet svar fra $NAME$ om den kan lukkes. Se i dens rude",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Kommenter"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Når du sender, lukkes vinduet, og rapporten afsluttes"
+  },
+  "reportCloseRequest": {
+    "message": "Bed om at lukke"
+  },
+  "reportCloseRequestHint": {
+    "message": "Sender det, du skrev. Sessionen tjekker, om den kan lukkes, rydder op i det, den sikkert kan, og svarer i concierge. Dette vindue lukkes"
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"

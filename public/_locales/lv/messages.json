@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ pārbauda, vai to var aizvērt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ var aizvērt",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ vēl nevar aizvērt: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ neatbildēja, vai to var aizvērt. Ieskatieties tās rūtī",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentēt"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Nosūtot logs aizvērsies un ziņojums beigsies"
+  },
+  "reportCloseRequest": {
+    "message": "Lūgt aizvērt"
+  },
+  "reportCloseRequestHint": {
+    "message": "Nosūta to, ko uzrakstījāt. Sesija pārbauda, vai to var aizvērt, sakārto to, ko var droši, un atbild konsjeržā. Šis logs aizveras"
   },
   "reportQuoteShow": {
     "message": "Rādīt ziņojumā"

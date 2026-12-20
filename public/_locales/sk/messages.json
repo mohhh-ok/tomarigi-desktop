@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ overuje, či ju možno zatvoriť",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ možno zatvoriť",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ zatiaľ nemožno zatvoriť: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ neodpovedala, či ju možno zatvoriť. Pozrite sa do jej panela",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentovať"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Odoslaním sa okno zatvorí a hlásenie skončí"
+  },
+  "reportCloseRequest": {
+    "message": "Požiadať o zatvorenie"
+  },
+  "reportCloseRequestHint": {
+    "message": "Odošle, čo ste napísali. Relácia overí, či ju možno zatvoriť, uprace, čo môže bezpečne, a odpovie v concierge. Toto okno sa zatvorí"
   },
   "reportQuoteShow": {
     "message": "Zobraziť v hlásení"

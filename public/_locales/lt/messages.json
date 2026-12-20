@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ tikrina, ar galima uždaryti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ galima uždaryti",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ dar negalima uždaryti: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ neatsakė, ar galima uždaryti. Pažiūrėkite į jos sritį",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Komentuoti"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Išsiuntus langas užsidarys ir ataskaita baigsis"
+  },
+  "reportCloseRequest": {
+    "message": "Prašyti uždaryti"
+  },
+  "reportCloseRequestHint": {
+    "message": "Išsiunčia, ką parašėte. Sesija patikrina, ar ją galima uždaryti, sutvarko tai, ką gali saugiai, ir atsako konsjerže. Šis langas užsidaro"
   },
   "reportQuoteShow": {
     "message": "Rodyti ataskaitoje"

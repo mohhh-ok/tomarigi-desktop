@@ -767,6 +767,41 @@
       }
     }
   },
+  "closeRequestChecking": {
+    "message": "$NAME$ verifică dacă poate fi închisă",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ poate fi închisă",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ nu poate fi închisă încă: $REASON$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "$NAME$ nu a răspuns dacă poate fi închisă. Verifică panoul ei",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "reportBoxConfirm": {
     "message": "Comentează"
   },
@@ -817,6 +852,12 @@
   },
   "reportSendHint": {
     "message": "Trimiterea închide fereastra și încheie raportul"
+  },
+  "reportCloseRequest": {
+    "message": "Cere închiderea"
+  },
+  "reportCloseRequestHint": {
+    "message": "Trimite ce ai scris. Sesiunea verifică dacă poate fi închisă, pune în ordine ce poate în siguranță și răspunde în concierge. Această fereastră se închide"
   },
   "reportQuoteShow": {
     "message": "Arată în raport"
