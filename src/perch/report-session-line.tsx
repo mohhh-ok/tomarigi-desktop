@@ -4,7 +4,8 @@ import { useId } from "react";
 import { MdOpenInNew } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
 import { rowTime, rowTimeFull } from "@/lib/report-list";
-import { splitAround, type ReportReach } from "@/lib/reports";
+import { splitAround } from "@/lib/message-mark";
+import type { ReportReach } from "@/lib/reports";
 import { wentLine, type GoState } from "@/lib/report-go";
 import { Phrase } from "./phrase";
 import "./styles/report-session-line.css";
@@ -42,7 +43,7 @@ export function ReportSessionLine({
   const inBand = !!inBar && result === "reportWentPermission";
   // The result of a press is said over the reason: it is newer
   const note = inBand ? null : (result ?? reason);
-  const [before, after] = splitAround(t("reportSessionFrom", [NAME, rowTime(sentAt, Date.now(), locale)]), NAME);
+  const { before, after } = splitAround(t("reportSessionFrom", [NAME, rowTime(sentAt, Date.now(), locale)]), NAME);
   return (
     <div className={`report-session-line${inBar ? " in-bar" : ""}`}>
       <span className="report-session-from" title={`${name} · ${rowTimeFull(sentAt, locale)}`}>

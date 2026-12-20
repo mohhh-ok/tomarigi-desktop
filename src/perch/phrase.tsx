@@ -2,6 +2,7 @@
 // bubble and the Requests tab draw their texts through it, so a text added later can't miss the attribute
 import type { Ref } from "react";
 import { uiLanguage } from "@/lib/i18n";
+import { splitAround } from "@/lib/message-mark";
 import { hasPhrases, NO_BREAK_SPACE, phraseBreaks } from "@/lib/phrase-break";
 
 /** `text` after `prefix` (「: 」, a space) as drawn: a Japanese or Chinese text with U+200B between its phrases and U+00A0
@@ -48,7 +49,7 @@ export const unbrokenName = (name: string) => name.replace(/ /g, NO_BREAK_SPACE)
  * when it touches a kana or kanji, as it would be with the whole message drawn as one
  */
 export function PhraseAround({ text, mark, name }: { text: string; mark: string; name: string }) {
-  const [before, after = ""] = text.split(mark);
+  const { before, after } = splitAround(text, mark);
   const [, beforeText = "", beforeSpaces = ""] = /^(.*?)(\s*)$/su.exec(before) ?? [];
   const [, afterSpaces = "", afterText = ""] = /^(\s*)(.*)$/su.exec(after) ?? [];
   return (
