@@ -32,6 +32,7 @@ Each topic is in its own file under `docs/design/`; read the file of the topic y
 - [Concierge](design/concierge.md): when changing the concierge, its request and advice, the Concierge tab, or its readout
 - [Requests](design/requests.md): when changing the Requests tab, how the user's requests are read from transcripts, or their states
 - [Reports](design/reports.md): when changing how an agent sends the user a Markdown report through the skill, the concierge's line that one has come, or the report window (in every build; left: the checks on Windows and Linux machines, RB14)
+- [Close requests](design/close-requests.md): when changing the report window's close request button, how a session answers whether it can be closed, or the concierge's lines for those answers
 - [Plugins](design/plugins.md): when changing plugins that send what the concierge says to other services (Slack)
 - [Updates](design/updates.md): when changing the self-updater
 - [Other](design/other.md): the debug log's Save, file reading, launch options, and the app log
