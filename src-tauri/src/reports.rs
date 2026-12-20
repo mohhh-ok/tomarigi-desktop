@@ -976,7 +976,8 @@ fn hide_to_keep(app: &AppHandle, label: &str, why: &str) {
 #[tauri::command]
 pub(crate) async fn reports_send(app: AppHandle, id: String, mut result: Value) -> SendOutcome {
     tauri::async_runtime::spawn_blocking(move || {
-        let asks_to_close = take_close_request(&mut result);
+        let asks_to_close = keep_flag(&mut result, "closeRequest");
+        keep_flag(&mut result, "read");
         let sender = asks_to_close.then(|| sender_of(&id)).flatten();
         let folders = Folders::of_this_build();
         let outcome = send(&folders, &id, result, |ended| after_end(&app, &id, ended));
@@ -989,17 +990,17 @@ pub(crate) async fn reports_send(app: AppHandle, id: String, mut result: Value) 
     .unwrap_or(SendOutcome::Failed)
 }
 
-/// `closeRequest` is kept only as `true` on a sent result (docs/design/close-requests.md "The button"); anything else
-/// the page put there is dropped
-fn take_close_request(result: &mut Value) -> bool {
-    let asks = result["status"].as_str() == Some("sent") && result["closeRequest"].as_bool() == Some(true);
+/// `closeRequest` (docs/design/close-requests.md "The button") and `read` (docs/design/reports.md R26) are kept only as
+/// `true` on a sent result; anything else the page put there is dropped
+fn keep_flag(result: &mut Value, key: &str) -> bool {
+    let kept = result["status"].as_str() == Some("sent") && result[key].as_bool() == Some(true);
     if let Some(o) = result.as_object_mut() {
-        o.remove("closeRequest");
-        if asks {
-            o.insert("closeRequest".into(), json!(true));
+        o.remove(key);
+        if kept {
+            o.insert(key.into(), json!(true));
         }
     }
-    asks
+    kept
 }
 
 fn sender_of(id: &str) -> Option<(String, String, String)> {
@@ -2280,6 +2281,26 @@ mod tests {
         discard(&folders, "20991231-000005-0badf00d", |e| ends.lock().unwrap().push(e));
         assert_eq!(*ends.lock().unwrap(), [Ending::Closed]);
         *STATE.lock().unwrap() = before;
+    }
+
+    #[test]
+    fn read_and_close_request_are_kept_only_as_true_on_a_sent_result() {
+        for key in ["read", "closeRequest"] {
+            for (status, value, kept) in [
+                ("sent", json!(true), true),
+                ("sent", json!(false), false),
+                ("sent", json!("yes"), false),
+                ("sent", json!(1), false),
+                ("closed", json!(true), false),
+            ] {
+                let mut result = json!({ "status": status, key: value });
+                assert_eq!(keep_flag(&mut result, key), kept, "{key} {status} {value}");
+                assert_eq!(result.get(key), kept.then_some(&json!(true)), "{key} {status} {value}");
+            }
+            let mut none = json!({ "status": "sent" });
+            assert!(!keep_flag(&mut none, key));
+            assert_eq!(none, json!({ "status": "sent" }));
+        }
     }
 
     #[test]
