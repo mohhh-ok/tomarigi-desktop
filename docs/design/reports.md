@@ -1041,6 +1041,86 @@ The parent's decision: the shots are taken in a window built as a report window 
   - R17 on (the shot build's settings file), no window, a report comes → it opens without taking the keys; with the window open → only a row is added
   - Quit and start again → the waiting reports and what was written come back
 
+### Going to the session's pane (R22)
+
+Claude's own decisions within R22 and its basic design, except where marked.
+
+#### Checked before designing
+
+- Where a press on a bird goes: `App.tsx`'s `onFocusSession(viewId)` calls `recordJump(viewId)` (the concierge's input) and `focusSession(viewId, roots)` (`terminal-focus.ts`), which builds the target from the bird's id (`focusTargetOf`: Claude Code by session id, a chick by its parent's, Codex by thread or the TUI's pid, other agents by pid, a ChatGPT dot by app) and calls `open_desktop_session` / `focus_session` / `focus_codex` / `focus_pid` / `focus_app`. Each returns `{ level: "pane" | "app" | "none" }`, which `focusSession` drops today. A bird can be pressed when `focusTargetOf` gives a target (`canFocus`)
+- A bird is there exactly while its session's process runs (docs/design/removing-ended-birds.md: removed after two loads without the process, never for idling). So "the session runs" is "its bird is there", which `reportOwner` already finds (`viewOfSession`, and the chick when `chickFile` is found). A chick whose bird has gone (its completion recorded) leaves its parent's bird, which is where a chick's press goes anyway
+- A report with no bird: the waiting command's pid is in `meta.json` (`waiter.pid`, kept in `Known.waiter`). Measured on this machine (2026-12-20): a command run by Claude Code's Bash tool, in the foreground or in the background, runs in a `zsh` with no terminal (`ps` tty `??`) whose parent is the `claude` process, which has the pane's tty (`ttys019`). `focus_pid` looks only at the pid's own tty (`chain.first()`), so given the waiter's pid it finds nothing; given the first process up the waiter's chain that has a tty, it goes the way a press on a pid-agent's bird goes. Codex with the shared app-server (0.179.0 here): its tools run under the `codex app-server` daemon, whose parent is launchd and which has no tty, so the chain has no process with a terminal and the pane can't be found from it. A report is taken as reachable this way only when the chain has such a process (`waiterTerminal`, below); otherwise it is the "can't tell where the session runs" case, with this as the reason
+- The waiter is alive exactly while the report isn't withdrawn (the scan withdraws it when `Waiter::alive` fails). So the waiter's way applies only to a report not withdrawn; a withdrawn report with no bird can't be reached
+- The floating window's page while faded: only CSS changes (`garden-fade`), the page runs. Hidden (`hide_window`, `settings_window.rs`): the `main` window's web view is hidden, not closed, so its page and listeners stay. Whether WebKit lets a hidden window's page answer an event promptly, and whether it does in the standard window mode, wasn't measured before designing: it is checked on the machine (Checks below); the report window doesn't depend on it to stay usable (the answer's time limit below)
+- Events between windows: a page listens to events sent to its own window with `listenHere` (`window-events.ts`). Rust can send to the floating window by its label `main` and to the report window by `window_of(id)`, which is `None` once the report has left the list
+
+#### The press, end to end
+
+1. The report window: `invoke("reports_go_to_session", { id })` for the report shown. A new command, added to `REPORT_WINDOW_COMMANDS` (its id checked by `is_known` as every report window command, RB6): it sends `report-go` with the id to `main` (`emit_to`) and returns whether it was sent. It reads no session and focuses nothing itself
+2. The floating window (`useReports`, which has the list and the birds): `listenHere("report-go")` finds the report on its list and goes (`goToReport`, below), then `invoke("reports_went", { id, level })`. `reports_went` (in `APP_COMMANDS`, not the report window's: only the floating window answers) checks the id and sends `report-went` `{ id, level }` to `window_of(id)`; with the report off the list by then it sends nothing
+3. The report window: `listenHere("report-went")`: for the report shown, `pane` clears the waiting and shows nothing; `app` and `none` show the result line (below). An answer for a report no longer shown is dropped. No answer within 5 s (`GO_ANSWER_MS`) is taken as `none` (the floating window not answering must not leave the button waiting for ever)
+- `goToReport(report)` in the floating window:
+  - With the owner's bird (`reportOwner(report, sessions).viewId`, the chick when found, else the parent): exactly what a press on that bird does, through one function both use (`onFocusSession` becomes `goToSession(viewId): Promise<FocusResult>`: `recordJump(viewId)` then `focusSession`), so the jump is recorded for the concierge as from the bird. `focusSession` returns the result it got: the last call's `FocusResult` (for Claude Code, the desktop app's when it opened there, else the pane found among the session and its predecessors, else the app brought forward)
+  - With no bird, not withdrawn and `waiterTerminal`: `invoke("reports_focus_waiter", { id })` (`APP_COMMANDS` only): the report's waiter, if still alive, then `ps`, its chain (`focus::ancestors`), the first process in it with a tty (`first_with_terminal`, pure), and `focus_pid_sync(that pid, true)`; `none` when any step fails. No jump is recorded (there is no bird for the concierge to count it against)
+  - Else `none`
+  - In the mock (`source.focusLogOnly`): `[mock] focus <id>` as a bird's press, answered `pane`
+
+#### Whether it can be pressed
+
+- `ReportEntry` gets `reach?: "open" | "ended" | "unknown"`, set by the floating window with the name: `reports_set_names` becomes `reports_set_owners({ <id>: { name, reach } })` and `changedNames` becomes `changedOwners` (an entry is sent again when its name or its reach changed). Rust keeps both as it keeps names (a reach other than the three is dropped) and emits `reports-changed` when one changed, so the report window gets it with the list, and it turns off within a scan of the bird going
+- The rule, `reportReach(report, views, canFocus, seenBird)` (`lib/reports.ts`, pure, tested on a table):
+  - the owner's bird is there: `open` when `canFocus(viewId)`, else `unknown`
+  - no bird, not withdrawn, `waiterTerminal`: `open`
+  - no bird and this run has seen its bird (`seenBird`, a set of report ids kept by `useReports`, added to whenever the report has a bird): `ended`
+  - else `unknown` (never had a bird this run: sent from a folder that isn't watched, or from a terminal by hand, or a Codex waiter under the shared app-server; or the app was started after the session ended)
+- `ReportEntry` gets `waiterTerminal: bool`, set by the scan when it first takes the report up: the waiter's chain has a process with a tty (`waiter_has_terminal(pid)`: one `ps` and `first_with_terminal`; false on Windows, where `ps` isn't there, and when the pid isn't found). The chain of a running process doesn't change, so it is read once
+- Until the floating window has sent the reach (`reach` absent), the button is shown unpressable with no reason line (a moment at the window's first paint; a reason there would flash)
+
+#### The line
+
+- `ReportSessionLine` (`src/perch/report-session-line.tsx`), made by `ReportWindow` from the row shown (`name`, `entry.sentAt`, `entry.reach`) and its own state of the press (`went: { id, level } | "waiting" | null`, cleared on a row change)
+- What it has, left to right: the session's name (`rowName`, one line, cut with an ellipsis, the only part that shrinks), 「から · 」 and the time (`rowTime` as in the list's row, the full date and time as its `title`), then, when it applies, the reason or result line, then the button. Words: `reportSessionFrom` 「$NAME$ から · $TIME$」 in every locale (the order of the name and the time differs by language), split around `$NAME$` by `splitAround(message, marker)` (pure, tested) so the name is its own element that can be cut; the button `reportOpenSession` 「このセッションを開く」, with Material "Open In New" before it, `type="button"`, R6's pointing hand
+- Unpressable: `disabled`, and the reason as quiet text right before the button and as its `aria-describedby`: `reach` `ended` → `reportSessionEnded` 「セッションは終わっています」; `unknown` → `reportSessionUnknown` 「セッションの場所が分かりません」
+- After a press: while waiting the button is disabled (a second press would go twice); `app` → `reportWentApp` 「ターミナルを前に出しました。セッションは見つかりませんでした」; `none` (and the time limit) → `reportWentNone` 「セッションを開けませんでした」, in the same place as the reason, `role="status"`, shown until the row changes or 8 s pass (`WENT_NOTICE_MS`). `pane` shows nothing. The wordings above are drafts: they go through `user-reviewer` with the shots before they are fixed (R22)
+- Where:
+  - From 960 px (the list beside the report): `ReportWindow` passes the line to `ReportApp` (`inWindow.sessionLine`), which puts it first in `.report-app`, above the notice that the AI no longer waits (R9) and the columns (whose report body begins with R13's line about images on the network): this line → R9's notice → R13's line, as the basic design orders them. One line, 32 px, the report's ground, a border under it
+  - Under 960 px: `ReportWindow` puts the same element in `report-list-bar`, right of the list's button, taking the rest of the bar (the bar keeps its 31 px; the report gets none of it). The name is cut first; at the least width (420 px) the name and time may be cut to nothing, the reason or result and the button stay whole (the list's rows still say whose report it is). `ReportApp` gets no `sessionLine` then
+- A press doesn't change the report window: it stays open, shown, with its draft (R22); its level isn't changed (R22's basic design)
+
+#### The mock
+
+- Each mock row's `reach` is `open`, or from `&mockReach=<reach>,…` by row (`open|ended|unknown|none` for absent); a press logs `[mock] focus <id>` and answers after 300 ms with `&mockWent=<pane|app|none|silent>` (`pane` when not given; `silent` never answers, to see the time limit), so every state can be shot without the app
+- Shots (`tools/report-app-shot.sh`, into `/tmp/tomarigi-desktop/r22-shots/`): `mockList=sample,gallery,withdrawn` at 1200×720 and 600×640, Japanese and English; with the withdrawn row shown and `mockReach=open,open,ended`; `unknown`; and a press's `app` result (pressed by a mock flag `&mockPress=1`, as nothing presses in the app's window)
+
+#### Where each item of R22 is met
+
+| R22 | Where |
+| --- | --- |
+| A line 「<name> から · <time>」 above the report, button 「このセッションを開く」 at its right end | `ReportSessionLine`, first in `.report-app` (≥ 960 px) |
+| Not in the list's rows | `ReportList` unchanged |
+| Goes where a press on the bird goes (chick → parent's pane, desktop app → that app) | `goToReport` → `goToSession(viewId)`, the function the bird's press uses |
+| Counted as a jump for the concierge | `goToSession`'s `recordJump`, the bird's own |
+| The window stays open with what is written | the press touches no window and no draft; nothing in `ReportApp` reacts to it |
+| Pressable whenever the session can be found, withdrawn too | `reportReach`: the bird first, whatever `withdrawn` is |
+| A report with no bird: through the waiting command's process, or unpressable with the reason written | `waiterTerminal`, `reports_focus_waiter`; the measurement in "Checked before designing" |
+| Unpressable: the button stays, one line per reason | `disabled` + `reportSessionEnded` / `reportSessionUnknown` |
+| After a press: pane → nothing; app / none → one line by the button | `report-went`, `reportWentApp` / `reportWentNone`, `GO_ANSWER_MS` |
+| Floating window shown, faded, hidden, standard mode; report window opened by itself | the page of `main` answers in each (checked on the machine); the report window's side is the same for a window opened by itself |
+| Translated in every locale; 「ペイン」 not used | `scripts/locales/reports.mjs`, `verify:locales` |
+| Narrow: the line doesn't push the text down, the button stays whole, the name is cut | in `report-list-bar` under 960 px; the name is the only part that shrinks |
+| The report window doesn't read the sessions; the floating window finds the bird, goes and answers; the reach follows the bird | `reports_go_to_session` → `report-go` → `reports_went` → `report-went`; `reach` through `reports_set_owners` |
+| Order above the report: this line → R9 → R13 | `.report-app`'s children |
+| Name and time kept though the row has them | `ReportSessionLine` always has them |
+| The mock logs `[mock] focus <id>` | `ReportWindow`'s mock press |
+
+#### Tests
+
+- Pure (`tests/report-reach.test.ts`): `reportReach` on a table (bird focusable; bird not focusable; chick found; chick gone and parent there; no bird, waiting, with and without `waiterTerminal`; withdrawn with no bird, seen and never seen; withdrawn with its bird there); `changedOwners` (a name changed, a reach changed, the same, a report gone, a new report); `splitAround` (marker first, last, in the middle, missing); the result line's choice from the level and the time limit (`wentLine`)
+- The round trip (`tests/report-go.test.ts`): `goToReport` with stubbed focus functions: the bird's way records the jump and returns its level, the waiter's way records none, a report not on the list returns `none`; the report window's handling of `report-went` (an answer for another report dropped, `pane` shows nothing, no answer → `none` after `GO_ANSWER_MS`, fake timers)
+- Rust: `first_with_terminal` on chains (the pid has a tty; a parent has; none has); `reports_go_to_session` and `reports_went` in the table test of commands with an unknown, a path-like and a known id; reach kept, an unknown reach dropped, `reports-changed` only on a change; `lib.rs`'s list of the report window's commands with `reports_go_to_session` and without `reports_went` / `reports_focus_waiter`
+- `verify:locales` for the new strings
+- On the machine (R22's Checks): press on a report from a Claude Code session, a Codex session and a chick; a withdrawn report whose session still runs and one whose session ended; with the floating window faded, hidden, and in the standard window mode; with the report window opened by itself (R17); in a window under 960 px
+
 ### dev:web and the mock
 
 `bun run dev:web` is the browser mock (no Rust): `?mock=1&reports=<n>` seeds n reports from named sessions for the Garden and the Concierge tab; `?mock=1&view=report&mockReport=<sample|draft|withdrawn>` shows the window with a sample report, and `&mockList=<kind>,…` a window with several (R21, "The sample"). Clicks on lines log `[mock] report <id>`. Used for the screenshots in Chromium and WebKit.
