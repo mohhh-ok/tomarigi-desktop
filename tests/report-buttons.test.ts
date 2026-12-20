@@ -51,6 +51,36 @@ describe("the syntax", () => {
     });
 });
 
+/** The kind of each button in the laid-out HTML, in order */
+const kinds = (html: string) => [...html.matchAll(/data-kind="([^"]*)"/g)].map((m) => m[1]);
+
+describe("the kind (three looks)", () => {
+  const rows: { name: string; markdown: string; kinds: string[]; words?: string[]; has?: string[]; hasNot?: string[] }[] = [
+    { name: "go, no and other", markdown: ":button[a]{.go} :button[b]{.no} :button[c]{.other}", kinds: ["go", "no", "other"], hasNot: ["{"] },
+    { name: "none is other", markdown: ":button[x]", kinds: ["other"] },
+    { name: "empty braces are other and don't show", markdown: ":button[x]{}", kinds: ["other"], hasNot: ["{}"] },
+    { name: "a kind it doesn't know is other", markdown: ":button[x]{.yes}", kinds: ["other"], words: ["x"], hasNot: [".yes"] },
+    { name: "no dot is other", markdown: ":button[x]{go}", kinds: ["other"], hasNot: ["{go}"] },
+    { name: "other attributes are dropped", markdown: ":button[x]{#a key=v}", kinds: ["other"], hasNot: ["key=v"] },
+    { name: "read without case", markdown: ":button[x]{.Go} :button[y]{.NO}", kinds: ["go", "no"] },
+    { name: "the first class that is a kind", markdown: ":button[x]{.yes .no} :button[y]{.go .no}", kinds: ["no", "go"] },
+    { name: "a space before the brace leaves it text", markdown: ":button[x] {.go}", kinds: ["other"], has: ["</button> {.go}"] },
+    { name: "an unclosed brace stays text", markdown: ":button[x]{.go", kinds: ["other"], words: ["x"], has: ["</button>{.go"] },
+    { name: "a brace closed too far stays text", markdown: `:button[x]{.go ${"a".repeat(100)}}`, kinds: ["other"], has: ["</button>{.go"] },
+    { name: "in a table cell", markdown: "| a |\n|---|\n| :button[x]{.go} |", kinds: ["go"], has: ["</button></td>"] },
+    { name: "a line break inside the braces", markdown: "pick :button[x]{.go\n} now", kinds: ["go"], has: ["</button> now"] },
+    { name: "text right after the braces", markdown: "前:button[x]{.no}後", kinds: ["no"], has: ["</button>後"] },
+  ];
+  for (const { name, markdown, kinds: k, words, has = [], hasNot = [] } of rows)
+    test(name, () => {
+      const html = renderReport(markdown);
+      expect(kinds(html)).toEqual(k);
+      if (words) expect(buttons(html)).toEqual(words);
+      for (const s of has) expect(html).toContain(s);
+      for (const s of hasNot) expect(html).not.toContain(s);
+    });
+});
+
 test("many unclosed buttons lay out in linear time", () => {
   const started = performance.now();
   renderReport(":button[".repeat(50_000));
@@ -92,5 +122,9 @@ describe("what the agent gets", () => {
   test("the lines are narrowed through a button's syntax", () => {
     const lines = ["段落の一行目", "進めますか？ :button[進めて] :button[待\\]って]", "次の行"];
     expect(narrowToQuote(lines, { start: 1, end: 3 }, "進めますか？ 進めて 待]って")).toEqual({ start: 2, end: 2 });
+  });
+  test("the lines are narrowed through a button's kind", () => {
+    const lines = ["段落の一行目", "進めますか？ :button[進めて]{.go} :button[待って]{.no}", "次の行"];
+    expect(narrowToQuote(lines, { start: 1, end: 3 }, "進めますか？ 進めて 待って")).toEqual({ start: 2, end: 2 });
   });
 });

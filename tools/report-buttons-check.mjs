@@ -20,6 +20,47 @@ const cards = (page) =>
     cs.map((c) => ({ sign: !!c.querySelector(".report-comment-from-button"), text: c.querySelector(".report-comment-text, .report-comment-input")?.value ?? c.querySelector(".report-comment-text")?.textContent })),
   );
 
+// The three kinds' colours (R25): each button's words over its background, and its border, over the ground under it,
+// by the WCAG formula. The ground is the nearest ancestor with an opaque background; a translucent tint is blended on it
+async function checkContrast(engine, page, when) {
+  const rows = await page.$$eval(".report-button", (bs) => {
+    const rgba = (s) => {
+      const m = s.match(/rgba?\(([^)]+)\)/);
+      if (!m) return [0, 0, 0, 0];
+      const [r, g, b, a = "1"] = m[1].split(/[ ,/]+/).filter(Boolean);
+      return [Number(r), Number(g), Number(b), Number(a)];
+    };
+    const over = (top, under) => top.slice(0, 3).map((c, i) => c * top[3] + under[i] * (1 - top[3]));
+    const lum = (rgb) =>
+      rgb
+        .map((c) => c / 255)
+        .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+        .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    };
+    return bs.map((b) => {
+      let el = b.parentElement;
+      let ground = [24, 24, 30];
+      while (el) {
+        const c = rgba(getComputedStyle(el).backgroundColor);
+        if (c[3] === 1) {
+          ground = c.slice(0, 3);
+          break;
+        }
+        el = el.parentElement;
+      }
+      const s = getComputedStyle(b);
+      const face = over(rgba(s.backgroundColor), ground);
+      return { n: b.dataset.button, kind: b.dataset.kind, words: ratio(over(rgba(s.color), face), face), edge: ratio(over(rgba(s.borderTopColor), ground), ground) };
+    });
+  });
+  const low = rows.filter((r) => r.words < 4.5 || r.edge < 3);
+  const fmt = (r) => `${r.n} ${r.kind} words ${r.words.toFixed(2)} border ${r.edge.toFixed(2)}`;
+  check(engine, `${when}: each button's words at least 4.5:1 and border 3:1 on its ground`, low.length === 0, (low.length ? low : rows).map(fmt).join("; "));
+}
+
 for (const engine of ENGINES) {
   const browser = await launch(engine);
   try {
@@ -34,7 +75,11 @@ for (const engine of ENGINES) {
     await page.waitForSelector(".report-button");
 
     const words = await page.$$eval(".report-button", (bs) => bs.map((b) => [b.tagName, b.closest("p, li, td, th, h1, h2, h3, blockquote")?.tagName, b.textContent]));
-    check(engine, "a button in a paragraph, list items, cells, a quote and a heading", JSON.stringify(words.map((w) => w[1])) === JSON.stringify(["P", "P", "LI", "LI", "TD", "TD", "P", "H2", "P"]), JSON.stringify(words));
+    check(engine, "a button in a paragraph, list items, cells, a quote and a heading", JSON.stringify(words.map((w) => w[1])) === JSON.stringify(["P", "P", "LI", "LI", "TD", "TD", "P", "H2", "P", "P"]), JSON.stringify(words));
+    const kinds = await page.$$eval(".report-button", (bs) => bs.map((b) => b.dataset.kind));
+    check(engine, "each button's kind as written, a mistyped one other", JSON.stringify(kinds) === JSON.stringify(["go", "no", "go", "other", "other", "no", "go", "go", "other", "other"]), JSON.stringify(kinds));
+    check(engine, "the kinds' braces don't show", !(await page.locator(".report-markdown").textContent()).match(/\{\.(go|no|other|yes)\}/));
+    await checkContrast(engine, page, "not pressed");
     const code = await page.$$eval(".report-markdown code", (cs) => cs.map((c) => c.textContent.trim()));
     check(engine, "the syntax in code is text", code.includes(":button[はい]") && code.includes(":button[コードの中は文字のまま]"), JSON.stringify(code));
     check(engine, "an escaped one is text", (await page.locator(".report-markdown").textContent()).includes(":button[エスケープしたものも文字のまま]"));
@@ -103,7 +148,13 @@ for (const engine of ENGINES) {
     check(engine, "⌘F finds a button's words", count.includes("1 / 1"), count);
     await page.keyboard.press("Escape");
 
-    // Send: each button's comment has `button` and its lines
+    // A no pressed too, so a go (2), a no (1) and others (3, 4) are pressed: their pressed colours measured, then sent
+    await page.click(button(1));
+    await page.waitForTimeout(300);
+    await page.mouse.move(0, 0);
+    await checkContrast(engine, page, "go, no and other pressed");
+
+    // Send: each button's comment has `button` and its lines, and the same fields whatever its kind
     await page.locator(".report-send-buttons .report-primary").click();
     await page.waitForTimeout(500);
     const result = sent.at(-1);
@@ -111,9 +162,11 @@ for (const engine of ENGINES) {
     check(
       engine,
       "the result has `button` and the lines",
-      fromButtons.length === 3 && fromButtons.every((c) => c.comment === c.button && c.startLine && c.heading),
+      fromButtons.length === 4 && fromButtons.every((c) => c.comment === c.button && c.startLine && c.heading),
       JSON.stringify(result?.comments),
     );
+    const fields = new Set(fromButtons.map((c) => Object.keys(c).sort().join(",")));
+    check(engine, "a go, a no and an other give the same fields, no kind", fields.size === 1 && ![...fields][0].includes("kind"), [...fields].join(" | "));
     check(engine, "a typed comment has no `button`", result?.comments.some((c) => c.comment === "理由も書く" && !("button" in c)));
 
     // Withdrawn: shown, the pressed one pressed, none pressable
