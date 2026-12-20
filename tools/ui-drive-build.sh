@@ -36,7 +36,8 @@ run)
   shift
   out=$(mktemp -t ui-drive-out)
   err=$(mktemp -t ui-drive-err)
-  open -n -W --stdout "$out" --stderr "$err" "$APP" --args "$@"
+  # -g: opened without coming to the front, so the app in front (the one a key goes to) stays as it was
+  open -g -n -W --stdout "$out" --stderr "$err" "$APP" --args "$@"
   cat "$out"
   cat "$err" >&2
   rm -f "$out" "$err"

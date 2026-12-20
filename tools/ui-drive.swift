@@ -8,10 +8,17 @@
 //   swift tools/ui-drive.swift move <x> <y>
 //   swift tools/ui-drive.swift click <x> <y>
 //   swift tools/ui-drive.swift drag <x1> <y1> <x2> <y2> [steps]
-//   swift tools/ui-drive.swift key <keycode> [cmd]
+//   swift tools/ui-drive.swift key <keycode> [cmd+shift+alt+ctrl]   (any of them, joined by +; prints the app in front)
+//   swift tools/ui-drive.swift front [bundle id]   (brings that app to the front, then prints the app in front)
+import AppKit
 import ApplicationServices
 import CoreGraphics
 import Foundation
+
+func printFront() {
+    let app = NSWorkspace.shared.frontmostApplication
+    print("front=\(app?.bundleIdentifier ?? "-") pid=\(app?.processIdentifier ?? 0)")
+}
 
 func post(_ type: CGEventType, _ x: Double, _ y: Double) {
     let e = CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: CGPoint(x: x, y: y), mouseButton: .left)
@@ -20,7 +27,7 @@ func post(_ type: CGEventType, _ x: Double, _ y: Double) {
 
 let a = CommandLine.arguments
 guard a.count >= 2 else {
-    FileHandle.standardError.write("usage: click x y | drag x1 y1 x2 y2 [steps] | key code [cmd]\n".data(using: .utf8)!)
+    FileHandle.standardError.write("usage: click x y | drag x1 y1 x2 y2 [steps] | key code [cmd+shift+alt+ctrl] | front [bundle id]\n".data(using: .utf8)!)
     exit(2)
 }
 let n = a.dropFirst(2).compactMap { Double($0) }
@@ -58,17 +65,39 @@ case "drag" where n.count >= 4:
     }
     usleep(250_000)
     post(.leftMouseUp, n[2], n[3])
+case "front":
+    if a.count >= 3 {
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: a[2]).first else {
+            FileHandle.standardError.write("ui-drive: no running app \(a[2])\n".data(using: .utf8)!)
+            exit(1)
+        }
+        app.activate()
+        usleep(300_000)
+    }
+    printFront()
 case "key" where n.count >= 1:
+    var flags: CGEventFlags = []
+    for word in (a.count >= 4 ? a[3] : "").split(separator: "+") {
+        switch word {
+        case "cmd": flags.insert(.maskCommand)
+        case "shift": flags.insert(.maskShift)
+        case "alt", "opt": flags.insert(.maskAlternate)
+        case "ctrl": flags.insert(.maskControl)
+        default:
+            FileHandle.standardError.write("ui-drive: unknown modifier \(word)\n".data(using: .utf8)!)
+            exit(2)
+        }
+    }
     let code = CGKeyCode(n[0])
     let down = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: true)
     let up = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: false)
-    if a.count >= 4 && a[3] == "cmd" {
-        down?.flags = .maskCommand
-        up?.flags = .maskCommand
-    }
+    down?.flags = flags
+    up?.flags = flags
     down?.post(tap: .cghidEventTap)
     usleep(50_000)
     up?.post(tap: .cghidEventTap)
+    // Which app the key went to: a key reaches the app in front, and the run that opened this app may have changed it
+    printFront()
 default:
     FileHandle.standardError.write("ui-drive: bad arguments\n".data(using: .utf8)!)
     exit(2)
