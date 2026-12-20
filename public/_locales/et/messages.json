@@ -1594,7 +1594,7 @@
     "message": "Kleebi faili lõppu:"
   },
   "reportsPasteCodexReview": {
-    "message": "Pärast kleepimist ilmub järgmisel korral, kui Codexi terminalis käivitad, üks kord „Hooks need review”. Vali „Review hooks” ja usalda (trust) hooki, mille käsus on tomarigi-report."
+    "message": "Pärast kleepimist ilmub järgmisel korral, kui Codexi terminalis käivitad, üks kord ekraan „Hooks need review”. Vali „Review hooks”, vali loendist „Tomarigi: load how to send reports” ja vajuta t, et sellele usaldada (trust). Codex, mis oli usaldamise ajal avatud, ei saa aruannete saatmise juhiseid, nii et sulge see ja käivita Codex uuesti."
   },
   "reportsPasteOld": {
     "message": "Kui kleepisid varem siit teksti enda, kustuta osa, mis algab pealkirjaga „## Send replies as reports with the tomarigi-report skill” (või „## 返事を tomarigi-report スキルで報告として送る”), ja kleebi selle asemele ülaltoodud read kasutatava agendi jaoks. Kui on mõlemad, loeb agent sama teksti kaks korda."

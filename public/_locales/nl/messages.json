@@ -1594,7 +1594,7 @@
     "message": "Plak aan het einde van:"
   },
   "reportsPasteCodexReview": {
-    "message": "Na het plakken toont Codex de volgende keer dat je het in een terminal start één keer ‘Hooks need review’. Kies ‘Review hooks’ en vertrouw (trust) de hook waarvan de opdracht tomarigi-report bevat."
+    "message": "Na het plakken verschijnt de volgende keer dat je Codex in een terminal start één keer het scherm ‘Hooks need review’. Kies ‘Review hooks’, selecteer ‘Tomarigi: load how to send reports’ in de lijst en druk op t om hem te vertrouwen (trust). De Codex die openstond toen je vertrouwde, krijgt de instructies voor het versturen van rapporten niet. Sluit hem dus af en start Codex opnieuw."
   },
   "reportsPasteOld": {
     "message": "Als je de tekst zelf eerder van hier hebt geplakt, verwijder dan het deel dat begint met de kop ‘## Send replies as reports with the tomarigi-report skill’ (of ‘## 返事を tomarigi-report スキルで報告として送る’) en plak in plaats daarvan de regels hierboven voor de agent die je gebruikt. Met allebei leest de agent dezelfde tekst twee keer."

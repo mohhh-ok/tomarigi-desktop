@@ -1594,7 +1594,7 @@
     "message": "Vložte na koniec:"
   },
   "reportsPasteCodexReview": {
-    "message": "Po vložení sa pri ďalšom spustení Codexu v termináli raz zobrazí „Hooks need review“. Vyberte „Review hooks“ a dôverujte (trust) háku, v ktorého príkaze je tomarigi-report."
+    "message": "Po vložení sa pri ďalšom spustení Codexu v termináli raz zobrazí obrazovka „Hooks need review“. Vyberte „Review hooks“, v zozname označte „Tomarigi: load how to send reports“ a stlačením t mu začnite dôverovať (trust). Codex, ktorý bol otvorený v čase udelenia dôvery, pokyny na odosielanie správ nezíska, preto ho ukončite a spustite Codex znova."
   },
   "reportsPasteOld": {
     "message": "Ak ste predtým vložili samotný text odtiaľto, vymažte časť začínajúcu nadpisom „## Send replies as reports with the tomarigi-report skill“ (alebo „## 返事を tomarigi-report スキルで報告として送る“) a namiesto nej vložte riadky vyššie pre agenta, ktorého používate. Pri oboch agent číta ten istý text dvakrát."

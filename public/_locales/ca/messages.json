@@ -1594,7 +1594,7 @@
     "message": "Enganxa al final de:"
   },
   "reportsPasteCodexReview": {
-    "message": "Després d'enganxar-les, la propera vegada que iniciïs Codex en un terminal, mostrarà una sola vegada «Hooks need review». Tria «Review hooks» i confia (trust) en el hook la comanda del qual conté tomarigi-report."
+    "message": "Després d'enganxar-les, la propera vegada que iniciïs Codex en un terminal, apareixerà una sola vegada la pantalla «Hooks need review». Tria «Review hooks», selecciona «Tomarigi: load how to send reports» a la llista i prem t per confiar-hi (trust). El Codex que tenies obert quan hi has confiat no rep les instruccions per enviar informes, així que tanca'l i torna a iniciar Codex."
   },
   "reportsPasteOld": {
     "message": "Si abans has enganxat des d'aquí el text en si, esborra la part que comença amb el títol «## Send replies as reports with the tomarigi-report skill» (o «## 返事を tomarigi-report スキルで報告として送る») i enganxa-hi, en lloc seu, les línies de dalt de l'agent que facis servir. Amb les dues, l'agent llegeix el mateix text dues vegades."

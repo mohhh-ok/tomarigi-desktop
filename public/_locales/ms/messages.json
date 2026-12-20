@@ -1594,7 +1594,7 @@
     "message": "Tampal di hujung:"
   },
   "reportsPasteCodexReview": {
-    "message": "Selepas menampal, kali berikutnya anda memulakan Codex dalam terminal, “Hooks need review” akan muncul sekali. Pilih “Review hooks” dan percayai (trust) hook yang arahannya mengandungi tomarigi-report."
+    "message": "Selepas menampal, kali berikutnya anda memulakan Codex dalam terminal, skrin “Hooks need review” akan muncul sekali. Pilih “Review hooks”, pilih “Tomarigi: load how to send reports” dalam senarai dan tekan t untuk mempercayainya (trust). Codex yang terbuka semasa anda mempercayainya tidak mendapat arahan menghantar laporan, jadi tutupnya dan mulakan Codex semula."
   },
   "reportsPasteOld": {
     "message": "Jika anda pernah menampal teks itu sendiri dari sini sebelum ini, padam bahagian yang bermula dengan tajuk “## Send replies as reports with the tomarigi-report skill” (atau “## 返事を tomarigi-report スキルで報告として送る”), dan tampal baris di atas untuk ejen yang anda gunakan sebagai gantinya. Jika kedua-duanya ada, ejen membaca teks yang sama dua kali."

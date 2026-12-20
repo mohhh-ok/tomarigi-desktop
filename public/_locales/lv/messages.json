@@ -1594,7 +1594,7 @@
     "message": "Ielīmējiet faila beigās:"
   },
   "reportsPasteCodexReview": {
-    "message": "Pēc ielīmēšanas, nākamreiz, kad terminālī startēsiet Codex, vienreiz parādīsies “Hooks need review”. Izvēlieties “Review hooks” un uzticieties (trust) āķim, kura komandā ir tomarigi-report."
+    "message": "Pēc ielīmēšanas, nākamreiz, kad terminālī startēsiet Codex, vienreiz parādīsies ekrāns “Hooks need review”. Izvēlieties “Review hooks”, sarakstā izvēlieties “Tomarigi: load how to send reports” un nospiediet t, lai tam uzticētos (trust). Codex, kas bija atvērts, kad uzticējāties, nesaņem norādījumus par ziņojumu sūtīšanu, tāpēc aizveriet to un startējiet Codex vēlreiz."
   },
   "reportsPasteOld": {
     "message": "Ja pašu tekstu agrāk esat ielīmējuši no šejienes, izdzēsiet daļu, kas sākas ar virsrakstu “## Send replies as reports with the tomarigi-report skill” (vai “## 返事を tomarigi-report スキルで報告として送る”), un tās vietā ielīmējiet augstāk redzamās rindas aģentam, ko izmantojat. Ja ir abas, aģents to pašu tekstu lasa divreiz."

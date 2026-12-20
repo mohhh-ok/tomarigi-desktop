@@ -1594,7 +1594,7 @@
     "message": "הדבק בסוף:"
   },
   "reportsPasteCodexReview": {
-    "message": "אחרי ההדבקה, בפעם הבאה שתפעיל את Codex בטרמינל, יופיע פעם אחת „Hooks need review”. בחר „Review hooks” וסמוך (trust) על ההוק שבפקודה שלו יש tomarigi-report."
+    "message": "אחרי ההדבקה, בפעם הבאה שתפעיל את Codex בטרמינל, יופיע פעם אחת המסך „Hooks need review”. בחר „Review hooks”, סמן ברשימה את „Tomarigi: load how to send reports” ולחץ על t כדי לסמוך (trust) עליו. ה-Codex שהיה פתוח בזמן הסמיכה לא מקבל את ההוראות לשליחת דוחות, לכן סגור אותו והפעל את Codex מחדש."
   },
   "reportsPasteOld": {
     "message": "אם הדבקת בעבר מכאן את הטקסט עצמו, מחק את החלק שמתחיל בכותרת „## Send replies as reports with the tomarigi-report skill” (או „## 返事を tomarigi-report スキルで報告として送る”) והדבק במקומו את השורות שלמעלה של הסוכן שאתה משתמש בו. אם יש את שניהם, הסוכן קורא את אותו טקסט פעמיים."

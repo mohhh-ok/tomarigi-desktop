@@ -1594,7 +1594,7 @@
     "message": "Paste at the end of:"
   },
   "reportsPasteCodexReview": {
-    "message": "After pasting, Codex shows “Hooks need review” once, the next time you start it in a terminal. Choose “Review hooks” and trust the hook whose command has tomarigi-report in it."
+    "message": "After pasting, the next time you start Codex in a terminal, a “Hooks need review” screen appears once. Choose “Review hooks”, select “Tomarigi: load how to send reports” in the list and press t to trust it. The Codex you had open while trusting it doesn't get the instructions for sending reports, so quit it and start Codex again."
   },
   "reportsPasteOld": {
     "message": "If you pasted the text itself from here before, delete the part that starts with the heading “## Send replies as reports with the tomarigi-report skill” (or “## 返事を tomarigi-report スキルで報告として送る”), and paste the lines above for the agent you use instead. With both, the agent reads the same text twice."

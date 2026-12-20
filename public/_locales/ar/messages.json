@@ -1594,7 +1594,7 @@
     "message": "الصق في نهاية:"
   },
   "reportsPasteCodexReview": {
-    "message": "بعد اللصق، في المرة التالية التي تشغّل فيها Codex في الطرفية، سيظهر لمرة واحدة «Hooks need review». اختر «Review hooks» وثق (trust) بالخطاف الذي يحتوي أمره على tomarigi-report."
+    "message": "بعد اللصق، في المرة التالية التي تشغّل فيها Codex في الطرفية، ستظهر شاشة «Hooks need review» مرة واحدة. اختر «Review hooks»، ثم حدّد «Tomarigi: load how to send reports» في القائمة واضغط t للوثوق (trust) به. لن يحصل Codex الذي كان مفتوحًا أثناء الوثوق على تعليمات إرسال التقارير، لذا أغلقه وشغّل Codex من جديد."
   },
   "reportsPasteOld": {
     "message": "إذا لصقت النص نفسه من هنا سابقًا، فاحذف الجزء الذي يبدأ بالعنوان «## Send replies as reports with the tomarigi-report skill» (أو «## 返事を tomarigi-report スキルで報告として送る») والصق بدلًا منه الأسطر أعلاه للوكيل الذي تستخدمه. إذا وُجد الاثنان معًا، يقرأ الوكيل النص نفسه مرتين."

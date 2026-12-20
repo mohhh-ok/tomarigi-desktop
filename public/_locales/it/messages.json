@@ -1594,7 +1594,7 @@
     "message": "Incolla alla fine di:"
   },
   "reportsPasteCodexReview": {
-    "message": "Dopo averle incollate, la prossima volta che avvii Codex in un terminale mostrerà una sola volta «Hooks need review». Scegli «Review hooks» e dai fiducia (trust) all'hook il cui comando contiene tomarigi-report."
+    "message": "Dopo averle incollate, la prossima volta che avvii Codex in un terminale apparirà una sola volta la schermata «Hooks need review». Scegli «Review hooks», seleziona «Tomarigi: load how to send reports» nell'elenco e premi t per dargli fiducia (trust). Il Codex che avevi aperto mentre davi fiducia non riceve le istruzioni per inviare i rapporti, quindi chiudilo e riavvia Codex."
   },
   "reportsPasteOld": {
     "message": "Se in passato hai incollato da qui il testo stesso, elimina la parte che inizia con il titolo «## Send replies as reports with the tomarigi-report skill» (o «## 返事を tomarigi-report スキルで報告として送る») e incolla al suo posto le righe qui sopra dell'agente che usi. Con entrambe, l'agente legge lo stesso testo due volte."

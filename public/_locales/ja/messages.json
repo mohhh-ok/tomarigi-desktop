@@ -1594,7 +1594,7 @@
     "message": "このファイルの最後に貼る:"
   },
   "reportsPasteCodexReview": {
-    "message": "貼った後、次に端末で Codex を起動すると、一度だけ「Hooks need review」と出ます。「Review hooks」を選び、コマンドに tomarigi-report が入っているものを信頼（trust）してください。"
+    "message": "貼った後、端末で Codex を次に起動すると、一度だけ「Hooks need review」という画面が出ます。「Review hooks」を選び、一覧の「Tomarigi: 報告の送り方を読み込む」で t キーを押して信頼（trust）してください。信頼したときに開いていた Codex には報告の送り方が入らないので、いったん閉じて、もう一度起動してください。"
   },
   "reportsPasteOld": {
     "message": "前にここから文そのものを貼った場合は、見出し「## 返事を tomarigi-report スキルで報告として送る」（英語なら「## Send replies as reports with the tomarigi-report skill」）で始まる部分を消して、上の、使っているエージェントの行に替えてください。両方あると、エージェントは同じ文を二度読みます。"

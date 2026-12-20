@@ -1594,7 +1594,7 @@
     "message": "Prilepite na konec:"
   },
   "reportsPasteCodexReview": {
-    "message": "Po prilepitvi se bo ob naslednjem zagonu Codexa v terminalu enkrat prikazalo »Hooks need review«. Izberite »Review hooks« in zaupajte (trust) kavlju, v čigar ukazu je tomarigi-report."
+    "message": "Po prilepitvi se bo ob naslednjem zagonu Codexa v terminalu enkrat prikazal zaslon »Hooks need review«. Izberite »Review hooks«, na seznamu izberite »Tomarigi: load how to send reports« in pritisnite t, da mu zaupate (trust). Codex, ki je bil odprt, ko ste zaupali, ne dobi navodil za pošiljanje poročil, zato ga zaprite in znova zaženite Codex."
   },
   "reportsPasteOld": {
     "message": "Če ste prej od tod prilepili samo besedilo, izbrišite del, ki se začne z naslovom »## Send replies as reports with the tomarigi-report skill« (ali »## 返事を tomarigi-report スキルで報告として送る«), in namesto njega prilepite zgornje vrstice za agenta, ki ga uporabljate. Če sta prisotni obe, agent isto besedilo prebere dvakrat."

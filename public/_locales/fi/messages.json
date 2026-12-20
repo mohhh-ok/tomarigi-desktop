@@ -1594,7 +1594,7 @@
     "message": "Liitä seuraavan tiedoston loppuun:"
   },
   "reportsPasteCodexReview": {
-    "message": "Liittämisen jälkeen Codex näyttää ”Hooks need review” kerran, kun käynnistät sen seuraavan kerran päätteessä. Valitse ”Review hooks” ja luota (trust) koukkuun, jonka komennossa on tomarigi-report."
+    "message": "Liittämisen jälkeen ”Hooks need review” -näyttö tulee kerran esiin, kun käynnistät Codexin seuraavan kerran päätteessä. Valitse ”Review hooks”, valitse luettelosta ”Tomarigi: load how to send reports” ja paina t luottaaksesi (trust) siihen. Codex, joka oli auki luottaessasi, ei saa raporttien lähettämisen ohjeita, joten sulje se ja käynnistä Codex uudelleen."
   },
   "reportsPasteOld": {
     "message": "Jos olet aiemmin liittänyt tekstin itsensä täältä, poista osa, joka alkaa otsikolla ”## Send replies as reports with the tomarigi-report skill” (tai ”## 返事を tomarigi-report スキルで報告として送る”), ja liitä sen tilalle yllä olevat rivit käyttämällesi agentille. Jos molemmat ovat tallessa, agentti lukee saman tekstin kahdesti."
