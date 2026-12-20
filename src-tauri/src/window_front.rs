@@ -519,14 +519,28 @@ struct OnScreen {
     bounds: (i64, i64, i64, i64),
 }
 
-/// The report windows in front of the first ordinary window of the app in front, each with that window: on a
-/// full-screen app's Space macOS keeps the full-screen window under every other app's window, so a press there doesn't
-/// put them behind it (docs/design/reports.md "Going behind a full-screen app's window")
+/// The report windows in front of an ordinary window of the app in front that covers the whole report window, each
+/// with that window: on a full-screen app's Space macOS keeps the full-screen window under every other app's window,
+/// so a press there doesn't put them behind it (docs/design/reports.md "Going behind a full-screen app's window").
+/// Only a covering window counts: while the Space changes, the list has the next Space's windows too (a Terminal
+/// window was taken for it on the M2), and a full-screen app's title bar shows as a thin window of its own
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn windows_to_lower(order: &[OnScreen], reports: &[i64], front: Option<i32>) -> Vec<(i64, OnScreen)> {
     let Some(front) = front else { return Vec::new() };
-    let Some(at) = order.iter().position(|w| w.pid == front && w.layer == 0) else { return Vec::new() };
-    order[..at].iter().filter(|w| w.layer == 0 && reports.contains(&w.number)).map(|w| (w.number, order[at])).collect()
+    let covers = |a: (i64, i64, i64, i64), b: (i64, i64, i64, i64)| {
+        a.0 <= b.0 && a.1 <= b.1 && a.0 + a.2 >= b.0 + b.2 && a.1 + a.3 >= b.1 + b.3
+    };
+    order
+        .iter()
+        .enumerate()
+        .filter(|(_, r)| r.layer == 0 && reports.contains(&r.number))
+        .filter_map(|(i, r)| {
+            let behind = order[i + 1..].iter().find(|w| w.pid == front && w.layer == 0 && covers(w.bounds, r.bounds))?;
+            // A window of the front app in front of the report is the normal order, not the full-screen one
+            let in_front = order[..i].iter().any(|w| w.pid == front && w.layer == 0 && covers(w.bounds, r.bounds));
+            (!in_front).then_some((r.number, *behind))
+        })
+        .collect()
 }
 
 /// A lowered window goes back when the window it went behind is no longer on screen as it was: closed, or out of full
@@ -1205,6 +1219,12 @@ mod tests {
             // This app in front
             (&[report, text_edit], None, &[]),
             (&[], Some(TEXT_EDIT), &[]),
+            // A window of the front app that doesn't cover the report: the next Space's window while the Space changes
+            (&[report, OnScreen { bounds: (283, 488, 660, 409), ..win(22, TEXT_EDIT, 0) }], Some(TEXT_EDIT), &[]),
+            // The full-screen app's title bar, a thin window of its own, in front of the report
+            (&[OnScreen { bounds: (0, 30, 1600, 32), ..win(23, TEXT_EDIT, 0) }, report, text_edit], Some(TEXT_EDIT), &[11]),
+            // A covering window of the front app in front of the report: the normal order, another one behind it
+            (&[text_edit, report, OnScreen { number: 24, ..text_edit }], Some(TEXT_EDIT), &[]),
         ];
         for (order, front, want) in table {
             let got = windows_to_lower(order, &reports, *front);
