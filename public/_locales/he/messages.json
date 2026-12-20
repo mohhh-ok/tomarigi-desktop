@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "חלון הדוח נפתח בלי ללחוץ על ההודעה של הקונסיירז׳. גם כשהוא נפתח, מה שאתה מקליד ממשיך להגיע לאפליקציה שבה אתה נמצא."
   },
-  "reportsPasteHeading": {
-    "message": "טקסט להדבקה אם דוחות לא מופיעים"
-  },
-  "reportsPasteAbout": {
-    "message": "הטקסט הזה מיועד לסוכן. העתק אותו והדבק בסוף אחד הקבצים שמופיעים למטה תחת „איפה להדביק”."
-  },
   "reportsPasteCopy": {
     "message": "העתקה"
-  },
-  "reportsPasteWhere": {
-    "message": "איפה להדביק (בקובץ של הסוכן שאתה משתמש בו):"
-  },
-  "reportsPasteProject": {
-    "message": "כדי להשתמש בזה בפרויקט אחד בלבד, הדבק את זה ב-CLAUDE.md (Claude Code) או ב-AGENTS.md (Codex) של אותו פרויקט במקום בקבצים שלמעלה."
   },
   "conciergeLookOwn": {
     "message": "תמונה משלי"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "מה שכתבת יישלח יחד איתו"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "שורות להדבקה אם הדוחות לא מופיעים"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "השורות האלה גורמות לסוכן שלך לקרוא איך לשלוח את תשובותיו כדוחות: Claude Code קורא את הקובץ ששמו מופיע אחרי @, ו-Codex מקבל את הטקסט בכל הפעלה. העתק את השורות של הסוכן שאתה משתמש בו והדבק אותן בסוף הקובץ שמוצג מעליהן. מדביקים פעם אחת בלבד: כש-Tomarigi מתעדכן, גם מה שהסוכן קורא מתעדכן."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "הדבק בסוף:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "אחרי ההדבקה, בפעם הבאה שתפעיל את Codex בטרמינל, יופיע פעם אחת „Hooks need review”. בחר „Review hooks” וסמוך (trust) על ההוק שבפקודה שלו יש tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "אם הדבקת בעבר מכאן את הטקסט עצמו, מחק את החלק שמתחיל בכותרת „## Send replies as reports with the tomarigi-report skill” (או „## 返事を tomarigi-report スキルで報告として送る”) והדבק במקומו את השורות שלמעלה של הסוכן שאתה משתמש בו. אם יש את שניהם, הסוכן קורא את אותו טקסט פעמיים."
+  },
+  "reportsPasteOff": {
+    "message": "כשתפסיק להשתמש בדוחות, מחק גם את השורות שהודבקו. אם יישארו, Codex יציג „Hook failed” בכל הפעלה."
   }
 }

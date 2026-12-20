@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "La finestra del report si apre senza premere l'avviso del concierge. Anche quando si apre, ciò che stai scrivendo continua ad andare all'app in cui sei."
   },
-  "reportsPasteHeading": {
-    "message": "Testo da incollare se i report non compaiono"
-  },
-  "reportsPasteAbout": {
-    "message": "Questo testo è per l'agente. Copialo e incollalo alla fine di un file elencato qui sotto in «Dove incollarlo»."
-  },
   "reportsPasteCopy": {
     "message": "Copia"
-  },
-  "reportsPasteWhere": {
-    "message": "Dove incollarlo (nel file dell'agente che usi):"
-  },
-  "reportsPasteProject": {
-    "message": "Per usarlo in un solo progetto, incollalo nel CLAUDE.md (Claude Code) o nell'AGENTS.md (Codex) di quel progetto invece che nei file qui sopra."
   },
   "conciergeLookOwn": {
     "message": "La mia immagine"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Anche quello che hai scritto viene inviato"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Righe da incollare se i report non compaiono"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Queste righe fanno leggere al tuo agente come inviare le sue risposte come report: Claude Code legge il file indicato dopo @, mentre a Codex il testo viene consegnato a ogni avvio. Copia le righe dell'agente che usi e incollale alla fine del file mostrato sopra di esse. Le incolli una volta sola: quando Tomarigi viene aggiornato, si aggiorna anche ciò che l'agente legge."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Incolla alla fine di:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Dopo averle incollate, la prossima volta che avvii Codex in un terminale mostrerà una sola volta «Hooks need review». Scegli «Review hooks» e dai fiducia (trust) all'hook il cui comando contiene tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Se in passato hai incollato da qui il testo stesso, elimina la parte che inizia con il titolo «## Send replies as reports with the tomarigi-report skill» (o «## 返事を tomarigi-report スキルで報告として送る») e incolla al suo posto le righe qui sopra dell'agente che usi. Con entrambe, l'agente legge lo stesso testo due volte."
+  },
+  "reportsPasteOff": {
+    "message": "Quando smetti di usare i report, elimina anche le righe incollate. Se restano, Codex mostra «Hook failed» a ogni avvio."
   }
 }

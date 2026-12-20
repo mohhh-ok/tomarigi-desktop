@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "コンシェルジュの知らせを押さなくても、報告の窓が開きます。開いても、打っている途中の文は今のアプリに入り続けます。"
   },
-  "reportsPasteHeading": {
-    "message": "報告が出ないときに貼る文"
-  },
-  "reportsPasteAbout": {
-    "message": "中身はエージェントが読む文です。コピーして、下の「貼る場所」に出ているファイルの最後に貼ってください。"
-  },
   "reportsPasteCopy": {
     "message": "コピー"
-  },
-  "reportsPasteWhere": {
-    "message": "貼る場所（使っているエージェントのファイルに）:"
-  },
-  "reportsPasteProject": {
-    "message": "1 つのプロジェクトだけで使うときは、上のファイルの代わりに、そのプロジェクトの CLAUDE.md（Claude Code）か AGENTS.md（Codex）に貼ってください。"
   },
   "conciergeLookOwn": {
     "message": "自分の画像"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "書いた内容も一緒に送ります"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "報告が出ないときに貼る行"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "エージェントに、返事を報告で送るやり方を読ませる行です。Claude Code は @ の後のファイルを読み、Codex は起動のたびにその文を受け取ります。使っているエージェントの行をコピーして、その上に出ているファイルの最後に貼ってください。貼るのは一度だけです。Tomarigi を更新すると、エージェントが読む中身も新しくなります。"
+  },
+  "reportsPasteLinesWhere": {
+    "message": "このファイルの最後に貼る:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "貼った後、次に端末で Codex を起動すると、一度だけ「Hooks need review」と出ます。「Review hooks」を選び、コマンドに tomarigi-report が入っているものを信頼（trust）してください。"
+  },
+  "reportsPasteOld": {
+    "message": "前にここから文そのものを貼った場合は、見出し「## 返事を tomarigi-report スキルで報告として送る」（英語なら「## Send replies as reports with the tomarigi-report skill」）で始まる部分を消して、上の、使っているエージェントの行に替えてください。両方あると、エージェントは同じ文を二度読みます。"
+  },
+  "reportsPasteOff": {
+    "message": "報告を使うのをやめるときは、貼った行も消してください。残したままだと、Codex は起動のたびに「Hook failed」と出します。"
   }
 }

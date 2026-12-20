@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "不用點禮賓員的通知，報告視窗也會打開。視窗打開時，你正在輸入的文字仍會進入目前的應用程式。"
   },
-  "reportsPasteHeading": {
-    "message": "收不到報告時要貼上的文字"
-  },
-  "reportsPasteAbout": {
-    "message": "這段內容是給代理讀的。複製後，貼到下面「貼上位置」列出的檔案最後。"
-  },
   "reportsPasteCopy": {
     "message": "複製"
-  },
-  "reportsPasteWhere": {
-    "message": "貼上位置（你所用代理的檔案）："
-  },
-  "reportsPasteProject": {
-    "message": "只在一個專案中使用時，請改貼到該專案的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex），而不是上面的檔案。"
   },
   "conciergeLookOwn": {
     "message": "我的圖片"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "你寫的內容也會一起送出"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "報告沒有出現時要貼上的行"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "這些行會讓代理讀到如何把回覆以報告傳送：Claude Code 會讀取 @ 後面的檔案，Codex 則在每次啟動時收到這段文字。請複製你所用代理的行，貼到其上方所示檔案的結尾。只需貼上一次：Tomarigi 更新後，代理讀到的內容也會隨之更新。"
+  },
+  "reportsPasteLinesWhere": {
+    "message": "貼到以下檔案的結尾："
+  },
+  "reportsPasteCodexReview": {
+    "message": "貼上後，下次你在終端機中啟動 Codex 時，會出現一次「Hooks need review」。請選擇「Review hooks」，並信任（trust）指令中含有 tomarigi-report 的那個鉤子。"
+  },
+  "reportsPasteOld": {
+    "message": "如果你之前從這裡貼上過文字本身，請刪除以標題「## Send replies as reports with the tomarigi-report skill」（或「## 返事を tomarigi-report スキルで報告として送る」）開頭的部分，改為貼上上面你所用代理的行。兩者都有的話，代理會把同一段文字讀兩遍。"
+  },
+  "reportsPasteOff": {
+    "message": "不再使用報告時，也請刪除貼上的行。如果留著，Codex 每次啟動都會顯示「Hook failed」。"
   }
 }

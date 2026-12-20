@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Fereastra raportului se deschide fără să apăsați anunțul Concierge. Chiar și atunci, ce tastați continuă să ajungă în aplicația în care sunteți."
   },
-  "reportsPasteHeading": {
-    "message": "Text de lipit dacă nu apar rapoarte"
-  },
-  "reportsPasteAbout": {
-    "message": "Acest text este pentru agent. Copiați-l și lipiți-l la sfârșitul unui fișier din lista de mai jos, de la „Unde lipiți”."
-  },
   "reportsPasteCopy": {
     "message": "Copiază"
-  },
-  "reportsPasteWhere": {
-    "message": "Unde lipiți (în fișierul agentului pe care îl folosiți):"
-  },
-  "reportsPasteProject": {
-    "message": "Ca să-l folosiți doar într-un proiect, lipiți-l în CLAUDE.md (Claude Code) sau AGENTS.md (Codex) al acelui proiect în loc de fișierele de mai sus."
   },
   "conciergeLookOwn": {
     "message": "Imaginea mea"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Ce ai scris se trimite și el"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Rânduri de lipit dacă rapoartele nu apar"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Aceste rânduri fac agentul să citească cum își trimite răspunsurile ca rapoarte: Claude Code citește fișierul numit după @, iar Codex primește textul la fiecare pornire. Copiați rândurile pentru agentul pe care îl folosiți și lipiți-le la sfârșitul fișierului afișat deasupra lor. Le lipiți o singură dată: când Tomarigi este actualizat, se actualizează și ceea ce citește agentul."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Lipiți la sfârșitul fișierului:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "După lipire, data viitoare când porniți Codex într-un terminal, va afișa o singură dată „Hooks need review”. Alegeți „Review hooks” și acordați încredere (trust) hook-ului a cărui comandă conține tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Dacă ați lipit mai demult textul în sine de aici, ștergeți partea care începe cu titlul „## Send replies as reports with the tomarigi-report skill” (sau „## 返事を tomarigi-report スキルで報告として送る”) și lipiți în loc rândurile de mai sus pentru agentul pe care îl folosiți. Dacă le aveți pe amândouă, agentul citește același text de două ori."
+  },
+  "reportsPasteOff": {
+    "message": "Când nu mai folosiți rapoartele, ștergeți și rândurile lipite. Dacă rămân, Codex afișează „Hook failed” la fiecare pornire."
   }
 }

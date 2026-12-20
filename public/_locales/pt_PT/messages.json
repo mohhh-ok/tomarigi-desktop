@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "A janela do relatório abre sem clicar no aviso do concierge. Mesmo assim, o que está a escrever continua a ir para a app em que está."
   },
-  "reportsPasteHeading": {
-    "message": "Texto para colar se os relatórios não aparecerem"
-  },
-  "reportsPasteAbout": {
-    "message": "Este texto é para o agente ler. Copie-o e cole-o no fim de um ficheiro listado abaixo em “Onde colar”."
-  },
   "reportsPasteCopy": {
     "message": "Copiar"
-  },
-  "reportsPasteWhere": {
-    "message": "Onde colar (no ficheiro do agente que usa):"
-  },
-  "reportsPasteProject": {
-    "message": "Para usar num só projeto, cole-o no CLAUDE.md (Claude Code) ou no AGENTS.md (Codex) desse projeto, em vez dos ficheiros acima."
   },
   "conciergeLookOwn": {
     "message": "A minha imagem"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "O que escreveu também é enviado"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Linhas a colar se os relatórios não aparecerem"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Estas linhas fazem o seu agente ler como enviar as respostas como relatórios: o Claude Code lê o ficheiro indicado a seguir ao @, e o Codex recebe o texto sempre que arranca. Copie as linhas do agente que usa e cole-as no fim do ficheiro mostrado acima delas. Só as cola uma vez: quando o Tomarigi é atualizado, o que o agente lê também é atualizado."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Colar no fim de:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Depois de colar, da próxima vez que iniciar o Codex num terminal, ele mostra uma única vez “Hooks need review”. Escolha “Review hooks” e confie (trust) no hook cujo comando contém tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Se já colou daqui o texto em si, apague a parte que começa com o título “## Send replies as reports with the tomarigi-report skill” (ou “## 返事を tomarigi-report スキルで報告として送る”) e cole, em vez dela, as linhas acima do agente que usa. Com as duas, o agente lê o mesmo texto duas vezes."
+  },
+  "reportsPasteOff": {
+    "message": "Quando deixar de usar os relatórios, apague também as linhas coladas. Se ficarem, o Codex mostra “Hook failed” sempre que arranca."
   }
 }

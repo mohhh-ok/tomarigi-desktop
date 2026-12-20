@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "تُفتح نافذة التقرير دون الضغط على إشعار الكونسيرج. وحتى عند فتحها، يظل ما تكتبه يذهب إلى التطبيق الذي تستخدمه."
   },
-  "reportsPasteHeading": {
-    "message": "نص تلصقه إذا لم تظهر التقارير"
-  },
-  "reportsPasteAbout": {
-    "message": "هذا النص يقرؤه الوكيل. انسخه والصقه في نهاية أحد الملفات المذكورة أدناه تحت «مكان اللصق»."
-  },
   "reportsPasteCopy": {
     "message": "نسخ"
-  },
-  "reportsPasteWhere": {
-    "message": "مكان اللصق (في ملف الوكيل الذي تستخدمه):"
-  },
-  "reportsPasteProject": {
-    "message": "لاستخدامه في مشروع واحد فقط، الصقه في ملف CLAUDE.md (Claude Code) أو AGENTS.md (Codex) الخاص بذلك المشروع بدلًا من الملفات أعلاه."
   },
   "conciergeLookOwn": {
     "message": "صورتي"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "سيُرسَل ما كتبته معه"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "أسطر تُلصق إذا لم تظهر التقارير"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "تجعل هذه الأسطر وكيلك يقرأ كيف يرسل ردوده على شكل تقارير: يقرأ Claude Code الملف المذكور بعد @، ويتلقى Codex النص في كل مرة يبدأ فيها. انسخ أسطر الوكيل الذي تستخدمه والصقها في نهاية الملف المعروض فوقها. تلصقها مرة واحدة فقط: عند تحديث Tomarigi يتحدّث أيضًا ما يقرؤه الوكيل."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "الصق في نهاية:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "بعد اللصق، في المرة التالية التي تشغّل فيها Codex في الطرفية، سيظهر لمرة واحدة «Hooks need review». اختر «Review hooks» وثق (trust) بالخطاف الذي يحتوي أمره على tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "إذا لصقت النص نفسه من هنا سابقًا، فاحذف الجزء الذي يبدأ بالعنوان «## Send replies as reports with the tomarigi-report skill» (أو «## 返事を tomarigi-report スキルで報告として送る») والصق بدلًا منه الأسطر أعلاه للوكيل الذي تستخدمه. إذا وُجد الاثنان معًا، يقرأ الوكيل النص نفسه مرتين."
+  },
+  "reportsPasteOff": {
+    "message": "عندما تتوقف عن استخدام التقارير، احذف الأسطر الملصقة أيضًا. إذا بقيت، سيعرض Codex «Hook failed» في كل مرة يبدأ فيها."
   }
 }

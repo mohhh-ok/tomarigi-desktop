@@ -2,6 +2,7 @@
 // folder of the Tomarigi build it was built for, with its images, audio and video, and waits for the user's comments,
 // which it prints as one line of JSON. Run by an agent through the skill's `send` script
 mod places;
+mod print_text;
 mod take;
 
 use report_core::media::LIMITS;
@@ -179,6 +180,20 @@ static TAKING: Mutex<Option<PathBuf>> = Mutex::new(None);
 static HANDED: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some(print_text::OPTION) {
+        let rest: Vec<String> = std::env::args().skip(2).collect();
+        let no_report = std::env::var(report_core::NO_REPORT_VAR).is_ok_and(|v| !v.is_empty());
+        let own = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf));
+        match print_text::run(&rest, no_report, own) {
+            print_text::Outcome::Text(text) => print!("{text}"),
+            print_text::Outcome::Nothing => {}
+            print_text::Outcome::Fail(line, code) => {
+                eprintln!("{line}");
+                std::process::exit(code);
+            }
+        }
+        return;
+    }
     ctrlc::set_handler(|| {
         if let Some(folder) = TAKING.lock().ok().and_then(|g| g.clone()) {
             fs::remove_dir_all(folder).ok();

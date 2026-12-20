@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Rapportvinduet åpnes uten at du trykker på conciergens varsel. Selv da fortsetter det du skriver å gå til appen du er i."
   },
-  "reportsPasteHeading": {
-    "message": "Tekst å lime inn hvis det ikke kommer rapporter"
-  },
-  "reportsPasteAbout": {
-    "message": "Denne teksten er for agenten. Kopier den og lim den inn på slutten av en fil som står under «Hvor du limer inn» nedenfor."
-  },
   "reportsPasteCopy": {
     "message": "Kopier"
-  },
-  "reportsPasteWhere": {
-    "message": "Hvor du limer inn (i filen til agenten du bruker):"
-  },
-  "reportsPasteProject": {
-    "message": "For å bruke det i bare ett prosjekt, lim det inn i prosjektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex) i stedet for i filene ovenfor."
   },
   "conciergeLookOwn": {
     "message": "Eget bilde"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Det du har skrevet, sendes også"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Linjer å lime inn hvis rapportene ikke dukker opp"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Disse linjene får agenten din til å lese hvordan den sender svarene sine som rapporter: Claude Code leser filen som er nevnt etter @, og Codex får teksten hver gang det starter. Kopier linjene for agenten du bruker, og lim dem inn på slutten av filen som vises over dem. Du limer dem inn bare én gang: når Tomarigi oppdateres, oppdateres også det agenten leser."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Lim inn på slutten av:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Etter innliming viser Codex «Hooks need review» én gang neste gang du starter det i en terminal. Velg «Review hooks» og stol på (trust) hooken der kommandoen inneholder tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Hvis du tidligere har limt inn selve teksten herfra, slett delen som begynner med overskriften «## Send replies as reports with the tomarigi-report skill» (eller «## 返事を tomarigi-report スキルで報告として送る»), og lim i stedet inn linjene over for agenten du bruker. Med begge leser agenten den samme teksten to ganger."
+  },
+  "reportsPasteOff": {
+    "message": "Når du slutter å bruke rapporter, slett også de innlimte linjene. Hvis de blir stående, viser Codex «Hook failed» hver gang det starter."
   }
 }

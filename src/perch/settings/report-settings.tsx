@@ -4,7 +4,9 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { t, uiLanguage } from "@/lib/i18n";
-import { pasteText } from "@/lib/report-paste-text";
+import { pasteLanguage } from "@/lib/report-paste-text";
+import { claudeLine, codexHook } from "@/lib/report-paste-lines";
+import { isWindowsPath } from "@/lib/paths";
 import { CodeBlock } from "./copy-button";
 import { agentOf } from "@/lib/agents";
 import { Phrase } from "../phrase";
@@ -31,6 +33,8 @@ export interface SkillRow {
   absolute: string;
 }
 
+const MOCK_HOME = "/Users/you";
+
 /** The browser mock's rows: `?mockSkills=<claude state>,<codex state>[,<state of a second Claude Code root>]`, `none`
  * for an agent not installed */
 export function mockSkillRows(param: string | null): SkillRow[] {
@@ -42,7 +46,7 @@ export function mockSkillRows(param: string | null): SkillRow[] {
     installed: state !== "none",
     state: (state === "none" ? "missing" : state) as SkillStateName,
     path: `${skills}/tomarigi-report`,
-    absolute: "",
+    absolute: `${skills.replace(/^~/, MOCK_HOME)}/tomarigi-report`,
   });
   return [
     row("claude", "claude:~/.claude", "~/.claude", "~/.claude/skills", claude),
@@ -51,34 +55,58 @@ export function mockSkillRows(param: string | null): SkillRow[] {
   ];
 }
 
-/** Where each listed agent reads its instruction file (R19): Claude Code `<root>/CLAUDE.md`, Codex `~/.codex/AGENTS.md`;
- * from the rows Rust made, so a watched second root of Claude Code is listed too */
-export function instructionFiles(rows: SkillRow[]): { id: string; agent: SkillRow["agent"]; path: string; installed: boolean }[] {
-  return rows.map((r) => ({ id: r.id, agent: r.agent, path: `${r.folder}/${r.agent === "codex" ? "AGENTS.md" : "CLAUDE.md"}`, installed: r.installed }));
+/** What each listed agent folder gets to paste and where (R27): Claude Code an `@` line at the end of
+ * `<root>/CLAUDE.md`, Codex a SessionStart hook at the end of `~/.codex/config.toml`; from the rows Rust made, so a
+ * watched second root of Claude Code is listed too, each naming its own skill folder */
+export function pasteLines(rows: SkillRow[], lang: string): { id: string; agent: SkillRow["agent"]; folder: string; text: string; file: string; installed: boolean }[] {
+  const l = pasteLanguage(lang);
+  return rows.map((r) => ({
+    id: r.id,
+    agent: r.agent,
+    folder: r.folder,
+    installed: r.installed,
+    text: r.agent === "codex" ? codexHook(r.absolute, l, isWindowsPath(r.absolute)) : claudeLine(r.absolute, l),
+    file: `${r.folder}/${r.agent === "codex" ? "config.toml" : "CLAUDE.md"}`,
+  }));
 }
 
-/** The text to paste into the agent's instruction file, with where it goes (R19) */
-function PasteText({ rows }: { rows: SkillRow[] }) {
-  const text = pasteText(uiLanguage());
+/** The lines to paste into the agents' files, with where each goes (R19, R27) */
+function PasteLines({ rows }: { rows: SkillRow[] }) {
+  const items = pasteLines(rows, uiLanguage());
+  const cjk = /^(ja|zh)/i.test(uiLanguage());
   return (
     <div className="report-paste">
-      <h3>{t("reportsPasteHeading")}</h3>
+      <h3>{t("reportsPasteLinesHeading")}</h3>
       <p className="settings-note">
-        <Phrase text={t("reportsPasteAbout")} />
+        <Phrase text={t("reportsPasteLinesAbout")} />
       </p>
-      <CodeBlock text={text} label={t("reportsPasteCopy")} main lines />
-      <p className="settings-note report-paste-where">{t("reportsPasteWhere")}</p>
-      <ul className="report-paste-files">
-        {instructionFiles(rows).map((f) => (
-          <li key={f.id} className={f.installed ? "report-paste-file" : "report-paste-file dimmed"}>
-            <span className="report-paste-agent">{agentOf(f.agent as AgentKind).label}</span>
-            <code className="report-paste-path">{f.path}</code>
-            {!f.installed && <span className="report-paste-missing">{t("reportsSkillNotInstalled")}</span>}
-          </li>
-        ))}
-      </ul>
+      {items.map((p) => (
+        // The agent and the file come before its lines, so which file a block goes into is read with it; an agent
+        // not installed is dimmed, its note on Codex's review is not (it is read before installing)
+        <div key={p.id} className={p.installed ? "report-paste-item" : "report-paste-item dimmed"} data-agent={p.agent}>
+          <p className="report-paste-for">
+            <span className="report-paste-agent">
+              {agentOf(p.agent as AgentKind).label}
+              {cjk ? `（${p.folder}）` : ` (${p.folder})`}
+            </span>
+            {!p.installed && <span className="report-paste-missing">{t("reportsSkillNotInstalled")}</span>}
+          </p>
+          <p className="settings-note report-paste-where">
+            {t("reportsPasteLinesWhere")} <code className="report-paste-path">{p.file}</code>
+          </p>
+          <CodeBlock text={p.text} label={t("reportsPasteCopy")} main lines={p.agent === "codex"} />
+          {p.agent === "codex" && (
+            <p className="settings-note">
+              <Phrase text={t("reportsPasteCodexReview")} />
+            </p>
+          )}
+        </div>
+      ))}
       <p className="settings-note">
-        <Phrase text={t("reportsPasteProject")} />
+        <Phrase text={t("reportsPasteOld")} />
+      </p>
+      <p className="settings-note">
+        <Phrase text={t("reportsPasteOff")} />
       </p>
     </div>
   );
@@ -212,7 +240,7 @@ export function ReportSettings({ mock }: { mock: string | null }) {
       <p className="settings-note">
         <Phrase text={t("reportsSettingsHowToAsk")} />
       </p>
-      {rows && <PasteText rows={rows} />}
+      {rows && <PasteLines rows={rows} />}
       <div className="report-auto-open">
         <label className="voice-enable-row report-auto-open-row">
           <input type="checkbox" checked={autoOpen} onChange={(e) => toggleAutoOpen(e.target.checked)} />

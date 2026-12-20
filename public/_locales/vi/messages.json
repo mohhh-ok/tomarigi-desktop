@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Cửa sổ báo cáo tự mở mà không cần nhấn vào thông báo của concierge. Ngay cả khi nó mở, những gì bạn đang gõ vẫn tiếp tục đi vào ứng dụng bạn đang dùng."
   },
-  "reportsPasteHeading": {
-    "message": "Đoạn văn để dán khi không thấy báo cáo"
-  },
-  "reportsPasteAbout": {
-    "message": "Đoạn này là để tác tử đọc. Hãy sao chép và dán vào cuối một tệp được liệt kê ở “Chỗ dán” bên dưới."
-  },
   "reportsPasteCopy": {
     "message": "Sao chép"
-  },
-  "reportsPasteWhere": {
-    "message": "Chỗ dán (vào tệp của tác tử bạn dùng):"
-  },
-  "reportsPasteProject": {
-    "message": "Để chỉ dùng trong một dự án, hãy dán vào CLAUDE.md (Claude Code) hoặc AGENTS.md (Codex) của dự án đó thay vì các tệp ở trên."
   },
   "conciergeLookOwn": {
     "message": "Ảnh của tôi"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Nội dung bạn đã viết cũng được gửi kèm"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Các dòng cần dán nếu báo cáo không hiện ra"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Các dòng này giúp tác tử của bạn đọc cách gửi câu trả lời dưới dạng báo cáo: Claude Code đọc tệp được nêu sau @, còn Codex nhận đoạn văn bản này mỗi lần khởi động. Hãy sao chép các dòng của tác tử bạn dùng và dán vào cuối tệp hiển thị phía trên chúng. Bạn chỉ dán một lần: khi Tomarigi được cập nhật, nội dung tác tử đọc cũng được cập nhật."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Dán vào cuối:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Sau khi dán, lần tới bạn khởi động Codex trong terminal, “Hooks need review” sẽ hiện ra một lần. Hãy chọn “Review hooks” và tin cậy (trust) hook có lệnh chứa tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Nếu trước đây bạn đã dán chính đoạn văn bản từ đây, hãy xóa phần bắt đầu bằng tiêu đề “## Send replies as reports with the tomarigi-report skill” (hoặc “## 返事を tomarigi-report スキルで報告として送る”), và dán các dòng ở trên của tác tử bạn dùng thay vào đó. Nếu có cả hai, tác tử sẽ đọc cùng một đoạn hai lần."
+  },
+  "reportsPasteOff": {
+    "message": "Khi ngừng dùng báo cáo, hãy xóa cả các dòng đã dán. Nếu để lại, Codex sẽ hiện “Hook failed” mỗi lần khởi động."
   }
 }

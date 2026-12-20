@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Okno správy sa otvorí bez stlačenia upozornenia concierge. Aj vtedy to, čo píšete, ďalej ide do aplikácie, v ktorej ste."
   },
-  "reportsPasteHeading": {
-    "message": "Text na vloženie, keď sa správy nezobrazujú"
-  },
-  "reportsPasteAbout": {
-    "message": "Tento text je pre agenta. Skopírujte ho a vložte na koniec niektorého súboru uvedeného nižšie v „Kam vložiť“."
-  },
   "reportsPasteCopy": {
     "message": "Kopírovať"
-  },
-  "reportsPasteWhere": {
-    "message": "Kam vložiť (do súboru agenta, ktorého používate):"
-  },
-  "reportsPasteProject": {
-    "message": "Ak to chcete používať len v jednom projekte, vložte to namiesto do súborov vyššie do CLAUDE.md (Claude Code) alebo AGENTS.md (Codex) daného projektu."
   },
   "conciergeLookOwn": {
     "message": "Vlastný obrázok"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "To, čo ste napísali, sa odošle tiež"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Riadky na vloženie, ak sa správy nezobrazujú"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Tieto riadky spôsobia, že váš agent prečíta, ako posielať odpovede ako správy: Claude Code číta súbor uvedený za @ a Codex dostane text pri každom spustení. Skopírujte riadky pre agenta, ktorého používate, a vložte ich na koniec súboru zobrazeného nad nimi. Vkladáte ich iba raz: keď sa Tomarigi aktualizuje, aktualizuje sa aj to, čo agent číta."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Vložte na koniec:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Po vložení sa pri ďalšom spustení Codexu v termináli raz zobrazí „Hooks need review“. Vyberte „Review hooks“ a dôverujte (trust) háku, v ktorého príkaze je tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Ak ste predtým vložili samotný text odtiaľto, vymažte časť začínajúcu nadpisom „## Send replies as reports with the tomarigi-report skill“ (alebo „## 返事を tomarigi-report スキルで報告として送る“) a namiesto nej vložte riadky vyššie pre agenta, ktorého používate. Pri oboch agent číta ten istý text dvakrát."
+  },
+  "reportsPasteOff": {
+    "message": "Keď prestanete správy používať, vymažte aj vložené riadky. Ak zostanú, Codex pri každom spustení zobrazí „Hook failed“."
   }
 }

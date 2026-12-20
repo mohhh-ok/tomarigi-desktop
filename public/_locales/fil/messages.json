@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Bubukas ang window ng ulat kahit hindi pindutin ang abiso ng Concierge. Kahit bumukas ito, patuloy na papasok sa app na gamit mo ang tinatype mo."
   },
-  "reportsPasteHeading": {
-    "message": "Tekstong ipe-paste kapag walang lumalabas na ulat"
-  },
-  "reportsPasteAbout": {
-    "message": "Para sa agent ang tekstong ito. Kopyahin ito at i-paste sa dulo ng isang file na nakalista sa ibaba sa “Saan ipe-paste”."
-  },
   "reportsPasteCopy": {
     "message": "Kopyahin"
-  },
-  "reportsPasteWhere": {
-    "message": "Saan ipe-paste (sa file ng agent na ginagamit mo):"
-  },
-  "reportsPasteProject": {
-    "message": "Para gamitin lang sa isang project, i-paste ito sa CLAUDE.md (Claude Code) o AGENTS.md (Codex) ng project na iyon sa halip na sa mga file sa itaas."
   },
   "conciergeLookOwn": {
     "message": "Sariling larawan"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Kasamang ipapadala ang isinulat mo"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Mga linyang ipe-paste kung hindi lumalabas ang mga ulat"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Pinababasa ng mga linyang ito sa agent mo kung paano ipapadala ang mga sagot nito bilang ulat: binabasa ng Claude Code ang file na nakapangalan pagkatapos ng @, at ibinibigay naman sa Codex ang teksto sa bawat pagsisimula nito. Kopyahin ang mga linya para sa agent na ginagamit mo at i-paste sa dulo ng file na nakalabas sa itaas ng mga ito. Isang beses mo lang ito ipe-paste: kapag na-update ang Tomarigi, na-a-update din ang binabasa ng agent."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "I-paste sa dulo ng:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Pagkatapos mag-paste, sa susunod na simulan mo ang Codex sa terminal, isang beses na lalabas ang “Hooks need review”. Piliin ang “Review hooks” at pagkatiwalaan (trust) ang hook na may tomarigi-report ang command."
+  },
+  "reportsPasteOld": {
+    "message": "Kung na-paste mo na dati rito mismo ang teksto, burahin ang bahaging nagsisimula sa pamagat na “## Send replies as reports with the tomarigi-report skill” (o “## 返事を tomarigi-report スキルで報告として送る”), at i-paste na lang ang mga linya sa itaas para sa agent na ginagamit mo. Kapag parehong naroon, dalawang beses babasahin ng agent ang iisang teksto."
+  },
+  "reportsPasteOff": {
+    "message": "Kapag huminto ka na sa paggamit ng mga ulat, burahin din ang mga na-paste na linya. Kapag iniwan, ipapakita ng Codex ang “Hook failed” sa bawat pagsisimula nito."
   }
 }

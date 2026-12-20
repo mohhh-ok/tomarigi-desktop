@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "La finestra de l'informe s'obre sense prémer l'avís del conserge. Tot i obrir-se, el que escrius continua anant a l'app on ets."
   },
-  "reportsPasteHeading": {
-    "message": "Text per enganxar si no apareixen informes"
-  },
-  "reportsPasteAbout": {
-    "message": "Aquest text és perquè el llegeixi l'agent. Copia'l i enganxa'l al final d'un dels fitxers que surten a sota a «On enganxar-ho»."
-  },
   "reportsPasteCopy": {
     "message": "Copia"
-  },
-  "reportsPasteWhere": {
-    "message": "On enganxar-ho (al fitxer de l'agent que fas servir):"
-  },
-  "reportsPasteProject": {
-    "message": "Per fer-lo servir només en un projecte, enganxa'l al CLAUDE.md (Claude Code) o a l'AGENTS.md (Codex) d'aquell projecte en lloc dels fitxers de dalt."
   },
   "conciergeLookOwn": {
     "message": "La meva imatge"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "El que has escrit també s’envia"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Línies per enganxar si els informes no apareixen"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Aquestes línies fan que el teu agent llegeixi com enviar les respostes com a informes: Claude Code llegeix el fitxer indicat després de @, i a Codex se li lliura el text cada vegada que s'inicia. Copia les línies de l'agent que facis servir i enganxa-les al final del fitxer que es mostra sobre elles. Només les has d'enganxar una vegada: quan s'actualitza Tomarigi, també s'actualitza el que llegeix l'agent."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Enganxa al final de:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Després d'enganxar-les, la propera vegada que iniciïs Codex en un terminal, mostrarà una sola vegada «Hooks need review». Tria «Review hooks» i confia (trust) en el hook la comanda del qual conté tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Si abans has enganxat des d'aquí el text en si, esborra la part que comença amb el títol «## Send replies as reports with the tomarigi-report skill» (o «## 返事を tomarigi-report スキルで報告として送る») i enganxa-hi, en lloc seu, les línies de dalt de l'agent que facis servir. Amb les dues, l'agent llegeix el mateix text dues vegades."
+  },
+  "reportsPasteOff": {
+    "message": "Quan deixis d'usar els informes, esborra també les línies enganxades. Si es queden, Codex mostrarà «Hook failed» cada vegada que s'iniciï."
   }
 }

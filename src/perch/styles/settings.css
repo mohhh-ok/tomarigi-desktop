@@ -947,24 +947,22 @@ button.report-skill-register:hover {
   background: rgba(217, 176, 106, 0.26);
 }
 
-/* R19: where to paste the text, one line per agent folder: the agent's name, then the path in the code's color */
-.report-paste-where {
-  margin-bottom: 4px;
+/* R27: one block per agent folder: the agent and its folder, the file the lines go at the end of, then the lines */
+.report-paste-item {
+  margin: 18px 0 22px;
 }
 
-.report-paste-files {
-  list-style: none;
-  margin: 0 0 8px;
-  padding: 0;
-}
-
-.report-paste-file {
+.report-paste-for {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 8px;
-  padding: 2px 0;
+  margin: 0 0 2px;
   font-size: 13px;
+}
+
+.report-paste-where {
+  margin: 0 0 6px;
 }
 
 .report-paste-path {
@@ -973,7 +971,9 @@ button.report-skill-register:hover {
   color: #d9b06a;
 }
 
-.report-paste-file.dimmed {
+.report-paste-item.dimmed > .report-paste-for,
+.report-paste-item.dimmed > .report-paste-where,
+.report-paste-item.dimmed > .settings-file-code {
   opacity: 0.55;
 }
 

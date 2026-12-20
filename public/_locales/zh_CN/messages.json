@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "不用点礼宾员的通知，报告窗口也会打开。窗口打开时，你正在输入的文字仍会进入当前的应用。"
   },
-  "reportsPasteHeading": {
-    "message": "收不到报告时要粘贴的文字"
-  },
-  "reportsPasteAbout": {
-    "message": "这段内容是给智能体读的。复制后，粘贴到下面“粘贴位置”列出的文件末尾。"
-  },
   "reportsPasteCopy": {
     "message": "复制"
-  },
-  "reportsPasteWhere": {
-    "message": "粘贴位置（你所用智能体的文件）："
-  },
-  "reportsPasteProject": {
-    "message": "只在一个项目中使用时，请改为粘贴到该项目的 CLAUDE.md（Claude Code）或 AGENTS.md（Codex），而不是上面的文件。"
   },
   "conciergeLookOwn": {
     "message": "我的图片"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "你写的内容也会一起发送"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "报告没有出现时要粘贴的行"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "这些行会让智能体读到如何把回复以报告发送：Claude Code 会读取 @ 后面的文件，Codex 则在每次启动时收到这段文字。请复制你所用智能体的行，粘贴到其上方所示文件的末尾。只需粘贴一次：Tomarigi 更新后，智能体读到的内容也会随之更新。"
+  },
+  "reportsPasteLinesWhere": {
+    "message": "粘贴到以下文件的末尾："
+  },
+  "reportsPasteCodexReview": {
+    "message": "粘贴后，下次你在终端中启动 Codex 时，会出现一次“Hooks need review”。请选择“Review hooks”，并信任（trust）命令中含有 tomarigi-report 的那个钩子。"
+  },
+  "reportsPasteOld": {
+    "message": "如果你之前从这里粘贴过文字本身，请删除以标题“## Send replies as reports with the tomarigi-report skill”（或“## 返事を tomarigi-report スキルで報告として送る”）开头的部分，改为粘贴上面你所用智能体的行。两者都有的话，智能体会把同一段文字读两遍。"
+  },
+  "reportsPasteOff": {
+    "message": "不再使用报告时，也请删除粘贴的行。如果留着，Codex 每次启动都会显示“Hook failed”。"
   }
 }

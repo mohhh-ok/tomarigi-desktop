@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Rapportvinduet åbner, uden at du trykker på conciergens besked. Selv da bliver det, du skriver, ved med at gå til den app, du er i."
   },
-  "reportsPasteHeading": {
-    "message": "Tekst at indsætte, hvis der ikke kommer rapporter"
-  },
-  "reportsPasteAbout": {
-    "message": "Denne tekst er til agenten. Kopiér den, og indsæt den sidst i en af filerne under “Hvor du indsætter” nedenfor."
-  },
   "reportsPasteCopy": {
     "message": "Kopiér"
-  },
-  "reportsPasteWhere": {
-    "message": "Hvor du indsætter (i filen for den agent, du bruger):"
-  },
-  "reportsPasteProject": {
-    "message": "For kun at bruge det i ét projekt skal du indsætte det i projektets CLAUDE.md (Claude Code) eller AGENTS.md (Codex) i stedet for i filerne ovenfor."
   },
   "conciergeLookOwn": {
     "message": "Eget billede"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Det, du har skrevet, sendes også"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Linjer at indsætte, hvis rapporterne ikke vises"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Disse linjer får din agent til at læse, hvordan den sender sine svar som rapporter: Claude Code læser filen, der nævnes efter @, og Codex får teksten hver gang, det starter. Kopiér linjerne til den agent, du bruger, og indsæt dem sidst i filen, der vises over dem. Du indsætter dem kun én gang: når Tomarigi opdateres, opdateres det, agenten læser, også."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Indsæt sidst i:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Efter indsættelsen viser Codex “Hooks need review” én gang, næste gang du starter det i en terminal. Vælg “Review hooks”, og stol på (trust) den hook, hvis kommando indeholder tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Hvis du tidligere har indsat selve teksten herfra, så slet den del, der begynder med overskriften “## Send replies as reports with the tomarigi-report skill” (eller “## 返事を tomarigi-report スキルで報告として送る”), og indsæt i stedet linjerne ovenfor til den agent, du bruger. Med begge læser agenten den samme tekst to gange."
+  },
+  "reportsPasteOff": {
+    "message": "Når du holder op med at bruge rapporter, så slet også de indsatte linjer. Hvis de bliver stående, viser Codex “Hook failed” hver gang, det starter."
   }
 }

@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "A jelentés ablaka a Concierge értesítésének megnyomása nélkül is megnyílik. Amit éppen gépel, az ekkor is abba az alkalmazásba kerül, amelyben van."
   },
-  "reportsPasteHeading": {
-    "message": "Beillesztendő szöveg, ha nem jelennek meg jelentések"
-  },
-  "reportsPasteAbout": {
-    "message": "Ezt a szöveget az ügynök olvassa. Másolja ki, és illessze be a lent, a „Hová illessze be” alatt felsorolt egyik fájl végére."
-  },
   "reportsPasteCopy": {
     "message": "Másolás"
-  },
-  "reportsPasteWhere": {
-    "message": "Hová illessze be (a használt ügynök fájljába):"
-  },
-  "reportsPasteProject": {
-    "message": "Ha csak egy projektben használná, a fenti fájlok helyett illessze be a projekt CLAUDE.md (Claude Code) vagy AGENTS.md (Codex) fájljába."
   },
   "conciergeLookOwn": {
     "message": "Saját kép"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Amit írtál, az is elmegy vele"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Beillesztendő sorok, ha a jelentések nem jelennek meg"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Ezek a sorok azt olvastatják el az ügynökkel, hogyan küldje a válaszait jelentésként: a Claude Code a @ után megnevezett fájlt olvassa, a Codex pedig minden indításkor megkapja a szöveget. Másolja ki az Ön által használt ügynök sorait, és illessze be a felettük látható fájl végére. Csak egyszer kell beillesztenie: amikor a Tomarigi frissül, az is frissül, amit az ügynök olvas."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Illessze be ennek a végére:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "A beillesztés után, amikor legközelebb terminálban elindítja a Codexet, egyszer megjelenik a „Hooks need review”. Válassza a „Review hooks” lehetőséget, és fogadja el megbízhatónak (trust) azt a hookot, amelynek a parancsában szerepel a tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Ha korábban magát a szöveget illesztette be innen, törölje a „## Send replies as reports with the tomarigi-report skill” (vagy „## 返事を tomarigi-report スキルで報告として送る”) címsorral kezdődő részt, és helyette illessze be a fenti sorokat az Ön által használt ügynökhöz. Ha mindkettő megvan, az ügynök kétszer olvassa ugyanazt a szöveget."
+  },
+  "reportsPasteOff": {
+    "message": "Ha már nem használ jelentéseket, a beillesztett sorokat is törölje. Ha bent maradnak, a Codex minden indításkor a „Hook failed” üzenetet mutatja."
   }
 }

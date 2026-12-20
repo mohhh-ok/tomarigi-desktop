@@ -31,7 +31,20 @@ Keep in the conversation any reply that fits on a screen, however many questions
 Where other lines of this file say to write replies, reports or questions in the conversation (the final message), a reply of the three kinds above follows this section. When a report can't be sent, say so in one line and write the reply in the conversation.
 `;
 
-/** The text in the UI language: Japanese for `ja…`, English for every other language (R19: ja / en) */
+export type PasteLanguage = "ja" | "en";
+export const PASTE_LANGUAGES: readonly PasteLanguage[] = ["ja", "en"];
+
+/** The language of the text for a UI language: Japanese for `ja…`, English for every other language (R19: ja / en) */
+export function pasteLanguage(lang: string): PasteLanguage {
+  return isJapaneseLanguage(lang) ? "ja" : "en";
+}
+
+/** The text in the UI language */
 export function pasteText(lang: string): string {
-  return isJapaneseLanguage(lang) ? JA : EN;
+  return pasteLanguage(lang) === "ja" ? JA : EN;
+}
+
+/** The file in the skill's folder that holds the text (R27); `send --print-text` reads the same name */
+export function pasteFileName(lang: PasteLanguage): string {
+  return `reply-as-report.${lang}.md`;
 }

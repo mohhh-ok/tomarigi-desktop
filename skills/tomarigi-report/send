@@ -9,7 +9,11 @@ checkout="$here/../.."
 # In a checkout the program is rebuilt from the checkout's code before each send, as `tauri dev` rebuilds only the app
 # ("Keeping the dev run's command current"). Its output goes to stderr: stdout is the command's one JSON. When the
 # build can't run or fails, the program already built still sends
-if [ ! -x "$app" ] && [ -f "$checkout/scripts/build-report-send.ts" ]; then
+# `--print-text` is run by the Codex hook the user pasted, at every start (R27): it isn't rebuilt for, and it is told
+# this folder, as the program is elsewhere
+if [ "$1" = "--print-text" ]; then
+  set -- "$@" --skill-dir "$here"
+elif [ ! -x "$app" ] && [ -f "$checkout/scripts/build-report-send.ts" ]; then
   PATH="$PATH:$HOME/.bun/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin"
   export PATH
   if ! command -v bun >/dev/null 2>&1 || ! command -v cargo >/dev/null 2>&1; then
@@ -27,7 +31,10 @@ for bin in \
     exec "$bin" "$@"
   fi
 done
-if [ -d "$checkout/src-tauri" ]; then
+# A hook's stdout goes to the model: the hook's failure goes to stderr
+if [ "$1" = "--print-text" ]; then
+  echo "tomarigi-report: the report command is missing, so the text wasn't printed" >&2
+elif [ -d "$checkout/src-tauri" ]; then
   echo '{"status":"error","reason":"not-installed","message":"The report command is not built in this checkout. Tell the user to start `bun run dev`, which builds it, and show the report in the conversation instead."}'
 else
   echo '{"status":"error","reason":"not-installed","message":"The report command is missing from Tomarigi. Tell the user to reinstall Tomarigi, and show the report in the conversation instead."}'

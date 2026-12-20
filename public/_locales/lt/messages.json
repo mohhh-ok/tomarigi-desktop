@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Ataskaitos langas atsidaro nespaudžiant konsjeržo pranešimo. Net tada tai, ką rašote, ir toliau patenka į programą, kurioje esate."
   },
-  "reportsPasteHeading": {
-    "message": "Tekstas, kurį reikia įklijuoti, jei ataskaitos nepasirodo"
-  },
-  "reportsPasteAbout": {
-    "message": "Šis tekstas skirtas agentui. Nukopijuokite jį ir įklijuokite vieno iš failų, nurodytų žemiau skiltyje „Kur įklijuoti“, pabaigoje."
-  },
   "reportsPasteCopy": {
     "message": "Kopijuoti"
-  },
-  "reportsPasteWhere": {
-    "message": "Kur įklijuoti (į naudojamo agento failą):"
-  },
-  "reportsPasteProject": {
-    "message": "Jei norite naudoti tik viename projekte, įklijuokite tai ne į aukščiau esančius failus, o į to projekto CLAUDE.md (Claude Code) arba AGENTS.md (Codex)."
   },
   "conciergeLookOwn": {
     "message": "Mano paveikslėlis"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Tai, ką parašėte, irgi bus išsiųsta"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Eilutės, kurias reikia įklijuoti, jei ataskaitos nepasirodo"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Šios eilutės priverčia jūsų agentą perskaityti, kaip savo atsakymus siųsti kaip ataskaitas: Claude Code skaito failą, nurodytą po @, o Codex tekstą gauna kiekvieną kartą paleidžiamas. Nukopijuokite naudojamo agento eilutes ir įklijuokite jas virš jų parodyto failo gale. Įklijuoti reikia tik vieną kartą: kai Tomarigi atnaujinamas, atnaujinama ir tai, ką skaito agentas."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Įklijuokite failo gale:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Įklijavus, kitą kartą paleidus Codex terminale, vieną kartą pasirodys „Hooks need review“. Pasirinkite „Review hooks“ ir pasitikėkite (trust) kabliu, kurio komandoje yra tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Jei anksčiau iš čia įklijavote patį tekstą, ištrinkite dalį, prasidedančią antrašte „## Send replies as reports with the tomarigi-report skill“ (arba „## 返事を tomarigi-report スキルで報告として送る“), o vietoje jos įklijuokite aukščiau esančias naudojamo agento eilutes. Jei yra abi, agentas tą patį tekstą skaito du kartus."
+  },
+  "reportsPasteOff": {
+    "message": "Nustoję naudoti ataskaitas, ištrinkite ir įklijuotas eilutes. Jei jos liks, Codex kiekvieną kartą paleidžiamas rodys „Hook failed“."
   }
 }

@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Ziņojuma logs atveras, nenospiežot konsjerža paziņojumu. Arī tad tas, ko rakstāt, turpina nonākt lietotnē, kurā esat."
   },
-  "reportsPasteHeading": {
-    "message": "Teksts, ko ielīmēt, ja ziņojumi neparādās"
-  },
-  "reportsPasteAbout": {
-    "message": "Šis teksts ir aģentam. Nokopējiet to un ielīmējiet kāda faila beigās, kas norādīts zemāk sadaļā “Kur ielīmēt”."
-  },
   "reportsPasteCopy": {
     "message": "Kopēt"
-  },
-  "reportsPasteWhere": {
-    "message": "Kur ielīmēt (izmantotā aģenta failā):"
-  },
-  "reportsPasteProject": {
-    "message": "Lai lietotu tikai vienā projektā, ielīmējiet to nevis augstāk minētajos failos, bet šī projekta CLAUDE.md (Claude Code) vai AGENTS.md (Codex)."
   },
   "conciergeLookOwn": {
     "message": "Mans attēls"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Tas, ko uzrakstījāt, arī tiks nosūtīts"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Rindas, ko ielīmēt, ja ziņojumi neparādās"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Šīs rindas liek jūsu aģentam izlasīt, kā savas atbildes sūtīt kā ziņojumus: Claude Code lasa failu, kas minēts pēc @, bet Codex šo tekstu saņem katrā startā. Nokopējiet rindas aģentam, ko izmantojat, un ielīmējiet tās virs tām parādītā faila beigās. Ielīmējat tikai vienreiz: kad Tomarigi tiek atjaunināts, tiek atjaunināts arī tas, ko aģents lasa."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Ielīmējiet faila beigās:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Pēc ielīmēšanas, nākamreiz, kad terminālī startēsiet Codex, vienreiz parādīsies “Hooks need review”. Izvēlieties “Review hooks” un uzticieties (trust) āķim, kura komandā ir tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Ja pašu tekstu agrāk esat ielīmējuši no šejienes, izdzēsiet daļu, kas sākas ar virsrakstu “## Send replies as reports with the tomarigi-report skill” (vai “## 返事を tomarigi-report スキルで報告として送る”), un tās vietā ielīmējiet augstāk redzamās rindas aģentam, ko izmantojat. Ja ir abas, aģents to pašu tekstu lasa divreiz."
+  },
+  "reportsPasteOff": {
+    "message": "Kad beigsiet izmantot ziņojumus, izdzēsiet arī ielīmētās rindas. Ja tās paliks, Codex katrā startā rādīs “Hook failed”."
   }
 }

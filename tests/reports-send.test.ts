@@ -59,6 +59,33 @@ async function waitFor(check: () => boolean, ms = 5000) {
   }
 }
 
+// R27: what the Codex hook the user pasted runs at every start, with no session of an agent around it
+describe("the report command's --print-text", () => {
+  const printText = (env: Record<string, string>, ...args: string[]) =>
+    spawnSync(SEND, ["--print-text", ...args], { cwd: work, encoding: "utf8", env: { PATH: "/usr/bin:/bin", HOME: work, ...env } });
+
+  test("prints the skill folder's text in the language asked, and nothing else", () => {
+    for (const lang of ["ja", "en"]) {
+      const run = printText({}, lang);
+      expect(run.status).toBe(0);
+      expect(run.stdout).toBe(readFileSync(join(ROOT, "skills", "tomarigi-report", `reply-as-report.${lang}.md`), "utf8"));
+    }
+  });
+
+  test("prints nothing in a run that must not send reports (R23)", () => {
+    const run = printText({ TOMARIGI_NO_REPORT: "1" }, "ja");
+    expect(run.status).toBe(0);
+    expect(run.stdout).toBe("");
+  });
+
+  test("a language it doesn't have fails on stderr, so no JSON reaches the model", () => {
+    const run = printText({}, "fr");
+    expect(run.status).toBe(2);
+    expect(run.stdout).toBe("");
+    expect(run.stderr).toContain("--print-text ja|en");
+  });
+});
+
 describe("the report command", () => {
   test("no dev run: fails at once", async () => {
     writeFileSync(join(work, "r.md"), "# R\n");

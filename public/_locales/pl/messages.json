@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Okno raportu otwiera się bez naciskania powiadomienia konsjerża. Nawet wtedy to, co piszesz, nadal trafia do aplikacji, w której jesteś."
   },
-  "reportsPasteHeading": {
-    "message": "Tekst do wklejenia, gdy raporty się nie pojawiają"
-  },
-  "reportsPasteAbout": {
-    "message": "Ten tekst jest dla agenta. Skopiuj go i wklej na końcu jednego z plików wymienionych poniżej w „Gdzie wkleić”."
-  },
   "reportsPasteCopy": {
     "message": "Kopiuj"
-  },
-  "reportsPasteWhere": {
-    "message": "Gdzie wkleić (do pliku agenta, którego używasz):"
-  },
-  "reportsPasteProject": {
-    "message": "Aby używać tego tylko w jednym projekcie, wklej to do CLAUDE.md (Claude Code) lub AGENTS.md (Codex) tego projektu zamiast do plików powyżej."
   },
   "conciergeLookOwn": {
     "message": "Mój obraz"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "To, co napisano, też zostanie wysłane"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Wiersze do wklejenia, gdy raporty się nie pojawiają"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Te wiersze sprawiają, że agent przeczyta, jak wysyłać odpowiedzi jako raporty: Claude Code czyta plik wskazany po @, a Codex dostaje ten tekst przy każdym uruchomieniu. Skopiuj wiersze dla używanego agenta i wklej je na końcu pliku podanego nad nimi. Wklejasz je tylko raz: gdy Tomarigi zostanie zaktualizowany, zaktualizuje się też to, co czyta agent."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Wklej na końcu pliku:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Po wklejeniu, przy następnym uruchomieniu Codexa w terminalu, raz pojawi się „Hooks need review”. Wybierz „Review hooks” i zaufaj (trust) hookowi, w którego poleceniu jest tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Jeśli sam tekst został wcześniej wklejony stąd, usuń część zaczynającą się od nagłówka „## Send replies as reports with the tomarigi-report skill” (lub „## 返事を tomarigi-report スキルで報告として送る”) i wklej zamiast niej wiersze powyżej dla używanego agenta. Przy obu agent czyta ten sam tekst dwa razy."
+  },
+  "reportsPasteOff": {
+    "message": "Gdy przestaniesz używać raportów, usuń też wklejone wiersze. Jeśli zostaną, Codex będzie przy każdym uruchomieniu pokazywać „Hook failed”."
   }
 }

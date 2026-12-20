@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "The report's window opens without pressing the concierge's notice. While it opens, what you are typing keeps going to the app you are in."
   },
-  "reportsPasteHeading": {
-    "message": "Text to paste if reports don't show up"
-  },
-  "reportsPasteAbout": {
-    "message": "This text is for the agent to read. Copy it and paste it at the end of a file listed under “Where to paste” below."
-  },
   "reportsPasteCopy": {
     "message": "Copy"
-  },
-  "reportsPasteWhere": {
-    "message": "Where to paste (the file of the agent you use):"
-  },
-  "reportsPasteProject": {
-    "message": "To use it in one project only, paste it into that project's CLAUDE.md (Claude Code) or AGENTS.md (Codex) instead of the files above."
   },
   "conciergeLookOwn": {
     "message": "My image"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Anything you've written is sent too"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Lines to paste if reports don't show up"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "These lines have your agent read how to send its replies as reports: Claude Code reads the file named after @, and Codex is given the text each time it starts. Copy the lines for the agent you use and paste them at the end of the file shown above them. You paste them once: when Tomarigi is updated, what the agent reads is updated too."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Paste at the end of:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "After pasting, Codex shows “Hooks need review” once, the next time you start it in a terminal. Choose “Review hooks” and trust the hook whose command has tomarigi-report in it."
+  },
+  "reportsPasteOld": {
+    "message": "If you pasted the text itself from here before, delete the part that starts with the heading “## Send replies as reports with the tomarigi-report skill” (or “## 返事を tomarigi-report スキルで報告として送る”), and paste the lines above for the agent you use instead. With both, the agent reads the same text twice."
+  },
+  "reportsPasteOff": {
+    "message": "When you stop using reports, delete the pasted lines too. Left in, Codex shows “Hook failed” every time it starts."
   }
 }

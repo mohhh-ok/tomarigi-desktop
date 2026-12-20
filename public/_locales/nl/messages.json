@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Het rapportvenster gaat open zonder dat je op de melding van de concierge drukt. Wat je aan het typen bent, blijft daarbij naar de app gaan waarin je zit."
   },
-  "reportsPasteHeading": {
-    "message": "Tekst om te plakken als er geen rapporten verschijnen"
-  },
-  "reportsPasteAbout": {
-    "message": "Deze tekst is bedoeld voor de agent. Kopieer hem en plak hem aan het eind van een bestand dat hieronder bij ‘Waar plakken’ staat."
-  },
   "reportsPasteCopy": {
     "message": "Kopiëren"
-  },
-  "reportsPasteWhere": {
-    "message": "Waar plakken (in het bestand van de agent die je gebruikt):"
-  },
-  "reportsPasteProject": {
-    "message": "Wil je het maar in één project gebruiken, plak het dan in de CLAUDE.md (Claude Code) of AGENTS.md (Codex) van dat project in plaats van in de bestanden hierboven."
   },
   "conciergeLookOwn": {
     "message": "Eigen afbeelding"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Wat je hebt geschreven, wordt meegestuurd"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Regels om te plakken als rapporten niet verschijnen"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Met deze regels laat je je agent lezen hoe hij zijn antwoorden als rapporten verstuurt: Claude Code leest het bestand dat na @ staat, en Codex krijgt de tekst bij elke start. Kopieer de regels voor de agent die je gebruikt en plak ze aan het einde van het bestand dat erboven staat. Je plakt ze maar één keer: wanneer Tomarigi wordt bijgewerkt, wordt ook bijgewerkt wat de agent leest."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Plak aan het einde van:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Na het plakken toont Codex de volgende keer dat je het in een terminal start één keer ‘Hooks need review’. Kies ‘Review hooks’ en vertrouw (trust) de hook waarvan de opdracht tomarigi-report bevat."
+  },
+  "reportsPasteOld": {
+    "message": "Als je de tekst zelf eerder van hier hebt geplakt, verwijder dan het deel dat begint met de kop ‘## Send replies as reports with the tomarigi-report skill’ (of ‘## 返事を tomarigi-report スキルで報告として送る’) en plak in plaats daarvan de regels hierboven voor de agent die je gebruikt. Met allebei leest de agent dezelfde tekst twee keer."
+  },
+  "reportsPasteOff": {
+    "message": "Als je geen rapporten meer gebruikt, verwijder dan ook de geplakte regels. Blijven ze staan, dan toont Codex bij elke start ‘Hook failed’."
   }
 }

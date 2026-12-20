@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Prozor izvješća otvara se bez pritiska na obavijest concierge. I tada ono što tipkate i dalje ide u aplikaciju u kojoj ste."
   },
-  "reportsPasteHeading": {
-    "message": "Tekst za lijepljenje ako se izvješća ne pojavljuju"
-  },
-  "reportsPasteAbout": {
-    "message": "Ovaj je tekst za agenta. Kopirajte ga i zalijepite na kraj jedne od datoteka navedenih ispod pod „Gdje zalijepiti”."
-  },
   "reportsPasteCopy": {
     "message": "Kopiraj"
-  },
-  "reportsPasteWhere": {
-    "message": "Gdje zalijepiti (u datoteku agenta kojeg koristite):"
-  },
-  "reportsPasteProject": {
-    "message": "Za korištenje samo u jednom projektu zalijepite ga u CLAUDE.md (Claude Code) ili AGENTS.md (Codex) tog projekta umjesto u datoteke iznad."
   },
   "conciergeLookOwn": {
     "message": "Moja slika"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Ono što ste napisali šalje se također"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Retci za lijepljenje ako se izvješća ne pojavljuju"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Ovi retci tjeraju vašeg agenta da pročita kako svoje odgovore šalje kao izvješća: Claude Code čita datoteku navedenu nakon @, a Codex dobiva tekst pri svakom pokretanju. Kopirajte retke za agenta kojeg koristite i zalijepite ih na kraj datoteke prikazane iznad njih. Lijepite ih samo jednom: kad se Tomarigi ažurira, ažurira se i ono što agent čita."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Zalijepite na kraj datoteke:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Nakon lijepljenja, kad sljedeći put pokrenete Codex u terminalu, jednom će se prikazati „Hooks need review”. Odaberite „Review hooks” i vjerujte (trust) hooku u čijoj se naredbi nalazi tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Ako ste prije zalijepili sam tekst odavde, izbrišite dio koji počinje naslovom „## Send replies as reports with the tomarigi-report skill” (ili „## 返事を tomarigi-report スキルで報告として送る”) i umjesto njega zalijepite retke iznad za agenta kojeg koristite. Ako postoje oba, agent dvaput čita isti tekst."
+  },
+  "reportsPasteOff": {
+    "message": "Kad prestanete koristiti izvješća, izbrišite i zalijepljene retke. Ako ostanu, Codex će pri svakom pokretanju prikazivati „Hook failed”."
   }
 }

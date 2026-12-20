@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Raportin ikkuna avautuu painamatta conciergen ilmoitusta. Silloinkin kirjoittamasi teksti menee edelleen siihen sovellukseen, jossa olet."
   },
-  "reportsPasteHeading": {
-    "message": "Liitettävä teksti, jos raportteja ei tule"
-  },
-  "reportsPasteAbout": {
-    "message": "Tämä teksti on agentin luettavaksi. Kopioi se ja liitä jonkin alla kohdassa ”Mihin liität” näkyvän tiedoston loppuun."
-  },
   "reportsPasteCopy": {
     "message": "Kopioi"
-  },
-  "reportsPasteWhere": {
-    "message": "Mihin liität (käyttämäsi agentin tiedostoon):"
-  },
-  "reportsPasteProject": {
-    "message": "Jos käytät sitä vain yhdessä projektissa, liitä se yllä olevien tiedostojen sijaan projektin CLAUDE.md-tiedostoon (Claude Code) tai AGENTS.md-tiedostoon (Codex)."
   },
   "conciergeLookOwn": {
     "message": "Oma kuva"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Kirjoittamasi lähetetään samalla"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Liitettävät rivit, jos raportit eivät tule näkyviin"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Nämä rivit saavat agenttisi lukemaan, miten se lähettää vastauksensa raportteina: Claude Code lukee @-merkin jälkeen nimetyn tiedoston, ja Codex saa tekstin joka käynnistyksellä. Kopioi käyttämäsi agentin rivit ja liitä ne niiden yläpuolella näkyvän tiedoston loppuun. Liität ne vain kerran: kun Tomarigi päivitetään, myös se, mitä agentti lukee, päivittyy."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Liitä seuraavan tiedoston loppuun:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Liittämisen jälkeen Codex näyttää ”Hooks need review” kerran, kun käynnistät sen seuraavan kerran päätteessä. Valitse ”Review hooks” ja luota (trust) koukkuun, jonka komennossa on tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Jos olet aiemmin liittänyt tekstin itsensä täältä, poista osa, joka alkaa otsikolla ”## Send replies as reports with the tomarigi-report skill” (tai ”## 返事を tomarigi-report スキルで報告として送る”), ja liitä sen tilalle yllä olevat rivit käyttämällesi agentille. Jos molemmat ovat tallessa, agentti lukee saman tekstin kahdesti."
+  },
+  "reportsPasteOff": {
+    "message": "Kun lopetat raporttien käytön, poista myös liitetyt rivit. Jos ne jäävät, Codex näyttää ”Hook failed” joka käynnistyksellä."
   }
 }

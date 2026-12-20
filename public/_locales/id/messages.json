@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Jendela laporan terbuka tanpa menekan pemberitahuan concierge. Meski terbuka, yang sedang Anda ketik tetap masuk ke aplikasi yang sedang Anda pakai."
   },
-  "reportsPasteHeading": {
-    "message": "Teks untuk ditempel jika laporan tidak muncul"
-  },
-  "reportsPasteAbout": {
-    "message": "Teks ini untuk dibaca agen. Salin lalu tempelkan di akhir salah satu file yang tercantum di bawah pada “Tempat menempel”."
-  },
   "reportsPasteCopy": {
     "message": "Salin"
-  },
-  "reportsPasteWhere": {
-    "message": "Tempat menempel (di file agen yang Anda pakai):"
-  },
-  "reportsPasteProject": {
-    "message": "Untuk memakainya di satu proyek saja, tempelkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) proyek itu, bukan ke file di atas."
   },
   "conciergeLookOwn": {
     "message": "Gambar saya"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Yang Anda tulis ikut dikirim"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Baris untuk ditempel jika laporan tidak muncul"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Baris-baris ini membuat agen Anda membaca cara mengirim balasannya sebagai laporan: Claude Code membaca berkas yang disebut setelah @, dan Codex diberi teksnya setiap kali dijalankan. Salin baris untuk agen yang Anda pakai, lalu tempel di akhir berkas yang ditampilkan di atasnya. Anda menempelnya sekali saja: saat Tomarigi diperbarui, yang dibaca agen juga ikut diperbarui."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Tempel di akhir:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Setelah menempel, saat Anda menjalankan Codex di terminal lagi, “Hooks need review” akan muncul satu kali. Pilih “Review hooks” dan percayai (trust) hook yang perintahnya berisi tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Jika sebelumnya Anda menempel teksnya langsung dari sini, hapus bagian yang diawali judul “## Send replies as reports with the tomarigi-report skill” (atau “## 返事を tomarigi-report スキルで報告として送る”), lalu tempel baris di atas untuk agen yang Anda pakai sebagai gantinya. Jika keduanya ada, agen membaca teks yang sama dua kali."
+  },
+  "reportsPasteOff": {
+    "message": "Jika berhenti memakai laporan, hapus juga baris yang ditempel. Jika dibiarkan, Codex menampilkan “Hook failed” setiap kali dijalankan."
   }
 }

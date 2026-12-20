@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Aruande aken avaneb ilma concierge'i teadet vajutamata. Ka siis läheb see, mida trükid, edasi rakendusse, kus oled."
   },
-  "reportsPasteHeading": {
-    "message": "Kleebitav tekst, kui aruandeid ei tule"
-  },
-  "reportsPasteAbout": {
-    "message": "See tekst on agendile lugemiseks. Kopeeri see ja kleebi mõne allpool jaotises „Kuhu kleepida” loetletud faili lõppu."
-  },
   "reportsPasteCopy": {
     "message": "Kopeeri"
-  },
-  "reportsPasteWhere": {
-    "message": "Kuhu kleepida (kasutatava agendi faili):"
-  },
-  "reportsPasteProject": {
-    "message": "Kui kasutad seda ainult ühes projektis, kleebi see ülal olevate failide asemel selle projekti CLAUDE.md (Claude Code) või AGENTS.md (Codex) faili."
   },
   "conciergeLookOwn": {
     "message": "Oma pilt"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Kirjutatu saadetakse ka"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Read, mida kleepida, kui aruandeid ei ilmu"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Need read panevad su agendi lugema, kuidas oma vastuseid aruannetena saata: Claude Code loeb faili, mille nimi on pärast @-märki, ja Codex saab teksti igal käivitamisel. Kopeeri kasutatava agendi read ja kleebi need nende kohal näidatud faili lõppu. Kleebid need ainult korra: kui Tomarigi uuendatakse, uueneb ka see, mida agent loeb."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Kleebi faili lõppu:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Pärast kleepimist ilmub järgmisel korral, kui Codexi terminalis käivitad, üks kord „Hooks need review”. Vali „Review hooks” ja usalda (trust) hooki, mille käsus on tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Kui kleepisid varem siit teksti enda, kustuta osa, mis algab pealkirjaga „## Send replies as reports with the tomarigi-report skill” (või „## 返事を tomarigi-report スキルで報告として送る”), ja kleebi selle asemele ülaltoodud read kasutatava agendi jaoks. Kui on mõlemad, loeb agent sama teksti kaks korda."
+  },
+  "reportsPasteOff": {
+    "message": "Kui lõpetad aruannete kasutamise, kustuta ka kleebitud read. Kui need jäävad, näitab Codex igal käivitamisel teadet „Hook failed”."
   }
 }

@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Okno poročila se odpre, ne da bi pritisnili obvestilo concierge. Tudi takrat to, kar tipkate, še naprej gre v aplikacijo, v kateri ste."
   },
-  "reportsPasteHeading": {
-    "message": "Besedilo za lepljenje, če se poročila ne prikažejo"
-  },
-  "reportsPasteAbout": {
-    "message": "To besedilo je za agenta. Kopirajte ga in prilepite na konec ene od datotek, navedenih spodaj pod »Kam prilepiti«."
-  },
   "reportsPasteCopy": {
     "message": "Kopiraj"
-  },
-  "reportsPasteWhere": {
-    "message": "Kam prilepiti (v datoteko agenta, ki ga uporabljate):"
-  },
-  "reportsPasteProject": {
-    "message": "Če ga želite uporabljati le v enem projektu, ga namesto v zgornje datoteke prilepite v CLAUDE.md (Claude Code) ali AGENTS.md (Codex) tega projekta."
   },
   "conciergeLookOwn": {
     "message": "Moja slika"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Kar ste napisali, se pošlje zraven"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Vrstice za prilepitev, če se poročila ne prikažejo"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Te vrstice poskrbijo, da agent prebere, kako svoje odgovore pošilja kot poročila: Claude Code prebere datoteko, navedeno za @, Codex pa besedilo prejme ob vsakem zagonu. Kopirajte vrstice za agenta, ki ga uporabljate, in jih prilepite na konec datoteke, prikazane nad njimi. Prilepite jih le enkrat: ko se Tomarigi posodobi, se posodobi tudi tisto, kar agent prebere."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Prilepite na konec:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Po prilepitvi se bo ob naslednjem zagonu Codexa v terminalu enkrat prikazalo »Hooks need review«. Izberite »Review hooks« in zaupajte (trust) kavlju, v čigar ukazu je tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Če ste prej od tod prilepili samo besedilo, izbrišite del, ki se začne z naslovom »## Send replies as reports with the tomarigi-report skill« (ali »## 返事を tomarigi-report スキルで報告として送る«), in namesto njega prilepite zgornje vrstice za agenta, ki ga uporabljate. Če sta prisotni obe, agent isto besedilo prebere dvakrat."
+  },
+  "reportsPasteOff": {
+    "message": "Ko poročil ne uporabljate več, izbrišite tudi prilepljene vrstice. Če ostanejo, Codex ob vsakem zagonu prikaže »Hook failed«."
   }
 }

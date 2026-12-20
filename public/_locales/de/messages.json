@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Das Berichtsfenster öffnet sich, ohne dass Sie auf die Meldung des Concierge drücken. Was Sie gerade tippen, geht dabei weiter in die App, in der Sie sind."
   },
-  "reportsPasteHeading": {
-    "message": "Text zum Einfügen, wenn keine Berichte erscheinen"
-  },
-  "reportsPasteAbout": {
-    "message": "Dieser Text ist für den Agenten bestimmt. Kopieren Sie ihn und fügen Sie ihn am Ende einer Datei ein, die unten unter „Wo einfügen“ steht."
-  },
   "reportsPasteCopy": {
     "message": "Kopieren"
-  },
-  "reportsPasteWhere": {
-    "message": "Wo einfügen (in die Datei des Agenten, den Sie nutzen):"
-  },
-  "reportsPasteProject": {
-    "message": "Wenn Sie es nur in einem Projekt nutzen möchten, fügen Sie es statt in die Dateien oben in die CLAUDE.md (Claude Code) oder AGENTS.md (Codex) dieses Projekts ein."
   },
   "conciergeLookOwn": {
     "message": "Eigenes Bild"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Was du geschrieben hast, wird mitgeschickt"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Zeilen zum Einfügen, wenn Berichte nicht erscheinen"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Diese Zeilen lassen Ihren Agenten lesen, wie er seine Antworten als Berichte sendet: Claude Code liest die Datei, die nach @ genannt ist, und Codex bekommt den Text bei jedem Start. Kopieren Sie die Zeilen für den Agenten, den Sie nutzen, und fügen Sie sie am Ende der darüber angezeigten Datei ein. Sie fügen sie nur einmal ein: Wird Tomarigi aktualisiert, wird auch aktualisiert, was der Agent liest."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Am Ende dieser Datei einfügen:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Nach dem Einfügen zeigt Codex beim nächsten Start in einem Terminal einmalig „Hooks need review“ an. Wählen Sie „Review hooks“ und vertrauen (trust) Sie dem Hook, in dessen Befehl tomarigi-report steht."
+  },
+  "reportsPasteOld": {
+    "message": "Falls Sie den Text selbst früher von hier eingefügt haben, löschen Sie den Teil, der mit der Überschrift „## Send replies as reports with the tomarigi-report skill“ (oder „## 返事を tomarigi-report スキルで報告として送る“) beginnt, und fügen Sie stattdessen die Zeilen oben für den Agenten ein, den Sie nutzen. Sind beide vorhanden, liest der Agent denselben Text zweimal."
+  },
+  "reportsPasteOff": {
+    "message": "Wenn Sie keine Berichte mehr nutzen, löschen Sie auch die eingefügten Zeilen. Bleiben sie stehen, zeigt Codex bei jedem Start „Hook failed“ an."
   }
 }

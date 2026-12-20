@@ -1359,20 +1359,8 @@
   "reportsAutoOpenNote": {
     "message": "Tetingkap laporan dibuka tanpa menekan pemberitahuan concierge. Walaupun ia dibuka, apa yang sedang anda taip terus masuk ke apl yang anda gunakan."
   },
-  "reportsPasteHeading": {
-    "message": "Teks untuk ditampal jika laporan tidak muncul"
-  },
-  "reportsPasteAbout": {
-    "message": "Teks ini untuk dibaca oleh ejen. Salin dan tampalkan di hujung salah satu fail yang disenaraikan di bawah pada “Tempat menampal”."
-  },
   "reportsPasteCopy": {
     "message": "Salin"
-  },
-  "reportsPasteWhere": {
-    "message": "Tempat menampal (dalam fail ejen yang anda gunakan):"
-  },
-  "reportsPasteProject": {
-    "message": "Untuk menggunakannya dalam satu projek sahaja, tampalkan ke CLAUDE.md (Claude Code) atau AGENTS.md (Codex) projek itu, bukan ke fail di atas."
   },
   "conciergeLookOwn": {
     "message": "Imej saya"
@@ -1595,5 +1583,23 @@
   },
   "reportReadWritten": {
     "message": "Apa yang anda tulis turut dihantar"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Baris untuk ditampal jika laporan tidak muncul"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "Baris-baris ini membuat ejen anda membaca cara menghantar balasannya sebagai laporan: Claude Code membaca fail yang disebut selepas @, dan Codex diberi teksnya setiap kali ia dimulakan. Salin baris untuk ejen yang anda gunakan, kemudian tampal di hujung fail yang dipaparkan di atasnya. Anda hanya menampalnya sekali: apabila Tomarigi dikemas kini, apa yang dibaca ejen turut dikemas kini."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Tampal di hujung:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "Selepas menampal, kali berikutnya anda memulakan Codex dalam terminal, “Hooks need review” akan muncul sekali. Pilih “Review hooks” dan percayai (trust) hook yang arahannya mengandungi tomarigi-report."
+  },
+  "reportsPasteOld": {
+    "message": "Jika anda pernah menampal teks itu sendiri dari sini sebelum ini, padam bahagian yang bermula dengan tajuk “## Send replies as reports with the tomarigi-report skill” (atau “## 返事を tomarigi-report スキルで報告として送る”), dan tampal baris di atas untuk ejen yang anda gunakan sebagai gantinya. Jika kedua-duanya ada, ejen membaca teks yang sama dua kali."
+  },
+  "reportsPasteOff": {
+    "message": "Apabila anda berhenti menggunakan laporan, padam juga baris yang ditampal. Jika dibiarkan, Codex memaparkan “Hook failed” setiap kali ia dimulakan."
   }
 }

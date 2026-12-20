@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { pasteText } from "../src/lib/report-paste-text";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { PASTE_LANGUAGES, pasteFileName, pasteText } from "../src/lib/report-paste-text";
 
 describe("pasteText (R19)", () => {
   test("Japanese for ja, English for every other language", () => {
@@ -37,6 +39,13 @@ describe("pasteText (R19)", () => {
       "can't be sent",
     ])
       expect(text).toContain(part);
+  });
+
+  test("the files in the skill's folder are the text, so the line the user pasted reads this text (R27)", () => {
+    for (const lang of PASTE_LANGUAGES) {
+      const file = join(import.meta.dir, "..", "skills", "tomarigi-report", pasteFileName(lang));
+      expect(readFileSync(file, "utf8"), `${pasteFileName(lang)}: run bun scripts/write-paste-files.ts`).toBe(pasteText(lang));
+    }
   });
 
   test("the dropped \"two or more items\" case is gone", () => {

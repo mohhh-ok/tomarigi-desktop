@@ -11,7 +11,8 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
-import { pasteText } from "../src/lib/report-paste-text.ts";
+import { pasteLanguage } from "../src/lib/report-paste-text.ts";
+import { claudeLine, codexHook } from "../src/lib/report-paste-lines.ts";
 import { dotStatusPasteText } from "../src/lib/dot-status-paste-text.ts";
 import { SETTINGS_COPIED_MS } from "../src/lib/copy-status.ts";
 
@@ -101,57 +102,66 @@ try {
             console.log(shot);
           }
         }
-        // R19: the text to paste, checked as well as shot: the text shown whole is the one for the page's language,
-        // Copy puts it on the clipboard and says so, and the places list each agent folder (a second Claude Code root
-        // included). A failed check is printed and the tool exits 1
+        // R27 (R19): the lines to paste, checked as well as shot: one block per agent folder (a second Claude Code root
+        // included) with the line for the page's language naming that folder's skill, the file it goes at the end of,
+        // Codex (not installed) dimmed; Copy puts Codex's lines on the clipboard and says so. A failed check is printed
+        // and the tool exits 1
         if (section === "reports") {
           await page.goto(`${ORIGIN}${mockPath("view=settings&section=reports&mockSkills=ours,none,ours")}`);
           await page.waitForSelector(".report-paste", { timeout: 15000 });
-          const want = pasteText(lang).trim();
+          const l = pasteLanguage(lang);
+          const want = [
+            { text: claudeLine("/Users/you/.claude/skills/tomarigi-report", l), file: "~/.claude/CLAUDE.md" },
+            { text: claudeLine("/Users/you/.claude2/skills/tomarigi-report", l), file: "~/.claude2/CLAUDE.md" },
+            { text: codexHook("/Users/you/.agents/skills/tomarigi-report", l, false), file: "~/.codex/config.toml" },
+          ];
           const block = page.locator(".report-paste");
-          const shown = (await block.locator(".settings-file-code code").innerText()).trim();
-          if (shown !== want) failures.push(`${lang} ${w}x${h}: the text shown isn't pasteText("${lang}")`);
-          const paths = await block.locator(".report-paste-path").allInnerTexts();
-          const wantPaths = ["~/.claude/CLAUDE.md", "~/.claude2/CLAUDE.md", "~/.codex/AGENTS.md"];
-          if (paths.join("|") !== wantPaths.join("|")) failures.push(`${lang} ${w}x${h}: places ${paths.join(", ")}`);
-          if ((await block.locator(".report-paste-file.dimmed .report-paste-path").innerText()) !== "~/.codex/AGENTS.md")
-            failures.push(`${lang} ${w}x${h}: Codex, not installed, isn't the dimmed place`);
-          await block.scrollIntoViewIfNeeded();
-          await block.locator(".settings-file-code").scrollIntoViewIfNeeded();
+          const items = block.locator(".report-paste-item");
+          if ((await items.count()) !== want.length) failures.push(`${lang} ${w}x${h}: ${await items.count()} blocks, not ${want.length}`);
+          for (const [i, wi] of want.entries()) {
+            const item = items.nth(i);
+            const shown = (await item.locator(".settings-file-code code").innerText()).trim();
+            if (shown !== wi.text) failures.push(`${lang} ${w}x${h}: block ${i} shows "${shown}"`);
+            const file = await item.locator(".report-paste-where .report-paste-path").innerText();
+            if (file !== wi.file) failures.push(`${lang} ${w}x${h}: block ${i} goes into ${file}`);
+          }
+          if ((await block.locator('.report-paste-item.dimmed[data-agent="codex"]').count()) !== 1)
+            failures.push(`${lang} ${w}x${h}: Codex, not installed, isn't dimmed`);
+          await items.first().scrollIntoViewIfNeeded();
           const before = join(OUT, `${section}-paste-${lang}-${w}x${h}.png`);
           await page.screenshot({ path: before });
           console.log(before);
           // The mock's origin (http, not localhost) isn't a secure context, so the page has no Clipboard API and
           // copyText takes its other way, a field's selection and the copy command: what it copies is read from the
           // copy event. With the API there, it is read back from the clipboard
+          const codex = items.nth(2);
+          await codex.scrollIntoViewIfNeeded();
           await page.evaluate(() => {
             window.__copied = null;
             document.addEventListener("copy", (e) => (window.__copied = e.target?.value ?? String(getSelection())), { capture: true, once: true });
           });
-          await block.locator(".settings-file-copy").click();
+          await codex.locator(".settings-file-copy").click();
           await page.waitForTimeout(150);
           const copied = String(
             await page.evaluate(() => (navigator.clipboard ? navigator.clipboard.readText() : window.__copied)),
           ).trim();
-          if (copied !== want) failures.push(`${lang} ${w}x${h}: the clipboard doesn't have the text`);
-          const label = await block.locator(".settings-file-copy").innerText();
+          if (copied !== want[2].text) failures.push(`${lang} ${w}x${h}: the clipboard doesn't have Codex's lines`);
+          const label = await codex.locator(".settings-file-copy").innerText();
           if (!/Copied|コピーしました/.test(label)) failures.push(`${lang} ${w}x${h}: the button says "${label}" after the copy`);
           const after = join(OUT, `${section}-paste-copied-${lang}-${w}x${h}.png`);
           await page.screenshot({ path: after });
           console.log(after);
           // And back to its label once its time has passed (counted from the press, 150 ms ago)
           await page.waitForTimeout(SETTINGS_COPIED_MS);
-          const back = await block.locator(".settings-file-copy").innerText();
+          const back = await codex.locator(".settings-file-copy").innerText();
           if (/Copied|コピーしました/.test(back)) failures.push(`${lang} ${w}x${h}: the button still says "${back}" after ${SETTINGS_COPIED_MS} ms`);
-          const backShot = join(OUT, `${section}-paste-back-${lang}-${w}x${h}.png`);
-          await page.screenshot({ path: backShot });
-          console.log(backShot);
-          // The places under the text (an element shot of the block, taller than the scrolling pane, comes out blank)
-          await block.locator(".report-paste-files").scrollIntoViewIfNeeded();
+          // The lines under the blocks: the earlier text, and turning reports off (an element shot of the block,
+          // taller than the scrolling pane, comes out blank)
+          await block.locator(".settings-note").last().scrollIntoViewIfNeeded();
           await page.waitForTimeout(150);
-          const places = join(OUT, `${section}-paste-places-${lang}-${w}x${h}.png`);
-          await page.screenshot({ path: places });
-          console.log(places);
+          const end = join(OUT, `${section}-paste-end-${lang}-${w}x${h}.png`);
+          await page.screenshot({ path: end });
+          console.log(end);
         }
         if (section === "icons" && (await page.locator(".icon-set-toggle").count()) > 0) {
           await page.locator(".settings-content").evaluate((e) => e.scrollTo(0, 0));
@@ -168,5 +178,5 @@ try {
 } finally {
   await browser.close();
 }
-for (const f of failures) console.error(`R19 check failed: ${f}`);
+for (const f of failures) console.error(`R27 check failed: ${f}`);
 if (failures.length > 0) process.exit(1);

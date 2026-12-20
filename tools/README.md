@@ -775,8 +775,9 @@ tab, to try a new picture tab before it is built).
 
 `settings-window-shot.mjs` shoots every section of the settings window (`?mock=1&view=settings&section=<id>`) at its
 default and smallest size (760x560 and 560x420) in English and Japanese, for a UI check, plus a folder label being edited
-(`-editing`) and the icon sets after one press (`-pressed`). In "Reports" it also checks R19's text to paste (the text
-shown is the one for the page's language, Copy copies it and its label comes back after 1.5 s, the places listed; `reports-paste-*`) and exits 1 when one
+(`-editing`) and the icon sets after one press (`-pressed`). In "Reports" it also checks R27's lines to paste (one
+block per agent folder with the line for the page's language and the file it goes into, Codex's Copy copies its lines
+and its label comes back after 1.5 s; `reports-paste-*`) and exits 1 when one
 of these fails. `settings-file-shot.mjs` shoots
 its "Settings file" section and the floating window's note. Both need a
 `vite build` output (`DIST`) and Playwright ("Playwright" above); no dev server or port.

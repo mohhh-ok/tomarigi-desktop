@@ -15,6 +15,9 @@ const SKILL_NAME: &str = report_core::SKILL_NAME;
 // The mark in the skill folder that it is this app's: `{ "app" }` in the bundled folder and the checkout, with
 // `identifier` and `version` in a copy
 const MARK: &str = "tomarigi-app.json";
+// R19's text, which the lines the user pasted point at (R27; `pasteFileName` in src/lib/report-paste-text.ts), so a
+// copy refreshed at launch carries the new text
+const TEXT_FILES: [&str; 2] = ["reply-as-report.ja.md", "reply-as-report.en.md"];
 use report_core::DEV_IDENTIFIER;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -210,6 +213,9 @@ fn write_copy(path: &Path, skill: &Path, program: &Path, identifier: &str, versi
         let mark = json!({ "app": report_core::APP_IDENTIFIER, "identifier": identifier, "version": version });
         fs::write(tmp.join(MARK), mark.to_string())?;
         fs::copy(skill.join("SKILL.md"), tmp.join("SKILL.md"))?;
+        for name in TEXT_FILES {
+            fs::copy(skill.join(name), tmp.join(name))?;
+        }
         let send = tmp.join(copy_program_name());
         fs::copy(program, &send)?;
         #[cfg(unix)]
@@ -504,6 +510,9 @@ mod tests {
     fn skill_folder(at: &Path, mark: Option<Value>) -> PathBuf {
         fs::create_dir_all(at).unwrap();
         fs::write(at.join("SKILL.md"), "---\nname: tomarigi-report\n---\n").unwrap();
+        for name in TEXT_FILES {
+            fs::write(at.join(name), format!("text {name}")).unwrap();
+        }
         if let Some(m) = mark {
             fs::write(at.join(MARK), m.to_string()).unwrap();
         }
@@ -607,6 +616,9 @@ mod tests {
         assert_eq!(skill_state(&path, &own), SkillState::Ours);
         assert_eq!(fs::read_to_string(path.join(copy_program_name())).unwrap(), "binary");
         assert_eq!(mark_of(&path).unwrap().version.as_deref(), Some("0.9.0"));
+        for name in TEXT_FILES {
+            assert_eq!(fs::read_to_string(path.join(name)).unwrap(), format!("text {name}"), "the copy carries {name}");
+        }
 
         fs::write(&program, "binary 2").unwrap();
         write_copy(&path, &skill, &program, "net.mohtech.tomarigi-desktop", "1.0.0").unwrap();
