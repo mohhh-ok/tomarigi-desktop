@@ -1169,10 +1169,10 @@
     "message": "تعذّر الفتح. حاول مرة أخرى"
   },
   "reportWentPermission": {
-    "message": "يلزم إذن للتحكم في الطرفية"
+    "message": "يحتاج Tomarigi إلى إذن للتحكم في الطرفية"
   },
   "reportOpenSettings": {
-    "message": "فتح الإعدادات"
+    "message": "فتح إعدادات النظام"
   },
   "reportAttach": {
     "message": "إرفاق ملفات"

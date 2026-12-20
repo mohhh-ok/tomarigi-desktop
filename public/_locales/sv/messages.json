@@ -1169,10 +1169,10 @@
     "message": "Kunde inte öppna. Försök igen"
   },
   "reportWentPermission": {
-    "message": "Behörighet att styra terminalen krävs"
+    "message": "Tomarigi behöver behörighet att styra terminalen"
   },
   "reportOpenSettings": {
-    "message": "Öppna Inställningar"
+    "message": "Öppna Systeminställningar"
   },
   "reportAttach": {
     "message": "Bifoga filer"

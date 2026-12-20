@@ -1169,10 +1169,10 @@
     "message": "Nie udało się otworzyć. Spróbuj ponownie"
   },
   "reportWentPermission": {
-    "message": "Wymaga zgody na sterowanie terminalem"
+    "message": "Tomarigi potrzebuje zgody na sterowanie terminalem"
   },
   "reportOpenSettings": {
-    "message": "Otwórz Ustawienia"
+    "message": "Otwórz Ustawienia systemowe"
   },
   "reportAttach": {
     "message": "Dołącz pliki"

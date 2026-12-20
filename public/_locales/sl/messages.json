@@ -1169,10 +1169,10 @@
     "message": "Ni se odprlo. Poskusite znova"
   },
   "reportWentPermission": {
-    "message": "Potrebno je dovoljenje za upravljanje terminala"
+    "message": "Tomarigi potrebuje dovoljenje za upravljanje terminala"
   },
   "reportOpenSettings": {
-    "message": "Odpri nastavitve"
+    "message": "Odpri Sistemske nastavitve"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

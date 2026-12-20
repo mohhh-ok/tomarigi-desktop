@@ -1169,10 +1169,10 @@
     "message": "नहीं खुला। फिर से आज़माएँ"
   },
   "reportWentPermission": {
-    "message": "टर्मिनल चलाने की अनुमति चाहिए"
+    "message": "Tomarigi को टर्मिनल चलाने की अनुमति चाहिए"
   },
   "reportOpenSettings": {
-    "message": "सेटिंग्ज़ खोलें"
+    "message": "सिस्टम सेटिंग्ज़ खोलें"
   },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"

@@ -1169,10 +1169,10 @@
     "message": "無法開啟，請再試一次"
   },
   "reportWentPermission": {
-    "message": "需要控制終端機的權限"
+    "message": "Tomarigi 需要控制終端機的權限"
   },
   "reportOpenSettings": {
-    "message": "打開設定"
+    "message": "打開系統設定"
   },
   "reportAttach": {
     "message": "加入附件"

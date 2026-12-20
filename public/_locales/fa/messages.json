@@ -1169,10 +1169,10 @@
     "message": "باز نشد. دوباره امتحان کنید"
   },
   "reportWentPermission": {
-    "message": "اجازهٔ کنترل ترمینال لازم است"
+    "message": "Tomarigi برای کنترل ترمینال به اجازه نیاز دارد"
   },
   "reportOpenSettings": {
-    "message": "باز کردن تنظیمات"
+    "message": "باز کردن تنظیمات سیستم"
   },
   "reportAttach": {
     "message": "پیوست کردن فایل"

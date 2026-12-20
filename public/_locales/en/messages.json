@@ -1169,10 +1169,10 @@
     "message": "Couldn't open. Try again"
   },
   "reportWentPermission": {
-    "message": "Needs permission to control the terminal"
+    "message": "Tomarigi needs permission to control the terminal"
   },
   "reportOpenSettings": {
-    "message": "Open Settings"
+    "message": "Open System Settings"
   },
   "reportAttach": {
     "message": "Attach files"

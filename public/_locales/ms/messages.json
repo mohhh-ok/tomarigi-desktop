@@ -1169,10 +1169,10 @@
     "message": "Gagal dibuka. Cuba lagi"
   },
   "reportWentPermission": {
-    "message": "Perlu kebenaran untuk mengawal terminal"
+    "message": "Tomarigi perlu kebenaran untuk mengawal terminal"
   },
   "reportOpenSettings": {
-    "message": "Buka Seting"
+    "message": "Buka Seting Sistem"
   },
   "reportAttach": {
     "message": "Lampirkan fail"

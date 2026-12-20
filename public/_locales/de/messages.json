@@ -1169,10 +1169,10 @@
     "message": "Öffnen fehlgeschlagen. Erneut versuchen"
   },
   "reportWentPermission": {
-    "message": "Erlaubnis zur Terminalsteuerung nötig"
+    "message": "Tomarigi braucht die Erlaubnis, das Terminal zu steuern"
   },
   "reportOpenSettings": {
-    "message": "Einstellungen öffnen"
+    "message": "Systemeinstellungen öffnen"
   },
   "reportAttach": {
     "message": "Dateien anhängen"

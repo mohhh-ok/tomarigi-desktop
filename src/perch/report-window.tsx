@@ -22,7 +22,7 @@ import {
 import { listenHere } from "@/lib/window-events";
 import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
-import { ReportSessionLine } from "./report-session-line";
+import { PermissionBand, ReportSessionLine } from "./report-session-line";
 import { MOCK_ROWS } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./report-app";
 import { ReportList } from "./report-list";
@@ -488,6 +488,9 @@ export function ReportWindow({
             {sessionLine(true)}
           </div>
         ))}
+      {withList && !wide && row && go?.id === row.entry.id && go.level === "permission" && (
+        <PermissionBand onOpenSettings={openSettings} />
+      )}
       <div className="report-window-report" inert={overlay || !!allAsk || undefined}>
         {report}
       </div>

@@ -1169,10 +1169,10 @@
     "message": "Neizdevās atvērt. Mēģiniet vēlreiz"
   },
   "reportWentPermission": {
-    "message": "Nepieciešama atļauja vadīt termināli"
+    "message": "Tomarigi nepieciešama atļauja vadīt termināli"
   },
   "reportOpenSettings": {
-    "message": "Atvērt iestatījumus"
+    "message": "Atvērt Sistēmas iestatījumus"
   },
   "reportAttach": {
     "message": "Pievienot failus"

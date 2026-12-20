@@ -1169,10 +1169,10 @@
     "message": "開けませんでした。もう一度押せます"
   },
   "reportWentPermission": {
-    "message": "ターミナルの操作の許可が要ります"
+    "message": "Tomarigi にターミナルを操作する許可が要ります"
   },
   "reportOpenSettings": {
-    "message": "設定を開く"
+    "message": "システム設定を開く"
   },
   "reportAttach": {
     "message": "ファイルを添付"

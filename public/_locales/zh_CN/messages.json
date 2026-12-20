@@ -1169,10 +1169,10 @@
     "message": "无法打开，请重试"
   },
   "reportWentPermission": {
-    "message": "需要控制终端的权限"
+    "message": "Tomarigi 需要控制终端的权限"
   },
   "reportOpenSettings": {
-    "message": "打开设置"
+    "message": "打开系统设置"
   },
   "reportAttach": {
     "message": "添加附件"

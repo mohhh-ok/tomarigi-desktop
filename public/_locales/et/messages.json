@@ -1169,10 +1169,10 @@
     "message": "Avamine ebaõnnestus. Proovi uuesti"
   },
   "reportWentPermission": {
-    "message": "Terminali juhtimiseks on vaja luba"
+    "message": "Tomarigi vajab luba terminali juhtimiseks"
   },
   "reportOpenSettings": {
-    "message": "Ava seaded"
+    "message": "Ava Süsteemiseaded"
   },
   "reportAttach": {
     "message": "Lisa faile"

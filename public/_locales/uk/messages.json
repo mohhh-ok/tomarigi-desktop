@@ -1169,10 +1169,10 @@
     "message": "Не вдалося відкрити. Спробуйте ще раз"
   },
   "reportWentPermission": {
-    "message": "Потрібен дозвіл на керування терміналом"
+    "message": "Tomarigi потрібен дозвіл на керування терміналом"
   },
   "reportOpenSettings": {
-    "message": "Відкрити параметри"
+    "message": "Відкрити Системні параметри"
   },
   "reportAttach": {
     "message": "Прикріпити файли"

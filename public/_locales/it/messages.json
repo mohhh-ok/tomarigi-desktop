@@ -1169,10 +1169,10 @@
     "message": "Impossibile aprire. Riprova"
   },
   "reportWentPermission": {
-    "message": "Serve il permesso di controllare il terminale"
+    "message": "Tomarigi ha bisogno del permesso di controllare il terminale"
   },
   "reportOpenSettings": {
-    "message": "Apri Impostazioni"
+    "message": "Apri Impostazioni di Sistema"
   },
   "reportAttach": {
     "message": "Allega file"

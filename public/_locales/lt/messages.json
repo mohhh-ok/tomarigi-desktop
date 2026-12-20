@@ -1169,10 +1169,10 @@
     "message": "Nepavyko atidaryti. Bandykite dar kartą"
   },
   "reportWentPermission": {
-    "message": "Reikia leidimo valdyti terminalą"
+    "message": "Tomarigi reikia leidimo valdyti terminalą"
   },
   "reportOpenSettings": {
-    "message": "Atidaryti nustatymus"
+    "message": "Atidaryti Sistemos nustatymus"
   },
   "reportAttach": {
     "message": "Pridėti failų"

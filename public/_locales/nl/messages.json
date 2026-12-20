@@ -1169,10 +1169,10 @@
     "message": "Openen mislukt. Probeer opnieuw"
   },
   "reportWentPermission": {
-    "message": "Toestemming nodig om de terminal te bedienen"
+    "message": "Tomarigi heeft toestemming nodig om de terminal te bedienen"
   },
   "reportOpenSettings": {
-    "message": "Open Instellingen"
+    "message": "Open Systeeminstellingen"
   },
   "reportAttach": {
     "message": "Bestanden bijvoegen"

@@ -1169,10 +1169,10 @@
     "message": "Gagal membuka. Coba lagi"
   },
   "reportWentPermission": {
-    "message": "Perlu izin untuk mengontrol terminal"
+    "message": "Tomarigi perlu izin untuk mengontrol terminal"
   },
   "reportOpenSettings": {
-    "message": "Buka Pengaturan"
+    "message": "Buka Pengaturan Sistem"
   },
   "reportAttach": {
     "message": "Lampirkan file"

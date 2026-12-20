@@ -1169,10 +1169,10 @@
     "message": "הפתיחה נכשלה. נסו שוב"
   },
   "reportWentPermission": {
-    "message": "נדרשת הרשאה לשלוט בטרמינל"
+    "message": "Tomarigi צריך הרשאה לשלוט בטרמינל"
   },
   "reportOpenSettings": {
-    "message": "פתח הגדרות"
+    "message": "פתח את הגדרות המערכת"
   },
   "reportAttach": {
     "message": "צירוף קבצים"

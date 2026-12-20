@@ -1169,10 +1169,10 @@
     "message": "Açılamadı. Tekrar deneyin"
   },
   "reportWentPermission": {
-    "message": "Terminali denetleme izni gerekiyor"
+    "message": "Tomarigi'nin terminali denetleme iznine ihtiyacı var"
   },
   "reportOpenSettings": {
-    "message": "Ayarları Aç"
+    "message": "Sistem Ayarları'nı Aç"
   },
   "reportAttach": {
     "message": "Dosya ekle"

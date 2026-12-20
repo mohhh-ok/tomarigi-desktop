@@ -1169,10 +1169,10 @@
     "message": "เปิดไม่ได้ ลองอีกครั้ง"
   },
   "reportWentPermission": {
-    "message": "ต้องมีสิทธิ์ควบคุมเทอร์มินัล"
+    "message": "Tomarigi ต้องมีสิทธิ์ควบคุมเทอร์มินัล"
   },
   "reportOpenSettings": {
-    "message": "เปิดการตั้งค่า"
+    "message": "เปิดการตั้งค่าระบบ"
   },
   "reportAttach": {
     "message": "แนบไฟล์"

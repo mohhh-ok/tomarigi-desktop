@@ -1169,10 +1169,10 @@
     "message": "Δεν άνοιξε. Δοκιμάστε ξανά"
   },
   "reportWentPermission": {
-    "message": "Απαιτείται άδεια ελέγχου του τερματικού"
+    "message": "Το Tomarigi χρειάζεται άδεια για τον έλεγχο του τερματικού"
   },
   "reportOpenSettings": {
-    "message": "Άνοιγμα Ρυθμίσεων"
+    "message": "Άνοιγμα Ρυθμίσεων συστήματος"
   },
   "reportAttach": {
     "message": "Επισύναψη αρχείων"

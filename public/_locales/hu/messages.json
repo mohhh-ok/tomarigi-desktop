@@ -1169,10 +1169,10 @@
     "message": "Nem sikerült megnyitni. Próbálja újra"
   },
   "reportWentPermission": {
-    "message": "Engedély kell a terminál vezérléséhez"
+    "message": "A Tomariginak engedély kell a terminál vezérléséhez"
   },
   "reportOpenSettings": {
-    "message": "Beállítások megnyitása"
+    "message": "Rendszerbeállítások megnyitása"
   },
   "reportAttach": {
     "message": "Fájlok csatolása"

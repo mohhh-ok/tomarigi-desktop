@@ -1169,10 +1169,10 @@
     "message": "Hindi nabuksan. Subukan ulit"
   },
   "reportWentPermission": {
-    "message": "Kailangan ng pahintulot na kontrolin ang terminal"
+    "message": "Kailangan ng Tomarigi ng pahintulot na kontrolin ang terminal"
   },
   "reportOpenSettings": {
-    "message": "Buksan ang Settings"
+    "message": "Buksan ang System Settings"
   },
   "reportAttach": {
     "message": "Mag-attach ng file"

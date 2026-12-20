@@ -1169,10 +1169,10 @@
     "message": "Kunne ikke åpne. Prøv igjen"
   },
   "reportWentPermission": {
-    "message": "Krever tillatelse til å styre terminalen"
+    "message": "Tomarigi trenger tillatelse til å styre terminalen"
   },
   "reportOpenSettings": {
-    "message": "Åpne Innstillinger"
+    "message": "Åpne Systeminnstillinger"
   },
   "reportAttach": {
     "message": "Legg ved filer"

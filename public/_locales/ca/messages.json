@@ -1169,10 +1169,10 @@
     "message": "No s'ha pogut obrir. Torna-ho a provar"
   },
   "reportWentPermission": {
-    "message": "Cal permís per controlar el terminal"
+    "message": "Tomarigi necessita permís per controlar el terminal"
   },
   "reportOpenSettings": {
-    "message": "Obre la Configuració"
+    "message": "Obre Configuració del Sistema"
   },
   "reportAttach": {
     "message": "Adjunta fitxers"

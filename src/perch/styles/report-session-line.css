@@ -112,9 +112,24 @@
   background: #352d20;
 }
 
-.report-session-line.in-bar .report-session-settings {
-  font-size: 11px;
-  padding: 2px 7px;
+/* Next to 「このセッションを開く」, not pushed away to the line's far end */
+.report-session-settings + .report-session-open {
+  margin-left: 0;
+}
+
+/* Under 960 px, below the bar: as R9's notice (report.css .report-notice), only while the line says it */
+.report-permission-band {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px 6px 16px;
+  background: #3a2a1c;
+  border-bottom: 1px solid #7a5a3a;
+  color: #f0dcc0;
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .report-session-open:hover:not(:disabled) {

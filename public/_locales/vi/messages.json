@@ -1169,10 +1169,10 @@
     "message": "Không mở được. Thử lại"
   },
   "reportWentPermission": {
-    "message": "Cần quyền điều khiển terminal"
+    "message": "Tomarigi cần quyền điều khiển terminal"
   },
   "reportOpenSettings": {
-    "message": "Mở Cài đặt"
+    "message": "Mở Cài đặt hệ thống"
   },
   "reportAttach": {
     "message": "Đính kèm tệp"

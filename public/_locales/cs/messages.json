@@ -1169,10 +1169,10 @@
     "message": "Nelze otevřít. Zkuste to znovu"
   },
   "reportWentPermission": {
-    "message": "Je potřeba povolení ovládat terminál"
+    "message": "Tomarigi potřebuje povolení ovládat terminál"
   },
   "reportOpenSettings": {
-    "message": "Otevřít Nastavení"
+    "message": "Otevřít Nastavení systému"
   },
   "reportAttach": {
     "message": "Přiložit soubory"

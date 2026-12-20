@@ -1169,10 +1169,10 @@
     "message": "Nu s-a putut deschide. Încercați din nou"
   },
   "reportWentPermission": {
-    "message": "Necesită permisiunea de a controla terminalul"
+    "message": "Tomarigi are nevoie de permisiunea de a controla terminalul"
   },
   "reportOpenSettings": {
-    "message": "Deschide Configurările"
+    "message": "Deschide Configurări sistem"
   },
   "reportAttach": {
     "message": "Atașează fișiere"

@@ -1169,10 +1169,10 @@
     "message": "Não foi possível abrir. Tente novamente"
   },
   "reportWentPermission": {
-    "message": "Requer permissão para controlar o terminal"
+    "message": "O Tomarigi precisa de permissão para controlar o terminal"
   },
   "reportOpenSettings": {
-    "message": "Abrir Definições"
+    "message": "Abrir Definições do Sistema"
   },
   "reportAttach": {
     "message": "Anexar ficheiros"
