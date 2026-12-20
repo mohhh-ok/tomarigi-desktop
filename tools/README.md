@@ -25,7 +25,9 @@ What these tools share is in mock-browser.mjs: launching the browser, serving `D
 index.html, as the dev server does), no calls to api.github.com, the mock's address (`/?mock=1&panel=0&…`), and saving
 the Garden's positions as a drag does. That last one runs the app's own `saveGardenPositions`
 (src/lib/garden-layout.ts), bundled with `bun build` when a tool starts and loaded into the page, so the tools don't
-keep their own copy of the database's names. `bun` has to be on the PATH.
+keep their own copy of the database's names. `bun` has to be on the PATH. The report tools' table of checks
+(`checkTable`: a row per check, a scene that throws is a failed row and the others still run) and opening the mock's
+report page (`openMock`) are there too.
 
 ## chatgpt-dot-replay.ts
 
@@ -252,6 +254,27 @@ bun run test:llm -- --baseline /tmp/tomarigi-desktop/llm/llm-regression-<label>.
 
 ## report-app-shot.sh
 
+Where it runs (the user's decision, 2026-12-20: 「じどうそうさのちぇっくはm2でできない？」 then 「やって」): everything
+that puts an app window on screen (`shot`, `run`, `send`, and computer use on those windows) runs on the M2 Mac mini
+(`ssh -4 m2`, the checkout `~/Dev/tomarigi-desktop-check`), never on the Mac the user works on, where its windows
+came up over the user's work again and again. On the user's Mac, take what can be taken without a window: the browser
+mock in headless WebKit or Chromium. How the M2 is set up: `/tmp/tomarigi-desktop/m2-check-prompt.md` on the M2 and
+issue #66.
+
+From `ssh`, read the windows only with `window-spaces.swift` and press only with `ui-drive` (below); don't run
+`osascript` (System Events, AppleScript to any app) or anything else that asks macOS for a permission. Such a call puts
+a permission dialog for `sshd-keygen-wrapper` on the M2's screen, which the user then has to answer, and while it is up
+the presses `ui-drive` sends don't reach the app (seen on 2026-12-20: an `osascript` asking System Events for the
+report window's elements waited 2 minutes, timed out with -1712, and the presses meanwhile did nothing). That call left
+`sshd-keygen-wrapper` allowed under Privacy & Security > Automation on the M2, and it is kept (the user's decision,
+2026-12-20, 「おすすめで」: only holders of the user's key can `ssh` in, so it adds little risk): its switch in System
+Settings doesn't turn off, and `tccutil reset AppleEvents com.apple.sshd-keygen-wrapper` fails with "No such bundle
+identifier" (a lone program, not an app), so taking it off would take every app's Automation permission off at once. `screencapture`
+from `ssh` fails too (`could not create image from window`: the screen-recording permission isn't `sshd`'s), so with
+no shot, what happened is read from the waiting command's output, the reports folder (`~/.tomarigi/shot/reports/<id>/`,
+its `draft.json`) and the app log (`~/Library/Logs/tomarigi-desktop/app-log.txt`), and the look from the headless
+mock's shots.
+
 Shoots the report window's mock in a report window of the app itself (Tauri's web view, macOS), not in a browser: the
 web view's text widths differ from a browser's, so lines wrap and buttons line up differently
 (docs/design/reports.md "Shooting it in a report window"). A debug build started with `TOMARIGI_REPORT_MOCK=<query>`
@@ -318,6 +341,41 @@ swift tools/window-spaces.swift <pid>
 bounds; the process's own marked `<-`), to see whether a report window went behind another app's window that was
 pressed (R17, "never kept above other apps' windows").
 
+## ui-drive.swift, ui-drive-build.sh
+
+Presses, drags and keys on the check machine from `ssh`, without computer use, whose app approval lasts one session
+(the user found approving it each session too much, 2026-12-20, and chose this). It posts mouse and key events to the
+window server (`CGEvent`); coordinates are the bounds `window-spaces.swift` prints. macOS drops the events of a process
+without the Accessibility permission ("Device Control and Data Access" on macOS 27), and one started from `ssh` or by
+Terminal's `do script` was dropped too (seen on the M2, 2026-12-20: the pointer didn't move), so it runs as a small app,
+which `open` starts as its own process and which holds the permission itself:
+
+```sh
+sh tools/ui-drive-build.sh build             # ~/check-tools/UIDrive.app; once, then only when ui-drive.swift changes
+sh tools/ui-drive-build.sh run trust         # lists it for the permission; the user turns it on, once, on that Mac
+sh tools/ui-drive-build.sh run pos           # where the pointer is
+sh tools/ui-drive-build.sh run drag 580 214 680 314
+sh tools/ui-drive-build.sh run click 400 300
+sh tools/ui-drive-build.sh run key 13 cmd    # ⌘W
+sh tools/ui-drive-build.sh run key 13 cmd+shift   # ⇧⌘W (cmd, shift, alt, ctrl, joined by +)
+sh tools/ui-drive-build.sh run key 48        # Tab (36 Return, 53 Esc)
+sh tools/ui-drive-build.sh run front net.mohtech.tomarigi-desktop.shot   # brings that app to the front
+sh tools/ui-drive-build.sh run ax <pid>      # its focused window's close button (centre) and the focused element
+```
+
+`ax` reads through the Accessibility API with the permission the app already holds, so it is how to find a window's
+close button (its place differs by macOS version) and where the focus is, without `osascript`.
+
+A key goes to the app in front, so `key` and `front` print it (`front=<bundle id> pid=<n>`) after they run; read it
+to tell a key the app didn't take from a key that went to another app. `run` opens the app with `open -g`, so starting
+it doesn't change the app in front.
+
+Building it again signs it anew (an ad-hoc signature, known by its hash), and macOS then takes it for another app: the
+list still shows it turned on, but its events are dropped (tccd logs `Failed to match existing code requirement`; seen
+on the M2, 2026-12-20). Then turn it off and on again in the list, or remove it and run `trust` again. Its first run
+puts it on the list, so build once before anyone turns it on.
+The check machine needs a user logged in with a display, as any window does.
+
 ## panel-drag-probe.swift
 
 AppKit windows made the ways a report window can be made (an ordinary window; its class changed to an `NSPanel`
@@ -356,7 +414,24 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright O
 
 Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-deleted,draft,deleted,asking,withdrawn,copied-all,copied-all-back,send-failed,images,images-withdrawn,media,remote,remote-fetching,remote-failed,many,attachments-one,attachments,attachments-drop,attachments-withdrawn`; each is described at the top of the tool), `END=1` (scrolled to the end), `SIZES` (default `760x680,480x640`), `SHOT_LANG=en`,
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
-`reports=<n>` in `QUERY`.
+`reports=<n>` in `QUERY`. R24's states are named in `STATES` only (not in the default list): `list-close`,
+`list-close-hover`, `list-close-narrow`, `close-all`, `close-all-none`, `close-all-one`, `withdrawn-ask`
+(docs/design/reports.md "Closing one report from its row, and every report from the window (R24)").
+
+## report-row-close-check.mjs
+
+Closing one report from its row and every report from the window (docs/design/reports.md R24) in the mock, in Chromium
+and WebKit: each row's close button ends only its report and leaves the report shown, what is written in it and the
+focus; a written row is shown and asked about (R8's dialog), a withdrawn one with something written gets its own
+dialog; while a dialog is open the other rows and ⌘W / ⇧⌘W end nothing; three presses at one place end three rows;
+⇧⌘W asks with the counts, Esc and Cancel keep all, Close all ends them; one report still asks; a report coming while
+it asks stays; the narrow window's panel. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-row-close-check.mjs
+```
+
+Prints one line per check; exits 1 when any fails.
 
 ## report-query-shot.mjs
 

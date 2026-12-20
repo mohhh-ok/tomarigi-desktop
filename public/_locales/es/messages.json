@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Cerrar la búsqueda"
   },
+  "reportButtonAdd": {
+    "message": "Púlsalo para añadir estas palabras como comentario aquí"
+  },
+  "reportButtonUndo": {
+    "message": "Púlsalo otra vez para quitarlo"
+  },
+  "reportButtonShow": {
+    "message": "Mostrar el comentario que cambiaste"
+  },
+  "reportCommentFromButton": {
+    "message": "Botón"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Añadido al pulsar un botón del informe"
+  },
+  "reportCommentsButtons": {
+    "message": "Al pulsar un botón del informe, sus palabras se añaden como comentario en ese lugar. No se envía nada hasta que pulses «Enviar a la IA»."
+  },
   "dotStatusHeading": {
     "message": "Mostrar con más precisión el estado de un dot de ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Si usas el conserje, la nota breve del dot se envía a la IA que configuraste, igual que las respuestas de otras sesiones."
+  },
+  "reportRowClose": {
+    "message": "Cerrar «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "¿Cerrar los informes de esta ventana ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "A cada IA solo se le dice que su informe se cerró."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "A la IA solo se le dice que el informe se cerró."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Borrar borradores y cerrar todos"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Lo que escribiste en $COUNT$ de ellos no se envía y se perderá.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Cancelar"
+  },
+  "reportCloseAllDo": {
+    "message": "Cerrar todos"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "¿Cerrar y perder lo que escribiste?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "La IA ya no espera: lo que escribiste no se puede enviar y se borra al cerrar. Para conservarlo, elige Mantener abierto y cópialo con Copiar todo."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Borrar y cerrar"
+  },
+  "reportKeepOpen": {
+    "message": "Mantener abierto"
   }
 }

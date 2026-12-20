@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Zavřít hledání"
   },
+  "reportButtonAdd": {
+    "message": "Stisknutím přidáte tato slova jako komentář sem"
+  },
+  "reportButtonUndo": {
+    "message": "Dalším stisknutím to vrátíte"
+  },
+  "reportButtonShow": {
+    "message": "Zobrazit změněný komentář"
+  },
+  "reportCommentFromButton": {
+    "message": "Tlačítko"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Přidáno tlačítkem ve zprávě"
+  },
+  "reportCommentsButtons": {
+    "message": "Stisknutím tlačítka ve zprávě se jeho slova přidají jako komentář na to místo. Nic se neodešle, dokud nestisknete „Odeslat AI“."
+  },
   "dotStatusHeading": {
     "message": "Přesněji zobrazovat stav dotu ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Když používáte Concierge, krátká poznámka dotu se odesílá nastavené AI stejně jako odpovědi ostatních relací."
+  },
+  "reportRowClose": {
+    "message": "Zavřít „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Zavřít hlášení v tomto okně ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Každá AI se dozví jen to, že hlášení bylo zavřeno."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI se dozví jen to, že hlášení bylo zavřeno."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Smazat koncepty a zavřít vše"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Co jste napsali do $COUNT$ z nich, se neodešle a ztratí se.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Zrušit"
+  },
+  "reportCloseAllDo": {
+    "message": "Zavřít vše"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Zavřít a přijít o napsané?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI už nečeká: napsané nelze odeslat a zavřením se smaže. Chcete-li ho zachovat, zvolte Nechat otevřené a zkopírujte ho přes Kopírovat vše."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Smazat a zavřít"
+  },
+  "reportKeepOpen": {
+    "message": "Nechat otevřené"
   }
 }

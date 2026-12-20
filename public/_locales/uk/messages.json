@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Закрити пошук"
   },
+  "reportButtonAdd": {
+    "message": "Натисніть, щоб додати ці слова як коментар тут"
+  },
+  "reportButtonUndo": {
+    "message": "Натисніть ще раз, щоб скасувати"
+  },
+  "reportButtonShow": {
+    "message": "Показати змінений коментар"
+  },
+  "reportCommentFromButton": {
+    "message": "Кнопка"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Додано кнопкою у звіті"
+  },
+  "reportCommentsButtons": {
+    "message": "Натискання кнопки у звіті додає її слова як коментар у цьому місці. Нічого не надсилається, доки ви не натиснете «Надіслати ШІ»."
+  },
   "dotStatusHeading": {
     "message": "Точніше показувати стан dot у ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Якщо ви користуєтеся консьєржем, коротка нотатка dot надсилається налаштованому ШІ, як і відповіді інших сеансів."
+  },
+  "reportRowClose": {
+    "message": "Закрити «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Закрити звіти в цьому вікні ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Кожен ШІ дізнається лише, що звіт закрито."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "ШІ дізнається лише, що звіт закрито."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Видалити чернетки й закрити всі"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Написане в $COUNT$ з них не буде надіслано й зникне.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Скасувати"
+  },
+  "reportCloseAllDo": {
+    "message": "Закрити всі"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Закрити й втратити написане?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ШІ більше не чекає: написане не можна надіслати, а під час закриття його буде видалено. Щоб зберегти, виберіть «Залишити відкритим» і скопіюйте через «Копіювати все»."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Видалити й закрити"
+  },
+  "reportKeepOpen": {
+    "message": "Залишити відкритим"
   }
 }

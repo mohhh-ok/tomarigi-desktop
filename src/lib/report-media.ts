@@ -2,6 +2,7 @@
 // (R13)"). The command that takes them is Rust (src-tauri/report-send); it must find the very src this gives, which
 // tests/fixtures/reports/sources.json checks on both sides. No DOM, no i18n
 import markdownit, { type MarkdownIt, type Token } from "markdown-it";
+import { reportButtons } from "./report-buttons";
 
 export type MediaKind = "image" | "audio" | "video";
 
@@ -106,6 +107,7 @@ export function reportMarkdown(): MarkdownIt {
     .add("ftp:", null)
     .add("//", null);
   linkCodeUrls(md);
+  reportButtons(md);
   return md;
 }
 

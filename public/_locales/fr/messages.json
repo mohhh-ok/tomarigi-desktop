@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Fermer la recherche"
   },
+  "reportButtonAdd": {
+    "message": "Appuyez pour ajouter ces mots en commentaire ici"
+  },
+  "reportButtonUndo": {
+    "message": "Appuyez de nouveau pour l'annuler"
+  },
+  "reportButtonShow": {
+    "message": "Afficher le commentaire modifié"
+  },
+  "reportCommentFromButton": {
+    "message": "Bouton"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Ajouté en appuyant sur un bouton du rapport"
+  },
+  "reportCommentsButtons": {
+    "message": "Appuyer sur un bouton du rapport ajoute ses mots en commentaire à cet endroit. Rien n'est envoyé avant d'appuyer sur « Envoyer à l'IA »."
+  },
   "dotStatusHeading": {
     "message": "Afficher plus précisément l'état d'un dot ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Si vous utilisez le concierge, la courte note du dot est envoyée à l'IA que vous avez configurée, comme les réponses des autres sessions."
+  },
+  "reportRowClose": {
+    "message": "Fermer « $TITLE$ »",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Fermer les rapports de cette fenêtre ($COUNT$) ?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Chaque IA apprend seulement que son rapport a été fermé."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "L'IA apprend seulement que le rapport a été fermé."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Effacer les brouillons et tout fermer"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ce que vous avez écrit dans $COUNT$ d'entre eux n'est pas envoyé et sera perdu.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Annuler"
+  },
+  "reportCloseAllDo": {
+    "message": "Tout fermer"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Fermer et perdre ce que vous avez écrit ?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "L'IA n'attend plus : ce que vous avez écrit ne peut pas être envoyé et sera effacé à la fermeture. Pour le garder, choisissez Garder ouvert puis copiez-le avec Tout copier."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Effacer et fermer"
+  },
+  "reportKeepOpen": {
+    "message": "Garder ouvert"
   }
 }

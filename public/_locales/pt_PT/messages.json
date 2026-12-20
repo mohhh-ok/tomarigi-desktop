@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Fechar a pesquisa"
   },
+  "reportButtonAdd": {
+    "message": "Prima para adicionar estas palavras como comentário aqui"
+  },
+  "reportButtonUndo": {
+    "message": "Prima de novo para anular"
+  },
+  "reportButtonShow": {
+    "message": "Mostrar o comentário que alterou"
+  },
+  "reportCommentFromButton": {
+    "message": "Botão"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Adicionado ao premir um botão do relatório"
+  },
+  "reportCommentsButtons": {
+    "message": "Ao premir um botão do relatório, as palavras dele tornam-se um comentário nesse lugar. Nada é enviado até premir «Enviar para a IA»."
+  },
   "dotStatusHeading": {
     "message": "Mostrar o estado de um dot do ChatGPT com mais precisão"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Quando usa o concierge, a nota curta do dot é enviada para a IA que configurou, tal como as respostas das outras sessões."
+  },
+  "reportRowClose": {
+    "message": "Fechar “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Fechar os relatórios desta janela ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Cada IA só fica a saber que o relatório foi fechado."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "A IA só fica a saber que o relatório foi fechado."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Apagar rascunhos e fechar todos"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "O que escreveu em $COUNT$ deles não é enviado e será perdido.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Cancelar"
+  },
+  "reportCloseAllDo": {
+    "message": "Fechar todos"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Fechar e perder o que escreveu?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "A IA já não está à espera: o que escreveu não pode ser enviado e é apagado ao fechar. Para guardar, escolha Manter aberto e copie com Copiar tudo."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Apagar e fechar"
+  },
+  "reportKeepOpen": {
+    "message": "Manter aberto"
   }
 }

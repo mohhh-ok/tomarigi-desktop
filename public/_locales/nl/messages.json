@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Zoeken sluiten"
   },
+  "reportButtonAdd": {
+    "message": "Druk om deze woorden hier als opmerking toe te voegen"
+  },
+  "reportButtonUndo": {
+    "message": "Druk nogmaals om het ongedaan te maken"
+  },
+  "reportButtonShow": {
+    "message": "De gewijzigde opmerking tonen"
+  },
+  "reportCommentFromButton": {
+    "message": "Knop"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Toegevoegd met een knop in het rapport"
+  },
+  "reportCommentsButtons": {
+    "message": "Een knop in het rapport indrukken voegt de woorden daar als opmerking toe. Er wordt pas iets verstuurd als je op ‘Naar AI sturen’ drukt."
+  },
   "dotStatusHeading": {
     "message": "De status van een ChatGPT-dot nauwkeuriger tonen"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Als je de conciërge gebruikt, wordt de korte notitie van de dot naar de ingestelde AI gestuurd, net als de antwoorden van andere sessies."
+  },
+  "reportRowClose": {
+    "message": "„$TITLE$” sluiten",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "De rapporten in dit venster sluiten ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Elke AI hoort alleen dat het rapport is gesloten."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "De AI hoort alleen dat het rapport is gesloten."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Concepten wissen en alles sluiten"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Wat je in $COUNT$ ervan schreef, wordt niet verstuurd en gaat verloren.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Annuleren"
+  },
+  "reportCloseAllDo": {
+    "message": "Alles sluiten"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Sluiten en wat je schreef kwijtraken?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "De AI wacht niet meer: wat je schreef kan niet worden verstuurd en wordt bij sluiten gewist. Om het te bewaren: kies Open laten en kopieer het met Alles kopiëren."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Wissen en sluiten"
+  },
+  "reportKeepOpen": {
+    "message": "Open laten"
   }
 }

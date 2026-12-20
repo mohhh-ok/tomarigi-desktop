@@ -18,7 +18,33 @@ export interface ReportKeyHandlers {
   paused?: () => boolean;
 }
 
-export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { menuCloses: boolean }) {
+/**
+ * While `active`, something over the report (the list over a narrow window, the window's close dialog, R21, R24) takes
+ * the report's keys first: the actions `takes` accepts are cancelled, stopped and given to `run`; the others go on
+ */
+export function useReportKeysOver(
+  active: boolean,
+  takes: (action: ReportKeyAction) => boolean,
+  run: (action: ReportKeyAction) => void,
+) {
+  const ref = useRef({ takes, run });
+  ref.current = { takes, run };
+  useEffect(() => {
+    if (!active) return;
+    const platform = hostPlatform(navigator);
+    const onKey = (e: KeyboardEvent) => {
+      const action = reportKey(e, platform);
+      if (!action || !ref.current.takes(action)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      ref.current.run(action);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [active]);
+}
+
+export function useReportKeys(handlers: ReportKeyHandlers) {
   const ref = useRef(handlers);
   ref.current = handlers;
   useEffect(() => {
@@ -39,7 +65,6 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
       if (ref.current.paused?.()) return;
       const action = reportKey(e, platform, {
         inField: isField(document.activeElement),
-        menuCloses: menuCloses && platform === "mac",
         composing,
       });
       if (!action) return;
@@ -64,5 +89,5 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
       window.removeEventListener("compositionstart", onCompositionStart, true);
       window.removeEventListener("compositionend", onCompositionEnd, true);
     };
-  }, [menuCloses]);
+  }, []);
 }

@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Aramayı kapat"
   },
+  "reportButtonAdd": {
+    "message": "Bu sözleri buraya yorum olarak eklemek için basın"
+  },
+  "reportButtonUndo": {
+    "message": "Geri almak için yeniden basın"
+  },
+  "reportButtonShow": {
+    "message": "Değiştirdiğiniz yorumu göster"
+  },
+  "reportCommentFromButton": {
+    "message": "Düğme"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Rapordaki bir düğmeye basılarak eklendi"
+  },
+  "reportCommentsButtons": {
+    "message": "Rapordaki bir düğmeye basmak, sözlerini o yere yorum olarak ekler. “AI'ya gönder”e basana kadar hiçbir şey gönderilmez."
+  },
   "dotStatusHeading": {
     "message": "Bir ChatGPT dot'unun durumunu daha doğru göster"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Konsiyerji kullanıyorsan dot'un kısa notu, diğer oturumların yanıtları gibi ayarladığın yapay zekâya gönderilir."
+  },
+  "reportRowClose": {
+    "message": "“$TITLE$” kapat",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Bu penceredeki raporlar kapatılsın mı ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Her yapay zekâya yalnızca raporun kapatıldığı bildirilir."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Yapay zekâya yalnızca raporun kapatıldığı bildirilir."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Taslakları sil ve tümünü kapat"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "$COUNT$ tanesine yazdıkların gönderilmez ve kaybolur.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Vazgeç"
+  },
+  "reportCloseAllDo": {
+    "message": "Tümünü kapat"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Kapatıp yazdıklarını kaybetmek istiyor musun?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Yapay zekâ artık beklemiyor: yazdıkların gönderilemez ve kapatınca silinir. Saklamak için Açık bırak'ı seçip Tümünü kopyala ile kopyala."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Sil ve kapat"
+  },
+  "reportKeepOpen": {
+    "message": "Açık bırak"
   }
 }

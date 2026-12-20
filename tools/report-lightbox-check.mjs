@@ -11,7 +11,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { checkTable, launch, mockSite, openMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-lightbox", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -23,35 +23,17 @@ const VIDEO_PATH = join(mkdtempSync(join(tmpdir(), "report-lightbox-")), "sample
 execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=640x360:rate=30", "-t", "8", "-pix_fmt", "yuv420p", "-c:v", "libx264", VIDEO_PATH]);
 const VIDEO = readFileSync(VIDEO_PATH);
 
-const rows = [];
-let failed = 0;
-const check = (engine, size, what, want, found) => {
-  const ok = String(want) === String(found);
-  if (!ok) failed++;
-  rows.push(`| ${engine} | ${size} | ${what} | ${want} | ${found} | ${ok ? "OK" : "NG"} |`);
-};
+const table = checkTable({ sceneColumn: true });
+const { rows, check, step } = table;
 
-async function step(engine, size, scene) {
-  try {
-    await scene();
-  } catch (e) {
-    failed++;
-    rows.push(`| ${engine} | ${size} | (scene stopped) | — | ${String(e.message).split("\n")[0]} at ${String(e.stack).match(/check\.mjs:(\d+)/)?.[1]} | NG |`);
-  }
-}
-
-async function open(browser, size) {
-  const ctx = await browser.newContext({ viewport: SIZES[size], locale: "ja-JP" });
-  const page = await ctx.newPage();
-  const logs = [];
-  page.on("console", (m) => logs.push(m.text()));
-  await routeMock(page, ORIGIN, DIST);
-  await page.route(`${ORIGIN}/__tools/sample.mp4`, (route) => route.fulfill({ contentType: "video/mp4", body: VIDEO }));
-  await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=lightbox")}`);
-  await page.waitForSelector(".report-markdown");
-  await page.waitForTimeout(300);
-  return { ctx, page, logs };
-}
+const open = (browser, size) =>
+  openMock(browser, {
+    origin: ORIGIN,
+    dist: DIST,
+    query: "view=report&mockReport=lightbox",
+    viewport: SIZES[size],
+    before: (page) => page.route(`${ORIGIN}/__tools/sample.mp4`, (route) => route.fulfill({ contentType: "video/mp4", body: VIDEO })),
+  });
 
 const CHART = '.report-markdown p > [data-media="1.png"]';
 const SHOT = '.report-markdown [data-media="4.png"]';
@@ -318,4 +300,4 @@ for (const engine of ENGINES) {
   }
 }
 console.log(["| engine | size | check | expected | found | |", "|---|---|---|---|---|---|", ...rows].join("\n"));
-process.exit(failed ? 1 : 0);
+process.exit(table.failed ? 1 : 0);

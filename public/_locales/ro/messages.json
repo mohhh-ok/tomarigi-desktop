@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Închide căutarea"
   },
+  "reportButtonAdd": {
+    "message": "Apăsați pentru a adăuga aceste cuvinte ca comentariu aici"
+  },
+  "reportButtonUndo": {
+    "message": "Apăsați din nou pentru a anula"
+  },
+  "reportButtonShow": {
+    "message": "Afișează comentariul modificat"
+  },
+  "reportCommentFromButton": {
+    "message": "Buton"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Adăugat prin apăsarea unui buton din raport"
+  },
+  "reportCommentsButtons": {
+    "message": "Apăsarea unui buton din raport adaugă cuvintele lui ca un comentariu în acel loc. Nimic nu se trimite până nu apăsați „Trimite către IA”."
+  },
   "dotStatusHeading": {
     "message": "Afișează mai exact starea unui dot ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Când folosești Concierge, nota scurtă a dot-ului este trimisă la AI-ul pe care l-ai configurat, la fel ca răspunsurile altor sesiuni."
+  },
+  "reportRowClose": {
+    "message": "Închide „$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Închizi rapoartele din această fereastră ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Fiecare IA află doar că raportul a fost închis."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "IA află doar că raportul a fost închis."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Șterge ciornele și închide tot"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ce ai scris în $COUNT$ dintre ele nu se trimite și se va pierde.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Anulează"
+  },
+  "reportCloseAllDo": {
+    "message": "Închide tot"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Închizi și pierzi ce ai scris?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "IA nu mai așteaptă: ce ai scris nu poate fi trimis și se șterge la închidere. Ca să păstrezi, alege Lasă deschis și copiază cu Copiază tot."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Șterge și închide"
+  },
+  "reportKeepOpen": {
+    "message": "Lasă deschis"
   }
 }

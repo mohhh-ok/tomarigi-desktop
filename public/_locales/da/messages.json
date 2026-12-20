@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Luk søgningen"
   },
+  "reportButtonAdd": {
+    "message": "Tryk for at tilføje ordene som en kommentar her"
+  },
+  "reportButtonUndo": {
+    "message": "Tryk igen for at fortryde"
+  },
+  "reportButtonShow": {
+    "message": "Vis kommentaren, du ændrede"
+  },
+  "reportCommentFromButton": {
+    "message": "Knap"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Tilføjet med en knap i rapporten"
+  },
+  "reportCommentsButtons": {
+    "message": "Et tryk på en knap i rapporten tilføjer dens ord som en kommentar dér. Intet sendes, før du trykker på »Send til AI«."
+  },
   "dotStatusHeading": {
     "message": "Vis en ChatGPT-dots tilstand mere præcist"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Når du bruger Concierge, sendes dottens korte note til den AI, du har sat op, ligesom andre sessioners svar."
+  },
+  "reportRowClose": {
+    "message": "Luk »$TITLE$«",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Luk rapporterne i dette vindue ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Hver AI får kun at vide, at rapporten blev lukket."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI'en får kun at vide, at rapporten blev lukket."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Slet kladder og luk alle"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Det, du skrev i $COUNT$ af dem, sendes ikke og går tabt.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Annuller"
+  },
+  "reportCloseAllDo": {
+    "message": "Luk alle"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Luk og mist det, du skrev?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI'en venter ikke længere: det, du skrev, kan ikke sendes og slettes, når du lukker. Vælg Hold åben og kopiér med Kopiér alle for at beholde det."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Slet og luk"
+  },
+  "reportKeepOpen": {
+    "message": "Hold åben"
   }
 }

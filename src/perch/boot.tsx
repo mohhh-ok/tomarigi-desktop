@@ -34,7 +34,7 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 if (isReport) {
   // The window's Content Security Policy is already in force (main.tsx, src/lib/report-csp.ts)
-  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", "lightbox", "remote", "remote-fetching", "remote-failed", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many", "gallery"];
+  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", "lightbox", "remote", "remote-fetching", "remote-failed", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many", "gallery", "buttons", "buttons-withdrawn"];
   const mockReport = params.get("mockReport");
   const asMock = (kind: string | null): Mock => (MOCKS.includes(kind as Mock) ? (kind as Mock) : "sample");
   // Several reports in one window (R21, docs/design/reports.md "The sample"): `mockList=<kind>,…`, newest first
@@ -52,6 +52,9 @@ if (isReport) {
                 open: params.get("mockListOpen") === "1",
                 end: (["sent", "closed"] as const).find((e) => e === params.get("mockEnd")),
                 firstTitle: params.get("mockTitle") ?? undefined,
+                // R24's dialogs for the shots, and a report coming while the window's asks
+                ask: (["all", "row"] as const).find((a) => a === params.get("mockAsk")),
+                arrive: params.get("mockArrive") === "1",
               }
             : undefined
         }

@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Затваряне на търсенето"
   },
+  "reportButtonAdd": {
+    "message": "Натиснете, за да добавите тези думи като коментар тук"
+  },
+  "reportButtonUndo": {
+    "message": "Натиснете отново, за да отмените"
+  },
+  "reportButtonShow": {
+    "message": "Показване на променения коментар"
+  },
+  "reportCommentFromButton": {
+    "message": "Бутон"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Добавен с бутон от отчета"
+  },
+  "reportCommentsButtons": {
+    "message": "Натискането на бутон в отчета добавя думите му като коментар на това място. Нищо не се изпраща, докато не натиснете „Изпрати до AI“."
+  },
   "dotStatusHeading": {
     "message": "По-точно показване на състоянието на dot в ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Когато използвате консиержа, кратката бележка на dot се изпраща до настроения от вас ИИ, както отговорите на другите сесии."
+  },
+  "reportRowClose": {
+    "message": "Затваряне на „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Да се затворят докладите в този прозорец ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Всеки ИИ ще разбере само, че докладът е затворен."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "ИИ ще разбере само, че докладът е затворен."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Изтриване на черновите и затваряне на всички"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Написаното в $COUNT$ от тях няма да бъде изпратено и ще се загуби.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Отказ"
+  },
+  "reportCloseAllDo": {
+    "message": "Затваряне на всички"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Да се затвори и написаното да се загуби?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ИИ вече не чака: написаното не може да бъде изпратено и ще се изтрие при затваряне. За да го запазите, изберете „Остави отворено“ и го копирайте с „Копирай всичко“."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Изтриване и затваряне"
+  },
+  "reportKeepOpen": {
+    "message": "Остави отворено"
   }
 }

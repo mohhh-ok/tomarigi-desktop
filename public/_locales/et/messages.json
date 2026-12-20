@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Sulge otsing"
   },
+  "reportButtonAdd": {
+    "message": "Vajutage, et lisada need sõnad siia kommentaarina"
+  },
+  "reportButtonUndo": {
+    "message": "Tagasivõtmiseks vajutage uuesti"
+  },
+  "reportButtonShow": {
+    "message": "Näita muudetud kommentaari"
+  },
+  "reportCommentFromButton": {
+    "message": "Nupp"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Lisatud aruande nupuga"
+  },
+  "reportCommentsButtons": {
+    "message": "Aruande nupu vajutamine lisab selle sõnad sinna kommentaarina. Midagi ei saadeta enne, kui vajutate „Saada AI-le“."
+  },
   "dotStatusHeading": {
     "message": "Näita ChatGPT doti olekut täpsemalt"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Kui kasutad Concierge'i, saadetakse doti lühike märge sinu seadistatud tehisarule nagu teiste seansside vastusedki."
+  },
+  "reportRowClose": {
+    "message": "Sulge „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Kas sulgeda selle akna aruanded ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Igale tehisarule öeldakse ainult, et aruanne suleti."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Tehisarule öeldakse ainult, et aruanne suleti."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Kustuta mustandid ja sulge kõik"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "See, mida kirjutasid $COUNT$ aruandesse, jääb saatmata ja kaob.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Loobu"
+  },
+  "reportCloseAllDo": {
+    "message": "Sulge kõik"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Kas sulgeda ja kirjutatu kaotada?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Tehisaru enam ei oota: kirjutatut ei saa saata ja sulgemisel see kustub. Selle hoidmiseks vali „Jäta avatuks“ ja kopeeri see nupuga „Kopeeri kõik“."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Kustuta ja sulge"
+  },
+  "reportKeepOpen": {
+    "message": "Jäta avatuks"
   }
 }

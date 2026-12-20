@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "검색 닫기"
   },
+  "reportButtonAdd": {
+    "message": "누르면 이 말이 이곳에 대한 댓글이 됩니다"
+  },
+  "reportButtonUndo": {
+    "message": "한 번 더 누르면 취소됩니다"
+  },
+  "reportButtonShow": {
+    "message": "고친 댓글을 표시합니다"
+  },
+  "reportCommentFromButton": {
+    "message": "버튼"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "보고서의 버튼을 눌러 넣은 댓글"
+  },
+  "reportCommentsButtons": {
+    "message": "보고서의 버튼을 누르면 그 말이 그 자리에 대한 댓글이 됩니다. 「AI에게 보내기」를 눌러야 보내집니다."
+  },
   "dotStatusHeading": {
     "message": "ChatGPT dot의 상태를 더 정확하게 표시"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "컨시어지를 사용할 때는 dot의 짧은 메모도 다른 세션의 답변처럼 설정한 AI로 전송됩니다."
+  },
+  "reportRowClose": {
+    "message": "'$TITLE$' 닫기",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "이 창의 보고 $COUNT$건을 닫을까요?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "각 AI에는 닫았다는 것만 알려요."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI에는 닫았다는 것만 알려요."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "작성 중인 내용을 지우고 모두 닫기"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "작성 중인 $COUNT$건은 쓴 내용이 AI에 보내지지 않고 사라져요.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "취소"
+  },
+  "reportCloseAllDo": {
+    "message": "모두 닫기"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "쓴 내용을 지우고 닫을까요?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI가 더 이상 기다리지 않아 쓴 내용을 보낼 수 없고, 닫으면 지워져요. 남기려면 '열어 두기'를 누른 뒤 '모두 복사'로 복사하세요."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "지우고 닫기"
+  },
+  "reportKeepOpen": {
+    "message": "열어 두기"
   }
 }

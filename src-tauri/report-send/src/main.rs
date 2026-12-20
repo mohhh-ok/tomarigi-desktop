@@ -217,6 +217,11 @@ fn main() {
     let (Some(agent), Some(session)) = (agent, session) else {
         fail("no-session", "Not run by a Claude Code or Codex session (no CLAUDE_CODE_SESSION_ID or CODEX_THREAD_ID).")
     };
+    // Before the app is looked for and before `sandboxed`, so the agent has no reason to try again outside its sandbox.
+    // An answer to a close request goes to the app, not to the user, so it is left to go
+    if answer.is_none() && std::env::var(report_core::NO_REPORT_VAR).is_ok_and(|v| !v.is_empty()) {
+        fail("no-report", report_core::NO_REPORT_MESSAGE)
+    }
 
     // Without a home there is no reports folder to find (the app's is under its home): said as such, rather than as
     // a folder at `/` where no app writes

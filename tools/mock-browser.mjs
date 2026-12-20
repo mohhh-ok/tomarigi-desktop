@@ -62,6 +62,57 @@ export async function routeMock(page, origin, dist) {
 }
 
 /**
+ * A check's table of rows, shared by the report tools. `check(...cells, want, found)` adds a row comparing want and
+ * found; `step(...cells, scene)` runs one scene, and a scene that throws is a failed row with what it was waiting for,
+ * so the others still run. `sceneColumn`: the stopped scene gets a column of its own (tables whose checks have a column
+ * for what is checked after the cells), else it is put after the last cell. Read `failed` after the scenes
+ */
+export function checkTable({ sceneColumn = false } = {}) {
+  const table = { rows: [], failed: 0 };
+  const add = (cells, ok) => {
+    if (!ok) table.failed++;
+    table.rows.push(`| ${cells.join(" | ")} | ${ok ? "OK" : "NG"} |`);
+  };
+  table.check = (...cells) => {
+    const [want, found] = cells.slice(-2);
+    add(cells, String(want) === String(found));
+  };
+  table.step = async (...cells) => {
+    const scene = cells.pop();
+    try {
+      await scene();
+    } catch (e) {
+      const where = String(e.stack).match(/check\.mjs:(\d+)/)?.[1];
+      const message = `${String(e.message).split("\n")[0]}${where ? ` at ${where}` : ""}`;
+      const label = sceneColumn ? [...cells, "(scene stopped)"] : [...cells.slice(0, -1), `${cells.at(-1)} (scene stopped)`];
+      add([...label, "—", message], false);
+    }
+  };
+  return table;
+}
+
+/**
+ * Opens the mock's page at `query` (after mockPath's own) in a new context, routed by routeMock, once `wait` (a
+ * selector; null waits for nothing) is there, and `settle` ms after. `before(page)` runs before the page loads (the
+ * tool's own routes, init scripts). Gives the context, the page and its console's lines
+ */
+export async function openMock(
+  browser,
+  { origin, dist, query, viewport, scale = 1, locale = "ja-JP", before, wait = ".report-markdown", settle = 300 },
+) {
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale });
+  const page = await ctx.newPage();
+  const logs = [];
+  page.on("console", (m) => logs.push(m.text()));
+  await routeMock(page, origin, dist);
+  if (before) await before(page);
+  await page.goto(`${origin}${mockPath(query)}`);
+  if (wait) await page.waitForSelector(wait);
+  if (settle) await page.waitForTimeout(settle);
+  return { ctx, page, logs };
+}
+
+/**
  * Saves the Garden's positions as a drag does, with the app's saveGardenPositions (src/lib/garden-layout.ts), in the
  * page's origin (routed by routeMock). Load the page again for the Garden to open with them
  */

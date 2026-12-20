@@ -7,7 +7,7 @@
 // chromium,webkit), OUT (also writes the table there as Markdown), CARET_SHOTS (a folder for a shot of each field with its
 // caret). Exits 1 when any part differs
 import { writeFileSync } from "node:fs";
-import { launch, mockPath, mockSite, routeMock, selectText } from "./mock-browser.mjs";
+import { launch, mockSite, openMock, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-cursor", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -148,6 +148,21 @@ const SCENES = [
     ],
   },
   {
+    name: "window, buttons the agent put in the report (R25)",
+    query: "view=report&mockReport=buttons",
+    click: '.report-button[data-button="0"]',
+    parts: [
+      ["a button pressed", '.report-button[aria-pressed="true"]', "pointer"],
+      ["a button not pressed", '.report-button[aria-pressed="false"]', "pointer"],
+      ["the sign on its card", ".report-comment-from-button", "default"],
+    ],
+  },
+  {
+    name: "window, buttons, AI no longer waits",
+    query: "view=report&mockReport=buttons-withdrawn",
+    parts: [["a button that can't be pressed (R6: not-allowed on a disabled button)", ".report-button", "not-allowed"]],
+  },
+  {
     name: "Garden, 5 reports",
     query: "preset=same-project&reports=5",
     parts: [
@@ -168,10 +183,7 @@ for (const engine of ENGINES) {
   const browser = await launch(engine);
   try {
     for (const scene of SCENES) {
-      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP" });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath(scene.query)}`);
+      const { ctx, page } = await openMock(browser, { origin: ORIGIN, dist: DIST, query: scene.query, viewport: { width: 760, height: 680 }, wait: null, settle: 0 });
       await page.waitForSelector(scene.parts[0][1].split(" ")[0], { timeout: 15000 }).catch(() => {});
       if (scene.select) await selectText(page, ".report-markdown td");
       if (scene.click) await page.click(scene.click);
@@ -204,10 +216,7 @@ for (const engine of ENGINES) {
       ["note field", "view=report&mockReport=sample", null, ".report-note textarea"],
       ["comment field", "view=report&mockReport=draft", ".report-comment-text", ".report-comment-input"],
     ]) {
-      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP", deviceScaleFactor: 2 });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath(query)}`);
+      const { ctx, page } = await openMock(browser, { origin: ORIGIN, dist: DIST, query, viewport: { width: 760, height: 680 }, scale: 2, wait: null, settle: 0 });
       if (click) await page.click(click);
       await page.click(field);
       await page.keyboard.press("End");
@@ -225,11 +234,15 @@ for (const engine of ENGINES) {
     }
     // The box by a selection has the caret in its field as it opens, with nothing clicked (R6)
     {
-      const ctx = await browser.newContext({ viewport: { width: 760, height: 680 }, locale: "ja-JP", deviceScaleFactor: 2 });
-      const page = await ctx.newPage();
-      await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=sample")}`);
-      await page.waitForSelector(".report-markdown td");
+      const { ctx, page } = await openMock(browser, {
+        origin: ORIGIN,
+        dist: DIST,
+        query: "view=report&mockReport=sample",
+        viewport: { width: 760, height: 680 },
+        scale: 2,
+        wait: ".report-markdown td",
+        settle: 0,
+      });
       await selectText(page, ".report-markdown td");
       const field = ".report-selection-box textarea";
       await page.waitForSelector(field);

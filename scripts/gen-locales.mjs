@@ -39,13 +39,15 @@ import reportsSettings from "./locales/reports-settings.mjs";
 import conciergeImage from "./locales/concierge-image.mjs";
 import reportLightbox from "./locales/report-lightbox.mjs";
 import reportSearch from "./locales/report-search.mjs";
+import reportButtons from "./locales/report-buttons.mjs";
 import dotStatus from "./locales/dot-status.mjs";
+import reportClose from "./locales/report-close.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, dotStatus };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -440,7 +442,9 @@ export const KEYS = [
   "reportLightboxPosition",
   "reportLightboxFailed",
   ...Object.keys(reportSearch),
+  ...Object.keys(reportButtons),
   ...Object.keys(dotStatus),
+  ...Object.keys(reportClose),
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -479,6 +483,9 @@ export const PLACEHOLDERS = {
   reportListSent: { title: "$1" },
   reportSessionFrom: { name: "$1", time: "$2" },
   reportListClosed: { title: "$1" },
+  reportRowClose: { title: "$1" },
+  reportCloseAllAsk: { count: "$1" },
+  reportCloseAllDetailWritten: { count: "$1" },
   closeRequestChecking: { name: "$1" },
   closeRequestClosable: { name: "$1" },
   closeRequestClosableLink: { name: "$1" },

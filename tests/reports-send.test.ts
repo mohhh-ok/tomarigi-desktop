@@ -248,6 +248,73 @@ describe("the report command", () => {
     }
   });
 
+  // R23: the one that started the run set TOMARIGI_NO_REPORT, so its reply goes back to it, not to the user
+  describe("started with TOMARIGI_NO_REPORT", () => {
+    function sendWith(value: string, extra: Record<string, string>) {
+      return Bun.spawn([SEND, "r.md"], {
+        cwd: work,
+        env: { PATH: "/usr/bin:/bin", HOME: work, TOMARIGI_REPORTS_DIR: dir, TOMARIGI_HANDOVER_DIRS: "", TOMARIGI_NO_REPORT: value, ...extra },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+    }
+
+    test("refused before anything is written, with the app up", async () => {
+      handlerUp();
+      writeFileSync(join(work, "r.md"), "# R\n");
+      const p = sendWith("1", { CLAUDE_CODE_SESSION_ID: "sess-1" });
+      expect(await p.exited).toBe(1);
+      const out = JSON.parse(await new Response(p.stdout).text());
+      expect(out).toMatchObject({ status: "error", reason: "no-report" });
+      expect(out.message).toContain("Write your whole reply as your final message");
+      expect(reportFolders()).toEqual([]);
+    });
+
+    test("in Codex's sandbox: no-report, not sandboxed, so it isn't run again outside", async () => {
+      handlerUp();
+      writeFileSync(join(work, "r.md"), "# R\n");
+      chmodSync(dir, 0o555);
+      try {
+        const p = sendWith("1", { CODEX_THREAD_ID: "thread-1", CODEX_SANDBOX: "seatbelt" });
+        expect(await p.exited).toBe(1);
+        expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ reason: "no-report" });
+      } finally {
+        chmodSync(dir, 0o755);
+      }
+    });
+
+    test("with Tomarigi not running: no-report too", async () => {
+      writeFileSync(join(work, "r.md"), "# R\n");
+      const p = sendWith("1", { CLAUDE_CODE_SESSION_ID: "sess-1" });
+      expect(await p.exited).toBe(1);
+      expect(JSON.parse(await new Response(p.stdout).text())).toMatchObject({ reason: "no-report" });
+    });
+
+    test("empty is as unset: the report is sent", async () => {
+      handlerUp();
+      writeFileSync(join(work, "r.md"), "# R\n");
+      const p = sendWith("", { CLAUDE_CODE_SESSION_ID: "sess-1" });
+      try {
+        await waitFor(() => reportFolders().some((n) => existsSync(join(dir, n, "meta.json"))));
+      } finally {
+        p.kill();
+        await p.exited;
+      }
+    });
+
+    test("an answer to a close request still goes", async () => {
+      handlerUp();
+      const p = Bun.spawn([SEND, "--closable"], {
+        cwd: work,
+        env: { PATH: "/usr/bin:/bin", HOME: work, TOMARIGI_REPORTS_DIR: dir, TOMARIGI_HANDOVER_DIRS: "", TOMARIGI_NO_REPORT: "1", CLAUDE_CODE_SESSION_ID: "sess-1" },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      expect(await p.exited).toBe(0);
+      expect(JSON.parse(await new Response(p.stdout).text())).toEqual({ status: "answered" });
+    });
+  });
+
   test("unable to write anywhere outside a sandbox: cant-write, not not-running", async () => {
     handlerUp();
     writeFileSync(join(work, "r.md"), "# R\n");

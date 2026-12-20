@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Tutup carian"
   },
+  "reportButtonAdd": {
+    "message": "Tekan untuk menambah perkataan ini sebagai ulasan di sini"
+  },
+  "reportButtonUndo": {
+    "message": "Tekan sekali lagi untuk membatalkan"
+  },
+  "reportButtonShow": {
+    "message": "Tunjukkan ulasan yang anda ubah"
+  },
+  "reportCommentFromButton": {
+    "message": "Butang"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Ditambah dengan menekan butang dalam laporan"
+  },
+  "reportCommentsButtons": {
+    "message": "Menekan butang dalam laporan menambah perkataannya sebagai ulasan di tempat itu. Tiada apa-apa dihantar sehingga anda menekan “Hantar kepada AI”."
+  },
   "dotStatusHeading": {
     "message": "Tunjukkan keadaan dot ChatGPT dengan lebih tepat"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Apabila anda menggunakan Concierge, nota pendek dot dihantar kepada AI yang anda tetapkan, sama seperti balasan sesi lain."
+  },
+  "reportRowClose": {
+    "message": "Tutup “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Tutup laporan dalam tetingkap ini ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Setiap AI hanya dimaklumkan bahawa laporannya ditutup."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI hanya dimaklumkan bahawa laporan ditutup."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Padam draf dan tutup semua"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Apa yang anda tulis dalam $COUNT$ daripadanya tidak dihantar dan akan hilang.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Batal"
+  },
+  "reportCloseAllDo": {
+    "message": "Tutup semua"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Tutup dan buang apa yang anda tulis?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI tidak lagi menunggu: apa yang anda tulis tidak boleh dihantar dan dipadam apabila ditutup. Untuk menyimpannya, pilih Biarkan terbuka dan salin dengan Salin semua."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Padam dan tutup"
+  },
+  "reportKeepOpen": {
+    "message": "Biarkan terbuka"
   }
 }

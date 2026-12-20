@@ -113,19 +113,23 @@
   color: #a39d8f;
 }
 
-/* The × of the list over a narrow window: a quiet icon button, 28 px so it is easy to hit */
+/* Closing the list over a narrow window: a framed button with its words, 28 px high so it is easy to hit, told apart
+   from the rows' round × buttons right under it, which end a report (R24) */
 .report-list-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   flex: none;
-  width: 28px;
   height: 28px;
-  padding: 0;
-  border: 1px solid transparent;
+  padding: 0 10px 0 6px;
+  border: 1px solid #3a372e;
   border-radius: 6px;
   background: transparent;
   color: #e9e6de;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -140,8 +144,8 @@
 }
 
 .report-list-close svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
 }
 
 .report-list-rows {
@@ -168,14 +172,75 @@
   cursor: pointer;
 }
 
-.report-list-row:hover {
+/* A row and its close button (R24): the button lies over the row's top right corner, so the row shown is one block
+   with it, and the row's own press area is the rest of the row */
+.report-list-item {
+  position: relative;
+}
+
+.report-list-item:hover .report-list-row:not(.current) {
   background: #1e1d19;
 }
 
-/* The row shown: the comment card's shown colours, filled */
+/* On the name's line, at the same place in every row, so pressing it again and again ends the rows as they move up */
+.report-list-row-close {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #a39d8f;
+  cursor: pointer;
+}
+
+.report-list-row-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.report-list-row-close:hover {
+  background: #2e2b23;
+  color: #e9e6de;
+}
+
+.report-list-item.current .report-list-row-close {
+  color: #ddd7ca;
+}
+
+.report-list-item.current .report-list-row-close:hover {
+  background: #4a4229;
+}
+
+.report-list-row-close:focus {
+  outline: none;
+}
+
+.report-list.keyed .report-list-row-close:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 0;
+}
+
+.report-list-row-close:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+/* The time moves left by the close button's width */
+.report-list-top {
+  padding-right: 24px;
+}
+
+/* The row shown: the comment card's shown colours, filled, lighter than the hover's ground so the two aren't confused */
 .report-list-row.current {
-  background: #2a271f;
-  border-color: #8a7550;
+  background: #39331f;
+  border-color: #9a8458;
 }
 
 .report-list-row:focus {
@@ -229,6 +294,11 @@
   gap: 4px;
   font-size: 11px;
   color: #a39d8f;
+}
+
+/* On the shown row's lighter ground the quiet state text lost its contrast */
+.report-list-row.current .report-list-state {
+  color: #ddd7ca;
 }
 
 .report-list-state svg {

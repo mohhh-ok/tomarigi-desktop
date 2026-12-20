@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Isara ang paghahanap"
   },
+  "reportButtonAdd": {
+    "message": "Pindutin para idagdag ang mga salitang ito bilang komento rito"
+  },
+  "reportButtonUndo": {
+    "message": "Pindutin ulit para bawiin"
+  },
+  "reportButtonShow": {
+    "message": "Ipakita ang komentong binago mo"
+  },
+  "reportCommentFromButton": {
+    "message": "Button"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Idinagdag sa pagpindot ng button sa ulat"
+  },
+  "reportCommentsButtons": {
+    "message": "Ang pagpindot ng button sa ulat ay nagdaragdag ng mga salita nito bilang komento sa lugar na iyon. Walang maipapadala hangga't hindi mo pinipindot ang “Ipadala sa AI”."
+  },
   "dotStatusHeading": {
     "message": "Ipakita nang mas tumpak ang estado ng isang ChatGPT dot"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Kapag ginagamit mo ang Concierge, ipinapadala ang maikling tala ng dot sa AI na itinakda mo, gaya ng mga sagot ng ibang session."
+  },
+  "reportRowClose": {
+    "message": "Isara ang “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Isara ang mga ulat sa window na ito ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Sasabihan lang ang bawat AI na isinara ang ulat."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "Sasabihan lang ang AI na isinara ang ulat."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Burahin ang mga draft at isara lahat"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Ang isinulat mo sa $COUNT$ sa mga ito ay hindi ipapadala at mawawala.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Kanselahin"
+  },
+  "reportCloseAllDo": {
+    "message": "Isara lahat"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Isara at itapon ang isinulat mo?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "Hindi na naghihintay ang AI: hindi maipapadala ang isinulat mo at mabubura ito pag isinara. Para itabi, piliin ang Panatilihing bukas at kopyahin gamit ang Kopyahin lahat."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Burahin at isara"
+  },
+  "reportKeepOpen": {
+    "message": "Panatilihing bukas"
   }
 }

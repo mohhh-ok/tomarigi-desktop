@@ -2,6 +2,7 @@
 // comment is (docs/design/reports.md "Dragging the report's media (R15)", "A new comment where none is"), and where a
 // selection's or a part's text is in the Markdown (R7)
 import { boxPlace, type Rect } from "./report-box";
+import { headingText } from "./report-buttons";
 import { narrowToQuote, normalize } from "./reports";
 
 /** What a click selects a word, a line or a cell in; the nearest going up from the pointer is the part */
@@ -19,7 +20,7 @@ export function locate(article: HTMLElement, range: Range, quote: string, lines:
   let heading: string | undefined;
   for (const h of article.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6")) {
     const before = h.compareDocumentPosition(range.startContainer) & Node.DOCUMENT_POSITION_FOLLOWING;
-    if (before || h.contains(range.startContainer)) heading = `${"#".repeat(Number(h.tagName[1]))} ${h.textContent ?? ""}`;
+    if (before || h.contains(range.startContainer)) heading = `${"#".repeat(Number(h.tagName[1]))} ${headingText(h)}`;
   }
   const startCell = cellOf(range.startContainer);
   const endCell = cellOf(range.endContainer);

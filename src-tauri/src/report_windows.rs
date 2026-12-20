@@ -10,6 +10,9 @@ struct Shown {
     label: String,
     /// Kept on closing, to be used again
     spare_on_close: bool,
+    /// Its page has said it answers the close button, since its last load started (docs/design/reports.md "The report
+    /// window", Closing by the user)
+    page_listens: bool,
 }
 
 #[derive(Debug)]
@@ -71,8 +74,28 @@ impl ReportWindows {
         let label = match &opening {
             Opening::Reuse(l) | Opening::Build(l) => l.clone(),
         };
-        self.window = Some(Shown { label, spare_on_close });
+        self.window = Some(Shown { label, spare_on_close, page_listens: false });
         opening
+    }
+
+    /// A load of this window's page started: until the new page says it listens, the close button isn't handed to it
+    pub(crate) fn page_loading(&mut self, label: &str) {
+        self.set_page_listens(label, false);
+    }
+
+    pub(crate) fn page_listens(&mut self, label: &str) {
+        self.set_page_listens(label, true);
+    }
+
+    fn set_page_listens(&mut self, label: &str, listens: bool) {
+        if let Some(shown) = self.window.as_mut().filter(|s| s.label == label) {
+            shown.page_listens = listens;
+        }
+    }
+
+    /// Whether the close button of the window under this label is handed to its page
+    pub(crate) fn page_answers_close(&self, label: &str) -> bool {
+        self.window.as_ref().is_some_and(|s| s.label == label && s.page_listens)
     }
 
     /// Its window couldn't be built
@@ -124,6 +147,26 @@ mod tests {
             Some(Closing::Hide(l)) => w.kept(&l),
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn the_close_button_goes_to_the_page_only_once_its_load_says_it_listens() {
+        let mut w = ReportWindows::new(true);
+        let first = label(w.open(true));
+        assert!(!w.page_answers_close(&first), "a page that never loaded isn't asked");
+        w.page_listens(&first);
+        assert!(w.page_answers_close(&first));
+        w.page_loading(&first);
+        assert!(!w.page_answers_close(&first), "a reload takes it back");
+        w.page_listens("report-99");
+        assert!(!w.page_answers_close(&first), "another window's page says nothing of this one");
+        assert!(!w.page_answers_close("report-99"));
+        w.page_listens(&first);
+        close_and_keep(&mut w);
+        w.page_listens(&first);
+        assert!(!w.page_answers_close(&first), "a hidden panel is no window on screen");
+        assert_eq!(w.open(true), Opening::Reuse(first.clone()));
+        assert!(!w.page_answers_close(&first), "shown again, its page is loaded anew");
     }
 
     #[test]

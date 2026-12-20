@@ -258,7 +258,7 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                 if state.handling {
                     state.handling = false;
                     state.reports.clear();
-                    app.emit("reports-changed", Vec::<ReportEntry>::new()).ok();
+                    emit_list(app, Vec::new());
                     // The other run shows them now: the window has nothing left (R12)
                     let closing = state.windows.close();
                     drop(guard);
@@ -366,6 +366,10 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                 continue;
             }
             let id = e.file_name().to_string_lossy().to_string();
+            // Not a folder report-send makes: left alone, so no command meets a report it would refuse (`is_known`)
+            if !is_report_id(&id) {
+                continue;
+            }
             // Answered (sent, closed or replaced): the command is about to print it and delete the folder. One that came
             // through a handover folder can't delete it, so the app does once its command has gone
             if path.join("result.json").exists() {
@@ -503,7 +507,7 @@ pub(crate) fn reports_set_owners(app: AppHandle, owners: std::collections::HashM
         }
         state.list()
     };
-    app.emit("reports-changed", list).ok();
+    emit_list(&app, list);
 }
 
 const REACHES: [&str; 3] = ["open", "ended", "unknown"];
@@ -636,6 +640,9 @@ pub(crate) struct ReportContent {
 
 #[tauri::command]
 pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
+    if !is_known(&id) {
+        return None;
+    }
     let entry = {
         let guard = STATE.lock().unwrap();
         guard.as_ref()?.reports.get(&id)?.entry.clone()
@@ -813,15 +820,20 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
     if !is_known(&id) {
         return;
     }
+    let body = json!({
+        "comments": draft["comments"],
+        "note": draft["note"],
+        "noteAttachments": draft["noteAttachments"],
+        "savedAt": now_ms()
+    })
+    .to_string();
+    if !draft_fits(&body) {
+        append_log(&format!("[reports] {id} draft of {} bytes not saved: over {DRAFT_MAX} bytes", body.len()));
+        return;
+    }
     let folder = reports_dir().join(&id);
     if folder.is_dir() {
-        let body = json!({
-            "comments": draft["comments"],
-            "note": draft["note"],
-            "noteAttachments": draft["noteAttachments"],
-            "savedAt": now_ms()
-        });
-        write_private(&folder.join("draft.json"), &body.to_string()).ok();
+        write_private(&folder.join("draft.json"), &body).ok();
     }
     // Its row in the window's list says whether something is written (R21)
     let writing = draft_has_writing(&draft);
@@ -832,7 +844,15 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
         known.entry.writing = writing;
         state.list()
     };
-    app.emit("reports-changed", list).ok();
+    emit_list(&app, list);
+}
+
+/// The most a saved draft may be (its JSON, bytes). Attachments are kept as files and only named in it, so the text
+/// written is what fills it: 2 MiB is far above a long review and keeps a page gone wrong from filling the disk
+const DRAFT_MAX: usize = 2 * 1024 * 1024;
+
+fn draft_fits(body: &str) -> bool {
+    body.len() <= DRAFT_MAX
 }
 
 pub(crate) fn is_known(id: &str) -> bool {
@@ -954,6 +974,48 @@ pub(crate) async fn reports_discard(app: AppHandle, id: String) {
     // Also when the work panicked: the report the user closed leaves the window, which moves on or closes
     forget(&after, &closed);
     close_window_if_empty(&after, "its last report was closed");
+}
+
+/// The window's close button, after its dialog (R24): ends the reports the dialog counted as `reports_discard` ends one,
+/// takes them off the list in one change, and closes the window only when none is left, so a report that came while
+/// the dialog was open keeps it open (docs/design/reports.md "Closing one report from its row, and every report from
+/// the window (R24)")
+#[tauri::command]
+pub(crate) async fn reports_discard_all(app: AppHandle, ids: Vec<String>) {
+    let counted: Vec<String> = ids.into_iter().filter(|id| is_known(id)).collect();
+    let all = counted.clone();
+    let gone = tauri::async_runtime::spawn_blocking(move || discard_all(&Folders::of_this_build(), &counted))
+        .await
+        // Also when the work panicked: the reports the user closed leave the window, as reports_discard does
+        .unwrap_or(all);
+    if let Some(list) = forget_many_in_state(&gone) {
+        emit_list(&app, list);
+    }
+    close_window_if_empty(&app, "every report was closed");
+}
+
+/// Ends each report as a close does; the ones this ended (not one a send beside it had already ended)
+fn discard_all(folders: &Folders, ids: &[String]) -> Vec<String> {
+    let mut gone = Vec::new();
+    for id in ids {
+        discard(folders, id, |ended| {
+            if ended.ends_report() {
+                gone.push(id.clone());
+            }
+        });
+    }
+    gone
+}
+
+/// The list after taking these off, or None when none of them was on it
+fn forget_many_in_state(ids: &[String]) -> Option<Vec<ReportEntry>> {
+    let mut guard = STATE.lock().unwrap();
+    let state = guard.as_mut()?;
+    let before = state.reports.len();
+    for id in ids {
+        state.reports.remove(id);
+    }
+    (state.reports.len() != before).then(|| state.list())
 }
 
 struct Folders {
@@ -1120,7 +1182,7 @@ fn discard(folders: &Folders, id: &str, done: impl FnOnce(Ending)) {
 
 fn mark_withdrawn(app: &AppHandle, id: &str) {
     let Some(list) = mark_withdrawn_in_state(id) else { return };
-    app.emit("reports-changed", list).ok();
+    emit_list(app, list);
 }
 
 /// The list after the change, or None when there is no state yet
@@ -1142,10 +1204,7 @@ fn forget(app: &AppHandle, id: &str) {
 
 /// The list after the change, or None when there is no state yet or the report wasn't on it
 fn forget_in_state(id: &str) -> Option<Vec<ReportEntry>> {
-    let mut guard = STATE.lock().unwrap();
-    let state = guard.as_mut()?;
-    state.reports.remove(id)?;
-    Some(state.list())
+    forget_many_in_state(&[id.to_string()])
 }
 
 /// Opens a link from a report in the default browser, only on the user's click (R13)
@@ -1299,8 +1358,40 @@ fn show_kept(
     make_nonactivating_again(&win);
     window_front::reopened(&win, opened);
     mark_opened(id);
-    show_without_keys(&win);
+    show_on_space_in_view(&win);
     append_log(&format!("[reports] opened {label} by itself again, for {id}"));
+}
+
+/// How long a kept panel stays on every Space after it is shown again. Taken off on the next turn of the main thread,
+/// the panel went back to the Space it was last on; after 100 ms and 500 ms it stayed on the Space in view (the M2,
+/// 2026-12-20)
+#[cfg(target_os = "macos")]
+const ON_EVERY_SPACE_FOR: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// A kept panel ordered front goes back to the Space it was last shown on, so one last shown on the desktop stayed off
+/// a full-screen app's Space in view, where a panel just built shows (docs/design/reports.md "Opening by itself", How)
+fn show_on_space_in_view(win: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    if let Some(ns) = crate::window::ns_window(win) {
+        use objc2_app_kit::NSWindowCollectionBehavior as B;
+        ns.setCollectionBehavior(ns.collectionBehavior() | B::CanJoinAllSpaces);
+        show_without_keys(win);
+        let app = win.app_handle().clone();
+        let label = win.label().to_string();
+        std::thread::spawn(move || {
+            std::thread::sleep(ON_EVERY_SPACE_FOR);
+            let on_main = app.clone();
+            on_main
+                .run_on_main_thread(move || {
+                    if let Some(ns) = app.get_webview_window(&label).as_ref().and_then(crate::window::ns_window) {
+                        ns.setCollectionBehavior(ns.collectionBehavior() & !B::CanJoinAllSpaces);
+                    }
+                })
+                .ok();
+        });
+        return;
+    }
+    show_without_keys(win);
 }
 
 fn report_page(id: &str) -> String {
@@ -1428,7 +1519,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         // its draft comes back with the next dev run (R9)
         WindowEvent::CloseRequested { api, .. } if !QUITTING.load(Ordering::SeqCst) => {
             api.prevent_close();
-            w.emit_to(w.label(), "report-close-requested", ()).ok();
+            close_requested(&w);
         }
         WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
         WindowEvent::Destroyed => {
@@ -1454,6 +1545,37 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     append_log(&format!("[reports] opened {}", label));
 }
 
+/// The user closes the window: its page decides (R8) once it listens. One that never loaded or is loading again closes
+/// with every report left waiting (docs/design/reports.md "The report window", Closing by the user)
+fn close_requested(w: &tauri::WebviewWindow) {
+    let label = w.label();
+    let closing = {
+        let mut guard = STATE.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return };
+        if state.windows.page_answers_close(label) {
+            None
+        } else if state.windows.label() == Some(label) {
+            state.windows.close()
+        } else {
+            return;
+        }
+    };
+    match closing {
+        None => {
+            w.emit_to(label, "report-close-requested", ()).ok();
+        }
+        Some(closing) => close_now(w.app_handle(), closing, "closed by the user before its page listened"),
+    }
+}
+
+/// The page of a report window has set up its listener for `report-close-requested`
+#[tauri::command]
+pub(crate) fn reports_page_ready(window: tauri::WebviewWindow) {
+    if let Some(state) = STATE.lock().unwrap().as_mut() {
+        state.windows.page_listens(window.label());
+    }
+}
+
 /// What every report window's builder has, the mock's window (`open_mock`) included
 fn report_builder<'a>(
     b: tauri::WebviewWindowBuilder<'a, tauri::Wry, AppHandle>,
@@ -1465,6 +1587,13 @@ fn report_builder<'a>(
         .resizable(true)
         // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
         .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
+        .on_page_load(|win, payload| {
+            if payload.event() == tauri::webview::PageLoadEvent::Started {
+                if let Some(state) = STATE.lock().unwrap().as_mut() {
+                    state.windows.page_loading(win.label());
+                }
+            }
+        })
 }
 
 /// `TOMARIGI_REPORT_MOCK_SIZE`'s `<w>x<h>`, kept at least the least report window
@@ -1528,17 +1657,38 @@ mod tests {
 
     #[test]
     fn a_report_whose_window_was_opened_once_is_listed_as_opened() {
+        const NEVER: &str = "20991231-000026-00000001";
+        const ONCE: &str = "20991231-000026-00000002";
         let dir = test_dir::TestDir::new("reports-opened");
-        for id in ["never", "once"] {
+        for id in [NEVER, ONCE] {
             fs::create_dir_all(dir.join(id)).unwrap();
             let meta = json!({ "agent": "codex", "title": id, "sentAt": 1, "waiter": { "pid": std::process::id(), "startedAt": "" } });
             fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
         }
-        fs::write(dir.join("once").join(OPENED_FILE), "").unwrap();
+        fs::write(dir.join(ONCE).join(OPENED_FILE), "").unwrap();
         let mut state = State::default();
         scan(&dir, &mut state, 2, false);
-        assert!(!state.reports["never"].entry.opened);
-        assert!(state.reports["once"].entry.opened);
+        assert!(!state.reports[NEVER].entry.opened);
+        assert!(state.reports[ONCE].entry.opened);
+    }
+
+    #[test]
+    fn a_folder_not_named_as_a_report_is_left_out() {
+        let dir = test_dir::TestDir::new("reports-odd-name");
+        let id = "20991231-000032-0badf00d";
+        for name in [id, "odd", "20991231-000032-0BADF00D"] {
+            fs::create_dir_all(dir.join(name)).unwrap();
+            fs::write(dir.join(name).join("meta.json"), json!({ "agent": "codex", "sentAt": 1 }).to_string()).unwrap();
+        }
+        let mut state = State::default();
+        scan(&dir, &mut state, 2, false);
+        assert_eq!(state.reports.keys().collect::<Vec<_>>(), [id]);
+    }
+
+    #[test]
+    fn a_draft_over_the_limit_is_not_saved() {
+        assert!(draft_fits(&"a".repeat(DRAFT_MAX)));
+        assert!(!draft_fits(&"a".repeat(DRAFT_MAX + 1)));
     }
 
     #[test]
@@ -1652,8 +1802,8 @@ mod tests {
     fn an_answered_folder_is_left_to_its_waiting_command() {
         let dir = test_dir::TestDir::new("reports-answered");
         let own = std::process::id();
-        let waiting = format!("answered-waiting-{own}");
-        let gone = format!("answered-gone-{own}");
+        let waiting = format!("20991231-000027-{own:08x}");
+        let gone = format!("20991231-000028-{own:08x}");
         // No running process has this pid, so its command is gone
         for (id, pid) in [(&waiting, own), (&gone, 99_999_999)] {
             fs::create_dir_all(dir.join(id)).unwrap();
@@ -1682,7 +1832,8 @@ mod tests {
     fn an_answered_handover_folder_is_deleted_once_its_command_is_gone() {
         let dir = test_dir::TestDir::new("reports-handover-answered");
         let own = std::process::id();
-        let (waiting, gone, usual) = (format!("h-waiting-{own}"), format!("h-gone-{own}"), format!("usual-gone-{own}"));
+        let (waiting, gone, usual) =
+            (format!("20991231-000029-{own:08x}"), format!("20991231-000030-{own:08x}"), format!("20991231-000031-{own:08x}"));
         for (id, pid, handover) in [(&waiting, own, true), (&gone, 99_999_999, true), (&usual, 99_999_999, false)] {
             fs::create_dir_all(dir.join(id)).unwrap();
             let meta = json!({ "agent": "codex", "sentAt": 1, "handover": handover, "waiter": { "pid": pid, "startedAt": "" } });
@@ -1872,6 +2023,46 @@ mod tests {
         assert!(window_of(a).is_some(), "the window stays open with it");
         assert!(window_of(b).is_none(), "nothing reaches the window for the report that went");
         assert!(!is_known(b));
+        *STATE.lock().unwrap() = before;
+    }
+
+    // The window's close button ends the reports its dialog counted, waiting and withdrawn alike; one that came while
+    // the dialog was open stays on the list, so the window stays for it (R24)
+    #[test]
+    fn closing_all_ends_only_the_reports_counted() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let (a, b, came) = ("20991231-000021-0badf00d", "20991231-000022-0badf00d", "20991231-000023-0badf00d");
+        let dir = test_dir::TestDir::new("reports-close-all");
+        let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
+        for id in [a, b, came] {
+            fs::create_dir_all(folders.reports.join(id)).unwrap();
+            fs::create_dir_all(folders.attachments.join(id)).unwrap();
+            fs::write(folders.attachments.join(id).join("a.png"), "png").unwrap();
+        }
+        let before = STATE.lock().unwrap().take();
+        {
+            let mut guard = STATE.lock().unwrap();
+            let state = guard.get_or_insert_with(State::default);
+            for id in [a, b, came] {
+                state.reports.insert(id.into(), waiting_entry(id));
+            }
+            state.reports.get_mut(b).unwrap().entry.withdrawn = true;
+            state.windows.open(false);
+        }
+
+        let gone = discard_all(&folders, &[a.to_string(), b.to_string()]);
+        assert_eq!(gone, [a, b]);
+        let list = forget_many_in_state(&gone).expect("the list changed");
+        assert_eq!(list.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), [came]);
+
+        let read = |id: &str| fs::read_to_string(folders.reports.join(id).join("result.json")).ok();
+        assert_eq!(read(a).map(|t| serde_json::from_str::<Value>(&t).unwrap()), Some(json!({ "status": "closed" })));
+        assert!(!folders.reports.join(b).exists(), "a withdrawn report's folder goes, as R9's close");
+        assert!(!folders.attachments.join(a).exists() && !folders.attachments.join(b).exists());
+        assert_eq!(read(came), None, "nothing is written for the report that came meanwhile");
+        assert!(folders.attachments.join(came).join("a.png").is_file());
+        assert!(is_waiting(came) && window_of(came).is_some(), "it waits on, in the window");
+        assert!(forget_many_in_state(&gone).is_none(), "taking them off again changes nothing");
         *STATE.lock().unwrap() = before;
     }
 

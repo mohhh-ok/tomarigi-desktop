@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "খোঁজা বন্ধ করুন"
   },
+  "reportButtonAdd": {
+    "message": "চাপলে এই কথাগুলো এখানে মন্তব্য হিসেবে যোগ হবে"
+  },
+  "reportButtonUndo": {
+    "message": "ফিরিয়ে নিতে আবার চাপুন"
+  },
+  "reportButtonShow": {
+    "message": "বদলানো মন্তব্য দেখান"
+  },
+  "reportCommentFromButton": {
+    "message": "বোতাম"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "রিপোর্টের একটি বোতাম চেপে যোগ করা"
+  },
+  "reportCommentsButtons": {
+    "message": "রিপোর্টের কোনো বোতাম চাপলে তার কথাগুলো সেই জায়গায় মন্তব্য হয়ে যায়। “AI-কে পাঠান” না চাপা পর্যন্ত কিছু পাঠানো হয় না।"
+  },
   "dotStatusHeading": {
     "message": "ChatGPT dot-এর অবস্থা আরও নির্ভুলভাবে দেখান"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "কনসিয়ার্জ ব্যবহার করলে dot-এর ছোট নোটটিও অন্য সেশনের উত্তরের মতো আপনার সেট করা AI-তে পাঠানো হয়।"
+  },
+  "reportRowClose": {
+    "message": "“$TITLE$” বন্ধ করুন",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "এই উইন্ডোর রিপোর্টগুলো বন্ধ করবেন ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "প্রতিটি AI শুধু জানবে যে তার রিপোর্ট বন্ধ করা হয়েছে।"
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI শুধু জানবে যে রিপোর্ট বন্ধ করা হয়েছে।"
+  },
+  "reportCloseAllDoWritten": {
+    "message": "খসড়া মুছে সব বন্ধ করুন"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "এর মধ্যে $COUNT$টিতে যা লিখেছেন তা পাঠানো হবে না এবং মুছে যাবে।",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "বাতিল"
+  },
+  "reportCloseAllDo": {
+    "message": "সব বন্ধ করুন"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "বন্ধ করে যা লিখেছেন তা হারাবেন?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI আর অপেক্ষা করছে না: যা লিখেছেন তা পাঠানো যাবে না, বন্ধ করলে মুছে যাবে। রাখতে “খোলা রাখুন” বেছে “সব কপি করুন” দিয়ে কপি করুন।"
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "মুছে বন্ধ করুন"
+  },
+  "reportKeepOpen": {
+    "message": "খোলা রাখুন"
   }
 }

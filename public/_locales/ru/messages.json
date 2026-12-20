@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Закрыть поиск"
   },
+  "reportButtonAdd": {
+    "message": "Нажмите, чтобы добавить эти слова как комментарий здесь"
+  },
+  "reportButtonUndo": {
+    "message": "Нажмите ещё раз, чтобы отменить"
+  },
+  "reportButtonShow": {
+    "message": "Показать изменённый комментарий"
+  },
+  "reportCommentFromButton": {
+    "message": "Кнопка"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Добавлено кнопкой в отчёте"
+  },
+  "reportCommentsButtons": {
+    "message": "Нажатие кнопки в отчёте добавляет её слова как комментарий в этом месте. Ничего не отправляется, пока вы не нажмёте «Отправить ИИ»."
+  },
   "dotStatusHeading": {
     "message": "Точнее показывать состояние dot в ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Если вы пользуетесь консьержем, короткая заметка dot отправляется настроенному ИИ, как и ответы других сеансов."
+  },
+  "reportRowClose": {
+    "message": "Закрыть «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Закрыть отчёты в этом окне ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Каждый ИИ узнает только, что отчёт закрыт."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "ИИ узнает только, что отчёт закрыт."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Удалить черновики и закрыть все"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Написанное в $COUNT$ из них не будет отправлено и пропадёт.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Отмена"
+  },
+  "reportCloseAllDo": {
+    "message": "Закрыть все"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Закрыть и потерять написанное?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "ИИ больше не ждёт: написанное нельзя отправить, и при закрытии оно удалится. Чтобы сохранить, выберите «Оставить открытым» и скопируйте через «Копировать всё»."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Удалить и закрыть"
+  },
+  "reportKeepOpen": {
+    "message": "Оставить открытым"
   }
 }

@@ -2,8 +2,9 @@
 // settings' Test plays under a handle of its own, so a readout's cancel doesn't touch it (docs/design/readout-voice.md "Readout voice
 // (local TTS server)")
 import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { coreWith } from "./helpers/tauri-core-mock.ts";
 
-mock.module("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: async () => {} }));
+mock.module("@tauri-apps/api/core", () => coreWith({ isTauri: () => false, invoke: async () => {} }));
 
 const g = globalThis as Record<string, unknown>;
 g.location = { search: "" };

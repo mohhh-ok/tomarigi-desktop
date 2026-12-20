@@ -14,8 +14,9 @@
 // remote-fetching and remote-failed (images on the network: before the button, while fetching, some not shown),
 // attachments-one (one image on a comment), attachments (an image and a PDF on a comment, a folder and a copy running on
 // the note, a refusal), attachments-drop (files dragged over the note), attachments-withdrawn, many (eight comments, so
-// the side list scrolls under the note's block); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
-// SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR (default 2), END=1 (scrolled to the end).
+// the side list scrolls under the note's block), buttons, buttons-pressed, buttons-edited, buttons-withdrawn (R25: the buttons report, two
+// pressed, the first then edited, withdrawn with one pressed); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
+// QUERY (added to the mock's query, e.g. mockList=buttons,sample for the list of reports), SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR (default 2), END=1 (scrolled to the end), GREY=1 (in greyscale, `-grey` added to the name).
 // Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
 import { mkdirSync } from "node:fs";
@@ -29,7 +30,20 @@ const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "atta
 const BOX = ["selected", "selected-low", "copied", "editing", "confirmed", "all-deleted"];
 // "Copy all" in the withdrawn report: just pressed, and once its time has passed (it must say its label again)
 const COPY_ALL = ["copied-all", "copied-all-back"];
-const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", ...COPY_ALL, "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS];
+const BUTTONS = ["buttons", "buttons-pressed", "buttons-edited", "buttons-withdrawn"];
+const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", ...COPY_ALL, "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS, ...BUTTONS];
+// Closing one report from its row and every report from the window (R24): the list with each row's close button (one
+// hovered), the window's close dialog (some written, none written, one report), a withdrawn report with something
+// written asked about, and the narrow window's panel. Not in ALL: STATES names them
+const R24 = {
+  "list-close": "mockList=sample,draft,withdrawn",
+  "list-close-hover": "mockList=sample,draft,withdrawn",
+  "list-close-narrow": "mockList=sample,draft,withdrawn&mockListOpen=1",
+  "close-all": "mockList=sample,draft,withdrawn&mockAsk=all",
+  "close-all-none": "mockList=sample,images-withdrawn&mockAsk=all",
+  "close-all-one": "mockList=sample&mockAsk=all",
+  "withdrawn-ask": "mockList=sample,withdrawn&mockShown=2&mockAsk=row",
+};
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -82,8 +96,13 @@ try {
             ? "withdrawn"
           : ["draft", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS].includes(state)
             ? state
-            : "sample";
-      await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);
+            : BUTTONS.includes(state)
+              ? (state === "buttons-withdrawn" ? state : "buttons")
+              : "sample";
+      // QUERY adds to the mock's query, e.g. `mockList=<kind>,…` for the list of reports at the left (R21), which the mock shows only with it
+      const query = R24[state] ?? `mockReport=${mockReport}${process.env.QUERY ? `&${process.env.QUERY}` : ""}`;
+      await page.goto(`${ORIGIN}${mockPath(`view=report&${query}`)}`);
+      if (state === "list-close-hover" && w >= 960) await page.hover('.report-list-item[data-report="mock-2"] .report-list-row-close');
       await page.waitForSelector(".report-markdown h1", { timeout: 15000 });
       if (BOX.includes(state)) {
         await selectCell(page, state === "selected-low");
@@ -95,6 +114,17 @@ try {
         if (state === "all-deleted") await page.click(".report-comment .report-comment-delete");
       }
       if (state === "deleted") await page.click('.report-comment[data-comment="c1"] .report-comment-delete');
+      // Buttons the agent put in the report (R25): a go, a no and an other pressed (進めて, 待って, B にする), and one in a
+      // cell; edited, the first's text changed
+      if (state === "buttons-pressed" || state === "buttons-edited") {
+        for (const n of [0, 1, 3, 4]) await page.click(`.report-button[data-button="${n}"]`);
+        if (state === "buttons-edited") {
+          await page.click(".report-comment .report-comment-text");
+          await page.locator(".report-comment-input").fill(LANG === "ja" ? "進めて。ただし夕方に" : "Go ahead, but in the evening");
+          await page.keyboard.press("Enter");
+        }
+        await page.mouse.move(0, 0);
+      }
       if (COPY_ALL.includes(state)) {
         const button = page.locator(".report-actions .report-primary");
         const label = await button.innerText();
@@ -117,9 +147,12 @@ try {
           for (const el of document.querySelectorAll(".report-columns, .report-body, .report-side")) el.scrollTop = el.scrollHeight;
         });
       }
+      // GREY=1: the page in greyscale, to see what tells states and kinds apart without colour
+      if (process.env.GREY === "1") await page.addStyleTag({ content: "html { filter: grayscale(1); }" });
       await page.waitForTimeout(300);
       const end = process.env.END === "1" ? "-end" : "";
-      const file = join(OUT, `report-${ENGINE}-${LANG}-${state}-${w}x${h}${end}.png`);
+      const grey = process.env.GREY === "1" ? "-grey" : "";
+      const file = join(OUT, `report-${ENGINE}-${LANG}-${state}-${w}x${h}${end}${grey}.png`);
       await page.screenshot({ path: file });
       console.log(file);
       await ctx.close();

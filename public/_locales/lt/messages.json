@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Uždaryti paiešką"
   },
+  "reportButtonAdd": {
+    "message": "Paspauskite, kad šie žodžiai būtų pridėti kaip komentaras čia"
+  },
+  "reportButtonUndo": {
+    "message": "Paspauskite dar kartą, kad atšauktumėte"
+  },
+  "reportButtonShow": {
+    "message": "Rodyti pakeistą komentarą"
+  },
+  "reportCommentFromButton": {
+    "message": "Mygtukas"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Pridėta ataskaitos mygtuku"
+  },
+  "reportCommentsButtons": {
+    "message": "Paspaudus ataskaitos mygtuką, jo žodžiai pridedami kaip komentaras toje vietoje. Niekas nesiunčiama, kol nepaspausite „Siųsti AI“."
+  },
   "dotStatusHeading": {
     "message": "Tiksliau rodyti ChatGPT dot būseną"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Kai naudojate konsjeržą, trumpa dot pastaba siunčiama jūsų nustatytam DI, kaip ir kitų sesijų atsakymai."
+  },
+  "reportRowClose": {
+    "message": "Uždaryti „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Uždaryti šio lango ataskaitas ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Kiekvienam DI bus pranešta tik tai, kad ataskaita uždaryta."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "DI bus pranešta tik tai, kad ataskaita uždaryta."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Ištrinti juodraščius ir uždaryti visas"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Tai, ką parašėte $COUNT$ iš jų, nebus išsiųsta ir dings.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Atšaukti"
+  },
+  "reportCloseAllDo": {
+    "message": "Uždaryti visas"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Uždaryti ir prarasti, ką parašėte?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "DI nebelaukia: to, ką parašėte, išsiųsti negalima, o uždarius tai bus ištrinta. Kad išsaugotumėte, pasirinkite „Palikti atidarytą“ ir nukopijuokite „Kopijuoti viską“."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Ištrinti ir uždaryti"
+  },
+  "reportKeepOpen": {
+    "message": "Palikti atidarytą"
   }
 }

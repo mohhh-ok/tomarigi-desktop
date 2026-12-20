@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Stäng sökningen"
   },
+  "reportButtonAdd": {
+    "message": "Tryck för att lägga till orden som en kommentar här"
+  },
+  "reportButtonUndo": {
+    "message": "Tryck igen för att ångra"
+  },
+  "reportButtonShow": {
+    "message": "Visa kommentaren du ändrade"
+  },
+  "reportCommentFromButton": {
+    "message": "Knapp"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Lades till med en knapp i rapporten"
+  },
+  "reportCommentsButtons": {
+    "message": "Att trycka på en knapp i rapporten lägger till dess ord som en kommentar där. Inget skickas förrän du trycker på ”Skicka till AI”."
+  },
   "dotStatusHeading": {
     "message": "Visa en ChatGPT-dots läge mer exakt"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "När du använder Concierge skickas dottens korta anteckning till den AI du har ställt in, precis som andra sessioners svar."
+  },
+  "reportRowClose": {
+    "message": "Stäng ”$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Stänga rapporterna i det här fönstret ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Varje AI får bara veta att rapporten stängdes."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI:n får bara veta att rapporten stängdes."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Radera utkast och stäng alla"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Det du skrev i $COUNT$ av dem skickas inte och försvinner.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Avbryt"
+  },
+  "reportCloseAllDo": {
+    "message": "Stäng alla"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Stänga och förlora det du skrev?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI:n väntar inte längre: det du skrev kan inte skickas och raderas när du stänger. Välj Låt vara öppen och kopiera med Kopiera alla för att behålla det."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Radera och stäng"
+  },
+  "reportKeepOpen": {
+    "message": "Låt vara öppen"
   }
 }

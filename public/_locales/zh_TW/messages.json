@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "關閉搜尋"
   },
+  "reportButtonAdd": {
+    "message": "按下後，這段文字會成為對此處的留言"
+  },
+  "reportButtonUndo": {
+    "message": "再按一次即可取消"
+  },
+  "reportButtonShow": {
+    "message": "顯示你改過的留言"
+  },
+  "reportCommentFromButton": {
+    "message": "按鈕"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "按下報告中的按鈕加入的留言"
+  },
+  "reportCommentsButtons": {
+    "message": "按下報告中的按鈕，按鈕上的文字會成為對該處的留言。只有按下「傳送給 AI」時才會傳送。"
+  },
   "dotStatusHeading": {
     "message": "更準確地顯示 ChatGPT dot 的狀態"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "使用禮賓員時，dot 寫的那句話會像其他工作階段的回覆一樣，傳送給你設定的 AI。"
+  },
+  "reportRowClose": {
+    "message": "關閉「$TITLE$」",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "要關閉此視窗中的報告（$COUNT$ 份）嗎？",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "只會告訴每個 AI 報告已關閉。"
+  },
+  "reportCloseAllDetailOne": {
+    "message": "只會告訴 AI 報告已關閉。"
+  },
+  "reportCloseAllDoWritten": {
+    "message": "刪除草稿並全部關閉"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "其中 $COUNT$ 份裡寫的內容不會傳送，將會遺失。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "取消"
+  },
+  "reportCloseAllDo": {
+    "message": "全部關閉"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "關閉並捨棄你寫的內容嗎？"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI 已不再等待，你寫的內容無法傳送，關閉後會被刪除。要保留，請選「保持開啟」，再用「全部複製」複製。"
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "刪除並關閉"
+  },
+  "reportKeepOpen": {
+    "message": "保持開啟"
   }
 }

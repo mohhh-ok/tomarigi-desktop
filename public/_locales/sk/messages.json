@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Zavrieť hľadanie"
   },
+  "reportButtonAdd": {
+    "message": "Stlačením pridáte tieto slová ako komentár sem"
+  },
+  "reportButtonUndo": {
+    "message": "Ďalším stlačením to vrátite"
+  },
+  "reportButtonShow": {
+    "message": "Zobraziť zmenený komentár"
+  },
+  "reportCommentFromButton": {
+    "message": "Tlačidlo"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Pridané tlačidlom v správe"
+  },
+  "reportCommentsButtons": {
+    "message": "Stlačením tlačidla v správe sa jeho slová pridajú ako komentár na to miesto. Nič sa neodošle, kým nestlačíte „Odoslať AI“."
+  },
   "dotStatusHeading": {
     "message": "Presnejšie zobrazovať stav dotu ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Keď používate Concierge, krátka poznámka dotu sa odošle nastavenej AI rovnako ako odpovede ostatných relácií."
+  },
+  "reportRowClose": {
+    "message": "Zavrieť „$TITLE$“",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Zavrieť hlásenia v tomto okne ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Každá AI sa dozvie len to, že hlásenie bolo zatvorené."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "AI sa dozvie len to, že hlásenie bolo zatvorené."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Zmazať koncepty a zavrieť všetko"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "Čo ste napísali do $COUNT$ z nich, sa neodošle a stratí sa.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Zrušiť"
+  },
+  "reportCloseAllDo": {
+    "message": "Zavrieť všetko"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Zavrieť a prísť o napísané?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "AI už nečaká: napísané sa nedá odoslať a zatvorením sa zmaže. Ak si ho chcete ponechať, zvoľte Nechať otvorené a skopírujte ho cez Kopírovať všetko."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Zmazať a zavrieť"
+  },
+  "reportKeepOpen": {
+    "message": "Nechať otvorené"
   }
 }

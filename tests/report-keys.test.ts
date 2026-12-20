@@ -34,7 +34,8 @@ const ROWS: [string, Partial<KeyEventLike>, ReportKeyAction | null, ReportKeyAct
   ["0", {}, "resetSize", "resetSize"],
   ["0", { code: "Numpad0" }, "resetSize", "resetSize"],
   ["0", { shiftKey: true }, null, null],
-  ["w", {}, null, "close"],
+  ["w", {}, "close", "close"],
+  ["W", { shiftKey: true }, "closeAll", "closeAll"],
   ["a", {}, "selectReport", "selectReport"],
   ["f", { shiftKey: true }, null, null],
   ["x", {}, null, null],
@@ -94,9 +95,10 @@ describe("the key table", () => {
     expect(reportKey(ev("f", { metaKey: true }), "mac", { inField: true })).toBe("find");
   });
 
-  test("⌘W is the page's on a Mac where no app menu closes the window (the browser mock)", () => {
-    expect(reportKey(ev("w", { metaKey: true }), "mac", { menuCloses: false })).toBe("close");
-    expect(reportKey(ev("w", { ctrlKey: true }), "linux", { menuCloses: true })).toBeNull();
+  test("⌘W and ⇧⌘W with the other platform's command key are no shortcut (R24)", () => {
+    expect(reportKey(ev("W", { ctrlKey: true, shiftKey: true }), "mac")).toBeNull();
+    expect(reportKey(ev("W", { metaKey: true, shiftKey: true }), "windows")).toBeNull();
+    expect(reportKey(ev("w", { ctrlKey: true }), "mac")).toBeNull();
   });
 });
 
@@ -117,7 +119,7 @@ describe("Esc's order", () => {
 });
 
 describe("what a key does with what is open", () => {
-  const ALL: ReportKeyAction[] = ["find", "findNext", "findPrev", "larger", "smaller", "resetSize", "close", "selectReport"];
+  const ALL: ReportKeyAction[] = ["find", "findNext", "findPrev", "larger", "smaller", "resetSize", "close", "closeAll", "selectReport"];
 
   test("nothing open: every action runs, but ⌘G and ⇧⌘G need the search bar", () => {
     for (const a of ALL) expect(keyEffect(a, NONE)).toBe(a === "findNext" || a === "findPrev" ? "swallow" : "run");
@@ -128,10 +130,12 @@ describe("what a key does with what is open", () => {
   test("the close dialog is modal: everything but Esc is swallowed, ⌘W too", () => {
     for (const a of ALL) expect(keyEffect(a, { ...NONE, dialog: true })).toBe("swallow");
     expect(keyEffect("close", { ...NONE, dialog: true, lightbox: true })).toBe("swallow");
+    expect(keyEffect("closeAll", { ...NONE, dialog: true, lightbox: true })).toBe("swallow");
   });
 
-  test("the enlarged view: ⌘W closes the window, the rest do nothing", () => {
-    for (const a of ALL) expect(keyEffect(a, { ...NONE, lightbox: true, search: true })).toBe(a === "close" ? "run" : "swallow");
+  test("the enlarged view: ⌘W and ⇧⌘W close, the rest do nothing", () => {
+    for (const a of ALL)
+      expect(keyEffect(a, { ...NONE, lightbox: true, search: true })).toBe(a === "close" || a === "closeAll" ? "run" : "swallow");
   });
 
   test("the box and the search bar change nothing for the other keys", () => {

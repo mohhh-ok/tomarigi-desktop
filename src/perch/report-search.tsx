@@ -8,7 +8,7 @@ import { findAll, matchFrom, matchSpan, searchIndex, stepMatch, type Match, type
 import type { Rect } from "@/lib/report-box";
 import { isNarrow } from "./report-narrow";
 
-const SKIPPED = "button, .report-media-handle, audio, video, style, script";
+const SKIPPED = "button:not(.report-button), .report-media-handle, audio, video, style, script";
 const BLOCKS = "[data-lines], li, td, th";
 
 function searchPieces(article: HTMLElement): { pieces: SearchPiece[]; nodes: Text[] } {

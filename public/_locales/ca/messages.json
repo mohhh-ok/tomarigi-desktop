@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "Tanca la cerca"
   },
+  "reportButtonAdd": {
+    "message": "Premeu per afegir aquestes paraules com a comentari aquí"
+  },
+  "reportButtonUndo": {
+    "message": "Premeu de nou per desfer-ho"
+  },
+  "reportButtonShow": {
+    "message": "Mostra el comentari que heu canviat"
+  },
+  "reportCommentFromButton": {
+    "message": "Botó"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Afegit amb un botó de l'informe"
+  },
+  "reportCommentsButtons": {
+    "message": "Prémer un botó de l'informe hi afegeix les seves paraules com a comentari. No s'envia res fins que premeu «Envia a la IA»."
+  },
   "dotStatusHeading": {
     "message": "Mostra amb més precisió l'estat d'un dot de ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "Quan fas servir el conserge, la nota breu del dot s'envia a la IA que has configurat, igual que les respostes d'altres sessions."
+  },
+  "reportRowClose": {
+    "message": "Tanca «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Vols tancar els informes d'aquesta finestra ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "A cada IA només se li diu que el seu informe s'ha tancat."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "A la IA només se li diu que l'informe s'ha tancat."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Esborra els esborranys i tanca-ho tot"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "El que has escrit en $COUNT$ d'ells no s'envia i es perdrà.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Cancel·la"
+  },
+  "reportCloseAllDo": {
+    "message": "Tanca-ho tot"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Vols tancar i perdre el que has escrit?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "La IA ja no espera: el que has escrit no es pot enviar i s'esborra en tancar. Per conservar-ho, tria Mantén obert i copia-ho amb Copia-ho tot."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Esborra i tanca"
+  },
+  "reportKeepOpen": {
+    "message": "Mantén obert"
   }
 }

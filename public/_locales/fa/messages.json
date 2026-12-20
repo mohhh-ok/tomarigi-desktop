@@ -1503,6 +1503,24 @@
   "reportSearchClose": {
     "message": "بستن جستجو"
   },
+  "reportButtonAdd": {
+    "message": "برای افزودن این کلمات به‌عنوان نظر در اینجا فشار دهید"
+  },
+  "reportButtonUndo": {
+    "message": "برای لغو دوباره فشار دهید"
+  },
+  "reportButtonShow": {
+    "message": "نمایش نظری که تغییر دادید"
+  },
+  "reportCommentFromButton": {
+    "message": "دکمه"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "با فشار دادن دکمه‌ای در گزارش افزوده شد"
+  },
+  "reportCommentsButtons": {
+    "message": "فشار دادن دکمه‌ای در گزارش، کلمات آن را به‌عنوان نظر در همان جا می‌افزاید. تا «ارسال به AI» را نزنید چیزی فرستاده نمی‌شود."
+  },
   "dotStatusHeading": {
     "message": "نمایش دقیق‌تر وضعیت dot در ChatGPT"
   },
@@ -1514,5 +1532,56 @@
   },
   "dotStatusPrivacy": {
     "message": "وقتی از کانسیرژ استفاده می‌کنید، یادداشت کوتاه dot هم مثل پاسخ نشست‌های دیگر به هوش مصنوعی‌ای که تنظیم کرده‌اید فرستاده می‌شود."
+  },
+  "reportRowClose": {
+    "message": "بستن «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "گزارش‌های این پنجره بسته شوند ($COUNT$)؟",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "به هر هوش مصنوعی فقط گفته می‌شود که گزارشش بسته شد."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "به هوش مصنوعی فقط گفته می‌شود که گزارش بسته شد."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "حذف پیش‌نویس‌ها و بستن همه"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "آنچه در $COUNT$ مورد نوشته‌اید فرستاده نمی‌شود و از بین می‌رود.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "لغو"
+  },
+  "reportCloseAllDo": {
+    "message": "بستن همه"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "بستن و از دست دادن آنچه نوشته‌اید؟"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "هوش مصنوعی دیگر منتظر نیست: آنچه نوشته‌اید فرستاده نمی‌شود و با بستن پاک می‌شود. برای نگه داشتن، «باز بماند» را بزنید و با «کپی همه» کپی کنید."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "حذف و بستن"
+  },
+  "reportKeepOpen": {
+    "message": "باز بماند"
   }
 }
