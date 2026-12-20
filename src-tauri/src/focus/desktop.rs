@@ -15,7 +15,7 @@ pub(crate) enum Os {
     Linux,
 }
 
-const THIS_OS: Os = if cfg!(target_os = "macos") {
+pub(crate) const THIS_OS: Os = if cfg!(target_os = "macos") {
     Os::MacOs
 } else if cfg!(windows) {
     Os::Windows

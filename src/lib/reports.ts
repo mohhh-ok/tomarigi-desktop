@@ -33,7 +33,8 @@ export interface ReportEntry {
   waiterTerminal?: boolean;
 }
 
-export type ReportReach = "open" | "ended" | "unknown";
+export const REPORT_REACHES = ["open", "ended", "unknown"] as const;
+export type ReportReach = (typeof REPORT_REACHES)[number];
 
 /**
  * The reports to open by themselves now (R17): with the setting on, those neither withdrawn, opened once nor tried this

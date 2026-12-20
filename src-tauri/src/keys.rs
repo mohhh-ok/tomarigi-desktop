@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 
 use crate::append_log;
+use crate::focus::desktop::{Os, THIS_OS};
 
 // ---- BYOK API keys and the API calls that use them ----
 // docs/design/byok-api-keys.md "BYOK API keys". Key values are handled only inside Rust and never returned to the WebView JS.
@@ -81,13 +82,6 @@ static KEY_STORE: std::sync::OnceLock<KeyStore> = std::sync::OnceLock::new();
 /// (webview_storage_is_own); JS reads and deletes keys in IndexedDB only when it does (docs/design/byok-api-keys.md "BYOK API keys")
 static WEBVIEW_STORAGE_OWN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
-#[derive(Clone, Copy)]
-enum Os {
-    MacOs,
-    /// Windows and Linux
-    Other,
-}
-
 /// Whether the WebView's storage belongs to this identifier alone, from the OS, the identifier, and the path of the
 /// running executable.
 /// - macOS: WKWebView keeps its storage per bundle identifier only for a build launched from its .app bundle
@@ -100,7 +94,7 @@ enum Os {
 ///   neither `dataDirectory` nor `appDirectoriesOverride`), so it is per identifier however the binary is run
 fn webview_storage_is_own(os: Os, identifier: &str, exe: &std::path::Path) -> bool {
     match os {
-        Os::Other => true,
+        Os::Windows | Os::Linux => true,
         Os::MacOs if identifier == report_core::DEV_IDENTIFIER => true,
         Os::MacOs => {
             let macos_dir = exe.parent();
@@ -113,13 +107,6 @@ fn webview_storage_is_own(os: Os, identifier: &str, exe: &std::path::Path) -> bo
     }
 }
 
-fn this_os() -> Os {
-    if cfg!(target_os = "macos") {
-        Os::MacOs
-    } else {
-        Os::Other
-    }
-}
 /// Copy of keys that were read or saved (so the Keychain isn't read over and over)
 static KEY_CACHE: Mutex<Option<std::collections::HashMap<String, String>>> = Mutex::new(None);
 
@@ -130,7 +117,7 @@ fn key_store() -> &'static KeyStore {
 /// Called once at startup. TOMARIGI_KEY_BACKEND=webview is an override for verifying migration from IndexedDB
 pub(crate) fn init_key_store(identifier: &str) {
     // An executable path that can't be read counts as shared storage: leaving IndexedDB alone is the safe side
-    let own = std::env::current_exe().is_ok_and(|exe| webview_storage_is_own(this_os(), identifier, &exe));
+    let own = std::env::current_exe().is_ok_and(|exe| webview_storage_is_own(THIS_OS, identifier, &exe));
     let _ = WEBVIEW_STORAGE_OWN.set(own);
     let store = if std::env::var("TOMARIGI_KEY_BACKEND").is_ok_and(|v| v == "webview") {
         KeyStore::WebView
@@ -455,7 +442,8 @@ pub(crate) fn import_key_from_stdin(app: &AppHandle) {
 
 #[cfg(test)]
 mod tests {
-    use super::{check_known_provider, check_provider, local_url, webview_storage_is_own, Os};
+    use super::{check_known_provider, check_provider, local_url, webview_storage_is_own};
+    use crate::focus::desktop::Os;
     use std::path::Path;
 
     #[test]
@@ -481,9 +469,9 @@ mod tests {
             (Os::MacOs, EVERYDAY, "/tmp/tomarigi.app/MacOS/tomarigi-desktop", false),
             (Os::MacOs, EVERYDAY, "tomarigi-desktop", false),
             // Windows and Linux: Tauri gives each identifier its own data directory
-            (Os::Other, EVERYDAY, "C:\\Users\\me\\repo\\src-tauri\\target\\debug\\tomarigi-desktop.exe", true),
-            (Os::Other, EVERYDAY, "/home/me/repo/src-tauri/target/debug/tomarigi-desktop", true),
-            (Os::Other, DEV, "/home/me/repo/src-tauri/target/debug/tomarigi-desktop", true),
+            (Os::Windows, EVERYDAY, "C:\\Users\\me\\repo\\src-tauri\\target\\debug\\tomarigi-desktop.exe", true),
+            (Os::Linux, EVERYDAY, "/home/me/repo/src-tauri/target/debug/tomarigi-desktop", true),
+            (Os::Linux, DEV, "/home/me/repo/src-tauri/target/debug/tomarigi-desktop", true),
         ];
         for (os, identifier, exe, expected) in cases {
             assert_eq!(webview_storage_is_own(os, identifier, Path::new(exe)), expected, "{identifier} {exe}");

@@ -8,6 +8,7 @@ import { realSource } from "./source";
 import { getIdentifier } from "@tauri-apps/api/app";
 import { applyBirdColors } from "@/lib/bird-colors";
 import { FOCUS_LEVELS } from "@/lib/terminal-focus";
+import { REPORT_REACHES } from "@/lib/reports";
 import { type Mock } from "./report-app";
 import { ReportWindow } from "./report-window";
 
@@ -65,7 +66,7 @@ if (isReport) {
                 reach: params
                   .get("mockReach")
                   ?.split(",")
-                  .map((r) => (["open", "ended", "unknown", "none"] as const).find((k) => k === r) ?? "open"),
+                  .map((r) => [...REPORT_REACHES, "none" as const].find((k) => k === r) ?? "open"),
                 went: [...FOCUS_LEVELS, "silent" as const].find((w) => w === params.get("mockWent")),
                 press: params.get("mockPress") === "1",
               }
