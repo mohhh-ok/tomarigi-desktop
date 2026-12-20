@@ -54,7 +54,7 @@ impl Answer {
             return Err("not an answer the command writes");
         }
         let agent = match v["agent"].as_str() {
-            Some(a @ ("claude" | "codex")) => a.to_string(),
+            Some(a) if crate::known_agent(a) => a.to_string(),
             _ => return Err("names no agent"),
         };
         let session_id = match v["sessionId"].as_str() {

@@ -267,7 +267,7 @@ export default function App({
         if (signature !== scanSignatureRef.current) {
           scanSignatureRef.current = signature;
           const lines = views.map(
-            (v) => `  ${v.state.padEnd(7)} ${v.project} ${v.id.split("/").slice(1).join("/")}`,
+            (v) => `${v.state.padEnd(7)} ${v.project} ${v.id.split("/").slice(1).join("/")}`,
           );
           void invoke("log", { line: `[scan] ${views.length} sessions\n${lines.join("\n")}` });
         }

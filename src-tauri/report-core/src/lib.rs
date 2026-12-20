@@ -25,6 +25,11 @@ pub fn handler_fresh(at_ms: u64, now_ms: u64) -> bool {
     now_ms.saturating_sub(at_ms) <= HANDLER_FRESH_MS
 }
 
+/// An agent the command sends for, as it writes it in a report's `meta.json` and an answer
+pub fn known_agent(agent: &str) -> bool {
+    matches!(agent, "claude" | "codex")
+}
+
 /// A session id as the command writes it from the agent's environment (letters, digits, `-`, `_`, at most 128): the
 /// app joins it into file names and paths, so a report or an answer naming any other is refused
 pub fn plain_session_id(id: &str) -> bool {

@@ -35,7 +35,6 @@ export const NO_WAKE_MS = 5 * 60_000;
 // The reason shown on the line; the full reason is in the conversation
 export const REASON_MAX = 80;
 
-
 export type CloseRequestStep =
   | { kind: "none" }
   | { kind: "set-decider"; decider: string }

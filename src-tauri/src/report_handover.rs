@@ -83,7 +83,7 @@ fn check_meta(meta: &Value, id: &str) -> Result<(), String> {
     if meta["v"] != 1 || meta["id"] != id || meta["handover"] != true {
         return Err("meta.json isn't one the command writes".into());
     }
-    if !matches!(meta["agent"].as_str(), Some("claude" | "codex")) {
+    if !meta["agent"].as_str().is_some_and(report_core::known_agent) {
         return Err("meta.json names no agent".into());
     }
     if Waiter::of(meta).is_none() {
