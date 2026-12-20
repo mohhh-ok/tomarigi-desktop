@@ -48,15 +48,15 @@ describe("pasteLines", () => {
     expect(pasteLines(mockSkillRows("ours,ours"), "fr")[0].text).toEndWith("reply-as-report.en.md");
   });
 
+  // Every SkillStateName, and `none` for an agent not installed
+  const firstRowOf = (state: string) => pasteLines(mockSkillRows(`${state},none`), "en")[0];
+  const STATES = ["ours", "missing", "other-build", "other-checkout", "broken", "foreign", "none"];
+
   test("registered only where this build's skill is (a line pasted before Turn on points at nothing)", () => {
-    const states = ["ours", "missing", "other-build", "other-checkout", "broken", "foreign", "none"];
-    const registered = states.map((s) => pasteLines(mockSkillRows(`${s},none`), "en")[0].registered);
-    expect(registered).toEqual([true, false, false, false, false, false, false]);
+    expect(STATES.map((s) => firstRowOf(s).registered)).toEqual([true, false, false, false, false, false, false]);
   });
 
   test("the note names the button the row shows, and is left out where the row has none", () => {
-    const states = ["ours", "missing", "other-build", "other-checkout", "broken", "foreign", "none"];
-    const buttons = states.map((s) => pasteLines(mockSkillRows(`${s},none`), "en")[0].button);
-    expect(buttons).toEqual([null, "reportsSkillRegister", "reportsSkillReplace", "reportsSkillReplace", "reportsSkillRegister", null, null]);
+    expect(STATES.map((s) => firstRowOf(s).button)).toEqual([null, "reportsSkillRegister", "reportsSkillReplace", "reportsSkillReplace", "reportsSkillRegister", null, null]);
   });
 });

@@ -64,18 +64,32 @@ export function pasteLines(rows: SkillRow[], lang: string): { id: string; agent:
     const [text, fileName] = r.agent === "codex"
       ? [codexHook(r.absolute, l, isWindowsPath(r.absolute)), "config.toml"]
       : [claudeLine(r.absolute, l), "CLAUDE.md"];
-    const registered = r.installed && r.state === "ours";
-    return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, registered, button: registerButton(r), text, file: `${r.folder}/${fileName}` };
+    return { id: r.id, agent: r.agent, folder: r.folder, installed: r.installed, registered: isRegistered(r), button: registerButton(r), text, file: `${r.folder}/${fileName}` };
   });
 }
 
 type RegisterButton = "reportsSkillRegister" | "reportsSkillReplace";
 
+/** This build's skill is on for the row: it has Turn off, and its line to paste shows */
+function isRegistered(row: SkillRow): boolean {
+  return row.installed && row.state === "ours";
+}
+
 /** The button that turns the row's skill on, named by the row and by the note in place of its line to paste (R27);
  * none where it is on already, the agent isn't installed, or something not Tomarigi's is at the place */
 export function registerButton(row: SkillRow): RegisterButton | null {
-  if (!row.installed || row.state === "ours" || row.state === "foreign") return null;
+  if (!row.installed || isRegistered(row) || row.state === "foreign") return null;
   return row.state === "other-build" || row.state === "other-checkout" ? "reportsSkillReplace" : "reportsSkillRegister";
+}
+
+function RegisterButtonOf({ row, onPress }: { row: SkillRow; onPress: () => void }) {
+  const button = registerButton(row);
+  if (!button) return null;
+  return (
+    <button className="small report-skill-button report-skill-register" onClick={onPress}>
+      {t(button)}
+    </button>
+  );
 }
 
 /** The lines to paste into the agents' files, with where each goes (R19, R27) */
@@ -151,7 +165,7 @@ function stateText(row: SkillRow, justRegistered: boolean): string {
 /** The state line's color: registered, something to look at (left as it is, or no longer working), or plain */
 function stateTone(row: SkillRow): string {
   if (!row.installed) return "";
-  if (row.state === "ours") return "on";
+  if (isRegistered(row)) return "on";
   return row.state === "foreign" || row.state === "broken" ? "warn" : "";
 }
 
@@ -235,16 +249,12 @@ export function ReportSettings({ mock }: { mock: string | null }) {
                 <Phrase className={`report-skill-state ${stateTone(row)}`} text={stateText(row, justRegistered.has(row.id))} />
                 {failed === row.id && <span className="report-skill-failed">{t("reportsSkillFailed")}</span>}
               </span>
-              {row.installed && row.state === "ours" && (
+              {isRegistered(row) && (
                 <button className="small report-skill-button" onClick={() => void set(row, false)}>
                   {t("reportsSkillUnregister")}
                 </button>
               )}
-              {registerButton(row) && (
-                <button className="small report-skill-button report-skill-register" onClick={() => void set(row, true)}>
-                  {t(registerButton(row)!)}
-                </button>
-              )}
+              <RegisterButtonOf row={row} onPress={() => void set(row, true)} />
               {row.installed && row.state === "foreign" && (
                 <button className="small report-skill-button" onClick={() => reveal(row.absolute)}>
                   <MdFolderOpen size={14} aria-hidden="true" />
