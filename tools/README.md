@@ -276,6 +276,17 @@ first row's title (a long one, to see the notice cut it after two lines).
 In a worktree under `.claude/`, the dev server doesn't see changes (vite.config.ts ignores `**/.claude/**`): start
 `serve` again after a change
 
+Two worktrees shooting at once each take their own port, target folder and identifier (a build with the same
+identifier hands its launch to the one running, and the shot goes to the other worktree's app): `SHOT_PORT`,
+`SHOT_TARGET`, `SHOT_SUFFIX` (the identifier `net.mohtech.tomarigi-desktop.<suffix>`, data in `~/.tomarigi/<suffix>/`),
+given the same to `build`, `serve` and `shot`. `SHOT_LANG=en|ja|…` starts the app with that language
+(`-AppleLanguages`), which the page's `navigator.language` follows; `SHOT_DIR` is where the shots go. R22's mock
+(docs/design/reports.md "Going to the session's pane (R22)"): `mockReach=<open|ended|unknown|none>,…` by row,
+`mockWent=pane|app|none|silent` the answer to a press, `mockPress=1` pressed as the window opens.
+A debug build started with `TOMARIGI_GO_PROBE=1` hides the floating window, switches to the standard mode and back,
+asking its page to go to a report no one has at each step, and logs whether it answered
+(`[go-probe]`, `[reports] … the main window answered`); it moves the app's windows, so not while someone uses the screen
+
 With real reports (R21's checks, docs/design/reports.md "Step 2: one window"), never touching your own dev run's reports:
 
 ```sh
