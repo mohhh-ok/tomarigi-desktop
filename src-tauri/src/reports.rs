@@ -360,6 +360,10 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                 continue;
             }
             let id = e.file_name().to_string_lossy().to_string();
+            // Not a folder report-send makes: left alone, so no command meets a report it would refuse (`is_known`)
+            if !is_report_id(&id) {
+                continue;
+            }
             // Answered (sent, closed or replaced): the command is about to print it and delete the folder. One that came
             // through a handover folder can't delete it, so the app does once its command has gone
             if path.join("result.json").exists() {
@@ -518,6 +522,9 @@ pub(crate) struct ReportContent {
 
 #[tauri::command]
 pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
+    if !is_known(&id) {
+        return None;
+    }
     let entry = {
         let guard = STATE.lock().unwrap();
         guard.as_ref()?.reports.get(&id)?.entry.clone()
@@ -695,15 +702,20 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
     if !is_known(&id) {
         return;
     }
+    let body = json!({
+        "comments": draft["comments"],
+        "note": draft["note"],
+        "noteAttachments": draft["noteAttachments"],
+        "savedAt": now_ms()
+    })
+    .to_string();
+    if !draft_fits(&body) {
+        append_log(&format!("[reports] {id} draft of {} bytes not saved: over {DRAFT_MAX} bytes", body.len()));
+        return;
+    }
     let folder = reports_dir().join(&id);
     if folder.is_dir() {
-        let body = json!({
-            "comments": draft["comments"],
-            "note": draft["note"],
-            "noteAttachments": draft["noteAttachments"],
-            "savedAt": now_ms()
-        });
-        write_private(&folder.join("draft.json"), &body.to_string()).ok();
+        write_private(&folder.join("draft.json"), &body).ok();
     }
     // Its row in the window's list says whether something is written (R21)
     let writing = draft_has_writing(&draft);
@@ -715,6 +727,14 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
         state.list()
     };
     app.emit("reports-changed", list).ok();
+}
+
+/// The most a saved draft may be (its JSON, bytes). Attachments are kept as files and only named in it, so the text
+/// written is what fills it: 2 MiB is far above a long review and keeps a page gone wrong from filling the disk
+const DRAFT_MAX: usize = 2 * 1024 * 1024;
+
+fn draft_fits(body: &str) -> bool {
+    body.len() <= DRAFT_MAX
 }
 
 pub(crate) fn is_known(id: &str) -> bool {
@@ -1410,17 +1430,38 @@ mod tests {
 
     #[test]
     fn a_report_whose_window_was_opened_once_is_listed_as_opened() {
+        const NEVER: &str = "20991231-000026-00000001";
+        const ONCE: &str = "20991231-000026-00000002";
         let dir = test_dir::TestDir::new("reports-opened");
-        for id in ["never", "once"] {
+        for id in [NEVER, ONCE] {
             fs::create_dir_all(dir.join(id)).unwrap();
             let meta = json!({ "agent": "codex", "title": id, "sentAt": 1, "waiter": { "pid": std::process::id(), "startedAt": "" } });
             fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
         }
-        fs::write(dir.join("once").join(OPENED_FILE), "").unwrap();
+        fs::write(dir.join(ONCE).join(OPENED_FILE), "").unwrap();
         let mut state = State::default();
         scan(&dir, &mut state, 2, false);
-        assert!(!state.reports["never"].entry.opened);
-        assert!(state.reports["once"].entry.opened);
+        assert!(!state.reports[NEVER].entry.opened);
+        assert!(state.reports[ONCE].entry.opened);
+    }
+
+    #[test]
+    fn a_folder_not_named_as_a_report_is_left_out() {
+        let dir = test_dir::TestDir::new("reports-odd-name");
+        let id = "20991231-000032-0badf00d";
+        for name in [id, "odd", "20991231-000032-0BADF00D"] {
+            fs::create_dir_all(dir.join(name)).unwrap();
+            fs::write(dir.join(name).join("meta.json"), json!({ "agent": "codex", "sentAt": 1 }).to_string()).unwrap();
+        }
+        let mut state = State::default();
+        scan(&dir, &mut state, 2, false);
+        assert_eq!(state.reports.keys().collect::<Vec<_>>(), [id]);
+    }
+
+    #[test]
+    fn a_draft_over_the_limit_is_not_saved() {
+        assert!(draft_fits(&"a".repeat(DRAFT_MAX)));
+        assert!(!draft_fits(&"a".repeat(DRAFT_MAX + 1)));
     }
 
     #[test]
@@ -1503,8 +1544,8 @@ mod tests {
     fn an_answered_folder_is_left_to_its_waiting_command() {
         let dir = test_dir::TestDir::new("reports-answered");
         let own = std::process::id();
-        let waiting = format!("answered-waiting-{own}");
-        let gone = format!("answered-gone-{own}");
+        let waiting = format!("20991231-000027-{own:08x}");
+        let gone = format!("20991231-000028-{own:08x}");
         // No running process has this pid, so its command is gone
         for (id, pid) in [(&waiting, own), (&gone, 99_999_999)] {
             fs::create_dir_all(dir.join(id)).unwrap();
@@ -1533,7 +1574,8 @@ mod tests {
     fn an_answered_handover_folder_is_deleted_once_its_command_is_gone() {
         let dir = test_dir::TestDir::new("reports-handover-answered");
         let own = std::process::id();
-        let (waiting, gone, usual) = (format!("h-waiting-{own}"), format!("h-gone-{own}"), format!("usual-gone-{own}"));
+        let (waiting, gone, usual) =
+            (format!("20991231-000029-{own:08x}"), format!("20991231-000030-{own:08x}"), format!("20991231-000031-{own:08x}"));
         for (id, pid, handover) in [(&waiting, own, true), (&gone, 99_999_999, true), (&usual, 99_999_999, false)] {
             fs::create_dir_all(dir.join(id)).unwrap();
             let meta = json!({ "agent": "codex", "sentAt": 1, "handover": handover, "waiter": { "pid": pid, "startedAt": "" } });
