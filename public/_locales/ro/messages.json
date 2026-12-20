@@ -857,7 +857,7 @@
     "message": "Cere închiderea"
   },
   "reportCloseRequestHint": {
-    "message": "„Cere închiderea” trimite ce ai scris sesiunii și închide această fereastră. După ce face ordine, sesiunea răspunde în balonul concierge-ului dacă poate fi închisă."
+    "message": "„Cere închiderea” trimite ce ai scris și întreabă sesiunea dacă poate fi închisă. Această fereastră se închide apoi singură, iar răspunsul sesiunii apare în balonul concierge-ului."
   },
   "reportQuoteShow": {
     "message": "Arată în raport"

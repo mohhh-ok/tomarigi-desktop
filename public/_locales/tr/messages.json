@@ -857,7 +857,7 @@
     "message": "Kapatmayı sor"
   },
   "reportCloseRequestHint": {
-    "message": "“Kapatmayı sor” yazdıklarını oturuma gönderir ve bu pencereyi kapatır. Oturum toparlandıktan sonra kapatılıp kapatılamayacağını konsiyerjin balonunda yanıtlar."
+    "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu pencere ardından kendiliğinden kapanır, oturumun yanıtı konsiyerjin balonunda görünür."
   },
   "reportQuoteShow": {
     "message": "Raporda göster"

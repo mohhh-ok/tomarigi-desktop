@@ -857,7 +857,7 @@
     "message": "Bed om at lukke"
   },
   "reportCloseRequestHint": {
-    "message": "»Bed om at lukke« sender det, du skrev, til sessionen og lukker dette vindue. Når sessionen har ryddet op, svarer den i concierge-boblen, om den kan lukkes."
+    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Dette vindue lukker derefter af sig selv, og sessionens svar vises i concierge-boblen."
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"

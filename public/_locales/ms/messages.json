@@ -857,7 +857,7 @@
     "message": "Minta ditutup"
   },
   "reportCloseRequestHint": {
-    "message": "“Minta ditutup” menghantar tulisan anda kepada sesi dan menutup tetingkap ini. Selepas mengemas, sesi menjawab dalam gelembung concierge sama ada boleh ditutup."
+    "message": "“Minta ditutup” menghantar tulisan anda dan bertanya kepada sesi sama ada ia boleh ditutup. Tetingkap ini kemudian tertutup sendiri, dan jawapan sesi muncul dalam gelembung concierge."
   },
   "reportQuoteShow": {
     "message": "Tunjukkan dalam laporan"

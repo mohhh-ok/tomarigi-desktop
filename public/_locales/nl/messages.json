@@ -857,7 +857,7 @@
     "message": "Vragen om te sluiten"
   },
   "reportCloseRequestHint": {
-    "message": "„Vragen om te sluiten” stuurt wat je schreef naar de sessie en sluit dit venster. Na het opruimen antwoordt de sessie in de ballon van de conciërge of ze kan worden gesloten."
+    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit venster sluit daarna vanzelf, en het antwoord van de sessie verschijnt in de ballon van de conciërge."
   },
   "reportQuoteShow": {
     "message": "Tonen in het rapport"

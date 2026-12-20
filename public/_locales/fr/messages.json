@@ -857,7 +857,7 @@
     "message": "Demander la fermeture"
   },
   "reportCloseRequestHint": {
-    "message": "« Demander la fermeture » envoie ce que vous avez écrit à la session et ferme cette fenêtre. Une fois rangée, la session répond dans la bulle du concierge si elle peut être fermée."
+    "message": "« Demander la fermeture » envoie ce que vous avez écrit et demande à la session si elle peut être fermée. Cette fenêtre se ferme ensuite d'elle-même, et la réponse de la session s'affiche dans la bulle du concierge."
   },
   "reportQuoteShow": {
     "message": "Voir dans le rapport"

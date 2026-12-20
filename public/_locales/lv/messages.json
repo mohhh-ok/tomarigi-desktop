@@ -857,7 +857,7 @@
     "message": "Lūgt aizvērt"
   },
   "reportCloseRequestHint": {
-    "message": "“Lūgt aizvērt” nosūta sesijai to, ko uzrakstījāt, un aizver šo logu. Pēc sakārtošanas sesija konsjerža burbulī atbild, vai to var aizvērt."
+    "message": "“Lūgt aizvērt” nosūta to, ko uzrakstījāt, un jautā sesijai, vai to var aizvērt. Šis logs pēc tam aizveras pats, un sesijas atbilde parādās konsjerža burbulī."
   },
   "reportQuoteShow": {
     "message": "Rādīt ziņojumā"

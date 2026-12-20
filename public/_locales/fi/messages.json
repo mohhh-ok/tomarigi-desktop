@@ -857,7 +857,7 @@
     "message": "Pyydä sulkemista"
   },
   "reportCloseRequestHint": {
-    "message": "”Pyydä sulkemista” lähettää kirjoittamasi istunnolle ja sulkee tämän ikkunan. Siivottuaan istunto vastaa conciergen puhekuplassa, voiko sen sulkea."
+    "message": "”Pyydä sulkemista” lähettää kirjoittamasi ja kysyy istunnolta, voiko sen sulkea. Tämä ikkuna sulkeutuu sitten itsestään, ja istunnon vastaus näkyy conciergen puhekuplassa."
   },
   "reportQuoteShow": {
     "message": "Näytä raportissa"

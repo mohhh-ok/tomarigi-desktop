@@ -857,7 +857,7 @@
     "message": "Bezárás kérése"
   },
   "reportCloseRequestHint": {
-    "message": "A „Bezárás kérése” elküldi, amit írtál, a munkamenetnek, és bezárja ezt az ablakot. Rendrakás után a munkamenet a concierge buborékában válaszol, bezárható-e."
+    "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e. Ez az ablak ezután magától bezárul, a munkamenet válasza pedig a concierge buborékában jelenik meg."
   },
   "reportQuoteShow": {
     "message": "Megjelenítés a jelentésben"

@@ -857,7 +857,7 @@
     "message": "Prašyti uždaryti"
   },
   "reportCloseRequestHint": {
-    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, sesijai ir uždaro šį langą. Susitvarkiusi sesija konsjeržo debesėlyje atsako, ar ją galima uždaryti."
+    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Šis langas tada užsidaro savaime, o sesijos atsakymas parodomas konsjeržo debesėlyje."
   },
   "reportQuoteShow": {
     "message": "Rodyti ataskaitoje"

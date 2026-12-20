@@ -857,7 +857,7 @@
     "message": "Yêu cầu đóng"
   },
   "reportCloseRequestHint": {
-    "message": "“Yêu cầu đóng” gửi những gì bạn viết đến phiên và đóng cửa sổ này. Sau khi dọn dẹp, phiên sẽ trả lời trong bong bóng của concierge xem có thể đóng không."
+    "message": "“Yêu cầu đóng” gửi những gì bạn viết và hỏi phiên xem có thể đóng không. Sau đó cửa sổ này tự đóng, và câu trả lời của phiên hiện trong bong bóng của concierge."
   },
   "reportQuoteShow": {
     "message": "Xem trong báo cáo"

@@ -857,7 +857,7 @@
     "message": "Zatraži zatvaranje"
   },
   "reportCloseRequestHint": {
-    "message": "„Zatraži zatvaranje” šalje ono što ste napisali sesiji i zatvara ovaj prozor. Nakon sređivanja sesija u oblačiću concierge odgovara može li se zatvoriti."
+    "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovaj se prozor zatim sam zatvara, a odgovor sesije pojavljuje se u oblačiću concierge."
   },
   "reportQuoteShow": {
     "message": "Prikaži u izvješću"

@@ -857,7 +857,7 @@
     "message": "Pedir cerrar"
   },
   "reportCloseRequestHint": {
-    "message": "«Pedir cerrar» envía lo que has escrito a la sesión y cierra esta ventana. Cuando la sesión termine de ordenar, responderá en la burbuja del conserje si se puede cerrar."
+    "message": "«Pedir cerrar» envía lo que has escrito y pregunta a la sesión si se puede cerrar. Esta ventana se cierra sola, y la respuesta de la sesión aparece en la burbuja del conserje."
   },
   "reportQuoteShow": {
     "message": "Ver en el informe"

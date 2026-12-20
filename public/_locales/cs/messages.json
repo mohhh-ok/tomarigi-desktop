@@ -857,7 +857,7 @@
     "message": "Požádat o zavření"
   },
   "reportCloseRequestHint": {
-    "message": "„Požádat o zavření“ odešle, co jste napsali, relaci a zavře toto okno. Po úklidu relace odpoví v bublině concierge, zda ji lze zavřít."
+    "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto okno se pak zavře samo a odpověď relace se zobrazí v bublině concierge."
   },
   "reportQuoteShow": {
     "message": "Zobrazit v hlášení"

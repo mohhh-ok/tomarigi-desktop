@@ -857,7 +857,7 @@
     "message": "Demana tancar"
   },
   "reportCloseRequestHint": {
-    "message": "«Demana tancar» envia el que has escrit a la sessió i tanca aquesta finestra. Quan acabi d'endreçar, la sessió respon a la bombolla del conserge si es pot tancar."
+    "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquesta finestra es tanca sola, i la resposta de la sessió apareix a la bombolla del conserge."
   },
   "reportQuoteShow": {
     "message": "Mostra a l'informe"

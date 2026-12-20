@@ -857,7 +857,7 @@
     "message": "Prosi za zaprtje"
   },
   "reportCloseRequestHint": {
-    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, seji in zapre to okno. Ko seja pospravi, v oblačku concierge odgovori, ali jo je mogoče zapreti."
+    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To okno se nato samo zapre, odgovor seje pa se prikaže v oblačku concierge."
   },
   "reportQuoteShow": {
     "message": "Prikaži v poročilu"

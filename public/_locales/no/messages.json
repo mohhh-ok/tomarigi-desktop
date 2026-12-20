@@ -857,7 +857,7 @@
     "message": "Be om å lukke"
   },
   "reportCloseRequestHint": {
-    "message": "«Be om å lukke» sender det du skrev til økten og lukker dette vinduet. Når økten har ryddet, svarer den i concierge-boblen om den kan lukkes."
+    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Dette vinduet lukkes deretter av seg selv, og øktens svar vises i concierge-boblen."
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"

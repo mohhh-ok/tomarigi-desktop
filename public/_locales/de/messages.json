@@ -857,7 +857,7 @@
     "message": "Schließen anfragen"
   },
   "reportCloseRequestHint": {
-    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, an die Sitzung und schließt dieses Fenster. Nach dem Aufräumen antwortet die Sitzung in der Sprechblase des Concierge, ob sie geschlossen werden kann."
+    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieses Fenster schließt sich dann von selbst, und die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
   },
   "reportQuoteShow": {
     "message": "Im Bericht zeigen"

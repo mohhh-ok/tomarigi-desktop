@@ -857,7 +857,7 @@
     "message": "Poproś o zamknięcie"
   },
   "reportCloseRequestHint": {
-    "message": "„Poproś o zamknięcie” wysyła to, co napisano, do sesji i zamyka to okno. Po uporządkowaniu sesja odpowie w dymku konsjerża, czy można ją zamknąć."
+    "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. To okno zamknie się samo, a odpowiedź sesji pojawi się w dymku konsjerża."
   },
   "reportQuoteShow": {
     "message": "Pokaż w raporcie"

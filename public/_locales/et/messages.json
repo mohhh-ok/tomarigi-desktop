@@ -857,7 +857,7 @@
     "message": "Palu sulgeda"
   },
   "reportCloseRequestHint": {
-    "message": "„Palu sulgeda” saadab kirjutatu seansile ja sulgeb selle akna. Pärast korrastamist vastab seanss concierge'i mullis, kas selle saab sulgeda."
+    "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aken sulgub seejärel ise ja seansi vastus ilmub concierge'i mulli."
   },
   "reportQuoteShow": {
     "message": "Näita aruandes"

@@ -857,7 +857,7 @@
     "message": "Pedir para fechar"
   },
   "reportCloseRequestHint": {
-    "message": "“Pedir para fechar” envia o que você escreveu para a sessão e fecha esta janela. Depois de arrumar tudo, a sessão responde no balão do concierge se pode ser fechada."
+    "message": "“Pedir para fechar” envia o que você escreveu e pergunta à sessão se ela pode ser fechada. Esta janela fecha sozinha, e a resposta da sessão aparece no balão do concierge."
   },
   "reportQuoteShow": {
     "message": "Ver no relatório"

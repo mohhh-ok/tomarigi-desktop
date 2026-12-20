@@ -857,7 +857,7 @@
     "message": "Hilinging isara"
   },
   "reportCloseRequestHint": {
-    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo sa session at isinasara ang window na ito. Pagkatapos nitong mag-ayos, sasagot ang session sa bubble ng concierge kung puwede na itong isara."
+    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Kusang magsasara ang window na ito, at lalabas ang sagot ng session sa bubble ng concierge."
   },
   "reportQuoteShow": {
     "message": "Ipakita sa ulat"

@@ -857,7 +857,7 @@
     "message": "Be om att stänga"
   },
   "reportCloseRequestHint": {
-    "message": "”Be om att stänga” skickar det du skrev till sessionen och stänger det här fönstret. När sessionen har städat svarar den i conciergens pratbubbla om den kan stängas."
+    "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas. Det här fönstret stängs sedan av sig självt, och sessionens svar visas i conciergens pratbubbla."
   },
   "reportQuoteShow": {
     "message": "Visa i rapporten"
