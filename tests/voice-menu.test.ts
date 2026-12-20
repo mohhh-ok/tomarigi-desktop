@@ -1,9 +1,10 @@
 // The menu bar menu's "Read aloud" item and the settings' checkbox show the same value (docs/design/window-and-menu-bar.md "Window and
 // menu bar"): the settings report their value to Rust, and a click on the menu item comes back as the new value
 import { afterEach, describe, expect, mock, test } from "bun:test";
+import { coreWith } from "./helpers/tauri-core-mock.ts";
 
 const invoked: { cmd: string; args: unknown }[] = [];
-mock.module("@tauri-apps/api/core", () => ({
+mock.module("@tauri-apps/api/core", () => coreWith({
   isTauri: () => false,
   invoke: async (cmd: string, args: unknown) => {
     invoked.push({ cmd, args });

@@ -1,9 +1,10 @@
 // With a local TTS server chosen, every readout reaches ReadoutQueue, tagged by what it is for (docs/design/readout-voice.md
 // "Readout voice (local TTS server)"): the request goes to Rust's tts_speech and the log line says which readout it was
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
+import { coreWith } from "./helpers/tauri-core-mock.ts";
 
 const invoked: { cmd: string; args: Record<string, unknown> }[] = [];
-mock.module("@tauri-apps/api/core", () => ({
+mock.module("@tauri-apps/api/core", () => coreWith({
   isTauri: () => false,
   invoke: async (cmd: string, args: Record<string, unknown>) => {
     invoked.push({ cmd, args });

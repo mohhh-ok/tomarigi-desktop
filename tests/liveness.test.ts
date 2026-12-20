@@ -3,6 +3,7 @@
 // invoke is mocked: fs_* read the fixture files, live_sessions / live_codex_threads follow the same steps as the
 // Rust commands (ps for Claude Code, lsof on thread-writer-locks for Codex) against real processes.
 import { afterAll, describe, expect, mock, test } from "bun:test";
+import { coreWith } from "./helpers/tauri-core-mock.ts";
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -73,7 +74,7 @@ const cardReads: { parents: { cli: string; host: string | null }[]; sinceMs: num
 const sideChatRecords = new Map<string, boolean>();
 const sideChatAsks: string[][] = [];
 
-mock.module("@tauri-apps/api/core", () => ({
+mock.module("@tauri-apps/api/core", () => coreWith({
   isTauri: () => false,
   invoke: async (cmd: string, args: Record<string, never>) => {
     switch (cmd) {

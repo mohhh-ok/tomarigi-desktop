@@ -1,8 +1,9 @@
 // Telling side chats of the Claude desktop app from the answers read from its records (docs/design/side-chats-and-forks.md "Side chats and
 // forked sessions of the Claude desktop app"); the listing that drops them is tested in tests/liveness.test.ts
 import { describe, expect, mock, test } from "bun:test";
+import { coreWith } from "./helpers/tauri-core-mock.ts";
 
-mock.module("@tauri-apps/api/core", () => ({ isTauri: () => false, invoke: async () => ({ answers: [], reliable: true }) }));
+mock.module("@tauri-apps/api/core", () => coreWith({ isTauri: () => false, invoke: async () => ({ answers: [], reliable: true }) }));
 const { hostIdsToAsk, isSideChat, forgetSideChats, hostIdOfTranscript } = await import("../src/lib/side-chats.ts");
 const { sessionEventCache } = await import("../src/lib/session-store.ts");
 import type { LiveSession, SessionEvent } from "../src/lib/session-types.ts";
