@@ -4,7 +4,7 @@ From a report's window the user asks the session that sent it whether the sessio
 
 Decisions the user made: the answer is shown in the app, not only written in the conversation (「アプリにも出す」); the session does the preparations that can be undone before answering, not only judge (「片付けてから答える」).
 
-Status: built. Checked on the real app with Claude Code, from the press to the answer on the line; not yet with Codex (C11's Codex half, and whether a Codex parent whose turn ended is woken by its child, "Checked before designing").
+Status: built. Checked on the real app with Claude Code and with Codex, from the press to the answer on the line: a Codex session answering from inside its sandbox, and a Codex child's report answered by its parent while the parent waited on the child in its own turn (the line moves to the parent). Not yet checked on the real app, so C11 is not fully passed: a Codex parent whose turn had already ended when its child got the request ("Checked before designing"), and the "no answer" line (checked by tests only).
 
 ## The user's first minutes
 
