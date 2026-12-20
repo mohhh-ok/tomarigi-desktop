@@ -1,18 +1,14 @@
 // Close requests (docs/design/close-requests.md "The steps the page takes"): the list from the app (close_requests.rs),
 // moved on from the birds on every poll, and each answer's line read aloud once
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listenAll } from "@/lib/window-events";
 import { closeRequestLines, closeRequestStep, missingRemoves, type CloseRequest, type CloseRequestLine, type MissingTrack } from "@/lib/close-requests";
-import { codexParentOf, codexThreadIdOf } from "@/lib/codex-rollout";
-import { basename } from "@/lib/paths";
-import { sessionIdOfViewId } from "@/lib/session-liveness";
+import { codexParentOf } from "@/lib/codex-rollout";
+import { sessionOfView } from "@/lib/session-of-view";
 import type { SessionView } from "@/lib/sessions";
 import { speakCloseRequest } from "@/lib/voice";
 import { mockCloseRequests } from "./mock-reports";
-
-// An answer that changed longer ago than this when first seen (one from before a restart) isn't read aloud
-const READ_ALOUD_FRESH_MS = 60_000;
+import { READ_ALOUD_FRESH_MS, useAppList } from "./use-app-list";
 
 export function useCloseRequests(
   mock: number | undefined,
@@ -23,27 +19,15 @@ export function useCloseRequests(
   // The first scan of the sessions has ended, so the birds are known
   sessionsRead: boolean,
 ): CloseRequestLine[] {
-  const [requests, setRequests] = useState<CloseRequest[]>([]);
   const sessionsRef = useRef(sessions);
   sessionsRef.current = sessions;
-
-  useEffect(() => {
-    if (mock !== undefined) {
-      setRequests(mock > 0 ? mockCloseRequests(sessionsRef.current) : []);
-      return;
-    }
-    let off: (() => void) | undefined;
-    let stopped = false;
-    void invoke<CloseRequest[]>("close_requests_list").then((list) => !stopped && setRequests(list));
-    void listenAll<CloseRequest[]>("close-requests-changed", (e) => setRequests(e.payload)).then((unlisten) => {
-      if (stopped) unlisten();
-      else off = unlisten;
-    });
-    return () => {
-      stopped = true;
-      off?.();
-    };
-  }, [mock, mock === undefined ? 0 : sessions.length]);
+  const requests = useAppList<CloseRequest>(
+    "close_requests_list",
+    "close-requests-changed",
+    true,
+    mock === undefined ? undefined : () => (mock > 0 ? mockCloseRequests(sessionsRef.current) : []),
+    `${mock}:${sessions.length}`,
+  );
 
   // At start, the requests of sessions with no bird go, once the birds are known
   const pruned = useRef(false);
@@ -51,12 +35,8 @@ export function useCloseRequests(
     if (mock !== undefined || !sessionsRead || pruned.current) return;
     pruned.current = true;
     const live = sessions.flatMap((v): [string, string][] => {
-      if (v.slug.startsWith("codex:")) {
-        const thread = codexThreadIdOf(basename(v.id));
-        return thread ? [["codex", thread]] : [];
-      }
-      const id = sessionIdOfViewId(v.id);
-      return id ? [["claude", id]] : [];
+      const s = sessionOfView(v);
+      return s ? [[s.agent, s.sessionId]] : [];
     });
     void invoke("close_requests_prune", { live });
   }, [mock, sessionsRead, sessions]);

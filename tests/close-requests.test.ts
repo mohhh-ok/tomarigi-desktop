@@ -176,6 +176,7 @@ describe("the lines", () => {
     expect(cutReason("未 push のコミット 2 件。")).toBe("未 push のコミット 2 件");
     expect(cutReason("2 commits not pushed.")).toBe("2 commits not pushed");
     expect(cutReason("👨‍👩‍👧".repeat(81))).toBe(`${"👨‍👩‍👧".repeat(80)}…`);
+    expect(cutReason(`${"a".repeat(79)} bc`), "no space before 「…」, as the concierge's lines").toBe(`${"a".repeat(79)}…`);
   });
   test("close requests come first in the Garden's limit", () => {
     expect(sharedLimit(2, 3, 3)).toEqual({ close: 2, reports: 1, more: 2 });

@@ -1,9 +1,9 @@
 // Close requests (docs/design/close-requests.md): the pure parts. What the page does next with a request, from its
 // deciding session's bird, and the concierge's lines
+import { cutAt, graphemes } from "./clamp-text";
 import { t } from "./i18n";
 import { basename } from "./paths";
-import { codexThreadIdOf } from "./codex-rollout";
-import { sessionIdOfViewId } from "./session-liveness";
+import { viewOfSession, type ReportAgent } from "./session-of-view";
 import type { SessionView } from "./session-types";
 
 export type CloseRequestState = "checking" | "closable" | "not-yet" | "no-answer";
@@ -11,7 +11,7 @@ export type CloseRequestState = "checking" | "closable" | "not-yet" | "no-answer
 /** As kept by the app (close_requests.rs) */
 export interface CloseRequest {
   v: 1;
-  agent: "claude" | "codex";
+  agent: ReportAgent;
   // The report's session
   sessionId: string;
   // The session that answers: the report's, or a Codex child's parent
@@ -35,18 +35,6 @@ export const NO_WAKE_MS = 5 * 60_000;
 // The reason shown on the line; the full reason is in the conversation
 export const REASON_MAX = 80;
 
-function isCodexView(view: SessionView): boolean {
-  return view.slug.startsWith("codex:");
-}
-
-/** The bird of a session, not a chick */
-export function viewOfSession(agent: CloseRequest["agent"], sessionId: string, views: SessionView[]): SessionView | undefined {
-  return views.find((v) =>
-    agent === "codex"
-      ? isCodexView(v) && codexThreadIdOf(basename(v.id)) === sessionId
-      : !isCodexView(v) && sessionIdOfViewId(v.id) === sessionId,
-  );
-}
 
 export type CloseRequestStep =
   | { kind: "none" }
@@ -118,14 +106,14 @@ export function missingRemoves(
 }
 
 /** Whitespace runs made one space, a closing full stop dropped (the line puts its own after the reason), cut to
- * REASON_MAX characters as the user sees them, with 「…」 */
+ * REASON_MAX characters as the user sees them, with 「…」 (a space before the cut dropped, as the concierge's lines) */
 export function cutReason(reason: string, max = REASON_MAX): string {
   const text = reason
     .replace(/\s+/g, " ")
     .trim()
     .replace(/[.。．।]+$/u, "");
-  const parts = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((s) => s.segment);
-  return parts.length <= max ? text : `${parts.slice(0, max).join("")}…`;
+  const parts = graphemes(text);
+  return parts.length <= max ? text : cutAt(parts, max);
 }
 
 export interface CloseRequestLine {
