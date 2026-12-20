@@ -62,11 +62,9 @@ export function ReportSessionLine({
         disabled={!can}
         aria-describedby={note ? noteId : undefined}
         onClick={onGo}
-        aria-label={t("reportOpenSession")}
-        title={t("reportOpenSession")}
       >
         <MdOpenInNew aria-hidden />
-        <span className="report-session-open-words">{t("reportOpenSession")}</span>
+        {t("reportOpenSession")}
       </button>
     </div>
   );
