@@ -354,18 +354,11 @@ pub(crate) fn reopened(win: &WebviewWindow, opened: Opened) {
 /// Focuses the window again once it is on screen and its page has started: right after building, macOS sometimes left
 /// the key window where it was (observed with the self-test)
 pub(crate) fn focus_later(app: &AppHandle, label: &str) {
-    let handle = app.clone();
     let label = label.to_string();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(250));
-        let h = handle.clone();
-        handle
-            .run_on_main_thread(move || {
-                if let Some(w) = h.get_webview_window(&label) {
-                    focus(&w);
-                }
-            })
-            .ok();
+    on_main_later(app, std::time::Duration::from_millis(250), move |app| {
+        if let Some(w) = app.get_webview_window(&label) {
+            focus(&w);
+        }
     });
 }
 
@@ -397,12 +390,9 @@ fn show_and_key(win: &WebviewWindow) {
 const ACTIVE_WAIT_MS: u64 = 500;
 
 fn start_active_wait(app: &AppHandle, label: &str) {
-    let app = app.clone();
     let label = label.to_string();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(ACTIVE_WAIT_MS));
-        let h = app.clone();
-        app.run_on_main_thread(move || run(&h, &label, apply(&label, Event::ActiveWaitOver))).ok();
+    on_main_later(app, std::time::Duration::from_millis(ACTIVE_WAIT_MS), move |app| {
+        run(app, &label, apply(&label, Event::ActiveWaitOver))
     });
 }
 
@@ -522,8 +512,8 @@ struct OnScreen {
 /// The report windows in front of an ordinary window of the app in front that covers the whole report window, each
 /// with that window: on a full-screen app's Space macOS keeps the full-screen window under every other app's window,
 /// so a press there doesn't put them behind it (docs/design/reports.md "Going behind a full-screen app's window").
-/// Only a covering window counts: while the Space changes, the list has the next Space's windows too (a Terminal
-/// window was taken for it on the M2), and a full-screen app's title bar shows as a thin window of its own
+/// Only a covering window counts: while the Space changes, the list has the next Space's windows too, and a
+/// full-screen app's title bar shows as a thin window of its own
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn windows_to_lower(order: &[OnScreen], reports: &[i64], front: Option<i32>) -> Vec<(i64, OnScreen)> {
     let Some(front) = front else { return Vec::new() };
@@ -573,7 +563,6 @@ const SPACE_SETTLED_AFTER: std::time::Duration = std::time::Duration::from_milli
 #[cfg(target_os = "macos")]
 const ON_EVERY_SPACE_FOR: std::time::Duration = std::time::Duration::from_millis(500);
 
-#[cfg(target_os = "macos")]
 fn on_main_later(app: &AppHandle, after: std::time::Duration, f: impl FnOnce(&AppHandle) + Send + 'static) {
     let app = app.clone();
     std::thread::spawn(move || {
@@ -626,7 +615,7 @@ fn lower_report_windows(app: &AppHandle) {
         .into_iter()
         .filter(|(l, _)| is_report(l))
         // Only on the Space in view: while the Space changes the window list still has the windows of the Space being
-        // left, and a window lowered then was kept as behind another Space's window (seen on the M2)
+        // left, and a window lowered then would be kept as behind another Space's window
         .filter_map(|(l, w)| {
             let n = crate::window::ns_window(&w).filter(|n| n.isVisible() && n.isOnActiveSpace())?.windowNumber() as i64;
             Some((l, w, n))
@@ -670,19 +659,17 @@ fn restore_after_space_changed(app: &AppHandle) {
     }
 }
 
+/// Whether the window was lowered. `LOWERED` is the one record of it: the level is set to -1 only with an entry there
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-fn forget_lowered(label: &str) {
-    if let Some(m) = LOWERED.lock().unwrap().as_mut() {
-        m.remove(label);
-    }
+fn forget_lowered(label: &str) -> bool {
+    LOWERED.lock().unwrap().as_mut().is_some_and(|m| m.remove(label).is_some())
 }
 
 /// Back to the ordinary level, wherever the app brings a report window forward
 pub(crate) fn level_normal(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
-    if let Some(ns) = crate::window::ns_window(win) {
-        forget_lowered(win.label());
-        if ns.level() < 0 {
+    if forget_lowered(win.label()) {
+        if let Some(ns) = crate::window::ns_window(win) {
             ns.setLevel(0);
             append_log(&format!("[window] {} level back to normal", win.label()));
         }
@@ -736,23 +723,20 @@ fn on_screen_order() -> Vec<OnScreen> {
 }
 
 #[cfg(target_os = "macos")]
-fn observe_workspace(name: &str, on: impl Fn() + 'static) {
+fn observe(center: &objc2_foundation::NSNotificationCenter, name: &str, on: impl Fn() + 'static) {
     use block2::RcBlock;
-    use objc2_app_kit::NSWorkspace;
     use objc2_foundation::{NSNotification, NSString};
     use std::ptr::NonNull;
     let block = RcBlock::new(move |_: NonNull<NSNotification>| on());
     let name = NSString::from_str(name);
-    let observer = unsafe {
-        NSWorkspace::sharedWorkspace().notificationCenter().addObserverForName_object_queue_usingBlock(
-            Some(&name),
-            None,
-            None,
-            &block,
-        )
-    };
+    let observer = unsafe { center.addObserverForName_object_queue_usingBlock(Some(&name), None, None, &block) };
     // Kept for the app's life
     std::mem::forget(observer);
+}
+
+#[cfg(target_os = "macos")]
+fn observe_workspace(name: &str, on: impl Fn() + 'static) {
+    observe(&objc2_app_kit::NSWorkspace::sharedWorkspace().notificationCenter(), name, on);
 }
 
 /// Another app coming in front ("Open this session", the bird's jump, ⌘Tab)
@@ -772,20 +756,13 @@ fn observe_space_changed(app: &AppHandle) {
     });
 }
 
-
+/// The app becoming active doesn't put a lowered report window back: the settings window opened on the desktop would
+/// bring it above the full-screen window it went behind. It goes back where the app brings it forward
+/// (`level_normal`) or when that window is gone (`restore_after_space_changed`)
 #[cfg(target_os = "macos")]
 fn observe_active(app: &AppHandle) {
-    use block2::RcBlock;
-    use objc2_foundation::{NSNotification, NSNotificationCenter, NSString};
-    use std::ptr::NonNull;
     let handle = app.clone();
-    let block = RcBlock::new(move |_: NonNull<NSNotification>| {
-        // A lowered window left on the desktop when its full-screen Space closed is pressed through the app becoming active
-        for (label, w) in handle.webview_windows() {
-            if is_report(&label) {
-                level_normal(&w);
-            }
-        }
+    observe(&objc2_foundation::NSNotificationCenter::defaultCenter(), "NSApplicationDidBecomeActiveNotification", move || {
         for label in labels() {
             run(&handle, &label, apply(&label, Event::BecameActive));
         }
@@ -795,12 +772,6 @@ fn observe_active(app: &AppHandle) {
             run(&handle, &label, apply(&label, Event::KeyRead { key }));
         }
     });
-    let name = NSString::from_str("NSApplicationDidBecomeActiveNotification");
-    let observer = unsafe {
-        NSNotificationCenter::defaultCenter().addObserverForName_object_queue_usingBlock(Some(&name), None, None, &block)
-    };
-    // Kept for the app's life
-    std::mem::forget(observer);
 }
 
 /// The app in front when it isn't this one

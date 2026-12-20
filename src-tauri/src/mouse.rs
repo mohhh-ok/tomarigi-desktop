@@ -109,7 +109,6 @@ pub(crate) fn add_local_monitor(kinds: &[MouseKind], name: &str, handler: impl F
     use block2::RcBlock;
     use objc2::runtime::AnyObject;
     use objc2::{class, msg_send};
-    let mask: u64 = kinds.iter().fold(0, |m, k| m | 1 << k.event_type());
     let block = RcBlock::new(move |ev: *mut AnyObject| -> *mut AnyObject {
         if ev.is_null() {
             return ev;
@@ -121,9 +120,20 @@ pub(crate) fn add_local_monitor(kinds: &[MouseKind], name: &str, handler: impl F
         }
         ev
     });
-    let monitor: *mut AnyObject =
-        unsafe { msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: mask, handler: &*block] };
+    let monitor: *mut AnyObject = unsafe {
+        msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: monitor_mask(kinds), handler: &*block]
+    };
     std::mem::forget(block);
+    log_if_not_installed(name, monitor);
+}
+
+#[cfg(target_os = "macos")]
+fn monitor_mask(kinds: &[MouseKind]) -> u64 {
+    kinds.iter().fold(0, |m, k| m | 1 << k.event_type())
+}
+
+#[cfg(target_os = "macos")]
+fn log_if_not_installed(name: &str, monitor: *mut objc2::runtime::AnyObject) {
     if monitor.is_null() {
         crate::append_log(&format!("[window] {name} monitor not installed"));
     }
@@ -136,14 +146,12 @@ pub(crate) fn on_left_press_in_other_apps(name: &str, handler: impl Fn() + 'stat
     use block2::RcBlock;
     use objc2::runtime::AnyObject;
     use objc2::{class, msg_send};
-    let mask: u64 = 1 << MouseKind::LeftDown.event_type();
     let block = RcBlock::new(move |_: *mut AnyObject| handler());
-    let monitor: *mut AnyObject =
-        unsafe { msg_send![class!(NSEvent), addGlobalMonitorForEventsMatchingMask: mask, handler: &*block] };
+    let monitor: *mut AnyObject = unsafe {
+        msg_send![class!(NSEvent), addGlobalMonitorForEventsMatchingMask: monitor_mask(&[MouseKind::LeftDown]), handler: &*block]
+    };
     std::mem::forget(block);
-    if monitor.is_null() {
-        crate::append_log(&format!("[window] {name} monitor not installed"));
-    }
+    log_if_not_installed(name, monitor);
 }
 
 #[cfg(all(test, target_os = "macos"))]
