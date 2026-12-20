@@ -1,6 +1,6 @@
 [package]
 name = "tomarigi-report-core"
-version = "0.30.3"
+version = "0.31.0"
 description = "What the report command and the app agree on (docs/design/reports.md \"In every build\")"
 authors = ["MOhhh"]
 license = "MIT"
