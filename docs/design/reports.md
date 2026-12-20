@@ -168,7 +168,7 @@ Decision: the feature is in released builds too (the user: 「ろーかるげん
   - A session started without it sends as now, an interactive one and a `codex exec` alike
   - The agent also tells by itself, before sending, whether the user reads this run's reply or another agent or program takes it back, and sends no report for the second (the user: 「ほうこくが、ゆーざーにみせるものか、ほかえーじぇんとにかえすものか、ってはんだんできない？」; the parent's decision to put it in the skill and keep the variable as the stop for when that judgment misses)
   - Met when: a `codex exec` started with the variable, told to send a report, gets the refusal from inside its sandbox and from outside it, and nothing reaches any Tomarigi (checked against a reports folder no app watches, so no report can reach the user during the check); the same command without the variable gets past the check (the function's test, as sending for real would reach the user)
-- R24. Each row of the report list has its own close button, which ends that report only, and the window's close button ends every report in the window, after asking first (the user, issue #70: 「tomarigi-reportで、ひだりからむのリストそれぞれに閉じるボタンをつける」「これでとじられるのはひとつだけ」「ウィンドウの閉じるボタンはすべてを閉じる操作にして、確認ダイアログを出す」). This replaces R21's "Closing the window ends only the report shown" (the user then chose it over ending them all; with a close button on each row, the window's button now ends them all) and changes R20's ⌘W (below). Status: detailed design written ("Closing one report from its row, and every report from the window (R24)"); nothing built
+- R24. Each row of the report list has its own close button, which ends that report only, and the window's close button ends every report in the window, after asking first (the user, issue #70: 「tomarigi-reportで、ひだりからむのリストそれぞれに閉じるボタンをつける」「これでとじられるのはひとつだけ」「ウィンドウの閉じるボタンはすべてを閉じる操作にして、確認ダイアログを出す」). This replaces R21's "Closing the window ends only the report shown" (the user then chose it over ending them all; with a close button on each row, the window's button now ends them all) and changes R20's ⌘W (below). Status: built ("Closing one report from its row, and every report from the window (R24)"); checked headless and on the M2, except ⇧⌘W and the dialogs' keys in the app
   - A row's close button: on every row, the row shown and the others, in the list at the window's left and in the narrow window's panel (R21). It is in view without the pointer on the row (Claude's own decision: the user asked for one on each row, and a button that shows only on hover isn't found by someone who hasn't hovered there)
   - Pressing it ends that report as R8 says for one report: with nothing written it ends at once and the agent is told it was closed without comments; with something written, that report is shown (if it wasn't) and R8's dialog asks first (send / discard / keep writing). A withdrawn report's row with nothing written closes it as R9's close does; with something written, that report is shown (if it wasn't), where R9's notice offers to copy what was written, and a dialog asks before it is lost (close / keep it open) (Claude's own decision, after the design review: R9 says nothing written is lost without the user choosing so, and a row not shown doesn't show R9's copy). It never sends anything by itself. What counts as written is R21's `writing`: a comment, the note, or an attachment, R25's comments made by a button included. There is no undo: an ended report's agent has already been told, as with ⌘W today
   - The button is large enough to press without taking the row's own press by mistake, and apart from the row's other content. Pressing the buttons one after another at the same place, as the rows move up, ends one report each, as closing browser tabs in a row does (Claude's own decision: the design review asked to guard against it; Chrome keeps the next tab's × under the pointer on purpose so tabs are closed in a row, and a user cleaning up the list does the same)
@@ -1196,6 +1196,28 @@ The rule is pure, `rowCloseStep({ shown, writing }) -> "endHere" | "endShown" | 
 
 R24's "Met when", in this order, the parent told before it starts: three reports sent (one then given a comment, one whose command is stopped so it is withdrawn, one with nothing); each row's × and the waiting commands' output (`closed`; the withdrawn one nothing more); the written row's × asks R8's dialog; the window's close button and ⇧⌘W show the counts; cancel keeps all three; 「すべて閉じる」 ends them all and closes the window; with one report the close button still asks; ⌘W ends only the shown, and the window's dialog doesn't appear after it (the menu question above); a report sent while the dialog is open stays and the window shows it; a withdrawn row with something written asks; while a dialog is open the other rows' × and the keys do nothing. Shots of each to `/tmp/tomarigi-desktop/`
 
+Done on the M2 (2026-12-20, the branch at 7a2bb7f8, the shot build run without the mock, standard window mode with
+R17 on; presses by `ui-drive`, read from the waiting commands' output, the reports folder and the app log, as `ssh`
+can't take shots there, tools/README.md "report-app-shot.sh"):
+- A row's × on a report not shown with nothing written: only it ended (its command printed `{"status":"closed"}`); the
+  report shown kept its draft (`draft.json` unchanged)
+- A written row's ×, then another row's × and ⌘W while it asked: nothing ended; after Esc, the withdrawn row's × with
+  nothing written ended it at once (its folder went, nothing printed)
+- ⌘W on a report shown with nothing written: only it ended; the window's dialog didn't come after it (a Tab and Return
+  afterwards ended nothing), so the menu's Close Window doesn't also get the ⌘W the page cancels
+- A withdrawn row with something written: its × asked (the withdrawn dialog: 「消して閉じる」 pressed at its place
+  ended it; Esc before kept it)
+- The window's close button with two reports, one written: 「書きかけを消してすべて閉じる」 ended both (both commands
+  printed `closed`) and the window was hidden (`every report was closed`)
+- The close button with two, a third sent while it asked, then 「すべて閉じる」: the two ended, the third stayed and the
+  window stayed open
+- One report: the close button asked (nothing ended on the press), 「やめる」 kept it, and 「すべて閉じる」 ended it and hid
+  the window
+- Not done on the M2: ⇧⌘W (`ui-drive` sends ⌘ only, no Shift; the page's key is in `report-keys.test.ts` and
+  `report-row-close-check.mjs`), and the dialogs' Tab and Return (sent by `ui-drive`, they pressed nothing; the mouse
+  did; the same keys work in both headless engines, and R8's dialog's were checked on the machine for R20). Whether the
+  focus starts in the dialog in the app when it is opened by a press on a row's × is left unchecked
+
 #### Where each part of R24 is met
 
 | R24 | Where |
@@ -1608,12 +1630,17 @@ On Windows (the installer), and on Linux from the .deb and again from the AppIma
 | R20, ⌘+ / ⌘− / ⌘0, the steps, nothing past the ends | `reports_text_size` → `next_text_size` over `TEXT_SIZES` |
 | R20, one size for every report window, kept, taken by open windows; only by the keys | `reportTextSize` in the settings file; `set_zoom` on every report window at the change, at build and on the file read again; not on the settings screen |
 | R20, at 420×360 and 200% everything reachable, the box by the selection, the drags | the web view's zoom (CSS layout at 210×180); `css_place` divided by the zoom; the shots and `report-media-drag-check.mjs` at that size |
-| R20, ⌘W as the close button, nothing more while the dialog is open | the Mac menu's Close Window, `getCurrentWindow().close()` elsewhere; `report-close-requested` ignored while asking or finishing |
+| R20, ⌘W ends the report shown and ⇧⌘W asks to end them all (R24), nothing more while a dialog is open | the page's `close` / `closeAll` on every platform (the Mac menu's Close Window no longer gets ⌘W: the page cancels it); swallowed by `keyEffect` and the window's dialog while one is open |
 | R20, Esc one thing at a time in the fixed order, never the window; the drag's Esc first | `keyEffect` / `escapeTarget`; the box's and the view's own Esc folded into it; `dragging` passed to the drag's listener |
 | R20, the dialog: Tab between its buttons, Enter presses, starts on "Keep writing"; above the enlarged view | `autoFocus`, the dialog's Tab loop, the view `inert` while it is open |
 | R20, in the enlarged view ⌘F and the size keys do nothing, ⌘W closes the window | `keyEffect` with `lightbox` |
 | R20, editing keys in the fields, ⌘C / ⌘A in the report, scroll keys | the Edit menu (Mac) and the engines' own (checked); `selectReport`; the scroller focusable where the check finds it needed |
 | R20, withdrawn and send failed the same | the same table and effects in every state |
+| R24, a close button on every row, in view without hover, ending that report only | `ReportList`'s `report-list-row-close`; `rowCloseStep`; `reports_discard` for a row not shown; checked headless (`report-row-close-check.mjs`) and on the M2 |
+| R24, a written row asks R8's dialog; a withdrawn one with something written asks before it is lost | `closeAsk` → `ReportApp`'s close; `asking: "withdrawn"` (「消して閉じる」 / 「開いたままにする」) |
+| R24, while a dialog is open the rows, ⌘W and ⇧⌘W do nothing and a row asked for waits | `dialogOpen`: the list `inert`, the keys swallowed, `report-close-requested` ignored, `pendingShow` |
+| R24, the window's close button and ⇧⌘W ask with the counts, also with one; cancel keeps all; ending them ends only those counted | `ReportCloseAll`, `closeAllCounts`, `reports_discard_all(ids)` → `forget_many_in_state`, `close_window_if_empty` |
+| R24, the words in every locale, through user-reviewer | `scripts/locales/report-close.mjs`; read twice by user-reviewer, no finding of 50 or more left |
 
 ### Tests
 
