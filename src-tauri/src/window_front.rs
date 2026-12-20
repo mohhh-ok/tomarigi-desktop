@@ -859,12 +859,17 @@ fn observe_other_app_active(app: &AppHandle) {
 }
 
 /// The Space in view changed: a full-screen Space closed (its app left full screen or closed the window), or the user
-/// went to another Space
+/// went to another Space. Lowering is done here too: an activation that takes the user to a full-screen app's Space
+/// (⌘Tab) comes before the Space changes, so at `LOWER_AFTER` the report windows there aren't on the Space in view yet.
+/// Put back first and lowered after, in one step, so a window whose full-screen window is gone isn't lowered again
 #[cfg(target_os = "macos")]
 fn observe_space_changed(app: &AppHandle) {
     let handle = app.clone();
     observe_workspace("NSWorkspaceActiveSpaceDidChangeNotification", move || {
-        on_main_later(&handle, SPACE_SETTLED_AFTER, restore_after_space_changed)
+        on_main_later(&handle, SPACE_SETTLED_AFTER, |app| {
+            restore_after_space_changed(app);
+            lower_report_windows(app);
+        })
     });
 }
 
