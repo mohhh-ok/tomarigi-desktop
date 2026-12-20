@@ -81,6 +81,13 @@ describe("the kind (three looks)", () => {
     });
 });
 
+test("many buttons with braces never closed lay out in linear time", () => {
+  const started = performance.now();
+  const html = renderReport(":button[x]{".repeat(50_000));
+  expect(performance.now() - started).toBeLessThan(2_000);
+  expect(kinds(html.slice(0, 200))[0]).toBe("other");
+});
+
 test("many unclosed buttons lay out in linear time", () => {
   const started = performance.now();
   renderReport(":button[".repeat(50_000));

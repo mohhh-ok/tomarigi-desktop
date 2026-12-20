@@ -90,8 +90,10 @@ export const MAX_ATTRIBUTES = 100;
  * the rest is read and dropped. Null when there are none, or the `{` isn't closed in time, so they stay text */
 export function attributesAt(src: string, pos: number, max: number): { kind: ButtonKind; end: number } | null {
   if (src[pos] !== "{") return null;
-  const close = src.indexOf("}", pos + 1);
-  if (close < 0 || close >= max || close - pos > MAX_ATTRIBUTES) return null;
+  // Searched only as far as the cap, so many `{` never closed don't each scan to the end of the paragraph
+  const inside = src.slice(pos + 1, Math.min(max, pos + 1 + MAX_ATTRIBUTES)).indexOf("}");
+  if (inside < 0) return null;
+  const close = pos + 1 + inside;
   const kind = src
     .slice(pos + 1, close)
     .split(/\s+/)
