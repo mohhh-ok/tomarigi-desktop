@@ -252,6 +252,13 @@ bun run test:llm -- --baseline /tmp/tomarigi-desktop/llm/llm-regression-<label>.
 
 ## report-app-shot.sh
 
+Where it runs (the user's decision, 2026-12-20: 「じどうそうさのちぇっくはm2でできない？」 then 「やって」): everything
+that puts an app window on screen (`shot`, `run`, `send`, and computer use on those windows) runs on the M2 Mac mini
+(`ssh -4 m2`, the checkout `~/Dev/tomarigi-desktop-check`), never on the Mac the user works on, where its windows
+came up over the user's work again and again. On the user's Mac, take what can be taken without a window: the browser
+mock in headless WebKit or Chromium. How the M2 is set up: `/tmp/tomarigi-desktop/m2-check-prompt.md` on the M2 and
+issue #66.
+
 Shoots the report window's mock in a report window of the app itself (Tauri's web view, macOS), not in a browser: the
 web view's text widths differ from a browser's, so lines wrap and buttons line up differently
 (docs/design/reports.md "Shooting it in a report window"). A debug build started with `TOMARIGI_REPORT_MOCK=<query>`
