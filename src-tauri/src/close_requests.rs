@@ -46,17 +46,12 @@ fn locked<T>(f: impl FnOnce(&Path) -> T) -> T {
     f(&dir())
 }
 
-/// A session id as the report command writes it (letters, digits, `-`, `_`): it names a file
-fn plain(id: &str) -> bool {
-    !id.is_empty() && id.len() <= 128 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-}
-
 fn agent_ok(agent: &str) -> bool {
     matches!(agent, "claude" | "codex")
 }
 
 fn file_of(dir: &Path, agent: &str, session: &str) -> Option<PathBuf> {
-    (agent_ok(agent) && plain(session)).then(|| dir.join(format!("{agent}-{session}.json")))
+    (agent_ok(agent) && report_core::plain_session_id(session)).then(|| dir.join(format!("{agent}-{session}.json")))
 }
 
 fn write(dir: &Path, request: &Value) -> bool {
@@ -87,7 +82,7 @@ fn find(dir: &Path, agent: &str, session: &str) -> Option<(PathBuf, Value)> {
 /// The user pressed the close request button on a report from this session: a new request, replacing the session's
 /// (C7), and any other standing for the same deciding session
 pub(crate) fn requested_in(dir: &Path, agent: &str, session: &str, report_id: &str, cwd: &str, now: u64) -> bool {
-    if !agent_ok(agent) || !plain(session) {
+    if !agent_ok(agent) || !report_core::plain_session_id(session) {
         return false;
     }
     remove_same_decider(dir, agent, session, session);
@@ -191,7 +186,7 @@ fn changed(app: &AppHandle) {
 
 /// For a Codex child's report the request is its parent's (C8)
 pub(crate) fn set_decider_in(dir: &Path, agent: &str, session: &str, decider: &str) -> bool {
-    if !plain(decider) {
+    if !report_core::plain_session_id(decider) {
         return false;
     }
     let Some((_, mut r)) = find(dir, agent, session) else { return false };

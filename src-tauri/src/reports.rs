@@ -127,8 +127,7 @@ pub(crate) fn choose_handler(handler: Option<&Value>, own_pid: u32, now: u64, li
 /// the agent's folders (`find_chick`), so anything but a plain id (letters, digits, `-`, `_`) is dropped (the
 /// feature's security review)
 fn session_id(raw: &str) -> String {
-    let plain = !raw.is_empty() && raw.len() <= 128 && raw.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
-    if plain { raw.to_string() } else { String::new() }
+    if report_core::plain_session_id(raw) { raw.to_string() } else { String::new() }
 }
 
 /// What every report window may call: the core's defaults and closing and titling itself, and only its own report's
