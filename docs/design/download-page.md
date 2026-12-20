@@ -96,7 +96,7 @@ The fifth image (`gallery-5-report-<en|ja>.webp`, `scripts/gallery/shoot.mjs`):
 
 ## The report window as of v0.31.0 (R21, R22, R25, R26)
 
-Status: done (2026-12-21) — the fifth image, README.md and README.ja.md, and the download page in Japanese and English. Left: pushing both repos (the parent)
+Status: done (2026-12-21) — the fifth image, README.md and README.ja.md, and the download page in Japanese and English.
 
 v0.31.0 shows every report in one window with a list of them on the left (docs/design/reports.md R21), a button to go to the sending session's terminal pane (R22), buttons the agent puts in a report (R25) and 「読んだと伝えて閉じる」 at the end of every report (R26). The fifth gallery image and the download page's paragraph on reports still show the window of before: one window a report, no list, and the line 「送ると窓が閉じ、この報告は終わります」, which the window no longer has. They are brought up to the window as released (the user, asked 「報告の窓のスクショと紹介の文を、今の画面に合わせて直しますか？」 after 「ぺーじもこうしんした？」, chose 「直す」, 2026-12-21).
 
@@ -114,10 +114,10 @@ Basic design (the parent's decisions (Claude's)):
 
 ### Detailed design
 
-Claude's own decisions (the child session gallery-report), checked against the requirements and basic design above before the work starts. The stage's numbers are first values, changed if the shot doesn't read.
+Claude's own decisions, checked against the requirements and basic design above before the work starts. The stage's numbers are first values, changed if the shot doesn't read.
 
 The fifth image:
-- The window is 1000 px wide: the list is beside the report only from 960 px (`WIDE_WITH_LIST` in `report-window.tsx`); narrower, it is closed behind a bar and the shot wouldn't show it. A trial at 1000×680 (`/tmp/tomarigi-desktop/trial-1000.png`) cut the second comment's card and left the end of the report out, so the window is 1000×860 at (24, 24), stage 1048×908 CSS px (about 3493×3027 at the gallery's scale), the wallpaper and no terminal as before, the title bar's title as before
+- The window is 1000 px wide: the list is beside the report only from 960 px (`WIDE_WITH_LIST` in `report-window.tsx`); narrower, it is closed behind a bar and the shot wouldn't show it. A trial at 1000×680 cut the second comment's card and left the end of the report out, so the window is 1000×860 at (24, 24), stage 1048×908 CSS px (about 3493×3027 at the gallery's scale), the wallpaper and no terminal as before, the title bar's title as before
 - The list, newest first (rows of the mock, `mockList=gallery,…`): 
   1. blog — 「タグのページを作りました」 / "Tag pages are done", Claude Code, 書きかけ / the writing mark (its two comments and note) — the row shown
   2. src-tauri — 「窓の大きさをモードごとに保存しました」 / "Window sizes are now saved per mode", Codex (the second gallery image's src-tauri session, whose ask is 「窓の大きさをモードごとに保存して」)

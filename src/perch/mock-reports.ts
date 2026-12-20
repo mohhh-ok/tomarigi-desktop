@@ -111,10 +111,10 @@ export const MOCK_ROWS = [
 ];
 
 /** The list of the gallery's fifth image (`mockList=gallery,…`, docs/design/download-page.md "The report window as of
- * v0.31.0"): the sessions of the other gallery images, in the browser's language, minutes apart as reports come */
+ * v0.31.0 (R21, R22, R25, R26)"): the sessions of the other gallery images, in the browser's language, minutes apart as reports come */
 export function mockGalleryRows(ja: boolean): { name: string; title: string; agent: ReportEntry["agent"]; agoMs: number }[] {
   return [
-    { name: "blog", title: ja ? "タグのページを作りました" : "Tag pages are done", agent: "claude", agoMs: 2 * 60_000 },
+    { name: "blog", title: mockGalleryReport(ja).title, agent: "claude", agoMs: 2 * 60_000 },
     {
       name: "src-tauri",
       title: ja ? "窓の大きさをモードごとに保存しました" : "Window sizes are now saved per mode",

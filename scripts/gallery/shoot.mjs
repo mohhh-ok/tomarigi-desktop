@@ -57,7 +57,7 @@ const SCENES = [
     fit: true,
     ready: ".garden-concierge-only .speech-bubble-below",
   },
-  // The report window (docs/design/download-page.md "The report window as of v0.31.0"): an ordinary window with its
+  // The report window (docs/design/download-page.md "The report window as of v0.31.0 (R21, R22, R25, R26)"): an ordinary window with its
   // title bar alone on the wallpaper (no terminal behind it), the list of three reports at its left, two comments and
   // the note written, just before "Send to AI". At least 960px wide, so the list is beside the report
   {
