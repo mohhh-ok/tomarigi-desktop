@@ -332,8 +332,10 @@ sh tools/ui-drive-build.sh run click 400 300
 sh tools/ui-drive-build.sh run key 13 cmd    # ⌘W
 ```
 
-Building it again signs it anew (an ad-hoc signature, known by its hash), so macOS is expected to take it for another
-app and the permission to be turned on again (not seen yet).
+Building it again signs it anew (an ad-hoc signature, known by its hash), and macOS then takes it for another app: the
+list still shows it turned on, but its events are dropped (tccd logs `Failed to match existing code requirement`; seen
+on the M2, 2026-12-20). Then turn it off and on again in the list, or remove it and run `trust` again. Its first run
+puts it on the list, so build once before anyone turns it on.
 The check machine needs a user logged in with a display, as any window does.
 
 ## panel-drag-probe.swift
