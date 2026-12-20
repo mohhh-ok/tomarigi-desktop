@@ -320,9 +320,11 @@ sh tools/report-app-shot.sh send codex-a /path/to/report.md  # in the background
 
 `send` runs the command from `/tmp/tomarigi-desktop/report-sessions/<session>/` with a made-up Codex thread id that no
 session has, so the report has no bird and is named by that folder. `run` wraps the build as
-`/tmp/tomarigi-desktop/shot-app/tomarigi-shot.app` (`report-app-shot.Info.plist`) and opens it through Launch Services,
-so computer use can find it; computer use lists it only in the normal window mode (`windowMode: "normal"` in its
-settings file), not in floating mode. Its settings and reports are the shot build's own (`~/.tomarigi/shot/`), so R17
+`/tmp/tomarigi-desktop/shot-app/tomarigi-shot.app` (`report-app-shot.Info.plist`; with `SHOT_SUFFIX=<s>`,
+`/tmp/tomarigi-desktop/<s>-app/tomarigi-<s>.app` with the identifier `net.mohtech.tomarigi-desktop.<s>`) and opens it
+through Launch Services, so computer use can find it; computer use lists it only in the normal window mode
+(`windowMode: "normal"` in its settings file), not in floating mode. Its settings and reports are the shot build's own
+(`~/.tomarigi/shot/`, or `~/.tomarigi/<s>/`), so R17
 is turned on in its settings window or file
 
 ## window-spaces.swift

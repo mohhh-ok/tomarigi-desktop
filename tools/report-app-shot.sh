@@ -64,9 +64,11 @@ case "${1:-}" in
   run)
     # The built app without the mock: it handles the reports in its own data folder (R21's checks with real reports).
     # Wrapped as an app (Info.plist beside this script), so tools that work on apps find it by its identifier
-    app=/tmp/tomarigi-desktop/shot-app/tomarigi-shot.app
+    # The bundle's identifier is the build's (SHOT_SUFFIX), so a check with its own suffix gets its own app and permissions
+    app=/tmp/tomarigi-desktop/$suffix-app/tomarigi-$suffix.app
     mkdir -p "$app/Contents/MacOS"
-    cp "$root/tools/report-app-shot.Info.plist" "$app/Contents/Info.plist"
+    sed -e "s/tomarigi-desktop\.shot</tomarigi-desktop.$suffix</" -e "s/(shot)/($suffix)/" \
+      "$root/tools/report-app-shot.Info.plist" >"$app/Contents/Info.plist"
     cp "$target/debug/tomarigi-desktop" "$app/Contents/MacOS/tomarigi-desktop"
     # Opened through Launch Services (a bare exec isn't seen as an app); -W waits until it quits
     exec open -W -n "$app"
