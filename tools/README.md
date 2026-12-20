@@ -371,6 +371,14 @@ sh tools/ui-drive-build.sh run front net.mohtech.tomarigi-desktop.shot   # bring
 sh tools/ui-drive-build.sh run ax <pid>      # its focused window's close button (centre) and the focused element
 ```
 
+Full screen from `ssh` (seen on the M2, 2026-12-20): pressing a window's green button (`click`, at the close button's x
++ 40) enters full screen; ⌃⌘F (`key 3 ctrl+cmd`) did nothing, and the green button pressed in full screen didn't leave
+it; Esc (`key 53`) took TextEdit out of it. If the presses stop reaching any window, look for a `WindowManager` window
+at layer 18 over the screen in `window-spaces.swift … order`: that is Mission Control, which takes every press until
+Esc. A report's line in the floating window can be pressed without knowing where it is drawn: start a debug build with
+`TOMARIGI_OPEN_ON_FILE=<path>` (`open -n --env …` on the wrapped app) and `touch <path>` (docs/design/reports.md
+"Going behind a full-screen app's window").
+
 `ax` reads through the Accessibility API with the permission the app already holds, so it is how to find a window's
 close button (its place differs by macOS version) and where the focus is, without `osascript`.
 
