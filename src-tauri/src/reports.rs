@@ -1330,7 +1330,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         // its draft comes back with the next dev run (R9)
         WindowEvent::CloseRequested { api, .. } if !QUITTING.load(Ordering::SeqCst) => {
             api.prevent_close();
-            w.emit_to(w.label(), "report-close-requested", ()).ok();
+            close_requested(&w);
         }
         WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
         WindowEvent::Destroyed => {
@@ -1356,6 +1356,37 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     append_log(&format!("[reports] opened {}", label));
 }
 
+/// The user closes the window: its page decides (R8) once it listens. One that never loaded or is loading again closes
+/// with every report left waiting (docs/design/reports.md "The report window", Closing by the user)
+fn close_requested(w: &tauri::WebviewWindow) {
+    let label = w.label();
+    let closing = {
+        let mut guard = STATE.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return };
+        if state.windows.page_answers_close(label) {
+            None
+        } else if state.windows.label() == Some(label) {
+            state.windows.close()
+        } else {
+            return;
+        }
+    };
+    match closing {
+        None => {
+            w.emit_to(label, "report-close-requested", ()).ok();
+        }
+        Some(closing) => close_now(w.app_handle(), closing, "closed by the user before its page listened"),
+    }
+}
+
+/// The page of a report window has set up its listener for `report-close-requested`
+#[tauri::command]
+pub(crate) fn reports_page_ready(window: tauri::WebviewWindow) {
+    if let Some(state) = STATE.lock().unwrap().as_mut() {
+        state.windows.page_listens(window.label());
+    }
+}
+
 /// What every report window's builder has, the mock's window (`open_mock`) included
 fn report_builder<'a>(
     b: tauri::WebviewWindowBuilder<'a, tauri::Wry, AppHandle>,
@@ -1367,6 +1398,13 @@ fn report_builder<'a>(
         .resizable(true)
         // A report's links open only through reports_open_link on a click; the web view never opens a window of its own
         .on_new_window(|_, _| tauri::webview::NewWindowResponse::Deny)
+        .on_page_load(|win, payload| {
+            if payload.event() == tauri::webview::PageLoadEvent::Started {
+                if let Some(state) = STATE.lock().unwrap().as_mut() {
+                    state.windows.page_loading(win.label());
+                }
+            }
+        })
 }
 
 /// `TOMARIGI_REPORT_MOCK_SIZE`'s `<w>x<h>`, kept at least the least report window

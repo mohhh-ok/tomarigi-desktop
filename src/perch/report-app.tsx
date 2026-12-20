@@ -472,6 +472,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   useEffect(() => {
     if (mock) return;
     const off = listenHere("report-close-requested", () => closeRequested.current());
+    // Until this, Rust closes the window itself with every report left waiting (reports.rs `close_requested`)
+    void off.then(() => invoke("reports_page_ready"));
     return () => void off.then((f) => f());
   }, [mock]);
 
