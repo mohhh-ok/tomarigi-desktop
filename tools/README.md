@@ -259,7 +259,13 @@ that puts an app window on screen (`shot`, `run`, `send`, and computer use on th
 (`ssh -4 m2`, the checkout `~/Dev/tomarigi-desktop-check`), never on the Mac the user works on, where its windows
 came up over the user's work again and again. On the user's Mac, take what can be taken without a window: the browser
 mock in headless WebKit or Chromium. How the M2 is set up: `/tmp/tomarigi-desktop/m2-check-prompt.md` on the M2 and
-issue #66.
+issue #66. Ghostty is installed there too (`brew install --cask ghostty`, 1.4.0, 2026-12-20; R22's check of a press
+going to a Ghostty pane, the parent's decision), besides Terminal.app; `open -na /Applications/Ghostty.app --args
+--command=<script>` opens a window whose pane runs the script, and ⌘D (`ui-drive-build.sh run key 2 cmd`) splits it
+(the new pane runs the same script). Its first launch asked the person at the M2 to confirm opening an app from the
+Internet, and a build's first press on a Ghostty pane asks for the permission to control Ghostty. macOS's
+notifications can stay at the top right (window-spaces: a 「通知センター」 window, layer 23, the whole screen): a press
+there opened System Settings, so move a window whose button is there before pressing
 
 From `ssh`, read the windows only with `window-spaces.swift` and press only with `ui-drive` (below); don't run
 `osascript` (System Events, AppleScript to any app) or anything else that asks macOS for a permission. Such a call puts
