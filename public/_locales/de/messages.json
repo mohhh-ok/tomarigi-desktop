@@ -1157,13 +1157,13 @@
     "message": "Diese Sitzung öffnen"
   },
   "reportSessionEnded": {
-    "message": "Sitzung beendet"
+    "message": "Die Sitzung ist beendet"
   },
   "reportSessionUnknown": {
-    "message": "Ort der Sitzung unbekannt"
+    "message": "Kein Ziel zum Öffnen"
   },
   "reportWentApp": {
-    "message": "Sitzung nicht gefunden"
+    "message": "Nur das Terminal geöffnet"
   },
   "reportWentNone": {
     "message": "Öffnen fehlgeschlagen. Erneut versuchen"

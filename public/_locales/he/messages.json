@@ -1160,10 +1160,10 @@
     "message": "הסשן הסתיים"
   },
   "reportSessionUnknown": {
-    "message": "מיקום הסשן לא ידוע"
+    "message": "אין לאן לפתוח"
   },
   "reportWentApp": {
-    "message": "הסשן לא נמצא"
+    "message": "נפתח רק הטרמינל"
   },
   "reportWentNone": {
     "message": "הפתיחה נכשלה. נסו שוב"

@@ -1157,13 +1157,13 @@
     "message": "यह सत्र खोलें"
   },
   "reportSessionEnded": {
-    "message": "सत्र समाप्त"
+    "message": "सत्र समाप्त हो गया"
   },
   "reportSessionUnknown": {
-    "message": "सत्र का स्थान अज्ञात"
+    "message": "खोलने की जगह नहीं मिली"
   },
   "reportWentApp": {
-    "message": "सत्र नहीं मिला"
+    "message": "सिर्फ़ टर्मिनल खुला"
   },
   "reportWentNone": {
     "message": "नहीं खुला। फिर से आज़माएँ"

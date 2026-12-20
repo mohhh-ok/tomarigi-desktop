@@ -1157,13 +1157,13 @@
     "message": "Obre aquesta sessió"
   },
   "reportSessionEnded": {
-    "message": "Sessió acabada"
+    "message": "La sessió ha acabat"
   },
   "reportSessionUnknown": {
-    "message": "Ubicació de la sessió desconeguda"
+    "message": "No hi ha on obrir"
   },
   "reportWentApp": {
-    "message": "No s'ha trobat la sessió"
+    "message": "Només s'ha obert el terminal"
   },
   "reportWentNone": {
     "message": "No s'ha pogut obrir. Torna-ho a provar"

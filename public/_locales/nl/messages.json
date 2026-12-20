@@ -1157,13 +1157,13 @@
     "message": "Deze sessie openen"
   },
   "reportSessionEnded": {
-    "message": "Sessie beëindigd"
+    "message": "De sessie is beëindigd"
   },
   "reportSessionUnknown": {
-    "message": "Locatie van sessie onbekend"
+    "message": "Niets om te openen"
   },
   "reportWentApp": {
-    "message": "Sessie niet gevonden"
+    "message": "Alleen de terminal geopend"
   },
   "reportWentNone": {
     "message": "Openen mislukt. Probeer opnieuw"

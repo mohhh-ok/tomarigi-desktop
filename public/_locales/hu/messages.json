@@ -1160,10 +1160,10 @@
     "message": "A munkamenet véget ért"
   },
   "reportSessionUnknown": {
-    "message": "A munkamenet helye ismeretlen"
+    "message": "Nincs mit megnyitni"
   },
   "reportWentApp": {
-    "message": "A munkamenet nem található"
+    "message": "Csak a terminál nyílt meg"
   },
   "reportWentNone": {
     "message": "Nem sikerült megnyitni. Próbálja újra"

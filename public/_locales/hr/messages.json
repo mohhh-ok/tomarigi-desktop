@@ -1157,13 +1157,13 @@
     "message": "Otvori ovu sesiju"
   },
   "reportSessionEnded": {
-    "message": "Sesija završena"
+    "message": "Sesija je završila"
   },
   "reportSessionUnknown": {
-    "message": "Lokacija sesije nepoznata"
+    "message": "Nema što otvoriti"
   },
   "reportWentApp": {
-    "message": "Sesija nije pronađena"
+    "message": "Otvoren je samo terminal"
   },
   "reportWentNone": {
     "message": "Nije otvoreno. Pokušajte ponovno"

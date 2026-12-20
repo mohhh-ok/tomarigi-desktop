@@ -1157,13 +1157,13 @@
     "message": "Deschide această sesiune"
   },
   "reportSessionEnded": {
-    "message": "Sesiune încheiată"
+    "message": "Sesiunea s-a încheiat"
   },
   "reportSessionUnknown": {
-    "message": "Locația sesiunii necunoscută"
+    "message": "Nu există unde deschide"
   },
   "reportWentApp": {
-    "message": "Sesiunea nu a fost găsită"
+    "message": "S-a deschis doar terminalul"
   },
   "reportWentNone": {
     "message": "Nu s-a putut deschide. Încercați din nou"

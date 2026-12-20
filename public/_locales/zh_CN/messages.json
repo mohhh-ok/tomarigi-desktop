@@ -1157,13 +1157,13 @@
     "message": "打开此会话"
   },
   "reportSessionEnded": {
-    "message": "会话已结束"
+    "message": "会话已经结束"
   },
   "reportSessionUnknown": {
-    "message": "会话位置未知"
+    "message": "不知道该打开哪里"
   },
   "reportWentApp": {
-    "message": "未找到会话"
+    "message": "只打开了终端"
   },
   "reportWentNone": {
     "message": "无法打开，请重试"

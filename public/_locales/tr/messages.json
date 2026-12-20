@@ -1160,10 +1160,10 @@
     "message": "Oturum sona erdi"
   },
   "reportSessionUnknown": {
-    "message": "Oturumun yeri bilinmiyor"
+    "message": "Açılacak yer bilinmiyor"
   },
   "reportWentApp": {
-    "message": "Oturum bulunamadı"
+    "message": "Yalnızca terminal açıldı"
   },
   "reportWentNone": {
     "message": "Açılamadı. Tekrar deneyin"

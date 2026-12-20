@@ -1157,13 +1157,13 @@
     "message": "Open this session"
   },
   "reportSessionEnded": {
-    "message": "Session ended"
+    "message": "The session has ended"
   },
   "reportSessionUnknown": {
-    "message": "Session location unknown"
+    "message": "Nowhere to open"
   },
   "reportWentApp": {
-    "message": "Session not found"
+    "message": "Opened the terminal only"
   },
   "reportWentNone": {
     "message": "Couldn't open. Try again"

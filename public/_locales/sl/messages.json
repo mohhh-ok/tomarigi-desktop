@@ -1157,13 +1157,13 @@
     "message": "Odpri to sejo"
   },
   "reportSessionEnded": {
-    "message": "Seja končana"
+    "message": "Seja se je končala"
   },
   "reportSessionUnknown": {
-    "message": "Lokacija seje ni znana"
+    "message": "Ni česa odpreti"
   },
   "reportWentApp": {
-    "message": "Seje ni bilo mogoče najti"
+    "message": "Odprt je le terminal"
   },
   "reportWentNone": {
     "message": "Ni se odprlo. Poskusite znova"

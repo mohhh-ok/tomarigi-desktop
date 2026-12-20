@@ -1157,13 +1157,13 @@
     "message": "باز کردن این نشست"
   },
   "reportSessionEnded": {
-    "message": "نشست تمام شد"
+    "message": "نشست تمام شده است"
   },
   "reportSessionUnknown": {
-    "message": "جای نشست نامعلوم است"
+    "message": "جایی برای باز کردن نیست"
   },
   "reportWentApp": {
-    "message": "نشست پیدا نشد"
+    "message": "فقط ترمینال باز شد"
   },
   "reportWentNone": {
     "message": "باز نشد. دوباره امتحان کنید"

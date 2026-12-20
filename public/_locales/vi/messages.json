@@ -1160,10 +1160,10 @@
     "message": "Phiên đã kết thúc"
   },
   "reportSessionUnknown": {
-    "message": "Không rõ phiên ở đâu"
+    "message": "Không biết mở ở đâu"
   },
   "reportWentApp": {
-    "message": "Không tìm thấy phiên"
+    "message": "Chỉ mở được terminal"
   },
   "reportWentNone": {
     "message": "Không mở được. Thử lại"

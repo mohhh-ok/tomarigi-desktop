@@ -1157,13 +1157,13 @@
     "message": "Otvoriť túto reláciu"
   },
   "reportSessionEnded": {
-    "message": "Relácia skončila"
+    "message": "Relácia sa skončila"
   },
   "reportSessionUnknown": {
-    "message": "Umiestnenie relácie neznáme"
+    "message": "Nie je čo otvoriť"
   },
   "reportWentApp": {
-    "message": "Relácia sa nenašla"
+    "message": "Otvorený len terminál"
   },
   "reportWentNone": {
     "message": "Nepodarilo sa otvoriť. Skúste znova"

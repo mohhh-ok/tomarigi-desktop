@@ -1157,13 +1157,13 @@
     "message": "Abrir esta sesión"
   },
   "reportSessionEnded": {
-    "message": "Sesión terminada"
+    "message": "La sesión ha terminado"
   },
   "reportSessionUnknown": {
-    "message": "Ubicación de la sesión desconocida"
+    "message": "No se sabe dónde abrirla"
   },
   "reportWentApp": {
-    "message": "No se encontró la sesión"
+    "message": "Solo se abrió la terminal"
   },
   "reportWentNone": {
     "message": "No se pudo abrir. Inténtalo de nuevo"

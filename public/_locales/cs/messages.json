@@ -1160,10 +1160,10 @@
     "message": "Relace skončila"
   },
   "reportSessionUnknown": {
-    "message": "Umístění relace neznámé"
+    "message": "Není co otevřít"
   },
   "reportWentApp": {
-    "message": "Relace nenalezena"
+    "message": "Otevřen jen terminál"
   },
   "reportWentNone": {
     "message": "Nelze otevřít. Zkuste to znovu"

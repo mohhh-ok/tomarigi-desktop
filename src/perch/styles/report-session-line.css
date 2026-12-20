@@ -31,6 +31,12 @@
 }
 
 /* pre: a flex item's text loses its spaces at either end otherwise (「名前から」 for 「名前 から」) */
+/* In the narrow bar a reason or a result takes the room the name had: what was left of the name read as 「Fror」 or
+   「to…」 (user-reviewer). The list's row still says whose report it is */
+.report-session-line.in-bar:has(.report-session-note:not(:empty)) .report-session-from {
+  display: none;
+}
+
 .report-session-fixed {
   flex: none;
   white-space: pre;

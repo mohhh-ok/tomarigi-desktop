@@ -1157,13 +1157,13 @@
     "message": "開啟此工作階段"
   },
   "reportSessionEnded": {
-    "message": "工作階段已結束"
+    "message": "工作階段已經結束"
   },
   "reportSessionUnknown": {
-    "message": "工作階段位置不明"
+    "message": "不知道該開啟哪裡"
   },
   "reportWentApp": {
-    "message": "找不到工作階段"
+    "message": "只開啟了終端機"
   },
   "reportWentNone": {
     "message": "無法開啟，請再試一次"

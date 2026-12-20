@@ -1160,10 +1160,10 @@
     "message": "انتهت الجلسة"
   },
   "reportSessionUnknown": {
-    "message": "مكان الجلسة غير معروف"
+    "message": "لا يوجد مكان للفتح"
   },
   "reportWentApp": {
-    "message": "لم يُعثر على الجلسة"
+    "message": "فُتحت الطرفية فقط"
   },
   "reportWentNone": {
     "message": "تعذّر الفتح. حاول مرة أخرى"

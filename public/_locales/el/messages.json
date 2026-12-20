@@ -1160,10 +1160,10 @@
     "message": "Η συνεδρία έληξε"
   },
   "reportSessionUnknown": {
-    "message": "Άγνωστη θέση συνεδρίας"
+    "message": "Δεν υπάρχει κάτι να ανοίξει"
   },
   "reportWentApp": {
-    "message": "Η συνεδρία δεν βρέθηκε"
+    "message": "Άνοιξε μόνο το τερματικό"
   },
   "reportWentNone": {
     "message": "Δεν άνοιξε. Δοκιμάστε ξανά"
