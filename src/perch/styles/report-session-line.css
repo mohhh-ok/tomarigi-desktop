@@ -91,8 +91,30 @@
   color: #e9e6de;
 }
 
-.report-session-note:not(:empty) + .report-session-open {
+.report-session-note:not(:empty) + .report-session-open,
+.report-session-note:not(:empty) + .report-session-settings {
   margin-left: 0;
+}
+
+/* 「設定を開く」 right of the line saying the permission is missing: what to do next, so a button, not the note's text */
+.report-session-settings {
+  flex: none;
+  padding: 2px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  border: 1px solid #6b5a3c;
+  border-radius: 6px;
+  background: #2a241a;
+  color: #f0d9b0;
+}
+
+.report-session-settings:hover {
+  background: #352d20;
+}
+
+.report-session-line.in-bar .report-session-settings {
+  font-size: 11px;
+  padding: 2px 7px;
 }
 
 .report-session-open:hover:not(:disabled) {

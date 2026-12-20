@@ -1169,10 +1169,10 @@
     "message": "नहीं खुला। फिर से आज़माएँ"
   },
   "reportWentPermission": {
-    "message": "ऑटोमेशन की अनुमति चाहिए"
+    "message": "टर्मिनल चलाने की अनुमति चाहिए"
   },
-  "reportWentPermissionWhere": {
-    "message": "सिस्टम सेटिंग्ज़ > गोपनीयता और सुरक्षा > ऑटोमेशन में Tomarigi के नीचे अपनी टर्मिनल ऐप चालू करें"
+  "reportOpenSettings": {
+    "message": "सेटिंग्ज़ खोलें"
   },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"

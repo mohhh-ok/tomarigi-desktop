@@ -1169,10 +1169,10 @@
     "message": "Не вдалося відкрити. Спробуйте ще раз"
   },
   "reportWentPermission": {
-    "message": "Потрібен дозвіл «Автоматизація»"
+    "message": "Потрібен дозвіл на керування терміналом"
   },
-  "reportWentPermissionWhere": {
-    "message": "У Системних параметрах > Приватність і безпека > Автоматизація увімкніть програму термінала під Tomarigi"
+  "reportOpenSettings": {
+    "message": "Відкрити параметри"
   },
   "reportAttach": {
     "message": "Прикріпити файли"

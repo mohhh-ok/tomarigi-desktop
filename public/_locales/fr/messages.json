@@ -1169,10 +1169,10 @@
     "message": "Ouverture impossible. Réessayez"
   },
   "reportWentPermission": {
-    "message": "Autorisation Automatisation requise"
+    "message": "Autorisation de contrôler le terminal requise"
   },
-  "reportWentPermissionWhere": {
-    "message": "Dans Réglages Système > Confidentialité et sécurité > Automatisation, activez votre app de terminal sous Tomarigi"
+  "reportOpenSettings": {
+    "message": "Ouvrir les Réglages"
   },
   "reportAttach": {
     "message": "Joindre des fichiers"

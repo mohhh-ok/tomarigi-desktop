@@ -1169,10 +1169,10 @@
     "message": "Nije otvoreno. Pokušajte ponovno"
   },
   "reportWentPermission": {
-    "message": "Potrebno je dopuštenje Automatizacija"
+    "message": "Potrebno je dopuštenje za upravljanje terminalom"
   },
-  "reportWentPermissionWhere": {
-    "message": "U Postavkama sustava > Privatnost i sigurnost > Automatizacija uključite aplikaciju terminala ispod Tomarigija"
+  "reportOpenSettings": {
+    "message": "Otvori postavke"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

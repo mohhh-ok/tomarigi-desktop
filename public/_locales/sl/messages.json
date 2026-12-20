@@ -1169,10 +1169,10 @@
     "message": "Ni se odprlo. Poskusite znova"
   },
   "reportWentPermission": {
-    "message": "Potrebno je dovoljenje za avtomatizacijo"
+    "message": "Potrebno je dovoljenje za upravljanje terminala"
   },
-  "reportWentPermissionWhere": {
-    "message": "V Sistemskih nastavitvah > Zasebnost in varnost > Avtomatizacija vklopite aplikacijo terminala pod Tomarigi"
+  "reportOpenSettings": {
+    "message": "Odpri nastavitve"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

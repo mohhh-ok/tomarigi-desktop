@@ -18,6 +18,7 @@ export function ReportSessionLine({
   reach,
   go,
   onGo,
+  onOpenSettings,
   inBar,
 }: {
   id: string;
@@ -26,6 +27,8 @@ export function ReportSessionLine({
   reach: ReportReach | undefined;
   go: GoState;
   onGo: () => void;
+  // 「設定を開く」 when macOS refused the control of the terminal app
+  onOpenSettings: () => void;
   inBar?: boolean;
 }) {
   const noteId = useId();
@@ -45,14 +48,14 @@ export function ReportSessionLine({
         <span className="report-session-name">{name}</span>
         {after && <span className="report-session-fixed">{after}</span>}
       </span>
-      <span
-        className={`report-session-note${result ? " result" : ""}`}
-        id={noteId}
-        role="status"
-        title={result === "reportWentPermission" ? t("reportWentPermissionWhere") : undefined}
-      >
+      <span className={`report-session-note${result ? " result" : ""}`} id={noteId} role="status">
         {note ? <Phrase text={t(note)} /> : ""}
       </span>
+      {result === "reportWentPermission" && (
+        <button type="button" className="report-session-settings" onClick={onOpenSettings}>
+          {t("reportOpenSettings")}
+        </button>
+      )}
       <button
         type="button"
         className="report-session-open"

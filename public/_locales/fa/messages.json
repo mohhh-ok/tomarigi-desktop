@@ -1169,10 +1169,10 @@
     "message": "باز نشد. دوباره امتحان کنید"
   },
   "reportWentPermission": {
-    "message": "مجوز خودکارسازی لازم است"
+    "message": "اجازهٔ کنترل ترمینال لازم است"
   },
-  "reportWentPermissionWhere": {
-    "message": "در تنظیمات سیستم > حریم خصوصی و امنیت > خودکارسازی، برنامهٔ ترمینال را زیر Tomarigi روشن کنید"
+  "reportOpenSettings": {
+    "message": "باز کردن تنظیمات"
   },
   "reportAttach": {
     "message": "پیوست کردن فایل"

@@ -1169,10 +1169,10 @@
     "message": "Nem sikerült megnyitni. Próbálja újra"
   },
   "reportWentPermission": {
-    "message": "Automatizálási engedély szükséges"
+    "message": "Engedély kell a terminál vezérléséhez"
   },
-  "reportWentPermissionWhere": {
-    "message": "A Rendszerbeállítások > Adatvédelem és biztonság > Automatizálás részen kapcsold be a terminálappot a Tomarigi alatt"
+  "reportOpenSettings": {
+    "message": "Beállítások megnyitása"
   },
   "reportAttach": {
     "message": "Fájlok csatolása"

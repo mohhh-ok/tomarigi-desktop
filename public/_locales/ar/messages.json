@@ -1169,10 +1169,10 @@
     "message": "تعذّر الفتح. حاول مرة أخرى"
   },
   "reportWentPermission": {
-    "message": "يلزم إذن التشغيل التلقائي"
+    "message": "يلزم إذن للتحكم في الطرفية"
   },
-  "reportWentPermissionWhere": {
-    "message": "في إعدادات النظام > الخصوصية والأمن > التشغيل التلقائي، شغّل تطبيق الطرفية تحت Tomarigi"
+  "reportOpenSettings": {
+    "message": "فتح الإعدادات"
   },
   "reportAttach": {
     "message": "إرفاق ملفات"

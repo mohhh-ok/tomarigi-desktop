@@ -382,7 +382,7 @@ export const KEYS = [
   "reportWentApp",
   "reportWentNone",
   "reportWentPermission",
-  "reportWentPermissionWhere",
+  "reportOpenSettings",
   "reportAttach",
   "reportAttachRemove",
   "reportAttachPickFiles",
