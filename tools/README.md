@@ -340,7 +340,14 @@ sh tools/ui-drive-build.sh run pos           # where the pointer is
 sh tools/ui-drive-build.sh run drag 580 214 680 314
 sh tools/ui-drive-build.sh run click 400 300
 sh tools/ui-drive-build.sh run key 13 cmd    # ⌘W
+sh tools/ui-drive-build.sh run key 13 cmd+shift   # ⇧⌘W (cmd, shift, alt, ctrl, joined by +)
+sh tools/ui-drive-build.sh run key 48        # Tab (36 Return, 53 Esc)
+sh tools/ui-drive-build.sh run front net.mohtech.tomarigi-desktop.shot   # brings that app to the front
 ```
+
+A key goes to the app in front, so `key` and `front` print it (`front=<bundle id> pid=<n>`) after they run; read it
+to tell a key the app didn't take from a key that went to another app. `run` opens the app with `open -g`, so starting
+it doesn't change the app in front.
 
 Building it again signs it anew (an ad-hoc signature, known by its hash), and macOS then takes it for another app: the
 list still shows it turned on, but its events are dropped (tccd logs `Failed to match existing code requirement`; seen
