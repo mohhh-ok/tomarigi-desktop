@@ -92,7 +92,7 @@ The command prints one line of JSON:
   - **Codex**: read them inside the sandbox as usual; it can read that folder
   - `reportMedia`: the attachment is one of your report's own images, audio or video, which the user dragged onto that comment or the note, so it is about that media. `{ "src": "…" }` is the path or address as your Markdown has it (to tell which one); `{ "embedded": true }`, one you embedded as a `data:` URL
   - An image in a format you can't read as an image (HEIC from an iPhone, say): turn a copy into PNG on macOS with `sips -s format png <path> --out <a PNG of your own, outside the attachments folder>` and look at that
-- `button` (on a comment, only when there): the user pressed a button you put in the report; it is that button's words as you wrote them. `comment` is what the user sent: the same words, or the user's own text when they changed it. Take a pressed button as the user's answer to the question it stands by
+- `button` (on a comment, only when there): the user pressed a button you put in the report; it is that button's words as you wrote them. `comment` is what the user sent: the same words, or the user's own text when they changed it. Take a pressed button as the user's answer to the question it stands by, as the user saying they did the thing asked when it stands by a request (check it yourself before going on), or, for the read button at the end, as the user saying they read the report
 - `closeRequest` (with `sent`, `true` when there): the user also asks whether this session can be closed. See 4 below
 - `closed`: the user closed the report without comments. Say so in a line; don't send it again unasked
 - `replaced`: you sent the same file again; the newer one is waiting
