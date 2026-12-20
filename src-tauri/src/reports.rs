@@ -1201,8 +1201,40 @@ fn show_kept(
     make_nonactivating_again(&win);
     window_front::reopened(&win, opened);
     mark_opened(id);
-    show_without_keys(&win);
+    show_on_space_in_view(&win);
     append_log(&format!("[reports] opened {label} by itself again, for {id}"));
+}
+
+/// How long a kept panel stays on every Space after it is shown again. Taken off on the next turn of the main thread,
+/// the panel went back to the Space it was last on; after 100 ms and 500 ms it stayed on the Space in view (the M2,
+/// 2026-12-20)
+#[cfg(target_os = "macos")]
+const ON_EVERY_SPACE_FOR: std::time::Duration = std::time::Duration::from_millis(500);
+
+/// A kept panel ordered front goes back to the Space it was last shown on, so one last shown on the desktop stayed off
+/// a full-screen app's Space in view, where a panel just built shows (docs/design/reports.md "Opening by itself", How)
+fn show_on_space_in_view(win: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    if let Some(ns) = crate::window::ns_window(win) {
+        use objc2_app_kit::NSWindowCollectionBehavior as B;
+        ns.setCollectionBehavior(ns.collectionBehavior() | B::CanJoinAllSpaces);
+        show_without_keys(win);
+        let app = win.app_handle().clone();
+        let label = win.label().to_string();
+        std::thread::spawn(move || {
+            std::thread::sleep(ON_EVERY_SPACE_FOR);
+            let on_main = app.clone();
+            on_main
+                .run_on_main_thread(move || {
+                    if let Some(ns) = app.get_webview_window(&label).as_ref().and_then(crate::window::ns_window) {
+                        ns.setCollectionBehavior(ns.collectionBehavior() & !B::CanJoinAllSpaces);
+                    }
+                })
+                .ok();
+        });
+        return;
+    }
+    show_without_keys(win);
 }
 
 fn report_page(id: &str) -> String {
