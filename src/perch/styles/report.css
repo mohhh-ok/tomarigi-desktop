@@ -1377,7 +1377,8 @@ body.report-media-dragging {
 
 /* The read button after the report's last part (R26): the window's, not the report's, so a rule sets it apart */
 .report-read {
-  margin-top: 28px;
+  /* Well apart from the report's last line, which often holds the agent's own buttons (R25) */
+  margin-top: 44px;
   padding-top: 16px;
   border-top: 1px solid #2a2922;
   user-select: none;

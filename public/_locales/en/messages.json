@@ -1591,7 +1591,7 @@
     "message": "Keep open"
   },
   "reportRead": {
-    "message": "Tell the AI I've read it, and close"
+    "message": "I've read it — tell the AI and close"
   },
   "reportReadWritten": {
     "message": "What you wrote is sent with it"

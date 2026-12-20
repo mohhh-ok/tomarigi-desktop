@@ -4,7 +4,7 @@
 export default {
   // The button after the report's last part: tells the AI the report was read, sends what is written, ends the report
   reportRead: {
-    en: "Tell the AI I've read it, and close", ja: "読んだと伝えて閉じる", zh_CN: "告诉 AI 已读并关闭", zh_TW: "告訴 AI 已讀並關閉",
+    en: "I've read it — tell the AI and close", ja: "読んだと伝えて閉じる", zh_CN: "告诉 AI 已读并关闭", zh_TW: "告訴 AI 已讀並關閉",
     ko: "읽었다고 AI에 알리고 닫기", es: "Decirle a la IA que lo leí y cerrar", es_419: "Decirle a la IA que lo leí y cerrar",
     pt_BR: "Avisar a IA que li e fechar", pt_PT: "Avisar a IA de que li e fechar", fr: "Dire à l’IA que j’ai lu et fermer",
     de: "Der KI sagen, dass ich es gelesen habe, und schließen", it: "Dire all’IA che l’ho letto e chiudere",
