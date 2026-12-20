@@ -22,6 +22,7 @@ let md: MarkdownIt | undefined;
 let shown: Map<string, ShownMedia> | undefined;
 // The tabs' label while a report renders: they also say the media can go to another app where it can (issue #47)
 let dragLabel: string | undefined;
+let buttonCount = 0;
 
 const WHY: Record<MediaFailure, MessageName> = {
   missing: "reportMediaWhyMissing",
@@ -116,6 +117,9 @@ function renderer(): MarkdownIt {
       }
     }
   });
+  // A button's place among the report's buttons is what a comment made by it keeps (R25)
+  md.renderer.rules.report_button = (tokens, idx) =>
+    `<button type="button" class="report-button" data-button="${buttonCount++}" aria-pressed="false">${escape(tokens[idx].content)}</button>`;
   md.renderer.rules.image = (tokens, idx) => {
     const token = tokens[idx];
     const alt = token.content;
@@ -153,6 +157,7 @@ export function renderReport(markdown: string, media?: ShownMedia[], dragOut = f
   const r = renderer();
   dragLabel = dragOut ? t("reportMediaDragLabelAll") : undefined;
   shown = media ? new Map(media.map((m) => [m.src, m])) : undefined;
+  buttonCount = 0;
   try {
     return r.render(markdown);
   } finally {
