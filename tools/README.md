@@ -358,6 +358,19 @@ Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-delete
 `ENGINE=webkit`, `DPR`. The concierge's report lines are shot with `concierge-tab-shot.mjs` on the same build, with
 `reports=<n>` in `QUERY`.
 
+## report-query-shot.mjs
+
+The report window's mock for any query, in a headless browser (WebKit by default), so nothing appears on the screen:
+for states `report-window-shot.mjs` has no name for, such as R22's (`mockReach`, `mockWent`, `mockPress`). One shot per
+line of `SHOTS`, `<name> <WxH> <query>` (the query after `view=report&`), into `OUT` as `<lang>-<name>.png`. Same `DIST`
+as `report-window-shot.mjs`; `SHOT_LANG`, `ENGINE`, `DPR`, `WAIT` (ms after the report shows, 800). Text widths can
+differ a little from the app's own web view, so a final look at a layout is taken with `report-app-shot.sh`
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright SHOT_LANG=en \
+  SHOTS='least-ended 420x360 mockList=sample,gallery,withdrawn&mockReach=ended' node tools/report-query-shot.mjs
+```
+
 ## report-lines-shots.sh
 
 The concierge's report lines in every state a UI check looks at, through `concierge-tab-shot.mjs`: the Garden and the
