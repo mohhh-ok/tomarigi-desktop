@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "无法打开，请重试"
   },
+  "reportWentPermission": {
+    "message": "需要“自动化”权限"
+  },
+  "reportWentPermissionWhere": {
+    "message": "请在“系统设置”>“隐私与安全性”>“自动化”中，打开 Tomarigi 下方的终端应用"
+  },
   "reportAttach": {
     "message": "添加附件"
   },

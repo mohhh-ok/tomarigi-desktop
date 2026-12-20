@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Avaaminen epäonnistui. Yritä uudelleen"
   },
+  "reportWentPermission": {
+    "message": "Tarvitaan Automaatio-lupa"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Laita pääteapp päälle Tomarigin alla kohdassa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Automaatio"
+  },
   "reportAttach": {
     "message": "Liitä tiedostoja"
   },

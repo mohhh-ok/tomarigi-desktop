@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Openen mislukt. Probeer opnieuw"
   },
+  "reportWentPermission": {
+    "message": "Toestemming voor Automatisering nodig"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Zet in Systeeminstellingen > Privacy en beveiliging > Automatisering je terminalapp onder Tomarigi aan"
+  },
   "reportAttach": {
     "message": "Bestanden bijvoegen"
   },

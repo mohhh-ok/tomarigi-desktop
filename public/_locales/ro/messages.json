@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Nu s-a putut deschide. Încercați din nou"
   },
+  "reportWentPermission": {
+    "message": "Necesită permisiunea Automatizare"
+  },
+  "reportWentPermissionWhere": {
+    "message": "În Configurări sistem > Confidențialitate și securitate > Automatizare, activați aplicația de terminal sub Tomarigi"
+  },
   "reportAttach": {
     "message": "Atașează fișiere"
   },

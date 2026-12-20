@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Не удалось открыть. Попробуйте ещё раз"
   },
+  "reportWentPermission": {
+    "message": "Нужно разрешение «Автоматизация»"
+  },
+  "reportWentPermissionWhere": {
+    "message": "В Системных настройках > Конфиденциальность и безопасность > Автоматизация включите приложение терминала под Tomarigi"
+  },
   "reportAttach": {
     "message": "Прикрепить файлы"
   },

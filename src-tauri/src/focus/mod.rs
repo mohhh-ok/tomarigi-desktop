@@ -28,13 +28,15 @@ use crate::liveness::live_codex_threads;
 use crate::{append_log, expand};
 
 /// How far a jump got. Pane: the pane itself was focused. App: only the app was brought to the front (asked for with
-/// fallback_to_app). None: nothing was done
+/// fallback_to_app). None: nothing was done. Permission: macOS refused this app's Apple Events to the terminal app,
+/// so its pane can't be found (the app is brought forward when fallback_to_app asked for it)
 #[derive(Serialize, Clone, Copy, PartialEq, Eq, Debug)]
 #[serde(rename_all = "lowercase")]
 pub(crate) enum FocusLevel {
     Pane,
     App,
     None,
+    Permission,
 }
 
 #[derive(Serialize, Debug)]
@@ -143,6 +145,11 @@ impl Terminal {
             _ => Terminal::Other,
         }
     }
+
+    /// Its adapter sends Apple Events (ScriptingBridge), which macOS lets through only with the user's permission
+    pub(crate) fn scripted(self) -> bool {
+        matches!(self, Terminal::Ghostty | Terminal::ITerm2 | Terminal::TerminalApp)
+    }
 }
 
 /// The app process that owns the chain: the nearest ancestor that is a running app with a bundle id.
@@ -214,7 +221,22 @@ pub(crate) fn focus_pid_sync(pid: u32, fallback_to_app: bool) -> FocusResult {
     };
     detail.push_str(&format!(" app={bundle}({app_pid})"));
     let target = Target { tty: &tty, chain: &chain, app_pid };
-    let found = match Terminal::of_bundle(&bundle) {
+    let terminal = Terminal::of_bundle(&bundle);
+    // Asked before the adapter, outside the 5 s each of its Apple Events may wait: macOS closes its dialog when the
+    // event that asked times out (docs/design/jumping-to-terminal.md "Asking for that permission")
+    if terminal.scripted() {
+        match sb::automation(app_pid) {
+            sb::Automation::Refused => {
+                if fallback_to_app {
+                    sb::activate(app_pid);
+                }
+                return FocusResult { level: FocusLevel::Permission, detail: format!("{detail} automation refused") };
+            }
+            sb::Automation::Other(status) => detail.push_str(&format!(" automation={status}")),
+            sb::Automation::Allowed => {}
+        }
+    }
+    let found = match terminal {
         Terminal::Ghostty => ghostty::focus(&target),
         Terminal::ITerm2 => iterm2::focus(&target),
         Terminal::TerminalApp => terminal_app::focus(&target),
@@ -471,5 +493,32 @@ mod tests {
     fn focus_result_serializes_for_the_webview() {
         let r = FocusResult { level: FocusLevel::Pane, detail: "x".into() };
         assert_eq!(serde_json::to_string(&r).unwrap(), r#"{"level":"pane","detail":"x"}"#);
+        let r = FocusResult { level: FocusLevel::Permission, detail: "x".into() };
+        assert_eq!(serde_json::to_string(&r).unwrap(), r#"{"level":"permission","detail":"x"}"#);
+    }
+
+    /// AppleEvents.h's answers (docs/design/jumping-to-terminal.md "Asking for that permission")
+    #[test]
+    fn automation_status_is_read_as_apple_events_h_says() {
+        assert_eq!(sb::automation_of(0), sb::Automation::Allowed);
+        assert_eq!(sb::automation_of(-1743), sb::Automation::Refused);
+        // procNotFound, and -1744 if asking ever returned it: the adapter runs as before
+        assert_eq!(sb::automation_of(-600), sb::Automation::Other(-600));
+        assert_eq!(sb::automation_of(-1744), sb::Automation::Other(-1744));
+    }
+
+    /// Only the adapters that send Apple Events ask for the permission
+    #[test]
+    fn only_scripted_terminals_ask_for_automation() {
+        for (terminal, scripted) in [
+            (Terminal::Ghostty, true),
+            (Terminal::ITerm2, true),
+            (Terminal::TerminalApp, true),
+            (Terminal::WezTerm, false),
+            (Terminal::Kitty, false),
+            (Terminal::Other, false),
+        ] {
+            assert_eq!(terminal.scripted(), scripted, "{terminal:?}");
+        }
     }
 }

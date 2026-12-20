@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Δεν άνοιξε. Δοκιμάστε ξανά"
   },
+  "reportWentPermission": {
+    "message": "Απαιτείται άδεια Αυτοματισμού"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Στις Ρυθμίσεις συστήματος > Απόρρητο και ασφάλεια > Αυτοματισμός, ενεργοποιήστε την εφαρμογή τερματικού κάτω από το Tomarigi"
+  },
   "reportAttach": {
     "message": "Επισύναψη αρχείων"
   },

@@ -123,6 +123,66 @@ mod imp {
     pub(crate) fn send(obj: &AnyObject, class: &[u8; 4], id: &[u8; 4]) {
         let _: Option<Obj> = unsafe { msg_send![obj, sendEvent: fourcc(class), id: fourcc(id), parameters: 0u32] };
     }
+
+    // AEDataModel.h declares its types under `#pragma pack(push, 2)`, so the handle sits at offset 4
+    #[repr(C, packed(2))]
+    struct AEDesc {
+        descriptor_type: u32,
+        data_handle: *mut std::ffi::c_void,
+    }
+
+    #[link(name = "CoreServices", kind = "framework")]
+    unsafe extern "C" {
+        fn AECreateDesc(type_code: u32, data: *const std::ffi::c_void, size: isize, result: *mut AEDesc) -> i16;
+        fn AEDisposeDesc(desc: *mut AEDesc) -> i16;
+        fn AEDeterminePermissionToAutomateTarget(target: *const AEDesc, class: u32, id: u32, ask: u8) -> i32;
+    }
+
+    /// Whether this app may send Apple Events to the app running as pid, asking the user when macOS hasn't asked yet.
+    /// Blocks until the user answers, so never on the main thread (docs/design/jumping-to-terminal.md "Asking for that
+    /// permission")
+    pub(crate) fn automation(pid: u32) -> super::Automation {
+        let pid = pid as i32;
+        let mut desc = AEDesc { descriptor_type: 0, data_handle: std::ptr::null_mut() };
+        let made = unsafe {
+            AECreateDesc(fourcc(b"kpid"), (&pid as *const i32).cast(), size_of::<i32>() as isize, &mut desc)
+        };
+        if made != 0 {
+            return super::automation_of(made.into());
+        }
+        // `core`/`getd` is what ScriptingBridge's reads send; some events go without asking, so not the wildcard
+        let determine = |ask: bool| unsafe {
+            AEDeterminePermissionToAutomateTarget(&desc, fourcc(b"core"), fourcc(b"getd"), ask.into())
+        };
+        let mut status = determine(false);
+        if status == super::WOULD_REQUIRE_CONSENT {
+            status = determine(true);
+        }
+        unsafe { AEDisposeDesc(&mut desc) };
+        super::automation_of(status)
+    }
+}
+
+/// What macOS answered about sending Apple Events to a terminal app
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Automation {
+    Allowed,
+    Refused,
+    /// procNotFound and anything else: the adapter runs as before and fails as before if it must
+    Other(i32),
+}
+
+const NOT_PERMITTED: i32 = -1743;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+const WOULD_REQUIRE_CONSENT: i32 = -1744;
+
+/// AppleEvents.h: noErr allowed, errAEEventNotPermitted refused
+pub(crate) fn automation_of(status: i32) -> Automation {
+    match status {
+        0 => Automation::Allowed,
+        NOT_PERMITTED => Automation::Refused,
+        other => Automation::Other(other),
+    }
 }
 
 #[cfg(not(target_os = "macos"))]
@@ -138,6 +198,9 @@ mod imp {
     }
     pub(crate) fn activate(_pid: u32) {}
     pub(crate) fn open_app(_pid: u32) {}
+    pub(crate) fn automation(_pid: u32) -> super::Automation {
+        super::Automation::Allowed
+    }
 }
 
 pub(crate) use imp::*;

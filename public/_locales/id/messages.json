@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Gagal membuka. Coba lagi"
   },
+  "reportWentPermission": {
+    "message": "Perlu izin Otomatisasi"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Di Pengaturan Sistem > Privasi & Keamanan > Otomatisasi, nyalakan app terminal Anda di bawah Tomarigi"
+  },
   "reportAttach": {
     "message": "Lampirkan file"
   },

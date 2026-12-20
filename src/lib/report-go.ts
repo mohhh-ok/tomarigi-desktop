@@ -31,18 +31,28 @@ export async function goToReport(
   return result?.level ?? "none";
 }
 
-/** Where a press on the report window's button is: waiting for the answer, or what it got */
-export type GoState = { id: string; level: GoLevel | "waiting" } | null;
+/** Where a press on the report window's button is: waiting for the answer, or what it got. `timedOut`: the line says
+ * nothing was done because no answer came in time, and the answer may still come (macOS asking for the permission to
+ * control the terminal waits for the user; docs/design/jumping-to-terminal.md "Asking for that permission") */
+export type GoState = { id: string; level: GoLevel | "waiting"; timedOut?: true } | null;
 
-/** The press's state after an answer: only an answer to the press waited for counts (another report's, or one after
- * the time limit, is dropped); reaching the pane leaves nothing to say */
-export function afterAnswer(now: GoState, id: string, level: GoLevel): GoState {
+/** No answer within GO_ANSWER_MS: said as nothing done, until the answer comes */
+export function afterTimeLimit(now: GoState, id: string): GoState {
   if (now?.id !== id || now.level !== "waiting") return now;
+  return { id, level: "none", timedOut: true };
+}
+
+/** The press's state after an answer: only an answer to the press waited for counts (another report's, or one to a
+ * press whose result was already said, is dropped); a late answer replaces the time limit's line; reaching the pane
+ * leaves nothing to say */
+export function afterAnswer(now: GoState, id: string, level: GoLevel): GoState {
+  if (now?.id !== id || (now.level !== "waiting" && !now.timedOut)) return now;
   return level === "pane" ? null : { id, level };
 }
 
 /** The line the report window shows after a press: nothing when the pane was reached */
-export function wentLine(level: GoLevel): "reportWentApp" | "reportWentNone" | null {
+export function wentLine(level: GoLevel): "reportWentApp" | "reportWentNone" | "reportWentPermission" | null {
   if (level === "pane") return null;
+  if (level === "permission") return "reportWentPermission";
   return level === "app" ? "reportWentApp" : "reportWentNone";
 }

@@ -20,7 +20,7 @@ import {
   type ReportRow,
 } from "@/lib/report-list";
 import { listenHere } from "@/lib/window-events";
-import { afterAnswer, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
+import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
 import { ReportSessionLine } from "./report-session-line";
 import { MOCK_ROWS } from "./mock-reports";
@@ -376,7 +376,7 @@ export function ReportWindow({
   useEffect(() => {
     if (!waitingFor) return;
     // No answer: nothing done, so the button doesn't wait for ever
-    const timer = setTimeout(() => answered(waitingFor, "none"), GO_ANSWER_MS);
+    const timer = setTimeout(() => setGo((now) => afterTimeLimit(now, waitingFor)), GO_ANSWER_MS);
     return () => clearTimeout(timer);
   }, [waitingFor, answered]);
   const resultShown = go && go.level !== "waiting" ? go : null;

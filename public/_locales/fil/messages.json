@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Hindi nabuksan. Subukan ulit"
   },
+  "reportWentPermission": {
+    "message": "Kailangan ang pahintulot sa Automation"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Sa System Settings > Privacy & Security > Automation, i-on ang terminal app mo sa ilalim ng Tomarigi"
+  },
   "reportAttach": {
     "message": "Mag-attach ng file"
   },

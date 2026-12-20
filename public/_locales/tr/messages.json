@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Açılamadı. Tekrar deneyin"
   },
+  "reportWentPermission": {
+    "message": "Otomasyon izni gerekiyor"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon'da Tomarigi altındaki terminal uygulamanızı açın"
+  },
   "reportAttach": {
     "message": "Dosya ekle"
   },

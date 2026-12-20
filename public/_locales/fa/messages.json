@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "باز نشد. دوباره امتحان کنید"
   },
+  "reportWentPermission": {
+    "message": "مجوز خودکارسازی لازم است"
+  },
+  "reportWentPermissionWhere": {
+    "message": "در تنظیمات سیستم > حریم خصوصی و امنیت > خودکارسازی، برنامهٔ ترمینال را زیر Tomarigi روشن کنید"
+  },
   "reportAttach": {
     "message": "پیوست کردن فایل"
   },

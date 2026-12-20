@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "הפתיחה נכשלה. נסו שוב"
   },
+  "reportWentPermission": {
+    "message": "נדרשת הרשאת אוטומציה"
+  },
+  "reportWentPermissionWhere": {
+    "message": "בהגדרות המערכת > פרטיות ואבטחה > אוטומציה, הפעילו את אפליקציית הטרמינל תחת Tomarigi"
+  },
   "reportAttach": {
     "message": "צירוף קבצים"
   },

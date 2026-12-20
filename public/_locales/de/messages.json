@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Öffnen fehlgeschlagen. Erneut versuchen"
   },
+  "reportWentPermission": {
+    "message": "Automation-Berechtigung nötig"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Unter Systemeinstellungen > Datenschutz & Sicherheit > Automation dein Terminal-Programm unter Tomarigi einschalten"
+  },
   "reportAttach": {
     "message": "Dateien anhängen"
   },

@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Не вдалося відкрити. Спробуйте ще раз"
   },
+  "reportWentPermission": {
+    "message": "Потрібен дозвіл «Автоматизація»"
+  },
+  "reportWentPermissionWhere": {
+    "message": "У Системних параметрах > Приватність і безпека > Автоматизація увімкніть програму термінала під Tomarigi"
+  },
   "reportAttach": {
     "message": "Прикріпити файли"
   },

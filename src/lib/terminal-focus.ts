@@ -14,7 +14,8 @@ import { codexDirOf, codexThreadIdOf, configDirOf, jumpPidOf, predecessorsOf } f
 import { CHATGPT_APP_BUNDLE_ID } from "./chatgpt-dots";
 
 /** pane: the pane was focused. app: only the terminal app was brought to the front. none: nothing was done */
-export type FocusResult = { level: "pane" | "app" | "none"; detail: string };
+// permission: macOS refused Tomarigi's control of the terminal app (docs/design/jumping-to-terminal.md)
+export type FocusResult = { level: "pane" | "app" | "none" | "permission"; detail: string };
 
 /** Jumps to the terminal pane where pid runs. With fallbackToApp, the owning app is still brought to the front when
  * its pane can't be found */
@@ -103,6 +104,8 @@ export async function focusSession(id: string, roots: RootEntry[]): Promise<Focu
   for (const sessionId of sessionIds) {
     last = await focus(sessionId, sessionIds.length === 1);
     if (last.level === "pane") return last;
+    // macOS refused the control of the terminal app: that is what the user needs to hear, not the sessions before it
+    if (last.level === "permission") break;
   }
   return sessionIds.length > 1 ? focus(target.sessionId, true) : last;
 }

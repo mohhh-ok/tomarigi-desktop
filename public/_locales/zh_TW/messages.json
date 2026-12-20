@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "無法開啟，請再試一次"
   },
+  "reportWentPermission": {
+    "message": "需要「自動化」權限"
+  },
+  "reportWentPermissionWhere": {
+    "message": "請在「系統設定」>「隱私權與安全性」>「自動化」中，開啟 Tomarigi 下方的終端機 App"
+  },
   "reportAttach": {
     "message": "加入附件"
   },

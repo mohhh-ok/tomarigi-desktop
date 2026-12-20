@@ -1,7 +1,7 @@
 // The round trip of 「このセッションを開く」 (docs/design/reports.md "Going to the session's pane (R22)"): the main
 // window going as from the bird, and the report window reading the answer
 import { describe, expect, test } from "bun:test";
-import { afterAnswer, goToReport, wentLine, type GoWays } from "@/lib/report-go";
+import { afterAnswer, afterTimeLimit, goToReport, wentLine, type GoWays } from "@/lib/report-go";
 import type { ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
 import type { FocusResult } from "@/lib/terminal-focus";
@@ -72,10 +72,25 @@ describe("the report window reading the answer", () => {
     expect(wentLine("app")).toBe("reportWentApp");
     expect(wentLine("none")).toBe("reportWentNone");
   });
-  test("another report's answer, or one after the time limit, is dropped", () => {
+  test("another report's answer, or one to a press already answered, is dropped", () => {
     expect(afterAnswer(waiting, "r2", "app")).toBe(waiting);
-    const timedOut = afterAnswer(waiting, "r1", "none");
-    expect(afterAnswer(timedOut, "r1", "pane")).toBe(timedOut);
+    const answered = afterAnswer(waiting, "r1", "none");
+    expect(afterAnswer(answered, "r1", "pane")).toBe(answered);
     expect(afterAnswer(null, "r1", "app")).toBeNull();
+  });
+  test("macOS refused the control of the terminal: the permission's line", () => {
+    expect(afterAnswer(waiting, "r1", "permission")).toEqual({ id: "r1", level: "permission" });
+    expect(wentLine("permission")).toBe("reportWentPermission");
+  });
+  test("no answer in time: said as nothing done, and a late answer replaces it", () => {
+    const timedOut = afterTimeLimit(waiting, "r1");
+    expect(timedOut).toEqual({ id: "r1", level: "none", timedOut: true });
+    expect(afterAnswer(timedOut, "r1", "pane")).toBeNull();
+    expect(afterAnswer(timedOut, "r1", "permission")).toEqual({ id: "r1", level: "permission" });
+    expect(afterAnswer(timedOut, "r2", "pane")).toBe(timedOut);
+    // The time limit of a press already answered, or of another report, changes nothing
+    const answered = { id: "r1", level: "app" as const };
+    expect(afterTimeLimit(answered, "r1")).toBe(answered);
+    expect(afterTimeLimit(waiting, "r2")).toBe(waiting);
   });
 });

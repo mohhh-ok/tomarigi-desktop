@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Não foi possível abrir. Tente novamente"
   },
+  "reportWentPermission": {
+    "message": "Requer a permissão de Automatização"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Em Definições do Sistema > Privacidade e segurança > Automatização, ative a sua app de terminal em Tomarigi"
+  },
   "reportAttach": {
     "message": "Anexar ficheiros"
   },

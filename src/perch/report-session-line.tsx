@@ -45,7 +45,12 @@ export function ReportSessionLine({
         <span className="report-session-name">{name}</span>
         {after && <span className="report-session-fixed">{after}</span>}
       </span>
-      <span className={`report-session-note${result ? " result" : ""}`} id={noteId} role="status">
+      <span
+        className={`report-session-note${result ? " result" : ""}`}
+        id={noteId}
+        role="status"
+        title={result === "reportWentPermission" ? t("reportWentPermissionWhere") : undefined}
+      >
         {note ? <Phrase text={t(note)} /> : ""}
       </span>
       <button

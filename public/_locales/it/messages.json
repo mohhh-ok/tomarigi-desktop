@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Impossibile aprire. Riprova"
   },
+  "reportWentPermission": {
+    "message": "Serve il permesso Automazione"
+  },
+  "reportWentPermissionWhere": {
+    "message": "In Impostazioni di Sistema > Privacy e sicurezza > Automazione, attiva la tua app terminale sotto Tomarigi"
+  },
   "reportAttach": {
     "message": "Allega file"
   },

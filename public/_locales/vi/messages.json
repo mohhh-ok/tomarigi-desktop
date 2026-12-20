@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Không mở được. Thử lại"
   },
+  "reportWentPermission": {
+    "message": "Cần quyền Tự động hóa"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Trong Cài đặt hệ thống > Quyền riêng tư & bảo mật > Tự động hóa, bật ứng dụng terminal dưới Tomarigi"
+  },
   "reportAttach": {
     "message": "Đính kèm tệp"
   },

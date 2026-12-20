@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Nepavyko atidaryti. Bandykite dar kartą"
   },
+  "reportWentPermission": {
+    "message": "Reikia automatizavimo leidimo"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Sistemos nustatymai > Privatumas ir sauga > Automatizavimas įjunkite terminalo programą po Tomarigi"
+  },
   "reportAttach": {
     "message": "Pridėti failų"
   },

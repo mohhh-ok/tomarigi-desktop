@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Nelze otevřít. Zkuste to znovu"
   },
+  "reportWentPermission": {
+    "message": "Je potřeba oprávnění Automatizace"
+  },
+  "reportWentPermissionWhere": {
+    "message": "V Nastavení systému > Soukromí a zabezpečení > Automatizace zapněte aplikaci terminálu pod Tomarigi"
+  },
   "reportAttach": {
     "message": "Přiložit soubory"
   },

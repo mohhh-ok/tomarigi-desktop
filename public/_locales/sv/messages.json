@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Kunde inte öppna. Försök igen"
   },
+  "reportWentPermission": {
+    "message": "Behörighet för Automatisering krävs"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Slå på din terminalapp under Tomarigi i Systeminställningar > Integritet och säkerhet > Automatisering"
+  },
   "reportAttach": {
     "message": "Bifoga filer"
   },

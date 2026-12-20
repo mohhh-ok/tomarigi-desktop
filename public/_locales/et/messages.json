@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Avamine ebaõnnestus. Proovi uuesti"
   },
+  "reportWentPermission": {
+    "message": "Vaja on automatiseerimise luba"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Süsteemiseadetes > Privaatsus ja turvalisus > Automatiseerimine lülita Tomarigi all sisse oma terminalirakendus"
+  },
   "reportAttach": {
     "message": "Lisa faile"
   },

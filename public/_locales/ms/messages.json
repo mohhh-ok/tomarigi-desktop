@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Gagal dibuka. Cuba lagi"
   },
+  "reportWentPermission": {
+    "message": "Perlu kebenaran Automasi"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Dalam Seting Sistem > Privasi & Keselamatan > Automasi, hidupkan app terminal anda di bawah Tomarigi"
+  },
   "reportAttach": {
     "message": "Lampirkan fail"
   },

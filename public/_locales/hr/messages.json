@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Nije otvoreno. Pokušajte ponovno"
   },
+  "reportWentPermission": {
+    "message": "Potrebno je dopuštenje Automatizacija"
+  },
+  "reportWentPermissionWhere": {
+    "message": "U Postavkama sustava > Privatnost i sigurnost > Automatizacija uključite aplikaciju terminala ispod Tomarigija"
+  },
   "reportAttach": {
     "message": "Priloži datoteke"
   },

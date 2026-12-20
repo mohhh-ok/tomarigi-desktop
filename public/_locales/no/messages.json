@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Kunne ikke åpne. Prøv igjen"
   },
+  "reportWentPermission": {
+    "message": "Krever tillatelse for Automatisering"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Slå på terminalappen under Tomarigi i Systeminnstillinger > Personvern og sikkerhet > Automatisering"
+  },
   "reportAttach": {
     "message": "Legg ved filer"
   },

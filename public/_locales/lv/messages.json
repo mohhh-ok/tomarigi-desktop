@@ -1168,6 +1168,12 @@
   "reportWentNone": {
     "message": "Neizdevās atvērt. Mēģiniet vēlreiz"
   },
+  "reportWentPermission": {
+    "message": "Nepieciešama automatizācijas atļauja"
+  },
+  "reportWentPermissionWhere": {
+    "message": "Sistēmas iestatījumi > Privātums un drošība > Automatizācija ieslēdziet termināļa lietotni zem Tomarigi"
+  },
   "reportAttach": {
     "message": "Pievienot failus"
   },
