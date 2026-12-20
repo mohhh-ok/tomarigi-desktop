@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ kan stängas",
+    "message": "$NAME$ kan stängas. Stäng den i dess ruta.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ kan stängas. Klicka för att gå till dess ruta.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -91,6 +91,21 @@ describe("data-phrased", () => {
     expect(html).toMatch(/<svg[^>]*class="report-line-icon"[^>]*aria-hidden="true"/);
   });
 
+  test("a name's spaces don't break: 「codex-close-check 2」 keeps its 「2」; its hyphens still may", () => {
+    const report: ReportEntry = {
+      id: "r2",
+      agent: "claude",
+      sessionId: "nobody",
+      cwd: "/work/codex-close-check 2",
+      source: "/work/r.md",
+      title: "r",
+      sentAt: 1,
+      withdrawn: false,
+    };
+    const html = renderToStaticMarkup(<ReportLines reports={[report]} more={0} sessions={[]} onOpen={() => {}} />);
+    expect(html).toContain(`codex-close-check${NO_BREAK_SPACE}2${NO_BREAK_SPACE}<span data-phrased="">`);
+  });
+
   test("English gets none, and stays as it is", () => {
     const html = render(
       [{ sessionId: "s", name: "app-x", text: "Fixed the links", status: "done" }],

@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ var aizvērt",
+    "message": "$NAME$ var aizvērt. Aizveriet to tās rūtī.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ var aizvērt. Noklikšķiniet, lai pārietu uz tās rūti.",
     "placeholders": {
       "name": {
         "content": "$1"

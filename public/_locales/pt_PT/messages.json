@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ pode ser fechada",
+    "message": "$NAME$ pode ser fechada. Feche-a no respetivo painel.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ pode ser fechada. Clique para ir para o respetivo painel.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "Puwede nang isara si $NAME$",
+    "message": "Puwede nang isara si $NAME$. Isara ito mula sa pane nito.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "Puwede nang isara si $NAME$. I-click para pumunta sa pane nito.",
     "placeholders": {
       "name": {
         "content": "$1"

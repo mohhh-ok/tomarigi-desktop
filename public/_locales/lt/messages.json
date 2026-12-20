@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ galima uždaryti",
+    "message": "$NAME$ galima uždaryti. Uždarykite ją jos srityje.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ galima uždaryti. Spustelėkite, kad pereitumėte į jos sritį.",
     "placeholders": {
       "name": {
         "content": "$1"

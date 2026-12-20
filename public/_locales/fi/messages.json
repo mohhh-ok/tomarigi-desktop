@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ voidaan sulkea",
+    "message": "$NAME$ voidaan sulkea. Sulje se sen ruudussa.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ voidaan sulkea. Siirry sen ruutuun napsauttamalla.",
     "placeholders": {
       "name": {
         "content": "$1"

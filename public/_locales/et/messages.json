@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ saab sulgeda",
+    "message": "$NAME$ saab sulgeda. Sulgege see selle paanil.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ saab sulgeda. Klõpsake, et minna selle paanile.",
     "placeholders": {
       "name": {
         "content": "$1"

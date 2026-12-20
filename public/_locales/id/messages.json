@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ bisa ditutup",
+    "message": "$NAME$ bisa ditutup. Tutup dari panelnya.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ bisa ditutup. Klik untuk pindah ke panelnya.",
     "placeholders": {
       "name": {
         "content": "$1"

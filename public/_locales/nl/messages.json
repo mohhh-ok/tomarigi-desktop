@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ kan worden gesloten",
+    "message": "$NAME$ kan worden gesloten. Sluit hem in het paneel.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ kan worden gesloten. Klik om naar het paneel te gaan.",
     "placeholders": {
       "name": {
         "content": "$1"

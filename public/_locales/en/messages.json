@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ can be closed",
+    "message": "$NAME$ can be closed. Close it from its pane.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ can be closed. Click to go to its pane.",
     "placeholders": {
       "name": {
         "content": "$1"

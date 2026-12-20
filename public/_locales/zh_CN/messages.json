@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ 可以关闭了",
+    "message": "$NAME$ 可以关闭了。请在它的窗格里关闭。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ 可以关闭了。点击即可前往它的窗格。",
     "placeholders": {
       "name": {
         "content": "$1"
