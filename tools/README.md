@@ -314,6 +314,28 @@ swift tools/window-spaces.swift <pid>
 bounds; the process's own marked `<-`), to see whether a report window went behind another app's window that was
 pressed (R17, "never kept above other apps' windows").
 
+## ui-drive.swift, ui-drive-build.sh
+
+Presses, drags and keys on the check machine from `ssh`, without computer use, whose app approval lasts one session
+(the user found approving it each session too much, 2026-12-20, and chose this). It posts mouse and key events to the
+window server (`CGEvent`); coordinates are the bounds `window-spaces.swift` prints. macOS drops the events of a process
+without the Accessibility permission ("Device Control and Data Access" on macOS 27), and one started from `ssh` or by
+Terminal's `do script` was dropped too (seen on the M2, 2026-12-20: the pointer didn't move), so it runs as a small app,
+which `open` starts as its own process and which holds the permission itself:
+
+```sh
+sh tools/ui-drive-build.sh build             # ~/check-tools/UIDrive.app; once, then only when ui-drive.swift changes
+sh tools/ui-drive-build.sh run trust         # lists it for the permission; the user turns it on, once, on that Mac
+sh tools/ui-drive-build.sh run pos           # where the pointer is
+sh tools/ui-drive-build.sh run drag 580 214 680 314
+sh tools/ui-drive-build.sh run click 400 300
+sh tools/ui-drive-build.sh run key 13 cmd    # ⌘W
+```
+
+Building it again signs it anew (an ad-hoc signature, known by its hash), so macOS is expected to take it for another
+app and the permission to be turned on again (not seen yet).
+The check machine needs a user logged in with a display, as any window does.
+
 ## panel-drag-probe.swift
 
 AppKit windows made the ways a report window can be made (an ordinary window; its class changed to an `NSPanel`
