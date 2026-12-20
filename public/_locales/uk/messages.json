@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "«Запитати про закриття» надсилає написане й запитує сесію, чи можна її закрити. Це вікно закриється само, а відповідь сесії з’явиться в бульбашці консьєржа."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Запитати про закриття» надсилає написане й запитує сесію, чи можна її закрити. Цей звіт закриється й відкриється наступний, а відповідь сесії з’явиться в бульбашці консьєржа."
+  },
   "reportQuoteShow": {
     "message": "Показати у звіті"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter надсилає ШІ (Shift+Enter — новий рядок)"
+  },
+  "reportListHeading": {
+    "message": "Звіти ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Список звітів ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Чернетку не надіслано"
+  },
+  "reportListWithdrawn": {
+    "message": "ШІ більше не чекає"
+  },
+  "reportSendHintNext": {
+    "message": "Після надсилання цей звіт завершиться й відкриється наступний"
+  },
+  "reportCloseThis": {
+    "message": "Закрити цей звіт"
+  },
+  "reportListSent": {
+    "message": "«$TITLE$» надіслано ШІ",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "«$TITLE$» закрито",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Закрити список"
   },
   "reportAttach": {
     "message": "Прикріпити файли"

@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit venster sluit daarna vanzelf, en het antwoord van de sessie verschijnt in de ballon van de conciërge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit rapport wordt daarna gesloten en het volgende getoond; het antwoord van de sessie verschijnt in de ballon van de conciërge."
+  },
   "reportQuoteShow": {
     "message": "Tonen in het rapport"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter verstuurt naar de AI (Shift+Enter voor een nieuwe regel)"
+  },
+  "reportListHeading": {
+    "message": "Rapporten ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lijst met rapporten ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Concept niet verstuurd"
+  },
+  "reportListWithdrawn": {
+    "message": "De AI wacht niet meer"
+  },
+  "reportSendHintNext": {
+    "message": "Versturen beëindigt dit rapport en toont het volgende"
+  },
+  "reportCloseThis": {
+    "message": "Dit rapport sluiten"
+  },
+  "reportListSent": {
+    "message": "„$TITLE$” naar de AI verstuurd",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "„$TITLE$” gesloten",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Lijst sluiten"
   },
   "reportAttach": {
     "message": "Bestanden bijvoegen"

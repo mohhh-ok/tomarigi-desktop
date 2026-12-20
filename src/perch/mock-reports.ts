@@ -101,6 +101,15 @@ export function mockCloseRequests(sessions: SessionView[]): CloseRequest[] {
 
 const MOCK_TITLES = ["Speed of the session scan", "Which voice to read with", "Cost of the concierge"];
 
+/** The report window's list in the mock (`mockList`, docs/design/reports.md "The sample"): each row's session, and a
+ * title for a row whose kind's own title an earlier row already has, so the rows can be told apart */
+export const MOCK_ROWS = [
+  { name: "tomarigi-desktop", title: "Speed of the session scan" },
+  { name: "blog", title: "Which voice to read with" },
+  { name: "readout-voice", title: "Cost of the concierge" },
+  { name: "release-notes", title: "What goes in the next release" },
+];
+
 /** The gallery's fifth image (`mockReport=gallery`, docs/design/download-page.md "Introducing reports (the release after
  * v0.19.6)"): the blog session of the other images reports on the plan in their terminal, with a chart of the build
  * time (a PNG made by scripts/gallery/report-chart.mjs), two comments and the note written, just before sending. In the

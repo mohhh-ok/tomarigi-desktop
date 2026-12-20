@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "'종료 요청'을 누르면 작성한 내용을 보내고, 세션에 닫아도 되는지 묻습니다. 이 창은 자동으로 닫히고, 세션의 답은 컨시어지 말풍선에 표시됩니다."
   },
+  "reportCloseRequestHintNext": {
+    "message": "'종료 요청'을 누르면 작성한 내용을 보내고, 세션에 닫아도 되는지 묻습니다. 이 보고는 닫히고 다음 보고가 표시되며, 세션의 답은 컨시어지 말풍선에 표시됩니다."
+  },
   "reportQuoteShow": {
     "message": "본문에서 보기"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter로 AI에 보냅니다(줄바꿈은 Shift+Enter)"
+  },
+  "reportListHeading": {
+    "message": "보고 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "보고 목록 ($COUNT$개)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "작성 중"
+  },
+  "reportListWithdrawn": {
+    "message": "AI가 더 이상 기다리지 않아요"
+  },
+  "reportSendHintNext": {
+    "message": "보내면 이 보고는 끝나고 다음 보고가 표시됩니다"
+  },
+  "reportCloseThis": {
+    "message": "이 보고 닫기"
+  },
+  "reportListSent": {
+    "message": "'$TITLE$'을(를) AI에 보냈습니다",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "'$TITLE$'을(를) 닫았습니다",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "목록 닫기"
   },
   "reportAttach": {
     "message": "파일 첨부"

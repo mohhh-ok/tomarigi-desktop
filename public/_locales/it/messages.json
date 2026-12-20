@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questa finestra si chiude da sola, e la risposta della sessione compare nel fumetto del concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questo report si chiude e viene mostrato il successivo; la risposta della sessione compare nel fumetto del concierge."
+  },
   "reportQuoteShow": {
     "message": "Mostra nel report"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Invio manda all'IA (Maiusc+Invio per andare a capo)"
+  },
+  "reportListHeading": {
+    "message": "Report ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Elenco dei report ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Bozza non inviata"
+  },
+  "reportListWithdrawn": {
+    "message": "L'IA non aspetta più"
+  },
+  "reportSendHintNext": {
+    "message": "L'invio termina questo report e mostra il successivo"
+  },
+  "reportCloseThis": {
+    "message": "Chiudi questo report"
+  },
+  "reportListSent": {
+    "message": "«$TITLE$» inviato all'IA",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "«$TITLE$» chiuso",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Chiudi l'elenco"
   },
   "reportAttach": {
     "message": "Allega file"

@@ -14,6 +14,8 @@ export interface ReportKeyHandlers {
   open: () => Omit<OpenParts, "dragging">;
   closeOne: (target: Exclude<EscTarget, "drag">) => void;
   run: (action: Exclude<ReportKeyAction, "escape">) => void;
+  // Something over the whole report takes the keys (the list open over a narrow window, R21)
+  paused?: () => boolean;
 }
 
 export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { menuCloses: boolean }) {
@@ -34,6 +36,7 @@ export function useReportKeys(handlers: ReportKeyHandlers, { menuCloses }: { men
       settle = window.setTimeout(() => void (composing = false));
     };
     const onKey = (e: KeyboardEvent) => {
+      if (ref.current.paused?.()) return;
       const action = reportKey(e, platform, {
         inField: isField(document.activeElement),
         menuCloses: menuCloses && platform === "mac",

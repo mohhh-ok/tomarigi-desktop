@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Kusang magsasara ang window na ito, at lalabas ang sagot ng session sa bubble ng concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Magsasara ang ulat na ito at ipapakita ang susunod, at lalabas ang sagot ng session sa bubble ng concierge."
+  },
   "reportQuoteShow": {
     "message": "Ipakita sa ulat"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Ipinapadala ng Enter sa AI (Shift+Enter para sa bagong linya)"
+  },
+  "reportListHeading": {
+    "message": "Mga ulat ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Listahan ng mga ulat ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Draft na hindi pa naipapadala"
+  },
+  "reportListWithdrawn": {
+    "message": "Hindi na naghihintay ang AI"
+  },
+  "reportSendHintNext": {
+    "message": "Kapag ipinadala, matatapos ang ulat na ito at ipapakita ang susunod"
+  },
+  "reportCloseThis": {
+    "message": "Isara ang ulat na ito"
+  },
+  "reportListSent": {
+    "message": "Naipadala ang “$TITLE$” sa AI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Isinara ang “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Isara ang listahan"
   },
   "reportAttach": {
     "message": "Mag-attach ng file"

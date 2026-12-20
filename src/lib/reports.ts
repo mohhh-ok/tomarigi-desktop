@@ -117,9 +117,12 @@ export interface ReportDraft {
   noteAttachments?: Attachment[];
 }
 
+/** Newest first: the concierge's lines and the report window's list (R21) are in this one order */
+export const reportOrder = (a: ReportEntry, b: ReportEntry) => b.sentAt - a.sentAt;
+
 /** The lines to show, newest first, and how many more there are past max. A withdrawn report has no line */
 export function reportLines(reports: ReportEntry[], max: number): { shown: ReportEntry[]; more: number } {
-  const waiting = reports.filter((r) => !r.withdrawn).sort((a, b) => b.sentAt - a.sentAt);
+  const waiting = reports.filter((r) => !r.withdrawn).sort(reportOrder);
   const shown = waiting.slice(0, max);
   return { shown, more: waiting.length - shown.length };
 }

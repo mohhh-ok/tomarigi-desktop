@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Šis langas tada užsidaro savaime, o sesijos atsakymas parodomas konsjeržo debesėlyje."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Ši ataskaita tada užsidaro ir parodoma kita; sesijos atsakymas parodomas konsjeržo debesėlyje."
+  },
   "reportQuoteShow": {
     "message": "Rodyti ataskaitoje"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter siunčia DI (Shift+Enter – nauja eilutė)"
+  },
+  "reportListHeading": {
+    "message": "Ataskaitos ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Ataskaitų sąrašas ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Neišsiųstas juodraštis"
+  },
+  "reportListWithdrawn": {
+    "message": "DI nebelaukia"
+  },
+  "reportSendHintNext": {
+    "message": "Išsiuntus ši ataskaita baigsis ir bus parodyta kita"
+  },
+  "reportCloseThis": {
+    "message": "Uždaryti šią ataskaitą"
+  },
+  "reportListSent": {
+    "message": "„$TITLE$“ išsiųsta DI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "„$TITLE$“ uždaryta",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Uždaryti sąrašą"
   },
   "reportAttach": {
     "message": "Pridėti failų"

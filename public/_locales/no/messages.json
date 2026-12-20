@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Dette vinduet lukkes deretter av seg selv, og øktens svar vises i concierge-boblen."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Denne rapporten lukkes deretter og den neste vises; øktens svar vises i concierge-boblen."
+  },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter sender til KI-en (Shift+Enter for ny linje)"
+  },
+  "reportListHeading": {
+    "message": "Rapporter ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapportliste ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Utkast ikke sendt"
+  },
+  "reportListWithdrawn": {
+    "message": "KI-en venter ikke lenger"
+  },
+  "reportSendHintNext": {
+    "message": "Når du sender, avsluttes rapporten og den neste vises"
+  },
+  "reportCloseThis": {
+    "message": "Lukk rapporten"
+  },
+  "reportListSent": {
+    "message": "«$TITLE$» ble sendt til KI-en",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "«$TITLE$» ble lukket",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Lukk listen"
   },
   "reportAttach": {
     "message": "Legg ved filer"

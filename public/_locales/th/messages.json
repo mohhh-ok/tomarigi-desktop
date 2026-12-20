@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "“ขอปิด” จะส่งสิ่งที่คุณเขียนและถามเซสชันว่าปิดได้หรือไม่ จากนั้นหน้าต่างนี้จะปิดเอง และคำตอบของเซสชันจะแสดงในบอลลูนของคอนเซียร์จ"
   },
+  "reportCloseRequestHintNext": {
+    "message": "“ขอปิด” จะส่งสิ่งที่คุณเขียนและถามเซสชันว่าปิดได้หรือไม่ จากนั้นรายงานนี้จะปิดและแสดงรายงานถัดไป และคำตอบของเซสชันจะแสดงในบอลลูนของคอนเซียร์จ"
+  },
   "reportQuoteShow": {
     "message": "แสดงในรายงาน"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "กด Enter เพื่อส่งให้ AI (ขึ้นบรรทัดใหม่ด้วย Shift+Enter)"
+  },
+  "reportListHeading": {
+    "message": "รายงาน ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "รายการรายงาน ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "ร่างที่ยังไม่ได้ส่ง"
+  },
+  "reportListWithdrawn": {
+    "message": "AI ไม่ได้รออยู่แล้ว"
+  },
+  "reportSendHintNext": {
+    "message": "เมื่อส่ง รายงานนี้จะสิ้นสุดและจะแสดงรายงานถัดไป"
+  },
+  "reportCloseThis": {
+    "message": "ปิดรายงานนี้"
+  },
+  "reportListSent": {
+    "message": "ส่ง “$TITLE$” ให้ AI แล้ว",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "ปิด “$TITLE$” แล้ว",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "ปิดรายการ"
   },
   "reportAttach": {
     "message": "แนบไฟล์"

@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "”בקשת סגירה” שולח את מה שכתבת ושואל את הסשן אם אפשר לסגור אותו. החלון הזה ייסגר מעצמו, ותשובת הסשן תופיע בבועה של הקונסיירז'."
   },
+  "reportCloseRequestHintNext": {
+    "message": "”בקשת סגירה” שולח את מה שכתבת ושואל את הסשן אם אפשר לסגור אותו. הדוח הזה ייסגר והבא יוצג, ותשובת הסשן תופיע בבועה של הקונסיירז'."
+  },
   "reportQuoteShow": {
     "message": "הצגה בדוח"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter שולח ל-AI (Shift+Enter לשורה חדשה)"
+  },
+  "reportListHeading": {
+    "message": "דוחות ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "רשימת הדוחות ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "טיוטה שלא נשלחה"
+  },
+  "reportListWithdrawn": {
+    "message": "ה-AI כבר לא ממתין"
+  },
+  "reportSendHintNext": {
+    "message": "השליחה מסיימת את הדוח הזה ומציגה את הבא"
+  },
+  "reportCloseThis": {
+    "message": "סגירת הדוח הזה"
+  },
+  "reportListSent": {
+    "message": "”$TITLE$” נשלח ל-AI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "”$TITLE$” נסגר",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "סגירת הרשימה"
   },
   "reportAttach": {
     "message": "צירוף קבצים"

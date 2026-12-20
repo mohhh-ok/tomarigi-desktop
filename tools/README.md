@@ -250,6 +250,32 @@ bun run test:llm -- --baseline /tmp/tomarigi-desktop/llm/llm-regression-<label>.
   and untracked files count too
 - `run.ts` exits 1 when a scene is NG, when no provider ran, or when a provider in `--baseline` didn't run this time
 
+## report-app-shot.sh
+
+Shoots the report window's mock in a report window of the app itself (Tauri's web view, macOS), not in a browser: the
+web view's text widths differ from a browser's, so lines wrap and buttons line up differently
+(docs/design/reports.md "Shooting it in a report window"). A debug build started with `TOMARIGI_REPORT_MOCK=<query>`
+opens one report window on `index.html?view=report&mock=1&<query>`, built as a click builds one, sized by
+`TOMARIGI_REPORT_MOCK_SIZE=<w>x<h>`. It runs beside your own dev run: its own identifier
+(`net.mohtech.tomarigi-desktop.shot`, so the single-instance plugin doesn't hand it over, its data folder is its own and
+it links no skill), dev server port 4843 and Cargo target folder `/tmp/tomarigi-desktop/target-shot`:
+
+```sh
+sh tools/report-app-shot.sh build     # once; later runs rebuild what changed
+sh tools/report-app-shot.sh serve     # the checkout's dev server on 4843, left running
+sh tools/report-app-shot.sh shot list 1200x720 'mockList=sample,gallery,withdrawn'
+sh tools/report-app-shot.sh shot list-narrow-open 600x640 'mockList=sample,gallery,withdrawn&mockListOpen=1'
+```
+
+Each shot starts the app, finds the report window's number by the app's pid and the title's ` — `
+(`tools/window-number.swift`, `CGWindowListCopyWindowInfo`), waits `SHOT_WAIT` seconds (3) and takes
+`screencapture -x -o -l <number>` into `/tmp/tomarigi-desktop/report-app-<name>.png`, then quits the app. The mock's
+list (R21): `mockList=<kind>,…` newest first, `mockShown=<n>` the row shown, `mockListOpen=1` the list open over a
+window under 960 px, `mockEnd=sent|closed` the row shown ended at once (the notice above the next one's buttons), `mockTitle=<text>` the
+first row's title (a long one, to see the notice cut it after two lines).
+In a worktree under `.claude/`, the dev server doesn't see changes (vite.config.ts ignores `**/.claude/**`): start
+`serve` again after a change
+
 ## report-window-shot.mjs
 
 Shoots the mock's report window (docs/design/reports.md "dev:web and the mock") in each state, for a UI check: the

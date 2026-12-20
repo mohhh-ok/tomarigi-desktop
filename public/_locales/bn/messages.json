@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "“বন্ধের অনুরোধ” আপনার লেখা পাঠায় এবং সেশনকে জিজ্ঞেস করে এটি বন্ধ করা যায় কি না। এরপর এই উইন্ডো নিজে থেকেই বন্ধ হয়, আর সেশনের উত্তর কনসিয়ার্জের বুদবুদে দেখা যায়।"
   },
+  "reportCloseRequestHintNext": {
+    "message": "“বন্ধের অনুরোধ” আপনার লেখা পাঠায় এবং সেশনকে জিজ্ঞেস করে এটি বন্ধ করা যায় কি না। এরপর এই রিপোর্ট বন্ধ হয়ে পরেরটি দেখা যায়, আর সেশনের উত্তর কনসিয়ার্জের বুদবুদে দেখা যায়।"
+  },
   "reportQuoteShow": {
     "message": "রিপোর্টে দেখান"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter চাপলে AI-কে পাঠানো হয় (নতুন লাইনের জন্য Shift+Enter)"
+  },
+  "reportListHeading": {
+    "message": "রিপোর্ট ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "রিপোর্টের তালিকা ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "পাঠানো হয়নি এমন খসড়া"
+  },
+  "reportListWithdrawn": {
+    "message": "AI আর অপেক্ষা করছে না"
+  },
+  "reportSendHintNext": {
+    "message": "পাঠালে এই রিপোর্ট শেষ হবে এবং পরেরটি দেখা যাবে"
+  },
+  "reportCloseThis": {
+    "message": "এই রিপোর্ট বন্ধ করুন"
+  },
+  "reportListSent": {
+    "message": "“$TITLE$” AI-কে পাঠানো হয়েছে",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "“$TITLE$” বন্ধ করা হয়েছে",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "তালিকা বন্ধ করুন"
   },
   "reportAttach": {
     "message": "ফাইল সংযুক্ত করুন"

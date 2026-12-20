@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます。この窓は自動で閉じ、セッションの答えはコンシェルジュの吹き出しに出ます"
   },
+  "reportCloseRequestHintNext": {
+    "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます。この報告は閉じて次の報告を表示し、セッションの答えはコンシェルジュの吹き出しに出ます"
+  },
   "reportQuoteShow": {
     "message": "本文で見る"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter で AI に送ります（改行は Shift+Enter）"
+  },
+  "reportListHeading": {
+    "message": "報告 $COUNT$ 件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "報告の一覧（$COUNT$ 件）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "書きかけ"
+  },
+  "reportListWithdrawn": {
+    "message": "AI はもう待っていません"
+  },
+  "reportSendHintNext": {
+    "message": "送るとこの報告は終わり、次の報告を表示します"
+  },
+  "reportCloseThis": {
+    "message": "この報告を閉じる"
+  },
+  "reportListSent": {
+    "message": "「$TITLE$」を AI に送りました",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "「$TITLE$」を閉じました",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "一覧を閉じる"
   },
   "reportAttach": {
     "message": "ファイルを添付"

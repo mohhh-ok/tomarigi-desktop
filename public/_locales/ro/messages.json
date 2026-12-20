@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "„Cere închiderea” trimite ce ai scris și întreabă sesiunea dacă poate fi închisă. Această fereastră se închide apoi singură, iar răspunsul sesiunii apare în balonul concierge-ului."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Cere închiderea” trimite ce ai scris și întreabă sesiunea dacă poate fi închisă. Acest raport se închide apoi și se afișează următorul; răspunsul sesiunii apare în balonul concierge-ului."
+  },
   "reportQuoteShow": {
     "message": "Arată în raport"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter trimite la AI (Shift+Enter pentru rând nou)"
+  },
+  "reportListHeading": {
+    "message": "Rapoarte ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lista rapoartelor ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Ciornă netrimisă"
+  },
+  "reportListWithdrawn": {
+    "message": "IA nu mai așteaptă"
+  },
+  "reportSendHintNext": {
+    "message": "Trimiterea încheie acest raport și îl afișează pe următorul"
+  },
+  "reportCloseThis": {
+    "message": "Închide acest raport"
+  },
+  "reportListSent": {
+    "message": "„$TITLE$” a fost trimis către IA",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "„$TITLE$” a fost închis",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Închide lista"
   },
   "reportAttach": {
     "message": "Atașează fișiere"

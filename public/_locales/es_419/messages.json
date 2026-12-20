@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "«Pedir cerrar» envía lo que escribiste y le pregunta a la sesión si se puede cerrar. Esta ventana se cierra sola, y la respuesta de la sesión aparece en la burbuja del conserje."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Pedir cerrar» envía lo que escribiste y le pregunta a la sesión si se puede cerrar. Este informe se cierra y se muestra el siguiente; la respuesta de la sesión aparece en la burbuja del conserje."
+  },
   "reportQuoteShow": {
     "message": "Ver en el informe"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter envía a la IA (Mayús+Enter para una línea nueva)"
+  },
+  "reportListHeading": {
+    "message": "Informes ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lista de informes ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Borrador sin enviar"
+  },
+  "reportListWithdrawn": {
+    "message": "La IA ya no espera"
+  },
+  "reportSendHintNext": {
+    "message": "Al enviar termina este informe y se muestra el siguiente"
+  },
+  "reportCloseThis": {
+    "message": "Cerrar este informe"
+  },
+  "reportListSent": {
+    "message": "Se envió «$TITLE$» a la IA",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Se cerró «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Cerrar la lista"
   },
   "reportAttach": {
     "message": "Adjuntar archivos"

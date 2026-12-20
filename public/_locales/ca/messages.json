@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquesta finestra es tanca sola, i la resposta de la sessió apareix a la bombolla del conserge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquest informe es tanca i es mostra el següent; la resposta de la sessió apareix a la bombolla del conserge."
+  },
   "reportQuoteShow": {
     "message": "Mostra a l'informe"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Retorn envia a la IA (Maj+Retorn per a una línia nova)"
+  },
+  "reportListHeading": {
+    "message": "Informes ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Llista d'informes ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Esborrany no enviat"
+  },
+  "reportListWithdrawn": {
+    "message": "La IA ja no espera"
+  },
+  "reportSendHintNext": {
+    "message": "En enviar, aquest informe acaba i es mostra el següent"
+  },
+  "reportCloseThis": {
+    "message": "Tanca aquest informe"
+  },
+  "reportListSent": {
+    "message": "S'ha enviat «$TITLE$» a la IA",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "S'ha tancat «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Tanca la llista"
   },
   "reportAttach": {
     "message": "Adjunta fitxers"

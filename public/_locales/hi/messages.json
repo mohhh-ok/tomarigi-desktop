@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "“बंद करने का अनुरोध” आपका लिखा भेजता है और सत्र से पूछता है कि क्या उसे बंद किया जा सकता है। फिर यह विंडो अपने-आप बंद हो जाती है, और सत्र का जवाब कंसियर्ज के बुलबुले में दिखता है।"
   },
+  "reportCloseRequestHintNext": {
+    "message": "“बंद करने का अनुरोध” आपका लिखा भेजता है और सत्र से पूछता है कि क्या उसे बंद किया जा सकता है। फिर यह रिपोर्ट बंद होकर अगली रिपोर्ट दिखती है, और सत्र का जवाब कंसियर्ज के बुलबुले में दिखता है।"
+  },
   "reportQuoteShow": {
     "message": "रिपोर्ट में दिखाएँ"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter से AI को भेजें (नई पंक्ति के लिए Shift+Enter)"
+  },
+  "reportListHeading": {
+    "message": "रिपोर्ट ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "रिपोर्ट की सूची ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "अधूरा मसौदा"
+  },
+  "reportListWithdrawn": {
+    "message": "AI अब इंतज़ार नहीं कर रहा"
+  },
+  "reportSendHintNext": {
+    "message": "भेजने पर यह रिपोर्ट समाप्त होगी और अगली रिपोर्ट दिखेगी"
+  },
+  "reportCloseThis": {
+    "message": "यह रिपोर्ट बंद करें"
+  },
+  "reportListSent": {
+    "message": "“$TITLE$” AI को भेजा गया",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "“$TITLE$” बंद किया गया",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "सूची बंद करें"
   },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"

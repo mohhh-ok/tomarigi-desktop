@@ -14,5 +14,10 @@ for mark in "tomarigi-report" "[reports]" "reports_attach" "reports_send"; do
     missing=1
   fi
 done
+# The debug build's mock window (docs/design/reports.md "Shooting it in a report window") must not be in a release
+if grep -a -F -q -- "TOMARIGI_REPORT_MOCK" "$bin"; then
+  echo "release-binary-check: 'TOMARIGI_REPORT_MOCK' is in $bin (debug builds only)" >&2
+  missing=1
+fi
 [ "$missing" = 0 ] && echo "release-binary-check: ok, the reports are in $bin"
 exit "$missing"

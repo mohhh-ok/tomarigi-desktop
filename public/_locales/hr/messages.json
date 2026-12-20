@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovaj se prozor zatim sam zatvara, a odgovor sesije pojavljuje se u oblačiću concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Zatraži zatvaranje” šalje ono što ste napisali i pita sesiju može li se zatvoriti. Ovo se izvješće zatim zatvara i prikazuje se sljedeće; odgovor sesije pojavljuje se u oblačiću concierge."
+  },
   "reportQuoteShow": {
     "message": "Prikaži u izvješću"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter šalje AI-ju (Shift+Enter za novi red)"
+  },
+  "reportListHeading": {
+    "message": "Izvješća ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Popis izvješća ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Neposlana skica"
+  },
+  "reportListWithdrawn": {
+    "message": "AI više ne čeka"
+  },
+  "reportSendHintNext": {
+    "message": "Slanjem ovo izvješće završava i prikazuje se sljedeće"
+  },
+  "reportCloseThis": {
+    "message": "Zatvori ovo izvješće"
+  },
+  "reportListSent": {
+    "message": "„$TITLE$” poslano AI-ju",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "„$TITLE$” zatvoreno",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Zatvori popis"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

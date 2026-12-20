@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Dette vindue lukker derefter af sig selv, og sessionens svar vises i concierge-boblen."
   },
+  "reportCloseRequestHintNext": {
+    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Denne rapport lukkes derefter, og den næste vises; sessionens svar vises i concierge-boblen."
+  },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter sender til AI'en (Shift+Enter for ny linje)"
+  },
+  "reportListHeading": {
+    "message": "Rapporter ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapportliste ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Udkast ikke sendt"
+  },
+  "reportListWithdrawn": {
+    "message": "AI'en venter ikke længere"
+  },
+  "reportSendHintNext": {
+    "message": "Når du sender, afsluttes rapporten, og den næste vises"
+  },
+  "reportCloseThis": {
+    "message": "Luk rapporten"
+  },
+  "reportListSent": {
+    "message": "»$TITLE$« blev sendt til AI'en",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "»$TITLE$« blev lukket",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Luk listen"
   },
   "reportAttach": {
     "message": "Vedhæft filer"

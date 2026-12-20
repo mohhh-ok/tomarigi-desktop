@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "“Minta ditutup” mengirim tulisan Anda dan menanyakan ke sesi apakah sesi itu bisa ditutup. Jendela ini lalu tertutup sendiri, dan jawaban sesi muncul di gelembung concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Minta ditutup” mengirim tulisan Anda dan menanyakan ke sesi apakah sesi itu bisa ditutup. Laporan ini lalu ditutup dan yang berikutnya ditampilkan; jawaban sesi muncul di gelembung concierge."
+  },
   "reportQuoteShow": {
     "message": "Tampilkan di laporan"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter mengirim ke AI (Shift+Enter untuk baris baru)"
+  },
+  "reportListHeading": {
+    "message": "Laporan ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Daftar laporan ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Draf belum dikirim"
+  },
+  "reportListWithdrawn": {
+    "message": "AI tidak lagi menunggu"
+  },
+  "reportSendHintNext": {
+    "message": "Mengirim akan mengakhiri laporan ini dan menampilkan yang berikutnya"
+  },
+  "reportCloseThis": {
+    "message": "Tutup laporan ini"
+  },
+  "reportListSent": {
+    "message": "“$TITLE$” terkirim ke AI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "“$TITLE$” ditutup",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Tutup daftar"
   },
   "reportAttach": {
     "message": "Lampirkan file"

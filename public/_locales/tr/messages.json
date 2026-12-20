@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu pencere ardından kendiliğinden kapanır, oturumun yanıtı konsiyerjin balonunda görünür."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Kapatmayı sor” yazdıklarını gönderir ve oturuma kapatılıp kapatılamayacağını sorar. Bu rapor ardından kapanır ve sonraki gösterilir; oturumun yanıtı konsiyerjin balonunda görünür."
+  },
   "reportQuoteShow": {
     "message": "Raporda göster"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter yapay zekâya gönderir (yeni satır için Shift+Enter)"
+  },
+  "reportListHeading": {
+    "message": "Raporlar ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapor listesi ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Gönderilmemiş taslak"
+  },
+  "reportListWithdrawn": {
+    "message": "Yapay zekâ artık beklemiyor"
+  },
+  "reportSendHintNext": {
+    "message": "Gönderince bu rapor sona erer ve sonraki gösterilir"
+  },
+  "reportCloseThis": {
+    "message": "Bu raporu kapat"
+  },
+  "reportListSent": {
+    "message": "“$TITLE$” yapay zekâya gönderildi",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "“$TITLE$” kapatıldı",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Listeyi kapat"
   },
   "reportAttach": {
     "message": "Dosya ekle"

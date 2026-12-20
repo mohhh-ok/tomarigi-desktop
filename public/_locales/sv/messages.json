@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas. Det här fönstret stängs sedan av sig självt, och sessionens svar visas i conciergens pratbubbla."
   },
+  "reportCloseRequestHintNext": {
+    "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas. Den här rapporten stängs sedan och nästa visas; sessionens svar visas i conciergens pratbubbla."
+  },
   "reportQuoteShow": {
     "message": "Visa i rapporten"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Retur skickar till AI:n (Skift+Retur för ny rad)"
+  },
+  "reportListHeading": {
+    "message": "Rapporter ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Rapportlista ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Utkast ej skickat"
+  },
+  "reportListWithdrawn": {
+    "message": "AI:n väntar inte längre"
+  },
+  "reportSendHintNext": {
+    "message": "När du skickar avslutas rapporten och nästa visas"
+  },
+  "reportCloseThis": {
+    "message": "Stäng rapporten"
+  },
+  "reportListSent": {
+    "message": "”$TITLE$” skickades till AI:n",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "”$TITLE$” stängdes",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Stäng listan"
   },
   "reportAttach": {
     "message": "Bifoga filer"

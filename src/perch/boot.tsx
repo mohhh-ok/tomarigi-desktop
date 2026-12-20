@@ -7,7 +7,8 @@ import "./perch.css";
 import { realSource } from "./source";
 import { getIdentifier } from "@tauri-apps/api/app";
 import { applyBirdColors } from "@/lib/bird-colors";
-import { ReportApp, type Mock } from "./report-app";
+import { type Mock } from "./report-app";
+import { ReportWindow } from "./report-window";
 
 // The bird colors the styles read (the "?" badge, the working glow, the bubble's ground), from their one place
 applyBirdColors(document.documentElement);
@@ -35,11 +36,25 @@ if (isReport) {
   // The window's Content Security Policy is already in force (main.tsx, src/lib/report-csp.ts)
   const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", "lightbox", "remote", "remote-fetching", "remote-failed", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many", "gallery"];
   const mockReport = params.get("mockReport");
+  const asMock = (kind: string | null): Mock => (MOCKS.includes(kind as Mock) ? (kind as Mock) : "sample");
+  // Several reports in one window (R21, docs/design/reports.md "The sample"): `mockList=<kind>,…`, newest first
+  const kinds = params.get("mockList")?.split(",").filter(Boolean).map(asMock);
   root.render(
     <React.StrictMode>
-      <ReportApp
+      <ReportWindow
         id={params.get("id") ?? ""}
-        mock={isMock ? (MOCKS.includes(mockReport as Mock) ? (mockReport as Mock) : "sample") : undefined}
+        mock={isMock ? asMock(mockReport) : undefined}
+        mockList={
+          isMock && kinds?.length
+            ? {
+                kinds,
+                shown: Number(params.get("mockShown") ?? 1) || 1,
+                open: params.get("mockListOpen") === "1",
+                end: (["sent", "closed"] as const).find((e) => e === params.get("mockEnd")),
+                firstTitle: params.get("mockTitle") ?? undefined,
+              }
+            : undefined
+        }
       />
     </React.StrictMode>,
   );

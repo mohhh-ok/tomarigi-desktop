@@ -1,0 +1,300 @@
+/* The report window holding several reports (docs/design/reports.md "One window for every report (R21)"): the list at
+   the left from 960 px, a bar with the list's button under that */
+
+.report-window {
+  height: 100%;
+  display: flex;
+}
+
+.report-window > .report-app,
+.report-window-report {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.report-window-report {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* "Sent to <name>": for a few seconds on its own row right above the buttons just pressed, in the next report's block
+   at the bottom (wide and narrow alike), so it is where the eyes are and covers no text. Empty, it takes no room */
+.report-ended {
+  flex: 1 0 100%;
+  display: flex;
+  /* Apart from the lines on sending above it, so it doesn't read as their last line */
+  margin: 4px 0 0;
+  /* Never wider than the block: the row it is in is laid out from the right, so a wider line ran off the left edge */
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Kept in the page (not display: none) so a screen reader hears what is put in it; its row gap taken back */
+.report-ended:empty {
+  margin-top: -8px;
+}
+
+/* A line of text with a check, not a box: boxed, it read as a third button above the two (the UI check) */
+/* The sentence wraps as text does, the check hung beside its first line; a title past two lines is cut by the page
+   (EndedLine in report-app.tsx), not here */
+.report-ended-text {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  color: #cfcabe;
+  font-size: 12px;
+  line-height: 1.45;
+  animation: report-ended 4s ease forwards;
+}
+
+.report-ended-sentence {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.report-ended-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  /* On the first line's middle: 12 px text at 1.45 is about 17 px high */
+  margin: 1px 5px 0 0;
+  color: #e8c27e;
+}
+
+@keyframes report-ended {
+  0%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.report-window-report > .report-app {
+  flex: 1;
+  min-height: 0;
+}
+
+.report-window-list.narrow {
+  flex-direction: column;
+}
+
+/* A step darker than the report, so the list reads as the window's frame and the report as what is read */
+.report-list {
+  width: 240px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 10px;
+  background: #131317;
+  border-right: 1px solid #2a2922;
+  cursor: default;
+}
+
+.report-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 10px 6px;
+  min-height: 24px;
+}
+
+.report-list-heading {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a39d8f;
+}
+
+/* The × of the list over a narrow window: a quiet icon button, 28 px so it is easy to hit */
+.report-list-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #e9e6de;
+  cursor: pointer;
+}
+
+.report-list-close:hover {
+  background: #26241e;
+  border-color: #3a372e;
+}
+
+.report-list-close:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 1px;
+}
+
+.report-list-close svg {
+  width: 20px;
+  height: 20px;
+}
+
+.report-list-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-list-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #cfcabe;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.report-list-row:hover {
+  background: #1e1d19;
+}
+
+/* The row shown: the comment card's shown colours, filled */
+.report-list-row.current {
+  background: #2a271f;
+  border-color: #8a7550;
+}
+
+.report-list-row:focus {
+  outline: none;
+}
+
+.report-list.keyed .report-list-row:focus-visible {
+  outline: 2px solid #e8c27e;
+  outline-offset: 1px;
+}
+
+.report-list-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.report-list-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  color: #e9e6de;
+}
+
+.report-list-time {
+  flex: none;
+  font-size: 11px;
+  color: #8f8a7e;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-list-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #cfcabe;
+  overflow-wrap: anywhere;
+}
+
+.report-list-state {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: #a39d8f;
+}
+
+.report-list-state svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* Something written and not sent: the icon in the accent, still quieter than "Send to AI" */
+.report-list-state.writing {
+  color: #cfcabe;
+}
+
+.report-list-state.writing svg {
+  color: #e8c27e;
+}
+
+/* Under 960 px: the button that opens the list over the report, on a low bar so the report keeps its height */
+.report-list-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 3px 8px;
+  background: #131317;
+  border-bottom: 1px solid #2a2922;
+}
+
+.report-list-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  border: 1px solid #3a372e;
+  border-radius: 6px;
+  background: #1e1d19;
+  color: #e9e6de;
+  cursor: pointer;
+}
+
+.report-list-open:hover {
+  background: #26241e;
+}
+
+.report-list-open svg {
+  width: 16px;
+  height: 16px;
+}
+
+.report-list-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.report-list-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(280px, calc(100% - 48px));
+  display: flex;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.5);
+}
+
+.report-list-panel > .report-list {
+  width: 100%;
+}

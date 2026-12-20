@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieses Fenster schließt sich dann von selbst, und die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieser Bericht wird dann geschlossen und der nächste angezeigt; die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
+  },
   "reportQuoteShow": {
     "message": "Im Bericht zeigen"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Eingabe sendet an die KI (Umschalt+Eingabe für eine neue Zeile)"
+  },
+  "reportListHeading": {
+    "message": "Berichte ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Berichtsliste ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Entwurf nicht gesendet"
+  },
+  "reportListWithdrawn": {
+    "message": "Die KI wartet nicht mehr"
+  },
+  "reportSendHintNext": {
+    "message": "Senden beendet diesen Bericht und zeigt den nächsten"
+  },
+  "reportCloseThis": {
+    "message": "Diesen Bericht schließen"
+  },
+  "reportListSent": {
+    "message": "„$TITLE$“ an die KI gesendet",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "„$TITLE$“ geschlossen",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Liste schließen"
   },
   "reportAttach": {
     "message": "Dateien anhängen"

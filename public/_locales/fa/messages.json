@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "«درخواست بستن» آنچه نوشته‌اید را می‌فرستد و از نشست می‌پرسد که آیا می‌شود آن را بست. این پنجره سپس خودبه‌خود بسته می‌شود و پاسخ نشست در حباب کنسیرژ نمایش داده می‌شود."
   },
+  "reportCloseRequestHintNext": {
+    "message": "«درخواست بستن» آنچه نوشته‌اید را می‌فرستد و از نشست می‌پرسد که آیا می‌شود آن را بست. این گزارش سپس بسته می‌شود و گزارش بعدی نمایش داده می‌شود، و پاسخ نشست در حباب کنسیرژ نمایش داده می‌شود."
+  },
   "reportQuoteShow": {
     "message": "نمایش در گزارش"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter به هوش مصنوعی می‌فرستد (برای خط تازه Shift+Enter)"
+  },
+  "reportListHeading": {
+    "message": "گزارش‌ها ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "فهرست گزارش‌ها ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "پیش‌نویس ارسال‌نشده"
+  },
+  "reportListWithdrawn": {
+    "message": "هوش مصنوعی دیگر منتظر نیست"
+  },
+  "reportSendHintNext": {
+    "message": "با ارسال، این گزارش پایان می‌یابد و گزارش بعدی نمایش داده می‌شود"
+  },
+  "reportCloseThis": {
+    "message": "بستن این گزارش"
+  },
+  "reportListSent": {
+    "message": "«$TITLE$» به هوش مصنوعی فرستاده شد",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "«$TITLE$» بسته شد",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "بستن فهرست"
   },
   "reportAttach": {
     "message": "پیوست کردن فایل"

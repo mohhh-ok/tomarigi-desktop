@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "按下「請求關閉」會送出你寫的內容，並詢問工作階段能否關閉。此視窗隨後會自動關閉，工作階段的答覆會顯示在禮賓處的泡泡裡。"
   },
+  "reportCloseRequestHintNext": {
+    "message": "按下「請求關閉」會送出你寫的內容，並詢問工作階段能否關閉。此報告隨後關閉並顯示下一份報告，工作階段的答覆會顯示在禮賓處的泡泡裡。"
+  },
   "reportQuoteShow": {
     "message": "在內文中查看"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "按 Enter 傳送給 AI（Shift+Enter 換行）"
+  },
+  "reportListHeading": {
+    "message": "報告 $COUNT$ 份",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "報告列表（$COUNT$ 份）",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "有未送出的草稿"
+  },
+  "reportListWithdrawn": {
+    "message": "AI 已不再等待"
+  },
+  "reportSendHintNext": {
+    "message": "傳送後此報告結束，並顯示下一份報告"
+  },
+  "reportCloseThis": {
+    "message": "關閉此報告"
+  },
+  "reportListSent": {
+    "message": "已將「$TITLE$」傳送給 AI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "已關閉「$TITLE$」",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "關閉列表"
   },
   "reportAttach": {
     "message": "加入附件"

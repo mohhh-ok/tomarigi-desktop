@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. To okno zamknie się samo, a odpowiedź sesji pojawi się w dymku konsjerża."
   },
+  "reportCloseRequestHintNext": {
+    "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. Ten raport zostanie zamknięty i pojawi się następny, a odpowiedź sesji pojawi się w dymku konsjerża."
+  },
   "reportQuoteShow": {
     "message": "Pokaż w raporcie"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter wysyła do AI (Shift+Enter, aby zacząć nowy wiersz)"
+  },
+  "reportListHeading": {
+    "message": "Raporty ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lista raportów ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Wersja robocza"
+  },
+  "reportListWithdrawn": {
+    "message": "AI już nie czeka"
+  },
+  "reportSendHintNext": {
+    "message": "Wysłanie zakończy ten raport i pokaże następny"
+  },
+  "reportCloseThis": {
+    "message": "Zamknij ten raport"
+  },
+  "reportListSent": {
+    "message": "Wysłano „$TITLE$” do AI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Zamknięto „$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Zamknij listę"
   },
   "reportAttach": {
     "message": "Dołącz pliki"

@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To okno se nato samo zapre, odgovor seje pa se prikaže v oblačku concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To poročilo se nato zapre in prikaže se naslednje; odgovor seje se prikaže v oblačku concierge."
+  },
   "reportQuoteShow": {
     "message": "Prikaži v poročilu"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter pošlje UI (Shift+Enter za novo vrstico)"
+  },
+  "reportListHeading": {
+    "message": "Poročila ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Seznam poročil ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Neposlan osnutek"
+  },
+  "reportListWithdrawn": {
+    "message": "UI ne čaka več"
+  },
+  "reportSendHintNext": {
+    "message": "Pošiljanje konča to poročilo in prikaže naslednje"
+  },
+  "reportCloseThis": {
+    "message": "Zapri to poročilo"
+  },
+  "reportListSent": {
+    "message": "»$TITLE$« poslano UI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "»$TITLE$« zaprto",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Zapri seznam"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

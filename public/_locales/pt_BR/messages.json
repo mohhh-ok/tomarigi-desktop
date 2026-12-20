@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "“Pedir para fechar” envia o que você escreveu e pergunta à sessão se ela pode ser fechada. Esta janela fecha sozinha, e a resposta da sessão aparece no balão do concierge."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Pedir para fechar” envia o que você escreveu e pergunta à sessão se ela pode ser fechada. Este relatório é fechado e o próximo é exibido; a resposta da sessão aparece no balão do concierge."
+  },
   "reportQuoteShow": {
     "message": "Ver no relatório"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter envia para a IA (Shift+Enter para nova linha)"
+  },
+  "reportListHeading": {
+    "message": "Relatórios ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Lista de relatórios ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Rascunho não enviado"
+  },
+  "reportListWithdrawn": {
+    "message": "A IA não está mais esperando"
+  },
+  "reportSendHintNext": {
+    "message": "Ao enviar, este relatório termina e o próximo é exibido"
+  },
+  "reportCloseThis": {
+    "message": "Fechar este relatório"
+  },
+  "reportListSent": {
+    "message": "“$TITLE$” foi enviado à IA",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "“$TITLE$” foi fechado",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Fechar a lista"
   },
   "reportAttach": {
     "message": "Anexar arquivos"

@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "Το «Αίτημα κλεισίματος» στέλνει ό,τι έγραψες και ρωτά τη συνεδρία αν μπορεί να κλείσει. Αυτό το παράθυρο κλείνει μετά μόνο του, και η απάντηση της συνεδρίας εμφανίζεται στο συννεφάκι του θυρωρού."
   },
+  "reportCloseRequestHintNext": {
+    "message": "Το «Αίτημα κλεισίματος» στέλνει ό,τι έγραψες και ρωτά τη συνεδρία αν μπορεί να κλείσει. Αυτή η αναφορά κλείνει μετά και εμφανίζεται η επόμενη· η απάντηση της συνεδρίας εμφανίζεται στο συννεφάκι του θυρωρού."
+  },
   "reportQuoteShow": {
     "message": "Εμφάνιση στην αναφορά"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Το Enter στέλνει στην ΤΝ (Shift+Enter για νέα γραμμή)"
+  },
+  "reportListHeading": {
+    "message": "Αναφορές ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Λίστα αναφορών ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Πρόχειρο που δεν στάλθηκε"
+  },
+  "reportListWithdrawn": {
+    "message": "Η ΤΝ δεν περιμένει πια"
+  },
+  "reportSendHintNext": {
+    "message": "Η αποστολή τερματίζει αυτή την αναφορά και εμφανίζει την επόμενη"
+  },
+  "reportCloseThis": {
+    "message": "Κλείσιμο αυτής της αναφοράς"
+  },
+  "reportListSent": {
+    "message": "Το «$TITLE$» στάλθηκε στην ΤΝ",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Το «$TITLE$» έκλεισε",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Κλείσιμο λίστας"
   },
   "reportAttach": {
     "message": "Επισύναψη αρχείων"

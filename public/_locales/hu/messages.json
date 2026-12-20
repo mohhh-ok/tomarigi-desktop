@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e. Ez az ablak ezután magától bezárul, a munkamenet válasza pedig a concierge buborékában jelenik meg."
   },
+  "reportCloseRequestHintNext": {
+    "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e. Ez a jelentés ezután lezárul, és megjelenik a következő; a munkamenet válasza a concierge buborékában jelenik meg."
+  },
   "reportQuoteShow": {
     "message": "Megjelenítés a jelentésben"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Az Enter elküldi az MI-nek (új sorhoz Shift+Enter)"
+  },
+  "reportListHeading": {
+    "message": "Jelentések ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Jelentések listája ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Elküldetlen piszkozat"
+  },
+  "reportListWithdrawn": {
+    "message": "Az MI már nem vár"
+  },
+  "reportSendHintNext": {
+    "message": "A küldés lezárja ezt a jelentést, és megjeleníti a következőt"
+  },
+  "reportCloseThis": {
+    "message": "A jelentés bezárása"
+  },
+  "reportListSent": {
+    "message": "„$TITLE$” elküldve az MI-nek",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "„$TITLE$” bezárva",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Lista bezárása"
   },
   "reportAttach": {
     "message": "Fájlok csatolása"

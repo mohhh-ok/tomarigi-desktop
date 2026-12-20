@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { listenAll, listenHere } from "@/lib/window-events";
-import { MdOutlineComment } from "react-icons/md";
+import { MdCheck, MdOutlineComment } from "react-icons/md";
 import { t, uiIsJapanese } from "@/lib/i18n";
 import {
   confirmsByEnter,
@@ -56,13 +56,14 @@ import { copyText } from "@/lib/clipboard";
 import { useCopyStatus } from "./use-copy-status";
 import { reportCopy, type ReportCopy } from "@/lib/copy-status";
 import type { Rect } from "@/lib/report-box";
+import type { EndedNotice } from "@/lib/report-list";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
 
 // Pressed on, these keep the box by a selection open: the enlarge button, an image a click enlarges, the view (R18)
 const ZOOM_KEEPS_BOX = ".report-media-enlarge, [data-zoom] > img, .report-lightbox";
 
-interface Loaded {
+export interface Loaded {
   entry: ReportEntry;
   markdown: string;
   draft?: ReportDraft;
@@ -141,7 +142,16 @@ const SAVE_DELAY_MS = 300;
 // How long a deleted comment can be put back
 const UNDO_MS = 6000;
 
-function mockLoaded(kind: Mock): Loaded {
+/** The mock kinds that are no longer waited for (R9) */
+export const mockWithdrawn = (kind: Mock) => kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn";
+
+/** The mock report of a kind; `over` is its row's own entry when it is one of a list (R21) */
+export function mockLoaded(kind: Mock, over?: Partial<ReportEntry>): Loaded {
+  const loaded = mockKind(kind);
+  return over ? { ...loaded, entry: { ...loaded.entry, ...over } } : loaded;
+}
+
+function mockKind(kind: Mock): Loaded {
   const entry: ReportEntry = {
     id: "mock-1",
     agent: "claude",
@@ -150,7 +160,7 @@ function mockLoaded(kind: Mock): Loaded {
     source: "report.md",
     title: "Speed of the session scan",
     sentAt: Date.now(),
-    withdrawn: kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn",
+    withdrawn: mockWithdrawn(kind),
   };
   if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
   if (kind === "images" || kind === "images-withdrawn") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
@@ -216,9 +226,30 @@ function NewCommentTarget({ part }: { part: Element }) {
   );
 }
 
-export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
-  const [loaded, setLoaded] = useState<Loaded | null | undefined>(mock ? mockLoaded(mock) : undefined);
-  const [draft, setDraft] = useState<ReportDraft>(loaded?.draft ?? { comments: [], note: "" });
+/** What the window around one report gives it when it holds several (R21, `ReportWindow`) */
+export interface InWindow {
+  // The mock's row: its entry and the draft it had when the row was left
+  mockEntry?: Partial<ReportEntry>;
+  mockDraft?: ReportDraft;
+  onDraft?: (draft: ReportDraft) => void;
+  // The report ended in this window (sent, or closed), so the window shows the next one
+  onEnded?: (how: "sent" | "closed") => void;
+  // Other reports are left in the window: ending this one shows the next, so the words say so instead of the window closing
+  othersLeft?: boolean;
+  // The report before this one just ended in this window: said for a few seconds right above the buttons pressed (R21)
+  ended?: EndedNotice | null;
+  // Where it was scrolled to when its row was left, and where it is when the row is left now
+  scrollTop?: number;
+  onLeave?: (scrollTop: number) => void;
+  // The list is open over the report: the report's keys (R20) are left to it
+  keysPaused?: boolean;
+}
+
+export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock; inWindow?: InWindow }) {
+  const [loaded, setLoaded] = useState<Loaded | null | undefined>(mock ? mockLoaded(mock, inWindow.mockEntry) : undefined);
+  const [draft, setDraft] = useState<ReportDraft>(inWindow.mockDraft ?? loaded?.draft ?? { comments: [], note: "" });
+  const inWindowRef = useRef(inWindow);
+  inWindowRef.current = inWindow;
   const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
   // The media can be dragged out to another app on this platform (issue #47); the mock has it as macOS does, unless
   // `noDragOut` is in its address (Linux)
@@ -228,6 +259,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const [box, setBox] = useState<Box | null>(null);
   const [asking, setAsking] = useState(mock === "asking");
   const [copied, showCopied] = useCopyStatus<ReportCopy>();
+  // Put in after the first paint, so the status line is already there when its words come and a screen reader says them
+  const [endedText, setEndedText] = useState<EndedNotice | null>(null);
+  const endedAt = inWindow.ended?.at;
+  useEffect(() => setEndedText(inWindowRef.current.ended ?? null), [endedAt]);
   // The comment shown on both sides: its marked text and its place in the list (R6)
   // The gallery's shot shows its second comment as the shown one
   const [active, setActive] = useState<string | null>(mock === "gallery" ? "g2" : null);
@@ -305,8 +340,23 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   }, [id, mock]);
 
   useEffect(() => {
-    if (loaded) document.title = loaded.entry.title;
+    if (loaded && !mock) document.title = loaded.entry.title;
+  }, [loaded, mock]);
+
+  // Back where it was read when its row was shown before (R21); the scroller is the layout's
+  const scroller = () => (isNarrow() ? columnsRef.current : bodyRef.current);
+  const scrollPut = useRef(false);
+  useLayoutEffect(() => {
+    if (!loaded || scrollPut.current) return;
+    scrollPut.current = true;
+    const top = inWindowRef.current.scrollTop;
+    const el = scroller();
+    if (top && el) el.scrollTop = top;
   }, [loaded]);
+  // Kept as it scrolls: by the time the report leaves the window its elements may be gone
+  const onScrolled = (e: React.UIEvent) => {
+    if (scrollPut.current && e.target === scroller()) inWindowRef.current.onLeave?.((e.target as HTMLElement).scrollTop);
+  };
 
   // The agent stops waiting (interrupted, the session ended, a newer report of the same file): the window says so (R9)
   useEffect(() => {
@@ -322,15 +372,31 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
 
   // Every change is kept as it is typed, so quitting the app brings it back (R9)
   const firstSave = useRef(true);
+  // The change waiting for its save: written at once when the report leaves the window (its row changed, R21), so the
+  // last keys typed before that aren't lost
+  const unsaved = useRef<ReportDraft | null>(null);
   useEffect(() => {
+    // The row shows whether something is written as it is typed (R21)
+    inWindowRef.current.onDraft?.(draft);
     if (mock || !loaded) return;
     if (firstSave.current) {
       firstSave.current = false;
       return;
     }
-    const timer = setTimeout(() => void invoke("reports_save_draft", { id, draft }), SAVE_DELAY_MS);
+    unsaved.current = draft;
+    const timer = setTimeout(() => {
+      unsaved.current = null;
+      void invoke("reports_save_draft", { id, draft });
+    }, SAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [draft, id, mock, loaded]);
+  useEffect(
+    () => () => {
+      if (unsaved.current) void invoke("reports_save_draft", { id, draft: unsaved.current });
+      unsaved.current = null;
+    },
+    [id],
+  );
 
   const beginEnd = useCallback(() => {
     if (finishingRef.current) return false;
@@ -346,7 +412,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   // The app closes the window once the close is done (reports.rs reports_discard); when the call itself fails, the
   // window can be closed again
   const discard = useCallback(() => {
-    if (mock) return console.info("[mock] report closed");
+    if (mock) {
+      console.info("[mock] report closed");
+      return inWindowRef.current.onEnded?.("closed");
+    }
     if (!beginEnd()) return;
     invoke("reports_discard", { id }).catch(endEnd);
   }, [id, mock, beginEnd, endEnd]);
@@ -359,7 +428,10 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current),
       ...(closeRequest && { closeRequest: true as const }),
     };
-    if (mock) return console.info("[mock] report sent", result);
+    if (mock) {
+      console.info("[mock] report sent", result);
+      return inWindowRef.current.onEnded?.("sent");
+    }
     if (!beginEnd()) return;
     setSendFailed(false);
     let outcome: SendOutcome = "failed";
@@ -616,6 +688,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       .catch(() => {});
   };
   useReportKeys({
+    paused: () => !!inWindowRef.current.keysPaused,
     open: () => ({ dialog: asking, lightbox: !!lightbox.view, box: !!box, search: search.open }),
     closeOne: (target) => {
       if (target === "dialog") setAsking(false);
@@ -719,6 +792,11 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
   const canAskToClose = !withdrawn && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
   const draggableMedia = hasDraggableMedia(loaded.media);
+  const endedNotice = (
+    <p className="report-ended" role="status">
+      {endedText && <EndedLine key={endedText.at} notice={endedText} />}
+    </p>
+  );
 
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
@@ -726,7 +804,7 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       {sendFailed && !withdrawn && (
         <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />
       )}
-      <div className="report-columns" ref={columnsRef}>
+      <div className="report-columns" ref={columnsRef} onScrollCapture={onScrolled}>
         <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
           <RemoteBar line={remote.line} onShow={remote.show} onStop={remote.stop} onRetry={remote.retry} disabled={finishing} />
           <article
@@ -850,8 +928,9 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
           <div className="report-actions">
             {withdrawn ? (
               <>
+                {endedNotice}
                 <button type="button" className="report-secondary" onClick={discard}>
-                  {t("reportClose")}
+                  {t(inWindow.othersLeft ? "reportCloseThis" : "reportClose")}
                 </button>
                 <button type="button" className="report-primary" onClick={() => void copyAll()}>
                   {copied === "copied" ? t("reportCopied") : copied === "failed" ? t("reportBoxCopyFailed") : t("reportCopyAll")}
@@ -864,16 +943,17 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                 {/* The line has the block's width, so it doesn't fold into a narrow column beside the button */}
                 <p className="report-send-hint">
                   <Phrase
-                    text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
+                    text={attach.busy ? t("reportAttachCopying") : written ? t(inWindow.othersLeft ? "reportSendHintNext" : "reportSendHint") : t("reportSendHintEmpty")}
                   />
                 </p>
                 {/* Right above the two buttons, seen without hovering: what the close request does and where its answer
                     comes. No heading with the button's name, which looked pressable (the user's review of the window) */}
                 <p className="report-send-hint report-close-request-hint">
-                  <Phrase text={t("reportCloseRequestHint")} />
+                  <Phrase text={t(inWindow.othersLeft ? "reportCloseRequestHintNext" : "reportCloseRequestHint")} />
                 </p>
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}
+                {endedNotice}
                 <span className="report-send-buttons">
                   {/* Pressable with nothing written, unlike sending */}
                   <button
@@ -936,6 +1016,48 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
       )}
       {enlarged}
     </div>
+  );
+}
+
+// The title in the notice after a report ended wraps onto at most this many lines (the parent session's decision: the
+// side column is about 250 px, so a title on one line was cut almost every time)
+const ENDED_TITLE_LINES = 2;
+
+/** "“<title>” was sent to the AI" (R21): the sentence wraps as text does; only a title longer than two lines is cut,
+ * with an ellipsis, so the words around it are always read whole */
+function EndedLine({ notice }: { notice: EndedNotice }) {
+  const titleRef = useRef<HTMLSpanElement>(null);
+  // Measured where it is laid out, before it is painted: the most characters whose title still takes two lines. The
+  // span's text is the effect's alone (it has no React children), so measuring by writing it clashes with nothing
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    const lines = (text: string) => {
+      el.textContent = text;
+      return new Set([...el.getClientRects()].map((r) => Math.round(r.top))).size;
+    };
+    if (lines(notice.title) <= ENDED_TITLE_LINES) return;
+    const chars = [...notice.title];
+    const cut = (n: number) => `${chars.slice(0, n).join("").trimEnd()}…`;
+    let fits = 0;
+    let over = chars.length;
+    while (over - fits > 1) {
+      const mid = (fits + over) >> 1;
+      if (lines(cut(mid)) <= ENDED_TITLE_LINES) fits = mid;
+      else over = mid;
+    }
+    lines(cut(fits));
+  }, [notice.title]);
+  return (
+    <span className="report-ended-text">
+      <MdCheck aria-hidden className="report-ended-icon" />
+      {/* The words around the title break only between phrases (「閉じ／ました」 broke inside a word), the title as text */}
+      <span className="report-ended-sentence">
+        <Phrase text={notice.before} />
+        <span ref={titleRef} className="report-ended-title" title={notice.title} />
+        <Phrase text={notice.after} />
+      </span>
+    </span>
   );
 }
 

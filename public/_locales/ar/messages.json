@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "يرسل «طلب الإغلاق» ما كتبته ويسأل الجلسة عمّا إذا كان يمكن إغلاقها. تُغلق هذه النافذة بعد ذلك تلقائيًا، ويظهر جواب الجلسة في فقاعة الكونسيرج."
   },
+  "reportCloseRequestHintNext": {
+    "message": "يرسل «طلب الإغلاق» ما كتبته ويسأل الجلسة عمّا إذا كان يمكن إغلاقها. يُغلق هذا التقرير بعد ذلك ويُعرض التالي، ويظهر جواب الجلسة في فقاعة الكونسيرج."
+  },
   "reportQuoteShow": {
     "message": "عرض في التقرير"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter يرسل إلى الذكاء الاصطناعي (Shift+Enter لسطر جديد)"
+  },
+  "reportListHeading": {
+    "message": "التقارير ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "قائمة التقارير ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "مسودة لم تُرسل"
+  },
+  "reportListWithdrawn": {
+    "message": "لم يعد الذكاء الاصطناعي ينتظر"
+  },
+  "reportSendHintNext": {
+    "message": "يؤدي الإرسال إلى إنهاء هذا التقرير وعرض التالي"
+  },
+  "reportCloseThis": {
+    "message": "إغلاق هذا التقرير"
+  },
+  "reportListSent": {
+    "message": "أُرسل «$TITLE$» إلى الذكاء الاصطناعي",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "أُغلق «$TITLE$»",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "إغلاق القائمة"
   },
   "reportAttach": {
     "message": "إرفاق ملفات"

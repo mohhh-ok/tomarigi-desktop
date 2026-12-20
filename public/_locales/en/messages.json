@@ -867,6 +867,9 @@
   "reportCloseRequestHint": {
     "message": "“Ask to close” sends what you wrote and asks the session whether it can be closed. This window then closes by itself, and the session's answer shows in the concierge's bubble."
   },
+  "reportCloseRequestHintNext": {
+    "message": "“Ask to close” sends what you wrote and asks the session whether it can be closed. This report then closes and the next one is shown; the session's answer shows in the concierge's bubble."
+  },
   "reportQuoteShow": {
     "message": "Show in the report"
   },
@@ -1091,6 +1094,53 @@
   },
   "reportNoteEnterSends": {
     "message": "Enter sends to the AI (Shift+Enter for a new line)"
+  },
+  "reportListHeading": {
+    "message": "Reports ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Report list ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Draft not sent"
+  },
+  "reportListWithdrawn": {
+    "message": "The AI is no longer waiting"
+  },
+  "reportSendHintNext": {
+    "message": "Sending ends this report and shows the next one"
+  },
+  "reportCloseThis": {
+    "message": "Close this report"
+  },
+  "reportListSent": {
+    "message": "Sent “$TITLE$” to the AI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Closed “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Close the list"
   },
   "reportAttach": {
     "message": "Attach files"
