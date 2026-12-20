@@ -11,7 +11,7 @@
 // Env: ENGINES (default chromium,webkit), SHOTS (a folder for shots while dragging and after dropping). Exits 1 when any
 // check fails
 import { mkdirSync } from "node:fs";
-import { checkTable, launch, mockSite, openMock, selectText } from "./mock-browser.mjs";
+import { checkTable, launch, mockSite, openMock, recordSent, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-media-drag", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
@@ -26,9 +26,7 @@ async function open(browser, query, size) {
   const opened = await openMock(browser, { origin: ORIGIN, dist: DIST, query, viewport: SIZES[size] });
   // What the mock's send logs: the result the agent would get
   const sent = [];
-  opened.page.on("console", (m) => {
-    if (m.text().startsWith("[mock] report sent")) sent.push(m.args()[1]?.jsonValue());
-  });
+  recordSent(sent)(opened.page);
   return { ...opened, sent };
 }
 

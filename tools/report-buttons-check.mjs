@@ -3,16 +3,12 @@
 // (tools/README.md "report-window-shot.mjs"):
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-buttons-check.mjs
 // Env: ENGINES (default chromium,webkit). Prints one line per check and exits 1 when any fails
-import { launch, mockPath, mockSite, openMock, selectText } from "./mock-browser.mjs";
+import { launch, lineCheck, mockPath, mockSite, openMock, recordSent, selectText } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-buttons", { dev: true });
 const ENGINES = (process.env.ENGINES ?? "chromium,webkit").split(",");
 
-let failed = 0;
-const check = (engine, what, ok, detail = "") => {
-  if (!ok) failed++;
-  console.log(`${ok ? "OK" : "NG"} ${engine}: ${what}${detail ? ` (${detail})` : ""}`);
-};
+const check = lineCheck();
 const button = (n) => `.report-button[data-button="${n}"]`;
 const pressed = (page, n) => page.locator(button(n)).getAttribute("aria-pressed");
 const cards = (page) =>
@@ -72,10 +68,7 @@ for (const engine of ENGINES) {
       viewport: { width: 1000, height: 760 },
       wait: ".report-button",
       settle: 0,
-      before: (p) =>
-        p.on("console", async (m) => {
-          if (m.text().startsWith("[mock] report sent")) sent.push(await m.args()[1]?.jsonValue());
-        }),
+      before: recordSent(sent),
     });
 
     const words = await page.$$eval(".report-button", (bs) => bs.map((b) => [b.tagName, b.closest("p, li, td, th, h1, h2, h3, blockquote")?.tagName, b.textContent]));
@@ -182,4 +175,4 @@ for (const engine of ENGINES) {
     await browser.close();
   }
 }
-process.exit(failed ? 1 : 0);
+process.exit(check.failed ? 1 : 0);
