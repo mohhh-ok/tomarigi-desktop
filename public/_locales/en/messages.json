@@ -857,7 +857,7 @@
     "message": "Ask to close"
   },
   "reportCloseRequestHint": {
-    "message": "“Ask to close” sends what you wrote to the session and closes this window. Once it has tidied up, the session replies in the concierge's bubble to say whether it can be closed."
+    "message": "“Ask to close” sends what you wrote and asks whether this session can be closed. This window closes, and the session's answer shows in the concierge's bubble."
   },
   "reportQuoteShow": {
     "message": "Show in the report"
