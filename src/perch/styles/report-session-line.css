@@ -57,6 +57,11 @@
   overflow: hidden;
 }
 
+/* What a press got is told apart from why the button can't be pressed (the UI check read both as one) */
+.report-session-note.result {
+  color: #e9e6de;
+}
+
 .report-session-line.in-bar .report-session-note {
   font-size: 11px;
 }

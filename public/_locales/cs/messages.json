@@ -1160,13 +1160,13 @@
     "message": "Relace skončila"
   },
   "reportSessionUnknown": {
-    "message": "Relaci nelze najít"
+    "message": "Umístění relace neznámé"
   },
   "reportWentApp": {
-    "message": "Do popředí se dostal jen terminál; relace nenalezena"
+    "message": "Relace nenalezena"
   },
   "reportWentNone": {
-    "message": "Relaci se nepodařilo otevřít"
+    "message": "Nelze otevřít. Zkuste to znovu"
   },
   "reportAttach": {
     "message": "Přiložit soubory"

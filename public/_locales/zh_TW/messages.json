@@ -1160,13 +1160,13 @@
     "message": "工作階段已結束"
   },
   "reportSessionUnknown": {
-    "message": "找不到此工作階段所在的位置"
+    "message": "工作階段位置不明"
   },
   "reportWentApp": {
-    "message": "只將終端機帶到前面，找不到工作階段"
+    "message": "找不到工作階段"
   },
   "reportWentNone": {
-    "message": "無法開啟工作階段"
+    "message": "無法開啟，請再試一次"
   },
   "reportAttach": {
     "message": "加入附件"

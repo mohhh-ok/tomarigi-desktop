@@ -1157,16 +1157,16 @@
     "message": "Åbn denne session"
   },
   "reportSessionEnded": {
-    "message": "Sessionen er afsluttet"
+    "message": "Session afsluttet"
   },
   "reportSessionUnknown": {
-    "message": "Kan ikke finde sessionen"
+    "message": "Sessionens placering ukendt"
   },
   "reportWentApp": {
-    "message": "Kun terminalen blev hentet frem; sessionen blev ikke fundet"
+    "message": "Sessionen blev ikke fundet"
   },
   "reportWentNone": {
-    "message": "Sessionen kunne ikke åbnes"
+    "message": "Kunne ikke åbne. Prøv igen"
   },
   "reportAttach": {
     "message": "Vedhæft filer"

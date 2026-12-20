@@ -1157,16 +1157,16 @@
     "message": "باز کردن این نشست"
   },
   "reportSessionEnded": {
-    "message": "نشست تمام شده است"
+    "message": "نشست تمام شد"
   },
   "reportSessionUnknown": {
-    "message": "جای نشست پیدا نشد"
+    "message": "جای نشست نامعلوم است"
   },
   "reportWentApp": {
-    "message": "فقط ترمینال جلو آمد؛ نشست پیدا نشد"
+    "message": "نشست پیدا نشد"
   },
   "reportWentNone": {
-    "message": "نشست باز نشد"
+    "message": "باز نشد. دوباره امتحان کنید"
   },
   "reportAttach": {
     "message": "پیوست کردن فایل"

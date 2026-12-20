@@ -1157,16 +1157,16 @@
     "message": "Deze sessie openen"
   },
   "reportSessionEnded": {
-    "message": "De sessie is beëindigd"
+    "message": "Sessie beëindigd"
   },
   "reportSessionUnknown": {
-    "message": "Kan de sessie niet vinden"
+    "message": "Locatie van sessie onbekend"
   },
   "reportWentApp": {
-    "message": "Alleen de terminal is naar voren gehaald; sessie niet gevonden"
+    "message": "Sessie niet gevonden"
   },
   "reportWentNone": {
-    "message": "Kan de sessie niet openen"
+    "message": "Openen mislukt. Probeer opnieuw"
   },
   "reportAttach": {
     "message": "Bestanden bijvoegen"

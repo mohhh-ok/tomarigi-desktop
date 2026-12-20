@@ -1157,16 +1157,16 @@
     "message": "Ava see seanss"
   },
   "reportSessionEnded": {
-    "message": "Seanss on lõppenud"
+    "message": "Seanss lõppes"
   },
   "reportSessionUnknown": {
-    "message": "Seanssi ei leita"
+    "message": "Seansi asukoht teadmata"
   },
   "reportWentApp": {
-    "message": "Esile toodi ainult terminal; seanssi ei leitud"
+    "message": "Seanssi ei leitud"
   },
   "reportWentNone": {
-    "message": "Seanssi ei õnnestunud avada"
+    "message": "Avamine ebaõnnestus. Proovi uuesti"
   },
   "reportAttach": {
     "message": "Lisa faile"

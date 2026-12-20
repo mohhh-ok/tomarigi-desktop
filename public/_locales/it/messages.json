@@ -1157,16 +1157,16 @@
     "message": "Apri questa sessione"
   },
   "reportSessionEnded": {
-    "message": "La sessione è terminata"
+    "message": "Sessione terminata"
   },
   "reportSessionUnknown": {
-    "message": "Impossibile trovare la sessione"
+    "message": "Posizione della sessione sconosciuta"
   },
   "reportWentApp": {
-    "message": "Solo il terminale è stato portato in primo piano; sessione non trovata"
+    "message": "Sessione non trovata"
   },
   "reportWentNone": {
-    "message": "Impossibile aprire la sessione"
+    "message": "Impossibile aprire. Riprova"
   },
   "reportAttach": {
     "message": "Allega file"

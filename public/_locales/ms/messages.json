@@ -1157,16 +1157,16 @@
     "message": "Buka sesi ini"
   },
   "reportSessionEnded": {
-    "message": "Sesi telah tamat"
+    "message": "Sesi tamat"
   },
   "reportSessionUnknown": {
-    "message": "Lokasi sesi tidak ditemui"
+    "message": "Lokasi sesi tidak diketahui"
   },
   "reportWentApp": {
-    "message": "Hanya terminal dibawa ke hadapan; sesi tidak ditemui"
+    "message": "Sesi tidak ditemui"
   },
   "reportWentNone": {
-    "message": "Sesi tidak dapat dibuka"
+    "message": "Gagal dibuka. Cuba lagi"
   },
   "reportAttach": {
     "message": "Lampirkan fail"

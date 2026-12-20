@@ -1160,13 +1160,13 @@
     "message": "เซสชันจบแล้ว"
   },
   "reportSessionUnknown": {
-    "message": "ไม่พบว่าเซสชันอยู่ที่ใด"
+    "message": "ไม่ทราบตำแหน่งของเซสชัน"
   },
   "reportWentApp": {
-    "message": "นำเทอร์มินัลขึ้นมาได้เท่านั้น ไม่พบเซสชัน"
+    "message": "ไม่พบเซสชัน"
   },
   "reportWentNone": {
-    "message": "เปิดเซสชันไม่ได้"
+    "message": "เปิดไม่ได้ ลองอีกครั้ง"
   },
   "reportAttach": {
     "message": "แนบไฟล์"

@@ -1157,16 +1157,16 @@
     "message": "এই সেশন খুলুন"
   },
   "reportSessionEnded": {
-    "message": "সেশন শেষ হয়ে গেছে"
+    "message": "সেশন শেষ"
   },
   "reportSessionUnknown": {
-    "message": "সেশনটি কোথায় তা পাওয়া যাচ্ছে না"
+    "message": "সেশনের অবস্থান অজানা"
   },
   "reportWentApp": {
-    "message": "শুধু টার্মিনাল সামনে এসেছে; সেশন পাওয়া যায়নি"
+    "message": "সেশন পাওয়া যায়নি"
   },
   "reportWentNone": {
-    "message": "সেশন খোলা যায়নি"
+    "message": "খোলা যায়নি। আবার চেষ্টা করুন"
   },
   "reportAttach": {
     "message": "ফাইল সংযুক্ত করুন"

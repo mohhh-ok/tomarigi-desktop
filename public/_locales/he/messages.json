@@ -1160,13 +1160,13 @@
     "message": "הסשן הסתיים"
   },
   "reportSessionUnknown": {
-    "message": "לא נמצא איפה הסשן"
+    "message": "מיקום הסשן לא ידוע"
   },
   "reportWentApp": {
-    "message": "רק הטרמינל הובא לחזית; הסשן לא נמצא"
+    "message": "הסשן לא נמצא"
   },
   "reportWentNone": {
-    "message": "לא ניתן לפתוח את הסשן"
+    "message": "הפתיחה נכשלה. נסו שוב"
   },
   "reportAttach": {
     "message": "צירוף קבצים"

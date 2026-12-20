@@ -1160,13 +1160,13 @@
     "message": "Økten er avsluttet"
   },
   "reportSessionUnknown": {
-    "message": "Finner ikke økten"
+    "message": "Øktens plassering ukjent"
   },
   "reportWentApp": {
-    "message": "Bare terminalen ble hentet frem; økten ble ikke funnet"
+    "message": "Fant ikke økten"
   },
   "reportWentNone": {
-    "message": "Kunne ikke åpne økten"
+    "message": "Kunne ikke åpne. Prøv igjen"
   },
   "reportAttach": {
     "message": "Legg ved filer"

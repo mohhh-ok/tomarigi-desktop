@@ -1157,16 +1157,16 @@
     "message": "Atvērt šo sesiju"
   },
   "reportSessionEnded": {
-    "message": "Sesija ir beigusies"
+    "message": "Sesija beigusies"
   },
   "reportSessionUnknown": {
-    "message": "Nevar atrast sesiju"
+    "message": "Sesijas atrašanās vieta nav zināma"
   },
   "reportWentApp": {
-    "message": "Priekšplānā tika tikai terminālis; sesija netika atrasta"
+    "message": "Sesija netika atrasta"
   },
   "reportWentNone": {
-    "message": "Neizdevās atvērt sesiju"
+    "message": "Neizdevās atvērt. Mēģiniet vēlreiz"
   },
   "reportAttach": {
     "message": "Pievienot failus"

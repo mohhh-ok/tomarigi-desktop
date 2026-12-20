@@ -1160,13 +1160,13 @@
     "message": "会话已结束"
   },
   "reportSessionUnknown": {
-    "message": "找不到此会话所在的位置"
+    "message": "会话位置未知"
   },
   "reportWentApp": {
-    "message": "只把终端调到了前面，未找到会话"
+    "message": "未找到会话"
   },
   "reportWentNone": {
-    "message": "无法打开会话"
+    "message": "无法打开，请重试"
   },
   "reportAttach": {
     "message": "添加附件"

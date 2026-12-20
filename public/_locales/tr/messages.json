@@ -1160,13 +1160,13 @@
     "message": "Oturum sona erdi"
   },
   "reportSessionUnknown": {
-    "message": "Oturumun yeri bulunamadı"
+    "message": "Oturumun yeri bilinmiyor"
   },
   "reportWentApp": {
-    "message": "Yalnızca terminal öne getirildi; oturum bulunamadı"
+    "message": "Oturum bulunamadı"
   },
   "reportWentNone": {
-    "message": "Oturum açılamadı"
+    "message": "Açılamadı. Tekrar deneyin"
   },
   "reportAttach": {
     "message": "Dosya ekle"

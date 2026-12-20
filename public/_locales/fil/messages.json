@@ -1160,13 +1160,13 @@
     "message": "Tapos na ang session"
   },
   "reportSessionUnknown": {
-    "message": "Hindi makita kung nasaan ang session"
+    "message": "Hindi alam kung nasaan ang session"
   },
   "reportWentApp": {
-    "message": "Terminal lang ang naipakita; hindi nakita ang session"
+    "message": "Hindi nakita ang session"
   },
   "reportWentNone": {
-    "message": "Hindi mabuksan ang session"
+    "message": "Hindi nabuksan. Subukan ulit"
   },
   "reportAttach": {
     "message": "Mag-attach ng file"

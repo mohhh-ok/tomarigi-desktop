@@ -1157,16 +1157,16 @@
     "message": "이 세션 열기"
   },
   "reportSessionEnded": {
-    "message": "세션이 끝났습니다"
+    "message": "세션 종료됨"
   },
   "reportSessionUnknown": {
-    "message": "세션 위치를 찾을 수 없습니다"
+    "message": "세션 위치를 알 수 없음"
   },
   "reportWentApp": {
-    "message": "터미널만 앞으로 가져왔습니다. 세션은 찾지 못했습니다"
+    "message": "세션을 찾지 못했습니다"
   },
   "reportWentNone": {
-    "message": "세션을 열지 못했습니다"
+    "message": "열지 못했습니다. 다시 눌러 보세요"
   },
   "reportAttach": {
     "message": "파일 첨부"

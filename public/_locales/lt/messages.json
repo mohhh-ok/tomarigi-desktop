@@ -1157,16 +1157,16 @@
     "message": "Atidaryti šią sesiją"
   },
   "reportSessionEnded": {
-    "message": "Sesija baigėsi"
+    "message": "Sesija baigta"
   },
   "reportSessionUnknown": {
-    "message": "Nepavyksta rasti sesijos"
+    "message": "Sesijos vieta nežinoma"
   },
   "reportWentApp": {
-    "message": "Iškeltas tik terminalas; sesija nerasta"
+    "message": "Sesija nerasta"
   },
   "reportWentNone": {
-    "message": "Nepavyko atidaryti sesijos"
+    "message": "Nepavyko atidaryti. Bandykite dar kartą"
   },
   "reportAttach": {
     "message": "Pridėti failų"

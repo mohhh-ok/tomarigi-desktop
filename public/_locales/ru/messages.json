@@ -1160,13 +1160,13 @@
     "message": "Сеанс завершён"
   },
   "reportSessionUnknown": {
-    "message": "Не удаётся найти сеанс"
+    "message": "Сеанс не найден"
   },
   "reportWentApp": {
-    "message": "Выведен только терминал; сеанс не найден"
+    "message": "Сеанс не найден"
   },
   "reportWentNone": {
-    "message": "Не удалось открыть сеанс"
+    "message": "Не удалось открыть. Попробуйте ещё раз"
   },
   "reportAttach": {
     "message": "Прикрепить файлы"

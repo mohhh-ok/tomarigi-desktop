@@ -1157,16 +1157,16 @@
     "message": "यह सत्र खोलें"
   },
   "reportSessionEnded": {
-    "message": "सत्र समाप्त हो चुका है"
+    "message": "सत्र समाप्त"
   },
   "reportSessionUnknown": {
-    "message": "सत्र कहाँ है, यह नहीं मिला"
+    "message": "सत्र का स्थान अज्ञात"
   },
   "reportWentApp": {
-    "message": "सिर्फ़ टर्मिनल सामने आया; सत्र नहीं मिला"
+    "message": "सत्र नहीं मिला"
   },
   "reportWentNone": {
-    "message": "सत्र नहीं खुल सका"
+    "message": "नहीं खुला। फिर से आज़माएँ"
   },
   "reportAttach": {
     "message": "फ़ाइलें संलग्न करें"

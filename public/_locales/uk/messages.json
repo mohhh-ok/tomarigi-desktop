@@ -1160,13 +1160,13 @@
     "message": "Сеанс завершено"
   },
   "reportSessionUnknown": {
-    "message": "Не вдається знайти сеанс"
+    "message": "Сеанс не знайдено"
   },
   "reportWentApp": {
-    "message": "Виведено лише термінал; сеанс не знайдено"
+    "message": "Сеанс не знайдено"
   },
   "reportWentNone": {
-    "message": "Не вдалося відкрити сеанс"
+    "message": "Не вдалося відкрити. Спробуйте ще раз"
   },
   "reportAttach": {
     "message": "Прикріпити файли"

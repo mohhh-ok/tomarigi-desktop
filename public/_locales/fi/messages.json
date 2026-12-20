@@ -1157,16 +1157,16 @@
     "message": "Avaa tämä istunto"
   },
   "reportSessionEnded": {
-    "message": "Istunto on päättynyt"
+    "message": "Istunto päättyi"
   },
   "reportSessionUnknown": {
-    "message": "Istuntoa ei löydy"
+    "message": "Istunnon sijainti tuntematon"
   },
   "reportWentApp": {
-    "message": "Vain pääte tuotiin esiin; istuntoa ei löytynyt"
+    "message": "Istuntoa ei löytynyt"
   },
   "reportWentNone": {
-    "message": "Istuntoa ei voitu avata"
+    "message": "Avaaminen epäonnistui. Yritä uudelleen"
   },
   "reportAttach": {
     "message": "Liitä tiedostoja"

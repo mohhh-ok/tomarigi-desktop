@@ -1157,16 +1157,16 @@
     "message": "Öppna den här sessionen"
   },
   "reportSessionEnded": {
-    "message": "Sessionen har avslutats"
+    "message": "Sessionen avslutad"
   },
   "reportSessionUnknown": {
-    "message": "Hittar inte sessionen"
+    "message": "Sessionens plats okänd"
   },
   "reportWentApp": {
-    "message": "Bara terminalen togs fram; sessionen hittades inte"
+    "message": "Sessionen hittades inte"
   },
   "reportWentNone": {
-    "message": "Det gick inte att öppna sessionen"
+    "message": "Kunde inte öppna. Försök igen"
   },
   "reportAttach": {
     "message": "Bifoga filer"

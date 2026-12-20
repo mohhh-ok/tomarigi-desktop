@@ -1157,16 +1157,16 @@
     "message": "Odpri to sejo"
   },
   "reportSessionEnded": {
-    "message": "Seja se je končala"
+    "message": "Seja končana"
   },
   "reportSessionUnknown": {
-    "message": "Seje ni mogoče najti"
+    "message": "Lokacija seje ni znana"
   },
   "reportWentApp": {
-    "message": "V ospredje je prišel le terminal; seje ni bilo mogoče najti"
+    "message": "Seje ni bilo mogoče najti"
   },
   "reportWentNone": {
-    "message": "Seje ni bilo mogoče odpreti"
+    "message": "Ni se odprlo. Poskusite znova"
   },
   "reportAttach": {
     "message": "Priloži datoteke"

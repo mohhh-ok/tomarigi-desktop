@@ -1157,16 +1157,16 @@
     "message": "Otwórz tę sesję"
   },
   "reportSessionEnded": {
-    "message": "Sesja się zakończyła"
+    "message": "Sesja zakończona"
   },
   "reportSessionUnknown": {
-    "message": "Nie można znaleźć sesji"
+    "message": "Nieznane położenie sesji"
   },
   "reportWentApp": {
-    "message": "Przywołano tylko terminal; nie znaleziono sesji"
+    "message": "Nie znaleziono sesji"
   },
   "reportWentNone": {
-    "message": "Nie udało się otworzyć sesji"
+    "message": "Nie udało się otworzyć. Spróbuj ponownie"
   },
   "reportAttach": {
     "message": "Dołącz pliki"

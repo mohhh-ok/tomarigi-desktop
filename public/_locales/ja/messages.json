@@ -1157,16 +1157,16 @@
     "message": "このセッションを開く"
   },
   "reportSessionEnded": {
-    "message": "セッションは終わっています"
+    "message": "セッションは終了済み"
   },
   "reportSessionUnknown": {
-    "message": "セッションの場所が分かりません"
+    "message": "セッションの場所が不明"
   },
   "reportWentApp": {
-    "message": "ターミナルだけを前に出しました。セッションは見つかりませんでした"
+    "message": "セッションは見つかりませんでした"
   },
   "reportWentNone": {
-    "message": "セッションを開けませんでした"
+    "message": "開けませんでした。もう一度押せます"
   },
   "reportAttach": {
     "message": "ファイルを添付"

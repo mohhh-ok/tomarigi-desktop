@@ -1160,13 +1160,13 @@
     "message": "انتهت الجلسة"
   },
   "reportSessionUnknown": {
-    "message": "تعذّر العثور على مكان الجلسة"
+    "message": "مكان الجلسة غير معروف"
   },
   "reportWentApp": {
-    "message": "أُحضرت الطرفية فقط إلى الأمام؛ لم يُعثر على الجلسة"
+    "message": "لم يُعثر على الجلسة"
   },
   "reportWentNone": {
-    "message": "تعذّر فتح الجلسة"
+    "message": "تعذّر الفتح. حاول مرة أخرى"
   },
   "reportAttach": {
     "message": "إرفاق ملفات"
