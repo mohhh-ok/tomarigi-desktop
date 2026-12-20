@@ -27,7 +27,7 @@ export function ReportSessionLine({
   reach: ReportReach | undefined;
   go: GoState;
   onGo: () => void;
-  // 「設定を開く」 when macOS refused the control of the terminal app
+  // 「システム設定を開く」 when macOS refused the control of the terminal app
   onOpenSettings: () => void;
   inBar?: boolean;
 }) {
@@ -73,7 +73,7 @@ export function ReportSessionLine({
 }
 
 /** Under 960 px, the missing permission below the bar that opens the list, as R9's notice sits below it, so
- * 「このセッションを開く」 keeps its words in the bar (the parent's decision after user-reviewer) */
+ * 「このセッションを開く」 keeps its words in the bar */
 export function PermissionBand({ onOpenSettings }: { onOpenSettings: () => void }) {
   return (
     <div className="report-permission-band" role="status">

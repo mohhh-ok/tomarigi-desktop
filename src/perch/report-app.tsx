@@ -890,7 +890,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
       {inWindow.sessionLine}
-      {withdrawn &&<Notice role="status" title={t("reportWithdrawn")} detail={t("reportWithdrawnDetail")} />}
+      {withdrawn && <Notice role="status" title={t("reportWithdrawn")} detail={t("reportWithdrawnDetail")} />}
       {sendFailed && !withdrawn && (
         <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />
       )}

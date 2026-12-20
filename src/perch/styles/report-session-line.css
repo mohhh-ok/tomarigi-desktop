@@ -31,8 +31,8 @@
 }
 
 /* pre: a flex item's text loses its spaces at either end otherwise (「名前から」 for 「名前 から」) */
-/* In the narrow bar a reason or a result takes the room the name had: what was left of the name read as 「Fror」 or
-   「to…」 (user-reviewer). The list's row still says whose report it is */
+/* In the narrow bar a reason or a result takes the room the name had: what was left of the name couldn't be read.
+   The list's row still says whose report it is */
 .report-session-line.in-bar:has(.report-session-note:not(:empty)) .report-session-from {
   display: none;
 }
@@ -63,7 +63,7 @@
   overflow: hidden;
 }
 
-/* What a press got is told apart from why the button can't be pressed (the UI check read both as one) */
+/* What a press got is told apart from why the button can't be pressed, so a result isn't read as a reason */
 .report-session-note.result {
   color: #e9e6de;
 }
@@ -96,7 +96,7 @@
   margin-left: 0;
 }
 
-/* 「設定を開く」 right of the line saying the permission is missing: what to do next, so a button, not the note's text */
+/* 「システム設定を開く」 right of the line saying the permission is missing: what to do next, so a button, not the note's text */
 .report-session-settings {
   flex: none;
   padding: 2px 9px;
