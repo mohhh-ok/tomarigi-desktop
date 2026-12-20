@@ -1051,10 +1051,11 @@ function EndedLine({ notice }: { notice: EndedNotice }) {
   return (
     <span className="report-ended-text">
       <MdCheck aria-hidden className="report-ended-icon" />
+      {/* The words around the title break only between phrases (「閉じ／ました」 broke inside a word), the title as text */}
       <span className="report-ended-sentence">
-        {notice.before}
+        <Phrase text={notice.before} />
         <span ref={titleRef} className="report-ended-title" title={notice.title} />
-        {notice.after}
+        <Phrase text={notice.after} />
       </span>
     </span>
   );
