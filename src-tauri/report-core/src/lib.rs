@@ -86,6 +86,12 @@ pub fn reports_dir(home: &Path, identifier: &str) -> PathBuf {
     dir_for(home, identifier).join("reports")
 }
 
+/// Set by whatever starts an agent run whose reply it takes back, so no report from that run reaches the user
+/// (docs/design/reports.md "Runs that must not send (R23)"). Without KEY, SECRET or TOKEN in it, which Codex can drop
+pub const NO_REPORT_VAR: &str = "TOMARIGI_NO_REPORT";
+/// What the agent is told when the command refuses a report for it
+pub const NO_REPORT_MESSAGE: &str = "The one that started this run set TOMARIGI_NO_REPORT: your answer goes back to it, not to the user, so no report is sent. Don't send it another way (not outside the sandbox, not by asking for approval, not with another tool). Write your whole reply as your final message.";
+
 pub mod process {
     use std::collections::HashMap;
     use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
