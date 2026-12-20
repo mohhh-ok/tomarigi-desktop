@@ -7,7 +7,6 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
 use crate::append_log;
-use crate::window::{current_mode, WindowMode};
 
 /// How a window was opened
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -558,10 +557,9 @@ fn give_front_back() {
     give_front_to(pid);
 }
 
+/// In both modes: a report window opened by itself and then pressed gives the front back to the app in front when it
+/// opened, so the app's own window isn't left in front of it (docs/design/reports.md "Opening by itself", R17)
 fn give_front_to(pid: i32) {
-    if current_mode() != WindowMode::Floating {
-        return;
-    }
     #[cfg(target_os = "macos")]
     {
         use objc2_app_kit::{NSApplicationActivationOptions, NSRunningApplication};
