@@ -768,9 +768,10 @@ fn on_screen_order() -> Vec<OnScreen> {
         (!v.is_null()).then(|| unsafe { msg_send![v, longLongValue] })
     };
     let desktop_app = |pid: i32| {
-        objc2_app_kit::NSRunningApplication::runningApplicationWithProcessIdentifier(pid)
-            .and_then(|a| a.bundleIdentifier())
-            .is_some_and(|id| DESKTOP_APPS.contains(&id.to_string().as_str()))
+        u32::try_from(pid)
+            .ok()
+            .and_then(crate::focus::sb::bundle_id_of)
+            .is_some_and(|id| DESKTOP_APPS.contains(&id.as_str()))
     };
     let count: usize = unsafe { msg_send![list, count] };
     let order = (0..count)
@@ -1367,7 +1368,7 @@ mod tests {
     fn the_desktop_shows_where_a_desktop_window_covers_the_display() {
         let at = |layer, bounds, desktop| OnScreen { number: 1, pid: 9, layer, bounds, desktop };
         let whole = SCREEN.frame;
-        // The M2's windows at the desktop's layers (2026-12-20)
+        // Windows at the desktop's layers: only the wallpaper's and Finder's say the desktop is shown
         let wallpaper = at(-2147483625, whole, true);
         let icons = at(DESKTOP_ICON_LAYER, whole, true);
         let window_manager = at(-2147483624, whole, false);

@@ -9,7 +9,7 @@ pub(crate) mod desktop;
 mod ghostty;
 mod iterm2;
 mod kitty;
-mod sb;
+pub(crate) mod sb;
 mod terminal_app;
 mod tmux;
 mod vscode;
