@@ -21,10 +21,12 @@
   border-bottom: none;
 }
 
+/* Shrinks long before the note does: the name is the part that is cut */
 .report-session-from {
-  flex: 0 1 auto;
+  flex: 0 100 auto;
   display: flex;
   min-width: 0;
+  overflow: hidden;
   white-space: nowrap;
 }
 
@@ -41,11 +43,22 @@
   color: #cfcabe;
 }
 
+/* Gives way to the button: in a narrow bar it wraps to two lines rather than pushing the button out */
 .report-session-note {
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   margin-left: auto;
-  white-space: nowrap;
   color: #d9b98a;
+  text-align: right;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.report-session-line.in-bar .report-session-note {
+  font-size: 11px;
 }
 
 .report-session-note:empty {
