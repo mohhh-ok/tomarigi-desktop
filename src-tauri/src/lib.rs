@@ -337,6 +337,7 @@ pub fn run() {
             }
             settings_window::start_self_test(app.handle());
             reports::start(app.handle());
+            reports::start_go_probe(app.handle());
             #[cfg(debug_assertions)]
             reports::open_mock_from_env(app.handle());
             concierge_image::discard_in(&concierge_image::dir());

@@ -10,9 +10,12 @@
 # A shot goes to /tmp/tomarigi-desktop/report-app-<name>.png
 set -u
 root=$(cd "$(dirname "$0")/.." && pwd)
-target=/tmp/tomarigi-desktop/target-shot
-port=4843
-config="{\"productName\":\"tomarigi-desktop (shot)\",\"identifier\":\"net.mohtech.tomarigi-desktop.shot\",\"build\":{\"devUrl\":\"http://localhost:$port\"}}"
+# Another worktree shooting at the same time takes its own (SHOT_PORT, SHOT_TARGET, SHOT_SUFFIX): the build's dev URL
+# has the port, and a build with the same identifier hands its launch over to the one running (single instance)
+target=${SHOT_TARGET:-/tmp/tomarigi-desktop/target-shot}
+port=${SHOT_PORT:-4843}
+suffix=${SHOT_SUFFIX:-shot}
+config="{\"productName\":\"tomarigi-desktop ($suffix)\",\"identifier\":\"net.mohtech.tomarigi-desktop.$suffix\",\"build\":{\"devUrl\":\"http://localhost:$port\"}}"
 mkdir -p /tmp/tomarigi-desktop
 
 case "${1:-}" in
@@ -26,12 +29,19 @@ case "${1:-}" in
     name="$2"
     size="$3"
     query="$4"
-    out="/tmp/tomarigi-desktop/report-app-$name.png"
+    out="${SHOT_DIR:-/tmp/tomarigi-desktop}/report-app-$name.png"
+    mkdir -p "$(dirname "$out")"
     if ! curl -s -o /dev/null "http://localhost:$port/"; then
       echo "report-app-shot: no dev server on $port (run: sh tools/report-app-shot.sh serve)" >&2
       exit 2
     fi
-    TOMARIGI_REPORT_MOCK="$query" TOMARIGI_REPORT_MOCK_SIZE="$size" "$target/debug/tomarigi-desktop" >/dev/null 2>&1 &
+    # SHOT_LANG (en, ja…): the web view's navigator.language follows the app's AppleLanguages, given as arguments
+    if [ -n "${SHOT_LANG:-}" ]; then
+      set -- -AppleLanguages "($SHOT_LANG)"
+    else
+      set --
+    fi
+    TOMARIGI_REPORT_MOCK="$query" TOMARIGI_REPORT_MOCK_SIZE="$size" "$target/debug/tomarigi-desktop" "$@" >/dev/null 2>&1 &
     pid=$!
     number=""
     tries=0

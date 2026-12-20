@@ -28,8 +28,10 @@
   white-space: nowrap;
 }
 
+/* pre: a flex item's text loses its spaces at either end otherwise (「名前から」 for 「名前 から」) */
 .report-session-fixed {
   flex: none;
+  white-space: pre;
 }
 
 .report-session-name {

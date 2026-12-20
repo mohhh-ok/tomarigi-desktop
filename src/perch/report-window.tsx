@@ -215,10 +215,9 @@ export function ReportWindow({
     return () => window.removeEventListener("keydown", onKey);
   }, [overlay, closeList]);
 
-  // 「このセッションを開く」 (R22): the main window goes and answers with `report-went`. Only the report shown's answer
-  // counts; the state goes with a row change
+  // 「このセッションを開く」 (R22): the main window goes and answers with `report-went`. The state names its report, so
+  // another row shown doesn't show it (the line compares the id)
   const [go, setGo] = useState<GoState>(null);
-  useEffect(() => setGo(null), [shown]);
   const answered = useCallback((gid: string, level: GoLevel) => {
     setGo((now) => afterAnswer(now, gid, level));
   }, []);
