@@ -1163,7 +1163,7 @@
     "message": "セッションの場所が不明"
   },
   "reportWentApp": {
-    "message": "セッションは見つかりませんでした"
+    "message": "セッションが見つかりません"
   },
   "reportWentNone": {
     "message": "開けませんでした。もう一度押せます"

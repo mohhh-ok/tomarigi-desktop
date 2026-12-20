@@ -6,8 +6,8 @@ import { t, uiLanguage } from "@/lib/i18n";
 import { rowTime, rowTimeFull } from "@/lib/report-list";
 import { splitAround, type ReportReach } from "@/lib/reports";
 import { wentLine, type GoState } from "@/lib/report-go";
+import { Phrase } from "./phrase";
 import "./styles/report-session-line.css";
-
 
 const NAME = "\uE000";
 
@@ -46,7 +46,7 @@ export function ReportSessionLine({
         {after && <span className="report-session-fixed">{after}</span>}
       </span>
       <span className={`report-session-note${result ? " result" : ""}`} id={noteId} role="status">
-        {note ? t(note) : ""}
+        {note ? <Phrase text={t(note)} /> : ""}
       </span>
       <button
         type="button"

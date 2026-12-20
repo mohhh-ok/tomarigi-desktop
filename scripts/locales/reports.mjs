@@ -2379,7 +2379,7 @@ export default {
   // R22: after a press, the terminal app came forward (the user sees it) but the session in it wasn't found
   reportWentApp: {
     en: "Session not found",
-    ja: "セッションは見つかりませんでした",
+    ja: "セッションが見つかりません",
     zh_CN: "未找到会话",
     zh_TW: "找不到工作階段",
     ko: "세션을 찾지 못했습니다",
