@@ -611,8 +611,10 @@ fn lower_report_windows(app: &AppHandle) {
         .webview_windows()
         .into_iter()
         .filter(|(l, _)| is_report(l))
+        // Only on the Space in view: while the Space changes the window list still has the windows of the Space being
+        // left, and a window lowered then was kept as behind another Space's window (seen on the M2)
         .filter_map(|(l, w)| {
-            let n = crate::window::ns_window(&w).filter(|n| n.isVisible())?.windowNumber() as i64;
+            let n = crate::window::ns_window(&w).filter(|n| n.isVisible() && n.isOnActiveSpace())?.windowNumber() as i64;
             Some((l, w, n))
         })
         .collect();
