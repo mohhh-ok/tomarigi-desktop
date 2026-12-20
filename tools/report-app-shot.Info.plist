@@ -13,6 +13,10 @@
   <string>APPL</string>
   <key>CFBundleShortVersionString</key>
   <string>0.0.0</string>
+  <!-- As src-tauri/Info.plist: without it macOS refuses the Apple Events to the terminal apps without asking, and a
+       press on a bird or on R22's button only brings the terminal app forward -->
+  <key>NSAppleEventsUsageDescription</key>
+  <string>tomarigi controls your terminal app (Ghostty, iTerm2, Terminal.app, and others) so that clicking a bird takes you to the terminal pane where that agent session is running.</string>
   <key>NSHighResolutionCapable</key>
   <true/>
 </dict>
