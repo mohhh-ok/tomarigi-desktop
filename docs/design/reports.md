@@ -168,7 +168,7 @@ Decision: the feature is in released builds too (the user: 「ろーかるげん
   - A session started without it sends as now, an interactive one and a `codex exec` alike
   - The agent also tells by itself, before sending, whether the user reads this run's reply or another agent or program takes it back, and sends no report for the second (the user: 「ほうこくが、ゆーざーにみせるものか、ほかえーじぇんとにかえすものか、ってはんだんできない？」; the parent's decision to put it in the skill and keep the variable as the stop for when that judgment misses)
   - Met when: a `codex exec` started with the variable, told to send a report, gets the refusal from inside its sandbox and from outside it, and nothing reaches any Tomarigi (checked against a reports folder no app watches, so no report can reach the user during the check); the same command without the variable gets past the check (the function's test, as sending for real would reach the user)
-- R24. Each row of the report list has its own close button, which ends that report only, and the window's close button ends every report in the window, after asking first (the user, issue #70: 「tomarigi-reportで、ひだりからむのリストそれぞれに閉じるボタンをつける」「これでとじられるのはひとつだけ」「ウィンドウの閉じるボタンはすべてを閉じる操作にして、確認ダイアログを出す」). This replaces R21's "Closing the window ends only the report shown" (the user then chose it over ending them all; with a close button on each row, the window's button now ends them all) and changes R20's ⌘W (below). Status: built ("Closing one report from its row, and every report from the window (R24)"); checked headless and on the M2, except ⇧⌘W and the dialogs' keys in the app
+- R24. Each row of the report list has its own close button, which ends that report only, and the window's close button ends every report in the window, after asking first (the user, issue #70: 「tomarigi-reportで、ひだりからむのリストそれぞれに閉じるボタンをつける」「これでとじられるのはひとつだけ」「ウィンドウの閉じるボタンはすべてを閉じる操作にして、確認ダイアログを出す」). This replaces R21's "Closing the window ends only the report shown" (the user then chose it over ending them all; with a close button on each row, the window's button now ends them all) and changes R20's ⌘W (below). Status: built ("Closing one report from its row, and every report from the window (R24)"); checked headless and on the M2, ⇧⌘W and the dialogs' keys included (2026-12-20)
   - A row's close button: on every row, the row shown and the others, in the list at the window's left and in the narrow window's panel (R21). It is in view without the pointer on the row (Claude's own decision: the user asked for one on each row, and a button that shows only on hover isn't found by someone who hasn't hovered there)
   - Pressing it ends that report as R8 says for one report: with nothing written it ends at once and the agent is told it was closed without comments; with something written, that report is shown (if it wasn't) and R8's dialog asks first (send / discard / keep writing). A withdrawn report's row with nothing written closes it as R9's close does; with something written, that report is shown (if it wasn't), where R9's notice offers to copy what was written, and a dialog asks before it is lost (close / keep it open) (Claude's own decision, after the design review: R9 says nothing written is lost without the user choosing so, and a row not shown doesn't show R9's copy). It never sends anything by itself. What counts as written is R21's `writing`: a comment, the note, or an attachment, R25's comments made by a button included. There is no undo: an ended report's agent has already been told, as with ⌘W today
   - The button is large enough to press without taking the row's own press by mistake, and apart from the row's other content. Pressing the buttons one after another at the same place, as the rows move up, ends one report each, as closing browser tabs in a row does (Claude's own decision: the design review asked to guard against it; Chrome keeps the next tab's × under the pointer on purpose so tabs are closed in a row, and a user cleaning up the list does the same)
@@ -1377,10 +1377,22 @@ can't take shots there, tools/README.md "report-app-shot.sh"):
   window stayed open
 - One report: the close button asked (nothing ended on the press), 「やめる」 kept it, and 「すべて閉じる」 ended it and hid
   the window
-- Not done on the M2: ⇧⌘W (`ui-drive` sends ⌘ only, no Shift; the page's key is in `report-keys.test.ts` and
-  `report-row-close-check.mjs`), and the dialogs' Tab and Return (sent by `ui-drive`, they pressed nothing; the mouse
-  did; the same keys work in both headless engines, and R8's dialog's were checked on the machine for R20). Whether the
-  focus starts in the dialog in the app when it is opened by a press on a row's × is left unchecked
+- ⇧⌘W and the dialogs' Tab, Return and Esc were not done in that run (`ui-drive` then sent ⌘ only, and the keys it
+  sent pressed nothing; Finder had been seen in front between keys). Done afterwards on the M2 (2026-12-20, the branch
+  `report-close-keys` at 38d8e551, the same app code as main at 857b91e3, same mode), with `ui-drive` sending Shift and
+  printing the app in front after each key (the shot build every time) and `ax` reading where the focus was:
+  - R8's dialog opened by the × of a written row not shown: Esc ended nothing; Tab Tab Return pressed 「送って閉じる」
+    (the command printed `sent` with the note); on another written row, Tab Return pressed 「捨てて閉じる」 (`closed`)
+  - The withdrawn dialog opened by the × of a withdrawn row with something written: Esc kept it; Tab Return pressed
+    「消して閉じる」 and it ended
+  - The window's close button with two reports: the focus was on 「やめる」 (`ax`: the button), Tab moved it to
+    「すべて閉じる」, and Return ended both (`closed` twice) and hid the window
+  - ⇧⌘W with two reports: the window's dialog opened with the focus on 「やめる」; Esc closed it and ended nothing (the
+    focus went back to the page); ⇧⌘W again, Tab, Return ended both and hid the window
+  - So the focus starts in the dialog in the app, a row's × included, and nothing in the app kept the keys from it.
+    Why the earlier run's keys did nothing was not seen again: opening the tool didn't change the app in front this
+    time, with or without `open -g`. A press guessed 4 px off the close button (before `ax` gave its place) opened no
+    dialog, so a press missing the dialog's opener reads the same as keys that do nothing: read the focus with `ax`
 
 #### Where each part of R24 is met
 
