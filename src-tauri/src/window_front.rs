@@ -299,7 +299,10 @@ pub(crate) fn build<'a>(
             WindowEvent::Focused(true) => {
                 Event::Focused { active: app_is_active(), button_held: crate::mouse::left_button_held() }
             }
-            WindowEvent::Destroyed => Event::Closed,
+            WindowEvent::Destroyed => {
+                forget_lowered(w.label());
+                Event::Closed
+            }
             _ => return,
         };
         run(w.app_handle(), w.label(), apply(w.label(), event));
@@ -340,6 +343,8 @@ fn page_url(
 /// A report panel hidden to be used again instead of destroyed: closed as for `Destroyed` (docs/design/reports.md
 /// "Opening by itself", Closing it)
 pub(crate) fn closed(win: &WebviewWindow) {
+    // Kept lowered, the hidden window would be put back and ordered in when its full-screen window goes
+    level_normal(win);
     run(win.app_handle(), win.label(), apply(win.label(), Event::Closed));
 }
 
@@ -509,25 +514,49 @@ struct OnScreen {
     bounds: (i64, i64, i64, i64),
 }
 
-/// The report windows in front of an ordinary window of the app in front that covers the whole report window, each
-/// with that window: on a full-screen app's Space macOS keeps the full-screen window under every other app's window,
-/// so a press there doesn't put them behind it (docs/design/reports.md "Going behind a full-screen app's window").
-/// Only a covering window counts: while the Space changes, the list has the next Space's windows too, and a
-/// full-screen app's title bar shows as a thin window of its own
+/// A display, in the same points as a window's bounds
+#[derive(Clone, Copy, PartialEq, Debug)]
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-fn windows_to_lower(order: &[OnScreen], reports: &[i64], front: Option<i32>) -> Vec<(i64, OnScreen)> {
+struct Screen {
+    /// x, y, width, height, the menu bar included
+    frame: (i64, i64, i64, i64),
+    /// The height of the camera housing at the top (`NSScreen.safeAreaInsets.top`), 0 without one: there a full-screen
+    /// window starts below it
+    housing: i64,
+}
+
+impl Screen {
+    /// A full-screen window fills the display, the menu bar's place included; a window zoomed to fill the screen starts
+    /// below the menu bar, so it isn't one
+    fn filled_by(&self, b: (i64, i64, i64, i64)) -> bool {
+        let (x, y, w, h) = self.frame;
+        b == self.frame || (self.housing > 0 && b == (x, y + self.housing, w, h - self.housing))
+    }
+
+    fn contains(&self, b: (i64, i64, i64, i64)) -> bool {
+        let (x, y, w, h) = self.frame;
+        x <= b.0 && y <= b.1 && b.0 + b.2 <= x + w && b.1 + b.3 <= y + h
+    }
+}
+
+/// The report windows in front of a full-screen window of the app in front on the same display, each with that window:
+/// on a full-screen app's Space macOS keeps the full-screen window under every other app's window, so a press there
+/// doesn't put them behind it (docs/design/reports.md "Going behind a full-screen app's window"). Any other window of
+/// the front app comes in front of them by itself, so only a full-screen one counts
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn windows_to_lower(order: &[OnScreen], screens: &[Screen], reports: &[i64], front: Option<i32>) -> Vec<(i64, OnScreen)> {
     let Some(front) = front else { return Vec::new() };
-    let covers = |a: (i64, i64, i64, i64), b: (i64, i64, i64, i64)| {
-        a.0 <= b.0 && a.1 <= b.1 && a.0 + a.2 >= b.0 + b.2 && a.1 + a.3 >= b.1 + b.3
+    let full_screen_under = |w: &OnScreen, r: &OnScreen| {
+        w.pid == front && w.layer == 0 && screens.iter().any(|s| s.filled_by(w.bounds) && s.contains(r.bounds))
     };
     order
         .iter()
         .enumerate()
         .filter(|(_, r)| r.layer == 0 && reports.contains(&r.number))
         .filter_map(|(i, r)| {
-            let behind = order[i + 1..].iter().find(|w| w.pid == front && w.layer == 0 && covers(w.bounds, r.bounds))?;
-            // A window of the front app in front of the report is the normal order, not the full-screen one
-            let in_front = order[..i].iter().any(|w| w.pid == front && w.layer == 0 && covers(w.bounds, r.bounds));
+            let behind = order[i + 1..].iter().find(|w| full_screen_under(w, r))?;
+            // Behind one of the front app's full-screen windows already: that one is the window on top of it
+            let in_front = order[..i].iter().any(|w| full_screen_under(w, r));
             (!in_front).then_some((r.number, *behind))
         })
         .collect()
@@ -542,28 +571,27 @@ fn back_from_lowered(order: &[OnScreen], behind: OnScreen) -> bool {
 
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 fn is_report(label: &str) -> bool {
-    label.starts_with("report-")
+    label.starts_with(crate::report_windows::PREFIX)
 }
 
 /// The lowered report windows by label, each with the window it went behind
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 static LOWERED: Mutex<Option<HashMap<String, OnScreen>>> = Mutex::new(None);
 
-/// The window server's order needs a moment after the press or the activation to change (seen by 300 ms on the M2)
+/// A margin chosen to wait for the window server's order, which changes a while after the press or the activation
 #[cfg(target_os = "macos")]
 const LOWER_AFTER: std::time::Duration = std::time::Duration::from_millis(200);
 
-/// Right at the Space change notice a window hasn't moved to the new Space yet; 500 ms later it had (the probe, M2)
+/// At the Space change notice a window hasn't moved to the new Space yet
 #[cfg(target_os = "macos")]
 const SPACE_SETTLED_AFTER: std::time::Duration = std::time::Duration::from_millis(500);
 
-/// How long a report window stays on every Space when it is brought to the Space in view. Taken off on the next turn of
-/// the main thread, a panel went back to the Space it was last on; after 100 ms and 500 ms it stayed on the Space in
-/// view (the M2, 2026-12-20)
+/// How long a report window stays on every Space when it is brought to the Space in view: taken off at once, a panel
+/// goes back to the Space it was last on
 #[cfg(target_os = "macos")]
 const ON_EVERY_SPACE_FOR: std::time::Duration = std::time::Duration::from_millis(500);
 
-fn on_main_later(app: &AppHandle, after: std::time::Duration, f: impl FnOnce(&AppHandle) + Send + 'static) {
+pub(crate) fn on_main_later(app: &AppHandle, after: std::time::Duration, f: impl FnOnce(&AppHandle) + Send + 'static) {
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(after);
@@ -625,7 +653,7 @@ fn lower_report_windows(app: &AppHandle) {
         return;
     }
     let numbers: Vec<i64> = reports.iter().map(|r| r.2).collect();
-    for (n, behind) in windows_to_lower(&on_screen_order(), &numbers, front) {
+    for (n, behind) in windows_to_lower(&on_screen_order(), &screens(), &numbers, front) {
         let Some((label, w, _)) = reports.iter().find(|r| r.2 == n) else { continue };
         if let Some(ns) = crate::window::ns_window(w) {
             ns.setLevel(-1);
@@ -651,7 +679,10 @@ fn restore_after_space_changed(app: &AppHandle) {
             continue;
         };
         let Some(ns) = crate::window::ns_window(&w) else { continue };
-        if ns.isOnActiveSpace() && back_from_lowered(&order, behind) {
+        if !ns.isVisible() {
+            // orderBack would put a closed window on screen again
+            level_normal(&w);
+        } else if ns.isOnActiveSpace() && back_from_lowered(&order, behind) {
             level_normal(&w);
             ns.orderBack(None);
             append_log(&format!("[window] {label} back behind the windows of the Space in view"));
@@ -720,6 +751,46 @@ fn on_screen_order() -> Vec<OnScreen> {
         .collect();
     unsafe { CFRelease(list as *const std::ffi::c_void) };
     order
+}
+
+/// The displays, in the window server's points (origin at the top left of the main display, y downward) as
+/// `on_screen_order`'s bounds; AppKit's frames have their origin at the bottom left
+#[cfg(target_os = "macos")]
+fn screens() -> Vec<Screen> {
+    use objc2::runtime::{AnyObject, Sel};
+    use objc2::{class, msg_send, sel};
+    use objc2_foundation::{NSEdgeInsets, NSRect};
+    let screens: *mut AnyObject = unsafe { msg_send![class!(NSScreen), screens] };
+    let Some(screens) = (unsafe { screens.as_ref() }) else { return Vec::new() };
+    let count: usize = unsafe { msg_send![screens, count] };
+    let frames: Vec<(NSRect, f64)> = (0..count)
+        .map(|i| {
+            let screen: *mut AnyObject = unsafe { msg_send![screens, objectAtIndex: i] };
+            let frame: NSRect = unsafe { msg_send![screen, frame] };
+            // safeAreaInsets came in macOS 12
+            let has_insets: bool = unsafe { msg_send![screen, respondsToSelector: sel!(safeAreaInsets) as Sel] };
+            let top = if has_insets {
+                let insets: NSEdgeInsets = unsafe { msg_send![screen, safeAreaInsets] };
+                insets.top
+            } else {
+                0.0
+            };
+            (frame, top)
+        })
+        .collect();
+    let Some(main_height) = frames.first().map(|(f, _)| f.size.height) else { return Vec::new() };
+    frames
+        .iter()
+        .map(|(f, top)| Screen {
+            frame: (
+                f.origin.x.round() as i64,
+                (main_height - f.origin.y - f.size.height).round() as i64,
+                f.size.width.round() as i64,
+                f.size.height.round() as i64,
+            ),
+            housing: top.round() as i64,
+        })
+        .collect()
 }
 
 #[cfg(target_os = "macos")]
@@ -1157,7 +1228,10 @@ mod tests {
     const OWN: i32 = 1;
     const TEXT_EDIT: i32 = 2;
     const OTHER: i32 = 3;
-    const FULL: (i64, i64, i64, i64) = (0, 30, 1600, 870);
+    const FULL: (i64, i64, i64, i64) = (0, 0, 1600, 900);
+    const SCREEN: Screen = Screen { frame: FULL, housing: 0 };
+    /// A second display to the right of the first
+    const RIGHT: Screen = Screen { frame: (1600, 0, 1920, 1080), housing: 0 };
 
     fn win(number: i64, pid: i32, layer: i64) -> OnScreen {
         OnScreen { number, pid, layer, bounds: (200, 100, 800, 600) }
@@ -1194,15 +1268,44 @@ mod tests {
             (&[report, OnScreen { bounds: (283, 488, 660, 409), ..win(22, TEXT_EDIT, 0) }], Some(TEXT_EDIT), &[]),
             // The full-screen app's title bar, a thin window of its own, in front of the report
             (&[OnScreen { bounds: (0, 30, 1600, 32), ..win(23, TEXT_EDIT, 0) }, report, text_edit], Some(TEXT_EDIT), &[11]),
-            // A covering window of the front app in front of the report: the normal order, another one behind it
+            // A full-screen window of the front app in front of the report, another one behind it
             (&[text_edit, report, OnScreen { number: 24, ..text_edit }], Some(TEXT_EDIT), &[]),
+            // The desktop's Space: a window zoomed to fill the screen below the menu bar isn't full screen
+            (&[report, OnScreen { bounds: (0, 25, 1600, 875), ..win(25, TEXT_EDIT, 0) }], Some(TEXT_EDIT), &[]),
+            // A full-screen window on the other display
+            (&[OnScreen { bounds: (1800, 100, 800, 600), ..report }, text_edit], Some(TEXT_EDIT), &[]),
         ];
         for (order, front, want) in table {
-            let got = windows_to_lower(order, &reports, *front);
+            let got = windows_to_lower(order, &[SCREEN, RIGHT], &reports, *front);
             assert_eq!(got.iter().map(|(n, _)| *n).collect::<Vec<_>>(), want.to_vec(), "{order:?} front={front:?}");
             assert!(got.iter().all(|(_, behind)| *behind == text_edit), "{order:?}");
         }
         assert!(is_report("report-1") && !is_report("main") && !is_report("settings"));
+    }
+
+    #[test]
+    fn full_screen_is_the_whole_display_or_the_part_below_the_camera_housing() {
+        let notched = Screen { frame: (0, 0, 1512, 982), housing: 32 };
+        let report = win(11, OWN, 0);
+        let below_housing = OnScreen { bounds: (0, 32, 1512, 950), ..win(20, TEXT_EDIT, 0) };
+        let whole = OnScreen { bounds: notched.frame, ..below_housing };
+        let zoomed = OnScreen { bounds: (0, 37, 1512, 880), ..below_housing };
+        // (the front app's window behind the report, display) -> lowered
+        let table: &[(OnScreen, Screen, bool)] = &[
+            (below_housing, notched, true),
+            (whole, notched, true),
+            (zoomed, notched, false),
+            // Without a camera housing the part below the top isn't full screen
+            (below_housing, Screen { housing: 0, ..notched }, false),
+        ];
+        for &(behind, screen, want) in table {
+            let got = windows_to_lower(&[report, behind], &[screen], &[11], Some(TEXT_EDIT));
+            assert_eq!(!got.is_empty(), want, "{behind:?} {screen:?}");
+        }
+        // On the second display, behind a full-screen window there
+        let right = OnScreen { bounds: RIGHT.frame, ..win(30, TEXT_EDIT, 0) };
+        let on_right = OnScreen { bounds: (1800, 100, 800, 600), ..report };
+        assert_eq!(windows_to_lower(&[on_right, right], &[SCREEN, RIGHT], &[11], Some(TEXT_EDIT)), vec![(11, right)]);
     }
 
     #[test]

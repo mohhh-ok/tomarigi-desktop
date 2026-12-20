@@ -447,11 +447,8 @@ fn in_fullscreen_transition(win: &WebviewWindow) -> bool {
 }
 
 fn retry_switch(app: &AppHandle, mode: WindowMode, progress: SwitchProgress) {
-    let handle = app.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(200));
-        let h = handle.clone();
-        handle.run_on_main_thread(move || switch_mode_step(&h, mode, progress)).ok();
+    crate::window_front::on_main_later(app, std::time::Duration::from_millis(200), move |app| {
+        switch_mode_step(app, mode, progress)
     });
 }
 
@@ -477,17 +474,10 @@ pub(crate) fn set_dock_policy(app: &AppHandle, mode: WindowMode) {
 /// When the settings window is open, the switch was most likely made there, so it keeps the focus: setting the policy
 /// back to Accessory deactivates the app, which had left the settings window without focus (observed)
 fn activate_later(app: &AppHandle) {
-    let handle = app.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(150));
-        let h = handle.clone();
-        handle
-            .run_on_main_thread(move || {
-                if let Some(w) = h.get_webview_window(crate::settings_window::LABEL).or_else(|| h.get_webview_window("main")) {
-                    crate::window_front::focus(&w);
-                }
-            })
-            .ok();
+    crate::window_front::on_main_later(app, std::time::Duration::from_millis(150), |h| {
+        if let Some(w) = h.get_webview_window(crate::settings_window::LABEL).or_else(|| h.get_webview_window("main")) {
+            crate::window_front::focus(&w);
+        }
     });
 }
 
