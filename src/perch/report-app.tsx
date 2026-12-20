@@ -31,6 +31,8 @@ import {
   MOCK_MEDIA_MARKDOWN,
   MOCK_REMOTE_MARKDOWN,
   MOCK_REPORT_MARKDOWN,
+  MOCK_BUTTONS_MARKDOWN,
+  MOCK_BUTTONS_DRAFT,
   mockGalleryReport,
   mockImages,
   mockMedia,
@@ -89,7 +91,9 @@ export type Mock =
   | "attachments-drop"
   | "attachments-withdrawn"
   | "many"
-  | "gallery";
+  | "gallery"
+  | "buttons"
+  | "buttons-withdrawn";
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -144,7 +148,7 @@ const SAVE_DELAY_MS = 300;
 const UNDO_MS = 6000;
 
 /** The mock kinds that are no longer waited for (R9) */
-export const mockWithdrawn = (kind: Mock) => kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn";
+export const mockWithdrawn = (kind: Mock) => kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn" || kind === "buttons-withdrawn";
 
 /** The mock report of a kind; `over` is its row's own entry when it is one of a list (R21) */
 export function mockLoaded(kind: Mock, over?: Partial<ReportEntry>): Loaded {
@@ -166,6 +170,8 @@ function mockKind(kind: Mock): Loaded {
   if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
   if (kind === "images" || kind === "images-withdrawn") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
+  if (kind === "buttons") return { entry, markdown: MOCK_BUTTONS_MARKDOWN };
+  if (kind === "buttons-withdrawn") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, draft: structuredClone(MOCK_BUTTONS_DRAFT) };
   if (kind === "lightbox") return { entry, markdown: MOCK_LIGHTBOX_MARKDOWN, media: mockLightbox() };
   if (kind.startsWith("remote")) return { entry, markdown: MOCK_REMOTE_MARKDOWN, media: mockRemote(kind).media };
   if (kind === "gallery") {

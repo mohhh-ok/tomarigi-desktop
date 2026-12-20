@@ -211,6 +211,54 @@ scanSessions(roots, { warm: true })
 <b>raw HTML shows as text</b>
 `;
 
+/** The mock window with buttons the agent put in the report (`mockReport=buttons`, `buttons-withdrawn`; R25): one in
+ * each kind of part, two side by side, and the syntax in code and escaped, which stays text */
+export const MOCK_BUTTONS_MARKDOWN = `# デプロイの進め方
+
+結論: 明日の朝に本番へ出す案を勧めます。この進め方でよいですか？ :button[進めて] :button[待って]
+
+## 案
+
+- 案 A: 明日の朝に出す :button[A にする]
+- 案 B: 来週まとめて出す :button[B にする]
+
+| 項目 | 確認 |
+| --- | --- |
+| DB のマイグレーション | :button[確認した] |
+| 告知文 | :button[まだ] |
+
+> 止める時間は 5 分ほどです。問題ありませんか？ :button[問題ない]
+
+## 告知の文面 :button[この文面でよい]
+
+書き方の例: \`:button[はい]\` と書くとボタンになります。
+
+\`\`\`
+:button[コードの中は文字のまま]
+\`\`\`
+
+\\:button[エスケープしたものも文字のまま]
+
+長い答えの例 :button[本番の前にステージングでもう一度通してから、夕方に出してください]
+`;
+
+/** The withdrawn mock's draft: the first button pressed, as kept in \`draft.json\` */
+export const MOCK_BUTTONS_DRAFT = {
+  comments: [
+    {
+      id: "b1",
+      quote: "結論: 明日の朝に本番へ出す案を勧めます。この進め方でよいですか？ 進めて 待って",
+      comment: "進めて",
+      heading: "# デプロイの進め方",
+      startLine: 3,
+      endLine: 3,
+      order: 9,
+      button: { at: 0, words: "進めて" },
+    },
+  ],
+  note: "",
+};
+
 /** The mock window with images (`mockReport=images`): two shown (a PNG drawn in the page and an SVG), a linked one, and
  * one of each reason an image isn't shown, for the screenshots and the cursor check; then one of each kind of part a
  * media can be dropped on for a new comment (R15) */

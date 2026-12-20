@@ -14,7 +14,8 @@
 // remote-fetching and remote-failed (images on the network: before the button, while fetching, some not shown),
 // attachments-one (one image on a comment), attachments (an image and a PDF on a comment, a folder and a copy running on
 // the note, a refusal), attachments-drop (files dragged over the note), attachments-withdrawn, many (eight comments, so
-// the side list scrolls under the note's block); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
+// the side list scrolls under the note's block), buttons, buttons-pressed, buttons-edited, buttons-withdrawn (R25: the buttons report, two
+// pressed, the first then edited, withdrawn with one pressed); default all), SIZES (WxH, comma-separated, default 760x680,480x640),
 // SHOT_LANG (ja or en, default ja), ENGINE (chromium or webkit), DPR (default 2), END=1 (scrolled to the end).
 // Writes <OUT>/report-<engine>-<lang>-<state>-<W>x<H>[-end].png and prints each path
 import { join } from "node:path";
@@ -29,7 +30,8 @@ const ATTACHMENTS = ["attachments-one", "attachments", "attachments-drop", "atta
 const BOX = ["selected", "selected-low", "copied", "editing", "confirmed", "all-deleted"];
 // "Copy all" in the withdrawn report: just pressed, and once its time has passed (it must say its label again)
 const COPY_ALL = ["copied-all", "copied-all-back"];
-const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", ...COPY_ALL, "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS];
+const BUTTONS = ["buttons", "buttons-pressed", "buttons-edited", "buttons-withdrawn"];
+const ALL = ["sample", "selected", "selected-low", "copied", "editing", "confirmed", "all-deleted", "draft", "deleted", "asking", "withdrawn", ...COPY_ALL, "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS, ...BUTTONS];
 const STATES = (process.env.STATES ?? ALL.join(",")).split(",");
 const SIZES = (process.env.SIZES ?? "760x680,480x640").split(",").map((s) => s.split("x").map(Number));
 const LANG = process.env.SHOT_LANG === "en" ? "en" : "ja";
@@ -82,7 +84,9 @@ try {
             ? "withdrawn"
           : ["draft", "asking", "withdrawn", "send-failed", "images", "images-withdrawn", "media", ...REMOTE, "many", ...ATTACHMENTS].includes(state)
             ? state
-            : "sample";
+            : BUTTONS.includes(state)
+              ? (state === "buttons-withdrawn" ? state : "buttons")
+              : "sample";
       await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${mockReport}`)}`);
       await page.waitForSelector(".report-markdown h1", { timeout: 15000 });
       if (BOX.includes(state)) {
@@ -95,6 +99,17 @@ try {
         if (state === "all-deleted") await page.click(".report-comment .report-comment-delete");
       }
       if (state === "deleted") await page.click('.report-comment[data-comment="c1"] .report-comment-delete');
+      // Buttons the agent put in the report (R25): two pressed (the first, and one in a cell); edited, the first's text changed
+      if (state === "buttons-pressed" || state === "buttons-edited") {
+        await page.click('.report-button[data-button="0"]');
+        await page.click('.report-button[data-button="4"]');
+        if (state === "buttons-edited") {
+          await page.click(".report-comment .report-comment-text");
+          await page.locator(".report-comment-input").fill(LANG === "ja" ? "進めて。ただし夕方に" : "Go ahead, but in the evening");
+          await page.keyboard.press("Enter");
+        }
+        await page.mouse.move(0, 0);
+      }
       if (COPY_ALL.includes(state)) {
         const button = page.locator(".report-actions .report-primary");
         const label = await button.innerText();
