@@ -9,7 +9,7 @@ use crate::{append_log, home, is_host_session_id};
 
 /// The OS a record folder and an open command are chosen for
 #[derive(Clone, Copy, Debug)]
-pub(super) enum Os {
+pub(crate) enum Os {
     MacOs,
     Windows,
     Linux,
@@ -52,7 +52,7 @@ fn sessions_dir() -> Option<PathBuf> {
 /// The command that hands a link to the app registered for its scheme: LaunchServices (`open`) on macOS, the shell's
 /// URL protocol handler (`rundll32 url.dll,FileProtocolHandler`) on Windows, xdg-open on Linux. Whether the desktop app
 /// registers claude:// on Windows and Linux is not checked (Claude's guess)
-pub(super) fn open_command(os: Os, url: &str) -> (&'static str, Vec<String>) {
+pub(crate) fn open_command(os: Os, url: &str) -> (&'static str, Vec<String>) {
     match os {
         Os::MacOs => ("/usr/bin/open", vec![url.to_string()]),
         // Not `cmd /C start`: its quoting rules aren't Rust's, and it opens a console window

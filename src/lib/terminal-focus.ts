@@ -13,9 +13,12 @@ import type { RootEntry } from "./settings-store";
 import { codexDirOf, codexThreadIdOf, configDirOf, jumpPidOf, predecessorsOf } from "./sessions";
 import { CHATGPT_APP_BUNDLE_ID } from "./chatgpt-dots";
 
-/** pane: the pane was focused. app: only the terminal app was brought to the front. none: nothing was done */
-// permission: macOS refused Tomarigi's control of the terminal app (docs/design/jumping-to-terminal.md)
-export type FocusResult = { level: "pane" | "app" | "none" | "permission"; detail: string };
+/** How far a jump got, as FocusLevel in src-tauri/src/focus/mod.rs serializes it. pane: the pane was focused. app: only
+ * the terminal app was brought to the front. none: nothing was done. permission: macOS refused Tomarigi's control of
+ * the terminal app (docs/design/jumping-to-terminal.md) */
+export const FOCUS_LEVELS = ["pane", "app", "none", "permission"] as const;
+export type FocusLevel = (typeof FOCUS_LEVELS)[number];
+export type FocusResult = { level: FocusLevel; detail: string };
 
 /** Jumps to the terminal pane where pid runs. With fallbackToApp, the owning app is still brought to the front when
  * its pane can't be found */
