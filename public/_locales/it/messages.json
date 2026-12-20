@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ non può ancora essere chiusa: $REASON$",
+    "message": "$NAME$ non può ancora essere chiusa. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "Nessuna risposta da $NAME$ sulla chiusura. Controlla il suo riquadro",
+    "message": "Nessuna risposta ancora da $NAME$ sulla chiusura",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Chiedi di chiudere"
   },
   "reportCloseRequestHint": {
-    "message": "Invia ciò che hai scritto. La sessione verifica se può essere chiusa, sistema ciò che può senza rischi e risponde nel concierge. Questa finestra si chiude"
+    "message": "«Chiedi di chiudere» invia ciò che hai scritto alla sessione e chiude questa finestra. Dopo aver sistemato, la sessione risponde nel fumetto del concierge se può essere chiusa."
   },
   "reportQuoteShow": {
     "message": "Mostra nel report"

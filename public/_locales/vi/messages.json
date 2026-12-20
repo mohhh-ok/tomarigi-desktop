@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "Chưa thể đóng $NAME$: $REASON$",
+    "message": "Chưa thể đóng $NAME$. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ chưa trả lời có thể đóng hay không. Hãy xem ngăn của nó",
+    "message": "$NAME$ chưa trả lời có thể đóng hay không",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Yêu cầu đóng"
   },
   "reportCloseRequestHint": {
-    "message": "Gửi những gì bạn đã viết. Phiên sẽ kiểm tra xem có thể đóng không, dọn dẹp những gì làm được an toàn, rồi trả lời trong concierge. Cửa sổ này sẽ đóng"
+    "message": "“Yêu cầu đóng” gửi những gì bạn viết đến phiên và đóng cửa sổ này. Sau khi dọn dẹp, phiên sẽ trả lời trong bong bóng của concierge xem có thể đóng không."
   },
   "reportQuoteShow": {
     "message": "Xem trong báo cáo"

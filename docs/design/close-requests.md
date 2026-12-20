@@ -12,7 +12,7 @@ Status: requirements, basic design and detailed design written; building not sta
 2. The user presses it, with or without comments written. The window closes as after "Send to AI"
 3. The concierge says 「<session name> が閉じてよいか確かめています」 at once
 4. The session answers the comments if there are any, then checks what closing it would lose, does the preparations that can be undone, and answers
-5. The concierge's line changes to 「<session name> は閉じて大丈夫です」, or 「<session name> はまだ閉じられません：<reason>」. Clicking it jumps to that session's terminal pane, where the user closes it, or deals with the reason
+5. The concierge's line changes to 「<session name> は閉じて大丈夫です」, or 「<session name> はまだ閉じられません。<reason>」. Clicking it jumps to that session's terminal pane, where the user closes it, or deals with the reason
 6. Once the session is closed (its bird removed), the line goes
 
 ## Requirements
@@ -25,8 +25,8 @@ Status: requirements, basic design and detailed design written; building not sta
 - C5. The concierge shows, per session, one line from the press until the line goes:
   - checking: 「<name> が閉じてよいか確かめています」
   - closable: 「<name> は閉じて大丈夫です」
-  - not yet: 「<name> はまだ閉じられません：<reason>」
-  - no answer: the session finished what it was doing after the request without answering the app (it failed, was stopped, or ignored the request): 「<name> から閉じてよいかの返事がありません」. Without this the user would wait on "checking" forever (Claude's decision)
+  - not yet: 「<name> はまだ閉じられません。<reason>」
+  - no answer: the session finished what it was doing after the request without answering the app (it failed, was stopped, or ignored the request): 「<name> から、閉じてよいかの返事がまだありません」. Without this the user would wait on "checking" forever (Claude's decision)
   Clicking any of them jumps to that session's terminal pane (a chick's line to its parent's pane), as clicking its bird does. Shown in the Garden's concierge bubble and in the Concierge tab, in every build, like the report lines
 - C6. A line that turns closable, not yet or no answer is read aloud once when "Read aloud" is on, as a report line is
 - C7. The line goes when the session is closed (its bird is removed), or when the session starts working again after it has answered and finished, whether the user typed to it or it woke by itself (a background job ended, another session's message): the answer may no longer hold (Claude's decision). A new press on a later report replaces the session's line
@@ -117,9 +117,12 @@ Who can answer (from the commit's security review): the reports folder is the us
 
 ### The lines
 
-- `closeRequestLines(requests, birds)`: one line per request, newest `requestedAt` first, named by the decider's bird name (`project`, as report lines are named), or with no bird the last part of the report's `cwd` (kept in the request file). Words (`scripts/locales/close-requests.mjs`, after `user-reviewer`): `closeRequestChecking` 「<name> が閉じてよいか確かめています」, `closeRequestClosable` 「<name> は閉じて大丈夫です」, `closeRequestNotYet` 「<name> はまだ閉じられません：<reason>」, `closeRequestNoAnswer` 「<name> から閉じてよいかの返事がありません。ペインを開いて確かめてください」 (the reviewer: without the second sentence the user can't tell whether to wait, go to the pane or press again; 「様子を見て」 was still too vague). The button: `reportCloseRequest` 「終了リクエスト」 / "Ask to close", its hint `reportCloseRequestHint` 「書いた内容と一緒に送ります。セッションは閉じてよいかを確かめ、片付けを済ませてから、コンシェルジュに答えを出します。この窓は閉じます」 (the reviewer: "確かめてもらいます" alone didn't say the session tidies up, nor that the window closes), shown under the send hint with the button's name in bold, not as a tooltip (the reviewer: someone who doesn't hover can't tell what pressing it does). `SKILL.md` asks for the reason as a short phrase without "I", most important first, since the line puts it after the session's name
+- `closeRequestLines(requests, birds)`: one line per request, closable first, then not yet, no answer and checking, the newest (answer, or press while checking) first within each, so a session the user can close now isn't left under the Garden's 「ほか N 件」 (the parent's decision after the real window's review). Named by the decider's bird name (`project`, as report lines are named), or with no bird the last part of the report's `cwd` (kept in the request file)
+- Words (`scripts/locales/close-requests.mjs`, each version read by `user-reviewer`): `closeRequestChecking` 「<name> が閉じてよいか確かめています」, `closeRequestClosable` 「<name> は閉じて大丈夫です」, `closeRequestNotYet` 「<name> はまだ閉じられません。<reason>」 (a sentence break: the full-width colon of 「…ません：<reason>」 broke in the middle of the bubble's line), `closeRequestNoAnswer` 「<name> から、閉じてよいかの返事がまだありません」 (the version with 「ペインを開いて確かめてください」 read as brushing the user off; the line's click goes to the pane anyway)
+- The button: `reportCloseRequest` 「終了リクエスト」 / "Ask to close". Its line in the window, `reportCloseRequestHint` 「『終了リクエスト』を押すと、書いた内容をセッションに送って、この窓を閉じます。閉じてよいかの答えは、片付けのあとにコンシェルジュの吹き出しで届きます」, always shown, below "Attach" and right above the two buttons, without a heading (a bold 「終了リクエスト」 above it looked like a button). Not a tooltip: someone who doesn't hover can't tell what pressing it does. The two buttons are one unit (`report-send-buttons`), so a narrow column never wraps the close request away from "Send to AI" (in the real window it had gone onto the row of "Attach"; the user: 「終了リクエストはAIにおくる、のよこにおくといってなかったか？」)
+- `SKILL.md` asks for the reason as short noun phrases of only what is left, most important first, in the user's language; what would make it closable goes in the conversation
 - The reason: whitespace runs made one space, cut to 80 graphemes (`Intl.Segmenter`) with 「…」 when longer
-- Placed with the report lines in `report-lines.tsx`, close request lines first then report lines, newest first in each, in the Garden's bubble and the Concierge tab, sharing the Garden limit of 3 and 「ほか N 件」. The icon is `MdLogout` (14px, hung as the report line's), the line drawn through `PhraseAround` as the report line's
+- Placed with the report lines in `report-lines.tsx`, close request lines first (in the order above) then report lines (newest first), in the Garden's bubble and the Concierge tab, sharing the Garden limit of 3 and 「ほか N 件」. The icon is `MdLogout` (14px, hung as the report line's), the line drawn through `PhraseAround` as the report line's
 - Click: jumps to the decider's pane, the same `onFocus(viewId)` / `canFocus` the bird's click uses (`focusProps` in `src/perch/focus.ts`), with `stopPropagation`. A line whose bird can't be jumped to (no bird, or `canFocus` false) is shown without a link and does nothing on click
 - Readout (C6): when a request first seen by this run turns `closable`, `not-yet` or `no-answer` with the change under 60 s old, its line is read once through the concierge's readout queue when "Read aloud" is on (checking isn't read: the user just pressed)
 - Not in the concierge's prompt or the plugins' hook

@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ belum bisa ditutup: $REASON$",
+    "message": "$NAME$ belum bisa ditutup. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "Tidak ada jawaban dari $NAME$ apakah bisa ditutup. Periksa panelnya",
+    "message": "Belum ada jawaban dari $NAME$ apakah bisa ditutup",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Minta ditutup"
   },
   "reportCloseRequestHint": {
-    "message": "Mengirim yang Anda tulis. Sesi memeriksa apakah bisa ditutup, merapikan yang aman dirapikan, lalu menjawab di concierge. Jendela ini tertutup"
+    "message": "“Minta ditutup” mengirim tulisan Anda ke sesi dan menutup jendela ini. Setelah beres-beres, sesi menjawab di gelembung concierge apakah bisa ditutup."
   },
   "reportQuoteShow": {
     "message": "Tampilkan di laporan"

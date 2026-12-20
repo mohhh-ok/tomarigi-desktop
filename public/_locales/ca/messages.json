@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ encara no es pot tancar: $REASON$",
+    "message": "$NAME$ encara no es pot tancar. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ no ha respost si es pot tancar. Mira'n el panell",
+    "message": "$NAME$ encara no ha respost si es pot tancar",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Demana tancar"
   },
   "reportCloseRequestHint": {
-    "message": "Envia el que has escrit. La sessió comprova si es pot tancar, endreça el que pot sense risc i respon al conserge. Aquesta finestra es tanca"
+    "message": "«Demana tancar» envia el que has escrit a la sessió i tanca aquesta finestra. Quan acabi d'endreçar, la sessió respon a la bombolla del conserge si es pot tancar."
   },
   "reportQuoteShow": {
     "message": "Mostra a l'informe"

@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ 还不能关闭：$REASON$",
+    "message": "$NAME$ 还不能关闭。$REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ 没有答复能否关闭。请到它的窗格查看",
+    "message": "$NAME$ 还没有答复能否关闭",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "请求关闭"
   },
   "reportCloseRequestHint": {
-    "message": "会一并发送你写的内容。会话会确认能否关闭，先做好能安全完成的收尾，再在礼宾处给出答复。此窗口会关闭"
+    "message": "按下“请求关闭”会把你写的内容发给会话，并关闭此窗口。会话收尾后，会在礼宾处的气泡里答复能否关闭。"
   },
   "reportQuoteShow": {
     "message": "在正文中查看"

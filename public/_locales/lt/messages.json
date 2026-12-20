@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ dar negalima uždaryti: $REASON$",
+    "message": "$NAME$ dar negalima uždaryti. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ neatsakė, ar galima uždaryti. Pažiūrėkite į jos sritį",
+    "message": "$NAME$ dar neatsakė, ar galima uždaryti",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Prašyti uždaryti"
   },
   "reportCloseRequestHint": {
-    "message": "Išsiunčia, ką parašėte. Sesija patikrina, ar ją galima uždaryti, sutvarko tai, ką gali saugiai, ir atsako konsjerže. Šis langas užsidaro"
+    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, sesijai ir uždaro šį langą. Susitvarkiusi sesija konsjeržo debesėlyje atsako, ar ją galima uždaryti."
   },
   "reportQuoteShow": {
     "message": "Rodyti ataskaitoje"

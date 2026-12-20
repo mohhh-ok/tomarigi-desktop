@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ zatím nelze zavřít: $REASON$",
+    "message": "$NAME$ zatím nelze zavřít. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ neodpověděla, zda ji lze zavřít. Podívejte se do jejího panelu",
+    "message": "$NAME$ zatím neodpověděla, zda ji lze zavřít",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Požádat o zavření"
   },
   "reportCloseRequestHint": {
-    "message": "Odešle, co jste napsali. Relace ověří, zda ji lze zavřít, uklidí, co může bezpečně, a odpoví v concierge. Toto okno se zavře"
+    "message": "„Požádat o zavření“ odešle, co jste napsali, relaci a zavře toto okno. Po úklidu relace odpoví v bublině concierge, zda ji lze zavřít."
   },
   "reportQuoteShow": {
     "message": "Zobrazit v hlášení"

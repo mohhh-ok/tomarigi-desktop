@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ ainda não pode ser fechada: $REASON$",
+    "message": "$NAME$ ainda não pode ser fechada. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ não respondeu se pode ser fechada. Confira o painel dela",
+    "message": "$NAME$ ainda não respondeu se pode ser fechada",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Pedir para fechar"
   },
   "reportCloseRequestHint": {
-    "message": "Envia o que você escreveu. A sessão verifica se pode ser fechada, arruma o que pode com segurança e responde no concierge. Esta janela fecha"
+    "message": "“Pedir para fechar” envia o que você escreveu para a sessão e fecha esta janela. Depois de arrumar tudo, a sessão responde no balão do concierge se pode ser fechada."
   },
   "reportQuoteShow": {
     "message": "Ver no relatório"

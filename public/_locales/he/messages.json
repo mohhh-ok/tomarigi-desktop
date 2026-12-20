@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "עדיין אי אפשר לסגור את $NAME$: $REASON$",
+    "message": "עדיין אי אפשר לסגור את $NAME$. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "אין תשובה מ-$NAME$ אם אפשר לסגור. כדאי להציץ בחלונית שלו",
+    "message": "עדיין אין תשובה מ-$NAME$ אם אפשר לסגור",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "בקשת סגירה"
   },
   "reportCloseRequestHint": {
-    "message": "שולח את מה שכתבת. הסשן בודק אם אפשר לסגור אותו, מסדר את מה שאפשר בבטחה ועונה בקונסיירז'. החלון הזה ייסגר"
+    "message": "”בקשת סגירה” שולח את מה שכתבת לסשן וסוגר את החלון הזה. אחרי שהסשן יסדר, הוא יענה בבועה של הקונסיירז' אם אפשר לסגור אותו."
   },
   "reportQuoteShow": {
     "message": "הצגה בדוח"

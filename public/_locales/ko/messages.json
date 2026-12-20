@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$은(는) 아직 닫을 수 없어요: $REASON$",
+    "message": "$NAME$은(는) 아직 닫을 수 없어요. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$에게서 닫아도 되는지 답이 없어요. 창에서 확인해 주세요",
+    "message": "$NAME$에게서 닫아도 되는지 아직 답이 없어요",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "종료 요청"
   },
   "reportCloseRequestHint": {
-    "message": "작성한 내용을 함께 보냅니다. 세션이 닫아도 되는지 확인하고, 안전하게 할 수 있는 정리를 마친 뒤 컨시어지에 답합니다. 이 창은 닫힙니다"
+    "message": "'종료 요청'을 누르면 작성한 내용을 세션에 보내고 이 창을 닫습니다. 세션이 정리를 마친 뒤 닫아도 되는지 컨시어지 말풍선으로 답합니다."
   },
   "reportQuoteShow": {
     "message": "본문에서 보기"

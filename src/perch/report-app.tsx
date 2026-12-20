@@ -865,13 +865,12 @@ export function ReportApp({ id, mock }: { id: string; mock?: Mock }) {
                     text={attach.busy ? t("reportAttachCopying") : written ? t("reportSendHint") : t("reportSendHintEmpty")}
                   />
                 </p>
-                {/* Seen without hovering: what the close request does (the window closes, the session tidies up) */}
+                <AttachButton small onPick={(kind) => attach.pick("note", kind)} />
+                {/* Right above the two buttons, seen without hovering: what the close request does and where its answer
+                    comes. No heading with the button's name, which looked pressable (the user's review of the window) */}
                 <p className="report-send-hint report-close-request-hint">
-                  <strong>{t("reportCloseRequest")}</strong>
-                  <br />
                   <Phrase text={t("reportCloseRequestHint")} />
                 </p>
-                <AttachButton small onPick={(kind) => attach.pick("note", kind)} />
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}
                 <span className="report-send-buttons">

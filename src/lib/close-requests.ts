@@ -105,10 +105,18 @@ export interface CloseRequestLine {
   changedAt: number;
 }
 
-/** One line per request, newest press first, named by the deciding session's bird (or the folder it was sent from) */
+// The lines' order: what the user can act on now first, so a closable session isn't left under the Garden's 「ほか N 件」
+const STATE_ORDER: Record<CloseRequestState, number> = { closable: 0, "not-yet": 1, "no-answer": 2, checking: 3 };
+
+/** One line per request, closable first, then not yet, no answer and checking, the newest first within each, named
+ * by the deciding session's bird (or the folder it was sent from) */
 export function closeRequestLines(requests: CloseRequest[], views: SessionView[]): CloseRequestLine[] {
   return [...requests]
-    .sort((a, b) => b.requestedAt - a.requestedAt)
+    .sort(
+      (a, b) =>
+        STATE_ORDER[a.state] - STATE_ORDER[b.state] ||
+        (b.answeredAt ?? b.requestedAt) - (a.answeredAt ?? a.requestedAt),
+    )
     .map((r) => {
       const view = viewOfSession(r.agent, r.decider, views);
       return {

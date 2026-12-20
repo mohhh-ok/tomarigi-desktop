@@ -76,8 +76,8 @@ export function mockCloseRequests(sessions: SessionView[]): CloseRequest[] {
       state: "not-yet",
       reason:
         uiLanguage() === "ja"
-          ? "未 push のコミット 2 件（push するかはあなたの判断）、起動した dev サーバー（5173 番）が動作中"
-          : "2 commits not pushed (yours to decide whether to push); the dev server it started on port 5173 still runs, and its branch has more work waiting on review",
+          ? "未 push のコミット 2 件、起動した dev サーバー（5173 番）が動作中"
+          : "2 commits not pushed, the dev server it started on 5173 still running, a child session still at work on the tests",
     },
     { state: "no-answer" },
   ];

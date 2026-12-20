@@ -114,7 +114,7 @@ describe("after the answer", () => {
 });
 
 describe("the lines", () => {
-  test("newest press first, named by the bird, the reason cut", () => {
+  test("named by the bird, or the folder without one; the reason cut", () => {
     const long = "あ".repeat(100);
     const lines = closeRequestLines(
       [
@@ -124,11 +124,20 @@ describe("the lines", () => {
       [claudeView()],
     );
     expect(lines.map((l) => [l.name, l.state, l.viewId])).toEqual([
-      ["elsewhere", "checking", undefined],
       ["app", "not-yet", claudeView().id],
+      ["elsewhere", "checking", undefined],
     ]);
-    expect(lines[1].reason).toBe(`${"あ".repeat(80)}…`);
-    expect(lines[1].changedAt).toBe(5);
+    expect(lines[0].reason).toBe(`${"あ".repeat(80)}…`);
+    expect(lines[0].changedAt).toBe(5);
+  });
+  test("closable first, then not yet, no answer, checking; the newest first within each", () => {
+    const r = (id: string, state: CloseRequest["state"], at: number) =>
+      request({ sessionId: id, decider: id, cwd: `/w/${id}`, requestedAt: at, state, ...(state !== "checking" && { answeredAt: at + 1 }) });
+    const lines = closeRequestLines(
+      [r("c1", "checking", 90), r("n1", "no-answer", 80), r("y1", "not-yet", 70), r("ok-old", "closable", 10), r("ok-new", "closable", 60)],
+      [],
+    );
+    expect(lines.map((l) => l.name)).toEqual(["ok-new", "ok-old", "y1", "n1", "c1"]);
   });
   test("a reason's whitespace is one space, and a short one isn't cut", () => {
     expect(cutReason("  two\n\nlines  ")).toBe("two lines");

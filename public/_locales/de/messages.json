@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ kann noch nicht geschlossen werden: $REASON$",
+    "message": "$NAME$ kann noch nicht geschlossen werden. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "Keine Antwort von $NAME$, ob es geschlossen werden kann. Sieh in seinem Bereich nach",
+    "message": "Noch keine Antwort von $NAME$, ob es geschlossen werden kann",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Schließen anfragen"
   },
   "reportCloseRequestHint": {
-    "message": "Sendet, was du geschrieben hast. Die Sitzung prüft, ob sie geschlossen werden kann, räumt auf, was sie gefahrlos kann, und antwortet im Concierge. Dieses Fenster schließt sich"
+    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, an die Sitzung und schließt dieses Fenster. Nach dem Aufräumen antwortet die Sitzung in der Sprechblase des Concierge, ob sie geschlossen werden kann."
   },
   "reportQuoteShow": {
     "message": "Im Bericht zeigen"

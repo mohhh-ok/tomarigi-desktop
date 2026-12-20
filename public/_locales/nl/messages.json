@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ kan nog niet worden gesloten: $REASON$",
+    "message": "$NAME$ kan nog niet worden gesloten. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "Geen antwoord van $NAME$ of het kan worden gesloten. Kijk in het paneel",
+    "message": "Nog geen antwoord van $NAME$ of het kan worden gesloten",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Vragen om te sluiten"
   },
   "reportCloseRequestHint": {
-    "message": "Verstuurt wat je hebt geschreven. De sessie controleert of ze kan worden gesloten, ruimt op wat veilig kan en antwoordt in de conciërge. Dit venster sluit"
+    "message": "„Vragen om te sluiten” stuurt wat je schreef naar de sessie en sluit dit venster. Na het opruimen antwoordt de sessie in de ballon van de conciërge of ze kan worden gesloten."
   },
   "reportQuoteShow": {
     "message": "Tonen in het rapport"

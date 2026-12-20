@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ nie można jeszcze zamknąć: $REASON$",
+    "message": "$NAME$ nie można jeszcze zamknąć. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "Brak odpowiedzi od $NAME$, czy można zamknąć. Sprawdź jej panel",
+    "message": "Brak jeszcze odpowiedzi od $NAME$, czy można zamknąć",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Poproś o zamknięcie"
   },
   "reportCloseRequestHint": {
-    "message": "Wysyła to, co napisano. Sesja sprawdza, czy można ją zamknąć, porządkuje to, co może bezpiecznie, i odpowiada w konsjerżu. To okno się zamknie"
+    "message": "„Poproś o zamknięcie” wysyła to, co napisano, do sesji i zamyka to okno. Po uporządkowaniu sesja odpowie w dymku konsjerża, czy można ją zamknąć."
   },
   "reportQuoteShow": {
     "message": "Pokaż w raporcie"

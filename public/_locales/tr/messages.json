@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ henüz kapatılamaz: $REASON$",
+    "message": "$NAME$ henüz kapatılamaz. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ kapatılıp kapatılamayacağına yanıt vermedi. Bölmesine bakın",
+    "message": "$NAME$ kapatılıp kapatılamayacağına henüz yanıt vermedi",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Kapatmayı sor"
   },
   "reportCloseRequestHint": {
-    "message": "Yazdıklarını gönderir. Oturum kapatılıp kapatılamayacağını kontrol eder, güvenle yapabildiği toparlamayı yapar ve konsiyerjde yanıt verir. Bu pencere kapanır"
+    "message": "“Kapatmayı sor” yazdıklarını oturuma gönderir ve bu pencereyi kapatır. Oturum toparlandıktan sonra kapatılıp kapatılamayacağını konsiyerjin balonunda yanıtlar."
   },
   "reportQuoteShow": {
     "message": "Raporda göster"

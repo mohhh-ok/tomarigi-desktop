@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ ei saa veel sulgeda: $REASON$",
+    "message": "$NAME$ ei saa veel sulgeda. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ ei vastanud, kas selle saab sulgeda. Vaata selle paani",
+    "message": "$NAME$ pole veel vastanud, kas selle saab sulgeda",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Palu sulgeda"
   },
   "reportCloseRequestHint": {
-    "message": "Saadab kirjutatu. Seanss kontrollib, kas selle saab sulgeda, korrastab selle, mida saab ohutult, ja vastab concierge'is. See aken sulgub"
+    "message": "„Palu sulgeda” saadab kirjutatu seansile ja sulgeb selle akna. Pärast korrastamist vastab seanss concierge'i mullis, kas selle saab sulgeda."
   },
   "reportQuoteShow": {
     "message": "Näita aruandes"

@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ se još ne može zatvoriti: $REASON$",
+    "message": "$NAME$ se još ne može zatvoriti. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ nije odgovorila može li se zatvoriti. Pogledajte njezino okno",
+    "message": "$NAME$ još nije odgovorila može li se zatvoriti",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Zatraži zatvaranje"
   },
   "reportCloseRequestHint": {
-    "message": "Šalje ono što ste napisali. Sesija provjerava može li se zatvoriti, sređuje što može sigurno i odgovara u concierge. Ovaj se prozor zatvara"
+    "message": "„Zatraži zatvaranje” šalje ono što ste napisali sesiji i zatvara ovaj prozor. Nakon sređivanja sesija u oblačiću concierge odgovara može li se zatvoriti."
   },
   "reportQuoteShow": {
     "message": "Prikaži u izvješću"

@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ még nem zárható be: $REASON$",
+    "message": "$NAME$ még nem zárható be. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ nem válaszolt, bezárható-e. Nézz rá a paneljére",
+    "message": "$NAME$ még nem válaszolt, bezárható-e",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Bezárás kérése"
   },
   "reportCloseRequestHint": {
-    "message": "Elküldi, amit írtál. A munkamenet ellenőrzi, bezárható-e, rendbe teszi, amit biztonságosan lehet, és a concierge-ben válaszol. Ez az ablak bezárul"
+    "message": "A „Bezárás kérése” elküldi, amit írtál, a munkamenetnek, és bezárja ezt az ablakot. Rendrakás után a munkamenet a concierge buborékában válaszol, bezárható-e."
   },
   "reportQuoteShow": {
     "message": "Megjelenítés a jelentésben"

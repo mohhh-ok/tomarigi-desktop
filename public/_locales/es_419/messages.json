@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ todavía no se puede cerrar: $REASON$",
+    "message": "$NAME$ todavía no se puede cerrar. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ no respondió si se puede cerrar. Revisa su panel",
+    "message": "$NAME$ todavía no respondió si se puede cerrar",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Pedir cerrar"
   },
   "reportCloseRequestHint": {
-    "message": "Envía lo que escribiste. La sesión revisa si se puede cerrar, deja en orden lo que puede sin riesgo y responde en el conserje. Esta ventana se cierra"
+    "message": "«Pedir cerrar» envía lo que escribiste a la sesión y cierra esta ventana. Cuando la sesión termine de ordenar, responderá en la burbuja del conserje si se puede cerrar."
   },
   "reportQuoteShow": {
     "message": "Ver en el informe"

@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ can't be closed yet: $REASON$",
+    "message": "$NAME$ can't be closed yet. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "No answer from $NAME$ on whether it can be closed. Check its pane",
+    "message": "No answer yet from $NAME$ on whether it can be closed",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Ask to close"
   },
   "reportCloseRequestHint": {
-    "message": "Sends what you wrote. The session checks whether it can be closed, tidies up what it safely can, and answers in the concierge. This window closes"
+    "message": "“Ask to close” sends what you wrote to the session and closes this window. Once it has tidied up, the session replies in the concierge's bubble to say whether it can be closed."
   },
   "reportQuoteShow": {
     "message": "Show in the report"

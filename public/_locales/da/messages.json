@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ kan ikke lukkes endnu: $REASON$",
+    "message": "$NAME$ kan ikke lukkes endnu. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "Intet svar fra $NAME$ om den kan lukkes. Se i dens rude",
+    "message": "Intet svar endnu fra $NAME$ om den kan lukkes",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Bed om at lukke"
   },
   "reportCloseRequestHint": {
-    "message": "Sender det, du skrev. Sessionen tjekker, om den kan lukkes, rydder op i det, den sikkert kan, og svarer i concierge. Dette vindue lukkes"
+    "message": "»Bed om at lukke« sender det, du skrev, til sessionen og lukker dette vindue. Når sessionen har ryddet op, svarer den i concierge-boblen, om den kan lukkes."
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"

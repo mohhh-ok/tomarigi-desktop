@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ nu poate fi închisă încă: $REASON$",
+    "message": "$NAME$ nu poate fi închisă încă. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ nu a răspuns dacă poate fi închisă. Verifică panoul ei",
+    "message": "$NAME$ nu a răspuns încă dacă poate fi închisă",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Cere închiderea"
   },
   "reportCloseRequestHint": {
-    "message": "Trimite ce ai scris. Sesiunea verifică dacă poate fi închisă, pune în ordine ce poate în siguranță și răspunde în concierge. Această fereastră se închide"
+    "message": "„Cere închiderea” trimite ce ai scris sesiunii și închide această fereastră. După ce face ordine, sesiunea răspunde în balonul concierge-ului dacă poate fi închisă."
   },
   "reportQuoteShow": {
     "message": "Arată în raport"

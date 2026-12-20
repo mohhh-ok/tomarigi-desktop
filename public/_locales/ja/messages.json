@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ はまだ閉じられません：$REASON$",
+    "message": "$NAME$ はまだ閉じられません。$REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ から閉じてよいかの返事がありません。ペインを開いて確かめてください",
+    "message": "$NAME$ から、閉じてよいかの返事がまだありません",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "終了リクエスト"
   },
   "reportCloseRequestHint": {
-    "message": "書いた内容と一緒に送ります。セッションは閉じてよいかを確かめ、片付けを済ませてから、コンシェルジュに答えを出します。この窓は閉じます"
+    "message": "『終了リクエスト』を押すと、書いた内容をセッションに送って、この窓を閉じます。閉じてよいかの答えは、片付けのあとにコンシェルジュの吹き出しで届きます"
   },
   "reportQuoteShow": {
     "message": "本文で見る"

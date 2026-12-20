@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ ei voi vielä sulkea: $REASON$",
+    "message": "$NAME$ ei voi vielä sulkea. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ ei vastannut, voiko sen sulkea. Katso sen ruutu",
+    "message": "$NAME$ ei ole vielä vastannut, voiko sen sulkea",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Pyydä sulkemista"
   },
   "reportCloseRequestHint": {
-    "message": "Lähettää kirjoittamasi. Istunto tarkistaa, voiko sen sulkea, siivoaa sen, minkä voi turvallisesti, ja vastaa conciergessa. Tämä ikkuna sulkeutuu"
+    "message": "”Pyydä sulkemista” lähettää kirjoittamasi istunnolle ja sulkee tämän ikkunan. Siivottuaan istunto vastaa conciergen puhekuplassa, voiko sen sulkea."
   },
   "reportQuoteShow": {
     "message": "Näytä raportissa"

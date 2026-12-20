@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ kan inte stängas än: $REASON$",
+    "message": "$NAME$ kan inte stängas än. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "Inget svar från $NAME$ om den kan stängas. Titta i dess ruta",
+    "message": "Inget svar än från $NAME$ om den kan stängas",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Be om att stänga"
   },
   "reportCloseRequestHint": {
-    "message": "Skickar det du skrev. Sessionen kontrollerar om den kan stängas, städar det den säkert kan och svarar i conciergen. Det här fönstret stängs"
+    "message": "”Be om att stänga” skickar det du skrev till sessionen och stänger det här fönstret. När sessionen har städat svarar den i conciergens pratbubbla om den kan stängas."
   },
   "reportQuoteShow": {
     "message": "Visa i rapporten"

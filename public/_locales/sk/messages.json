@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ zatiaľ nemožno zatvoriť: $REASON$",
+    "message": "$NAME$ zatiaľ nemožno zatvoriť. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ neodpovedala, či ju možno zatvoriť. Pozrite sa do jej panela",
+    "message": "$NAME$ zatiaľ neodpovedala, či ju možno zatvoriť",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Požiadať o zatvorenie"
   },
   "reportCloseRequestHint": {
-    "message": "Odošle, čo ste napísali. Relácia overí, či ju možno zatvoriť, uprace, čo môže bezpečne, a odpovie v concierge. Toto okno sa zatvorí"
+    "message": "„Požiadať o zatvorenie“ odošle, čo ste napísali, relácii a zatvorí toto okno. Po upratovaní relácia odpovie v bubline concierge, či ju možno zatvoriť."
   },
   "reportQuoteShow": {
     "message": "Zobraziť v hlásení"

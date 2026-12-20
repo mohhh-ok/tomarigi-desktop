@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ še ni mogoče zapreti: $REASON$",
+    "message": "$NAME$ še ni mogoče zapreti. $REASON$",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -795,7 +795,7 @@
     }
   },
   "closeRequestNoAnswer": {
-    "message": "$NAME$ ni odgovorila, ali jo je mogoče zapreti. Poglejte njeno podokno",
+    "message": "$NAME$ še ni odgovorila, ali jo je mogoče zapreti",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -857,7 +857,7 @@
     "message": "Prosi za zaprtje"
   },
   "reportCloseRequestHint": {
-    "message": "Pošlje, kar ste napisali. Seja preveri, ali jo je mogoče zapreti, pospravi, kar lahko varno, in odgovori v concierge. To okno se zapre"
+    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, seji in zapre to okno. Ko seja pospravi, v oblačku concierge odgovori, ali jo je mogoče zapreti."
   },
   "reportQuoteShow": {
     "message": "Prikaži v poročilu"
