@@ -96,7 +96,7 @@ The fifth image (`gallery-5-report-<en|ja>.webp`, `scripts/gallery/shoot.mjs`):
 
 ## The report window as of v0.31.0 (R21, R22, R25, R26)
 
-Status: requirements and basic design written (2026-12-21); the detailed design and the work are the next session's
+Status: requirements and basic design written (2026-12-21); detailed design written below, waiting for the parent's check before the work
 
 v0.31.0 shows every report in one window with a list of them on the left (docs/design/reports.md R21), a button to go to the sending session's terminal pane (R22), buttons the agent puts in a report (R25) and 「読んだと伝えて閉じる」 at the end of every report (R26). The fifth gallery image and the download page's paragraph on reports still show the window of before: one window a report, no list, and the line 「送ると窓が閉じ、この報告は終わります」, which the window no longer has. They are brought up to the window as released (the user, asked 「報告の窓のスクショと紹介の文を、今の画面に合わせて直しますか？」 after 「ぺーじもこうしんした？」, chose 「直す」, 2026-12-21).
 
@@ -111,3 +111,40 @@ Basic design (the parent's decisions (Claude's)):
 - The same file names and the same `scripts/gallery/shoot.mjs`, so README and the page change only their size attributes if the size changes; copied again to moh-tech-net `public/tomarigi/desktop/shots/`
 - The page's new words follow the app's own (checked in the locale files), and the page, the image and README's changed lines go through `user-reviewer` before they are shown to the user
 - "Introducing reports" above stays as the record of the first version; this section replaces what it says about the fifth image and the page's points
+
+### Detailed design
+
+Claude's own decisions (the child session gallery-report), checked against the requirements and basic design above before the work starts. The stage's numbers are first values, changed if the shot doesn't read.
+
+The fifth image:
+- The window is 1000 px wide: the list is beside the report only from 960 px (`WIDE_WITH_LIST` in `report-window.tsx`); narrower, it is closed behind a bar and the shot wouldn't show it. A trial at 1000×680 (`/tmp/tomarigi-desktop/trial-1000.png`) cut the second comment's card and left the end of the report out, so the window is 1000×860 at (24, 24), stage 1048×908 CSS px (about 3493×3027 at the gallery's scale), the wallpaper and no terminal as before, the title bar's title as before
+- The list, newest first (rows of the mock, `mockList=gallery,…`): 
+  1. blog — 「タグのページを作りました」 / "Tag pages are done", Claude Code, 書きかけ / the writing mark (its two comments and note) — the row shown
+  2. src-tauri — 「窓の大きさをモードごとに保存しました」 / "Window sizes are now saved per mode", Codex (the second gallery image's src-tauri session, whose ask is 「窓の大きさをモードごとに保存して」)
+  3. docs — 「設定画面の説明を書き直しました」 / "Rewrote the guide to the settings screen", Claude Code (the docs session of the same image)
+  The row doesn't show the agent (R21's row is name, time, title), so "one from Codex" is in the mock's data only; the shot can't show it and the page's text doesn't claim it
+- The mock: the rows' names and titles come from `MOCK_ROWS` (English, a fixed table), so a gallery list gets its own rows in the browser's language: when the list's first kind is `gallery`, `mockRows` takes the names, titles and agents above (a `mockGalleryRows(ja)` in `mock-reports.ts`) instead of `MOCK_ROWS`; the second and third rows' reports are the `sample` kind (only their rows show). The report's header line then says 「blog から · <time>」 as the title bar does
+- R22's 「このセッションを開く」 / "Open this session": in the shot, at the header's right, as the window has it (nothing to add)
+- R25: one paragraph with two buttons in the report, after the list under 「気になったこと」: 「古い URL の転送は、1 年たったら消してよいですか？ :button[消してよい]{.go} :button[残す]{.no}」 / "May I remove the redirects of the old URLs after a year? :button[Remove them]{.go} :button[Keep them]{.no}", not pressed. Not pressed, so the comment column keeps its two comments whole; a pressed one would add a third card and push the note's block down (the list and the comments come first, basic design)
+- R26's 「読んだと伝えて閉じる」 / "I've read it — tell the AI and close" and its line 「書いた内容も一緒に送ります」 at the report's end: in the shot (the window is tall enough for the report's end), as the window has it
+- The second comment stays the shown one, as before
+
+The download page (`public/tomarigi/desktop/index.html`, `public/en/tomarigi/desktop/index.html`):
+- The image is shown at the page's full width (the `.wrap`'s content, 1116 px), not the body's 680: the window is 1000 px wide now, and at 680 its text would show at about 65 % of its size. A class `.shot-wide` (`max-width: none`) replaces `.shot-one` on this figure; `.whole-report` gets the new image's size
+- Points (ja), five, the first two new:
+  - 「届いた報告は 1 つの窓の左に並び、選んで読める」
+  - 「エージェントが報告に答えのボタンを置くことがあり、押すとその場所への返事になる」
+  - 「画像・動画・音声も、その場で見たり再生したりできる」 (as before)
+  - 「文を選んでコメントを付け、「AI に送る」でまとめてそのエージェントに返す」 (as before)
+  - 「届くとコンシェルジュが知らせる（API キーは要りません）」 (as before)
+- Points (en): "Reports that come are listed at the left of one window, to pick and read", "The agent may put answer buttons in a report; pressing one replies at that place", and the three as before
+- The steps (始め方 / Getting started) as before
+- Caption and alt (the same text): ja 「報告: 届いた報告は窓の左に並ぶ。選んだ報告の文にコメントを付けて、まとめて返す」; en "Reports: the reports that come are listed at the window's left; comment on the text of the one you pick and send the comments back together"
+- The words checked in the locale files: 報告 $COUNT$ 件 / Reports ($COUNT$) (`reportListHeading`), このセッションを開く / Open this session (`reportOpenSession`, `scripts/locales/reports.mjs`), 読んだと伝えて閉じる / I've read it — tell the AI and close (`scripts/locales/report-read.mjs`); the page doesn't name the last two, the image shows them
+
+README.md and README.ja.md:
+- The gallery's fifth cell: the caption and alt above
+- Features / 機能: "… comment on their lines and send the comments back together; every report comes to one window with a list (see …)" / 「… 文にコメントを付けて、まとめて返せます。届いた報告は 1 つの窓に並びます（下の「エージェントからの報告」）」
+- The section's first paragraph gets, after the sentence on the concierge: "Every report comes to one window, listed at its left with the newest first; the agent may put buttons with answers in a report, and pressing one comments at that place. "Open this session" goes to the terminal pane of the session that sent it, and "I've read it — tell the AI and close" at the end tells the agent you've read it and closes it." / 「届いた報告は 1 つの窓の左に新しい順に並びます。エージェントが報告に答えのボタンを置くことがあり、押すとその場所へのコメントになります。「このセッションを開く」で送ってきたセッションのターミナルのペインへ移り、報告の最後の「読んだと伝えて閉じる」で、読んだことをエージェントに伝えて閉じます。」
+- The keys paragraph: "in every report window" / 「すべての報告の窓の」 become "in the report window" / 「報告の窓の」 (there is one window)
+- The `<img>` has no size attributes in README; none are added
