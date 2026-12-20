@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Giữ mở"
+  },
+  "reportRead": {
+    "message": "Báo AI là đã đọc và đóng"
+  },
+  "reportReadWritten": {
+    "message": "Nội dung bạn đã viết cũng được gửi kèm"
   }
 }

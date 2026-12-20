@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Mantén obert"
+  },
+  "reportRead": {
+    "message": "Dir a la IA que ho he llegit i tancar"
+  },
+  "reportReadWritten": {
+    "message": "El que has escrit també s’envia"
   }
 }

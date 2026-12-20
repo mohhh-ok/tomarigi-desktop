@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Open laten"
+  },
+  "reportRead": {
+    "message": "De AI laten weten dat ik het gelezen heb en sluiten"
+  },
+  "reportReadWritten": {
+    "message": "Wat je hebt geschreven, wordt meegestuurd"
   }
 }

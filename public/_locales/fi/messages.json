@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Pidä auki"
+  },
+  "reportRead": {
+    "message": "Kerro tekoälylle, että luin, ja sulje"
+  },
+  "reportReadWritten": {
+    "message": "Kirjoittamasi lähetetään samalla"
   }
 }

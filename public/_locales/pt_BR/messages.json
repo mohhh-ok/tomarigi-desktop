@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Manter aberto"
+  },
+  "reportRead": {
+    "message": "Avisar a IA que li e fechar"
+  },
+  "reportReadWritten": {
+    "message": "O que você escreveu também é enviado"
   }
 }

@@ -42,12 +42,13 @@ import reportSearch from "./locales/report-search.mjs";
 import reportButtons from "./locales/report-buttons.mjs";
 import dotStatus from "./locales/dot-status.mjs";
 import reportClose from "./locales/report-close.mjs";
+import reportRead from "./locales/report-read.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -447,6 +448,7 @@ export const KEYS = [
   ...Object.keys(reportButtons),
   ...Object.keys(dotStatus),
   ...Object.keys(reportClose),
+  ...Object.keys(reportRead),
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).

@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Hold åpen"
+  },
+  "reportRead": {
+    "message": "Si fra til KI-en at jeg har lest, og lukk"
+  },
+  "reportReadWritten": {
+    "message": "Det du har skrevet, sendes også"
   }
 }

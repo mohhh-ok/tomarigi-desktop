@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Panatilihing bukas"
+  },
+  "reportRead": {
+    "message": "Sabihin sa AI na nabasa ko na, at isara"
+  },
+  "reportReadWritten": {
+    "message": "Kasamang ipapadala ang isinulat mo"
   }
 }

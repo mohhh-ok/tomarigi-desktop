@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Оставить открытым"
+  },
+  "reportRead": {
+    "message": "Сообщить ИИ, что прочитано, и закрыть"
+  },
+  "reportReadWritten": {
+    "message": "Написанное тоже будет отправлено"
   }
 }

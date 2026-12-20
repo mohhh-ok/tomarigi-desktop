@@ -1374,6 +1374,30 @@ body.report-media-dragging {
   color: #8f897b;
 }
 
+/* The read button after the report's last part (R26): the window's, not the report's, so a rule sets it apart */
+.report-read {
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #2a2922;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.report-read-button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.report-read-written {
+  margin-top: 6px;
+}
+
+.report-read-written[data-shown="false"] {
+  visibility: hidden;
+}
+
 /* Top to bottom: the note's attach button at the left on a row of its own, the line on sending and the line on the
    close request (each the row's width), then the close request and "Send to AI" as one unit at the right */
 .report-actions {

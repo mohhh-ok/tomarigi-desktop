@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "保持打开"
+  },
+  "reportRead": {
+    "message": "告诉 AI 已读并关闭"
+  },
+  "reportReadWritten": {
+    "message": "你写的评论也会一起发送"
   }
 }

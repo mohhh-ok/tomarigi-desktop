@@ -1589,5 +1589,11 @@
   },
   "reportKeepOpen": {
     "message": "Garder ouvert"
+  },
+  "reportRead": {
+    "message": "Dire à l’IA que j’ai lu et fermer"
+  },
+  "reportReadWritten": {
+    "message": "Ce que vous avez écrit est envoyé aussi"
   }
 }
