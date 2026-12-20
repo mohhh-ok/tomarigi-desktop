@@ -172,10 +172,10 @@
   background: #1e1d19;
 }
 
-/* The row shown: the comment card's shown colours, filled */
+/* The row shown: the comment card's shown colours, filled, lighter than the hover's ground so the two aren't confused */
 .report-list-row.current {
-  background: #2a271f;
-  border-color: #8a7550;
+  background: #39331f;
+  border-color: #9a8458;
 }
 
 .report-list-row:focus {
@@ -229,6 +229,11 @@
   gap: 4px;
   font-size: 11px;
   color: #a39d8f;
+}
+
+/* On the shown row's lighter ground the quiet state text lost its contrast */
+.report-list-row.current .report-list-state {
+  color: #ddd7ca;
 }
 
 .report-list-state svg {
