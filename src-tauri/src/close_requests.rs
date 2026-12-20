@@ -9,7 +9,6 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum State {
     Checking,
@@ -46,12 +45,8 @@ fn locked<T>(f: impl FnOnce(&Path) -> T) -> T {
     f(&dir())
 }
 
-fn agent_ok(agent: &str) -> bool {
-    matches!(agent, "claude" | "codex")
-}
-
 fn file_of(dir: &Path, agent: &str, session: &str) -> Option<PathBuf> {
-    (agent_ok(agent) && report_core::plain_session_id(session)).then(|| dir.join(format!("{agent}-{session}.json")))
+    (report_core::known_agent(agent) && report_core::plain_session_id(session)).then(|| dir.join(format!("{agent}-{session}.json")))
 }
 
 fn write(dir: &Path, request: &Value) -> bool {
@@ -82,7 +77,7 @@ fn find(dir: &Path, agent: &str, session: &str) -> Option<(PathBuf, Value)> {
 /// The user pressed the close request button on a report from this session: a new request, replacing the session's
 /// (C7), and any other standing for the same deciding session
 pub(crate) fn requested_in(dir: &Path, agent: &str, session: &str, report_id: &str, cwd: &str, now: u64) -> bool {
-    if !agent_ok(agent) || !report_core::plain_session_id(session) {
+    if !report_core::known_agent(agent) || !report_core::plain_session_id(session) {
         return false;
     }
     remove_same_decider(dir, agent, session, session);

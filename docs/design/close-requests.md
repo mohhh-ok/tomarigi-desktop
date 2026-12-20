@@ -126,7 +126,7 @@ Who can answer (from the commit's security review): the reports folder is the us
 - The reason: whitespace runs made one space, cut to 80 graphemes with 「…」 when longer, a space right before the cut dropped (`graphemes` and `cutAt` in `clamp-text.ts`, as the concierge's lines)
 - Placed with the report lines in `report-lines.tsx`, close request lines first (in the order above) then report lines (newest first), in the Garden's bubble and the Concierge tab, sharing the Garden limit of 3 and 「ほか N 件」. The icon is `MdLogout` (14px, hung as the report line's), the line drawn through `PhraseAround` as the report line's
 - Click: jumps to the decider's pane, the same `onFocus(viewId)` / `canFocus` the bird's click uses (`focusProps` in `src/perch/focus.ts`), with `stopPropagation`. A line whose bird can't be jumped to (no bird, or `canFocus` false) is shown without a link and does nothing on click
-- Readout (C6): when a request first seen by this run turns `closable`, `not-yet` or `no-answer` with the change under 60 s old, its line is read once through the concierge's readout queue when "Read aloud" is on (checking isn't read: the user just pressed)
+- Readout (C6): when a request first seen by this run turns `closable`, `not-yet` or `no-answer` with the change under 60 s old, its line is read once through the concierge's readout queue when "Read aloud" is on (checking isn't read: the user just pressed). The words are `closeRequestSpeech` in `voice.ts`: the session's reason cleaned by `sanitizeSnippetForSpeech` (backquotes, emphasis, a closing 「…」 and a word cut by it) and the name by `sanitizeProjectForSpeech`, as every other text read aloud
 - Not in the concierge's prompt or the plugins' hook
 
 ### `SKILL.md`
