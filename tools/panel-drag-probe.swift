@@ -17,7 +17,7 @@
 //   13 10, with the same done at the release instead
 // Each window's title is its number. Every second it prints each window's frame, level and whether it is visible, so a
 // drag or another app's click can be checked from the output. Quits after <seconds> (default 120).
-// Usage: [PROBE_ORIGIN=x,y] [PROBE_POLICY=accessory] swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
+// Usage: [PROBE_ORIGIN=x,y] [PROBE_POLICY=accessory] [PROBE_ON_OTHER=orderout|orderback|lower|noaux] swift tools/panel-drag-probe.swift [seconds] [only]   (only: numbers split by commas, e.g. 2,3)
 import AppKit
 import WebKit
 
@@ -112,6 +112,35 @@ func report() {
   print("front \(front)")
   fflush(stdout)
 }
+
+// PROBE_ON_OTHER=<what>: done to every window when another app comes in front, to find a way for a window on a
+// full-screen app's Space to go behind that app's window once it is pressed (R17; there the full-screen window stays
+// under every other window). orderout: ordered out; orderback: orderBack; lower: level -1 (back to 0 when this app
+// comes in front); noaux: FullScreenAuxiliary taken off
+let onOther = ProcessInfo.processInfo.environment["PROBE_ON_OTHER"] ?? ""
+func onOtherApp(_ own: Bool, _ why: String) {
+  for (n, w) in windows {
+    switch (onOther, own) {
+    case ("orderout", false): w.orderOut(nil)
+    case ("orderback", false): w.orderBack(nil)
+    case ("lower", false): w.level = NSWindow.Level(rawValue: -1)
+    case ("lower", true): w.level = .normal
+    case ("noaux", false): w.collectionBehavior.remove(.fullScreenAuxiliary)
+    default: continue
+    }
+    print("probe \(n): \(onOther) (\(why)) onActiveSpace=\(w.isOnActiveSpace)")
+  }
+}
+NSWorkspace.shared.notificationCenter.addObserver(
+  forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+) { note in
+  let other = (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.processIdentifier
+  let own = other == ProcessInfo.processInfo.processIdentifier
+  onOtherApp(own, own ? "this app in front" : "another app in front")
+}
+// A press in another app's window while that app is already in front activates nothing (a full-screen app under a
+// window this app showed without activating): a global monitor sees it
+NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown]) { _ in onOtherApp(false, "pressed in another app") }
 
 Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in report() }
 Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { _ in exit(0) }

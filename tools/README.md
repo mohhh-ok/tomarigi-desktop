@@ -394,7 +394,10 @@ open -W -n /tmp/tomarigi-desktop/panel-probe.app --stdout /tmp/tomarigi-desktop/
 ```
 
 `PROBE_ORIGIN=x,y` (screen points from the bottom left, passed with `open --env`) moves the windows, e.g. onto another
-display. It prints each window's frame every second and each press and release, and quits after the seconds given. A drag is
+display. `PROBE_POLICY=accessory` runs it as the app runs in floating mode. `PROBE_ON_OTHER=orderout|orderback|lower|noaux`
+does that to every window when another app's window is pressed or another app comes in front (`lower`: level -1, back
+to 0 when the probe comes in front), to see what puts a window behind a full-screen app's window
+(docs/design/reports.md "Going behind a full-screen app's window"). It prints each window's frame every second and each press and release, and quits after the seconds given. A drag is
 the user's (or computer use's full-screen mouse): the press must come while another app is in front.
 
 ## report-window-shot.mjs
