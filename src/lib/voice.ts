@@ -569,10 +569,15 @@ export function speakReportCame(name: string): void {
 }
 
 /** Reads a close request's line once it is answered (docs/design/close-requests.md, C6). The caller applies "Read aloud" */
+/** A close request line's words for readout: the name and the session's reason cleaned as any other text read */
+export function closeRequestSpeech(line: Pick<CloseRequestLine, "state" | "reason" | "name">): string {
+  const reason = line.reason === undefined ? undefined : sanitizeSnippetForSpeech(line.reason);
+  return closeRequestText({ state: line.state, reason }, sanitizeProjectForSpeech(line.name));
+}
+
 export function speakCloseRequest(line: Pick<CloseRequestLine, "state" | "reason" | "name">): void {
   if (!readoutAvailable()) return;
-  const text = closeRequestText(line, sanitizeProjectForSpeech(line.name));
-  enqueueNameThenBody(text, undefined, uiLanguage(), "concierge", line.name);
+  enqueueNameThenBody(closeRequestSpeech(line), undefined, uiLanguage(), "concierge", line.name);
 }
 
 /** Stops all playing and queued utterances (for turning the readout toggle OFF) */

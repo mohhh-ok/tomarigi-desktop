@@ -87,6 +87,36 @@ export function closeRequestStep(
   return working && lastWrite > r.idleAt ? { kind: "remove" } : { kind: "none" };
 }
 
+// The deciding session's bird missing from this many polls in a row: the session was closed (C7)
+export const MISSING_POLLS = 2;
+
+/** Per request and decider: whether this run has seen the decider's bird, and the polls in a row it has been missing */
+export type MissingTrack = Map<string, { seen: boolean; polls: number }>;
+
+/**
+ * Whether to remove the request for its decider's bird having gone. Counted once per poll (newPoll), not per render,
+ * and only for a request whose bird this run has seen: one never placed (a session that isn't watched, a Codex child
+ * before its parent is known) stays until the next press or the prune at start ("The steps the page takes")
+ */
+export function missingRemoves(
+  track: MissingTrack,
+  r: Pick<CloseRequest, "agent" | "sessionId" | "decider">,
+  step: CloseRequestStep["kind"],
+  newPoll: boolean,
+): boolean {
+  const key = `${r.agent}-${r.sessionId}-${r.decider}`;
+  const t = track.get(key) ?? { seen: false, polls: 0 };
+  track.set(key, t);
+  if (step !== "missing") {
+    t.seen = true;
+    t.polls = 0;
+    return false;
+  }
+  if (!t.seen || !newPoll) return false;
+  t.polls += 1;
+  return t.polls >= MISSING_POLLS;
+}
+
 /** Whitespace runs made one space, a closing full stop dropped (the line puts its own after the reason), cut to
  * REASON_MAX characters as the user sees them, with 「…」 */
 export function cutReason(reason: string, max = REASON_MAX): string {

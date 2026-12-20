@@ -1,7 +1,7 @@
 // Taking reports in from the handover folders: the command writes there when Codex's sandbox can't write the reports
 // folder. Everything found there is untrusted input: another process of the user, or a sandboxed agent, can write it
 // (docs/design/reports.md "Sending from inside Codex's sandbox (the handover folder)")
-use crate::private_fs::{self, read_json, write_private};
+use crate::private_fs::{self, write_private};
 use report_core::media::{check_one, of_copy_name, read_head, Failure, Totals, LIMITS};
 use report_core::replace::Sender;
 use report_core::waiter::Waiter;
@@ -68,7 +68,9 @@ fn open_regular(path: &Path, max: u64) -> Result<fs::File, String> {
     Ok(file)
 }
 
-fn read_text(path: &Path, max: u64) -> Result<String, String> {
+/// A plain file's text, at most max bytes, opened without following a link or blocking on a FIFO (the folders it reads can be
+/// written from Codex's sandbox)
+pub(crate) fn read_text(path: &Path, max: u64) -> Result<String, String> {
     let mut s = String::new();
     open_regular(path, max)?.take(max + 1).read_to_string(&mut s).map_err(|e| format!("{}: {e}", path.display()))?;
     if s.len() as u64 > max {

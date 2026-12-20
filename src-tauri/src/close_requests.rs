@@ -5,7 +5,6 @@ use report_core::now_ms;
 use report_core::private_fs::{self, read_json, write_private};
 use serde_json::{json, Value};
 use std::fs;
-use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter};
@@ -35,6 +34,16 @@ static DIRTY: Mutex<bool> = Mutex::new(false);
 
 pub(crate) fn dir() -> PathBuf {
     crate::reports::reports_dir().parent().map(|p| p.join("close-requests")).unwrap_or_default()
+}
+
+// The page's commands, the reports loop's answers and the press run on different threads, and each reads a request
+// then writes it back: one at a time, or an answer could be overwritten by a stale idle mark, and prune could remove a
+// write's `.tmp` before its rename
+static FILES: Mutex<()> = Mutex::new(());
+
+fn locked<T>(f: impl FnOnce(&Path) -> T) -> T {
+    let _guard = FILES.lock().unwrap_or_else(|e| e.into_inner());
+    f(&dir())
 }
 
 /// A session id as the report command writes it (letters, digits, `-`, `_`): it names a file
@@ -122,12 +131,7 @@ pub(crate) fn answer_in(dir: &Path, a: &Answer, now: u64) -> bool {
 pub(crate) fn read_answer_folder(folder: &Path) -> Result<Answer, String> {
     let path = folder.join(answer::FILE);
     let result = (|| {
-        let m = fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
-        if !m.is_file() || m.len() > answer::MAX_BYTES {
-            return Err("answer.json isn't a small file".to_string());
-        }
-        let mut text = String::new();
-        fs::File::open(&path).and_then(|f| f.take(answer::MAX_BYTES).read_to_string(&mut text)).map_err(|e| e.to_string())?;
+        let text = crate::report_handover::read_text(&path, answer::MAX_BYTES)?;
         let v: Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
         Answer::from_json(&v).map_err(str::to_string)
     })();
@@ -153,7 +157,7 @@ pub(crate) fn take(a: Result<Answer, String>, id: &str, via_handover: bool) {
             a.agent
         )),
         Ok(a) => {
-            let landed = answer_in(&dir(), &a, now_ms());
+            let landed = locked(|d| answer_in(d, &a, now_ms()));
             let how = if landed { "taken" } else { "dropped: no request stands" };
             crate::append_log(&format!("[close-requests] answer {id} from {} {}: {how}", a.agent, a.session_id));
             if landed {
@@ -177,12 +181,12 @@ pub(crate) fn tick(app: &AppHandle, reports: &Path) {
     }
     let changed = std::mem::take(&mut *DIRTY.lock().unwrap());
     if changed {
-        app.emit("close-requests-changed", list_in(&dir())).ok();
+        app.emit("close-requests-changed", locked(list_in)).ok();
     }
 }
 
 fn changed(app: &AppHandle) {
-    app.emit("close-requests-changed", list_in(&dir())).ok();
+    app.emit("close-requests-changed", locked(list_in)).ok();
 }
 
 /// For a Codex child's report the request is its parent's (C8)
@@ -251,19 +255,19 @@ pub(crate) fn prune_in(dir: &Path, live: &[(String, String)]) -> bool {
 
 #[tauri::command]
 pub(crate) fn close_requests_list() -> Vec<Value> {
-    list_in(&dir())
+    locked(list_in)
 }
 
 #[tauri::command]
 pub(crate) fn close_requests_set_decider(app: AppHandle, agent: String, session_id: String, decider: String) {
-    if set_decider_in(&dir(), &agent, &session_id, &decider) {
+    if locked(|d| set_decider_in(d, &agent, &session_id, &decider)) {
         changed(&app);
     }
 }
 
 #[tauri::command]
 pub(crate) fn close_requests_no_answer(app: AppHandle, agent: String, session_id: String) {
-    if no_answer_in(&dir(), &agent, &session_id, now_ms()) {
+    if locked(|d| no_answer_in(d, &agent, &session_id, now_ms())) {
         crate::append_log(&format!("[close-requests] no answer from {agent} {session_id}"));
         changed(&app);
     }
@@ -271,28 +275,28 @@ pub(crate) fn close_requests_no_answer(app: AppHandle, agent: String, session_id
 
 #[tauri::command]
 pub(crate) fn close_requests_mark_idle(app: AppHandle, agent: String, session_id: String) {
-    if mark_idle_in(&dir(), &agent, &session_id, now_ms()) {
+    if locked(|d| mark_idle_in(d, &agent, &session_id, now_ms())) {
         changed(&app);
     }
 }
 
 #[tauri::command]
 pub(crate) fn close_requests_remove(app: AppHandle, agent: String, session_id: String) {
-    if remove_in(&dir(), &agent, &session_id) {
+    if locked(|d| remove_in(d, &agent, &session_id)) {
         changed(&app);
     }
 }
 
 #[tauri::command]
 pub(crate) fn close_requests_prune(app: AppHandle, live: Vec<(String, String)>) {
-    if prune_in(&dir(), &live) {
+    if locked(|d| prune_in(d, &live)) {
         changed(&app);
     }
 }
 
 /// Called by the reports' send when the result asks to close (docs/design/close-requests.md "The button")
 pub(crate) fn requested(app: &AppHandle, agent: &str, session: &str, report_id: &str, cwd: &str) {
-    if requested_in(&dir(), agent, session, report_id, cwd, now_ms()) {
+    if locked(|d| requested_in(d, agent, session, report_id, cwd, now_ms())) {
         crate::append_log(&format!("[close-requests] requested {agent} {session} ({report_id})"));
         changed(app);
     }
@@ -417,5 +421,23 @@ mod tests {
         fs::write(report.join("meta.json"), "{}").unwrap();
         fs::write(report.join(answer::FILE), "{}").unwrap();
         assert!(!is_answer_folder(&report), "a report's folder isn't an answer");
+    }
+
+    // A handover folder can be written from Codex's sandbox: a FIFO put as answer.json doesn't stop the loop
+    #[cfg(unix)]
+    #[test]
+    fn a_fifo_answer_doesnt_block() {
+        let (_root, d) = tmp("fifo");
+        let f = d.join("20261220-010203-0000000d");
+        private_fs::make_dir(&d).unwrap();
+        private_fs::make_dir(&f).unwrap();
+        let c = std::ffi::CString::new(f.join(answer::FILE).to_string_lossy().as_bytes()).unwrap();
+        assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
+        let (tx, rx) = std::sync::mpsc::channel();
+        let folder = f.clone();
+        std::thread::spawn(move || tx.send(read_answer_folder(&folder)).ok());
+        let out = rx.recv_timeout(std::time::Duration::from_secs(5)).expect("the read isn't blocked");
+        assert!(out.is_err());
+        assert!(!f.exists());
     }
 }

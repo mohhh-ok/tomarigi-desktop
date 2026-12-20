@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listenAll } from "@/lib/window-events";
-import { closeRequestLines, closeRequestStep, type CloseRequest, type CloseRequestLine } from "@/lib/close-requests";
+import { closeRequestLines, closeRequestStep, missingRemoves, type CloseRequest, type CloseRequestLine, type MissingTrack } from "@/lib/close-requests";
 import { codexParentOf, codexThreadIdOf } from "@/lib/codex-rollout";
 import { basename } from "@/lib/paths";
 import { sessionIdOfViewId } from "@/lib/session-liveness";
@@ -13,12 +13,12 @@ import { mockCloseRequests } from "./mock-reports";
 
 // An answer that changed longer ago than this when first seen (one from before a restart) isn't read aloud
 const READ_ALOUD_FRESH_MS = 60_000;
-// The deciding session's bird missing from this many polls in a row: the session was closed (C7)
-const MISSING_POLLS = 2;
 
 export function useCloseRequests(
   mock: number | undefined,
   sessions: SessionView[],
+  // A new value on each poll of the sessions (sessions itself also changes when a turn's judgement comes)
+  poll: unknown,
   voiceEnabledRef: { current: boolean },
   // The first scan of the sessions has ended, so the birds are known
   sessionsRead: boolean,
@@ -61,15 +61,16 @@ export function useCloseRequests(
     void invoke("close_requests_prune", { live });
   }, [mock, sessionsRead, sessions]);
 
-  const missing = useRef(new Map<string, number>());
+  const missing = useRef<MissingTrack>(new Map());
+  const lastPoll = useRef<unknown>(undefined);
   useEffect(() => {
     if (mock !== undefined || !sessionsRead) return;
+    const newPoll = poll !== lastPoll.current;
+    lastPoll.current = poll;
     const now = Date.now();
     for (const r of requests) {
       const args = { agent: r.agent, sessionId: r.sessionId };
-      const key = `${r.agent}-${r.sessionId}`;
       const step = closeRequestStep(r, sessions, now, codexParentOf);
-      if (step.kind !== "missing") missing.current.delete(key);
       switch (step.kind) {
         case "set-decider":
           void invoke("close_requests_set_decider", { ...args, decider: step.decider });
@@ -83,15 +84,10 @@ export function useCloseRequests(
         case "remove":
           void invoke("close_requests_remove", args);
           break;
-        case "missing": {
-          const n = (missing.current.get(key) ?? 0) + 1;
-          missing.current.set(key, n);
-          if (n >= MISSING_POLLS) void invoke("close_requests_remove", args);
-          break;
-        }
       }
+      if (missingRemoves(missing.current, r, step.kind, newPoll)) void invoke("close_requests_remove", args);
     }
-  }, [requests, sessions, mock, sessionsRead]);
+  }, [requests, sessions, poll, mock, sessionsRead]);
 
   const lines = closeRequestLines(requests, sessions);
 
