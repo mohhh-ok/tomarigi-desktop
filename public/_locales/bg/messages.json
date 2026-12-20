@@ -1169,10 +1169,10 @@
     "message": "Не може да се отвори. Опитайте пак"
   },
   "reportWentPermission": {
-    "message": "Нужно е разрешение „Автоматизация“"
+    "message": "Tomarigi се нуждае от разрешение да управлява терминала"
   },
-  "reportWentPermissionWhere": {
-    "message": "В Системни настройки > Поверителност и сигурност > Автоматизация включете приложението за терминал под Tomarigi"
+  "reportOpenSettings": {
+    "message": "Отвори Системни настройки"
   },
   "reportAttach": {
     "message": "Прикачване на файлове"

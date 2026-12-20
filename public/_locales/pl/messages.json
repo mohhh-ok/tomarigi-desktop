@@ -1169,10 +1169,10 @@
     "message": "Nie udało się otworzyć. Spróbuj ponownie"
   },
   "reportWentPermission": {
-    "message": "Wymaga uprawnienia Automatyzacja"
+    "message": "Tomarigi potrzebuje zgody na sterowanie terminalem"
   },
-  "reportWentPermissionWhere": {
-    "message": "W Ustawieniach systemowych > Prywatność i ochrona > Automatyzacja włącz aplikację terminala pod Tomarigi"
+  "reportOpenSettings": {
+    "message": "Otwórz Ustawienia systemowe"
   },
   "reportAttach": {
     "message": "Dołącz pliki"

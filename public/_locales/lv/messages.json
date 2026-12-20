@@ -1169,10 +1169,10 @@
     "message": "Neizdevās atvērt. Mēģiniet vēlreiz"
   },
   "reportWentPermission": {
-    "message": "Nepieciešama automatizācijas atļauja"
+    "message": "Tomarigi nepieciešama atļauja vadīt termināli"
   },
-  "reportWentPermissionWhere": {
-    "message": "Sistēmas iestatījumi > Privātums un drošība > Automatizācija ieslēdziet termināļa lietotni zem Tomarigi"
+  "reportOpenSettings": {
+    "message": "Atvērt Sistēmas iestatījumus"
   },
   "reportAttach": {
     "message": "Pievienot failus"

@@ -1169,10 +1169,10 @@
     "message": "Kunde inte öppna. Försök igen"
   },
   "reportWentPermission": {
-    "message": "Behörighet för Automatisering krävs"
+    "message": "Tomarigi behöver behörighet att styra terminalen"
   },
-  "reportWentPermissionWhere": {
-    "message": "Slå på din terminalapp under Tomarigi i Systeminställningar > Integritet och säkerhet > Automatisering"
+  "reportOpenSettings": {
+    "message": "Öppna Systeminställningar"
   },
   "reportAttach": {
     "message": "Bifoga filer"

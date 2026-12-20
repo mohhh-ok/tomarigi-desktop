@@ -22,7 +22,7 @@ import {
 import { listenHere } from "@/lib/window-events";
 import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
-import { ReportSessionLine } from "./report-session-line";
+import { PermissionBand, ReportSessionLine } from "./report-session-line";
 import { MOCK_ROWS } from "./mock-reports";
 import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./report-app";
 import { ReportList } from "./report-list";
@@ -381,7 +381,8 @@ export function ReportWindow({
   }, [waitingFor, answered]);
   const resultShown = go && go.level !== "waiting" ? go : null;
   useEffect(() => {
-    if (!resultShown) return;
+    // The permission's line has what to do on it (「設定を開く」), so it stays until the next press
+    if (!resultShown || resultShown.level === "permission") return;
     const timer = setTimeout(() => setGo((now) => (now === resultShown ? null : now)), WENT_NOTICE_MS);
     return () => clearTimeout(timer);
   }, [resultShown]);
@@ -401,6 +402,13 @@ export function ReportWindow({
     },
     [mock, mockGo?.went, answered],
   );
+  const openSettings = useCallback(() => {
+    if (mock) {
+      console.info("[mock] open the automation settings");
+      return;
+    }
+    void invoke("reports_open_automation_settings").catch(() => {});
+  }, [mock]);
   // The mock's shot of a press's result: pressed as soon as the window opens (`mockPress=1`)
   const pressAtOnce = useRef(!!mockGo?.press);
   useEffect(() => {
@@ -420,6 +428,7 @@ export function ReportWindow({
         reach={row.entry.reach}
         go={go}
         onGo={() => goTo(row.entry.id)}
+        onOpenSettings={openSettings}
         inBar={inBar}
       />
     );
@@ -479,6 +488,9 @@ export function ReportWindow({
             {sessionLine(true)}
           </div>
         ))}
+      {withList && !wide && row && go?.id === row.entry.id && go.level === "permission" && (
+        <PermissionBand onOpenSettings={openSettings} />
+      )}
       <div className="report-window-report" inert={overlay || !!allAsk || undefined}>
         {report}
       </div>

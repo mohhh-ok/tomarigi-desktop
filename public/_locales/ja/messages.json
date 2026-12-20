@@ -1169,10 +1169,10 @@
     "message": "開けませんでした。もう一度押せます"
   },
   "reportWentPermission": {
-    "message": "オートメーションの許可が要ります"
+    "message": "Tomarigi にターミナルを操作する許可が要ります"
   },
-  "reportWentPermissionWhere": {
-    "message": "システム設定 > プライバシーとセキュリティ > オートメーション で、Tomarigi の下のターミナルのアプリをオンにしてください"
+  "reportOpenSettings": {
+    "message": "システム設定を開く"
   },
   "reportAttach": {
     "message": "ファイルを添付"

@@ -10,10 +10,19 @@ pub(super) fn focus(target: &Target) -> Result<String, String> {
     instances.sort_by_key(|p| *p != target.app_pid);
     for gpid in &instances {
         if let Some(front) = focus_tty(*gpid, target.tty) {
+            if !reached(&front, target.tty) {
+                return Err(format!("ghostty={gpid} front={front}: not the target"));
+            }
             return Ok(format!("ghostty={gpid} front={front}"));
         }
     }
     Err(format!("NOT FOUND in ghostty={instances:?}"))
+}
+
+/// Ghostty's front terminal after the wait is the one asked for: a `focus` that didn't take isn't said to have reached
+/// the pane. `?` (the front window couldn't be read) is taken as reached, as before
+fn reached(front: &str, tty: &str) -> bool {
+    front == tty || front == "?"
 }
 
 #[cfg(target_os = "macos")]
@@ -41,4 +50,16 @@ fn focus_tty(gpid: u32, tty: &str) -> Option<String> {
 #[cfg(not(target_os = "macos"))]
 fn focus_tty(_gpid: u32, _tty: &str) -> Option<String> {
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::reached;
+
+    #[test]
+    fn only_the_asked_terminal_in_front_is_the_pane_reached() {
+        assert!(reached("/dev/ttys000", "/dev/ttys000"));
+        assert!(!reached("/dev/ttys009", "/dev/ttys000"), "another pane in front");
+        assert!(reached("?", "/dev/ttys000"), "the front couldn't be read");
+    }
 }

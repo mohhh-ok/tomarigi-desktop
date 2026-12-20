@@ -424,6 +424,7 @@ pub fn run() {
             reports::reports_open_link,
             reports::reports_set_owners,
             reports::reports_go_to_session,
+            reports::reports_open_automation_settings,
             reports::reports_went,
             reports::reports_focus_waiter,
             reports::reports_save_draft,

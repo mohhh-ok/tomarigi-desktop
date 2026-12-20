@@ -1169,10 +1169,10 @@
     "message": "No s'ha pogut obrir. Torna-ho a provar"
   },
   "reportWentPermission": {
-    "message": "Cal el permís d'Automatització"
+    "message": "Tomarigi necessita permís per controlar el terminal"
   },
-  "reportWentPermissionWhere": {
-    "message": "A Configuració del Sistema > Privadesa i seguretat > Automatització, activa l'app de terminal sota Tomarigi"
+  "reportOpenSettings": {
+    "message": "Obre Configuració del Sistema"
   },
   "reportAttach": {
     "message": "Adjunta fitxers"

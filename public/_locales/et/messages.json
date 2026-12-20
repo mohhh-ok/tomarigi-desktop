@@ -1169,10 +1169,10 @@
     "message": "Avamine ebaõnnestus. Proovi uuesti"
   },
   "reportWentPermission": {
-    "message": "Vaja on automatiseerimise luba"
+    "message": "Tomarigi vajab luba terminali juhtimiseks"
   },
-  "reportWentPermissionWhere": {
-    "message": "Süsteemiseadetes > Privaatsus ja turvalisus > Automatiseerimine lülita Tomarigi all sisse oma terminalirakendus"
+  "reportOpenSettings": {
+    "message": "Ava Süsteemiseaded"
   },
   "reportAttach": {
     "message": "Lisa faile"

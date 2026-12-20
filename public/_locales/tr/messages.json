@@ -1169,10 +1169,10 @@
     "message": "Açılamadı. Tekrar deneyin"
   },
   "reportWentPermission": {
-    "message": "Otomasyon izni gerekiyor"
+    "message": "Tomarigi'nin terminali denetleme iznine ihtiyacı var"
   },
-  "reportWentPermissionWhere": {
-    "message": "Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon'da Tomarigi altındaki terminal uygulamanızı açın"
+  "reportOpenSettings": {
+    "message": "Sistem Ayarları'nı Aç"
   },
   "reportAttach": {
     "message": "Dosya ekle"

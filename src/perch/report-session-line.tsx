@@ -18,6 +18,7 @@ export function ReportSessionLine({
   reach,
   go,
   onGo,
+  onOpenSettings,
   inBar,
 }: {
   id: string;
@@ -26,6 +27,8 @@ export function ReportSessionLine({
   reach: ReportReach | undefined;
   go: GoState;
   onGo: () => void;
+  // 「設定を開く」 when macOS refused the control of the terminal app
+  onOpenSettings: () => void;
   inBar?: boolean;
 }) {
   const noteId = useId();
@@ -35,8 +38,10 @@ export function ReportSessionLine({
   const result = ours && ours !== "waiting" ? wentLine(ours) : null;
   const reason = reach === "ended" ? "reportSessionEnded" : reach === "unknown" ? "reportSessionUnknown" : null;
   const can = reach === "open" && !waiting;
+  // In the narrow bar the missing permission is said in its own band below the bar (PermissionBand)
+  const inBand = !!inBar && result === "reportWentPermission";
   // The result of a press is said over the reason: it is newer
-  const note = result ?? reason;
+  const note = inBand ? null : (result ?? reason);
   const [before, after] = splitAround(t("reportSessionFrom", [NAME, rowTime(sentAt, Date.now(), locale)]), NAME);
   return (
     <div className={`report-session-line${inBar ? " in-bar" : ""}`}>
@@ -45,14 +50,14 @@ export function ReportSessionLine({
         <span className="report-session-name">{name}</span>
         {after && <span className="report-session-fixed">{after}</span>}
       </span>
-      <span
-        className={`report-session-note${result ? " result" : ""}`}
-        id={noteId}
-        role="status"
-        title={result === "reportWentPermission" ? t("reportWentPermissionWhere") : undefined}
-      >
+      <span className={`report-session-note${result ? " result" : ""}`} id={noteId} role="status">
         {note ? <Phrase text={t(note)} /> : ""}
       </span>
+      {result === "reportWentPermission" && !inBand && (
+        <button type="button" className="report-session-settings" onClick={onOpenSettings}>
+          {t("reportOpenSettings")}
+        </button>
+      )}
       <button
         type="button"
         className="report-session-open"
@@ -62,6 +67,21 @@ export function ReportSessionLine({
       >
         <MdOpenInNew aria-hidden />
         {t("reportOpenSession")}
+      </button>
+    </div>
+  );
+}
+
+/** Under 960 px, the missing permission below the bar that opens the list, as R9's notice sits below it, so
+ * 「このセッションを開く」 keeps its words in the bar (the parent's decision after user-reviewer) */
+export function PermissionBand({ onOpenSettings }: { onOpenSettings: () => void }) {
+  return (
+    <div className="report-permission-band" role="status">
+      <span className="report-permission-words">
+        <Phrase text={t("reportWentPermission")} />
+      </span>
+      <button type="button" className="report-session-settings" onClick={onOpenSettings}>
+        {t("reportOpenSettings")}
       </button>
     </div>
   );

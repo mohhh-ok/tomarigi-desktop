@@ -1169,10 +1169,10 @@
     "message": "Couldn't open. Try again"
   },
   "reportWentPermission": {
-    "message": "Needs the Automation permission"
+    "message": "Tomarigi needs permission to control the terminal"
   },
-  "reportWentPermissionWhere": {
-    "message": "In System Settings > Privacy & Security > Automation, turn on your terminal app under Tomarigi"
+  "reportOpenSettings": {
+    "message": "Open System Settings"
   },
   "reportAttach": {
     "message": "Attach files"

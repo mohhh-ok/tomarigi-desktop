@@ -1169,10 +1169,10 @@
     "message": "Avaaminen epäonnistui. Yritä uudelleen"
   },
   "reportWentPermission": {
-    "message": "Tarvitaan Automaatio-lupa"
+    "message": "Tomarigi tarvitsee luvan ohjata päätettä"
   },
-  "reportWentPermissionWhere": {
-    "message": "Laita pääteapp päälle Tomarigin alla kohdassa Järjestelmäasetukset > Tietosuoja ja turvallisuus > Automaatio"
+  "reportOpenSettings": {
+    "message": "Avaa Järjestelmäasetukset"
   },
   "reportAttach": {
     "message": "Liitä tiedostoja"

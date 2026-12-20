@@ -1169,10 +1169,10 @@
     "message": "Không mở được. Thử lại"
   },
   "reportWentPermission": {
-    "message": "Cần quyền Tự động hóa"
+    "message": "Tomarigi cần quyền điều khiển terminal"
   },
-  "reportWentPermissionWhere": {
-    "message": "Trong Cài đặt hệ thống > Quyền riêng tư & bảo mật > Tự động hóa, bật ứng dụng terminal dưới Tomarigi"
+  "reportOpenSettings": {
+    "message": "Mở Cài đặt hệ thống"
   },
   "reportAttach": {
     "message": "Đính kèm tệp"

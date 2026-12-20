@@ -1169,10 +1169,10 @@
     "message": "Hindi nabuksan. Subukan ulit"
   },
   "reportWentPermission": {
-    "message": "Kailangan ang pahintulot sa Automation"
+    "message": "Kailangan ng Tomarigi ng pahintulot na kontrolin ang terminal"
   },
-  "reportWentPermissionWhere": {
-    "message": "Sa System Settings > Privacy & Security > Automation, i-on ang terminal app mo sa ilalim ng Tomarigi"
+  "reportOpenSettings": {
+    "message": "Buksan ang System Settings"
   },
   "reportAttach": {
     "message": "Mag-attach ng file"

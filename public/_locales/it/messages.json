@@ -1169,10 +1169,10 @@
     "message": "Impossibile aprire. Riprova"
   },
   "reportWentPermission": {
-    "message": "Serve il permesso Automazione"
+    "message": "Tomarigi ha bisogno del permesso di controllare il terminale"
   },
-  "reportWentPermissionWhere": {
-    "message": "In Impostazioni di Sistema > Privacy e sicurezza > Automazione, attiva la tua app terminale sotto Tomarigi"
+  "reportOpenSettings": {
+    "message": "Apri Impostazioni di Sistema"
   },
   "reportAttach": {
     "message": "Allega file"

@@ -1169,10 +1169,10 @@
     "message": "Kunne ikke åpne. Prøv igjen"
   },
   "reportWentPermission": {
-    "message": "Krever tillatelse for Automatisering"
+    "message": "Tomarigi trenger tillatelse til å styre terminalen"
   },
-  "reportWentPermissionWhere": {
-    "message": "Slå på terminalappen under Tomarigi i Systeminnstillinger > Personvern og sikkerhet > Automatisering"
+  "reportOpenSettings": {
+    "message": "Åpne Systeminnstillinger"
   },
   "reportAttach": {
     "message": "Legg ved filer"

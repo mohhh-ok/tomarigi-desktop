@@ -1169,10 +1169,10 @@
     "message": "הפתיחה נכשלה. נסו שוב"
   },
   "reportWentPermission": {
-    "message": "נדרשת הרשאת אוטומציה"
+    "message": "Tomarigi צריך הרשאה לשלוט בטרמינל"
   },
-  "reportWentPermissionWhere": {
-    "message": "בהגדרות המערכת > פרטיות ואבטחה > אוטומציה, הפעילו את אפליקציית הטרמינל תחת Tomarigi"
+  "reportOpenSettings": {
+    "message": "פתח את הגדרות המערכת"
   },
   "reportAttach": {
     "message": "צירוף קבצים"

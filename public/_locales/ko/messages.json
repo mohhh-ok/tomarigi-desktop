@@ -1169,10 +1169,10 @@
     "message": "열지 못했습니다. 다시 눌러 보세요"
   },
   "reportWentPermission": {
-    "message": "'자동화' 권한이 필요합니다"
+    "message": "Tomarigi에 터미널 제어 권한이 필요합니다"
   },
-  "reportWentPermissionWhere": {
-    "message": "시스템 설정 > 개인정보 보호 및 보안 > 자동화에서 Tomarigi 아래의 터미널 앱을 켜세요"
+  "reportOpenSettings": {
+    "message": "시스템 설정 열기"
   },
   "reportAttach": {
     "message": "파일 첨부"

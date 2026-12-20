@@ -1169,10 +1169,10 @@
     "message": "খোলা যায়নি। আবার চেষ্টা করুন"
   },
   "reportWentPermission": {
-    "message": "অটোমেশনের অনুমতি দরকার"
+    "message": "টার্মিনাল নিয়ন্ত্রণের জন্য Tomarigi-এর অনুমতি দরকার"
   },
-  "reportWentPermissionWhere": {
-    "message": "সিস্টেম সেটিংস > গোপনীয়তা ও নিরাপত্তা > অটোমেশনে Tomarigi-এর নিচে টার্মিনাল অ্যাপ চালু করুন"
+  "reportOpenSettings": {
+    "message": "সিস্টেম সেটিংস খুলুন"
   },
   "reportAttach": {
     "message": "ফাইল সংযুক্ত করুন"

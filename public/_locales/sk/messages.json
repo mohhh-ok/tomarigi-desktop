@@ -1169,10 +1169,10 @@
     "message": "Nepodarilo sa otvoriť. Skúste znova"
   },
   "reportWentPermission": {
-    "message": "Vyžaduje sa povolenie Automatizácia"
+    "message": "Tomarigi potrebuje povolenie ovládať terminál"
   },
-  "reportWentPermissionWhere": {
-    "message": "V Nastaveniach systému > Súkromie a bezpečnosť > Automatizácia zapnite aplikáciu terminálu pod Tomarigi"
+  "reportOpenSettings": {
+    "message": "Otvoriť Nastavenia systému"
   },
   "reportAttach": {
     "message": "Priložiť súbory"

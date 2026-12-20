@@ -549,12 +549,29 @@ struct Went {
     level: String,
 }
 
+/// What `FocusLevel` serializes to: an answer with anything else isn't passed on
+const WENT_LEVELS: [&str; 4] = ["pane", "app", "none", "permission"];
+
+/// 「設定を開く」 by R22's line when macOS refused the control of the terminal app: System Settings at Automation, or
+/// at Privacy & Security when that doesn't open (docs/design/jumping-to-terminal.md "Asking for that permission")
+#[tauri::command]
+pub(crate) fn reports_open_automation_settings() {
+    #[cfg(target_os = "macos")]
+    {
+        const AUTOMATION: &str = "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation";
+        const SECURITY: &str = "x-apple.systempreferences:com.apple.preference.security";
+        let open = |url: &str| std::process::Command::new("/usr/bin/open").arg(url).status().is_ok_and(|s| s.success());
+        let opened = open(AUTOMATION) || open(SECURITY);
+        append_log(&format!("[reports] open the automation settings ({opened})"));
+    }
+}
+
 /// The main window's answer to `report-go`, to the report window while the report is on its list
 #[tauri::command]
 pub(crate) fn reports_went<R: tauri::Runtime>(app: AppHandle<R>, id: String, level: String) {
     append_log(&format!("[reports] {id} go to its session: the main window answered {level}"));
     let Some(label) = window_of(&id) else { return };
-    let Some(level) = ["pane", "app", "none"].into_iter().find(|l| *l == level) else { return };
+    let Some(level) = WENT_LEVELS.into_iter().find(|l| *l == level) else { return };
     app.emit_to(label.as_str(), "report-went", Went { id, level: level.to_string() }).ok();
 }
 
@@ -1770,6 +1787,16 @@ mod tests {
         // No window open: the answer reaches nothing, and nothing fails
         reports_went(app.handle().clone(), known.into(), "pane".into());
         *STATE.lock().unwrap() = before;
+    }
+
+    /// Every level a jump can answer is passed on to the report window
+    #[test]
+    fn went_passes_every_focus_level() {
+        use crate::focus::FocusLevel;
+        for level in [FocusLevel::Pane, FocusLevel::App, FocusLevel::None, FocusLevel::Permission] {
+            let name = serde_json::to_value(level).unwrap();
+            assert!(WENT_LEVELS.contains(&name.as_str().unwrap()), "{name}");
+        }
     }
 
     #[test]

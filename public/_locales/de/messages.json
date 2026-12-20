@@ -1169,10 +1169,10 @@
     "message": "Öffnen fehlgeschlagen. Erneut versuchen"
   },
   "reportWentPermission": {
-    "message": "Automation-Berechtigung nötig"
+    "message": "Tomarigi braucht die Erlaubnis, das Terminal zu steuern"
   },
-  "reportWentPermissionWhere": {
-    "message": "Unter Systemeinstellungen > Datenschutz & Sicherheit > Automation dein Terminal-Programm unter Tomarigi einschalten"
+  "reportOpenSettings": {
+    "message": "Systemeinstellungen öffnen"
   },
   "reportAttach": {
     "message": "Dateien anhängen"

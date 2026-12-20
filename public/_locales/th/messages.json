@@ -1169,10 +1169,10 @@
     "message": "เปิดไม่ได้ ลองอีกครั้ง"
   },
   "reportWentPermission": {
-    "message": "ต้องมีสิทธิ์การทำงานอัตโนมัติ"
+    "message": "Tomarigi ต้องมีสิทธิ์ควบคุมเทอร์มินัล"
   },
-  "reportWentPermissionWhere": {
-    "message": "ไปที่ การตั้งค่าระบบ > ความเป็นส่วนตัวและความปลอดภัย > การทำงานอัตโนมัติ แล้วเปิดแอปเทอร์มินัลใต้ Tomarigi"
+  "reportOpenSettings": {
+    "message": "เปิดการตั้งค่าระบบ"
   },
   "reportAttach": {
     "message": "แนบไฟล์"
