@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "Tinitingnan ni $NAME$ kung puwede na itong isara",
+    "message": "Tinitingnan ni $NAME$ kung puwede na itong isara. Lalabas ang sagot sa linyang ito.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "Hindi pa puwedeng isara si $NAME$. $REASON$",
+    "message": "Hindi pa puwedeng isara si $NAME$. Natitira: $REASON$. Nasa pane nito ang detalye.",
     "placeholders": {
       "name": {
         "content": "$1"

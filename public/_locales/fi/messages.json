@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ tarkistaa, voiko sen sulkea",
+    "message": "$NAME$ tarkistaa, voiko sen sulkea. Vastaus näkyy tällä rivillä.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ ei voi vielä sulkea. $REASON$",
+    "message": "$NAME$ ei voi vielä sulkea. Jäljellä: $REASON$. Tiedot sen ruudussa.",
     "placeholders": {
       "name": {
         "content": "$1"

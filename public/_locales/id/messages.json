@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ sedang memeriksa apakah bisa ditutup",
+    "message": "$NAME$ sedang memeriksa apakah bisa ditutup. Jawabannya akan muncul di baris ini.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ belum bisa ditutup. $REASON$",
+    "message": "$NAME$ belum bisa ditutup. Tersisa: $REASON$. Detailnya ada di panelnya.",
     "placeholders": {
       "name": {
         "content": "$1"

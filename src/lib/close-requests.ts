@@ -87,9 +87,13 @@ export function closeRequestStep(
   return working && lastWrite > r.idleAt ? { kind: "remove" } : { kind: "none" };
 }
 
-/** Whitespace runs made one space, cut to REASON_MAX characters as the user sees them, with 「…」 */
+/** Whitespace runs made one space, a closing full stop dropped (the line puts its own after the reason), cut to
+ * REASON_MAX characters as the user sees them, with 「…」 */
 export function cutReason(reason: string, max = REASON_MAX): string {
-  const text = reason.replace(/\s+/g, " ").trim();
+  const text = reason
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[.。．।]+$/u, "");
   const parts = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map((s) => s.segment);
   return parts.length <= max ? text : `${parts.slice(0, max).join("")}…`;
 }

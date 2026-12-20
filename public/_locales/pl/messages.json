@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ sprawdza, czy można zamknąć",
+    "message": "$NAME$ sprawdza, czy można zamknąć. Odpowiedź pojawi się w tym wierszu.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ nie można jeszcze zamknąć. $REASON$",
+    "message": "$NAME$ nie można jeszcze zamknąć. Zostało: $REASON$. Szczegóły w jej panelu.",
     "placeholders": {
       "name": {
         "content": "$1"

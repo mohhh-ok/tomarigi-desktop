@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ kontrollib, kas selle saab sulgeda",
+    "message": "$NAME$ kontrollib, kas selle saab sulgeda. Vastus ilmub sellele reale.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ ei saa veel sulgeda. $REASON$",
+    "message": "$NAME$ ei saa veel sulgeda. Jäänud: $REASON$. Üksikasjad selle paanil.",
     "placeholders": {
       "name": {
         "content": "$1"

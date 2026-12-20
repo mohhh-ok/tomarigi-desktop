@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "Το $NAME$ ελέγχει αν μπορεί να κλείσει",
+    "message": "Το $NAME$ ελέγχει αν μπορεί να κλείσει. Η απάντηση θα εμφανιστεί σε αυτή τη γραμμή.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "Το $NAME$ δεν μπορεί να κλείσει ακόμη. $REASON$",
+    "message": "Το $NAME$ δεν μπορεί να κλείσει ακόμη. Απομένουν: $REASON$. Λεπτομέρειες στο παράθυρό του.",
     "placeholders": {
       "name": {
         "content": "$1"

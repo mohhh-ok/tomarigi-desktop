@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ verifică dacă poate fi închisă",
+    "message": "$NAME$ verifică dacă poate fi închisă. Răspunsul va apărea pe acest rând.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ nu poate fi închisă încă. $REASON$",
+    "message": "$NAME$ nu poate fi închisă încă. Rămâne: $REASON$. Detalii în panoul ei.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "يتحقق $NAME$ مما إذا كان يمكن إغلاقه",
+    "message": "يتحقق $NAME$ مما إذا كان يمكن إغلاقه. سيظهر الجواب في هذا السطر.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "لا يمكن إغلاق $NAME$ بعد. $REASON$",
+    "message": "لا يمكن إغلاق $NAME$ بعد. المتبقي: $REASON$. التفاصيل في لوحته.",
     "placeholders": {
       "name": {
         "content": "$1"

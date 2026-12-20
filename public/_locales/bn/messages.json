@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ দেখছে বন্ধ করা যায় কি না",
+    "message": "$NAME$ দেখছে বন্ধ করা যায় কি না। উত্তর এই লাইনে দেখা যাবে।",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ এখনও বন্ধ করা যাবে না। $REASON$",
+    "message": "$NAME$ এখনও বন্ধ করা যাবে না। বাকি: $REASON$। বিস্তারিত এর প্যানে আছে।",
     "placeholders": {
       "name": {
         "content": "$1"

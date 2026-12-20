@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ provjerava može li se zatvoriti",
+    "message": "$NAME$ provjerava može li se zatvoriti. Odgovor će se pojaviti u ovom retku.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ se još ne može zatvoriti. $REASON$",
+    "message": "$NAME$ se još ne može zatvoriti. Preostaje: $REASON$. Pojedinosti u njezinu oknu.",
     "placeholders": {
       "name": {
         "content": "$1"

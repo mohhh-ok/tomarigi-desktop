@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ está verificando se pode ser fechada",
+    "message": "$NAME$ está verificando se pode ser fechada. A resposta vai aparecer nesta linha.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ ainda não pode ser fechada. $REASON$",
+    "message": "$NAME$ ainda não pode ser fechada. Falta: $REASON$. Veja o painel dela para detalhes.",
     "placeholders": {
       "name": {
         "content": "$1"

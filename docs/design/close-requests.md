@@ -10,9 +10,9 @@ Status: requirements, basic design and detailed design written; building not sta
 
 1. A session sends a report (see "Reports"). The user reads it in the report window and, besides "Send to AI", sees the close request button
 2. The user presses it, with or without comments written. The window closes as after "Send to AI"
-3. The concierge says 「<session name> が閉じてよいか確かめています」 at once
+3. The concierge says 「<session name> が閉じてよいか確かめています。答えはこの行に出ます」 at once
 4. The session answers the comments if there are any, then checks what closing it would lose, does the preparations that can be undone, and answers
-5. The concierge's line changes to 「<session name> は閉じて大丈夫です」, or 「<session name> はまだ閉じられません。<reason>」. Clicking it jumps to that session's terminal pane, where the user closes it, or deals with the reason
+5. The concierge's line changes to 「<session name> は閉じて大丈夫です」, or 「<session name> はまだ閉じられません。残っているのは、<reason>。詳しい答えはペインにあります」. Clicking it jumps to that session's terminal pane, where the user closes it, or deals with the reason
 6. Once the session is closed (its bird removed), the line goes
 
 ## Requirements
@@ -23,9 +23,9 @@ Status: requirements, basic design and detailed design written; building not sta
 - C3. Before answering, the session does the preparations that can be undone and that need no decision from the user (closing child sessions that have finished and whose work is taken in, writing its remaining tasks somewhere that outlives it, stopping servers it started). It never does what can't be undone, what belongs to the user or to another session, or what needs the user's say (pushing, discarding work not taken in, touching another session's changes): each of those is a reason it can't be closed yet (the user's decision: 「片付けてから答える」)
 - C4. The session gives its answer both in the conversation (in full: what it did, and each reason with what would make it closable) and to the app (closable, or not yet with a short reason)
 - C5. The concierge shows, per session, one line from the press until the line goes:
-  - checking: 「<name> が閉じてよいか確かめています」
+  - checking: 「<name> が閉じてよいか確かめています。答えはこの行に出ます」
   - closable: 「<name> は閉じて大丈夫です」
-  - not yet: 「<name> はまだ閉じられません。<reason>」
+  - not yet: 「<name> はまだ閉じられません。残っているのは、<reason>。詳しい答えはペインにあります」
   - no answer: the session finished what it was doing after the request without answering the app (it failed, was stopped, or ignored the request): 「<name> から、閉じてよいかの返事がまだありません」. Without this the user would wait on "checking" forever (Claude's decision)
   Clicking any of them jumps to that session's terminal pane (a chick's line to its parent's pane), as clicking its bird does. Shown in the Garden's concierge bubble and in the Concierge tab, in every build, like the report lines
 - C6. A line that turns closable, not yet or no answer is read aloud once when "Read aloud" is on, as a report line is
@@ -118,7 +118,7 @@ Who can answer (from the commit's security review): the reports folder is the us
 ### The lines
 
 - `closeRequestLines(requests, birds)`: one line per request, closable first, then not yet, no answer and checking, the newest (answer, or press while checking) first within each, so a session the user can close now isn't left under the Garden's 「ほか N 件」 (the parent's decision after the real window's review). Named by the decider's bird name (`project`, as report lines are named), or with no bird the last part of the report's `cwd` (kept in the request file)
-- Words (`scripts/locales/close-requests.mjs`, each version read by `user-reviewer`): `closeRequestChecking` 「<name> が閉じてよいか確かめています」, `closeRequestClosable` 「<name> は閉じて大丈夫です」, `closeRequestNotYet` 「<name> はまだ閉じられません。<reason>」 (a sentence break: the full-width colon of 「…ません：<reason>」 broke in the middle of the bubble's line), `closeRequestNoAnswer` 「<name> から、閉じてよいかの返事がまだありません」 (the version with 「ペインを開いて確かめてください」 read as brushing the user off; the line's click goes to the pane anyway)
+- Words (`scripts/locales/close-requests.mjs`, each version read by `user-reviewer`): `closeRequestChecking` 「<name> が閉じてよいか確かめています。答えはこの行に出ます」 (without the second sentence the user couldn't tell to wait, nor where the answer comes), `closeRequestClosable` 「<name> は閉じて大丈夫です」, `closeRequestNotYet` 「<name> はまだ閉じられません。残っているのは、<reason>。詳しい答えはペインにあります」 (a bare list after 「ません。」 read as a list, not as the reason; the reason ends with a full stop rather than 「です」 so a cut reason still reads, and `cutReason` drops a full stop the session put at its end; before, the full-width colon of 「…ません：<reason>」 broke in the middle of the bubble's line), `closeRequestNoAnswer` 「<name> から、閉じてよいかの返事がまだありません」 (the version with 「ペインを開いて確かめてください」 read as brushing the user off; the line's click goes to the pane anyway)
 - The button: `reportCloseRequest` 「終了リクエスト」 / "Ask to close". Its line in the window, `reportCloseRequestHint` 「『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます。この窓は自動で閉じ、セッションの答えはコンシェルジュの吹き出しに出ます」 (the closing of the window and of the session kept apart, and whom it asks said: the review of the real window), always shown, below "Attach" and right above the two buttons, without a heading (a bold 「終了リクエスト」 above it looked like a button). Not a tooltip: someone who doesn't hover can't tell what pressing it does. The two buttons are one unit (`report-send-buttons`), so a narrow column never wraps the close request away from "Send to AI" (in the real window it had gone onto the row of "Attach"; the user: 「終了リクエストはAIにおくる、のよこにおくといってなかったか？」)
 - `SKILL.md` asks for the reason as short noun phrases of only what is left, most important first, in the user's language; what would make it closable goes in the conversation
 - The reason: whitespace runs made one space, cut to 80 graphemes (`Intl.Segmenter`) with 「…」 when longer

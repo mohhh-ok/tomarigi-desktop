@@ -768,7 +768,7 @@
     }
   },
   "closeRequestChecking": {
-    "message": "$NAME$ tikrina, ar galima uždaryti",
+    "message": "$NAME$ tikrina, ar galima uždaryti. Atsakymas bus parodytas šioje eilutėje.",
     "placeholders": {
       "name": {
         "content": "$1"
@@ -784,7 +784,7 @@
     }
   },
   "closeRequestNotYet": {
-    "message": "$NAME$ dar negalima uždaryti. $REASON$",
+    "message": "$NAME$ dar negalima uždaryti. Liko: $REASON$. Išsamiau – jos srityje.",
     "placeholders": {
       "name": {
         "content": "$1"
