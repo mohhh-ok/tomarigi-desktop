@@ -512,7 +512,17 @@ struct OnScreen {
     layer: i64,
     /// x, y, width, height in screen points
     bounds: (i64, i64, i64, i64),
+    /// Drawn by the desktop (the wallpaper or the desktop's icons) at or below `DESKTOP_ICON_LAYER`
+    desktop: bool,
 }
+
+/// `kCGDesktopIconWindowLevel`: the desktop's windows are at it or below
+const DESKTOP_ICON_LAYER: i64 = -2147483603;
+
+/// The apps whose windows at the desktop's layers are the desktop: the wallpaper (`WallpaperAgent`, the Dock before
+/// it) and the desktop's icons (Finder). WindowManager and the window server have windows there on a full-screen Space too
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+const DESKTOP_APPS: &[&str] = &["com.apple.wallpaper.agent", "com.apple.dock", "com.apple.finder"];
 
 /// A display, in the same points as a window's bounds
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -520,23 +530,41 @@ struct OnScreen {
 struct Screen {
     /// x, y, width, height, the menu bar included
     frame: (i64, i64, i64, i64),
+    /// The menu bar's height
+    menu_bar: i64,
     /// The height of the camera housing at the top (`NSScreen.safeAreaInsets.top`), 0 without one: there a full-screen
-    /// window starts below it
+    /// window may start below it
     housing: i64,
+    /// The desktop (its wallpaper or icons) is on screen on this display: the Space in view there isn't a full-screen one
+    desktop_shown: bool,
 }
 
 impl Screen {
-    /// A full-screen window fills the display, the menu bar's place included; a window zoomed to fill the screen starts
-    /// below the menu bar, so it isn't one
+    /// A full-screen window fills the display, or the part below the menu bar or the camera housing when the menu bar
+    /// stays in full screen. A window zoomed to fill the screen has the same bounds when the Dock is hidden or at a side
+    /// (and the whole display when the menu bar hides too), so none counts while the desktop shows on the display
     fn filled_by(&self, b: (i64, i64, i64, i64)) -> bool {
         let (x, y, w, h) = self.frame;
-        b == self.frame || (self.housing > 0 && b == (x, y + self.housing, w, h - self.housing))
+        let below = |top: i64| top > 0 && b == (x, y + top, w, h - top);
+        !self.desktop_shown && (b == self.frame || below(self.menu_bar) || below(self.housing))
     }
 
     fn contains(&self, b: (i64, i64, i64, i64)) -> bool {
         let (x, y, w, h) = self.frame;
         x <= b.0 && y <= b.1 && b.0 + b.2 <= x + w && b.1 + b.3 <= y + h
     }
+}
+
+/// The displays, each marked with whether a desktop window covering it is on screen
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn with_desktop(screens: &[Screen], order: &[OnScreen]) -> Vec<Screen> {
+    screens
+        .iter()
+        .map(|s| Screen {
+            desktop_shown: order.iter().any(|w| w.desktop && w.layer <= DESKTOP_ICON_LAYER && w.bounds == s.frame),
+            ..*s
+        })
+        .collect()
 }
 
 /// The report windows in front of a full-screen window of the app in front on the same display, each with that window:
@@ -653,7 +681,9 @@ fn lower_report_windows(app: &AppHandle) {
         return;
     }
     let numbers: Vec<i64> = reports.iter().map(|r| r.2).collect();
-    for (n, behind) in windows_to_lower(&on_screen_order(), &screens(), &numbers, front) {
+    let order = on_screen_order();
+    let screens = with_desktop(&screens(), &order);
+    for (n, behind) in windows_to_lower(&order, &screens, &numbers, front) {
         let Some((label, w, _)) = reports.iter().find(|r| r.2 == n) else { continue };
         if let Some(ns) = crate::window::ns_window(w) {
             ns.setLevel(-1);
@@ -724,9 +754,8 @@ fn on_screen_order() -> Vec<OnScreen> {
         fn CFRelease(cf: *const std::ffi::c_void);
     }
     const ON_SCREEN_ONLY: u32 = 1 << 0;
-    const EXCLUDE_DESKTOP_ELEMENTS: u32 = 1 << 4;
-    // A CFArray of CFDictionary, toll-free bridged to NSArray and NSDictionary
-    let list = unsafe { CGWindowListCopyWindowInfo(ON_SCREEN_ONLY | EXCLUDE_DESKTOP_ELEMENTS, 0) };
+    // With the desktop's windows: whether the desktop shows tells a full-screen Space
+    let list = unsafe { CGWindowListCopyWindowInfo(ON_SCREEN_ONLY, 0) };
     if list.is_null() {
         return Vec::new();
     }
@@ -738,6 +767,11 @@ fn on_screen_order() -> Vec<OnScreen> {
         let v = get(d, k);
         (!v.is_null()).then(|| unsafe { msg_send![v, longLongValue] })
     };
+    let desktop_app = |pid: i32| {
+        objc2_app_kit::NSRunningApplication::runningApplicationWithProcessIdentifier(pid)
+            .and_then(|a| a.bundleIdentifier())
+            .is_some_and(|id| DESKTOP_APPS.contains(&id.to_string().as_str()))
+    };
     let count: usize = unsafe { msg_send![list, count] };
     let order = (0..count)
         .filter_map(|i| {
@@ -746,7 +780,9 @@ fn on_screen_order() -> Vec<OnScreen> {
             let b = if b.is_null() { (0, 0, 0, 0) } else {
                 (read(b, &x)?, read(b, &y)?, read(b, &width)?, read(b, &height)?)
             };
-            Some(OnScreen { number: read(d, &number)?, pid: read(d, &pid)? as i32, layer: read(d, &layer)?, bounds: b })
+            let (pid, layer) = (read(d, &pid)? as i32, read(d, &layer)?);
+            let desktop = layer <= DESKTOP_ICON_LAYER && desktop_app(pid);
+            Some(OnScreen { number: read(d, &number)?, pid, layer, bounds: b, desktop })
         })
         .collect();
     unsafe { CFRelease(list as *const std::ffi::c_void) };
@@ -763,10 +799,12 @@ fn screens() -> Vec<Screen> {
     let screens: *mut AnyObject = unsafe { msg_send![class!(NSScreen), screens] };
     let Some(screens) = (unsafe { screens.as_ref() }) else { return Vec::new() };
     let count: usize = unsafe { msg_send![screens, count] };
-    let frames: Vec<(NSRect, f64)> = (0..count)
+    let frames: Vec<(NSRect, f64, f64)> = (0..count)
         .map(|i| {
             let screen: *mut AnyObject = unsafe { msg_send![screens, objectAtIndex: i] };
             let frame: NSRect = unsafe { msg_send![screen, frame] };
+            let visible: NSRect = unsafe { msg_send![screen, visibleFrame] };
+            let menu_bar = (frame.origin.y + frame.size.height) - (visible.origin.y + visible.size.height);
             // safeAreaInsets came in macOS 12
             let has_insets: bool = unsafe { msg_send![screen, respondsToSelector: sel!(safeAreaInsets) as Sel] };
             let top = if has_insets {
@@ -775,20 +813,22 @@ fn screens() -> Vec<Screen> {
             } else {
                 0.0
             };
-            (frame, top)
+            (frame, menu_bar, top)
         })
         .collect();
-    let Some(main_height) = frames.first().map(|(f, _)| f.size.height) else { return Vec::new() };
+    let Some(main_height) = frames.first().map(|(f, _, _)| f.size.height) else { return Vec::new() };
     frames
         .iter()
-        .map(|(f, top)| Screen {
+        .map(|(f, menu_bar, top)| Screen {
             frame: (
                 f.origin.x.round() as i64,
                 (main_height - f.origin.y - f.size.height).round() as i64,
                 f.size.width.round() as i64,
                 f.size.height.round() as i64,
             ),
+            menu_bar: menu_bar.round() as i64,
             housing: top.round() as i64,
+            desktop_shown: false,
         })
         .collect()
 }
@@ -1228,13 +1268,15 @@ mod tests {
     const OWN: i32 = 1;
     const TEXT_EDIT: i32 = 2;
     const OTHER: i32 = 3;
-    const FULL: (i64, i64, i64, i64) = (0, 0, 1600, 900);
-    const SCREEN: Screen = Screen { frame: FULL, housing: 0 };
+    /// A full-screen window on the M2 (1600x900, the menu bar 30 high and kept in full screen)
+    const FULL: (i64, i64, i64, i64) = (0, 30, 1600, 870);
+    /// A full-screen Space: no desktop shows
+    const SCREEN: Screen = Screen { frame: (0, 0, 1600, 900), menu_bar: 30, housing: 0, desktop_shown: false };
     /// A second display to the right of the first
-    const RIGHT: Screen = Screen { frame: (1600, 0, 1920, 1080), housing: 0 };
+    const RIGHT: Screen = Screen { frame: (1600, 0, 1920, 1080), menu_bar: 30, housing: 0, desktop_shown: false };
 
     fn win(number: i64, pid: i32, layer: i64) -> OnScreen {
-        OnScreen { number, pid, layer, bounds: (200, 100, 800, 600) }
+        OnScreen { number, pid, layer, bounds: (200, 100, 800, 600), desktop: false }
     }
 
     #[test]
@@ -1270,8 +1312,8 @@ mod tests {
             (&[OnScreen { bounds: (0, 30, 1600, 32), ..win(23, TEXT_EDIT, 0) }, report, text_edit], Some(TEXT_EDIT), &[11]),
             // A full-screen window of the front app in front of the report, another one behind it
             (&[text_edit, report, OnScreen { number: 24, ..text_edit }], Some(TEXT_EDIT), &[]),
-            // The desktop's Space: a window zoomed to fill the screen below the menu bar isn't full screen
-            (&[report, OnScreen { bounds: (0, 25, 1600, 875), ..win(25, TEXT_EDIT, 0) }], Some(TEXT_EDIT), &[]),
+            // A window that fills neither the display nor the part below the menu bar
+            (&[report, OnScreen { bounds: (0, 30, 1596, 868), ..win(25, TEXT_EDIT, 0) }], Some(TEXT_EDIT), &[]),
             // A full-screen window on the other display
             (&[OnScreen { bounds: (1800, 100, 800, 600), ..report }, text_edit], Some(TEXT_EDIT), &[]),
         ];
@@ -1284,19 +1326,32 @@ mod tests {
     }
 
     #[test]
-    fn full_screen_is_the_whole_display_or_the_part_below_the_camera_housing() {
-        let notched = Screen { frame: (0, 0, 1512, 982), housing: 32 };
+    fn full_screen_is_a_window_filling_a_display_where_no_desktop_shows() {
         let report = win(11, OWN, 0);
-        let below_housing = OnScreen { bounds: (0, 32, 1512, 950), ..win(20, TEXT_EDIT, 0) };
-        let whole = OnScreen { bounds: notched.frame, ..below_housing };
-        let zoomed = OnScreen { bounds: (0, 37, 1512, 880), ..below_housing };
+        let at = |bounds| OnScreen { bounds, ..win(20, TEXT_EDIT, 0) };
+        let desktop = Screen { desktop_shown: true, ..SCREEN };
+        // The menu bar hidden in full screen, or always (then zoomed windows fill the display too)
+        let no_menu_bar = Screen { menu_bar: 0, ..SCREEN };
+        let notched = Screen { frame: (0, 0, 1512, 982), menu_bar: 37, housing: 32, desktop_shown: false };
         // (the front app's window behind the report, display) -> lowered
         let table: &[(OnScreen, Screen, bool)] = &[
-            (below_housing, notched, true),
-            (whole, notched, true),
-            (zoomed, notched, false),
-            // Without a camera housing the part below the top isn't full screen
-            (below_housing, Screen { housing: 0, ..notched }, false),
+            // Full screen, the menu bar kept above it (the M2)
+            (at(FULL), SCREEN, true),
+            // Zoomed to the part below the menu bar with the Dock hidden: the same bounds, but the desktop shows
+            (at(FULL), desktop, false),
+            // Full screen with the menu bar hidden: the whole display
+            (at(SCREEN.frame), no_menu_bar, true),
+            (at(SCREEN.frame), Screen { desktop_shown: true, ..no_menu_bar }, false),
+            // Zoomed with the Dock showing at the bottom
+            (at((0, 30, 1600, 800)), SCREEN, false),
+            // A camera housing: below it, below the menu bar, or the whole display
+            (at((0, 32, 1512, 950)), notched, true),
+            (at((0, 37, 1512, 945)), notched, true),
+            (at(notched.frame), notched, true),
+            (at((0, 37, 1512, 880)), notched, false),
+            (at((0, 32, 1512, 950)), Screen { desktop_shown: true, ..notched }, false),
+            // Without a camera housing the part below it isn't full screen
+            (at((0, 32, 1512, 950)), Screen { housing: 0, ..notched }, false),
         ];
         for &(behind, screen, want) in table {
             let got = windows_to_lower(&[report, behind], &[screen], &[11], Some(TEXT_EDIT));
@@ -1306,6 +1361,33 @@ mod tests {
         let right = OnScreen { bounds: RIGHT.frame, ..win(30, TEXT_EDIT, 0) };
         let on_right = OnScreen { bounds: (1800, 100, 800, 600), ..report };
         assert_eq!(windows_to_lower(&[on_right, right], &[SCREEN, RIGHT], &[11], Some(TEXT_EDIT)), vec![(11, right)]);
+    }
+
+    #[test]
+    fn the_desktop_shows_where_a_desktop_window_covers_the_display() {
+        let at = |layer, bounds, desktop| OnScreen { number: 1, pid: 9, layer, bounds, desktop };
+        let whole = SCREEN.frame;
+        // The M2's windows at the desktop's layers (2026-12-20)
+        let wallpaper = at(-2147483625, whole, true);
+        let icons = at(DESKTOP_ICON_LAYER, whole, true);
+        let window_manager = at(-2147483624, whole, false);
+        let window_server = at(-2147483626, whole, false);
+        // (windows on screen) -> the desktop shows on the first display, and on the second
+        let table: &[(&[OnScreen], bool, bool)] = &[
+            (&[icons, window_manager, wallpaper, window_server], true, false),
+            (&[wallpaper], true, false),
+            (&[icons], true, false),
+            // A full-screen Space: WindowManager's and the window server's only
+            (&[window_manager, window_server], false, false),
+            // A desktop app's window above the desktop's layers (a Finder window)
+            (&[at(0, whole, true)], false, false),
+            (&[at(-2147483625, (0, 0, 1600, 76), true)], false, false),
+            (&[at(-2147483625, RIGHT.frame, true)], false, true),
+        ];
+        for (order, first, second) in table {
+            let got = with_desktop(&[SCREEN, RIGHT], order);
+            assert_eq!((got[0].desktop_shown, got[1].desktop_shown), (*first, *second), "{order:?}");
+        }
     }
 
     #[test]
