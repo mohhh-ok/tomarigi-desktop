@@ -259,6 +259,16 @@ came up over the user's work again and again. On the user's Mac, take what can b
 mock in headless WebKit or Chromium. How the M2 is set up: `/tmp/tomarigi-desktop/m2-check-prompt.md` on the M2 and
 issue #66.
 
+From `ssh`, read the windows only with `window-spaces.swift` and press only with `ui-drive` (below); don't run
+`osascript` (System Events, AppleScript to any app) or anything else that asks macOS for a permission. Such a call puts
+a permission dialog for `sshd-keygen-wrapper` on the M2's screen, which the user then has to answer, and while it is up
+the presses `ui-drive` sends don't reach the app (seen on 2026-12-20: an `osascript` asking System Events for the
+report window's elements waited 2 minutes, timed out with -1712, and the presses meanwhile did nothing). `screencapture`
+from `ssh` fails too (`could not create image from window`: the screen-recording permission isn't `sshd`'s), so with
+no shot, what happened is read from the waiting command's output, the reports folder (`~/.tomarigi/shot/reports/<id>/`,
+its `draft.json`) and the app log (`~/Library/Logs/tomarigi-desktop/app-log.txt`), and the look from the headless
+mock's shots.
+
 Shoots the report window's mock in a report window of the app itself (Tauri's web view, macOS), not in a browser: the
 web view's text widths differ from a browser's, so lines wrap and buttons line up differently
 (docs/design/reports.md "Shooting it in a report window"). A debug build started with `TOMARIGI_REPORT_MOCK=<query>`
