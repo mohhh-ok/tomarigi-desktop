@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "खोज बंद करें"
   },
+  "reportButtonAdd": {
+    "message": "दबाने पर ये शब्द यहाँ टिप्पणी के रूप में जुड़ जाएँगे"
+  },
+  "reportButtonUndo": {
+    "message": "वापस लेने के लिए फिर से दबाएँ"
+  },
+  "reportButtonShow": {
+    "message": "बदली हुई टिप्पणी दिखाएँ"
+  },
+  "reportCommentFromButton": {
+    "message": "बटन"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "रिपोर्ट का बटन दबाकर जोड़ी गई"
+  },
+  "reportCommentsButtons": {
+    "message": "रिपोर्ट का कोई बटन दबाने पर उसके शब्द उस जगह टिप्पणी बन जाते हैं। “AI को भेजें” दबाने तक कुछ नहीं भेजा जाता।"
+  },
   "dotStatusHeading": {
     "message": "ChatGPT dot की स्थिति ज़्यादा सटीक दिखाएँ"
   },

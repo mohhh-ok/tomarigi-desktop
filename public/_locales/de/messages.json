@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Suche schließen"
   },
+  "reportButtonAdd": {
+    "message": "Drücken, um diese Worte hier als Kommentar hinzuzufügen"
+  },
+  "reportButtonUndo": {
+    "message": "Erneut drücken, um es zurückzunehmen"
+  },
+  "reportButtonShow": {
+    "message": "Den geänderten Kommentar zeigen"
+  },
+  "reportCommentFromButton": {
+    "message": "Schaltfläche"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Durch Drücken einer Schaltfläche im Bericht hinzugefügt"
+  },
+  "reportCommentsButtons": {
+    "message": "Ein Druck auf eine Schaltfläche im Bericht fügt ihre Worte dort als Kommentar hinzu. Gesendet wird erst mit „An KI senden“."
+  },
   "dotStatusHeading": {
     "message": "Den Zustand eines ChatGPT-Dots genauer anzeigen"
   },

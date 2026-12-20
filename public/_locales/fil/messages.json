@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Isara ang paghahanap"
   },
+  "reportButtonAdd": {
+    "message": "Pindutin para idagdag ang mga salitang ito bilang komento rito"
+  },
+  "reportButtonUndo": {
+    "message": "Pindutin ulit para bawiin"
+  },
+  "reportButtonShow": {
+    "message": "Ipakita ang komentong binago mo"
+  },
+  "reportCommentFromButton": {
+    "message": "Button"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Idinagdag sa pagpindot ng button sa ulat"
+  },
+  "reportCommentsButtons": {
+    "message": "Ang pagpindot ng button sa ulat ay nagdaragdag ng mga salita nito bilang komento sa lugar na iyon. Walang maipapadala hangga't hindi mo pinipindot ang “Ipadala sa AI”."
+  },
   "dotStatusHeading": {
     "message": "Ipakita nang mas tumpak ang estado ng isang ChatGPT dot"
   },

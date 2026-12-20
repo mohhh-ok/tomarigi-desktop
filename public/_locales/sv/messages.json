@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Stäng sökningen"
   },
+  "reportButtonAdd": {
+    "message": "Tryck för att lägga till orden som en kommentar här"
+  },
+  "reportButtonUndo": {
+    "message": "Tryck igen för att ångra"
+  },
+  "reportButtonShow": {
+    "message": "Visa kommentaren du ändrade"
+  },
+  "reportCommentFromButton": {
+    "message": "Knapp"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Lades till med en knapp i rapporten"
+  },
+  "reportCommentsButtons": {
+    "message": "Att trycka på en knapp i rapporten lägger till dess ord som en kommentar där. Inget skickas förrän du trycker på ”Skicka till AI”."
+  },
   "dotStatusHeading": {
     "message": "Visa en ChatGPT-dots läge mer exakt"
   },

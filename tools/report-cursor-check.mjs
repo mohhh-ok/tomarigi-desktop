@@ -148,6 +148,21 @@ const SCENES = [
     ],
   },
   {
+    name: "window, buttons the agent put in the report (R25)",
+    query: "view=report&mockReport=buttons",
+    click: '.report-button[data-button="0"]',
+    parts: [
+      ["a button pressed", '.report-button[aria-pressed="true"]', "pointer"],
+      ["a button not pressed", '.report-button[aria-pressed="false"]', "pointer"],
+      ["the sign on its card", ".report-comment-from-button", "default"],
+    ],
+  },
+  {
+    name: "window, buttons, AI no longer waits",
+    query: "view=report&mockReport=buttons-withdrawn",
+    parts: [["a button that can't be pressed (R6: not-allowed on a disabled button)", ".report-button", "not-allowed"]],
+  },
+  {
     name: "Garden, 5 reports",
     query: "preset=same-project&reports=5",
     parts: [

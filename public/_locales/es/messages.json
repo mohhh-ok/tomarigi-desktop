@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Cerrar la búsqueda"
   },
+  "reportButtonAdd": {
+    "message": "Púlsalo para añadir estas palabras como comentario aquí"
+  },
+  "reportButtonUndo": {
+    "message": "Púlsalo otra vez para quitarlo"
+  },
+  "reportButtonShow": {
+    "message": "Mostrar el comentario que cambiaste"
+  },
+  "reportCommentFromButton": {
+    "message": "Botón"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Añadido al pulsar un botón del informe"
+  },
+  "reportCommentsButtons": {
+    "message": "Al pulsar un botón del informe, sus palabras se añaden como comentario en ese lugar. No se envía nada hasta que pulses «Enviar a la IA»."
+  },
   "dotStatusHeading": {
     "message": "Mostrar con más precisión el estado de un dot de ChatGPT"
   },

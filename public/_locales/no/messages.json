@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Lukk søket"
   },
+  "reportButtonAdd": {
+    "message": "Trykk for å legge til ordene som en kommentar her"
+  },
+  "reportButtonUndo": {
+    "message": "Trykk igjen for å angre"
+  },
+  "reportButtonShow": {
+    "message": "Vis kommentaren du endret"
+  },
+  "reportCommentFromButton": {
+    "message": "Knapp"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Lagt til med en knapp i rapporten"
+  },
+  "reportCommentsButtons": {
+    "message": "Å trykke på en knapp i rapporten legger til ordene som en kommentar der. Ingenting sendes før du trykker på «Send til AI»."
+  },
   "dotStatusHeading": {
     "message": "Vis tilstanden til en ChatGPT-dot mer nøyaktig"
   },

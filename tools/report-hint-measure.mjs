@@ -5,7 +5,8 @@
 // and whether anything runs out sideways. Headless WebKit by default, from a dev-flavoured `vite build`:
 //   DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-hint-measure.mjs
 // Env: ENGINE (default webkit), WIDTHS (default 420,600), HEIGHT (default 720), MAX_SHARE (default 0.6: the band's cap),
-// LOCALES (default every folder in public/_locales). Exits 1 when a band passes MAX_SHARE or text runs out sideways
+// LOCALES (default every folder in public/_locales), MOCK (the mock report, default images; buttons has a button and an
+// image, so both added lines show). Exits 1 when a band passes MAX_SHARE or text runs out sideways
 import { readdirSync } from "node:fs";
 import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 
@@ -25,7 +26,7 @@ try {
       const ctx = await browser.newContext({ viewport: { width, height: HEIGHT }, locale: lang });
       const page = await ctx.newPage();
       await routeMock(page, ORIGIN, DIST);
-      await page.goto(`${ORIGIN}${mockPath("view=report&mockReport=images")}`);
+      await page.goto(`${ORIGIN}${mockPath(`view=report&mockReport=${process.env.MOCK ?? "images"}`)}`);
       await page.waitForSelector(".report-markdown");
       await page.waitForTimeout(200);
       const m = await page.evaluate(() => {

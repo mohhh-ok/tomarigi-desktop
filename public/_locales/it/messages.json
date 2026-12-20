@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Chiudi la ricerca"
   },
+  "reportButtonAdd": {
+    "message": "Premi per aggiungere queste parole come commento qui"
+  },
+  "reportButtonUndo": {
+    "message": "Premi di nuovo per annullare"
+  },
+  "reportButtonShow": {
+    "message": "Mostra il commento che hai modificato"
+  },
+  "reportCommentFromButton": {
+    "message": "Pulsante"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Aggiunto premendo un pulsante del rapporto"
+  },
+  "reportCommentsButtons": {
+    "message": "Premendo un pulsante del rapporto, le sue parole diventano un commento in quel punto. Nulla viene inviato finché non premi «Invia all'IA»."
+  },
   "dotStatusHeading": {
     "message": "Mostra con più precisione lo stato di un dot di ChatGPT"
   },

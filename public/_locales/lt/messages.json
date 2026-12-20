@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Uždaryti paiešką"
   },
+  "reportButtonAdd": {
+    "message": "Paspauskite, kad šie žodžiai būtų pridėti kaip komentaras čia"
+  },
+  "reportButtonUndo": {
+    "message": "Paspauskite dar kartą, kad atšauktumėte"
+  },
+  "reportButtonShow": {
+    "message": "Rodyti pakeistą komentarą"
+  },
+  "reportCommentFromButton": {
+    "message": "Mygtukas"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Pridėta ataskaitos mygtuku"
+  },
+  "reportCommentsButtons": {
+    "message": "Paspaudus ataskaitos mygtuką, jo žodžiai pridedami kaip komentaras toje vietoje. Niekas nesiunčiama, kol nepaspausite „Siųsti AI“."
+  },
   "dotStatusHeading": {
     "message": "Tiksliau rodyti ChatGPT dot būseną"
   },

@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Đóng tìm kiếm"
   },
+  "reportButtonAdd": {
+    "message": "Nhấn để thêm những chữ này làm bình luận tại đây"
+  },
+  "reportButtonUndo": {
+    "message": "Nhấn lần nữa để bỏ"
+  },
+  "reportButtonShow": {
+    "message": "Hiện bình luận bạn đã sửa"
+  },
+  "reportCommentFromButton": {
+    "message": "Nút"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Thêm bằng cách nhấn một nút trong báo cáo"
+  },
+  "reportCommentsButtons": {
+    "message": "Nhấn một nút trong báo cáo sẽ thêm chữ trên nút làm bình luận tại chỗ đó. Chưa có gì được gửi cho đến khi bạn nhấn “Gửi cho AI”."
+  },
   "dotStatusHeading": {
     "message": "Hiển thị trạng thái của dot ChatGPT chính xác hơn"
   },

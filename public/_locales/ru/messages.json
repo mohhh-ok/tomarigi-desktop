@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Закрыть поиск"
   },
+  "reportButtonAdd": {
+    "message": "Нажмите, чтобы добавить эти слова как комментарий здесь"
+  },
+  "reportButtonUndo": {
+    "message": "Нажмите ещё раз, чтобы отменить"
+  },
+  "reportButtonShow": {
+    "message": "Показать изменённый комментарий"
+  },
+  "reportCommentFromButton": {
+    "message": "Кнопка"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Добавлено кнопкой в отчёте"
+  },
+  "reportCommentsButtons": {
+    "message": "Нажатие кнопки в отчёте добавляет её слова как комментарий в этом месте. Ничего не отправляется, пока вы не нажмёте «Отправить ИИ»."
+  },
   "dotStatusHeading": {
     "message": "Точнее показывать состояние dot в ChatGPT"
   },

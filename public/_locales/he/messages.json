@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "סגירת החיפוש"
   },
+  "reportButtonAdd": {
+    "message": "לחצו כדי להוסיף את המילים האלה כהערה כאן"
+  },
+  "reportButtonUndo": {
+    "message": "לחצו שוב כדי לבטל"
+  },
+  "reportButtonShow": {
+    "message": "הצגת ההערה ששיניתם"
+  },
+  "reportCommentFromButton": {
+    "message": "כפתור"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "נוסף בלחיצה על כפתור בדוח"
+  },
+  "reportCommentsButtons": {
+    "message": "לחיצה על כפתור בדוח מוסיפה את המילים שלו כהערה במקום הזה. שום דבר לא נשלח עד שתלחצו על „שליחה ל-AI”."
+  },
   "dotStatusHeading": {
     "message": "הצגה מדויקת יותר של מצב ה־dot של ChatGPT"
   },

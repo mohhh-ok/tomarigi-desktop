@@ -1477,6 +1477,24 @@
   "reportSearchClose": {
     "message": "Κλείσιμο αναζήτησης"
   },
+  "reportButtonAdd": {
+    "message": "Πατήστε για να προσθέσετε αυτές τις λέξεις ως σχόλιο εδώ"
+  },
+  "reportButtonUndo": {
+    "message": "Πατήστε ξανά για αναίρεση"
+  },
+  "reportButtonShow": {
+    "message": "Εμφάνιση του σχολίου που αλλάξατε"
+  },
+  "reportCommentFromButton": {
+    "message": "Κουμπί"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Προστέθηκε με κουμπί της αναφοράς"
+  },
+  "reportCommentsButtons": {
+    "message": "Πατώντας ένα κουμπί της αναφοράς, οι λέξεις του προστίθενται ως σχόλιο σε εκείνο το σημείο. Τίποτα δεν στέλνεται μέχρι να πατήσετε «Αποστολή στο AI»."
+  },
   "dotStatusHeading": {
     "message": "Πιο ακριβής εμφάνιση της κατάστασης ενός dot του ChatGPT"
   },
