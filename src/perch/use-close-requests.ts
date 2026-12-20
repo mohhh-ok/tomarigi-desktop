@@ -6,6 +6,8 @@ import { closeRequestLines, closeRequestStep, missingRemoves, type CloseRequest,
 import { codexParentOf } from "@/lib/codex-rollout";
 import { sessionOfView } from "@/lib/session-of-view";
 import type { SessionView } from "@/lib/sessions";
+import { scanState } from "@/lib/session-store";
+import { deciderKey } from "@/lib/watched-deciders";
 import { speakCloseRequest } from "@/lib/voice";
 import { mockCloseRequests } from "./mock-reports";
 import { READ_ALOUD_FRESH_MS, useAppList } from "./use-app-list";
@@ -48,6 +50,7 @@ export function useCloseRequests(
     const newPoll = poll !== lastPoll.current;
     lastPoll.current = poll;
     const now = Date.now();
+    scanState.askedDeciders = new Set(requests.map((r) => deciderKey(r.agent, r.decider)));
     for (const r of requests) {
       const args = { agent: r.agent, sessionId: r.sessionId };
       const step = closeRequestStep(r, sessions, now, codexParentOf);
@@ -65,7 +68,8 @@ export function useCloseRequests(
           void invoke("close_requests_remove", args);
           break;
       }
-      if (missingRemoves(missing.current, r, step.kind, newPoll)) void invoke("close_requests_remove", args);
+      const watched = scanState.watchedDeciders.has(deciderKey(r.agent, r.decider));
+      if (missingRemoves(missing.current, r, step.kind, newPoll, watched)) void invoke("close_requests_remove", args);
     }
   }, [requests, sessions, poll, mock, sessionsRead]);
 

@@ -82,14 +82,16 @@ export type MissingTrack = Map<string, { seen: boolean; polls: number }>;
 
 /**
  * Whether to remove the request for its decider's bird having gone. Counted once per poll (newPoll), not per render,
- * and only for a request whose bird this run has seen: one never placed (a session that isn't watched, a Codex child
- * before its parent is known) stays until the next press or the prune at start ("The steps the page takes")
+ * and only for a request whose bird this run has seen or whose decider's transcript is in a watched folder (watched):
+ * one never placed (a session that isn't watched) stays until the next press or the prune when the page loads
+ * ("The steps the page takes")
  */
 export function missingRemoves(
   track: MissingTrack,
   r: Pick<CloseRequest, "agent" | "sessionId" | "decider">,
   step: CloseRequestStep["kind"],
   newPoll: boolean,
+  watched: boolean,
 ): boolean {
   const key = `${r.agent}-${r.sessionId}-${r.decider}`;
   const t = track.get(key) ?? { seen: false, polls: 0 };
@@ -99,7 +101,7 @@ export function missingRemoves(
     t.polls = 0;
     return false;
   }
-  if (!t.seen || !newPoll) return false;
+  if (!(t.seen || watched) || !newPoll) return false;
   t.polls += 1;
   return t.polls >= MISSING_POLLS;
 }

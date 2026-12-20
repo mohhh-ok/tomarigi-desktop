@@ -131,6 +131,10 @@ export const scanState = {
   continuedFrom: new Map<string, string>(),
   // view id → pid of the session's process on the last scan (the target of a jump; lib/agents.ts)
   jumpPids: new Map<string, number>(),
+  // Close requests' deciding sessions (deciderKey), set by the page on every poll, and those of them whose transcript
+  // is in a watched folder, found on the next scan (lib/watched-deciders.ts)
+  askedDeciders: new Set<string>(),
+  watchedDeciders: new Set<string>(),
 };
 
 // Persistent event log for debugging (the debug log screen). Unlike sessionEventCache it is not cleared by the

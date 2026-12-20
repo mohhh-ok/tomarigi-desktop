@@ -26,7 +26,17 @@ import type {
   ScanResult,
   SessionView,
 } from "./session-types";
-import { firstPromptCache, lastPeerStates, pruneCaches, scanState, snippetCache, turnSendsCache, typedCache } from "./session-store";
+import {
+  firstPromptCache,
+  knownTranscriptIds,
+  lastPeerStates,
+  pruneCaches,
+  scanState,
+  snippetCache,
+  turnSendsCache,
+  typedCache,
+} from "./session-store";
+import { watchedDeciders } from "./watched-deciders";
 import { firstMessagesTo, rememberTurnSends, sendsLookupAt, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
 import { feedTurnMessages, feedTyped, turnStartOf, turnTextOf, turnUserMessages } from "./session-tail";
@@ -101,6 +111,10 @@ export async function scanSessions(roots: RootEntry[]): Promise<ScanResult> {
   }
 
   scanState.continuedFrom = nextContinuedFrom;
+  // A failed lookup removes nothing: no decider counts as watched on this scan
+  scanState.watchedDeciders = await watchedDeciders(roots, scanState.askedDeciders, knownTranscriptIds, skippedIds).catch(
+    () => new Set<string>(),
+  );
   settleLiveness(found, skippedIds, now);
   for (const { agent, roots } of adapters) agent.finish?.(roots, prepared.get(agent.kind));
   scanState.jumpPids = new Map(found.flatMap((f) => (f.pid === undefined ? [] : [[f.id, f.pid] as const])));

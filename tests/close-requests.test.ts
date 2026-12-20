@@ -83,29 +83,43 @@ describe("the bird gone", () => {
   test("a bird seen then missing from two polls: removed; renders without a new poll don't count", () => {
     const track: MissingTrack = new Map();
     const r = request();
-    expect(missingRemoves(track, r, "none", true)).toBe(false);
-    expect(missingRemoves(track, r, "missing", true)).toBe(false);
-    for (let i = 0; i < 5; i++) expect(missingRemoves(track, r, "missing", false)).toBe(false);
-    expect(missingRemoves(track, r, "missing", true)).toBe(true);
+    expect(missingRemoves(track, r, "none", true, false)).toBe(false);
+    expect(missingRemoves(track, r, "missing", true, false)).toBe(false);
+    for (let i = 0; i < 5; i++) expect(missingRemoves(track, r, "missing", false, false)).toBe(false);
+    expect(missingRemoves(track, r, "missing", true, false)).toBe(true);
   });
   test("back before the second poll: counted from zero again", () => {
     const track: MissingTrack = new Map();
     const r = request();
-    missingRemoves(track, r, "none", true);
-    missingRemoves(track, r, "missing", true);
-    missingRemoves(track, r, "none", true);
-    expect(missingRemoves(track, r, "missing", true)).toBe(false);
+    missingRemoves(track, r, "none", true, false);
+    missingRemoves(track, r, "missing", true, false);
+    missingRemoves(track, r, "none", true, false);
+    expect(missingRemoves(track, r, "missing", true, false)).toBe(false);
   });
   test("never placed (a session not watched, a Codex child before its parent): never removed", () => {
     const track: MissingTrack = new Map();
     const r = request();
-    for (let i = 0; i < 10; i++) expect(missingRemoves(track, r, "missing", true)).toBe(false);
+    for (let i = 0; i < 10; i++) expect(missingRemoves(track, r, "missing", true, false)).toBe(false);
+  });
+  test("never seen, but its transcript is watched (closed before the press, or a Codex thread with no TUI): removed after two polls", () => {
+    const track: MissingTrack = new Map();
+    const r = request();
+    expect(missingRemoves(track, r, "missing", true, true)).toBe(false);
+    for (let i = 0; i < 3; i++) expect(missingRemoves(track, r, "missing", false, true)).toBe(false);
+    expect(missingRemoves(track, r, "missing", true, true)).toBe(true);
+  });
+  test("watched, but back before the second poll: kept", () => {
+    const track: MissingTrack = new Map();
+    const r = request();
+    missingRemoves(track, r, "missing", true, true);
+    missingRemoves(track, r, "none", true, true);
+    expect(missingRemoves(track, r, "missing", true, true)).toBe(false);
   });
   test("a new decider starts unseen", () => {
     const track: MissingTrack = new Map();
-    missingRemoves(track, request({ agent: "codex", sessionId: codexChild, decider: codexChild }), "none", true);
+    missingRemoves(track, request({ agent: "codex", sessionId: codexChild, decider: codexChild }), "none", true, false);
     const moved = request({ agent: "codex", sessionId: codexChild, decider: codexParent });
-    for (let i = 0; i < 3; i++) expect(missingRemoves(track, moved, "missing", true)).toBe(false);
+    for (let i = 0; i < 3; i++) expect(missingRemoves(track, moved, "missing", true, false)).toBe(false);
   });
 });
 
