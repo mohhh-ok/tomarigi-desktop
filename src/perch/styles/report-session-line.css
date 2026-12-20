@@ -117,6 +117,17 @@
   padding: 2px 7px;
 }
 
+/* Next to the settings button, not pushed away to the line's far end */
+.report-session-settings + .report-session-open {
+  margin-left: 0;
+}
+
+/* In the narrow bar the missing permission's line and 「設定を開く」 need the room: 「このセッションを開く」 keeps its
+   icon (its words stay as its label and title) until the next press clears the line */
+.report-session-line.in-bar .report-session-settings + .report-session-open .report-session-open-words {
+  display: none;
+}
+
 .report-session-open:hover:not(:disabled) {
   background: #26241e;
 }
