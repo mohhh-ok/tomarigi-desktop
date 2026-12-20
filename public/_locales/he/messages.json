@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "אפשר לסגור את $NAME$",
+    "message": "אפשר לסגור את $NAME$. סגרו אותה מהחלונית שלה.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "אפשר לסגור את $NAME$. לחצו כדי לעבור לחלונית שלה.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "ปิด $NAME$ ได้แล้ว",
+    "message": "ปิด $NAME$ ได้แล้ว ปิดจากบานหน้าต่างของมัน",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "ปิด $NAME$ ได้แล้ว คลิกเพื่อไปที่บานหน้าต่างของมัน",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ peut être fermée",
+    "message": "$NAME$ peut être fermée. Fermez-la depuis son volet.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ peut être fermée. Cliquez pour aller à son volet.",
     "placeholders": {
       "name": {
         "content": "$1"

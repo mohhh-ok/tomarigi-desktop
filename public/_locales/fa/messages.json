@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ را می‌شود بست",
+    "message": "$NAME$ را می‌شود بست. آن را از پنلش ببندید.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ را می‌شود بست. برای رفتن به پنلش کلیک کنید.",
     "placeholders": {
       "name": {
         "content": "$1"

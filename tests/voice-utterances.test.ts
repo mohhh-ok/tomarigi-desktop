@@ -2,6 +2,7 @@
 // text that is empty after sanitizing (docs/design/concierge.md "Readout in the Concierge tab")
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { initI18n } from "../src/lib/i18n.ts";
+import { closeRequestText } from "../src/lib/close-requests.ts";
 import { closeRequestSpeech, isReadAloudType, speakDoneEvent, speakEvent, speakSuggestions } from "../src/lib/voice.ts";
 import type { SessionEvent } from "../src/lib/session-types.ts";
 
@@ -84,7 +85,12 @@ describe("closeRequestSpeech", () => {
   beforeAll(async () => {
     Object.defineProperty(globalThis, "navigator", { value: { language: "en" }, configurable: true, writable: true });
     g.document = { documentElement: {} };
-    await load({ closeRequestNotYet: { message: "$NAME$ not yet: $REASON$.", placeholders: { name: { content: "$1" }, reason: { content: "$2" } } } });
+    const named = (message: string) => ({ message, placeholders: { name: { content: "$1" } } });
+    await load({
+      closeRequestNotYet: { message: "$NAME$ not yet: $REASON$.", placeholders: { name: { content: "$1" }, reason: { content: "$2" } } },
+      closeRequestClosable: named("$NAME$ ok, close it from its pane"),
+      closeRequestClosableLink: named("$NAME$ ok, click to go"),
+    });
   });
   afterAll(async () => {
     await load({});
@@ -97,5 +103,10 @@ describe("closeRequestSpeech", () => {
     expect(text).not.toMatch(/[`*…]/);
     expect(text).toContain("the dev server runs, tests");
     expect(text).not.toContain("unfinish");
+  });
+  test("closable says a click goes to the pane only on a line that is a link; the readout says to close it there", () => {
+    expect(closeRequestText({ state: "closable" }, "app", true)).toBe("app ok, click to go");
+    expect(closeRequestText({ state: "closable" }, "app", false)).toBe("app ok, close it from its pane");
+    expect(closeRequestSpeech({ state: "closable", name: "app" })).toBe("app ok, close it from its pane");
   });
 });

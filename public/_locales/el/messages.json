@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "Το $NAME$ μπορεί να κλείσει",
+    "message": "Το $NAME$ μπορεί να κλείσει. Κλείστε το από το παράθυρό του.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "Το $NAME$ μπορεί να κλείσει. Κάντε κλικ για να πάτε στο παράθυρό του.",
     "placeholders": {
       "name": {
         "content": "$1"

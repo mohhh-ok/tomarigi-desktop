@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ kann geschlossen werden",
+    "message": "$NAME$ kann geschlossen werden. Schließen Sie sie in ihrem Bereich.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ kann geschlossen werden. Klicken, um zu ihrem Bereich zu wechseln.",
     "placeholders": {
       "name": {
         "content": "$1"

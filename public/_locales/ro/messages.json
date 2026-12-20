@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ poate fi închisă",
+    "message": "$NAME$ poate fi închisă. Închide-o din panoul ei.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ poate fi închisă. Dă clic pentru a merge la panoul ei.",
     "placeholders": {
       "name": {
         "content": "$1"

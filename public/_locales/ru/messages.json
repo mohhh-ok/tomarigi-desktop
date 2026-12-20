@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ можно закрыть",
+    "message": "$NAME$ можно закрыть. Закройте её в её панели.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ можно закрыть. Нажмите, чтобы перейти к её панели.",
     "placeholders": {
       "name": {
         "content": "$1"

@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ は閉じて大丈夫です",
+    "message": "$NAME$ は閉じて大丈夫です。ペインから閉じてください",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ は閉じて大丈夫です。押すとそのペインに移ります",
     "placeholders": {
       "name": {
         "content": "$1"

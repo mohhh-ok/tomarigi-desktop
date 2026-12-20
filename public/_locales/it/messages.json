@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ può essere chiusa",
+    "message": "$NAME$ può essere chiusa. Chiudila dal suo riquadro.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ può essere chiusa. Fai clic per andare al suo riquadro.",
     "placeholders": {
       "name": {
         "content": "$1"

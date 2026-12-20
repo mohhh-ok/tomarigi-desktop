@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ se puede cerrar",
+    "message": "$NAME$ se puede cerrar. Ciérrala desde su panel.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ se puede cerrar. Haz clic para ir a su panel.",
     "placeholders": {
       "name": {
         "content": "$1"

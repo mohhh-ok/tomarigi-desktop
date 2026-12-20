@@ -776,7 +776,15 @@
     }
   },
   "closeRequestClosable": {
-    "message": "$NAME$ bezárható",
+    "message": "$NAME$ bezárható. Zárja be a paneljén.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ bezárható. Kattintson a paneljére lépéshez.",
     "placeholders": {
       "name": {
         "content": "$1"
