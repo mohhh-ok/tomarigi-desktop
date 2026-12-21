@@ -1261,7 +1261,7 @@ body.report-media-dragging {
   --fill-ink: #1c1a15;
   --border: 1px;
   display: inline;
-  margin: 0 2px;
+  margin: 0 6px;
   padding: 1px 10px;
   font: inherit;
   font-size: 0.93em;

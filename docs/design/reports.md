@@ -6,6 +6,8 @@ Requirement: opening or returning to a report and clicking a comment or the note
 
 Basic design: the field the user selects keeps keyboard focus while editing. Opening another report in the list must not transfer a draft or its caret to the wrong report.
 
+Checked on macOS in an automatically opened report: a single click from another app followed by typing updated the note, and confirming Japanese composition with Return allowed further typing before sending. The original intermittent loss of input has no reliable reproduction.
+
 ### Detailed design and checks
 
 On macOS a key window and its first responder are separate. Opening a window asks for both. On a later click the app can already be active, or become active with the window already key. Neither path through `step` checks whether the page still receives keys. This gap can be checked independently of the intermittent symptom.
@@ -21,6 +23,8 @@ On macOS a key window and its first responder are separate. Opening a window ask
 Requirement: an agent can put a text field beside a question in the report. The user can answer in place and send the answer as a comment on that passage.
 
 Basic design: show an editable field at the agent's marker, with a label identifying the question. Preserve answers across report switches, omit empty answers, and send each answer once with the same passage information as a regular comment. Keep ordinary comments and answer buttons usable alongside fields. Document the syntax for agents.
+
+Checked with the report command on macOS: two fields on separate lines kept their answers when switching reports. Each arrived once with the question, heading and source line. Leave 6 px beside an answer button so its selected ring clears the highlighted question.
 
 ### Detailed design and checks
 
