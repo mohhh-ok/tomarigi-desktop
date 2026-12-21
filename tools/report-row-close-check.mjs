@@ -117,6 +117,34 @@ async function inARow(browser, engine) {
   await ctx.close();
 }
 
+async function typingAcrossRows(browser, engine) {
+  const { ctx, page } = await open(browser, "mockList=sample,draft");
+  await step(engine, "typing across rows", async () => {
+    const note = page.locator(".report-note-field textarea");
+    const row = (n) => page.locator(`.report-list-item[data-report="mock-${n}"] .report-list-row`);
+    await note.click();
+    await page.keyboard.type("abc");
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Meta+Shift+w");
+    await page.locator(".report-close-all-do").waitFor();
+    await page.keyboard.press("Escape");
+    await page.keyboard.insertText("続");
+    check(engine, "cancel returns to the note at its caret", "ab続c", await note.inputValue());
+    await row(2).click();
+    check(engine, "the caret stays out of the next note", false, await note.evaluate((f) => f === document.activeElement));
+    await page.locator(".report-comment-text").first().click();
+    await page.keyboard.press("Meta+a");
+    await page.keyboard.insertText("コメント");
+    const comment = page.locator(".report-comment-input").first();
+    check(engine, "one click edits the comment", "コメント", await comment.inputValue());
+    await row(1).click();
+    check(engine, "first draft stays separate", "ab続c", await note.inputValue());
+    await row(2).click();
+    check(engine, "second draft keeps its edit", "コメント", await page.locator(".report-comment-text").first().textContent());
+  });
+  await ctx.close();
+}
+
 async function closeAll(browser, engine) {
   const { ctx, page, logs } = await open(browser, "mockList=sample,draft,withdrawn");
   await step(engine, "close all", async () => {
@@ -185,6 +213,7 @@ for (const engine of ENGINES) {
   const browser = await launch(engine);
   await rowsClose(browser, engine);
   await inARow(browser, engine);
+  await typingAcrossRows(browser, engine);
   await closeAll(browser, engine);
   await closeAllOne(browser, engine);
   await arriving(browser, engine);

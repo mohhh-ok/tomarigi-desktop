@@ -465,6 +465,34 @@ fn is_key(win: &WebviewWindow) -> bool {
     crate::window::ns_window(win).is_some_and(|n| n.isKeyWindow())
 }
 
+#[cfg(any(target_os = "macos", test))]
+fn needs_page_focus(active: bool, key: bool, held: bool, page_has_keys: bool) -> bool {
+    active && key && !held && !page_has_keys
+}
+
+// A window can stay key across app activation, with the window or its container receiving keys instead of WebKit.
+// Recheck inside the main-thread callback: another window may have become key in the meantime.
+#[cfg(target_os = "macos")]
+fn restore_report_input(win: &WebviewWindow) {
+    use objc2_app_kit::NSView;
+    if !is_report(win.label()) {
+        return;
+    }
+    let _ = win.with_webview(|webview| {
+        // Tauri lends the WKWebView (an NSView subclass) for the duration of this callback.
+        let Some(page) = (unsafe { webview.inner().cast::<NSView>().as_ref() }) else { return };
+        let Some(window) = page.window() else { return };
+        let page_has_keys = window.firstResponder().is_some_and(|responder| {
+            responder.downcast_ref::<NSView>().is_some_and(|view| view.isDescendantOf(page))
+        });
+        if needs_page_focus(app_is_active(), window.isKeyWindow(), crate::mouse::left_button_held(), page_has_keys)
+            && !window.makeFirstResponder(Some(page))
+        {
+            append_log("[window] report webview could not take keyboard focus");
+        }
+    });
+}
+
 /// Watches the app's left presses and releases and the app becoming active (macOS; once, at startup)
 pub(crate) fn install(app: &AppHandle) {
     #[cfg(target_os = "macos")]
@@ -492,6 +520,12 @@ pub(crate) fn install(app: &AppHandle) {
                     _ => Event::Release { active, front },
                 };
                 run(&handle, label, apply(label, event));
+            }
+            if matches!(ev.kind, MouseKind::LeftUp) && !ev.in_title_bar() {
+                let mut reports = labels.iter().filter(|l| is_report(l)).filter_map(|l| handle.get_webview_window(l));
+                if let Some(win) = reports.find(|w| ev.is_in(w)) {
+                    restore_report_input(&win);
+                }
             }
         });
         observe_active(app);
@@ -885,8 +919,11 @@ fn observe_active(app: &AppHandle) {
         }
         // Read after every waiting window was shown and made key
         for label in labels() {
-            let key = handle.get_webview_window(&label).is_some_and(|w| is_key(&w));
-            run(&handle, &label, apply(&label, Event::KeyRead { key }));
+            let key_window = handle.get_webview_window(&label).filter(is_key);
+            run(&handle, &label, apply(&label, Event::KeyRead { key: key_window.is_some() }));
+            if let Some(win) = key_window {
+                restore_report_input(&win);
+            }
         }
     });
 }
@@ -1000,6 +1037,20 @@ mod tests {
         SameFront,
         OtherFront,
         NoReleaseThenPress,
+    }
+
+    #[test]
+    fn only_a_key_page_that_lost_the_keyboard_needs_focus_after_a_press_or_activation() {
+        for active in [false, true] {
+            for key in [false, true] {
+                for held in [false, true] {
+                    for page_has_keys in [false, true] {
+                        let case = (active, key, held, page_has_keys);
+                        assert_eq!(needs_page_focus(active, key, held, page_has_keys), case == (true, true, false, false), "{case:?}");
+                    }
+                }
+            }
+        }
     }
 
     #[test]

@@ -449,7 +449,8 @@ and WebKit: each row's close button ends only its report and leaves the report s
 focus; a written row is shown and asked about (R8's dialog), a withdrawn one with something written gets its own
 dialog; while a dialog is open the other rows and ⌘W / ⇧⌘W end nothing; three presses at one place end three rows;
 ⇧⌘W asks with the counts, Esc and Cancel keep all, Close all ends them; one report still asks; a report coming while
-it asks stays; the narrow window's panel. Same `DIST` as `report-window-shot.mjs`:
+it asks stays; the narrow window's panel. It also checks typing at the original caret after canceling, editing a
+comment with one click and keeping the two drafts separate when switching rows (#69). Same `DIST` as `report-window-shot.mjs`:
 
 ```sh
 DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-row-close-check.mjs

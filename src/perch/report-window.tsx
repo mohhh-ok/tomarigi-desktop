@@ -2,7 +2,7 @@
 // every report (R21)"), each row's close button and the window's close (R24, "Closing one report from its row, and
 // every report from the window (R24)"). The rows are every report on the app's list (reports_list, reports-changed);
 // the mock's come from `mockList`
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { MdOutlineViewList } from "react-icons/md";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -297,11 +297,19 @@ export function ReportWindow({
     void off.then(() => invoke("reports_page_ready"));
     return () => void off.then((f) => f());
   }, [mock]);
+  // Restore focus as inert comes off. Waiting until the next frame could override a click in another field.
+  const returnFocus = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    const back = returnFocus.current;
+    returnFocus.current = null;
+    if (back instanceof HTMLElement && back.isConnected && document.activeElement === document.body) {
+      back.focus({ preventScroll: true });
+    }
+  }, [allAsk, listOpen]);
   const cancelAll = () => {
-    setAllAsk(null);
-    const back = focusBeforeAll.current;
+    returnFocus.current = focusBeforeAll.current;
     focusBeforeAll.current = null;
-    requestAnimationFrame(() => back instanceof HTMLElement && back.isConnected && back.focus({ preventScroll: true }));
+    setAllAsk(null);
   };
   const closeAll = () => {
     if (!allAsk || closingAll) return;
@@ -351,8 +359,8 @@ export function ReportWindow({
   const overlay = withList && !wide && listOpen;
   const openRef = useRef<HTMLButtonElement>(null);
   const closeList = useCallback(() => {
+    returnFocus.current = openRef.current;
     setListOpen(false);
-    requestAnimationFrame(() => openRef.current?.focus());
   }, []);
   useReportKeysOver(
     overlay,
