@@ -133,6 +133,15 @@ Who can answer (from the commit's security review): the reports folder is the us
 
 The macOS integration tests in `focus/close.rs` are opt-in. Run `cargo test --lib closes_only_the_verified_tmux_pane -- --ignored` in `src-tauri` for a private tmux server with two short-lived panes. For Ghostty, use **only a disposable pane ready to be closed**. Give `cargo test --lib closes_the_named_ghostty_test_pane -- --ignored --nocapture` the line `close-test-pane PID /dev/ttysNNN TERMINAL-ID` on stdin. Check Ghostty's pane list afterwards, since the terminal can ask for confirmation. Both tests exercise the same resolver and close operation as the app. They start after the session and answer checks.
 
+### Shared Codex terminals in Ghostty (#80)
+
+| Requirement | Resolution and regression checks |
+| --- | --- |
+| Offer the action for the answering conversation (C5, C8) | Pass the decider's jump PID as a hint. Require a shared lock for that thread, a live Codex TUI distinct from the server, and an exact match between its working directory and the thread's directory. Read the active thread's name and rollout path from Codex's read-only state database. Reject a different rollout or another active thread with the same name in the same directory. |
+| Distinguish conversations on the same server | Match the full conversation name and directory basename in Ghostty's terminal name on the candidate tty. Check for duplicate titles including busy variants. Reject unknown formats, busy indicators and ambiguous matches. Keep the jump action independent. |
+| Guard against new input and target changes (C7) | Check the tty's last access time against the answer to catch input before the rollout changes. Repeat the live checks on press, compare the server, thread name, process identity, tty, owner and terminal ID with the offered target, and recheck the title, input and transcript before sending the terminal-specific command. Input and title updates are observations, not an atomic lock on the terminal. |
+| Preserve existing targets | Only shared threads require the additional evidence. Never use a guessed PID to close a tmux pane. Exercise the checks with synthetic data without sending a close command. |
+
 ### Removing a request
 
 - **Closed** (C7): the decider has no bird (removed: "Removing birds of sessions that ended") for two polls in a row → `close_requests_remove`. Two polls, so a bird missing from one scan doesn't take the line. Counted once per scan of the sessions (not per render: the sessions also change when a turn's judgement comes), for a request whose decider's bird this run has seen, or whose decider's transcript is in a watched folder (`missingRemoves`). A watched session with no bird has no process the app can find, so there is nothing left to close: this covers a session that had already ended at the press, a press after the page was reloaded, and a Codex thread the shared app-server keeps running after its TUI exited (issue #62: the user closed the pane, another session's message then started a turn in the app-server, and the thread answered a request; before, its line stayed until the app restarted)
