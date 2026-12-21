@@ -145,6 +145,18 @@ export interface ReportComment {
   mediaLabels?: MediaLabel[];
   // Made by pressing a button the agent put in the report (R25); sent as `button`, its words
   button?: ButtonRef;
+  field?: number;
+}
+
+export function answerField(draft: ReportDraft, answer: ReportComment & { field: number }, copying: number): ReportDraft {
+  const existing = draft.comments.find((c) => c.field === answer.field);
+  if (!keepsComment({ comment: answer.comment, attachments: existing?.attachments }, copying)) {
+    return existing ? { ...draft, comments: draft.comments.filter((c) => c !== existing) } : draft;
+  }
+  const comments = existing
+    ? draft.comments.map((c) => c === existing ? { ...c, comment: answer.comment } : c)
+    : [...draft.comments, answer];
+  return { ...draft, comments };
 }
 
 export interface MediaLabel {
@@ -196,7 +208,7 @@ function plainOf(line: string): string {
   return normalize(
     line
       .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, "")
-      .replace(/:button\[((?:\\.|[^\]\\])*)\](?:\{[^}]{0,99}\})?/g, (_, w: string) => w.replace(/\\(.)/g, "$1"))
+      .replace(/:(?:button|input)\[((?:\\.|[^\]\\])*)\](?:\{[^}]{0,99}\})?/g, (_, w: string) => w.replace(/\\(.)/g, "$1"))
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/[|`]/g, " ")
@@ -232,6 +244,7 @@ export function sentResult(title: string, source: string, draft: ReportDraft) {
     title,
     file: source,
     comments: [...draft.comments]
+      .filter((c) => c.field === undefined || keepsComment(c, 0))
       .sort((a, b) => a.order - b.order)
       .map((c) => ({
         quote: c.quote,

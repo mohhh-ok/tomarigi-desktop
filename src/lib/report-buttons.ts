@@ -2,7 +2,8 @@
 // `:button[<words>]` (the inline form of the generic directive proposed for CommonMark), and what a press does
 import type { MarkdownIt } from "markdown-it";
 
-const START = ":button[";
+const BUTTON = ":button[";
+const INPUT = ":input[";
 // What a backslash escapes in CommonMark
 const ASCII_PUNCT = /[!-/:-@[-`{-~]/;
 /** The longest a button's words may be written, escapes included */
@@ -48,8 +49,9 @@ export function reportButtons(md: MarkdownIt) {
   md.inline.ruler.before("linkify", "report_button", (state, silent) => {
     if (state.linkLevel > 0) return false;
     const src = state.src;
-    if (!src.startsWith(START, state.pos)) return false;
-    let i = state.pos + START.length;
+    const input = src.startsWith(INPUT, state.pos);
+    if (!input && !src.startsWith(BUTTON, state.pos)) return false;
+    let i = state.pos + (input ? INPUT : BUTTON).length;
     // Many `:button[` with no `]` would each scan to the end of the paragraph: a cap keeps a report's layout linear
     const end = Math.min(state.posMax, i + MAX_SCAN);
     let depth = 1;
@@ -69,9 +71,9 @@ export function reportButtons(md: MarkdownIt) {
     if (i >= end) return false;
     const folded = words.replace(/\s+/g, " ").trim();
     if (!folded) return false;
-    const attrs = attributesAt(src, i + 1, state.posMax);
+    const attrs = input ? null : attributesAt(src, i + 1, state.posMax);
     if (!silent) {
-      const token = state.push("report_button", "button", 0);
+      const token = input ? state.push("report_input", "label", 0) : state.push("report_button", "button", 0);
       token.content = folded;
       token.meta = { kind: attrs?.kind ?? "other" };
     }

@@ -442,6 +442,14 @@ Env: `STATES` (`sample,selected,selected-low,copied,editing,confirmed,all-delete
 `list-close-hover`, `list-close-narrow`, `close-all`, `close-all-none`, `close-all-one`, `withdrawn-ask`
 (docs/design/reports.md "Closing one report from its row, and every report from the window (R24)").
 
+## report-fields-check.mjs
+
+Check field editing, switching reports, clearing an answer and sending it alongside a selection and button. Use the development build from report-window-shot.mjs. Set OUT to an existing directory for wide and narrow screenshots.
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-fields-check.mjs
+```
+
 ## report-row-close-check.mjs
 
 Closing one report from its row and every report from the window (docs/design/reports.md R24) in the mock, in Chromium

@@ -7,6 +7,7 @@ import { MdCheck, MdOutlineComment, MdOutlineSmartButton } from "react-icons/md"
 import { t, uiIsJapanese } from "@/lib/i18n";
 import {
   confirmsByEnter,
+  answerField,
   noteKey,
   copyAllText,
   attachmentsOf,
@@ -93,6 +94,7 @@ export type Mock =
   | "attachments-withdrawn"
   | "many"
   | "gallery"
+  | "fields"
   | "buttons"
   | "buttons-withdrawn"
   | "read"
@@ -175,6 +177,10 @@ function mockKind(kind: Mock): Loaded {
   if (kind.startsWith("attachments")) return { entry, markdown: MOCK_REPORT_MARKDOWN, draft: mockAttachments(kind).draft };
   if (kind === "images" || kind === "images-withdrawn") return { entry, markdown: MOCK_IMAGES_MARKDOWN, media: mockImages() };
   if (kind === "media") return { entry, markdown: MOCK_MEDIA_MARKDOWN, media: mockMedia() };
+  if (kind === "fields") return {
+    entry: { ...entry, title: "打ち合わせ" },
+    markdown: "# 打ち合わせ\n\n:input[希望日はいつですか？]\n\n:input[何時からがよいですか？]\n\nオンラインで開催しますか？ :button[はい]{.go}",
+  };
   if (kind === "buttons") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages() };
   if (kind === "buttons-withdrawn") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages(), draft: structuredClone(MOCK_BUTTONS_DRAFT) };
   if (kind === "read") return { entry, markdown: MOCK_READ_MARKDOWN };
@@ -516,6 +522,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   }, [withdrawn]);
 
   const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media, dragOut) : ""), [loaded, dragOut]);
+  // Keep the same HTML prop across window updates so React leaves the live textareas and their carets in place.
+  const articleHtml = useMemo(() => ({ __html: html }), [html]);
   const lines = useMemo(() => loaded?.markdown.split("\n") ?? [], [loaded]);
 
   // The media put in place of one that failed has no mark: the marks are made again
@@ -546,6 +554,17 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     const article = articleRef.current;
     if (article) showActive(article, active);
   }, [html, draft.comments, active]);
+  useLayoutEffect(() => {
+    const fields = articleRef.current?.querySelectorAll<HTMLTextAreaElement>("textarea[data-field]");
+    if (!fields?.length) return;
+    const answers = new Map(draft.comments.map((c) => [c.field, c.comment]));
+    for (const field of fields) {
+      const value = answers.get(Number(field.dataset.field)) ?? "";
+      if (field.value !== value) field.value = value;
+      field.readOnly = withdrawn || finishing;
+    }
+  }, [html, draft.comments, withdrawn, finishing]);
+
   // The buttons the agent put in the report show whether their comment is there, from the draft alone (R25)
   useLayoutEffect(() => {
     const article = articleRef.current;
@@ -575,7 +594,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // Read after the event's default action, so a selection an engine sets while handling the mouseup (a double or triple
   // click's word or line) is there
   const onSelect = (e: React.SyntheticEvent) => {
-    if ((e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}, .report-button`)) return;
+    if ((e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}, .report-button, textarea`)) return;
     setTimeout(openBox, 0);
   };
   const openBox = () => {
@@ -835,6 +854,24 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     setEditing(null);
   };
 
+  const onAnswer = (e: React.FormEvent<HTMLElement>) => {
+    const input = e.target;
+    const article = articleRef.current;
+    const body = bodyRef.current;
+    if (!(input instanceof HTMLTextAreaElement) || input.dataset.field === undefined || !article || !body || withdrawn || finishingRef.current) return;
+    const field = Number(input.dataset.field);
+    const current = draftRef.current.comments.find((c) => c.field === field);
+    const comment = input.value;
+    const question = input.previousElementSibling;
+    if (!question) return;
+    const range = document.createRange();
+    range.selectNodeContents(question);
+    const { id, quote, order, heading, startLine, endLine } = current ?? boxOf(article, body, range, normalize(range.toString()));
+    const copying = attach.copying({ comment: id }).length;
+    setDeleted(null);
+    setDraft((d) => answerField(d, { field, id, quote, order, heading, startLine, endLine, comment }, copying));
+  };
+
   const onArticleClick = (e: React.MouseEvent) => {
     const button = (e.target as Element).closest<HTMLButtonElement>(".report-button");
     if (button) return pressButton(button);
@@ -905,12 +942,13 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
           <article
             ref={articleRef}
             className="report-markdown"
+            onInput={onAnswer}
             onClick={onArticleClick}
             // The focus stays where it was (the box's field with its caret), for the view to give it back when closed
             onMouseDown={(e) => (e.target as Element).closest(".report-media-enlarge") && e.preventDefault()}
             // A middle click isn't a click: without this the web view would open the link itself
             onAuxClick={(e) => (e.target as Element).closest("a") && e.preventDefault()}
-            dangerouslySetInnerHTML={{ __html: html }}
+            dangerouslySetInnerHTML={articleHtml}
           />
           {/* Outside the article, so quotes, marks, parts and search never take its words (R26) */}
           {!withdrawn && (

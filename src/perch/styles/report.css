@@ -984,6 +984,18 @@ body.report-media-dragging {
   outline: 2px solid #8a7550;
 }
 
+.report-field {
+  display: block;
+  margin-block: 0.75em;
+}
+
+.report-field textarea {
+  display: block;
+  box-sizing: border-box;
+  margin-top: 5px;
+}
+
+.report-field textarea,
 .report-comment-input,
 .report-note textarea {
   width: 100%;
@@ -998,6 +1010,7 @@ body.report-media-dragging {
   border-radius: 6px;
 }
 
+.report-field textarea:focus,
 .report-comment-input:focus,
 .report-note textarea:focus {
   outline: 2px solid #8a7550;
