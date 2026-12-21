@@ -1092,6 +1092,46 @@ describe("Codex", () => {
     expect((await scanTwice(roots)).views).toEqual([]);
   });
 
+  test("an empty Codex prompt does not revive a finished conversation beside a working one", async () => {
+    const cwd = path.join(fs.realpathSync(base), "work", "codex-empty");
+    fs.mkdirSync(cwd, { recursive: true });
+    const terminals = [60_000, 20_000].map((age) => {
+      const child = spawn("sh", ["-c", "exec sleep 600"], { stdio: "ignore", cwd });
+      children.push(child);
+      agentCommands.set(child.pid!, { command: "codex", startedAtMs: Date.now() - age });
+      return child;
+    });
+    const old = threadIdAt(120_000, "000000000010");
+    const empty = threadIdAt(58_000, "000000000011");
+    const active = threadIdAt(19_000, "000000000012");
+    const lock = path.join(codexDir, "thread-writer-locks", empty + ".lock");
+    const markers = path.join(codexDir, "tui-thread-reference-capabilities");
+    fs.mkdirSync(markers, { recursive: true });
+    const stale = addThread(old, 30_000, cwd);
+    fs.writeFileSync(lock, "");
+    const later = addThread(threadIdAt(45_000, "000000000013"), 40_000, cwd);
+    const server = startProcess(`exec 3<"${stale}" 4<"${addThread(active, 4000, cwd)}" 5<"${lock}" 6<"${later}"; exec sleep 600`);
+    appServerPids.add(server.pid!);
+    await Bun.sleep(200);
+    const visible = async () => (await scanTwice(roots)).views;
+    expect((await visible()).some(v => v.id.includes(old))).toBe(true);
+    fs.writeFileSync(path.join(markers, empty), "");
+    const working = await visible();
+    expect(working.map(v => v.id)).toEqual([expect.stringContaining(active)]);
+    expect(working[0].state).toBe("working");
+    expect(focusTargetOf(working[0].id, roots)).toEqual({ kind: "pid", pid: terminals[1].pid! });
+    addThread(empty, 0, cwd);
+    const both = await visible();
+    expect(both).toHaveLength(2);
+    for (const [index, id] of [empty, active].entries()) {
+      const view = both.find(v => v.id.includes(id))!;
+      expect(focusTargetOf(view.id, roots)).toEqual({ kind: "pid", pid: terminals[index].pid! });
+    }
+    await stop(server);
+    appServerPids.delete(server.pid!);
+    for (const terminal of terminals) await stop(terminal);
+  });
+
   test.each(["before", "after", "both"])("Codex shared server: switch around closing a TUI (%s)", async (when) => {
     const cwd = path.join(fs.realpathSync(base), "work", `codex-shared-${when}`);
     fs.mkdirSync(cwd, { recursive: true });

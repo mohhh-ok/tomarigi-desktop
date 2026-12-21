@@ -244,9 +244,11 @@ const codex: AgentAdapter = {
     if (!sessionsDir) return;
     // Rollouts of live threads (however old), plus birds already shown so they go through the miss count
     const rollouts = new Map<string, CodexRollout>(); // key: path
-    for (const threadId of threads.keys()) {
+    const withoutRollout: string[] = [];
+    for (const [threadId, lock] of threads) {
       const rollout = await findCodexRollout(root.id, sessionsDir, threadId);
       if (rollout) rollouts.set(rollout.path, rollout);
+      else if (lock.shared) withoutRollout.push(threadId);
     }
     const prefix = `${root.id}/codex/`;
     for (const trackedId of scanState.trackedIds) {
@@ -281,13 +283,28 @@ const codex: AgentAdapter = {
     const ownLocks = new Set([...threads.values()].filter((l) => !l.shared).map((l) => l.pid));
     const live = tuis.processes.filter((p) => !ownLocks.has(p.pid));
     if (shared.length && tuis.reliable) rememberCodexTuis(live, listing.now);
+    const emptyPrompts = new Set<number>();
+    const markers = new NativeDirectoryHandle(`${codexDir}/tui-thread-reference-capabilities`);
+    // Process starts are rounded down to seconds. Allow two seconds for startup plus the partial second.
+    const atStartup = (p: AgentProcess, created?: number) =>
+      p.startedAt !== undefined && created !== undefined && created >= p.startedAt && created - p.startedAt < 3_000;
+    for (const id of withoutRollout) {
+      const created = uuidV7Time(id);
+      if (created === undefined || !/^[a-f0-9-]+$/i.test(id)) continue;
+      // The marker has no cwd. A simultaneous launch in another folder is ambiguous too.
+      const possible = live.filter(p => atStartup(p, created));
+      if (possible.length !== 1) continue;
+      const terminal = possible[0];
+      if (shared.some(r => r.tail.cwd === terminal.cwd && atStartup(terminal, uuidV7Time(r.threadId)))) continue;
+      if (await markers.getFileHandle(id).catch(() => undefined)) emptyPrompts.add(terminal.pid);
+    }
     const matches = matchThreadsToProcesses(
       shared.map((r) => ({
         id: r.id, key: r.tail.cwd, writtenAt: r.file.lastModified,
         createdAt: uuidV7Time(r.threadId), previousPid: scanState.jumpPids.get(r.id),
       })),
       [
-        ...live.map((p) => ({ ...p, key: p.cwd, alive: true })),
+        ...live.filter(p => !emptyPrompts.has(p.pid)).map((p) => ({ ...p, key: p.cwd, alive: true })),
         ...[...seenCodexTuis.values()]
           .filter((p) => !live.some((l) => l.pid === p.pid))
           .map((p) => ({ ...p, key: p.cwd, alive: false })),
