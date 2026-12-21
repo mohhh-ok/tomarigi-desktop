@@ -2,6 +2,12 @@
 
 ## Codex conversation changes
 
+Requirement. Opening Codex and leaving the prompt empty must not bring a closed conversation back as a finished bird beside ongoing work in the same folder.
+
+Basic design. A terminal waiting for its first message has no result to show. Keep the other terminals' birds and click targets. Show the new conversation as soon as its transcript appears.
+
+Detailed design. Codex 0.179.0 creates a shared writer lock and a matching file in `tui-thread-reference-capabilities` before writing the first rollout. For an unambiguous terminal start, use this pair without a rollout to keep an older conversation from filling that terminal. A lock alone can belong to an internal thread. Keep the ordinary matching rules when the marker is missing or terminal starts overlap. This is an estimate because the marker contains no pid.
+
 Requirements. After another terminal in the same folder closes, starting a fresh conversation in the remaining terminal must show its current work and open that terminal on click. The closed conversation stays gone. Compacting context alone must neither announce completion nor replace a pending question. A subsequent real reply still counts. A conversation already running in the remaining terminal must also stay visible when its neighbour closes.
 
 Basic design. Limit the start-time matching rule below to terminals that could still have been open when the conversation began. As soon as the new conversation is visible in the rollout, replace the old result or question, even before the first reply. Treat context maintenance as transparent to the last known work state. Keep the last known terminal assignment when a different terminal exits. Reconsider a missing conversation when its file keeps changing after the exit.
