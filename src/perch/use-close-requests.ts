@@ -115,7 +115,21 @@ export function useCloseRequests(
     }
   }, [snapshot, poll]);
 
-  const [actions, setActions] = useState<Record<string, "hidden" | "failed">>({});
+  const [actions, setActions] = useState<Record<string, "closing" | "sent" | "failed">>({});
+  const removing = useRef(new Set<string>());
+  useEffect(() => {
+    // The app acknowledges deletion with a new list. Until then retry only the guarded removal.
+    if (mock !== undefined) return;
+    for (const request of requests) {
+      const key = JSON.stringify(request);
+      if (actions[key] !== "sent" || removing.current.has(key)) continue;
+      removing.current.add(key);
+      const { agent, sessionId } = request;
+      void invoke("close_requests_remove", { agent, sessionId, request })
+        .catch(() => null)
+        .finally(() => removing.current.delete(key));
+    }
+  }, [actions, requests, poll, mock]);
   useEffect(() => {
     const live = new Set(requests.map((r) => JSON.stringify(r)));
     setActions((old) => Object.fromEntries(Object.entries(old).filter(([key]) => live.has(key))));
@@ -126,20 +140,15 @@ export function useCloseRequests(
     const request = args?.request ?? current.find((r) => r.state === "closable" && `${r.agent}-${r.sessionId}` === line.key);
     if (!request) return true;
     const key = JSON.stringify(request);
-    if (actions[key] === "hidden") return false;
+    if (actions[key] === "closing" || actions[key] === "sent") return false;
     line.closeFailed = actions[key] === "failed";
     const expected = args && panes[JSON.stringify(args)];
     if (mock === undefined && !expected) return true;
     line.closePane = async () => {
-      setActions((old) => ({ ...old, [key]: "hidden" }));
+      setActions((old) => ({ ...old, [key]: "closing" }));
       if (mock !== undefined) return;
       const sent = await invoke("close_requests_pane", { ...args, expected }).catch(() => null);
-      if (!sent) {
-        setActions((old) => ({ ...old, [key]: "failed" }));
-        return;
-      }
-      const { agent, sessionId } = request;
-      await invoke("close_requests_remove", { agent, sessionId, request });
+      setActions((old) => ({ ...old, [key]: sent ? "sent" : "failed" }));
     };
     return true;
   });

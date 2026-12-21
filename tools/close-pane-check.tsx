@@ -12,6 +12,8 @@ import type { RootEntry } from "../src/lib/settings-store";
 declare global {
   interface Window {
     poll(): void;
+    removals: number;
+    presses: number;
     target(): Promise<{ path: string; pid: number; thread: string; root: string; size: number; modified: number; timing: boolean }>;
     verify(args: unknown): Promise<unknown>;
     clicked(args: unknown): Promise<boolean>;
@@ -39,10 +41,14 @@ async function check() {
       transcript: { ...session.transcript!, path: path.replace(thread, slow) } });
     requests.unshift({ ...request, sessionId: slow, decider: slow });
   }
+  window.removals = window.presses = 0;
   mockIPC(async (cmd, args) => {
+    if (cmd === "close_requests_remove" && timing && ++window.removals === 1) throw Error("offline");
     if (cmd === "close_requests_list") return requests;
     if (cmd === "close_requests_pane") {
-      return args && "expected" in args && args.expected === null ? window.verify(args) : window.clicked(args);
+      if (args && "expected" in args && args.expected === null) return window.verify(args);
+      window.presses++;
+      return window.clicked(args);
     }
   }, { shouldMockEvents: true });
   await initI18n();

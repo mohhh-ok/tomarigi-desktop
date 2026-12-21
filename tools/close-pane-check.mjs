@@ -94,6 +94,13 @@ try {
   assert.equal(await page.locator(".close-request-line").count(), timing ? 1 : 0);
   assert.equal(await page.locator(".close-pane").count(), 0);
   assert.ok(clicked);
+  if (timing) {
+    await page.waitForFunction(() => window.removals === 1, null, { timeout: 1500 });
+    await page.evaluate(() => window.poll());
+    await page.waitForFunction(() => window.removals === 2, null, { timeout: 1500 });
+    assert.equal(await page.evaluate(() => window.presses), 2);
+    assert.equal(await page.locator(".close-pane").count(), 0);
+  }
   if (!timing) assert.equal((await exit)[0], 0);
   console.log(timing ? "Retry dismissed the line." : closeTestPane ? "Sent the close command from the button." : "Verified the live pane and intercepted the click. No pane closed.");
 } finally {

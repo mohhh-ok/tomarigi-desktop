@@ -123,7 +123,7 @@ Who can answer (from the commit's security review): the reports folder is the us
 
 ### Closing one pane (#80), detailed design and checks
 
-Check panes independently. A poll that arrives during a check shares that check. Discard results for retired candidates. Track a press by the exact request across both views. On success remove the matching stored request without waiting for the bird to disappear. A replacement answer remains independent.
+Check panes independently. A poll that arrives during a check shares that check. Discard results for retired candidates. Track a press by the exact request across both views. On success remove the matching stored request without waiting for the bird to disappear. Until it leaves the list, retry only the removal on subsequent polls. A replacement answer remains independent.
 
 | User action or condition | Implementation and check |
 | --- | --- |
