@@ -1,5 +1,17 @@
 # Reports
 
+## Typing in a report (#69)
+
+Requirement: opening or returning to a report and clicking a comment or the note must allow immediate typing, including IME composition, without visiting another app.
+
+Basic design: the field the user selects keeps keyboard focus while editing. Opening another report in the list must not transfer a draft or its caret to the wrong report.
+
+## Answer fields (#81)
+
+Requirement: an agent can put a text field beside a question in the report. The user can answer in place and send the answer as a comment on that passage.
+
+Basic design: show an editable field at the agent's marker, with a label identifying the question. Preserve answers across report switches, omit empty answers, and send each answer once with the same passage information as a regular comment. Keep ordinary comments and answer buttons usable alongside fields. Document the syntax for agents.
+
 An agent sends the user a report written in Markdown; the concierge says that it has come, and a click opens it in a window where the user comments on it and sends the comments back to that agent (the user: 「ろーかるdevのみでゆうこうで、<a Markdown report window the user already uses>みたいなきのうをつけたい。skillをsymlinkでとうろくして、コンシェルジュが「xxからほうこくがきてます」っていううの。それくりっくすると<that window>みたいなかんじのがたちああって、こめんとしたりできるの」). A report is used once: it is sent, read, commented on and answered once, then it is gone (the user: 「いまの<that window>とはちがって、いっかいきりのつかいすてね」, said of that window, where the agent edits the report, the window reloads it, and comments are sent again and again; then 「つまりただのaiにたいするはんのうとしてだから、いっかいきりってことね」: the comments are the user's reaction to what the agent reported, sent once). To go on, the agent sends a new report.
 
 Status: built, and in every build ("In every build" below); on Windows and Linux only what CI checks is checked (RB14). Requirements, basic design, and the detailed design.

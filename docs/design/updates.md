@@ -1,8 +1,14 @@
 # Updates
 
+## Automatic checks (#63)
+
+Requirement: users can opt out of automatic update checks and still check for and install updates manually.
+
+Basic design: provide a persistent switch in Settings under Updates, on by default. Turning it off skips scheduled checks and checks at subsequent launches. The manual actions in Settings and the menu remain available.
+
 The app updates itself with Tauri's official updater plugin (the user chose it over only telling about a new version: 「aかなぁ」)
 
-- Checked at launch and every 6 hours after that. "Check for updates" in the menu bar menu and in settings checks at once (Claude's own decision)
+- When enabled, automatic checks run at launch and every 6 hours after that. "Check for updates" in the menu bar menu and in settings checks at once (Claude's own decision)
 - A found update is not installed by itself. The menu bar menu and settings show "Update to v<version>"; clicking it downloads, installs, and relaunches, with progress shown in settings. Nothing is added to the Garden, since it is fully transparent at rest (Claude's own decision)
 - Up to date / check failed are shown in settings only after a manual check; automatic checks stay silent when there is nothing new (Claude's own decision)
 - Where updates come from: `latest.json` on the newest published GitHub Release (`https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/latest.json`), in the shape tauri-action makes it, written once by the release workflow's last job (docs/release.md). Draft releases aren't "latest", so users get a version only once it is published

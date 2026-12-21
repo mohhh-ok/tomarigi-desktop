@@ -1,5 +1,11 @@
 # Close requests
 
+## Closing a pane after the answer (#80)
+
+Requirement: resuming work invalidates the previous answer, even on a quick restart. The user can close the specific Ghostty pane from the report flow after a positive answer.
+
+Basic design: keep jumping to the session separate from closing it. Offer an explicit close action alongside a current positive answer for a uniquely identified, supported pane. Recheck the answer and target at the time of the action. Never close a different pane, a whole group, or a session that resumed. Keep navigation available where closing is unsupported. Check other terminal apps for equivalent support.
+
 From a report's window the user asks the session that sent it whether the session can be closed; the session checks, gets ready to be closed, and answers "it can be closed" or "not yet, because …", and the concierge shows that answer, so the user can close sessions on the session's own word without reading each one (the user: 「tomarigireportで、終了リクエストボタンを作って欲しい。もくてきは、閉じていいかをせっしょんにはんだんさせて、閉じていいというげんちをとること。ユーザーは楽に判断してそれをとじれるようになる。」). Name: 終了リクエスト / close request (the user's word).
 
 Decisions the user made: the answer is shown in the app, not only written in the conversation (「アプリにも出す」); the session does the preparations that can be undone before answering, not only judge (「片付けてから答える」).
