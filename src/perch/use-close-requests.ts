@@ -93,27 +93,56 @@ export function useCloseRequests(
     return [{ key: `${r.agent}-${r.sessionId}`, args }];
   });
   const snapshot = JSON.stringify(candidates);
+  const checks = useRef(new Map<string, Promise<unknown>>());
   const [panes, setPanes] = useState<Record<string, unknown>>({});
   useEffect(() => {
-    let cancelled = false;
-    async function refresh() {
-      const next: Record<string, unknown> = {};
-      for (const { args } of JSON.parse(snapshot) as typeof candidates) {
-        if (cancelled) return;
-        next[JSON.stringify(args)] = await invoke("close_requests_pane", { ...args, expected: null }).catch(() => null);
-      }
-      if (!cancelled) setPanes(next);
+    const targets = JSON.parse(snapshot) as typeof candidates;
+    const keys = new Set(targets.map(({ args }) => JSON.stringify(args)));
+    const pending = checks.current;
+    for (const key of pending.keys()) if (!keys.has(key)) pending.delete(key);
+    setPanes((old) => Object.keys(old).every((key) => keys.has(key))
+      ? old : Object.fromEntries(Object.entries(old).filter(([key]) => keys.has(key))));
+    for (const { args } of targets) {
+      const key = JSON.stringify(args);
+      if (pending.has(key)) continue;
+      const check = invoke("close_requests_pane", { ...args, expected: null }).catch(() => null);
+      pending.set(key, check);
+      void check.then((pane) => {
+        if (pending.get(key) !== check) return;
+        pending.delete(key);
+        setPanes((old) => ({ ...old, [key]: pane }));
+      });
     }
-    void refresh();
-    return () => { cancelled = true; };
   }, [snapshot, poll]);
-  for (const line of lines) {
-    if (mock !== undefined && line.state === "closable") line.closePane = async () => true;
+
+  const [actions, setActions] = useState<Record<string, "hidden" | "failed">>({});
+  useEffect(() => {
+    const live = new Set(requests.map((r) => JSON.stringify(r)));
+    setActions((old) => Object.fromEntries(Object.entries(old).filter(([key]) => live.has(key))));
+  }, [requests]);
+  const visible = lines.filter((line) => {
+    if (line.state !== "closable") return true;
     const args = candidates.find((c) => c.key === line.key)?.args;
-    if (!args) continue;
-    const expected = panes[JSON.stringify(args)];
-    if (expected) line.closePane = async () => !!(await invoke("close_requests_pane", { ...args, expected }).catch(() => null));
-  }
+    const request = args?.request ?? current.find((r) => r.state === "closable" && `${r.agent}-${r.sessionId}` === line.key);
+    if (!request) return true;
+    const key = JSON.stringify(request);
+    if (actions[key] === "hidden") return false;
+    line.closeFailed = actions[key] === "failed";
+    const expected = args && panes[JSON.stringify(args)];
+    if (mock === undefined && !expected) return true;
+    line.closePane = async () => {
+      setActions((old) => ({ ...old, [key]: "hidden" }));
+      if (mock !== undefined) return;
+      const sent = await invoke("close_requests_pane", { ...args, expected }).catch(() => null);
+      if (!sent) {
+        setActions((old) => ({ ...old, [key]: "failed" }));
+        return;
+      }
+      const { agent, sessionId } = request;
+      await invoke("close_requests_remove", { agent, sessionId, request });
+    };
+    return true;
+  });
 
   // Each answer's line once (C6); checking isn't read, as the user just pressed
   const read = useRef(new Map<string, number>());
@@ -126,5 +155,5 @@ export function useCloseRequests(
     }
   });
 
-  return lines;
+  return visible;
 }

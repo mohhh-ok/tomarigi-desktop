@@ -1,7 +1,7 @@
 // The concierge's lines that reports have come (docs/design/reports.md "The concierge's lines"): one link per report,
 // newest first, above the advice. The Garden shows 3 and 「ほか N 件」, which opens the Concierge tab; the tab shows all.
 // Links take clicks at rest (fade-target) and don't let the click reach the concierge, which jumps to a pane
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { type KeyboardEvent, type ReactNode } from "react";
 import { MdDescription as ReportIcon, MdLogout as CloseIcon } from "react-icons/md";
 import { closeRequestText, type CloseRequestLine } from "@/lib/close-requests";
 import { t } from "@/lib/i18n";
@@ -36,25 +36,17 @@ function Link({ onActivate, className, children }: { onActivate: () => void; cla
 
 // The close request lines (docs/design/close-requests.md "The lines"): above the report lines; a click jumps to the
 // deciding session's pane as its bird's does. A line whose bird can't be jumped to is text, not a link
-function ClosePane({ close }: { close: () => Promise<boolean> }) {
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+function ClosePane({ close }: { close: () => Promise<void> }) {
   return (
-    <>
-      <button
-        className="close-pane fade-target"
-        disabled={busy}
-        onPointerDown={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
-        onClick={async (e) => {
-          e.stopPropagation();
-          setBusy(true);
-          setFailed(!(await close()));
-          setBusy(false);
-        }}
-      >{t("reportClosePane")}</button>
-      {failed && <span role="status"> {t("reportClosePaneFailed")}</span>}
-    </>
+    <button
+      className="close-pane fade-target"
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        void close();
+      }}
+    >{t("reportClosePane")}</button>
   );
 }
 
@@ -89,7 +81,7 @@ function CloseRequestLines({
                   <span className="report-line-text">{t("reportGoToPane")}</span>
                 </Link>
               )}
-              <ClosePane key={l.changedAt} close={l.closePane} />
+              <ClosePane close={l.closePane} />
             </span>
           </>
         ) : jumps ? (
@@ -99,6 +91,7 @@ function CloseRequestLines({
         ) : (
           <span className="report-line-link report-line-plain">{body}</span>
         )}
+        {l.closeFailed && <span role="status"> {t("reportClosePaneFailed")}</span>}
       </span>
     );
   });

@@ -122,7 +122,8 @@ export function cutReason(reason: string, max = REASON_MAX): string {
 }
 
 export interface CloseRequestLine {
-  closePane?: () => Promise<boolean>;
+  closePane?: () => Promise<void>;
+  closeFailed?: boolean;
   key: string;
   state: CloseRequestState;
   name: string;

@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import { useState } from "react";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { initI18n } from "../src/lib/i18n";
 import { scanState } from "../src/lib/session-store";
@@ -10,14 +11,15 @@ import type { RootEntry } from "../src/lib/settings-store";
 
 declare global {
   interface Window {
-    target(): Promise<{ path: string; pid: number; thread: string; root: string; size: number; modified: number }>;
+    poll(): void;
+    target(): Promise<{ path: string; pid: number; thread: string; root: string; size: number; modified: number; timing: boolean }>;
     verify(args: unknown): Promise<unknown>;
     clicked(args: unknown): Promise<boolean>;
   }
 }
 
 async function check() {
-  const { path, pid, root, thread, size, modified } = await window.target();
+  const { path, pid, root, thread, size, modified, timing } = await window.target();
   const now = Date.now();
   const request = {
     v: 1, agent: "codex", sessionId: thread, decider: thread, reportId: "test",
@@ -29,18 +31,27 @@ async function check() {
     transcript: { path, size, modified, writtenAt: modified },
   };
   scanState.jumpPids.set(id, pid);
+  const sessions = [session];
+  const requests = [request];
+  if (timing) {
+    const slow = "01a23a6c-a596-7b30-920b-26e3a0807b59";
+    sessions.unshift({ ...session, id: id.replace(thread, slow), project: "slow",
+      transcript: { ...session.transcript!, path: path.replace(thread, slow) } });
+    requests.unshift({ ...request, sessionId: slow, decider: slow });
+  }
   mockIPC(async (cmd, args) => {
-    if (cmd === "close_requests_list") return [request];
+    if (cmd === "close_requests_list") return requests;
     if (cmd === "close_requests_pane") {
       return args && "expected" in args && args.expected === null ? window.verify(args) : window.clicked(args);
     }
   }, { shouldMockEvents: true });
   await initI18n();
-  const sessions = [session];
   const folder = root + "/sessions";
   const roots: RootEntry[] = [{ id: "root", kind: "codex", path: folder, label: "Codex", builtin: true, handle: new NativeDirectoryHandle(folder) }];
   function Check() {
-    const lines = useCloseRequests(undefined, sessions, sessions, { current: false }, true, roots);
+    const [poll, setPoll] = useState(0);
+    window.poll = () => setPoll((n) => n + 1);
+    const lines = useCloseRequests(undefined, sessions, poll, { current: false }, true, roots);
     return <ReportLines reports={[]} more={0} sessions={sessions} closeLines={lines} onOpen={() => {}} onJump={() => {}} />;
   }
   createRoot(document.getElementById("root")!).render(<Check />);

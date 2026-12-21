@@ -117,6 +117,9 @@ bun tools/requests-replay.ts /tmp/tomarigi-desktop/idb/IndexedDB.sqlite3 ~/.clau
 
 ## close-pane-check.mjs
 
+Run `node tools/close-pane-check.mjs --timing` with PLAYWRIGHT set to check overlapping polls,
+immediate dismissal, failure and retry in WebKit without accessing a terminal.
+
 Check the Codex close action in headless WebKit with a real, idle Ghostty pane on macOS.
 Pass the absolute path of the session's rollout and the terminal Codex PID as the two arguments to
 `node tools/close-pane-check.mjs` with `PLAYWRIGHT` set as above. The page uses the concierge's real hook and
