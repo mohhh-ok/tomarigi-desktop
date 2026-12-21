@@ -2,6 +2,7 @@
 // same states as for Claude Code. Fixtures follow each agent's source (Qwen Code, Copilot CLI, Gemini CLI; no
 // install was available) or the shape of real files (OpenCode 1.19.0, cursor-agent 2025.09.18 / 2026.10.18), with made-up text
 import { describe, expect, test } from "bun:test";
+import { agentOf } from "../src/lib/agents.ts";
 import { parseJsonl } from "../src/lib/agent-tail.ts";
 import { deriveState } from "../src/lib/bird-state.ts";
 import { readCodexTail } from "../src/lib/codex-transcript.ts";
@@ -323,6 +324,12 @@ test("Codex compaction preserves a question across large context records until a
 });
 
 describe("Codex threads of the shared app-server matched to TUIs", () => {
+  test("a prompt mentioning the server still runs in a terminal", () => {
+    const matches = agentOf("codex").matchesProcess!;
+    expect(matches(argvOf("codex -c key=value -- explain app-server behavior"))).toBe(true);
+    expect(matches(argvOf("codex app-server --listen unix://"))).toBe(false);
+  });
+
   const tui = (pid: number, startedAt: number, alive = true) => ({ pid, startedAt, cwd: "/w/a", key: "/w/a", alive });
   const thread = (id: string, createdAt: number | undefined, writtenAt: number) => ({ id, key: "/w/a", createdAt, writtenAt });
   const pids = (m: Map<string, { pid?: number }>) => Object.fromEntries([...m].map(([id, v]) => [id, v.pid]));

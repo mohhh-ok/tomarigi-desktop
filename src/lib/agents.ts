@@ -210,7 +210,10 @@ const codex: AgentAdapter = {
   label: "Codex",
   home: ".codex/sessions",
   // The TUIs (and `codex exec`); the shared `codex app-server` has no tty and isn't one of them
-  matchesProcess: (argv) => programNamed("codex")(argv) && !argv.includes("app-server"),
+  matchesProcess: (argv) => {
+    const separator = argv.indexOf("--");
+    return programNamed("codex")(argv) && !argv.slice(0, separator < 0 ? argv.length : separator).includes("app-server");
+  },
   // Codex threads whose process is alive, per <codex dir> (live_codex_threads in Rust: which
   // thread-writer-locks/<threadId>.lock files some process has open). unreliableCodexDirs are reads where lsof failed
   async prepare(roots): Promise<CodexPrepared> {

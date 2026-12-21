@@ -1,5 +1,7 @@
 # Agents
 
+For both lock holders and terminal processes, stop looking for the Codex `app-server` subcommand at `--`. A prompt after the separator can mention that command and still belong to an interactive terminal.
+
 - Each agent is one adapter in one place: list sessions under its root → read the tail into the shared `TailInfo` → liveness (which sessions have a live process, and their pid) → the pid used for jumping. State (`deriveState`) and everything after it don't know which agent a session is
 - Supported agents and where they are read (each standard location is watched when it exists, the same as the defaults in "Watched folders"):
   - Claude Code: `~/.claude/projects`. pid from `<config>/sessions/<pid>.json`

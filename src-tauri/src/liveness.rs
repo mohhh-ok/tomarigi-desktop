@@ -1139,7 +1139,7 @@ fn live_codex_threads_blocking(codex_dir: &str) -> CodexLiveScan {
 
 /// Whether a command line runs `codex app-server` (an `app-server` argument; argv[0] may hold spaces when renamed)
 fn is_app_server(command: &str) -> bool {
-    command.split_whitespace().any(|arg| arg == "app-server")
+    command.split_whitespace().take_while(|arg| *arg != "--").any(|arg| arg == "app-server")
 }
 
 /// The pids among pids whose command line is a `codex app-server`. A pid whose command line can't be read counts as
@@ -2478,6 +2478,7 @@ mod tests {
         assert!(is_app_server("/Users/me/.codex/packages/app-server-daemon/releases/0.163.0/bin/codex app-server --listen unix://"));
         assert!(!is_app_server("/Users/me/.codex/packages/app-server-daemon/releases/0.163.0/bin/codex"));
         assert!(!is_app_server("codex resume"));
+        assert!(!is_app_server("codex -c key=value -- explain app-server behavior"));
     }
 
     #[test]
