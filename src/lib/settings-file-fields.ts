@@ -23,6 +23,7 @@ export const FILE_FIELDS = [
   "defaultFolderLabels",
   "openReportsOnArrival",
   "reportTextSize",
+  "automaticUpdateChecks",
 ] as const;
 export type FileField = (typeof FILE_FIELDS)[number];
 
@@ -47,6 +48,7 @@ export const STORE_KEY_OF: Record<Exclude<FileField, "windowMode">, string> = {
   defaultFolderLabels: "defaultRootLabels",
   openReportsOnArrival: "reportsAutoOpen",
   reportTextSize: "reportTextSize",
+  automaticUpdateChecks: "automaticUpdateChecks",
 };
 
 /** The fields whose value in the file may be null (the schema allows it: "not set"). Any other field read as null at
@@ -109,6 +111,8 @@ export function toFile(field: Exclude<FileField, "windowMode">, value: unknown):
   switch (field) {
     case "chirps":
       return value !== true;
+    case "automaticUpdateChecks":
+      return value !== false;
     case "readAloud":
     case "openReportsOnArrival":
       return value === true;
@@ -176,6 +180,7 @@ export function fromFile(
       return typeof value === "boolean" ? !value : undefined;
     case "readAloud":
     case "openReportsOnArrival":
+    case "automaticUpdateChecks":
       return typeof value === "boolean" ? value : undefined;
     case "reportTextSize":
       return isReportTextSize(value) ? value : undefined;

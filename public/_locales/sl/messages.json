@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Posodobitve"
   },
+  "updatesAutomaticChecks": {
+    "message": "Samodejno preverjaj, ali so na voljo posodobitve"
+  },
   "updatesCurrentVersion": {
     "message": "Različica $VERSION$",
     "placeholders": {

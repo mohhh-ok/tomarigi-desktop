@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Güncellemeler"
   },
+  "updatesAutomaticChecks": {
+    "message": "Güncellemeleri otomatik olarak denetle"
+  },
   "updatesCurrentVersion": {
     "message": "Sürüm $VERSION$",
     "placeholders": {

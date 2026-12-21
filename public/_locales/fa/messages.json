@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "به‌روزرسانی‌ها"
   },
+  "updatesAutomaticChecks": {
+    "message": "بررسی خودکار به‌روزرسانی‌ها"
+  },
   "updatesCurrentVersion": {
     "message": "نسخهٔ $VERSION$",
     "placeholders": {

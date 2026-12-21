@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "อัปเดต"
   },
+  "updatesAutomaticChecks": {
+    "message": "ตรวจหาการอัปเดตโดยอัตโนมัติ"
+  },
   "updatesCurrentVersion": {
     "message": "เวอร์ชัน $VERSION$",
     "placeholders": {

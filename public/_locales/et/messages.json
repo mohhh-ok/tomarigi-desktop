@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Värskendused"
   },
+  "updatesAutomaticChecks": {
+    "message": "Otsi värskendusi automaatselt"
+  },
   "updatesCurrentVersion": {
     "message": "Versioon $VERSION$",
     "placeholders": {

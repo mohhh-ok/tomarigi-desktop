@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "আপডেট"
   },
+  "updatesAutomaticChecks": {
+    "message": "স্বয়ংক্রিয়ভাবে আপডেট খুঁজুন"
+  },
   "updatesCurrentVersion": {
     "message": "সংস্করণ $VERSION$",
     "placeholders": {

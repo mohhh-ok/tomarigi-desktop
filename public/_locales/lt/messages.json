@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Naujiniai"
   },
+  "updatesAutomaticChecks": {
+    "message": "Automatiškai tikrinti, ar yra naujinimų"
+  },
   "updatesCurrentVersion": {
     "message": "Versija $VERSION$",
     "placeholders": {

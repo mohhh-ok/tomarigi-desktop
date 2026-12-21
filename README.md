@@ -37,7 +37,7 @@ Requirements: macOS, Windows 10 / 11 (x64), or Linux (x64, X11; on Wayland it ru
 
 Settings: ⚙ in the window's header, "Settings…" in the menu bar menu, or Cmd+, (Ctrl+, on Windows / Linux) opens the settings window, a window of its own with the sections listed on the left. A change takes effect at once, in the floating window too.
 
-Updates: from v0.9.0 the app updates itself. It checks at launch and every 6 hours; when a new version is out, "Update to v<version>" appears in the menu bar menu and in settings (Updates), and clicking it downloads, installs, and restarts. Versions before v0.9.0 can't update themselves, so replace those once by hand with the download from Releases.
+By default, Tomarigi checks for updates at launch and every 6 hours. You can turn off automatic checks in Settings → Updates and still check for and install updates from Settings or the menu bar. When a new version is out, "Update to v<version>" appears in the menu bar menu and in settings (Updates), and clicking it downloads, installs, and restarts. Versions before v0.9.0 can't update themselves, so replace those once by hand with the download from Releases.
 
 ### Jumping to the terminal pane
 

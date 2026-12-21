@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "التحديثات"
   },
+  "updatesAutomaticChecks": {
+    "message": "البحث عن تحديثات تلقائيًا"
+  },
   "updatesCurrentVersion": {
     "message": "الإصدار $VERSION$",
     "placeholders": {

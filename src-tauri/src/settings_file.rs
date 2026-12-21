@@ -20,7 +20,7 @@ use crate::window::WindowMode;
 
 /// The settings the file holds, by their file key. src/lib/settings-file.ts has the same list (a unit test there reads
 /// this one)
-pub(crate) const FIELDS: [&str; 14] = [
+pub(crate) const FIELDS: [&str; 15] = [
     "chirps",
     "chirpVolume",
     "readAloud",
@@ -35,6 +35,7 @@ pub(crate) const FIELDS: [&str; 14] = [
     "defaultFolderLabels",
     "openReportsOnArrival",
     "reportTextSize",
+    "automaticUpdateChecks",
 ];
 
 const SCHEMA_REF: &str = "./settings.schema.json";
@@ -113,6 +114,8 @@ impl Event {
 #[derive(Default)]
 pub(crate) struct State {
     pub applied: Map<String, Value>,
+    // Keep the launch preference separate: an empty applied map triggers migration from IndexedDB.
+    launch_update_checks: Option<bool>,
     /// Keys to write into the file at the next write
     pub dirty: BTreeSet<String>,
     applied_dirty: bool,
@@ -191,6 +194,20 @@ impl State {
                 self.dirty.insert(key.to_string());
             }
         }
+    }
+
+    // The first check can run before the webview validates the settings file.
+    fn load_update_preference(&mut self, doc: Option<&Map<String, Value>>) {
+        self.launch_update_checks = doc.and_then(|d| d.get("automaticUpdateChecks")).and_then(Value::as_bool);
+    }
+
+    fn automatic_update_checks(&self) -> bool {
+        if !self.ready {
+            if let Some(enabled) = self.launch_update_checks {
+                return enabled;
+            }
+        }
+        self.applied.get("automaticUpdateChecks").and_then(Value::as_bool).unwrap_or(true)
     }
 
     pub(crate) fn set(&mut self, key: &str, value: Value) {
@@ -423,9 +440,15 @@ pub(crate) fn init(app: &AppHandle, fallback_mode: impl FnOnce() -> Option<Windo
         .or_else(fallback_mode)
         .unwrap_or(WindowMode::Floating);
     append_log(&format!("[settings-file] at {}", display_path(&home, &paths.settings)));
-    *SHARED.lock().unwrap() = Some(Shared { paths, home, state: State { applied, ..State::default() } });
+    let mut state = State { applied, ..State::default() };
+    state.load_update_preference(in_file.as_ref());
+    *SHARED.lock().unwrap() = Some(Shared { paths, home, state });
     start_worker(app.clone());
     mode
+}
+
+pub(crate) fn automatic_update_checks() -> bool {
+    with(|s| s.state.automatic_update_checks()).unwrap_or(true)
 }
 
 fn start_worker(app: AppHandle) {
@@ -580,6 +603,39 @@ mod tests {
 
     fn ready(applied: Value) -> State {
         State { applied: obj(applied), ready: true, ..State::default() }
+    }
+
+    #[test]
+    fn automatic_checks_follow_saved_and_live_preferences() {
+        let mut state = State::default();
+        assert!(state.automatic_update_checks());
+        state.load_update_preference(Some(&obj(json!({"automaticUpdateChecks": false}))));
+        assert!(!state.automatic_update_checks());
+        assert!(state.applied.is_empty());
+        state.accept("automaticUpdateChecks", json!(false));
+        state.load_update_preference(None);
+        assert!(!state.automatic_update_checks());
+        state.load_update_preference(Some(&obj(json!({"automaticUpdateChecks": "yes"}))));
+        assert!(!state.automatic_update_checks());
+        state.load_update_preference(Some(&obj(json!({"automaticUpdateChecks": true}))));
+        assert!(state.automatic_update_checks());
+        state.ready = true;
+        state.set("automaticUpdateChecks", json!(false));
+        assert!(!state.automatic_update_checks());
+        state.accept("automaticUpdateChecks", json!(true));
+        assert!(state.automatic_update_checks());
+    }
+
+    #[test]
+    fn disabling_automatic_checks_survives_a_restart() {
+        let (_dir, paths) = temp_paths("automatic-checks");
+        let mut state = ready(json!({}));
+        state.set("automaticUpdateChecks", json!(false));
+        assert!(state.tick(&paths, Instant::now()).is_empty());
+
+        let mut restarted = State::default();
+        restarted.load_update_preference(disk(&paths).as_object());
+        assert!(!restarted.automatic_update_checks());
     }
 
     fn disk(paths: &Paths) -> Value {

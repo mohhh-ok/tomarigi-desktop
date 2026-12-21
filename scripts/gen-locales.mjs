@@ -161,6 +161,7 @@ export const KEYS = [
   "conciergeLookOwl",
   "conciergeLookPenguin",
   "updatesHeading",
+  "updatesAutomaticChecks",
   "updatesCurrentVersion",
   "updatesCheckButton",
   "updatesChecking",

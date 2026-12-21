@@ -42,6 +42,7 @@
       "required": ["source"],
       "additionalProperties": false
     },
+    "automaticUpdateChecks": { "type": "boolean", "default": true, "description": "Check for updates at launch and every 6 hours. You can always check manually." },
     "summaryProvider": {
       "enum": ["anthropic", "openai", "local", null],
       "description": "Which AI writes the summaries and runs the concierge. anthropic and openai need an API key saved on the settings screen; local needs localAi."

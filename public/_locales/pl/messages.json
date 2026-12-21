@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Aktualizacje"
   },
+  "updatesAutomaticChecks": {
+    "message": "Automatycznie sprawdzaj dostępność aktualizacji"
+  },
   "updatesCurrentVersion": {
     "message": "Wersja $VERSION$",
     "placeholders": {

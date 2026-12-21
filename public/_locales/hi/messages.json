@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "अपडेट"
   },
+  "updatesAutomaticChecks": {
+    "message": "अपने आप अपडेट की जाँच करें"
+  },
   "updatesCurrentVersion": {
     "message": "संस्करण $VERSION$",
     "placeholders": {

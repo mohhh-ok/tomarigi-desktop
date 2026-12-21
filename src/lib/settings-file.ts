@@ -110,6 +110,7 @@ export const FIELD_NAME: Record<FileField, MessageName[]> = {
   iconSets: ["iconSetHeading"],
   watchedFolders: ["rootsHeading"],
   defaultFolderLabels: ["rootsHeading"],
+  automaticUpdateChecks: ["updatesHeading", "updatesAutomaticChecks"],
   openReportsOnArrival: ["reportsSettingsHeading", "reportsAutoOpenLabel"],
   reportTextSize: ["reportsSettingsHeading", "reportsTextSizeLabel"],
 };
@@ -197,6 +198,7 @@ export async function applyFileDoc(
     switch (field) {
       case "chirps":
       case "readAloud":
+      case "automaticUpdateChecks":
       case "openReportsOnArrival":
         return onOff(v);
       case "chirpVolume":
@@ -251,6 +253,7 @@ export async function applyFileDoc(
     switch (field) {
       case "chirps":
       case "readAloud":
+      case "automaticUpdateChecks":
       case "openReportsOnArrival": {
         if (typeof raw !== "boolean") refuse("wrong-type");
         else accept(raw, [{ setting: name, from: onOff(applied[field]), to: onOff(raw) }]);

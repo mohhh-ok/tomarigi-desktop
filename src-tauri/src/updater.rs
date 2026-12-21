@@ -72,9 +72,13 @@ fn updater(app: &AppHandle) -> tauri_plugin_updater::Result<tauri_plugin_updater
     builder.build()
 }
 
+fn should_check(manual: bool, automatic: bool) -> bool {
+    manual || automatic
+}
+
 async fn check(app: AppHandle, manual: bool) {
     let before = current(&app);
-    if before.busy() {
+    if before.busy() || !should_check(manual, crate::settings_file::automatic_update_checks()) {
         return;
     }
     if manual {
@@ -202,6 +206,14 @@ pub(crate) fn update_install(app: AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn opting_out_only_skips_automatic_checks() {
+        assert!(!should_check(false, false));
+        assert!(should_check(false, true));
+        assert!(should_check(true, false));
+        assert!(should_check(true, true));
+    }
 
     /// An automatic check that ends while "Update to v<version>" is downloading or installing leaves the status alone,
     /// so the update isn't offered (and downloaded) a second time

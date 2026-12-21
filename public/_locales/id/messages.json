@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Pembaruan"
   },
+  "updatesAutomaticChecks": {
+    "message": "Periksa pembaruan secara otomatis"
+  },
   "updatesCurrentVersion": {
     "message": "Versi $VERSION$",
     "placeholders": {

@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Mga update"
   },
+  "updatesAutomaticChecks": {
+    "message": "Awtomatikong maghanap ng mga update"
+  },
   "updatesCurrentVersion": {
     "message": "Bersyon $VERSION$",
     "placeholders": {

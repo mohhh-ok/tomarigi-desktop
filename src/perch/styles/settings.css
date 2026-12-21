@@ -565,6 +565,10 @@ button.remove {
 
 /* Updates (settings/update-settings.tsx). The running version, then "Check for updates" or, once found, the update
    button: the one main action of the section, in the amber of the active tab, larger than the small buttons */
+.update-settings .voice-enable-row {
+  margin-bottom: 10px;
+}
+
 .update-version {
   margin: 0 0 10px;
   font-size: 13px;

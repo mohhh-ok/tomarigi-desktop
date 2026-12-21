@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "更新"
   },
+  "updatesAutomaticChecks": {
+    "message": "自动检查更新"
+  },
   "updatesCurrentVersion": {
     "message": "版本 $VERSION$",
     "placeholders": {

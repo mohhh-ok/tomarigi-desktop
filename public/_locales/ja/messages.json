@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "アップデート"
   },
+  "updatesAutomaticChecks": {
+    "message": "アップデートを自動で確認する"
+  },
   "updatesCurrentVersion": {
     "message": "バージョン $VERSION$",
     "placeholders": {

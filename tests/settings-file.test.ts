@@ -58,6 +58,7 @@ const APPLIED: FileDoc = {
   defaultFolderLabels: {},
   openReportsOnArrival: false,
   reportTextSize: 100,
+  automaticUpdateChecks: true,
 };
 
 /** A value saved for every store key the file stands for */
@@ -78,6 +79,7 @@ const STORE: Record<string, unknown> = {
   defaultRootLabels: { claude: "Mine" },
   reportsAutoOpen: true,
   reportTextSize: 125,
+  automaticUpdateChecks: false,
 };
 
 const edit = (over: FileDoc) => ({ ...APPLIED, ...over });
@@ -93,6 +95,13 @@ describe("file values and the store's", () => {
     }
   });
 
+  test("a file edit can disable automatic checks only with a boolean", async () => {
+    const apply = (automaticUpdateChecks: unknown) =>
+      applyFileDoc(edit({ automaticUpdateChecks }), APPLIED, APPLIED, deps());
+    expect((await apply(false)).accepted).toEqual([{ field: "automaticUpdateChecks", value: false }]);
+    expect((await apply("false")).refused[0]?.key).toBe("automaticUpdateChecks");
+  });
+
   test("the file holds the voice by id, without its label or credit", () => {
     expect(toFile("readoutVoice", { source: "local", local: { kind: "voicevox", baseUrl: "u", voice: "2", voiceLabel: "x", voicevoxCredit: true } })).toEqual({
       source: "local",
@@ -101,6 +110,7 @@ describe("file values and the store's", () => {
   });
 
   test("nothing saved writes the defaults the screen shows", () => {
+    expect(toFile("automaticUpdateChecks", undefined)).toBe(true);
     expect(toFile("chirps", undefined)).toBe(true);
     expect(toFile("readAloud", undefined)).toBe(false);
     expect(toFile("chirpVolume", undefined)).toBe(100);

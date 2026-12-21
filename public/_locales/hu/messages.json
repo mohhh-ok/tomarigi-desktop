@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Frissítések"
   },
+  "updatesAutomaticChecks": {
+    "message": "Frissítések automatikus keresése"
+  },
   "updatesCurrentVersion": {
     "message": "Verzió: $VERSION$",
     "placeholders": {

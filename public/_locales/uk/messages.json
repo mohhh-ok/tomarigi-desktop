@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Оновлення"
   },
+  "updatesAutomaticChecks": {
+    "message": "Автоматично перевіряти наявність оновлень"
+  },
   "updatesCurrentVersion": {
     "message": "Версія $VERSION$",
     "placeholders": {

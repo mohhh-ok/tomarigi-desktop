@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Aktualizácie"
   },
+  "updatesAutomaticChecks": {
+    "message": "Automaticky vyhľadávať aktualizácie"
+  },
   "updatesCurrentVersion": {
     "message": "Verzia $VERSION$",
     "placeholders": {

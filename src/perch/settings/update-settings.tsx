@@ -1,6 +1,9 @@
 // "Updates" on the settings screen (docs/design/updates.md "Updates"): the running version, "Check for updates", and once a
 // newer version is found, "Update to v<version>" with the download progress. Up to date / check failed only come
 // from a manual check (src-tauri/src/updater.rs)
+import { useEffect, useState } from "react";
+import { kvGet, kvPut } from "@/lib/kv";
+import { onSettingsChanged } from "@/lib/settings-sync";
 import { t } from "@/lib/i18n";
 import { BusyButton } from "./busy-button";
 import type { UpdateStatus } from "../use-updates";
@@ -12,11 +15,35 @@ type Props = {
   onInstall: () => void;
 };
 
+const automaticKey = "automaticUpdateChecks";
+
+function AutomaticChecks() {
+  const [enabled, setEnabled] = useState<boolean | null>(null);
+  useEffect(() => {
+    const load = () => void kvGet(automaticKey).then((value) => setEnabled(value !== false), () => {});
+    load();
+    return onSettingsChanged([automaticKey], load);
+  }, []);
+
+  const toggle = (checked: boolean) => {
+    setEnabled(checked);
+    void kvPut(automaticKey, checked).catch(() => setEnabled(!checked));
+  };
+
+  return (
+    <label className="voice-enable-row">
+      <input type="checkbox" checked={enabled ?? true} disabled={enabled === null} onChange={(e) => toggle(e.target.checked)} />
+      {t("updatesAutomaticChecks")}
+    </label>
+  );
+}
+
 export function UpdateSettings({ status, version, onCheck, onInstall }: Props) {
   return (
     <section className="update-settings">
       <h2>{t("updatesHeading")}</h2>
       {version && <p className="update-version">{t("updatesCurrentVersion", version)}</p>}
+      <AutomaticChecks />
       <UpdateBody status={status} onCheck={onCheck} onInstall={onInstall} />
     </section>
   );

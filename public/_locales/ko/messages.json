@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "업데이트"
   },
+  "updatesAutomaticChecks": {
+    "message": "자동으로 업데이트 확인"
+  },
   "updatesCurrentVersion": {
     "message": "버전 $VERSION$",
     "placeholders": {

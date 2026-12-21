@@ -41,4 +41,5 @@ grep '\[settings-file\]' {{LOG}} | tail -n 20
 ## What can't be set here
 
 - API keys (Anthropic, OpenAI) are never read from this file. Ask the user to paste them on Tomarigi's settings screen (Settings → AI for summaries). `summaryProvider` can choose `anthropic` or `openai` only after the user has saved its key there.
-- Debug options, updates and the window's size and place aren't in the file.
+- Set `automaticUpdateChecks` to false to skip checks at launch and every 6 hours. You can still check manually from Settings or the menu bar.
+- Debug options and the window's size and place aren't in the file.

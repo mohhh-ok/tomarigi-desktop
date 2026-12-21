@@ -323,6 +323,9 @@
   "updatesHeading": {
     "message": "Cập nhật"
   },
+  "updatesAutomaticChecks": {
+    "message": "Tự động kiểm tra bản cập nhật"
+  },
   "updatesCurrentVersion": {
     "message": "Phiên bản $VERSION$",
     "placeholders": {
