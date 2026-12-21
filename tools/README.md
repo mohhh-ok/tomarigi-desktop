@@ -115,6 +115,16 @@ opened.
 bun tools/requests-replay.ts /tmp/tomarigi-desktop/idb/IndexedDB.sqlite3 ~/.claude/projects/<project>/<session id>.jsonl
 ```
 
+## close-pane-check.mjs
+
+Check the Codex close action in headless WebKit with a real, idle Ghostty pane on macOS.
+Pass the absolute path of the session's rollout and the terminal Codex PID as the two arguments to
+`node tools/close-pane-check.mjs` with `PLAYWRIGHT` set as above. The page uses the concierge's real hook and
+report lines. The test supplies a positive answer in isolation, calls the read-only Rust integration test for the
+page's target, and intercepts the click. No live request is changed. To **close a disposable test pane**, append
+`--close-test-pane TERMINAL-ID`. Only this mode sends the verified target back to Rust for a real close.
+Confirm afterwards that Ghostty removed just that pane.
+
 ## concierge-tab-shot.mjs
 
 Shoots the mock's Concierge tab at given window widths (default 340px and 260px) for a UI check of its bubble: the

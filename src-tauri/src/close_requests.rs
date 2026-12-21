@@ -357,6 +357,19 @@ mod tests {
     #[test]
     #[ignore = "reads a live Codex pane specified on stdin without closing it"]
     fn verifies_codex_pane_without_closing() {
+        check_codex_pane(false);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "closes the explicitly named disposable Ghostty pane on the test page's click"]
+    fn closes_verified_codex_test_pane() {
+        check_codex_pane(true);
+    }
+
+    #[cfg(target_os = "macos")]
+    fn check_codex_pane(close: bool) {
+        use std::io::Write;
         let mut line = String::new();
         std::io::stdin().read_line(&mut line).unwrap();
         let input: Value = serde_json::from_str(&line).unwrap();
@@ -376,6 +389,22 @@ mod tests {
         let lookup = || pane_in(&d, &request, root, &revision, Some(pid), None);
         let first = lookup().expect("no verified target");
         assert!(lookup().as_ref() == Some(&first), "target changed");
+        if input["page"] == true {
+            let target = json!(first);
+            if close {
+                let id = input["closeTestPane"].as_str().unwrap();
+                assert!(!id.is_empty() && !id.starts_with('%') && target["id"] == id);
+            }
+            println!("verified-pane {target}");
+            std::io::stdout().flush().unwrap();
+            if close {
+                line.clear();
+                std::io::stdin().read_line(&mut line).unwrap();
+                let expected = serde_json::from_str(&line).unwrap();
+                assert!(first == expected);
+                assert!(pane_in(&d, &request, root, &revision, Some(pid), Some(&expected)).is_some());
+            }
+        }
     }
 
     #[test]
