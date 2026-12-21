@@ -571,8 +571,7 @@ export function speakReportCame(name: string): void {
 /** A close request line's words for readout: the name and the session's reason cleaned as any other text read */
 export function closeRequestSpeech(line: Pick<CloseRequestLine, "state" | "reason" | "name">): string {
   const reason = line.reason === undefined ? undefined : sanitizeSnippetForSpeech(line.reason);
-  // Heard, not clicked: closable says to close it from its pane
-  return closeRequestText({ state: line.state, reason }, sanitizeProjectForSpeech(line.name), false);
+  return closeRequestText({ ...line, reason }, sanitizeProjectForSpeech(line.name), false);
 }
 
 /** Reads a close request's line once it is answered (docs/design/close-requests.md, C6). The caller applies "Read aloud" */

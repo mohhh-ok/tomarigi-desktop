@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ es pot tancar.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ es pot tancar. Tanca-la des del seu panell.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "En enviar, la finestra es tanca i l'informe acaba"
+  },
+  "reportGoToPane": {
+    "message": "Ves al plafó"
+  },
+  "reportClosePane": {
+    "message": "Tanca el plafó"
+  },
+  "reportClosePaneFailed": {
+    "message": "No s’ha pogut tancar el plafó."
   },
   "reportCloseRequest": {
     "message": "Demana tancar"

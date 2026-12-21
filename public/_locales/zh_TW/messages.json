@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ 可以關閉了。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ 可以關閉了。請在它的窗格裡關閉。",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "傳送後視窗會關閉，此報告隨之結束"
+  },
+  "reportGoToPane": {
+    "message": "前往窗格"
+  },
+  "reportClosePane": {
+    "message": "關閉窗格"
+  },
+  "reportClosePaneFailed": {
+    "message": "無法關閉窗格。"
   },
   "reportCloseRequest": {
     "message": "請求關閉"

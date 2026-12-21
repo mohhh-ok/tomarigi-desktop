@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ można zamknąć.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ można zamknąć. Zamknij ją w jej panelu.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Wysłanie zamknie okno i zakończy raport"
+  },
+  "reportGoToPane": {
+    "message": "Przejdź do panelu"
+  },
+  "reportClosePane": {
+    "message": "Zamknij panel"
+  },
+  "reportClosePaneFailed": {
+    "message": "Nie udało się zamknąć panelu."
   },
   "reportCloseRequest": {
     "message": "Poproś o zamknięcie"

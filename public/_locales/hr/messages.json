@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ se može zatvoriti.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ se može zatvoriti. Zatvorite je u njezinu oknu.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Slanjem se prozor zatvara i izvješće završava"
+  },
+  "reportGoToPane": {
+    "message": "Idi na okno"
+  },
+  "reportClosePane": {
+    "message": "Zatvori okno"
+  },
+  "reportClosePaneFailed": {
+    "message": "Okno se ne može zatvoriti."
   },
   "reportCloseRequest": {
     "message": "Zatraži zatvaranje"

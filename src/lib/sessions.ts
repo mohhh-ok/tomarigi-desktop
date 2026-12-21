@@ -33,6 +33,7 @@ import {
   pruneCaches,
   scanState,
   snippetCache,
+  turnMessageCache,
   turnSendsCache,
   typedCache,
 } from "./session-store";
@@ -304,6 +305,12 @@ function buildViews(
       slug,
       state: displayState,
       sinceMs,
+      ...((agent === "claude" || agent === "codex") && {
+        transcript: {
+          path: file.path, size: file.size, modified: file.lastModified, writtenAt,
+          inputAt: turnMessageCache.get(id)?.inputAt,
+        },
+      }),
       toolName: tail.kind === "tool_use" ? tail.toolName : undefined,
       chicks: shownChickViews.length > 0 ? shownChickViews : undefined,
       snippet,

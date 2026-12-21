@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ bisa ditutup.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ bisa ditutup. Tutup dari panelnya.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Mengirim akan menutup jendela dan mengakhiri laporan"
+  },
+  "reportGoToPane": {
+    "message": "Buka panel"
+  },
+  "reportClosePane": {
+    "message": "Tutup panel"
+  },
+  "reportClosePaneFailed": {
+    "message": "Panel tidak dapat ditutup."
   },
   "reportCloseRequest": {
     "message": "Minta ditutup"

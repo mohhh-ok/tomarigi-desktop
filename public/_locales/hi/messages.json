@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ को बंद किया जा सकता है।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ को बंद किया जा सकता है। उसे उसके पैन से बंद करें।",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "भेजने पर विंडो बंद हो जाएगी और रिपोर्ट समाप्त हो जाएगी"
+  },
+  "reportGoToPane": {
+    "message": "पैन पर जाएँ"
+  },
+  "reportClosePane": {
+    "message": "पैन बंद करें"
+  },
+  "reportClosePaneFailed": {
+    "message": "पैन बंद नहीं हुआ।"
   },
   "reportCloseRequest": {
     "message": "बंद करने का अनुरोध"

@@ -124,6 +124,29 @@ pub(crate) async fn live_sessions(config_dir: String) -> LiveScan {
         .unwrap_or(LiveScan { present: true, sessions: Vec::new(), reliable: false })
 }
 
+/// A jump can use a likely TUI. Closing needs a process that owns just this session.
+pub(crate) fn pane_process(agent: &str, root: &str, session: &str) -> Option<u32> {
+    match agent {
+        "claude" => {
+            let scan = live_sessions_blocking(root);
+            let mut matches = scan.sessions.iter().filter(|s| s.session_id == session);
+            let s = matches.next()?;
+            if !scan.reliable || matches.next().is_some() || s.proc_started_at.is_none()
+                || s.status.as_deref() != Some("idle") {
+                return None;
+            }
+            Some(s.pid)
+        }
+        "codex" => {
+            let scan = live_codex_threads_blocking(root);
+            let thread = scan.threads.iter().find(|t| t.thread_id == session)?;
+            (scan.reliable && !thread.shared && scan.threads.iter().filter(|t| t.pid == thread.pid).count() == 1)
+                .then_some(thread.pid)
+        }
+        _ => None,
+    }
+}
+
 fn live_sessions_blocking(config_dir: &str) -> LiveScan {
     let dir = expand(config_dir).join("sessions");
     let items = match std::fs::read_dir(&dir) {

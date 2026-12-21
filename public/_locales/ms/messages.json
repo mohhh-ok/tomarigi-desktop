@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ boleh ditutup.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ boleh ditutup. Tutup dari panelnya.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Menghantar akan menutup tetingkap dan menamatkan laporan"
+  },
+  "reportGoToPane": {
+    "message": "Pergi ke anak tetingkap"
+  },
+  "reportClosePane": {
+    "message": "Tutup anak tetingkap"
+  },
+  "reportClosePaneFailed": {
+    "message": "Anak tetingkap tidak dapat ditutup."
   },
   "reportCloseRequest": {
     "message": "Minta ditutup"

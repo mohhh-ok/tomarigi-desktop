@@ -67,7 +67,7 @@ pub(super) fn pick_client(list_clients: &str, session: &str) -> Option<(String, 
 
 /// The tmux binary from the usual install places (a GUI app has no shell PATH). The path ps shows is not run,
 /// so a process's own name can't make Tomarigi run another program
-fn binary() -> String {
+pub(super) fn binary() -> String {
     ["/opt/homebrew/bin/tmux", "/usr/local/bin/tmux", "/opt/local/bin/tmux", "/usr/bin/tmux"]
         .into_iter()
         .find(|p| std::path::Path::new(p).exists())
@@ -75,7 +75,7 @@ fn binary() -> String {
         .to_string()
 }
 
-fn run(bin: &str, socket: &[String], args: &[&str]) -> Result<String, String> {
+pub(super) fn run(bin: &str, socket: &[String], args: &[&str]) -> Result<String, String> {
     let out = Command::new(bin).args(socket).args(args).output().map_err(|e| format!("{bin}: {e}"))?;
     if !out.status.success() {
         return Err(format!("{} failed: {}", args[0], String::from_utf8_lossy(&out.stderr).trim()));
@@ -86,12 +86,20 @@ fn run(bin: &str, socket: &[String], args: &[&str]) -> Result<String, String> {
 /// Selects the pane with tty in the tmux server that is an ancestor, and returns the client now showing it
 pub(super) fn switch_to(server: &Proc, tty: &str) -> Result<Client, String> {
     let bin = binary();
+    let socket = server_socket(server);
+    switch_client(&bin, socket, tty)
+}
+
+pub(super) fn server_socket(server: &Proc) -> Vec<String> {
     let command_line = Command::new("ps")
         .args(["-o", "args=", "-p", &server.pid.to_string()])
         .output()
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
-    let socket = socket_args(command_line.trim());
+    socket_args(command_line.trim())
+}
+
+fn switch_client(bin: &str, socket: Vec<String>, tty: &str) -> Result<Client, String> {
     let panes = run(&bin, &socket, &["list-panes", "-a", "-F", "#{pane_tty} #{pane_id} #{session_name}"])?;
     let (pane_id, session) = pane_of(&panes, tty).ok_or("tty is not a tmux pane")?;
     let clients = run(&bin, &socket, &["list-clients", "-F", "#{client_tty} #{client_pid} #{client_activity} #{client_session}"])?;

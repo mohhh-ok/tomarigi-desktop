@@ -407,7 +407,7 @@ export default function App({
   const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef, sessionsRead, { goToSession, canFocus });
   // Close requests (docs/design/close-requests.md); the mock seeds `?closeRequests=1`
   const mockCloseCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("closeRequests") ?? 0);
-  const closeLines = useCloseRequests(mockCloseCount, displaySessions, sessions, voiceEnabledRef, sessionsRead || !source.usesRoots);
+  const closeLines = useCloseRequests(mockCloseCount, displaySessions, sessions, voiceEnabledRef, sessionsRead || !source.usesRoots, roots);
   const reportsWaiting = reportLines(reportsApi.reports, Infinity).shown.length > 0 || closeLines.length > 0;
   const reportLinesIn = (max: number, onMore?: () => void) => {
     if (!reportsWaiting) return undefined;

@@ -96,6 +96,7 @@ export interface SessionView {
   slug: string;
   state: BirdState;
   sinceMs: number; // time since the last write
+  transcript?: { path: string; size: number; modified: number; writtenAt: number; inputAt?: number };
   toolName?: string; // tool name while idle on a tool_use
   chicks?: ChickView[]; // subagents (exist only as children of a parent)
   // Snippet of the latest user message (pickSnippet). Always shows "what this session was asked to do"

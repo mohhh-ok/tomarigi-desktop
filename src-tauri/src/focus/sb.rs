@@ -142,6 +142,10 @@ mod imp {
     /// Blocks until the user answers, so never on the main thread (docs/design/jumping-to-terminal.md "Asking for that
     /// permission")
     pub(crate) fn automation(pid: u32) -> super::Automation {
+        permission(pid, true)
+    }
+
+    pub(crate) fn permission(pid: u32, prompt: bool) -> super::Automation {
         let pid = pid as i32;
         let mut desc = AEDesc { descriptor_type: 0, data_handle: std::ptr::null_mut() };
         let made = unsafe {
@@ -155,7 +159,7 @@ mod imp {
             AEDeterminePermissionToAutomateTarget(&desc, fourcc(b"core"), fourcc(b"getd"), ask.into())
         };
         let mut status = determine(false);
-        if status == super::WOULD_REQUIRE_CONSENT {
+        if prompt && status == super::WOULD_REQUIRE_CONSENT {
             status = determine(true);
         }
         unsafe { AEDisposeDesc(&mut desc) };
@@ -198,6 +202,9 @@ mod imp {
     }
     pub(crate) fn activate(_pid: u32) {}
     pub(crate) fn open_app(_pid: u32) {}
+    pub(crate) fn permission(_pid: u32, _prompt: bool) -> super::Automation {
+        super::Automation::Allowed
+    }
     pub(crate) fn automation(_pid: u32) -> super::Automation {
         super::Automation::Allowed
     }

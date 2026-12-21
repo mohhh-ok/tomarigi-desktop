@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ kan worden gesloten.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ kan worden gesloten. Sluit hem in het paneel.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Versturen sluit het venster en beëindigt het rapport"
+  },
+  "reportGoToPane": {
+    "message": "Naar deelvenster"
+  },
+  "reportClosePane": {
+    "message": "Deelvenster sluiten"
+  },
+  "reportClosePaneFailed": {
+    "message": "Sluiten van het deelvenster is mislukt."
   },
   "reportCloseRequest": {
     "message": "Vragen om te sluiten"

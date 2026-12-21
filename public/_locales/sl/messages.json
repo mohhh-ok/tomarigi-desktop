@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ je mogoče zapreti.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ je mogoče zapreti. Zaprite jo v njenem podoknu.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Pošiljanje zapre okno in konča poročilo"
+  },
+  "reportGoToPane": {
+    "message": "Pojdi na podokno"
+  },
+  "reportClosePane": {
+    "message": "Zapri podokno"
+  },
+  "reportClosePaneFailed": {
+    "message": "Podokna ni bilo mogoče zapreti."
   },
   "reportCloseRequest": {
     "message": "Prosi za zaprtje"

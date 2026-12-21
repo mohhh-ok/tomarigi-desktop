@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ kan lukkes.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ kan lukkes. Luk den i dens rude.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Når du sender, lukkes vinduet, og rapporten afsluttes"
+  },
+  "reportGoToPane": {
+    "message": "Gå til rude"
+  },
+  "reportClosePane": {
+    "message": "Luk rude"
+  },
+  "reportClosePaneFailed": {
+    "message": "Ruden kunne ikke lukkes."
   },
   "reportCloseRequest": {
     "message": "Bed om at lukke"

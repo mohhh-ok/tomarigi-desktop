@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ বন্ধ করা যায়।",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ বন্ধ করা যায়। এর প্যান থেকে বন্ধ করুন।",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "পাঠালে উইন্ডো বন্ধ হবে এবং রিপোর্ট শেষ হবে"
+  },
+  "reportGoToPane": {
+    "message": "প্যানে যান"
+  },
+  "reportClosePane": {
+    "message": "প্যান বন্ধ করুন"
+  },
+  "reportClosePaneFailed": {
+    "message": "প্যান বন্ধ করা যায়নি।"
   },
   "reportCloseRequest": {
     "message": "বন্ধের অনুরোধ"

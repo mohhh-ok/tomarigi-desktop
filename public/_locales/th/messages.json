@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "ปิด $NAME$ ได้แล้ว",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "ปิด $NAME$ ได้แล้ว ปิดจากบานหน้าต่างของมัน",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "เมื่อส่ง หน้าต่างจะปิดและรายงานนี้จะสิ้นสุด"
+  },
+  "reportGoToPane": {
+    "message": "ไปที่บานหน้าต่าง"
+  },
+  "reportClosePane": {
+    "message": "ปิดบานหน้าต่าง"
+  },
+  "reportClosePaneFailed": {
+    "message": "ปิดบานหน้าต่างไม่ได้"
   },
   "reportCloseRequest": {
     "message": "ขอปิด"

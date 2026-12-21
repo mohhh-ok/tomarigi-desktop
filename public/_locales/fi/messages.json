@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ voidaan sulkea.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ voidaan sulkea. Sulje se sen ruudussa.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Lähettäminen sulkee ikkunan ja päättää raportin"
+  },
+  "reportGoToPane": {
+    "message": "Siirry ruutuun"
+  },
+  "reportClosePane": {
+    "message": "Sulje ruutu"
+  },
+  "reportClosePaneFailed": {
+    "message": "Ruudun sulkeminen epäonnistui."
   },
   "reportCloseRequest": {
     "message": "Pyydä sulkemista"

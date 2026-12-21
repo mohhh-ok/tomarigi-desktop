@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ kann geschlossen werden.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ kann geschlossen werden. Schließen Sie sie in ihrem Bereich.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Senden schließt das Fenster und beendet den Bericht"
+  },
+  "reportGoToPane": {
+    "message": "Zum Bereich"
+  },
+  "reportClosePane": {
+    "message": "Bereich schließen"
+  },
+  "reportClosePaneFailed": {
+    "message": "Der Bereich konnte nicht geschlossen werden."
   },
   "reportCloseRequest": {
     "message": "Schließen anfragen"

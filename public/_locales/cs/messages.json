@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ lze zavřít.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ lze zavřít. Zavřete ji v jejím panelu.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Odesláním se okno zavře a hlášení skončí"
+  },
+  "reportGoToPane": {
+    "message": "Přejít na panel"
+  },
+  "reportClosePane": {
+    "message": "Zavřít panel"
+  },
+  "reportClosePaneFailed": {
+    "message": "Panel se nepodařilo zavřít."
   },
   "reportCloseRequest": {
     "message": "Požádat o zavření"

@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$은(는) 닫아도 괜찮아요.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$은(는) 닫아도 괜찮아요. 창에서 닫아 주세요.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "보내면 창이 닫히고 이 보고는 끝납니다"
+  },
+  "reportGoToPane": {
+    "message": "창으로 이동"
+  },
+  "reportClosePane": {
+    "message": "창 닫기"
+  },
+  "reportClosePaneFailed": {
+    "message": "창을 닫지 못했습니다."
   },
   "reportCloseRequest": {
     "message": "종료 요청"

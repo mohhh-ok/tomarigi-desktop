@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "Có thể đóng $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "Có thể đóng $NAME$. Hãy đóng từ ngăn của nó.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Gửi sẽ đóng cửa sổ và kết thúc báo cáo"
+  },
+  "reportGoToPane": {
+    "message": "Đi đến ngăn"
+  },
+  "reportClosePane": {
+    "message": "Đóng ngăn"
+  },
+  "reportClosePaneFailed": {
+    "message": "Không thể đóng ngăn."
   },
   "reportCloseRequest": {
     "message": "Yêu cầu đóng"

@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "يمكن إغلاق $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "يمكن إغلاق $NAME$. أغلقها من لوحتها.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "يؤدي الإرسال إلى إغلاق النافذة وإنهاء التقرير"
+  },
+  "reportGoToPane": {
+    "message": "انتقل إلى الجزء"
+  },
+  "reportClosePane": {
+    "message": "إغلاق الجزء"
+  },
+  "reportClosePaneFailed": {
+    "message": "تعذر إغلاق الجزء."
   },
   "reportCloseRequest": {
     "message": "طلب الإغلاق"

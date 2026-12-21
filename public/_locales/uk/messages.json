@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ можна закрити.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ можна закрити. Закрийте її в її панелі.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Після надсилання вікно закриється, а звіт завершиться"
+  },
+  "reportGoToPane": {
+    "message": "Перейти до панелі"
+  },
+  "reportClosePane": {
+    "message": "Закрити панель"
+  },
+  "reportClosePaneFailed": {
+    "message": "Не вдалося закрити панель."
   },
   "reportCloseRequest": {
     "message": "Запитати про закриття"

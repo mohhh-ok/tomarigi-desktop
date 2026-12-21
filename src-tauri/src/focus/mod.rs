@@ -7,6 +7,7 @@
 // Windows (win32.rs) and Linux (x11.rs) have their own focus_pid_sync (docs/design/platforms.md "Platforms")
 pub(crate) mod desktop;
 mod ghostty;
+pub(crate) mod close;
 mod iterm2;
 mod kitty;
 pub(crate) mod sb;

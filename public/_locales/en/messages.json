@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ can be closed.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ can be closed. Close it from its pane.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Sending closes this window and ends the report"
+  },
+  "reportGoToPane": {
+    "message": "Go to pane"
+  },
+  "reportClosePane": {
+    "message": "Close pane"
+  },
+  "reportClosePaneFailed": {
+    "message": "Couldn’t close the pane."
   },
   "reportCloseRequest": {
     "message": "Ask to close"

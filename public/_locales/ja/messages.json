@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ は閉じて大丈夫です。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ は閉じて大丈夫です。ペインから閉じてください",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "送ると窓が閉じ、この報告は終わります"
+  },
+  "reportGoToPane": {
+    "message": "ペインに移動"
+  },
+  "reportClosePane": {
+    "message": "ペインを閉じる"
+  },
+  "reportClosePaneFailed": {
+    "message": "ペインを閉じられませんでした。"
   },
   "reportCloseRequest": {
     "message": "終了リクエスト"

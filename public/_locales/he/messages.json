@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "אפשר לסגור את $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "אפשר לסגור את $NAME$. סגרו אותה מהחלונית שלה.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "השליחה סוגרת את החלון ומסיימת את הדוח"
+  },
+  "reportGoToPane": {
+    "message": "מעבר לחלונית"
+  },
+  "reportClosePane": {
+    "message": "סגירת החלונית"
+  },
+  "reportClosePaneFailed": {
+    "message": "לא ניתן לסגור את החלונית."
   },
   "reportCloseRequest": {
     "message": "בקשת סגירה"

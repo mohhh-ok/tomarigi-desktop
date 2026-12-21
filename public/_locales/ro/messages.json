@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ poate fi închisă.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ poate fi închisă. Închide-o din panoul ei.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Trimiterea închide fereastra și încheie raportul"
+  },
+  "reportGoToPane": {
+    "message": "Mergi la panou"
+  },
+  "reportClosePane": {
+    "message": "Închide panoul"
+  },
+  "reportClosePaneFailed": {
+    "message": "Panoul nu a putut fi închis."
   },
   "reportCloseRequest": {
     "message": "Cere închiderea"

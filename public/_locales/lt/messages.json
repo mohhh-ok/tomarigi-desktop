@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ galima uždaryti.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ galima uždaryti. Uždarykite ją jos srityje.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Išsiuntus langas užsidarys ir ataskaita baigsis"
+  },
+  "reportGoToPane": {
+    "message": "Eiti į sritį"
+  },
+  "reportClosePane": {
+    "message": "Uždaryti sritį"
+  },
+  "reportClosePaneFailed": {
+    "message": "Nepavyko uždaryti srities."
   },
   "reportCloseRequest": {
     "message": "Prašyti uždaryti"

@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ se puede cerrar.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ se puede cerrar. Ciérrala desde su panel.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Al enviar se cierra la ventana y termina el informe"
+  },
+  "reportGoToPane": {
+    "message": "Ir al panel"
+  },
+  "reportClosePane": {
+    "message": "Cerrar panel"
+  },
+  "reportClosePaneFailed": {
+    "message": "No se pudo cerrar el panel."
   },
   "reportCloseRequest": {
     "message": "Pedir cerrar"

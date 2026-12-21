@@ -22,6 +22,7 @@ export interface CloseRequest {
   state: CloseRequestState;
   reason?: string;
   answeredAt?: number;
+  sentAt?: number;
   // When the page first saw the session not working after its answer
   idleAt?: number;
 }
@@ -62,7 +63,7 @@ export function closeRequestStep(
   const view = viewOfSession(r.agent, r.decider, views);
   if (!view) return { kind: "missing" };
   const working = view.state === "working";
-  const lastWrite = now - view.sinceMs;
+  const lastWrite = view.transcript?.writtenAt ?? now - view.sinceMs;
   if (r.state === "checking") {
     if (working) return { kind: "none" };
     const wrote = lastWrite > r.requestedAt;
@@ -70,8 +71,11 @@ export function closeRequestStep(
     if (!wrote && now - r.requestedAt >= NO_WAKE_MS) return { kind: "no-answer" };
     return { kind: "none" };
   }
+  const answer = r.sentAt ?? r.answeredAt;
+  const input = Math.max(view.transcript?.inputAt ?? 0, view.turnFrom ?? 0, view.typedMessages?.at(-1)?.at ?? 0);
+  if (answer !== undefined && input > answer) return { kind: "remove" };
   if (r.idleAt === undefined) return working ? { kind: "none" } : { kind: "idle" };
-  return working && lastWrite > r.idleAt ? { kind: "remove" } : { kind: "none" };
+  return lastWrite > r.idleAt ? { kind: "remove" } : { kind: "none" };
 }
 
 // The deciding session's bird missing from this many polls in a row: the session was closed (C7)
@@ -118,6 +122,7 @@ export function cutReason(reason: string, max = REASON_MAX): string {
 }
 
 export interface CloseRequestLine {
+  closePane?: () => Promise<boolean>;
   key: string;
   state: CloseRequestState;
   name: string;
@@ -126,6 +131,15 @@ export interface CloseRequestLine {
   reason?: string;
   // When the line last changed (the press, or the answer)
   changedAt: number;
+}
+
+export function paneCandidate(r: CloseRequest, views: SessionView[]) {
+  if (r.state !== "closable" || !r.idleAt) return;
+  const matches = views.filter((view) => viewOfSession(r.agent, r.decider, [view]));
+  const [view] = matches;
+  if (matches.length !== 1 || !view?.transcript || (view.state !== "done" && view.state !== "dozing")) return;
+  if (view.transcript.writtenAt > r.idleAt || (view.transcript.inputAt ?? 0) > (r.sentAt ?? r.answeredAt ?? 0)) return;
+  return { id: view.id, transcript: view.transcript };
 }
 
 // The lines' order: what the user can act on now first, so a closable session isn't left under the Garden's 「ほか N 件」
@@ -155,11 +169,12 @@ export function closeRequestLines(requests: CloseRequest[], views: SessionView[]
 
 /** A line's words, with name standing for the session's name (a mark the caller draws the name into, or the name). linked:
     the line is a link to the pane, so closable says a click goes there; otherwise it only says to close it from its pane */
-export function closeRequestText(line: Pick<CloseRequestLine, "state" | "reason">, name: string, linked: boolean): string {
+export function closeRequestText(line: Pick<CloseRequestLine, "state" | "reason" | "closePane">, name: string, linked: boolean): string {
   switch (line.state) {
     case "checking":
       return t("closeRequestChecking", name);
     case "closable":
+      if (line.closePane) return t("closeRequestReady", name);
       return t(linked ? "closeRequestClosableLink" : "closeRequestClosable", name);
     case "not-yet":
       return t("closeRequestNotYet", [name, line.reason ?? ""]);

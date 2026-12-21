@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ را می‌شود بست.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ را می‌شود بست. آن را از پنلش ببندید.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "با ارسال، پنجره بسته می‌شود و گزارش پایان می‌یابد"
+  },
+  "reportGoToPane": {
+    "message": "رفتن به پنل"
+  },
+  "reportClosePane": {
+    "message": "بستن پنل"
+  },
+  "reportClosePaneFailed": {
+    "message": "بستن پنل ممکن نشد."
   },
   "reportCloseRequest": {
     "message": "درخواست بستن"

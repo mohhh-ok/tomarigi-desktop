@@ -1,6 +1,9 @@
 // Close requests (docs/design/close-requests.md "The steps the page takes"): the list from the app (close_requests.rs),
 // moved on from the birds on every poll, and each answer's line read aloud once
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { paneCandidate } from "@/lib/close-requests";
+import { codexDirOf, configDirOf } from "@/lib/sessions";
+import type { RootEntry } from "@/lib/settings-store";
 import { invoke } from "@tauri-apps/api/core";
 import { closeRequestLines, closeRequestStep, missingRemoves, type CloseRequest, type CloseRequestLine, type MissingTrack } from "@/lib/close-requests";
 import { codexParentOf } from "@/lib/codex-rollout";
@@ -20,6 +23,7 @@ export function useCloseRequests(
   voiceEnabledRef: { current: boolean },
   // The first scan of the sessions has ended, so the birds are known
   sessionsRead: boolean,
+  roots: RootEntry[],
 ): CloseRequestLine[] {
   const sessionsRef = useRef(sessions);
   sessionsRef.current = sessions;
@@ -52,7 +56,7 @@ export function useCloseRequests(
     const now = Date.now();
     scanState.askedDeciders = new Set(requests.map((r) => deciderKey(r.agent, r.decider)));
     for (const r of requests) {
-      const args = { agent: r.agent, sessionId: r.sessionId };
+      const args = { agent: r.agent, sessionId: r.sessionId, request: r };
       const step = closeRequestStep(r, sessions, now, codexParentOf);
       switch (step.kind) {
         case "set-decider":
@@ -73,7 +77,38 @@ export function useCloseRequests(
     }
   }, [requests, sessions, poll, mock, sessionsRead]);
 
-  const lines = closeRequestLines(requests, sessions);
+  const current = requests.filter((r) => mock !== undefined || closeRequestStep(r, sessions, Date.now(), codexParentOf).kind !== "remove");
+  const lines = closeRequestLines(current, sessions);
+  const candidates = current.flatMap((r) => {
+    const view = mock === undefined && paneCandidate(r, sessions);
+    if (!view) return [];
+    const root = roots.find((entry) => entry.id === view.id.split("/")[0]);
+    if (!root || root.kind !== r.agent) return [];
+    const args = { request: r, root: r.agent === "claude" ? configDirOf(root) : codexDirOf(root), transcript: view.transcript };
+    return [{ key: `${r.agent}-${r.sessionId}`, args }];
+  });
+  const snapshot = JSON.stringify(candidates);
+  const [panes, setPanes] = useState<Record<string, unknown>>({});
+  useEffect(() => {
+    let cancelled = false;
+    async function refresh() {
+      const next: Record<string, unknown> = {};
+      for (const { args } of JSON.parse(snapshot) as typeof candidates) {
+        if (cancelled) return;
+        next[JSON.stringify(args)] = await invoke("close_requests_pane", { ...args, expected: null }).catch(() => null);
+      }
+      if (!cancelled) setPanes(next);
+    }
+    void refresh();
+    return () => { cancelled = true; };
+  }, [snapshot, poll]);
+  for (const line of lines) {
+    if (mock !== undefined && line.state === "closable") line.closePane = async () => true;
+    const args = candidates.find((c) => c.key === line.key)?.args;
+    if (!args) continue;
+    const expected = panes[JSON.stringify(args)];
+    if (expected) line.closePane = async () => !!(await invoke("close_requests_pane", { ...args, expected }).catch(() => null));
+  }
 
   // Each answer's line once (C6); checking isn't read, as the user just pressed
   const read = useRef(new Map<string, number>());

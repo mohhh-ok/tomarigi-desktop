@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ può essere chiusa.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ può essere chiusa. Chiudila dal suo riquadro.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "L'invio chiude la finestra e termina il report"
+  },
+  "reportGoToPane": {
+    "message": "Vai al riquadro"
+  },
+  "reportClosePane": {
+    "message": "Chiudi riquadro"
+  },
+  "reportClosePaneFailed": {
+    "message": "Impossibile chiudere il riquadro."
   },
   "reportCloseRequest": {
     "message": "Chiedi di chiudere"

@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "Puwede nang isara si $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "Puwede nang isara si $NAME$. Isara ito mula sa pane nito.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Kapag ipinadala, magsasara ang window at matatapos ang ulat"
+  },
+  "reportGoToPane": {
+    "message": "Pumunta sa pane"
+  },
+  "reportClosePane": {
+    "message": "Isara ang pane"
+  },
+  "reportClosePaneFailed": {
+    "message": "Hindi maisara ang pane."
   },
   "reportCloseRequest": {
     "message": "Hilinging isara"

@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ pode ser fechada.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ pode ser fechada. Feche-a no respetivo painel.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Ao enviar, a janela fecha e o relatório termina"
+  },
+  "reportGoToPane": {
+    "message": "Ir para o painel"
+  },
+  "reportClosePane": {
+    "message": "Fechar painel"
+  },
+  "reportClosePaneFailed": {
+    "message": "Não foi possível fechar o painel."
   },
   "reportCloseRequest": {
     "message": "Pedir para fechar"

@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ kapatılabilir.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ kapatılabilir. Bölmesinden kapatın.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Gönderince pencere kapanır ve rapor sona erer"
+  },
+  "reportGoToPane": {
+    "message": "Bölmeye git"
+  },
+  "reportClosePane": {
+    "message": "Bölmeyi kapat"
+  },
+  "reportClosePaneFailed": {
+    "message": "Bölme kapatılamadı."
   },
   "reportCloseRequest": {
     "message": "Kapatmayı sor"

@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ kan lukkes.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ kan lukkes. Lukk den i ruten dens.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Når du sender, lukkes vinduet og rapporten avsluttes"
+  },
+  "reportGoToPane": {
+    "message": "Gå til rute"
+  },
+  "reportClosePane": {
+    "message": "Lukk rute"
+  },
+  "reportClosePaneFailed": {
+    "message": "Kunne ikke lukke ruten."
   },
   "reportCloseRequest": {
     "message": "Be om å lukke"

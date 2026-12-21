@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ bezárható.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ bezárható. Zárja be a paneljén.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "A küldés bezárja az ablakot, és lezárja a jelentést"
+  },
+  "reportGoToPane": {
+    "message": "Ugrás a panelre"
+  },
+  "reportClosePane": {
+    "message": "Panel bezárása"
+  },
+  "reportClosePaneFailed": {
+    "message": "A panel nem zárható be."
   },
   "reportCloseRequest": {
     "message": "Bezárás kérése"

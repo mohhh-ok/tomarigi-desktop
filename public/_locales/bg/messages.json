@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ може да бъде затворена.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ може да бъде затворена. Затворете я от панела ѝ.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Изпращането затваря прозореца и приключва доклада"
+  },
+  "reportGoToPane": {
+    "message": "Към панела"
+  },
+  "reportClosePane": {
+    "message": "Затваряне на панела"
+  },
+  "reportClosePaneFailed": {
+    "message": "Панелът не можа да бъде затворен."
   },
   "reportCloseRequest": {
     "message": "Заявка за затваряне"

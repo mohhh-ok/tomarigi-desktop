@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ var aizvērt.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ var aizvērt. Aizveriet to tās rūtī.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Nosūtot logs aizvērsies un ziņojums beigsies"
+  },
+  "reportGoToPane": {
+    "message": "Doties uz rūti"
+  },
+  "reportClosePane": {
+    "message": "Aizvērt rūti"
+  },
+  "reportClosePaneFailed": {
+    "message": "Neizdevās aizvērt rūti."
   },
   "reportCloseRequest": {
     "message": "Lūgt aizvērt"

@@ -582,6 +582,30 @@ button.concierge-crop-use:hover {
   overflow-wrap: anywhere;
 }
 
+.pane-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-block: 4px;
+}
+
+.close-pane {
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.close-pane:hover, .close-pane:focus-visible {
+  background: rgba(38, 34, 26, 0.1);
+}
+
 .report-lines + * {
   display: block;
   margin-top: 10px;

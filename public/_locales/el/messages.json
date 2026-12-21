@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "Το $NAME$ μπορεί να κλείσει.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "Το $NAME$ μπορεί να κλείσει. Κλείστε το από το παράθυρό του.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Η αποστολή κλείνει το παράθυρο και τερματίζει την αναφορά"
+  },
+  "reportGoToPane": {
+    "message": "Μετάβαση στο τμήμα"
+  },
+  "reportClosePane": {
+    "message": "Κλείσιμο τμήματος"
+  },
+  "reportClosePaneFailed": {
+    "message": "Δεν ήταν δυνατό το κλείσιμο του τμήματος."
   },
   "reportCloseRequest": {
     "message": "Αίτημα κλεισίματος"

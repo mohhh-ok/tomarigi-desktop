@@ -111,6 +111,7 @@ pub(crate) fn answer_in(dir: &Path, a: &Answer, now: u64) -> bool {
         None => drop(r.as_object_mut().map(|o| o.remove("reason"))),
     }
     r["answeredAt"] = json!(now);
+    r["sentAt"] = json!(a.at.min(now));
     if let Some(o) = r.as_object_mut() {
         o.remove("idleAt");
     }
@@ -243,6 +244,41 @@ pub(crate) fn prune_in(dir: &Path, live: &[(String, String)]) -> bool {
     any
 }
 
+fn same_request(dir: &Path, request: &Value) -> bool {
+    let (Some(agent), Some(session)) = (request["agent"].as_str(), request["sessionId"].as_str()) else { return false };
+    find(dir, agent, session).is_some_and(|(_, stored)| &stored == request)
+}
+
+fn eligible(dir: &Path, request: &Value, transcript: &Value) -> bool {
+    if request["state"] != "closable" || !request["idleAt"].is_u64() || !same_request(dir, request) {
+        return false;
+    }
+    let Some(path) = transcript["path"].as_str() else { return false };
+    let Ok(meta) = fs::metadata(crate::expand(path)) else { return false };
+    let Some(time) = meta.modified().ok().and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok()) else { return false };
+    meta.is_file() && transcript["size"] == meta.len() && transcript["modified"] == time.as_millis() as u64
+}
+
+#[tauri::command]
+pub(crate) async fn close_requests_pane(
+    request: Value,
+    root: String,
+    transcript: Value,
+    expected: Option<crate::focus::close::Pane>,
+) -> Option<crate::focus::close::Pane> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let current = || locked(|dir| eligible(dir, &request, &transcript));
+        if !current() {
+            return None;
+        }
+        let process = || crate::liveness::pane_process(request["agent"].as_str()?, &root, request["decider"].as_str()?);
+        let pid = process()?;
+        crate::focus::close::resolve(pid, request["requestedAt"].as_u64()?, expected.as_ref(), || {
+            (expected.is_none() || process() == Some(pid)) && current()
+        })
+    }).await.ok().flatten()
+}
+
 #[tauri::command]
 pub(crate) fn close_requests_list() -> Vec<Value> {
     locked(list_in)
@@ -264,15 +300,15 @@ pub(crate) fn close_requests_no_answer(app: AppHandle, agent: String, session_id
 }
 
 #[tauri::command]
-pub(crate) fn close_requests_mark_idle(app: AppHandle, agent: String, session_id: String) {
-    if locked(|d| mark_idle_in(d, &agent, &session_id, now_ms())) {
+pub(crate) fn close_requests_mark_idle(app: AppHandle, agent: String, session_id: String, request: Value) {
+    if locked(|d| same_request(d, &request) && mark_idle_in(d, &agent, &session_id, now_ms())) {
         changed(&app);
     }
 }
 
 #[tauri::command]
-pub(crate) fn close_requests_remove(app: AppHandle, agent: String, session_id: String) {
-    if locked(|d| remove_in(d, &agent, &session_id)) {
+pub(crate) fn close_requests_remove(app: AppHandle, agent: String, session_id: String, request: Value) {
+    if locked(|d| same_request(d, &request) && remove_in(d, &agent, &session_id)) {
         changed(&app);
     }
 }
@@ -305,6 +341,25 @@ mod tests {
 
     fn answer(session: &str, not_yet: Option<&str>) -> Answer {
         Answer { agent: "claude".into(), session_id: session.into(), not_yet: not_yet.map(str::to_string), at: 1 }
+    }
+
+    #[test]
+    fn closing_requires_an_unchanged_idle_answer_and_transcript() {
+        let (root, d) = tmp("pane");
+        let path = root.path().join("session.jsonl");
+        fs::write(&path, "a").unwrap();
+        let time = fs::metadata(&path).unwrap().modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap();
+        let revision = json!({"path":path, "modified":time.as_millis(), "size":1});
+        requested_in(&d, "claude", "s", "r", "/w", 1);
+        answer_in(&d, &answer("s", None), 2);
+        assert!(!eligible(&d, &list_in(&d)[0], &revision));
+        mark_idle_in(&d, "claude", "s", 3);
+        let r = list_in(&d).remove(0);
+        assert!(eligible(&d, &r, &revision));
+        fs::write(&path, "ab").unwrap();
+        assert!(!eligible(&d, &r, &revision));
+        answer_in(&d, &answer("s", Some("busy")), 4);
+        assert!(!same_request(&d, &r));
     }
 
     #[test]

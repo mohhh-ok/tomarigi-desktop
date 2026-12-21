@@ -43,6 +43,7 @@ export const turnMessageCache = new Map<
     lastAt: number;
     lastKeys: Set<string>;
     startedAt?: number;
+    inputAt?: number;
     texts?: { at: number; text: string }[];
   }
 >();

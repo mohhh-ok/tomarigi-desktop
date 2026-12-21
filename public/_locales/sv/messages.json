@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ kan stängas.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ kan stängas. Stäng den i dess ruta.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "När du skickar stängs fönstret och rapporten avslutas"
+  },
+  "reportGoToPane": {
+    "message": "Gå till panel"
+  },
+  "reportClosePane": {
+    "message": "Stäng panel"
+  },
+  "reportClosePaneFailed": {
+    "message": "Det gick inte att stänga panelen."
   },
   "reportCloseRequest": {
     "message": "Be om att stänga"

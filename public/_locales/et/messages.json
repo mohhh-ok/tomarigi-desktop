@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ saab sulgeda.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ saab sulgeda. Sulgege see selle paanil.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "Saatmine sulgeb akna ja lõpetab aruande"
+  },
+  "reportGoToPane": {
+    "message": "Mine paanile"
+  },
+  "reportClosePane": {
+    "message": "Sulge paan"
+  },
+  "reportClosePaneFailed": {
+    "message": "Paani ei saanud sulgeda."
   },
   "reportCloseRequest": {
     "message": "Palu sulgeda"

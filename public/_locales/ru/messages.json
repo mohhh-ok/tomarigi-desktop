@@ -778,6 +778,14 @@
       }
     }
   },
+  "closeRequestReady": {
+    "message": "$NAME$ можно закрыть.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
   "closeRequestClosable": {
     "message": "$NAME$ можно закрыть. Закройте её в её панели.",
     "placeholders": {
@@ -863,6 +871,15 @@
   },
   "reportSendHint": {
     "message": "После отправки окно закроется, а отчёт завершится"
+  },
+  "reportGoToPane": {
+    "message": "Перейти к панели"
+  },
+  "reportClosePane": {
+    "message": "Закрыть панель"
+  },
+  "reportClosePaneFailed": {
+    "message": "Не удалось закрыть панель."
   },
   "reportCloseRequest": {
     "message": "Запросить закрытие"

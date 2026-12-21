@@ -74,6 +74,7 @@ pub const APP_COMMANDS: &[&str] = &[
     "settings_file_paths",
     "reports_list",
     "close_requests_list",
+    "close_requests_pane",
     "close_requests_set_decider",
     "close_requests_no_answer",
     "close_requests_mark_idle",

@@ -99,6 +99,7 @@ export function feedTurnMessages(id: string, events: TailEvent[]): void {
       state.lastAt = e.at;
       state.lastKeys = new Set([key]);
     }
+    if (e.kind === "user") state.inputAt = e.at;
     if (e.kind === "assistant_text") {
       state.afterText = true;
       // A filler ("No response requested.") neither moves the requests' progress check nor goes into its text
