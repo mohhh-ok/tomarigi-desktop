@@ -6,6 +6,17 @@ Requirement: users can opt out of automatic update checks and still check for an
 
 Basic design: provide a persistent switch in Settings under Updates, on by default. Turning it off skips scheduled checks and checks at subsequent launches. The manual actions in Settings and the menu remain available.
 
+### Detailed design
+
+| User action or expectation | Implementation | Verification |
+| --- | --- | --- |
+| Open Settings → Updates | Show a localized switch alongside the current version and manual action. Store `automaticUpdateChecks` as a boolean in settings.json, defaulting to true. | Check the initial state, toggle it and reopen Settings. Test file conversions and validation. |
+| Relaunch with checks disabled | Before the webview loads, Rust applies the saved boolean during settings initialization. For a missing or invalid value, use the last applied boolean, then true. | Test startup with no preference, explicit true and false, and an invalid file with a previous opt-out. |
+| Disable or re-enable scheduled checks | At launch and each six-hour interval, read the current applied preference before starting a request. Changes affect future checks and leave pending updates intact. | Test both values at the automatic check entry point and changes between checks. |
+| Check and install manually while opted out | Settings and the menu continue to use the manual check and install commands independently of the switch. | Exercise the manual check with both preference values and verify the install action remains available when an update is found. |
+
+## Update flow
+
 The app updates itself with Tauri's official updater plugin (the user chose it over only telling about a new version: 「aかなぁ」)
 
 - When enabled, automatic checks run at launch and every 6 hours after that. "Check for updates" in the menu bar menu and in settings checks at once (Claude's own decision)
