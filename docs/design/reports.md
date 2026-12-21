@@ -6,6 +6,16 @@ Requirement: opening or returning to a report and clicking a comment or the note
 
 Basic design: the field the user selects keeps keyboard focus while editing. Opening another report in the list must not transfer a draft or its caret to the wrong report.
 
+### Detailed design and checks
+
+On macOS a key window and its first responder are separate. Opening a window asks for both. On a later click the app can already be active, or become active with the window already key. Neither path through `step` checks whether the page still receives keys. This gap can be checked independently of the intermittent symptom.
+
+| User action | Implementation and check |
+| --- | --- |
+| Click the note, an existing comment or the box by a selection on opening or returning | At left release in the report content and after app activation, check the active app's key report window. If its page lost the first responder, restore it through the webview. Leave other windows, title bar drags and held presses alone. Test the decision as a table and type on first click in the app. |
+| Keep typing, including IME conversion | Leave a page that already receives keys alone. Never blur or replace the field to repair native focus. Check conversion Enter and continued typing in the same field. |
+| Switch rows during editing | Keep `ReportApp` keyed by report ID. Native recovery targets the webview without saving a field or caret. A pending focus return from a dialog or the narrow list must yield to a newly selected editor. Check by switching rows and back with different drafts. |
+
 ## Answer fields (#81)
 
 Requirement: an agent can put a text field beside a question in the report. The user can answer in place and send the answer as a comment on that passage.
