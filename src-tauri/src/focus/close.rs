@@ -85,6 +85,45 @@ pub(crate) fn resolve(pid: u32, requested: u64, expected: Option<&Pane>, current
 mod tests {
     use super::*;
 
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "closes a disposable Ghostty pane explicitly identified on stdin"]
+    fn closes_the_named_ghostty_test_pane() {
+        let mut line = String::new();
+        std::io::stdin().read_line(&mut line).unwrap();
+        let parts: Vec<_> = line.split_whitespace().collect();
+        let ["close-test-pane", pid, tty, id] = parts.as_slice() else {
+            panic!("expected close-test-pane PID /dev/tty... TERMINAL-ID");
+        };
+        let pid = pid.parse().unwrap();
+        let now = report_core::now_ms();
+        let target = resolve(pid, now, None, || true).expect("no exclusive pane with automation permission");
+        assert_eq!(target.tty, *tty);
+        assert_eq!(target.id, *id);
+        assert!(!target.id.starts_with('%'));
+        assert!(resolve(pid, now, Some(&target), || false).is_none());
+        assert_eq!(resolve(pid, now, Some(&target), || true), Some(target));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "requires tmux; creates two disposable panes on a private server"]
+    fn closes_only_the_verified_tmux_pane() {
+        let bin = tmux::binary();
+        let socket = vec!["-L".into(), format!("tomarigi-{}-{}", std::process::id(), report_core::now_ms())];
+        let run = |args: &[&str]| tmux::run(&bin, &socket, args).unwrap().trim().to_owned();
+        let first = run(&["-f", "/dev/null", "new-session", "-dP", "-F", "#{pane_pid}", "sleep 30"]);
+        let second = run(&["split-window", "-dP", "-F", "#{pane_pid}", "sleep 30"]);
+        let now = report_core::now_ms();
+        let pid = first.parse().unwrap();
+        let pane = resolve(pid, now, None, || true).unwrap();
+        assert!(resolve(pid, now, Some(&pane), || false).is_none());
+        assert!(resolve(second.parse().unwrap(), now, Some(&pane), || true).is_none());
+        assert_eq!(run(&["list-panes", "-F", "#{pane_pid}"]).lines().count(), 2);
+        assert_eq!(resolve(pid, now, Some(&pane), || true), Some(pane));
+        assert_eq!(run(&["list-panes", "-F", "#{pane_pid}"]), second);
+    }
+
     #[test]
     fn helpers_are_part_of_the_session_but_sibling_jobs_are_not() {
         let rows = "10 1 tty1 shell\n11 10 tty1 codex\n12 11 tty1 helper\n13 12 tty1 server\n14 1 tty2 other";
