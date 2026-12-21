@@ -2,7 +2,7 @@
 // moved on from the birds on every poll, and each answer's line read aloud once
 import { useEffect, useRef, useState } from "react";
 import { paneCandidate } from "@/lib/close-requests";
-import { codexDirOf, configDirOf } from "@/lib/sessions";
+import { codexDirOf, configDirOf, jumpPidOf } from "@/lib/sessions";
 import type { RootEntry } from "@/lib/settings-store";
 import { invoke } from "@tauri-apps/api/core";
 import { closeRequestLines, closeRequestStep, missingRemoves, type CloseRequest, type CloseRequestLine, type MissingTrack } from "@/lib/close-requests";
@@ -84,7 +84,12 @@ export function useCloseRequests(
     if (!view) return [];
     const root = roots.find((entry) => entry.id === view.id.split("/")[0]);
     if (!root || root.kind !== r.agent) return [];
-    const args = { request: r, root: r.agent === "claude" ? configDirOf(root) : codexDirOf(root), transcript: view.transcript };
+    const args = {
+      request: r,
+      root: r.agent === "claude" ? configDirOf(root) : codexDirOf(root),
+      transcript: view.transcript,
+      jumpPid: r.agent === "codex" ? jumpPidOf(view.id) ?? null : null,
+    };
     return [{ key: `${r.agent}-${r.sessionId}`, args }];
   });
   const snapshot = JSON.stringify(candidates);

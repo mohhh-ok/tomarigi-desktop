@@ -264,19 +264,29 @@ pub(crate) async fn close_requests_pane(
     request: Value,
     root: String,
     transcript: Value,
+    jump_pid: Option<u32>,
     expected: Option<crate::focus::close::Pane>,
 ) -> Option<crate::focus::close::Pane> {
     tauri::async_runtime::spawn_blocking(move || {
-        let current = || locked(|dir| eligible(dir, &request, &transcript));
-        if !current() {
-            return None;
-        }
-        let process = || crate::liveness::pane_process(request["agent"].as_str()?, &root, request["decider"].as_str()?);
-        let pid = process()?;
-        crate::focus::close::resolve(pid, request["requestedAt"].as_u64()?, expected.as_ref(), || {
-            (expected.is_none() || process() == Some(pid)) && current()
-        })
+        pane_in(&dir(), &request, &root, &transcript, jump_pid, expected.as_ref())
     }).await.ok().flatten()
+}
+
+fn pane_in(
+    directory: &Path, request: &Value, root: &str, transcript: &Value, jump_pid: Option<u32>,
+    expected: Option<&crate::focus::close::Pane>,
+) -> Option<crate::focus::close::Pane> {
+    let current = || locked(|_| eligible(directory, request, transcript));
+    if !current() {
+        return None;
+    }
+    let process = || crate::liveness::pane_process(
+        request["agent"].as_str()?, root, request["decider"].as_str()?, jump_pid, transcript["path"].as_str()?,
+    );
+    let target = process()?;
+    crate::focus::close::resolve_process(&target, request["requestedAt"].as_u64()?, expected, || {
+        expected.is_none() || process().as_ref() == Some(&target)
+    }, current)
 }
 
 #[tauri::command]
@@ -341,6 +351,31 @@ mod tests {
 
     fn answer(session: &str, not_yet: Option<&str>) -> Answer {
         Answer { agent: "claude".into(), session_id: session.into(), not_yet: not_yet.map(str::to_string), at: 1 }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "reads a live Codex pane specified on stdin without closing it"]
+    fn verifies_codex_pane_without_closing() {
+        let mut line = String::new();
+        std::io::stdin().read_line(&mut line).unwrap();
+        let input: Value = serde_json::from_str(&line).unwrap();
+        let session = input["thread"].as_str().unwrap();
+        let root = input["root"].as_str().unwrap();
+        let pid = u32::try_from(input["pid"].as_u64().unwrap()).unwrap();
+        let path = input["path"].as_str().unwrap();
+        let meta = fs::metadata(crate::expand(path)).unwrap();
+        let time = meta.modified().unwrap().duration_since(std::time::UNIX_EPOCH).unwrap();
+        let revision = json!({"path":path, "modified":time.as_millis(), "size":meta.len()});
+        let (_tmp, d) = tmp("codex-pane");
+        let now = now_ms();
+        assert!(requested_in(&d, "codex", session, "r", "", now));
+        assert!(answer_in(&d, &Answer { agent: "codex".into(), at: now, ..answer(session, None) }, now));
+        assert!(mark_idle_in(&d, "codex", session, now));
+        let request = list_in(&d).remove(0);
+        let lookup = || pane_in(&d, &request, root, &revision, Some(pid), None);
+        let first = lookup().expect("no verified target");
+        assert!(lookup().as_ref() == Some(&first), "target changed");
     }
 
     #[test]

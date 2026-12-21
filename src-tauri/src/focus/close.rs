@@ -8,6 +8,8 @@ pub(crate) struct Pane {
     tty: String,
     owner: u32,
     id: String,
+    conversation: Option<(u32, String)>,
+    accessed: Option<std::time::Duration>,
 }
 
 fn exclusive(procs: &std::collections::HashMap<u32, super::Proc>, chain: &[super::Proc]) -> bool {
@@ -24,7 +26,24 @@ fn unique_index(ttys: &[Option<String>], tty: &str) -> Option<usize> {
     found.next().is_none().then_some(i)
 }
 
-pub(crate) fn resolve(pid: u32, requested: u64, expected: Option<&Pane>, current: impl Fn() -> bool) -> Option<Pane> {
+#[cfg(any(target_os = "macos", test))]
+fn unique_idle_title(names: &[Option<String>], index: usize, title: &str) -> bool {
+    names.get(index).and_then(Option::as_deref) == Some(title)
+        && names.iter().enumerate().all(|(i, name)| {
+            i == index || name.as_deref().is_some_and(|n| n != title && !n.ends_with(&format!(" {title}")))
+        })
+}
+
+#[cfg(test)]
+fn resolve(pid: u32, requested: u64, expected: Option<&Pane>, current: impl Fn() -> bool) -> Option<Pane> {
+    resolve_process(&crate::liveness::PaneProcess { pid, conversation: None }, requested, expected, || true, current)
+}
+
+pub(crate) fn resolve_process(
+    process: &crate::liveness::PaneProcess, requested: u64, expected: Option<&Pane>,
+    process_current: impl Fn() -> bool, answer_current: impl Fn() -> bool,
+) -> Option<Pane> {
+    let pid = process.pid;
     let started = *report_core::process::start_times(&[pid]).get(&pid)?;
     if started > requested / 1000 {
         return None;
@@ -36,14 +55,26 @@ pub(crate) fn resolve(pid: u32, requested: u64, expected: Option<&Pane>, current
     if !exclusive(&procs, &chain) {
         return None;
     }
+    let access = || std::fs::metadata(&tty).ok()?.accessed().ok()?.duration_since(std::time::UNIX_EPOCH).ok();
+    let accessed = if process.conversation.is_some() {
+        if chain.first()?.name() != "codex" {
+            return None;
+        }
+        Some(access()?)
+    } else {
+        None
+    };
     let check = |owner, id: String| {
-        let pane = Pane { pid, started, tty: tty.clone(), owner, id };
-        if pane.id.is_empty() || expected.is_some_and(|old| old != &pane) || !current() {
+        let pane = Pane { pid, started, tty: tty.clone(), owner, id, conversation: process.conversation.clone(), accessed };
+        if pane.id.is_empty() || expected.is_some_and(|old| old != &pane) || !process_current() {
             return None;
         }
         Some(pane)
     };
     if let Some(server) = chain.iter().find(|p| p.name() == "tmux") {
+        if process.conversation.is_some() {
+            return None;
+        }
         let socket = tmux::server_socket(server);
         let bin = tmux::binary();
         let list = tmux::run(&bin, &socket, &["list-panes", "-a", "-F", "#{pane_tty} #{pane_id} #{pid}"]).ok()?;
@@ -52,6 +83,9 @@ pub(crate) fn resolve(pid: u32, requested: u64, expected: Option<&Pane>, current
             return None;
         }
         let pane = check(server.pid, id)?;
+        if !answer_current() {
+            return None;
+        }
         if expected.is_some() {
             tmux::run(&bin, &socket, &["kill-pane", "-t", &pane.id]).ok()?;
         }
@@ -65,13 +99,27 @@ pub(crate) fn resolve(pid: u32, requested: u64, expected: Option<&Pane>, current
     return objc2::rc::autoreleasepool(|_| {
         let app = sb::app(owner)?;
         let terminals = sb::value(&app, "terminals")?;
-        let index = unique_index(&sb::texts(&terminals, "tty"), &tty)?;
+        let ttys = sb::texts(&terminals, "tty");
+        let index = unique_index(&ttys, &tty)?;
         let indexed = sb::at(&terminals, index)?;
         let target = sb::by_id(&terminals, &indexed)?;
         if sb::text(&*sb::value(&target, "tty")?)? != tty {
             return None;
         }
         let pane = check(owner, sb::text(&*sb::value(&target, "id")?)?)?;
+        if let Some((_, title)) = &process.conversation {
+            let names = sb::texts(&terminals, "name");
+            if names.len() != ttys.len() || !unique_idle_title(&names, index, title)
+                || sb::text(&*sb::value(&target, "name")?)? != *title
+                || sb::text(&*sb::value(&target, "tty")?)? != tty
+                || report_core::process::start_times(&[pid]).get(&pid) != Some(&started)
+            {
+                return None;
+            }
+        }
+        if !answer_current() || (accessed.is_some() && access() != accessed) {
+            return None;
+        }
         if expected.is_some() {
             sb::send(&target, b"Ghst", b"Clos");
         }
@@ -132,6 +180,20 @@ mod tests {
         assert!(exclusive(&procs, &chain));
         let jobs = super::super::parse_ps(&format!("{rows}\n15 10 tty1 job"));
         assert!(!exclusive(&jobs, &chain));
+    }
+
+    #[test]
+    fn only_the_idle_conversation_on_the_selected_terminal() {
+        let title = "one | app";
+        let idle = Some(title.to_owned());
+        let busy = Some(format!("⠴ {title}"));
+        let other = Some("two | app".to_owned());
+        assert!(unique_idle_title(&[other.clone(), idle.clone()], 1, title));
+        assert!(!unique_idle_title(&[other, idle.clone()], 0, title));
+        assert!(!unique_idle_title(&[busy.clone()], 0, title));
+        assert!(!unique_idle_title(&[idle.clone(), busy], 0, title));
+        assert!(!unique_idle_title(&[idle.clone(), idle], 0, title));
+        assert!(!unique_idle_title(&[None], 0, title));
     }
 
     #[test]

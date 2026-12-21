@@ -124,8 +124,39 @@ pub(crate) async fn live_sessions(config_dir: String) -> LiveScan {
         .unwrap_or(LiveScan { present: true, sessions: Vec::new(), reliable: false })
 }
 
-/// A jump can use a likely TUI. Closing needs a process that owns just this session.
-pub(crate) fn pane_process(agent: &str, root: &str, session: &str) -> Option<u32> {
+#[derive(PartialEq)]
+pub(crate) struct PaneProcess {
+    pub pid: u32,
+    pub conversation: Option<(u32, String)>,
+}
+
+fn thread_title(db: &rusqlite::Connection, session: &str, cwd: &str, path: &str) -> Option<String> {
+    let name: String = db.query_row(
+        "SELECT name FROM threads t WHERE id=?1 AND archived=0 AND cwd=?2 AND rollout_path=?3
+         AND NOT EXISTS (SELECT 1 FROM threads other WHERE other.archived=0 AND other.id<>t.id
+                         AND other.cwd=t.cwd AND other.name=t.name)",
+        (session, cwd, path), |row| row.get(0),
+    ).ok()?;
+    if name.trim().is_empty() || name.chars().any(char::is_control) {
+        return None;
+    }
+    Some(format!("{name} | {}", std::path::Path::new(cwd).file_name()?.to_str()?))
+}
+
+fn codex_target(scan: &CodexLiveScan, session: &str, hint: Option<u32>, title: impl FnOnce(u32) -> Option<String>) -> Option<PaneProcess> {
+    if !scan.reliable {
+        return None;
+    }
+    let thread = scan.threads.iter().find(|t| t.thread_id == session)?;
+    let holder = thread.pid;
+    if !thread.shared && scan.threads.iter().filter(|t| t.pid == holder).count() == 1 {
+        return Some(PaneProcess { pid: holder, conversation: None });
+    }
+    let pid = if thread.shared { hint.filter(|&p| p != holder && p > 0)? } else { holder };
+    Some(PaneProcess { pid, conversation: Some((holder, title(pid)?)) })
+}
+
+pub(crate) fn pane_process(agent: &str, root: &str, session: &str, hint: Option<u32>, path: &str) -> Option<PaneProcess> {
     match agent {
         "claude" => {
             let scan = live_sessions_blocking(root);
@@ -135,14 +166,14 @@ pub(crate) fn pane_process(agent: &str, root: &str, session: &str) -> Option<u32
                 || s.status.as_deref() != Some("idle") {
                 return None;
             }
-            Some(s.pid)
+            Some(PaneProcess { pid: s.pid, conversation: None })
         }
-        "codex" => {
-            let scan = live_codex_threads_blocking(root);
-            let thread = scan.threads.iter().find(|t| t.thread_id == session)?;
-            (scan.reliable && !thread.shared && scan.threads.iter().filter(|t| t.pid == thread.pid).count() == 1)
-                .then_some(thread.pid)
-        }
+        "codex" => codex_target(&live_codex_threads_blocking(root), session, hint, |pid| {
+            let scan = process_cwds_blocking(&[pid]);
+            let (_, cwd) = scan.cwds.iter().find(|(p, _)| *p == pid && scan.reliable)?;
+            let db = crate::session_db::open_read_only(expand(root).join("state_5.sqlite").to_str()?).ok()?;
+            thread_title(&db, session, cwd, expand(path).to_str()?)
+        }),
         _ => None,
     }
 }
@@ -2345,6 +2376,39 @@ mod tests {
         assert!(scan.cwds.is_empty());
         let pids = alive_pids_blocking(&[child.id()]);
         assert!(pids.reliable && pids.alive.is_empty());
+    }
+
+    #[test]
+    fn close_codex_checks_shared_and_multiple_locks() {
+        let thread = |id: &str, shared| CodexThread { pid: 10, thread_id: id.into(), shared };
+        let mut scan = CodexLiveScan { reliable: true, threads: vec![thread("a", true)] };
+        let title = |_| Some("one | app".to_string());
+        assert!(codex_target(&scan, "a", None, title).is_none());
+        assert!(codex_target(&scan, "a", Some(10), title).is_none());
+        assert!(codex_target(&scan, "a", Some(11), |_| None).is_none());
+        let target = codex_target(&scan, "a", Some(11), title).unwrap();
+        assert_eq!(target.pid, 11);
+        assert_eq!(target.conversation, Some((10, "one | app".into())));
+        scan.threads = vec![thread("a", false), thread("b", false)];
+        assert!(codex_target(&scan, "a", None, |_| None).is_none());
+        assert_eq!(codex_target(&scan, "a", Some(11), title).unwrap().pid, 10);
+        scan.threads.pop();
+        assert!(codex_target(&scan, "a", None, |_| None).unwrap().conversation.is_none());
+        scan.reliable = false;
+        assert!(codex_target(&scan, "a", Some(11), title).is_none());
+    }
+
+    #[test]
+    fn close_codex_requires_unique_thread_and_exact_rollout() {
+        let db = rusqlite::Connection::open_in_memory().unwrap();
+        db.execute_batch("CREATE TABLE threads(id, name, cwd, rollout_path, archived);
+            INSERT INTO threads VALUES ('a','one','/app','/a',0), ('b','one','/app','/b',1);").unwrap();
+        assert_eq!(thread_title(&db, "a", "/app", "/a").as_deref(), Some("one | app"));
+        assert!(thread_title(&db, "a", "/other/app", "/a").is_none());
+        assert!(thread_title(&db, "a", "/app", "/b").is_none());
+        assert!(thread_title(&db, "b", "/app", "/b").is_none());
+        db.execute_batch("UPDATE threads SET archived=0").unwrap();
+        assert!(thread_title(&db, "a", "/app", "/a").is_none());
     }
 
     /// A codex that has a thread open keeps its lock open. Once it exits the lock file stays but no longer counts
