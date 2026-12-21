@@ -2,7 +2,7 @@
 
 ## Closing a pane after the answer (#80)
 
-Requirement: resuming work invalidates the previous answer, even on a quick restart. The user can close the specific Ghostty pane from the report flow after a positive answer.
+Requirement: resuming work invalidates the previous answer, even on a quick restart. The user can close the specific Ghostty pane from the report flow after a positive answer, including when Codex terminals share an app-server. Verify this through a real session's request, answer and resulting action.
 
 Basic design: keep jumping to the session separate from closing it. Offer an explicit close action alongside a current positive answer for a uniquely identified, supported pane. Recheck the answer and target at the time of the action. Never close a different pane, a whole group, or a session that resumed. Keep navigation available where closing is unsupported. Check other terminal apps for equivalent support.
 
@@ -128,7 +128,7 @@ Who can answer (from the commit's security review): the reports folder is the us
 | Resume before or after the first idle poll | Hide the stale line immediately and remove the matching request. Test running and finished turns, automatic wakes and the answering turn itself. |
 | Read a positive answer in the Garden or Concierge | Keep the jump link and put a separate button beside it only for a stopped decider with a verified pane. Test missing, ambiguous, working and negative cases. |
 | Press the button | Rust checks the stored request, report, decider, answer time and idle state again. Match the scanned transcript revision on disk and resolve the live process, tty, owning app and stable pane ID again. Reject any mismatch, including a changed transcript during lookup. Test stale answers and changed targets without closing live panes. |
-| Identify a pane on macOS | Require a unique live Claude session or dedicated Codex lock holder. Shared server guesses used for navigation cannot authorize closure. Address Ghostty by process and terminal ID (GhstClos). Never use focus, position or a tab/window command. |
+| Identify a pane on macOS | Accept a unique live Claude session, a dedicated Codex lock holder or a verified Codex terminal connected to a shared server. A shared lock identifies the server. Verify the terminal independently, including its current conversation, and refuse ambiguous or changed targets. Address Ghostty by process and terminal ID (GhstClos). Never use focus, position or a tab/window command. |
 | Other terminals | tmux can target a pane by server and pane ID. WezTerm's kill-pane needs a specific server as pane IDs can repeat across instances. Keep jump behavior when the server or pane cannot be pinned. |
 
 The macOS integration tests in `focus/close.rs` are opt-in. Run `cargo test --lib closes_only_the_verified_tmux_pane -- --ignored` in `src-tauri` for a private tmux server with two short-lived panes. For Ghostty, use **only a disposable pane ready to be closed**. Give `cargo test --lib closes_the_named_ghostty_test_pane -- --ignored --nocapture` the line `close-test-pane PID /dev/ttysNNN TERMINAL-ID` on stdin. Check Ghostty's pane list afterwards, since the terminal can ask for confirmation. Both tests exercise the same resolver and close operation as the app. They start after the session and answer checks.
