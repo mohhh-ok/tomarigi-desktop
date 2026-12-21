@@ -19,7 +19,7 @@ Status: built. Checked on the real app with Claude Code and with Codex, from the
 3. The concierge says 「<session name> が閉じてよいか確かめています。答えはこの行に出ます」 at once
 4. The session answers the comments if there are any, then checks what closing it would lose, does the preparations that can be undone, and answers
 5. The concierge's line changes to 「<session name> は閉じて大丈夫です。押すとそのペインに移ります」, or 「<session name> はまだ閉じられません。残っているのは、<reason>。詳しい答えはペインにあります」. On a supported pane the answer has separate actions to jump to the pane and to close it.
-6. When a supported pane is identified, a separate button beside a positive answer closes that pane. The line goes when work resumes or the bird disappears.
+6. In the Garden and Concierge, show each verified pane's close button as soon as it is ready. A press immediately dismisses the line. If the close fails, show the error and allow a retry while the pane is still verified.
 
 ## Requirements
 
@@ -122,6 +122,8 @@ Who can answer (from the commit's security review): the reports folder is the us
 - **Starts working again** (C7): use the time the agent wrote its answer and the decider's latest turn start, including a turn already finished before the first idle poll. After idle, a newer conversation event also invalidates the answer. Use the event timestamp from the scan so a later render cannot move it forward. Ignore metadata writes and the answering turn's final reply.
 
 ### Closing one pane (#80), detailed design and checks
+
+Check panes independently. A poll that arrives during a check shares that check. Discard results for retired candidates. Track a press by the exact request across both views. On success remove the matching stored request without waiting for the bird to disappear. A replacement answer remains independent.
 
 | User action or condition | Implementation and check |
 | --- | --- |
