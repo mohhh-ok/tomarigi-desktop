@@ -108,7 +108,7 @@ jobs:
       - run: bun install --frozen-lockfile
 
       # releaseId instead of tagName: tauri-action then uploads to prep's draft and never looks up or creates one itself
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -179,7 +179,7 @@ jobs:
       # A manual or weekly run: no releaseId or tagName, so tauri-action uploads to no release; unsigned, since no Apple
       # secrets are passed. No updater bundles either, since they can't be made without the updater key. Only a manual run
       # keeps the bundles as artifacts (same in the Windows and Linux jobs)
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         if: github.event_name != 'push'
         with:
           tauriScript: bun run tauri
@@ -289,7 +289,7 @@ jobs:
       - run: bun install --frozen-lockfile
 
       # Not code-signed (docs/design/platforms.md "Platforms"), so Windows shows a SmartScreen warning on first run
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -315,7 +315,7 @@ jobs:
           cp "${files[0]}" "$RUNNER_TEMP/Tomarigi-Windows-setup.exe"
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Tomarigi-Windows-setup.exe" --clobber
 
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         if: github.event_name != 'push'
         with:
           tauriScript: bun run tauri
@@ -370,7 +370,7 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         if: github.event_name == 'push'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -408,7 +408,7 @@ jobs:
           cp "${files[0]}" "$RUNNER_TEMP/Tomarigi-Linux.AppImage"
           gh release upload "$GITHUB_REF_NAME" "$RUNNER_TEMP/Tomarigi-Linux.AppImage" --clobber
 
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         if: github.event_name != 'push'
         with:
           tauriScript: bun run tauri
