@@ -22,6 +22,17 @@ Requirement: an agent can put a text field beside a question in the report. The 
 
 Basic design: show an editable field at the agent's marker, with a label identifying the question. Preserve answers across report switches, omit empty answers, and send each answer once with the same passage information as a regular comment. Keep ordinary comments and answer buttons usable alongside fields. Document the syntax for agents.
 
+### Detailed design and checks
+
+| User action | Implementation and check |
+| --- | --- |
+| Write `:input[Which day works?]` in Markdown | Share the button parser's bracket, escape, code and link rules. Render the escaped question as a visible label with a multiline textarea. Test malformed markers and HTML escaping. Include the example in the bundled skill. |
+| Type where the question appears | Use the label text range and the existing selection location code for the quote, heading, order and lines. Identify the field by its occurrence within this report so repeated labels are independent. Check both locations in the sent result. |
+| Edit, switch reports and return | Store the occurrence on a regular draft comment. Restore the textarea from that comment on load and after side list edits, deletion or undo. Keep the caret when the value matches. Lock withdrawn reports. Check in the report window. |
+| Clear or send an answer alongside a button and a selection | Update the same comment on each input. Remove blank answers with no attachments. Keep attachments like any other comment. Test that the normal send path produces one entry per answered field and leaves the other comments intact. |
+
+## Report lifecycle
+
 An agent sends the user a report written in Markdown; the concierge says that it has come, and a click opens it in a window where the user comments on it and sends the comments back to that agent (the user: 「ろーかるdevのみでゆうこうで、<a Markdown report window the user already uses>みたいなきのうをつけたい。skillをsymlinkでとうろくして、コンシェルジュが「xxからほうこくがきてます」っていううの。それくりっくすると<that window>みたいなかんじのがたちああって、こめんとしたりできるの」). A report is used once: it is sent, read, commented on and answered once, then it is gone (the user: 「いまの<that window>とはちがって、いっかいきりのつかいすてね」, said of that window, where the agent edits the report, the window reloads it, and comments are sent again and again; then 「つまりただのaiにたいするはんのうとしてだから、いっかいきりってことね」: the comments are the user's reaction to what the agent reported, sent once). To go on, the agent sends a new report.
 
 Status: built, and in every build ("In every build" below); on Windows and Linux only what CI checks is checked (RB14). Requirements, basic design, and the detailed design.
