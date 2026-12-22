@@ -86,6 +86,11 @@ The two points the basic design left open, checked against real transcripts and 
 
 `{ "status": "sent", "closeRequest": true, "title", "file", "comments": [...], "note": "", ... }`: `comments` may be `[]` and `note` `""`. `closed` and `replaced` never carry it.
 
+The command adds two things to such a reply (`with_close_request` in `report-send`; #82: a Claude Code session, its conversation summarized before, twice got an empty close request, didn't open the output, and ended its turn saying there were no comments):
+- `next`: what to do now, with the two answer commands, so the output alone is enough when the skill's text is no longer in the conversation. For every agent
+- In Claude Code, exit code 10 instead of 0. The notice Claude Code gives a session when a background command ends has the exit code and the output file's path, not the output, so with 0 a close request looks the same as a reply with nothing in it. Codex keeps 0: it waits on the command and reads the output itself
+- Not done: waking the session again after it has ended its turn without answering. The command has ended by then, and what could still reach the session is a hook in every user's sessions or a tool that stops after 30 minutes (Claude's decision). The line turns "no answer" (C5), as before
+
 ### The answer command
 
 `<skill folder>/send --closable` and `<skill folder>/send --not-closable "<reason>"`:
@@ -173,6 +178,7 @@ A section "When the reply has `closeRequest`", agent-neutral:
 3. Do the preparations that can be undone and need no decision (C3's list). Never what can't be undone, what is the user's or another session's, or what needs the user's say: each is a reason it can't be closed yet
 4. Run `send --closable`, or `send --not-closable "<short reason>"`, in the foreground (it returns at once), in the same way as sending (Codex: as "Send it" says for the sandbox)
 5. Then write the full answer in the conversation: what it did, and each reason with what would make it closable. When the command fails, say in one line that the app didn't get the answer (C9)
+- In the sending section, for Claude Code: read the JSON at every notice that `send` ended, before saying anything about the reply, never a summary from elsewhere in its place; exit code 10 is a close request, not a failure (#82)
 - A subagent that gets `closeRequest`: it doesn't decide; it tells the session it belongs to that the user asked whether that session can be closed, with the comments: in its result while it is still running, or with `SendMessage` to `main` (Claude Code) when it has already handed back. That session then does steps 2 to 5 (C8)
 
 ### Where each requirement is met
@@ -205,7 +211,7 @@ A section "When the reply has `closeRequest`", agent-neutral:
 ### Tests
 
 - Rust (`close_requests.rs`): the press writes the file and replaces the session's; an answer with a request sets the state, a second replaces it, one without a request is dropped; a broken `answer.json` is deleted; `set_decider` removes another request with the same decider; prune keeps only the live sessions; the handover take-in takes an answer folder
-- `report-send`: argument parsing (`--closable`, `--not-closable` without a reason is `usage`), the answer folder's contents; `tests/reports-send.test.ts` runs `send --closable` against a written `handler.json` and reads the folder
+- `report-send`: argument parsing (`--closable`, `--not-closable` without a reason is `usage`), the answer folder's contents; `tests/reports-send.test.ts` runs `send --closable` against a written `handler.json` and reads the folder, and a close request's reply ends with exit code 10 and `next` in Claude Code, 0 in Codex
 - Page (`tests/close-requests.test.ts`): `closeRequestStep` for Claude Code (idle at the press, then a write after the press, then quiet 10 s → no answer; still checking with no write after the press; working at the press, a turn end then a new turn within 10 s → still checking), Codex (working throughout, task_complete → no answer after 10 s), answered then idle then working → removed, answered within a turn → kept, decider gone two polls → removed, Codex child → set decider; `missingRemoves`: a decider never seen but watched → removed after two polls, one neither seen nor watched → kept, one missing on a single poll → kept; the scan's `watchedDeciders` for a Claude Code transcript, a Codex user thread and a Codex child (not watched, parent remembered); `closeRequestLines` order, names, the 80-character cut, the shared limit with report lines
 - `report-app`: the button is there and enabled with nothing written, absent when withdrawn, and sends `closeRequest: true` (mock)
 - Mock: `?mock=1&reports=2&closeRequests=1&focusable` seeds one request in each state from the last birds (`mockCloseRequests`); `focusable` makes the lines links that log `[mock] focus <id>`

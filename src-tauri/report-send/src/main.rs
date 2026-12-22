@@ -336,12 +336,13 @@ fn main() {
     loop {
         std::thread::sleep(POLL);
         if let Some(result) = read_json(&result_path) {
-            println!("{}", with_not_taken(result, &not_taken));
+            let (result, code) = with_close_request(with_not_taken(result, &not_taken), agent);
+            println!("{result}");
             fs::remove_dir_all(&reports_folder).ok();
             if handover {
                 fs::remove_dir_all(&folder).ok();
             }
-            std::process::exit(0);
+            std::process::exit(code);
         }
         // The OS cleared the handover folder before a dev run took the report in: written again the same way
         if handover && !folder.exists() && !reports_folder.exists() {
@@ -384,6 +385,27 @@ pub fn with_not_taken(mut result: Value, not_taken: &[Value]) -> Value {
         result["notTaken"] = json!(not_taken);
     }
     result
+}
+
+/// The exit code of a reply that asks whether the session can be closed, in Claude Code. The notice that a background
+/// command ended has its exit code but not its output, so with 0 the request looks like any other reply until the
+/// output is read (docs/design/close-requests.md "The reply JSON")
+const CLOSE_REQUEST_CODE: i32 = 10;
+
+const CLOSE_REQUEST_NEXT: &str = "The user asks whether this session can be closed and is waiting for the answer in the app. \
+After answering any comments and the note, follow section 4 of the tomarigi-report skill, then run the command you sent \
+this report with, in the foreground, as `send --closable` or `send --not-closable \"<what is still left, in the user's \
+language>\"`. In a subagent, tell the session you belong to instead.";
+
+/// A reply with a close request says what to do next, for an agent that no longer has the skill's text in its
+/// conversation; gives the exit code too
+fn with_close_request(mut result: Value, agent: &str) -> (Value, i32) {
+    if result["status"] != "sent" || result["closeRequest"] != true {
+        return (result, 0);
+    }
+    result["next"] = json!(CLOSE_REQUEST_NEXT);
+    // Codex reads the output of the command it waits on, where another code would only look like a failure
+    (result, if agent == "claude" { CLOSE_REQUEST_CODE } else { 0 })
 }
 
 /// Takes the report's files and writes `media.json` and `report.md` into its folder (not `meta.json`), and gives the
@@ -455,6 +477,20 @@ mod tests {
         let error = json!({ "status": "error", "reason": "refused" });
         assert_eq!(with_not_taken(error.clone(), &not_taken), error);
         assert_eq!(with_not_taken(json!({ "status": "sent" }), &[]), json!({ "status": "sent" }), "left out when none");
+    }
+
+    #[test]
+    fn only_a_close_request_has_a_next_step_and_its_own_exit_code() {
+        let asked = json!({ "status": "sent", "closeRequest": true, "comments": [], "note": "" });
+        for (agent, code) in [("claude", CLOSE_REQUEST_CODE), ("codex", 0)] {
+            let (got, got_code) = with_close_request(asked.clone(), agent);
+            assert_eq!(got_code, code, "{agent}");
+            let next = got["next"].as_str().unwrap();
+            assert!(next.contains("send --closable") && next.contains("send --not-closable"), "{next}");
+        }
+        for other in [json!({ "status": "sent", "read": true }), json!({ "status": "closed" }), json!({ "status": "replaced" })] {
+            assert_eq!(with_close_request(other.clone(), "claude"), (other, 0));
+        }
     }
 
     #[test]

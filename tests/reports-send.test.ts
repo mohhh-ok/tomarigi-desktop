@@ -275,6 +275,27 @@ describe("the report command", () => {
     }
   });
 
+  // #82: Claude Code's notice that the command ended has its exit code, not its output
+  test("an empty close request ends with its own exit code in Claude Code, and says what to do next", async () => {
+    handlerUp();
+    writeFileSync(join(work, "r.md"), "# R\n");
+    const result = { status: "sent", title: "R", file: "r.md", comments: [], note: "", closeRequest: true };
+    for (const [run, code] of [[() => send("r.md"), 10], [() => sendInCodex("r.md", undefined), 0]] as const) {
+      const p = run();
+      try {
+        const sent = () => reportFolders().find((n) => existsSync(join(dir, n, "meta.json")));
+        await waitFor(() => sent() !== undefined);
+        writeFileSync(join(dir, sent() ?? "", "result.json"), JSON.stringify(result));
+        expect(await p.exited).toBe(code);
+        const out = JSON.parse(await new Response(p.stdout).text());
+        expect(out).toMatchObject(result);
+        expect(out.next).toContain("send --closable");
+      } finally {
+        if (p.exitCode === null) p.kill();
+      }
+    }
+  });
+
   // R23: the one that started the run set TOMARIGI_NO_REPORT, so its reply goes back to it, not to the user
   describe("started with TOMARIGI_NO_REPORT", () => {
     function sendWith(value: string, extra: Record<string, string>) {
