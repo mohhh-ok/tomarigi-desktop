@@ -1,4 +1,4 @@
-// Reading the mouse, and on macOS the one way to watch the app's own mouse events (docs/design/reports.md "One state
+// Reading the mouse, and on macOS the one way to watch the app's own mouse events and that a key was pressed (docs/design/reports.md "One state
 // per window", the modules)
 
 /// Whether the left button is held
@@ -70,6 +70,12 @@ impl MouseKind {
     }
 }
 
+/// Whether an event's window is `win`
+#[cfg(target_os = "macos")]
+pub(crate) fn is_window(window: *mut objc2::runtime::AnyObject, win: &tauri::WebviewWindow) -> bool {
+    !window.is_null() && win.ns_window().is_ok_and(|p| std::ptr::eq(p as *const _, window as *const _))
+}
+
 /// An event the local monitor saw, valid only inside its handler
 #[cfg(target_os = "macos")]
 pub(crate) struct MouseEvent {
@@ -82,7 +88,7 @@ pub(crate) struct MouseEvent {
 impl MouseEvent {
     /// Whether the event is in `win`
     pub(crate) fn is_in(&self, win: &tauri::WebviewWindow) -> bool {
-        !self.window.is_null() && win.ns_window().is_ok_and(|p| std::ptr::eq(p as *const _, self.window as *const _))
+        is_window(self.window, win)
     }
 
     /// Whether the event is above the window's content layout rect: its title bar (the web view runs under it)
@@ -106,23 +112,28 @@ impl MouseEvent {
 /// life. Every event goes on unchanged
 #[cfg(target_os = "macos")]
 pub(crate) fn add_local_monitor(kinds: &[MouseKind], name: &str, handler: impl Fn(&MouseEvent) + 'static) {
+    use objc2::msg_send;
+    watch_local(monitor_mask(kinds), name, move |event| {
+        let ty: usize = unsafe { msg_send![event, type] };
+        if let Some(kind) = MouseKind::from_event_type(ty) {
+            handler(&MouseEvent { kind, window: unsafe { msg_send![event, window] }, event });
+        }
+    });
+}
+
+#[cfg(target_os = "macos")]
+fn watch_local(mask: u64, name: &str, handler: impl Fn(*mut objc2::runtime::AnyObject) + 'static) {
     use block2::RcBlock;
     use objc2::runtime::AnyObject;
     use objc2::{class, msg_send};
     let block = RcBlock::new(move |ev: *mut AnyObject| -> *mut AnyObject {
-        if ev.is_null() {
-            return ev;
-        }
-        let ty: usize = unsafe { msg_send![ev, type] };
-        if let Some(kind) = MouseKind::from_event_type(ty) {
-            let window: *mut AnyObject = unsafe { msg_send![ev, window] };
-            handler(&MouseEvent { kind, window, event: ev });
+        if !ev.is_null() {
+            handler(ev);
         }
         ev
     });
-    let monitor: *mut AnyObject = unsafe {
-        msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: monitor_mask(kinds), handler: &*block]
-    };
+    let monitor: *mut AnyObject =
+        unsafe { msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: mask, handler: &*block] };
     std::mem::forget(block);
     log_if_not_installed(name, monitor);
 }
@@ -158,20 +169,8 @@ pub(crate) fn on_left_press_in_other_apps(name: &str, handler: impl Fn() + 'stat
 /// press itself isn't given: what is typed is never read
 #[cfg(target_os = "macos")]
 pub(crate) fn on_key_down(name: &str, handler: impl Fn(*mut objc2::runtime::AnyObject) + 'static) {
-    use block2::RcBlock;
-    use objc2::runtime::AnyObject;
-    use objc2::{class, msg_send};
     const KEY_DOWN: u64 = 1 << 10;
-    let block = RcBlock::new(move |ev: *mut AnyObject| -> *mut AnyObject {
-        if !ev.is_null() {
-            handler(unsafe { msg_send![ev, window] });
-        }
-        ev
-    });
-    let monitor: *mut AnyObject =
-        unsafe { msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: KEY_DOWN, handler: &*block] };
-    std::mem::forget(block);
-    log_if_not_installed(name, monitor);
+    watch_local(KEY_DOWN, name, move |event| handler(unsafe { objc2::msg_send![event, window] }));
 }
 
 #[cfg(all(test, target_os = "macos"))]

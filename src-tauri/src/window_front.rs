@@ -477,20 +477,27 @@ enum After {
 
 #[cfg(any(target_os = "macos", test))]
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Repair {
-    Nothing,
-    Page,
+struct Repair {
     /// The window isn't the key window though it was just clicked: keys go to another window of the app
-    WindowAndPage,
+    make_key: bool,
+    focus_page: bool,
 }
 
+/// `may_take`: the app is active, no button is held, the window is shown and no dialog (a file picker) has the keys
 #[cfg(any(target_os = "macos", test))]
-fn input_repair(after: After, active: bool, key: bool, held: bool, page_has_keys: bool) -> Repair {
-    match (active && !held, key) {
-        (true, false) if after == After::Click => Repair::WindowAndPage,
-        (true, true) if !page_has_keys => Repair::Page,
-        _ => Repair::Nothing,
-    }
+fn input_repair(after: After, may_take: bool, key: bool, page_has_keys: bool) -> Repair {
+    let make_key = may_take && !key && after == After::Click;
+    Repair { make_key, focus_page: may_take && (key || make_key) && !page_has_keys }
+}
+
+/// Whether a dialog that runs over the whole app (a file picker's `runModal`) is open
+#[cfg(target_os = "macos")]
+fn app_modal_open() -> bool {
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    let ns_app: *mut AnyObject = unsafe { msg_send![class!(NSApplication), sharedApplication] };
+    let modal: *mut AnyObject = unsafe { msg_send![ns_app, modalWindow] };
+    !modal.is_null()
 }
 
 // A window can stay key across app activation, with the window or its container receiving keys instead of WebKit.
@@ -512,18 +519,24 @@ fn restore_report_input(win: &WebviewWindow, after: After) {
         let (active, key) = (app_is_active(), window.isKeyWindow());
         append_log(&format!("[report-keys] {label} after {after:?}: active={active} key={key} page={page_has_keys}"));
         FIRST_KEY_AWAITED.store(true, Ordering::Relaxed);
-        let repair = input_repair(after, active, key, crate::mouse::left_button_held(), page_has_keys);
-        if repair == Repair::WindowAndPage {
+        let may_take = active
+            && !crate::mouse::left_button_held()
+            && window.isVisible()
+            && window.attachedSheet().is_none()
+            && !app_modal_open();
+        let repair = input_repair(after, may_take, key, page_has_keys);
+        if repair.make_key {
             window.makeKeyAndOrderFront(None);
             append_log(&format!("[window] {label} clicked but not key, made key={}", window.isKeyWindow()));
         }
-        if repair != Repair::Nothing && !window.makeFirstResponder(Some(page)) {
+        if repair.focus_page && !window.makeFirstResponder(Some(page)) {
             append_log("[window] report webview could not take keyboard focus");
         }
     });
 }
 
-/// Whether the next key press is written to the app log: the first after a click in a report or the app coming forward.
+/// Whether the next key press is written to the app log: the first after a click in a report or the app coming forward
+/// with a report as its key window.
 /// With the page's own lines (`useReportKeyLog`) it tells where typing that does nothing stops (#84)
 #[cfg(target_os = "macos")]
 static FIRST_KEY_AWAITED: AtomicBool = AtomicBool::new(false);
@@ -536,7 +549,7 @@ fn log_first_key(app: &AppHandle, window: *mut objc2::runtime::AnyObject) {
     let to = app
         .webview_windows()
         .into_iter()
-        .find(|(_, w)| !window.is_null() && w.ns_window().is_ok_and(|p| std::ptr::eq(p as *const _, window as *const _)))
+        .find(|(_, w)| crate::mouse::is_window(window, w))
         .map(|(label, _)| label);
     append_log(&format!("[report-keys] a key reached the app, for {}", to.as_deref().unwrap_or("no window")));
 }
@@ -1129,20 +1142,17 @@ mod tests {
 
     #[test]
     fn only_a_key_page_that_lost_the_keyboard_needs_focus_after_a_press_or_activation() {
-        for active in [false, true] {
+        let none = Repair { make_key: false, focus_page: false };
+        for after in [After::Click, After::CameForward] {
             for key in [false, true] {
-                for held in [false, true] {
-                    for page_has_keys in [false, true] {
-                        for after in [After::Click, After::CameForward] {
-                            let case = (after, active, key, held, page_has_keys);
-                            let want = match case {
-                                (_, true, true, false, false) => Repair::Page,
-                                (After::Click, true, false, false, _) => Repair::WindowAndPage,
-                                _ => Repair::Nothing,
-                            };
-                            assert_eq!(input_repair(after, active, key, held, page_has_keys), want, "{case:?}");
-                        }
-                    }
+                for page_has_keys in [false, true] {
+                    assert_eq!(input_repair(after, false, key, page_has_keys), none, "{after:?} {key} {page_has_keys}");
+                    let want = match (after, key) {
+                        (_, true) => Repair { make_key: false, focus_page: !page_has_keys },
+                        (After::Click, false) => Repair { make_key: true, focus_page: !page_has_keys },
+                        (After::CameForward, false) => none,
+                    };
+                    assert_eq!(input_repair(after, true, key, page_has_keys), want, "{after:?} {key} {page_has_keys}");
                 }
             }
         }
