@@ -885,10 +885,7 @@
     "message": "Poproś o zamknięcie"
   },
   "reportCloseRequestHint": {
-    "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. To okno zamknie się samo, a odpowiedź sesji pojawi się w dymku konsjerża."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć. Ten raport zostanie zamknięty i pojawi się następny, a odpowiedź sesji pojawi się w dymku konsjerża."
+    "message": "„Poproś o zamknięcie” wysyła to, co napisano, i pyta sesję, czy można ją zamknąć."
   },
   "reportQuoteShow": {
     "message": "Pokaż w raporcie"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Twoje komentarze i załączniki nadal tu są. Naciśnij „Wyślij do AI”, aby spróbować ponownie."
+  },
+  "reportSaveFailed": {
+    "message": "Tego, co napisano, nie udało się zapisać."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Nadal możesz to wysłać do AI. Jeśli zamkniesz Tomarigi przed wysłaniem, niezapisana część przepadnie."
   },
   "reportCopyAll": {
     "message": "Kopiuj wszystko"

@@ -885,10 +885,7 @@
     "message": "Vragen om te sluiten"
   },
   "reportCloseRequestHint": {
-    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit venster sluit daarna vanzelf, en het antwoord van de sessie verschijnt in de ballon van de conciërge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten. Dit rapport wordt daarna gesloten en het volgende getoond; het antwoord van de sessie verschijnt in de ballon van de conciërge."
+    "message": "„Vragen om te sluiten” verstuurt wat je schreef en vraagt de sessie of ze kan worden gesloten."
   },
   "reportQuoteShow": {
     "message": "Tonen in het rapport"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Je opmerkingen en bijlagen staan er nog. Klik nogmaals op ‘Naar AI sturen’."
+  },
+  "reportSaveFailed": {
+    "message": "Wat je schreef is niet opgeslagen."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Je kunt het nog wel naar AI sturen. Als je Tomarigi afsluit voordat je het verstuurt, gaat het niet-opgeslagen deel verloren."
   },
   "reportCopyAll": {
     "message": "Alles kopiëren"

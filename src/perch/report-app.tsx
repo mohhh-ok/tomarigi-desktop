@@ -81,6 +81,7 @@ export type Mock =
   | "asking"
   | "withdrawn"
   | "send-failed"
+  | "save-failed"
   | "images"
   | "images-withdrawn"
   | "media"
@@ -259,6 +260,9 @@ export interface InWindow {
   mockEntry?: Partial<ReportEntry>;
   mockDraft?: ReportDraft;
   onDraft?: (draft: ReportDraft) => void;
+  // What was written here and couldn't be saved, kept while the window is open so leaving the row loses nothing
+  unsavedDraft?: ReportDraft;
+  onUnsaved?: (draft: ReportDraft | null) => void;
   // The report ended in this window (sent, or closed): the window says so over the next one
   onEnded?: (ended: Ended) => void;
   // Other reports are left in the window: ending this one shows the next, so the words say so instead of the window closing
@@ -294,6 +298,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // `noDragOut` is in its address (Linux)
   const [dragOut, setDragOut] = useState(!!mock && !new URLSearchParams(location.search).has("noDragOut"));
   const [sendFailed, setSendFailed] = useState(mock === "send-failed");
+  const [saveFailed, setSaveFailed] = useState(mock === "save-failed" || !!inWindow.unsavedDraft);
   const [editing, setEditing] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   // The close dialog open: R8's for a report with something written, or the withdrawn report's (R24)
@@ -372,8 +377,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       if (!got) return setLoaded(null);
       const media = got.media ? shownMedia(id, got.media) : undefined;
       setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined, media });
-      if (got.draft)
-        setDraft({ comments: got.draft.comments ?? [], note: got.draft.note ?? "", noteAttachments: got.draft.noteAttachments ?? [] });
+      const written = inWindowRef.current.unsavedDraft ?? got.draft;
+      if (written) setDraft({ comments: written.comments ?? [], note: written.note ?? "", noteAttachments: written.noteAttachments ?? [] });
       setWithdrawn(got.entry.withdrawn);
       setDragOut(!!got.dragOut);
     });
@@ -408,6 +413,16 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     return () => offs.forEach((off) => void off.then((f) => f()));
   }, [id, mock]);
 
+  const save = useCallback(
+    (written: ReportDraft) => {
+      const answered = (saved: boolean) => {
+        inWindowRef.current.onUnsaved?.(saved ? null : written);
+        setSaveFailed(!saved);
+      };
+      invoke<boolean>("reports_save_draft", { id, draft: written }).then(answered, () => answered(false));
+    },
+    [id],
+  );
   // Every change is kept as it is typed, so quitting the app brings it back (R9)
   const firstSave = useRef(true);
   // The change waiting for its save: written at once when the report leaves the window (its row changed, R21), so the
@@ -427,16 +442,16 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     unsaved.current = draft;
     const timer = setTimeout(() => {
       unsaved.current = null;
-      void invoke("reports_save_draft", { id, draft });
+      save(draft);
     }, SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [draft, id, mock, loaded]);
+  }, [draft, save, mock, loaded]);
   useEffect(
     () => () => {
-      if (unsaved.current) void invoke("reports_save_draft", { id, draft: unsaved.current });
+      if (unsaved.current) save(unsaved.current);
       unsaved.current = null;
     },
-    [id],
+    [save],
   );
 
   const beginEnd = useCallback(() => {
@@ -936,6 +951,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       {sendFailed && !withdrawn && (
         <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />
       )}
+      {saveFailed && !withdrawn && (
+        <Notice role="status" title={t("reportSaveFailed")} detail={t("reportSaveFailedDetail")} />
+      )}
       <div className="report-columns" ref={columnsRef} onScrollCapture={onScrolled}>
         <main className="report-body" ref={bodyRef} onMouseUp={onSelect} onKeyUp={onSelect}>
           <RemoteBar line={remote.line} onShow={remote.show} onStop={remote.stop} onRetry={remote.retry} disabled={finishing} />
@@ -1097,10 +1115,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                     text={attach.busy ? t("reportAttachCopying") : written ? t(inWindow.othersLeft ? "reportSendHintNext" : "reportSendHint") : t("reportSendHintEmpty")}
                   />
                 </p>
-                {/* Right above the two buttons, seen without hovering: what the close request does and where its answer
-                    comes. No heading with the button's name, which looked pressable (the user's review of the window) */}
+                {/* Right above the two buttons, seen without hovering: what the close request does. No heading with the button's name, which looked pressable (the user's review of the window) */}
                 <p className="report-send-hint report-close-request-hint">
-                  <Phrase text={t(inWindow.othersLeft ? "reportCloseRequestHintNext" : "reportCloseRequestHint")} />
+                  <Phrase text={t("reportCloseRequestHint")} />
                 </p>
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}

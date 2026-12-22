@@ -885,10 +885,7 @@
     "message": "Pedir para fechar"
   },
   "reportCloseRequestHint": {
-    "message": "“Pedir para fechar” envia o que você escreveu e pergunta à sessão se ela pode ser fechada. Esta janela fecha sozinha, e a resposta da sessão aparece no balão do concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "“Pedir para fechar” envia o que você escreveu e pergunta à sessão se ela pode ser fechada. Este relatório é fechado e o próximo é exibido; a resposta da sessão aparece no balão do concierge."
+    "message": "“Pedir para fechar” envia o que você escreveu e pergunta à sessão se ela pode ser fechada."
   },
   "reportQuoteShow": {
     "message": "Ver no relatório"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Seus comentários e anexos continuam aqui. Toque em “Enviar para a IA” para tentar de novo."
+  },
+  "reportSaveFailed": {
+    "message": "O que você escreveu não foi salvo."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Você ainda pode enviar para a IA. Se encerrar o Tomarigi antes de enviar, a parte não salva será perdida."
   },
   "reportCopyAll": {
     "message": "Copiar tudo"

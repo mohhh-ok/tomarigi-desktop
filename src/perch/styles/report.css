@@ -1504,6 +1504,13 @@ body.report-media-dragging {
     max-height: 96px;
   }
 
+  /* The attach button shares the row of the two others, under the lines on them, where the width allows: a row less of
+     the report covered */
+  .report-actions .report-ended,
+  .report-actions .report-send-hint {
+    order: -1;
+  }
+
   /* On the side list, not the page, so the room under the last comment has the side list's ground */
   .report-side {
     padding-bottom: calc(var(--report-compose-h, 200px) + 12px);

@@ -885,10 +885,7 @@
     "message": "終了リクエスト"
   },
   "reportCloseRequestHint": {
-    "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます。この窓は自動で閉じ、セッションの答えはコンシェルジュの吹き出しに出ます"
-  },
-  "reportCloseRequestHintNext": {
-    "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます。この報告は閉じて次の報告を表示し、セッションの答えはコンシェルジュの吹き出しに出ます"
+    "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます"
   },
   "reportQuoteShow": {
     "message": "本文で見る"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "書いたコメントと添付はこのまま残っています。もう一度「AI に送る」を押してください。"
+  },
+  "reportSaveFailed": {
+    "message": "書いた内容を保存できていません。"
+  },
+  "reportSaveFailedDetail": {
+    "message": "このまま AI には送れます。送る前に Tomarigi を終了すると、保存できていない分は消えます。"
   },
   "reportCopyAll": {
     "message": "すべてコピー"

@@ -885,10 +885,7 @@
     "message": "Bezárás kérése"
   },
   "reportCloseRequestHint": {
-    "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e. Ez az ablak ezután magától bezárul, a munkamenet válasza pedig a concierge buborékában jelenik meg."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e. Ez a jelentés ezután lezárul, és megjelenik a következő; a munkamenet válasza a concierge buborékában jelenik meg."
+    "message": "A „Bezárás kérése” elküldi, amit írtál, és megkérdezi a munkamenetet, bezárható-e."
   },
   "reportQuoteShow": {
     "message": "Megjelenítés a jelentésben"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "A megjegyzései és mellékletei megmaradtak. Próbálja újra a „Küldés az AI-nak” gombbal."
+  },
+  "reportSaveFailed": {
+    "message": "Amit írt, nincs elmentve."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Ettől még elküldheti az AI-nak. Ha küldés előtt kilép a Tomarigiből, a nem mentett rész elvész."
   },
   "reportCopyAll": {
     "message": "Összes másolása"

@@ -885,10 +885,7 @@
     "message": "Be om å lukke"
   },
   "reportCloseRequestHint": {
-    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Dette vinduet lukkes deretter av seg selv, og øktens svar vises i concierge-boblen."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes. Denne rapporten lukkes deretter og den neste vises; øktens svar vises i concierge-boblen."
+    "message": "«Be om å lukke» sender det du skrev og spør økten om den kan lukkes."
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Kommentarene og vedleggene dine er fortsatt her. Trykk på «Send til AI» for å prøve igjen."
+  },
+  "reportSaveFailed": {
+    "message": "Det du skrev er ikke lagret."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Du kan fortsatt sende det til AI. Hvis du avslutter Tomarigi før du sender, går den ulagrede delen tapt."
   },
   "reportCopyAll": {
     "message": "Kopier alle"

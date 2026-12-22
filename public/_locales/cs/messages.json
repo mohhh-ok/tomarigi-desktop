@@ -885,10 +885,7 @@
     "message": "Požádat o zavření"
   },
   "reportCloseRequestHint": {
-    "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto okno se pak zavře samo a odpověď relace se zobrazí v bublině concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít. Toto hlášení se pak zavře a zobrazí se další; odpověď relace se zobrazí v bublině concierge."
+    "message": "„Požádat o zavření“ odešle, co jste napsali, a zeptá se relace, zda ji lze zavřít."
   },
   "reportQuoteShow": {
     "message": "Zobrazit v hlášení"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Vaše komentáře a přílohy tu stále jsou. Zkuste to znovu tlačítkem „Odeslat AI“."
+  },
+  "reportSaveFailed": {
+    "message": "Co jste napsali, není uloženo."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Stále to můžete odeslat AI. Pokud Tomarigi před odesláním ukončíte, neuložená část se ztratí."
   },
   "reportCopyAll": {
     "message": "Kopírovat vše"

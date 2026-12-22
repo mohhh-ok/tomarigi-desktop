@@ -885,10 +885,7 @@
     "message": "Hilinging isara"
   },
   "reportCloseRequestHint": {
-    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Kusang magsasara ang window na ito, at lalabas ang sagot ng session sa bubble ng concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara. Magsasara ang ulat na ito at ipapakita ang susunod, at lalabas ang sagot ng session sa bubble ng concierge."
+    "message": "Ipinapadala ng “Hilinging isara” ang isinulat mo at tinatanong ang session kung puwede na itong isara."
   },
   "reportQuoteShow": {
     "message": "Ipakita sa ulat"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Nandito pa rin ang mga komento at attachment mo. Pindutin ang “Ipadala sa AI” para subukan ulit."
+  },
+  "reportSaveFailed": {
+    "message": "Hindi na-save ang isinulat mo."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Maipapadala mo pa rin ito sa AI. Kung isasara mo ang Tomarigi bago ipadala, mawawala ang bahaging hindi na-save."
   },
   "reportCopyAll": {
     "message": "Kopyahin lahat"

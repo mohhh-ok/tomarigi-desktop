@@ -885,10 +885,7 @@
     "message": "Schließen anfragen"
   },
   "reportCloseRequestHint": {
-    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieses Fenster schließt sich dann von selbst, und die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann. Dieser Bericht wird dann geschlossen und der nächste angezeigt; die Antwort der Sitzung erscheint in der Sprechblase des Concierge."
+    "message": "„Schließen anfragen“ sendet, was du geschrieben hast, und fragt die Sitzung, ob sie geschlossen werden kann."
   },
   "reportQuoteShow": {
     "message": "Im Bericht zeigen"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Ihre Kommentare und Anhänge sind noch da. Klicken Sie erneut auf „An KI senden“."
+  },
+  "reportSaveFailed": {
+    "message": "Ihr Text ist nicht gespeichert."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Sie können ihn trotzdem an die KI senden. Wenn Sie Tomarigi vor dem Senden beenden, geht der nicht gespeicherte Teil verloren."
   },
   "reportCopyAll": {
     "message": "Alles kopieren"

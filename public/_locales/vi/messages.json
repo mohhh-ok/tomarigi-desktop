@@ -885,10 +885,7 @@
     "message": "Yêu cầu đóng"
   },
   "reportCloseRequestHint": {
-    "message": "“Yêu cầu đóng” gửi những gì bạn viết và hỏi phiên xem có thể đóng không. Sau đó cửa sổ này tự đóng, và câu trả lời của phiên hiện trong bong bóng của concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "“Yêu cầu đóng” gửi những gì bạn viết và hỏi phiên xem có thể đóng không. Sau đó báo cáo này đóng lại và báo cáo tiếp theo hiện ra; câu trả lời của phiên hiện trong bong bóng của concierge."
+    "message": "“Yêu cầu đóng” gửi những gì bạn viết và hỏi phiên xem có thể đóng không."
   },
   "reportQuoteShow": {
     "message": "Xem trong báo cáo"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Bình luận và tệp đính kèm của bạn vẫn còn đây. Nhấn “Gửi cho AI” để thử lại."
+  },
+  "reportSaveFailed": {
+    "message": "Nội dung bạn viết chưa được lưu."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Bạn vẫn có thể gửi cho AI. Nếu thoát Tomarigi trước khi gửi, phần chưa lưu sẽ bị mất."
   },
   "reportCopyAll": {
     "message": "Sao chép tất cả"

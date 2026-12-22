@@ -885,10 +885,7 @@
     "message": "Chiedi di chiudere"
   },
   "reportCloseRequestHint": {
-    "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questa finestra si chiude da sola, e la risposta della sessione compare nel fumetto del concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa. Questo report si chiude e viene mostrato il successivo; la risposta della sessione compare nel fumetto del concierge."
+    "message": "«Chiedi di chiudere» invia ciò che hai scritto e chiede alla sessione se può essere chiusa."
   },
   "reportQuoteShow": {
     "message": "Mostra nel report"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "I tuoi commenti e allegati sono ancora qui. Premi «Invia all'IA» per riprovare."
+  },
+  "reportSaveFailed": {
+    "message": "Ciò che hai scritto non è stato salvato."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Puoi comunque inviarlo all'IA. Se esci da Tomarigi prima dell'invio, la parte non salvata andrà persa."
   },
   "reportCopyAll": {
     "message": "Copia tutto"

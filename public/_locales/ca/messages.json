@@ -885,10 +885,7 @@
     "message": "Demana tancar"
   },
   "reportCloseRequestHint": {
-    "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquesta finestra es tanca sola, i la resposta de la sessió apareix a la bombolla del conserge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar. Aquest informe es tanca i es mostra el següent; la resposta de la sessió apareix a la bombolla del conserge."
+    "message": "«Demana tancar» envia el que has escrit i pregunta a la sessió si es pot tancar."
   },
   "reportQuoteShow": {
     "message": "Mostra a l'informe"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Els teus comentaris i fitxers adjunts encara hi són. Prem «Envia a la IA» per tornar-ho a provar."
+  },
+  "reportSaveFailed": {
+    "message": "El que has escrit no s'ha desat."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Encara ho pots enviar a la IA. Si surts de Tomarigi abans d'enviar-ho, es perdrà la part no desada."
   },
   "reportCopyAll": {
     "message": "Copia-ho tot"

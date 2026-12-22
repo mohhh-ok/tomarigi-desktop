@@ -885,10 +885,7 @@
     "message": "Pyydä sulkemista"
   },
   "reportCloseRequestHint": {
-    "message": "”Pyydä sulkemista” lähettää kirjoittamasi ja kysyy istunnolta, voiko sen sulkea. Tämä ikkuna sulkeutuu sitten itsestään, ja istunnon vastaus näkyy conciergen puhekuplassa."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "”Pyydä sulkemista” lähettää kirjoittamasi ja kysyy istunnolta, voiko sen sulkea. Tämä raportti suljetaan sitten ja seuraava näytetään; istunnon vastaus näkyy conciergen puhekuplassa."
+    "message": "”Pyydä sulkemista” lähettää kirjoittamasi ja kysyy istunnolta, voiko sen sulkea."
   },
   "reportQuoteShow": {
     "message": "Näytä raportissa"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Kommenttisi ja liitteesi ovat yhä tallessa. Yritä uudelleen painamalla ”Lähetä AI:lle”."
+  },
+  "reportSaveFailed": {
+    "message": "Kirjoittamaasi ei ole tallennettu."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Voit silti lähettää sen AI:lle. Jos suljet Tomarigin ennen lähettämistä, tallentamaton osa katoaa."
   },
   "reportCopyAll": {
     "message": "Kopioi kaikki"

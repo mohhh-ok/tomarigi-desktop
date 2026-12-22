@@ -885,10 +885,7 @@
     "message": "Minta ditutup"
   },
   "reportCloseRequestHint": {
-    "message": "“Minta ditutup” menghantar tulisan anda dan bertanya kepada sesi sama ada ia boleh ditutup. Tetingkap ini kemudian tertutup sendiri, dan jawapan sesi muncul dalam gelembung concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "“Minta ditutup” menghantar tulisan anda dan bertanya kepada sesi sama ada ia boleh ditutup. Laporan ini kemudian ditutup dan yang seterusnya dipaparkan; jawapan sesi muncul dalam gelembung concierge."
+    "message": "“Minta ditutup” menghantar tulisan anda dan bertanya kepada sesi sama ada ia boleh ditutup."
   },
   "reportQuoteShow": {
     "message": "Tunjukkan dalam laporan"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Komen dan lampiran anda masih ada. Tekan “Hantar kepada AI” untuk cuba lagi."
+  },
+  "reportSaveFailed": {
+    "message": "Tulisan anda tidak disimpan."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Anda masih boleh menghantarnya kepada AI. Jika anda keluar dari Tomarigi sebelum menghantar, bahagian yang tidak disimpan akan hilang."
   },
   "reportCopyAll": {
     "message": "Salin semua"

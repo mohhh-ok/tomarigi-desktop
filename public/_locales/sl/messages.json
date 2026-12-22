@@ -885,10 +885,7 @@
     "message": "Prosi za zaprtje"
   },
   "reportCloseRequestHint": {
-    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To okno se nato samo zapre, odgovor seje pa se prikaže v oblačku concierge."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti. To poročilo se nato zapre in prikaže se naslednje; odgovor seje se prikaže v oblačku concierge."
+    "message": "»Prosi za zaprtje« pošlje, kar ste napisali, in vpraša sejo, ali jo je mogoče zapreti."
   },
   "reportQuoteShow": {
     "message": "Prikaži v poročilu"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Vaši komentarji in priponke so še vedno tu. Za ponoven poskus pritisnite »Pošlji AI«."
+  },
+  "reportSaveFailed": {
+    "message": "Kar ste napisali, ni shranjeno."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Še vedno lahko pošljete AI. Če Tomarigi zaprete pred pošiljanjem, se neshranjeni del izgubi."
   },
   "reportCopyAll": {
     "message": "Kopiraj vse"

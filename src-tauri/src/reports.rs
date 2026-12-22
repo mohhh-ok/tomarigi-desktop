@@ -862,10 +862,12 @@ fn remove_unsent(dir: &Path) {
     }
 }
 
+/// Whether the draft is saved: false when it is too long or couldn't be written, and the window says so. True for a
+/// report that has gone, which has nothing left to save
 #[tauri::command]
-pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
+pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) -> bool {
     if !is_known(&id) {
-        return;
+        return true;
     }
     let body = json!({
         "comments": draft["comments"],
@@ -876,22 +878,29 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) {
     .to_string();
     if !draft_fits(&body) {
         append_log(&format!("[reports] {id} draft of {} bytes not saved: over {DRAFT_MAX} bytes", body.len()));
-        return;
+        return false;
     }
     let folder = reports_dir().join(&id);
-    if folder.is_dir() {
-        write_private(&folder.join("draft.json"), &body).ok();
+    if !folder.is_dir() {
+        return true;
     }
-    // Its row in the window's list says whether something is written (R21)
-    let writing = draft_has_writing(&draft);
-    let list = {
-        let mut guard = STATE.lock().unwrap();
-        let Some(state) = guard.as_mut() else { return };
-        let Some(known) = state.reports.get_mut(&id).filter(|k| k.entry.writing != writing) else { return };
-        known.entry.writing = writing;
-        state.list()
-    };
-    emit_list(&app, list);
+    if let Err(e) = write_private(&folder.join("draft.json"), &body) {
+        append_log(&format!("[reports] {id} draft not saved: {e}"));
+        return false;
+    }
+    if let Some(list) = set_writing(&id, draft_has_writing(&draft)) {
+        emit_list(&app, list);
+    }
+    true
+}
+
+/// The report's row in the window's list says whether its saved draft has something written (R21): the list when that
+/// changed
+fn set_writing(id: &str, writing: bool) -> Option<Vec<ReportEntry>> {
+    let mut guard = STATE.lock().unwrap();
+    let state = guard.as_mut()?;
+    state.reports.get_mut(id).filter(|k| k.entry.writing != writing)?.entry.writing = writing;
+    Some(state.list())
 }
 
 /// The most a saved draft may be (its JSON, bytes). Attachments are kept as files and only named in it, so the text

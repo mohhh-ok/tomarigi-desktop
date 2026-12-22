@@ -885,10 +885,7 @@
     "message": "종료 요청"
   },
   "reportCloseRequestHint": {
-    "message": "'종료 요청'을 누르면 작성한 내용을 보내고, 세션에 닫아도 되는지 묻습니다. 이 창은 자동으로 닫히고, 세션의 답은 컨시어지 말풍선에 표시됩니다."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "'종료 요청'을 누르면 작성한 내용을 보내고, 세션에 닫아도 되는지 묻습니다. 이 보고는 닫히고 다음 보고가 표시되며, 세션의 답은 컨시어지 말풍선에 표시됩니다."
+    "message": "'종료 요청'을 누르면 작성한 내용을 보내고, 세션에 닫아도 되는지 묻습니다."
   },
   "reportQuoteShow": {
     "message": "본문에서 보기"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "작성한 코멘트와 첨부 파일은 그대로 있어요. “AI에게 보내기”를 다시 눌러 주세요."
+  },
+  "reportSaveFailed": {
+    "message": "작성한 내용이 저장되지 않았어요."
+  },
+  "reportSaveFailedDetail": {
+    "message": "이대로 AI에게 보낼 수는 있어요. 보내기 전에 Tomarigi를 종료하면 저장되지 않은 부분은 사라져요."
   },
   "reportCopyAll": {
     "message": "모두 복사"

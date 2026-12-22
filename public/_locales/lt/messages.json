@@ -885,10 +885,7 @@
     "message": "Prašyti uždaryti"
   },
   "reportCloseRequestHint": {
-    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Šis langas tada užsidaro savaime, o sesijos atsakymas parodomas konsjeržo debesėlyje."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti. Ši ataskaita tada užsidaro ir parodoma kita; sesijos atsakymas parodomas konsjeržo debesėlyje."
+    "message": "„Prašyti uždaryti“ išsiunčia, ką parašėte, ir paklausia sesijos, ar ją galima uždaryti."
   },
   "reportQuoteShow": {
     "message": "Rodyti ataskaitoje"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Jūsų komentarai ir priedai vis dar čia. Spustelėkite „Siųsti AI“ ir bandykite dar kartą."
+  },
+  "reportSaveFailed": {
+    "message": "Tai, ką parašėte, neišsaugota."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Vis tiek galite tai išsiųsti AI. Jei uždarysite Tomarigi prieš išsiųsdami, neišsaugota dalis dings."
   },
   "reportCopyAll": {
     "message": "Kopijuoti viską"

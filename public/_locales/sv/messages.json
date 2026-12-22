@@ -885,10 +885,7 @@
     "message": "Be om att stänga"
   },
   "reportCloseRequestHint": {
-    "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas. Det här fönstret stängs sedan av sig självt, och sessionens svar visas i conciergens pratbubbla."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas. Den här rapporten stängs sedan och nästa visas; sessionens svar visas i conciergens pratbubbla."
+    "message": "”Be om att stänga” skickar det du skrev och frågar sessionen om den kan stängas."
   },
   "reportQuoteShow": {
     "message": "Visa i rapporten"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Dina kommentarer och bilagor finns kvar. Tryck på ”Skicka till AI” för att försöka igen."
+  },
+  "reportSaveFailed": {
+    "message": "Det du skrev är inte sparat."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Du kan fortfarande skicka det till AI. Om du avslutar Tomarigi innan du skickar går den osparade delen förlorad."
   },
   "reportCopyAll": {
     "message": "Kopiera alla"

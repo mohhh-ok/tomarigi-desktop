@@ -885,10 +885,7 @@
     "message": "Bed om at lukke"
   },
   "reportCloseRequestHint": {
-    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Dette vindue lukker derefter af sig selv, og sessionens svar vises i concierge-boblen."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes. Denne rapport lukkes derefter, og den næste vises; sessionens svar vises i concierge-boblen."
+    "message": "»Bed om at lukke« sender det, du skrev, og spørger sessionen, om den kan lukkes."
   },
   "reportQuoteShow": {
     "message": "Vis i rapporten"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Dine kommentarer og vedhæftninger er her stadig. Tryk på »Send til AI« for at prøve igen."
+  },
+  "reportSaveFailed": {
+    "message": "Det, du skrev, er ikke gemt."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Du kan stadig sende det til AI. Hvis du afslutter Tomarigi, før du sender, går den ikke-gemte del tabt."
   },
   "reportCopyAll": {
     "message": "Kopiér alle"

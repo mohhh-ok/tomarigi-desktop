@@ -885,10 +885,7 @@
     "message": "Palu sulgeda"
   },
   "reportCloseRequestHint": {
-    "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aken sulgub seejärel ise ja seansi vastus ilmub concierge'i mulli."
-  },
-  "reportCloseRequestHintNext": {
-    "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda. See aruanne suletakse seejärel ja näidatakse järgmist; seansi vastus ilmub concierge'i mulli."
+    "message": "„Palu sulgeda” saadab kirjutatu ja küsib seansilt, kas selle saab sulgeda."
   },
   "reportQuoteShow": {
     "message": "Näita aruandes"
@@ -916,6 +913,12 @@
   },
   "reportSendFailedDetail": {
     "message": "Teie kommentaarid ja manused on alles. Proovimiseks uuesti vajutage „Saada AI-le”."
+  },
+  "reportSaveFailed": {
+    "message": "Kirjutatu ei ole salvestatud."
+  },
+  "reportSaveFailedDetail": {
+    "message": "Saate selle siiski AI-le saata. Kui sulgete Tomarigi enne saatmist, läheb salvestamata osa kaotsi."
   },
   "reportCopyAll": {
     "message": "Kopeeri kõik"
