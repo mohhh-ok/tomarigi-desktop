@@ -225,6 +225,20 @@ async function sizes(browser, engine) {
   await ctx.close();
 }
 
+/** The value `read` gives once it has stayed the same for 400 ms (at most 5 s) */
+async function settled(read) {
+  let last = await read();
+  let since = Date.now();
+  const until = since + 5_000;
+  while (Date.now() - since < 400 && Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 50));
+    const now = await read();
+    if (now !== last) since = Date.now();
+    last = now;
+  }
+  return last;
+}
+
 async function scrolling(browser, engine) {
   const { ctx, page } = await open(browser, { viewport: { width: 760, height: 360 } });
   await step(engine, "scroll keys", async () => {
@@ -238,9 +252,8 @@ async function scrolling(browser, engine) {
     for (const [key, more] of [["PageDown", true], ["Home", false], ["ArrowDown", true], ["ArrowUp", false], ["Space", true], ["Shift+Space", false], ["End", true], ["PageUp", false]]) {
       const before = await at();
       await page.keyboard.press(key);
-      // Page Down and Space scroll smoothly in Chromium
-      await page.waitForTimeout(700);
-      const after = await at();
+      // The scroll is smooth, and WebKit's Home takes about 800 ms: a key pressed in its last pixels scrolls nothing
+      const after = await settled(at);
       check(engine, `${key} scrolls the report`, more ? "down" : "up", after > before ? "down" : after < before ? "up" : `stays at ${after} ${await where()}`);
     }
   });
