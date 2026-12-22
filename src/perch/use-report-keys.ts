@@ -10,6 +10,41 @@ function isField(el: Element | null): boolean {
   return el instanceof HTMLElement && el.isContentEditable;
 }
 
+/**
+ * Writes to the app log how far typing got after a click into a field: whether the page has the focus, the first key and
+ * the first change (#84: typing that does nothing until another app is visited). Never what was typed
+ */
+export function useReportKeyLog(log: (line: string) => void) {
+  const ref = useRef(log);
+  ref.current = log;
+  useEffect(() => {
+    let awaited = { key: false, change: false };
+    const line = (what: string) =>
+      ref.current(`[report-keys] page: ${what} focus=${document.hasFocus()} field=${isField(document.activeElement)}`);
+    const onUp = (e: MouseEvent) => {
+      if (!isField((e.target as Element).closest?.("textarea, input") ?? null)) return;
+      awaited = { key: true, change: true };
+      line("a click on a field");
+    };
+    const onKey = () => {
+      if (awaited.key) line("the first key");
+      awaited.key = false;
+    };
+    const onChange = () => {
+      if (awaited.change) line("the first change");
+      awaited.change = false;
+    };
+    window.addEventListener("mouseup", onUp, true);
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("input", onChange, true);
+    return () => {
+      window.removeEventListener("mouseup", onUp, true);
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("input", onChange, true);
+    };
+  }, []);
+}
+
 export interface ReportKeyHandlers {
   open: () => Omit<OpenParts, "dragging">;
   closeOne: (target: Exclude<EscTarget, "drag">) => void;

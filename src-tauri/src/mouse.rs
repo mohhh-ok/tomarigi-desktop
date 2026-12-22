@@ -154,6 +154,26 @@ pub(crate) fn on_left_press_in_other_apps(name: &str, handler: impl Fn() + 'stat
     log_if_not_installed(name, monitor);
 }
 
+/// Calls `handler` with the window of each key press the app gets, before it is dispatched, for the app's life. The
+/// press itself isn't given: what is typed is never read
+#[cfg(target_os = "macos")]
+pub(crate) fn on_key_down(name: &str, handler: impl Fn(*mut objc2::runtime::AnyObject) + 'static) {
+    use block2::RcBlock;
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    const KEY_DOWN: u64 = 1 << 10;
+    let block = RcBlock::new(move |ev: *mut AnyObject| -> *mut AnyObject {
+        if !ev.is_null() {
+            handler(unsafe { msg_send![ev, window] });
+        }
+        ev
+    });
+    let monitor: *mut AnyObject =
+        unsafe { msg_send![class!(NSEvent), addLocalMonitorForEventsMatchingMask: KEY_DOWN, handler: &*block] };
+    std::mem::forget(block);
+    log_if_not_installed(name, monitor);
+}
+
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
     use super::*;
