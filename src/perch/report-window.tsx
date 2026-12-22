@@ -137,7 +137,7 @@ export function ReportWindow({
   // Each report's draft (the mock's; a real one is in its draft.json) and where it was scrolled to, while the window is open
   const drafts = useRef(new Map<string, ReportDraft>());
   const scrolls = useRef(new Map<string, number>());
-  const unsavedDrafts = useRef(new Map<string, ReportDraft>());
+  const failedDrafts = useRef(new Map<string, ReportDraft>());
   // Whether each row has something written, as this window last saw its draft: fresher than the app's list, which
   // says so only once the draft left a moment ago has been saved (R24)
   const [seen, setSeen] = useState<ReadonlyMap<string, boolean>>(() => new Map());
@@ -461,8 +461,8 @@ export function ReportWindow({
         mockEntry: mockRow?.entry,
         mockDraft: mock ? drafts.current.get(shown) : undefined,
         onDraft,
-        unsavedDraft: unsavedDrafts.current.get(shown),
-        onUnsaved: (draft) => void (draft ? unsavedDrafts.current.set(shown, draft) : unsavedDrafts.current.delete(shown)),
+        failedDraft: failedDrafts.current.get(shown),
+        onFailedDraft: (draft) => void (draft ? failedDrafts.current.set(shown, draft) : failedDrafts.current.delete(shown)),
         onEnded,
         othersLeft: sorted.length > 1,
         ended,

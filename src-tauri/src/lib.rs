@@ -50,6 +50,7 @@ mod tts;
 mod updater;
 mod window;
 mod window_front;
+mod window_store;
 mod window_move;
 #[cfg(target_os = "linux")]
 mod xconn;

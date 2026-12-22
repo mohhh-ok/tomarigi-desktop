@@ -22,7 +22,7 @@ Issue #64 (the user): 「要約のための埋め込める軽量LLM」「探し�
 - Gemma, wrong every time, among others: a report that ends by asking for a push, a sign-in followed by "type here", steps followed by "say done here" (all three should get the "?"), an abusive message (should get the anger mark), a relayed answer to give in a child's pane
 - Gemma, right every time or nearly: reports with commits not pushed, a child still working, a question with choices, blunt words that aren't abuse, most of the concierge's advice
 - Time, Gemma: 0.4 to 0.9 s a request with the prompt already cached, two at once. The first request after the model loads wasn't timed. Memory: about 3.9 GB resident with llama-server's prompt cache off
-- Not measured: a machine with 8 GB or without a GPU, Windows, Linux, the lines in languages other than Japanese, and any model against OpenAI, Anthropic or a larger local model in the same run (qwen2.5 14B wasn't started, as there wasn't enough free memory)
+- Not measured: a machine with 8 GB or without a GPU, Windows, Linux, the lines in languages other than Japanese, and any model against OpenAI, Anthropic or a larger local model in the same run
 
 ## Models
 
@@ -42,7 +42,7 @@ LFM's licence doesn't cover commercial use by a company with a yearly revenue of
 - llama.cpp: as a separate program (`llama-server`) or linked in (`llama-cpp-2`). [Meetily](https://github.com/Zackriya-Solutions/meetily/blob/main/frontend/src-tauri/src/summary/summary_engine/models.rs), also a Tauri app, fetches Qwen3.5-2B in the same quantization for its summaries instead of shipping it
 - Known trouble with a separate program in a Tauri app: notarization fails with `externalBin` ([tauri#11992](https://github.com/tauri-apps/tauri/issues/11992), open)
 - Not shipped inside the app: each update would download the model again. Fetched on first use, with the version fixed and the hash checked
-- Apple's Foundation Models: nothing to fetch, but only on macOS 26 and later on Macs with Apple Intelligence turned on, so every other machine would need llama.cpp anyway. Windows' own model needs an NPU or a recent GPU, and is being replaced in January 2027
+- Apple's Foundation Models: nothing to fetch, but only on macOS 26 and later on Macs with Apple Intelligence turned on, so every other machine would need llama.cpp anyway ([Apple](https://developer.apple.com/documentation/foundationmodels)). Windows' own model needs an NPU or a recent GPU, and is being replaced in January 2027 ([Microsoft](https://learn.microsoft.com/en-us/windows/ai/apis/phi-silica))
 
 ## If it is built, first
 

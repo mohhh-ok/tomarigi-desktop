@@ -196,10 +196,7 @@ body.report-media-dragging * {
 }
 
 .report-markdown pre {
-  background: #1e1d17;
-  border: 1px solid #2a2922;
-  border-radius: 6px;
-  padding: 10px 12px;
+  padding: 0 12px 10px;
   overflow-x: auto;
 }
 
@@ -220,9 +217,6 @@ body.report-media-dragging * {
 
 .report-markdown .report-code pre {
   margin: 0;
-  background: none;
-  border: none;
-  padding-top: 0;
 }
 
 .report-code-copy {
@@ -232,24 +226,13 @@ body.report-media-dragging * {
   align-items: center;
   gap: 5px;
   margin: 6px 6px 0;
-  padding: 3px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 6px;
-  border-color: #8a7550;
-  background: rgba(217, 176, 106, 0.18);
-  color: #e8c27e;
 }
 
 .report-code-copy::after {
   content: attr(data-label);
 }
 
-.report-code-copy:hover {
-  background: rgba(217, 176, 106, 0.26);
-}
-
-.report-code-copy[data-said="failed"] {
+.report-code .report-code-copy[data-said="failed"] {
   color: #e8a08a;
 }
 
@@ -873,7 +856,7 @@ body.report-media-dragging {
   font-size: 13px;
   font-weight: 700;
   border-radius: 6px;
-  /* Filled, the only such button in the window: on the report's dark ground a dark one was hard to find */
+  /* Filled, as no other button is before it is pressed: on the report's dark ground a dark one was hard to find */
   border-color: #d9b06a;
   background: #d9b06a;
   color: #1c1a15;
@@ -1627,7 +1610,8 @@ body.report-media-dragging {
 /* The window's one main action (Send to AI, or Copy all once the AI no longer waits): the settings window's amber. The
    read button at the end of the report (R26) sends too, so it looks the same, with a class of its own */
 .report-primary,
-.report-read-button {
+.report-read-button,
+.report-code-copy {
   padding: 7px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -1637,13 +1621,15 @@ body.report-media-dragging {
   color: #e8c27e;
 }
 
-.report-primary.report-small {
+.report-primary.report-small,
+.report-code .report-code-copy {
   padding: 3px 12px;
   font-size: 12px;
 }
 
 .report-primary:hover:not(:disabled),
-.report-read-button:hover:not(:disabled) {
+.report-read-button:hover:not(:disabled),
+.report-code-copy:hover {
   background: rgba(217, 176, 106, 0.26);
 }
 

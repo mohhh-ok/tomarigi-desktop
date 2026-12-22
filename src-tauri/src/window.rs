@@ -1,12 +1,12 @@
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 use crate::append_log;
 use crate::garden_grow;
 use crate::tray::ModeMenu;
+use crate::window_store::{self, Settled};
 
 // ---- Window ----
 
@@ -43,30 +43,18 @@ pub(crate) static WINDOW_MODE: Mutex<WindowMode> = Mutex::new(WindowMode::Floati
 /// While switching modes, don't save the Moved / Resized caused by adding/removing the window frame (so the other
 /// mode's position doesn't overwrite it)
 static SUPPRESS_SAVE: AtomicBool = AtomicBool::new(false);
-/// Sequence number of Moved / Resized. Save only when nothing changed for SAVE_SETTLE_MS after the last change
-/// (the frame midway through the enter-full-screen animation was being saved; observed)
-static SAVE_GENERATION: AtomicU64 = AtomicU64::new(0);
+/// The frame midway through the enter-full-screen animation was being saved (observed), so only once settled
+static SETTLED: Settled = Settled::new();
 const SAVE_SETTLE_MS: u64 = 600;
 
 pub(crate) fn schedule_save(app: &AppHandle) {
-    let generation = SAVE_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
-    let handle = app.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(SAVE_SETTLE_MS));
-        if SAVE_GENERATION.load(Ordering::SeqCst) != generation {
-            return;
+    SETTLED.after(SAVE_SETTLE_MS, app, |app| {
+        if let Some(w) = app.get_webview_window("main") {
+            save_window_state(&w);
+            if !SUPPRESS_SAVE.load(Ordering::SeqCst) {
+                garden_grow::notify_user_size(&w, true);
+            }
         }
-        let h = handle.clone();
-        handle
-            .run_on_main_thread(move || {
-                if let Some(w) = h.get_webview_window("main") {
-                    save_window_state(&w);
-                    if !SUPPRESS_SAVE.load(Ordering::SeqCst) {
-                        garden_grow::notify_user_size(&w, true);
-                    }
-                }
-            })
-            .ok();
     });
 }
 
@@ -74,25 +62,18 @@ pub(crate) fn current_mode() -> WindowMode {
     *WINDOW_MODE.lock().unwrap()
 }
 
-fn mode_path(app: &AppHandle) -> Option<PathBuf> {
-    app.path().app_config_dir().ok().map(|d| d.join("window-mode.json"))
-}
-
 /// The mode the version before saved; read only when there is no mode in the settings file yet
 pub(crate) fn load_mode(app: &AppHandle) -> Option<WindowMode> {
-    mode_path(app)
-        .and_then(|path| std::fs::read_to_string(path).ok())
-        .and_then(|text| serde_json::from_str::<WindowMode>(&text).ok())
+    window_store::read(app, "window-mode.json")
 }
 
 /// Position and size are kept separately per mode (so a maximized size isn't carried into the floating window).
 /// The floating window uses the existing window.json
-fn state_path(app: &AppHandle, mode: WindowMode) -> Option<PathBuf> {
-    let name = match mode {
+fn state_file(mode: WindowMode) -> &'static str {
+    match mode {
         WindowMode::Floating => "window.json",
         WindowMode::Normal => "window-normal.json",
-    };
-    app.path().app_config_dir().ok().map(|d| d.join(name))
+    }
 }
 
 fn save_window_state(win: &WebviewWindow) {
@@ -101,7 +82,7 @@ fn save_window_state(win: &WebviewWindow) {
     }
     // Don't save the size while maximized or full screen (so restoring goes back to the original size)
     // Also don't save the frame while entering full screen (tao's is_fullscreen can still be false; observed)
-    if win.is_maximized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false) || in_fullscreen_transition(win) {
+    if win.is_maximized().unwrap_or(false) || is_or_goes_fullscreen(win) {
         return;
     }
     // A minimized window on Windows sits at (-32000, -32000) with a 0x0 size; saving that would lose the user's frame
@@ -117,13 +98,7 @@ fn save_window_state(win: &WebviewWindow) {
             state = WindowState { x: user.x, y: user.y, width: user.width, height: user.height };
         }
     }
-    let Some(path) = state_path(win.app_handle(), current_mode()) else { return };
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    if let Ok(json) = serde_json::to_string(&state) {
-        let _ = std::fs::write(path, json);
-    }
+    window_store::write(win.app_handle(), state_file(current_mode()), &state);
 }
 
 /// On first launch (no saved state), place it at the top right of the main display (so it doesn't hide the
@@ -148,9 +123,7 @@ pub(crate) fn on_any_monitor(win: &WebviewWindow, x: i32, y: i32) -> bool {
 /// Restores the saved position and size. If the position isn't on any display (e.g. a disconnected display),
 /// places it at the top right
 pub(crate) fn restore_window_state(win: &WebviewWindow, mode: WindowMode) {
-    let saved = state_path(win.app_handle(), mode)
-        .and_then(|path| std::fs::read_to_string(path).ok())
-        .and_then(|text| serde_json::from_str::<WindowState>(&text).ok());
+    let saved: Option<WindowState> = window_store::read(win.app_handle(), state_file(mode));
     let Some(state) = saved else {
         place_top_right(win);
         return;
@@ -431,6 +404,11 @@ struct SwitchProgress {
     exited_fullscreen: bool,
     undecorated: bool,
     settled: bool,
+}
+
+/// In full screen, or on the way in or out, where tao's is_fullscreen can still be false (observed)
+pub(crate) fn is_or_goes_fullscreen(win: &WebviewWindow) -> bool {
+    win.is_fullscreen().unwrap_or(false) || in_fullscreen_transition(win)
 }
 
 /// Whether AppKit is midway through entering or leaving full screen. Switching to NSPanel midway runs tao's

@@ -261,8 +261,8 @@ export interface InWindow {
   mockDraft?: ReportDraft;
   onDraft?: (draft: ReportDraft) => void;
   // What was written here and couldn't be saved, kept while the window is open so leaving the row loses nothing
-  unsavedDraft?: ReportDraft;
-  onUnsaved?: (draft: ReportDraft | null) => void;
+  failedDraft?: ReportDraft;
+  onFailedDraft?: (draft: ReportDraft | null) => void;
   // The report ended in this window (sent, or closed): the window says so over the next one
   onEnded?: (ended: Ended) => void;
   // Other reports are left in the window: ending this one shows the next, so the words say so instead of the window closing
@@ -288,6 +288,18 @@ export interface InWindow {
   endingAll?: boolean;
 }
 
+const copyLabel = (said: ReportCopy | null, idle: "reportBoxCopy" | "reportCopyAll") =>
+  t(said === "copied" ? "reportCopied" : said === "failed" ? "reportBoxCopyFailed" : idle);
+
+function CommentsHeading({ count }: { count: number }) {
+  return (
+    <>
+      {t("reportCommentsHeading")}
+      {count > 0 && <span className="report-comments-count">{count}</span>}
+    </>
+  );
+}
+
 export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock; inWindow?: InWindow }) {
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(mock ? mockLoaded(mock, inWindow.mockEntry) : undefined);
   const [draft, setDraft] = useState<ReportDraft>(inWindow.mockDraft ?? loaded?.draft ?? { comments: [], note: "" });
@@ -298,7 +310,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // `noDragOut` is in its address (Linux)
   const [dragOut, setDragOut] = useState(!!mock && !new URLSearchParams(location.search).has("noDragOut"));
   const [sendFailed, setSendFailed] = useState(mock === "send-failed");
-  const [saveFailed, setSaveFailed] = useState(mock === "save-failed" || !!inWindow.unsavedDraft);
+  const [saveFailed, setSaveFailed] = useState(mock === "save-failed" || !!inWindow.failedDraft);
   const [editing, setEditing] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   // The close dialog open: R8's for a report with something written, or the withdrawn report's (R24)
@@ -377,7 +389,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       if (!got) return setLoaded(null);
       const media = got.media ? shownMedia(id, got.media) : undefined;
       setLoaded({ entry: got.entry, markdown: got.markdown, draft: got.draft ?? undefined, media });
-      const written = inWindowRef.current.unsavedDraft ?? got.draft;
+      const written = inWindowRef.current.failedDraft ?? got.draft;
       if (written) setDraft({ comments: written.comments ?? [], note: written.note ?? "", noteAttachments: written.noteAttachments ?? [] });
       setWithdrawn(got.entry.withdrawn);
       setDragOut(!!got.dragOut);
@@ -416,7 +428,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const save = useCallback(
     (written: ReportDraft) => {
       const answered = (saved: boolean) => {
-        inWindowRef.current.onUnsaved?.(saved ? null : written);
+        inWindowRef.current.onFailedDraft?.(saved ? null : written);
         setSaveFailed(!saved);
       };
       invoke<boolean>("reports_save_draft", { id, draft: written }).then(answered, () => answered(false));
@@ -813,10 +825,13 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (back instanceof HTMLElement && back.isConnected && back !== document.body) back.focus({ preventScroll: true });
   }, [asking]);
 
+  const copy = (text: string) => {
+    if (mock) console.info("[mock] copy", text);
+    return copyText(text);
+  };
   const copyBox = async () => {
     if (!box) return false;
-    if (mock) console.info("[mock] copy", box.raw);
-    return copyText(box.raw);
+    return copy(box.raw);
   };
 
   const setComment = (cid: string, text: string) => {
@@ -891,18 +906,17 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const codeCopies = useRef(new WeakMap<HTMLButtonElement, ReturnType<typeof copyStatus<ReportCopy>>>());
   const copyCode = async (button: HTMLButtonElement) => {
     const text = (button.parentElement?.querySelector("pre")?.textContent ?? "").replace(/\n$/, "");
-    if (mock) console.info("[mock] copy", text);
     let status = codeCopies.current.get(button);
     if (!status) {
       status = copyStatus<ReportCopy>((said) => {
-        const label = t(said === "copied" ? "reportCopied" : said === "failed" ? "reportBoxCopyFailed" : "reportBoxCopy");
+        const label = copyLabel(said, "reportBoxCopy");
         button.dataset.label = label;
         button.setAttribute("aria-label", label);
         button.dataset.said = said ?? "";
       });
       codeCopies.current.set(button, status);
     }
-    status.show(...reportCopy(await copyText(text)));
+    status.show(...reportCopy(await copy(text)));
   };
 
   const onArticleClick = (e: React.MouseEvent) => {
@@ -1028,8 +1042,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
           <h2 className="report-side-heading">
-            {t("reportCommentsHeading")}
-            {comments.length > 0 && <span className="report-comments-count">{comments.length}</span>}
+            <CommentsHeading count={comments.length} />
           </h2>
           {selectHint && <SelectHint where="list" media={draggableMedia} dragOut={dragOut} buttons={hasButtons} />}
           <ol className="report-comments">
@@ -1074,8 +1087,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
             {/* Under 720px the comments are after the report's end, out of sight: how many there are, and the way there */}
             {comments.length > 0 && (
               <button type="button" className="report-comments-jump" onClick={() => sideRef.current?.scrollIntoView({ block: "start" })}>
-                {t("reportCommentsHeading")}
-                <span className="report-comments-count">{comments.length}</span>
+                <CommentsHeading count={comments.length} />
               </button>
             )}
             {withdrawn ? (
@@ -1132,7 +1144,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                   {t(inWindow.othersLeft ? "reportCloseThis" : "reportClose")}
                 </button>
                 <button type="button" className="report-primary" onClick={() => void copyAll()}>
-                  {copied === "copied" ? t("reportCopied") : copied === "failed" ? t("reportBoxCopyFailed") : t("reportCopyAll")}
+                  {copyLabel(copied, "reportCopyAll")}
                 </button>
               </>
             ) : (

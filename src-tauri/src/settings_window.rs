@@ -6,13 +6,13 @@
 // for this window and closing gives the front back to the app that was there before
 
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WindowEvent};
 
 use crate::append_log;
 use crate::window::{current_mode, on_any_monitor, WindowMode};
 use crate::window_front::{focus, focus_later, remember_front_app, Opened};
+use crate::window_store::{self, Settled};
 
 pub(crate) const LABEL: &str = "settings";
 const DEFAULT_SIZE: (f64, f64) = (760.0, 560.0);
@@ -27,11 +27,8 @@ struct Frame {
     height: u32,
 }
 
-static SAVE_GENERATION: AtomicU64 = AtomicU64::new(0);
-
-fn frame_path(app: &AppHandle) -> Option<PathBuf> {
-    app.path().app_config_dir().ok().map(|d| d.join("settings-window.json"))
-}
+static SETTLED: Settled = Settled::new();
+const FRAME_FILE: &str = "settings-window.json";
 
 /// A section id is only letters and `-` (the page checks it against its list; this keeps the URL plain)
 fn valid_section(section: &str) -> bool {
@@ -110,21 +107,10 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
 }
 
 fn schedule_save(app: &AppHandle) {
-    let generation = SAVE_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
-    let handle = app.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(SAVE_SETTLE_MS));
-        if SAVE_GENERATION.load(Ordering::SeqCst) != generation {
-            return;
+    SETTLED.after(SAVE_SETTLE_MS, app, |app| {
+        if let Some(w) = app.get_webview_window(LABEL) {
+            save_frame(&w);
         }
-        let h = handle.clone();
-        handle
-            .run_on_main_thread(move || {
-                if let Some(w) = h.get_webview_window(LABEL) {
-                    save_frame(&w);
-                }
-            })
-            .ok();
     });
 }
 
@@ -135,20 +121,12 @@ fn save_frame(win: &WebviewWindow) {
     }
     let (Ok(pos), Ok(size)) = (win.outer_position(), win.inner_size()) else { return };
     let frame = Frame { x: pos.x, y: pos.y, width: size.width, height: size.height };
-    let Some(path) = frame_path(win.app_handle()) else { return };
-    if let Some(dir) = path.parent() {
-        let _ = std::fs::create_dir_all(dir);
-    }
-    if let Ok(json) = serde_json::to_string(&frame) {
-        let _ = std::fs::write(path, json);
-    }
+    window_store::write(win.app_handle(), FRAME_FILE, &frame);
 }
 
 /// The saved size and place; centered on the main display when nothing is saved or the place isn't on any display
 fn restore_frame(win: &WebviewWindow) {
-    let saved = frame_path(win.app_handle())
-        .and_then(|path| std::fs::read_to_string(path).ok())
-        .and_then(|text| serde_json::from_str::<Frame>(&text).ok());
+    let saved: Option<Frame> = window_store::read(win.app_handle(), FRAME_FILE);
     if let Some(f) = saved {
         append_log(&format!("[settings-window] saved frame x={} y={} w={} h={}", f.x, f.y, f.width, f.height));
     }
