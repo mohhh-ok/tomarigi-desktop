@@ -9,6 +9,7 @@ Each topic is in its own file under `docs/design/`; read the file of the topic y
 - [Bird states](design/bird-states.md): when changing how working / waiting / done / dozing is decided from a transcript
 - [Watching](design/watching.md): when changing how sessions linked by cross-session messages are found and shown, or who started a turn
 - [BYOK API keys](design/byok-api-keys.md): when touching the providers (OpenAI / Anthropic / Local AI), their models, key storage, or connection tests
+- [A small LLM inside the app](design/embedded-llm.md): before putting a model for the summaries in the app, or choosing one
 - [Watched folders](design/watched-folders.md): when changing which agent folders are read or the add-folder dialog
 - [Window and menu bar](design/window-and-menu-bar.md): when changing the floating window, window mode, or the menu bar icon and menu
 - [Settings window](design/settings-window.md): when changing the settings window, its pages, or how its buttons and rows look
