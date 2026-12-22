@@ -1155,7 +1155,7 @@
     }
   },
   "reportListAskedToClose": {
-    "message": "「$TITLE$」を送り、セッションを閉じてよいか聞きました。答えはコンシェルジュに出ます",
+    "message": "「$TITLE$」のセッションを閉じてよいか、AI に聞きました。答えはコンシェルジュに出ます",
     "placeholders": {
       "title": {
         "content": "$1"

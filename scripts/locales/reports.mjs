@@ -2238,7 +2238,7 @@ export default {
   // The same after the close request, which also sent a question the user now waits on
   reportListAskedToClose: {
     en: "Sent “$TITLE$” and asked whether the session can be closed",
-    ja: "「$TITLE$」を送り、セッションを閉じてよいか聞きました。答えはコンシェルジュに出ます",
+    ja: "「$TITLE$」のセッションを閉じてよいか、AI に聞きました。答えはコンシェルジュに出ます",
     zh_CN: "已发送“$TITLE$”，并询问会话能否关闭",
     zh_TW: "已傳送「$TITLE$」，並詢問工作階段能否關閉",
     ko: "'$TITLE$'을(를) 보내고 세션을 닫아도 되는지 물었습니다",

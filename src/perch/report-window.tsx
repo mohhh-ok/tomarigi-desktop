@@ -34,7 +34,7 @@ import "./styles/report-list.css";
 // The list beside the report from this width: the report's own 720 px with its side list at the right, plus the list
 const WIDE_WITH_LIST = "(min-width: 960px)";
 const MOCK_ROW_EVERY_MS = 7 * 60_000;
-const ENDED_NOTICE_MS = 4_000;
+const ENDED_NOTICE_MS = { sent: 4_000, closed: 4_000, askedToClose: 8_000 } as const satisfies Record<Ended["how"], number>;
 const ENDED_WORDS = {
   sent: "reportListSent",
   askedToClose: "reportListAskedToClose",
@@ -216,14 +216,16 @@ export function ReportWindow({
   }, [mock, show]);
 
   // What just ended, said for a few seconds over the next report: the window stayed, so the user sees it went (R21)
-  const [ended, setEnded] = useState<EndedNotice | null>(null);
+  const [ended, setEnded] = useState<(EndedNotice & { how: Ended["how"] }) | null>(null);
   useEffect(() => {
     if (!ended) return;
-    const timer = setTimeout(() => setEnded(null), ENDED_NOTICE_MS);
+    const timer = setTimeout(() => setEnded(null), ENDED_NOTICE_MS[ended.how]);
     return () => clearTimeout(timer);
   }, [ended]);
-  const closedNotice = (how: Ended["how"], title: string) =>
-    endedNotice((t2) => t(ENDED_WORDS[how], t2), title, Date.now());
+  const closedNotice = (how: Ended["how"], title: string) => ({
+    ...endedNotice((t2) => t(ENDED_WORDS[how], t2), title, Date.now()),
+    how,
+  });
 
   // A report ended in this window. It names itself: the call that sent it may answer after the row has changed. The
   // real row leaves with the app's list (above); the mock's here, and only the row shown moves on to the next
