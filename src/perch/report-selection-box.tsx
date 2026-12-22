@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { MdCheck, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
-import { boxPlace, boxTop, copyPlace, type Rect } from "@/lib/report-box";
+import { boxPlace, boxTop, copyPlace, type CopyPlace, type Rect } from "@/lib/report-box";
 import { anchorRect } from "@/lib/report-part";
 import { confirmsByEnter, type ReportComment } from "@/lib/reports";
 import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-attachments";
@@ -69,6 +69,8 @@ export function SelectionBox({
   const side = useRef<"below" | "above" | null>(null);
   const anchor = useRef<"sel" | "at" | null>(null);
   const copyBtn = useRef<HTMLButtonElement>(null);
+  // Where Copy was placed when the box opened, in the report body's content
+  const copyAt = useRef<CopyPlace | null>(null);
   // What the last Copy did, said for a moment in the line under the field
   const [copied, showCopied] = useCopyStatus<ReportCopy>();
   const target = { comment: box.id };
@@ -85,8 +87,10 @@ export function SelectionBox({
       const toView = (r: Rect) => ({ top: r.top + dy, bottom: r.bottom + dy, left: r.left + host.left, right: r.right + host.left });
       const area = areaOf();
       const btn = copyBtn.current;
-      const copy = btn ? copyPlace(toView(box.last), area, btn.offsetWidth, btn.offsetHeight) : undefined;
+      const kept = copyAt.current && { ...copyAt.current, top: copyAt.current.top + dy };
+      const copy = btn ? copyPlace(toView(box.last), area, btn.offsetWidth, btn.offsetHeight, kept ?? undefined) : undefined;
       if (btn && copy) {
+        copyAt.current ??= { ...copy, top: copy.top - dy };
         btn.style.left = `${copy.left - host.left}px`;
         btn.style.top = `${copy.top - dy}px`;
         btn.style.visibility = "visible";
@@ -106,7 +110,11 @@ export function SelectionBox({
     };
     const scroll = place();
     field.current?.focus({ preventScroll: true });
-    if (scroll) el.scrollIntoView({ block: "nearest" });
+    if (scroll) {
+      el.scrollIntoView({ block: "nearest" });
+      copyAt.current = null;
+      place();
+    }
     const seen = new ResizeObserver(() => place());
     seen.observe(el);
     if (copyBtn.current) seen.observe(copyBtn.current);

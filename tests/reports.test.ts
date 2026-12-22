@@ -279,15 +279,16 @@ describe("boxPlace", () => {
 describe("copyPlace", () => {
   const area = { top: 0, bottom: 700, left: 0, right: 900 };
   const last = (left: number, right: number) => ({ top: 100, bottom: 120, left, right });
-  test("room on the right", () => expect(copyPlace(last(100, 300), area, 70, 24)).toEqual({ top: 98, bottom: 122, left: 306, right: 376 }));
+  test("room on the right", () => expect(copyPlace(last(100, 300), area, 70, 24)).toEqual({ side: "right", top: 98, bottom: 122, left: 306, right: 376 }));
   test("no room on the right: left of the line", () => expect(copyPlace(last(140, 800), area, 70, 24)).toMatchObject({ top: 98, left: 64, right: 134 }));
   test("a narrow button still needs 120 px on the right", () => expect(copyPlace(last(100, 770), area, 70, 24)).toMatchObject({ left: 776 }));
   test("one px less and it goes left", () => expect(copyPlace(last(140, 771), area, 70, 24)).toMatchObject({ left: 64 }));
-  test("the same side with the longer label", () => {
-    for (const left of [129, 130]) {
-      const tops = [70, 110].map((width) => copyPlace(last(left, 800), area, width, 24).top);
-      expect(tops).toEqual(left === 130 ? [98, 98] : [126, 126]);
-    }
+  test("kept where it opened, with a longer label and after a scroll", () => {
+    const line = last(140, 800);
+    const opened = copyPlace(line, area, 70, 24);
+    expect(copyPlace(line, area, 138, 24, opened)).toEqual({ side: "left", top: 98, bottom: 122, left: 4, right: 142 });
+    const scrolled = { ...line, top: 900, bottom: 920 };
+    expect(copyPlace(scrolled, area, 70, 24, { ...opened, top: 898 })).toMatchObject({ side: "left", top: 898, left: 64 });
   });
   test("the last line below what is seen: at the bottom", () => expect(copyPlace({ top: 900, bottom: 920, left: 100, right: 300 }, area, 70, 24)).toMatchObject({ top: 672, bottom: 696, left: 306 }));
   test("no room on either side: under the line's end", () => expect(copyPlace(last(40, 860), area, 70, 24)).toMatchObject({ top: 126, left: 790 }));

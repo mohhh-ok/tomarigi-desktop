@@ -17,13 +17,17 @@ export interface BoxPlace {
   scroll: boolean;
 }
 
+export interface CopyPlace extends Rect {
+  side: "right" | "left" | "end";
+}
+
 export const BOX_GAP = 6;
 export const BOX_MARGIN = 8;
 export const BOX_WIDTH = 340;
 /** Between the box and what it keeps clear of besides the selection (the Copy button by it) */
 export const AVOID_GAP = 12;
 export const COPY_GAP = 6;
-/** Copy's room beside the line is judged at this width at least, so it doesn't change sides when its label gets longer */
+/** Copy's room beside the line is judged at this width at least, for the longer label after a press */
 export const COPY_ROOM = 120;
 const COPY_MARGIN = 4;
 
@@ -50,23 +54,21 @@ export function boxTop(selection: Rect, height: number, side: BoxPlace["side"], 
 
 /** The Copy button: just right of the selection's last line, centred on it, or left of that line when the right has no
  * room, or under its end when neither has, or over its end when that is too low. Never past `area`'s sides or bottom (selected upwards, the last line can be
- * below what is seen), over the selected text if need be */
-export function copyPlace(last: Rect, area: Rect, width: number, height: number): Rect {
+ * below what is seen), over the selected text if need be. `kept`: where it was placed when the box opened, which only
+ * its width changes from then on */
+export function copyPlace(last: Rect, area: Rect, width: number, height: number, kept?: CopyPlace): CopyPlace {
   const beside = (last.top + last.bottom) / 2 - height / 2;
-  const right = last.right + COPY_GAP;
-  const left = last.left - COPY_GAP - width;
+  const left = { right: last.right + COPY_GAP, left: last.left - COPY_GAP - width, end: last.right - width };
   const room = Math.max(width, COPY_ROOM);
   const lowest = area.bottom - COPY_MARGIN - height;
   const under = last.bottom + COPY_GAP;
-  const at =
-    right + room <= area.right - COPY_MARGIN
-      ? { left: right, top: beside }
-      : last.left - COPY_GAP - room >= area.left + COPY_MARGIN
-        ? { left, top: beside }
-        : { left: last.right - width, top: under <= lowest ? under : last.top - COPY_GAP - height };
-  const x = insideSides(at.left, width, area, COPY_MARGIN);
-  const y = Math.min(at.top, lowest);
-  return { top: y, bottom: y + height, left: x, right: x + width };
+  const side =
+    kept?.side ??
+    (last.right + COPY_GAP + room <= area.right - COPY_MARGIN ? "right" : last.left - COPY_GAP - room >= area.left + COPY_MARGIN ? "left" : "end");
+  const top = side !== "end" ? beside : under <= lowest ? under : last.top - COPY_GAP - height;
+  const x = insideSides(left[side], width, area, COPY_MARGIN);
+  const y = kept?.top ?? Math.min(top, lowest);
+  return { side, top: y, bottom: y + height, left: x, right: x + width };
 }
 
 /** The part of a line seen in a block that scrolls sideways. A short line scrolled out of it whole is an empty one at the
