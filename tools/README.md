@@ -525,7 +525,7 @@ Writes `<OUT>/<garden|tab>-<case>-<width>.png` and prints each path; each shot's
 That a comment's text stays marked in the report window and that the mark and the comment lead to each other
 (docs/design/reports.md R6), in Chromium and WebKit: the draft mock's marks, clicking a mark and a quote, and a new comment
 on a selection across table cells; the box by a selection (it opens with the caret in it and off the selected text,
-Copy beside the text and off the box, Copy copying and through a field when the Clipboard API refuses, Esc and a press
+Copy beside the text and off the box, in sight by code wider than its block, Copy copying and through a field when the Clipboard API refuses, Esc and a press
 outside, the box and Copy not moving as the comment is typed, Esc after a press on the box's padding); deleting a
 comment and undoing it; wide with many comments, the note and Send to AI in view with nothing but the note's own
 block between them (no comment card showing in the gap, read with `elementFromPoint`; no distance in pixels, as the
