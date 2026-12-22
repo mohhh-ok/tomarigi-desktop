@@ -1419,6 +1419,12 @@ fn show_kept(
     }
     win.set_title(title).ok();
     if let Some((x, y, w, h)) = place {
+        // tao sets the size and maximizes in later turns, but asks at once whether the window is maximized already: a
+        // window kept maximized said yes and was then only given its size, so the size is also set here and now
+        #[cfg(target_os = "macos")]
+        if let Some(ns) = crate::window::ns_window(&win) {
+            ns.setContentSize(objc2_foundation::NSSize::new(w, h));
+        }
         win.set_size(tauri::LogicalSize::new(w, h)).ok();
         win.set_position(tauri::LogicalPosition::new(x, y)).ok();
     }
