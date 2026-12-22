@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 #[cfg(target_os = "macos")]
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
@@ -518,7 +518,7 @@ fn restore_report_input(win: &WebviewWindow, after: After) {
         });
         let (active, key) = (app_is_active(), window.isKeyWindow());
         append_log(&format!("[report-keys] {label} after {after:?}: active={active} key={key} page={page_has_keys}"));
-        FIRST_KEY_AWAITED.store(true, Ordering::Relaxed);
+        KEYS_TO_LOG.store(5, Ordering::Relaxed);
         let may_take = active
             && !crate::mouse::left_button_held()
             && window.isVisible()
@@ -535,15 +535,16 @@ fn restore_report_input(win: &WebviewWindow, after: After) {
     });
 }
 
-/// Whether the next key press is written to the app log: the first after a click in a report or the app coming forward
-/// with a report as its key window.
+/// How many of the next key presses are written to the app log: the first few after a click in a report or the app
+/// coming forward with a report as its key window. More than one, as the input method keeps some (its on and off keys),
+/// which then never reach the page.
 /// With the page's own lines (`useReportKeyLog`) it tells where typing that does nothing stops (#84)
 #[cfg(target_os = "macos")]
-static FIRST_KEY_AWAITED: AtomicBool = AtomicBool::new(false);
+static KEYS_TO_LOG: AtomicU8 = AtomicU8::new(0);
 
 #[cfg(target_os = "macos")]
-fn log_first_key(app: &AppHandle, window: *mut objc2::runtime::AnyObject) {
-    if !FIRST_KEY_AWAITED.swap(false, Ordering::Relaxed) {
+fn log_first_keys(app: &AppHandle, window: *mut objc2::runtime::AnyObject) {
+    if KEYS_TO_LOG.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_err() {
         return;
     }
     let to = app
@@ -590,7 +591,7 @@ pub(crate) fn install(app: &AppHandle) {
             }
         });
         let handle = app.clone();
-        crate::mouse::on_key_down("report-keys", move |window| log_first_key(&handle, window));
+        crate::mouse::on_key_down("report-keys", move |window| log_first_keys(&handle, window));
         observe_active(app);
         let handle = app.clone();
         crate::mouse::on_left_press_in_other_apps("report-behind", move || lower_later(&handle));
