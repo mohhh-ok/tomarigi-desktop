@@ -476,7 +476,7 @@ fn may_carry_wake(line: &[u8]) -> bool {
 }
 
 fn contains_bytes(line: &[u8], needle: &[u8]) -> bool {
-    line.windows(needle.len()).any(|w| w == needle)
+    memchr::memmem::find(line, needle).is_some()
 }
 
 /// The fields of a tool result that tell a wake's start or end (collectWakes and the background task starts in TS)
