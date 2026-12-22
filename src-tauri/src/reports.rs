@@ -1315,7 +1315,7 @@ pub(crate) fn opening_size(area: Option<(f64, f64, f64, f64)>, wanted: (f64, f64
 /// Where a window opened by itself goes (logical x, y, width, height): centred in the work area
 pub(crate) fn centre_place(area: (f64, f64, f64, f64), size: (f64, f64)) -> (f64, f64, f64, f64) {
     let (ax, ay, aw, ah) = area;
-    (ax + ((aw - size.0) / 2.0).max(0.0), ay + ((ah - size.1) / 2.0).max(0.0), size.0, size.1)
+    (ax + ((aw - size.0) / 2.0).max(0.0), ay + ((ah - size.1 - TITLE_BAR) / 2.0).max(0.0), size.0, size.1)
 }
 
 /// The work area (logical) of the monitor under the mouse pointer, else the primary monitor's
@@ -1781,7 +1781,7 @@ mod tests {
         for (area, wanted, want) in cases {
             assert_eq!(opening_size(area, wanted), want, "{area:?} {wanted:?}");
         }
-        assert_eq!(centre_place(wide, (1200.0, 720.0)), (360.0, 192.5, 1200.0, 720.0));
+        assert_eq!(centre_place(wide, (1200.0, 720.0)), (360.0, 192.5 - TITLE_BAR / 2.0, 1200.0, 720.0));
         assert_eq!(centre_place((0.0, 0.0, 300.0, 200.0), (420.0, 360.0)), (0.0, 0.0, 420.0, 360.0));
     }
 

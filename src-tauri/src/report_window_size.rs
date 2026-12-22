@@ -36,7 +36,9 @@ pub(crate) fn given(size: ReportSize) {
 /// isn't one to go back to, so neither takes the place of the size kept before
 fn kept(before: Option<ReportSize>, given: Option<ReportSize>, seen: ReportSize) -> ReportSize {
     let as_given = given.filter(|g| (g.width - seen.width).abs() < 1.5 && (g.height - seen.height).abs() < 1.5);
-    let maximized = as_given.map_or(seen.maximized, |g| g.maximized);
+    // Maximized on a display no larger than the size given, it looks the same as given: it was left maximized before
+    let still = seen.maximized && before.is_some_and(|b| b.maximized);
+    let maximized = as_given.map_or(seen.maximized, |g| g.maximized || still);
     if as_given.is_none() && !maximized {
         return seen;
     }
@@ -86,6 +88,13 @@ mod tests {
             ("back from maximized", Some(at(1200.0, 720.0, true)), usual, usual, usual),
             ("shrunk by the app for a small display", Some(large), shrunk, shrunk, large),
             ("shrunk to the work area, which macOS calls maximized", Some(large), shrunk, at(1100.0, 600.0, true), large),
+            (
+                "left maximized, opened on a smaller display",
+                Some(at(1500.0, 900.0, true)),
+                shrunk,
+                at(1100.0, 600.0, true),
+                at(1500.0, 900.0, true),
+            ),
             (
                 "given the work area to stand in for maximized",
                 Some(at(900.0, 600.0, true)),
