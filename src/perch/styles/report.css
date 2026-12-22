@@ -222,7 +222,7 @@ body.report-media-dragging * {
   margin: 0;
   background: none;
   border: none;
-  padding-top: 4px;
+  padding-top: 0;
 }
 
 .report-code-copy {
