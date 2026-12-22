@@ -48,15 +48,17 @@ fn kept(before: Option<Left>, given: Option<(f64, f64)>, seen: Left) -> Left {
 }
 
 /// The window's size is read now, as closing may destroy the window before it settles; written once it has settled, so
-/// the sizes on the way to maximized aren't kept
+/// the sizes on the way to maximized aren't kept. Full screen counts as maximized: the green button of a window opened
+/// by a click goes there, and the next window fills the screen without a Space of its own
 pub(crate) fn resized(win: &WebviewWindow) {
-    if win.is_minimized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false) {
+    if win.is_minimized().unwrap_or(false) {
         GENERATION.fetch_add(1, Ordering::SeqCst);
         return;
     }
     let (Ok(size), Ok(scale)) = (win.inner_size(), win.scale_factor()) else { return };
     let size = size.to_logical::<f64>(scale);
-    let seen = Left { width: size.width, height: size.height, maximized: win.is_maximized().unwrap_or(false) };
+    let maximized = win.is_maximized().unwrap_or(false) || win.is_fullscreen().unwrap_or(false);
+    let seen = Left { width: size.width, height: size.height, maximized };
     let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
     let app = win.app_handle().clone();
     std::thread::spawn(move || {
