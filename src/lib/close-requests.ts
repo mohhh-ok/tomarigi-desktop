@@ -47,7 +47,7 @@ export type CloseRequestStep =
 
 /**
  * What to do with a request on this poll. parentOf gives a Codex child's parent thread. A write after the press is read
- * from the bird's last write (now - sinceMs), not from a poll seeing it working: a turn can start and end between two
+ * from the bird's last write (saidAt), not from a poll seeing it working: a turn can start and end between two
  * polls (docs/design/close-requests.md "Checked before designing")
  */
 export function closeRequestStep(
