@@ -25,6 +25,7 @@ export const AVOID_GAP = 12;
 export const COPY_GAP = 6;
 /** Copy's room to the right is judged at this width at least, so it doesn't change sides when its label gets longer */
 export const COPY_ROOM = 120;
+export const COPY_MARGIN = 4;
 
 /** In the same coordinates as its arguments (the viewport's). `avoid`: also kept AVOID_GAP clear of, above or below */
 export function boxPlace(selection: Rect, area: Rect, height: number, avoid?: Rect): BoxPlace {
@@ -44,10 +45,25 @@ export function boxTop(selection: Rect, height: number, side: BoxPlace["side"], 
     : Math.min(selection.top - BOX_GAP, avoid ? avoid.top - AVOID_GAP : Infinity) - height;
 }
 
-/** The Copy button: just right of the selection's last line, centred on it, or left of that line when the right has no room */
+/** The Copy button: just right of the selection's last line, centred on it, or left of that line when the right has no
+ * room, or under its end when neither has. Never past `area`'s sides */
 export function copyPlace(last: Rect, area: Rect, width: number, height: number): Rect {
-  const top = (last.top + last.bottom) / 2 - height / 2;
-  const fitsRight = last.right + COPY_GAP + Math.max(width, COPY_ROOM) <= area.right - 4;
-  const left = fitsRight ? last.right + COPY_GAP : last.left - COPY_GAP - width;
-  return { top, bottom: top + height, left, right: left + width };
+  const beside = (last.top + last.bottom) / 2 - height / 2;
+  const right = last.right + COPY_GAP;
+  const left = last.left - COPY_GAP - width;
+  const at =
+    right + Math.max(width, COPY_ROOM) <= area.right - COPY_MARGIN
+      ? { left: right, top: beside }
+      : left >= area.left + COPY_MARGIN
+        ? { left, top: beside }
+        : { left: last.right - width, top: last.bottom + COPY_GAP };
+  const x = Math.max(area.left + COPY_MARGIN, Math.min(at.left, area.right - COPY_MARGIN - width));
+  return { top: at.top, bottom: at.top + height, left: x, right: x + width };
+}
+
+/** The part of a line seen in a block that scrolls sideways; a line scrolled out of it whole is an empty one at the edge */
+export function seenLine(line: Rect, block: Rect): Rect {
+  const within = (x: number) => Math.max(block.left, Math.min(x, block.right));
+  // Field by field: a DOMRect has none of its own to spread
+  return { top: line.top, bottom: line.bottom, left: within(line.left), right: within(line.right) };
 }

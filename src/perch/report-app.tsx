@@ -60,7 +60,7 @@ import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-se
 import { copyText } from "@/lib/clipboard";
 import { useCopyStatus } from "./use-copy-status";
 import { copyStatus, reportCopy, type ReportCopy } from "@/lib/copy-status";
-import type { Rect } from "@/lib/report-box";
+import { seenLine, type Rect } from "@/lib/report-box";
 import type { EndedNotice } from "@/lib/report-list";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
@@ -644,7 +644,11 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     before.setEnd(range.startContainer, range.startOffset);
     const r = range.getBoundingClientRect();
     const rects = [...range.getClientRects()];
-    const last = rects[rects.length - 1] ?? r;
+    const end = rects[rects.length - 1] ?? r;
+    // Long code scrolls sideways in its block, so its line's rectangle runs on past what is seen
+    const middle = (end.top + end.bottom) / 2;
+    const block = [...article.querySelectorAll("pre")].map((pre) => pre.getBoundingClientRect()).find((b) => b.top <= middle && middle <= b.bottom);
+    const last = block ? seenLine(end, block) : end;
     const host = body.getBoundingClientRect();
     const dy = host.top - body.scrollTop;
     const inBody = (r: Rect) => ({ top: r.top - dy, bottom: r.bottom - dy, left: r.left - host.left, right: r.right - host.left });

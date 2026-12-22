@@ -104,6 +104,36 @@ for (const engine of ENGINES) {
         (await code.locator(".report-code-copy").getAttribute("aria-label")) === "コピーしました" && (await bp.locator(".report-selection-box").count()) === 0,
       );
       check(engine, "a code block's Copy isn't in the report's text", !(await bp.locator(".report-markdown").evaluate((a) => a.textContent.includes("コピー"))));
+      // Code longer than its block, all of it selected: Copy is in sight wherever the block is scrolled to
+      const codeText = await code.locator("code").evaluate((c) => c.textContent);
+      for (const [name, lastLine, scrolled] of [["a long line", "", 0], ["a long line, scrolled to its end", "", 1e5], ["a short last line, scrolled past", "\nend()", 1e5]]) {
+        await code.locator("pre").evaluate(
+          (pre, [lastLine, scrolled]) => {
+            pre.querySelector("code").textContent = "const value = call(argument); ".repeat(12) + lastLine;
+            pre.scrollIntoView({ block: "center" });
+            pre.scrollLeft = scrolled;
+            const range = document.createRange();
+            range.selectNodeContents(pre.querySelector("code"));
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+            pre.dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+          },
+          [lastLine, scrolled],
+        );
+        await bp.waitForSelector(".report-selection-box");
+        const seen = await bp.locator(".report-copy-by-selection").evaluate((b) => {
+          const r = b.getBoundingClientRect();
+          const corners = [r.left + 5, r.right - 5].flatMap((x) => [r.top + 5, r.bottom - 5].map((y) => [x, y]));
+          return { ok: corners.every(([x, y]) => b.contains(document.elementFromPoint(x, y))), rect: [r.left, r.top, r.right, r.bottom].map(Math.round) };
+        });
+        check(engine, `Copy is in sight by code wider than its block: ${name}`, seen.ok, JSON.stringify(seen.rect));
+        await bp.keyboard.press("Escape");
+      }
+      await code.locator("pre").evaluate((pre, text) => {
+        pre.querySelector("code").textContent = text;
+        pre.scrollLeft = 0;
+        pre.closest(".report-body").scrollTop = 0;
+      }, codeText);
       await selectItem(1);
       await bp.keyboard.type("x");
       await bp.mouse.click(5, 5);

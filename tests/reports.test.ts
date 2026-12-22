@@ -15,7 +15,7 @@ import {
 } from "../src/lib/reports.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
 import { renderReport } from "../src/lib/report-markdown.ts";
-import { boxPlace, copyPlace } from "../src/lib/report-box.ts";
+import { boxPlace, copyPlace, seenLine } from "../src/lib/report-box.ts";
 
 const view = (id: string, project: string, patch: Partial<SessionView> = {}): SessionView => ({
   id,
@@ -283,4 +283,14 @@ describe("copyPlace", () => {
   test("no room on the right: left of the line", () => expect(copyPlace(last(100, 800), area, 70, 24)).toMatchObject({ left: 24, right: 94 }));
   test("a narrow button still needs 120 px on the right", () => expect(copyPlace(last(100, 770), area, 70, 24)).toMatchObject({ left: 776 }));
   test("one px less and it goes left", () => expect(copyPlace(last(100, 771), area, 70, 24)).toMatchObject({ left: 24 }));
+  test("no room on either side: under the line's end", () => expect(copyPlace(last(40, 860), area, 70, 24)).toMatchObject({ top: 126, left: 790 }));
+  test("a line past both sides: still inside", () => expect(copyPlace(last(-2000, 1200), area, 70, 24)).toMatchObject({ top: 126, left: 826 }));
+});
+
+describe("seenLine", () => {
+  const block = { top: 90, bottom: 130, left: 30, right: 750 };
+  const line = (left: number, right: number) => ({ top: 100, bottom: 120, left, right });
+  test("longer than its block", () => expect(seenLine(line(40, 2900), block)).toEqual(line(40, 750)));
+  test("scrolled out of it whole", () => expect(seenLine(line(-2000, -1950), block)).toEqual(line(30, 30)));
+  test("seen whole", () => expect(seenLine(line(40, 200), block)).toEqual(line(40, 200)));
 });

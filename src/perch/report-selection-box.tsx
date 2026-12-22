@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { MdCheck, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
-import { boxPlace, boxTop, copyPlace, type Rect } from "@/lib/report-box";
+import { boxPlace, boxTop, COPY_MARGIN, copyPlace, type Rect } from "@/lib/report-box";
 import { anchorRect } from "@/lib/report-part";
 import { confirmsByEnter, type ReportComment } from "@/lib/reports";
 import { AttachButton, AttachmentList, DropHint, type PickKind } from "./report-attachments";
@@ -88,7 +88,8 @@ export function SelectionBox({
       const copy = btn ? copyPlace(toView(box.last), area, btn.offsetWidth, btn.offsetHeight) : undefined;
       if (btn && copy) {
         btn.style.left = `${copy.left - host.left}px`;
-        btn.style.top = `${copy.top - dy}px`;
+        // Selected upwards, the last line can be below what is seen
+        btn.style.top = `${Math.min(copy.top, area.bottom - COPY_MARGIN - btn.offsetHeight) - dy}px`;
         btn.style.visibility = "visible";
       }
       el.style.width = `${boxPlace(toView(box.sel), area, 0).width}px`;
