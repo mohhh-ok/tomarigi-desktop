@@ -604,3 +604,12 @@ function commonPrefix(items: string[]): string {
 export function lastWrittenAt(tail: Pick<TailInfo, "lastEventAt">, lastModified: number): number {
   return tail.lastEventAt ?? lastModified;
 }
+
+/**
+ * lastWrittenAt without the lines that only end a turn. Claude Code writes them once the Stop hooks are over, which can
+ * be long after the turn's last message, when the session was already seen done: for a close request they aren't the
+ * session at work again (docs/design/close-requests.md "The steps the page takes")
+ */
+export function lastSaidAt(tail: Pick<TailInfo, "lastEventAt" | "turnEnded" | "events">, lastModified: number): number {
+  return (tail.turnEnded ? tail.events.at(-1)?.at : undefined) ?? lastWrittenAt(tail, lastModified);
+}

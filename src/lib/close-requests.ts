@@ -63,7 +63,7 @@ export function closeRequestStep(
   const view = viewOfSession(r.agent, r.decider, views);
   if (!view) return { kind: "missing" };
   const working = view.state === "working";
-  const lastWrite = view.transcript?.writtenAt ?? now - view.sinceMs;
+  const lastWrite = view.transcript?.saidAt ?? now - view.sinceMs;
   if (r.state === "checking") {
     if (working) return { kind: "none" };
     const wrote = lastWrite > r.requestedAt;
@@ -139,7 +139,7 @@ export function paneCandidate(r: CloseRequest, views: SessionView[]) {
   const matches = views.filter((view) => viewOfSession(r.agent, r.decider, [view]));
   const [view] = matches;
   if (matches.length !== 1 || !view?.transcript || (view.state !== "done" && view.state !== "dozing")) return;
-  if (view.transcript.writtenAt > r.idleAt || (view.transcript.inputAt ?? 0) > (r.sentAt ?? r.answeredAt ?? 0)) return;
+  if (view.transcript.saidAt > r.idleAt || (view.transcript.inputAt ?? 0) > (r.sentAt ?? r.answeredAt ?? 0)) return;
   return { id: view.id, transcript: view.transcript };
 }
 

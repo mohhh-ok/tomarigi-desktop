@@ -152,20 +152,20 @@ describe("after the answer", () => {
   });
   test("a new prompt before the first idle poll, even before delivery of the answer", () => {
     for (const state of ["working", "done"] as const) {
-      const view = claudeView({ state, transcript: { path: "", size: 1, modified: T, writtenAt: T + 6000, inputAt: T + 4000 } });
+      const view = claudeView({ state, transcript: { path: "", size: 1, modified: T, saidAt: T + 6000, inputAt: T + 4000 } });
       expect(closeRequestStep({ ...answered, sentAt: T + 3000 }, [view], T + 7000, noParent).kind).toBe("remove");
     }
   });
   test("a wake that finished between polls, but not a delayed render of an old write", () => {
     const idle = { ...answered, idleAt: T + 9000 };
     for (const delta of [8000, 10000]) {
-      const view = claudeView({ state: "done", transcript: { path: "", size: 1, modified: T, writtenAt: T + delta } });
+      const view = claudeView({ state: "done", transcript: { path: "", size: 1, modified: T, saidAt: T + delta } });
       expect(closeRequestStep(idle, [view], T + 12000, noParent).kind).toBe(delta > 9000 ? "remove" : "none");
     }
   });
   test("only one stopped decider with a current positive answer can be closed", () => {
     const r = { ...answered, idleAt: T + 9000 };
-    const view = claudeView({ state: "done", transcript: { path: "s", size: 1, modified: T, writtenAt: T + 6000 } });
+    const view = claudeView({ state: "done", transcript: { path: "s", size: 1, modified: T, saidAt: T + 6000 } });
     expect(paneCandidate(r, [view])?.id).toBe(view.id);
     expect(paneCandidate(r, [view, view])).toBeUndefined();
     expect(paneCandidate(r, [])).toBeUndefined();

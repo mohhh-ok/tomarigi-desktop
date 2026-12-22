@@ -15,7 +15,7 @@ import {
   watchParentOf,
 } from "./watching";
 import { basename } from "./paths";
-import { lastWrittenAt, projectLabels } from "./transcript";
+import { lastSaidAt, lastWrittenAt, projectLabels } from "./transcript";
 import { pendingProposalsOf } from "./transcript-desktop";
 import { unstartedProposals } from "./proposals";
 import type {
@@ -307,7 +307,7 @@ function buildViews(
       sinceMs,
       ...((agent === "claude" || agent === "codex") && {
         transcript: {
-          path: file.path, size: file.size, modified: file.lastModified, writtenAt,
+          path: file.path, size: file.size, modified: file.lastModified, saidAt: lastSaidAt(tail, file.lastModified),
           inputAt: turnMessageCache.get(id)?.inputAt,
         },
       }),

@@ -1,7 +1,7 @@
 // readTail's time basis (lastEventAt): lines Claude Code writes while the session sits idle must not make a finished
 // session look like it just wrote something (docs/design/bird-states.md "Bird states")
 import { describe, expect, test } from "bun:test";
-import { readTail } from "../src/lib/transcript.ts";
+import { lastSaidAt, readTail } from "../src/lib/transcript.ts";
 import { fileOf } from "./helpers/native-file.ts";
 
 const reply = {
@@ -39,4 +39,16 @@ describe("readTail lastEventAt", () => {
     );
     expect(tail.lastEventAt).toBe(Date.parse("2026-10-22T23:19:00.000Z"));
   });
+});
+
+test("lastSaidAt: the lines that end a turn after long Stop hooks aren't the session at work again, a new turn is", async () => {
+  const end = "2026-10-22T23:18:09.000Z";
+  const ended = [
+    reply,
+    { type: "system", subtype: "stop_hook_summary", timestamp: end },
+    { type: "system", subtype: "turn_duration", timestamp: end },
+  ];
+  expect(lastSaidAt(await readTail(fileOf(ended)), 0)).toBe(Date.parse(reply.timestamp));
+  const woken = { type: "user", timestamp: "2026-10-22T23:20:00.000Z", message: { content: "<task-notification></task-notification>" } };
+  expect(lastSaidAt(await readTail(fileOf([...ended, woken])), 0)).toBe(Date.parse(woken.timestamp));
 });
