@@ -291,6 +291,6 @@ describe("seenLine", () => {
   const block = { top: 90, bottom: 130, left: 30, right: 750 };
   const line = (left: number, right: number) => ({ top: 100, bottom: 120, left, right });
   test("longer than its block", () => expect(seenLine(line(40, 2900), block)).toEqual(line(40, 750)));
-  test("scrolled out of it whole", () => expect(seenLine(line(-2000, -1950), block)).toEqual(line(30, 30)));
+  test("scrolled out of it whole", () => expect(seenLine(line(-2000, -1950), block)).toEqual(line(750, 750)));
   test("seen whole", () => expect(seenLine(line(40, 200), block)).toEqual(line(40, 200)));
 });

@@ -61,9 +61,10 @@ export function copyPlace(last: Rect, area: Rect, width: number, height: number)
   return { top: at.top, bottom: at.top + height, left: x, right: x + width };
 }
 
-/** The part of a line seen in a block that scrolls sideways; a line scrolled out of it whole is an empty one at the edge */
+/** The part of a line seen in a block that scrolls sideways. A short line scrolled out of it whole is an empty one at the
+ * right edge, where the longer lines over it are seen to end */
 export function seenLine(line: Rect, block: Rect): Rect {
-  const within = (x: number) => Math.max(block.left, Math.min(x, block.right));
+  const within = (x: number) => (line.right <= block.left ? block.right : Math.max(block.left, Math.min(x, block.right)));
   // Field by field: a DOMRect has none of its own to spread
   return { top: line.top, bottom: line.bottom, left: within(line.left), right: within(line.right) };
 }
