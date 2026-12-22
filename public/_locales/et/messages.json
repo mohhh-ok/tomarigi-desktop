@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "„$TITLE$” saadeti ja küsiti, kas seansi saab sulgeda",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "„$TITLE$” suleti",
     "placeholders": {

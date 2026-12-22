@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "”$TITLE$” נשלח, עם השאלה אם אפשר לסגור את הסשן",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "”$TITLE$” נסגר",
     "placeholders": {

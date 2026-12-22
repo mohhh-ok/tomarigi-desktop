@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "“$TITLE$” পাঠানো হয়েছে এবং সেশনটি বন্ধ করা যায় কি না জিজ্ঞেস করা হয়েছে",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "“$TITLE$” বন্ধ করা হয়েছে",
     "placeholders": {

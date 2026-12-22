@@ -52,7 +52,7 @@ if (isReport) {
                 kinds,
                 shown: Number(params.get("mockShown") ?? 1) || 1,
                 open: params.get("mockListOpen") === "1",
-                end: (["sent", "closed"] as const).find((e) => e === params.get("mockEnd")),
+                end: (["sent", "closed", "askedToClose"] as const).find((e) => e === params.get("mockEnd")),
                 firstTitle: params.get("mockTitle") ?? undefined,
                 // R24's dialogs for the shots, and a report coming while the window's asks
                 ask: (["all", "row"] as const).find((a) => a === params.get("mockAsk")),

@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "ส่ง “$TITLE$” แล้ว และถามว่าปิดเซสชันได้หรือไม่",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "ปิด “$TITLE$” แล้ว",
     "placeholders": {

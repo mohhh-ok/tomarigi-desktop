@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "„$TITLE$” verstuurd en gevraagd of de sessie kan worden gesloten",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "„$TITLE$” gesloten",
     "placeholders": {

@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "Đã gửi “$TITLE$” và hỏi xem có thể đóng phiên không",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "Đã đóng “$TITLE$”",
     "placeholders": {

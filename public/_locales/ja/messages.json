@@ -870,7 +870,7 @@
     "message": "コメントか報告全体へのひとことを書くか、ファイルを添付すると送れます"
   },
   "reportSendHint": {
-    "message": "送ると窓が閉じ、この報告は終わります"
+    "message": "『AI に送る』を押すと、この報告は終わり、窓が閉じます"
   },
   "reportGoToPane": {
     "message": "ペインに移動"
@@ -885,7 +885,7 @@
     "message": "終了リクエスト"
   },
   "reportCloseRequestHint": {
-    "message": "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます"
+    "message": "『終了リクエスト』は、書いた内容を送り、このセッションを閉じてよいかを AI に聞きます"
   },
   "reportQuoteShow": {
     "message": "本文で見る"
@@ -918,7 +918,7 @@
     "message": "書いた内容を保存できていません。"
   },
   "reportSaveFailedDetail": {
-    "message": "このまま AI には送れます。送る前に Tomarigi を終了すると、保存できていない分は消えます。"
+    "message": "AI には今のまま送れます。送らずに Tomarigi を終了すると、保存できていない分は消えます。"
   },
   "reportCopyAll": {
     "message": "すべてコピー"
@@ -1141,13 +1141,21 @@
     "message": "AI はもう待っていません"
   },
   "reportSendHintNext": {
-    "message": "送るとこの報告は終わり、次の報告を表示します"
+    "message": "『AI に送る』を押すと、この報告は終わり、次の報告を表示します"
   },
   "reportCloseThis": {
     "message": "この報告を閉じる"
   },
   "reportListSent": {
     "message": "「$TITLE$」を AI に送りました",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListAskedToClose": {
+    "message": "「$TITLE$」を送り、セッションを閉じてよいか聞きました。答えはコンシェルジュに出ます",
     "placeholders": {
       "title": {
         "content": "$1"

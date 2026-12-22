@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "”$TITLE$” lähetetty ja kysytty, voiko istunnon sulkea",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "”$TITLE$” suljettu",
     "placeholders": {

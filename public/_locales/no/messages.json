@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "«$TITLE$» ble sendt med spørsmål om økten kan lukkes",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "«$TITLE$» ble lukket",
     "placeholders": {

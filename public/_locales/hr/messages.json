@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "„$TITLE$” poslano uz pitanje može li se sesija zatvoriti",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "„$TITLE$” zatvoreno",
     "placeholders": {

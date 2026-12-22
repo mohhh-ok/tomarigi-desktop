@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "« $TITLE$ » envoyé, avec la question de savoir si la session peut être fermée",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "« $TITLE$ » fermé",
     "placeholders": {

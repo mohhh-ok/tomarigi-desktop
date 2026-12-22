@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "„$TITLE$” elküldve, és megkérdezve, bezárható-e a munkamenet",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "„$TITLE$” bezárva",
     "placeholders": {

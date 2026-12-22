@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "«$TITLE$» отправлен с вопросом, можно ли закрыть сессию",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "«$TITLE$» закрыт",
     "placeholders": {

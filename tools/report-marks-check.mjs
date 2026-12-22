@@ -289,6 +289,11 @@ for (const engine of ENGINES) {
     const { ctx: narrow, page: np } = await open(browser, "draft", { width: 480, height: 640 }, ".report-comment");
     const band = await np.locator(".report-compose").boundingBox();
     check(engine, "narrow: the note and Send to AI are in view at the start", band !== null && band.y + band.height <= 641 && (await inView(np, ".report-primary")) && (await inView(np, ".report-note textarea")), JSON.stringify(band));
+    const jump = await np.locator(".report-comments-jump").innerText();
+    await np.click(".report-comments-jump");
+    await np.waitForTimeout(300);
+    const first = await np.locator(".report-comment").first().boundingBox();
+    check(engine, "narrow: the button with the count brings the first comment above the band", /2$/.test(jump.trim()) && first !== null && band !== null && first.y >= 0 && first.y < band.y, `${jump} ${first?.y} < ${band?.y}`);
     await np.locator(".report-columns").evaluate((e) => (e.scrollTop = e.scrollHeight));
     await np.waitForTimeout(200);
     const last = await np.locator(".report-comment").last().boundingBox();

@@ -469,7 +469,7 @@ export default {
   // is said by the concierge at the press
   reportCloseRequestHint: {
     en: "“Ask to close” sends what you wrote and asks the session whether it can be closed.",
-    ja: "『終了リクエスト』を押すと、書いた内容を送り、閉じてよいかをセッションに聞きます",
+    ja: "『終了リクエスト』は、書いた内容を送り、このセッションを閉じてよいかを AI に聞きます",
     zh_CN: "按下“请求关闭”会发送你写的内容，并询问会话能否关闭。",
     zh_TW: "按下「請求關閉」會送出你寫的內容，並詢問工作階段能否關閉。",
     ko: "'종료 요청'을 누르면 작성한 내용을 보내고, 세션에 닫아도 되는지 묻습니다.",

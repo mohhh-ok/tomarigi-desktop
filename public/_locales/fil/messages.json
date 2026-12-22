@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "Naipadala ang “$TITLE$” at tinanong kung puwede nang isara ang session",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "Isinara ang “$TITLE$”",
     "placeholders": {

@@ -250,7 +250,7 @@ function NewCommentTarget({ part }: { part: Element }) {
 /** A report that ended in the window, named by itself: the call may answer after another row is shown */
 export interface Ended {
   id: string;
-  how: "sent" | "closed";
+  how: "sent" | "closed" | "askedToClose";
   title: string;
 }
 
@@ -485,7 +485,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (!loaded) return;
     setAsking(null);
     const result = { ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current), ...with_ };
-    const ended = () => inWindowRef.current.onEnded?.({ id, how: "sent", title: loaded.entry.title });
+    const ended = () => inWindowRef.current.onEnded?.({ id, how: with_.closeRequest ? "askedToClose" : "sent", title: loaded.entry.title });
     if (mock) {
       console.info("[mock] report sent", result);
       return ended();
@@ -1007,7 +1007,10 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
           {partOver && <NewCommentTarget part={partOver} />}
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
-          <h2 className="report-side-heading">{t("reportCommentsHeading")}</h2>
+          <h2 className="report-side-heading">
+            {t("reportCommentsHeading")}
+            {comments.length > 0 && <span className="report-comments-count">{comments.length}</span>}
+          </h2>
           {selectHint && <SelectHint where="list" media={draggableMedia} dragOut={dragOut} buttons={hasButtons} />}
           <ol className="report-comments">
             {listed.map((c) =>
@@ -1048,6 +1051,13 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
             data-attach-target="note"
           >
             {attach.dragOver === "note" && <DropHint text={t("reportAttachDropNote")} />}
+            {/* Under 720px the comments are after the report's end, out of sight: how many there are, and the way there */}
+            {comments.length > 0 && (
+              <button type="button" className="report-comments-jump" onClick={() => sideRef.current?.scrollIntoView({ block: "start" })}>
+                {t("reportCommentsHeading")}
+                <span className="report-comments-count">{comments.length}</span>
+              </button>
+            )}
             {withdrawn ? (
               // Locked as the comments are: read, not a field
               (draft.note.trim() || (draft.noteAttachments?.length ?? 0) > 0) && (

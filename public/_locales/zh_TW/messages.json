@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "已傳送「$TITLE$」，並詢問工作階段能否關閉",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "已關閉「$TITLE$」",
     "placeholders": {

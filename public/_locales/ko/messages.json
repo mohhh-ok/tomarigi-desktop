@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "'$TITLE$'을(를) 보내고 세션을 닫아도 되는지 물었습니다",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "'$TITLE$'을(를) 닫았습니다",
     "placeholders": {

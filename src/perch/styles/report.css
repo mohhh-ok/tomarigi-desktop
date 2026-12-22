@@ -1378,6 +1378,17 @@ body.report-media-dragging {
   outline-offset: 2px;
 }
 
+.report-comments-count {
+  margin-inline-start: 6px;
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shown only where the comments are after the report's end (under 720px), level with the note's heading */
+.report-comments-jump {
+  display: none;
+}
+
 /* What sending does, beside the button: a note, never a thing to press */
 .report-send-hint,
 .report-read-written {
@@ -1502,6 +1513,23 @@ body.report-media-dragging {
 
   .report-compose .report-attachments ul {
     max-height: 96px;
+  }
+
+  .report-note {
+    position: relative;
+  }
+
+  .report-comments-jump {
+    display: block;
+    position: absolute;
+    top: 6px;
+    right: 0;
+    padding: 1px 8px;
+    font-size: 12px;
+    border: 1px solid #3a372e;
+    border-radius: 6px;
+    background: #1e1d19;
+    color: #e9e6de;
   }
 
   /* The attach button shares the row of the two others, under the lines on them, where the width allows: a row less of

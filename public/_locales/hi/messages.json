@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "“$TITLE$” भेजा गया और पूछा गया कि क्या सत्र बंद किया जा सकता है",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "“$TITLE$” बंद किया गया",
     "placeholders": {

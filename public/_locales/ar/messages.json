@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "أُرسل «$TITLE$» مع السؤال عمّا إذا كان يمكن إغلاق الجلسة",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "أُغلق «$TITLE$»",
     "placeholders": {

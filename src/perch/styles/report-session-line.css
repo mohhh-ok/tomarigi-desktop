@@ -42,6 +42,13 @@
   white-space: pre;
 }
 
+/* Near the least width the words around the name left it one or two letters: the time is in the list and the tooltip */
+@media (max-width: 479px) {
+  .report-session-line.in-bar .report-session-fixed {
+    display: none;
+  }
+}
+
 .report-session-name {
   min-width: 0;
   overflow: hidden;

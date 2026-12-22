@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "»$TITLE$« poslano z vprašanjem, ali je sejo mogoče zapreti",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "»$TITLE$« zaprto",
     "placeholders": {

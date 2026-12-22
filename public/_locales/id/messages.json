@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "“$TITLE$” terkirim, sekaligus menanyakan apakah sesi bisa ditutup",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "“$TITLE$” ditutup",
     "placeholders": {

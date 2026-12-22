@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "”$TITLE$” skickades med frågan om sessionen kan stängas",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "”$TITLE$” stängdes",
     "placeholders": {

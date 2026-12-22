@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "«$TITLE$» فرستاده شد و پرسیده شد که آیا می‌شود نشست را بست",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "«$TITLE$» بسته شد",
     "placeholders": {

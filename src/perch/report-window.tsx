@@ -35,6 +35,11 @@ import "./styles/report-list.css";
 const WIDE_WITH_LIST = "(min-width: 960px)";
 const MOCK_ROW_EVERY_MS = 7 * 60_000;
 const ENDED_NOTICE_MS = 4_000;
+const ENDED_WORDS = {
+  sent: "reportListSent",
+  askedToClose: "reportListAskedToClose",
+  closed: "reportListClosed",
+} as const satisfies Record<Ended["how"], string>;
 // How long the result of a press on 「このセッションを開く」 stays (R22)
 const WENT_NOTICE_MS = 8_000;
 const MOCK_ANSWER_MS = 300;
@@ -59,7 +64,7 @@ export interface MockList {
   kinds: Mock[];
   shown: number;
   open: boolean;
-  end?: "sent" | "closed";
+  end?: Ended["how"];
   firstTitle?: string;
   // Asked as soon as the window opens, for the shots (nothing presses in the app's window): the window's close dialog,
   // or the shown row's close button
@@ -218,7 +223,7 @@ export function ReportWindow({
     return () => clearTimeout(timer);
   }, [ended]);
   const closedNotice = (how: Ended["how"], title: string) =>
-    endedNotice((t2) => t(how === "sent" ? "reportListSent" : "reportListClosed", t2), title, Date.now());
+    endedNotice((t2) => t(ENDED_WORDS[how], t2), title, Date.now());
 
   // A report ended in this window. It names itself: the call that sent it may answer after the row has changed. The
   // real row leaves with the app's list (above); the mock's here, and only the row shown moves on to the next
@@ -233,7 +238,7 @@ export function ReportWindow({
     },
     [mock, mockRowsNow, shown],
   );
-  // The mock's shot of that notice: the row shown ends as soon as the window opens (`mockEnd=sent|closed`)
+  // The mock's shot of that notice: the row shown ends as soon as the window opens (`mockEnd=sent|closed|askedToClose`)
   const endAtOnce = useRef(mockList?.end);
   useEffect(() => {
     const how = endAtOnce.current;

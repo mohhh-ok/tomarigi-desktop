@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "S'ha enviat «$TITLE$» i s'ha preguntat si es pot tancar la sessió",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "S'ha tancat «$TITLE$»",
     "placeholders": {

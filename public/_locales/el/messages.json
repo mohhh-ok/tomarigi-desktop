@@ -1154,6 +1154,14 @@
       }
     }
   },
+  "reportListAskedToClose": {
+    "message": "Το «$TITLE$» στάλθηκε με την ερώτηση αν μπορεί να κλείσει η συνεδρία",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportListClosed": {
     "message": "Το «$TITLE$» έκλεισε",
     "placeholders": {
