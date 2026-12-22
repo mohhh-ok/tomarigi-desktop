@@ -467,15 +467,36 @@ fn is_key(win: &WebviewWindow) -> bool {
     crate::window::ns_window(win).is_some_and(|n| n.isKeyWindow())
 }
 
+/// What a report window is checked after
 #[cfg(any(target_os = "macos", test))]
-fn needs_page_focus(active: bool, key: bool, held: bool, page_has_keys: bool) -> bool {
-    active && key && !held && !page_has_keys
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum After {
+    Click,
+    CameForward,
+}
+
+#[cfg(any(target_os = "macos", test))]
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Repair {
+    Nothing,
+    Page,
+    /// The window isn't the key window though it was just clicked: keys go to another window of the app
+    WindowAndPage,
+}
+
+#[cfg(any(target_os = "macos", test))]
+fn input_repair(after: After, active: bool, key: bool, held: bool, page_has_keys: bool) -> Repair {
+    match (active && !held, key) {
+        (true, false) if after == After::Click => Repair::WindowAndPage,
+        (true, true) if !page_has_keys => Repair::Page,
+        _ => Repair::Nothing,
+    }
 }
 
 // A window can stay key across app activation, with the window or its container receiving keys instead of WebKit.
 // Recheck inside the main-thread callback: another window may have become key in the meantime.
 #[cfg(target_os = "macos")]
-fn restore_report_input(win: &WebviewWindow, after: &'static str) {
+fn restore_report_input(win: &WebviewWindow, after: After) {
     use objc2_app_kit::NSView;
     if !is_report(win.label()) {
         return;
@@ -489,11 +510,14 @@ fn restore_report_input(win: &WebviewWindow, after: &'static str) {
             responder.downcast_ref::<NSView>().is_some_and(|view| view.isDescendantOf(page))
         });
         let (active, key) = (app_is_active(), window.isKeyWindow());
-        append_log(&format!("[report-keys] {label} after {after}: active={active} key={key} page={page_has_keys}"));
+        append_log(&format!("[report-keys] {label} after {after:?}: active={active} key={key} page={page_has_keys}"));
         FIRST_KEY_AWAITED.store(true, Ordering::Relaxed);
-        if needs_page_focus(active, key, crate::mouse::left_button_held(), page_has_keys)
-            && !window.makeFirstResponder(Some(page))
-        {
+        let repair = input_repair(after, active, key, crate::mouse::left_button_held(), page_has_keys);
+        if repair == Repair::WindowAndPage {
+            window.makeKeyAndOrderFront(None);
+            append_log(&format!("[window] {label} clicked but not key, made key={}", window.isKeyWindow()));
+        }
+        if repair != Repair::Nothing && !window.makeFirstResponder(Some(page)) {
             append_log("[window] report webview could not take keyboard focus");
         }
     });
@@ -548,7 +572,7 @@ pub(crate) fn install(app: &AppHandle) {
             if matches!(ev.kind, MouseKind::LeftUp) && !ev.in_title_bar() {
                 let mut reports = labels.iter().filter(|l| is_report(l)).filter_map(|l| handle.get_webview_window(l));
                 if let Some(win) = reports.find(|w| ev.is_in(w)) {
-                    restore_report_input(&win, "a click");
+                    restore_report_input(&win, After::Click);
                 }
             }
         });
@@ -974,7 +998,7 @@ fn observe_active(app: &AppHandle) {
             let key_window = handle.get_webview_window(&label).filter(is_key);
             run(&handle, &label, apply(&label, Event::KeyRead { key: key_window.is_some() }));
             if let Some(win) = key_window {
-                restore_report_input(&win, "the app came forward");
+                restore_report_input(&win, After::CameForward);
             }
         }
     });
@@ -1109,8 +1133,15 @@ mod tests {
             for key in [false, true] {
                 for held in [false, true] {
                     for page_has_keys in [false, true] {
-                        let case = (active, key, held, page_has_keys);
-                        assert_eq!(needs_page_focus(active, key, held, page_has_keys), case == (true, true, false, false), "{case:?}");
+                        for after in [After::Click, After::CameForward] {
+                            let case = (after, active, key, held, page_has_keys);
+                            let want = match case {
+                                (_, true, true, false, false) => Repair::Page,
+                                (After::Click, true, false, false, _) => Repair::WindowAndPage,
+                                _ => Repair::Nothing,
+                            };
+                            assert_eq!(input_repair(after, active, key, held, page_has_keys), want, "{case:?}");
+                        }
                     }
                 }
             }
