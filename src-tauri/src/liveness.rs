@@ -801,7 +801,7 @@ impl FirstPromptRead {
 /// The transcript's first prompt, as scan_peer_names reads it, for a session that may have ended (the Requests tab drops
 /// rows kept from a child's first prompt, docs/design/requests.md "Kept"). Reads from the top and stops at the first
 /// prompt, so a long transcript isn't read whole
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn read_first_prompt(path: &str) -> Result<Option<FirstPrompt>, String> {
     use std::io::BufRead;
     let p = expand(path);
@@ -827,8 +827,15 @@ pub(crate) fn read_first_prompt(path: &str) -> Result<Option<FirstPrompt>, Strin
 /// only names and times
 /// pending_launch_ids: the ids of launch calls read earlier whose result wasn't read yet (launch_results)
 #[tauri::command]
-pub(crate) fn scan_peer_names(path: &str, start: u64, pending_launch_ids: Option<Vec<String>>) -> Result<PeerScan, String> {
-    scan_transcript_peers(path, start, pending_launch_ids.as_deref().unwrap_or_default())
+pub(crate) async fn scan_peer_names(path: String, start: u64, pending_launch_ids: Option<Vec<String>>) -> Result<PeerScan, String> {
+    // The page asks for every session at once, and a transcript can be 100 MB: one at a time keeps one in memory
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    tauri::async_runtime::spawn_blocking(move || {
+        let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+        scan_transcript_peers(&path, start, pending_launch_ids.as_deref().unwrap_or_default())
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: &[String]) -> Result<PeerScan, String> {

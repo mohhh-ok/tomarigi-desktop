@@ -40,7 +40,7 @@ pub(crate) fn io_err(path: &Path, e: std::io::Error) -> String {
     }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn fs_list(path: &str) -> Result<Vec<Entry>, String> {
     let dir = expand(path);
     let mut out = Vec::new();
@@ -53,7 +53,7 @@ pub(crate) fn fs_list(path: &str) -> Result<Vec<Entry>, String> {
     Ok(out)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn fs_stat(path: &str) -> Result<Entry, String> {
     let p = expand(path);
     let meta = std::fs::metadata(&p).map_err(|e| io_err(&p, e))?;
@@ -63,7 +63,7 @@ pub(crate) fn fs_stat(path: &str) -> Result<Entry, String> {
 
 /// Reads the byte range [start, end) as UTF-8. Characters cut at the edges of the range become replacement
 /// characters (same behavior as Blob.slice().text())
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn fs_read(path: &str, start: u64, end: u64) -> Result<String, String> {
     let p = expand(path);
     let mut f = std::fs::File::open(&p).map_err(|e| io_err(&p, e))?;
