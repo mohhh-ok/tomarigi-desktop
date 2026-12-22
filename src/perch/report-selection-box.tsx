@@ -114,6 +114,7 @@ export function SelectionBox({
       el.scrollIntoView({ block: "nearest" });
       copyAt.current = null;
       place();
+      el.scrollIntoView({ block: "nearest" });
     }
     const seen = new ResizeObserver(() => place());
     seen.observe(el);
