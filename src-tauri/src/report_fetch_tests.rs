@@ -486,3 +486,18 @@ fn the_window_is_told_each_entry_and_its_state() {
     );
     assert_eq!(r.items[2].failed, Some(json!("sign-in")));
 }
+
+// The window closed with reports left waiting (its page never listened, or another run took them): every fetch stops,
+// the one of a report not shown too
+#[test]
+fn a_closed_window_stops_every_reports_fetch() {
+    let (a, b) = ("20991231-000000-0c105ed0", "20991231-000000-0c105ed1");
+    let (stop_a, stop_b) = (begin(a).unwrap(), begin(b).unwrap());
+    stop_all();
+    assert!(stop_a.load(Ordering::SeqCst) && stop_b.load(Ordering::SeqCst));
+    end(a);
+    end(b);
+    let again = begin(a).unwrap();
+    assert!(!again.load(Ordering::SeqCst), "a fetch started after it runs");
+    end(a);
+}

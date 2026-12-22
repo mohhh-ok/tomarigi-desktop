@@ -260,12 +260,9 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                     state.handling = false;
                     state.reports.clear();
                     emit_list(app, Vec::new());
-                    // The other run shows them now: the window has nothing left (R12)
-                    let closing = state.windows.close();
                     drop(guard);
-                    if let Some(closing) = closing {
-                        close_now(app, closing, "the reports went to another run");
-                    }
+                    // The other run shows them now: the window has nothing left (R12)
+                    close_window_if_empty(app, "the reports went to another run");
                 }
                 return None;
             }
@@ -925,27 +922,34 @@ fn waiter_alive(id: &str) -> bool {
         .is_some_and(|k| !k.entry.withdrawn && k.waited_for())
 }
 
-/// Closes the report window once no report is left on its list (R21: the window holds every report)
+/// Closes the report window once no report is left on its list (R21: the window holds every report). Looked at and
+/// closed in one turn of the main thread, where windows open too: a window opened between the map's close and the hiding
+/// would find no kept panel, and the two panels would then take each other's place as the kept one
 fn close_window_if_empty(app: &AppHandle, why: &str) {
-    let closing = STATE.lock().unwrap().as_mut().filter(|s| s.reports.is_empty()).and_then(|s| s.windows.close());
-    if let Some(closing) = closing {
-        close_now(app, closing, why);
-    }
-}
-
-fn close_now(app: &AppHandle, closing: Closing, why: &str) {
     let handle = app.clone();
     let why = why.to_string();
-    app.run_on_main_thread(move || match closing {
+    app.run_on_main_thread(move || {
+        let closing = STATE.lock().unwrap().as_mut().filter(|s| s.reports.is_empty()).and_then(|s| s.windows.close());
+        if let Some(closing) = closing {
+            close_now(&handle, closing, &why);
+        }
+    })
+    .ok();
+}
+
+/// Main thread only, in the same turn as the map's `close`
+fn close_now(app: &AppHandle, closing: Closing, why: &str) {
+    // Reports may be left waiting with no window to show what is fetched for them
+    crate::report_fetch::stop_all();
+    match closing {
         Closing::Destroy(label) => {
-            if let Some(w) = handle.get_webview_window(&label) {
+            if let Some(w) = app.get_webview_window(&label) {
                 w.destroy().ok();
             }
             append_log(&format!("[reports] {label} closed: {why}"));
         }
-        Closing::Hide(label) => hide_to_keep(&handle, &label, &why),
-    })
-    .ok();
+        Closing::Hide(label) => hide_to_keep(app, &label, why),
+    }
 }
 
 /// A report panel isn't destroyed while the app runs (docs/design/reports.md "Opening by itself", Closing it): hidden
@@ -1556,8 +1560,9 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
                 w.app_handle().remove_webview_panel(w.label());
             }
             // Only when quitting for a report panel, as closing one hides it
-            if let Some(state) = STATE.lock().unwrap().as_mut() {
-                state.windows.destroyed(w.label());
+            let was_shown = STATE.lock().unwrap().as_mut().is_some_and(|s| s.windows.destroyed(w.label()));
+            if was_shown {
+                crate::report_fetch::stop_all();
             }
         }
         _ => {}

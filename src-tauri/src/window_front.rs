@@ -662,6 +662,28 @@ pub(crate) fn on_main_later(app: &AppHandle, after: std::time::Duration, f: impl
     });
 }
 
+/// Which time each window was last put on every Space, by label: only the last time's end takes it off, so a window
+/// shown again within `ON_EVERY_SPACE_FOR` stays on every Space for the whole of its own time
+#[cfg(any(target_os = "macos", test))]
+#[derive(Default)]
+struct EverySpace(std::collections::BTreeMap<String, u64>);
+
+#[cfg(any(target_os = "macos", test))]
+impl EverySpace {
+    fn begin(&mut self, label: &str) -> u64 {
+        let turn = self.0.entry(label.to_string()).or_default();
+        *turn += 1;
+        *turn
+    }
+
+    fn is_last(&self, label: &str, turn: u64) -> bool {
+        self.0.get(label) == Some(&turn)
+    }
+}
+
+#[cfg(target_os = "macos")]
+static EVERY_SPACE: Mutex<EverySpace> = Mutex::new(EverySpace(std::collections::BTreeMap::new()));
+
 /// Puts a window on every Space for `ON_EVERY_SPACE_FOR`, so showing it (and activating the app) brings it to the
 /// Space in view instead of taking the user to the Space it is on
 pub(crate) fn on_every_space_briefly(win: &WebviewWindow) {
@@ -670,7 +692,11 @@ pub(crate) fn on_every_space_briefly(win: &WebviewWindow) {
         use objc2_app_kit::NSWindowCollectionBehavior as B;
         ns.setCollectionBehavior(ns.collectionBehavior() | B::CanJoinAllSpaces);
         let label = win.label().to_string();
+        let turn = EVERY_SPACE.lock().unwrap().begin(&label);
         on_main_later(win.app_handle(), ON_EVERY_SPACE_FOR, move |app| {
+            if !EVERY_SPACE.lock().unwrap().is_last(&label, turn) {
+                return;
+            }
             if let Some(ns) = app.get_webview_window(&label).as_ref().and_then(crate::window::ns_window) {
                 ns.setCollectionBehavior(ns.collectionBehavior() & !B::CanJoinAllSpaces);
             }
@@ -983,6 +1009,18 @@ mod tests {
 
     fn url(s: &str) -> tauri::Url {
         s.parse().unwrap()
+    }
+
+    #[test]
+    fn a_window_shown_again_is_taken_off_every_space_only_by_its_last_time() {
+        let mut e = EverySpace::default();
+        let first = e.begin("report-1");
+        assert!(e.is_last("report-1", first));
+        let second = e.begin("report-1");
+        assert!(!e.is_last("report-1", first), "the first time's end comes during the second");
+        assert!(e.is_last("report-1", second));
+        e.begin("report-2");
+        assert!(e.is_last("report-1", second), "another window's time is its own");
     }
 
     #[test]

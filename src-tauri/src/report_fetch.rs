@@ -641,6 +641,13 @@ pub(crate) fn stop(id: &str) {
     }
 }
 
+/// Stops every report's fetch, without waiting: the report window closed, and it is the one window for all of them
+pub(crate) fn stop_all() {
+    for flag in RUNNING.lock().unwrap().values() {
+        flag.store(true, Ordering::SeqCst);
+    }
+}
+
 /// Stops the report's fetch and waits for it to end, before its folder is deleted or answered, so no file is written
 /// into a folder that is gone
 pub(crate) fn stop_and_wait(id: &str) {
