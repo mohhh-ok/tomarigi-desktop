@@ -5,6 +5,7 @@ use crate::focus::FocusLevel;
 use crate::report_windows::{Closing, Opening, ReportWindows};
 use crate::window_front::{self, Opened};
 use crate::window::{current_mode, WindowMode};
+use crate::report_window_size;
 use crate::{append_log, now_ms, private_fs};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -1301,10 +1302,11 @@ pub(crate) fn reports_open(app: AppHandle, id: String, title: String, auto: Opti
 const REPORT_SIZE: (f64, f64) = (1200.0, 720.0);
 const REPORT_MIN_SIZE: (f64, f64) = (420.0, 360.0);
 
-/// The size a new window is built at (logical), shrunk to the work area (`area`: x, y, width, height) when it is known
-pub(crate) fn opening_size(area: Option<(f64, f64, f64, f64)>) -> (f64, f64) {
+/// The size a window opens at (logical): `wanted` (the one the user left, else `REPORT_SIZE`), shrunk to the work area
+/// (`area`: x, y, width, height) when it is known
+pub(crate) fn opening_size(area: Option<(f64, f64, f64, f64)>, wanted: (f64, f64)) -> (f64, f64) {
     let (aw, ah) = area.map_or((f64::INFINITY, f64::INFINITY), |a| (a.2, a.3));
-    (REPORT_SIZE.0.min(aw).max(REPORT_MIN_SIZE.0), REPORT_SIZE.1.min(ah).max(REPORT_MIN_SIZE.1))
+    (wanted.0.min(aw).max(REPORT_MIN_SIZE.0), wanted.1.min(ah).max(REPORT_MIN_SIZE.1))
 }
 
 /// Where a window opened by itself goes (logical x, y, width, height): centred in the work area
@@ -1390,6 +1392,7 @@ fn show_kept(
     id: &str,
     title: &str,
     place: Option<(f64, f64, f64, f64)>,
+    maximized: bool,
     opened: Opened,
 ) {
     let give_up = |why: &str| {
@@ -1418,6 +1421,9 @@ fn show_kept(
     if let Some((x, y, w, h)) = place {
         win.set_size(tauri::LogicalSize::new(w, h)).ok();
         win.set_position(tauri::LogicalPosition::new(x, y)).ok();
+    }
+    if maximized {
+        win.maximize().ok();
     }
     make_nonactivating_again(&win);
     window_front::reopened(&win, opened);
@@ -1496,14 +1502,17 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         return;
     }
     let area = pointer_work_area(app);
+    let left = report_window_size::left(app);
+    let size = opening_size(area, left.map_or(REPORT_SIZE, |l| (l.width, l.height)));
+    let maximized = left.is_some_and(|l| l.maximized);
     let taken = {
         let mut guard = STATE.lock().unwrap();
         guard
             .as_mut()
             .filter(|s| s.reports.contains_key(id) && !s.windows.is_open())
-            .map(|s| (opening_size(area), s.windows.open(auto)))
+            .map(|s| s.windows.open(auto))
     };
-    let Some((size, opening)) = taken else {
+    let Some(opening) = taken else {
         append_log(&format!("[reports] open {id}: gone, or the window is being built"));
         return;
     };
@@ -1513,9 +1522,10 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     let opened =
         if auto { Opened::ByItself { front_before: window_front::front_app(), focused: false } } else { Opened::ByClick };
     let place = if auto { area.map(|area| centre_place(area, size)) } else { None };
+    report_window_size::given(size);
     let label = match opening {
         Opening::Reuse(label) => {
-            show_kept(app, &label, id, title, place, opened);
+            show_kept(app, &label, id, title, place, maximized, opened);
             return;
         }
         Opening::Build(label) => label,
@@ -1551,6 +1561,9 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     if auto {
         make_report_panel(&win);
     }
+    if maximized {
+        win.maximize().ok();
+    }
     mark_opened(id);
     let w = win.clone();
     // The focus, and giving the front back on close, are window_front's (docs/design/reports.md "One state per window")
@@ -1561,6 +1574,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
             api.prevent_close();
             close_requested(&w);
         }
+        WindowEvent::Resized(_) => report_window_size::resized(&w),
         WindowEvent::DragDrop(event) => crate::report_attach::on_drag(&w, event),
         WindowEvent::Destroyed => {
             #[cfg(target_os = "macos")]
@@ -1735,16 +1749,19 @@ mod tests {
     #[test]
     fn the_window_opens_with_room_for_the_list_and_centred_when_by_itself() {
         let wide = (0.0, 25.0, 1920.0, 1055.0);
-        let cases: [(Option<(f64, f64, f64, f64)>, (f64, f64)); 4] = [
-            (Some(wide), (1200.0, 720.0)),
-            (None, (1200.0, 720.0)),
+        let cases: [(Option<(f64, f64, f64, f64)>, (f64, f64), (f64, f64)); 6] = [
+            (Some(wide), REPORT_SIZE, (1200.0, 720.0)),
+            (None, REPORT_SIZE, (1200.0, 720.0)),
             // A work area narrower than the window: shrunk to it
-            (Some((0.0, 0.0, 1100.0, 600.0)), (1100.0, 600.0)),
+            (Some((0.0, 0.0, 1100.0, 600.0)), REPORT_SIZE, (1100.0, 600.0)),
             // Never below the minimum size
-            (Some((0.0, 0.0, 300.0, 200.0)), (420.0, 360.0)),
+            (Some((0.0, 0.0, 300.0, 200.0)), REPORT_SIZE, (420.0, 360.0)),
+            // The size the user left, and the same on a smaller display
+            (Some(wide), (1500.0, 900.0), (1500.0, 900.0)),
+            (Some((0.0, 0.0, 1100.0, 600.0)), (1500.0, 900.0), (1100.0, 600.0)),
         ];
-        for (area, want) in cases {
-            assert_eq!(opening_size(area), want, "{area:?}");
+        for (area, wanted, want) in cases {
+            assert_eq!(opening_size(area, wanted), want, "{area:?} {wanted:?}");
         }
         assert_eq!(centre_place(wide, (1200.0, 720.0)), (360.0, 192.5, 1200.0, 720.0));
         assert_eq!(centre_place((0.0, 0.0, 300.0, 200.0), (420.0, 360.0)), (0.0, 0.0, 420.0, 360.0));

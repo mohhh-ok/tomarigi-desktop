@@ -92,6 +92,18 @@ for (const engine of ENGINES) {
       check(engine, "Copy says it copied, and the box stays open", /コピーしました/.test(await bp.locator(".report-copy-by-selection").innerText()) && (await bp.locator(".report-selection-box").count()) === 1);
       await bp.keyboard.press("Escape");
       check(engine, "Esc on an empty box closes it and keeps nothing", (await bp.locator(".report-selection-box").count()) === 0 && (await listed()) === 0);
+      // A code block's own Copy button: there without a selection, copies the code alone, opens no box
+      const code = bp.locator(".report-code").first();
+      const inCode = await code.locator("pre").evaluate((pre) => pre.textContent.replace(/\n$/, ""));
+      await code.locator(".report-code-copy").click();
+      await bp.waitForTimeout(100);
+      check(engine, "a code block's Copy copies its code", (await bp.evaluate(() => window.__copied)) === inCode && inCode.length > 0, inCode);
+      check(
+        engine,
+        "a code block's Copy says it copied, and opens no box",
+        (await code.locator(".report-code-copy").getAttribute("aria-label")) === "コピーしました" && (await bp.locator(".report-selection-box").count()) === 0,
+      );
+      check(engine, "a code block's Copy isn't in the report's text", !(await bp.locator(".report-markdown").evaluate((a) => a.textContent.includes("コピー"))));
       await selectItem(1);
       await bp.keyboard.type("x");
       await bp.mouse.click(5, 5);

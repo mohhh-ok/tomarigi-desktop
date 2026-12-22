@@ -81,6 +81,17 @@ export function enlargeButtonHtml(): string {
   return `<button type="button" class="report-media-enlarge" aria-label="${label}" title="${label}">${ENLARGE_ICON}</button>`;
 }
 
+// Material "Content Copy"
+const COPY_ICON =
+  '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>';
+
+/** A code block with its Copy button. The label is drawn by CSS from `data-label`, as a media tab's name is, so a
+ * selection across the button doesn't quote it */
+function withCopyButton(pre: string): string {
+  const label = escape(t("reportBoxCopy"));
+  return `<div class="report-code">${pre}<button type="button" class="report-code-copy" aria-label="${label}" data-label="${label}">${COPY_ICON}</button></div>`;
+}
+
 /** A media wrapped with its tab (R15) when the report has its copy (`d`), and with the enlarge button (R18) when it is
  * shown in place (`zoom`). `block`: on a line of its own, the tab over its top-left corner; else in the line, the tab
  * before it. The tab's name is drawn by CSS from `data-name`, not a text node, so a selection across it doesn't quote
@@ -119,6 +130,10 @@ function renderer(): MarkdownIt {
       }
     }
   });
+  for (const rule of ["fence", "code_block"] as const) {
+    const block = md.renderer.rules[rule]!;
+    md.renderer.rules[rule] = (...args) => withCopyButton(block(...args));
+  }
   // A button's place among the report's buttons is what a comment made by it keeps (R25)
   md.renderer.rules.report_input = (tokens, idx) =>
     `<label class="report-field"><span>${escape(tokens[idx].content)}</span><textarea rows="2" data-field="${fieldCount++}"></textarea></label>`;

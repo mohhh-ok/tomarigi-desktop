@@ -59,7 +59,7 @@ import { mockAttachments } from "./mock-attachments";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
 import { useCopyStatus } from "./use-copy-status";
-import { reportCopy, type ReportCopy } from "@/lib/copy-status";
+import { copyStatus, reportCopy, type ReportCopy } from "@/lib/copy-status";
 import type { Rect } from "@/lib/report-box";
 import type { EndedNotice } from "@/lib/report-list";
 import "./styles/report.css";
@@ -609,7 +609,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // Read after the event's default action, so a selection an engine sets while handling the mouseup (a double or triple
   // click's word or line) is there
   const onSelect = (e: React.SyntheticEvent) => {
-    if ((e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}, .report-button, textarea`)) return;
+    if ((e.target as Element).closest?.(`${BY_SELECTION}, ${HANDLE}, .report-button, .report-code-copy, textarea`)) return;
     setTimeout(openBox, 0);
   };
   const openBox = () => {
@@ -887,9 +887,29 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     setDraft((d) => answerField(d, { field, id, quote, order, heading, startLine, endLine, comment }, copying));
   };
 
+  // The button is in the report's HTML, which React doesn't draw, so what it says is set on it
+  const codeCopies = useRef(new WeakMap<HTMLButtonElement, ReturnType<typeof copyStatus<ReportCopy>>>());
+  const copyCode = async (button: HTMLButtonElement) => {
+    const text = (button.parentElement?.querySelector("pre")?.textContent ?? "").replace(/\n$/, "");
+    if (mock) console.info("[mock] copy", text);
+    let status = codeCopies.current.get(button);
+    if (!status) {
+      status = copyStatus<ReportCopy>((said) => {
+        const label = t(said === "copied" ? "reportCopied" : said === "failed" ? "reportBoxCopyFailed" : "reportBoxCopy");
+        button.dataset.label = label;
+        button.setAttribute("aria-label", label);
+        button.dataset.said = said ?? "";
+      });
+      codeCopies.current.set(button, status);
+    }
+    status.show(...reportCopy(await copyText(text)));
+  };
+
   const onArticleClick = (e: React.MouseEvent) => {
     const button = (e.target as Element).closest<HTMLButtonElement>(".report-button");
     if (button) return pressButton(button);
+    const codeCopy = (e.target as Element).closest<HTMLButtonElement>(".report-code-copy");
+    if (codeCopy) return void copyCode(codeCopy);
     if (lightbox.takeClick(e)) return;
     // A media's tab is a handle, not the link around an image: a click on it does nothing (R15)
     if ((e.target as Element).closest(".report-media-handle")) return e.preventDefault();

@@ -208,6 +208,51 @@ body.report-media-dragging * {
   padding: 0;
 }
 
+/* The Copy button is on a row of its own over the code, so it never covers a long line and is in sight without a hover */
+.report-code {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 12px;
+  background: #1e1d17;
+  border: 1px solid #2a2922;
+  border-radius: 6px;
+}
+
+.report-markdown .report-code pre {
+  margin: 0;
+  background: none;
+  border: none;
+  padding-top: 4px;
+}
+
+.report-code-copy {
+  order: -1;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 6px 0;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border-color: #8a7550;
+  background: rgba(217, 176, 106, 0.18);
+  color: #e8c27e;
+}
+
+.report-code-copy::after {
+  content: attr(data-label);
+}
+
+.report-code-copy:hover {
+  background: rgba(217, 176, 106, 0.26);
+}
+
+.report-code-copy[data-said="failed"] {
+  color: #e8a08a;
+}
+
 .report-markdown blockquote {
   padding: 4px 12px;
   background: #1e1d17;
@@ -824,8 +869,19 @@ body.report-media-dragging {
   position: absolute;
   z-index: 3;
   white-space: nowrap;
-  background: #22201a;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 6px;
+  /* Filled, the only such button in the window: on the report's dark ground a dark one was hard to find */
+  border-color: #d9b06a;
+  background: #d9b06a;
+  color: #1c1a15;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+.report-copy-by-selection:hover {
+  background: #e8c27e;
 }
 
 .report-copy svg {

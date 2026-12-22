@@ -197,7 +197,7 @@ export function SelectionBox({
         <button
           ref={copyBtn}
           type="button"
-          className={`report-secondary report-small report-copy ${BY_SELECTION_COPY}`}
+          className={`report-copy ${BY_SELECTION_COPY}`}
           style={{ visibility: "hidden" }}
           aria-label={t("reportBoxCopy")}
           onClick={() => void copy()}

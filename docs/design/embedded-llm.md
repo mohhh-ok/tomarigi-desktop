@@ -1,12 +1,14 @@
-# A small LLM inside the app for the summaries (looked into, not built)
+# A small LLM inside the app for the summaries (not built)
 
-Issue #64 (the user): 「要約のための埋め込める軽量LLM」「探して検討する」. The aim read from it (Claude's reading): speech bubble summaries and verdicts without an API key and without the user setting up Ollama or LM Studio. Looked into and measured on 2026-12-22. Nothing is decided; the recommendation is at the end of the first section.
+Decided: not put in the app now (the user, 2026-12-22, choosing among not now, for the bubble's line only, and trying a larger model). What follows is what it was decided on.
+
+Issue #64 (the user): 「要約のための埋め込める軽量LLM」「探して検討する」. The aim read from it (Claude's reading): speech bubble summaries and verdicts without an API key and without the user setting up Ollama or LM Studio. Looked into and measured on 2026-12-22.
 
 ## Conclusion
 
 - It can be built: llama.cpp inside the app, with the model fetched on first use and kept outside the app, runs the same way on macOS (Apple silicon and Intel), Windows and Linux. The requests are the ones Local AI already sends (docs/design/byok-api-keys.md "Local AI"), so the app's own side changes little
 - The best of the two models measured, Gemma 4 E2B, writes usable lines in Japanese and gets many verdicts right, but gets the "?" wrong in the scenes that matter most: where the user has to do something and answer here, and abuse. Qwen3.5-2B isn't usable
-- Recommended (Claude's): don't put it in as a full replacement for a key now. If it goes in, use it for the bubble's line only, leaving the "?", the anger mark, the concierge and the requests to a key or Local AI
+- What Claude recommended: don't put it in as a full replacement for a key now. If it goes in, use it for the bubble's line only, leaving the "?", the anger mark, the concierge and the requests to a key or Local AI
 
 ## Measured
 

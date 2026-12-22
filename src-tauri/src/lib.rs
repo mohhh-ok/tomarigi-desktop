@@ -37,6 +37,7 @@ mod report_fetch;
 mod report_handover;
 mod report_skill;
 mod report_text_size;
+mod report_window_size;
 mod report_windows;
 mod reports;
 mod sakana;

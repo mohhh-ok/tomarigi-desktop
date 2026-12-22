@@ -22,6 +22,7 @@ const SCENES = [
       ["report heading", ".report-markdown h2", "text"],
       ["table cell", ".report-markdown td", "text"],
       ["code", ".report-markdown pre", "text"],
+      ["a code block's Copy", ".report-code-copy", "pointer"],
       ["link in the report", ".report-markdown a", "pointer"],
       ["image as alt text", ".report-image-alt", "text"],
       ["Comments heading", ".report-side-heading", "default"],
