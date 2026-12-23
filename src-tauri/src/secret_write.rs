@@ -220,7 +220,8 @@ impl SavePlan {
                 (saved, saved.is_ok() || remove(&files.temp).is_ok())
             }
         };
-        if cleaned {
+        // With the folder gone (a disk that came off) the files only look removed
+        if cleaned && matches!(is_there(folder), Ok(true)) {
             keep_note(None).ok();
         }
         saved

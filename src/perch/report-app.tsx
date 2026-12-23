@@ -436,7 +436,9 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   }, [loaded]);
   // The secret fields are drawn after the report's own text (#85), and without them the page can be too short to scroll
   // that far: put again, unless it was scrolled since
+  const [fieldsDrawn, setFieldsDrawn] = useState(false);
   const onFieldsDrawn = useCallback(() => {
+    setFieldsDrawn(true);
     const top = inWindowRef.current.scrollTop;
     const el = scroller();
     if (top && el && el.scrollTop === scrolledTo.current) el.scrollTop = top;
@@ -565,10 +567,11 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   // To the field that stopped a send, also when it did while another report was shown; once, as after that the report
   // comes back where it was read (R21)
   useEffect(() => {
-    if (!notSaved || notSaved.seen) return;
+    // Before the fields are drawn the place to go to isn't the one it will be
+    if (!fieldsDrawn || !notSaved || notSaved.seen) return;
     articleRef.current?.querySelectorAll(SECRET_UI)[notSaved.field]?.scrollIntoView({ block: "center", behavior: "smooth" });
     open.change(id, { notSaved: { ...notSaved, seen: true } });
-  }, [open, id, notSaved]);
+  }, [open, id, notSaved, fieldsDrawn]);
 
   // This report is closed (its row's close button or ⌘W, R24): with nothing written it ends at once, otherwise ask
   // first (R8; a withdrawn report's own dialog, R24). The window's close button is the window's (report-window.tsx).

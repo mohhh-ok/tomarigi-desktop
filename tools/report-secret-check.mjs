@@ -186,7 +186,7 @@ async function checkIn(engine) {
   scenes.push(async () => {
     const w = await open("mockList=secrets,sample");
     await w.input(0).fill(SECRET);
-    await w.page.evaluate(() => window.dispatchEvent(new Event("mock-secret-moved")));
+    await w.tell("moved");
     await w.send().click();
     await until("a file that moved since it was shown stops the send, and the new place is shown", async () =>
       (await w.page.locator(".report-not-sent").count()) === 1 && (await w.box(0).innerText()).includes("/elsewhere/"));
@@ -313,6 +313,26 @@ async function checkIn(engine) {
     await w.page.locator(".report-list-row").nth(0).click();
     await w.page.waitForTimeout(800);
     ok(`${height} high, shown again, it is where it was read, not at the field`, read > 0 === place > 0 && Math.abs((await top()) - read) < 2, `${read} ${await top()}`);
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets-odd,sample", { width: 1100, height: 400 });
+    const body = w.page.locator(".report-body");
+    await w.input(1).fill(SECRET);
+    await w.tell("hold");
+    await w.send().click();
+    await body.evaluate((el) => el.scrollTo(0, 1e6));
+    await w.page.waitForTimeout(100);
+    await w.page.locator(".report-list-row").nth(1).click();
+    await w.tell("release");
+    await w.page.waitForTimeout(400);
+    await w.page.locator(".report-list-row").nth(0).click();
+    await w.page.waitForTimeout(1200);
+    ok("a send stopped while another report was shown: shown again, it goes to the field", await w.input(1).evaluate((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight;
+    }));
     await w.close();
   });
 

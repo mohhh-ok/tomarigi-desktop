@@ -132,6 +132,26 @@ fn a_change_right_before_the_swap_is_seen() {
 }
 
 #[test]
+fn a_folder_gone_in_the_middle_of_a_save_stays_noted() {
+    let d = dir();
+    for name in ["there", "new"] {
+        let disk = d.join(name);
+        fs::create_dir(&disk).unwrap();
+        let f = disk.join(".env");
+        if name == "there" {
+            put(&f, "A=1\n", 0o600);
+        }
+        // As a disk that comes off: what is on it is out of reach, not deleted
+        assert!(at(&f).unwrap().save_with("KEY", "x", &d, || fs::rename(&disk, d.join("off")).unwrap(), replace).is_err());
+        assert_eq!(notes(&d.join(NOTE_FILE)).len(), 1, "{name}");
+        fs::rename(d.join("off"), &disk).unwrap();
+        clear_left(&d);
+        assert!(names(&disk).iter().all(|n| n == ".env"), "{name}");
+        assert_eq!(notes(&d.join(NOTE_FILE)).len(), 0, "{name}");
+    }
+}
+
+#[test]
 fn a_planted_link_under_the_temporary_name_is_not_followed() {
     let d = dir();
     put(&d.join("victim"), "mine", 0o644);
