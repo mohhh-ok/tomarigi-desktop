@@ -537,7 +537,7 @@ Whether the values a secret field writes are read back by `sh`, dash, zsh, doten
 says (docs/design/reports.md "Quoting"): the values of `tests/fixtures/reports/secret-values.json` and 4,000 random ones,
 written by the app's Rust code (an ignored test of `env_file.rs`), and the files of `env-files.json` after a save. Run it
 after changing how a value is written or which readers are named, or for a new version of a reader. It installs dotenv and
-python-dotenv into `WORK` (default `/tmp/tomarigi-desktop/env-readers-check`) and keeps them:
+python-dotenv into `WORK` (default a folder in your temporary folder; one others can write to is refused) and keeps them:
 
 ```sh
 bun tools/env-readers-check.ts            # or: … <how many random values> <seed>

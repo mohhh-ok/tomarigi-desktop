@@ -4,15 +4,16 @@
 // file of env-files.json after a save. Made-up values only. Exits 1 when a reader reads one wrongly and isn't named; a
 // reader named though it reads it rightly is only printed.
 //   bun tools/env-readers-check.ts [how many random values, default 4000] [seed, default 85]
-// dotenv and python-dotenv are installed into WORK (default /tmp/tomarigi-desktop/env-readers-check), kept for the next run
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// dotenv and python-dotenv are installed into WORK (default a folder in the user's temporary folder), kept for the next run
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { judgeSecret } from "../src/lib/report-secrets";
 import files from "../tests/fixtures/reports/env-files.json";
 import table from "../tests/fixtures/reports/secret-values.json";
 
 const ROOT = resolve(import.meta.dir, "..");
-const WORK = process.env.WORK ?? "/tmp/tomarigi-desktop/env-readers-check";
+const WORK = process.env.WORK ?? join(tmpdir(), "tomarigi-env-readers-check");
 const COUNT = Number(process.argv[2] ?? 4000);
 const SEED = Number(process.argv[3] ?? 85);
 const PYTHON = join(WORK, "venv/bin/python");
@@ -25,7 +26,10 @@ async function run(args: string[], options: { cwd?: string; env?: Record<string,
   return out;
 }
 
-mkdirSync(WORK, { recursive: true });
+mkdirSync(WORK, { recursive: true, mode: 0o700 });
+// What is in it is run, so nobody else may have made it or be able to write there
+const work = lstatSync(WORK);
+if (!work.isDirectory() || work.uid !== process.getuid?.() || work.mode & 0o022) throw new Error(`${WORK} isn't a folder only you can write to`);
 if (!existsSync(join(WORK, "node_modules/dotenv"))) {
   writeFileSync(join(WORK, "package.json"), "{}");
   await run(["bun", "add", "dotenv"]);
