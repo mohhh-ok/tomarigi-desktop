@@ -345,7 +345,8 @@ session has, so the report has no bird and is named by that folder. `run` wraps 
 through Launch Services, so computer use can find it; computer use lists it only in the normal window mode
 (`windowMode: "normal"` in its settings file), not in floating mode. Its settings and reports are the shot build's own
 (`~/.tomarigi/shot/`, or `~/.tomarigi/<s>/`), so R17
-is turned on in its settings window or file
+is turned on in its settings window or file. `wrap [binary]` only makes the wrapped app, from the build or from the binary
+given, and `places` prints its path and the data folder, for the other tools
 
 ## window-spaces.swift
 
@@ -405,6 +406,25 @@ list still shows it turned on, but its events are dropped (tccd logs `Failed to 
 on the M2, 2026-12-20). Then turn it off and on again in the list, or remove it and run `trust` again. Its first run
 puts it on the list, so build once before anyone turns it on.
 The check machine needs a user logged in with a display, as any window does.
+
+## report-keys-check.sh
+
+Whether typing reaches a report brought from another Space by a press on its line in the floating window
+(docs/design/reports.md "Typing in a report (#69)"). On the check machine only (`report-app-shot.sh`, "Where it runs"),
+unlocked, with the shot build (`build`, `send-build`), and its dev server (`serve`) there,
+floating mode and reports opening by themselves in the shot build's settings, and a TextEdit document in full screen:
+
+```sh
+sh tools/report-keys-check.sh start            # or start <binary>, to compare a build from before a change
+sh tools/report-keys-check.sh find             # prints the line's place, e.g. 1430 500
+sh tools/report-keys-check.sh type 1430 500 letters   # also kana, paste
+sh tools/report-keys-check.sh quit
+```
+
+`type` presses the line on TextEdit's Space and again on the desktop, types after each, and prints what the field had
+before and after, then the app log's window lines. It presses the line itself, not `TOMARIGI_OPEN_ON_FILE` (why: the design
+doc). `paste` replaces what is on that Mac's clipboard. `SHOT_SUFFIX` and `SHOT_TARGET` are read as by
+`report-app-shot.sh`.
 
 ## panel-drag-probe.swift
 

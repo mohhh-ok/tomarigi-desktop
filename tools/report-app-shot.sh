@@ -16,6 +16,9 @@ target=${SHOT_TARGET:-/tmp/tomarigi-desktop/target-shot}
 port=${SHOT_PORT:-4843}
 suffix=${SHOT_SUFFIX:-shot}
 config="{\"productName\":\"tomarigi-desktop ($suffix)\",\"identifier\":\"net.mohtech.tomarigi-desktop.$suffix\",\"build\":{\"devUrl\":\"http://localhost:$port\"}}"
+# The wrapped app `run` makes, and the build's own data folder
+app=/tmp/tomarigi-desktop/$suffix-app/tomarigi-$suffix.app
+data=$HOME/.tomarigi/$suffix
 mkdir -p /tmp/tomarigi-desktop
 
 case "${1:-}" in
@@ -61,15 +64,22 @@ case "${1:-}" in
     kill "$pid" 2>/dev/null
     echo "report-app-shot: $out"
     ;;
-  run)
-    # The built app without the mock: it handles the reports in its own data folder (R21's checks with real reports).
+  places)
+    # For the other tools: the wrapped app and the data folder, a line each
+    printf '%s\n%s\n' "$app" "$data"
+    ;;
+  wrap | run)
+    # The built app, or for `wrap` the binary given, without the mock: it handles the reports in its own data folder
+    # (R21's checks with real reports).
     # Wrapped as an app (Info.plist beside this script), so tools that work on apps find it by its identifier
     # The bundle's identifier is the build's (SHOT_SUFFIX), so a check with its own suffix gets its own app and permissions
-    app=/tmp/tomarigi-desktop/$suffix-app/tomarigi-$suffix.app
     mkdir -p "$app/Contents/MacOS"
     sed -e "s/tomarigi-desktop\.shot</tomarigi-desktop.$suffix</" -e "s/(shot)/($suffix)/" \
       "$root/tools/report-app-shot.Info.plist" >"$app/Contents/Info.plist"
-    cp "$target/debug/tomarigi-desktop" "$app/Contents/MacOS/tomarigi-desktop"
+    built="$target/debug/tomarigi-desktop"
+    [ "$1" = wrap ] && built="${2:-$built}"
+    cp "$built" "$app/Contents/MacOS/tomarigi-desktop" || exit 1
+    [ "$1" = wrap ] && exit 0
     # Opened through Launch Services (a bare exec isn't seen as an app); -W waits until it quits
     exec open -W -n "$app"
     ;;
@@ -90,7 +100,7 @@ case "${1:-}" in
     cd "$dir" && exec env -u CLAUDE_CODE_SESSION_ID -u CODEX_SANDBOX CODEX_THREAD_ID="$thread" "$target/debug/tomarigi-report-send" "$file"
     ;;
   *)
-    echo "usage: sh tools/report-app-shot.sh build | serve | shot <name> <WxH> <query> | run | send-build | send <session> <file.md>" >&2
+    echo "usage: sh tools/report-app-shot.sh build | serve | shot <name> <WxH> <query> | wrap [binary] | run | places | send-build | send <session> <file.md>" >&2
     exit 2
     ;;
 esac

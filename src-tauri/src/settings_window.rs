@@ -174,7 +174,7 @@ fn log_state(step: &str, app: &AppHandle) {
         let ns_app: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
         let active = crate::window_front::app_is_active();
         let policy: isize = msg_send![ns_app, activationPolicy];
-        let key = crate::window::ns_window(&win).map(|n| n.isKeyWindow()).unwrap_or(false);
+        let key = crate::window_front::is_key(&win);
         let front = NSWorkspace::sharedWorkspace().frontmostApplication().map(|a| a.processIdentifier()).unwrap_or(0);
         (key, active, policy, front)
     };

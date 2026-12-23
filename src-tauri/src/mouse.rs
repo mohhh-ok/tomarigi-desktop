@@ -118,17 +118,19 @@ pub(crate) fn add_local_monitor(kinds: &[MouseKind], name: &str, handler: impl F
         if let Some(kind) = MouseKind::from_event_type(ty) {
             handler(&MouseEvent { kind, window: unsafe { msg_send![event, window] }, event });
         }
+        false
     });
 }
 
+/// `handler` says whether it took the event, which then goes no further
 #[cfg(target_os = "macos")]
-fn watch_local(mask: u64, name: &str, handler: impl Fn(*mut objc2::runtime::AnyObject) + 'static) {
+fn watch_local(mask: u64, name: &str, handler: impl Fn(*mut objc2::runtime::AnyObject) -> bool + 'static) {
     use block2::RcBlock;
     use objc2::runtime::AnyObject;
     use objc2::{class, msg_send};
     let block = RcBlock::new(move |ev: *mut AnyObject| -> *mut AnyObject {
-        if !ev.is_null() {
-            handler(ev);
+        if !ev.is_null() && handler(ev) {
+            return std::ptr::null_mut();
         }
         ev
     });
@@ -166,11 +168,29 @@ pub(crate) fn on_left_press_in_other_apps(name: &str, handler: impl Fn() + 'stat
 }
 
 /// Calls `handler` with the window of each key press the app gets, before it is dispatched, for the app's life. The
-/// press itself isn't given: what is typed is never read
+/// press goes to the window `handler` gives instead, when it gives one. The press itself isn't given: what is typed is
+/// never read, only whether ⌘ is held
 #[cfg(target_os = "macos")]
-pub(crate) fn on_key_down(name: &str, handler: impl Fn(*mut objc2::runtime::AnyObject) + 'static) {
+pub(crate) fn on_key_down(
+    name: &str,
+    handler: impl Fn(*mut objc2::runtime::AnyObject) -> Option<objc2::rc::Retained<objc2_app_kit::NSWindow>> + 'static,
+) {
+    use objc2::msg_send;
     const KEY_DOWN: u64 = 1 << 10;
-    watch_local(KEY_DOWN, name, move |event| handler(unsafe { objc2::msg_send![event, window] }));
+    /// NSEventModifierFlagCommand
+    const COMMAND: usize = 1 << 20;
+    watch_local(KEY_DOWN, name, move |event| {
+        let Some(window) = handler(unsafe { msg_send![event, window] }) else { return false };
+        // The app itself finds the shortcut of a key with ⌘, in the key window and the menu
+        let flags: usize = unsafe { msg_send![event, modifierFlags] };
+        if flags & COMMAND != 0 {
+            return false;
+        }
+        // A window gives a key press to its first responder whichever window the press names. The event as it came: one
+        // made anew for the window put the kana key into the text as a control character
+        let _: () = unsafe { msg_send![&*window, sendEvent: event] };
+        true
+    });
 }
 
 #[cfg(all(test, target_os = "macos"))]

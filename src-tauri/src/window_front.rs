@@ -3,8 +3,6 @@
 // next state and what to do for each thing that happens to it.
 
 use std::collections::HashMap;
-#[cfg(target_os = "macos")]
-use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
 
@@ -463,7 +461,7 @@ fn tell_webkit_key(win: &WebviewWindow) {
 }
 
 #[cfg(target_os = "macos")]
-fn is_key(win: &WebviewWindow) -> bool {
+pub(crate) fn is_key(win: &WebviewWindow) -> bool {
     crate::window::ns_window(win).is_some_and(|n| n.isKeyWindow())
 }
 
@@ -516,10 +514,8 @@ fn restore_report_input(win: &WebviewWindow, after: After) {
         let page_has_keys = window.firstResponder().is_some_and(|responder| {
             responder.downcast_ref::<NSView>().is_some_and(|view| view.isDescendantOf(page))
         });
-        let (active, key) = (app_is_active(), window.isKeyWindow());
-        append_log(&format!("[report-keys] {label} after {after:?}: active={active} key={key} page={page_has_keys}"));
-        KEYS_TO_LOG.store(5, Ordering::Relaxed);
-        let may_take = active
+        let key = window.isKeyWindow();
+        let may_take = app_is_active()
             && !crate::mouse::left_button_held()
             && window.isVisible()
             && window.attachedSheet().is_none()
@@ -535,24 +531,56 @@ fn restore_report_input(win: &WebviewWindow, after: After) {
     });
 }
 
-/// How many of the next key presses are written to the app log: the first few after a click in a report or the app
-/// coming forward with a report as its key window. More than one, as the input method keeps some (its on and off keys),
-/// which then never reach the page.
-/// With the page's own lines (`useReportKeyLog`) it tells where typing that does nothing stops (#84)
-#[cfg(target_os = "macos")]
-static KEYS_TO_LOG: AtomicU8 = AtomicU8::new(0);
+/// Whether a key press for the window `to` went astray: another of the app's windows is the key window
+#[cfg(any(target_os = "macos", test))]
+fn is_astray(key: Option<&str>, to: Option<&str>) -> bool {
+    matches!((key, to), (Some(key), Some(to)) if key != to)
+}
 
+/// Makes the key window key anew. The window server can go on sending the keys to the floating window after AppKit made
+/// another window key (docs/design/reports.md "Typing in a report (#69)"), and AppKit does nothing when asked to make the
+/// window it has as key the key window, so `other` is made key between
 #[cfg(target_os = "macos")]
-fn log_first_keys(app: &AppHandle, window: *mut objc2::runtime::AnyObject) {
-    if KEYS_TO_LOG.fetch_update(Ordering::Relaxed, Ordering::Relaxed, |n| n.checked_sub(1)).is_err() {
+fn key_anew(key: &objc2_app_kit::NSWindow, other: &objc2_app_kit::NSWindow) {
+    let responder = key.firstResponder();
+    other.makeKeyWindow();
+    key.makeKeyWindow();
+    key.makeFirstResponder(responder.as_deref());
+}
+
+/// Sets the keys right for a window just brought to the Space in view, before anything is typed. Not while a button is
+/// held (it would cut a drag), and only in floating mode: an ordinary main window may be on another Space.
+/// `take_astray_key` is left for those
+#[cfg(target_os = "macos")]
+fn key_anew_once_brought(app: &AppHandle, win: &WebviewWindow) {
+    let floating = crate::window::current_mode() == crate::window::WindowMode::Floating;
+    if !floating || !app_is_active() || !is_key(win) || crate::mouse::left_button_held() {
         return;
     }
-    let to = app
-        .webview_windows()
-        .into_iter()
-        .find(|(_, w)| crate::mouse::is_window(window, w))
-        .map(|(label, _)| label);
-    append_log(&format!("[report-keys] a key reached the app, for {}", to.as_deref().unwrap_or("no window")));
+    let main = app.get_webview_window("main").filter(|m| m.label() != win.label());
+    if let (Some(key), Some(main)) = (crate::window::ns_window(win), main.as_ref().and_then(crate::window::ns_window)) {
+        key_anew(key, main);
+    }
+}
+
+/// The key window when a key press came for another of the app's windows (`to`), made key anew: it gets the press
+#[cfg(target_os = "macos")]
+fn take_astray_key(
+    app: &AppHandle,
+    to: *mut objc2::runtime::AnyObject,
+) -> Option<objc2::rc::Retained<objc2_app_kit::NSWindow>> {
+    use objc2::Message;
+    let windows = app.webview_windows();
+    let key = windows.iter().find(|(_, w)| is_key(w));
+    let to = windows.iter().find(|(_, w)| crate::mouse::is_window(to, w));
+    if !is_astray(key.map(|(l, _)| l.as_str()), to.map(|(l, _)| l.as_str())) {
+        return None;
+    }
+    let ((key_label, key), (to_label, to)) = (key?, to?);
+    let (key, to) = (crate::window::ns_window(key)?, crate::window::ns_window(to)?);
+    key_anew(key, to);
+    append_log(&format!("[window] a key came for {to_label} while {key_label} is key, {key_label} made key again"));
+    Some(key.retain())
 }
 
 /// Watches the app's left presses and releases and the app becoming active (macOS; once, at startup)
@@ -591,7 +619,7 @@ pub(crate) fn install(app: &AppHandle) {
             }
         });
         let handle = app.clone();
-        crate::mouse::on_key_down("report-keys", move |window| log_first_keys(&handle, window));
+        crate::mouse::on_key_down("astray-keys", move |window| take_astray_key(&handle, window));
         observe_active(app);
         let handle = app.clone();
         crate::mouse::on_left_press_in_other_apps("report-behind", move || lower_later(&handle));
@@ -761,9 +789,11 @@ pub(crate) fn on_every_space_briefly(win: &WebviewWindow) {
             if !EVERY_SPACE.lock().unwrap().is_last(&label, turn) {
                 return;
             }
-            if let Some(ns) = app.get_webview_window(&label).as_ref().and_then(crate::window::ns_window) {
+            let Some(win) = app.get_webview_window(&label) else { return };
+            if let Some(ns) = crate::window::ns_window(&win) {
                 ns.setCollectionBehavior(ns.collectionBehavior() & !B::CanJoinAllSpaces);
             }
+            key_anew_once_brought(app, &win);
         });
     }
     let _ = win;
@@ -1156,6 +1186,23 @@ mod tests {
                     assert_eq!(input_repair(after, true, key, page_has_keys), want, "{after:?} {key} {page_has_keys}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn a_key_is_astray_only_when_another_of_the_apps_windows_is_key() {
+        for (key, to, want) in [
+            (Some("report-1"), Some("main"), true),
+            (Some("settings"), Some("main"), true),
+            (Some("report-1"), Some("report-1"), false),
+            // Typed in the floating window itself
+            (Some("main"), Some("main"), false),
+            // A dialog of the system has the keys, or the press is for one
+            (None, Some("main"), false),
+            (Some("report-1"), None, false),
+            (None, None, false),
+        ] {
+            assert_eq!(is_astray(key, to), want, "{key:?} {to:?}");
         }
     }
 
