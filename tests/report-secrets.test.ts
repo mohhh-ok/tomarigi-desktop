@@ -53,8 +53,8 @@ test("a refusal names the characters, never the value", () => {
 });
 
 test("the readers that read it differently are named together", () => {
-  expect(misreaders("a ${b} c")).toEqual({ names: ["Bun", "python-dotenv"], characters: ["$"] });
-  expect(misreaders("a $b\\\\ c")).toEqual({ names: ["Bun", "python-dotenv"], characters: ["$", "\\"] });
+  expect(misreaders("a ${b} c")).toEqual({ names: ["Bun (JavaScript)", "python-dotenv (Python)"], characters: ["$"] });
+  expect(misreaders("a $b\\\\ c")).toEqual({ names: ["Bun (JavaScript)", "python-dotenv (Python)"], characters: ["$", "\\"] });
   expect(misreaders("plain")).toEqual({ names: [], characters: [] });
 });
 

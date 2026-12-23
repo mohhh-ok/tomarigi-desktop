@@ -338,9 +338,10 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const onEntered = useCallback((entered: Entered) => inWindowRef.current.onEntered?.(entered), []);
   const secrets = useReportSecrets({ id, markdown: loaded?.markdown, mock: mockedSecrets, entered: inWindow.entered, hold: dialogOpen, onEntered });
   // A send stopped, as something entered in a secret field couldn't be saved
-  const [notSaved, setNotSaved] = useState<number | null>(null);
+  // The secret field that stopped a send, said by the button that was pressed
+  const [notSaved, setNotSaved] = useState<{ field: number; read: boolean } | null>(null);
   useEffect(() => {
-    setNotSaved((field) => (field !== null && secrets.entered.has(field) ? field : null));
+    setNotSaved((at) => (at && secrets.entered.has(at.field) ? at : null));
   }, [secrets.entered]);
   const has: Written = {
     draft: hasWriting(draft),
@@ -548,7 +549,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     const stoppedAt = movedAt ?? (await saveSecrets(looks));
     if (stoppedAt !== null) {
       endEnd();
-      setNotSaved(stoppedAt);
+      setNotSaved({ field: stoppedAt, read: !!with_.read });
       articleRef.current?.querySelectorAll(SECRET_UI)[stoppedAt]?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
@@ -1040,6 +1041,11 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
   const draggableMedia = hasDraggableMedia(loaded.media);
   const hasButtons = html.includes('class="report-button"');
+  const notSentLine = notSaved && (
+    <p className="report-send-hint report-not-sent" role="alert">
+      <Phrase text={t("reportSecretNotSent", secrets.looks?.[notSaved.field]?.label ?? "")} />
+    </p>
+  );
   const endedNotice = (
     <p className="report-ended" role="status">
       {endedText && <EndedLine key={endedText.at} notice={endedText} />}
@@ -1083,9 +1089,13 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {t("reportRead")}
               </button>
               {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
-              <p id="report-read-written" className="report-read-written" data-shown={has.draft || has.entered}>
-                {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
-              </p>
+              {notSaved?.read ? (
+                notSentLine
+              ) : (
+                <p id="report-read-written" className="report-read-written" data-shown={has.draft || has.entered}>
+                  {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
+                </p>
+              )}
             </div>
           )}
           {box && (
@@ -1232,11 +1242,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}
                 {endedNotice}
-                {notSaved !== null && (
-                  <p className="report-send-hint report-not-sent" role="alert">
-                    <Phrase text={t("reportSecretNotSent", secrets.looks?.[notSaved]?.label ?? "")} />
-                  </p>
-                )}
+                {notSaved && !notSaved.read && notSentLine}
                 <span className="report-send-buttons">
                   {/* Pressable with nothing written, unlike sending */}
                   <button

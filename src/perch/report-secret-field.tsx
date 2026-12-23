@@ -112,6 +112,7 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
   if (look.git) cautions.push({ key: look.git === "could" ? "reportSecretGitCould" : "reportSecretGitUnknown" });
   if (look.shMisreads) cautions.push({ key: "reportSecretShMisreads" });
   if (readers.names.length) cautions.push({ key: "reportSecretReaders", args: [readers.names.join(" / "), readers.characters.join(" ")] });
+  const unsure = look.shMisreads || readers.names.length > 0;
 
   return (
     <span ref={boxRef} className="report-secret-box" data-unusable={usable ? undefined : ""}>
@@ -124,6 +125,7 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
       {why.length > 0 && <Line className="report-secret-why" icon={<MdErrorOutline aria-hidden />} said={why} />}
       {usable && !saved && <Line className="report-secret-what" said={[{ key: WHAT[look.act!] }, { key: "reportSecretNotToAi" }]} />}
       {usable && cautions.map((c) => <Line key={c.key} className="report-secret-caution" icon={<MdWarningAmber aria-hidden />} said={[c]} />)}
+      {usable && unsure && <Line className="report-secret-what" said={[{ key: "reportSecretUnsure" }]} />}
       {/* What was entered stays, to be taken out, when the file can't take it any more */}
       {(usable || value) && (
         <span className="report-secret-row">

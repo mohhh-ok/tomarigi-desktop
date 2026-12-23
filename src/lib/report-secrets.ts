@@ -148,7 +148,7 @@ export function misreaders(value: string): { names: string[]; characters: string
   const characters = new Set<string>();
   if (differs.includes("bun")) characters.add("$");
   if (differs.includes("python-dotenv")) characters.add(/\$\{[^}]*\}/.test(value) && !value.includes("'") ? "$" : "\\");
-  return { names: differs.map((d) => (d === "bun" ? "Bun" : d)), characters: [...characters] };
+  return { names: differs.map((d) => (d === "bun" ? "Bun (JavaScript)" : "python-dotenv (Python)")), characters: [...characters] };
 }
 
 export type SecretRefused = "empty" | "lineBreak" | "controlCharacter" | "endsInBackslash" | "noCommonForm";

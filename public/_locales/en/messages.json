@@ -1666,13 +1666,13 @@
     "message": "This file is outside the folder the AI is working in. Check that it is the right place."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git."
+    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
   },
   "reportSecretGitUnknown": {
     "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value. If you aren’t sure, save it, and ask the AI in a comment to check that it is read correctly.",
+    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,7 +1683,10 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value. If you aren’t sure, save it, and ask the AI in a comment to check that it is read correctly."
+    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+  },
+  "reportSecretUnsure": {
+    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
   },
   "reportSecretPlaceholder": {
     "message": "Paste the value"
@@ -1788,10 +1791,10 @@
     "message": "Correct the line and come back to this window, and you can save."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
   },
   "reportSecretFailed": {
     "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
@@ -1806,7 +1809,7 @@
     "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, use one without them. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,7 +1820,7 @@
     "message": "Replace what is in the file now?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The AI is told only that yours was saved. To go on without replacing, go back and empty the field."
+    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
   },
   "reportSecretGoBack": {
     "message": "Go back"
@@ -1826,13 +1829,13 @@
     "message": "Replace and send"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace and close"
+    "message": "Replace, tell the AI and close"
   },
   "reportSecretReplaceCloseRequest": {
     "message": "Replace and ask to close"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and send again.",
+    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
     "placeholders": {
       "label": {
         "content": "$1"

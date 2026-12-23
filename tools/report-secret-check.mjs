@@ -119,6 +119,9 @@ async function checkIn(engine) {
     ok("nothing sent, the value kept", w.sent.length === 0 && (await w.input(1).inputValue()) === SECRET);
     await w.page.waitForTimeout(600);
     await w.shot("not-sent");
+    await w.page.locator(".report-read-button").click();
+    await until("stopped by the read button, it says so there", async () =>
+      (await w.page.locator(".report-read .report-not-sent").count()) === 1 && (await w.page.locator(".report-not-sent").count()) === 1);
     await w.input(1).fill("");
     await until("emptied, the line goes", async () => (await w.page.locator(".report-not-sent").count()) === 0);
     await w.input(2).fill(SECRET);
