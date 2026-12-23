@@ -130,8 +130,9 @@ Pieces:
 | `src-tauri/src/report_secrets.rs` | The fields of each report on the list, their saved marks, the two commands for the page |
 | `src-tauri/report-send/src/main.rs` | Adds `secrets` to the JSON it prints |
 | `src/lib/report-buttons.ts` | The marker beside `:button[` and `:input[`, one inline rule |
-| `src/lib/report-secrets.ts` | Without DOM: what is entered but not saved, which readers would differ, what a send has to save |
-| `src/perch/report-secret-field.tsx`, `use-report-secrets.ts`, `styles/report-secret.css` | The field |
+| `src/lib/report-secrets.ts` | Without DOM: the fields in the Markdown matched with the look, which readers would differ, what to say of a `why` |
+| `src/perch/use-report-secrets.ts` | What is entered and not saved, saving it, what a send has to save |
+| `src/perch/report-secret-field.tsx`, `styles/report-secret.css`, `mock-secrets.ts` | The field, and its samples |
 
 #### Reading the marker
 
@@ -215,17 +216,17 @@ The label is text in the article, as `:input[…]`'s question is, so it can be c
 What the field shows, top to bottom:
 
 1. File: the real path in full, wrapped, not cut. Key
-2. What will happen: added / the value goes to the empty key / the value there now will be replaced / the file will be made, readable only by you. Or why it can't be saved
+2. What will happen: added / the value goes to the empty key / the value there now will be replaced / the file will be made. Or why it can't be saved
 3. Cautions that apply: outside the session's folder; Git could include the file; it couldn't be told whether Git ignores it; which readers will read the value differently
 4. The hidden field, a button Show / Hide, and Save (Replace, when it replaces)
 5. After a save: that it was saved, and that "Send to AI" tells the AI. The field is empty and can be used again
 
 - `type="password"`, `text` while shown; no autocomplete, correction, capitalization or spelling check. Enter does what Save does, not while an IME converts. Paste and drop are looked at before the field takes them, as a one-line field silently drops line breaks: those at the end go, text with another one isn't taken and the field says why
 - Entered and not saved: `Map<report id, Map<field, text>>` in `ReportWindow`, as a row left unmounts its report. Removed on save, when the user empties the field, and when the report ends. It is not in `draft`, and no `console` line prints it
-- Something written (`hasWriting`) now takes the draft and the secrets: one saved or one entered counts, for "Send to AI", the row's mark, and the question on closing. `ReportEntry.writing` in Rust counts the marks
+- Something written (`Written` in `report-list.ts`) is the draft, a secret entered or one saved: any of them counts for "Send to AI", the row's mark, and the question on closing. `ReportEntry.writing` stays the draft alone, beside `secretsSaved`, so that the questions can say what is lost (a draft, a secret entered) and what isn't (one saved)
 - `send()` is the only way out for the button, Enter in the note, the read button, the close request and the dialog's "Send to AI", so it saves there: first a new look; with a `replace` among those entered, a dialog lists each file and key, with Go back and Replace and send; then one save after another, in report order. At the first that fails nothing is sent, the page scrolls to that field, which says why, and a line above the buttons says the report wasn't sent. Those saved before it stay saved
 - `replace` can also appear between the dialog and the save: the save then answers `changed`, and nothing is sent
-- Closing: the questions of R8 and R24 add what applies: what was saved stays in the file; what was entered and not saved is lost. The window's own question needs it for reports not shown: `ReportEntry` gets `secretsSaved`
+- Closing: the questions of R8 and R24 add what applies: what was saved stays in the file; what was entered and not saved is lost. The words are `closeWords`; with nothing in the draft they don't speak of comments
 - Withdrawn: the fields stay usable. "Copy all" adds a line a field, with its label, file, key, and whether it was saved
 - While a send or a close runs, the fields are locked
 - Not kept (as SF8 allows): when the app quits, and when another run of the app takes the reports over (R12)

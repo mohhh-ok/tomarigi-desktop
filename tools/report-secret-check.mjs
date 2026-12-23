@@ -1,0 +1,201 @@
+// Checks a report's secret fields in the mock (docs/design/reports.md "Secret fields (#85)", "The page"), in Chromium and
+// WebKit: entering, pasting, Show, Enter, saving, each way of sending with something entered, a save that fails, rows
+// switched, closing, and that nothing a field draws or holds is in a quote, the search, the draft or the console.
+// Prints a line per check, exits 1 when one fails. Env: DIST (a NODE_ENV=development build), PLAYWRIGHT, OUT (shots)
+import { launch, lineCheck, mockSite, openMock, recordSent, selectText } from "./mock-browser.mjs";
+
+const { DIST, ORIGIN } = mockSite("report-secret", { dev: true });
+const { OUT } = process.env;
+const LOCALE = process.env.SHOT_LANG === "en" ? "en-US" : "ja-JP";
+const SECRET = "made-up-value-1";
+const check = lineCheck();
+
+async function checkIn(engine) {
+  const browser = await launch(engine);
+  const ok = (what, good, detail) => check(engine, what, good, detail);
+
+  const open = async (query, viewport = { width: 1100, height: 900 }) => {
+    const sent = [];
+    const { ctx, page, logs } = await openMock(browser, {
+      origin: ORIGIN, dist: DIST, query: `view=report&${query}`, viewport, scale: 2, locale: LOCALE, wait: ".report-secret-box", before: recordSent(sent),
+    });
+    page.setDefaultTimeout(4000);
+    const box = (n) => page.locator(".report-secret-box").nth(n);
+    const input = (n) => box(n).locator("input");
+    return {
+      page, logs, sent, box, input,
+      save: (n) => box(n).locator(".report-primary"),
+      send: () => page.locator(".report-send-buttons .report-primary"),
+      dialog: page.locator(".report-dialog"),
+      paste: (n, text) =>
+        input(n).evaluate((el, text) => {
+          el.focus();
+          const clipboardData = new DataTransfer();
+          clipboardData.setData("text/plain", text);
+          el.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+        }, text),
+      shot: (name) => OUT && page.screenshot({ path: `${OUT}/${LOCALE.slice(0, 2)}-${engine}-${name}.png` }),
+      quiet: () => !logs.some((l) => l.includes(SECRET)) && !JSON.stringify(sent).includes(SECRET),
+      close: () => ctx.close(),
+    };
+  };
+  const until = async (what, is) => {
+    for (let i = 0; i < 40; i++) {
+      if (await is()) return ok(what, true);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    ok(what, false);
+  };
+
+  const scenes = [];
+  scenes.push(async () => {
+    const w = await open("mockList=secrets,secrets");
+    ok("nothing entered: no send, no save", (await w.send().isDisabled()) && (await w.save(0).isDisabled()));
+    await w.input(0).click();
+    await w.page.keyboard.type(SECRET);
+    ok("typed, and hidden", (await w.input(0).inputValue()) === SECRET && (await w.input(0).getAttribute("type")) === "password");
+    await w.box(0).locator(".report-secondary").click();
+    ok("Show shows it", (await w.input(0).getAttribute("type")) === "text");
+    await w.shot("entered");
+    ok("typing opens no comment box", (await w.page.locator(".report-selection-box").count()) === 0);
+    ok("the row says something is written", (await w.page.locator(".report-list-state.writing").count()) === 1);
+    await w.page.locator(".report-list-row").nth(1).click();
+    ok("the other report's field is empty", (await w.input(0).inputValue()) === "");
+    await w.page.locator(".report-list-row").nth(0).click();
+    ok("back, it is still there and hidden", (await w.input(0).inputValue()) === SECRET && (await w.input(0).getAttribute("type")) === "password");
+
+    await w.input(0).press("Enter");
+    await until("Enter saves, and the field empties", async () => (await w.box(0).locator(".report-secret-saved").count()) === 1 && (await w.input(0).inputValue()) === "");
+    ok("saved alone can be sent", await w.send().isEnabled());
+    await w.shot("saved");
+
+    await w.paste(1, "two\nlines");
+    ok("a line break in the middle is refused", (await w.input(1).inputValue()) === "" && (await w.box(1).locator(".report-secret-why").count()) === 1);
+    await w.paste(1, `${SECRET}\r\n`);
+    ok("one at the end goes", (await w.input(1).inputValue()) === SECRET && (await w.box(1).locator(".report-secret-why").count()) === 0);
+
+    await w.page.keyboard.press("Meta+f");
+    await w.page.locator(".report-search-field").fill("MAIL_API_KEY");
+    await w.page.waitForTimeout(150);
+    ok("the search finds nothing a field draws", (await w.page.evaluate(() => CSS.highlights.get("report-search-current")?.size ?? 0)) === 0);
+    await w.page.locator(".report-search-field").press("Escape");
+
+    await w.send().click();
+    await w.dialog.waitFor();
+    ok("a value to replace is asked about, with its key", (await w.dialog.innerText()).includes("MAIL_API_KEY") && w.sent.length === 0);
+    await w.shot("replace");
+    await w.page.keyboard.press("Escape");
+    ok("Escape goes back with it still entered", (await w.dialog.count()) === 0 && (await w.input(1).inputValue()) === SECRET);
+    await w.page.locator(".report-note textarea").press("Enter");
+    await w.dialog.locator(".report-primary").click();
+    await until("Enter in the note asks too; agreed, it is saved and sent", () => w.sent.length === 1);
+    ok("the secret is not in what is sent or in the console", w.quiet());
+    await w.close();
+  });
+
+  for (const [how, press] of [
+    ["the read button", (w) => w.page.locator(".report-read-button").click()],
+    ["the close request", (w) => w.page.locator(".report-close-request").click()],
+    ["the close dialog's send", async (w) => {
+      await w.page.locator(".report-list-row-close").first().click();
+      await w.dialog.waitFor();
+      await w.shot("close");
+      await w.dialog.locator(".report-primary").click();
+    }],
+  ]) scenes.push(async () => {
+    const w = await open("mockList=secrets,sample");
+    await w.input(0).fill(SECRET);
+    await press(w);
+    await until(`${how} saves what is entered, then sends`, () => w.sent.length === 1);
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets-odd,sample", { width: 1100, height: 700 });
+    await w.input(1).fill(SECRET);
+    await w.send().click();
+    await until("a failed save stops the send and says so", async () => (await w.page.locator(".report-not-sent").count()) === 1);
+    ok("nothing sent, the value kept", w.sent.length === 0 && (await w.input(1).inputValue()) === SECRET);
+    await w.page.waitForTimeout(600);
+    await w.shot("not-sent");
+    await w.input(1).fill("");
+    await until("emptied, the line goes", async () => (await w.page.locator(".report-not-sent").count()) === 0);
+    await w.input(2).fill(SECRET);
+    await w.save(2).click();
+    await until("a changed file is not written, and the button replaces now", async () => (await w.box(2).locator(".report-secret-why").count()) === 1);
+    await w.shot("changed");
+    await w.save(2).click();
+    await until("pressed again, it is saved", async () => (await w.box(2).locator(".report-secret-saved").count()) === 1);
+    await w.input(0).fill(`it's "${SECRET}`);
+    const why = await w.box(0).locator(".report-secret-why").innerText();
+    ok("a value with no form names the characters, not the value", why.includes('"') && !why.includes(SECRET) && (await w.save(0).isDisabled()));
+    ok("fields that can't be used have nothing to enter in", (await w.box(3).locator("input").count()) === 0);
+    await w.shot("odd");
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets,sample");
+    await selectText(w.page, ".report-secret-label");
+    await w.page.locator(".report-selection-box textarea").fill("a comment on the label");
+    await w.page.keyboard.press("Enter");
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await until("a field still works after its label is marked", async () => (await w.box(0).locator(".report-secret-saved").count()) === 1);
+    await w.page.evaluate(() => {
+      const labels = document.querySelectorAll(".report-secret-label");
+      const range = document.createRange();
+      range.setStartBefore(labels[0]);
+      range.setEndAfter(labels[1]);
+      getSelection().removeAllRanges();
+      getSelection().addRange(range);
+      document.querySelectorAll(".report-secret-box")[0].dispatchEvent(new MouseEvent("mouseup", { bubbles: true }));
+    });
+    await w.page.locator(".report-selection-box textarea").fill("across a field");
+    await w.page.keyboard.press("Enter");
+    await w.send().click();
+    await until("sent", () => w.sent.length === 1);
+    const quotes = w.sent[0].comments.map((c) => c.quote);
+    const labels = await w.sent[0].comments.length;
+    ok("quotes have the labels and nothing a field draws", labels === 2 && quotes.every((q) => !/PAYMENT_SECRET_KEY|\.env/.test(q)), quotes.join(" / "));
+    ok("its lines are found", w.sent[0].comments.every((c) => c.startLine === 5), JSON.stringify(w.sent[0].comments.map((c) => [c.startLine, c.endLine])));
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets-withdrawn,sample");
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await until("no longer waited for, it can still be saved", async () => (await w.box(0).locator(".report-secret-saved").count()) === 1);
+    await w.page.locator(".report-actions .report-primary").click();
+    await until("Copy all says both were saved, not the value", () => w.logs.some((l) => l.includes("MAIL_API_KEY") && l.includes("PAYMENT_SECRET_KEY")) && w.quiet());
+    await w.page.locator(".report-list-row-close").first().click();
+    await w.dialog.waitFor();
+    await w.shot("withdrawn-close");
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets,secrets");
+    await w.input(0).fill(SECRET);
+    await w.page.keyboard.press("Meta+Shift+w");
+    await w.dialog.waitFor();
+    await w.shot("close-all");
+    ok("closing every report says one loses something", (await w.dialog.innerText()).includes("1"));
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets-odd,sample", { width: 420, height: 720 });
+    const over = await w.page.evaluate(() => [...document.querySelectorAll(".report-secret-box *")].filter((el) => el.getBoundingClientRect().right > innerWidth).length);
+    ok("narrow, nothing runs out sideways", over === 0);
+    await w.input(0).fill("a$b");
+    await w.shot("narrow");
+    await w.close();
+  });
+  // Each in a context of its own, so side by side
+  await Promise.all(scenes.map((scene) => scene().catch((e) => ok("a scene ran to its end", false, String(e).slice(0, 300)))));
+  await browser.close();
+}
+await Promise.all((process.env.ENGINES ?? "chromium,webkit").split(",").map(checkIn));
+process.exit(check.failed ? 1 : 0);

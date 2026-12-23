@@ -66,7 +66,12 @@ describe("what the agent gets", () => {
 });
 
 describe("Copy all", () => {
-  const words = { attachments: (n: string) => `Attached: ${n}`, gone: "Deleted when this window closes." };
+  const words = { attachments: (n: string) => `Attached: ${n}`, gone: "Deleted when this window closes.", secrets: [] };
+
+  test("says which secrets were saved, a line each", () => {
+    const draft: ReportDraft = { comments: [], note: "n" };
+    expect(copyAllText("T", draft, { ...words, secrets: ["a: saved", "b: not saved"] })).toBe("# T\n\nn\n\n- a: saved\n- b: not saved");
+  });
 
   test("names the attachments under their comment and the note, then says they go", () => {
     const draft: ReportDraft = { comments: [{ ...comment, comment: "see", attachments: [png] }], note: "n", noteAttachments: [logs] };

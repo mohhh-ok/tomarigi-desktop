@@ -36,6 +36,32 @@ export function quoteSpan(text: string, order: number, quote: string): { start: 
   return undefined;
 }
 
+/** What a secret field draws beside its label (#85): in the article, but no text of the report */
+export const SECRET_UI = ".report-secret-ui";
+
+/** The text nodes under `root` that are the report's own */
+export function reportText(root: Node): TreeWalker {
+  return document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => {
+    if (n.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
+    return (n as Element).matches(SECRET_UI) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+  });
+}
+
+/** `range.toString()` without what secret fields draw */
+export function rangeText(range: Range): string {
+  const root = range.commonAncestorContainer;
+  if (!(root instanceof Element) || !root.querySelector(SECRET_UI)) return range.toString();
+  const walker = reportText(root);
+  let text = "";
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (!range.intersectsNode(n)) continue;
+    const { data } = n as Text;
+    const from = n === range.startContainer ? range.startOffset : 0;
+    text += data.slice(from, n === range.endContainer ? range.endOffset : data.length);
+  }
+  return text;
+}
+
 /** The class of a `<mark>` around a comment's text, and of a media's wrapper marked for a comment on a line of media
     alone (R15); report.css styles them by these names */
 export const MARK_CLASS = "report-mark";

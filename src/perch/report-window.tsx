@@ -9,16 +9,20 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { t, uiIsJapanese } from "@/lib/i18n";
 import { hasWriting, rowName, type ReportDraft, type ReportEntry } from "@/lib/reports";
 import {
+  anyWritten,
   closeAllCounts,
   endedNotice,
   nextShown,
   rowCloseStep,
-  rowWriting,
+  rowWritten,
   showsList,
   sortRows,
+  type CloseAllCounts,
   type EndedNotice,
   type ReportRow,
+  type Written,
 } from "@/lib/report-list";
+import type { Entered } from "./use-report-secrets";
 import { listenHere } from "@/lib/window-events";
 import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
@@ -99,7 +103,7 @@ function mockRows(kinds: Mock[], firstTitle?: string, reach?: MockGo["reach"]): 
         reach: r === "none" ? undefined : r,
       },
       name: own.name,
-      writing: !!draft && hasWriting(draft),
+      written: { draft: !!draft && hasWriting(draft), entered: false, saved: !!entry.secretsSaved },
     };
   });
 }
@@ -138,24 +142,34 @@ export function ReportWindow({
   const drafts = useRef(new Map<string, ReportDraft>());
   const scrolls = useRef(new Map<string, number>());
   const failedDrafts = useRef(new Map<string, ReportDraft>());
-  // Whether each row has something written, as this window last saw its draft: fresher than the app's list, which
-  // says so only once the draft left a moment ago has been saved (R24)
-  const [seen, setSeen] = useState<ReadonlyMap<string, boolean>>(() => new Map());
+  // What is entered in each report's secret fields and not saved: here only, until it is saved or its report ends (#85)
+  const entered = useRef(new Map<string, Entered>());
+  // What each row has written, as this window last saw it: fresher than the app's list, which says so only once the
+  // draft left a moment ago has been saved (R24)
+  const [seen, setSeen] = useState<ReadonlyMap<string, Written>>(() => new Map());
 
   // The real list: every report on the app's list
   const entries = useAppList<ReportEntry>("reports_list", "reports-changed", !mock, undefined, "");
   const realRows = useMemo<ReportRow[]>(
-    () => entries.map((entry) => ({ entry, name: rowName(entry), writing: rowWriting(entry, seen) })),
+    () => entries.map((entry) => ({ entry, name: rowName(entry), written: rowWritten(entry, seen) })),
     [entries, seen],
   );
   const mockRowsSeen = useMemo<MockRow[]>(
-    () => mockRowsNow.map((r) => ({ ...r, writing: seen.get(r.entry.id) ?? r.writing })),
+    () => mockRowsNow.map((r) => ({ ...r, written: seen.get(r.entry.id) ?? r.written })),
     [mockRowsNow, seen],
   );
   const sorted = sortRows(mock ? mockRowsSeen : realRows);
   const withList = showsList(sorted);
   const row = sorted.find((r) => r.entry.id === shown);
   const mockRow = row as MockRow | undefined;
+
+  // Whatever ended a report, what was entered in it goes
+  const listedIds = sorted.map((r) => r.entry.id).join(" ");
+  const listedBefore = useRef("");
+  useEffect(() => {
+    for (const gone of listedBefore.current.split(" ")) if (!listedIds.split(" ").includes(gone)) entered.current.delete(gone);
+    listedBefore.current = listedIds;
+  }, [listedIds]);
 
   // The row shown left the list (sent, closed, its folder deleted, or every report closed at once): the next one still
   // on the list, by the rows as they were (R21). With none left nothing changes, as the app closes the window
@@ -192,7 +206,7 @@ export function ReportWindow({
   // One question at a time (R24): while the report's own dialog or the window's is open, the list can't be pressed,
   // the closes do nothing, and a row asked for from the concierge waits until it closes
   const [reportAsking, setReportAsking] = useState(false);
-  const [allAsk, setAllAsk] = useState<{ ids: string[]; written: number } | null>(null);
+  const [allAsk, setAllAsk] = useState<CloseAllCounts | null>(null);
   const [closingAll, setClosingAll] = useState(false);
   const dialogOpen = reportAsking || !!allAsk;
   const dialogOpenRef = useRef(dialogOpen);
@@ -251,11 +265,10 @@ export function ReportWindow({
   const onDraft = useCallback(
     (draft: ReportDraft) => {
       if (mock) drafts.current.set(shown, draft);
-      const writing = hasWriting(draft);
-      setSeen((now) => (now.get(shown) === writing ? now : new Map(now).set(shown, writing)));
     },
     [shown, mock],
   );
+  const onWritten = useCallback((written: Written) => setSeen((now) => new Map(now).set(shown, written)), [shown]);
 
   // A row's close button (R24): the report shown, or one with something written, is closed by its own page (which asks
   // first when something is written); one not shown with nothing written ends here, and the report shown stays as it is
@@ -264,7 +277,7 @@ export function ReportWindow({
   const closeRow = (rid: string) => {
     const r = sorted.find((x) => x.entry.id === rid);
     if (!r || dialogOpenRef.current || closing.has(rid)) return;
-    const step = rowCloseStep({ shown: rid === shown, writing: r.writing });
+    const step = rowCloseStep({ shown: rid === shown, writing: anyWritten(r.written) });
     if (step !== "endHere") {
       if (rid !== shown) show(rid);
       else if (step === "ask") setListOpen(false);
@@ -461,6 +474,9 @@ export function ReportWindow({
         mockEntry: mockRow?.entry,
         mockDraft: mock ? drafts.current.get(shown) : undefined,
         onDraft,
+        onWritten,
+        entered: entered.current.get(shown),
+        onEntered: (now) => void (now.size ? entered.current.set(shown, now) : entered.current.delete(shown)),
         failedDraft: failedDrafts.current.get(shown),
         onFailedDraft: (draft) => void (draft ? failedDrafts.current.set(shown, draft) : failedDrafts.current.delete(shown)),
         onEnded,
@@ -522,7 +538,7 @@ export function ReportWindow({
         </div>
       )}
       {allAsk && (
-        <ReportCloseAll count={allAsk.ids.length} written={allAsk.written} busy={closingAll} onCancel={cancelAll} onCloseAll={closeAll} />
+        <ReportCloseAll counts={allAsk} busy={closingAll} onCancel={cancelAll} onCloseAll={closeAll} />
       )}
     </div>
   );

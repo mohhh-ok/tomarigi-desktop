@@ -1,6 +1,6 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)")
 import { describe, expect, test } from "bun:test";
-import { closeAllCounts, endedNotice, nextShown, rowCloseStep, rowTime, rowWriting, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
+import { anyWritten, closeAllCounts, closeWords, endedNotice, nextShown, NOTHING_WRITTEN, rowCloseStep, rowTime, rowWritten, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
 import { hasWriting, reportLines, type ReportDraft } from "../src/lib/reports";
 import drafts from "./fixtures/report-draft-writing.json";
 
@@ -18,7 +18,7 @@ describe("whether a draft has something written", () => {
 const row = (id: string, sentAt: number, withdrawn = false): ReportRow => ({
   entry: { id, agent: "claude", sessionId: "s", cwd: "/w", source: "r.md", title: id, sentAt, withdrawn },
   name: id,
-  writing: false,
+  written: NOTHING_WRITTEN,
 });
 
 describe("the list's order", () => {
@@ -59,18 +59,34 @@ describe("a row's close button", () => {
 
   test("what the window last saw of a draft comes before the app's list, which says so only once it is saved", () => {
     const entry = { ...row("a", 1).entry, writing: true };
-    expect(rowWriting(entry, new Map())).toBe(true);
-    expect(rowWriting(entry, new Map([["a", false]]))).toBe(false);
-    expect(rowWriting({ ...entry, writing: false }, new Map([["a", true]]))).toBe(true);
-    expect(rowWriting({ ...entry, writing: undefined }, new Map())).toBe(false);
+    expect(rowWritten(entry, new Map())).toEqual({ ...NOTHING_WRITTEN, draft: true });
+    expect(rowWritten(entry, new Map([["a", NOTHING_WRITTEN]]))).toEqual(NOTHING_WRITTEN);
+    expect(rowWritten({ ...entry, writing: undefined, secretsSaved: true }, new Map())).toEqual({ ...NOTHING_WRITTEN, saved: true });
+    expect([NOTHING_WRITTEN, ...ONE].map(anyWritten)).toEqual([false, true, true, true]);
   });
 });
 
+const ONE = (["draft", "entered", "saved"] as const).map((what) => ({ ...NOTHING_WRITTEN, [what]: true }));
+
 describe("what the window's close dialog counts", () => {
-  test("every row, and those with something written", () => {
-    const rows = [row("a", 3), { ...row("b", 2), writing: true }, { ...row("c", 1, true), writing: true }];
-    expect(closeAllCounts(rows)).toEqual({ ids: ["a", "b", "c"], written: 2 });
-    expect(closeAllCounts([row("a", 1)])).toEqual({ ids: ["a"], written: 0 });
+  test("every row, and those that lose something: a saved secret stays", () => {
+    const rows = [row("a", 3), ...ONE.map((written, i) => ({ ...row(`b${i}`, 2 - i, false), written }))];
+    expect(closeAllCounts(rows)).toEqual({ ids: ["a", "b0", "b1", "b2"], written: 2, entered: true, saved: true });
+    expect(closeAllCounts([row("a", 1)])).toEqual({ ids: ["a"], written: 0, entered: false, saved: false });
+  });
+});
+
+describe("the question before a report closes", () => {
+  test("says what is lost and what stays", () => {
+    const [draft, entered, saved] = ONE;
+    expect(closeWords(draft, false)).toMatchObject({ ask: "reportCloseAsk", details: ["reportCloseAskDetail"], end: "reportDiscard" });
+    expect(closeWords(entered, false)).toMatchObject({ details: ["reportSecretCloseDetail", "reportSecretCloseEntered"], end: "reportDiscard" });
+    expect(closeWords(saved, false)).toMatchObject({ details: ["reportSecretCloseDetail", "reportSecretCloseSaved"], end: "reportSecretCloseDo" });
+    expect(closeWords(saved, true)).toMatchObject({ details: ["reportSecretWithdrawnSaved"], end: "reportClose" });
+    expect(closeWords({ draft: true, entered: true, saved: true }, true)).toMatchObject({
+      details: ["reportWithdrawnCloseAskDetail", "reportSecretCloseEntered", "reportSecretWithdrawnSaved"],
+      end: "reportWithdrawnCloseDo",
+    });
   });
 });
 

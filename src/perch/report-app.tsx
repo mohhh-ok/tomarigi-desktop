@@ -54,14 +54,18 @@ import { cycleFocus } from "./report-dialog";
 import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, mediaLabel, PART, partQuote, partRange } from "@/lib/report-part";
 import { pressedButtons, pressOf } from "@/lib/report-buttons";
-import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf } from "@/lib/report-marks";
+import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf, rangeText, SECRET_UI } from "@/lib/report-marks";
 import { mockAttachments } from "./mock-attachments";
+import { mockSecrets, mockSecretsReport, type MockSecretsKind } from "./mock-secrets";
+import { SecretFields } from "./report-secret-field";
+import { useReportSecrets, type Entered } from "./use-report-secrets";
+import type { SecretLook } from "@/lib/report-secrets";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
 import { useCopyStatus } from "./use-copy-status";
 import { copyStatus, reportCopy, type ReportCopy } from "@/lib/copy-status";
 import { seenLine, type Rect } from "@/lib/report-box";
-import type { EndedNotice } from "@/lib/report-list";
+import { anyWritten, closeWords, type EndedNotice, type Written } from "@/lib/report-list";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
 
@@ -99,7 +103,8 @@ export type Mock =
   | "buttons"
   | "buttons-withdrawn"
   | "read"
-  | "read-old";
+  | "read-old"
+  | MockSecretsKind;
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
  * An entry from a command before audio and video has no kind: it is an image */
@@ -156,7 +161,7 @@ const SAVE_DELAY_MS = 300;
 const UNDO_MS = 6000;
 
 /** The mock kinds that are no longer waited for (R9) */
-export const mockWithdrawn = (kind: Mock) => kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn" || kind === "buttons-withdrawn";
+export const mockWithdrawn = (kind: Mock) => kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn" || kind === "buttons-withdrawn" || kind === "secrets-withdrawn";
 
 /** The mock report of a kind; `over` is its row's own entry when it is one of a list (R21) */
 export function mockLoaded(kind: Mock, over?: Partial<ReportEntry>): Loaded {
@@ -184,6 +189,10 @@ function mockKind(kind: Mock): Loaded {
   };
   if (kind === "buttons") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages() };
   if (kind === "buttons-withdrawn") return { entry, markdown: MOCK_BUTTONS_MARKDOWN, media: mockImages(), draft: structuredClone(MOCK_BUTTONS_DRAFT) };
+  if (kind.startsWith("secrets")) {
+    const { title, markdown } = mockSecretsReport(kind as MockSecretsKind);
+    return { entry: { ...entry, title, secretsSaved: kind === "secrets-withdrawn" }, markdown };
+  }
   if (kind === "read") return { entry, markdown: MOCK_READ_MARKDOWN };
   if (kind === "read-old") return { entry, markdown: `${MOCK_READ_MARKDOWN}\n:button[よんだ]{.go}\n` };
   if (kind === "lightbox") return { entry, markdown: MOCK_LIGHTBOX_MARKDOWN, media: mockLightbox() };
@@ -260,6 +269,10 @@ export interface InWindow {
   mockEntry?: Partial<ReportEntry>;
   mockDraft?: ReportDraft;
   onDraft?: (draft: ReportDraft) => void;
+  onWritten?: (written: Written) => void;
+  // What is entered in its secret fields and not saved, kept by the window as leaving the row unmounts them (#85)
+  entered?: Entered;
+  onEntered?: (entered: Entered) => void;
   // What was written here and couldn't be saved, kept while the window is open so leaving the row loses nothing
   failedDraft?: ReportDraft;
   onFailedDraft?: (draft: ReportDraft | null) => void;
@@ -315,6 +328,26 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const [box, setBox] = useState<Box | null>(null);
   // The close dialog open: R8's for a report with something written, or the withdrawn report's (R24)
   const [asking, setAsking] = useState<null | "write" | "withdrawn">(mock === "asking" ? "write" : null);
+  // Asked before a send that would replace values in files (#85)
+  const [replaceAsk, setReplaceAsk] = useState<{ with_: SendWith; looks: SecretLook[] } | null>(null);
+  const dialogOpen = !!asking || !!replaceAsk;
+  // Where the focus was when the dialog opened: read before its first button takes it (autoFocus), and given back when
+  // it closes that way (R20)
+  const focusBeforeDialog = useRef<Element | null>(null);
+  const mockedSecrets = useMemo(() => (mock?.startsWith("secrets") ? mockSecrets(id, mock as MockSecretsKind) : undefined), [id, mock]);
+  const onEntered = useCallback((entered: Entered) => inWindowRef.current.onEntered?.(entered), []);
+  const secrets = useReportSecrets({ id, markdown: loaded?.markdown, mock: mockedSecrets, entered: inWindow.entered, onEntered });
+  // A send stopped, as something entered in a secret field couldn't be saved
+  const [notSaved, setNotSaved] = useState(false);
+  useEffect(() => {
+    if (!secrets.entered.size) setNotSaved(false);
+  }, [secrets.entered]);
+  const has: Written = {
+    draft: hasWriting(draft),
+    entered: secrets.entered.size > 0,
+    saved: secrets.looks?.some((l) => l.saved) ?? !!loaded?.entry.secretsSaved,
+  };
+  const written = anyWritten(has);
   const [copied, showCopied] = useCopyStatus<ReportCopy>();
   // Put in after the first paint, so the status line is already there when its words come and a screen reader says them
   const [endedText, setEndedText] = useState<EndedNotice | null>(null);
@@ -440,13 +473,17 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // The change waiting for its save: written at once when the report leaves the window (its row changed, R21), so the
   // last keys typed before that aren't lost
   const unsaved = useRef<ReportDraft | null>(null);
+  const { draft: hasDraft, entered: hasEntered, saved: hasSaved } = has;
   useEffect(() => {
     // Before its draft is read, the empty draft here would mark the row as having nothing written, and its close
     // button would then end it without asking (R24)
     if (!mock && !loaded) return;
     // The row shows whether something is written as it is typed (R21)
-    inWindowRef.current.onDraft?.(draft);
-    if (mock) return;
+    inWindowRef.current.onWritten?.({ draft: hasDraft, entered: hasEntered, saved: hasSaved });
+  }, [mock, loaded, hasDraft, hasEntered, hasSaved]);
+  useEffect(() => {
+    if (!mock && !loaded) return;
+    if (mock) return inWindowRef.current.onDraft?.(draft);
     if (firstSave.current) {
       firstSave.current = false;
       return;
@@ -493,16 +530,35 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
 
   // closeRequest: the close request button (docs/design/close-requests.md "The button"); read: the read button at the
   // end of the report (R26). Both send what is written too
-  const send = useCallback(async (with_: SendWith = {}) => {
+  const { replaced: secretsReplaced, saveAll: saveSecrets } = secrets;
+  // agreed: the values the user agreed to replace
+  const send = useCallback(async (with_: SendWith = {}, agreed: SecretLook[] = []) => {
     if (!loaded) return;
     setAsking(null);
+    setReplaceAsk(null);
+    if (!beginEnd()) return;
+    setNotSaved(false);
+    // What is entered in a secret field is saved first, whichever way it is sent (#85)
+    const replaced = await secretsReplaced();
+    if (replaced.some((l) => !agreed.some((a) => a.path === l.path && a.key === l.key))) {
+      endEnd();
+      focusBeforeDialog.current = document.activeElement;
+      return setReplaceAsk({ with_, looks: replaced });
+    }
+    const stoppedAt = await saveSecrets();
+    if (stoppedAt !== null) {
+      endEnd();
+      setNotSaved(true);
+      articleRef.current?.querySelectorAll(SECRET_UI)[stoppedAt]?.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     const result = { ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current), ...with_ };
     const ended = () => inWindowRef.current.onEnded?.({ id, how: with_.closeRequest ? "askedToClose" : "sent", title: loaded.entry.title });
     if (mock) {
       console.info("[mock] report sent", result);
+      endEnd();
       return ended();
     }
-    if (!beginEnd()) return;
     setSendFailed(false);
     let outcome: SendOutcome = "failed";
     try {
@@ -516,18 +572,15 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     // The agent no longer waits: the window stays, showing that, and can still be closed
     if (outcome === "withdrawn") setWithdrawn(true);
     if (outcome === "failed") setSendFailed(true);
-  }, [id, loaded, mock, beginEnd, endEnd]);
+  }, [id, loaded, mock, beginEnd, endEnd, secretsReplaced, saveSecrets]);
 
   // This report is closed (its row's close button or ⌘W, R24): with nothing written it ends at once, otherwise ask
   // first (R8; a withdrawn report's own dialog, R24). The window's close button is the window's (report-window.tsx).
   // While the dialog is open, a second close does nothing more (R20)
   const closeRequested = useRef(() => {});
-  // Where the focus was when the dialog opened: read before its "Keep writing" takes it (autoFocus), and given back
-  // when it closes that way (R20)
-  const focusBeforeDialog = useRef<Element | null>(null);
   closeRequested.current = () => {
-    if (finishingRef.current || asking || loaded === undefined) return;
-    if (!hasWriting(draftRef.current)) return discard();
+    if (finishingRef.current || dialogOpen || loaded === undefined) return;
+    if (!written) return discard();
     focusBeforeDialog.current = document.activeElement;
     setAsking(withdrawn ? "withdrawn" : "write");
   };
@@ -540,12 +593,15 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   }, [closeAskAt, loaded]);
   // The window holds its list and keys while this report's dialog is open (R24)
   useEffect(() => {
-    inWindowRef.current.onAsking?.(!!asking);
-  }, [asking]);
+    inWindowRef.current.onAsking?.(dialogOpen);
+  }, [dialogOpen]);
   useEffect(() => () => inWindowRef.current.onAsking?.(false), []);
   // Withdrawn while R8's dialog is open: there is nothing to send any more, so it is shown as R9 says (R24)
   useEffect(() => {
-    if (withdrawn) setAsking((now) => (now === "write" ? null : now));
+    if (!withdrawn) return;
+    setAsking((now) => (now === "write" ? null : now));
+    setReplaceAsk(null);
+    setNotSaved(false);
   }, [withdrawn]);
 
   const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media, dragOut) : ""), [loaded, dragOut]);
@@ -631,10 +687,13 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     const body = bodyRef.current;
     if (withdrawn || finishingRef.current || !sel || sel.isCollapsed || !article || !body || !sel.toString().trim()) return;
     const range = sel.getRangeAt(0);
-    if (!article.contains(range.commonAncestorContainer)) return;
+    const within = range.commonAncestorContainer;
+    if (!article.contains(within)) return;
+    // A path selected in a secret field is for copying, and one that ends in it without the report's text is on nothing
+    if ((within instanceof Element ? within : within.parentElement)?.closest(SECRET_UI) || !rangeText(range).trim()) return;
     // The whole report selected by ⌘A is for copying it: a comment on the whole report is the note (R20)
     if (isWholeArticle(range, article)) return;
-    const raw = range.toString();
+    const raw = rangeText(range);
     setBox(boxOf(article, body, range, normalize(raw)));
   };
   // The box by a range of the report: its text's place in the Markdown, and its rectangles in the report body's content
@@ -655,8 +714,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     return {
       id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       quote,
-      raw: range.toString(),
-      order: before.toString().length,
+      raw: rangeText(range),
+      order: rangeText(before).length,
       ...locate(article, range, quote, lines),
       sel: inBody(r),
       last: inBody(last),
@@ -677,10 +736,10 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       alt: m.dataset.alt ?? "",
       name: mediaNameOf(m) ?? m.dataset.media ?? "",
     }));
-    const next = boxOf(article, body, range, partQuote(range.toString(), inPart, (alt) => t("reportImage", alt)), at);
+    const next = boxOf(article, body, range, partQuote(rangeText(range), inPart, (alt) => t("reportImage", alt)), at);
     // A line of media alone has no text to mark: its media are marked instead, found again by their file
     const all = mediaFilesOf(article);
-    const onMedia = range.toString().trim()
+    const onMedia = rangeText(range).trim()
       ? undefined
       : mediaRefsOf(
           all.files,
@@ -801,10 +860,12 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   };
   useReportKeys({
     paused: () => !!inWindowRef.current.keysPaused,
-    open: () => ({ dialog: !!asking, lightbox: !!lightbox.view, box: !!box, search: search.open }),
+    open: () => ({ dialog: dialogOpen, lightbox: !!lightbox.view, box: !!box, search: search.open }),
     closeOne: (target) => {
-      if (target === "dialog") setAsking(null);
-      else if (target === "lightbox") (lightboxClose.current ?? lightbox.close)();
+      if (target === "dialog") {
+        setAsking(null);
+        setReplaceAsk(null);
+      } else if (target === "lightbox") (lightboxClose.current ?? lightbox.close)();
       else if (target === "box") closeBox("esc");
       else search.close();
     },
@@ -823,11 +884,11 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   });
 
   useLayoutEffect(() => {
-    if (asking) return;
+    if (dialogOpen) return;
     const back = focusBeforeDialog.current;
     focusBeforeDialog.current = null;
     if (back instanceof HTMLElement && back.isConnected && back !== document.body) back.focus({ preventScroll: true });
-  }, [asking]);
+  }, [dialogOpen]);
 
   const copy = (text: string) => {
     if (mock) console.info("[mock] copy", text);
@@ -873,7 +934,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (!part || !article.contains(part)) return;
     const range = partRange(part);
     const words = button.textContent ?? "";
-    const { id, quote, order, heading, startLine, endLine } = boxOf(article, body, range, partQuote(range.toString(), [], (alt) => alt));
+    const { id, quote, order, heading, startLine, endLine } = boxOf(article, body, range, partQuote(rangeText(range), [], (alt) => alt));
     setDeleted(null);
     setActive(id);
     setDraft((d) => ({
@@ -900,7 +961,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (!question) return;
     const range = document.createRange();
     range.selectNodeContents(question);
-    const { id, quote, order, heading, startLine, endLine } = current ?? boxOf(article, body, range, normalize(range.toString()));
+    const { id, quote, order, heading, startLine, endLine } = current ?? boxOf(article, body, range, normalize(rangeText(range)));
     const copying = attach.copying({ comment: id }).length;
     setDeleted(null);
     setDraft((d) => answerField(d, { field, id, quote, order, heading, startLine, endLine, comment }, copying));
@@ -951,12 +1012,15 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
 
   const copyAll = async () => {
     if (!loaded) return;
-    const words = { attachments: (names: string) => t("reportCopyAllAttachments", names), gone: t("reportCopyAllAttachmentsGone") };
-    showCopied(...reportCopy(await copyText(copyAllText(loaded.entry.title, draftRef.current, words))));
+    const secretLines = (secrets.looks ?? []).map((l) =>
+      t(l.saved ? "reportSecretCopySaved" : "reportSecretCopyMissing", [l.label, l.file || "—", l.key || "—"]),
+    );
+    const words = { attachments: (names: string) => t("reportCopyAllAttachments", names), gone: t("reportCopyAllAttachmentsGone"), secrets: secretLines };
+    showCopied(...reportCopy(await copy(copyAllText(loaded.entry.title, draftRef.current, words))));
   };
 
   // Stays until closed, whatever happens to the report meanwhile (R18)
-  const enlarged = lightbox.view && <ReportLightbox view={lightbox.view} onGo={lightbox.go} onClose={lightbox.close} closeRef={lightboxClose} inert={!!asking} />;
+  const enlarged = lightbox.view && <ReportLightbox view={lightbox.view} onGo={lightbox.go} onClose={lightbox.close} closeRef={lightboxClose} inert={dialogOpen} />;
   if (loaded === null)
     return (
       <div className="report-app report-gone">
@@ -970,7 +1034,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const listed: (ReportComment & { gone?: true })[] = deleted
     ? [...comments, { ...deleted, gone: true as const }].sort((a, b) => a.order - b.order)
     : comments;
-  const written = hasWriting(draft);
+  const words = asking && closeWords(has, asking === "withdrawn");
   const canSend = !withdrawn && written && !attach.busy && !finishing;
   const canEndEmpty = !withdrawn && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
@@ -1158,7 +1222,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {/* The line has the block's width, so it doesn't fold into a narrow column beside the button */}
                 <p className="report-send-hint">
                   <Phrase
-                    text={attach.busy ? t("reportAttachCopying") : written ? t(inWindow.othersLeft ? "reportSendHintNext" : "reportSendHint") : t("reportSendHintEmpty")}
+                    text={attach.busy ? t("reportAttachCopying") : written ? t(inWindow.othersLeft ? "reportSendHintNext" : "reportSendHint") : t(secrets.looks?.length ? "reportSecretSendHintEmpty" : "reportSendHintEmpty")}
                   />
                 </p>
                 {/* Right above the two buttons, seen without hovering: what the close request does. No heading with the button's name, which looked pressable (the user's review of the window) */}
@@ -1168,6 +1232,11 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}
                 {endedNotice}
+                {notSaved && (
+                  <p className="report-send-hint report-not-sent" role="alert">
+                    <Phrase text={t("reportSecretNotSent")} />
+                  </p>
+                )}
                 <span className="report-send-buttons">
                   {/* Pressable with nothing written, unlike sending */}
                   <button
@@ -1189,8 +1258,44 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
           </div>
         </aside>
       </div>
+      <SecretFields
+        articleRef={articleRef}
+        html={html}
+        secrets={secrets}
+        locked={finishing}
+        withdrawn={withdrawn}
+        onMouseUp={() => setTimeout(openBox, 0)}
+      />
       {search.open && <ReportSearch search={search} placeOf={searchPlace} />}
-      {asking && (
+      {replaceAsk && (
+        <div className="report-dialog-backdrop">
+          <div className="report-dialog" role="alertdialog" aria-modal="true" aria-labelledby="report-dialog-title" onKeyDown={cycleFocus}>
+            <div className="report-dialog-text">
+              <p id="report-dialog-title" className="report-dialog-title">
+                {t("reportSecretReplaceAsk")}
+              </p>
+              <p className="report-dialog-detail">{t("reportSecretReplaceDetail")}</p>
+              <ul className="report-dialog-targets">
+                {replaceAsk.looks.map((l) => (
+                  <li key={`${l.path} ${l.key}`}>
+                    {l.key}
+                    <span>{l.path}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="report-dialog-actions">
+              <button type="button" className="report-secondary" autoFocus onClick={() => setReplaceAsk(null)}>
+                {t("reportSecretGoBack")}
+              </button>
+              <button type="button" className="report-primary" onClick={() => void send(replaceAsk.with_, replaceAsk.looks)}>
+                {t("reportSecretReplaceDo")}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {asking && words && (
         <div className="report-dialog-backdrop">
           <div
             className="report-dialog"
@@ -1203,33 +1308,28 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
             {/* The words scroll inside when the window is low; the three buttons stay in view together (R20) */}
             <div className="report-dialog-text">
               <p id="report-dialog-title" className="report-dialog-title">
-                {t(asking === "withdrawn" ? "reportWithdrawnCloseAsk" : "reportCloseAsk")}
+                {t(words.ask)}
               </p>
-              <p className="report-dialog-detail">{t(asking === "withdrawn" ? "reportWithdrawnCloseAskDetail" : "reportCloseAskDetail")}</p>
+              {words.details.map((detail) => (
+                <p key={detail} className="report-dialog-detail">
+                  {t(detail)}
+                </p>
+              ))}
             </div>
-            {asking === "withdrawn" ? (
-              // Nothing can be sent: keep it open (to copy what is written, R9) or close it (R24)
-              <div className="report-dialog-actions">
-                <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(null)}>
-                  {t("reportKeepOpen")}
-                </button>
-                <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
-                  {t("reportWithdrawnCloseDo")}
-                </button>
-              </div>
-            ) : (
-              <div className="report-dialog-actions">
-                <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(null)}>
-                  {t("reportKeepWriting")}
-                </button>
-                <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
-                  {t("reportDiscard")}
-                </button>
+            <div className="report-dialog-actions">
+              <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(null)}>
+                {t(words.keep)}
+              </button>
+              <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
+                {t(words.end)}
+              </button>
+              {/* Withdrawn, nothing can be sent: keep it open (to copy what is written, R9) or close it (R24) */}
+              {asking === "write" && (
                 <button type="button" className="report-primary" disabled={finishing} onClick={() => void send()}>
                   {t("reportSend")}
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}

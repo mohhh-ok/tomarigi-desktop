@@ -415,7 +415,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         chick_file: None,
                         opened: path.join(OPENED_FILE).exists(),
                         name: None,
-                        writing: draft_writing(&path) || secrets_saved,
+                        writing: draft_writing(&path),
                         reach: None,
                         waiter_terminal,
                         secrets_saved,
@@ -917,13 +917,7 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) -> bo
 fn set_writing(id: &str, writing: bool) -> Option<Vec<ReportEntry>> {
     let mut guard = STATE.lock().unwrap();
     let state = guard.as_mut()?;
-    let entry = &mut state.reports.get_mut(id)?.entry;
-    // A secret saved is something written too
-    let writing = writing || entry.secrets_saved;
-    if entry.writing == writing {
-        return None;
-    }
-    entry.writing = writing;
+    state.reports.get_mut(id).filter(|k| k.entry.writing != writing)?.entry.writing = writing;
     Some(state.list())
 }
 
@@ -934,14 +928,13 @@ pub(crate) fn secrets_of(id: &str) -> Option<(Arc<Taken>, String)> {
     Some((known.secrets.clone()?, known.entry.cwd.clone()))
 }
 
-/// A secret was saved from the report: it counts as something written from now on
+/// A secret was saved from the report: the list says so from now on
 pub(crate) fn secret_was_saved(app: &AppHandle, id: &str) {
     let list = {
         let mut guard = STATE.lock().unwrap();
         let Some(state) = guard.as_mut() else { return };
         let Some(known) = state.reports.get_mut(id).filter(|k| !k.entry.secrets_saved) else { return };
         known.entry.secrets_saved = true;
-        known.entry.writing = true;
         state.list()
     };
     emit_list(app, list);

@@ -1640,5 +1640,227 @@
   },
   "reportsPasteOff": {
     "message": "Keď prestanete správy používať, vymažte aj vložené riadky. Ak zostanú, Codex pri každom spustení zobrazí „Hook failed“."
+  },
+  "reportSecretFile": {
+    "message": "File"
+  },
+  "reportSecretKey": {
+    "message": "Key"
+  },
+  "reportSecretAdd": {
+    "message": "A line with this key will be added to the file."
+  },
+  "reportSecretFill": {
+    "message": "This key is in the file with no value yet. Your value will go there."
+  },
+  "reportSecretReplace": {
+    "message": "This key already has a value in the file. Saving replaces it."
+  },
+  "reportSecretCreate": {
+    "message": "This file doesn’t exist yet. Saving creates it."
+  },
+  "reportSecretOutside": {
+    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+  },
+  "reportSecretGitCould": {
+    "message": "This file can be included in a Git commit. Anyone who can see the repository would then see the value."
+  },
+  "reportSecretGitUnknown": {
+    "message": "Couldn’t check whether Git ignores this file. If it doesn’t, the value could be included in a commit."
+  },
+  "reportSecretReaders": {
+    "message": "Read by $NAMES$, the value will not be exactly what you entered. If you don’t use it with this file, this is no problem.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretPlaceholder": {
+    "message": "Paste the value"
+  },
+  "reportSecretShow": {
+    "message": "Show"
+  },
+  "reportSecretHide": {
+    "message": "Hide"
+  },
+  "reportSecretSave": {
+    "message": "Save"
+  },
+  "reportSecretDoReplace": {
+    "message": "Replace"
+  },
+  "reportSecretSaved": {
+    "message": "Saved. “Send to AI” tells the AI that it was saved; the value isn’t sent. If it was wrong, enter it again."
+  },
+  "reportSecretSavedWithdrawn": {
+    "message": "Saved. If it was wrong, enter it again."
+  },
+  "reportSecretWhyMalformed": {
+    "message": "The AI didn’t say properly which file and key to save to, so this can’t be used."
+  },
+  "reportSecretWhyHiddenCharacter": {
+    "message": "What the AI wrote here has invisible characters in it, so this can’t be used."
+  },
+  "reportSecretWhyRelativePath": {
+    "message": "The AI didn’t write the file’s full path, so it isn’t clear where to save, and this can’t be used."
+  },
+  "reportSecretWhyBadKey": {
+    "message": "The key the AI wrote has characters a key can’t have, so this can’t be used."
+  },
+  "reportSecretTellAi": {
+    "message": "When you send or close this report, the AI is told why."
+  },
+  "reportSecretWhyNoHome": {
+    "message": "Your home folder couldn’t be found, so this can’t be saved."
+  },
+  "reportSecretWhyNoFolder": {
+    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+  },
+  "reportSecretWhyBrokenLink": {
+    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+  },
+  "reportSecretWhyNotFile": {
+    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+  },
+  "reportSecretWhyStartupFile": {
+    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+  },
+  "reportSecretWhyTooLarge": {
+    "message": "This file is too large (over 1 MB), so this can’t be saved."
+  },
+  "reportSecretWhyCantRead": {
+    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+  },
+  "reportSecretWhyCantWrite": {
+    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+  },
+  "reportSecretWhyOtherUser": {
+    "message": "This file belongs to another user of this computer, so nothing is saved there."
+  },
+  "reportSecretWhyHardLink": {
+    "message": "This file also appears under another name (a hard link). Saving would leave only one of them changed, so nothing is saved."
+  },
+  "reportSecretWhyLine": {
+    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "placeholders": {
+      "line": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretLineNotAssignment": {
+    "message": "The line isn’t in the form KEY=value."
+  },
+  "reportSecretLineQuote": {
+    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+  },
+  "reportSecretLineBackslash": {
+    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+  },
+  "reportSecretLineShares": {
+    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretLineCharacters": {
+    "message": "It has characters that can’t be read as text (UTF-8)."
+  },
+  "reportSecretMendLine": {
+    "message": "Correct the line, then come back here to save."
+  },
+  "reportSecretChanged": {
+    "message": "Not saved yet, as the file has changed. Check what is said above, then save again."
+  },
+  "reportSecretFailed": {
+    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again."
+  },
+  "reportSecretLineBreak": {
+    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+  },
+  "reportSecretControlCharacter": {
+    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+  },
+  "reportSecretEndsInBackslash": {
+    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+  },
+  "reportSecretNoCommonForm": {
+    "message": "This value has both ' and $CHARS$ in it. There is no way to write that which programs read correctly, so it can’t be saved. Use another value if you can.",
+    "placeholders": {
+      "chars": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretReplaceAsk": {
+    "message": "Replace the values there now and send?"
+  },
+  "reportSecretReplaceDetail": {
+    "message": "What you entered hasn’t been saved yet, and these keys already have a value. The values there now can’t be brought back."
+  },
+  "reportSecretGoBack": {
+    "message": "Go back"
+  },
+  "reportSecretReplaceDo": {
+    "message": "Replace and send"
+  },
+  "reportSecretNotSent": {
+    "message": "Not sent, as a value you entered couldn’t be saved. See why at that field, or empty it and send."
+  },
+  "reportSecretSendHintEmpty": {
+    "message": "Save a value, write a comment or attach a file to send"
+  },
+  "reportSecretCloseAsk": {
+    "message": "Close without sending to the AI?"
+  },
+  "reportSecretCloseDetail": {
+    "message": "Closing ends this report."
+  },
+  "reportSecretCloseEntered": {
+    "message": "Values you entered and haven’t saved will be lost."
+  },
+  "reportSecretCloseSaved": {
+    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+  },
+  "reportSecretCloseDo": {
+    "message": "Close without sending"
+  },
+  "reportSecretWithdrawnAsk": {
+    "message": "Close this report?"
+  },
+  "reportSecretWithdrawnSaved": {
+    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+  },
+  "reportSecretCopySaved": {
+    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "file": {
+        "content": "$2"
+      },
+      "key": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportSecretCopyMissing": {
+    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "file": {
+        "content": "$2"
+      },
+      "key": {
+        "content": "$3"
+      }
+    }
   }
 }

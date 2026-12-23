@@ -27,6 +27,8 @@ export interface ReportEntry {
   name?: string;
   // Something is written in its draft (reports.rs `draft_has_writing`, the same rule as `hasWriting`), for its row (R21)
   writing?: boolean;
+  // A secret was saved from it (#85)
+  secretsSaved?: boolean;
   // Whether its session can be gone to from the report window (R22), sent by the main window with the name
   reach?: ReportReach;
   // A process up the waiting command's chain has a terminal, so its pane can be found with no bird (R22)
@@ -276,6 +278,8 @@ function sentAttachment(a: Attachment) {
 export interface CopyAllWords {
   attachments: (names: string) => string;
   gone: string;
+  // A line for each secret field: whether it was saved, never what was entered
+  secrets: string[];
 }
 
 /** Everything written, as Markdown to paste into the conversation when the agent no longer waits. Attachments go by
@@ -294,6 +298,7 @@ export function copyAllText(title: string, draft: ReportDraft, words?: CopyAllWo
   }
   const note = `${draft.note.trim()}${names(draft.noteAttachments)}`.trim();
   if (note) parts.push(note);
+  if (words?.secrets.length) parts.push(words.secrets.map((line) => `- ${line}`).join("\n"));
   if (words && attachmentsOf(draft).length > 0) parts.push(words.gone);
   return parts.join("\n\n");
 }

@@ -1,22 +1,22 @@
 // The window's close dialog (docs/design/reports.md "Closing one report from its row, and every report from the window
 // (R24)"): asks before every report in the window ends, with how many, and how many lose what is written in them
 import { t } from "@/lib/i18n";
+import type { CloseAllCounts } from "@/lib/report-list";
 import { cycleFocus } from "./report-dialog";
 import { useReportKeysOver } from "./use-report-keys";
 
 export function ReportCloseAll({
-  count,
-  written,
+  counts: { ids, written, entered, saved },
   busy,
   onCancel,
   onCloseAll,
 }: {
-  count: number;
-  written: number;
+  counts: CloseAllCounts;
   busy: boolean;
   onCancel: () => void;
   onCloseAll: () => void;
 }) {
+  const count = ids.length;
   // Esc cancels; the window's other keys do nothing while it asks (⌘W and ⇧⌘W included, R24)
   useReportKeysOver(
     true,
@@ -41,7 +41,8 @@ export function ReportCloseAll({
           </p>
           <div id="report-close-all-detail">
             {written > 0 && <p className="report-dialog-detail">{t("reportCloseAllDetailWritten", String(written))}</p>}
-            <p className="report-dialog-detail">{t(count === 1 ? "reportCloseAllDetailOne" : "reportCloseAllDetail")}</p>
+            {entered && <p className="report-dialog-detail">{t("reportSecretCloseEntered")}</p>}
+            <p className="report-dialog-detail">{t(saved ? "reportSecretCloseSaved" : count === 1 ? "reportCloseAllDetailOne" : "reportCloseAllDetail")}</p>
           </div>
         </div>
         <div className="report-dialog-actions">

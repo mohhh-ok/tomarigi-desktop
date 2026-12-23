@@ -1640,5 +1640,227 @@
   },
   "reportsPasteOff": {
     "message": "報告を使うのをやめるときは、貼った行も消してください。残したままだと、Codex は起動のたびに「Hook failed」と出します。"
+  },
+  "reportSecretFile": {
+    "message": "保存先のファイル"
+  },
+  "reportSecretKey": {
+    "message": "キー"
+  },
+  "reportSecretAdd": {
+    "message": "このキーの行を、ファイルに書き足します。"
+  },
+  "reportSecretFill": {
+    "message": "このキーはファイルにありますが、値が空です。そこに値を入れます。"
+  },
+  "reportSecretReplace": {
+    "message": "このキーには、もう値が入っています。保存すると、新しい値に置き換わります。"
+  },
+  "reportSecretCreate": {
+    "message": "このファイルはまだありません。保存すると、新しく作ります。"
+  },
+  "reportSecretOutside": {
+    "message": "AI が作業しているフォルダの外にあるファイルです。保存先が合っているか確かめてください。"
+  },
+  "reportSecretGitCould": {
+    "message": "このファイルは Git のコミットに入ることがあります。入ると、リポジトリを見られる人には値も見えます。"
+  },
+  "reportSecretGitUnknown": {
+    "message": "このファイルが Git のコミットに入るかどうかを、確かめられませんでした。"
+  },
+  "reportSecretReaders": {
+    "message": "$NAMES$ でこのファイルを読むと、入力したとおりの値になりません。使っていなければ、このまま保存して大丈夫です。",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretPlaceholder": {
+    "message": "ここに値を貼り付け"
+  },
+  "reportSecretShow": {
+    "message": "表示"
+  },
+  "reportSecretHide": {
+    "message": "隠す"
+  },
+  "reportSecretSave": {
+    "message": "保存"
+  },
+  "reportSecretDoReplace": {
+    "message": "置き換える"
+  },
+  "reportSecretSaved": {
+    "message": "保存しました。「AI に送る」を押すと、保存したことを AI に伝えます（値は送りません）。間違えたときは、もう一度入力すると置き換えられます。"
+  },
+  "reportSecretSavedWithdrawn": {
+    "message": "保存しました。間違えたときは、もう一度入力すると置き換えられます。"
+  },
+  "reportSecretWhyMalformed": {
+    "message": "AI が書いた保存先（ファイルとキー）を読み取れないので、この欄は使えません。"
+  },
+  "reportSecretWhyHiddenCharacter": {
+    "message": "AI が書いた保存先に、目に見えない文字が混ざっているので、この欄は使えません。"
+  },
+  "reportSecretWhyRelativePath": {
+    "message": "AI がファイルの場所を途中からしか書いていないので、保存先が決まらず、この欄は使えません。"
+  },
+  "reportSecretWhyBadKey": {
+    "message": "AI が書いたキーに、キーに使えない文字があるので、この欄は使えません。"
+  },
+  "reportSecretTellAi": {
+    "message": "この報告を送るか閉じると、理由が AI に伝わります。"
+  },
+  "reportSecretWhyNoHome": {
+    "message": "ホームフォルダが見つからないので、保存できません。"
+  },
+  "reportSecretWhyNoFolder": {
+    "message": "このファイルを置くフォルダがありません。フォルダを作ってからこの窓に戻ると、保存できます。"
+  },
+  "reportSecretWhyBrokenLink": {
+    "message": "このファイルはリンクで、リンク先のファイルがないので、保存できません。"
+  },
+  "reportSecretWhyNotFile": {
+    "message": "ふつうのファイルではない（フォルダなど）ので、保存できません。"
+  },
+  "reportSecretWhyStartupFile": {
+    "message": "シェルの設定ファイルです。中身がコマンドとして実行されるので、ここには保存しません。"
+  },
+  "reportSecretWhyTooLarge": {
+    "message": "ファイルが大きすぎる（1 MB を超えている）ので、保存できません。"
+  },
+  "reportSecretWhyCantRead": {
+    "message": "このファイルを読めません。Tomarigi が読めるように許可してから、この窓に戻ってください。"
+  },
+  "reportSecretWhyCantWrite": {
+    "message": "このファイルかフォルダに、書き込む権限がありません。権限を変えてから、この窓に戻ってください。"
+  },
+  "reportSecretWhyOtherUser": {
+    "message": "このコンピュータのほかのユーザーが持っているファイルなので、保存できません。"
+  },
+  "reportSecretWhyHardLink": {
+    "message": "同じ中身が別の名前のファイルとしても置かれています（ハードリンク）。保存すると片方だけが変わってしまうので、保存できません。"
+  },
+  "reportSecretWhyLine": {
+    "message": "ファイルの $LINE$ 行目を読み取れないので、保存できません。",
+    "placeholders": {
+      "line": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretLineNotAssignment": {
+    "message": "「キー=値」の形になっていません。"
+  },
+  "reportSecretLineQuote": {
+    "message": "引用符（' か \"）の片方が足りないか、閉じたあとに文字が続いています。"
+  },
+  "reportSecretLineBackslash": {
+    "message": "引用符の前か行の終わりに \\ があり、読むプログラムによって値が変わります。"
+  },
+  "reportSecretLineShares": {
+    "message": "ほかのキーの値の中に「$KEY$=」があります。その値を引用符で囲んでください。",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretLineCharacters": {
+    "message": "文字として読めない部分があります（UTF-8 ではありません）。"
+  },
+  "reportSecretMendLine": {
+    "message": "その行を直してからこの窓に戻ると、保存できます。"
+  },
+  "reportSecretChanged": {
+    "message": "ファイルの中身が変わったので、まだ保存していません。上の説明を確かめて、もう一度保存してください。"
+  },
+  "reportSecretFailed": {
+    "message": "保存できませんでした。ファイルは元のままで、入力した値もここに残っています。もう一度試してください。"
+  },
+  "reportSecretLineBreak": {
+    "message": "途中で改行している値は保存できません。値だけをコピーして、もう一度貼り付けてください。"
+  },
+  "reportSecretControlCharacter": {
+    "message": "目に見えない制御文字が混ざっているので、保存できません。値をコピーし直してください。"
+  },
+  "reportSecretEndsInBackslash": {
+    "message": "\\ で終わる値は保存できません。次の行まで間違って読むプログラムがあるためです。"
+  },
+  "reportSecretNoCommonForm": {
+    "message": "' と $CHARS$ が両方ある値は、どう書いても正しく読めないプログラムがあるので、保存できません。できれば別の値にしてください。",
+    "placeholders": {
+      "chars": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretReplaceAsk": {
+    "message": "今ある値を置き換えて送りますか？"
+  },
+  "reportSecretReplaceDetail": {
+    "message": "入力した値をまだ保存していません。次のキーにはもう値が入っていて、置き換えると元の値には戻せません。"
+  },
+  "reportSecretGoBack": {
+    "message": "戻る"
+  },
+  "reportSecretReplaceDo": {
+    "message": "置き換えて送る"
+  },
+  "reportSecretNotSent": {
+    "message": "入力した値を保存できなかったので、まだ送っていません。その欄の説明を見て直すか、欄を空にしてから送ってください。"
+  },
+  "reportSecretSendHintEmpty": {
+    "message": "値を保存するか、コメントを書くか、ファイルを添付すると送れます"
+  },
+  "reportSecretCloseAsk": {
+    "message": "AI に送らずに閉じますか？"
+  },
+  "reportSecretCloseDetail": {
+    "message": "閉じると、この報告は終わります。"
+  },
+  "reportSecretCloseEntered": {
+    "message": "入力して、まだ保存していない値は消えます。"
+  },
+  "reportSecretCloseSaved": {
+    "message": "保存した値はファイルに残り、保存したことは AI に伝わります。"
+  },
+  "reportSecretCloseDo": {
+    "message": "送らずに閉じる"
+  },
+  "reportSecretWithdrawnAsk": {
+    "message": "この報告を閉じますか？"
+  },
+  "reportSecretWithdrawnSaved": {
+    "message": "保存した値はファイルに残ります。AI はもう待っていないので、保存したことは伝わりません。伝えるには「すべてコピー」を押して、AI との会話に貼ってください。"
+  },
+  "reportSecretCopySaved": {
+    "message": "$LABEL$: $FILE$ の $KEY$ に保存しました",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "file": {
+        "content": "$2"
+      },
+      "key": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportSecretCopyMissing": {
+    "message": "$LABEL$: まだ保存していません（$FILE$ の $KEY$）",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "file": {
+        "content": "$2"
+      },
+      "key": {
+        "content": "$3"
+      }
+    }
   }
 }

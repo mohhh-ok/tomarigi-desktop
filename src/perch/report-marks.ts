@@ -9,6 +9,7 @@ import {
   mediaIndexOf,
   piecesOf,
   quoteSpan,
+  reportText,
   savedMediaRefs,
 } from "@/lib/report-marks";
 import type { ReportComment } from "@/lib/reports";
@@ -19,6 +20,7 @@ function unmark(article: HTMLElement) {
     m.classList.remove(MEDIA_MARK_CLASS, "active");
     delete m.dataset.comment;
   }
+  // This reaches what React draws for a secret field too, so nothing there has two text nodes side by side
   article.normalize();
 }
 
@@ -34,7 +36,7 @@ function markMedia(article: HTMLElement, c: ReportComment) {
 }
 
 function textNodes(article: HTMLElement): { node: Text; start: number; text: string }[] {
-  const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+  const walker = reportText(article);
   const out: { node: Text; start: number; text: string }[] = [];
   let start = 0;
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {

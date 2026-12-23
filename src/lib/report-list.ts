@@ -1,15 +1,27 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)"): the list's rows, their
 // order, the time each shows and which row comes next when one ends
-import { MESSAGE_MARK, splitAround } from "./message-mark";
+import type { MessageName } from "./i18n";
+import { MESSAGE_MARK,splitAround } from "./message-mark";
 import { reportOrder, type ReportEntry } from "./reports";
 
 export interface ReportRow {
   entry: ReportEntry;
   // The session's name, as the concierge's line and the window's title name it (R3)
   name: string;
-  // Something is written in its draft and not sent yet
-  writing: boolean;
+  written: Written;
 }
+
+/** What a report has that isn't sent yet: something in its draft, a secret entered and not saved, one saved (#85) */
+export interface Written {
+  draft: boolean;
+  entered: boolean;
+  saved: boolean;
+}
+
+export const NOTHING_WRITTEN: Written = { draft: false, entered: false, saved: false };
+
+/** Its row says so, "Send to AI" can be pressed, and closing asks first */
+export const anyWritten = (w: Written) => w.draft || w.entered || w.saved;
 
 /** The rows in the concierge's order (newest first) */
 export function sortRows<R extends ReportRow>(rows: readonly R[]): R[] {
@@ -27,10 +39,10 @@ export function nextShown(rows: readonly ReportRow[], gone: string): string | un
   return (rows[at + 1] ?? rows[at - 1])?.entry.id;
 }
 
-/** Whether a row has something written: what the window last saw of its draft, else what the app's list says (R24:
- * the list's says so only once the draft left a moment ago has been saved) */
-export function rowWriting(entry: ReportEntry, seen: ReadonlyMap<string, boolean>): boolean {
-  return seen.get(entry.id) ?? !!entry.writing;
+/** What a row has written: what the window last saw of it, else what the app's list says (R24: the list's says so only
+ * once the draft left a moment ago has been saved) */
+export function rowWritten(entry: ReportEntry, seen: ReadonlyMap<string, Written>): Written {
+  return seen.get(entry.id) ?? { draft: !!entry.writing, entered: false, saved: !!entry.secretsSaved };
 }
 
 /** What a row's close button does (R24), waiting or withdrawn alike: with nothing written the report ends at once (by
@@ -41,9 +53,44 @@ export function rowCloseStep({ shown, writing }: { shown: boolean; writing: bool
   return shown ? "endShown" : "endHere";
 }
 
-/** What the window's close dialog counts (R24): every row now, and how many of them have something written */
-export function closeAllCounts(rows: readonly ReportRow[]): { ids: string[]; written: number } {
-  return { ids: rows.map((r) => r.entry.id), written: rows.filter((r) => r.writing).length };
+export interface CloseAllCounts {
+  ids: string[];
+  // How many lose something written or entered
+  written: number;
+  // Whether a secret entered and not saved is among it, and whether an agent still waiting is told of one saved
+  entered: boolean;
+  saved: boolean;
+}
+
+/** What the window's close dialog counts (R24): every row now, and what they have written */
+export function closeAllCounts(rows: readonly ReportRow[]): CloseAllCounts {
+  return {
+    ids: rows.map((r) => r.entry.id),
+    written: rows.filter((r) => r.written.draft || r.written.entered).length,
+    entered: rows.some((r) => r.written.entered),
+    saved: rows.some((r) => r.written.saved && !r.entry.withdrawn),
+  };
+}
+
+export interface CloseWords {
+  ask: MessageName;
+  details: MessageName[];
+  keep: MessageName;
+  end: MessageName;
+}
+
+/** The question before a report with something written is closed (R8, R24, #85) */
+export function closeWords(w: Written, withdrawn: boolean): CloseWords {
+  const words: CloseWords = withdrawn
+    ? w.draft
+      ? { ask: "reportWithdrawnCloseAsk", details: ["reportWithdrawnCloseAskDetail"], keep: "reportKeepOpen", end: "reportWithdrawnCloseDo" }
+      : { ask: "reportSecretWithdrawnAsk", details: [], keep: "reportKeepOpen", end: w.entered ? "reportWithdrawnCloseDo" : "reportClose" }
+    : w.draft
+      ? { ask: "reportCloseAsk", details: ["reportCloseAskDetail"], keep: "reportKeepWriting", end: "reportDiscard" }
+      : { ask: "reportSecretCloseAsk", details: ["reportSecretCloseDetail"], keep: "reportKeepOpen", end: w.entered ? "reportDiscard" : "reportSecretCloseDo" };
+  if (w.entered) words.details.push("reportSecretCloseEntered");
+  if (w.saved) words.details.push(withdrawn ? "reportSecretWithdrawnSaved" : "reportSecretCloseSaved");
+  return words;
 }
 
 /** The notice after a report ended in the window (R21): the words before and after the report's title, kept apart so

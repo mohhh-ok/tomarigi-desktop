@@ -1,6 +1,7 @@
 // Buttons the agent puts in a report (docs/design/reports.md "Buttons the agent puts in a report (R25)"): the syntax
 // `:button[<words>]` (the inline form of the generic directive proposed for CommonMark), and what a press does
 import type { MarkdownIt } from "markdown-it";
+import { SECRET_UI } from "./report-marks";
 
 const BUTTON = ":button[";
 const INPUT = ":input[";
@@ -36,11 +37,13 @@ export function pressOf(comments: readonly Pressable[], at: number): { do: "add"
 export const pressedButtons = (comments: readonly Pressable[]): Set<number> =>
   new Set(comments.flatMap((c) => (c.button ? [c.button.at] : [])));
 
-/** A heading's text without its buttons' words, so a heading with a button still names its section as written */
+const NOT_IN_HEADING = `.report-button, ${SECRET_UI}`;
+
+/** A heading's text without its buttons' words and what its secret fields draw, so it still names its section as written */
 export function headingText(h: Element): string {
-  if (!h.querySelector(".report-button")) return h.textContent ?? "";
+  if (!h.querySelector(NOT_IN_HEADING)) return h.textContent ?? "";
   const copy = h.cloneNode(true) as Element;
-  for (const b of copy.querySelectorAll(".report-button")) b.remove();
+  for (const b of copy.querySelectorAll(NOT_IN_HEADING)) b.remove();
   return (copy.textContent ?? "").replace(/\s+/g, " ").trim();
 }
 

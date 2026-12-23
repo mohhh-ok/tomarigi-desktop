@@ -44,12 +44,13 @@ import dotStatus from "./locales/dot-status.mjs";
 import reportClose from "./locales/report-close.mjs";
 import reportRead from "./locales/report-read.mjs";
 import reportsPaste from "./locales/reports-paste.mjs";
+import reportSecrets from "./locales/report-secrets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportsPaste };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportsPaste, reportSecrets };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -57,6 +58,7 @@ for (const [groupName, table] of Object.entries(GROUPS)) {
     if (Object.prototype.hasOwnProperty.call(MERGED, key)) {
       throw new Error(`duplicate key "${key}" (later group: ${groupName})`);
     }
+    if (table === reportSecrets) for (const l of Object.keys(meta.extDescription)) byLocale[l] ??= byLocale.en; // TEMP
     MERGED[key] = byLocale;
   }
 }
@@ -454,6 +456,7 @@ export const KEYS = [
   ...Object.keys(reportClose),
   ...Object.keys(reportRead),
   ...Object.keys(reportsPaste),
+  ...Object.keys(reportSecrets),
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -526,6 +529,12 @@ export const PLACEHOLDERS = {
   settingsFileUnreadable: { line: "$1", column: "$2" },
   settingsFileIgnoredKeys: { keys: "$1" },
   settingsFileSecretKeys: { keys: "$1" },
+  reportSecretReaders: { names: "$1" },
+  reportSecretWhyLine: { line: "$1" },
+  reportSecretLineShares: { key: "$1" },
+  reportSecretNoCommonForm: { chars: "$1" },
+  reportSecretCopySaved: { label: "$1", file: "$2", key: "$3" },
+  reportSecretCopyMissing: { label: "$1", file: "$2", key: "$3" },
 };
 
 // default_locale. English is the fallback for users of unsupported languages.
