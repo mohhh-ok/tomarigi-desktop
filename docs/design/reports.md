@@ -107,7 +107,7 @@ Claude's own decisions, within the ways of writing the user named.
 - Refused by what the file is: one whose content isn't `KEY=value` lines (JSON), and a shell's startup file (`.zshenv`, `.bashrc` and the like), which runs what is in it. Any other name is fine
 - The reply JSON gets `secrets`: `[{ "label", "file", "key", "saved": true | false }]`, for `sent`, `closed` and `replaced`; left out when the report has no secret field. "Copy all" of a withdrawn report says which were saved
 - A saved secret counts as something written: "Send to AI" can be pressed with only that. The question on closing says that what was saved stays in the file
-- `SKILL.md`: when to use the marker; not to open the file before or after, by `cat`, `grep` or an edit (list the key names with `cut -s -d= -f1`, which brought nothing into the conversation); not to print the value; not to ask for a secret in the conversation; to put a marker quoted from elsewhere in code, so it doesn't become a field
+- `SKILL.md`: when to use the marker; not to open the file before or after, nor edit it, nor run any command on it, also not to list its keys (a command that takes the file line by line prints parts of a value over several lines, and the field shows the user whether the key is there); not to print the value; not to ask for a secret in the conversation; to put a marker quoted from elsewhere in code, so it doesn't become a field
 - Amount kept: one saved mark a field, deleted with the report. No copy of the secret, no backup of the file
 - macOS, Windows and Linux; on Windows a new file gets the folder's permissions, not the user's alone. Windows and Linux are checked in CI, not on real machines (RB14)
 
