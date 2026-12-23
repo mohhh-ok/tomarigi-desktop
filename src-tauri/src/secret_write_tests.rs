@@ -123,10 +123,10 @@ fn a_change_right_before_the_swap_is_seen() {
     let d = dir();
     let f = d.join(".env");
     put(&f, "A=1\n", 0o600);
-    let edited = at(&f).unwrap().save_with("KEY", "x", &d, || put(&f, "A=2\n", 0o600));
+    let edited = at(&f).unwrap().save_with("KEY", "x", &d, || put(&f, "A=2\n", 0o600), replace);
     assert_eq!((edited, fs::read_to_string(&f).unwrap().as_str()), (Err(Why::Changed), "A=2\n"));
     let g = d.join("new");
-    let made = at(&g).unwrap().save_with("KEY", "x", &d, || put(&g, "B=1\n", 0o600));
+    let made = at(&g).unwrap().save_with("KEY", "x", &d, || put(&g, "B=1\n", 0o600), replace);
     assert_eq!((made, fs::read_to_string(&g).unwrap().as_str()), (Err(Why::Changed), "B=1\n"));
     assert_eq!(names(&d), [".env", "new"]);
 }
@@ -138,7 +138,7 @@ fn a_planted_link_under_the_temporary_name_is_not_followed() {
     let temp = d.join(format!("{TEMP_PREFIX}x{TEMP_SUFFIX}"));
     symlink("victim", &temp).unwrap();
     let t = at(&d.join(".env")).unwrap();
-    assert_eq!(t.swap(&temp, b"KEY=x\n", || {}), Err(Why::CantWrite));
+    assert_eq!(t.make(&temp, b"KEY=x\n"), Err(Why::CantWrite));
     assert_eq!((fs::read_to_string(d.join("victim")).unwrap().as_str(), mode(&d.join("victim"))), ("mine", 0o644));
 }
 
@@ -147,7 +147,7 @@ fn the_new_file_is_never_open_to_others_while_it_is_made() {
     let d = dir();
     let seen = |d: &Path| names(d).iter().filter(|n| n.starts_with(TEMP_PREFIX)).map(|n| mode(&d.join(n))).collect::<Vec<_>>();
     let mut modes = Vec::new();
-    at(&d.join("new")).unwrap().save_with("KEY", "x", &d, || modes = seen(&d)).unwrap();
+    at(&d.join("new")).unwrap().save_with("KEY", "x", &d, || modes = seen(&d), replace).unwrap();
     assert_eq!(modes, [0o600]);
 }
 
@@ -166,6 +166,58 @@ fn what_a_crash_left_goes_at_the_next_start() {
     assert!(!remove_left(&d));
     assert_eq!(names(&d), ["mine"]);
     assert!(!remove_left(&d));
+}
+
+// What Windows says ReplaceFileW can leave when it fails, by its error
+#[test]
+fn a_replacing_that_fails_midway_leaves_the_old_file_or_the_new_one() {
+    fn failed() -> std::io::Result<()> {
+        Err(std::io::Error::other("made up"))
+    }
+    let cases: [(&str, Replace, Result<(), Why>, &str); 4] = [
+        ("1175, and most others", |_, _| failed(), Err(Why::CantWrite), "A=1\n"),
+        ("1177: the old file has only its other name", |f, old| fs::rename(&f.real, old).and(failed()), Err(Why::CantWrite), "A=1\n"),
+        ("1176 without another name: only the new file is left", |f, _| fs::remove_file(&f.real).and(failed()), Ok(()), "A=1\nKEY=x\n"),
+        ("done, with the old file under its other name", |f, old| fs::rename(&f.real, old).and_then(|()| fs::rename(&f.temp, &f.real)), Ok(()), "A=1\nKEY=x\n"),
+    ];
+    for (what, replace, saved, text) in cases {
+        let d = dir();
+        let f = d.join(".env");
+        put(&f, "A=1\n", 0o600);
+        assert_eq!(at(&f).unwrap().save_with("KEY", "x", &d, || {}, replace), saved, "{what}");
+        assert_eq!((fs::read_to_string(&f).unwrap().as_str(), names(&d)), (text, vec![".env".to_string()]), "{what}");
+    }
+}
+
+#[test]
+fn a_crash_midway_through_a_replacing_loses_nothing() {
+    let hex = "0a".repeat(16);
+    let (temp, old) = (format!("{TEMP_PREFIX}{hex}{TEMP_SUFFIX}"), format!("{TEMP_PREFIX}{hex}.old"));
+    // The files there at the start, by name, and what is there after it
+    let after = |there: &[(&str, &str)]| {
+        let d = dir();
+        there.iter().for_each(|(name, text)| put(&d.join(name), text, 0o600));
+        fs::write(d.join(NOTE_FILE), json!({ "path": d.join(&temp), "real": d.join(".env") }).to_string()).unwrap();
+        assert_eq!(remove_left(&d), there.iter().any(|(name, _)| *name != ".env"));
+        names(&d).into_iter().map(|n| (n.clone(), fs::read_to_string(d.join(n)).unwrap())).collect::<Vec<_>>()
+    };
+    let file = |name: &str, text: &str| (name.to_string(), text.to_string());
+    assert_eq!(after(&[(".env", "was"), (&temp, "new")]), [file(".env", "was")]);
+    assert_eq!(after(&[(&old, "was"), (&temp, "new")]), [file(".env", "was")]);
+    assert_eq!(after(&[(&temp, "new")]), [file(".env", "new")]);
+    assert_eq!(after(&[(".env", "new"), (&old, "was")]), [file(".env", "new")]);
+    assert_eq!(after(&[(".env", "made since"), (&old, "was"), (&temp, "new")]), [file(".env", "made since"), file(&old, "was")]);
+    assert_eq!(after(&[(".env", "new")]), [file(".env", "new")]);
+}
+
+#[test]
+fn a_real_path_that_would_read_as_another_is_refused() {
+    let d = dir();
+    fs::create_dir(d.join("a\u{202e}b")).unwrap();
+    put(&d.join("a\u{202e}b/.env"), "A=1\n", 0o600);
+    symlink("a\u{202e}b", d.join("app")).unwrap();
+    assert_eq!(why(&d.join("app/.env")), Some(Why::HiddenInPath));
+    assert_eq!(why(&d.join("app/new")), Some(Why::HiddenInPath));
 }
 
 #[test]

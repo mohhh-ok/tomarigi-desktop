@@ -29,6 +29,7 @@ export type LineCause = "notAssignment" | "quote" | "backslash" | "sharesLine" |
 export type MarkerWhy = "malformed" | "hiddenCharacter" | "relativePath" | "badKey";
 export type FileWhy =
   | "noHome"
+  | "hiddenInPath"
   | "noFolder"
   | "brokenLink"
   | "notFile"
@@ -88,6 +89,7 @@ const MARKER_WHY: Record<MarkerWhy, MessageName> = {
 };
 const FILE_WHY: Record<Exclude<FileWhy, "notKeyValue">, MessageName> = {
   noHome: "reportSecretWhyNoHome",
+  hiddenInPath: "reportSecretWhyHiddenCharacter",
   noFolder: "reportSecretWhyNoFolder",
   brokenLink: "reportSecretWhyBrokenLink",
   notFile: "reportSecretWhyNotFile",

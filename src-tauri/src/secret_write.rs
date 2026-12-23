@@ -9,7 +9,8 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 const MAX_BYTES: u64 = 1024 * 1024;
-/// In the reports folder: the temporary file of the save that runs, for the next start should the app die in it
+/// In the reports folder: the temporary file of the save that runs, and the file it is replacing once that begins, for
+/// the next start should the app die in it
 const NOTE_FILE: &str = "secret-temp.json";
 const TEMP_PREFIX: &str = ".tomarigi-secret-";
 const TEMP_SUFFIX: &str = ".tmp";
@@ -18,6 +19,8 @@ const TEMP_SUFFIX: &str = ".tmp";
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Why {
     NoHome,
+    /// Its real path reads as another one on the screen
+    HiddenInPath,
     NoFolder,
     BrokenLink,
     NotFile,
@@ -37,6 +40,7 @@ impl Why {
     pub fn code(self) -> &'static str {
         match self {
             Why::NoHome => "noHome",
+            Why::HiddenInPath => "hiddenInPath",
             Why::NoFolder => "noFolder",
             Why::BrokenLink => "brokenLink",
             Why::NotFile => "notFile",
@@ -97,7 +101,11 @@ pub(crate) fn real_path(file: &str, home: Option<&Path>) -> Result<PathBuf, Why>
             folder.join(name)
         }
     };
-    if is_startup_file(&real) { Err(Why::StartupFile) } else { Ok(plain(real)) }
+    if is_startup_file(&real) {
+        return Err(Why::StartupFile);
+    }
+    // The marker's own characters were judged as it was read; a link in it can lead to a name with any
+    if real.to_str().is_none_or(|p| p.chars().any(report_core::secret_marker::hidden)) { Err(Why::HiddenInPath) } else { Ok(plain(real)) }
 }
 
 #[cfg(unix)]
@@ -180,28 +188,45 @@ impl Target {
     /// Puts `written` (env_file::written_as) in the file as the key's value. `reports`: the folder the note of the
     /// temporary file goes to
     pub fn save(&self, key: &str, written: &str, reports: &Path) -> Result<(), Why> {
-        self.save_with(key, written, reports, || {})
+        self.save_with(key, written, reports, || {}, replace)
     }
 
-    fn save_with(&self, key: &str, written: &str, reports: &Path, before_swap: impl FnOnce()) -> Result<(), Why> {
+    fn save_with(&self, key: &str, written: &str, reports: &Path, before_swap: impl FnOnce(), replace: Replace) -> Result<(), Why> {
         let text = env_file::text_of(self.now.as_deref().unwrap_or_default()).map_err(|_| Why::Failed)?;
         let new = env_file::apply(text, key, &self.plan, written).ok_or(Why::Failed)?;
         let folder = self.real.parent().ok_or(Why::Failed)?;
         let now = std::time::SystemTime::now();
         let name = format!("{TEMP_PREFIX}{:016x}{:016x}{TEMP_SUFFIX}", report_core::random_part(now), report_core::random_part(now));
-        let temp = folder.join(name);
+        let files = Files { real: self.real.clone(), temp: folder.join(name) };
         let note = reports.join(NOTE_FILE);
+        let keep_note = |v: Value| private_fs::write_private(&note, &v.to_string()).map_err(|_| Why::Failed);
         // Without the note a crash would leave the secret in a file nobody knows of
-        private_fs::write_private(&note, &json!({ "path": temp }).to_string()).map_err(|_| Why::Failed)?;
-        let saved = self.swap(&temp, new.as_bytes(), before_swap);
-        let gone = saved.is_ok() || matches!(fs::remove_file(&temp), Ok(())) || fs::symlink_metadata(&temp).is_err();
-        if gone {
+        keep_note(json!({ "path": files.temp }))?;
+        let ready = self.make(&files.temp, new.as_bytes()).and_then(|()| {
+            before_swap();
+            if read(&self.real)? == self.now { Ok(()) } else { Err(Why::Changed) }
+        });
+        let (saved, cleaned) = match ready {
+            Ok(()) if self.now.is_some() => {
+                // `real` in the note says that from here on the file may be missing under its own name
+                match keep_note(json!({ "path": files.temp, "real": files.real })) {
+                    Ok(()) => files.swap(replace),
+                    Err(why) => (Err(why), remove(&files.temp).is_ok()),
+                }
+            }
+            ready => {
+                let saved = ready.and_then(|()| put_new(&files.temp, &files.real));
+                (saved, saved.is_ok() || remove(&files.temp).is_ok())
+            }
+        };
+        if cleaned {
             fs::remove_file(&note).ok();
         }
         saved
     }
 
-    fn swap(&self, temp: &Path, new: &[u8], before_swap: impl FnOnce()) -> Result<(), Why> {
+    /// Writes the new file beside the real one
+    fn make(&self, temp: &Path, new: &[u8]) -> Result<(), Why> {
         let mut options = private_fs::create_options();
         // `create_new` neither follows a link nor opens what is there
         let mut file = options.write(true).create_new(true).open(temp).map_err(|_| Why::CantWrite)?;
@@ -209,13 +234,62 @@ impl Target {
         if self.now.is_some() {
             like(&self.real, &file).map_err(|_| Why::CantWrite)?;
         }
-        drop(file);
-        before_swap();
-        if read(&self.real)? != self.now {
-            return Err(Why::Changed);
-        }
-        if self.now.is_some() { replace(temp, &self.real) } else { put_new(temp, &self.real) }
+        Ok(())
     }
+}
+
+/// The names a save uses, all in one folder
+struct Files {
+    real: PathBuf,
+    /// The new file until it is put in place
+    temp: PathBuf,
+}
+
+/// Puts `temp` in the place of `real`; on Windows `old` is `real`'s name meanwhile
+type Replace = fn(files: &Files, old: &Path) -> std::io::Result<()>;
+
+impl Files {
+    fn old(&self) -> PathBuf {
+        self.temp.with_extension("old")
+    }
+
+    /// Whether the new file is in place, and whether nothing is left beside it
+    fn swap(&self, replace: Replace) -> (Result<(), Why>, bool) {
+        let replaced = replace(self, &self.old()).is_ok();
+        let settled = self.settle();
+        let in_place = replaced || matches!(settled, Ok(true));
+        (if in_place { Ok(()) } else { Err(Why::CantWrite) }, settled.is_ok())
+    }
+
+    /// After a replacing, also one that failed or that the app died in: when `real` is gone, puts the old file back
+    /// there, or else the new one, and only then deletes what is left. Whether it put the new one there
+    fn settle(&self) -> std::io::Result<bool> {
+        let old = self.old();
+        let lost = !is_there(&self.real)? && (is_there(&old)? || is_there(&self.temp)?);
+        let put_the_new = lost && put_new(&old, &self.real).is_err();
+        if put_the_new {
+            put_new(&self.temp, &self.real).map_err(|why| std::io::Error::other(why.code()))?;
+        }
+        // With both here, `real` was made by someone after it went away, and `old` is the only copy of what was there
+        if lost || !(is_there(&old)? && is_there(&self.temp)?) {
+            remove(&old)?;
+        }
+        remove(&self.temp)?;
+        Ok(put_the_new)
+    }
+}
+
+fn is_there(path: &Path) -> std::io::Result<bool> {
+    match fs::symlink_metadata(path) {
+        Ok(_) => Ok(true),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(e) => Err(e),
+    }
+}
+
+/// Fine when there is none
+fn remove(path: &Path) -> std::io::Result<()> {
+    fs::remove_file(path).or_else(|e| if e.kind() == std::io::ErrorKind::NotFound { Ok(()) } else { Err(e) })
 }
 
 /// Puts the finished file where there is none. A link, not a rename, as that would replace one made meanwhile
@@ -233,18 +307,20 @@ fn put_new(temp: &Path, real: &Path) -> Result<(), Why> {
 }
 
 #[cfg(not(windows))]
-fn replace(temp: &Path, real: &Path) -> Result<(), Why> {
-    fs::rename(temp, real).map_err(|_| Why::CantWrite)
+fn replace(files: &Files, _old: &Path) -> std::io::Result<()> {
+    fs::rename(&files.temp, &files.real)
 }
 
-/// Keeps the permissions of the file it replaces, which a rename wouldn't
+/// Keeps the permissions of the file it replaces, which a rename wouldn't. It isn't one step: without a name for the
+/// old file it deletes that one before the new one is in place (its error 1176), and with one it can stop when the old
+/// file has only that name (1177)
 #[cfg(windows)]
-fn replace(temp: &Path, real: &Path) -> Result<(), Why> {
-    use windows::core::{HSTRING, PCWSTR};
+fn replace(files: &Files, old: &Path) -> std::io::Result<()> {
+    use windows::core::HSTRING;
     use windows::Win32::Storage::FileSystem::{ReplaceFileW, REPLACE_FILE_FLAGS};
-    // SAFETY: both strings live through the call, and the reserved pointers are none
-    unsafe { ReplaceFileW(&HSTRING::from(real), &HSTRING::from(temp), PCWSTR::null(), REPLACE_FILE_FLAGS(0), None, None) }
-        .map_err(|_| Why::CantWrite)
+    let (real, temp, old) = (HSTRING::from(files.real.as_path()), HSTRING::from(files.temp.as_path()), HSTRING::from(old));
+    // SAFETY: the strings live through the call, and the reserved pointers are none
+    unsafe { ReplaceFileW(&real, &temp, &old, REPLACE_FILE_FLAGS(0), None, None) }.map_err(Into::into)
 }
 
 /// Gives the new file the group, access list, extended attributes and mode of the one it will replace
@@ -289,16 +365,24 @@ fn copy_access_list(old: i32, new: i32) -> std::io::Result<()> {
     if done < 0 { Err(std::io::Error::last_os_error()) } else { Ok(()) }
 }
 
-/// Deletes the temporary file of a save the app died in. Whether there was one
+/// Clears up after a save that the app died in or that couldn't clear up itself, with the file it was replacing put back
+/// if that is gone. Whether anything was left
 pub(crate) fn remove_left(reports: &Path) -> bool {
     let note = reports.join(NOTE_FILE);
-    let Some(path) = private_fs::read_json(&note).and_then(|v| v["path"].as_str().map(PathBuf::from)) else { return false };
-    let ours = path.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_prefix(TEMP_PREFIX)?.strip_suffix(TEMP_SUFFIX)).is_some_and(|r| {
+    let Some(noted) = private_fs::read_json(&note) else { return false };
+    let Some(temp) = noted["path"].as_str().map(PathBuf::from) else { return false };
+    let ours = temp.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_prefix(TEMP_PREFIX)?.strip_suffix(TEMP_SUFFIX)).is_some_and(|r| {
         r.len() == 32 && r.bytes().all(|b| b.is_ascii_hexdigit())
     });
-    let there = ours && fs::symlink_metadata(&path).is_ok_and(|m| m.file_type().is_file());
-    if there && fs::remove_file(&path).is_err() {
-        // Kept noted, for the next start
+    let is_file = |p: &Path| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file());
+    let there = ours && (is_file(&temp) || is_file(&temp.with_extension("old")));
+    let real = noted["real"].as_str().map(PathBuf::from).filter(|r| r.parent() == temp.parent());
+    let cleared = || match real {
+        Some(real) => Files { real, temp }.settle().is_ok(),
+        None => remove(&temp).is_ok(),
+    };
+    if there && !cleared() {
+        // Kept noted, for the next save or start
         return false;
     }
     fs::remove_file(&note).ok();
