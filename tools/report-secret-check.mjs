@@ -67,6 +67,7 @@ async function checkIn(engine) {
     await w.input(0).press("Enter");
     await until("Enter saves, and the field empties", async () => (await w.box(0).locator(".report-secret-saved").count()) === 1 && (await w.input(0).inputValue()) === "");
     ok("saved alone can be sent", await w.send().isEnabled());
+    ok("the row says nothing is unsent", (await w.page.locator(".report-list-state.writing").count()) === 0);
     await w.shot("saved");
 
     await w.paste(1, "two\nlines");
@@ -159,6 +160,19 @@ async function checkIn(engine) {
     const labels = await w.sent[0].comments.length;
     ok("quotes have the labels and nothing a field draws", labels === 2 && quotes.every((q) => !/PAYMENT_SECRET_KEY|\.env/.test(q)), quotes.join(" / "));
     ok("its lines are found", w.sent[0].comments.every((c) => c.startLine === 5), JSON.stringify(w.sent[0].comments.map((c) => [c.startLine, c.endLine])));
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets,sample");
+    await w.input(0).fill(SECRET);
+    await w.page.evaluate(() => window.dispatchEvent(new Event("mock-secret-moved")));
+    await w.send().click();
+    await until("a file that moved since it was shown stops the send, and the new place is shown", async () =>
+      (await w.page.locator(".report-not-sent").count()) === 1 && (await w.box(0).innerText()).includes("/elsewhere/"));
+    ok("nothing saved or sent there", w.sent.length === 0 && (await w.input(0).inputValue()) === SECRET);
+    await w.send().click();
+    await until("pressed again, it is sent", () => w.sent.length === 1);
     await w.close();
   });
 

@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdClose, MdOutlineEditNote, MdOutlineHourglassDisabled } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
-import { anyWritten, rowTime, rowTimeFull, shortTitle, type ReportRow } from "@/lib/report-list";
+import { isUnsent, rowTime, rowTimeFull, shortTitle, type ReportRow } from "@/lib/report-list";
 import { Phrase } from "./phrase";
 
 export function ReportList({
@@ -98,7 +98,7 @@ export function ReportList({
                     {t("reportListWithdrawn")}
                   </span>
                 ) : (
-                  anyWritten(r.written) && (
+                  isUnsent(r.written) && (
                     <span className="report-list-state writing">
                       <MdOutlineEditNote aria-hidden />
                       {t("reportListWriting")}

@@ -1,6 +1,6 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)")
 import { describe, expect, test } from "bun:test";
-import { anyWritten, closeAllCounts, closeWords, endedNotice, nextShown, NOTHING_WRITTEN, rowCloseStep, rowTime, rowWritten, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
+import { anyWritten, closeAllCounts, closeWords, endedNotice, isUnsent, nextShown, NOTHING_WRITTEN, rowCloseStep, rowTime, rowWritten, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
 import { hasWriting, reportLines, type ReportDraft } from "../src/lib/reports";
 import drafts from "./fixtures/report-draft-writing.json";
 
@@ -63,6 +63,7 @@ describe("a row's close button", () => {
     expect(rowWritten(entry, new Map([["a", NOTHING_WRITTEN]]))).toEqual(NOTHING_WRITTEN);
     expect(rowWritten({ ...entry, writing: undefined, secretsSaved: true }, new Map())).toEqual({ ...NOTHING_WRITTEN, saved: true });
     expect([NOTHING_WRITTEN, ...ONE].map(anyWritten)).toEqual([false, true, true, true]);
+    expect([NOTHING_WRITTEN, ...ONE].map(isUnsent)).toEqual([false, true, true, false]);
   });
 });
 

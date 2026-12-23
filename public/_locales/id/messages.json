@@ -1812,7 +1812,7 @@
     "message": "Not sent, as a value you entered couldn’t be saved. See why at that field, or empty it and send."
   },
   "reportSecretSendHintEmpty": {
-    "message": "Save a value, write a comment or attach a file to send"
+    "message": "Enter a value, write a comment or attach a file to send"
   },
   "reportSecretCloseAsk": {
     "message": "Close without sending to the AI?"

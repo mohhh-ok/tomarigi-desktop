@@ -336,7 +336,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const focusBeforeDialog = useRef<Element | null>(null);
   const mockedSecrets = useMemo(() => (mock?.startsWith("secrets") ? mockSecrets(id, mock as MockSecretsKind) : undefined), [id, mock]);
   const onEntered = useCallback((entered: Entered) => inWindowRef.current.onEntered?.(entered), []);
-  const secrets = useReportSecrets({ id, markdown: loaded?.markdown, mock: mockedSecrets, entered: inWindow.entered, onEntered });
+  const secrets = useReportSecrets({ id, markdown: loaded?.markdown, mock: mockedSecrets, entered: inWindow.entered, hold: dialogOpen, onEntered });
   // A send stopped, as something entered in a secret field couldn't be saved
   const [notSaved, setNotSaved] = useState(false);
   useEffect(() => {
@@ -530,7 +530,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
 
   // closeRequest: the close request button (docs/design/close-requests.md "The button"); read: the read button at the
   // end of the report (R26). Both send what is written too
-  const { replaced: secretsReplaced, saveAll: saveSecrets } = secrets;
+  const { review: reviewSecrets, saveAll: saveSecrets } = secrets;
   // agreed: the values the user agreed to replace
   const send = useCallback(async (with_: SendWith = {}, agreed: SecretLook[] = []) => {
     if (!loaded) return;
@@ -539,13 +539,13 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (!beginEnd()) return;
     setNotSaved(false);
     // What is entered in a secret field is saved first, whichever way it is sent (#85)
-    const replaced = await secretsReplaced();
-    if (replaced.some((l) => !agreed.some((a) => a.path === l.path && a.key === l.key))) {
+    const { movedAt, replaced } = await reviewSecrets();
+    if (movedAt === null && replaced.some((l) => !agreed.some((a) => a.path === l.path && a.key === l.key))) {
       endEnd();
       focusBeforeDialog.current = document.activeElement;
       return setReplaceAsk({ with_, looks: replaced });
     }
-    const stoppedAt = await saveSecrets();
+    const stoppedAt = movedAt ?? await saveSecrets();
     if (stoppedAt !== null) {
       endEnd();
       setNotSaved(true);
@@ -572,7 +572,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     // The agent no longer waits: the window stays, showing that, and can still be closed
     if (outcome === "withdrawn") setWithdrawn(true);
     if (outcome === "failed") setSendFailed(true);
-  }, [id, loaded, mock, beginEnd, endEnd, secretsReplaced, saveSecrets]);
+  }, [id, loaded, mock, beginEnd, endEnd, reviewSecrets, saveSecrets]);
 
   // This report is closed (its row's close button or ⌘W, R24): with nothing written it ends at once, otherwise ask
   // first (R8; a withdrawn report's own dialog, R24). The window's close button is the window's (report-window.tsx).

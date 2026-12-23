@@ -20,7 +20,10 @@ export interface Written {
 
 export const NOTHING_WRITTEN: Written = { draft: false, entered: false, saved: false };
 
-/** Its row says so, "Send to AI" can be pressed, and closing asks first */
+/** Closing loses it: its row says so */
+export const isUnsent = (w: Written) => w.draft || w.entered;
+
+/** "Send to AI" can be pressed, and closing asks first */
 export const anyWritten = (w: Written) => w.draft || w.entered || w.saved;
 
 /** The rows in the concierge's order (newest first) */
@@ -66,7 +69,7 @@ export interface CloseAllCounts {
 export function closeAllCounts(rows: readonly ReportRow[]): CloseAllCounts {
   return {
     ids: rows.map((r) => r.entry.id),
-    written: rows.filter((r) => r.written.draft || r.written.entered).length,
+    written: rows.filter((r) => isUnsent(r.written)).length,
     entered: rows.some((r) => r.written.entered),
     saved: rows.some((r) => r.written.saved && !r.entry.withdrawn),
   };

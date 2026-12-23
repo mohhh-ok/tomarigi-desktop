@@ -61,7 +61,7 @@ export default {
   reportSecretReplaceDo: { en: "Replace and send", ja: "置き換えて送る" },
   reportSecretNotSent: { en: "Not sent, as a value you entered couldn’t be saved. See why at that field, or empty it and send.", ja: "入力した値を保存できなかったので、まだ送っていません。その欄の説明を見て直すか、欄を空にしてから送ってください。" },
   // Above "Send to AI" while nothing is written, in a report with such fields
-  reportSecretSendHintEmpty: { en: "Save a value, write a comment or attach a file to send", ja: "値を保存するか、コメントを書くか、ファイルを添付すると送れます" },
+  reportSecretSendHintEmpty: { en: "Enter a value, write a comment or attach a file to send", ja: "値を入力するか、コメントを書くか、ファイルを添付すると送れます" },
   // Closing with something saved or entered
   reportSecretCloseAsk: { en: "Close without sending to the AI?", ja: "AI に送らずに閉じますか？" },
   reportSecretCloseDetail: { en: "Closing ends this report.", ja: "閉じると、この報告は終わります。" },

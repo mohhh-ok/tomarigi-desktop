@@ -17,13 +17,16 @@ export interface ReportSecrets {
   enter: (field: number, value: string) => void;
   refuse: (field: number, why: SaveWhy) => void;
   save: (field: number) => Promise<boolean>;
-  /** Reads the files again, and gives those that what is entered would replace a value in */
-  replaced: () => Promise<SecretLook[]>;
+  /** Reads the files again before a send. `movedAt`: a field entered in that would now go elsewhere, or with a caution the
+   * user has not seen, refused as changed. `replaced`: those that have a value to replace */
+  review: () => Promise<{ movedAt: number | null; replaced: SecretLook[] }>;
   /** Saves everything entered, in report order; the field that couldn't be saved, or null */
   saveAll: () => Promise<number | null>;
 }
 
 const NONE: Entered = new Map();
+
+const cautionsOf = (look?: SecretLook) => [look?.outside && "outside", look?.git && "git", look?.shMisreads && "sh"].filter(Boolean);
 
 function without<T>(map: ReadonlyMap<number, T>, field: number): ReadonlyMap<number, T> {
   const left = new Map(map);
@@ -36,12 +39,15 @@ export function useReportSecrets({
   markdown,
   mock,
   entered: before,
+  hold,
   onEntered,
 }: {
   id: string;
   markdown: string | undefined;
   mock?: MockSecrets;
   entered?: Entered;
+  /** A question is open over the fields: what they show stays as it was when it was asked */
+  hold: boolean;
   onEntered: (entered: Entered) => void;
 }): ReportSecrets {
   const fields = useMemo(() => secretsIn(markdown ?? ""), [markdown]);
@@ -59,6 +65,8 @@ export function useReportSecrets({
     now.current.onEntered(next);
   }, []);
 
+  const holdRef = useRef(hold);
+  holdRef.current = hold;
   // An answer that a later one overtook says how the files were before a save
   const asked = useRef(0);
   const putLooks = useCallback(
@@ -78,7 +86,7 @@ export function useReportSecrets({
   useEffect(() => {
     void look();
     // Back from an editor, where the file may have been mended
-    const onFocus = () => void look();
+    const onFocus = () => void (holdRef.current || look());
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);
   }, [look]);
@@ -137,14 +145,16 @@ export function useReportSecrets({
       return null;
     }, first);
   }, [alone, saveOne]);
-  const replaced = useCallback(async () => {
-    if (!now.current.entered.size) return [];
+  const review = useCallback(async () => {
+    if (!now.current.entered.size) return { movedAt: null, replaced: [] };
+    const seen = now.current.looks;
     await look();
-    return inOrder().flatMap((field) => {
-      const at = now.current.looks?.[field];
-      return at?.act === "replace" ? [at] : [];
-    });
-  }, [look]);
+    const at = (field: number) => now.current.looks?.[field];
+    const moved = inOrder().filter((field) => seen?.[field]?.path !== at(field)?.path || cautionsOf(at(field)).some((c) => !cautionsOf(seen?.[field]).includes(c)));
+    moved.forEach((field) => refuse(field, "changed"));
+    const replaced = inOrder().flatMap((field) => at(field)?.act === "replace" ? [at(field)!] : []);
+    return { movedAt: moved[0] ?? null, replaced };
+  }, [look, refuse]);
 
-  return { looks, entered, refused, saving, enter, refuse, save, replaced, saveAll };
+  return { looks, entered, refused, saving, enter, refuse, save, review, saveAll };
 }

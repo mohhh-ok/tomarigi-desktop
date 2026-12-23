@@ -80,6 +80,8 @@ export function mockSecrets(id: string, kind: MockSecretsKind): MockSecrets {
       return { saved: true, fields: state.look() };
     },
   };
+  // For tools/report-secret-check.mjs: the first field's file is a link that someone points elsewhere
+  window.addEventListener("mock-secret-moved", () => (looks[0].path = `${HOME}/elsewhere/.env`));
   states.set(id, state);
   return state;
 }
