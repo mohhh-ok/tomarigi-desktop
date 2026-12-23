@@ -49,6 +49,12 @@ export function mockSecretsReport(kind: MockSecretsKind): { title: string; markd
 
 const states = new Map<string, SecretFiles>();
 
+// For tools/report-secret-check.mjs: a save that begins after `mock-secret-hold` ends only after `mock-secret-release`
+let held: Promise<void> | undefined;
+window.addEventListener("mock-secret-hold", () => {
+  held = new Promise((done) => window.addEventListener("mock-secret-release", () => done(), { once: true }));
+});
+
 /** One for each mock report, so what was saved is still so when its row is shown again */
 export function mockSecrets(id: string, kind: MockSecretsKind): SecretFiles {
   const known = states.get(id);
@@ -67,6 +73,7 @@ export function mockSecrets(id: string, kind: MockSecretsKind): SecretFiles {
     look: async () => fields(),
     save: async (field) => {
       await new Promise((done) => setTimeout(done, MOCK_SAVE_MS));
+      await held;
       const stops = fieldsOf(kind)[field].stops;
       if (stops === "changed" && looks[field].act === "add") {
         looks[field].act = "replace";

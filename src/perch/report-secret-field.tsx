@@ -42,6 +42,7 @@ export function SecretFields({
   secrets,
   locked,
   withdrawn,
+  onDrawn,
   onMouseUp,
 }: {
   articleRef: RefObject<HTMLElement | null>;
@@ -49,6 +50,8 @@ export function SecretFields({
   secrets: ReportSecrets;
   locked: boolean;
   withdrawn: boolean;
+  /** Once, when the fields are first in the page */
+  onDrawn: () => void;
   onMouseUp: () => void;
 }) {
   const [places, setPlaces] = useState<Element[]>([]);
@@ -57,6 +60,10 @@ export function SecretFields({
     setPlaces([...(articleRef.current?.querySelectorAll(SECRET_UI) ?? [])]);
   }, [articleRef, html]);
   const { looks } = secrets;
+  const drawn = !!looks && places.length > 0;
+  useLayoutEffect(() => {
+    if (drawn) onDrawn();
+  }, [drawn, onDrawn]);
   if (!looks) return null;
   return (
     <div className="report-secret-fields" onMouseUp={onMouseUp}>

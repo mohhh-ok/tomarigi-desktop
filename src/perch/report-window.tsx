@@ -327,10 +327,13 @@ export function ReportWindow({
     focusBeforeAll.current = null;
     setAllAsk(null);
   };
-  const closeAll = () => {
+  const closeAll = async () => {
     if (!allAsk || closingAll) return;
     const { ids } = allAsk;
+    setClosingAll(true);
+    await open.saved(ids);
     if (mock) {
+      setClosingAll(false);
       console.info(`[mock] close all ${ids.join(",")}`);
       const left = sortRows(mockRowsNow.filter((r) => !ids.includes(r.entry.id)));
       setMockRows(left);
@@ -338,7 +341,6 @@ export function ReportWindow({
       if (!left.length) return console.info("[mock] window closed");
       return setShown(left[0].entry.id);
     }
-    setClosingAll(true);
     // The rows go with the app's list; one that came meanwhile stays, and the effect above shows it
     invoke("reports_discard_all", { ids }).then(
       () => {
@@ -532,7 +534,7 @@ export function ReportWindow({
         </div>
       )}
       {allAsk && (
-        <ReportCloseAll counts={allAsk} busy={closingAll} onCancel={cancelAll} onCloseAll={closeAll} />
+        <ReportCloseAll counts={allAsk} busy={closingAll} onCancel={cancelAll} onCloseAll={() => void closeAll()} />
       )}
     </div>
   );

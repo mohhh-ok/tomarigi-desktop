@@ -36,6 +36,9 @@ export function quoteSpan(text: string, order: number, quote: string): { start: 
   return undefined;
 }
 
+/** A secret field whole (#85): its label, which is the report's text, and what it draws beside it */
+export const SECRET_FIELD = ".report-secret";
+
 /** What a secret field draws beside its label (#85): in the article, but no text of the report */
 export const SECRET_UI = ".report-secret-ui";
 

@@ -1,5 +1,5 @@
 // A report's attachments (docs/design/reports.md "Attachments (R14)"): the pure parts the report window uses
-import { MARKED, SECRET_UI } from "./report-marks";
+import { MARKED, SECRET_FIELD } from "./report-marks";
 
 /** A file or folder attached to a comment or the note, as the app copied it. `id` is its name in the report's
  * attachments folder; the app turns it into the absolute path when the report is sent */
@@ -39,9 +39,9 @@ export function targetAt(el: Element | null): AttachTarget | undefined {
 }
 
 /** The target of what is dropped or pasted at an element: a comment in the side list or its marked text in the report
- * gives that comment; the note field, or anywhere else, the note. None in a secret field (#85): what is attached goes to
- * the agent, and a key file or a picture of a key put there is a secret */
-export const dropTarget = (el: Element | null): AttachTarget | null => (el?.closest(SECRET_UI) ? null : (targetAt(el) ?? "note"));
+ * gives that comment; the note field, or anywhere else, the note. None in a secret field, its label included (#85): what
+ * is attached goes to the agent, and a key file or a picture of a key put there is a secret */
+export const dropTarget = (el: Element | null): AttachTarget | null => (el?.closest(SECRET_FIELD) ? null : (targetAt(el) ?? "note"));
 
 /** 512 B, 1.2 KB, 3.4 MB, 1.0 GB */
 export function formatBytes(n: number): string {

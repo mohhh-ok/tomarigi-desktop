@@ -91,7 +91,7 @@ export function secretSaving(open: OpenReports, id: string, fields: readonly Sec
   const beforeSend = async (with_: SendWith, agreed: readonly SecretLook[]): Promise<boolean> => {
     // As the user saw them when they sent it, before the save that runs brings new ones
     const shown = now().looks ?? [];
-    await now().saving?.catch(() => {});
+    await open.saved([id]);
     if (!now().entered.size) return true;
     const looks = await look();
     const moved = inOrder().filter((field) => strayed(shown[field], looks[field]));

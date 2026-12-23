@@ -49,6 +49,22 @@ test("a send pressed while a field is being saved waits for that save, then goes
   expect(s.now()).toMatchObject({ entered: new Map(), saving: null, notSaved: null });
 });
 
+test("a close waits for the saves of the reports it ends, also for one that fails", async () => {
+  const s = setup();
+  const page = s.page();
+  await page.look();
+  page.enter(0, "one");
+  void page.save(0);
+  let done = false;
+  const saved = s.open.saved(["r", "other"]).then(() => (done = true));
+  await Bun.sleep(0);
+  expect(done).toBe(false);
+  await s.saves[0].finish({ saved: false, why: "failed", fields: [] });
+  await saved;
+  s.open.change("r", { saving: Promise.reject(new Error("made up")) });
+  await s.open.saved(["r"]);
+});
+
 test("a second press on Save, or one while a send runs, saves nothing more", async () => {
   const s = setup();
   const page = s.page();

@@ -17,15 +17,15 @@ export interface OpenReport {
   looked: number;
   entered: Entered;
   refused: ReadonlyMap<number, SaveWhy>;
-  /** The save that runs, for a send to wait for */
+  /** The save that runs, for a send or a close to wait for */
   saving: Promise<unknown> | null;
   /** A send or a close runs */
   ending: boolean;
   sendFailed: boolean;
   /** Asked before a send that would replace values in files */
   replaceAsk: { with_: SendWith; looks: SecretLook[] } | null;
-  /** The secret field that stopped a send, said by the button that was pressed */
-  notSaved: { field: number; read: boolean } | null;
+  /** The secret field that stopped a send, said by the button that was pressed. `seen`: the page has gone to it */
+  notSaved: { field: number; read: boolean; seen?: true } | null;
 }
 
 const UNTOUCHED: OpenReport = {
@@ -64,6 +64,11 @@ export class OpenReports {
     if (this.of(id).ending) return false;
     this.change(id, { ending: true });
     return true;
+  }
+
+  /** Once the saves that run in these reports are done, whichever way they end */
+  async saved(ids: readonly string[]): Promise<void> {
+    await Promise.allSettled(ids.map((id) => this.of(id).saving));
   }
 
   /** The report's draft as it was last drawn, for a send that began on a page now gone */

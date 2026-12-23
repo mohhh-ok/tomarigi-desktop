@@ -38,6 +38,8 @@ async function checkIn(engine) {
       dialog: page.locator(".report-dialog"),
       paste: (n, text, picture = false) => pasteIn(input(n), text, picture),
       shot: (name) => OUT && page.screenshot({ path: `${OUT}/${LOCALE.slice(0, 2)}-${engine}-${name}.png` }),
+      // A save that begins after `hold` ends after `release` (mock-secrets.ts)
+      tell: (what) => page.evaluate((what) => window.dispatchEvent(new Event(`mock-secret-${what}`)), what),
       quiet: () => !logs.some((l) => l.includes(SECRET)) && !JSON.stringify(sent).includes(SECRET),
       close: () => ctx.close(),
     };
@@ -207,9 +209,11 @@ async function checkIn(engine) {
     ok("shown again, it says it was saved", (await w.box(0).locator(".report-secret-saved").count()) === 1);
     await w.input(1).fill(SECRET);
     await w.input(0).fill(SECRET);
+    await w.tell("hold");
     await w.save(0).click();
     await w.send().click();
     await other.click();
+    await w.tell("release");
     await w.page.waitForTimeout(400);
     ok("a question about a report not shown waits for it", (await w.dialog.count()) === 0 && w.sent.length === 0);
     await back.click();
@@ -222,8 +226,12 @@ async function checkIn(engine) {
   scenes.push(async () => {
     const w = await open("mockList=secrets,sample");
     await w.input(0).fill(SECRET);
+    await w.tell("hold");
     await w.save(0).click();
     await w.send().click();
+    await w.page.waitForTimeout(400);
+    ok("sent while a field is being saved, it waits", w.sent.length === 0);
+    await w.tell("release");
     await until("sent while a field is being saved: it goes once that is done", () => w.sent.length === 1);
     await w.close();
   });
@@ -233,9 +241,11 @@ async function checkIn(engine) {
     const gone = () => w.page.evaluate(() => window.dispatchEvent(new Event("mock-withdrawn")));
     await w.input(1).fill(SECRET);
     await w.input(0).fill(SECRET);
+    await w.tell("hold");
     await w.save(0).click();
     await w.send().click();
     await gone();
+    await w.tell("release");
     await w.page.waitForTimeout(500);
     ok("no longer waited for while it is being sent, nothing asks to send it", (await w.dialog.count()) === 0);
     await w.close();
@@ -261,6 +271,48 @@ async function checkIn(engine) {
     await w.dialog.waitFor();
     await w.shot("close-all");
     ok("closing every report says one loses something", (await w.dialog.innerText()).includes("1"));
+    await w.close();
+  });
+
+  for (const [how, press] of [
+    ["the report", async (w) => {
+      await w.page.keyboard.press("Meta+w");
+      await w.dialog.locator(".report-secondary").nth(1).click();
+    }],
+    ["every report", async (w) => {
+      await w.page.keyboard.press("Meta+Shift+w");
+      await w.dialog.locator(".report-close-all-do").click();
+    }],
+  ]) scenes.push(async () => {
+    const w = await open("mockList=secrets,sample");
+    const closed = () => w.logs.some((l) => l.startsWith("[mock] report closed") || l.startsWith("[mock] close all"));
+    await w.tell("hold");
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await press(w);
+    await w.page.waitForTimeout(400);
+    ok(`${how} isn't closed while a field is being saved`, !closed());
+    await w.tell("release");
+    await until(`${how} closes once that is done`, closed);
+    await w.close();
+  });
+
+  // At the end: the page is shorter until the fields are drawn. At the top in a low window: only the field would move it
+  for (const [height, place] of [[700, 1e6], [160, 0]]) scenes.push(async () => {
+    const w = await open("mockList=secrets-odd,sample", { width: 1100, height });
+    const body = w.page.locator(".report-body");
+    const top = () => body.evaluate((el) => el.scrollTop);
+    await w.input(1).fill(SECRET);
+    await w.send().click();
+    await until("a send stopped by a field", async () => (await w.page.locator(".report-not-sent").count()) === 1);
+    await w.page.waitForTimeout(700);
+    await body.evaluate((el, place) => el.scrollTo(0, place), place);
+    await w.page.waitForTimeout(100);
+    const read = await top();
+    await w.page.locator(".report-list-row").nth(1).click();
+    await w.page.locator(".report-list-row").nth(0).click();
+    await w.page.waitForTimeout(800);
+    ok(`${height} high, shown again, it is where it was read, not at the field`, read > 0 === place > 0 && Math.abs((await top()) - read) < 2, `${read} ${await top()}`);
     await w.close();
   });
 

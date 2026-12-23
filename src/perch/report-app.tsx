@@ -424,13 +424,23 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   // Back where it was read when its row was shown before (R21); the scroller is the layout's
   const scroller = () => (isNarrow() ? columnsRef.current : bodyRef.current);
   const scrollPut = useRef(false);
+  const scrolledTo = useRef<number | null>(null);
   useLayoutEffect(() => {
     if (!loaded || scrollPut.current) return;
     scrollPut.current = true;
     const top = inWindowRef.current.scrollTop;
     const el = scroller();
-    if (top && el) el.scrollTop = top;
+    if (!top || !el) return;
+    el.scrollTop = top;
+    scrolledTo.current = el.scrollTop;
   }, [loaded]);
+  // The secret fields are drawn after the report's own text (#85), and without them the page can be too short to scroll
+  // that far: put again, unless it was scrolled since
+  const onFieldsDrawn = useCallback(() => {
+    const top = inWindowRef.current.scrollTop;
+    const el = scroller();
+    if (top && el && el.scrollTop === scrolledTo.current) el.scrollTop = top;
+  }, []);
   // Kept as it scrolls: by the time the report leaves the window its elements may be gone
   const onScrolled = (e: React.UIEvent) => {
     if (scrollPut.current && e.target === scroller()) inWindowRef.current.onLeave?.((e.target as HTMLElement).scrollTop);
@@ -506,16 +516,19 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   // The app closes the window once the close is done (reports.rs reports_discard); when the call itself fails, the
   // window can be closed again
   const title = loaded?.entry.title ?? "";
-  const discard = useCallback(() => {
+  const discard = useCallback(async () => {
     const ended = () => inWindowRef.current.onEnded?.({ id, how: "closed", title });
     setAsking(null);
+    if (!beginEnd()) return;
+    // A value being saved gets into its file all the same, and the agent is told so only if it is before the close (#85)
+    await open.saved([id]);
     if (mock) {
       console.info(`[mock] report closed ${id}`);
+      endEnd();
       return ended();
     }
-    if (!beginEnd()) return;
     invoke("reports_discard", { id }).then(ended, endEnd);
-  }, [id, mock, title, beginEnd, endEnd]);
+  }, [id, open, mock, title, beginEnd, endEnd]);
 
   // closeRequest: the close request button (docs/design/close-requests.md "The button"); read: the read button at the
   // end of the report (R26). Both send what is written too
@@ -549,11 +562,13 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
     if (outcome === "failed") open.change(id, { sendFailed: true });
   }, [id, open, loaded, mock, draftRef, beginEnd, endEnd, beforeSend]);
   const goBack = () => open.change(id, { replaceAsk: null });
-  // The field that stopped a send, also when it did while another report was shown
+  // To the field that stopped a send, also when it did while another report was shown; once, as after that the report
+  // comes back where it was read (R21)
   useEffect(() => {
-    if (!notSaved) return;
+    if (!notSaved || notSaved.seen) return;
     articleRef.current?.querySelectorAll(SECRET_UI)[notSaved.field]?.scrollIntoView({ block: "center", behavior: "smooth" });
-  }, [notSaved]);
+    open.change(id, { notSaved: { ...notSaved, seen: true } });
+  }, [open, id, notSaved]);
 
   // This report is closed (its row's close button or ⌘W, R24): with nothing written it ends at once, otherwise ask
   // first (R8; a withdrawn report's own dialog, R24). The window's close button is the window's (report-window.tsx).
@@ -561,7 +576,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   const closeRequested = useRef(() => {});
   closeRequested.current = () => {
     if (finishingRef.current || dialogOpen || loaded === undefined) return;
-    if (!written) return discard();
+    if (!written) return void discard();
     setAsking(withdrawn ? "withdrawn" : "write");
   };
   // Asked from its row, maybe before it was shown: once it is loaded (R24)
@@ -1195,7 +1210,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
             {withdrawn ? (
               <>
                 {endedNotice}
-                <button type="button" className="report-secondary" onClick={discard}>
+                <button type="button" className="report-secondary" onClick={() => void discard()}>
                   {t(inWindow.othersLeft ? "reportCloseThis" : "reportClose")}
                 </button>
                 <button type="button" className="report-primary" onClick={() => void copyAll()}>
@@ -1247,6 +1262,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
         secrets={secrets}
         locked={finishing}
         withdrawn={withdrawn}
+        onDrawn={onFieldsDrawn}
         onMouseUp={() => setTimeout(openBox, 0)}
       />
       {search.open && <ReportSearch search={search} placeOf={searchPlace} />}
@@ -1283,7 +1299,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
               <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(null)}>
                 {t(words.keep)}
               </button>
-              <button type="button" className="report-secondary" disabled={finishing} onClick={discard}>
+              <button type="button" className="report-secondary" disabled={finishing} onClick={() => void discard()}>
                 {t(words.end)}
               </button>
               {/* Withdrawn, nothing can be sent: keep it open (to copy what is written, R9) or close it (R24) */}

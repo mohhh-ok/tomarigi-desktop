@@ -11,7 +11,7 @@ import {
   type ReportDraft,
 } from "../src/lib/reports.ts";
 import { dropTarget, formatBytes, pastedName, type Attachment } from "../src/lib/report-attachments.ts";
-import { SECRET_UI } from "../src/lib/report-marks.ts";
+import { SECRET_FIELD } from "../src/lib/report-marks.ts";
 
 const png: Attachment = { id: "shot.png", name: "shot.png", bytes: 48213, type: "image/png" };
 const logs: Attachment = { id: "logs", name: "logs", bytes: 920114, type: "inode/directory", dir: { files: 12 } };
@@ -91,7 +91,7 @@ describe("Copy all", () => {
 const at = (found: { mark?: string; target?: string; secret?: true }) =>
   ({
     closest: (selector: string) =>
-      selector === SECRET_UI
+      selector === SECRET_FIELD
         ? found.secret && {}
         : selector.startsWith("mark")
           ? found.mark && { dataset: { comment: found.mark } }
@@ -107,7 +107,7 @@ describe("where a drop or a paste goes", () => {
     expect(dropTarget(null)).toBe("note");
   });
 
-  test("nowhere in a secret field, as attachments go to the agent (#85)", () => {
+  test("nowhere in a secret field, its label included, as attachments go to the agent (#85)", () => {
     expect(dropTarget(at({ secret: true }))).toBeNull();
   });
 });
