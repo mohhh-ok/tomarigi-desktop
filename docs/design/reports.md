@@ -47,7 +47,14 @@ Checked with the report command on macOS: two fields on separate lines kept thei
 
 ## Secret fields (#85)
 
-Status: requirements and basic design written; not built.
+Status: not built, and not to be built as written below. Told that nothing can stop the AI from reading the file afterwards, the user answered 「じゃぁあかんわ」 (2026-12-23). The requirements and basic design below are of that turned-down form (tomarigi writes the secret into a file such as `.env`).
+
+Forms the AI couldn't read, looked up in the official docs (2026-12-23, none tried here). The app alone can make none of them:
+
+- A file the agent's own settings keep from it. Claude Code: a `Read` deny rule doesn't stop a script that opens the file itself; `sandbox.filesystem.denyRead` stops child processes too, with `allowUnsandboxedCommands: false` to close the way out (https://code.claude.com/docs/en/sandboxing, which also says the Bash sandbox isn't a security boundary). Codex: a permissions profile with `deny`, in beta (https://learn.chatgpt.com/docs/permissions). Both are the user's settings, and what the agent starts, a dev server say, then can't read the file either (inferred)
+- A place that doesn't give the value back: GitHub Actions secrets, Cloudflare Workers secrets, Vercel's sensitive variables. An agent that can run a workflow or deploy there can still have code print it (GitHub says that anyone with write access to the repository can read its secrets, https://docs.github.com/en/actions/reference/security/secure-use; inferred for the others)
+
+Found while checking it, with made-up values (Claude Code 2.1.357, `claude -p` over several turns, another process replacing the file between turns): a file opened with Read alone brought neither a notice nor the value into the conversation. One opened with `cat` in Bash brought the value in for `.env.example`, `.dev.vars`, `.npmrc` and ordinary names, and only an empty notice for `.env`, `.env.local`, `.env.production` and `secrets.env`. An ordinary file also brought it in after a `grep`, and after Read and Edit. Codex wasn't checked. Bun expands `$` before a letter, a digit or `{` even in single quotes, so no quoting was found that `sh`, dotenv, Bun and python-dotenv all read alike for such values.
 
 The user, in issue #85: 「たとえば.envに特定キーとして入れる用途など」「セキュリティ的に難しそうなら理由を教えてほしい」「AIに渡さない前提になるから、たとえば追記先のファイルにtomarigiが行を追加するといった形になるか、あるいはたとえば.envの特定キーのvalueを書き換えるといった形か。」「汎用的に行こうとすれば、AIが作ったshellの中に置換するといったこともかんがえられるが、エスケープ忘れとかが危なそうではある」
 
