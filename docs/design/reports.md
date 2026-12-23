@@ -64,7 +64,7 @@ What the user asked for is the purpose (SF1), that the AI isn't given the secret
 - SF7. What is entered is hidden on the screen, and the user can show it to check it before saving
 - SF8. A secret entered and not saved isn't lost without the user choosing so, while the app runs: every way of sending saves it first, and every way of closing asks first (R8, R24). It is gone when the app quits, as the app keeps none
 
-What this can't promise, and neither `SKILL.md` nor the window may claim otherwise: the agent runs as the same user, so it can read the file afterwards. Claude Code also puts the changed lines of a file it has read before into the conversation by itself when something else changes the file (seen in this computer's transcripts of 2.1.337 to 2.1.357 as `edited_text_file`, `.env.local` among the files; not yet checked for a file tomarigi writes, nor in Codex). So a secret can reach the AI without the agent choosing to read it, when it had opened that file in the session. The window says so where it applies.
+What this can't promise, and neither `SKILL.md` nor the window may claim otherwise: the agent runs as the same user, so it can read the file afterwards. Claude Code also puts the changed lines of a file it has read before into the conversation by itself when something else changes the file (`edited_text_file` in transcripts of 2.1.337 to 2.1.357. The three found for a `.env.local`, 2.1.317 and 2.1.347, had no lines in them, so it may leave such files out; not yet checked for a file tomarigi writes, nor in Codex). So a secret can reach the AI without the agent choosing to read it, when it had opened that file in the session. The window says so where it applies.
 
 | Situation | What should happen |
 | --- | --- |
