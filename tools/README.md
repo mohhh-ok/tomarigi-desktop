@@ -514,6 +514,37 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright n
 
 Prints one line per check; exits 1 when any fails.
 
+## report-secret-check.mjs
+
+A report's secret fields (docs/design/reports.md "Secret fields (#85)") in the mock, in Chromium and WebKit side by side:
+typing, pasting with line breaks, Show, Enter, saving, rows switched with something entered, every way of sending with
+one entered (the button, Enter in the note, the read button, the close request, the close dialog), the question before a
+value is replaced, a save that fails, a file that moved since it was shown, a withdrawn report and its "Copy all", and
+closing; that what a field draws is in no quote and not found by the search, and that what is entered is in neither the
+result nor the console. The mock writes no file. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright OUT=/tmp/tomarigi-desktop/secret-shots \
+  node tools/report-secret-check.mjs
+```
+
+`ENGINES` (default `chromium,webkit`), `SHOT_LANG=en`; `OUT` (an existing directory) writes a shot of each state. Prints
+one line per check; exits 1 when any fails.
+
+## env-readers-check.ts
+
+Whether the values a secret field writes are read back by `sh`, dash, zsh, dotenv, Bun and python-dotenv as the window
+says (docs/design/reports.md "Quoting"): the values of `tests/fixtures/reports/secret-values.json` and 4,000 random ones,
+written by the app's Rust code (an ignored test of `env_file.rs`), and the files of `env-files.json` after a save. Run it
+after changing how a value is written or which readers are named, or for a new version of a reader. It installs dotenv and
+python-dotenv into `WORK` (default `/tmp/tomarigi-desktop/env-readers-check`) and keeps them:
+
+```sh
+bun tools/env-readers-check.ts            # or: … <how many random values> <seed>
+```
+
+Exits 1 when a reader reads a value wrongly and the window wouldn't name it; one named needlessly is only printed.
+
 ## report-query-shot.mjs
 
 The report window's mock for any query, in a headless browser (WebKit by default), so nothing appears on the screen:

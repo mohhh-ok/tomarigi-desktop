@@ -338,9 +338,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   const onEntered = useCallback((entered: Entered) => inWindowRef.current.onEntered?.(entered), []);
   const secrets = useReportSecrets({ id, markdown: loaded?.markdown, mock: mockedSecrets, entered: inWindow.entered, hold: dialogOpen, onEntered });
   // A send stopped, as something entered in a secret field couldn't be saved
-  const [notSaved, setNotSaved] = useState(false);
+  const [notSaved, setNotSaved] = useState<number | null>(null);
   useEffect(() => {
-    if (!secrets.entered.size) setNotSaved(false);
+    setNotSaved((field) => (field !== null && secrets.entered.has(field) ? field : null));
   }, [secrets.entered]);
   const has: Written = {
     draft: hasWriting(draft),
@@ -537,18 +537,18 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     setAsking(null);
     setReplaceAsk(null);
     if (!beginEnd()) return;
-    setNotSaved(false);
+    setNotSaved(null);
     // What is entered in a secret field is saved first, whichever way it is sent (#85)
-    const { movedAt, replaced } = await reviewSecrets();
+    const { movedAt, replaced, looks } = await reviewSecrets();
     if (movedAt === null && replaced.some((l) => !agreed.some((a) => a.path === l.path && a.key === l.key))) {
       endEnd();
       focusBeforeDialog.current = document.activeElement;
       return setReplaceAsk({ with_, looks: replaced });
     }
-    const stoppedAt = movedAt ?? await saveSecrets();
+    const stoppedAt = movedAt ?? (await saveSecrets(looks));
     if (stoppedAt !== null) {
       endEnd();
-      setNotSaved(true);
+      setNotSaved(stoppedAt);
       articleRef.current?.querySelectorAll(SECRET_UI)[stoppedAt]?.scrollIntoView({ block: "center", behavior: "smooth" });
       return;
     }
@@ -601,7 +601,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (!withdrawn) return;
     setAsking((now) => (now === "write" ? null : now));
     setReplaceAsk(null);
-    setNotSaved(false);
+    setNotSaved(null);
   }, [withdrawn]);
 
   const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media, dragOut) : ""), [loaded, dragOut]);
@@ -1049,7 +1049,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
       {inWindow.sessionLine}
-      {withdrawn && <Notice role="status" title={t("reportWithdrawn")} detail={t("reportWithdrawnDetail")} />}
+      {withdrawn && <Notice role="status" title={t("reportWithdrawn")} detail={t(secrets.looks?.length ? "reportSecretWithdrawnDetail" : "reportWithdrawnDetail")} />}
       {sendFailed && !withdrawn && (
         <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />
       )}
@@ -1077,14 +1077,14 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 type="button"
                 className="report-read-button"
                 disabled={!canEndEmpty}
-                aria-describedby={written ? "report-read-written" : undefined}
+                aria-describedby={has.draft || has.entered ? "report-read-written" : undefined}
                 onClick={() => void send({ read: true })}
               >
                 {t("reportRead")}
               </button>
               {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
-              <p id="report-read-written" className="report-read-written" data-shown={written}>
-                {t("reportReadWritten")}
+              <p id="report-read-written" className="report-read-written" data-shown={has.draft || has.entered}>
+                {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
               </p>
             </div>
           )}
@@ -1232,9 +1232,9 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {/* One unit, so a narrow column wraps "Attach" away and never the close request from "Send to AI"
                     (the user: 「終了リクエストはAIにおくる、のよこにおく」) */}
                 {endedNotice}
-                {notSaved && (
+                {notSaved !== null && (
                   <p className="report-send-hint report-not-sent" role="alert">
-                    <Phrase text={t("reportSecretNotSent")} />
+                    <Phrase text={t("reportSecretNotSent", secrets.looks?.[notSaved]?.label ?? "")} />
                   </p>
                 )}
                 <span className="report-send-buttons">

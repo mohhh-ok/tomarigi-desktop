@@ -205,6 +205,11 @@ async function checkIn(engine) {
     ok("narrow, nothing runs out sideways", over === 0);
     await w.input(0).fill("a$b");
     await w.shot("narrow");
+    await w.input(1).fill(SECRET);
+    await w.save(1).click();
+    const hidden = () => w.box(1).locator(".report-secret-why").evaluate((el) => el.getBoundingClientRect().bottom > document.querySelector(".report-compose").getBoundingClientRect().top);
+    await until("narrow, why a save failed is above the band", async () => (await w.box(1).locator(".report-secret-why").count()) === 1 && !(await hidden()));
+    await w.shot("narrow-failed");
     await w.close();
   });
   // Each in a context of its own, so side by side

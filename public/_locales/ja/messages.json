@@ -1645,7 +1645,7 @@
     "message": "保存先のファイル"
   },
   "reportSecretKey": {
-    "message": "キー"
+    "message": "キーの名前"
   },
   "reportSecretAdd": {
     "message": "このキーの行を、ファイルに書き足します。"
@@ -1659,22 +1659,31 @@
   "reportSecretCreate": {
     "message": "このファイルはまだありません。保存すると、新しく作ります。"
   },
+  "reportSecretNotToAi": {
+    "message": "値はこのファイルに書くだけで、AI には送りません。"
+  },
   "reportSecretOutside": {
     "message": "AI が作業しているフォルダの外にあるファイルです。保存先が合っているか確かめてください。"
   },
   "reportSecretGitCould": {
-    "message": "このファイルは Git のコミットに入ることがあります。入ると、リポジトリを見られる人には値も見えます。"
+    "message": "Git の対象から外れていないファイルなので、コミットすると値も入ります。入れたくないときは、AI に頼んで対象から外してから保存してください。"
   },
   "reportSecretGitUnknown": {
-    "message": "このファイルが Git のコミットに入るかどうかを、確かめられませんでした。"
+    "message": "Git の対象から外れているかを確かめられませんでした。コミットする前に、このファイルが入っていないかを見てください。"
   },
   "reportSecretReaders": {
-    "message": "$NAMES$ でこのファイルを読むと、入力したとおりの値になりません。使っていなければ、このまま保存して大丈夫です。",
+    "message": "値に $CHARS$ があるので、$NAMES$ で読むと違う値になります。$NAMES$ を使っていなければ、このまま保存して大丈夫です。",
     "placeholders": {
       "names": {
         "content": "$1"
+      },
+      "chars": {
+        "content": "$2"
       }
     }
+  },
+  "reportSecretShMisreads": {
+    "message": "このファイルの書き方（改行の種類や = の前後の空白）のため、シェルの source コマンドで読むと正しい値になりません。source で読んでいなければ、このまま保存して大丈夫です。"
   },
   "reportSecretPlaceholder": {
     "message": "ここに値を貼り付け"
@@ -1695,7 +1704,7 @@
     "message": "保存しました。「AI に送る」を押すと、保存したことを AI に伝えます（値は送りません）。間違えたときは、もう一度入力すると置き換えられます。"
   },
   "reportSecretSavedWithdrawn": {
-    "message": "保存しました。間違えたときは、もう一度入力すると置き換えられます。"
+    "message": "保存しました。AI に伝えるには、「すべてコピー」を押して、AI との会話に貼ってください（値は入りません）。間違えたときは、もう一度入力すると置き換えられます。"
   },
   "reportSecretWhyMalformed": {
     "message": "AI が書いた保存先（ファイルとキー）を読み取れないので、この欄は使えません。"
@@ -1704,7 +1713,7 @@
     "message": "AI が書いた保存先に、目に見えない文字が混ざっているので、この欄は使えません。"
   },
   "reportSecretWhyRelativePath": {
-    "message": "AI がファイルの場所を途中からしか書いていないので、保存先が決まらず、この欄は使えません。"
+    "message": "AI が書いた保存先では、どのフォルダのファイルかが分からないので、この欄は使えません。"
   },
   "reportSecretWhyBadKey": {
     "message": "AI が書いたキーに、キーに使えない文字があるので、この欄は使えません。"
@@ -1740,7 +1749,7 @@
     "message": "このコンピュータのほかのユーザーが持っているファイルなので、保存できません。"
   },
   "reportSecretWhyHardLink": {
-    "message": "同じ中身が別の名前のファイルとしても置かれています（ハードリンク）。保存すると片方だけが変わってしまうので、保存できません。"
+    "message": "このファイルは、別の名前でも置かれています（ハードリンク）。ここから保存するとつながりが切れるので、保存できません。エディタでファイルを開いて、値を書いてください。"
   },
   "reportSecretWhyLine": {
     "message": "ファイルの $LINE$ 行目を読み取れないので、保存できません。",
@@ -1771,13 +1780,13 @@
     "message": "文字として読めない部分があります（UTF-8 ではありません）。"
   },
   "reportSecretMendLine": {
-    "message": "その行を直してからこの窓に戻ると、保存できます。"
+    "message": "その行を直してこの窓に戻ると、保存できるようになります。"
   },
   "reportSecretChanged": {
-    "message": "ファイルの中身が変わったので、まだ保存していません。上の説明を確かめて、もう一度保存してください。"
+    "message": "この欄を表示したあとでファイルが変わったので、まだ保存していません。上の説明は今の状態に直しました。よければ、もう一度ボタンを押してください。"
   },
   "reportSecretFailed": {
-    "message": "保存できませんでした。ファイルは元のままで、入力した値もここに残っています。もう一度試してください。"
+    "message": "保存できませんでした。ファイルは元のままで、入力した値もここに残っています。もう一度試してください。何度も失敗するときは、エディタでファイルに書いてください。"
   },
   "reportSecretLineBreak": {
     "message": "途中で改行している値は保存できません。値だけをコピーして、もう一度貼り付けてください。"
@@ -1789,7 +1798,7 @@
     "message": "\\ で終わる値は保存できません。次の行まで間違って読むプログラムがあるためです。"
   },
   "reportSecretNoCommonForm": {
-    "message": "' と $CHARS$ が両方ある値は、どう書いても正しく読めないプログラムがあるので、保存できません。できれば別の値にしてください。",
+    "message": "この値には ' と $CHARS$ の両方があります。プログラムによって読み方が変わるので、ここからは保存できません。発行し直せるなら、これらのない値にしてください。変えられないときは、エディタでファイルに書いて、使うプログラムで読めるかを確かめてください。",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1797,25 +1806,36 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "今ある値を置き換えて送りますか？"
+    "message": "ファイルの値を置き換えてから、報告を送りますか？"
   },
   "reportSecretReplaceDetail": {
-    "message": "入力した値をまだ保存していません。次のキーにはもう値が入っていて、置き換えると元の値には戻せません。"
+    "message": "入力した値は、まだ保存していません。次のキーにはもう値が入っていて、置き換えると元の値には戻せません。AI には、保存したことだけを伝えます。置き換えずに送るときは、戻って欄を空にしてください。"
   },
   "reportSecretGoBack": {
     "message": "戻る"
   },
   "reportSecretReplaceDo": {
-    "message": "置き換えて送る"
+    "message": "置き換えて報告を送る"
   },
   "reportSecretNotSent": {
-    "message": "入力した値を保存できなかったので、まだ送っていません。その欄の説明を見て直すか、欄を空にしてから送ってください。"
+    "message": "「$LABEL$」を保存できなかったので、まだ送っていません。その欄の説明を見て直すか、欄を空にしてから送ってください。",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      }
+    }
   },
   "reportSecretSendHintEmpty": {
-    "message": "値を入力するか、コメントを書くか、ファイルを添付すると送れます"
+    "message": "値を入力するか、コメントを書くか、ファイルを添付すると送れます（値そのものは AI に送りません）"
+  },
+  "reportSecretReadEntered": {
+    "message": "入力した値は、ファイルに保存します（AI には送りません）"
+  },
+  "reportSecretWithdrawnDetail": {
+    "message": "ファイルへの保存は、まだできます。AI に伝えるには、「すべてコピー」を押して、AI との会話に貼ってください（入力した値は入りません）。"
   },
   "reportSecretCloseAsk": {
-    "message": "AI に送らずに閉じますか？"
+    "message": "この報告を閉じますか？"
   },
   "reportSecretCloseDetail": {
     "message": "閉じると、この報告は終わります。"
@@ -1825,12 +1845,6 @@
   },
   "reportSecretCloseSaved": {
     "message": "保存した値はファイルに残り、保存したことは AI に伝わります。"
-  },
-  "reportSecretCloseDo": {
-    "message": "送らずに閉じる"
-  },
-  "reportSecretWithdrawnAsk": {
-    "message": "この報告を閉じますか？"
   },
   "reportSecretWithdrawnSaved": {
     "message": "保存した値はファイルに残ります。AI はもう待っていないので、保存したことは伝わりません。伝えるには「すべてコピー」を押して、AI との会話に貼ってください。"

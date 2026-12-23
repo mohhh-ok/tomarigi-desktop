@@ -1645,7 +1645,7 @@
     "message": "File"
   },
   "reportSecretKey": {
-    "message": "Key"
+    "message": "Key name"
   },
   "reportSecretAdd": {
     "message": "A line with this key will be added to the file."
@@ -1659,22 +1659,31 @@
   "reportSecretCreate": {
     "message": "This file doesn’t exist yet. Saving creates it."
   },
+  "reportSecretNotToAi": {
+    "message": "The value is only written to this file; it isn’t sent to the AI."
+  },
   "reportSecretOutside": {
     "message": "This file is outside the folder the AI is working in. Check that it is the right place."
   },
   "reportSecretGitCould": {
-    "message": "This file can be included in a Git commit. Anyone who can see the repository would then see the value."
+    "message": "Git doesn’t ignore this file, so a commit would include the value. If you don’t want that, have the AI make Git ignore it before you save."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether Git ignores this file. If it doesn’t, the value could be included in a commit."
+    "message": "Couldn’t check whether Git ignores this file. Before you commit, check that it isn’t included."
   },
   "reportSecretReaders": {
-    "message": "Read by $NAMES$, the value will not be exactly what you entered. If you don’t use it with this file, this is no problem.",
+    "message": "The value has $CHARS$ in it, so $NAMES$ would read it as a different value. If you don’t use $NAMES$, you can save it as it is.",
     "placeholders": {
       "names": {
         "content": "$1"
+      },
+      "chars": {
+        "content": "$2"
       }
     }
+  },
+  "reportSecretShMisreads": {
+    "message": "Because of how this file is written (its line endings, or spaces around =), a shell’s “source” command would not read the right value from it. If you don’t read it that way, you can save as it is."
   },
   "reportSecretPlaceholder": {
     "message": "Paste the value"
@@ -1695,7 +1704,7 @@
     "message": "Saved. “Send to AI” tells the AI that it was saved; the value isn’t sent. If it was wrong, enter it again."
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. If it was wrong, enter it again."
+    "message": "Saved. To tell the AI, press “Copy all” and paste it into your conversation with the AI (the value isn’t in it). If it was wrong, enter it again."
   },
   "reportSecretWhyMalformed": {
     "message": "The AI didn’t say properly which file and key to save to, so this can’t be used."
@@ -1704,7 +1713,7 @@
     "message": "What the AI wrote here has invisible characters in it, so this can’t be used."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t write the file’s full path, so it isn’t clear where to save, and this can’t be used."
+    "message": "What the AI wrote doesn’t say which folder the file is in, so this can’t be used."
   },
   "reportSecretWhyBadKey": {
     "message": "The key the AI wrote has characters a key can’t have, so this can’t be used."
@@ -1740,7 +1749,7 @@
     "message": "This file belongs to another user of this computer, so nothing is saved there."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also appears under another name (a hard link). Saving would leave only one of them changed, so nothing is saved."
+    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
   },
   "reportSecretWhyLine": {
     "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
@@ -1771,13 +1780,13 @@
     "message": "It has characters that can’t be read as text (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line, then come back here to save."
+    "message": "Correct the line and come back to this window, and you can save."
   },
   "reportSecretChanged": {
-    "message": "Not saved yet, as the file has changed. Check what is said above, then save again."
+    "message": "The file has changed since this was shown, so nothing is saved yet. What is said above is now up to date: if it is right, press the button again."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again."
+    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
   },
   "reportSecretLineBreak": {
     "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
@@ -1789,7 +1798,7 @@
     "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. There is no way to write that which programs read correctly, so it can’t be saved. Use another value if you can.",
+    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can have a new one issued, use one without them. If not, write it into the file in an editor, and check that your program reads it.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1797,10 +1806,10 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace the values there now and send?"
+    "message": "Replace the values in the file, then send the report?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered hasn’t been saved yet, and these keys already have a value. The values there now can’t be brought back."
+    "message": "What you entered isn’t saved yet. These keys already have a value, and once replaced it can’t be brought back. The AI is told only that they were saved. To send without replacing, go back and empty the field."
   },
   "reportSecretGoBack": {
     "message": "Go back"
@@ -1809,13 +1818,24 @@
     "message": "Replace and send"
   },
   "reportSecretNotSent": {
-    "message": "Not sent, as a value you entered couldn’t be saved. See why at that field, or empty it and send."
+    "message": "Not sent, as “$LABEL$” couldn’t be saved. See why at that field, or empty it and send.",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      }
+    }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send"
+    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+  },
+  "reportSecretReadEntered": {
+    "message": "The value you entered is saved in the file (it isn’t sent to the AI)"
+  },
+  "reportSecretWithdrawnDetail": {
+    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste it into your conversation with the AI (values you entered aren’t in it)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close without sending to the AI?"
+    "message": "Close this report?"
   },
   "reportSecretCloseDetail": {
     "message": "Closing ends this report."
@@ -1825,12 +1845,6 @@
   },
   "reportSecretCloseSaved": {
     "message": "Values you saved stay in their files, and the AI is told that they were saved."
-  },
-  "reportSecretCloseDo": {
-    "message": "Close without sending"
-  },
-  "reportSecretWithdrawnAsk": {
-    "message": "Close this report?"
   },
   "reportSecretWithdrawnSaved": {
     "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."

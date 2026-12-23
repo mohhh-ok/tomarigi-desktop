@@ -82,7 +82,7 @@ describe("the question before a report closes", () => {
     const [draft, entered, saved] = ONE;
     expect(closeWords(draft, false)).toMatchObject({ ask: "reportCloseAsk", details: ["reportCloseAskDetail"], end: "reportDiscard" });
     expect(closeWords(entered, false)).toMatchObject({ details: ["reportSecretCloseDetail", "reportSecretCloseEntered"], end: "reportDiscard" });
-    expect(closeWords(saved, false)).toMatchObject({ details: ["reportSecretCloseDetail", "reportSecretCloseSaved"], end: "reportSecretCloseDo" });
+    expect(closeWords(saved, false)).toMatchObject({ details: ["reportSecretCloseDetail", "reportSecretCloseSaved"], end: "reportClose" });
     expect(closeWords(saved, true)).toMatchObject({ details: ["reportSecretWithdrawnSaved"], end: "reportClose" });
     expect(closeWords({ draft: true, entered: true, saved: true }, true)).toMatchObject({
       details: ["reportWithdrawnCloseAskDetail", "reportSecretCloseEntered", "reportSecretWithdrawnSaved"],

@@ -1,7 +1,7 @@
 // The secret fields of a report (docs/design/reports.md "Secret fields (#85)", "The page"), each drawn into the empty
 // element beside its label. Every text is alone in its element: report-marks.ts joins text nodes side by side in the
 // article, which would take one React still holds
-import { useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { MdCheck, MdErrorOutline, MdWarningAmber } from "react-icons/md";
 import { t, type MessageName } from "@/lib/i18n";
@@ -80,10 +80,23 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
   const judged = judgeSecret(value);
   const cantBe = value && "refused" in judged ? refusalOf(judged.refused, value) : null;
   const stopped = cantBe ?? refusal;
-  const readers = usable ? misreaders(look, value) : [];
+  const readers = misreaders(value);
   const held = locked || secrets.saving;
   const canSave = usable && !!value && !cantBe && !held;
   const saved = look.saved && !value;
+
+  // The next value starts hidden again
+  useEffect(() => {
+    if (!value) setShown(false);
+  }, [value]);
+  // What a press on Save answers is under the field: not behind the band at the bottom of a narrow window
+  const boxRef = useRef<HTMLSpanElement>(null);
+  const answered = refused ?? (saved && "saved");
+  const before = useRef(answered);
+  useEffect(() => {
+    if (answered && answered !== before.current) boxRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    before.current = answered;
+  }, [answered]);
 
   const put = (text: string) => {
     const one = pastedSecret(text);
@@ -97,10 +110,11 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
   const cautions: Said[] = [];
   if (look.outside) cautions.push({ key: "reportSecretOutside" });
   if (look.git) cautions.push({ key: look.git === "could" ? "reportSecretGitCould" : "reportSecretGitUnknown" });
-  if (readers.length) cautions.push({ key: "reportSecretReaders", args: [readers.join(" / ")] });
+  if (look.shMisreads) cautions.push({ key: "reportSecretShMisreads" });
+  if (readers.names.length) cautions.push({ key: "reportSecretReaders", args: [readers.names.join(" / "), readers.characters.join(" ")] });
 
   return (
-    <span className="report-secret-box" data-unusable={usable ? undefined : ""}>
+    <span ref={boxRef} className="report-secret-box" data-unusable={usable ? undefined : ""}>
       <span className="report-secret-target">
         <span className="report-secret-name">{t("reportSecretFile")}</span>
         <code>{look.path ?? (look.file || "—")}</code>
@@ -108,7 +122,7 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
         <code>{look.key || "—"}</code>
       </span>
       {why.length > 0 && <Line className="report-secret-why" icon={<MdErrorOutline aria-hidden />} said={why} />}
-      {usable && !saved && <Line className="report-secret-what" said={[{ key: WHAT[look.act!] }]} />}
+      {usable && !saved && <Line className="report-secret-what" said={[{ key: WHAT[look.act!] }, { key: "reportSecretNotToAi" }]} />}
       {usable && cautions.map((c) => <Line key={c.key} className="report-secret-caution" icon={<MdWarningAmber aria-hidden />} said={[c]} />)}
       {/* What was entered stays, to be taken out, when the file can't take it any more */}
       {(usable || value) && (

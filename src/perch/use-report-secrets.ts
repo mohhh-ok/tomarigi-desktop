@@ -3,7 +3,7 @@
 // in the draft, a comment, a log line or a message
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { judgeSecret, looksOf, secretsIn, type SaveWhy, type SecretLook, type SecretSaved } from "@/lib/report-secrets";
+import { judgeSecret, looksOf, secretsIn, strayed, type SaveWhy, type SecretLook, type SecretSaved } from "@/lib/report-secrets";
 import type { MockSecrets } from "./mock-secrets";
 
 export type Entered = ReadonlyMap<number, string>;
@@ -18,15 +18,13 @@ export interface ReportSecrets {
   refuse: (field: number, why: SaveWhy) => void;
   save: (field: number) => Promise<boolean>;
   /** Reads the files again before a send. `movedAt`: a field entered in that would now go elsewhere, or with a caution the
-   * user has not seen, refused as changed. `replaced`: those that have a value to replace */
-  review: () => Promise<{ movedAt: number | null; replaced: SecretLook[] }>;
-  /** Saves everything entered, in report order; the field that couldn't be saved, or null */
-  saveAll: () => Promise<number | null>;
+   * user has not seen, refused as changed. `replaced`: those that have a value to replace. `looks`: what was read */
+  review: () => Promise<{ movedAt: number | null; replaced: SecretLook[]; looks: readonly SecretLook[] }>;
+  /** Saves everything entered, in report order, only as `reviewed` had it; the field that couldn't be saved, or null */
+  saveAll: (reviewed: readonly SecretLook[]) => Promise<number | null>;
 }
 
 const NONE: Entered = new Map();
-
-const cautionsOf = (look?: SecretLook) => [look?.outside && "outside", look?.git && "git", look?.shMisreads && "sh"].filter(Boolean);
 
 function without<T>(map: ReadonlyMap<number, T>, field: number): ReadonlyMap<number, T> {
   const left = new Map(map);
@@ -137,23 +135,29 @@ export function useReportSecrets({
   }, []);
   const save = useCallback((field: number) => alone(() => saveOne(field), false), [alone, saveOne]);
   const inOrder = () => [...now.current.entered.keys()].sort((a, b) => a - b);
-  const saveAll = useCallback(async () => {
+  const saveAll = useCallback(async (reviewed: readonly SecretLook[]) => {
     const first = inOrder()[0];
     if (first === undefined) return null;
     return alone(async () => {
-      for (const field of inOrder()) if (!(await saveOne(field))) return field;
+      for (const field of inOrder()) {
+        // Another save of this send may have made the file or added to it, but nothing else may have changed
+        const at = now.current.looks?.[field];
+        const changed = strayed(reviewed[field], at) || (at?.act === "replace" && reviewed[field].act !== "replace");
+        if (changed) refuse(field, "changed");
+        if (changed || !(await saveOne(field))) return field;
+      }
       return null;
     }, first);
-  }, [alone, saveOne]);
+  }, [alone, saveOne, refuse]);
   const review = useCallback(async () => {
-    if (!now.current.entered.size) return { movedAt: null, replaced: [] };
-    const seen = now.current.looks;
+    if (!now.current.entered.size) return { movedAt: null, replaced: [], looks: [] };
+    const shown = now.current.looks ?? [];
     await look();
-    const at = (field: number) => now.current.looks?.[field];
-    const moved = inOrder().filter((field) => seen?.[field]?.path !== at(field)?.path || cautionsOf(at(field)).some((c) => !cautionsOf(seen?.[field]).includes(c)));
+    const looks = now.current.looks ?? [];
+    const moved = inOrder().filter((field) => strayed(shown[field], looks[field]));
     moved.forEach((field) => refuse(field, "changed"));
-    const replaced = inOrder().flatMap((field) => at(field)?.act === "replace" ? [at(field)!] : []);
-    return { movedAt: moved[0] ?? null, replaced };
+    const replaced = inOrder().map((field) => looks[field]).filter((l) => l?.act === "replace");
+    return { movedAt: moved[0] ?? null, replaced, looks };
   }, [look, refuse]);
 
   return { looks, entered, refused, saving, enter, refuse, save, review, saveAll };

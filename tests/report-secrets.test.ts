@@ -4,7 +4,7 @@ import markers from "./fixtures/reports/secrets.json";
 import values from "./fixtures/reports/secret-values.json";
 import { secretTargetAt } from "../src/lib/report-buttons.ts";
 import { renderReport } from "../src/lib/report-markdown.ts";
-import { clashing, judgeSecret, looksOf, misreaders, pastedSecret, refusalOf, secretsIn, whyOf, type SecretLook } from "../src/lib/report-secrets.ts";
+import { clashing, judgeSecret, looksOf, misreaders, pastedSecret, refusalOf, secretsIn, strayed, whyOf, type SecretLook } from "../src/lib/report-secrets.ts";
 import { narrowToQuote } from "../src/lib/reports.ts";
 
 test.each(markers.map((row) => [row.name, row] as const))("marker: %s", (_, row) => {
@@ -53,8 +53,18 @@ test("a refusal names the characters, never the value", () => {
 });
 
 test("the readers that read it differently are named together", () => {
-  expect(misreaders({ shMisreads: true }, "a $b")).toEqual(["sh (source)", "Bun"]);
-  expect(misreaders({ shMisreads: false }, "plain")).toEqual([]);
+  expect(misreaders("a ${b} c")).toEqual({ names: ["Bun", "python-dotenv"], characters: ["$"] });
+  expect(misreaders("a $b\\\\ c")).toEqual({ names: ["Bun", "python-dotenv"], characters: ["$", "\\"] });
+  expect(misreaders("plain")).toEqual({ names: [], characters: [] });
+});
+
+test("a save that would go elsewhere than shown, or has a caution not shown, has strayed", () => {
+  const shown: SecretLook = { label: "A", file: "~/.env", key: "K", saved: false, path: "/a/.env", act: "create", outside: false, git: "unknown", shMisreads: false };
+  expect(strayed(shown, { ...shown, act: "add" })).toBe(false);
+  expect(strayed({ ...shown, outside: true }, shown)).toBe(false);
+  for (const now of [{ ...shown, path: "/b/.env" }, { ...shown, git: "could" as const }, { ...shown, outside: true }, { ...shown, shMisreads: true }, undefined]) {
+    expect(strayed(shown, now)).toBe(true);
+  }
 });
 
 test("pasting drops the line breaks at the end only", () => {

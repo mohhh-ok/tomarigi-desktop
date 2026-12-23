@@ -132,14 +132,23 @@ export function refusalOf(why: SaveWhy, value: string): Said | null {
   return why in REFUSED ? { key: REFUSED[why as keyof typeof REFUSED] } : null;
 }
 
-/** What reads the file otherwise than it was entered, by the names people know them by */
-export function misreaders(look: Pick<SecretLook, "shMisreads">, value: string): string[] {
+const cautionsOf = (look: SecretLook) => [look.outside && "outside", look.git, look.shMisreads && "sh"].filter(Boolean);
+
+/** Whether a save would now go elsewhere than the user was shown, or has a caution that wasn't shown */
+export function strayed(shown: SecretLook | undefined, now: SecretLook | undefined): boolean {
+  if (!shown || !now || shown.path !== now.path) return true;
+  const known = cautionsOf(shown);
+  return cautionsOf(now).some((c) => !known.includes(c));
+}
+
+/** Who reads the value otherwise than it was entered, by the names people know them by, and what in it causes that */
+export function misreaders(value: string): { names: string[]; characters: string[] } {
   const judged = judgeSecret(value);
-  const names: string[] = look.shMisreads ? ["sh (source)"] : [];
-  if (!("differs" in judged)) return names;
-  if (judged.differs.includes("bun")) names.push("Bun");
-  if (judged.differs.includes("python-dotenv")) names.push("python-dotenv");
-  return names;
+  const differs = "differs" in judged ? judged.differs : [];
+  const characters = new Set<string>();
+  if (differs.includes("bun")) characters.add("$");
+  if (differs.includes("python-dotenv")) characters.add(/\$\{[^}]*\}/.test(value) && !value.includes("'") ? "$" : "\\");
+  return { names: differs.map((d) => (d === "bun" ? "Bun" : d)), characters: [...characters] };
 }
 
 export type SecretRefused = "empty" | "lineBreak" | "controlCharacter" | "endsInBackslash" | "noCommonForm";

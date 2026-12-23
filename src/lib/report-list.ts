@@ -87,10 +87,10 @@ export function closeWords(w: Written, withdrawn: boolean): CloseWords {
   const words: CloseWords = withdrawn
     ? w.draft
       ? { ask: "reportWithdrawnCloseAsk", details: ["reportWithdrawnCloseAskDetail"], keep: "reportKeepOpen", end: "reportWithdrawnCloseDo" }
-      : { ask: "reportSecretWithdrawnAsk", details: [], keep: "reportKeepOpen", end: w.entered ? "reportWithdrawnCloseDo" : "reportClose" }
+      : { ask: "reportSecretCloseAsk", details: [], keep: "reportKeepOpen", end: w.entered ? "reportWithdrawnCloseDo" : "reportClose" }
     : w.draft
       ? { ask: "reportCloseAsk", details: ["reportCloseAskDetail"], keep: "reportKeepWriting", end: "reportDiscard" }
-      : { ask: "reportSecretCloseAsk", details: ["reportSecretCloseDetail"], keep: "reportKeepOpen", end: w.entered ? "reportDiscard" : "reportSecretCloseDo" };
+      : { ask: "reportSecretCloseAsk", details: ["reportSecretCloseDetail"], keep: "reportKeepOpen", end: w.entered ? "reportDiscard" : "reportClose" };
   if (w.entered) words.details.push("reportSecretCloseEntered");
   if (w.saved) words.details.push(withdrawn ? "reportSecretWithdrawnSaved" : "reportSecretCloseSaved");
   return words;

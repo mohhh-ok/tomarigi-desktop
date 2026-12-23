@@ -343,6 +343,15 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "run by tools/env-readers-check.ts, which names the files: values in, how each is written out"]
+    fn values_for_the_real_readers() {
+        let of = |name: &str| std::env::var(name).unwrap();
+        let values: Vec<String> = serde_json::from_str(&std::fs::read_to_string(of("ENV_READERS_IN")).unwrap()).unwrap();
+        let written: Vec<Option<String>> = values.iter().map(|v| written_as(v).ok()).collect();
+        std::fs::write(of("ENV_READERS_OUT"), serde_json::to_string(&written).unwrap()).unwrap();
+    }
+
+    #[test]
     fn a_file_that_is_no_text_names_its_line() {
         assert_eq!(text_of(b"A=1\nB=\xff\n"), Err(Unread { line: 2, cause: Cause::Characters }));
     }
