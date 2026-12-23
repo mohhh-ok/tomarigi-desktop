@@ -1289,7 +1289,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 {t("reportSecretGoBack")}
               </button>
               <button type="button" className="report-primary" onClick={() => void send(replaceAsk.with_, replaceAsk.looks)}>
-                {t("reportSecretReplaceDo")}
+                {t(replaceAsk.with_.read ? "reportSecretReplaceRead" : replaceAsk.with_.closeRequest ? "reportSecretReplaceCloseRequest" : "reportSecretReplaceDo")}
               </button>
             </div>
           </div>

@@ -75,7 +75,7 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
   const why = whyOf(look);
   const usable = !why.length && !!look.act;
   const refused = secrets.refused.get(field);
-  const refusal = refused ? refusalOf(refused, value) : null;
+  const refusal = refused ? refusalOf(refused, value, look.act) : null;
   // Said as it is entered, before Save is pressed
   const judged = judgeSecret(value);
   const cantBe = value && "refused" in judged ? refusalOf(judged.refused, value) : null;
@@ -176,7 +176,7 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
             className="report-secret-saved"
             role="status"
             icon={<MdCheck aria-hidden />}
-            said={[{ key: withdrawn ? "reportSecretSavedWithdrawn" : "reportSecretSaved" }]}
+            said={[withdrawn ? { key: "reportSecretSavedWithdrawn" } : { key: "reportSecretSaved", args: [t("reportRead")] }]}
           />
         )
       )}

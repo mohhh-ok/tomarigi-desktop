@@ -530,6 +530,7 @@ export const PLACEHOLDERS = {
   settingsFileIgnoredKeys: { keys: "$1" },
   settingsFileSecretKeys: { keys: "$1" },
   reportSecretReaders: { names: "$1", chars: "$2" },
+  reportSecretSaved: { read: "$1" },
   reportSecretNotSent: { label: "$1" },
   reportSecretWhyLine: { line: "$1" },
   reportSecretLineShares: { key: "$1" },

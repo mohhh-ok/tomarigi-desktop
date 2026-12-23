@@ -124,9 +124,9 @@ const REFUSED: Record<Exclude<SecretRefused, "noCommonForm" | "empty">, MessageN
   endsInBackslash: "reportSecretEndsInBackslash",
 };
 
-/** Why what is entered wasn't saved. None for what the look already says of the file */
-export function refusalOf(why: SaveWhy, value: string): Said | null {
-  if (why === "changed") return { key: "reportSecretChanged" };
+/** Why what is entered wasn't saved. None for what the look already says of the file. `act`: what a save would do now */
+export function refusalOf(why: SaveWhy, value: string, act?: SecretAct): Said | null {
+  if (why === "changed") return { key: act === "replace" ? "reportSecretChangedReplace" : "reportSecretChanged" };
   if (why === "failed") return { key: "reportSecretFailed" };
   if (why === "noCommonForm") return { key: "reportSecretNoCommonForm", args: [clashing(value).join(" ")] };
   return why in REFUSED ? { key: REFUSED[why as keyof typeof REFUSED] } : null;
