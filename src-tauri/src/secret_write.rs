@@ -9,8 +9,8 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 const MAX_BYTES: u64 = 1024 * 1024;
-/// In the reports folder: the temporary file of the save that runs, and the file it is replacing once that begins, for
-/// the next start should the app die in it
+/// In the reports folder: a list of the temporary file of the save that runs, with the file it is replacing once that
+/// begins, and of those that couldn't be cleared up. Read at the next start, should the app die in a save
 const NOTE_FILE: &str = "secret-temp.json";
 const TEMP_PREFIX: &str = ".tomarigi-secret-";
 const TEMP_SUFFIX: &str = ".tmp";
@@ -199,9 +199,10 @@ impl Target {
         let name = format!("{TEMP_PREFIX}{:016x}{:016x}{TEMP_SUFFIX}", report_core::random_part(now), report_core::random_part(now));
         let files = Files { real: self.real.clone(), temp: folder.join(name) };
         let note = reports.join(NOTE_FILE);
-        let keep_note = |v: Value| private_fs::write_private(&note, &v.to_string()).map_err(|_| Why::Failed);
+        let others = notes(&note);
+        let keep_note = |own: Option<Value>| keep_notes(&note, &others.iter().cloned().chain(own).collect::<Vec<_>>()).map_err(|_| Why::Failed);
         // Without the note a crash would leave the secret in a file nobody knows of
-        keep_note(json!({ "path": files.temp }))?;
+        keep_note(Some(json!({ "path": files.temp })))?;
         let ready = self.make(&files.temp, new.as_bytes()).and_then(|()| {
             before_swap();
             if read(&self.real)? == self.now { Ok(()) } else { Err(Why::Changed) }
@@ -209,7 +210,7 @@ impl Target {
         let (saved, cleaned) = match ready {
             Ok(()) if self.now.is_some() => {
                 // `real` in the note says that from here on the file may be missing under its own name
-                match keep_note(json!({ "path": files.temp, "real": files.real })) {
+                match keep_note(Some(json!({ "path": files.temp, "real": files.real }))) {
                     Ok(()) => files.swap(replace),
                     Err(why) => (Err(why), remove(&files.temp).is_ok()),
                 }
@@ -220,7 +221,7 @@ impl Target {
             }
         };
         if cleaned {
-            fs::remove_file(&note).ok();
+            keep_note(None).ok();
         }
         saved
     }
@@ -365,28 +366,43 @@ fn copy_access_list(old: i32, new: i32) -> std::io::Result<()> {
     if done < 0 { Err(std::io::Error::last_os_error()) } else { Ok(()) }
 }
 
-/// Clears up after a save that the app died in or that couldn't clear up itself, with the file it was replacing put back
-/// if that is gone. Whether anything was left
+fn notes(file: &Path) -> Vec<Value> {
+    private_fs::read_json(file).and_then(|v| v.as_array().cloned()).unwrap_or_default()
+}
+
+fn keep_notes(file: &Path, notes: &[Value]) -> std::io::Result<()> {
+    if notes.is_empty() { remove(file) } else { private_fs::write_private(file, &json!(notes).to_string()) }
+}
+
+/// Clears up after the saves that the app died in or that couldn't clear up themselves, with the file one was replacing
+/// put back if that is gone. What can't be cleared yet stays noted, for the next save or start. Whether anything was
 pub(crate) fn remove_left(reports: &Path) -> bool {
-    let note = reports.join(NOTE_FILE);
-    let Some(noted) = private_fs::read_json(&note) else { return false };
-    let Some(temp) = noted["path"].as_str().map(PathBuf::from) else { return false };
-    let ours = temp.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_prefix(TEMP_PREFIX)?.strip_suffix(TEMP_SUFFIX)).is_some_and(|r| {
-        r.len() == 32 && r.bytes().all(|b| b.is_ascii_hexdigit())
-    });
+    let file = reports.join(NOTE_FILE);
+    let noted = notes(&file);
+    let done: Vec<Option<bool>> = noted.iter().map(clear).collect();
+    let left: Vec<Value> = noted.iter().zip(&done).filter(|(_, done)| **done == Some(false)).map(|(n, _)| n.clone()).collect();
+    if left.len() < noted.len() {
+        keep_notes(&file, &left).ok();
+    }
+    done.contains(&Some(true))
+}
+
+/// Whether what a note names is cleared now; None when nothing is there, or it isn't a save's
+fn clear(note: &Value) -> Option<bool> {
+    let temp = PathBuf::from(note["path"].as_str()?);
+    let random = temp.file_name()?.to_str()?.strip_prefix(TEMP_PREFIX)?.strip_suffix(TEMP_SUFFIX)?;
+    if random.len() != 32 || !random.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
     let is_file = |p: &Path| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file());
-    let there = ours && (is_file(&temp) || is_file(&temp.with_extension("old")));
-    let real = noted["real"].as_str().map(PathBuf::from).filter(|r| r.parent() == temp.parent());
-    let cleared = || match real {
+    if !is_file(&temp) && !is_file(&temp.with_extension("old")) {
+        return None;
+    }
+    let real = note["real"].as_str().map(PathBuf::from).filter(|r| r.parent() == temp.parent());
+    Some(match real {
         Some(real) => Files { real, temp }.settle().is_ok(),
         None => remove(&temp).is_ok(),
-    };
-    if there && !cleared() {
-        // Kept noted, for the next save or start
-        return false;
-    }
-    fs::remove_file(&note).ok();
-    there
+    })
 }
 
 /// Whether `real` is under the folder the report was sent from, or under the top of the repository that folder is in,

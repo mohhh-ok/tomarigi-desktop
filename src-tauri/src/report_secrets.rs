@@ -132,7 +132,7 @@ fn save(taken: &Taken, field: usize, seen: &Seen, value: &str, home: Option<&Pat
     let asked = marker.and_then(|m| m.target.as_ref()).ok_or(NotSaved::NoField)?;
     let written = env_file::written_as(value).map_err(NotSaved::Value)?;
     let _one = SAVING.lock().unwrap_or_else(|e| e.into_inner());
-    // This save's note takes the place of the one a save left behind
+    // A save that stopped midway may have left this file under another name
     secret_write::remove_left(reports);
     let target = secret_write::target(&asked.file, &asked.key, home).map_err(NotSaved::File)?;
     if target.real.to_string_lossy() != seen.path || target.plan.act != seen.act {

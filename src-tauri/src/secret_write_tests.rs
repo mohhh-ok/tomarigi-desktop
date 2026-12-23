@@ -155,7 +155,7 @@ fn the_new_file_is_never_open_to_others_while_it_is_made() {
 fn what_a_crash_left_goes_at_the_next_start() {
     let d = dir();
     let left = d.join(format!("{TEMP_PREFIX}{}{TEMP_SUFFIX}", "0a".repeat(16)));
-    let note = |path: &Path| fs::write(d.join(NOTE_FILE), json!({ "path": path }).to_string()).unwrap();
+    let note = |path: &Path| fs::write(d.join(NOTE_FILE), json!([{ "path": path }]).to_string()).unwrap();
     put(&left, "KEY=x\n", 0o600);
     note(&left);
     assert!(remove_left(&d));
@@ -197,7 +197,7 @@ fn a_crash_midway_through_a_replacing_loses_nothing() {
     let after = |there: &[(&str, &str)]| {
         let d = dir();
         there.iter().for_each(|(name, text)| put(&d.join(name), text, 0o600));
-        fs::write(d.join(NOTE_FILE), json!({ "path": d.join(&temp), "real": d.join(".env") }).to_string()).unwrap();
+        fs::write(d.join(NOTE_FILE), json!([{ "path": d.join(&temp), "real": d.join(".env") }]).to_string()).unwrap();
         assert_eq!(remove_left(&d), there.iter().any(|(name, _)| *name != ".env"));
         names(&d).into_iter().map(|n| (n.clone(), fs::read_to_string(d.join(n)).unwrap())).collect::<Vec<_>>()
     };
@@ -208,6 +208,21 @@ fn a_crash_midway_through_a_replacing_loses_nothing() {
     assert_eq!(after(&[(".env", "new"), (&old, "was")]), [file(".env", "new")]);
     assert_eq!(after(&[(".env", "made since"), (&old, "was"), (&temp, "new")]), [file(".env", "made since"), file(&old, "was")]);
     assert_eq!(after(&[(".env", "new")]), [file(".env", "new")]);
+}
+
+#[test]
+fn what_cannot_be_cleared_yet_stays_noted_through_other_saves() {
+    let d = dir();
+    fs::create_dir(d.join("f")).unwrap();
+    let left = d.join("f").join(format!("{TEMP_PREFIX}{}{TEMP_SUFFIX}", "0a".repeat(16)));
+    put(&left, "KEY=x\n", 0o600);
+    fs::write(d.join(NOTE_FILE), json!([{ "path": left }]).to_string()).unwrap();
+    fs::set_permissions(d.join("f"), fs::Permissions::from_mode(0o500)).unwrap();
+    assert!(!remove_left(&d));
+    at(&d.join(".env")).unwrap().save("KEY", "x", &d).unwrap();
+    fs::set_permissions(d.join("f"), fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(remove_left(&d));
+    assert_eq!((names(&d.join("f")), names(&d)), (vec![], vec![".env".to_string(), "f".to_string()]));
 }
 
 #[test]
