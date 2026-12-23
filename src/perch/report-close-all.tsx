@@ -6,7 +6,7 @@ import { cycleFocus } from "./report-dialog";
 import { useReportKeysOver } from "./use-report-keys";
 
 export function ReportCloseAll({
-  counts: { ids, written, entered, saved },
+  counts: { ids, written, entered, told },
   busy,
   onCancel,
   onCloseAll,
@@ -42,7 +42,11 @@ export function ReportCloseAll({
           <div id="report-close-all-detail">
             {written > 0 && <p className="report-dialog-detail">{t("reportCloseAllDetailWritten", String(written))}</p>}
             {entered && <p className="report-dialog-detail">{t("reportSecretCloseEntered")}</p>}
-            <p className="report-dialog-detail">{t(saved ? "reportSecretCloseSaved" : count === 1 ? "reportCloseAllDetailOne" : "reportCloseAllDetail")}</p>
+            {told.map((detail) => (
+              <p key={detail} className="report-dialog-detail">
+                {t(detail)}
+              </p>
+            ))}
           </div>
         </div>
         <div className="report-dialog-actions">

@@ -58,14 +58,15 @@ import { ACTIVE_MARKS, MARKED, marksOf, mediaFilesOf, mediaRefsOf, rangeText, SE
 import { mockAttachments } from "./mock-attachments";
 import { mockSecrets, mockSecretsReport, type MockSecretsKind } from "./mock-secrets";
 import { SecretFields } from "./report-secret-field";
-import { useReportSecrets, type Entered } from "./use-report-secrets";
+import { useReportSecrets } from "./use-report-secrets";
+import type { OpenReports, SendWith } from "@/lib/open-reports";
 import type { SecretLook } from "@/lib/report-secrets";
 import { BY_SELECTION, SelectionBox, type Box, type BoxClose } from "./report-selection-box";
 import { copyText } from "@/lib/clipboard";
 import { useCopyStatus } from "./use-copy-status";
 import { copyStatus, reportCopy, type ReportCopy } from "@/lib/copy-status";
 import { seenLine, type Rect } from "@/lib/report-box";
-import { anyWritten, closeWords, type EndedNotice, type Written } from "@/lib/report-list";
+import { anyWritten, closeWords, isUnsent, secretsWritten, type EndedNotice, type Written } from "@/lib/report-list";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
 
@@ -153,8 +154,6 @@ function isWholeArticle(range: Range, article: HTMLElement): boolean {
 
 // reports.rs SendOutcome
 type SendOutcome = "sent" | "withdrawn" | "failed";
-// Added to the sent result; reports.rs keeps each only as `true` (keep_flag)
-type SendWith = { closeRequest?: true; read?: true };
 
 const SAVE_DELAY_MS = 300;
 // How long a deleted comment can be put back
@@ -269,10 +268,7 @@ export interface InWindow {
   mockEntry?: Partial<ReportEntry>;
   mockDraft?: ReportDraft;
   onDraft?: (draft: ReportDraft) => void;
-  onWritten?: (written: Written) => void;
-  // What is entered in its secret fields and not saved, kept by the window as leaving the row unmounts them (#85)
-  entered?: Entered;
-  onEntered?: (entered: Entered) => void;
+  onWritten?: (draft: boolean) => void;
   // What was written here and couldn't be saved, kept while the window is open so leaving the row loses nothing
   failedDraft?: ReportDraft;
   onFailedDraft?: (draft: ReportDraft | null) => void;
@@ -313,7 +309,7 @@ function CommentsHeading({ count }: { count: number }) {
   );
 }
 
-export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock; inWindow?: InWindow }) {
+export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Mock; open: OpenReports; inWindow: InWindow }) {
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(mock ? mockLoaded(mock, inWindow.mockEntry) : undefined);
   const [draft, setDraft] = useState<ReportDraft>(inWindow.mockDraft ?? loaded?.draft ?? { comments: [], note: "" });
   const inWindowRef = useRef(inWindow);
@@ -322,32 +318,28 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // The media can be dragged out to another app on this platform (issue #47); the mock has it as macOS does, unless
   // `noDragOut` is in its address (Linux)
   const [dragOut, setDragOut] = useState(!!mock && !new URLSearchParams(location.search).has("noDragOut"));
-  const [sendFailed, setSendFailed] = useState(mock === "send-failed");
   const [saveFailed, setSaveFailed] = useState(mock === "save-failed" || !!inWindow.failedDraft);
   const [editing, setEditing] = useState<string | null>(null);
   const [box, setBox] = useState<Box | null>(null);
   // The close dialog open: R8's for a report with something written, or the withdrawn report's (R24)
   const [asking, setAsking] = useState<null | "write" | "withdrawn">(mock === "asking" ? "write" : null);
-  // Asked before a send that would replace values in files (#85)
-  const [replaceAsk, setReplaceAsk] = useState<{ with_: SendWith; looks: SecretLook[] } | null>(null);
+  // Kept by the window, as a send goes on when another report is shown. Withdrawn, there is nothing to send any more
+  const held = open.of(id);
+  const { ending: finishing } = held;
+  const sendable = !!loaded && !withdrawn;
+  const replaceAsk = sendable ? held.replaceAsk : null;
+  const notSaved = sendable ? held.notSaved : null;
+  const sendFailed = held.sendFailed || mock === "send-failed";
   const dialogOpen = !!asking || !!replaceAsk;
   // Where the focus was when the dialog opened: read before its first button takes it (autoFocus), and given back when
   // it closes that way (R20)
   const focusBeforeDialog = useRef<Element | null>(null);
+  const dialogWasOpen = useRef(false);
+  if (dialogOpen && !dialogWasOpen.current) focusBeforeDialog.current = document.activeElement;
+  dialogWasOpen.current = dialogOpen;
   const mockedSecrets = useMemo(() => (mock?.startsWith("secrets") ? mockSecrets(id, mock as MockSecretsKind) : undefined), [id, mock]);
-  const onEntered = useCallback((entered: Entered) => inWindowRef.current.onEntered?.(entered), []);
-  const secrets = useReportSecrets({ id, markdown: loaded?.markdown, mock: mockedSecrets, entered: inWindow.entered, hold: dialogOpen, onEntered });
-  // A send stopped, as something entered in a secret field couldn't be saved
-  // The secret field that stopped a send, said by the button that was pressed
-  const [notSaved, setNotSaved] = useState<{ field: number; read: boolean } | null>(null);
-  useEffect(() => {
-    setNotSaved((at) => (at && secrets.entered.has(at.field) ? at : null));
-  }, [secrets.entered]);
-  const has: Written = {
-    draft: hasWriting(draft),
-    entered: secrets.entered.size > 0,
-    saved: secrets.looks?.some((l) => l.saved) ?? !!loaded?.entry.secretsSaved,
-  };
+  const secrets = useReportSecrets({ id, open, markdown: loaded?.markdown, mock: mockedSecrets, hold: dialogOpen });
+  const has: Written = { draft: hasWriting(draft), ...secretsWritten(held, !!loaded?.entry.secretsSaved) };
   const written = anyWritten(has);
   const [copied, showCopied] = useCopyStatus<ReportCopy>();
   // Put in after the first paint, so the status line is already there when its words come and a screen reader says them
@@ -378,8 +370,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     return () => seen.disconnect();
   }, [loaded]);
   const bodyRef = useRef<HTMLElement>(null);
-  const draftRef = useRef(draft);
-  draftRef.current = draft;
+  const draftRef = useMemo(() => open.draft(id), [open, id]);
+  if (loaded) draftRef.current = draft;
   const mockAttachState = useMemo(() => (mock?.startsWith("attachments") ? mockAttachments(mock).state : undefined), [mock]);
   // A copy fetched from the network takes the place of what stood for it
   const fetched = useCallback(
@@ -394,8 +386,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // Sending or closing waits for the images' fetch to stop (up to 3 s): meanwhile nothing else ends the report, starts a
   // fetch or attaches a file (one that came after the send would never reach the agent). The ref is read at once, so a
   // second press before the next render does nothing too
-  const finishingRef = useRef(false);
-  const [finishing, setFinishing] = useState(false);
+  const finishingRef = useMemo(() => ({ get current() { return open.of(id).ending; } }), [open, id]);
   const attach = useReportAttachments({ id, mock: !!mock, withdrawn, endingRef: finishingRef, draftRef, setDraft, mockState: mockAttachState });
   // The part of the report a media held over it would make a new comment on (R15)
   const [partOver, setPartOver] = useState<Element | null>(null);
@@ -447,7 +438,12 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
 
   // The agent stops waiting (interrupted, the session ended, a newer report of the same file): the window says so (R9)
   useEffect(() => {
-    if (mock) return;
+    if (mock) {
+      // For tools/report-secret-check.mjs
+      const gone = () => setWithdrawn(true);
+      window.addEventListener("mock-withdrawn", gone);
+      return () => window.removeEventListener("mock-withdrawn", gone);
+    }
     const offs: Promise<() => void>[] = [
       listenAll<ReportEntry[]>("reports-changed", (e) => {
         const now = e.payload.find((r) => r.id === id);
@@ -457,7 +453,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       }),
     ];
     return () => offs.forEach((off) => void off.then((f) => f()));
-  }, [id, mock]);
+  }, [id, mock, finishingRef]);
 
   const save = useCallback(
     (written: ReportDraft) => {
@@ -474,14 +470,14 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   // The change waiting for its save: written at once when the report leaves the window (its row changed, R21), so the
   // last keys typed before that aren't lost
   const unsaved = useRef<ReportDraft | null>(null);
-  const { draft: hasDraft, entered: hasEntered, saved: hasSaved } = has;
+  const hasDraft = has.draft;
   useEffect(() => {
     // Before its draft is read, the empty draft here would mark the row as having nothing written, and its close
     // button would then end it without asking (R24)
     if (!mock && !loaded) return;
     // The row shows whether something is written as it is typed (R21)
-    inWindowRef.current.onWritten?.({ draft: hasDraft, entered: hasEntered, saved: hasSaved });
-  }, [mock, loaded, hasDraft, hasEntered, hasSaved]);
+    inWindowRef.current.onWritten?.(hasDraft);
+  }, [mock, loaded, hasDraft]);
   useEffect(() => {
     if (!mock && !loaded) return;
     if (mock) return inWindowRef.current.onDraft?.(draft);
@@ -504,16 +500,8 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     [save],
   );
 
-  const beginEnd = useCallback(() => {
-    if (finishingRef.current) return false;
-    finishingRef.current = true;
-    setFinishing(true);
-    return true;
-  }, []);
-  const endEnd = useCallback(() => {
-    finishingRef.current = false;
-    setFinishing(false);
-  }, []);
+  const beginEnd = useCallback(() => open.begin(id), [open, id]);
+  const endEnd = useCallback(() => open.change(id, { ending: false }), [open, id]);
 
   // The app closes the window once the close is done (reports.rs reports_discard); when the call itself fails, the
   // window can be closed again
@@ -531,28 +519,15 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
 
   // closeRequest: the close request button (docs/design/close-requests.md "The button"); read: the read button at the
   // end of the report (R26). Both send what is written too
-  const { review: reviewSecrets, saveAll: saveSecrets } = secrets;
+  const { beforeSend } = secrets;
   // agreed: the values the user agreed to replace
   const send = useCallback(async (with_: SendWith = {}, agreed: SecretLook[] = []) => {
     if (!loaded) return;
     setAsking(null);
-    setReplaceAsk(null);
     if (!beginEnd()) return;
-    setNotSaved(null);
+    open.change(id, { replaceAsk: null, notSaved: null, sendFailed: false });
     // What is entered in a secret field is saved first, whichever way it is sent (#85)
-    const { movedAt, replaced, looks } = await reviewSecrets();
-    if (movedAt === null && replaced.some((l) => !agreed.some((a) => a.path === l.path && a.key === l.key))) {
-      endEnd();
-      focusBeforeDialog.current = document.activeElement;
-      return setReplaceAsk({ with_, looks: replaced });
-    }
-    const stoppedAt = movedAt ?? (await saveSecrets(looks));
-    if (stoppedAt !== null) {
-      endEnd();
-      setNotSaved({ field: stoppedAt, read: !!with_.read });
-      articleRef.current?.querySelectorAll(SECRET_UI)[stoppedAt]?.scrollIntoView({ block: "center", behavior: "smooth" });
-      return;
-    }
+    if (!(await beforeSend(with_, agreed))) return endEnd();
     const result = { ...sentResult(loaded.entry.title, loaded.entry.source, draftRef.current), ...with_ };
     const ended = () => inWindowRef.current.onEnded?.({ id, how: with_.closeRequest ? "askedToClose" : "sent", title: loaded.entry.title });
     if (mock) {
@@ -560,7 +535,6 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
       endEnd();
       return ended();
     }
-    setSendFailed(false);
     let outcome: SendOutcome = "failed";
     try {
       outcome = await invoke<SendOutcome>("reports_send", { id, result });
@@ -572,8 +546,14 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     if (outcome === "sent") ended();
     // The agent no longer waits: the window stays, showing that, and can still be closed
     if (outcome === "withdrawn") setWithdrawn(true);
-    if (outcome === "failed") setSendFailed(true);
-  }, [id, loaded, mock, beginEnd, endEnd, reviewSecrets, saveSecrets]);
+    if (outcome === "failed") open.change(id, { sendFailed: true });
+  }, [id, open, loaded, mock, draftRef, beginEnd, endEnd, beforeSend]);
+  const goBack = () => open.change(id, { replaceAsk: null });
+  // The field that stopped a send, also when it did while another report was shown
+  useEffect(() => {
+    if (!notSaved) return;
+    articleRef.current?.querySelectorAll(SECRET_UI)[notSaved.field]?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [notSaved]);
 
   // This report is closed (its row's close button or ⌘W, R24): with nothing written it ends at once, otherwise ask
   // first (R8; a withdrawn report's own dialog, R24). The window's close button is the window's (report-window.tsx).
@@ -582,7 +562,6 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   closeRequested.current = () => {
     if (finishingRef.current || dialogOpen || loaded === undefined) return;
     if (!written) return discard();
-    focusBeforeDialog.current = document.activeElement;
     setAsking(withdrawn ? "withdrawn" : "write");
   };
   // Asked from its row, maybe before it was shown: once it is loaded (R24)
@@ -601,8 +580,6 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
   useEffect(() => {
     if (!withdrawn) return;
     setAsking((now) => (now === "write" ? null : now));
-    setReplaceAsk(null);
-    setNotSaved(null);
   }, [withdrawn]);
 
   const html = useMemo(() => (loaded ? renderReport(loaded.markdown, loaded.media, dragOut) : ""), [loaded, dragOut]);
@@ -865,7 +842,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
     closeOne: (target) => {
       if (target === "dialog") {
         setAsking(null);
-        setReplaceAsk(null);
+        goBack();
       } else if (target === "lightbox") (lightboxClose.current ?? lightbox.close)();
       else if (target === "box") closeBox("esc");
       else search.close();
@@ -1083,7 +1060,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
                 type="button"
                 className="report-read-button"
                 disabled={!canEndEmpty}
-                aria-describedby={has.draft || has.entered ? "report-read-written" : undefined}
+                aria-describedby={isUnsent(has) ? "report-read-written" : undefined}
                 onClick={() => void send({ read: true })}
               >
                 {t("reportRead")}
@@ -1092,7 +1069,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
               {notSaved?.read ? (
                 notSentLine
               ) : (
-                <p id="report-read-written" className="report-read-written" data-shown={has.draft || has.entered}>
+                <p id="report-read-written" className="report-read-written" data-shown={isUnsent(has)}>
                   {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
                 </p>
               )}
@@ -1291,7 +1268,7 @@ export function ReportApp({ id, mock, inWindow = {} }: { id: string; mock?: Mock
               </ul>
             </div>
             <div className="report-dialog-actions">
-              <button type="button" className="report-secondary" autoFocus onClick={() => setReplaceAsk(null)}>
+              <button type="button" className="report-secondary" autoFocus onClick={goBack}>
                 {t("reportSecretGoBack")}
               </button>
               <button type="button" className="report-primary" onClick={() => void send(replaceAsk.with_, replaceAsk.looks)}>

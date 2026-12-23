@@ -2,7 +2,7 @@
 // every report (R21)"), each row's close button and the window's close (R24, "Closing one report from its row, and
 // every report from the window (R24)"). The rows are every report on the app's list (reports_list, reports-changed);
 // the mock's come from `mockList`
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { MdOutlineViewList } from "react-icons/md";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -13,6 +13,7 @@ import {
   closeAllCounts,
   endedNotice,
   nextShown,
+  NOTHING_WRITTEN,
   rowCloseStep,
   rowWritten,
   showsList,
@@ -20,9 +21,8 @@ import {
   type CloseAllCounts,
   type EndedNotice,
   type ReportRow,
-  type Written,
 } from "@/lib/report-list";
-import type { Entered } from "./use-report-secrets";
+import { OpenReports } from "@/lib/open-reports";
 import { listenHere } from "@/lib/window-events";
 import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
@@ -101,9 +101,10 @@ function mockRows(kinds: Mock[], firstTitle?: string, reach?: MockGo["reach"]): 
         sentAt: now - (g ? g.agoMs : i * MOCK_ROW_EVERY_MS),
         withdrawn: mockWithdrawn(kind),
         reach: r === "none" ? undefined : r,
+        writing: !!draft && hasWriting(draft),
       },
       name: own.name,
-      written: { draft: !!draft && hasWriting(draft), entered: false, saved: !!entry.secretsSaved },
+      written: NOTHING_WRITTEN,
     };
   });
 }
@@ -142,34 +143,28 @@ export function ReportWindow({
   const drafts = useRef(new Map<string, ReportDraft>());
   const scrolls = useRef(new Map<string, number>());
   const failedDrafts = useRef(new Map<string, ReportDraft>());
-  // What is entered in each report's secret fields and not saved: here only, until it is saved or its report ends (#85)
-  const entered = useRef(new Map<string, Entered>());
-  // What each row has written, as this window last saw it: fresher than the app's list, which says so only once the
-  // draft left a moment ago has been saved (R24)
-  const [seen, setSeen] = useState<ReadonlyMap<string, Written>>(() => new Map());
+  const [open] = useState(() => new OpenReports());
+  const held = useSyncExternalStore(open.subscribe, open.all);
+  // Whether each report's draft has something written, as this window last saw it (rowWritten)
+  const [seen, setSeen] = useState<ReadonlyMap<string, boolean>>(() => new Map());
 
   // The real list: every report on the app's list
   const entries = useAppList<ReportEntry>("reports_list", "reports-changed", !mock, undefined, "");
   const realRows = useMemo<ReportRow[]>(
-    () => entries.map((entry) => ({ entry, name: rowName(entry), written: rowWritten(entry, seen) })),
-    [entries, seen],
+    () => entries.map((entry) => ({ entry, name: rowName(entry), written: rowWritten(entry, seen, held.get(entry.id)) })),
+    [entries, seen, held],
   );
   const mockRowsSeen = useMemo<MockRow[]>(
-    () => mockRowsNow.map((r) => ({ ...r, written: seen.get(r.entry.id) ?? r.written })),
-    [mockRowsNow, seen],
+    () => mockRowsNow.map((r) => ({ ...r, written: rowWritten(r.entry, seen, held.get(r.entry.id)) })),
+    [mockRowsNow, seen, held],
   );
   const sorted = sortRows(mock ? mockRowsSeen : realRows);
   const withList = showsList(sorted);
   const row = sorted.find((r) => r.entry.id === shown);
   const mockRow = row as MockRow | undefined;
 
-  // Whatever ended a report, what was entered in it goes
   const listedIds = sorted.map((r) => r.entry.id).join(" ");
-  const listedBefore = useRef("");
-  useEffect(() => {
-    for (const gone of listedBefore.current.split(" ")) if (!listedIds.split(" ").includes(gone)) entered.current.delete(gone);
-    listedBefore.current = listedIds;
-  }, [listedIds]);
+  useEffect(() => open.keepOnly(new Set([shown, ...listedIds.split(" ")])), [open, shown, listedIds]);
 
   // The row shown left the list (sent, closed, its folder deleted, or every report closed at once): the next one still
   // on the list, by the rows as they were (R21). With none left nothing changes, as the app closes the window
@@ -268,7 +263,7 @@ export function ReportWindow({
     },
     [shown, mock],
   );
-  const onWritten = useCallback((written: Written) => setSeen((now) => new Map(now).set(shown, written)), [shown]);
+  const onWritten = useCallback((draft: boolean) => setSeen((now) => new Map(now).set(shown, draft)), [shown]);
 
   // A row's close button (R24): the report shown, or one with something written, is closed by its own page (which asks
   // first when something is written); one not shown with nothing written ends here, and the report shown stays as it is
@@ -277,7 +272,7 @@ export function ReportWindow({
   const closeRow = (rid: string) => {
     const r = sorted.find((x) => x.entry.id === rid);
     if (!r || dialogOpenRef.current || closing.has(rid)) return;
-    const step = rowCloseStep({ shown: rid === shown, writing: anyWritten(r.written) });
+    const step = rowCloseStep({ shown: rid === shown, written: anyWritten(r.written) });
     if (step !== "endHere") {
       if (rid !== shown) show(rid);
       else if (step === "ask") setListOpen(false);
@@ -470,13 +465,12 @@ export function ReportWindow({
       key={shown}
       id={shown}
       mock={mockRow?.kind ?? mock}
+      open={open}
       inWindow={{
         mockEntry: mockRow?.entry,
         mockDraft: mock ? drafts.current.get(shown) : undefined,
         onDraft,
         onWritten,
-        entered: entered.current.get(shown),
-        onEntered: (now) => void (now.size ? entered.current.set(shown, now) : entered.current.delete(shown)),
         failedDraft: failedDrafts.current.get(shown),
         onFailedDraft: (draft) => void (draft ? failedDrafts.current.set(shown, draft) : failedDrafts.current.delete(shown)),
         onEnded,

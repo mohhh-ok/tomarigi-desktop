@@ -2,12 +2,8 @@
 // (the usual ones), `secrets-odd` (what stops a save, several cautions at once) and `secrets-withdrawn`. The paths and
 // what a save does are made up; nothing is written
 import { uiIsJapanese } from "@/lib/i18n";
-import type { SecretAct, SecretLook, SecretSaved } from "@/lib/report-secrets";
-
-export interface MockSecrets {
-  look: () => SecretLook[];
-  save: (field: number, value: string) => Promise<SecretSaved>;
-}
+import type { SecretFiles } from "@/lib/report-secret-saving";
+import type { SecretAct, SecretLook } from "@/lib/report-secrets";
 
 export type MockSecretsKind = "secrets" | "secrets-odd" | "secrets-withdrawn";
 
@@ -51,10 +47,10 @@ export function mockSecretsReport(kind: MockSecretsKind): { title: string; markd
   return { title, markdown: `# ${title}\n\n${before}\n\n${markers.join("\n\n")}\n\n${then}\n` };
 }
 
-const states = new Map<string, MockSecrets>();
+const states = new Map<string, SecretFiles>();
 
 /** One for each mock report, so what was saved is still so when its row is shown again */
-export function mockSecrets(id: string, kind: MockSecretsKind): MockSecrets {
+export function mockSecrets(id: string, kind: MockSecretsKind): SecretFiles {
   const known = states.get(id);
   if (known) return known;
   const ja = uiIsJapanese();
@@ -66,18 +62,19 @@ export function mockSecrets(id: string, kind: MockSecretsKind): MockSecrets {
     ...f,
     label: ja ? jaLabel : en,
   }));
-  const state: MockSecrets = {
-    look: () => looks.map((l) => ({ ...l })),
+  const fields = () => looks.map((l) => ({ ...l }));
+  const state: SecretFiles = {
+    look: async () => fields(),
     save: async (field) => {
       await new Promise((done) => setTimeout(done, MOCK_SAVE_MS));
       const stops = fieldsOf(kind)[field].stops;
       if (stops === "changed" && looks[field].act === "add") {
         looks[field].act = "replace";
-        return { saved: false, why: "changed", fields: state.look() };
+        return { saved: false, why: "changed", fields: fields() };
       }
-      if (stops === "failed") return { saved: false, why: "failed", fields: state.look() };
+      if (stops === "failed") return { saved: false, why: "failed", fields: fields() };
       looks[field] = { ...looks[field], saved: true, act: "replace" };
-      return { saved: true, fields: state.look() };
+      return { saved: true, fields: fields() };
     },
   };
   // For tools/report-secret-check.mjs: the first field's file is a link that someone points elsewhere

@@ -1,7 +1,8 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)"): the list's rows, their
 // order, the time each shows and which row comes next when one ends
 import type { MessageName } from "./i18n";
-import { MESSAGE_MARK,splitAround } from "./message-mark";
+import { MESSAGE_MARK, splitAround } from "./message-mark";
+import type { OpenReport } from "./open-reports";
 import { reportOrder, type ReportEntry } from "./reports";
 
 export interface ReportRow {
@@ -42,17 +43,22 @@ export function nextShown(rows: readonly ReportRow[], gone: string): string | un
   return (rows[at + 1] ?? rows[at - 1])?.entry.id;
 }
 
-/** What a row has written: what the window last saw of it, else what the app's list says (R24: the list's says so only
- * once the draft left a moment ago has been saved) */
-export function rowWritten(entry: ReportEntry, seen: ReadonlyMap<string, Written>): Written {
-  return seen.get(entry.id) ?? { draft: !!entry.writing, entered: false, saved: !!entry.secretsSaved };
+/** What is written in a report's secret fields (#85). `listed`: the app's list says that one was saved, which stays so */
+export function secretsWritten(held: Pick<OpenReport, "entered" | "looks"> | undefined, listed: boolean): Pick<Written, "entered" | "saved"> {
+  return { entered: !!held?.entered.size, saved: listed || !!held?.looks?.some((l) => l.saved) };
+}
+
+/** What a row has written. `drafts`: whether each draft has something, as the window last saw it, which comes before
+ * the app's list: the list says so only once the draft left a moment ago has been saved (R24) */
+export function rowWritten(entry: ReportEntry, drafts: ReadonlyMap<string, boolean>, held?: OpenReport): Written {
+  return { draft: drafts.get(entry.id) ?? !!entry.writing, ...secretsWritten(held, !!entry.secretsSaved) };
 }
 
 /** What a row's close button does (R24), waiting or withdrawn alike: with nothing written the report ends at once (by
  * the window when it isn't shown, so the report shown stays as it is; by the report's own close when it is); with
  * something written it is shown and its own close asks first (R8's dialog, or the withdrawn report's) */
-export function rowCloseStep({ shown, writing }: { shown: boolean; writing: boolean }): "endHere" | "endShown" | "ask" {
-  if (writing) return "ask";
+export function rowCloseStep({ shown, written }: { shown: boolean; written: boolean }): "endHere" | "endShown" | "ask" {
+  if (written) return "ask";
   return shown ? "endShown" : "endHere";
 }
 
@@ -60,18 +66,25 @@ export interface CloseAllCounts {
   ids: string[];
   // How many lose something written or entered
   written: number;
-  // Whether a secret entered and not saved is among it, and whether an agent still waiting is told of one saved
+  // Whether a secret entered and not saved is among it
   entered: boolean;
-  saved: boolean;
+  // What each agent is told, and what the user has to tell one that no longer waits (#85)
+  told: MessageName[];
 }
 
 /** What the window's close dialog counts (R24): every row now, and what they have written */
 export function closeAllCounts(rows: readonly ReportRow[]): CloseAllCounts {
+  const saved = rows.filter((r) => r.written.saved);
+  const told: MessageName[] = [];
+  if (saved.some((r) => !r.entry.withdrawn)) told.push("reportSecretCloseSaved");
+  // Not when all that is said is of an agent that no longer waits, which is told nothing
+  else if (!saved.length || rows.some((r) => !r.entry.withdrawn)) told.push(rows.length === 1 ? "reportCloseAllDetailOne" : "reportCloseAllDetail");
+  if (saved.some((r) => r.entry.withdrawn)) told.push("reportSecretWithdrawnSaved");
   return {
     ids: rows.map((r) => r.entry.id),
     written: rows.filter((r) => isUnsent(r.written)).length,
     entered: rows.some((r) => r.written.entered),
-    saved: rows.some((r) => r.written.saved && !r.entry.withdrawn),
+    told,
   };
 }
 

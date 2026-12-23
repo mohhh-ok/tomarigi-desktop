@@ -131,7 +131,9 @@ Pieces:
 | `src-tauri/report-send/src/main.rs` | Adds `secrets` to the JSON it prints |
 | `src/lib/report-buttons.ts` | The marker beside `:button[` and `:input[`, one inline rule |
 | `src/lib/report-secrets.ts` | Without DOM: the fields in the Markdown matched with the look, which readers would differ, what to say of a `why` |
-| `src/perch/use-report-secrets.ts` | What is entered and not saved, saving it, what a send has to save |
+| `src/lib/open-reports.ts` | What the window holds of each report on its list: what is entered, the save or the send that runs, the question and the failure of a send |
+| `src/lib/report-secret-saving.ts` | Without DOM: looking, entering, saving, and what a send saves first, on what the window holds |
+| `src/perch/use-report-secrets.ts` | The two commands, and when the page asks for a look |
 | `src/perch/report-secret-field.tsx`, `styles/report-secret.css`, `mock-secrets.ts` | The field, and its samples |
 
 #### Reading the marker
@@ -141,7 +143,7 @@ Pieces:
 - Page and Rust read alike: `tests/fixtures/reports/secrets.json` holds Markdown → `[{ label, file, key } | { label, malformed }]`, read by a bun test and by `shared_tables.rs`. Rust's rule consumes `:button[…]` and `:input[…]` too, so a marker inside a button's words is one for neither. Only the shape is read twice; whether the path and the key are good is Rust's alone
 - Judged by Rust, in this order: a control character, a line separator or a text-direction character (U+061C, U+200E/F, U+202A–E, U+2066–9) in the label, the path or the key; a path that isn't absolute (`/…`, on Windows `X:\…` or `X:/…`; no network share) nor `~/…` (on Windows not followed by a backslash or a drive, which would lead out of the home); a key that isn't `[A-Za-z_][A-Za-z0-9_]*`
 - When a report is taken in (`scan` in `reports.rs`), one whose Markdown has `:secret[` is parsed once and kept with its entry: the Markdown, the fields, the marks. `reports_get` gives the page that kept Markdown, so what the page lays out is what Rust read, whatever happens to the copy. A release build ends on a panic, so nothing in the reading may panic on odd text (tests try such texts). After the app starts again the copy is read anew, as at the first time
-- The page matches its nth marker with Rust's nth by label, file and key. One that differs (only a contrived text could, as a marker glued to the end of a URL, which only the page's parser links) shows as a field that can't be used
+- The page matches its nth marker with Rust's nth by label, file and key. One that differs (only a contrived text could, as a marker glued to the end of a URL, which only the page's parser links) shows as a field that can't be used, and so do all of them when Rust found none. An empty look after one that had fields is of a report that has ended: the fields stay as they were
 
 #### What a save would do
 
@@ -223,11 +225,11 @@ What the field shows, top to bottom:
 
 - `type="password"`, `text` while shown; no autocomplete, correction, capitalization or spelling check. Enter does what Save does, not while an IME converts. Paste and drop are looked at before the field takes them, as a one-line field silently drops line breaks: those at the end go, text with another one isn't taken and the field says why
 - A file or an image pasted into the field or dropped on it is no attachment (`dropTarget`), as attachments go to the agent. Only text beside it, as a spreadsheet's cell has, goes in; without any, nothing happens
-- Entered and not saved: `Map<report id, Map<field, text>>` in `ReportWindow`, as a row left unmounts its report. Removed on save, when the user empties the field, and when the report ends. It is not in `draft`, and no `console` line prints it
-- Something written (`Written` in `report-list.ts`) is the draft, a secret entered or one saved: any of them counts for "Send to AI" and the question on closing. The row's mark is for what closing would lose: the draft and a secret entered. `ReportEntry.writing` stays the draft alone, beside `secretsSaved`, so that the questions can say what is lost (a draft, a secret entered) and what isn't (one saved)
-- `send()` is the only way out for the button, Enter in the note, the read button, the close request and the dialog's "Send to AI", so it saves there: first a new look, and when a field entered in would now go to another path, or has a caution it didn't have, nothing is saved or sent and that field says that the file changed; with a `replace` among those entered, a dialog lists each file and key, with Go back and a button named after the one that was pressed (replace and send, and close, and ask to close); then one save after another, in report order. At the first that fails nothing is sent, the page scrolls to that field, which says why, and a line by the button that was pressed says the report wasn't sent. Those saved before it stay saved
+- Leaving a row unmounts its page, while a save or a send it began goes on. So what is entered and not saved, the save that runs, whether a send or a close runs, the question before a replacing, and the field that stopped a send are kept for each report in the window (`OpenReports`), and a page draws what is there now: a question or a failure that comes while another report is shown is there when its row is shown again, and what is entered meanwhile stays. They are forgotten when the report ends. What is entered is also taken out on save and when the user empties the field; it is not in `draft`, and no `console` line prints it
+- Something written (`Written` in `report-list.ts`) is the draft, a secret entered or one saved: any of them counts for "Send to AI" and the question on closing. The row's mark is for what closing would lose: the draft and a secret entered. What is entered comes from what the window holds, and one saved from there or the app's list, whichever says so, as a saved mark never goes (`rowWritten`). `ReportEntry.writing` stays the draft alone, beside `secretsSaved`, so that the questions can say what is lost (a draft, a secret entered) and what isn't (one saved)
+- `send()` is the only way out for the button, Enter in the note, the read button, the close request and the dialog's "Send to AI", so it saves there: first it waits for a save that runs, then a new look, and when a field entered in would now go to another path, or has a caution it didn't have, nothing is saved or sent and that field says that the file changed; with a `replace` among those entered, a dialog (not once the agent has stopped waiting) lists each file and key, with Go back and a button named after the one that was pressed (replace and send, and close, and ask to close); then one save after another, in report order. At the first that fails nothing is sent, the page scrolls to that field, which says why, and a line by the button that was pressed says the report wasn't sent. Those saved before it stay saved
 - What was looked at then goes with the saves: a field whose path, cautions or `replace` came to differ from it, between the dialog and the save too, is `changed`, and nothing is sent (`strayed`)
-- Closing: the questions of R8 and R24 add what applies: what was saved stays in the file; what was entered and not saved is lost. The words are `closeWords`; with nothing in the draft they don't speak of comments
+- Closing: the questions of R8 and R24 add what applies: what was saved stays in the file; what was entered and not saved is lost. The words are `closeWords`; with nothing in the draft they don't speak of comments. Closing every report says of the saved ones what the agents still waiting are told, and, when one that no longer waits is among them, that the user has to tell it (`closeAllCounts`)
 - Withdrawn: the fields stay usable. "Copy all" adds a line a field, with its label, file, key, and whether it was saved
 - While a send or a close runs, the fields are locked
 - Not kept (as SF8 allows): when the app quits, and when another run of the app takes the reports over (R12)
@@ -250,7 +252,7 @@ The file's folder and those above are looked at for a `.git`. With none, nothing
 | SF5 | Each `why`; the entry stays until saved |
 | SF6 | An empty field never stops a send or a close; `saved: false` |
 | SF7 | "The page" 4 |
-| SF8 | `send()`, the questions on closing, the map in `ReportWindow` |
+| SF8 | `send()`, the questions on closing, `OpenReports` |
 | No such key; no line break at the end | "Making the new text" |
 | Has a value; a comment after it | `replace`; the value's span |
 | Several lines in quotes; the same words in another key's value | "Splitting a file" |
@@ -261,7 +263,7 @@ The file's folder and those above are looked at for a `.git`. With none, nothing
 | Saved, then wrong | The field stays usable; its look then says `replace` |
 | Sent with one entered | `send()` |
 | The agent no longer waits | The kept list doesn't need the folder; the fields stay usable |
-| Another report shown, then this one | The map in `ReportWindow` |
+| Another report shown, then this one | `OpenReports` |
 | Restart after a save | `secrets.json` |
 | Tomarigi isn't running | `SKILL.md` |
 | Basic design: the path forms, the wrong marker | "Reading the marker" |
@@ -280,7 +282,8 @@ The file's folder and those above are looked at for a `.git`. With none, nothing
 - `git_ignored.rs`: ignored, not ignored, tracked though ignored, a worktree, no repository, and the repository that names programs
 - `report_secrets.rs`: a page naming a field that isn't there, the copy changed after it was taken in, marks after a restart; that no answer and no log line has the value
 - The command: `secrets` for each status, and none without a field
-- The page: `tools/report-secret-check.mjs` in the mock: paste with line breaks, Enter, Show, switching rows, each way of sending with one entered, a failed save, closing, a comment across a field, the search
+- `report-secret-saving.test.ts`: a send during a save, a save or a send that ends after its page is gone, a file that moved, no fields from the app, a report that ended
+- The page: `tools/report-secret-check.mjs` in the mock: paste with line breaks and with a picture, Enter, Show, switching rows, also during a save and a send, each way of sending with one entered, a failed save, the agent gone during a send, closing, a comment across a field, the search
 - On the built app: "Pass or fail" (a) to (d)
 
 #### Checked on the built app
@@ -1843,7 +1846,7 @@ Claude's own decisions within R24 and its basic design, except where marked.
 
 #### What a row's close does (`ReportWindow.closeRow(id)`)
 
-The rule is pure, `rowCloseStep({ shown, writing }) -> "endHere" | "endShown" | "ask"` in `report-list.ts` (tested as a table of the four cases; waiting or withdrawn makes no difference to the step, only to which dialog `ReportApp` shows):
+The rule is pure, `rowCloseStep({ shown, written }) -> "endHere" | "endShown" | "ask"` in `report-list.ts` (tested as a table of the four cases; waiting or withdrawn makes no difference to the step, only to which dialog `ReportApp` shows):
 - Not written (`rowWriting` false), waiting or withdrawn: shown → `endShown`, through `ReportApp`'s close (below), so the shown report ends as ⌘W ends it. Not shown → `endHere`: `ReportWindow` calls `reports_discard(id)` itself (the mock: logs `[mock] report closed <id>` and takes its row off); the report shown, its draft, its search, box and focus don't change (R24). The notice 「「<title>」を閉じました」 is put up as `onEnded` does. While that call runs the row's button is disabled (`closing: Set<id>`), so a second press does nothing; when it fails (the command threw) the row comes back pressable
 - Written: `ask`. Not shown: the row is shown first (as a click on it), then `ReportApp` asks as its close does, once its report is loaded. Shown: `ReportApp` asks at once. How: `ReportWindow` sets `closeAsk = { id, at }` and passes it in `InWindow`; `ReportApp` runs its close (`closeRequested.current()`) in an effect on `[loaded, closeAsk?.at]` when `closeAsk.id` is its id and `loaded` is set (a report that is gone, `loaded === null`, closes too), and tells the window it took it (`onCloseAskDone`), which forgets it, so coming back to that row later doesn't ask again. This is the one path for ⌘W too (below)
 - `ReportApp`'s close (`closeRequested.current`, today's): with nothing written → `discard()`; written and waiting → R8's dialog (unchanged); withdrawn and written → the new withdrawn dialog (below); withdrawn and nothing written → `discard()` (R9's close)

@@ -1,6 +1,7 @@
 // One window for every report (docs/design/reports.md "One window for every report (R21)")
 import { describe, expect, test } from "bun:test";
 import { anyWritten, closeAllCounts, closeWords, endedNotice, isUnsent, nextShown, NOTHING_WRITTEN, rowCloseStep, rowTime, rowWritten, shortTitle, showsList, sortRows, type ReportRow } from "../src/lib/report-list";
+import { OpenReports } from "../src/lib/open-reports";
 import { hasWriting, reportLines, type ReportDraft } from "../src/lib/reports";
 import drafts from "./fixtures/report-draft-writing.json";
 
@@ -55,13 +56,28 @@ describe("a row's close button", () => {
     [true, false, "endShown"],
     [false, true, "ask"],
     [true, true, "ask"],
-  ] as const)("shown %p, written %p: %s", (shown, writing, step) => expect(rowCloseStep({ shown, writing })).toBe(step));
+  ] as const)("shown %p, written %p: %s", (shown, written, step) => expect(rowCloseStep({ shown, written })).toBe(step));
 
   test("what the window last saw of a draft comes before the app's list, which says so only once it is saved", () => {
     const entry = { ...row("a", 1).entry, writing: true };
     expect(rowWritten(entry, new Map())).toEqual({ ...NOTHING_WRITTEN, draft: true });
-    expect(rowWritten(entry, new Map([["a", NOTHING_WRITTEN]]))).toEqual(NOTHING_WRITTEN);
+    expect(rowWritten(entry, new Map([["a", false]]))).toEqual(NOTHING_WRITTEN);
     expect(rowWritten({ ...entry, writing: undefined, secretsSaved: true }, new Map())).toEqual({ ...NOTHING_WRITTEN, saved: true });
+  });
+
+  test("a value entered is what the window holds now, and one saved stays so once either side says it (#85)", () => {
+    const { entry } = row("a", 1);
+    const open = new OpenReports();
+    open.change("a", { entered: new Map([[0, "x"]]) });
+    expect(rowWritten(entry, new Map(), open.of("a"))).toEqual({ ...NOTHING_WRITTEN, entered: true });
+    // Saved while another report is shown: the page that would have said so is gone
+    open.change("a", { entered: new Map() });
+    expect(rowWritten({ ...entry, secretsSaved: true }, new Map([["a", false]]), open.of("a"))).toEqual({ ...NOTHING_WRITTEN, saved: true });
+    open.change("a", { looks: [{ label: "", file: "", key: "", saved: true, outside: false, shMisreads: false }] });
+    expect(rowWritten(entry, new Map(), open.of("a"))).toEqual({ ...NOTHING_WRITTEN, saved: true });
+  });
+
+  test("what counts as written, and what is lost", () => {
     expect([NOTHING_WRITTEN, ...ONE].map(anyWritten)).toEqual([false, true, true, true]);
     expect([NOTHING_WRITTEN, ...ONE].map(isUnsent)).toEqual([false, true, true, false]);
   });
@@ -72,8 +88,16 @@ const ONE = (["draft", "entered", "saved"] as const).map((what) => ({ ...NOTHING
 describe("what the window's close dialog counts", () => {
   test("every row, and those that lose something: a saved secret stays", () => {
     const rows = [row("a", 3), ...ONE.map((written, i) => ({ ...row(`b${i}`, 2 - i, false), written }))];
-    expect(closeAllCounts(rows)).toEqual({ ids: ["a", "b0", "b1", "b2"], written: 2, entered: true, saved: true });
-    expect(closeAllCounts([row("a", 1)])).toEqual({ ids: ["a"], written: 0, entered: false, saved: false });
+    expect(closeAllCounts(rows)).toEqual({ ids: ["a", "b0", "b1", "b2"], written: 2, entered: true, told: ["reportSecretCloseSaved"] });
+    expect(closeAllCounts([row("a", 1)])).toEqual({ ids: ["a"], written: 0, entered: false, told: ["reportCloseAllDetailOne"] });
+  });
+  test("a saved secret whose agent no longer waits has to be told of by the user", () => {
+    const saved = { ...NOTHING_WRITTEN, saved: true };
+    const gone = { ...row("a", 1, true), written: saved };
+    expect(closeAllCounts([gone]).told).toEqual(["reportSecretWithdrawnSaved"]);
+    expect(closeAllCounts([gone, row("b", 2)]).told).toEqual(["reportCloseAllDetail", "reportSecretWithdrawnSaved"]);
+    expect(closeAllCounts([gone, { ...row("b", 2), written: saved }]).told).toEqual(["reportSecretCloseSaved", "reportSecretWithdrawnSaved"]);
+    expect(closeAllCounts([row("a", 1, true)]).told).toEqual(["reportCloseAllDetailOne"]);
   });
 });
 

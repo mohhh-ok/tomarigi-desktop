@@ -195,6 +195,53 @@ async function checkIn(engine) {
   });
 
   scenes.push(async () => {
+    const w = await open("mockList=secrets,secrets");
+    const other = w.page.locator(".report-list-row").nth(1);
+    const back = w.page.locator(".report-list-row").nth(0);
+    const unsent = () => w.page.locator(".report-list-state.writing").count();
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await other.click();
+    await until("a save that ends while another report is shown takes the mark off its row", async () => (await unsent()) === 0);
+    await back.click();
+    ok("shown again, it says it was saved", (await w.box(0).locator(".report-secret-saved").count()) === 1);
+    await w.input(1).fill(SECRET);
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await w.send().click();
+    await other.click();
+    await w.page.waitForTimeout(400);
+    ok("a question about a report not shown waits for it", (await w.dialog.count()) === 0 && w.sent.length === 0);
+    await back.click();
+    await until("shown again, it asks", async () => (await w.dialog.count()) === 1);
+    await w.dialog.locator(".report-primary").click();
+    await until("agreed, it is sent", () => w.sent.length === 1);
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets,sample");
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await w.send().click();
+    await until("sent while a field is being saved: it goes once that is done", () => w.sent.length === 1);
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets,sample");
+    const gone = () => w.page.evaluate(() => window.dispatchEvent(new Event("mock-withdrawn")));
+    await w.input(1).fill(SECRET);
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await w.send().click();
+    await gone();
+    await w.page.waitForTimeout(500);
+    ok("no longer waited for while it is being sent, nothing asks to send it", (await w.dialog.count()) === 0);
+    await w.close();
+  });
+
+  scenes.push(async () => {
     const w = await open("mockList=secrets-withdrawn,sample");
     await w.input(0).fill(SECRET);
     await w.save(0).click();

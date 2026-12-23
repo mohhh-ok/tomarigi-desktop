@@ -527,9 +527,9 @@ Prints one line per check; exits 1 when any fails.
 ## report-secret-check.mjs
 
 A report's secret fields (docs/design/reports.md "Secret fields (#85)") in the mock, in Chromium and WebKit side by side:
-typing, pasting with line breaks, Show, Enter, saving, rows switched with something entered, every way of sending with
+typing, pasting with line breaks and with a picture, Show, Enter, saving, rows switched with something entered and while it is being saved or sent, every way of sending with
 one entered (the button, Enter in the note, the read button, the close request, the close dialog), the question before a
-value is replaced, a save that fails, a file that moved since it was shown, a withdrawn report and its "Copy all", and
+value is replaced, a save that fails, a file that moved since it was shown, a report withdrawn while it is being sent, a withdrawn report and its "Copy all", and
 closing; that what a field draws is in no quote and not found by the search, and that what is entered is in neither the
 result nor the console. The mock writes no file. Same `DIST` as `report-window-shot.mjs`:
 
