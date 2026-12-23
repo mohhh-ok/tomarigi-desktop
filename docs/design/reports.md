@@ -115,6 +115,171 @@ Pass or fail, with a made-up secret on the built app: (a) each row of the table 
 
 Not in it for now: destinations other than a file (a keychain, a hosting service's variables), values of several lines (a private key), files in other formats (JSON, YAML).
 
+### Detailed design
+
+Not built yet. Claude's own decisions. Where one goes past the basic design it says **(added)**.
+
+Pieces:
+
+| Where | What |
+| --- | --- |
+| `src-tauri/report-core/src/secret_marker.rs` | Finds the markers in a report's Markdown, and judges each one's path and key. Used by the app and the command |
+| `src-tauri/src/env_file.rs` | Text in, text out, no disk: splits a file into entries, says what a save would do to a key, makes the new text, picks the quoting |
+| `src-tauri/src/secret_write.rs` | The disk: the real path, the checks, replacing in one step, the temporary file |
+| `src-tauri/src/git_ignored.rs` | Whether Git could include a file in a commit |
+| `src-tauri/src/report_secrets.rs` | The fields of each report on the list, their saved marks, the two commands for the page |
+| `src-tauri/report-send/src/main.rs` | Adds `secrets` to the JSON it prints |
+| `src/lib/report-buttons.ts` | The marker beside `:button[` and `:input[`, one inline rule |
+| `src/lib/report-secrets.ts` | Without DOM: what is entered but not saved, which readers would differ, what a send has to save |
+| `src/perch/report-secret-field.tsx`, `use-report-secrets.ts`, `styles/report-secret.css` | The field |
+
+#### Reading the marker
+
+`:secret[<label>]{file="<path>" key="<KEY>"}`. The label is read as a button's words are (brackets, escapes, folded spaces, at most `MAX_SCAN` UTF-16 units; nothing in code or in a link's text). The braces come right after `]`, on the same line, within 2,000 units: exactly one `file="…"` and one `key="…"` in either order, separated by spaces. There are no escapes in a value, as a Windows path has backslashes, so a path with `"` can't be named. Without such braces it is still a field, one that can't be used; what is in braces closed on that line goes with it, so the user doesn't read the leftovers.
+
+- Page and Rust read alike: `tests/fixtures/reports/secrets.json` holds Markdown → `[{ label, file, key } | { label, malformed }]`, read by a bun test and by `shared_tables.rs`. Rust's rule consumes `:button[…]` and `:input[…]` too, so a marker inside a button's words is one for neither. Only the shape is read twice; whether the path and the key are good is Rust's alone
+- Judged by Rust, in this order: a control character, a line separator or a text-direction character (U+061C, U+200E/F, U+202A–E, U+2066–9) in the label, the path or the key; a path that isn't absolute (`/…`, on Windows `X:\…` or `X:/…`; no network share) nor `~/…`; a key that isn't `[A-Za-z_][A-Za-z0-9_]*`
+- When a report is taken in (`scan` in `reports.rs`), one whose Markdown has `:secret[` is parsed once and kept with its entry: the Markdown, the fields, the marks. `reports_get` gives the page that kept Markdown, so what the page lays out is what Rust read, whatever happens to the copy. A panic in the parser is caught and leaves the report without usable fields rather than poisoning the state's lock. After the app starts again the copy is read anew, as at the first time
+- The page matches its nth marker with Rust's nth by label, file and key. One that differs (only a contrived text could, as a marker glued to the end of a URL, which only the page's parser links) shows as a field that can't be used
+
+#### What a save would do
+
+`reports_secrets_look(id)` gives, for each field: `label`, `file` and `key` as written, `path` (the real one, in full), `act` (`add`, `fill`, `replace`, `create`) or `why` it can't be saved, `outside`, `git` (`could` or `unknown`, left out when there is nothing to say), `readers` (those that will misread the line because of the file, below) and `saved`. It never gives the value there now, nor its length. The page asks when the report is shown, when its window gets the focus, after each save, and after a refusal. It is an async command off the main thread, like the others here.
+
+- `fill` **(added)**: the key is there with nothing after `=` (`API_KEY=`, `API_KEY=""`), as templates leave it. Nothing is lost, so the window says the value goes there, not that one is replaced
+- Real path: `~/` from the home, then `canonicalize`. For a file that doesn't exist, the folder's real path and the name. A link to nothing is refused
+- `why`: `noFolder`, `brokenLink`, `notFile` (a folder, a FIFO, a device: some password managers mount a `.env` as a FIFO), `startupFile`, `notKeyValue` (with the line's number), `tooLarge` (over 1 MiB), `cantRead`, `cantWrite` (the file or its folder isn't writable, the file is another user's, or it has a second hard link, which replacing would cut off)
+- `startupFile`, compared without case, by the name written and the real one: `.zshenv`, `.zshrc`, `.zprofile`, `.zlogin`, `.zlogout`, `.bashrc`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.bash_aliases`, `.profile`, `.kshrc`, `.mkshrc`, `.cshrc`, `.tcshrc`, `.login`, `.logout`
+- `outside`: the real path isn't under the folder the report was sent from (`meta.json`'s `cwd`). When that folder is in a repository, the repository's top folder is taken instead, unless that is the home
+- On macOS the first look into a file in Documents, Desktop or Downloads can bring up the system's question whether tomarigi may read there. Refused, it is `cantRead`
+
+Splitting a file. It has to be UTF-8 without a NUL and without a CR alone. Each entry is a blank line, a comment, or `[export ]NAME=value` with an optional comment after a space. Spaces around `=` are taken, `NAME` is `[A-Za-z_][A-Za-z0-9_.-]*`, and a value in quotes may run over lines. Anything else is `notKeyValue`, and so is each place where the four readers could see different entries:
+
+- a quote that isn't closed, or one in an unquoted value that isn't closed on its line
+- text after a closing quote that began on an earlier line
+- `\'` inside single quotes, or a `"` after an even number of backslashes
+- a backslash at the end of an unquoted line
+- backticks over several lines
+- the key itself after a space, `;`, `&` or `|` in another entry's unquoted value
+
+When the key is there more than once, the last is the one taken, as all four readers do. The value's span leaves out the spaces and the comment after it; `x#y` is all value, as `sh` reads it.
+
+Making the new text: the span is replaced, or a line is added at the end with the file's own line ending (that of its last line break, `\n` when it has none), after one more when the last line has none. Before anything is written the new text is split again and must have the same entries in the same bytes, except the key's.
+
+#### Quoting
+
+Tried in this order; the first that fits is written:
+
+1. As it is: one or more of `A-Z a-z 0-9 _ - . / : @ % + = ,`, not beginning with `=` and without `:=` (zsh looks for a command there)
+2. `'…'`: no `'` in the value
+3. `"…"`: no `"`, no `` ` ``, no `$` before anything but a space or the end (zsh expands more than `sh`: `$~`, `$=`), no `\` before `n`, `r`, `$`, `\`, `"` or `` ` ``
+
+A value is refused when none fits (it has `'` together with one of those), and when it ends in `\` **(added)**: `sh` and dotenv read `'end\'`, but Bun and python-dotenv then take the next line as part of it and lose the next key, which breaks SF4 for the rest of the file. Also refused: a line break, NUL and the other control characters but the tab.
+
+Which reader would differ, by the form written (measured with Bun 1.4.5, python-dotenv 1.2.4, dotenv 18.0.10, `sh`, dash and zsh, 2026-12-23; of 4,000 random values written by these rules none was misread by a reader the table doesn't name, and Bun was named for 8 it read rightly, all with a `${` that isn't closed):
+
+| Reader | Differs when |
+| --- | --- |
+| Bun | `'…'` with `$` before a letter, a digit, `_` or `{`, or with `\$` |
+| python-dotenv | `'…'` with `\\` or `${…}`; `"…"` with `\` before `a`, `b`, `f`, `t`, `v` or `'` |
+| `sh` **(added)** | whatever the value: the file has CRLF line endings (a CR is read at the value's end), the key's line has spaces around `=`, or the key is on the first line after a byte order mark |
+
+The first two depend on the value, so the page works them out as it is entered (`readersThatDiffer`), without sending the value anywhere; the last comes with the look. The window names them together in one line. Which form is written, refusals and the two readers are one table, `tests/fixtures/reports/secret-values.json`, read by the bun and the Rust tests. `tools/env-readers-check.ts` writes values of its own and random ones with the Rust code (an example of the app's crate) and reads them back with the real readers: run by hand, as it installs dotenv and python-dotenv into a temporary folder. The app gets no new dependency.
+
+#### Saving
+
+`reports_secret_save(id, field, seen: { path, act }, value)` answers `{ saved: true, fields }` or `{ saved: false, why, fields }`, `fields` being a new look. One lock for the whole app, so saves run one after another. Under it:
+
+1. The field comes from the kept list, never from the page. The value is checked again (the page's check is only for telling early)
+2. The look is made anew. When its `path` or `act` isn't what the page showed, `changed`: nothing is written, and the page shows the new look
+3. The new text is made, and written to `.tomarigi-secret-<32 hex>.tmp` in the real file's folder: made with `create_new` and mode 0600, so neither a link nor a file already there is followed or reused. Its path is first noted in `secret-temp.json` in the reports folder, and the note goes when the save ends. At the first tick of the run that handles reports, a file so noted is removed if its name has that shape and it is a plain file
+4. For a file that was there, its group, mode, and on macOS its access list and extended attributes (`fcopyfile`), on Linux its access list, are put on the new one; when they can't be, `cantWrite`. A new file keeps 0600. On Windows a file that was there is replaced with `ReplaceFileW`, which keeps its permissions
+5. The original is read once more: not the same bytes as in step 2, `changed`. Then `rename` puts the new one in its place. An editor writing between that read and the rename would be lost; no system call closes this gap
+6. The mark is kept (below)
+
+`private_fs::write_atomic` isn't used here: it opens its temporary file through a link and always leaves 0600. `create_private`, `write_private` and `random_part` are.
+
+The log has a line for each save with the report's id, the field's number, and `act` or `why`; no path, key, label or value. `why` is one of a fixed list, so no text of an error reaches the page either.
+
+#### Marks, and what the agent is told
+
+`secrets.json` beside `draft.json`: `{ "v": 1, "saved": [{ "field", "file", "key" }] }`, written only by Rust, also held in memory. It isn't in `draft.json`, which the page writes whole. A mark counts only when the field's file and key are the same. It is written again right before `result.json`; if it can't be, the send fails as one whose `result.json` can't be written does.
+
+The command adds `secrets` as it adds `notTaken`: for `sent`, `closed` and `replaced`, from the Markdown it sent and `secrets.json` in the folder, before it deletes the folder. One place serves all three, also `replaced`, which another run of the command may write. `file` and `key` are as the agent wrote them (empty when the marker has none). A field whose marker can't be used also has `problem` **(added)**, a short text for the agent (`file must be absolute or start with ~/`), so that it can correct the marker instead of only seeing `saved: false`.
+
+#### The page
+
+The label is text in the article, as `:input[…]`'s question is, so it can be commented on and searched. The rest is a React portal into a `<span data-secret="n">` beside it: the article's HTML stays as it is, and a fetched image, which makes that HTML anew, makes the portal anew with what was entered still there. The portal's React parent is outside the article, so the article's handlers for clicks, input and selections don't see its events. Nothing in it is text of the report: `markComments`, the search's walker and every quote skip `.report-secret-ui` (`rangeText(range)` takes the place of `range.toString()`), and it can't be selected by a drag across it except for the path and the key, to copy them.
+
+What the field shows, top to bottom:
+
+1. File: the real path in full, wrapped, not cut. Key
+2. What will happen: added / the value goes to the empty key / the value there now will be replaced / the file will be made, readable only by you. Or why it can't be saved
+3. Cautions that apply: outside the session's folder; Git could include the file; it couldn't be told whether Git ignores it; which readers will read the value differently
+4. The hidden field, a button Show / Hide, and Save (Replace, when it replaces)
+5. After a save: that it was saved, and that "Send to AI" tells the AI. The field is empty and can be used again
+
+- `type="password"`, `text` while shown; no autocomplete, correction, capitalization or spelling check. Enter does what Save does, not while an IME converts. Paste and drop are looked at before the field takes them, as a one-line field silently drops line breaks: those at the end go, text with another one isn't taken and the field says why
+- Entered and not saved: `Map<report id, Map<field, text>>` in `ReportWindow`, as a row left unmounts its report. Removed on save, when the user empties the field, and when the report ends. It is not in `draft`, and no `console` line prints it
+- Something written (`hasWriting`) now takes the draft and the secrets: one saved or one entered counts, for "Send to AI", the row's mark, and the question on closing. `ReportEntry.writing` in Rust counts the marks
+- `send()` is the only way out for the button, Enter in the note, the read button, the close request and the dialog's "Send to AI", so it saves there: first a new look; with a `replace` among those entered, a dialog lists each file and key, with Go back and Replace and send; then one save after another, in report order. At the first that fails nothing is sent, the page scrolls to that field, which says why, and a line above the buttons says the report wasn't sent. Those saved before it stay saved
+- `replace` can also appear between the dialog and the save: the save then answers `changed`, and nothing is sent
+- Closing: the questions of R8 and R24 add what applies: what was saved stays in the file; what was entered and not saved is lost. The window's own question needs it for reports not shown: `ReportEntry` gets `secretsSaved`
+- Withdrawn: the fields stay usable. "Copy all" adds a line a field, with its label, file, key, and whether it was saved
+- While a send or a close runs, the fields are locked
+- Not kept (as SF8 allows): when the app quits, and when another run of the app takes the reports over (R12)
+
+#### Git
+
+The file's folder and those above are looked at for a `.git`. With none, nothing is run and there is no caution. With one, `git -C <folder> ls-files --error-unmatch -- <file>` (tracked: `could`), then `check-ignore -q -- <file>` (not ignored: `could`). Any other end, or 2 s passed: `unknown`.
+
+- Not run by it: `-c core.fsmonitor=false`, `-c protocol.allow=never`, `GIT_NO_LAZY_FETCH=1`, `GIT_OPTIONAL_LOCKS=0`, and no `GIT_*` from the app's environment. Neither command refreshes the index or reads contents, so no hook, filter or credential helper is run. A test has a repository whose configuration names a program for each of these, and checks that none ran
+- macOS's `/usr/bin/git` asks to install the developer tools when they aren't there. So `/opt/homebrew/bin/git` and `/usr/local/bin/git` are tried, then `<path>/usr/bin/git` where `xcode-select -p` prints the path, which asks nothing. Elsewhere, `git` from `PATH`. None: `unknown`
+
+#### Where each point is met
+
+| Point | Met by |
+| --- | --- |
+| SF1 | "Reading the marker", "Saving", "The page"; `secrets` in the reply |
+| SF2 | "The page" (memory only), "Saving" (the log, `why`), "Marks" |
+| SF3 | `act`, `path`, `outside`, `git` of the look; "The page" 1 to 3 |
+| SF4 | "Splitting a file", "Quoting", `readers` |
+| SF5 | Each `why`; the entry stays until saved |
+| SF6 | An empty field never stops a send or a close; `saved: false` |
+| SF7 | "The page" 4 |
+| SF8 | `send()`, the questions on closing, the map in `ReportWindow` |
+| No such key; no line break at the end | "Making the new text" |
+| Has a value; a comment after it | `replace`; the value's span |
+| Several lines in quotes; the same words in another key's value | "Splitting a file" |
+| The file doesn't exist | `create`; step 3, 0600 |
+| No folder, can't be written, not `KEY=value` | `noFolder`, `cantWrite`, `notKeyValue` |
+| Changed since the window showed it | Steps 2 and 5 |
+| Several secrets for one file | One lock; each save reads the file anew |
+| Saved, then wrong | The field stays usable; its look then says `replace` |
+| Sent with one entered | `send()` |
+| The agent no longer waits | The kept list doesn't need the folder; the fields stay usable |
+| Another report shown, then this one | The map in `ReportWindow` |
+| Restart after a save | `secrets.json` |
+| Tomarigi isn't running | `SKILL.md` |
+| Basic design: the path forms, the wrong marker | "Reading the marker" |
+| Basic design: the page names only report and field | Step 1 |
+| Basic design: a link stays a link; permissions, line endings, byte order mark, order, `export ` | The real path; step 4; only the span changes |
+| Basic design: the temporary file | Step 3 |
+| Basic design: a shell's startup file | `startupFile` |
+| Basic design: Git | "Git" |
+| Basic design: counts as written, "Copy all", closing | "The page" |
+
+#### Tests
+
+- Tables read by both sides: the markers, the values
+- `env_file.rs`: each row of the table on file text; each refusal in "Splitting a file"; CRLF, a byte order mark, `export `, a key twice, a comment after
+- `secret_write.rs`: in a temporary folder: a link, modes 0600, 0640 and 0644, a read-only file and folder, a FIFO, a hard link, a file changed between look and save, a planted link under a temporary name, a temporary file left behind, ten saves at once
+- `git_ignored.rs`: ignored, not ignored, tracked though ignored, a worktree, no repository, and the repository that names programs
+- `report_secrets.rs`: a page naming a field that isn't there, the copy changed after it was taken in, marks after a restart; that no answer and no log line has the value
+- The command: `secrets` for each status, and none without a field
+- The page: `tools/report-secret-check.mjs` in the mock: paste with line breaks, Enter, Show, switching rows, each way of sending with one entered, a failed save, closing, a comment across a field, the search
+- On the built app: "Pass or fail" (a) to (d)
+
 ## Report lifecycle
 
 An agent sends the user a report written in Markdown; the concierge says that it has come, and a click opens it in a window where the user comments on it and sends the comments back to that agent (the user: 「ろーかるdevのみでゆうこうで、<a Markdown report window the user already uses>みたいなきのうをつけたい。skillをsymlinkでとうろくして、コンシェルジュが「xxからほうこくがきてます」っていううの。それくりっくすると<that window>みたいなかんじのがたちああって、こめんとしたりできるの」). A report is used once: it is sent, read, commented on and answered once, then it is gone (the user: 「いまの<that window>とはちがって、いっかいきりのつかいすてね」, said of that window, where the agent edits the report, the window reloads it, and comments are sent again and again; then 「つまりただのaiにたいするはんのうとしてだから、いっかいきりってことね」: the comments are the user's reaction to what the agent reported, sent once). To go on, the agent sends a new report.
