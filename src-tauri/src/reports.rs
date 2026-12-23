@@ -5,6 +5,7 @@ use crate::focus::FocusLevel;
 use crate::report_windows::{Closing, Opening, ReportWindows};
 use crate::window_front::{self, Opened};
 use crate::window::{current_mode, WindowMode};
+use crate::report_secrets::{self, Taken};
 use crate::report_window_size::{self, ReportSize};
 use crate::{append_log, now_ms, private_fs};
 use serde::{Deserialize, Serialize};
@@ -13,7 +14,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 
@@ -62,10 +63,14 @@ pub(crate) struct ReportEntry {
     /// A process up the waiting command's chain has a terminal, so the pane can be found with no bird (R22). Read once
     /// when the report is taken up: a running process's chain doesn't change
     waiter_terminal: bool,
+    /// A secret was saved from it: the question on closing says that it stays in the file
+    secrets_saved: bool,
 }
 
 struct Known {
     entry: ReportEntry,
+    /// Its secret fields as they were when it was taken in (report_secrets.rs)
+    secrets: Option<Arc<Taken>>,
     /// None when meta.json names none: taken as gone
     waiter: Option<Waiter>,
 }
@@ -247,6 +252,9 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                     state.handling = true;
                     append_log("[reports] this run shows the reports");
                     gone = gone_commands(dir, now, &Waiter::alive);
+                    if crate::secret_write::remove_left(dir) {
+                        append_log("[reports] removed the temporary file of a save that was cut off");
+                    }
                     crate::report_attach::clean_now_and_then(true);
                     let handle = app.clone();
                     std::thread::spawn(move || crate::report_skill::at_launch(&handle));
@@ -390,6 +398,8 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
             let s = |k: &str| meta[k].as_str().unwrap_or("").to_string();
             let waiter = Waiter::of(&meta);
             let waiter_terminal = waiter.as_ref().is_some_and(|w| w.pid > 1 && crate::focus::terminal_up_from(w.pid).is_some());
+            let secrets = report_secrets::take_in(&path);
+            let secrets_saved = secrets.as_ref().is_some_and(|s| s.any_saved());
             state.reports.insert(
                 id.clone(),
                 Known {
@@ -405,10 +415,12 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         chick_file: None,
                         opened: path.join(OPENED_FILE).exists(),
                         name: None,
-                        writing: draft_writing(&path),
+                        writing: draft_writing(&path) || secrets_saved,
                         reach: None,
                         waiter_terminal,
+                        secrets_saved,
                     },
+                    secrets,
                     waiter,
                 },
             );
@@ -691,14 +703,19 @@ pub(crate) fn reports_get(id: String) -> Option<ReportContent> {
     if !is_known(&id) {
         return None;
     }
-    let entry = {
+    let (entry, secrets) = {
         let guard = STATE.lock().unwrap();
-        guard.as_ref()?.reports.get(&id)?.entry.clone()
+        let known = guard.as_ref()?.reports.get(&id)?;
+        (known.entry.clone(), known.secrets.clone())
     };
     let folder = reports_dir().join(&id);
     Some(ReportContent {
         entry,
-        markdown: fs::read_to_string(folder.join("report.md")).unwrap_or_default(),
+        // With secret fields, the text they were read from, whatever became of the copy
+        markdown: match secrets {
+            Some(s) => s.markdown.clone(),
+            None => fs::read_to_string(folder.join("report.md")).unwrap_or_default(),
+        },
         draft: read_json(&folder.join("draft.json")),
         media: crate::report_attach::read_media_entries(&folder).map(|mut list| {
             list.iter_mut().for_each(crate::report_attach::with_name);
@@ -900,8 +917,42 @@ pub(crate) fn reports_save_draft(app: AppHandle, id: String, draft: Value) -> bo
 fn set_writing(id: &str, writing: bool) -> Option<Vec<ReportEntry>> {
     let mut guard = STATE.lock().unwrap();
     let state = guard.as_mut()?;
-    state.reports.get_mut(id).filter(|k| k.entry.writing != writing)?.entry.writing = writing;
+    let entry = &mut state.reports.get_mut(id)?.entry;
+    // A secret saved is something written too
+    let writing = writing || entry.secrets_saved;
+    if entry.writing == writing {
+        return None;
+    }
+    entry.writing = writing;
     Some(state.list())
+}
+
+/// The report's secret fields and the folder it was sent from
+pub(crate) fn secrets_of(id: &str) -> Option<(Arc<Taken>, String)> {
+    let guard = STATE.lock().unwrap();
+    let known = guard.as_ref().filter(|_| is_report_id(id))?.reports.get(id)?;
+    Some((known.secrets.clone()?, known.entry.cwd.clone()))
+}
+
+/// A secret was saved from the report: it counts as something written from now on
+pub(crate) fn secret_was_saved(app: &AppHandle, id: &str) {
+    let list = {
+        let mut guard = STATE.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return };
+        let Some(known) = state.reports.get_mut(id).filter(|k| !k.entry.secrets_saved) else { return };
+        known.entry.secrets_saved = true;
+        known.entry.writing = true;
+        state.list()
+    };
+    emit_list(app, list);
+}
+
+/// The marks of the saved secrets into the report's folder, for the command, which reads them with the answer
+fn write_marks(folder: &Path, id: &str) -> std::io::Result<()> {
+    match secrets_of(id) {
+        Some((secrets, _)) => secrets.write_marks(folder),
+        None => Ok(()),
+    }
 }
 
 /// The most a saved draft may be (its JSON, bytes). Attachments are kept as files and only named in it, so the text
@@ -1207,7 +1258,8 @@ fn send(folders: &Folders, id: &str, mut result: Value, done: impl FnOnce(Ending
         crate::report_fetch::stop_and_wait(id);
         let attachments = folders.attachments.join(id);
         let named = crate::report_attach::resolve_sent(&attachments, &mut result);
-        if let Err(e) = write_private(&folders.reports.join(id).join("result.json"), &result.to_string()) {
+        let folder = folders.reports.join(id);
+        if let Err(e) = write_marks(&folder, id).and_then(|()| write_private(&folder.join("result.json"), &result.to_string())) {
             // Nothing is deleted, so the same comments and attachments can be sent again
             append_log(&format!("[reports] {id} couldn't be sent: {e}"));
             return Ending::Failed;
@@ -1234,6 +1286,7 @@ fn discard(folders: &Folders, id: &str, done: impl FnOnce(Ending)) {
     let work = || {
         crate::report_fetch::stop_and_wait(id);
         if waiter_alive(id) {
+            write_marks(&folders.reports.join(id), id).ok();
             write_private(&folders.reports.join(id).join("result.json"), &json!({ "status": "closed" }).to_string()).ok();
             append_log(&format!("[reports] {id} closed without sending"));
         } else {
@@ -2172,8 +2225,9 @@ mod tests {
             writing: false,
             reach: None,
             waiter_terminal: false,
+            secrets_saved: false,
         };
-        Known { entry, waiter: Some(Waiter { pid, started_at: String::new() }) }
+        Known { entry, secrets: None, waiter: Some(Waiter { pid, started_at: String::new() }) }
     }
 
     /// This test's own process is the waiting command, so the agent still waits

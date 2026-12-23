@@ -9,6 +9,7 @@ use report_core::media::LIMITS;
 use report_core::private_fs::{make_dir, read_json, write_private};
 use report_core::process;
 use report_core::replace::{replace_older, Sender};
+use report_core::secret_marker;
 use report_core::waiter::Waiter;
 use report_core::{home, now_ms};
 use serde_json::{json, Value};
@@ -336,7 +337,8 @@ fn main() {
     loop {
         std::thread::sleep(POLL);
         if let Some(result) = read_json(&result_path) {
-            let (result, code) = with_close_request(with_not_taken(result, &not_taken), agent);
+            let result = with_secrets(with_not_taken(result, &not_taken), secret_marker::reply(&markdown, &reports_folder));
+            let (result, code) = with_close_request(result, agent);
             println!("{result}");
             fs::remove_dir_all(&reports_folder).ok();
             if handover {
@@ -377,11 +379,23 @@ fn send_answer(dir: &Path, agent: &str, session: &str, not_yet: Option<String>, 
     std::process::exit(0);
 }
 
+fn answered(result: &Value) -> bool {
+    matches!(result["status"].as_str(), Some("sent" | "closed" | "replaced"))
+}
+
+/// The result with which secrets the user saved, for a report that asked for any (docs/design/reports.md "Marks, and
+/// what the agent is told")
+fn with_secrets(mut result: Value, secrets: Option<Value>) -> Value {
+    if let Some(secrets) = secrets.filter(|_| answered(&result)) {
+        result["secrets"] = secrets;
+    }
+    result
+}
+
 /// The result the app wrote, with the files not taken when there are any, so the agent doesn't tell the user they were
 /// sent (docs/design/reports.md "Mounted disks"); an error is printed as it is
 pub fn with_not_taken(mut result: Value, not_taken: &[Value]) -> Value {
-    let answered = matches!(result["status"].as_str(), Some("sent" | "closed" | "replaced"));
-    if answered && !not_taken.is_empty() {
+    if answered(&result) && !not_taken.is_empty() {
         result["notTaken"] = json!(not_taken);
     }
     result
@@ -477,6 +491,17 @@ mod tests {
         let error = json!({ "status": "error", "reason": "refused" });
         assert_eq!(with_not_taken(error.clone(), &not_taken), error);
         assert_eq!(with_not_taken(json!({ "status": "sent" }), &[]), json!({ "status": "sent" }), "left out when none");
+    }
+
+    #[test]
+    fn the_secrets_go_with_an_answer_only() {
+        let secrets = json!([{ "label": "k", "file": "/a", "key": "K", "saved": true }]);
+        for status in ["sent", "closed", "replaced"] {
+            assert_eq!(with_secrets(json!({ "status": status }), Some(secrets.clone()))["secrets"], secrets, "{status}");
+        }
+        let error = json!({ "status": "error", "reason": "refused" });
+        assert_eq!(with_secrets(error.clone(), Some(secrets)), error);
+        assert_eq!(with_secrets(json!({ "status": "sent" }), None), json!({ "status": "sent" }));
     }
 
     #[test]

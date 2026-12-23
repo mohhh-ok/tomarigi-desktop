@@ -102,7 +102,7 @@ Claude's own decisions, within the ways of writing the user named.
 - Constraint, the secret's path: page memory, the save command, the file. It is never in the draft, the result, a comment, "Copy all", the search, an error message or the app log. The page drops it once saved. What is kept with the draft is only that a field was saved
 - Constraint, writing: saves to one file run one after another; the file is read right before it is written, compared with what the window showed, and replaced in one step. Its permissions, line endings, byte order mark, comments, order and an `export ` before the key stay; a link stays a link. When the key is there more than once, the one those programs use is replaced. A file that can't be read for sure as `KEY=value` lines isn't written
 - Constraint, the temporary file: made new under an unguessable name, never through a link, readable only by the user from the start, removed on failure; one left by a crash is removed at the next start
-- Constraint, quoting: a value of plain characters is written without quotes, which suits readers that keep quotes (Docker's `--env-file`). Others are quoted in the form the most of SF4's readers read rightly, checked by running them. When a reader would read it differently (Bun and `$` before a letter, above), a caution names it and saving stays possible, as passwords often have such characters and the project may not use that reader. It is refused only when `sh` and dotenv have no form in common
+- Constraint, quoting: a value of plain characters is written without quotes, which suits readers that keep quotes (Docker's `--env-file`). Others are quoted in the form the most of SF4's readers read rightly, checked by running them. When a reader would read it differently (Bun and `$` before a letter, above), a caution names it and saving stays possible, as passwords often have such characters and the project may not use that reader. It is refused in two cases, with the characters that cause it named and never the value: `'` together with a character that leaves no form `sh`, zsh and dotenv all read rightly, and a `\` at the end, which makes Bun and python-dotenv lose the next key of the file
 - Constraint, Git: looking whether the file is ignored must not run anything the repository's own configuration names, nor bring up macOS's prompt to install developer tools. When it can't be told, the window says that
 - Refused by what the file is: one whose content isn't `KEY=value` lines (JSON), and a shell's startup file (`.zshenv`, `.bashrc` and the like), which runs what is in it. Any other name is fine
 - The reply JSON gets `secrets`: `[{ "label", "file", "key", "saved": true | false }]`, for `sent`, `closed` and `replaced`; left out when the report has no secret field. "Copy all" of a withdrawn report says which were saved
@@ -117,7 +117,7 @@ Not in it for now: destinations other than a file (a keychain, a hosting service
 
 ### Detailed design
 
-Not built yet. Claude's own decisions. Where one goes past the basic design it says **(added)**.
+Being built. Claude's own decisions. Where one goes past the basic design it says **(added)**.
 
 Pieces:
 
@@ -139,16 +139,17 @@ Pieces:
 
 - Page and Rust read alike: `tests/fixtures/reports/secrets.json` holds Markdown → `[{ label, file, key } | { label, malformed }]`, read by a bun test and by `shared_tables.rs`. Rust's rule consumes `:button[…]` and `:input[…]` too, so a marker inside a button's words is one for neither. Only the shape is read twice; whether the path and the key are good is Rust's alone
 - Judged by Rust, in this order: a control character, a line separator or a text-direction character (U+061C, U+200E/F, U+202A–E, U+2066–9) in the label, the path or the key; a path that isn't absolute (`/…`, on Windows `X:\…` or `X:/…`; no network share) nor `~/…`; a key that isn't `[A-Za-z_][A-Za-z0-9_]*`
-- When a report is taken in (`scan` in `reports.rs`), one whose Markdown has `:secret[` is parsed once and kept with its entry: the Markdown, the fields, the marks. `reports_get` gives the page that kept Markdown, so what the page lays out is what Rust read, whatever happens to the copy. A panic in the parser is caught and leaves the report without usable fields rather than poisoning the state's lock. After the app starts again the copy is read anew, as at the first time
+- When a report is taken in (`scan` in `reports.rs`), one whose Markdown has `:secret[` is parsed once and kept with its entry: the Markdown, the fields, the marks. `reports_get` gives the page that kept Markdown, so what the page lays out is what Rust read, whatever happens to the copy. A release build ends on a panic, so nothing in the reading may panic on odd text (tests try such texts). After the app starts again the copy is read anew, as at the first time
 - The page matches its nth marker with Rust's nth by label, file and key. One that differs (only a contrived text could, as a marker glued to the end of a URL, which only the page's parser links) shows as a field that can't be used
 
 #### What a save would do
 
-`reports_secrets_look(id)` gives, for each field: `label`, `file` and `key` as written, `path` (the real one, in full), `act` (`add`, `fill`, `replace`, `create`) or `why` it can't be saved, `outside`, `git` (`could` or `unknown`, left out when there is nothing to say), `readers` (those that will misread the line because of the file, below) and `saved`. It never gives the value there now, nor its length. The page asks when the report is shown, when its window gets the focus, after each save, and after a refusal. It is an async command off the main thread, like the others here.
+`reports_secrets_look(id)` gives, for each field: `label`, `file` and `key` as written, `path` (the real one, in full), `act` (`add`, `fill`, `replace`, `create`) or `why` it can't be saved, `outside`, `git` (`could` or `unknown`, left out when there is nothing to say), `shMisreads` (`sh` will read the line wrongly because of the file, below) and `saved`. It never gives the value there now, nor its length. The page asks when the report is shown, when its window gets the focus, after each save, and after a refusal. It is an async command off the main thread, like the others here.
 
 - `fill` **(added)**: the key is there with nothing after `=` (`API_KEY=`, `API_KEY=""`), as templates leave it. Nothing is lost, so the window says the value goes there, not that one is replaced
 - Real path: `~/` from the home, then `canonicalize`. For a file that doesn't exist, the folder's real path and the name. A link to nothing is refused
-- `why`: `noFolder`, `brokenLink`, `notFile` (a folder, a FIFO, a device: some password managers mount a `.env` as a FIFO), `startupFile`, `notKeyValue` (with the line's number), `tooLarge` (over 1 MiB), `cantRead`, `cantWrite` (the file or its folder isn't writable, the file is another user's, or it has a second hard link, which replacing would cut off)
+- `why`: `noFolder`, `brokenLink`, `notFile` (a folder, a FIFO, a device: some password managers mount a `.env` as a FIFO), `startupFile`, `notKeyValue`, `tooLarge` (over 1 MiB), `cantRead`, `cantWrite` (the file or its folder isn't writable), `otherUser` (the file is another user's, which replacing would change), `hardLink` (it has a second name, which replacing would cut off)
+- `notKeyValue` comes with the line's number and what about it can't be read (`notAssignment`, `quote`, `backslash`, `sharesLine`, `characters`), as one unrelated line such as `MSG=don't` stops the save and the user has to be able to mend it. The window says both, never what is on the line
 - `startupFile`, compared without case, by the name written and the real one: `.zshenv`, `.zshrc`, `.zprofile`, `.zlogin`, `.zlogout`, `.bashrc`, `.bash_profile`, `.bash_login`, `.bash_logout`, `.bash_aliases`, `.profile`, `.kshrc`, `.mkshrc`, `.cshrc`, `.tcshrc`, `.login`, `.logout`
 - `outside`: the real path isn't under the folder the report was sent from (`meta.json`'s `cwd`). When that folder is in a repository, the repository's top folder is taken instead, unless that is the home
 - On macOS the first look into a file in Documents, Desktop or Downloads can bring up the system's question whether tomarigi may read there. Refused, it is `cantRead`
@@ -174,7 +175,7 @@ Tried in this order; the first that fits is written:
 2. `'…'`: no `'` in the value
 3. `"…"`: no `"`, no `` ` ``, no `$` before anything but a space or the end (zsh expands more than `sh`: `$~`, `$=`), no `\` before `n`, `r`, `$`, `\`, `"` or `` ` ``
 
-A value is refused when none fits (it has `'` together with one of those), and when it ends in `\` **(added)**: `sh` and dotenv read `'end\'`, but Bun and python-dotenv then take the next line as part of it and lose the next key, which breaks SF4 for the rest of the file. Also refused: a line break, NUL and the other control characters but the tab.
+A value is refused when none fits (it has `'` together with one of those; the window names which), and when it ends in `\` **(added)**: `sh` and dotenv read `'end\'`, but Bun and python-dotenv then take the next line as part of it and lose the next key, which breaks SF4 for the rest of the file. Also refused: a line break, NUL and the other control characters but the tab.
 
 Which reader would differ, by the form written (measured with Bun 1.4.5, python-dotenv 1.2.4, dotenv 18.0.10, `sh`, dash and zsh, 2026-12-23; of 4,000 random values written by these rules none was misread by a reader the table doesn't name, and Bun was named for 8 it read rightly, all with a `${` that isn't closed):
 
@@ -184,17 +185,17 @@ Which reader would differ, by the form written (measured with Bun 1.4.5, python-
 | python-dotenv | `'…'` with `\\` or `${…}`; `"…"` with `\` before `a`, `b`, `f`, `t`, `v` or `'` |
 | `sh` **(added)** | whatever the value: the file has CRLF line endings (a CR is read at the value's end), the key's line has spaces around `=`, or the key is on the first line after a byte order mark |
 
-The first two depend on the value, so the page works them out as it is entered (`readersThatDiffer`), without sending the value anywhere; the last comes with the look. The window names them together in one line. Which form is written, refusals and the two readers are one table, `tests/fixtures/reports/secret-values.json`, read by the bun and the Rust tests. `tools/env-readers-check.ts` writes values of its own and random ones with the Rust code (an example of the app's crate) and reads them back with the real readers: run by hand, as it installs dotenv and python-dotenv into a temporary folder. The app gets no new dependency.
+The first two depend on the value, so the page works them out as it is entered (`judgeSecret`), without sending the value anywhere; the last comes with the look. The window names them together in one line. Which form is written, refusals and the two readers are one table, `tests/fixtures/reports/secret-values.json`, read by the bun and the Rust tests. `tools/env-readers-check.ts` writes values of its own and random ones with the Rust code (an example of the app's crate) and reads them back with the real readers: run by hand, as it installs dotenv and python-dotenv into a temporary folder. The app gets no new dependency.
 
 #### Saving
 
 `reports_secret_save(id, field, seen: { path, act }, value)` answers `{ saved: true, fields }` or `{ saved: false, why, fields }`, `fields` being a new look. One lock for the whole app, so saves run one after another. Under it:
 
-1. The field comes from the kept list, never from the page. The value is checked again (the page's check is only for telling early)
+1. The field comes from the kept list, never from the page. The value is judged again, the same way as the page judged it as it was entered
 2. The look is made anew. When its `path` or `act` isn't what the page showed, `changed`: nothing is written, and the page shows the new look
 3. The new text is made, and written to `.tomarigi-secret-<32 hex>.tmp` in the real file's folder: made with `create_new` and mode 0600, so neither a link nor a file already there is followed or reused. Its path is first noted in `secret-temp.json` in the reports folder, and the note goes when the save ends. At the first tick of the run that handles reports, a file so noted is removed if its name has that shape and it is a plain file
 4. For a file that was there, its group, mode, and on macOS its access list and extended attributes (`fcopyfile`), on Linux its access list, are put on the new one; when they can't be, `cantWrite`. A new file keeps 0600. On Windows a file that was there is replaced with `ReplaceFileW`, which keeps its permissions
-5. The original is read once more: not the same bytes as in step 2, `changed`. Then `rename` puts the new one in its place. An editor writing between that read and the rename would be lost; no system call closes this gap
+5. The original is read once more: not the same bytes as in step 2, `changed`. Then `rename` puts the new one in its place; where there was no file, a hard link does, as it fails when one was made meanwhile. An editor writing between that read and the rename would be lost; no system call closes this gap
 6. The mark is kept (below)
 
 `private_fs::write_atomic` isn't used here: it opens its temporary file through a link and always leaves 0600. `create_private`, `write_private` and `random_part` are.
@@ -231,7 +232,7 @@ What the field shows, top to bottom:
 
 #### Git
 
-The file's folder and those above are looked at for a `.git`. With none, nothing is run and there is no caution. With one, `git -C <folder> ls-files --error-unmatch -- <file>` (tracked: `could`), then `check-ignore -q -- <file>` (not ignored: `could`). Any other end, or 2 s passed: `unknown`.
+The file's folder and those above are looked at for a `.git`. With none, nothing is run and there is no caution. With one, `git -C <folder> ls-files --error-unmatch -- <file>` (tracked: `could`), then `check-ignore -q --no-index -- <file>` (not ignored: `could`). Any other end, or 2 s passed: `unknown`.
 
 - Not run by it: `-c core.fsmonitor=false`, `-c protocol.allow=never`, `GIT_NO_LAZY_FETCH=1`, `GIT_OPTIONAL_LOCKS=0`, and no `GIT_*` from the app's environment. Neither command refreshes the index or reads contents, so no hook, filter or credential helper is run. A test has a repository whose configuration names a program for each of these, and checks that none ran
 - macOS's `/usr/bin/git` asks to install the developer tools when they aren't there. So `/opt/homebrew/bin/git` and `/usr/local/bin/git` are tried, then `<path>/usr/bin/git` where `xcode-select -p` prints the path, which asks nothing. Elsewhere, `git` from `PATH`. None: `unknown`
@@ -243,7 +244,7 @@ The file's folder and those above are looked at for a `.git`. With none, nothing
 | SF1 | "Reading the marker", "Saving", "The page"; `secrets` in the reply |
 | SF2 | "The page" (memory only), "Saving" (the log, `why`), "Marks" |
 | SF3 | `act`, `path`, `outside`, `git` of the look; "The page" 1 to 3 |
-| SF4 | "Splitting a file", "Quoting", `readers` |
+| SF4 | "Splitting a file", "Quoting", `shMisreads` |
 | SF5 | Each `why`; the entry stays until saved |
 | SF6 | An empty field never stops a send or a close; `saved: false` |
 | SF7 | "The page" 4 |
@@ -272,7 +273,7 @@ The file's folder and those above are looked at for a `.git`. With none, nothing
 #### Tests
 
 - Tables read by both sides: the markers, the values
-- `env_file.rs`: each row of the table on file text; each refusal in "Splitting a file"; CRLF, a byte order mark, `export `, a key twice, a comment after
+- `env_file.rs`: `tests/fixtures/reports/env-files.json`, files before and after a save and each refusal of "Splitting a file"
 - `secret_write.rs`: in a temporary folder: a link, modes 0600, 0640 and 0644, a read-only file and folder, a FIFO, a hard link, a file changed between look and save, a planted link under a temporary name, a temporary file left behind, ten saves at once
 - `git_ignored.rs`: ignored, not ignored, tracked though ignored, a worktree, no repository, and the repository that names programs
 - `report_secrets.rs`: a page naming a field that isn't there, the copy changed after it was taken in, marks after a restart; that no answer and no log line has the value

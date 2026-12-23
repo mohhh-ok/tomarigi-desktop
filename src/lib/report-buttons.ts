@@ -4,6 +4,7 @@ import type { MarkdownIt } from "markdown-it";
 
 const BUTTON = ":button[";
 const INPUT = ":input[";
+const SECRET = ":secret[";
 // What a backslash escapes in CommonMark
 const ASCII_PUNCT = /[!-/:-@[-`{-~]/;
 /** The longest a button's words may be written, escapes included */
@@ -49,9 +50,9 @@ export function reportButtons(md: MarkdownIt) {
   md.inline.ruler.before("linkify", "report_button", (state, silent) => {
     if (state.linkLevel > 0) return false;
     const src = state.src;
-    const input = src.startsWith(INPUT, state.pos);
-    if (!input && !src.startsWith(BUTTON, state.pos)) return false;
-    let i = state.pos + (input ? INPUT : BUTTON).length;
+    const open = [BUTTON, INPUT, SECRET].find((m) => src.startsWith(m, state.pos));
+    if (!open) return false;
+    let i = state.pos + open.length;
     // Many `:button[` with no `]` would each scan to the end of the paragraph: a cap keeps a report's layout linear
     const end = Math.min(state.posMax, i + MAX_SCAN);
     let depth = 1;
@@ -71,15 +72,47 @@ export function reportButtons(md: MarkdownIt) {
     if (i >= end) return false;
     const folded = words.replace(/\s+/g, " ").trim();
     if (!folded) return false;
-    const attrs = input ? null : attributesAt(src, i + 1, state.posMax);
+    if (open === SECRET) {
+      const { target, end: after } = secretTargetAt(src, i + 1, state.posMax);
+      if (!silent) {
+        const token = state.push("report_secret", "span", 0);
+        token.content = folded;
+        token.meta = { target };
+      }
+      state.pos = after;
+      return true;
+    }
+    const attrs = open === INPUT ? null : attributesAt(src, i + 1, state.posMax);
     if (!silent) {
-      const token = input ? state.push("report_input", "label", 0) : state.push("report_button", "button", 0);
+      const token = open === INPUT ? state.push("report_input", "label", 0) : state.push("report_button", "button", 0);
       token.content = folded;
       token.meta = { kind: attrs?.kind ?? "other" };
     }
     state.pos = attrs ? attrs.end : i + 1;
     return true;
   });
+}
+
+/** The file and the key a secret field names. `src-tauri/report-core/src/secret_marker.rs` reads them the same way
+ * (tests/fixtures/reports/secrets.json), and judges them */
+export interface SecretTarget {
+  file: string;
+  key: string;
+}
+
+/** How far after `]` a secret field's braces may close */
+export const MAX_SECRET_ATTRIBUTES = 2000;
+
+/** `{file="…" key="…"}` right after a secret field's `]` (at `pos`), and where the marker ends. Without a target when it
+ * isn't exactly that: braces closed on the line are dropped with it all the same */
+export function secretTargetAt(src: string, pos: number, max: number): { target?: SecretTarget; end: number } {
+  const window = src.slice(pos, Math.min(max, pos + MAX_SECRET_ATTRIBUTES)).split("\n", 1)[0];
+  const whole = /^\{[ \t]*(file|key)="([^"]*)"[ \t]+(file|key)="([^"]*)"[ \t]*\}/.exec(window);
+  if (whole && whole[1] !== whole[3]) {
+    const [file, key] = whole[1] === "file" ? [whole[2], whole[4]] : [whole[4], whole[2]];
+    return { target: { file, key }, end: pos + whole[0].length };
+  }
+  return { end: pos + (window.startsWith("{") ? window.indexOf("}") + 1 : 0) };
 }
 
 /** The three looks a button can have (R25); the kind changes nothing but the look */

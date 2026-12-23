@@ -6,6 +6,7 @@ pub mod handover;
 pub mod media;
 pub mod private_fs;
 pub mod replace;
+pub mod secret_marker;
 pub mod sources;
 pub mod waiter;
 

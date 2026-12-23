@@ -82,7 +82,7 @@ impl LinkFormatter for ReportLinks {
     }
 }
 
-fn parser() -> MarkdownIt {
+pub(crate) fn parser() -> MarkdownIt {
     let mut md = MarkdownIt::new();
     markdown_it::plugins::cmark::add(&mut md);
     markdown_it::plugins::extra::tables::add(&mut md);

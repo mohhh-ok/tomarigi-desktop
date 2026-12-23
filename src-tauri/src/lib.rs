@@ -21,10 +21,12 @@
 // This file keeps the shared log / path helpers, startup (run), and the command registration
 mod close_requests;
 mod concierge_image;
+mod env_file;
 mod fade;
 mod fs;
 mod focus;
 mod garden_grow;
+mod git_ignored;
 mod keys;
 mod liveness;
 mod mime;
@@ -35,12 +37,14 @@ mod report_attach;
 mod report_drag_out;
 mod report_fetch;
 mod report_handover;
+mod report_secrets;
 mod report_skill;
 mod report_text_size;
 mod report_window_size;
 mod report_windows;
 mod reports;
 mod sakana;
+mod secret_write;
 mod session_db;
 mod settings_file;
 mod settings_window;
@@ -433,6 +437,8 @@ pub fn run() {
             reports::reports_went,
             reports::reports_focus_waiter,
             reports::reports_save_draft,
+            report_secrets::reports_secrets_look,
+            report_secrets::reports_secret_save,
             reports::reports_send,
             reports::reports_discard,
             reports::reports_discard_all,

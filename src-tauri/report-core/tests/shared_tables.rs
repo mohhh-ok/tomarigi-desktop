@@ -24,6 +24,24 @@ fn sources_are_the_ones_markdown_it_gives() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+#[test]
+fn secret_fields_are_the_ones_the_page_shows() {
+    let mut wrong = Vec::new();
+    for row in table("secrets.json").as_array().unwrap() {
+        let got: Vec<Value> = report_core::secret_marker::markers(row["markdown"].as_str().unwrap())
+            .into_iter()
+            .map(|m| match m.target {
+                Some(t) => serde_json::json!({ "label": m.label, "file": t.file, "key": t.key }),
+                None => serde_json::json!({ "label": m.label, "malformed": true }),
+            })
+            .collect();
+        if row["fields"] != Value::Array(got.clone()) {
+            wrong.push(format!("{}: got {got:?}", row["name"]));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 fn as_json(s: &Source) -> Value {
     match s {
         Source::Local(path) => serde_json::json!({ "kind": "local", "path": path }),

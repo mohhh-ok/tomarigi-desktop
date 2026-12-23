@@ -208,6 +208,7 @@ function plainOf(line: string): string {
   return normalize(
     line
       .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, "")
+      .replace(/:secret\[((?:\\.|[^\]\\])*)\](?:\{[^}\n]{0,1999}\})?/g, (_, w: string) => w.replace(/\\(.)/g, "$1"))
       .replace(/:(?:button|input)\[((?:\\.|[^\]\\])*)\](?:\{[^}]{0,99}\})?/g, (_, w: string) => w.replace(/\\(.)/g, "$1"))
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
