@@ -165,9 +165,24 @@ pub(crate) fn is_host_session_id(id: &str) -> bool {
         .is_some_and(|rest| !rest.is_empty() && rest.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-'))
 }
 
+/// Debug builds, for checks over ssh: each time a file is put at the path in the environment variable `var` and what it
+/// holds is `ready`, it is taken away and `act` gets what it held. Nothing without the variable
+#[cfg(debug_assertions)]
+pub(crate) fn on_file_from_env(var: &str, ready: fn(&str) -> bool, act: impl Fn(&str) + Send + 'static) {
+    let Some(path) = std::env::var_os(var).map(PathBuf::from) else { return };
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        if let Some(held) = std::fs::read_to_string(&path).ok().filter(|held| ready(held)) {
+            if std::fs::remove_file(&path).is_ok() {
+                act(&held);
+            }
+        }
+    });
+}
+
 /// Expands a leading "~/" to the home directory
 pub(crate) fn expand(path: &str) -> PathBuf {
-    match path.strip_prefix("~/") {
+    match report_core::after_home(path) {
         Some(rest) => home().join(rest),
         None => PathBuf::from(path),
     }

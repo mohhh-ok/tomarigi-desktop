@@ -76,10 +76,7 @@ fn absolute(file: &str, windows: bool) -> bool {
 /// `~/…`. On Windows a rest that begins with a backslash or names a drive would take the home's place when joined to it,
 /// and reach a network share (`~/\\host\share`)
 fn under_home(file: &str, windows: bool) -> bool {
-    file.strip_prefix("~/").is_some_and(|rest| {
-        let rest = rest.trim_start_matches('/');
-        !windows || !(rest.starts_with('\\') || rest.as_bytes().get(1) == Some(&b':'))
-    })
+    crate::after_home(file).is_some_and(|rest| !windows || !(rest.starts_with('\\') || rest.as_bytes().get(1) == Some(&b':')))
 }
 
 fn good_key(key: &str) -> bool {

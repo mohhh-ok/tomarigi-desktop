@@ -44,6 +44,17 @@ pub fn home() -> Option<PathBuf> {
     std::env::var_os(var).filter(|v| !v.is_empty()).map(PathBuf::from)
 }
 
+/// What comes after the home in a path that starts with `~/`, None for another. Without more `/` at its start, as
+/// joining `/x` to the home would lead out of it
+pub fn after_home(path: &str) -> Option<&str> {
+    path.strip_prefix("~/").map(|rest| rest.trim_start_matches('/'))
+}
+
+/// A Windows path without the `\\?\` that `canonicalize` puts before it
+pub fn without_verbatim(path: &str) -> &str {
+    path.strip_prefix(r"\\?\").unwrap_or(path)
+}
+
 pub fn now_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
@@ -56,6 +67,22 @@ pub fn random_part(now: SystemTime) -> u64 {
     h.write_u128(now.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
     h.write_u32(std::process::id());
     h.finish()
+}
+
+#[cfg(test)]
+mod path_tests {
+    use super::{after_home, without_verbatim};
+
+    #[test]
+    fn what_comes_after_the_home_never_leads_out_of_it() {
+        assert_eq!([after_home("~/a/b"), after_home("~//etc/x"), after_home("~/")], [Some("a/b"), Some("etc/x"), Some("")]);
+        assert_eq!([after_home("/a"), after_home("~a/b"), after_home("~"), after_home("a~/b")], [None; 4]);
+    }
+
+    #[test]
+    fn the_verbatim_prefix_goes() {
+        assert_eq!([without_verbatim(r"\\?\C:\a"), without_verbatim(r"C:\a"), without_verbatim("/a")], [r"C:\a", r"C:\a", "/a"]);
+    }
 }
 
 #[cfg(test)]

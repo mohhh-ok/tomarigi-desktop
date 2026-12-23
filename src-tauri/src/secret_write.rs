@@ -69,7 +69,7 @@ fn is_startup_file(path: &Path) -> bool {
 
 /// Windows' `canonicalize` gives `\\?\C:\…`
 fn plain(path: PathBuf) -> PathBuf {
-    match path.to_str().and_then(|s| s.strip_prefix(r"\\?\")) {
+    match path.to_str().map(report_core::without_verbatim) {
         Some(rest) if cfg!(windows) && rest.as_bytes().get(1) == Some(&b':') => PathBuf::from(rest),
         _ => path,
     }
@@ -77,8 +77,8 @@ fn plain(path: PathBuf) -> PathBuf {
 
 /// The real path of a marker's file, which may not exist yet, with its folder's links followed then
 pub(crate) fn real_path(file: &str, home: Option<&Path>) -> Result<PathBuf, Why> {
-    let path = match file.strip_prefix("~/") {
-        Some(rest) => home.ok_or(Why::NoHome)?.join(rest.trim_start_matches('/')),
+    let path = match report_core::after_home(file) {
+        Some(rest) => home.ok_or(Why::NoHome)?.join(rest),
         None => PathBuf::from(file),
     };
     if is_startup_file(&path) {
@@ -162,13 +162,13 @@ fn read(real: &Path) -> Result<Option<Vec<u8>>, Why> {
 }
 
 /// The file as it is now, and what a save would do to it
-pub(crate) struct Target {
+pub(crate) struct SavePlan {
     pub real: PathBuf,
     pub plan: Plan,
     now: Option<Vec<u8>>,
 }
 
-pub(crate) fn target(file: &str, key: &str, home: Option<&Path>) -> Result<Target, Why> {
+pub(crate) fn plan_save(file: &str, key: &str, home: Option<&Path>) -> Result<SavePlan, Why> {
     let real = real_path(file, home)?;
     let now = read(&real)?;
     let folder = real.parent().ok_or(Why::NotFile)?;
@@ -181,10 +181,10 @@ pub(crate) fn target(file: &str, key: &str, home: Option<&Path>) -> Result<Targe
     if now.is_none() {
         plan.act = Act::Create;
     }
-    Ok(Target { real, plan, now })
+    Ok(SavePlan { real, plan, now })
 }
 
-impl Target {
+impl SavePlan {
     /// Puts `written` (env_file::written_as) in the file as the key's value. `reports`: the folder the note of the
     /// temporary file goes to
     pub fn save(&self, key: &str, written: &str, reports: &Path) -> Result<(), Why> {

@@ -1,6 +1,7 @@
 // Which mounted disk a file is on, and what on a disk is kept out (docs/design/reports.md "Mounted disks", RB13
 // "External disks"). Disks are never listed: a disconnected network share can block a stat on it for a long time, so
 // only the disk of a file being taken is looked at
+use report_core::without_verbatim;
 use std::path::{Component, Path, PathBuf};
 
 /// The folders disks are mounted in, by real path; one that doesn't exist is left out
@@ -89,11 +90,6 @@ pub fn is_this_computer(server: &str, this: Option<&str>) -> bool {
         Some(IpAddr::V6(v6)) => v6.is_loopback() || v6.to_ipv4_mapped().is_some_and(|v4| v4.is_loopback()),
         None => !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit() || b == b'.'),
     }
-}
-
-/// A Windows path without the `\\?\` that `canonicalize` puts before it
-pub fn without_verbatim(path: &str) -> &str {
-    path.strip_prefix(r"\\?\").unwrap_or(path)
 }
 
 /// The same for a Windows real path, as text so it is tested on every platform: the disk is the drive root

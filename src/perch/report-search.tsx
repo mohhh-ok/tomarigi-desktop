@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { MdClose, MdKeyboardArrowDown, MdKeyboardArrowUp } from "react-icons/md";
 import { t } from "@/lib/i18n";
+import { SECRET_UI } from "@/lib/report-marks";
 import { confirmsByEnter } from "@/lib/reports";
 import { findAll, matchFrom, matchSpan, searchIndex, stepMatch, type Match, type SearchPiece } from "@/lib/report-search";
 import type { Rect } from "@/lib/report-box";
 import { isNarrow } from "./report-narrow";
 
-const SKIPPED = ".report-secret-ui, button:not(.report-button), .report-media-handle, audio, video, style, script";
+const SKIPPED = `${SECRET_UI}, button:not(.report-button), .report-media-handle, audio, video, style, script`;
 const BLOCKS = "[data-lines], li, td, th";
 
 function searchPieces(article: HTMLElement): { pieces: SearchPiece[]; nodes: Text[] } {

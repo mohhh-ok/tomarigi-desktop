@@ -50,7 +50,7 @@ import { useReportLightbox, useTinyEnlargeButtons } from "./use-report-lightbox"
 import { ReportLightbox } from "./report-lightbox";
 import { ReportSearch, useReportSearch } from "./report-search";
 import { useReportKeys } from "./use-report-keys";
-import { cycleFocus } from "./report-dialog";
+import { ReportDialog } from "./report-dialog";
 import { HANDLE, hasDraggableMedia, mediaKindOf, mediaNameOf, type DraggedMedia } from "@/lib/report-media-drag";
 import { lineAt, locate, mediaLabel, PART, partQuote, partRange } from "@/lib/report-part";
 import { pressedButtons, pressOf } from "@/lib/report-buttons";
@@ -1251,55 +1251,35 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
       />
       {search.open && <ReportSearch search={search} placeOf={searchPlace} />}
       {replaceAsk && (
-        <div className="report-dialog-backdrop">
-          <div className="report-dialog" role="alertdialog" aria-modal="true" aria-labelledby="report-dialog-title" onKeyDown={cycleFocus}>
-            <div className="report-dialog-text">
-              <p id="report-dialog-title" className="report-dialog-title">
-                {t("reportSecretReplaceAsk")}
-              </p>
-              <p className="report-dialog-detail">{t("reportSecretReplaceDetail")}</p>
-              <ul className="report-dialog-targets">
-                {replaceAsk.looks.map((l) => (
-                  <li key={`${l.path} ${l.key}`}>
-                    {l.key}
-                    <span>{l.path}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="report-dialog-actions">
+        <ReportDialog
+          title={t("reportSecretReplaceAsk")}
+          actions={
+            <>
               <button type="button" className="report-secondary" autoFocus onClick={goBack}>
                 {t("reportSecretGoBack")}
               </button>
               <button type="button" className="report-primary" onClick={() => void send(replaceAsk.with_, replaceAsk.looks)}>
                 {t(replaceAsk.with_.read ? "reportSecretReplaceRead" : replaceAsk.with_.closeRequest ? "reportSecretReplaceCloseRequest" : "reportSecretReplaceDo")}
               </button>
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          <p className="report-dialog-detail">{t("reportSecretReplaceDetail")}</p>
+          <ul className="report-dialog-targets">
+            {replaceAsk.looks.map((l) => (
+              <li key={`${l.path} ${l.key}`}>
+                {l.key}
+                <span>{l.path}</span>
+              </li>
+            ))}
+          </ul>
+        </ReportDialog>
       )}
       {asking && words && (
-        <div className="report-dialog-backdrop">
-          <div
-            className="report-dialog"
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="report-dialog-title"
-            // Enter and Space are left to the focused button
-            onKeyDown={cycleFocus}
-          >
-            {/* The words scroll inside when the window is low; the three buttons stay in view together (R20) */}
-            <div className="report-dialog-text">
-              <p id="report-dialog-title" className="report-dialog-title">
-                {t(words.ask)}
-              </p>
-              {words.details.map((detail) => (
-                <p key={detail} className="report-dialog-detail">
-                  {t(detail)}
-                </p>
-              ))}
-            </div>
-            <div className="report-dialog-actions">
+        <ReportDialog
+          title={t(words.ask)}
+          actions={
+            <>
               <button type="button" className="report-secondary" disabled={finishing} autoFocus onClick={() => setAsking(null)}>
                 {t(words.keep)}
               </button>
@@ -1312,9 +1292,15 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                   {t("reportSend")}
                 </button>
               )}
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        >
+          {words.details.map((detail) => (
+            <p key={detail} className="report-dialog-detail">
+              {t(detail)}
+            </p>
+          ))}
+        </ReportDialog>
       )}
       {enlarged}
     </div>

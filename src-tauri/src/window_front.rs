@@ -503,14 +503,9 @@ fn app_modal_open() -> bool {
 /// `ssh` isn't allowed on the check machine; an app may always draw its own web view (tools/README.md "report-app-shot.sh")
 #[cfg(all(debug_assertions, target_os = "macos"))]
 pub(crate) fn shot_on_file_from_env(app: &AppHandle) {
-    let Some(path) = std::env::var_os("TOMARIGI_SHOT_ON_FILE").map(std::path::PathBuf::from) else { return };
     let app = app.clone();
-    std::thread::spawn(move || loop {
-        std::thread::sleep(std::time::Duration::from_millis(300));
-        let Ok(out) = std::fs::read_to_string(&path) else { continue };
-        if out.trim().is_empty() || std::fs::remove_file(&path).is_err() {
-            continue;
-        }
+    // Seen between being made and being written, the file is still empty
+    crate::on_file_from_env("TOMARIGI_SHOT_ON_FILE", |out| !out.trim().is_empty(), move |out| {
         for (label, win) in app.webview_windows() {
             if is_report(&label) {
                 shot_page(&win, format!("{}-{label}.tiff", out.trim()));

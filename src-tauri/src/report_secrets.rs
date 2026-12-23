@@ -84,7 +84,7 @@ fn look(taken: &Taken, cwd: &str, home: Option<&Path>) -> Vec<Look> {
             return l;
         }
         l.path = secret_write::real_path(&l.file, home).ok().map(|p| p.to_string_lossy().into_owned());
-        match secret_write::target(&l.file, &l.key, home) {
+        match secret_write::plan_save(&l.file, &l.key, home) {
             Ok(t) => {
                 let of_file = || (secret_write::is_outside(&t.real, cwd, home), git_ignored::caution(&t.real));
                 (l.outside, l.git) = *cautions.entry(t.real.clone()).or_insert_with(of_file);
@@ -134,13 +134,21 @@ fn save(taken: &Taken, field: usize, seen: &Seen, value: &str, home: Option<&Pat
     let _one = SAVING.lock().unwrap_or_else(|e| e.into_inner());
     // A save that stopped midway may have left this file under another name
     secret_write::remove_left(reports);
-    let target = secret_write::target(&asked.file, &asked.key, home).map_err(NotSaved::File)?;
-    if target.real.to_string_lossy() != seen.path || target.plan.act != seen.act {
+    let planned = secret_write::plan_save(&asked.file, &asked.key, home).map_err(NotSaved::File)?;
+    if planned.real.to_string_lossy() != seen.path || planned.plan.act != seen.act {
         return Err(NotSaved::File(Why::Changed));
     }
-    target.save(&asked.key, &written, reports).map_err(NotSaved::File)?;
+    planned.save(&asked.key, &written, reports).map_err(NotSaved::File)?;
     taken.saved()[field] = true;
-    Ok(target.plan.act)
+    Ok(planned.plan.act)
+}
+
+/// No path, key, label or value, as the log is kept
+fn log_line(id: &str, field: usize, result: &Result<Act, NotSaved>) -> String {
+    match result {
+        Ok(act) => format!("[reports] {id} secret field {field} saved ({act:?})"),
+        Err(e) => format!("[reports] {id} secret field {field} not saved: {}", e.code()),
+    }
 }
 
 /// The answer to a save. A `why` about the file is in the new look too; here it is what stopped this save
@@ -171,11 +179,7 @@ pub(crate) async fn reports_secret_save(app: tauri::AppHandle, id: String, field
         let reports = crate::reports::reports_dir();
         let home = report_core::home();
         let result = save(&taken, field, &seen, &value, home.as_deref(), &reports);
-        // No path, key, label or value, as the log is kept
-        match &result {
-            Ok(act) => crate::append_log(&format!("[reports] {id} secret field {field} saved ({act:?})")),
-            Err(e) => crate::append_log(&format!("[reports] {id} secret field {field} not saved: {}", e.code())),
-        }
+        crate::append_log(&log_line(&id, field, &result));
         if result.is_ok() {
             // Written again before the report is answered; a report whose folder has gone has no command to read it
             taken.write_marks(&reports.join(&id)).ok();
@@ -295,6 +299,22 @@ mod tests {
         s.save(0, "made-up").unwrap();
         let answer = Saved { saved: true, why: None, fields: s.looks() };
         assert!(!serde_json::to_string(&answer).unwrap().contains("made-up"));
+    }
+
+    #[test]
+    fn the_log_has_only_the_report_the_field_and_what_came_of_it() {
+        let logged = |env: Option<&str>, fields: &str, value: &str| {
+            let line = log_line("r-1", 0, &setup(env, fields).save(0, value));
+            for private in ["made-up", "The key", ".env", "app", "KEY"] {
+                assert!(!line.contains(private), "{line}");
+            }
+            line
+        };
+        assert_eq!(logged(None, ONE, "made-up"), "[reports] r-1 secret field 0 saved (Create)");
+        assert_eq!(logged(Some("KEY=x\n"), ONE, "made-up"), "[reports] r-1 secret field 0 saved (Replace)");
+        assert_eq!(logged(Some("A=1\n"), ONE, SECRET), "[reports] r-1 secret field 0 not saved: noCommonForm");
+        assert_eq!(logged(Some("made-up don't\n"), ONE, "x"), "[reports] r-1 secret field 0 not saved: notKeyValue");
+        assert_eq!(logged(None, ":secret[The key]{file=\"app/.env\" key=\"KEY\"}", "made-up"), "[reports] r-1 secret field 0 not saved: failed");
     }
 
     #[test]

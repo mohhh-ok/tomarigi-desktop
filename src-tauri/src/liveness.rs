@@ -76,8 +76,7 @@ const LIVENESS_CMD_TIMEOUT: std::time::Duration = std::time::Duration::from_secs
 
 /// Runs cmd and collects its output, or None if it couldn't be launched or didn't finish within timeout (it is
 /// killed then)
-#[cfg_attr(windows, allow(dead_code))]
-fn output_with_timeout(cmd: &mut Command, timeout: std::time::Duration) -> Option<std::process::Output> {
+pub(crate) fn output_with_timeout(cmd: &mut Command, timeout: std::time::Duration) -> Option<std::process::Output> {
     let mut child = cmd
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::piped())

@@ -1,10 +1,11 @@
 // Whether Git could include a file in a commit (docs/design/reports.md "Git"). The repository is wherever the agent
 // named a file, so nothing its configuration names may run, and macOS's prompt to install the developer tools, which
 // /usr/bin/git brings up without them, must not come
+use crate::liveness::output_with_timeout;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const WAIT: Duration = Duration::from_secs(2);
 
@@ -50,7 +51,7 @@ fn run(git: &Path, folder: &Path, args: &[&str], file: &Path) -> Option<i32> {
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
     }
-    let mut child = command
+    command
         .args(["-c", "core.fsmonitor=false", "-c", "protocol.allow=never", "-C"])
         .arg(folder)
         .args(args)
@@ -58,24 +59,8 @@ fn run(git: &Path, folder: &Path, args: &[&str], file: &Path) -> Option<i32> {
         .arg(file)
         .env("GIT_NO_LAZY_FETCH", "1")
         .env("GIT_OPTIONAL_LOCKS", "0")
-        .env("GIT_TERMINAL_PROMPT", "0")
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    let started = Instant::now();
-    loop {
-        match child.try_wait() {
-            Ok(Some(status)) => return status.code(),
-            Ok(None) if started.elapsed() < WAIT => std::thread::sleep(Duration::from_millis(5)),
-            _ => {
-                child.kill().ok();
-                child.wait().ok();
-                return None;
-            }
-        }
-    }
+        .env("GIT_TERMINAL_PROMPT", "0");
+    output_with_timeout(&mut command, WAIT)?.status.code()
 }
 
 /// None: in no repository, or ignored there

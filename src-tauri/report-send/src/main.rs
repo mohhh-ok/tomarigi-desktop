@@ -172,7 +172,7 @@ fn new_id(now: SystemTime) -> String {
 
 fn real_path(path: &Path) -> String {
     let real = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    places::without_verbatim(&real.to_string_lossy()).to_string()
+    report_core::without_verbatim(&real.to_string_lossy()).to_string()
 }
 
 // The folder being filled, deleted if the command is stopped before it is sent

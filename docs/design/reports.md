@@ -201,7 +201,7 @@ The first two depend on the value, so the page works them out as it is entered (
 5. The original is read once more: not the same bytes as in step 2, `changed`. Then `rename` puts the new one in its place; where there was no file, a hard link does, as it fails when one was made meanwhile. An editor writing between that read and the rename would be lost; no system call closes this gap
 6. The mark is kept (below)
 
-`private_fs::write_atomic` isn't used here: it opens its temporary file through a link and always leaves 0600. `create_private`, `write_private` and `random_part` are.
+`private_fs::write_atomic` isn't used here: it opens its temporary file through a link and always leaves 0600. `create_options`, `write_private` and `random_part` are.
 
 The log has a line for each save with the report's id, the field's number, and `act` or `why`; no path, key, label or value. `why` is one of a fixed list, so no text of an error reaches the page either.
 
@@ -278,9 +278,9 @@ The file's folder and those above are looked at for a `.git`. With none, nothing
 
 - Tables read by both sides: the markers, the values
 - `env_file.rs`: `tests/fixtures/reports/env-files.json`, files before and after a save and each refusal of "Splitting a file"
-- `secret_write.rs`: in a temporary folder: a link, modes 0600, 0640 and 0644, a read-only file and folder, a FIFO, a hard link, a file changed between look and save, a planted link under a temporary name, a temporary file left behind, ten saves at once
+- `secret_write.rs`: in a temporary folder: a link, modes 0600, 0640 and 0644, a read-only file and folder, a FIFO, a hard link, a file changed between look and save, a planted link under a temporary name, a temporary file left behind, a replacing that fails or is cut off midway, a real path with a text-direction character
 - `git_ignored.rs`: ignored, not ignored, tracked though ignored, a worktree, no repository, and the repository that names programs
-- `report_secrets.rs`: a page naming a field that isn't there, the copy changed after it was taken in, marks after a restart; that no answer and no log line has the value
+- `report_secrets.rs`: a page naming a field that isn't there, the copy changed after it was taken in, marks after a restart, ten saves at once; that no answer has the value, and no log line the value, the label, the key or the path
 - The command: `secrets` for each status, and none without a field
 - `report-secret-saving.test.ts`: a send during a save, a save or a send that ends after its page is gone, a file that moved, no fields from the app, a report that ended
 - The page: `tools/report-secret-check.mjs` in the mock: paste with line breaks and with a picture, Enter, Show, switching rows, also during a save and a send, each way of sending with one entered, a failed save, the agent gone during a send, closing, a comment across a field, the search

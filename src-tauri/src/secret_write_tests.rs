@@ -15,8 +15,8 @@ fn mode(path: &Path) -> u32 {
     fs::metadata(path).unwrap().permissions().mode() & 0o7777
 }
 
-fn at(path: &Path) -> Result<Target, Why> {
-    target(path.to_str().unwrap(), "KEY", None)
+fn at(path: &Path) -> Result<SavePlan, Why> {
+    plan_save(path.to_str().unwrap(), "KEY", None)
 }
 
 fn why(path: &Path) -> Option<Why> {
@@ -89,7 +89,7 @@ fn what_cannot_take_it() {
     put(&d.join("large"), &"A=1\n".repeat(300_000), 0o600);
     assert_eq!(why(&d.join("large")), Some(Why::TooLarge));
     assert_eq!(why(Path::new("/etc/hosts")), Some(Why::OtherUser));
-    assert_eq!(target("~/x", "KEY", None).err(), Some(Why::NoHome));
+    assert_eq!(plan_save("~/x", "KEY", None).err(), Some(Why::NoHome));
 }
 
 #[test]

@@ -77,4 +77,7 @@ test("pasting drops the line breaks at the end only", () => {
 test("a comment on a label finds its line", () => {
   const lines = ["Put it in:", ':secret[The \\[live\\] key]{file="/a/.env" key="K"}', "then go on"];
   expect(narrowToQuote(lines, { start: 1, end: 3 }, "The [live] key")).toEqual({ start: 2, end: 2 });
+  // The page reads a `}` in the path, so the words after it are the line's
+  const braces = ["a", 'b :secret[Key]{file="/a/{x}/.env" key="K"} then', "c"];
+  expect(narrowToQuote(braces, { start: 1, end: 3 }, "b Key then")).toEqual({ start: 2, end: 2 });
 });

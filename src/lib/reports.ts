@@ -2,7 +2,7 @@
 import { basename } from "./paths";
 import type { SessionView } from "./session-types";
 import type { Attachment, AttachTarget } from "./report-attachments";
-import type { ButtonRef } from "./report-buttons";
+import { secretTargetAt, type ButtonRef } from "./report-buttons";
 import type { MediaRef } from "./report-marks";
 import type { MediaKind } from "./report-media";
 import { viewOfSession, type ReportAgent } from "./session-of-view";
@@ -204,13 +204,24 @@ export function reportOwner(report: ReportEntry, views: SessionView[]): { name: 
 
 export const normalize = (s: string) => s.replace(/\s+/g, " ").trim();
 
+/** A line with each secret field as its label alone */
+function withoutTargets(line: string): string {
+  let left = "";
+  let at = 0;
+  for (const field of line.matchAll(/:secret\[((?:\\.|[^\]\\])*)\]/g)) {
+    if (field.index < at) continue;
+    left += line.slice(at, field.index) + field[1].replace(/\\(.)/g, "$1");
+    at = secretTargetAt(line, field.index + field[0].length, line.length).end;
+  }
+  return left + line.slice(at);
+}
+
 // What a line of Markdown reads as once laid out, roughly: block markers, table pipes, emphasis, code marks and link
 // targets taken away. Only used to find which source lines hold a quote, so close is enough
 function plainOf(line: string): string {
   return normalize(
-    line
+    withoutTargets(line)
       .replace(/^\s*(#{1,6}\s+|>\s*|[-*+]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+)/, "")
-      .replace(/:secret\[((?:\\.|[^\]\\])*)\](?:\{[^}\n]{0,1999}\})?/g, (_, w: string) => w.replace(/\\(.)/g, "$1"))
       .replace(/:(?:button|input)\[((?:\\.|[^\]\\])*)\](?:\{[^}]{0,99}\})?/g, (_, w: string) => w.replace(/\\(.)/g, "$1"))
       .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
       .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")

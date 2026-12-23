@@ -593,13 +593,8 @@ pub(crate) fn reports_went<R: tauri::Runtime>(app: AppHandle<R>, id: String, lev
 /// knowing where it is drawn (docs/design/reports.md "Going behind a full-screen app's window")
 #[cfg(debug_assertions)]
 pub(crate) fn open_on_file_from_env(app: &AppHandle) {
-    let Some(path) = std::env::var_os("TOMARIGI_OPEN_ON_FILE").map(PathBuf::from) else { return };
     let app = app.clone();
-    std::thread::spawn(move || loop {
-        std::thread::sleep(Duration::from_millis(300));
-        if std::fs::remove_file(&path).is_err() {
-            continue;
-        }
+    crate::on_file_from_env("TOMARIGI_OPEN_ON_FILE", |_| true, move |_| {
         let newest = STATE.lock().unwrap().as_ref().and_then(|s| {
             s.reports.values().max_by_key(|k| k.entry.sent_at).map(|k| (k.entry.id.clone(), k.entry.title.clone()))
         });
