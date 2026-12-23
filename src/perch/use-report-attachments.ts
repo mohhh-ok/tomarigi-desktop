@@ -159,25 +159,24 @@ export function useReportAttachments({
       const { x, y, drop, leave } = e.payload;
       if (leave || withdrawn || endingRef.current || x === undefined || y === undefined) return setDragOver(null);
       const target = dropTarget(document.elementFromPoint(x, y));
-      if (drop) {
-        setDragOver(null);
-        void attach(target, { drop });
-      } else setDragOver(targetKey(target));
+      setDragOver(target && !drop ? targetKey(target) : null);
+      if (target && drop) void attach(target, { drop });
     });
     return () => void off.then((f) => f());
   }, [attach, mock, withdrawn]);
 
   // Pasting: text pastes as before; files copied in the file manager are read by the app as paths, and an image with no file
-  // behind it (a screenshot) is sent as bytes. In a comment's field it goes to that comment, anywhere else to the note
+  // behind it (a screenshot) is sent as bytes. In a comment's field it goes to that comment, in a secret field nowhere,
+  // anywhere else to the note
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const files = [...(e.clipboardData?.files ?? [])];
       // WebKitGTK may give files copied in the file manager only as their file:// URIs, not as File objects
       const copiedFiles = files.length > 0 || /^file:\/\//m.test(e.clipboardData?.getData("text/uri-list") ?? "");
-      if (!copiedFiles || withdrawn) return;
+      const target = dropTarget(document.activeElement);
+      if (!copiedFiles || !target || withdrawn) return;
       e.preventDefault();
       if (endingRef.current) return;
-      const target = dropTarget(document.activeElement);
       void attach(target, { clipboard: true }).then((answer) => {
         if (answer.length > 0 || mock) return;
         const image = files.find((f) => f.type.startsWith("image/"));

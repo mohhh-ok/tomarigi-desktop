@@ -10,6 +10,15 @@ const LOCALE = process.env.SHOT_LANG === "en" ? "en-US" : "ja-JP";
 const SECRET = "made-up-value-1";
 const check = lineCheck();
 
+const pasteIn = (field, text, picture) =>
+  field.evaluate((el, [text, picture]) => {
+    el.focus();
+    const clipboardData = new DataTransfer();
+    if (text) clipboardData.setData("text/plain", text);
+    if (picture) clipboardData.items.add(new File(["x"], "key.png", { type: "image/png" }));
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  }, [text, picture]);
+
 async function checkIn(engine) {
   const browser = await launch(engine);
   const ok = (what, good, detail) => check(engine, what, good, detail);
@@ -27,13 +36,7 @@ async function checkIn(engine) {
       save: (n) => box(n).locator(".report-primary"),
       send: () => page.locator(".report-send-buttons .report-primary"),
       dialog: page.locator(".report-dialog"),
-      paste: (n, text) =>
-        input(n).evaluate((el, text) => {
-          el.focus();
-          const clipboardData = new DataTransfer();
-          clipboardData.setData("text/plain", text);
-          el.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
-        }, text),
+      paste: (n, text, picture = false) => pasteIn(input(n), text, picture),
       shot: (name) => OUT && page.screenshot({ path: `${OUT}/${LOCALE.slice(0, 2)}-${engine}-${name}.png` }),
       quiet: () => !logs.some((l) => l.includes(SECRET)) && !JSON.stringify(sent).includes(SECRET),
       close: () => ctx.close(),
@@ -108,6 +111,18 @@ async function checkIn(engine) {
     await w.input(0).fill(SECRET);
     await press(w);
     await until(`${how} saves what is entered, then sends`, () => w.sent.length === 1);
+    await w.close();
+  });
+
+  scenes.push(async () => {
+    const w = await open("mockList=secrets,sample");
+    const attached = () => w.logs.filter((l) => l.startsWith("[mock] attach")).length;
+    await w.paste(0, "", true);
+    await w.paste(0, SECRET, true);
+    await w.page.waitForTimeout(100);
+    ok("a picture pasted in a field is no attachment, and the text beside it goes in", attached() === 0 && (await w.input(0).inputValue()) === SECRET);
+    await pasteIn(w.page.locator(".report-note textarea"), "", true);
+    await until("one pasted in the note is", () => attached() === 1);
     await w.close();
   });
 

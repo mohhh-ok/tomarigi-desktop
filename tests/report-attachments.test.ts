@@ -11,6 +11,7 @@ import {
   type ReportDraft,
 } from "../src/lib/reports.ts";
 import { dropTarget, formatBytes, pastedName, type Attachment } from "../src/lib/report-attachments.ts";
+import { SECRET_UI } from "../src/lib/report-marks.ts";
 
 const png: Attachment = { id: "shot.png", name: "shot.png", bytes: 48213, type: "image/png" };
 const logs: Attachment = { id: "logs", name: "logs", bytes: 920114, type: "inode/directory", dir: { files: 12 } };
@@ -87,12 +88,14 @@ describe("Copy all", () => {
 });
 
 // Element.closest for the selectors dropTarget asks, without a DOM
-const at = (found: { mark?: string; target?: string }) =>
+const at = (found: { mark?: string; target?: string; secret?: true }) =>
   ({
     closest: (selector: string) =>
-      selector.startsWith("mark")
-        ? found.mark && { dataset: { comment: found.mark } }
-        : found.target && { dataset: { attachTarget: found.target } },
+      selector === SECRET_UI
+        ? found.secret && {}
+        : selector.startsWith("mark")
+          ? found.mark && { dataset: { comment: found.mark } }
+          : found.target && { dataset: { attachTarget: found.target } },
   }) as unknown as Element;
 
 describe("where a drop or a paste goes", () => {
@@ -102,6 +105,10 @@ describe("where a drop or a paste goes", () => {
     expect(dropTarget(at({ target: "note" }))).toBe("note");
     expect(dropTarget(at({}))).toBe("note");
     expect(dropTarget(null)).toBe("note");
+  });
+
+  test("nowhere in a secret field, as attachments go to the agent (#85)", () => {
+    expect(dropTarget(at({ secret: true }))).toBeNull();
   });
 });
 
