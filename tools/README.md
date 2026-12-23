@@ -295,6 +295,16 @@ no shot, what happened is read from the waiting command's output, the reports fo
 its `draft.json`) and the app log (`~/Library/Logs/tomarigi-desktop/app-log.txt`), and the look from the headless
 mock's shots.
 
+A debug build (the verify .app too) started with `TOMARIGI_SHOT_ON_FILE=<path>` draws its own report windows, which
+needs no permission: put a file at that path that holds where to write (`<out>`; make it elsewhere and `mv` it there), and
+each report window's page goes to `<out>-<window>.tiff` (`sips -s format png` turns it into a PNG). The page only, without
+the title bar.
+
+Before putting a window up, sending a press or a key, or writing the clipboard there, see whether someone is at work on the
+M2 (`ps` for other checks and agents, `window-spaces.swift <pid> order` for the windows), and wait when so. An app copied
+there can bring up the Keychain's question as it starts, which takes every key until it is answered: start it with
+`TOMARIGI_KEY_BACKEND=webview` (`open -n --env …`), which doesn't read the Keychain.
+
 Shoots the report window's mock in a report window of the app itself (Tauri's web view, macOS), not in a browser: the
 web view's text widths differ from a browser's, so lines wrap and buttons line up differently
 (docs/design/reports.md "Shooting it in a report window"). A debug build started with `TOMARIGI_REPORT_MOCK=<query>`

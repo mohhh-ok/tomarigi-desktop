@@ -348,6 +348,8 @@ pub fn run() {
             reports::open_mock_from_env(app.handle());
             #[cfg(debug_assertions)]
             reports::open_on_file_from_env(app.handle());
+            #[cfg(all(debug_assertions, target_os = "macos"))]
+            window_front::shot_on_file_from_env(app.handle());
             concierge_image::discard_in(&concierge_image::dir());
             append_log("[app] started");
             Ok(())

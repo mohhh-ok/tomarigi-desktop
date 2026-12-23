@@ -498,6 +498,47 @@ fn app_modal_open() -> bool {
     !modal.is_null()
 }
 
+/// TOMARIGI_SHOT_ON_FILE=<path> (debug builds only): each time a file is put at that path it is taken away, and what
+/// each report window's web view shows is written to `<the path the file holds>-<window>.tiff`. `screencapture` from
+/// `ssh` isn't allowed on the check machine; an app may always draw its own web view (tools/README.md "report-app-shot.sh")
+#[cfg(all(debug_assertions, target_os = "macos"))]
+pub(crate) fn shot_on_file_from_env(app: &AppHandle) {
+    let Some(path) = std::env::var_os("TOMARIGI_SHOT_ON_FILE").map(std::path::PathBuf::from) else { return };
+    let app = app.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(300));
+        let Ok(out) = std::fs::read_to_string(&path) else { continue };
+        if out.trim().is_empty() || std::fs::remove_file(&path).is_err() {
+            continue;
+        }
+        for (label, win) in app.webview_windows() {
+            if is_report(&label) {
+                shot_page(&win, format!("{}-{label}.tiff", out.trim()));
+            }
+        }
+    });
+}
+
+#[cfg(all(debug_assertions, target_os = "macos"))]
+fn shot_page(win: &WebviewWindow, out: String) {
+    use objc2::{msg_send, runtime::AnyObject};
+    use objc2_foundation::NSData;
+    let _ = win.with_webview(move |webview| {
+        let page = webview.inner().cast::<AnyObject>();
+        let done = block2::RcBlock::new(move |image: *mut AnyObject, _error: *mut AnyObject| {
+            let written = if image.is_null() {
+                false
+            } else {
+                let data: Option<objc2::rc::Retained<NSData>> = unsafe { msg_send![image, TIFFRepresentation] };
+                data.is_some_and(|d| std::fs::write(&out, d.to_vec()).is_ok())
+            };
+            append_log(&format!("[window] shot (TOMARIGI_SHOT_ON_FILE) written={written}"));
+        });
+        let none: *const AnyObject = std::ptr::null();
+        let _: () = unsafe { msg_send![page, takeSnapshotWithConfiguration: none, completionHandler: &*done] };
+    });
+}
+
 // A window can stay key across app activation, with the window or its container receiving keys instead of WebKit.
 // Recheck inside the main-thread callback: another window may have become key in the meantime.
 #[cfg(target_os = "macos")]
