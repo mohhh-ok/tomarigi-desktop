@@ -1642,37 +1642,37 @@
     "message": "Als je geen rapporten meer gebruikt, verwijder dan ook de geplakte regels. Blijven ze staan, dan toont Codex bij elke start ‘Hook failed’."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Bestand"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Sleutelnaam"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Er wordt een regel met deze naam aan het bestand toegevoegd."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Deze naam staat al in het bestand, maar heeft nog geen waarde. Jouw waarde komt daar te staan."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Onder deze naam staat al een waarde in het bestand. Die wordt vervangen door de jouwe."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Dit bestand bestaat nog niet. Bij het opslaan wordt het aangemaakt."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "De waarde wordt alleen in dit bestand geschreven en niet naar de AI gestuurd."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Dit bestand staat buiten de map waarin de AI werkt. Controleer of dit de juiste plek is."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Als je dit opslaat en commit, wordt de waarde in Git vastgelegd. Wil je dat niet, sla dan nog niet op: vraag de AI in een opmerking om dit bestand buiten Git te houden en je dit veld opnieuw te sturen."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Er kon niet worden gecontroleerd of een commit dit bestand in Git zou vastleggen. Weet je het niet zeker, vraag de AI dan in een opmerking om dat te controleren voordat je commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "De waarde bevat $CHARS$, dus een programma dat het bestand met $NAMES$ leest, zou een andere waarde krijgen.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Door de manier waarop dit bestand is geschreven (de regeleinden, of spaties rond =) zou een shellscript dat het met ‘source’ inleest een verkeerde waarde krijgen."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Weet je niet zeker of jouw programma het zo leest, sla het dan op en vraag de AI in een opmerking om te controleren of de waarde goed wordt gelezen."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Plak de waarde"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Tonen"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Verbergen"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Opslaan"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Vervangen"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Opgeslagen. Als je op ‘Naar AI sturen’ of ‘$READ$’ drukt, hoort de AI dat er is opgeslagen (de waarde wordt niet verstuurd). Klopte de waarde niet, voer hem dan opnieuw in.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Opgeslagen. Om het de AI te laten weten, druk je op ‘Alles kopiëren’ en plak je het gekopieerde in je gesprek met de AI (de waarde zit er niet in). Klopte de waarde niet, voer hem dan opnieuw in."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "De AI heeft niet goed aangegeven in welk bestand en onder welke naam er moet worden opgeslagen, dus dit veld kan niet worden gebruikt."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Wat de AI hier heeft geschreven, bevat onzichtbare tekens, dus dit veld kan niet worden gebruikt."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "De AI heeft niet aangegeven in welke map het bestand staat, dus dit veld kan niet worden gebruikt."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "De naam die de AI heeft opgegeven, bevat tekens die niet in een naam mogen voorkomen, dus dit veld kan niet worden gebruikt."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Als je dit rapport verstuurt of sluit, hoort de AI waarom, zodat die je een verbeterd veld kan sturen."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Je thuismap is niet gevonden, dus opslaan is niet mogelijk."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "De map voor dit bestand bestaat niet. Maak de map aan en kom dan hier terug om op te slaan."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Dit bestand is een koppeling en het doel ervan bestaat niet, dus opslaan is niet mogelijk."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Dit is geen gewoon bestand (misschien is het een map), dus opslaan is niet mogelijk."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Dit is een instellingenbestand van je shell. De inhoud wordt als opdrachten uitgevoerd, dus daar wordt niets opgeslagen."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Dit bestand is te groot (meer dan 1 MB), dus opslaan is niet mogelijk."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Dit bestand kan niet worden gelezen. Geef Tomarigi toestemming om het te lezen en kom dan hier terug."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Je hebt geen schrijfrechten voor dit bestand of de map ervan. Pas dat aan en kom dan hier terug."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Dit bestand is van een andere gebruiker van deze computer, dus daar wordt niets opgeslagen."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Dit bestand bestaat ook onder een andere naam (een harde koppeling). Opslaan vanaf hier zou de verbinding tussen beide verbreken, dus dat kan niet. Open het bestand in een editor en zet de waarde er zelf in."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Regel $LINE$ van dit bestand kan niet worden gelezen, dus opslaan is niet mogelijk.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "De regel heeft niet de vorm KEY=value."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Een aanhalingsteken (' of \") op de regel heeft geen tegenhanger, of er staat direct tekst achter."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "De regel heeft een \\ vóór een aanhalingsteken of aan het einde, en programma's lezen dat verschillend."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "‘$KEY$=’ staat binnen de waarde van een andere sleutel. Zet die waarde tussen aanhalingstekens.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "De regel bevat tekens die niet als tekst (UTF-8) kunnen worden gelezen."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Verbeter de regel en kom terug naar dit venster, dan kun je opslaan."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Het bestand is gewijzigd sinds je dit rapport opende, dus er is nog niets opgeslagen. De beschrijving hierboven toont nu de huidige situatie. Lees die opnieuw en druk, als alles in orde is, nog een keer op de knop."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Het bestand is gewijzigd sinds je dit rapport opende, dus er is nog niets opgeslagen. Onder deze naam staat nu een waarde; ‘Vervangen’ overschrijft die met de jouwe."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Opslaan is niet gelukt. Het bestand is niet veranderd en je waarde staat hier nog. Probeer het opnieuw. Blijft het mislukken, zet de waarde dan met een editor in het bestand."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Een waarde met een regeleinde erin kan niet worden opgeslagen. Kopieer alleen de waarde en plak die opnieuw."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Hier zit een onzichtbaar besturingsteken in, dus opslaan is niet mogelijk. Kopieer de waarde opnieuw."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Een waarde die op \\ eindigt, kan niet worden opgeslagen, omdat sommige programma's dan de volgende regel verkeerd zouden lezen."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Deze waarde bevat zowel ' als $CHARS$. Programma's lezen zo'n waarde niet op dezelfde manier, dus die kan niet vanaf hier worden opgeslagen. Kun je een nieuwe waarde aanmaken, neem er dan een zonder deze tekens. Zo niet, zet de waarde dan met een editor in het bestand en vraag de AI te controleren of die goed wordt gelezen.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Vervangen wat nu in het bestand staat?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Wat je hebt ingevoerd, is nog niet opgeslagen. Onder elke naam hieronder staat al een waarde in het bestand, en na vervanging kan de oude waarde niet worden teruggehaald. De waarde wordt niet naar de AI gestuurd. Wil je doorgaan zonder te vervangen, ga dan terug en maak het veld leeg."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Terug"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Vervangen en naar AI sturen"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Vervangen, de AI laten weten dat ik het gelezen heb en sluiten"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Vervangen en vragen om te sluiten"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Nog niet verstuurd, omdat ‘$LABEL$’ niet kon worden opgeslagen. De reden staat bij dat veld. Verbeter de waarde of maak het veld leeg en druk nog een keer op de knop.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Voer een waarde in, schrijf een opmerking of voeg een bestand bij om te versturen (de waarde zelf wordt niet naar de AI gestuurd)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Als je hierop drukt, wordt eerst de ingevoerde waarde in het bestand opgeslagen (die wordt niet naar de AI gestuurd)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Je kunt nog steeds waarden in de bestanden opslaan. Om het de AI te laten weten, druk je op ‘Alles kopiëren’ en plak je het gekopieerde in je gesprek met de AI (de ingevoerde waarden zitten er niet in)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Dit rapport sluiten?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Als je sluit, is dit rapport afgerond."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Ingevoerde waarden die je niet hebt opgeslagen, gaan verloren."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Opgeslagen waarden blijven in hun bestanden staan en de AI hoort dat ze zijn opgeslagen."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Opgeslagen waarden blijven in hun bestanden staan. De AI wacht niet meer, dus laat zelf weten dat ze zijn opgeslagen: met ‘Alles kopiëren’ krijg je tekst om te plakken."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: opgeslagen als $KEY$ in $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: niet opgeslagen ($KEY$ in $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

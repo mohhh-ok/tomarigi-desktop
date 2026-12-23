@@ -47,7 +47,7 @@ Checked with the report command on macOS: two fields on separate lines kept thei
 
 ## Secret fields (#85)
 
-Status: being built. The user first turned it down on hearing that nothing can stop the AI from reading the file afterwards (「じゃぁあかんわ」), then asked whether that worry is needless when secrets are written in local files anyway (「そもそもローカルファイルにシークレットを書く前提なら、無駄なしんぱいかもしれんなどう？」). It is: the AI can read a `.env` the user wrote in an editor just the same, so this adds no danger, and it keeps the secret from being pasted into the conversation. The user then said to build it (「作って」, 2026-12-23).
+Status: built, checked on the built app on macOS ("Checked on the built app" below). The user first turned it down on hearing that nothing can stop the AI from reading the file afterwards (「じゃぁあかんわ」), then asked whether that worry is needless when secrets are written in local files anyway (「そもそもローカルファイルにシークレットを書く前提なら、無駄なしんぱいかもしれんなどう？」). It is: the AI can read a `.env` the user wrote in an editor just the same, so this adds no danger, and it keeps the secret from being pasted into the conversation. The user then said to build it (「作って」, 2026-12-23).
 
 Not taken: forms the AI couldn't read, looked up in the official docs (2026-12-23, none tried here). The app alone can make none of them:
 
@@ -117,7 +117,7 @@ Not in it for now: destinations other than a file (a keychain, a hosting service
 
 ### Detailed design
 
-Being built. Claude's own decisions. Where one goes past the basic design it says **(added)**.
+Claude's own decisions. Where one goes past the basic design it says **(added)**.
 
 Pieces:
 
@@ -217,7 +217,7 @@ What the field shows, top to bottom:
 
 1. File: the real path in full, wrapped, not cut. Key
 2. What will happen: added / the value goes to the empty key / the value there now will be replaced / the file will be made. Or why it can't be saved
-3. Cautions that apply: outside the session's folder; Git could include the file; it couldn't be told whether Git ignores it; which readers will read the value differently
+3. Cautions that apply: outside the session's folder; Git could include the file (not once it is saved, as the words say not to save yet); it couldn't be told whether Git ignores it; which readers will read the value differently
 4. The hidden field, a button Show / Hide, and Save (Replace, when it replaces)
 5. After a save: that it was saved, and that "Send to AI" and the read button tell the AI. The field is empty and can be used again
 
@@ -281,6 +281,17 @@ The file's folder and those above are looked at for a `.git`. With none, nothing
 - The command: `secrets` for each status, and none without a field
 - The page: `tools/report-secret-check.mjs` in the mock: paste with line breaks, Enter, Show, switching rows, each way of sending with one entered, a failed save, closing, a comment across a field, the search
 - On the built app: "Pass or fail" (a) to (d)
+
+#### Checked on the built app
+
+2026-12-23, the verify .app on the check machine (macOS 27.3), made-up values pasted with real presses and keys:
+
+- (a) Saved by paste and Return: a missing key (also in a file with no line break at its end), two keys for one file, a value replaced with the comment after it, `export` and mode 0640 kept, a value over two lines while another key's value has the same words, a new file with mode 0600, a link that stays a link, a key with nothing after `=`, a file outside the folder. A file changed meanwhile wasn't written; the second press replaced the value. A missing folder, a JSON file and a file without the write permission couldn't be used, while the others were saved. After a restart the saved marks were there. "Send to AI" with a value entered asked first when it would replace one, else saved and sent. After the agent stopped waiting it was still saved, and "Copy all" had no value. Closing with one entered asked first
+- (b) None of the values, as UTF-8 or UTF-16, in `~/.tomarigi/`, the app log, the web view's data, the caches or the command's output
+- (c) Values with a space, `#`, `$`, `'`, `"`, `\`, `=` and Japanese: `sh`, zsh, dotenv and python-dotenv read each as entered; Bun differed for the one with `$` before a letter, which the window names. `'` together with `"` was refused
+- (d) An agent given only `SKILL.md` wrote a marker that worked, read `secrets`, went on without opening the file, and its transcript doesn't have the value
+
+Not checked: macOS's question for Documents, Desktop and Downloads (above); a real Windows or Linux machine
 
 ## Report lifecycle
 

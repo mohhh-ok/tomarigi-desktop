@@ -1642,37 +1642,37 @@
     "message": "रिपोर्ट का उपयोग बंद करते समय, चिपकाई हुई पंक्तियाँ भी हटा दें। छोड़ देने पर Codex हर बार शुरू होने पर “Hook failed” दिखाएगा।"
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "फ़ाइल"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "कुंजी का नाम"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "फ़ाइल में इस नाम की एक पंक्ति जोड़ी जाएगी।"
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "यह नाम फ़ाइल में है, पर अभी इसका कोई मान नहीं है। आपका मान वहीं लिखा जाएगा।"
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "फ़ाइल में इस नाम का पहले से एक मान है। आपका मान उसकी जगह ले लेगा।"
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "यह फ़ाइल अभी मौजूद नहीं है। सहेजने पर बन जाएगी।"
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "मान सिर्फ़ इस फ़ाइल में लिखा जाता है; AI को नहीं भेजा जाता।"
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "यह फ़ाइल उस फ़ोल्डर के बाहर है जिसमें AI काम कर रहा है। जाँच लें कि यह सही जगह है।"
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "अगर आप इसे सहेजकर कमिट करते हैं, तो मान Git में दर्ज हो जाएगा। ऐसा न चाहें तो अभी न सहेजें: टिप्पणी में AI से कहें कि इस फ़ाइल को Git से बाहर रखे और यह खाना आपको दोबारा भेजे।"
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "यह जाँचा नहीं जा सका कि कमिट करने पर यह फ़ाइल Git में दर्ज होगी या नहीं। पक्का न हो तो कमिट करने से पहले टिप्पणी में AI से जाँचने को कहें।"
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "मान में $CHARS$ है, इसलिए $NAMES$ से फ़ाइल पढ़ने वाले प्रोग्राम को अलग मान मिलेगा।",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "इस फ़ाइल के लिखे होने के तरीके (पंक्ति के अंत, या = के आसपास खाली जगह) के कारण, इसे “source” से पढ़ने वाली शेल स्क्रिप्ट को गलत मान मिलेगा।"
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "अगर पक्का न हो कि आपका प्रोग्राम इसे इसी तरह पढ़ता है, तो सहेज लें और टिप्पणी में AI से जाँचने को कहें कि मान सही पढ़ा जा रहा है।"
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "मान यहाँ चिपकाएँ"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "दिखाएँ"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "छिपाएँ"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "सहेजें"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "बदलें"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "सहेज लिया गया। “AI को भेजें” या “$READ$” दबाने पर AI को बताया जाएगा कि मान सहेज लिया गया है (मान नहीं भेजा जाता)। अगर गलत था, तो दोबारा डालें।",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "सहेज लिया गया। AI को बताने के लिए “सभी कॉपी करें” दबाएँ और कॉपी हुई चीज़ को AI के साथ बातचीत में चिपकाएँ (उसमें मान शामिल नहीं होता)। अगर गलत था, तो दोबारा डालें।"
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI ने ठीक से नहीं बताया कि किस फ़ाइल में और किस नाम से सहेजना है, इसलिए यह खाना इस्तेमाल नहीं हो सकता।"
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "AI ने यहाँ जो लिखा उसमें अदृश्य वर्ण हैं, इसलिए यह खाना इस्तेमाल नहीं हो सकता।"
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI ने नहीं बताया कि फ़ाइल किस फ़ोल्डर में है, इसलिए यह खाना इस्तेमाल नहीं हो सकता।"
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "AI के दिए नाम में ऐसे वर्ण हैं जो नाम में इस्तेमाल नहीं हो सकते, इसलिए यह खाना इस्तेमाल नहीं हो सकता।"
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "यह रिपोर्ट भेजने या बंद करने पर AI को कारण बताया जाता है, ताकि वह आपको सुधरा हुआ खाना भेज सके।"
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "आपका होम फ़ोल्डर नहीं मिला, इसलिए इसे सहेजा नहीं जा सकता।"
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "इस फ़ाइल का फ़ोल्डर मौजूद नहीं है। फ़ोल्डर बनाएँ, फिर सहेजने के लिए यहाँ लौटें।"
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "यह फ़ाइल एक लिंक है, और यह जिसकी ओर इशारा करती है वह मौजूद नहीं है, इसलिए सहेजा नहीं जा सकता।"
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "यह कोई साधारण फ़ाइल नहीं है (शायद फ़ोल्डर है), इसलिए सहेजा नहीं जा सकता।"
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "यह आपके शेल की सेटिंग फ़ाइलों में से एक है। इसमें लिखी चीज़ें कमांड की तरह चलती हैं, इसलिए वहाँ कुछ नहीं सहेजा जाता।"
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "यह फ़ाइल बहुत बड़ी है (1 MB से ज़्यादा), इसलिए सहेजा नहीं जा सकता।"
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "यह फ़ाइल पढ़ी नहीं जा सकती। Tomarigi को इसे पढ़ने की अनुमति दें, फिर यहाँ लौटें।"
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "आपके पास इस फ़ाइल या इसके फ़ोल्डर में लिखने की अनुमति नहीं है। अनुमति बदलें, फिर यहाँ लौटें।"
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "यह फ़ाइल इस कंप्यूटर के किसी दूसरे उपयोगकर्ता की है, इसलिए वहाँ कुछ नहीं सहेजा जाता।"
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "यह फ़ाइल एक और नाम से भी मौजूद है (हार्ड लिंक)। यहाँ से सहेजने पर उनके बीच का लिंक टूट जाएगा, इसलिए सहेजा नहीं जा सकता। फ़ाइल को किसी एडिटर में खोलें और मान वहाँ लिखें।"
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "इस फ़ाइल की पंक्ति $LINE$ पढ़ी नहीं जा सकती, इसलिए सहेजा नहीं जा सकता।",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "वह पंक्ति “कुंजी=मान” के रूप में नहीं है।"
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "उस पंक्ति में किसी उद्धरण चिह्न (' या \") का जोड़ा नहीं है, या उसके ठीक बाद टेक्स्ट है।"
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "उसमें किसी उद्धरण चिह्न के पहले या पंक्ति के अंत में \\ है, जिसे अलग-अलग प्रोग्राम अलग तरह से पढ़ते हैं।"
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=” किसी दूसरी कुंजी के मान के अंदर है। उस मान को उद्धरण चिह्नों में रखें।",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "उसमें ऐसे वर्ण हैं जिन्हें टेक्स्ट (UTF-8) के रूप में पढ़ा नहीं जा सकता।"
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "पंक्ति ठीक करके इस विंडो में लौटें, तब आप सहेज सकेंगे।"
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "यह रिपोर्ट खोलने के बाद फ़ाइल बदल गई है, इसलिए अभी कुछ नहीं सहेजा गया है। ऊपर का विवरण अब उसकी मौजूदा स्थिति दिखाता है। उसे दोबारा पढ़ें, और ठीक हो तो बटन फिर से दबाएँ।"
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "यह रिपोर्ट खोलने के बाद फ़ाइल बदल गई है, इसलिए अभी कुछ नहीं सहेजा गया है। अब इस नाम का एक मान मौजूद है; “बदलें” उस मान की जगह आपका मान लिख देगा।"
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "सहेजा नहीं जा सका। फ़ाइल जैसी थी वैसी ही है, और आपका मान अभी यहीं है। फिर से कोशिश करें। अगर बार-बार विफल हो, तो किसी एडिटर में मान फ़ाइल में लिखें।"
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "जिस मान में पंक्ति-विच्छेद हो, उसे सहेजा नहीं जा सकता। सिर्फ़ मान कॉपी करें और दोबारा चिपकाएँ।"
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "इसमें एक अदृश्य कंट्रोल वर्ण है, इसलिए इसे सहेजा नहीं जा सकता। मान दोबारा कॉपी करें।"
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "\\ पर खत्म होने वाला मान सहेजा नहीं जा सकता, क्योंकि कुछ प्रोग्राम अगली पंक्ति गलत पढ़ेंगे।"
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "इस मान में ' और $CHARS$ दोनों हैं। ऐसे मान को पढ़ने के तरीके पर प्रोग्राम एकमत नहीं हैं, इसलिए इसे यहाँ से सहेजा नहीं जा सकता। अगर आप नया मान बनवा सकते हैं, तो ऐसा लें जिसमें ये वर्ण न हों। अगर नहीं, तो इसे किसी एडिटर में फ़ाइल में लिखें और AI से जाँचने को कहें कि यह सही पढ़ा जा रहा है।",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "फ़ाइल में अभी जो है उसे बदलें?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "आपने जो डाला वह अभी सहेजा नहीं गया है। नीचे दिए हर नाम का फ़ाइल में पहले से एक मान है, और बदलने के बाद पुराना मान वापस नहीं लाया जा सकता। मान AI को नहीं भेजा जाता। बिना बदले आगे बढ़ने के लिए वापस जाएँ और खाना खाली करें।"
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "वापस जाएँ"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "बदलें और AI को भेजें"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "बदलें, AI को बताएँ कि पढ़ लिया और बंद करें"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "बदलें और बंद करने का अनुरोध करें"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "अभी भेजा नहीं गया, क्योंकि “$LABEL$” सहेजा नहीं जा सका। कारण उस खाने पर दिखाया गया है। मान ठीक करें या खाना खाली करें, फिर बटन दोबारा दबाएँ।",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "भेजने के लिए कोई मान डालें, टिप्पणी लिखें या फ़ाइल संलग्न करें (मान खुद AI को नहीं भेजा जाता)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "इसे दबाने पर पहले आपका डाला मान फ़ाइल में सहेजा जाएगा (वह AI को नहीं भेजा जाता)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "आप अब भी मान फ़ाइलों में सहेज सकते हैं। AI को बताने के लिए “सभी कॉपी करें” दबाएँ और कॉपी हुई चीज़ को AI के साथ बातचीत में चिपकाएँ (उसमें आपके डाले मान शामिल नहीं होते)।"
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "यह रिपोर्ट बंद करें?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "बंद करने पर यह रिपोर्ट समाप्त हो जाएगी।"
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "जो मान आपने डाले पर सहेजे नहीं, वे मिट जाएँगे।"
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "सहेजे गए मान अपनी फ़ाइलों में रहेंगे, और AI को बताया जाएगा कि वे सहेज लिए गए हैं।"
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "सहेजे गए मान अपनी फ़ाइलों में रहेंगे। AI अब इंतज़ार नहीं कर रहा, इसलिए उसे बताएँ कि मान सहेज लिए गए हैं: “सभी कॉपी करें” से चिपकाने के लिए टेक्स्ट मिलेगा।"
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: $FILE$ में $KEY$ के रूप में सहेजा गया",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: सहेजा नहीं गया ($FILE$ में $KEY$)",
     "placeholders": {
       "label": {
         "content": "$1"

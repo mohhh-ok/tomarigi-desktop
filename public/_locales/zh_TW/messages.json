@@ -1642,37 +1642,37 @@
     "message": "不再使用報告時，也請刪除貼上的行。如果留著，Codex 每次啟動都會顯示「Hook failed」。"
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "儲存到的檔案"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "鍵名"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "會在檔案中新增一行這個名稱的內容。"
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "檔案中已有這個名稱，但還沒有值。你的值會填在那裡。"
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "檔案中這個名稱底下已經有值。你輸入的值會取代它。"
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "這個檔案還不存在。儲存時會建立。"
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "值只會寫入這個檔案，不會傳送給 AI。"
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "這個檔案在 AI 工作的資料夾之外。請確認儲存位置是否正確。"
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "儲存後如果提交，這個值會被記錄到 Git 中。如果不想要這樣，請先不要儲存：在留言中請 AI 將這個檔案排除在 Git 之外，並把這個欄位重新傳給你。"
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "無法確認提交時這個檔案是否會被記錄到 Git。如果不確定，請在提交前用留言請 AI 檢查。"
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "值裡含有 $CHARS$，因此用 $NAMES$ 讀取這個檔案的程式會得到不同的值。",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "由於這個檔案的寫法（換行字元類型，或 = 前後的空格），用「source」讀取它的 shell 指令碼會得到錯誤的值。"
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "如果不確定你的程式是否用這種方式讀取，請先儲存，再用留言請 AI 確認值能否正確讀取。"
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "在此貼上值"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "顯示"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "隱藏"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "儲存"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "取代"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "已儲存。按下「傳送給 AI」或「$READ$」時，AI 會得知值已儲存（值本身不會傳送）。如果填錯了，請重新輸入。",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "已儲存。要告訴 AI，請按「全部複製」，再把複製的內容貼到與 AI 的對話中（其中不含值）。如果填錯了，請重新輸入。"
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI 沒有正確說明要存到哪個檔案、用哪個名稱，因此這個欄位無法使用。"
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "AI 在這裡寫的內容含有看不見的字元，因此這個欄位無法使用。"
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI 沒有說明這個檔案在哪個資料夾，因此這個欄位無法使用。"
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "AI 給的名稱含有名稱中不能使用的字元，因此這個欄位無法使用。"
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "傳送或關閉這份報告時，AI 會得知原因，就能傳修正後的內容給你。"
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "找不到你的個人專屬資料夾，因此無法儲存。"
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "放置這個檔案的資料夾不存在。請建立資料夾，再回到這裡儲存。"
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "這個檔案是一個連結，但它指向的目標不存在，因此無法儲存。"
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "這不是一般檔案（可能是資料夾），因此無法儲存。"
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "這是你的 shell 設定檔。其中的內容會被當成指令執行，因此不會存到這裡。"
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "這個檔案太大（超過 1 MB），因此無法儲存。"
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "無法讀取這個檔案。請允許 Tomarigi 讀取它，再回到這裡。"
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "你沒有寫入這個檔案或其資料夾的權限。請變更權限，再回到這裡。"
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "這個檔案屬於這台電腦的其他使用者，因此不會存到這裡。"
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "這個檔案也以另一個名稱存在（硬式連結）。從這裡儲存會切斷兩者的關聯，因此無法儲存。請在編輯器中開啟檔案，把值寫進去。"
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "這個檔案的第 $LINE$ 行無法讀取，因此無法儲存。",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "這一行不是「鍵=值」的格式。"
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "這一行的引號（' 或 \"）缺了另一半，或引號後面緊接著文字。"
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "這一行的引號前或行尾有 \\，不同程式的讀法並不相同。"
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "「$KEY$=」出現在另一個鍵的值裡。請為那個值加上引號。",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "這一行含有無法以文字（UTF-8）讀取的字元。"
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "修正這一行後回到此視窗，就可以儲存了。"
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "開啟這份報告後檔案有了變更，因此尚未儲存任何內容。上方的說明已更新為目前的狀態。請重新閱讀，如果沒有問題，再按一次按鈕。"
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "開啟這份報告後檔案有了變更，因此尚未儲存任何內容。現在這個名稱底下已經有值；按「取代」會用你的值覆寫它。"
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "無法儲存。檔案維持原狀，你輸入的值也還在這裡。請再試一次。如果一直失敗，請在編輯器中把值寫進檔案。"
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "含有換行的值無法儲存。請只複製值本身，再貼一次。"
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "其中含有看不見的控制字元，因此無法儲存。請重新複製值。"
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "以 \\ 結尾的值無法儲存，因為有些程式會因此讀錯下一行。"
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "這個值同時含有 ' 和 $CHARS$。各程式讀取這類值的方式不一致，因此無法從這裡儲存。如果能重新取得新的值，請使用不含這些字元的值。如果不行，請在編輯器中把它寫進檔案，並請 AI 確認能否正確讀取。",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "要取代檔案中現有的值嗎？"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "你輸入的內容尚未儲存。下列每個名稱在檔案中都已經有值，一旦取代，舊值就無法復原。值不會傳送給 AI。若要不取代就繼續，請返回並清空欄位。"
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "返回"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "取代並傳送給 AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "取代，告訴 AI 已讀並關閉"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "取代並請求關閉"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "「$LABEL$」無法儲存，因此尚未傳送。原因顯示在該欄位。請修正值或清空欄位，再按一次按鈕。",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "輸入值、寫留言或加入附件後即可傳送（值本身不會傳送給 AI）"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "按下後會先把你輸入的值儲存到檔案（不會傳送給 AI）"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "仍可將值儲存到檔案。要告訴 AI，請按「全部複製」，再把複製的內容貼到與 AI 的對話中（其中不含你輸入的值）。"
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "要關閉這份報告嗎？"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "關閉後這份報告就結束了。"
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "已輸入但尚未儲存的值將會遺失。"
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "已儲存的值會保留在檔案中，AI 會得知它們已儲存。"
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "已儲存的值會保留在檔案中。AI 已不再等待，請你告訴它值已儲存：按「全部複製」即可取得可貼上的文字。"
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$：已儲存為 $FILE$ 中的 $KEY$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$：尚未儲存（$FILE$ 中的 $KEY$）",
     "placeholders": {
       "label": {
         "content": "$1"

@@ -1642,37 +1642,37 @@
     "message": "Raporları kullanmayı bıraktığınızda yapıştırdığınız satırları da silin. Kalırsa Codex her başlatıldığında “Hook failed” gösterir."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Dosya"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Anahtar adı"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Dosyaya bu adla bir satır eklenecek."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Bu ad dosyada var ama henüz değeri yok. Değeriniz oraya yazılacak."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Dosyada bu adın altında zaten bir değer var. Sizinki onun yerini alacak."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Bu dosya henüz yok. Kaydedince oluşturulur."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Değer yalnızca bu dosyaya yazılır; yapay zekâya gönderilmez."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Bu dosya, yapay zekânın çalıştığı klasörün dışında. Doğru yer olduğundan emin olun."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Bunu kaydedip commit yaparsanız değer Git'e kaydedilir. Bunu istemiyorsanız henüz kaydetmeyin: bir yorumla yapay zekâdan bu dosyayı Git'in dışında tutmasını ve bu alanı size yeniden göndermesini isteyin."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Bir commit'in bu dosyayı Git'e kaydedip kaydetmeyeceği kontrol edilemedi. Emin değilseniz commit yapmadan önce bir yorumla yapay zekâdan kontrol etmesini isteyin."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Değerde $CHARS$ var; bu yüzden dosyayı $NAMES$ ile okuyan bir program farklı bir değer alır.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Bu dosyanın yazılış biçimi yüzünden (satır sonları veya = çevresindeki boşluklar), onu “source” ile okuyan bir kabuk betiği yanlış bir değer alır."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Programınızın dosyayı böyle okuyup okumadığından emin değilseniz kaydedin ve bir yorumla yapay zekâdan değerin doğru okunduğunu kontrol etmesini isteyin."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Değeri yapıştırın"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Göster"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Gizle"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Kaydet"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Değiştir"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Kaydedildi. “AI'ya gönder” veya “$READ$” düğmesine bastığınızda yapay zekâya kaydedildiği bildirilir (değer gönderilmez). Yanlışsa yeniden girin.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Kaydedildi. Yapay zekâya bildirmek için “Tümünü kopyala” düğmesine basın ve kopyalanan metni yapay zekâ ile konuşmanıza yapıştırın (değer dahil değildir). Yanlışsa yeniden girin."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "Yapay zekâ hangi dosyaya ve hangi adla kaydedileceğini düzgün belirtmedi; bu yüzden bu alan kullanılamıyor."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Yapay zekânın buraya yazdığı metinde görünmez karakterler var; bu yüzden bu alan kullanılamıyor."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "Yapay zekâ dosyanın hangi klasörde olduğunu belirtmedi; bu yüzden bu alan kullanılamıyor."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Yapay zekânın verdiği adda, adlarda kullanılamayan karakterler var; bu yüzden bu alan kullanılamıyor."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Bu raporu gönderdiğinizde veya kapattığınızda nedeni yapay zekâya bildirilir; böylece size düzeltilmiş bir alan gönderebilir."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Ana klasörünüz bulunamadı; bu yüzden kaydedilemiyor."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Bu dosyanın klasörü yok. Klasörü oluşturun, sonra kaydetmek için buraya dönün."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Bu dosya bir bağlantı ve gösterdiği hedef yok; bu yüzden kaydedilemiyor."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Bu sıradan bir dosya değil (klasör olabilir); bu yüzden kaydedilemiyor."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Bu, kabuğunuzun ayar dosyalarından biri. İçindekiler komut olarak çalıştırıldığı için buraya hiçbir şey kaydedilmez."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Bu dosya çok büyük (1 MB'tan fazla); bu yüzden kaydedilemiyor."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Bu dosya okunamıyor. Tomarigi'nin okumasına izin verin, sonra buraya dönün."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Bu dosyaya veya klasörüne yazma izniniz yok. İzni değiştirin, sonra buraya dönün."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Bu dosya bu bilgisayardaki başka bir kullanıcıya ait; bu yüzden oraya hiçbir şey kaydedilmez."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Bu dosya başka bir adla da bulunuyor (sabit bağlantı). Buradan kaydetmek aralarındaki bağı koparacağı için kaydedilemiyor. Dosyayı bir düzenleyicide açıp değeri oraya yazın."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Bu dosyanın $LINE$. satırı okunamıyor; bu yüzden kaydedilemiyor.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Satır KEY=value biçiminde değil."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Üzerindeki bir tırnak işaretinin (' veya \") eşi yok ya da hemen ardından metin geliyor."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Bir tırnak işaretinden önce veya satır sonunda \\ var; programlar bunu farklı biçimlerde okur."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=” başka bir anahtarın değerinin içinde geçiyor. O değeri tırnak içine alın.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Metin (UTF-8) olarak okunamayan karakterler içeriyor."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Satırı düzeltip bu pencereye dönün, kaydedebilirsiniz."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Bu raporu açtığınızdan beri dosya değişti; bu yüzden henüz hiçbir şey kaydedilmedi. Yukarıdaki açıklama artık dosyanın şimdiki durumunu gösteriyor. Yeniden okuyun; sorun yoksa düğmeye bir kez daha basın."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Bu raporu açtığınızdan beri dosya değişti; bu yüzden henüz hiçbir şey kaydedilmedi. Artık bu adın altında bir değer var; “Değiştir” o değerin üzerine sizinkini yazar."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Kaydedilemedi. Dosya olduğu gibi duruyor, değeriniz de hâlâ burada. Yeniden deneyin. Başarısız olmaya devam ederse değeri bir düzenleyiciyle dosyaya yazın."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "İçinde satır sonu olan bir değer kaydedilemez. Yalnızca değeri kopyalayıp yeniden yapıştırın."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "İçinde görünmez bir denetim karakteri olduğu için kaydedilemiyor. Değeri yeniden kopyalayın."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "\\ ile biten bir değer kaydedilemez, çünkü bazı programlar sonraki satırı yanlış okur."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Bu değerde hem ' hem de $CHARS$ var. Programlar böyle bir değeri aynı şekilde okumaz; bu yüzden buradan kaydedilemez. Yeni bir değer alabiliyorsanız bu karakterleri içermeyen bir değer alın. Alamıyorsanız onu bir düzenleyiciyle dosyaya yazın ve yapay zekâdan doğru okunduğunu kontrol etmesini isteyin.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Dosyada şu an bulunan değiştirilsin mi?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Girdiğiniz henüz kaydedilmedi. Dosyada aşağıdaki her adın altında zaten bir değer var; değiştirildikten sonra eski değer geri getirilemez. Değer yapay zekâya gönderilmez. Değiştirmeden devam etmek için geri dönüp alanı boşaltın."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Geri dön"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Değiştir ve AI'ya gönder"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Değiştir, okuduğumu söyle ve kapat"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Değiştir ve kapatmayı sor"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "“$LABEL$” kaydedilemediği için henüz gönderilmedi. Nedeni o alanda gösteriliyor. Değeri düzeltin veya alanı boşaltın ve düğmeye yeniden basın.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Göndermek için bir değer girin, yorum yazın veya dosya ekleyin (değerin kendisi yapay zekâya gönderilmez)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Basınca önce girdiğiniz değer dosyaya kaydedilir (yapay zekâya gönderilmez)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Değerleri dosyalara yine de kaydedebilirsiniz. Yapay zekâya bildirmek için “Tümünü kopyala” düğmesine basın ve kopyalanan metni yapay zekâ ile konuşmanıza yapıştırın (girdiğiniz değerler dahil değildir)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Bu rapor kapatılsın mı?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Kapatmak bu raporu sonlandırır."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Girip henüz kaydetmediğiniz değerler kaybolur."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Kaydettiğiniz değerler dosyalarında kalır ve yapay zekâya kaydedildikleri bildirilir."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Kaydettiğiniz değerler dosyalarında kalır. Yapay zekâ artık beklemiyor; bu yüzden kaydedildiklerini ona siz söyleyin: “Tümünü kopyala” size yapıştıracağınız metni verir."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: $FILE$ dosyasına $KEY$ adıyla kaydedildi",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: kaydedilmedi ($FILE$ dosyasında $KEY$)",
     "placeholders": {
       "label": {
         "content": "$1"

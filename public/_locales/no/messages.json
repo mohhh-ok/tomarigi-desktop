@@ -1642,37 +1642,37 @@
     "message": "Når du slutter å bruke rapporter, slett også de innlimte linjene. Hvis de blir stående, viser Codex «Hook failed» hver gang det starter."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Fil"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Nøkkelnavn"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "En linje med dette navnet blir lagt til i filen."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Navnet står i filen, men har ingen verdi ennå. Verdien din settes inn der."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Filen har allerede en verdi under dette navnet. Den blir erstattet med din."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Denne filen finnes ikke ennå. Den opprettes når du lagrer."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Verdien skrives bare til denne filen og sendes ikke til AI-en."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Denne filen ligger utenfor mappen AI-en jobber i. Sjekk at det er riktig sted."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Hvis du lagrer dette og committer, blir verdien registrert i Git. Vil du ikke det, så ikke lagre ennå: Be AI-en i en kommentar om å holde filen utenfor Git og sende deg dette feltet på nytt."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Kunne ikke sjekke om en commit ville registrere denne filen i Git. Er du usikker, be AI-en i en kommentar om å sjekke det før du committer."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Verdien inneholder $CHARS$, så et program som leser filen med $NAMES$, ville få en annen verdi.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "På grunn av måten filen er skrevet på (linjeskifttypen eller mellomrom rundt =) ville et skallskript som leser den med «source», få feil verdi."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Er du usikker på om programmet ditt leser den slik, så lagre og be AI-en i en kommentar om å sjekke at verdien leses riktig."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Lim inn verdien"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Vis"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Skjul"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Lagre"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Erstatt"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Lagret. Når du trykker på «Send til AI» eller «$READ$», får AI-en vite at verdien er lagret (selve verdien sendes ikke). Ble den feil, skriv den inn på nytt.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Lagret. Vil du si fra til AI-en, trykk på «Kopier alle» og lim inn det kopierte i samtalen med AI-en (verdien er ikke med). Ble den feil, skriv den inn på nytt."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI-en har ikke angitt ordentlig hvilken fil og hvilket navn det skal lagres til, så dette feltet kan ikke brukes."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Det AI-en har skrevet her, inneholder usynlige tegn, så dette feltet kan ikke brukes."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI-en har ikke angitt hvilken mappe filen ligger i, så dette feltet kan ikke brukes."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Navnet AI-en oppga, har tegn som ikke kan brukes i et navn, så dette feltet kan ikke brukes."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Når du sender eller lukker denne rapporten, får AI-en vite hvorfor, slik at den kan sende deg et rettet felt."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Fant ikke hjemmemappen din, så det kan ikke lagres."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Mappen til denne filen finnes ikke. Opprett mappen og kom tilbake hit for å lagre."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Denne filen er en lenke, og målet finnes ikke, så det kan ikke lagres."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Dette er ikke en vanlig fil (det kan være en mappe), så det kan ikke lagres."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Dette er en av innstillingsfilene til skallet ditt. Innholdet kjøres som kommandoer, så ingenting lagres der."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Filen er for stor (over 1 MB), så det kan ikke lagres."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Filen kan ikke leses. Gi Tomarigi tillatelse til å lese den, og kom så tilbake hit."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Du har ikke tillatelse til å skrive til denne filen eller mappen den ligger i. Endre det, og kom så tilbake hit."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Filen tilhører en annen bruker av denne datamaskinen, så ingenting lagres der."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Denne filen finnes også under et annet navn (en hard lenke). Å lagre herfra ville bryte koblingen mellom dem, så det går ikke. Åpne filen i et redigeringsprogram og skriv inn verdien der."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Linje $LINE$ i filen kan ikke leses, så det kan ikke lagres.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Linjen har ikke formen KEY=value."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Et anførselstegn (' eller \") på linjen mangler makker, eller har tekst rett etter seg."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Linjen har en \\ foran et anførselstegn eller helt til slutt, og det leser programmer på ulike måter."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "«$KEY$=» står inne i verdien til en annen nøkkel. Sett den verdien i anførselstegn.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Linjen inneholder tegn som ikke kan leses som tekst (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Rett linjen og kom tilbake til dette vinduet, så kan du lagre."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Filen er endret siden du åpnet rapporten, så ingenting er lagret ennå. Beskrivelsen over viser nå hvordan den er. Les den på nytt, og hvis alt stemmer, trykk på knappen en gang til."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Filen er endret siden du åpnet rapporten, så ingenting er lagret ennå. Den har nå en verdi under dette navnet; «Erstatt» overskriver den med din."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Kunne ikke lagre. Filen er uendret, og verdien din står fortsatt her. Prøv igjen. Hvis det fortsetter å mislykkes, skriv verdien inn i filen med et redigeringsprogram."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "En verdi med linjeskift i kan ikke lagres. Kopier bare verdien og lim den inn på nytt."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Det er et usynlig kontrolltegn her, så det kan ikke lagres. Kopier verdien på nytt."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "En verdi som slutter med \\, kan ikke lagres, fordi noen programmer da ville lese neste linje feil."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Denne verdien inneholder både ' og $CHARS$. Programmer leser en slik verdi ulikt, så den kan ikke lagres herfra. Kan du skaffe en ny verdi, velg en uten disse tegnene. Hvis ikke, skriv den inn i filen med et redigeringsprogram og be AI-en sjekke at den leses riktig.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Erstatte det som står i filen nå?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Det du har skrevet inn, er ikke lagret ennå. Filen har allerede en verdi under hvert navn nedenfor, og når den er erstattet, kan den gamle ikke hentes tilbake. Verdien sendes ikke til AI-en. Vil du gå videre uten å erstatte, gå tilbake og tøm feltet."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Gå tilbake"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Erstatt og send til AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Erstatt, si fra til AI-en at jeg har lest, og lukk"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Erstatt og be om å lukke"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Ikke sendt ennå, fordi «$LABEL$» ikke kunne lagres. Grunnen vises ved det feltet. Rett verdien eller tøm feltet, og trykk på knappen igjen.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Skriv inn en verdi, skriv en kommentar eller legg ved en fil for å sende (selve verdien sendes ikke til AI-en)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Når du trykker her, lagres verdien du har skrevet inn, i filen først (den sendes ikke til AI-en)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Du kan fortsatt lagre verdier i filene. Vil du si fra til AI-en, trykk på «Kopier alle» og lim inn det kopierte i samtalen med AI-en (verdiene du skrev inn, er ikke med)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Lukke denne rapporten?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Når du lukker, avsluttes denne rapporten."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Verdier du har skrevet inn, men ikke lagret, går tapt."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Lagrede verdier blir liggende i filene sine, og AI-en får vite at de er lagret."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Lagrede verdier blir liggende i filene sine. AI-en venter ikke lenger, så si fra selv om at de er lagret: «Kopier alle» gir deg tekst du kan lime inn."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: lagret som $KEY$ i $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: ikke lagret ($KEY$ i $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

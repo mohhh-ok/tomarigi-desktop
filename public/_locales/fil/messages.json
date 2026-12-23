@@ -1645,34 +1645,34 @@
     "message": "File"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Pangalan ng key"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "May idadagdag na linya sa file na may ganitong pangalan."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Nasa file na ang pangalang ito pero wala pa itong value. Doon ilalagay ang value mo."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "May value na ang file sa ilalim ng pangalang ito. Papalitan ito ng value mo."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Wala pa ang file na ito. Gagawin ito pag nag-save ka."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Sa file na ito lang isusulat ang value; hindi ito ipapadala sa AI."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Nasa labas ng folder na pinagtatrabahuhan ng AI ang file na ito. Tiyaking tama ang lugar."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Kapag sinave mo ito at nag-commit ka, matatala sa Git ang value. Kung ayaw mo nito, huwag munang i-save: hilingin sa AI sa isang komento na huwag isama sa Git ang file na ito at ipadala ulit sa iyo ang field na ito."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Hindi natiyak kung matatala sa Git ang file na ito kapag nag-commit. Kung hindi ka sigurado, hilingin sa AI sa isang komento na tingnan ito bago ka mag-commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "May $CHARS$ ang value, kaya ibang value ang makukuha ng program na nagbabasa ng file gamit ang $NAMES$.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Dahil sa pagkakasulat ng file na ito (ang mga dulo ng linya, o mga space sa paligid ng =), maling value ang makukuha ng shell script na bumabasa nito gamit ang “source”."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Kung hindi ka sigurado kung ganoon ito binabasa ng program mo, i-save ito, at hilingin sa AI sa isang komento na tiyaking tama ang pagbasa sa value."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "I-paste ang value"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Ipakita"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Itago"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "I-save"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Palitan"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Na-save na. Kapag pinindot mo ang “Ipadala sa AI” o “$READ$”, sasabihan ang AI na na-save ito (hindi ipapadala ang value). Kung mali ito, ilagay ulit.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Na-save na. Para sabihin sa AI, pindutin ang “Kopyahin lahat” at i-paste ang nakopya sa usapan ninyo ng AI (hindi kasama ang value). Kung mali ito, ilagay ulit."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "Hindi maayos na sinabi ng AI kung saang file at sa anong pangalan ise-save, kaya hindi magagamit ang field na ito."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "May mga karakter na hindi nakikita sa isinulat ng AI rito, kaya hindi magagamit ang field na ito."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "Hindi sinabi ng AI kung nasaang folder ang file, kaya hindi magagamit ang field na ito."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "May mga karakter na bawal sa pangalan ang pangalang ibinigay ng AI, kaya hindi magagamit ang field na ito."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Kapag ipinadala o isinara mo ang ulat na ito, sasabihin sa AI ang dahilan para makapagpadala ito sa iyo ng naitamang field."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Hindi makita ang home folder mo, kaya hindi ito mase-save."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Wala ang folder para sa file na ito. Gawin ang folder, saka bumalik dito para mag-save."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Link ang file na ito, at wala ang itinuturo nito, kaya hindi ito mase-save."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Hindi ito karaniwang file (maaaring folder ito), kaya hindi ito mase-save."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Isa ito sa mga settings file ng shell mo. Tumatakbo bilang mga command ang laman nito, kaya walang sine-save doon."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Masyadong malaki ang file na ito (lampas 1 MB), kaya hindi ito mase-save."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Hindi mabasa ang file na ito. Payagan ang Tomarigi na basahin ito, saka bumalik dito."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Wala kang pahintulot na magsulat sa file na ito o sa folder nito. Baguhin iyon, saka bumalik dito."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Pag-aari ng ibang user ng computer na ito ang file, kaya walang sine-save doon."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Mayroon din ang file na ito sa ibang pangalan (isang hard link). Mapuputol ang ugnayan nila kapag nag-save mula rito, kaya hindi ito mase-save. Buksan ang file sa isang editor at doon isulat ang value."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Hindi mabasa ang linya $LINE$ ng file na ito, kaya hindi ito mase-save.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Wala sa anyong KEY=value ang linya."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "May panipi (' o \") sa linya na walang kapares, o may kasunod agad na teksto."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "May \\ ito bago ang isang panipi o sa dulo, na iba-iba ang pagbasa ng mga program."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "Nasa loob ng value ng ibang key ang “$KEY$=”. Ilagay sa panipi ang value na iyon.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "May mga karakter ito na hindi mabasa bilang teksto (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Itama ang linya at bumalik sa window na ito, at makakapag-save ka na."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Nagbago ang file mula nang buksan mo ang ulat na ito, kaya wala pang na-save. Ipinapakita na ng paglalarawan sa itaas ang kasalukuyang lagay nito. Basahin ulit, at kung ayos lang, pindutin muli ang button."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Nagbago ang file mula nang buksan mo ang ulat na ito, kaya wala pang na-save. May value na ngayon sa ilalim ng pangalang ito; papatungan iyon ng value mo ng “Palitan”."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Hindi ma-save. Walang nagbago sa file, at nandito pa ang value mo. Subukan ulit. Kung paulit-ulit na pumapalya, isulat ang value sa file gamit ang isang editor."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Hindi mase-save ang value na may line break. Kopyahin ang value lang at i-paste ulit."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "May control character ito na hindi nakikita, kaya hindi ito mase-save. Kopyahin ulit ang value."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Hindi mase-save ang value na nagtatapos sa \\, dahil mali ang magiging basa ng ilang program sa susunod na linya."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "May ' at $CHARS$ ang value na ito. Magkakaiba ang pagbasa ng mga program sa ganitong value, kaya hindi ito mase-save mula rito. Kung makakakuha ka ng bago, kumuha ng wala ang mga karakter na ito. Kung hindi, isulat ito sa file gamit ang isang editor, at hilingin sa AI na tiyaking tama ang pagbasa rito.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Palitan ang nasa file ngayon?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Hindi pa na-save ang inilagay mo. May value na ang file sa bawat pangalan sa ibaba, at kapag pinalitan, hindi na maibabalik ang dating value. Hindi ipinapadala sa AI ang value. Para magpatuloy nang hindi nagpapalit, bumalik at burahin ang laman ng field."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Bumalik"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Palitan at ipadala sa AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Palitan, sabihin sa AI na nabasa ko na, at isara"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Palitan at hilinging isara"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Hindi pa naipapadala, dahil hindi ma-save ang “$LABEL$”. Nasa field na iyon ang dahilan. Itama ang value, o burahin ang laman ng field, at pindutin ulit ang button.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Maglagay ng value, sumulat ng komento o mag-attach ng file para maipadala (hindi ipinapadala sa AI ang mismong value)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Kapag pinindot ito, ise-save muna sa file ang inilagay mong value (hindi ito ipapadala sa AI)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Puwede ka pa ring mag-save ng mga value sa mga file. Para sabihin sa AI, pindutin ang “Kopyahin lahat” at i-paste ang nakopya sa usapan ninyo ng AI (hindi kasama ang mga value na inilagay mo)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Isara ang ulat na ito?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Tatapusin ng pagsara ang ulat na ito."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Mawawala ang mga value na inilagay mo pero hindi pa na-save."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Mananatili sa mga file ang mga value na na-save mo, at sasabihan ang AI na na-save ang mga ito."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Mananatili sa mga file ang mga value na na-save mo. Hindi na naghihintay ang AI, kaya ikaw ang magsabi rito na na-save na: bibigyan ka ng “Kopyahin lahat” ng tekstong ipe-paste."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: na-save bilang $KEY$ sa $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: hindi na-save ($KEY$ sa $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

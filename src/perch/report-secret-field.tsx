@@ -109,7 +109,9 @@ function SecretField({ look, field, secrets, locked, withdrawn }: { look: Secret
 
   const cautions: Said[] = [];
   if (look.outside) cautions.push({ key: "reportSecretOutside" });
-  if (look.git) cautions.push({ key: look.git === "could" ? "reportSecretGitCould" : "reportSecretGitUnknown" });
+  // Says not to save yet, which is no use once it is saved
+  if (look.git === "could" && !saved) cautions.push({ key: "reportSecretGitCould" });
+  if (look.git === "unknown") cautions.push({ key: "reportSecretGitUnknown" });
   if (look.shMisreads) cautions.push({ key: "reportSecretShMisreads" });
   if (readers.names.length) cautions.push({ key: "reportSecretReaders", args: [readers.names.join(" / "), readers.characters.join(" ")] });
   const unsure = look.shMisreads || readers.names.length > 0;

@@ -1642,37 +1642,37 @@
     "message": "Quand vous cessez d'utiliser les rapports, supprimez aussi les lignes collées. Si elles restent, Codex affiche « Hook failed » à chaque démarrage."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Fichier"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Nom de la clé"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Une ligne portant ce nom sera ajoutée au fichier."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Ce nom figure dans le fichier, mais sans valeur pour l'instant. Votre valeur y sera placée."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Le fichier contient déjà une valeur sous ce nom. La vôtre la remplacera."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Ce fichier n'existe pas encore. L'enregistrement le créera."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "La valeur est seulement écrite dans ce fichier ; elle n'est pas envoyée à l'IA."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Ce fichier se trouve hors du dossier dans lequel l'IA travaille. Vérifiez que c'est le bon emplacement."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Si vous enregistrez puis faites un commit, la valeur sera enregistrée dans Git. Si vous ne le voulez pas, n'enregistrez pas encore : demandez à l'IA dans un commentaire d'exclure ce fichier de Git et de vous renvoyer ce champ."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Impossible de vérifier si un commit enregistrerait ce fichier dans Git. En cas de doute, demandez à l'IA dans un commentaire de le vérifier avant de faire un commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "La valeur contient $CHARS$ : un programme qui lit le fichier avec $NAMES$ obtiendrait donc une valeur différente.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "À cause de la façon dont ce fichier est écrit (ses fins de ligne, ou des espaces autour de =), un script shell qui le lit avec « source » obtiendrait une valeur erronée."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Si vous ne savez pas si votre programme le lit de cette façon, enregistrez, puis demandez à l'IA dans un commentaire de vérifier que la valeur est bien lue."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Collez la valeur"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Afficher"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Masquer"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Enregistrer"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Remplacer"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Enregistré. Quand vous appuierez sur « Envoyer à l'IA » ou « $READ$ », l'IA saura que la valeur a été enregistrée (la valeur n'est pas envoyée). En cas d'erreur, saisissez-la de nouveau.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Enregistré. Pour prévenir l'IA, appuyez sur « Tout copier » et collez ce qui est copié dans votre conversation avec elle (la valeur n'y figure pas). En cas d'erreur, saisissez-la de nouveau."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "L'IA n'a pas indiqué correctement dans quel fichier et sous quel nom enregistrer : ce champ ne peut pas être utilisé."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Ce que l'IA a écrit ici contient des caractères invisibles : ce champ ne peut pas être utilisé."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "L'IA n'a pas indiqué dans quel dossier se trouve le fichier : ce champ ne peut pas être utilisé."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Le nom donné par l'IA contient des caractères non autorisés dans un nom : ce champ ne peut pas être utilisé."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Quand vous enverrez ou fermerez ce rapport, l'IA en connaîtra la raison et pourra vous en envoyer un corrigé."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Votre dossier personnel est introuvable : impossible d'enregistrer."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Le dossier de ce fichier n'existe pas. Créez-le, puis revenez ici pour enregistrer."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Ce fichier est un lien dont la cible n'existe pas : impossible d'enregistrer."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Ce n'est pas un fichier ordinaire (il s'agit peut-être d'un dossier) : impossible d'enregistrer."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "C'est l'un des fichiers de configuration de votre shell. Son contenu est exécuté comme des commandes : rien n'y est enregistré."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Ce fichier est trop volumineux (plus de 1 Mo) : impossible d'enregistrer."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Ce fichier est illisible. Autorisez Tomarigi à le lire, puis revenez ici."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Vous n'avez pas le droit d'écrire dans ce fichier ou son dossier. Modifiez les droits, puis revenez ici."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Ce fichier appartient à un autre utilisateur de cet ordinateur : rien n'y est enregistré."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Ce fichier existe aussi sous un autre nom (un lien physique). Enregistrer d'ici romprait le lien entre les deux : impossible d'enregistrer. Ouvrez le fichier dans un éditeur et écrivez-y la valeur."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "La ligne $LINE$ de ce fichier est illisible : impossible d'enregistrer.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "La ligne n'est pas de la forme CLÉ=valeur."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Un guillemet (' ou \") n'a pas de partenaire, ou est suivi directement de texte."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "La ligne contient un \\ devant un guillemet ou à la fin, que les programmes lisent de différentes façons."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "« $KEY$= » se trouve dans la valeur d'une autre clé. Mettez cette valeur entre guillemets.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "La ligne contient des caractères qui ne peuvent pas être lus comme du texte (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Corrigez la ligne et revenez dans cette fenêtre : vous pourrez enregistrer."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Le fichier a changé depuis que vous avez ouvert ce rapport : rien n'est encore enregistré. La description ci-dessus indique maintenant son état. Relisez-la et, si tout va bien, appuyez de nouveau sur le bouton."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Le fichier a changé depuis que vous avez ouvert ce rapport : rien n'est encore enregistré. Il contient maintenant une valeur sous ce nom ; « Remplacer » écrase cette valeur avec la vôtre."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Enregistrement impossible. Le fichier est resté tel quel et votre valeur est toujours là. Réessayez. Si cela échoue encore, écrivez la valeur dans le fichier avec un éditeur."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Une valeur contenant un retour à la ligne ne peut pas être enregistrée. Copiez la valeur seule et collez-la de nouveau."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "La saisie contient un caractère de contrôle invisible : impossible d'enregistrer. Copiez de nouveau la valeur."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Une valeur qui se termine par \\ ne peut pas être enregistrée, car certains programmes liraient mal la ligne suivante."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Cette valeur contient à la fois ' et $CHARS$. Les programmes ne lisent pas tous une telle valeur de la même façon : impossible de l'enregistrer d'ici. Si vous pouvez en obtenir une nouvelle, choisissez-en une sans ces caractères. Sinon, écrivez-la dans le fichier avec un éditeur et demandez à l'IA de vérifier qu'elle est bien lue.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Remplacer ce qui se trouve dans le fichier ?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Ce que vous avez saisi n'est pas encore enregistré. Le fichier contient déjà une valeur sous chacun des noms ci-dessous et, une fois remplacée, l'ancienne valeur ne peut pas être récupérée. La valeur n'est pas envoyée à l'IA. Pour continuer sans remplacer, revenez en arrière et videz le champ."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Retour"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Remplacer et envoyer à l’IA"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Remplacer, dire à l'IA que j'ai lu et fermer"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Remplacer et demander la fermeture"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Pas encore envoyé, car « $LABEL$ » n'a pas pu être enregistré. La raison est indiquée au niveau de ce champ. Corrigez la valeur, ou videz le champ, puis appuyez de nouveau sur le bouton.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Saisissez une valeur, écrivez un commentaire ou joignez un fichier pour envoyer (la valeur elle-même n'est pas envoyée à l'IA)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Ce bouton enregistre d'abord la valeur saisie dans le fichier (elle n'est pas envoyée à l'IA)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Vous pouvez toujours enregistrer des valeurs dans les fichiers. Pour prévenir l'IA, appuyez sur « Tout copier » et collez ce qui est copié dans votre conversation avec elle (les valeurs saisies n'y figurent pas)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Fermer ce rapport ?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "La fermeture met fin à ce rapport."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Les valeurs saisies mais non enregistrées seront perdues."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Les valeurs enregistrées restent dans leurs fichiers, et l'IA est informée de leur enregistrement."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Les valeurs enregistrées restent dans leurs fichiers. L'IA n'attend plus : dites-lui qu'elles ont été enregistrées. « Tout copier » vous donne un texte à coller."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$ : enregistré sous $KEY$ dans $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$ : non enregistré ($KEY$ dans $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

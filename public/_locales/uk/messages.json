@@ -1642,37 +1642,37 @@
     "message": "Коли перестанете користуватися звітами, видаліть і вставлені рядки. Якщо їх залишити, Codex показуватиме «Hook failed» під час кожного запуску."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Файл"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Назва ключа"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "У файл буде додано рядок із цією назвою."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Ця назва вже є у файлі, але значення поки немає. Туди буде записано ваше значення."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Під цією назвою у файлі вже є значення. Ваше замінить його."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Цього файлу ще немає. Під час збереження його буде створено."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Значення лише записується в цей файл; ШІ воно не надсилається."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Цей файл розташований поза папкою, у якій працює ШІ. Перевірте, чи це потрібне місце."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Якщо зберегти й зробити коміт, значення потрапить у Git. Якщо вам це не потрібно, поки не зберігайте: попросіть ШІ в коментарі виключити цей файл із Git і надіслати це поле ще раз."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Не вдалося перевірити, чи потрапить цей файл у Git під час коміту. Якщо ви не впевнені, попросіть ШІ в коментарі перевірити це до коміту."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "У значенні є $CHARS$, тому програма, яка читає файл за допомогою $NAMES$, отримає інше значення.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Через те, як записано цей файл (закінчення рядків або пробіли довкола =), скрипт оболонки, який читає його через «source», отримає неправильне значення."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Якщо ви не знаєте, чи ваша програма читає файл саме так, збережіть значення й попросіть ШІ в коментарі перевірити, чи правильно воно читається."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Вставте значення"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Показати"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Приховати"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Зберегти"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Замінити"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Збережено. Коли ви натиснете «Надіслати ШІ» або «$READ$», ШІ дізнається, що значення збережено (саме значення не надсилається). Якщо воно неправильне, введіть його знову.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Збережено. Щоб повідомити ШІ, натисніть «Копіювати все» і вставте скопійоване в розмову зі ШІ (значення там немає). Якщо значення неправильне, введіть його знову."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "ШІ не вказав як слід, у який файл і під якою назвою зберігати, тому це поле не можна використати."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "У тому, що ШІ тут написав, є невидимі символи, тому це поле не можна використати."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "ШІ не вказав, у якій папці лежить файл, тому це поле не можна використати."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "У назві, яку вказав ШІ, є недопустимі символи, тому це поле не можна використати."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Коли ви надішлете або закриєте цей звіт, ШІ дізнається причину й зможе надіслати виправлене поле."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Не вдалося знайти вашу домашню папку, тому зберегти не можна."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Папки для цього файлу не існує. Створіть її та поверніться сюди, щоб зберегти."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Цей файл є посиланням, а того, на що воно вказує, не існує, тому зберегти не можна."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Це не звичайний файл (можливо, це папка), тому зберегти не можна."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Це один із файлів налаштувань вашої оболонки. Його вміст виконується як команди, тому туди нічого не зберігається."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Цей файл завеликий (понад 1 МБ), тому зберегти не можна."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Цей файл не вдається прочитати. Дозвольте Tomarigi читати його й поверніться сюди."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "У вас немає прав на запис у цей файл або його папку. Змініть права й поверніться сюди."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Цей файл належить іншому користувачеві цього комп’ютера, тому туди нічого не зберігається."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Цей файл існує й під іншою назвою (жорстке посилання). Збереження звідси розірвало б зв’язок між ними, тому зберегти не можна. Відкрийте файл у редакторі та впишіть значення там."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Рядок $LINE$ цього файлу не вдається прочитати, тому зберегти не можна.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Цей рядок не має вигляду KEY=value."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Лапка (' або \") у цьому рядку не має пари, або одразу після неї йде текст."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "У цьому рядку є \\ перед лапкою або в кінці, а різні програми читають це по-різному."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "«$KEY$=» міститься всередині значення іншого ключа. Візьміть те значення в лапки.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "У ньому є символи, які не можна прочитати як текст (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Виправте рядок і поверніться в це вікно — тоді можна буде зберегти."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Файл змінився після того, як ви відкрили цей звіт, тому поки нічого не збережено. Опис вище тепер показує поточний стан. Прочитайте його ще раз і, якщо все гаразд, натисніть кнопку знову."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Файл змінився після того, як ви відкрили цей звіт, тому поки нічого не збережено. Тепер під цією назвою є значення; «Замінити» перезапише його вашим."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Не вдалося зберегти. Файл залишився без змін, а ваше значення досі тут. Спробуйте ще раз. Якщо помилка повторюється, впишіть значення у файл у редакторі."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Значення з перенесенням рядка зберегти не можна. Скопіюйте лише саме значення та вставте ще раз."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "У значенні є невидимий керівний символ, тому зберегти його не можна. Скопіюйте значення ще раз."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Значення, що закінчується на \\, зберегти не можна: деякі програми неправильно прочитали б наступний рядок."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "У цьому значенні є і ', і $CHARS$. Програми читають такі значення по-різному, тому зберегти його звідси не можна. Якщо можна отримати нове, отримайте значення без цих символів. Якщо ні, впишіть його у файл у редакторі та попросіть ШІ перевірити, чи правильно воно читається.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Замінити те, що зараз у файлі?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Введене ще не збережено. Під кожною з назв нижче у файлі вже є значення, і після заміни старе повернути буде неможливо. Значення не надсилається ШІ. Щоб продовжити без заміни, поверніться назад і очистьте поле."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Назад"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Замінити й надіслати ШІ"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Замінити, повідомити ШІ, що прочитано, і закрити"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Замінити й запитати про закриття"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Ще не надіслано, бо не вдалося зберегти значення «$LABEL$». Причину показано біля цього поля. Виправте значення або очистьте поле й натисніть кнопку знову.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Введіть значення, напишіть коментар або прикріпіть файл, щоб надіслати (саме значення ШІ не надсилається)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Після натискання введене значення спершу збережеться у файл (ШІ воно не надсилається)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Зберігати значення у файли все ще можна. Щоб повідомити ШІ, натисніть «Копіювати все» і вставте скопійоване в розмову зі ШІ (введених значень там немає)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Закрити цей звіт?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Закриття завершить цей звіт."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Введені, але не збережені значення зникнуть."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Збережені значення залишаться у своїх файлах, а ШІ дізнається, що їх збережено."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Збережені значення залишаться у своїх файлах. ШІ більше не чекає, тож повідомте йому, що їх збережено: «Копіювати все» дасть вам текст для вставлення."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: збережено як $KEY$ у $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: не збережено ($KEY$ у $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

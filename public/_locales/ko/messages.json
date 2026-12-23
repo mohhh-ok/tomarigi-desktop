@@ -1642,37 +1642,37 @@
     "message": "보고서를 그만 쓸 때는 붙여 넣은 줄도 지우세요. 남겨 두면 Codex를 시작할 때마다 ‘Hook failed’가 나와요."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "저장할 파일"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "키 이름"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "이 이름의 줄이 파일에 추가돼요."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "이 이름은 파일에 있지만 아직 값이 없어요. 거기에 입력한 값이 들어가요."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "파일의 이 이름에는 이미 값이 있어요. 입력한 값으로 바뀌어요."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "이 파일은 아직 없어요. 저장하면 새로 만들어져요."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "값은 이 파일에만 기록되고 AI에게는 보내지 않아요."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "이 파일은 AI가 작업 중인 폴더 밖에 있어요. 저장할 곳이 맞는지 확인하세요."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "저장한 뒤 커밋하면 값이 Git에 기록돼요. 원하지 않으면 아직 저장하지 말고, 이 파일을 Git에서 제외한 뒤 이 입력란을 다시 보내 달라고 코멘트로 AI에게 요청하세요."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "커밋하면 이 파일이 Git에 기록되는지 확인하지 못했어요. 잘 모르겠으면 커밋하기 전에 확인해 달라고 코멘트로 AI에게 요청하세요."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "값에 $CHARS$이(가) 있어서, $NAMES$(으)로 파일을 읽는 프로그램은 다른 값을 받게 돼요.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "이 파일의 작성 방식(줄바꿈 형식 또는 = 앞뒤의 공백) 때문에, “source”로 읽는 셸 스크립트는 잘못된 값을 받게 돼요."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "사용 중인 프로그램이 그런 방식으로 읽는지 잘 모르겠으면, 저장한 다음 값이 제대로 읽히는지 확인해 달라고 코멘트로 AI에게 요청하세요."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "값 붙여넣기"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "표시"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "숨기기"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "저장"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "바꾸기"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "저장했어요. “AI에게 보내기” 또는 “$READ$” 버튼을 누르면 저장했다는 사실이 AI에게 전달돼요(값은 보내지 않아요). 잘못 입력했다면 다시 입력하세요.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "저장했어요. AI에게 알리려면 “모두 복사” 버튼을 누르고 복사된 내용을 AI와의 대화에 붙여넣으세요(값은 포함되지 않아요). 잘못 입력했다면 다시 입력하세요."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI가 저장할 파일과 이름을 제대로 알려주지 않아서 이 입력란을 사용할 수 없어요."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "AI가 여기에 쓴 내용에 보이지 않는 문자가 있어서 이 입력란을 사용할 수 없어요."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI가 파일이 어느 폴더에 있는지 알려주지 않아서 이 입력란을 사용할 수 없어요."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "AI가 알려준 이름에 사용할 수 없는 문자가 있어서 이 입력란을 사용할 수 없어요."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "이 보고서를 보내거나 닫으면 그 이유가 AI에게 전달되어, AI가 고쳐서 다시 보낼 수 있어요."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "홈 폴더를 찾을 수 없어서 저장할 수 없어요."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "이 파일을 둘 폴더가 없어요. 폴더를 만든 다음 여기로 돌아오면 저장할 수 있어요."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "이 파일은 링크인데 가리키는 대상이 없어서 저장할 수 없어요."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "일반 파일이 아니어서(폴더일 수 있어요) 저장할 수 없어요."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "셸 설정 파일이에요. 안의 내용이 명령으로 실행되므로 여기에는 저장하지 않아요."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "파일이 너무 커서(1 MB 초과) 저장할 수 없어요."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "이 파일을 읽을 수 없어요. Tomarigi가 읽을 수 있도록 허용한 다음 여기로 돌아오세요."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "이 파일이나 폴더에 쓸 권한이 없어요. 권한을 바꾼 다음 여기로 돌아오세요."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "이 파일은 이 컴퓨터의 다른 사용자 소유라서 저장하지 않아요."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "이 파일은 다른 이름으로도 존재해요(하드 링크). 여기서 저장하면 둘의 연결이 끊어지므로 저장할 수 없어요. 편집기에서 파일을 열어 값을 직접 써 주세요."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "이 파일의 $LINE$번째 줄을 읽을 수 없어서 저장할 수 없어요.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "그 줄이 “키=값” 형식이 아니에요."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "그 줄의 따옴표(' 또는 \")가 짝이 없거나, 따옴표 바로 뒤에 글자가 있어요."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "따옴표 앞이나 줄 끝에 \\가 있는데, 프로그램마다 다르게 읽어요."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=”이(가) 다른 키의 값 안에 있어요. 그 값을 따옴표로 감싸 주세요.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "텍스트(UTF-8)로 읽을 수 없는 문자가 있어요."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "그 줄을 고친 다음 이 창으로 돌아오면 저장할 수 있어요."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "이 보고서를 연 뒤에 파일이 바뀌어서 아직 아무것도 저장하지 않았어요. 위의 설명은 지금 상태로 바뀌었어요. 다시 읽고 문제가 없으면 버튼을 한 번 더 누르세요."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "이 보고서를 연 뒤에 파일이 바뀌어서 아직 아무것도 저장하지 않았어요. 지금은 이 이름에 값이 있어요. “바꾸기” 버튼을 누르면 그 값을 입력한 값으로 덮어써요."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "저장하지 못했어요. 파일은 그대로이고 입력한 값도 여기에 남아 있어요. 다시 시도하세요. 계속 실패하면 편집기에서 파일에 값을 써 주세요."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "줄바꿈이 들어 있는 값은 저장할 수 없어요. 값만 복사해서 다시 붙여넣으세요."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "보이지 않는 제어 문자가 들어 있어서 저장할 수 없어요. 값을 다시 복사하세요."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "\\로 끝나는 값은 저장할 수 없어요. 일부 프로그램이 다음 줄을 잘못 읽을 수 있기 때문이에요."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "이 값에는 '와(과) $CHARS$이(가) 모두 있어요. 이런 값은 프로그램마다 읽는 방식이 달라서 여기서는 저장할 수 없어요. 새 값을 발급받을 수 있다면 이 문자들이 없는 값을 받으세요. 그럴 수 없다면 편집기에서 파일에 쓰고, 제대로 읽히는지 AI에게 확인해 달라고 하세요.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "파일에 지금 있는 값을 바꿀까요?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "입력한 값은 아직 저장되지 않았어요. 아래의 각 이름에는 파일에 이미 값이 있고, 바꾸면 이전 값은 되돌릴 수 없어요. 값은 AI에게 보내지 않아요. 바꾸지 않고 진행하려면 돌아가서 입력란을 비우세요."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "돌아가기"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "바꾸고 AI에게 보내기"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "바꾸고, 읽었다고 AI에 알리고 닫기"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "바꾸고 종료 요청"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "“$LABEL$” 항목을 저장하지 못해서 아직 보내지 않았어요. 이유는 해당 입력란에 표시돼 있어요. 값을 고치거나 입력란을 비운 다음 버튼을 다시 누르세요.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "값을 입력하거나 코멘트를 쓰거나 파일을 첨부하면 보낼 수 있어요(값 자체는 AI에게 보내지 않아요)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "누르면 입력한 값을 먼저 파일에 저장해요(AI에게는 보내지 않아요)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "파일에는 아직 값을 저장할 수 있어요. AI에게 알리려면 “모두 복사” 버튼을 누르고 복사된 내용을 AI와의 대화에 붙여넣으세요(입력한 값은 포함되지 않아요)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "이 보고서를 닫을까요?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "닫으면 이 보고서는 끝나요."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "입력하고 아직 저장하지 않은 값은 사라져요."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "저장한 값은 파일에 남고, 저장했다는 사실이 AI에게 전달돼요."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "저장한 값은 파일에 남아요. AI는 더 이상 기다리지 않으니 저장했다고 직접 알려 주세요. “모두 복사” 버튼을 누르면 붙여넣을 글이 복사돼요."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: $FILE$에 $KEY$(으)로 저장함",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: 저장 안 됨($FILE$의 $KEY$)",
     "placeholders": {
       "label": {
         "content": "$1"

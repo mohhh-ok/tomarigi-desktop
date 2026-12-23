@@ -1642,37 +1642,37 @@
     "message": "Kad prestanete koristiti izvješća, izbrišite i zalijepljene retke. Ako ostanu, Codex će pri svakom pokretanju prikazivati „Hook failed”."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Datoteka"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Naziv ključa"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "U datoteku će se dodati redak s ovim nazivom."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Ovaj je naziv već u datoteci, ali još nema vrijednost. Ondje će se upisati vaša vrijednost."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "U datoteci već postoji vrijednost pod ovim nazivom. Vaša će je zamijeniti."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Ova datoteka još ne postoji. Stvorit će se spremanjem."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Vrijednost se samo upisuje u ovu datoteku; ne šalje se AI-ju."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Ova je datoteka izvan mape u kojoj AI radi. Provjerite je li to pravo mjesto."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Ako spremite i napravite commit, vrijednost će se zabilježiti u Gitu. Ako to ne želite, nemojte još spremati: u komentaru zatražite od AI-ja da ovu datoteku isključi iz Gita i ponovno vam pošalje ovo polje."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Nije se moglo provjeriti bi li commit zabilježio ovu datoteku u Gitu. Ako niste sigurni, u komentaru zatražite od AI-ja da to provjeri prije nego što napravite commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Vrijednost sadrži $CHARS$, pa će program koji čita datoteku pomoću $NAMES$ dobiti drukčiju vrijednost.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Zbog načina na koji je ova datoteka zapisana (završeci redaka ili razmaci oko =) shell skripta koja je čita pomoću „source” dobila bi pogrešnu vrijednost."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Ako ne znate čita li vaš program datoteku na taj način, spremite vrijednost i u komentaru zatražite od AI-ja da provjeri čita li se ispravno."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Zalijepite vrijednost"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Prikaži"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Sakrij"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Spremi"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Zamijeni"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Spremljeno. Kad pritisnete „Pošalji AI-ju” ili „$READ$”, AI će saznati da je spremljeno (sama vrijednost se ne šalje). Ako je bila pogrešna, unesite je ponovno.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Spremljeno. Da biste to javili AI-ju, pritisnite „Kopiraj sve” i zalijepite kopirani tekst u razgovor s AI-jem (ne sadrži vrijednost). Ako je vrijednost bila pogrešna, unesite je ponovno."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI nije ispravno naveo u koju datoteku i pod kojim nazivom spremiti, pa se ovo polje ne može upotrijebiti."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "U onome što je AI ovdje napisao ima nevidljivih znakova, pa se ovo polje ne može upotrijebiti."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI nije naveo u kojoj je mapi datoteka, pa se ovo polje ne može upotrijebiti."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Naziv koji je AI naveo sadrži nedopuštene znakove, pa se ovo polje ne može upotrijebiti."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Kad pošaljete ili zatvorite ovo izvješće, AI će saznati razlog i moći će vam poslati ispravljeno polje."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Vaša početna mapa nije pronađena, pa se ne može spremiti."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Mapa za ovu datoteku ne postoji. Stvorite je, a zatim se vratite ovamo da biste spremili."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Ova je datoteka poveznica, a ono na što upućuje ne postoji, pa se ne može spremiti."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Ovo nije obična datoteka (možda je mapa), pa se ne može spremiti."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Ovo je jedna od datoteka s postavkama vašeg shella. Njezin se sadržaj izvršava kao naredbe, pa se u nju ništa ne sprema."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Ova je datoteka prevelika (više od 1 MB), pa se ne može spremiti."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Ova se datoteka ne može pročitati. Dopustite aplikaciji Tomarigi da je čita, a zatim se vratite ovamo."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Nemate dopuštenje za pisanje u ovu datoteku ili njezinu mapu. Promijenite to, a zatim se vratite ovamo."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Ova datoteka pripada drugom korisniku ovog računala, pa se u nju ništa ne sprema."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Ova datoteka postoji i pod drugim nazivom (tvrda poveznica). Spremanje odavde prekinulo bi vezu među njima, pa se ne može spremiti. Otvorite datoteku u uređivaču i ondje upišite vrijednost."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Redak $LINE$ ove datoteke ne može se pročitati, pa se ne može spremiti.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Taj redak nije u obliku KEY=value."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Navodnik (' ili \") u tom retku nema svoj par ili odmah iza njega slijedi tekst."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "U retku se \\ nalazi ispred navodnika ili na kraju, a različiti programi to čitaju različito."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "„$KEY$=” nalazi se unutar vrijednosti drugog ključa. Stavite tu vrijednost u navodnike.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Sadrži znakove koji se ne mogu pročitati kao tekst (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Ispravite redak i vratite se u ovaj prozor, pa ćete moći spremiti."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Datoteka se promijenila otkad ste otvorili ovo izvješće, pa još ništa nije spremljeno. Gornji opis sada prikazuje trenutačno stanje. Ponovno ga pročitajte i, ako je sve u redu, još jednom pritisnite gumb."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Datoteka se promijenila otkad ste otvorili ovo izvješće, pa još ništa nije spremljeno. Sada pod ovim nazivom postoji vrijednost; „Zamijeni” prebrisat će je vašom."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Spremanje nije uspjelo. Datoteka je ostala kakva je bila, a vaša je vrijednost još ovdje. Pokušajte ponovno. Ako i dalje ne uspijeva, upišite vrijednost u datoteku u uređivaču."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Vrijednost s prijelomom retka ne može se spremiti. Kopirajte samo vrijednost i ponovno je zalijepite."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Vrijednost sadrži nevidljiv upravljački znak, pa se ne može spremiti. Ponovno je kopirajte."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Vrijednost koja završava s \\ ne može se spremiti jer bi neki programi pogrešno pročitali sljedeći redak."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Ova vrijednost sadrži i ' i $CHARS$. Programi takve vrijednosti ne čitaju jednako, pa se odavde ne može spremiti. Ako možete dobiti novu, nabavite onu bez tih znakova. Ako ne možete, upišite je u datoteku u uređivaču i zatražite od AI-ja da provjeri čita li se ispravno.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Zamijeniti ono što je sada u datoteci?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Ono što ste unijeli još nije spremljeno. U datoteci već postoje vrijednosti pod svakim od naziva u nastavku, a nakon zamjene stare se ne mogu vratiti. Vrijednost se ne šalje AI-ju. Da biste nastavili bez zamjene, vratite se i ispraznite polje."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Natrag"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Zamijeni i pošalji AI-ju"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Zamijeni, reci AI-ju da sam pročitao i zatvori"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Zamijeni i zatraži zatvaranje"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Još nije poslano jer se vrijednost „$LABEL$” nije mogla spremiti. Razlog je naveden uz to polje. Ispravite vrijednost ili ispraznite polje pa ponovno pritisnite gumb.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Unesite vrijednost, napišite komentar ili priložite datoteku za slanje (sama vrijednost ne šalje se AI-ju)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Pritiskom se unesena vrijednost najprije sprema u datoteku (ne šalje se AI-ju)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Vrijednosti još možete spremati u datoteke. Da biste to javili AI-ju, pritisnite „Kopiraj sve” i zalijepite kopirani tekst u razgovor s AI-jem (ne sadrži unesene vrijednosti)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Zatvoriti ovo izvješće?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Zatvaranjem ovo izvješće završava."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Vrijednosti koje ste unijeli, a niste spremili, izgubit će se."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Spremljene vrijednosti ostaju u svojim datotekama, a AI će saznati da su spremljene."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Spremljene vrijednosti ostaju u svojim datotekama. AI više ne čeka, pa mu javite da su spremljene: „Kopiraj sve” daje vam tekst za lijepljenje."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: spremljeno kao $KEY$ u $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: nije spremljeno ($KEY$ u $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

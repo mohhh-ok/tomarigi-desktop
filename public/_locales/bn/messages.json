@@ -1642,37 +1642,37 @@
     "message": "রিপোর্ট ব্যবহার বন্ধ করলে পেস্ট করা লাইনগুলোও মুছে দিন। রেখে দিলে Codex প্রতিবার চালু হওয়ার সময় “Hook failed” দেখাবে।"
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "ফাইল"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "কী-এর নাম"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "ফাইলে এই নামের একটি লাইন যোগ করা হবে।"
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "নামটি ফাইলে আছে, কিন্তু এখনও কোনো মান নেই। আপনার মান সেখানেই বসবে।"
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "ফাইলে এই নামের অধীনে আগে থেকেই একটি মান আছে। আপনার মান সেটির জায়গা নেবে।"
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "ফাইলটি এখনও নেই। সংরক্ষণ করলে তৈরি হবে।"
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "মানটি শুধু এই ফাইলে লেখা হয়; AI-কে পাঠানো হয় না।"
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "AI যে ফোল্ডারে কাজ করছে, ফাইলটি তার বাইরে। জায়গাটি ঠিক কি না দেখে নিন।"
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "এটি সংরক্ষণ করে কমিট করলে মানটি Git-এ রেকর্ড হয়ে যাবে। তা না চাইলে এখনই সংরক্ষণ করবেন না: মন্তব্যে AI-কে বলুন ফাইলটি Git-এর বাইরে রাখতে এবং এই ঘরটি আবার পাঠাতে।"
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "কমিট করলে ফাইলটি Git-এ রেকর্ড হবে কি না যাচাই করা যায়নি। নিশ্চিত না হলে কমিট করার আগে মন্তব্যে AI-কে যাচাই করতে বলুন।"
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "মানটিতে $CHARS$ আছে, তাই $NAMES$ দিয়ে ফাইলটি পড়ে এমন প্রোগ্রাম ভিন্ন মান পাবে।",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "ফাইলটি যেভাবে লেখা (লাইন-শেষের ধরন, বা = এর আশেপাশে ফাঁকা জায়গা), তাতে “source” দিয়ে পড়া শেল স্ক্রিপ্ট ভুল মান পাবে।"
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "আপনার প্রোগ্রাম ওভাবে পড়ে কি না নিশ্চিত না হলে সংরক্ষণ করুন, তারপর মন্তব্যে AI-কে বলুন মানটি ঠিকভাবে পড়া যাচ্ছে কি না দেখতে।"
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "মানটি পেস্ট করুন"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "দেখান"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "লুকান"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "সংরক্ষণ করুন"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "প্রতিস্থাপন করুন"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "সংরক্ষিত হয়েছে। “AI-কে পাঠান” বা “$READ$” চাপলে AI-কে জানানো হয় যে মান সংরক্ষিত হয়েছে (মান পাঠানো হয় না)। ভুল হলে আবার লিখুন।",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "সংরক্ষিত হয়েছে। AI-কে জানাতে “সব কপি করুন” চাপুন এবং যা কপি হয় তা AI-এর সঙ্গে কথোপকথনে পেস্ট করুন (এতে মান থাকে না)। ভুল হলে আবার লিখুন।"
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "কোন ফাইলে এবং কোন নামে সংরক্ষণ করতে হবে তা AI ঠিকভাবে বলেনি, তাই এই ঘরটি ব্যবহার করা যাবে না।"
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "AI এখানে যা লিখেছে তাতে অদৃশ্য অক্ষর আছে, তাই এই ঘরটি ব্যবহার করা যাবে না।"
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "ফাইলটি কোন ফোল্ডারে তা AI বলেনি, তাই এই ঘরটি ব্যবহার করা যাবে না।"
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "AI-এর দেওয়া নামে এমন অক্ষর আছে যা নামে ব্যবহার করা যায় না, তাই এই ঘরটি ব্যবহার করা যাবে না।"
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "এই রিপোর্ট পাঠালে বা বন্ধ করলে AI-কে কারণ জানানো হয়, যাতে সে সংশোধন করে আবার পাঠাতে পারে।"
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "আপনার হোম ফোল্ডার পাওয়া যায়নি, তাই সংরক্ষণ করা যাবে না।"
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "এই ফাইলের ফোল্ডারটি নেই। ফোল্ডার তৈরি করে সংরক্ষণ করতে এখানে ফিরে আসুন।"
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "ফাইলটি একটি লিংক, আর এটি যেখানে নির্দেশ করে তা নেই, তাই সংরক্ষণ করা যাবে না।"
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "এটি সাধারণ কোনো ফাইল নয় (হয়তো ফোল্ডার), তাই সংরক্ষণ করা যাবে না।"
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "এটি আপনার শেলের একটি সেটিংস ফাইল। এর ভেতরের লেখা কমান্ড হিসেবে চলে, তাই সেখানে কিছু সংরক্ষণ করা হয় না।"
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "ফাইলটি খুব বড় (1 MB-এর বেশি), তাই সংরক্ষণ করা যাবে না।"
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "ফাইলটি পড়া যাচ্ছে না। Tomarigi-কে পড়ার অনুমতি দিন, তারপর এখানে ফিরে আসুন।"
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "এই ফাইল বা এর ফোল্ডারে লেখার অনুমতি আপনার নেই। অনুমতি বদলে এখানে ফিরে আসুন।"
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "ফাইলটি এই কম্পিউটারের অন্য একজন ব্যবহারকারীর, তাই সেখানে কিছু সংরক্ষণ করা হয় না।"
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "ফাইলটি অন্য একটি নামেও আছে (হার্ড লিংক)। এখান থেকে সংরক্ষণ করলে দুটির সংযোগ ভেঙে যাবে, তাই সংরক্ষণ করা যাবে না। কোনো এডিটরে ফাইলটি খুলে মানটি সেখানে লিখুন।"
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "ফাইলটির $LINE$ নম্বর লাইন পড়া যাচ্ছে না, তাই সংরক্ষণ করা যাবে না।",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "লাইনটি “কী=মান” আকারে নেই।"
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "লাইনটির একটি উদ্ধৃতি চিহ্নের (' বা \") জোড়া নেই, অথবা তার ঠিক পরেই লেখা আছে।"
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "এতে উদ্ধৃতি চিহ্নের আগে বা লাইনের শেষে \\ আছে, যা একেক প্রোগ্রাম একেকভাবে পড়ে।"
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=” অন্য একটি কী-এর মানের ভেতরে আছে। সেই মানটি উদ্ধৃতি চিহ্নের মধ্যে রাখুন।",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "এতে এমন অক্ষর আছে যা টেক্সট (UTF-8) হিসেবে পড়া যায় না।"
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "লাইনটি ঠিক করে এই উইন্ডোতে ফিরে এলে সংরক্ষণ করতে পারবেন।"
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "আপনি রিপোর্টটি খোলার পর ফাইলটি বদলেছে, তাই এখনও কিছু সংরক্ষণ করা হয়নি। ওপরের বিবরণ এখন বর্তমান অবস্থা দেখাচ্ছে। আবার পড়ুন, ঠিক থাকলে বোতামটি আরেকবার চাপুন।"
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "আপনি রিপোর্টটি খোলার পর ফাইলটি বদলেছে, তাই এখনও কিছু সংরক্ষণ করা হয়নি। এখন এই নামের অধীনে একটি মান আছে; “প্রতিস্থাপন করুন” সেই মানের ওপর আপনার মান লিখে দেবে।"
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "সংরক্ষণ করা যায়নি। ফাইলটি আগের মতোই আছে, আর আপনার মান এখানেই আছে। আবার চেষ্টা করুন। বারবার ব্যর্থ হলে কোনো এডিটরে মানটি ফাইলে লিখুন।"
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "যে মানে লাইন ব্রেক আছে তা সংরক্ষণ করা যায় না। শুধু মানটি কপি করে আবার পেস্ট করুন।"
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "এতে একটি অদৃশ্য কন্ট্রোল অক্ষর আছে, তাই সংরক্ষণ করা যাবে না। মানটি আবার কপি করুন।"
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "\\ দিয়ে শেষ হওয়া মান সংরক্ষণ করা যায় না, কারণ কিছু প্রোগ্রাম পরের লাইনটি ভুল পড়বে।"
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "এই মানে ' এবং $CHARS$ দুটোই আছে। এমন মান কীভাবে পড়তে হবে তা নিয়ে প্রোগ্রামগুলোর মিল নেই, তাই এখান থেকে সংরক্ষণ করা যাবে না। নতুন মান নিতে পারলে এই অক্ষরগুলো ছাড়া একটি নিন। না পারলে কোনো এডিটরে ফাইলে লিখুন, আর AI-কে বলুন ঠিকভাবে পড়া যাচ্ছে কি না যাচাই করতে।",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "ফাইলে এখন যা আছে তা প্রতিস্থাপন করবেন?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "আপনি যা লিখেছেন তা এখনও সংরক্ষিত হয়নি। নিচের প্রতিটি নামের অধীনে ফাইলে আগে থেকেই মান আছে, আর প্রতিস্থাপন করলে পুরোনো মান ফিরিয়ে আনা যাবে না। মান AI-কে পাঠানো হয় না। প্রতিস্থাপন না করে এগোতে ফিরে গিয়ে ঘরটি খালি করুন।"
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "ফিরে যান"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "প্রতিস্থাপন করে AI-কে পাঠান"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "প্রতিস্থাপন করে AI-কে জানান যে পড়েছি এবং বন্ধ করুন"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "প্রতিস্থাপন করে বন্ধের অনুরোধ করুন"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "এখনও পাঠানো হয়নি, কারণ “$LABEL$” সংরক্ষণ করা যায়নি। কারণটি সেই ঘরে দেখানো আছে। মানটি ঠিক করুন বা ঘরটি খালি করুন, তারপর বোতামটি আবার চাপুন।",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "পাঠাতে একটি মান লিখুন, মন্তব্য করুন বা ফাইল সংযুক্ত করুন (মানটি নিজে AI-কে পাঠানো হয় না)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "এটি চাপলে আগে আপনার লেখা মান ফাইলে সংরক্ষিত হবে (তা AI-কে পাঠানো হয় না)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "আপনি এখনও ফাইলে মান সংরক্ষণ করতে পারেন। AI-কে জানাতে “সব কপি করুন” চাপুন এবং যা কপি হয় তা AI-এর সঙ্গে কথোপকথনে পেস্ট করুন (এতে আপনার লেখা মান থাকে না)।"
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "এই রিপোর্ট বন্ধ করবেন?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "বন্ধ করলে এই রিপোর্ট শেষ হয়ে যাবে।"
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "যেসব মান লিখেছেন কিন্তু সংরক্ষণ করেননি, সেগুলো হারিয়ে যাবে।"
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "সংরক্ষিত মানগুলো ফাইলে থেকে যাবে, আর AI-কে জানানো হবে যে সেগুলো সংরক্ষিত হয়েছে।"
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "সংরক্ষিত মানগুলো ফাইলে থেকে যাবে। AI আর অপেক্ষা করছে না, তাই তাকে জানান যে সেগুলো সংরক্ষিত হয়েছে: “সব কপি করুন” চাপলে পেস্ট করার মতো লেখা পাবেন।"
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: $FILE$ ফাইলে $KEY$ নামে সংরক্ষিত",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: সংরক্ষিত হয়নি ($FILE$ ফাইলের $KEY$)",
     "placeholders": {
       "label": {
         "content": "$1"

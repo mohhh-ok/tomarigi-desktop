@@ -1642,37 +1642,37 @@
     "message": "Khi ngừng dùng báo cáo, hãy xóa cả các dòng đã dán. Nếu để lại, Codex sẽ hiện “Hook failed” mỗi lần khởi động."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Tệp"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Tên khóa"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Một dòng mang tên này sẽ được thêm vào tệp."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Tên này đã có trong tệp nhưng chưa có giá trị. Giá trị của bạn sẽ được điền vào đó."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Trong tệp, tên này đã có giá trị. Giá trị của bạn sẽ thay thế nó."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Tệp này chưa tồn tại. Khi lưu, tệp sẽ được tạo."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Giá trị chỉ được ghi vào tệp này, không được gửi cho AI."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Tệp này nằm ngoài thư mục AI đang làm việc. Hãy kiểm tra xem đó có đúng chỗ không."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Nếu bạn lưu rồi commit, giá trị sẽ được ghi vào Git. Nếu không muốn vậy, đừng lưu vội: hãy nhận xét để nhờ AI loại tệp này khỏi Git và gửi lại ô này cho bạn."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Không kiểm tra được liệu commit có ghi tệp này vào Git hay không. Nếu không chắc, hãy nhận xét để nhờ AI kiểm tra trước khi bạn commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Giá trị có chứa $CHARS$, nên chương trình đọc tệp bằng $NAMES$ sẽ nhận được giá trị khác.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Do cách viết của tệp này (ký tự xuống dòng, hoặc khoảng trắng quanh dấu =), shell script đọc nó bằng “source” sẽ nhận sai giá trị."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Nếu không chắc chương trình của bạn có đọc theo cách đó không, hãy lưu lại rồi nhận xét để nhờ AI kiểm tra xem giá trị có được đọc đúng không."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Dán giá trị"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Hiện"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Ẩn"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Lưu"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Thay thế"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Đã lưu. Khi bạn nhấn “Gửi cho AI” hoặc “$READ$”, AI sẽ được báo là đã lưu (giá trị không được gửi đi). Nếu nhập sai, hãy nhập lại.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Đã lưu. Để báo cho AI, nhấn “Sao chép tất cả” rồi dán nội dung đã sao chép vào cuộc trò chuyện với AI (không bao gồm giá trị). Nếu nhập sai, hãy nhập lại."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI không nêu rõ phải lưu vào tệp nào và với tên gì, nên không dùng được ô này."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Nội dung AI viết ở đây có ký tự vô hình, nên không dùng được ô này."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI không nói tệp nằm trong thư mục nào, nên không dùng được ô này."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Tên AI đưa ra có ký tự không được dùng trong tên, nên không dùng được ô này."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Khi bạn gửi hoặc đóng báo cáo này, AI sẽ được báo lý do để có thể gửi lại cho bạn bản đã sửa."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Không tìm thấy thư mục chính của bạn, nên không lưu được."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Thư mục chứa tệp này không tồn tại. Hãy tạo thư mục rồi quay lại đây để lưu."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Tệp này là một liên kết, và đích mà nó trỏ tới không tồn tại, nên không lưu được."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Đây không phải tệp thông thường (có thể là thư mục), nên không lưu được."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Đây là một tệp cài đặt của shell. Nội dung trong đó được chạy như lệnh, nên không lưu gì vào đó."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Tệp này quá lớn (hơn 1 MB), nên không lưu được."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Không đọc được tệp này. Hãy cho phép Tomarigi đọc tệp rồi quay lại đây."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Bạn không có quyền ghi vào tệp này hoặc thư mục chứa nó. Hãy đổi quyền rồi quay lại đây."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Tệp này thuộc về một người dùng khác trên máy tính này, nên không lưu gì vào đó."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Tệp này còn tồn tại dưới một tên khác (liên kết cứng). Lưu từ đây sẽ làm đứt liên kết giữa chúng, nên không lưu được. Hãy mở tệp bằng trình soạn thảo và ghi giá trị vào đó."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Không đọc được dòng $LINE$ của tệp này, nên không lưu được.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Dòng đó không có dạng “khóa=giá trị”."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Trên dòng đó có dấu ngoặc kép hoặc đơn (' hoặc \") bị thiếu cặp, hoặc có chữ ngay sau nó."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Dòng đó có \\ trước dấu ngoặc hoặc ở cuối dòng, và mỗi chương trình đọc theo một cách."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=” đang nằm trong giá trị của một khóa khác. Hãy đặt giá trị đó trong dấu ngoặc kép.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Dòng đó có ký tự không đọc được dưới dạng văn bản (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Sửa dòng đó rồi quay lại cửa sổ này là bạn có thể lưu."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Tệp đã thay đổi kể từ khi bạn mở báo cáo này, nên chưa có gì được lưu. Phần mô tả ở trên giờ cho thấy tình trạng hiện tại. Hãy đọc lại, nếu ổn thì nhấn nút thêm một lần nữa."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Tệp đã thay đổi kể từ khi bạn mở báo cáo này, nên chưa có gì được lưu. Hiện tên này đã có giá trị; “Thay thế” sẽ ghi đè giá trị đó bằng giá trị của bạn."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Không lưu được. Tệp vẫn như cũ, và giá trị của bạn vẫn còn ở đây. Hãy thử lại. Nếu vẫn lỗi, hãy ghi giá trị vào tệp bằng trình soạn thảo."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Không lưu được giá trị có chứa ký tự xuống dòng. Hãy chỉ sao chép giá trị rồi dán lại."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Nội dung này có ký tự điều khiển vô hình, nên không lưu được. Hãy sao chép lại giá trị."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Không lưu được giá trị kết thúc bằng \\, vì một số chương trình sẽ đọc sai dòng tiếp theo."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Giá trị này có cả ' và $CHARS$. Các chương trình không đọc loại giá trị này giống nhau, nên không thể lưu từ đây. Nếu bạn lấy được giá trị mới, hãy lấy giá trị không có các ký tự này. Nếu không, hãy ghi vào tệp bằng trình soạn thảo và nhờ AI kiểm tra xem nó có được đọc đúng không.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Thay thế nội dung hiện có trong tệp?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Nội dung bạn nhập chưa được lưu. Mỗi tên dưới đây đã có giá trị trong tệp, và một khi thay thế thì không lấy lại được giá trị cũ. Giá trị không được gửi cho AI. Để tiếp tục mà không thay thế, hãy quay lại và xóa trống ô."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Quay lại"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Thay thế và gửi cho AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Thay thế, báo AI là đã đọc và đóng"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Thay thế và yêu cầu đóng"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Chưa gửi, vì không lưu được “$LABEL$”. Lý do hiện ở ô đó. Hãy sửa giá trị hoặc xóa trống ô, rồi nhấn nút lần nữa.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Nhập giá trị, viết nhận xét hoặc đính kèm tệp để gửi (bản thân giá trị không được gửi cho AI)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Nhấn nút này sẽ lưu giá trị bạn đã nhập vào tệp trước (không gửi cho AI)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Bạn vẫn có thể lưu giá trị vào tệp. Để báo cho AI, nhấn “Sao chép tất cả” rồi dán nội dung đã sao chép vào cuộc trò chuyện với AI (không bao gồm giá trị bạn đã nhập)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Đóng báo cáo này?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Đóng sẽ kết thúc báo cáo này."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Những giá trị bạn đã nhập mà chưa lưu sẽ bị mất."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Những giá trị đã lưu vẫn nằm trong tệp, và AI sẽ được báo là đã lưu."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Những giá trị đã lưu vẫn nằm trong tệp. AI không còn chờ nữa, nên hãy tự báo cho AI là đã lưu: “Sao chép tất cả” sẽ cho bạn đoạn văn bản để dán."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: đã lưu thành $KEY$ trong $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: chưa lưu ($KEY$ trong $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

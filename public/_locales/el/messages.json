@@ -1642,37 +1642,37 @@
     "message": "Όταν σταματήσετε να χρησιμοποιείτε τις αναφορές, διαγράψτε και τις επικολλημένες γραμμές. Αν μείνουν, το Codex εμφανίζει «Hook failed» σε κάθε εκκίνηση."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Αρχείο"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Όνομα κλειδιού"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Θα προστεθεί στο αρχείο μια γραμμή με αυτό το όνομα."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Αυτό το όνομα υπάρχει στο αρχείο χωρίς τιμή ακόμη. Η τιμή σας θα μπει εκεί."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Το αρχείο έχει ήδη τιμή με αυτό το όνομα. Η δική σας θα την αντικαταστήσει."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Αυτό το αρχείο δεν υπάρχει ακόμη. Με την αποθήκευση θα δημιουργηθεί."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Η τιμή γράφεται μόνο σε αυτό το αρχείο· δεν στέλνεται στην ΤΝ."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Αυτό το αρχείο βρίσκεται έξω από τον φάκελο όπου εργάζεται η ΤΝ. Ελέγξτε ότι είναι το σωστό μέρος."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Αν αποθηκεύσετε και κάνετε commit, η τιμή θα καταγραφεί στο Git. Αν δεν το θέλετε, μην αποθηκεύσετε ακόμη: ζητήστε με σχόλιο από την ΤΝ να κρατήσει αυτό το αρχείο εκτός Git και να σας ξαναστείλει αυτό το πεδίο."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Δεν ήταν δυνατό να ελεγχθεί αν ένα commit θα κατέγραφε αυτό το αρχείο στο Git. Αν δεν είστε βέβαιοι, ζητήστε με σχόλιο από την ΤΝ να το ελέγξει πριν κάνετε commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Η τιμή περιέχει $CHARS$, επομένως ένα πρόγραμμα που διαβάζει το αρχείο με $NAMES$ θα λάβει διαφορετική τιμή.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Λόγω του τρόπου που είναι γραμμένο αυτό το αρχείο (αλλαγές γραμμής ή κενά γύρω από το =), ένα script του shell που το διαβάζει με «source» θα λάβει λάθος τιμή."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Αν δεν είστε βέβαιοι ότι το πρόγραμμά σας διαβάζει το αρχείο έτσι, αποθηκεύστε και ζητήστε με σχόλιο από την ΤΝ να ελέγξει ότι η τιμή διαβάζεται σωστά."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Επικολλήστε την τιμή"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Εμφάνιση"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Απόκρυψη"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Αποθήκευση"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Αντικατάσταση"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Αποθηκεύτηκε. Όταν πατήσετε «Αποστολή στο AI» ή «$READ$», η ΤΝ ενημερώνεται ότι αποθηκεύτηκε (η τιμή δεν στέλνεται). Αν ήταν λανθασμένη, εισαγάγετέ την ξανά.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Αποθηκεύτηκε. Για να ενημερώσετε την ΤΝ, πατήστε «Αντιγραφή όλων» και επικολλήστε ό,τι αντιγράφεται στη συνομιλία σας με την ΤΝ (δεν περιλαμβάνει την τιμή). Αν ήταν λανθασμένη, εισαγάγετέ την ξανά."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "Η ΤΝ δεν όρισε σωστά σε ποιο αρχείο και με ποιο όνομα να γίνει η αποθήκευση, γι’ αυτό το πεδίο δεν μπορεί να χρησιμοποιηθεί."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Σε όσα έγραψε εδώ η ΤΝ υπάρχουν αόρατοι χαρακτήρες, γι’ αυτό το πεδίο δεν μπορεί να χρησιμοποιηθεί."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "Η ΤΝ δεν ανέφερε σε ποιον φάκελο βρίσκεται το αρχείο, γι’ αυτό το πεδίο δεν μπορεί να χρησιμοποιηθεί."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Το όνομα που έδωσε η ΤΝ έχει χαρακτήρες που δεν επιτρέπονται σε όνομα, γι’ αυτό το πεδίο δεν μπορεί να χρησιμοποιηθεί."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Όταν στείλετε ή κλείσετε αυτή την αναφορά, η ΤΝ ενημερώνεται για τον λόγο, ώστε να σας στείλει ένα διορθωμένο πεδίο."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Δεν βρέθηκε ο προσωπικός σας φάκελος, γι’ αυτό δεν μπορεί να γίνει αποθήκευση."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Ο φάκελος αυτού του αρχείου δεν υπάρχει. Δημιουργήστε τον και επιστρέψτε εδώ για αποθήκευση."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Αυτό το αρχείο είναι σύνδεσμος και ο προορισμός του δεν υπάρχει, γι’ αυτό δεν μπορεί να γίνει αποθήκευση."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Αυτό δεν είναι συνηθισμένο αρχείο (ίσως είναι φάκελος), γι’ αυτό δεν μπορεί να γίνει αποθήκευση."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Αυτό είναι ένα από τα αρχεία ρυθμίσεων του shell σας. Το περιεχόμενό του εκτελείται ως εντολές, γι’ αυτό δεν αποθηκεύεται τίποτα εκεί."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Αυτό το αρχείο είναι πολύ μεγάλο (πάνω από 1 MB), γι’ αυτό δεν μπορεί να γίνει αποθήκευση."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Αυτό το αρχείο δεν μπορεί να διαβαστεί. Επιτρέψτε στο Tomarigi να το διαβάζει και επιστρέψτε εδώ."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Δεν έχετε δικαίωμα εγγραφής σε αυτό το αρχείο ή στον φάκελό του. Αλλάξτε το δικαίωμα και επιστρέψτε εδώ."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Αυτό το αρχείο ανήκει σε άλλον χρήστη αυτού του υπολογιστή, γι’ αυτό δεν αποθηκεύεται τίποτα εκεί."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Αυτό το αρχείο υπάρχει και με άλλο όνομα (σκληρός σύνδεσμος). Η αποθήκευση από εδώ θα διέκοπτε τη σύνδεση μεταξύ τους, γι’ αυτό δεν μπορεί να γίνει. Ανοίξτε το αρχείο σε έναν επεξεργαστή κειμένου και γράψτε την τιμή εκεί."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Η γραμμή $LINE$ αυτού του αρχείου δεν μπορεί να διαβαστεί, γι’ αυτό δεν μπορεί να γίνει αποθήκευση.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Η γραμμή δεν έχει τη μορφή KEY=value."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Έχει ένα εισαγωγικό (' ή \") χωρίς ταίρι ή με κείμενο αμέσως μετά."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Έχει \\ πριν από εισαγωγικό ή στο τέλος της, κάτι που τα προγράμματα διαβάζουν με διαφορετικούς τρόπους."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "Το «$KEY$=» βρίσκεται μέσα στην τιμή άλλου κλειδιού. Βάλτε εκείνη την τιμή σε εισαγωγικά.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Έχει χαρακτήρες που δεν διαβάζονται ως κείμενο (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Διορθώστε τη γραμμή και επιστρέψτε σε αυτό το παράθυρο για να μπορέσετε να αποθηκεύσετε."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Το αρχείο άλλαξε από τότε που ανοίξατε αυτή την αναφορά, γι’ αυτό δεν έχει αποθηκευτεί τίποτα ακόμη. Η περιγραφή παραπάνω δείχνει τώρα την τρέχουσα κατάστασή του. Διαβάστε την ξανά και, αν όλα είναι εντάξει, πατήστε το κουμπί άλλη μία φορά."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Το αρχείο άλλαξε από τότε που ανοίξατε αυτή την αναφορά, γι’ αυτό δεν έχει αποθηκευτεί τίποτα ακόμη. Τώρα υπάρχει τιμή με αυτό το όνομα· με το «Αντικατάσταση» η δική σας γράφεται πάνω της."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Δεν ήταν δυνατή η αποθήκευση. Το αρχείο έμεινε όπως ήταν και η τιμή σας είναι ακόμα εδώ. Δοκιμάστε ξανά. Αν συνεχίσει να αποτυγχάνει, γράψτε την τιμή στο αρχείο με έναν επεξεργαστή κειμένου."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Μια τιμή με αλλαγή γραμμής δεν μπορεί να αποθηκευτεί. Αντιγράψτε μόνο την τιμή και επικολλήστε την ξανά."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Περιέχει έναν αόρατο χαρακτήρα ελέγχου, γι’ αυτό δεν μπορεί να αποθηκευτεί. Αντιγράψτε ξανά την τιμή."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Μια τιμή που τελειώνει σε \\ δεν μπορεί να αποθηκευτεί, επειδή ορισμένα προγράμματα θα διάβαζαν λάθος την επόμενη γραμμή."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Αυτή η τιμή περιέχει και ' και $CHARS$. Τα προγράμματα δεν διαβάζουν μια τέτοια τιμή με τον ίδιο τρόπο, γι’ αυτό δεν μπορεί να αποθηκευτεί από εδώ. Αν μπορείτε να εκδώσετε νέα, πάρτε μία χωρίς αυτούς τους χαρακτήρες. Αλλιώς, γράψτε την στο αρχείο με έναν επεξεργαστή κειμένου και ζητήστε από την ΤΝ να ελέγξει ότι διαβάζεται σωστά.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Να αντικατασταθεί ό,τι υπάρχει τώρα στο αρχείο;"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Ό,τι εισαγάγατε δεν έχει αποθηκευτεί ακόμη. Το αρχείο έχει ήδη τιμή σε καθένα από τα παρακάτω ονόματα και, μετά την αντικατάσταση, η παλιά τιμή δεν μπορεί να επανέλθει. Η τιμή δεν στέλνεται στην ΤΝ. Για να συνεχίσετε χωρίς αντικατάσταση, πηγαίνετε πίσω και αδειάστε το πεδίο."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Πίσω"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Αντικατάσταση και αποστολή στο AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Αντικατάσταση, ενημέρωση ότι το διάβασα και κλείσιμο"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Αντικατάσταση και αίτημα κλεισίματος"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Δεν στάλθηκε ακόμη, επειδή δεν ήταν δυνατή η αποθήκευση για «$LABEL$». Ο λόγος φαίνεται σε εκείνο το πεδίο. Διορθώστε την τιμή ή αδειάστε το πεδίο και πατήστε ξανά το κουμπί.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Εισαγάγετε μια τιμή, γράψτε ένα σχόλιο ή επισυνάψτε ένα αρχείο για να στείλετε (η ίδια η τιμή δεν στέλνεται στην ΤΝ)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Με το πάτημα, η τιμή που εισαγάγατε αποθηκεύεται πρώτα στο αρχείο (δεν στέλνεται στην ΤΝ)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Μπορείτε ακόμη να αποθηκεύσετε τιμές στα αρχεία. Για να ενημερώσετε την ΤΝ, πατήστε «Αντιγραφή όλων» και επικολλήστε ό,τι αντιγράφεται στη συνομιλία σας με την ΤΝ (δεν περιλαμβάνει τις τιμές που εισαγάγατε)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Να κλείσει αυτή η αναφορά;"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Το κλείσιμο ολοκληρώνει αυτή την αναφορά."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Οι τιμές που εισαγάγατε και δεν αποθηκεύσατε θα χαθούν."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Οι τιμές που αποθηκεύσατε μένουν στα αρχεία τους και η ΤΝ ενημερώνεται ότι αποθηκεύτηκαν."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Οι τιμές που αποθηκεύσατε μένουν στα αρχεία τους. Η ΤΝ δεν περιμένει πια, γι’ αυτό ενημερώστε την εσείς ότι αποθηκεύτηκαν: το «Αντιγραφή όλων» σας δίνει κείμενο για επικόλληση."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: αποθηκεύτηκε ως $KEY$ στο $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: δεν αποθηκεύτηκε ($KEY$ στο $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

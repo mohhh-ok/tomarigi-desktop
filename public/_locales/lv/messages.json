@@ -1642,37 +1642,37 @@
     "message": "Kad beigsiet izmantot ziņojumus, izdzēsiet arī ielīmētās rindas. Ja tās paliks, Codex katrā startā rādīs “Hook failed”."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Fails"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Atslēgas nosaukums"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Failā tiks pievienota rinda ar šo nosaukumu."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Šis nosaukums failā jau ir, bet vēl bez vērtības. Jūsu vērtība tiks ierakstīta tur."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Failā ar šo nosaukumu jau ir vērtība. Jūsu vērtība to aizstās."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Šī faila vēl nav. Saglabājot tas tiks izveidots."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Vērtība tiek ierakstīta tikai šajā failā; MI tā netiek nosūtīta."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Šis fails atrodas ārpus mapes, kurā strādā MI. Pārbaudiet, vai tā ir pareizā vieta."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Ja saglabāsiet un veiksiet commit, vērtība tiks ierakstīta Git. Ja to nevēlaties, pagaidām nesaglabājiet: komentārā palūdziet MI, lai šis fails nenonāk Git un lai tas atsūta jums šo lauku vēlreiz."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Neizdevās pārbaudīt, vai commit ierakstītu šo failu Git. Ja neesat pārliecināts, komentārā palūdziet MI to pārbaudīt, pirms veicat commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Vērtībā ir $CHARS$, tāpēc programma, kas lasa failu ar $NAMES$, saņemtu citu vērtību.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Šī faila pieraksta dēļ (rindu beigas vai atstarpes ap =) čaulas skripts, kas to lasa ar “source”, saņemtu nepareizu vērtību."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Ja neesat pārliecināts, vai jūsu programma failu lasa šādi, saglabājiet un komentārā palūdziet MI pārbaudīt, vai vērtība tiek nolasīta pareizi."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Ielīmējiet vērtību"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Rādīt"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Paslēpt"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Saglabāt"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Aizstāt"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Saglabāts. Kad nospiedīsiet “Sūtīt AI” vai “$READ$”, MI tiks paziņots, ka vērtība saglabāta (pati vērtība netiek nosūtīta). Ja tā bija nepareiza, ievadiet to vēlreiz.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Saglabāts. Lai paziņotu MI, nospiediet “Kopēt visu” un ielīmējiet nokopēto sarunā ar MI (vērtības tajā nav). Ja tā bija nepareiza, ievadiet to vēlreiz."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "MI nav pareizi norādījis, kurā failā un ar kādu nosaukumu saglabāt, tāpēc šo lauku nevar izmantot."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "MI šeit rakstītajā ir neredzamas rakstzīmes, tāpēc šo lauku nevar izmantot."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "MI nav norādījis, kurā mapē ir fails, tāpēc šo lauku nevar izmantot."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "MI norādītajā nosaukumā ir rakstzīmes, kuras nosaukumos nedrīkst izmantot, tāpēc šo lauku nevar izmantot."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Kad nosūtīsiet vai aizvērsiet šo ziņojumu, MI tiks paziņots iemesls, lai tas varētu atsūtīt jums izlabotu lauku."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Jūsu mājas mapi neizdevās atrast, tāpēc saglabāt nevar."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Šī faila mapes nav. Izveidojiet mapi un atgriezieties šeit, lai saglabātu."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Šis fails ir saite, un tā, uz ko tā norāda, neeksistē, tāpēc saglabāt nevar."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Šis nav parasts fails (iespējams, tā ir mape), tāpēc saglabāt nevar."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Šis ir viens no jūsu čaulas iestatījumu failiem. Tā saturs tiek izpildīts kā komandas, tāpēc tur nekas netiek saglabāts."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Šis fails ir pārāk liels (vairāk nekā 1 MB), tāpēc saglabāt nevar."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Šo failu nevar nolasīt. Atļaujiet Tomarigi to lasīt un atgriezieties šeit."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Jums nav atļaujas rakstīt šajā failā vai tā mapē. Mainiet atļauju un atgriezieties šeit."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Šis fails pieder citam šī datora lietotājam, tāpēc tur nekas netiek saglabāts."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Šis fails pastāv arī ar citu nosaukumu (cietā saite). Saglabājot no šejienes, saikne starp tiem pārtrūktu, tāpēc saglabāt nevar. Atveriet failu redaktorā un ierakstiet vērtību tur."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Šī faila $LINE$. rindu nevar nolasīt, tāpēc saglabāt nevar.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Rinda nav formā KEY=value."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Vienai pēdiņai (' vai \") tajā trūkst pāra, vai uzreiz aiz tās seko teksts."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Tajā pirms pēdiņas vai beigās ir \\, ko programmas lasa atšķirīgi."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=” atrodas citas atslēgas vērtībā. Ielieciet to vērtību pēdiņās.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Tajā ir rakstzīmes, ko nevar nolasīt kā tekstu (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Izlabojiet rindu un atgriezieties šajā logā, tad varēsiet saglabāt."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Kopš atvērāt šo ziņojumu, fails ir mainījies, tāpēc vēl nekas nav saglabāts. Iepriekš redzamais apraksts tagad rāda tā pašreizējo stāvokli. Izlasiet to vēlreiz un, ja viss ir kārtībā, nospiediet pogu vēl vienu reizi."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Kopš atvērāt šo ziņojumu, fails ir mainījies, tāpēc vēl nekas nav saglabāts. Tagad ar šo nosaukumu ir vērtība; “Aizstāt” to pārrakstīs ar jūsu vērtību."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Neizdevās saglabāt. Fails palika, kāds bija, un jūsu vērtība joprojām ir šeit. Mēģiniet vēlreiz. Ja joprojām neizdodas, ierakstiet vērtību failā ar redaktoru."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Vērtību ar rindas pārtraukumu nevar saglabāt. Nokopējiet tikai pašu vērtību un ielīmējiet vēlreiz."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Tajā ir neredzama vadības rakstzīme, tāpēc to nevar saglabāt. Nokopējiet vērtību vēlreiz."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Vērtību, kas beidzas ar \\, nevar saglabāt, jo dažas programmas nākamo rindu nolasītu nepareizi."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Šajā vērtībā ir gan ', gan $CHARS$. Programmas šādu vērtību lasa atšķirīgi, tāpēc no šejienes to nevar saglabāt. Ja varat iegūt jaunu, iegūstiet tādu, kurā šo rakstzīmju nav. Ja ne, ierakstiet to failā ar redaktoru un palūdziet MI pārbaudīt, vai tā tiek nolasīta pareizi.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Vai aizstāt to, kas pašlaik ir failā?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Ievadītais vēl nav saglabāts. Failā ar katru no tālāk minētajiem nosaukumiem jau ir vērtība, un pēc aizstāšanas veco vērtību atgūt nevarēs. Vērtība MI netiek nosūtīta. Lai turpinātu bez aizstāšanas, atgriezieties un iztukšojiet lauku."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Atpakaļ"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Aizstāt un sūtīt AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Aizstāt, pateikt, ka izlasīju, un aizvērt"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Aizstāt un lūgt aizvērt"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Vēl nav nosūtīts, jo neizdevās saglabāt: “$LABEL$”. Iemesls ir redzams pie attiecīgā lauka. Izlabojiet vērtību vai iztukšojiet lauku un vēlreiz nospiediet pogu.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Lai nosūtītu, ievadiet vērtību, uzrakstiet komentāru vai pievienojiet failu (pati vērtība MI netiek nosūtīta)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Nospiežot vispirms ievadītā vērtība tiks saglabāta failā (MI tā netiek nosūtīta)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Vērtības failos joprojām varat saglabāt. Lai paziņotu MI, nospiediet “Kopēt visu” un ielīmējiet nokopēto sarunā ar MI (jūsu ievadīto vērtību tajā nav)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Vai aizvērt šo ziņojumu?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Aizverot šis ziņojums beigsies."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Ievadītās, bet vēl nesaglabātās vērtības pazudīs."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Saglabātās vērtības paliek savos failos, un MI tiks paziņots, ka tās ir saglabātas."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Saglabātās vērtības paliek savos failos. MI vairs negaida, tāpēc pasakiet tam pats, ka tās ir saglabātas: “Kopēt visu” dos ielīmējamu tekstu."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: saglabāts ar nosaukumu $KEY$ failā $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: nav saglabāts ($KEY$ failā $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

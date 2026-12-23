@@ -1642,37 +1642,37 @@
     "message": "Nustoję naudoti ataskaitas, ištrinkite ir įklijuotas eilutes. Jei jos liks, Codex kiekvieną kartą paleidžiamas rodys „Hook failed“."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Failas"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Rakto pavadinimas"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Į failą bus įrašyta eilutė šiuo pavadinimu."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Šis pavadinimas faile jau yra, bet dar be reikšmės. Jūsų reikšmė bus įrašyta ten."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Faile šiuo pavadinimu jau yra reikšmė. Jūsiškė ją pakeis."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Šio failo dar nėra. Įrašant jis bus sukurtas."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Reikšmė įrašoma tik į šį failą; DI ji nesiunčiama."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Šis failas yra už aplanko, kuriame dirba DI, ribų. Patikrinkite, ar tai tinkama vieta."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Jei įrašysite ir atliksite commit, reikšmė bus užfiksuota Git. Jei to nenorite, kol kas neįrašykite: komentare paprašykite DI, kad šis failas nepatektų į Git ir kad šį laukelį atsiųstų jums iš naujo."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Nepavyko patikrinti, ar atlikus commit šis failas būtų užfiksuotas Git. Jei nesate tikri, komentare paprašykite DI tai patikrinti prieš atliekant commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Reikšmėje yra $CHARS$, todėl programa, kuri skaito failą naudodama $NAMES$, gautų kitokią reikšmę.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Dėl to, kaip parašytas šis failas (eilučių pabaigos arba tarpai aplink =), apvalkalo scenarijus, skaitantis jį komanda „source“, gautų neteisingą reikšmę."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Jei nesate tikri, ar jūsų programa taip skaito failą, įrašykite ir komentare paprašykite DI patikrinti, ar reikšmė nuskaitoma teisingai."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Įklijuokite reikšmę"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Rodyti"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Slėpti"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Įrašyti"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Pakeisti"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Įrašyta. Kai paspausite „Siųsti AI“ arba „$READ$“, DI bus pranešta, kad reikšmė įrašyta (pati reikšmė nesiunčiama). Jei ji buvo neteisinga, įveskite iš naujo.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Įrašyta. Norėdami pranešti DI, paspauskite „Kopijuoti viską“ ir įklijuokite, kas nukopijuota, į pokalbį su DI (reikšmės ten nėra). Jei ji buvo neteisinga, įveskite iš naujo."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "DI tinkamai nenurodė, į kokį failą ir kokiu pavadinimu įrašyti, todėl šio laukelio naudoti negalima."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Tame, ką DI čia parašė, yra nematomų simbolių, todėl šio laukelio naudoti negalima."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "DI nenurodė, kuriame aplanke yra failas, todėl šio laukelio naudoti negalima."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "DI nurodytame pavadinime yra simbolių, kurių pavadinimuose naudoti negalima, todėl šio laukelio naudoti negalima."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Kai išsiųsite arba uždarysite šią ataskaitą, DI bus pranešta priežastis, kad galėtų atsiųsti jums pataisytą laukelį."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Nepavyko rasti jūsų namų aplanko, todėl įrašyti negalima."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Šio failo aplanko nėra. Sukurkite aplanką ir grįžkite čia, kad įrašytumėte."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Šis failas yra nuoroda, o to, į ką ji rodo, nėra, todėl įrašyti negalima."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Tai nėra įprastas failas (galbūt aplankas), todėl įrašyti negalima."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Tai vienas iš jūsų apvalkalo nustatymų failų. Jo turinys vykdomas kaip komandos, todėl ten nieko neįrašoma."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Šis failas per didelis (daugiau nei 1 MB), todėl įrašyti negalima."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Šio failo nepavyksta perskaityti. Leiskite Tomarigi jį skaityti ir grįžkite čia."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Neturite leidimo rašyti į šį failą ar jo aplanką. Pakeiskite leidimą ir grįžkite čia."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Šis failas priklauso kitam šio kompiuterio naudotojui, todėl ten nieko neįrašoma."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Šis failas taip pat egzistuoja kitu pavadinimu (kietoji nuoroda). Įrašant iš čia ryšys tarp jų nutrūktų, todėl įrašyti negalima. Atverkite failą redaktoriuje ir įrašykite reikšmę ten."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Šio failo $LINE$ eilutės nepavyksta perskaityti, todėl įrašyti negalima.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Eilutė nėra KEY=value formos."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Vienai kabutei (' arba \") joje trūksta poros arba iškart po jos eina tekstas."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Joje prieš kabutę arba pabaigoje yra \\, o programos tai skaito skirtingai."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "„$KEY$=“ yra kito rakto reikšmės viduje. Paimkite tą reikšmę į kabutes.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Joje yra simbolių, kurių nepavyksta perskaityti kaip teksto (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Pataisykite eilutę ir grįžkite į šį langą – tada galėsite įrašyti."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Failas pasikeitė nuo tada, kai atvėrėte šią ataskaitą, todėl dar niekas neįrašyta. Aukščiau esantis aprašymas dabar rodo esamą jo būseną. Perskaitykite dar kartą ir, jei viskas gerai, paspauskite mygtuką dar kartą."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Failas pasikeitė nuo tada, kai atvėrėte šią ataskaitą, todėl dar niekas neįrašyta. Dabar šiuo pavadinimu yra reikšmė; „Pakeisti“ ją perrašys jūsiške."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Nepavyko įrašyti. Failas liko, koks buvo, o jūsų reikšmė vis dar čia. Bandykite dar kartą. Jei vis nepavyksta, įrašykite reikšmę į failą redaktoriumi."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Reikšmės su eilutės lūžiu įrašyti negalima. Nukopijuokite tik pačią reikšmę ir įklijuokite dar kartą."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Joje yra nematomas valdymo simbolis, todėl įrašyti negalima. Nukopijuokite reikšmę iš naujo."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Reikšmės, kuri baigiasi \\, įrašyti negalima, nes kai kurios programos neteisingai perskaitytų kitą eilutę."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Šioje reikšmėje yra ir ', ir $CHARS$. Programos tokią reikšmę skaito nevienodai, todėl iš čia jos įrašyti negalima. Jei galite gauti naują, gaukite tokią, kurioje šių simbolių nėra. Jei ne, įrašykite ją į failą redaktoriumi ir paprašykite DI patikrinti, ar ji nuskaitoma teisingai.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Pakeisti tai, kas dabar yra faile?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Tai, ką įvedėte, dar neįrašyta. Faile kiekvienu toliau nurodytu pavadinimu jau yra reikšmė, o pakeitus senosios susigrąžinti nebus galima. Reikšmė DI nesiunčiama. Norėdami tęsti nepakeitę, grįžkite ir išvalykite laukelį."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Grįžti"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Pakeisti ir siųsti AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Pakeisti, pranešti, kad perskaičiau, ir uždaryti"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Pakeisti ir prašyti uždaryti"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Dar neišsiųsta, nes nepavyko įrašyti: „$LABEL$“. Priežastis parodyta prie to laukelio. Pataisykite reikšmę arba išvalykite laukelį ir dar kartą paspauskite mygtuką.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Kad galėtumėte siųsti, įveskite reikšmę, parašykite komentarą arba pridėkite failą (pati reikšmė DI nesiunčiama)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Paspaudus, įvesta reikšmė pirmiausia bus įrašyta į failą (DI ji nesiunčiama)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Reikšmes į failus vis dar galite įrašyti. Norėdami pranešti DI, paspauskite „Kopijuoti viską“ ir įklijuokite, kas nukopijuota, į pokalbį su DI (jūsų įvestų reikšmių ten nėra)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Uždaryti šią ataskaitą?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Uždarius ši ataskaita baigiasi."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Įvestos, bet neįrašytos reikšmės dings."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Įrašytos reikšmės lieka savo failuose, o DI bus pranešta, kad jos įrašytos."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Įrašytos reikšmės lieka savo failuose. DI nebelaukia, todėl patys jam praneškite, kad jos įrašytos: „Kopijuoti viską“ duos tekstą, kurį galėsite įklijuoti."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: įrašyta pavadinimu $KEY$ faile $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: neįrašyta ($KEY$ faile $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

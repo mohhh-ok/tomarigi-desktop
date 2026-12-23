@@ -1642,37 +1642,37 @@
     "message": "Quan deixis d'usar els informes, esborra també les línies enganxades. Si es queden, Codex mostrarà «Hook failed» cada vegada que s'iniciï."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Fitxer"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Nom de la clau"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "S'afegirà al fitxer una línia amb aquest nom."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Aquest nom és al fitxer, però encara no té valor. El teu valor anirà allà."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "El fitxer ja té un valor amb aquest nom. El teu el substituirà."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Aquest fitxer encara no existeix. En desar es crea."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "El valor només s'escriu en aquest fitxer; no s'envia a la IA."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Aquest fitxer és fora de la carpeta on treballa la IA. Comprova que sigui el lloc correcte."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Si ho deses i fas commit, el valor quedarà registrat a Git. Si no ho vols, no desis encara: demana a la IA en un comentari que deixi aquest fitxer fora de Git i que et torni a enviar aquest camp."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "No s'ha pogut comprovar si un commit registraria aquest fitxer a Git. Si no n'estàs segur, demana a la IA en un comentari que ho comprovi abans de fer commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "El valor conté $CHARS$, de manera que un programa que llegeixi el fitxer amb $NAMES$ obtindria un valor diferent.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Per com està escrit aquest fitxer (els finals de línia, o els espais al voltant de =), un script de shell que el llegeixi amb «source» obtindria un valor erroni."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Si no saps del cert si el teu programa el llegeix així, desa'l i demana a la IA en un comentari que comprovi que el valor es llegeix bé."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Enganxa el valor"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Mostra"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Amaga"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Desa"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Substitueix"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Desat. Quan premis «Envia a la IA» o «$READ$», es dirà a la IA que s'ha desat (el valor no s'envia). Si era incorrecte, torna'l a introduir.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Desat. Per dir-ho a la IA, prem «Copia-ho tot» i enganxa el que es copia a la teva conversa amb la IA (no inclou el valor). Si era incorrecte, torna'l a introduir."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "La IA no ha indicat correctament en quin fitxer i amb quin nom s'ha de desar, així que aquest camp no es pot fer servir."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "El que ha escrit la IA aquí conté caràcters invisibles, així que aquest camp no es pot fer servir."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "La IA no ha indicat a quina carpeta és el fitxer, així que aquest camp no es pot fer servir."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "El nom que ha donat la IA té caràcters que no es poden fer servir en un nom, així que aquest camp no es pot fer servir."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Quan enviïs o tanquis aquest informe, es dirà a la IA el motiu perquè te'n pugui enviar un de corregit."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "No s'ha trobat la teva carpeta d'inici, així que no es pot desar."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "La carpeta d'aquest fitxer no existeix. Crea-la i torna aquí per desar."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Aquest fitxer és un enllaç i allò on apunta no existeix, així que no es pot desar."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Això no és un fitxer normal (potser és una carpeta), així que no es pot desar."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Aquest és un dels fitxers de configuració del teu shell. El seu contingut s'executa com a ordres, així que no s'hi desa res."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Aquest fitxer és massa gran (més d'1 MB), així que no es pot desar."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "No es pot llegir aquest fitxer. Permet que Tomarigi el llegeixi i torna aquí."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "No tens permís per escriure en aquest fitxer ni a la seva carpeta. Canvia-ho i torna aquí."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Aquest fitxer pertany a un altre usuari d'aquest ordinador, així que no s'hi desa res."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Aquest fitxer també existeix amb un altre nom (un enllaç dur). Desar des d'aquí trencaria el vincle entre tots dos, així que no es pot desar. Obre el fitxer en un editor i escriu-hi el valor."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "No es pot llegir la línia $LINE$ d'aquest fitxer, així que no es pot desar.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "La línia no té la forma CLAU=valor."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Hi ha una cometa (' o \") sense parella, o seguida directament de text."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Hi ha una \\ davant d'una cometa o al final, i cada programa la llegeix d'una manera."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "«$KEY$=» és dins del valor d'una altra clau. Posa aquell valor entre cometes.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Té caràcters que no es poden llegir com a text (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Corregeix la línia, torna a aquesta finestra i podràs desar."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "El fitxer ha canviat des que has obert aquest informe, així que encara no s'ha desat res. La descripció de dalt ara mostra com està. Torna-la a llegir i, si tot és correcte, prem el botó una altra vegada."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "El fitxer ha canviat des que has obert aquest informe, així que encara no s'ha desat res. Ara té un valor amb aquest nom; «Substitueix» sobreescriu aquell valor amb el teu."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "No s'ha pogut desar. El fitxer està com estava i el teu valor encara és aquí. Torna-ho a provar. Si continua fallant, escriu el valor al fitxer amb un editor."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "No es pot desar un valor amb un salt de línia. Copia només el valor i torna'l a enganxar."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Conté un caràcter de control invisible, així que no es pot desar. Torna a copiar el valor."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "No es pot desar un valor que acabi en \\, perquè alguns programes llegirien malament la línia següent."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Aquest valor conté alhora ' i $CHARS$. Els programes no llegeixen igual un valor així, de manera que no es pot desar des d'aquí. Si en pots obtenir un de nou, aconsegueix-ne un sense aquests caràcters. Si no, escriu-lo al fitxer amb un editor i demana a la IA que comprovi que es llegeix bé.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Vols substituir el que hi ha ara al fitxer?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "El que has introduït encara no s'ha desat. El fitxer ja té un valor amb cadascun dels noms de sota i, un cop substituït, el valor antic no es pot recuperar. El valor no s'envia a la IA. Per continuar sense substituir, torna enrere i buida el camp."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Torna"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Substitueix i envia a la IA"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Substitueix, digues a la IA que ho he llegit i tanca"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Substitueix i demana tancar"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Encara no s'ha enviat, perquè no s'ha pogut desar «$LABEL$». El motiu es mostra en aquell camp. Corregeix el valor, o buida el camp, i torna a prémer el botó.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Introdueix un valor, escriu un comentari o adjunta un fitxer per enviar (el valor en si no s'envia a la IA)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "En prémer, primer es desa al fitxer el valor que has introduït (no s'envia a la IA)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Encara pots desar valors als fitxers. Per dir-ho a la IA, prem «Copia-ho tot» i enganxa el que es copia a la teva conversa amb la IA (no inclou els valors que has introduït)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Vols tancar aquest informe?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "En tancar, aquest informe s'acaba."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Els valors que has introduït i no has desat es perdran."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Els valors que has desat es queden als seus fitxers, i es diu a la IA que s'han desat."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Els valors que has desat es queden als seus fitxers. La IA ja no espera, així que digues-li que s'han desat: «Copia-ho tot» et dona un text per enganxar."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: desat com a $KEY$ a $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: sense desar ($KEY$ a $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

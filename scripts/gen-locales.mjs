@@ -58,7 +58,6 @@ for (const [groupName, table] of Object.entries(GROUPS)) {
     if (Object.prototype.hasOwnProperty.call(MERGED, key)) {
       throw new Error(`duplicate key "${key}" (later group: ${groupName})`);
     }
-    if (table === reportSecrets) for (const l of Object.keys(meta.extDescription)) byLocale[l] ??= byLocale.en; // TEMP
     MERGED[key] = byLocale;
   }
 }

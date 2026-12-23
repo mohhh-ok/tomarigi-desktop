@@ -1645,34 +1645,34 @@
     "message": "File"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Nama kunci"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Satu baris dengan nama ini akan ditambahkan ke file."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Nama ini sudah ada di file tetapi belum ada nilainya. Nilai Anda akan diisikan di sana."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Di file, nama ini sudah punya nilai. Nilai Anda akan menggantikannya."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "File ini belum ada. Menyimpan akan membuatnya."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Nilai hanya ditulis ke file ini; tidak dikirim ke AI."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "File ini berada di luar folder tempat AI bekerja. Pastikan tempatnya benar."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Jika Anda menyimpan ini lalu commit, nilainya akan tercatat di Git. Jika tidak mau, jangan simpan dulu: minta AI lewat komentar agar file ini tidak masuk Git dan mengirimi Anda kolom ini lagi."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Tidak dapat memeriksa apakah commit akan mencatat file ini di Git. Jika ragu, minta AI lewat komentar untuk memeriksanya sebelum Anda commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Nilai ini mengandung $CHARS$, sehingga program yang membaca file dengan $NAMES$ akan mendapat nilai yang berbeda.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Karena cara file ini ditulis (akhir barisnya, atau spasi di sekitar =), skrip shell yang membacanya dengan “source” akan mendapat nilai yang salah."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Jika Anda tidak yakin apakah program Anda membacanya seperti itu, simpan saja, lalu minta AI lewat komentar untuk memeriksa apakah nilainya terbaca dengan benar."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Tempel nilai"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Tampilkan"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Sembunyikan"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Simpan"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Ganti"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Tersimpan. Saat Anda menekan “Kirim ke AI” atau “$READ$”, AI diberi tahu bahwa nilai sudah disimpan (nilainya tidak dikirim). Jika salah, masukkan lagi.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Tersimpan. Untuk memberi tahu AI, tekan “Salin semua” dan tempel hasil salinannya ke percakapan dengan AI (nilainya tidak disertakan). Jika salah, masukkan lagi."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI tidak menyebutkan dengan benar file dan nama untuk menyimpan, sehingga kolom ini tidak bisa digunakan."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "Yang ditulis AI di sini mengandung karakter tak terlihat, sehingga kolom ini tidak bisa digunakan."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI tidak menyebutkan folder tempat file berada, sehingga kolom ini tidak bisa digunakan."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Nama yang diberikan AI mengandung karakter yang tidak boleh dipakai dalam nama, sehingga kolom ini tidak bisa digunakan."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Saat Anda mengirim atau menutup laporan ini, AI diberi tahu alasannya agar bisa mengirimi Anda yang sudah diperbaiki."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Folder home Anda tidak ditemukan, sehingga tidak bisa disimpan."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Folder untuk file ini tidak ada. Buat foldernya, lalu kembali ke sini untuk menyimpan."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "File ini berupa tautan, dan tujuannya tidak ada, sehingga tidak bisa disimpan."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Ini bukan file biasa (mungkin folder), sehingga tidak bisa disimpan."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Ini salah satu file pengaturan shell Anda. Isinya dijalankan sebagai perintah, sehingga tidak ada yang disimpan di sana."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "File ini terlalu besar (lebih dari 1 MB), sehingga tidak bisa disimpan."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "File ini tidak bisa dibaca. Izinkan Tomarigi membacanya, lalu kembali ke sini."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Anda tidak punya izin menulis ke file ini atau foldernya. Ubah izinnya, lalu kembali ke sini."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "File ini milik pengguna lain di komputer ini, sehingga tidak ada yang disimpan di sana."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "File ini juga ada dengan nama lain (hard link). Menyimpan dari sini akan memutus tautan di antara keduanya, sehingga tidak bisa disimpan. Buka file di editor dan tulis nilainya di sana."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Baris $LINE$ di file ini tidak bisa dibaca, sehingga tidak bisa disimpan.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Baris itu tidak berbentuk “kunci=nilai”."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Ada tanda kutip (' atau \") di baris itu yang tidak punya pasangan, atau langsung diikuti teks."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Ada \\ sebelum tanda kutip atau di akhir baris, yang dibaca berbeda-beda oleh program."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=” berada di dalam nilai kunci lain. Apit nilai tersebut dengan tanda kutip.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Ada karakter yang tidak bisa dibaca sebagai teks (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Perbaiki baris itu lalu kembali ke jendela ini, maka Anda bisa menyimpan."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "File sudah berubah sejak Anda membuka laporan ini, jadi belum ada yang disimpan. Penjelasan di atas sekarang menunjukkan keadaannya saat ini. Baca lagi, dan jika sudah sesuai, tekan tombolnya sekali lagi."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "File sudah berubah sejak Anda membuka laporan ini, jadi belum ada yang disimpan. Sekarang nama ini sudah punya nilai; “Ganti” akan menimpa nilai itu dengan nilai Anda."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Gagal menyimpan. File tetap seperti semula, dan nilai Anda masih ada di sini. Coba lagi. Jika terus gagal, tulis nilainya ke file lewat editor."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Nilai yang mengandung baris baru tidak bisa disimpan. Salin nilainya saja lalu tempel lagi."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Isinya mengandung karakter kontrol tak terlihat, sehingga tidak bisa disimpan. Salin nilainya lagi."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Nilai yang berakhiran \\ tidak bisa disimpan, karena sebagian program akan salah membaca baris berikutnya."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Nilai ini mengandung ' sekaligus $CHARS$. Program tidak sepakat cara membaca nilai seperti ini, sehingga tidak bisa disimpan dari sini. Jika Anda bisa mendapatkan yang baru, ambil yang tanpa karakter tersebut. Jika tidak, tulis ke file lewat editor, lalu minta AI memeriksa apakah terbaca dengan benar.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Ganti isi yang ada di file sekarang?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Yang Anda masukkan belum disimpan. Setiap nama di bawah ini sudah punya nilai di file, dan setelah diganti, nilai lama tidak bisa dikembalikan. Nilai tidak dikirim ke AI. Untuk lanjut tanpa mengganti, kembali dan kosongkan kolomnya."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Kembali"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Ganti dan kirim ke AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Ganti, beri tahu AI bahwa sudah dibaca, lalu tutup"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Ganti dan minta ditutup"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Belum dikirim, karena “$LABEL$” gagal disimpan. Alasannya tampil di kolom itu. Perbaiki nilainya atau kosongkan kolomnya, lalu tekan tombol lagi.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Masukkan nilai, tulis komentar, atau lampirkan file agar bisa mengirim (nilainya sendiri tidak dikirim ke AI)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Menekan ini akan menyimpan dulu nilai yang Anda masukkan ke file (tidak dikirim ke AI)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Anda masih bisa menyimpan nilai ke file. Untuk memberi tahu AI, tekan “Salin semua” dan tempel hasil salinannya ke percakapan dengan AI (nilai yang Anda masukkan tidak disertakan)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Tutup laporan ini?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Menutup akan mengakhiri laporan ini."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Nilai yang sudah Anda masukkan tetapi belum disimpan akan hilang."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Nilai yang sudah disimpan tetap ada di filenya, dan AI diberi tahu bahwa nilai itu sudah disimpan."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Nilai yang sudah disimpan tetap ada di filenya. AI tidak lagi menunggu, jadi beri tahu AI bahwa nilainya sudah disimpan: “Salin semua” memberi Anda teks untuk ditempel."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: disimpan sebagai $KEY$ di $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: belum disimpan ($KEY$ di $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

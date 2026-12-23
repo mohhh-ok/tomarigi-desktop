@@ -1642,37 +1642,37 @@
     "message": "Když přestanete zprávy používat, smažte i vložené řádky. Pokud zůstanou, Codex při každém spuštění zobrazí „Hook failed“."
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "Soubor"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "Název klíče"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "Do souboru se přidá řádek s tímto názvem."
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "Tento název už v souboru je, ale zatím nemá hodnotu. Vloží se tam vaše hodnota."
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "Pod tímto názvem už v souboru hodnota je. Vaše ji nahradí."
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "Tento soubor zatím neexistuje. Uložením se vytvoří."
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "Hodnota se pouze zapíše do tohoto souboru; AI se neposílá."
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "Tento soubor je mimo složku, ve které AI pracuje. Zkontrolujte, že je to správné místo."
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "Pokud to uložíte a provedete commit, hodnota se zaznamená do Gitu. Pokud to nechcete, zatím neukládejte: požádejte AI v komentáři, aby tento soubor vyřadila z Gitu a poslala vám toto pole znovu."
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "Nepodařilo se ověřit, zda by commit tento soubor zaznamenal do Gitu. Pokud si nejste jistí, požádejte AI v komentáři, aby to zkontrolovala, než provedete commit."
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "Hodnota obsahuje $CHARS$, takže program, který soubor čte pomocí $NAMES$, dostane jinou hodnotu.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "Kvůli tomu, jak je tento soubor zapsán (konce řádků nebo mezery kolem =), by shellový skript, který ho načítá přes „source“, dostal špatnou hodnotu."
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "Pokud nevíte, zda váš program čte soubor tímto způsobem, hodnotu uložte a požádejte AI v komentáři, aby ověřila, že se čte správně."
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "Vložte hodnotu"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "Zobrazit"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "Skrýt"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "Uložit"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "Nahradit"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "Uloženo. Až stisknete „Odeslat AI“ nebo „$READ$“, AI se dozví, že je uloženo (samotná hodnota se neposílá). Pokud byla chybná, zadejte ji znovu.",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "Uloženo. Chcete-li dát vědět AI, stiskněte „Kopírovat vše“ a zkopírovaný text vložte do konverzace s AI (hodnotu neobsahuje). Pokud byla hodnota chybná, zadejte ji znovu."
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI neuvedla správně, do kterého souboru a pod jakým názvem ukládat, takže toto pole nelze použít."
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "V tom, co sem AI napsala, jsou neviditelné znaky, takže toto pole nelze použít."
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI neuvedla, ve které složce soubor je, takže toto pole nelze použít."
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "Název, který AI uvedla, obsahuje nepovolené znaky, takže toto pole nelze použít."
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "Až toto hlášení odešlete nebo zavřete, AI se dozví proč a může vám poslat opravené pole."
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "Nepodařilo se najít vaši domovskou složku, takže nelze uložit."
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "Složka pro tento soubor neexistuje. Vytvořte ji a pak se sem vraťte a uložte."
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "Tento soubor je odkaz a jeho cíl neexistuje, takže nelze uložit."
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "Toto není běžný soubor (může to být složka), takže nelze uložit."
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "Toto je jeden ze souborů s nastavením vašeho shellu. Jeho obsah se spouští jako příkazy, proto se do něj nic neukládá."
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "Tento soubor je příliš velký (přes 1 MB), takže nelze uložit."
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "Tento soubor nelze přečíst. Povolte aplikaci Tomarigi ho číst a pak se sem vraťte."
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "Nemáte oprávnění zapisovat do tohoto souboru nebo jeho složky. Změňte to a pak se sem vraťte."
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "Tento soubor patří jinému uživateli tohoto počítače, proto se do něj nic neukládá."
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "Tento soubor existuje i pod jiným názvem (pevný odkaz). Uložením odsud by se jejich propojení přerušilo, takže nelze uložit. Otevřete soubor v editoru a hodnotu zapište tam."
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "Řádek $LINE$ tohoto souboru nelze přečíst, takže nelze uložit.",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "Tento řádek nemá tvar KEY=value."
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "Uvozovka (' nebo \") na tomto řádku nemá svůj protějšek, nebo za ní hned následuje text."
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "Na řádku je \\ před uvozovkou nebo na konci, a to různé programy čtou různě."
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "„$KEY$=“ je uvnitř hodnoty jiného klíče. Dejte tu hodnotu do uvozovek.",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "Obsahuje znaky, které nelze přečíst jako text (UTF-8)."
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "Opravte řádek a vraťte se do tohoto okna, pak půjde uložit."
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "Soubor se od otevření tohoto hlášení změnil, takže zatím nic není uloženo. Popis výše teď ukazuje aktuální stav. Přečtěte si ho znovu, a pokud je v pořádku, stiskněte tlačítko ještě jednou."
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "Soubor se od otevření tohoto hlášení změnil, takže zatím nic není uloženo. Pod tímto názvem je teď hodnota; „Nahradit“ ji přepíše vaší."
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "Uložení se nezdařilo. Soubor zůstal beze změny a vaše hodnota je stále tady. Zkuste to znovu. Pokud se to nedaří opakovaně, zapište hodnotu do souboru v editoru."
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "Hodnotu se zalomením řádku nelze uložit. Zkopírujte samotnou hodnotu a vložte ji znovu."
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "Hodnota obsahuje neviditelný řídicí znak, takže ji nelze uložit. Zkopírujte ji znovu."
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "Hodnotu končící na \\ nelze uložit, protože některé programy by špatně přečetly následující řádek."
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "Tato hodnota obsahuje jak ', tak $CHARS$. Programy takové hodnoty nečtou stejně, takže ji odsud nelze uložit. Pokud si můžete vygenerovat novou, vygenerujte takovou bez těchto znaků. Pokud ne, zapište ji do souboru v editoru a požádejte AI, aby ověřila, že se čte správně.",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "Nahradit to, co je teď v souboru?"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "Zadaná hodnota ještě není uložena. Pod každým z názvů níže už v souboru hodnota je a po nahrazení nelze starou obnovit. Hodnota se AI neposílá. Chcete-li pokračovat bez nahrazení, vraťte se a pole vyprázdněte."
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "Zpět"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "Nahradit a odeslat AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "Nahradit, říct AI, že jsem to přečetl, a zavřít"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "Nahradit a požádat o zavření"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "Zatím neodesláno, protože se nepodařilo uložit hodnotu „$LABEL$“. Důvod je uveden u daného pole. Opravte hodnotu nebo pole vyprázdněte a stiskněte tlačítko znovu.",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "Zadejte hodnotu, napište komentář nebo přiložte soubor, abyste mohli odeslat (samotná hodnota se AI neposílá)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "Po stisknutí se zadaná hodnota nejdřív uloží do souboru (AI se neposílá)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "Hodnoty do souborů můžete stále ukládat. Chcete-li dát vědět AI, stiskněte „Kopírovat vše“ a zkopírovaný text vložte do konverzace s AI (zadané hodnoty neobsahuje)."
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "Zavřít toto hlášení?"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "Zavřením se toto hlášení ukončí."
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "Zadané a neuložené hodnoty se ztratí."
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "Uložené hodnoty zůstanou ve svých souborech a AI se dozví, že byly uloženy."
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "Uložené hodnoty zůstanou ve svých souborech. AI už nečeká, takže jí dejte vědět, že jsou uložené: „Kopírovat vše“ vám dá text k vložení."
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: uloženo jako $KEY$ v $FILE$",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: neuloženo ($KEY$ v $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"

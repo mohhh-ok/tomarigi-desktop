@@ -1642,37 +1642,37 @@
     "message": "เมื่อเลิกใช้รายงาน ให้ลบบรรทัดที่วางไว้ด้วย หากปล่อยไว้ Codex จะแสดง “Hook failed” ทุกครั้งที่เริ่มทำงาน"
   },
   "reportSecretFile": {
-    "message": "File"
+    "message": "ไฟล์"
   },
   "reportSecretKey": {
-    "message": "Key name"
+    "message": "ชื่อคีย์"
   },
   "reportSecretAdd": {
-    "message": "A line with this name will be added to the file."
+    "message": "จะเพิ่มบรรทัดชื่อนี้ลงในไฟล์"
   },
   "reportSecretFill": {
-    "message": "This name is in the file with no value yet. Your value will go there."
+    "message": "มีชื่อนี้ในไฟล์แล้วแต่ยังไม่มีค่า ค่าของคุณจะถูกใส่ตรงนั้น"
   },
   "reportSecretReplace": {
-    "message": "The file already has a value under this name. Yours will replace it."
+    "message": "ในไฟล์มีค่าอยู่ใต้ชื่อนี้แล้ว ค่าของคุณจะเข้าไปแทนที่"
   },
   "reportSecretCreate": {
-    "message": "This file doesn’t exist yet. Saving creates it."
+    "message": "ยังไม่มีไฟล์นี้ เมื่อบันทึกจะสร้างไฟล์ใหม่"
   },
   "reportSecretNotToAi": {
-    "message": "The value is only written to this file; it isn’t sent to the AI."
+    "message": "ค่าจะถูกเขียนลงในไฟล์นี้เท่านั้น ไม่ได้ส่งให้ AI"
   },
   "reportSecretOutside": {
-    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+    "message": "ไฟล์นี้อยู่นอกโฟลเดอร์ที่ AI กำลังทำงาน โปรดตรวจว่าเป็นตำแหน่งที่ถูกต้อง"
   },
   "reportSecretGitCould": {
-    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+    "message": "หากบันทึกแล้วคอมมิต ค่านี้จะถูกบันทึกไว้ใน Git ถ้าไม่ต้องการ อย่าเพิ่งบันทึก ให้บอก AI ในความคิดเห็นให้กันไฟล์นี้ออกจาก Git แล้วส่งช่องนี้มาให้คุณอีกครั้ง"
   },
   "reportSecretGitUnknown": {
-    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+    "message": "ตรวจไม่ได้ว่าการคอมมิตจะบันทึกไฟล์นี้ใน Git หรือไม่ หากไม่แน่ใจ ให้ขอให้ AI ตรวจผ่านความคิดเห็นก่อนคอมมิต"
   },
   "reportSecretReaders": {
-    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "message": "ค่านี้มี $CHARS$ อยู่ โปรแกรมที่อ่านไฟล์ด้วย $NAMES$ จึงจะได้ค่าที่ต่างออกไป",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -1683,28 +1683,28 @@
     }
   },
   "reportSecretShMisreads": {
-    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+    "message": "เนื่องจากรูปแบบการเขียนไฟล์นี้ (การขึ้นบรรทัดใหม่ หรือช่องว่างรอบ =) เชลล์สคริปต์ที่อ่านด้วย “source” จะได้ค่าผิด"
   },
   "reportSecretUnsure": {
-    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+    "message": "หากไม่แน่ใจว่าโปรแกรมของคุณอ่านแบบนั้นหรือไม่ ให้บันทึกไว้ แล้วขอให้ AI ตรวจผ่านความคิดเห็นว่าอ่านค่าได้ถูกต้อง"
   },
   "reportSecretPlaceholder": {
-    "message": "Paste the value"
+    "message": "วางค่าที่นี่"
   },
   "reportSecretShow": {
-    "message": "Show"
+    "message": "แสดง"
   },
   "reportSecretHide": {
-    "message": "Hide"
+    "message": "ซ่อน"
   },
   "reportSecretSave": {
-    "message": "Save"
+    "message": "บันทึก"
   },
   "reportSecretDoReplace": {
-    "message": "Replace"
+    "message": "แทนที่"
   },
   "reportSecretSaved": {
-    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "message": "บันทึกแล้ว เมื่อคุณกด “ส่งให้ AI” หรือ “$READ$” AI จะได้รับแจ้งว่าบันทึกแล้ว (ไม่ส่งค่าไป) หากใส่ผิด ให้ใส่ใหม่อีกครั้ง",
     "placeholders": {
       "read": {
         "content": "$1"
@@ -1712,55 +1712,55 @@
     }
   },
   "reportSecretSavedWithdrawn": {
-    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+    "message": "บันทึกแล้ว หากต้องการแจ้ง AI ให้กด “คัดลอกทั้งหมด” แล้ววางสิ่งที่คัดลอกในบทสนทนากับ AI (ไม่มีค่ารวมอยู่) หากใส่ผิด ให้ใส่ใหม่อีกครั้ง"
   },
   "reportSecretWhyMalformed": {
-    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+    "message": "AI ไม่ได้ระบุให้ถูกต้องว่าจะบันทึกลงไฟล์ใดและชื่อใด จึงใช้ช่องนี้ไม่ได้"
   },
   "reportSecretWhyHiddenCharacter": {
-    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+    "message": "สิ่งที่ AI เขียนตรงนี้มีอักขระที่มองไม่เห็น จึงใช้ช่องนี้ไม่ได้"
   },
   "reportSecretWhyRelativePath": {
-    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+    "message": "AI ไม่ได้บอกว่าไฟล์อยู่ในโฟลเดอร์ใด จึงใช้ช่องนี้ไม่ได้"
   },
   "reportSecretWhyBadKey": {
-    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+    "message": "ชื่อที่ AI ให้มามีอักขระที่ใช้ในชื่อไม่ได้ จึงใช้ช่องนี้ไม่ได้"
   },
   "reportSecretTellAi": {
-    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+    "message": "เมื่อคุณส่งหรือปิดรายงานนี้ AI จะได้รับแจ้งสาเหตุ เพื่อจะส่งฉบับที่แก้แล้วมาให้คุณได้"
   },
   "reportSecretWhyNoHome": {
-    "message": "Your home folder couldn’t be found, so this can’t be saved."
+    "message": "ไม่พบโฟลเดอร์โฮมของคุณ จึงบันทึกไม่ได้"
   },
   "reportSecretWhyNoFolder": {
-    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+    "message": "ไม่มีโฟลเดอร์สำหรับไฟล์นี้ สร้างโฟลเดอร์ก่อน แล้วกลับมาที่นี่เพื่อบันทึก"
   },
   "reportSecretWhyBrokenLink": {
-    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+    "message": "ไฟล์นี้เป็นลิงก์ และปลายทางที่ลิงก์ชี้ไปไม่มีอยู่ จึงบันทึกไม่ได้"
   },
   "reportSecretWhyNotFile": {
-    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+    "message": "นี่ไม่ใช่ไฟล์ธรรมดา (อาจเป็นโฟลเดอร์) จึงบันทึกไม่ได้"
   },
   "reportSecretWhyStartupFile": {
-    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+    "message": "นี่เป็นไฟล์ตั้งค่าของเชลล์ สิ่งที่อยู่ในนั้นจะถูกเรียกใช้เป็นคำสั่ง จึงไม่บันทึกอะไรลงไป"
   },
   "reportSecretWhyTooLarge": {
-    "message": "This file is too large (over 1 MB), so this can’t be saved."
+    "message": "ไฟล์นี้ใหญ่เกินไป (เกิน 1 MB) จึงบันทึกไม่ได้"
   },
   "reportSecretWhyCantRead": {
-    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+    "message": "อ่านไฟล์นี้ไม่ได้ อนุญาตให้ Tomarigi อ่านไฟล์ แล้วกลับมาที่นี่"
   },
   "reportSecretWhyCantWrite": {
-    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+    "message": "คุณไม่มีสิทธิ์เขียนไฟล์นี้หรือโฟลเดอร์ของไฟล์ เปลี่ยนสิทธิ์ แล้วกลับมาที่นี่"
   },
   "reportSecretWhyOtherUser": {
-    "message": "This file belongs to another user of this computer, so nothing is saved there."
+    "message": "ไฟล์นี้เป็นของผู้ใช้คนอื่นในคอมพิวเตอร์เครื่องนี้ จึงไม่บันทึกอะไรลงไป"
   },
   "reportSecretWhyHardLink": {
-    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+    "message": "ไฟล์นี้มีอยู่ในอีกชื่อหนึ่งด้วย (ฮาร์ดลิงก์) การบันทึกจากที่นี่จะทำให้ลิงก์ระหว่างกันขาด จึงบันทึกไม่ได้ เปิดไฟล์ในโปรแกรมแก้ไขข้อความแล้วเขียนค่าลงไป"
   },
   "reportSecretWhyLine": {
-    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "message": "อ่านบรรทัดที่ $LINE$ ของไฟล์นี้ไม่ได้ จึงบันทึกไม่ได้",
     "placeholders": {
       "line": {
         "content": "$1"
@@ -1768,16 +1768,16 @@
     }
   },
   "reportSecretLineNotAssignment": {
-    "message": "The line isn’t in the form KEY=value."
+    "message": "บรรทัดนั้นไม่ได้อยู่ในรูปแบบ “คีย์=ค่า”"
   },
   "reportSecretLineQuote": {
-    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+    "message": "เครื่องหมายคำพูด (' หรือ \") ในบรรทัดนั้นไม่มีคู่ หรือมีข้อความต่อท้ายทันที"
   },
   "reportSecretLineBackslash": {
-    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+    "message": "มี \\ อยู่หน้าเครื่องหมายคำพูดหรือท้ายบรรทัด ซึ่งโปรแกรมต่าง ๆ อ่านไม่เหมือนกัน"
   },
   "reportSecretLineShares": {
-    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "message": "“$KEY$=” อยู่ภายในค่าของคีย์อื่น ให้ใส่เครื่องหมายคำพูดครอบค่านั้น",
     "placeholders": {
       "key": {
         "content": "$1"
@@ -1785,31 +1785,31 @@
     }
   },
   "reportSecretLineCharacters": {
-    "message": "It has characters that can’t be read as text (UTF-8)."
+    "message": "มีอักขระที่อ่านเป็นข้อความ (UTF-8) ไม่ได้"
   },
   "reportSecretMendLine": {
-    "message": "Correct the line and come back to this window, and you can save."
+    "message": "แก้บรรทัดนั้นแล้วกลับมาที่หน้าต่างนี้ ก็จะบันทึกได้"
   },
   "reportSecretChanged": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+    "message": "ไฟล์เปลี่ยนไปตั้งแต่คุณเปิดรายงานนี้ จึงยังไม่ได้บันทึกอะไร คำอธิบายด้านบนแสดงสถานะปัจจุบันแล้ว อ่านอีกครั้ง ถ้าไม่มีปัญหา ให้กดปุ่มอีกครั้ง"
   },
   "reportSecretChangedReplace": {
-    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+    "message": "ไฟล์เปลี่ยนไปตั้งแต่คุณเปิดรายงานนี้ จึงยังไม่ได้บันทึกอะไร ตอนนี้มีค่าอยู่ใต้ชื่อนี้แล้ว การกด “แทนที่” จะเขียนทับค่านั้นด้วยค่าของคุณ"
   },
   "reportSecretFailed": {
-    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+    "message": "บันทึกไม่สำเร็จ ไฟล์ยังเหมือนเดิม และค่าของคุณยังอยู่ที่นี่ ลองอีกครั้ง หากยังไม่สำเร็จ ให้เขียนค่าลงในไฟล์ด้วยโปรแกรมแก้ไขข้อความ"
   },
   "reportSecretLineBreak": {
-    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+    "message": "บันทึกค่าที่มีการขึ้นบรรทัดใหม่ไม่ได้ คัดลอกเฉพาะค่าแล้ววางอีกครั้ง"
   },
   "reportSecretControlCharacter": {
-    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+    "message": "มีอักขระควบคุมที่มองไม่เห็นอยู่ จึงบันทึกไม่ได้ คัดลอกค่าอีกครั้ง"
   },
   "reportSecretEndsInBackslash": {
-    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+    "message": "บันทึกค่าที่ลงท้ายด้วย \\ ไม่ได้ เพราะบางโปรแกรมจะอ่านบรรทัดถัดไปผิด"
   },
   "reportSecretNoCommonForm": {
-    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "message": "ค่านี้มีทั้ง ' และ $CHARS$ โปรแกรมต่าง ๆ อ่านค่าแบบนี้ไม่เหมือนกัน จึงบันทึกจากที่นี่ไม่ได้ หากขอค่าใหม่ได้ ให้ใช้ค่าที่ไม่มีอักขระเหล่านี้ หากไม่ได้ ให้เขียนลงในไฟล์ด้วยโปรแกรมแก้ไขข้อความ แล้วขอให้ AI ตรวจว่าอ่านได้ถูกต้อง",
     "placeholders": {
       "chars": {
         "content": "$1"
@@ -1817,25 +1817,25 @@
     }
   },
   "reportSecretReplaceAsk": {
-    "message": "Replace what is in the file now?"
+    "message": "แทนที่ค่าที่อยู่ในไฟล์ตอนนี้ไหม"
   },
   "reportSecretReplaceDetail": {
-    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+    "message": "สิ่งที่คุณใส่ยังไม่ได้บันทึก ในไฟล์มีค่าอยู่ใต้ชื่อด้านล่างแต่ละชื่อแล้ว เมื่อแทนที่จะเรียกค่าเดิมคืนไม่ได้ ค่าจะไม่ถูกส่งให้ AI หากต้องการทำต่อโดยไม่แทนที่ ให้ย้อนกลับและล้างช่องให้ว่าง"
   },
   "reportSecretGoBack": {
-    "message": "Go back"
+    "message": "ย้อนกลับ"
   },
   "reportSecretReplaceDo": {
-    "message": "Replace and send"
+    "message": "แทนที่แล้วส่งให้ AI"
   },
   "reportSecretReplaceRead": {
-    "message": "Replace, tell the AI and close"
+    "message": "แทนที่ บอก AI ว่าอ่านแล้ว และปิด"
   },
   "reportSecretReplaceCloseRequest": {
-    "message": "Replace and ask to close"
+    "message": "แทนที่แล้วขอปิด"
   },
   "reportSecretNotSent": {
-    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "message": "ยังไม่ได้ส่ง เพราะบันทึก “$LABEL$” ไม่ได้ ดูสาเหตุได้ที่ช่องนั้น แก้ค่าหรือล้างช่องให้ว่าง แล้วกดปุ่มอีกครั้ง",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1843,31 +1843,31 @@
     }
   },
   "reportSecretSendHintEmpty": {
-    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+    "message": "ใส่ค่า เขียนความคิดเห็น หรือแนบไฟล์ เพื่อส่ง (ตัวค่าจะไม่ถูกส่งให้ AI)"
   },
   "reportSecretReadEntered": {
-    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+    "message": "เมื่อกด ค่าที่คุณใส่จะถูกบันทึกลงไฟล์ก่อน (ไม่ส่งให้ AI)"
   },
   "reportSecretWithdrawnDetail": {
-    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+    "message": "คุณยังบันทึกค่าลงไฟล์ได้ หากต้องการแจ้ง AI ให้กด “คัดลอกทั้งหมด” แล้ววางสิ่งที่คัดลอกในบทสนทนากับ AI (ไม่มีค่าที่คุณใส่รวมอยู่)"
   },
   "reportSecretCloseAsk": {
-    "message": "Close this report?"
+    "message": "ปิดรายงานนี้ไหม"
   },
   "reportSecretCloseDetail": {
-    "message": "Closing ends this report."
+    "message": "การปิดจะทำให้รายงานนี้สิ้นสุด"
   },
   "reportSecretCloseEntered": {
-    "message": "Values you entered and haven’t saved will be lost."
+    "message": "ค่าที่คุณใส่แต่ยังไม่ได้บันทึกจะหายไป"
   },
   "reportSecretCloseSaved": {
-    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+    "message": "ค่าที่บันทึกแล้วจะยังอยู่ในไฟล์ และ AI จะได้รับแจ้งว่าบันทึกแล้ว"
   },
   "reportSecretWithdrawnSaved": {
-    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+    "message": "ค่าที่บันทึกแล้วจะยังอยู่ในไฟล์ AI ไม่ได้รออยู่แล้ว โปรดบอก AI เองว่าบันทึกแล้ว กด “คัดลอกทั้งหมด” เพื่อรับข้อความสำหรับวาง"
   },
   "reportSecretCopySaved": {
-    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "message": "$LABEL$: บันทึกเป็น $KEY$ ใน $FILE$ แล้ว",
     "placeholders": {
       "label": {
         "content": "$1"
@@ -1881,7 +1881,7 @@
     }
   },
   "reportSecretCopyMissing": {
-    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "message": "$LABEL$: ยังไม่ได้บันทึก ($KEY$ ใน $FILE$)",
     "placeholders": {
       "label": {
         "content": "$1"
