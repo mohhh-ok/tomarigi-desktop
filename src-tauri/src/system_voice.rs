@@ -49,11 +49,11 @@ mod mac {
 
     use block2::RcBlock;
     use objc2::rc::Retained;
-    use objc2::runtime::NSObjectProtocol;
-    use objc2::sel;
+    use objc2::runtime::{NSObject, NSObjectProtocol, ProtocolObject};
+    use objc2::{define_class, msg_send, sel, AnyThread, DefinedClass};
     use objc2_avf_audio::{
         AVAudioBuffer, AVAudioCommonFormat, AVAudioPCMBuffer, AVSpeechBoundary, AVSpeechSynthesisVoice,
-        AVSpeechSynthesizer, AVSpeechUtterance, AVSpeechUtteranceDefaultSpeechRate,
+        AVSpeechSynthesizer, AVSpeechSynthesizerDelegate, AVSpeechUtterance, AVSpeechUtteranceDefaultSpeechRate,
     };
     use objc2_foundation::NSString;
 
@@ -70,7 +70,53 @@ mod mac {
     struct Collected {
         samples: Vec<i16>,
         rate: u32,
+        /// The empty buffer came: nothing follows it
         done: bool,
+        /// didFinishSpeechUtterance came
+        finished: bool,
+    }
+
+    type Shared = Arc<(Mutex<Collected>, Condvar)>;
+
+    /// macOS 27.3 stopped sending the empty buffer that ends an utterance; only didFinishSpeechUtterance tells the end
+    /// there. Whether every earlier macOS sends it after the last buffer isn't known, so audio still coming after it is
+    /// taken until none has come for this long
+    const QUIET_AFTER_FINISH: Duration = Duration::from_millis(100);
+
+    struct FinishIvars {
+        collected: Shared,
+        /// Address of the utterance waited for, so a late notice about a timed-out one doesn't end the next
+        utterance: usize,
+    }
+
+    define_class!(
+        #[unsafe(super(NSObject))]
+        #[name = "TomarigiSpeechFinishDelegate"]
+        #[ivars = FinishIvars]
+        struct FinishDelegate;
+
+        unsafe impl NSObjectProtocol for FinishDelegate {}
+
+        unsafe impl AVSpeechSynthesizerDelegate for FinishDelegate {
+            #[unsafe(method(speechSynthesizer:didFinishSpeechUtterance:))]
+            fn did_finish(&self, _synth: &AVSpeechSynthesizer, utterance: &AVSpeechUtterance) {
+                let ivars = self.ivars();
+                if utterance as *const AVSpeechUtterance as usize != ivars.utterance {
+                    return;
+                }
+                let (lock, changed) = &*ivars.collected;
+                lock.lock().unwrap().finished = true;
+                changed.notify_all();
+            }
+        }
+    );
+
+    impl FinishDelegate {
+        fn new(collected: Shared, utterance: &AVSpeechUtterance) -> Retained<Self> {
+            let utterance = utterance as *const AVSpeechUtterance as usize;
+            let this = Self::alloc().set_ivars(FinishIvars { collected, utterance });
+            unsafe { msg_send![super(this), init] }
+        }
     }
 
     /// The synthesizer lives on a thread of its own for the app's life, since the callback never comes if it is released
@@ -99,8 +145,10 @@ mod mac {
     }
 
     fn synthesize(synth: &Retained<AVSpeechSynthesizer>, req: &Request) -> Result<Vec<u8>, String> {
-        let collected = Arc::new((Mutex::new(Collected::default()), Condvar::new()));
-        unsafe {
+        let collected: Shared = Arc::new((Mutex::new(Collected::default()), Condvar::new()));
+        // Both are held until the end of this function: the synthesizer keeps its delegate weakly, and the delegate
+        // tells its utterance by address
+        let (_utterance, _delegate) = unsafe {
             // WebKit's choice (PlatformSpeechSynthesizerCocoa.mm): the voice for the utterance's lang, or for the
             // current language code when lang is empty; rate 1 is the default rate, pitch 1, and the volume full
             let lang = if req.lang.is_empty() {
@@ -147,8 +195,11 @@ mod mac {
                     _ => {}
                 }
             });
+            let delegate = FinishDelegate::new(collected.clone(), &utterance);
+            synth.setDelegate(Some(ProtocolObject::from_ref(&*delegate)));
             synth.writeUtterance_toBufferCallback(&utterance, RcBlock::as_ptr(&callback));
-        }
+            (utterance, delegate)
+        };
         let deadline = Instant::now() + req.timeout;
         let (lock, ended) = &*collected;
         let mut c = lock.lock().unwrap();
@@ -159,7 +210,15 @@ mod mac {
                 unsafe { synth.stopSpeakingAtBoundary(AVSpeechBoundary::Immediate) };
                 return Err("timeout".into());
             }
-            c = ended.wait_timeout(c, left).unwrap().0;
+            if c.finished {
+                let had = c.samples.len();
+                c = ended.wait_timeout_while(c, left.min(QUIET_AFTER_FINISH), |c| !c.done).unwrap().0;
+                if c.samples.len() == had {
+                    break;
+                }
+            } else {
+                c = ended.wait_timeout(c, left).unwrap().0;
+            }
         }
         if c.samples.is_empty() || c.rate == 0 {
             return Err("empty".into());
