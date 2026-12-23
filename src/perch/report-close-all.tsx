@@ -1,5 +1,6 @@
 // The window's close dialog (docs/design/reports.md "Closing one report from its row, and every report from the window
 // (R24)"): asks before every report in the window ends, with how many, and how many lose what is written in them
+import { Fragment } from "react";
 import { t } from "@/lib/i18n";
 import type { CloseAllCounts } from "@/lib/report-list";
 import { ReportDialog } from "./report-dialog";
@@ -45,10 +46,17 @@ export function ReportCloseAll({
     >
       {written > 0 && <p className="report-dialog-detail">{t("reportCloseAllDetailWritten", String(written))}</p>}
       {entered && <p className="report-dialog-detail">{t("reportSecretCloseEntered")}</p>}
-      {told.map((detail) => (
-        <p key={detail} className="report-dialog-detail">
-          {t(detail)}
-        </p>
+      {told.map(({ say, titles }) => (
+        <Fragment key={say}>
+          {titles.length > 0 && (
+            <ul className="report-dialog-reports">
+              {titles.map((title, i) => (
+                <li key={i}>{title}</li>
+              ))}
+            </ul>
+          )}
+          <p className="report-dialog-detail">{t(say)}</p>
+        </Fragment>
       ))}
     </ReportDialog>
   );

@@ -68,18 +68,22 @@ export interface CloseAllCounts {
   written: number;
   // Whether a secret entered and not saved is among it
   entered: boolean;
-  // What each agent is told, and what the user has to tell one that no longer waits (#85)
-  told: MessageName[];
+  // What each agent is told, and what the user has to tell one that no longer waits (#85). `titles`: the reports it is
+  // about, when the two are said together, as one says that the agent is told and the other that it isn't
+  told: { say: MessageName; titles: string[] }[];
 }
 
 /** What the window's close dialog counts (R24): every row now, and what they have written */
 export function closeAllCounts(rows: readonly ReportRow[]): CloseAllCounts {
   const saved = rows.filter((r) => r.written.saved);
-  const told: MessageName[] = [];
-  if (saved.some((r) => !r.entry.withdrawn)) told.push("reportSecretCloseSaved");
+  const waiting = saved.filter((r) => !r.entry.withdrawn);
+  const gone = saved.filter((r) => r.entry.withdrawn);
+  const titles = (of: readonly ReportRow[]) => (waiting.length && gone.length ? of.map((r) => r.entry.title) : []);
+  const told: CloseAllCounts["told"] = [];
+  if (waiting.length) told.push({ say: "reportSecretCloseSaved", titles: titles(waiting) });
   // Not when all that is said is of an agent that no longer waits, which is told nothing
-  else if (!saved.length || rows.some((r) => !r.entry.withdrawn)) told.push(rows.length === 1 ? "reportCloseAllDetailOne" : "reportCloseAllDetail");
-  if (saved.some((r) => r.entry.withdrawn)) told.push("reportSecretWithdrawnSaved");
+  else if (!gone.length || rows.some((r) => !r.entry.withdrawn)) told.push({ say: rows.length === 1 ? "reportCloseAllDetailOne" : "reportCloseAllDetail", titles: [] });
+  if (gone.length) told.push({ say: "reportSecretWithdrawnSaved", titles: titles(gone) });
   return {
     ids: rows.map((r) => r.entry.id),
     written: rows.filter((r) => isUnsent(r.written)).length,

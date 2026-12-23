@@ -264,6 +264,30 @@ async function checkIn(engine) {
     await w.close();
   });
 
+  // One of the titles is long with no place to break it; low, the words scroll and the buttons stay
+  for (const viewport of [{ width: 420, height: 720 }, { width: 1100, height: 900 }, { width: 420, height: 320 }]) scenes.push(async () => {
+    const size = `${viewport.width}x${viewport.height}`;
+    const long = `${"long title ".repeat(12)}${"x".repeat(120)}`;
+    const w = await open(`mockList=secrets-withdrawn,secrets-withdrawn,secrets,secrets-withdrawn,sample&mockShown=3&mockTitle=${encodeURIComponent(long)}`, viewport);
+    await w.input(0).fill(SECRET);
+    await w.save(0).click();
+    await w.box(0).locator(".report-secret-saved").waitFor();
+    await w.page.keyboard.press("Meta+Shift+w");
+    await w.dialog.waitFor();
+    const groups = await w.dialog.locator(".report-dialog-reports").evaluateAll((all) => all.map((ul) => ul.children.length));
+    ok(`${size}: closing every report names those whose agent is told and those whose isn't`, groups.join() === "1,3", groups.join());
+    const out = await w.dialog.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const text = el.querySelector(".report-dialog-text");
+      const wide = [...el.querySelectorAll("*")].filter((x) => x.getBoundingClientRect().right > box.right).length;
+      const buttons = [...el.querySelectorAll("button")].every((b) => b.getBoundingClientRect().bottom <= box.bottom);
+      return { inWindow: box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight, wide, sideways: text.scrollWidth > text.clientWidth, buttons };
+    });
+    ok(`${size}: nothing runs out of the dialog or the window`, out.inWindow && !out.wide && !out.sideways && out.buttons, JSON.stringify(out));
+    await w.shot(`close-all-both-${size}`);
+    await w.close();
+  });
+
   scenes.push(async () => {
     const w = await open("mockList=secrets-odd,sample", { width: 420, height: 720 });
     const over = await w.page.evaluate(() => [...document.querySelectorAll(".report-secret-box *")].filter((el) => el.getBoundingClientRect().right > innerWidth).length);

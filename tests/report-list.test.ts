@@ -88,16 +88,24 @@ const ONE = (["draft", "entered", "saved"] as const).map((what) => ({ ...NOTHING
 describe("what the window's close dialog counts", () => {
   test("every row, and those that lose something: a saved secret stays", () => {
     const rows = [row("a", 3), ...ONE.map((written, i) => ({ ...row(`b${i}`, 2 - i, false), written }))];
-    expect(closeAllCounts(rows)).toEqual({ ids: ["a", "b0", "b1", "b2"], written: 2, entered: true, told: ["reportSecretCloseSaved"] });
-    expect(closeAllCounts([row("a", 1)])).toEqual({ ids: ["a"], written: 0, entered: false, told: ["reportCloseAllDetailOne"] });
+    expect(closeAllCounts(rows)).toEqual({ ids: ["a", "b0", "b1", "b2"], written: 2, entered: true, told: [{ say: "reportSecretCloseSaved", titles: [] }] });
+    expect(closeAllCounts([row("a", 1)])).toEqual({ ids: ["a"], written: 0, entered: false, told: [{ say: "reportCloseAllDetailOne", titles: [] }] });
   });
   test("a saved secret whose agent no longer waits has to be told of by the user", () => {
     const saved = { ...NOTHING_WRITTEN, saved: true };
     const gone = { ...row("a", 1, true), written: saved };
-    expect(closeAllCounts([gone]).told).toEqual(["reportSecretWithdrawnSaved"]);
-    expect(closeAllCounts([gone, row("b", 2)]).told).toEqual(["reportCloseAllDetail", "reportSecretWithdrawnSaved"]);
-    expect(closeAllCounts([gone, { ...row("b", 2), written: saved }]).told).toEqual(["reportSecretCloseSaved", "reportSecretWithdrawnSaved"]);
-    expect(closeAllCounts([row("a", 1, true)]).told).toEqual(["reportCloseAllDetailOne"]);
+    const bare = (...says: string[]) => says.map((say) => ({ say, titles: [] }) as never);
+    expect(closeAllCounts([gone]).told).toEqual(bare("reportSecretWithdrawnSaved"));
+    expect(closeAllCounts([gone, row("b", 2)]).told).toEqual(bare("reportCloseAllDetail", "reportSecretWithdrawnSaved"));
+    expect(closeAllCounts([row("a", 1, true)]).told).toEqual(bare("reportCloseAllDetailOne"));
+  });
+  test("said together, each of the two names its reports", () => {
+    const written = { ...NOTHING_WRITTEN, saved: true };
+    const rows = [{ ...row("a", 4, true), written }, { ...row("b", 3), written }, row("c", 2), { ...row("d", 1, true), written }];
+    expect(closeAllCounts(rows).told).toEqual([
+      { say: "reportSecretCloseSaved", titles: ["b"] },
+      { say: "reportSecretWithdrawnSaved", titles: ["a", "d"] },
+    ]);
   });
 });
 
