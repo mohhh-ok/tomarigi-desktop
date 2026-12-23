@@ -45,6 +45,69 @@ Checked with the report command on macOS: two fields on separate lines kept thei
 | Edit, switch reports and return | Store the occurrence on a regular draft comment. Restore the textarea from that comment on load and after side list edits, deletion or undo. Keep the caret when the value matches. Lock withdrawn reports. Check in the report window. |
 | Clear or send an answer alongside a button and a selection | Update the same comment on each input. Remove blank answers with no attachments. Keep attachments like any other comment. Test that the normal send path produces one entry per answered field and leaves the other comments intact. |
 
+## Secret fields (#85)
+
+Status: requirements and basic design written; not built.
+
+The user, in issue #85: 「たとえば.envに特定キーとして入れる用途など」「セキュリティ的に難しそうなら理由を教えてほしい」「AIに渡さない前提になるから、たとえば追記先のファイルにtomarigiが行を追加するといった形になるか、あるいはたとえば.envの特定キーのvalueを書き換えるといった形か。」「汎用的に行こうとすれば、AIが作ったshellの中に置換するといったこともかんがえられるが、エスケープ忘れとかが危なそうではある」
+
+### Requirements
+
+What the user asked for is the purpose (SF1), that the AI isn't given the secret (SF2), and that tomarigi writes the line or the value. The rest is Claude's own decision, not yet seen by the user.
+
+- SF1. In the middle of its work an agent needs a secret only the user has (an API key, a token). It sends a report that asks for it. The user pastes the secret into a field in the report and presses Save, and it is in the file, under the key, that the report names. Pressing "Send to AI" then tells the agent. The user opens no editor and doesn't paste the secret into the conversation
+- SF2. The app never gives the secret to the agent: not in the reply, not in the conversation, not in anything the app keeps. The agent learns only whether each secret was saved, and where
+- SF3. Before saving, the user can see which file and which key it will go to, whether that key already has a value that will be replaced, and what to be careful of: the file could end up in Git, it is outside the folder the session works in, or the AI may see the value there (below)
+- SF4. Everything else in the file stays as it was. `sh`'s `source`, Node's dotenv, Bun and python-dotenv read exactly the characters the user entered
+- SF5. When it can't be saved, the user is told why right there, nothing in the file has changed, and they can try again without entering it again
+- SF6. The user doesn't have to answer: a report can be sent or closed with a secret left out, and the agent is told which ones are missing
+- SF7. What is entered is hidden on the screen, and the user can show it to check it before saving
+- SF8. A secret entered and not saved isn't lost without the user choosing so, while the app runs: every way of sending saves it first, and every way of closing asks first (R8, R24). It is gone when the app quits, as the app keeps none
+
+What this can't promise, and neither `SKILL.md` nor the window may claim otherwise: the agent runs as the same user, so it can read the file afterwards. Claude Code also puts the changed lines of a file it has read before into the conversation by itself when something else changes the file (seen in this computer's transcripts of 2.1.337 to 2.1.357 as `edited_text_file`, `.env.local` among the files; not yet checked for a file tomarigi writes, nor in Codex). So a secret can reach the AI without the agent choosing to read it, when it had opened that file in the session. The window says so where it applies.
+
+| Situation | What should happen |
+| --- | --- |
+| The file has no such key | A line is added, on a line of its own also when the file doesn't end with a line break |
+| The key has a value | The window says it will be replaced; the value is replaced where it stands, a comment after it stays |
+| The key's value now is several lines in quotes, or such a value of another key has the same words in it | The whole value is replaced; the other key's value isn't touched |
+| The file doesn't exist, its folder does | The window says it will be made; it is made, readable only by the user |
+| The folder doesn't exist, the file can't be written, or it isn't a file of `KEY=value` lines | The field says why and can't be saved |
+| The file changed since the window showed what would happen (the key got a value, the link points elsewhere) | Nothing is written; the window shows what would happen now, and the user presses again |
+| Several secrets for the same file | All are there afterwards; one failing doesn't undo the others |
+| Saved, then noticed to be wrong | It can be entered and saved again until the report is gone |
+| Sent, by the button, Enter in the note, the read button or a close request, with one entered but not saved | It is saved, then the report is sent; if saving fails the report isn't sent. When it would replace a value, the window asks first |
+| The agent no longer waits (R9) | It can still be saved, as the file is written without the agent |
+| Another report is shown, then this one again | What was entered is still there |
+| The app restarts after a save | The field still says it was saved, and the agent is still told so |
+| Tomarigi isn't running, so the report can't be sent | The agent doesn't ask for the secret in the conversation; it names the file and the key for the user to fill in |
+
+### Basic design
+
+Claude's own decisions, within the ways of writing the user named.
+
+- tomarigi writes the file, by adding or replacing one `KEY=value`. Replacing inside a shell script the agent wrote is left out: besides the escaping the user named, the value could show in the process list or come back to the agent in the script's output
+- Marker: `:secret[<what to enter>]{file="<path>" key="<KEY>"}`, beside `:input[…]` and `:button[…]`. The path is absolute or starts with `~/`; a relative one is refused, as a report often lives in a temporary folder and it would be unclear what it is relative to. The key is `[A-Za-z_][A-Za-z0-9_]*`. A marker with a wrong path or key, or with control or text-direction characters in any part, shows as a field that can't be used, with the reason
+- The field: the label, the file's real path in full (a link followed) and the key, one line for what will happen, the cautions of SF3 that apply, a hidden one-line field with a button that shows it, and a Save button whose words differ when it replaces a value. Once saved the field empties, says it was saved, and says that "Send to AI" tells the AI. The value now in the file is never shown
+- Cautions don't stop saving. The one about the AI shows when the session's transcript has the agent opening that file; when that can't be told, it shows too
+- A line break at the end of pasted text is dropped; text with one in the middle is refused with a message
+- Constraint, the page: it asks to save by naming the report and the field. Rust writes only to a file and key the report asked for when it was taken in, so neither the page nor a later change to the report's copy can have another file written. The page and Rust must read a marker alike: one table of cases tests both
+- Constraint, the secret's path: page memory, the save command, the file. It is never in the draft, the result, a comment, "Copy all", the search, an error message or the app log. The page drops it once saved. What is kept with the draft is only that a field was saved
+- Constraint, writing: saves to one file run one after another; the file is read right before it is written, compared with what the window showed, and replaced in one step. Its permissions, line endings, byte order mark, comments, order and an `export ` before the key stay; a link stays a link. When the key is there more than once, the one those programs use is replaced. A file that can't be read for sure as `KEY=value` lines isn't written
+- Constraint, the temporary file: made new under an unguessable name, never through a link, readable only by the user from the start, removed on failure; one left by a crash is removed at the next start
+- Constraint, quoting: a value of plain characters is written without quotes, which suits readers that keep quotes (Docker's `--env-file`). Others are quoted in a form all of SF4's readers read alike, checked by running them; when there is none, the value is refused with the reason
+- Constraint, Git: looking whether the file is ignored must not run anything the repository's own configuration names, nor bring up macOS's prompt to install developer tools. When it can't be told, the window says that
+- Refused by what the file is: one whose content isn't `KEY=value` lines (JSON), and a shell's startup file (`.zshenv`, `.bashrc` and the like), which runs what is in it. Any other name is fine
+- The reply JSON gets `secrets`: `[{ "label", "file", "key", "saved": true | false }]`, for `sent`, `closed` and `replaced`; left out when the report has no secret field. "Copy all" of a withdrawn report says which were saved
+- A saved secret counts as something written: "Send to AI" can be pressed with only that. The question on closing says that what was saved stays in the file
+- `SKILL.md`: when to use the marker; not to open the file before or after (list the key names only); not to print the value; not to ask for a secret in the conversation; to put a marker quoted from elsewhere in code, so it doesn't become a field
+- Amount kept: one saved mark a field, deleted with the report. No copy of the secret, no backup of the file
+- macOS, Windows and Linux; on Windows a new file gets the folder's permissions, not the user's alone. Windows and Linux are checked in CI, not on real machines (RB14)
+
+Pass or fail, with a made-up secret on the built app: (a) each row of the table above; (b) after saving and sending, the made-up secret is in no file under `~/.tomarigi/`, not in the app log and not in the command's output; (c) values with a space, `#`, `$`, `'`, `"`, `\`, `=` and non-ASCII read back the same in each of SF4's readers, or are refused; (d) an agent given only `SKILL.md` writes a marker that works, reads `secrets` rightly, and its transcript doesn't have the made-up secret; (e) the same with an agent that had opened the file before: the window showed the caution.
+
+Not in it for now: destinations other than a file (a keychain, a hosting service's variables), values of several lines (a private key), files in other formats (JSON, YAML).
+
 ## Report lifecycle
 
 An agent sends the user a report written in Markdown; the concierge says that it has come, and a click opens it in a window where the user comments on it and sends the comments back to that agent (the user: 「ろーかるdevのみでゆうこうで、<a Markdown report window the user already uses>みたいなきのうをつけたい。skillをsymlinkでとうろくして、コンシェルジュが「xxからほうこくがきてます」っていううの。それくりっくすると<that window>みたいなかんじのがたちああって、こめんとしたりできるの」). A report is used once: it is sent, read, commented on and answered once, then it is gone (the user: 「いまの<that window>とはちがって、いっかいきりのつかいすてね」, said of that window, where the agent edits the report, the window reloads it, and comments are sent again and again; then 「つまりただのaiにたいするはんのうとしてだから、いっかいきりってことね」: the comments are the user's reaction to what the agent reported, sent once). To go on, the agent sends a new report.
