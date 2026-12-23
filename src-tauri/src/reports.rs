@@ -252,9 +252,7 @@ fn handle(app: &AppHandle, dir: &Path, now: u64) -> Option<(bool, Vec<Gone>)> {
                     state.handling = true;
                     append_log("[reports] this run shows the reports");
                     gone = gone_commands(dir, now, &Waiter::alive);
-                    if crate::secret_write::remove_left(dir) {
-                        append_log("[reports] removed the temporary file of a save that was cut off");
-                    }
+                    crate::secret_write::clear_left(dir);
                     crate::report_attach::clean_now_and_then(true);
                     let handle = app.clone();
                     std::thread::spawn(move || crate::report_skill::at_launch(&handle));

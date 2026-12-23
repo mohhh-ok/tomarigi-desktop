@@ -258,13 +258,16 @@ impl Files {
     fn swap(&self, replace: Replace) -> (Result<(), Why>, bool) {
         let replaced = replace(self, &self.old()).is_ok();
         let settled = self.settle();
-        let in_place = replaced || matches!(settled, Ok(true));
+        if matches!(&settled, Ok(s) if s.kept_old) {
+            crate::append_log(Cleared::KeptOld.log_line());
+        }
+        let in_place = replaced || matches!(&settled, Ok(s) if s.put_the_new);
         (if in_place { Ok(()) } else { Err(Why::CantWrite) }, settled.is_ok())
     }
 
     /// After a replacing, also one that failed or that the app died in: when `real` is gone, puts the old file back
-    /// there, or else the new one, and only then deletes what is left. Whether it put the new one there
-    fn settle(&self) -> std::io::Result<bool> {
+    /// there, or else the new one, and only then deletes what is left
+    fn settle(&self) -> std::io::Result<Settled> {
         let old = self.old();
         let lost = !is_there(&self.real)? && (is_there(&old)? || is_there(&self.temp)?);
         let put_the_new = lost && put_new(&old, &self.real).is_err();
@@ -272,12 +275,18 @@ impl Files {
             put_new(&self.temp, &self.real).map_err(|why| std::io::Error::other(why.code()))?;
         }
         // With both here, `real` was made by someone after it went away, and `old` is the only copy of what was there
-        if lost || !(is_there(&old)? && is_there(&self.temp)?) {
+        let kept_old = !lost && is_there(&old)? && is_there(&self.temp)?;
+        if !kept_old {
             remove(&old)?;
         }
         remove(&self.temp)?;
-        Ok(put_the_new)
+        Ok(Settled { put_the_new, kept_old })
     }
+}
+
+struct Settled {
+    put_the_new: bool,
+    kept_old: bool,
 }
 
 fn is_there(path: &Path) -> std::io::Result<bool> {
@@ -286,6 +295,11 @@ fn is_there(path: &Path) -> std::io::Result<bool> {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(false),
         Err(e) => Err(e),
     }
+}
+
+/// Whether a file is there, not a link nor a folder
+fn is_file(path: &Path) -> std::io::Result<bool> {
+    Ok(is_there(path)? && fs::symlink_metadata(path)?.is_file())
 }
 
 /// Fine when there is none
@@ -374,35 +388,69 @@ fn keep_notes(file: &Path, notes: &[Value]) -> std::io::Result<()> {
     if notes.is_empty() { remove(file) } else { private_fs::write_private(file, &json!(notes).to_string()) }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Cleared {
+    /// It can't be yet, or can't be told: its disk may not be there now
+    NotYet,
+    Removed,
+    KeptOld,
+}
+
+impl Cleared {
+    /// No path, as the log is kept
+    fn log_line(self) -> &'static str {
+        match self {
+            Cleared::NotYet => "[reports] a file of a save that was cut off can't be cleared up yet",
+            Cleared::Removed => "[reports] removed the temporary file of a save that was cut off",
+            Cleared::KeptOld => {
+                "[reports] a save was cut off while it replaced a file, and that file was made anew since: the one it had been was kept beside it, as .tomarigi-secret-<hex>.old"
+            }
+        }
+    }
+}
+
 /// Clears up after the saves that the app died in or that couldn't clear up themselves, with the file one was replacing
-/// put back if that is gone. What can't be cleared yet stays noted, for the next save or start. Whether anything was
-pub(crate) fn remove_left(reports: &Path) -> bool {
+/// put back if that is gone, and logs what was done
+pub(crate) fn clear_left(reports: &Path) {
+    for cleared in remove_left(reports) {
+        crate::append_log(cleared.log_line());
+    }
+}
+
+/// What can't be cleared yet stays noted, for the next save or start
+fn remove_left(reports: &Path) -> Vec<Cleared> {
     let file = reports.join(NOTE_FILE);
     let noted = notes(&file);
-    let done: Vec<Option<bool>> = noted.iter().map(clear).collect();
-    let left: Vec<Value> = noted.iter().zip(&done).filter(|(_, done)| **done == Some(false)).map(|(n, _)| n.clone()).collect();
+    let done: Vec<Option<Cleared>> = noted.iter().map(clear).collect();
+    let left: Vec<Value> = noted.iter().zip(&done).filter(|(_, done)| **done == Some(Cleared::NotYet)).map(|(n, _)| n.clone()).collect();
     if left.len() < noted.len() {
         keep_notes(&file, &left).ok();
     }
-    done.contains(&Some(true))
+    done.into_iter().flatten().collect()
 }
 
-/// Whether what a note names is cleared now; None when nothing is there, or it isn't a save's
-fn clear(note: &Value) -> Option<bool> {
+/// None when nothing of what a note names is there any more, or it isn't a save's
+fn clear(note: &Value) -> Option<Cleared> {
     let temp = PathBuf::from(note["path"].as_str()?);
     let random = temp.file_name()?.to_str()?.strip_prefix(TEMP_PREFIX)?.strip_suffix(TEMP_SUFFIX)?;
     if random.len() != 32 || !random.bytes().all(|b| b.is_ascii_hexdigit()) {
         return None;
     }
-    let is_file = |p: &Path| fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file());
-    if !is_file(&temp) && !is_file(&temp.with_extension("old")) {
-        return None;
+    // Without its folder nothing is told of the file: a disk not connected looks the same as a deleted folder
+    if !matches!(is_there(temp.parent()?), Ok(true)) {
+        return Some(Cleared::NotYet);
+    }
+    match (is_file(&temp), is_file(&temp.with_extension("old"))) {
+        (Ok(false), Ok(false)) => return None,
+        (Ok(_), Ok(_)) => {}
+        _ => return Some(Cleared::NotYet),
     }
     let real = note["real"].as_str().map(PathBuf::from).filter(|r| r.parent() == temp.parent());
-    Some(match real {
-        Some(real) => Files { real, temp }.settle().is_ok(),
-        None => remove(&temp).is_ok(),
-    })
+    let settled = match real {
+        Some(real) => Files { real, temp }.settle().map(|s| s.kept_old),
+        None => remove(&temp).map(|()| false),
+    };
+    Some(settled.map_or(Cleared::NotYet, |kept_old| if kept_old { Cleared::KeptOld } else { Cleared::Removed }))
 }
 
 /// Whether `real` is under the folder the report was sent from, or under the top of the repository that folder is in,
