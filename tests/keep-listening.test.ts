@@ -60,9 +60,9 @@ describe("a listener whose id a reply took", () => {
         return new Promise((done) => (release = () => done(() => {})));
       },
       (e) => heard.push(e),
-      10,
+      40,
     );
-    await wait(25);
+    await wait(60);
     expect(handlers.length).toBe(2);
     for (const h of handlers) h("both");
     release();
@@ -83,13 +83,29 @@ describe("a listener whose id a reply took", () => {
         return count === 1 ? Promise.resolve(off) : new Promise((done) => (release = () => done(off)));
       },
       () => {},
-      10,
+      40,
     );
-    await wait(15);
+    await wait(60);
     stop();
     release();
     await wait(0);
     expect({ count, offs }).toEqual({ count: 2, offs: 2 });
+  });
+
+  test("a renewal whose answer never comes doesn't stop the ones after it", async () => {
+    const p = page();
+    const heard: string[] = [];
+    let count = 0;
+    const stop = await keepListening<string>(
+      (handler) => (++count === 2 ? new Promise(() => {}) : p.register(handler)),
+      (e) => heard.push(e),
+      10,
+    );
+    p.replyDrawing([...p.listeners][0]);
+    await wait(60);
+    p.emit("a");
+    stop();
+    expect(heard).toEqual(["a"]);
   });
 });
 
@@ -104,6 +120,20 @@ describe("followAppList", () => {
     stop();
     // Read several times, set only when it changed
     expect(shown).toEqual([["checking"], ["closable"]]);
+  });
+
+  test("a read whose answer never comes doesn't stop the ones after it", async () => {
+    let count = 0;
+    const shown: string[][] = [];
+    const stop = followAppList<string>(
+      () => (++count === 1 ? new Promise(() => {}) : Promise.resolve(["closable"])),
+      async () => () => {},
+      (l) => shown.push(l),
+      10,
+    );
+    await wait(40);
+    stop();
+    expect(shown).toEqual([["closable"]]);
   });
 
   test("a read that began before an event doesn't put the older list back", async () => {

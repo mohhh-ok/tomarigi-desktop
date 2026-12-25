@@ -2,7 +2,6 @@
 // selected text, a note about the whole report, and one send
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listenAll } from "@/lib/window-events";
 import { MdCheck, MdOutlineComment, MdOutlineSmartButton } from "react-icons/md";
 import { t, uiIsJapanese } from "@/lib/i18n";
 import {
@@ -45,6 +44,7 @@ import { markComments } from "./report-marks";
 import { AttachButton, AttachmentList, DropHint } from "./report-attachments";
 import { useReportAttachments, type AttachmentsState } from "./use-report-attachments";
 import { useReportMediaDrag, useWithdrawnTabLabels } from "./use-report-media-drag";
+import { followCommand } from "./use-app-list";
 import { useReportLinkSelection } from "./use-report-link-selection";
 import { useReportLightbox, useTinyEnlargeButtons } from "./use-report-lightbox";
 import { ReportLightbox } from "./report-lightbox";
@@ -456,15 +456,12 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
       window.addEventListener("mock-withdrawn", gone);
       return () => window.removeEventListener("mock-withdrawn", gone);
     }
-    const offs: Promise<() => void>[] = [
-      listenAll<ReportEntry[]>("reports-changed", (e) => {
-        const now = e.payload.find((r) => r.id === id);
-        // Off the list while its own send or close runs, or the window's "Close all" (R24), is that ending, not the
-        // agent gone (R21: the window shows the next report instead)
-        if (now ? now.withdrawn : !finishingRef.current && !inWindowRef.current.endingAll) setWithdrawn(true);
-      }),
-    ];
-    return () => offs.forEach((off) => void off.then((f) => f()));
+    return followCommand<ReportEntry>("reports_list", "reports-changed", (list) => {
+      const now = list.find((r) => r.id === id);
+      // Off the list while its own send or close runs, or the window's "Close all" (R24), is that ending, not the
+      // agent gone (R21: the window shows the next report instead)
+      if (now ? now.withdrawn : !finishingRef.current && !inWindowRef.current.endingAll) setWithdrawn(true);
+    });
   }, [id, mock, finishingRef]);
 
   const save = useCallback(
