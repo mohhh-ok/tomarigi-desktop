@@ -1,4 +1,4 @@
-// Lists the app keeps (reports, close requests), for the pages (lib/app-list.ts)
+// lib/app-list.ts joined to the app's commands and events
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { followAppList } from "@/lib/app-list";
@@ -7,7 +7,7 @@ import { listenAll, type AppWideEvent } from "@/lib/window-events";
 // Something that came longer ago than this when first seen (one left from before a restart) isn't read aloud
 export const READ_ALOUD_FRESH_MS = 60_000;
 
-/** The list from command, kept up to date by event, until the function returned is called */
+/** Calls set with the list from command, until the function returned is called; event only makes a change show at once */
 export function followCommand<T>(command: string, event: AppWideEvent, set: (list: T[]) => void): () => void {
   return followAppList<T>(
     () => invoke<T[]>(command),
