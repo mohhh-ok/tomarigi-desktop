@@ -1,6 +1,7 @@
-// A list the app keeps (reports, close requests): read once, then replaced each time the app emits it
+// A list the app keeps (reports, close requests) as React state (lib/app-list.ts)
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { followAppList } from "@/lib/app-list";
 import { listenAll, type AppWideEvent } from "@/lib/window-events";
 
 // Something that came longer ago than this when first seen (one left from before a restart) isn't read aloud
@@ -28,18 +29,12 @@ export function useAppList<T>(
       setList(mockRef.current());
       return;
     }
-    let off: (() => void) | undefined;
-    let stopped = false;
-    void invoke<T[]>(command).then((l) => !stopped && setList(l));
-    void listenAll<T[]>(event, (e) => setList(e.payload)).then((unlisten) => {
-      if (stopped) unlisten();
-      else off = unlisten;
-    });
-    return () => {
-      stopped = true;
-      off?.();
-    };
-  }, [command, event, enabled, mocked, mocked ? mockKey : 0]);
+    return followAppList<T>(
+      () => invoke<T[]>(command),
+      (onList) => listenAll<T[]>(event, (e) => onList(e.payload)),
+      setList,
+    );
+  },[command, event, enabled, mocked, mocked ? mockKey : 0]);
 
   return list;
 }

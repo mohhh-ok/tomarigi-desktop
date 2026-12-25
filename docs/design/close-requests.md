@@ -109,7 +109,9 @@ The command adds two things to such a reply (`with_close_request` in `report-sen
 ```
 - `state`: `checking | closable | not-yet | no-answer`. `decider`: the session id the answer must come from; the report's session for a Claude Code report (a chick shares its parent's id), the parent thread for a Codex child, set by the page (below). `idleAt`: when the page first saw the session not working after the answer (C7)
 - Written by Rust only: at the press (`state: "checking"`, `decider` = the report's session; replaces the session's file, C7), when an answer is taken in, and on the page's commands. Deleted when its line goes, and at start for sessions the page says have no bird (`close_requests_prune`, called once with the live sessions after the first full scan, `sessionsRead`)
-- Rust emits `close-requests-changed` with the list on every change, and `close_requests_list` gives it
+- Rust emits `close-requests-changed` with the list on every change, and `close_requests_list` gives it. The page doesn't rely on the event alone: it reads the list again every 3 s (`followAppList` in `src/lib/app-list.ts`, the reports' list too), so an event that doesn't arrive costs seconds, not the answer
+  - Why: in a page open for a day and a half, the answers were taken in and kept as `closable`, but no line showed, `reports-changed` still arrived, and no request was marked idle or removed. The page's listener for this one event was gone. The likely cause, found by elimination and not seen directly: Tauri 2.12's page script keeps listeners and `invoke` replies in one map under random 32-bit ids without checking that an id is free, so a reply can replace and delete a listener, and the session scan makes many calls every 3 s
+  - Every listener can be lost this way, so `listenHere` and `listenAll` register again each minute (`keepListening` in `src/lib/keep-listening.ts`)
 
 ### Taking an answer in
 

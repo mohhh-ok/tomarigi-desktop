@@ -4,11 +4,12 @@
 // off `listen`.
 import { listen, type EventCallback, type UnlistenFn } from "@tauri-apps/api/event";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
+import { keepListening } from "./keep-listening";
 
 /** Events sent to this window only (emit_to with its label, or emitTo from another page) */
 export async function listenHere<T>(event: string, handler: EventCallback<T>): Promise<UnlistenFn> {
   const label = getCurrentWebviewWindow().label;
-  return listen<T>(event, handler, { target: { kind: "WebviewWindow", label } });
+  return keepListening((h) => listen<T>(event, h, { target: { kind: "WebviewWindow", label } }), handler);
 }
 
 /** The events the app sends to every window (Rust `emit`, the page's `emit`); the test checks each is sent that way */
@@ -27,5 +28,5 @@ export type AppWideEvent = (typeof APP_WIDE_EVENTS)[number];
 
 /** An event every window gets */
 export function listenAll<T>(event: AppWideEvent, handler: EventCallback<T>): Promise<UnlistenFn> {
-  return listen<T>(event, handler);
+  return keepListening((h) => listen<T>(event, h), handler);
 }
