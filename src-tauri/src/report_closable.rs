@@ -423,6 +423,10 @@ fn codex_waits(tail: &Tail, sent_at: u64, source: &str) -> bool {
 fn running_commands(content: &Value) -> Option<usize> {
     let text = content.as_array()?.iter().find_map(|c| c["text"].as_str().filter(|t| t.contains("<command_sessions>")))?;
     let inside = text.split_once("<command_sessions>")?.1.split_once("</command_sessions>")?.0.trim();
+    // `… | 3 omitted`: a long list is cut, and what was left out may be running
+    if inside.contains("omitted") {
+        return Some(usize::MAX);
+    }
     let Some(list) = inside.strip_prefix("running ") else {
         return Some(if inside == "none" || inside.starts_with("exited") { 0 } else { usize::MAX });
     };

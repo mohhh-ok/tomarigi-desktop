@@ -192,6 +192,17 @@ fn who_sent_it_in_claude_code() {
     }
 }
 
+/// Who a transcript that a real Claude Code wrote says ran a background command. On stdin: the task's id and the
+/// session's transcript
+#[test]
+#[ignore = "reads the Claude Code transcript named on stdin"]
+fn reads_a_real_claude_code_transcript() {
+    let mut line = String::new();
+    std::io::stdin().read_line(&mut line).unwrap();
+    let (task, transcript) = line.trim().split_once(' ').unwrap();
+    println!("{task}: {:?}", claude_sender(task, Path::new(transcript)));
+}
+
 fn row(at: &str, kind: &str, payload: Value) -> String {
     format!("{{\"timestamp\":\"2026-12-26T05:{at}Z\",\"type\":\"{kind}\",\"payload\":{payload}}}\n")
 }
@@ -228,6 +239,7 @@ fn codex_waits_only_on_the_send() {
         ("two commands", format!("{sent}{}{poll}", commands("02:51.048", "running 65635 7")), false),
         ("one in use", format!("{sent}{}{poll}", commands("02:51.048", "running 65635 (in use)")), true),
         ("one that exited", format!("{sent}{}{poll}", commands("02:51.048", "running 65635 | exited; poll to collect 41")), true),
+        ("a list cut short", format!("{sent}{}{poll}", commands("02:51.048", "running 65635 | exited; poll to collect 41 | 3 omitted")), false),
         ("none", format!("{base}{}{poll}", commands("02:52.000", "none")), false),
         ("a form not known", format!("{sent}{}{poll}", commands("02:51.048", "running 65635 as cell 3")), false),
         ("its turn ended", format!("{base}{poll}{}", end("task_complete", "03:00.000")), false),
@@ -241,6 +253,31 @@ fn codex_waits_only_on_the_send() {
     let late = format!("{one}{poll}");
     assert!(!codex_waits(&Tail { text: late, whole: false }, SENT, "r.md"), "more came after the send than is read");
     assert!(codex_waits(&Tail { text: format!("{base}{poll}"), whole: false }, SENT, "r.md"));
+}
+
+/// What a rollout that a real Codex wrote gives, line by line. On stdin, one JSON line: `rollout`, and `sentAt` and
+/// `source` of the report's meta.json. A report sent without the flag is read as if it had it
+#[test]
+#[ignore = "reads the Codex rollout named on stdin"]
+fn reads_a_real_codex_rollout() {
+    let mut line = String::new();
+    std::io::stdin().read_line(&mut line).unwrap();
+    let of: Value = serde_json::from_str(&line).unwrap();
+    let (sent_at, source) = (of["sentAt"].as_u64().unwrap(), of["source"].as_str().unwrap());
+    let rollout = fs::read_to_string(of["rollout"].as_str().unwrap()).unwrap();
+    let rollout = rollout.replace("report-send /", "report-send --closable /");
+    let mut text = String::new();
+    let mut before = None;
+    for (n, line) in rollout.lines().enumerate() {
+        text.push_str(line);
+        text.push('\n');
+        let waits = codex_waits(&Tail { text: text.clone(), whole: true }, sent_at, source);
+        if before != Some(waits) {
+            let v: Value = serde_json::from_str(line).unwrap();
+            println!("line {} {} {} {}: waits={waits}", n + 1, v["timestamp"], v["type"], v["payload"]["type"]);
+        }
+        before = Some(waits);
+    }
 }
 
 #[test]
