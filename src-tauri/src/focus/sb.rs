@@ -100,11 +100,12 @@ mod imp {
         list.iter().map(|t| text(&t)).collect()
     }
 
-    /// As `texts`, but None when the list couldn't be read, so an app with nothing open isn't taken for one that didn't
-    /// answer, nor the other way round
-    pub(crate) fn read_texts(elements: &AnyObject, key: &str) -> Option<Vec<String>> {
-        let list = value(elements, key)?;
-        let error: Option<Obj> = unsafe { msg_send![elements, lastError] };
+    /// As `texts` of `elements` in `container`, but None when the list couldn't be read, so an app with nothing open isn't
+    /// taken for one that didn't answer, nor the other way round. The error is asked of the container: an element array
+    /// has no `lastError`, and asking it raises and aborts the process
+    pub(crate) fn read_texts(container: &AnyObject, elements: &str, key: &str) -> Option<Vec<String>> {
+        let list = value(&*value(container, elements)?, key)?;
+        let error: Option<Obj> = unsafe { msg_send![container, lastError] };
         if error.is_some() {
             return None;
         }

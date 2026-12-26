@@ -41,7 +41,7 @@ impl Pane {
 
     #[cfg(target_os = "macos")]
     fn ghostty_ids(&self) -> Option<Vec<String>> {
-        objc2::rc::autoreleasepool(|_| sb::read_texts(&*sb::value(&*sb::app(self.owner)?, "terminals")?, "id"))
+        objc2::rc::autoreleasepool(|_| sb::read_texts(&*sb::app(self.owner)?, "terminals", "id"))
     }
 
     #[cfg(not(target_os = "macos"))]
@@ -240,7 +240,23 @@ mod tests {
 
     #[cfg(target_os = "macos")]
     #[test]
-    #[ignore = "requires tmux; creates two disposable panes on a private server"]
+    #[ignore = "reads the running Ghostty, without changing anything in it"]
+    fn a_list_ghostty_did_not_give_is_not_an_empty_one() {
+        use objc2::{msg_send, runtime::AnyObject};
+        let pid = sb::pids_of_bundle("com.mitchellh.ghostty")[0];
+        objc2::rc::autoreleasepool(|_| {
+            let app = sb::app(pid).unwrap();
+            assert!(!sb::read_texts(&app, "terminals", "id").unwrap().is_empty());
+            let windows = sb::value(&app, "windows").unwrap();
+            let id = objc2_foundation::NSString::from_str("no-such-window");
+            let missing: objc2::rc::Retained<AnyObject> = unsafe { msg_send![&*windows, objectWithID: &*id] };
+            assert_eq!(sb::read_texts(&missing, "tabs", "id"), None);
+        });
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    #[ignore = "requires tmux;creates two disposable panes on a private server"]
     fn closes_only_the_verified_tmux_pane() {
         let bin = tmux::binary();
         let socket = vec!["-L".into(), format!("tomarigi-{}-{}", std::process::id(), report_core::now_ms())];
