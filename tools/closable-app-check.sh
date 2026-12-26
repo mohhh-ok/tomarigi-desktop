@@ -8,7 +8,8 @@
 #   closable-app-check.sh app                 starts the app
 #   closable-app-check.sh open <kind>         a Ghostty of its own whose panes run the kind named last:
 #                                             claude, claude-plain, claude-chick, codex (a process of its own),
-#                                             codex-daemon (as Codex starts by default), codex-shared, stay
+#                                             codex-daemon (as Codex starts by default), codex-shared,
+#                                             codex-idle (sends no report), stay
 #   closable-app-check.sh next <kind>         what the next pane runs (split with ⌘D)
 #   closable-app-check.sh codex-server        the app-server codex-shared connects to (leave it running)
 #   closable-app-check.sh panes               every pane of every Ghostty: the app's pid, the tty, what runs there
@@ -93,6 +94,7 @@ case "${1:-}" in
       codex) exec codex --no-daemon ${CODEX_MODEL:+-m "$CODEX_MODEL"} "$(ask "$send" '' "$poll")" ;;
       codex-shared) exec codex ${CODEX_MODEL:+-m "$CODEX_MODEL"} --remote "unix://$SOCKET" "$(ask "$send" '' "$poll")" ;;
       codex-daemon) exec codex ${CODEX_MODEL:+-m "$CODEX_MODEL"} "$(ask "$send" "" "$poll")" ;;
+      codex-idle) exec codex --no-daemon ${CODEX_MODEL:+-m "$CODEX_MODEL"} ;;
       stay) echo "This pane must stay."; exec sleep 86400 ;;
       *) echo "unknown: $kind"; exec sleep 60 ;;
     esac
@@ -120,7 +122,7 @@ case "${1:-}" in
     done
     ;;
   *)
-    sed -n '6,19p' "$0" >&2
+    sed -n '6,20p' "$0" >&2
     exit 2
     ;;
 esac

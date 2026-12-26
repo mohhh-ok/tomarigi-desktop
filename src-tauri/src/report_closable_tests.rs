@@ -112,6 +112,31 @@ fn another_report_after_it_moves_it_on_but_a_subagents_stays_ordinary() {
 }
 
 #[test]
+fn a_press_goes_on_after_input_only_when_it_has_stopped_and_nothing_else_changed() {
+    let conversation = |accessed: Option<u64>, title: &str| -> Pane {
+        serde_json::from_value(json!({ "pid": 5, "started": 1, "tty": "/dev/ttys001", "owner": 2, "id": "a",
+            "conversation": [9, title], "accessed": accessed.map(|s| json!({ "secs": s, "nanos": 0 })) })).unwrap()
+    };
+    let at = |s| Some(conversation(Some(s), "n"));
+    let found = conversation(Some(1), "n");
+    let rows = [
+        ("input, then none", vec![at(2), at(2)], at(2)),
+        ("someone types", vec![at(2), at(3)], None),
+        ("no input: refused for another reason", vec![at(1), at(1)], None),
+        ("another conversation", vec![Some(conversation(Some(2), "m")), at(2)], None),
+        ("another conversation after the wait", vec![at(2), Some(conversation(Some(2), "m"))], None),
+        ("not found again", vec![at(2), None], None),
+        ("not found", vec![None, at(2)], None),
+        ("a time that can't be read", vec![Some(conversation(None, "n")), at(2)], None),
+    ];
+    for (name, looks, expected) in rows {
+        let mut looks = looks.into_iter();
+        assert_eq!(settled_after_input(&found, || looks.next().unwrap(), || ()), expected, "{name}");
+    }
+    assert_eq!(settled_after_input(&pane(), || Some(pane()), || ()), None, "a pane whose input isn't compared");
+}
+
+#[test]
 fn a_session_has_ended_only_with_nothing_lost() {
     let known = |sender, moved_on| Flagged { sender, moved_on, process: Some((9, "1".into())), ..Flagged::default() };
     let gone = |_: u32, _: &str| false;

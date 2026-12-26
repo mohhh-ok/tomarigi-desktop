@@ -22,6 +22,12 @@ pub(crate) enum Look {
 }
 
 impl Pane {
+    /// The same pane in everything but the time of its terminal's last input
+    pub(crate) fn differs_only_in_input(&self, other: &Pane) -> bool {
+        self.accessed.is_some() && other.accessed.is_some() && self.accessed != other.accessed
+            && *self == Pane { accessed: self.accessed, ..other.clone() }
+    }
+
     /// Whether the pane has left its terminal, read from the terminal's own list, as the session's process lives on for
     /// a while after its pane. None when the list can't be read
     pub(crate) fn gone(&self) -> Option<bool> {

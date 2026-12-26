@@ -20,6 +20,7 @@ const WAITER_GONE_HOLD_MS: u64 = 20_000;
 /// How long a terminal may take to close a pane
 const CLOSE_WAIT: Duration = Duration::from_secs(5);
 const CLOSE_LOOK_EVERY: Duration = Duration::from_millis(200);
+const INPUT_SETTLE: Duration = Duration::from_secs(1);
 /// How much of a transcript's end is read
 const TAIL_BYTES: u64 = 4 * 1024 * 1024;
 // In the report's folder, so they hold over a restart and go with it
@@ -256,10 +257,29 @@ pub(crate) fn look(job: &Job) -> Found {
 /// see it gone. `current`: the report itself can still be ended this way
 pub(crate) fn close(job: &Job, current: &dyn Fn() -> bool) -> bool {
     let Some(pane) = &job.flagged.pane else { return false };
-    if job.flagged.moved_on || !current() || !matches!(read(job, Some(pane), current).look, Look::Found(_)) {
+    if job.flagged.moved_on || !current() {
         return false;
     }
+    let closes = |pane: &Pane| matches!(read(job, Some(pane), current).look, Look::Found(_));
+    if !closes(pane) {
+        let look = || match read(job, None, current).look {
+            Look::Found(pane) => Some(pane),
+            _ => None,
+        };
+        let Some(now) = settled_after_input(pane, look, || std::thread::sleep(INPUT_SETTLE)) else { return false };
+        if !closes(&now) {
+            return false;
+        }
+    }
     wait_until_gone(|| pane.gone(), CLOSE_WAIT, CLOSE_LOOK_EVERY)
+}
+
+/// The pane as it is now, when the only thing that changed since it was found is its terminal's last input, and that has
+/// stopped. Leaving the pane for the report window is input too: Codex has its terminal report the focus
+fn settled_after_input(found: &Pane, mut look: impl FnMut() -> Option<Pane>, wait: impl FnOnce()) -> Option<Pane> {
+    let first = look().filter(|now| found.differs_only_in_input(now))?;
+    wait();
+    look().filter(|now| *now == first)
 }
 
 fn wait_until_gone(gone: impl Fn() -> Option<bool>, within: Duration, every: Duration) -> bool {
