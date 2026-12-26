@@ -1657,13 +1657,13 @@ body.report-media-dragging {
   background: rgba(217, 176, 106, 0.26);
 }
 
-.report-read-buttons[data-lead="close"] .report-read-button {
+.report-read-buttons[data-lead] .report-read-button {
   border-color: #4a463c;
   background: #26251f;
   color: #e9e6de;
 }
 
-.report-read-buttons[data-lead="close"] .report-read-button:hover:not(:disabled) {
+.report-read-buttons[data-lead] .report-read-button:hover:not(:disabled) {
   background: #31302a;
 }
 
@@ -1675,9 +1675,13 @@ body.report-media-dragging {
   opacity: 0.65;
 }
 
-/* With no ground of its own, so it isn't taken for the ordinary button beside it that can be pressed */
+/* Fainter and with no ground of its own, so it isn't taken for the ordinary button beside it that can be pressed; grey
+   while the session closes too */
 .report-read-buttons .report-close-session:disabled {
+  border-color: #4a463c;
   background: none;
+  color: #e9e6de;
+  opacity: 0.45;
 }
 
 .report-close-session-note .busy-ring {

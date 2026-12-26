@@ -9,8 +9,8 @@ import { Phrase } from "./phrase";
 const SAYS: Record<ReportClosable, MessageName> = {
   checking: "reportClosableChecking",
   ready: "reportClosable",
-  "permission-ask": "reportClosable",
-  "permission-refused": "reportClosable",
+  "permission-ask": "reportClosablePermission",
+  "permission-refused": "reportClosablePermission",
   "by-hand": "reportClosableByHand",
   "moved-on": "reportClosableMovedOn",
 };
@@ -19,7 +19,16 @@ const SAYS: Record<ReportClosable, MessageName> = {
 export function ClosableNotice({ closable }: { closable: ReportClosable }) {
   return (
     <div className="report-notice" role="status">
-      <Phrase text={t(SAYS[closable])} />
+      {closable === "moved-on" ? (
+        <>
+          <strong>
+            <Phrase text={t(SAYS[closable])} />
+          </strong>{" "}
+          <Phrase text={t("reportClosableMovedOnDetail")} />
+        </>
+      ) : (
+        <Phrase text={t(SAYS[closable])} />
+      )}
     </div>
   );
 }
@@ -51,13 +60,16 @@ export interface CloseSessionProps {
 
 const offersNothing = (closable: ReportClosable) => closable === "by-hand" || closable === "moved-on";
 
-/** Closing the session is what such a report leads to, so its button takes the main look. While what is written keeps it
- * from being pressed, the read button is the way on */
-export const closeLeads = ({ closable, unsent }: Pick<CloseSessionProps, "closable" | "unsent">) =>
-  closable === "ready" && !unsent;
+/** Which button has the main look. Closing the session is what such a report leads to, so its button has it, or the one
+ * that gets the permission. While that can only be waited for, none has, so the read button isn't pressed for it. With
+ * something written, or no such button, the read button is the way on, as in any report */
+export function leadOf({ closable, unsent }: Pick<CloseSessionProps, "closable" | "unsent">): "close" | "none" | undefined {
+  if (unsent || offersNothing(closable)) return undefined;
+  return closable === "checking" ? "none" : "close";
+}
 
-/** The two buttons that close something stand side by side: each then says what it closes, and one line under them says
- * what becomes of what is written, in place of the read button's own */
+/** The two buttons that close something stand side by side: one line under them says what becomes of what is written, in
+ * place of the read button's own */
 export const besideClose = (closable: ReportClosable) => closable === "ready" || closable === "checking";
 
 /** The press beside the read button (F3), or what gets the permission it needs */

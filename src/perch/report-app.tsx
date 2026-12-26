@@ -73,7 +73,7 @@ import {
   CloseSessionButton,
   CloseSessionNote,
   besideClose,
-  closeLeads,
+  leadOf,
   type CloseSessionProps,
 } from "./report-closable";
 import "./styles/report.css";
@@ -1150,7 +1150,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
           {/* Outside the article, so quotes, marks, parts and search never take its words (R26) */}
           {!withdrawn && (
             <div className="report-read">
-              <div className="report-read-buttons" data-lead={pressToClose && closeLeads(pressToClose) ? "close" : undefined}>
+              <div className="report-read-buttons" data-lead={pressToClose && leadOf(pressToClose)}>
                 <button
                   type="button"
                   className="report-read-button"
@@ -1158,7 +1158,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                   aria-describedby={isUnsent(has) ? (paired ? CLOSE_NOTE_ID : "report-read-written") : undefined}
                   onClick={() => void send({ read: true })}
                 >
-                  {t(paired ? "reportReadKeepSession" : "reportRead")}
+                  {t(pressToClose ? "reportReadKeepSession" : "reportRead")}
                 </button>
                 {pressToClose && <CloseSessionButton {...pressToClose} />}
               </div>
