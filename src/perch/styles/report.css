@@ -1,6 +1,6 @@
 /* The report window (report-app.tsx, docs/design/reports.md "The report window"). The floating window's page is
    transparent and not selectable (base.css); this window is opaque, and the report's text is selectable to comment on.
-   The colors are the settings window's: the same ground, borders, and amber for the one main action */
+   The colors are the settings window's: the same ground, borders, and amber for each column's main action */
 
 html[data-view="report"],
 html[data-view="report"] body {
