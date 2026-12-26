@@ -74,12 +74,12 @@ Status: designed (the section of the same name under "Detailed design"); not bui
 - F3. One press at the end of the report ends the report and closes that session's pane. The read button stays, for a user who wants to keep the session. The two buttons' words make plain which one closes the session
 - F4. With anything written (a comment, an answer, the note, an attachment), the user can't close by F3's press, as no one would be left to answer; the window says why, and "Send to AI" works as always. Removing what was written brings the press back
 - F5. When the session has started on something new since it sent the report (the user typed to it, or it woke by itself), its word no longer holds (as C7): the window, also one already open, takes the press away, says that the session has started on something else, and points to the close request button (C1)
-- F6. When the pane can't be closed from the app (a terminal other than those #80 supports, Windows, or a pane that can't be told for certain), the window still says the session can be closed, offers no press that closes, and says to close it from its pane. When the user then closes it there with nothing written, the report goes too, without the notice that the agent no longer waits. When only the permission to control the terminal is missing, the window offers to give it, as the jump to the session does
+- F6. When the pane can't be closed from the app (a terminal other than those #80 supports, Windows, or a pane that can't be told for certain), the window still says the session can be closed, offers no press that closes, and says to close it from its pane. When the session is then closed there, or ends by itself, with nothing written, a report open in the window stays and can be read on: in place of the notice that the agent no longer waits, one line says only that the session was closed, and closing the report asks nothing. (Whether the user closed the session or it ended by itself can't be told apart, and the user may be in the middle of reading.) The line of a report not open goes as R9 has it. When only the permission to control the terminal is missing, the window offers to give it, as the jump to the session does
 - F7. A press never closes a pane other than that of the session that sent the report, nor a session that has started again. If the pane doesn't close, the report stays open and says so, and the other buttons still work. If it closes, the window never says the agent no longer waits
 - F8. A press never makes another report the user hasn't handled go away. A session with another report waiting can't say it can be closed, and a session that sends another report later has started on something new (F5)
 - F9. Only the session itself can say it can be closed. A report from a subagent never offers the press
 - F10. Works for Claude Code and Codex wherever #80 can close a pane. A report without the flag, and the close request button, are unchanged
-- F11. Pass: on a dev run, a Claude Code session and a Codex session (its own process, and a shared app-server) each send a report with the flag, and one press ends the report and closes that pane and no other. Writing a comment takes the press away, and removing it brings it back. Typing to the session while the report is open takes the press away with the reason. A failed close leaves the report usable. Where panes can't be closed, the window says to close it by hand, and doing so takes the report away. A subagent's report with the flag offers no press. A report without the flag is unchanged
+- F11. Pass: on a dev run, a Claude Code session and a Codex session (its own process, and a shared app-server) each send a report with the flag, and one press ends the report and closes that pane and no other. Writing a comment takes the press away, and removing it brings it back. Typing to the session while the report is open takes the press away with the reason. A failed close leaves the report usable. Where panes can't be closed, the window says to close it by hand, and after doing so the open report can still be read, with one line saying the session was closed. A subagent's report with the flag offers no press. A report without the flag is unchanged
 
 ### Basic design of such a report
 
@@ -310,14 +310,14 @@ Closing:
 Every 3 s (`WAITER_EVERY_MS`), for each waiting report with the flag:
 
 1. **Who sent it** (F9), once. Claude Code: the waiting command's standard output (`lsof -a -d 1 -p <pid>`; `/proc/<pid>/fd/1` on Linux) names the task id; found in the session's own transcript, the session sent it; found in `subagents/*.jsonl`, or `chickFile` is set, a subagent did. Codex: a thread that is a child in `thread_spawn_edges`, or in the page's `codexParentOf`, is a subagent. Neither found after 30 s → `by-hand`, never a press
-2. **Something new** (F5). The page sends the time of the session's last input (`inputAt`, "Starts working again" above); after `sentAt` → `moved-on`. Also when another report comes from the session later (F8). Kept as an empty file `moved-on` in the report's folder, so it holds over a restart and after that later report is handled. What the session does in the rest of the turn that sent the report isn't input, so it never sets this
+2. **Something new** (F5). The page sends when the session last started on something, by the function C7 uses too (`startedAgainAt` in `close-requests.ts`): the latest of its last input (`inputAt`), the last message typed (`typedMessages`, one typed in the middle of a turn too), `turnFrom`, and the start of its latest turn whoever started it (`turnAt`: `turnSendsCache`, from the whole-transcript read, so a turn that began and ended between two polls counts). After `sentAt` → `moved-on`. `inputAt` alone misses a message from another session, which Claude Code writes as a meta line; `turnAt` has it, a finished background task's notice and a scheduled wake. C7 gets `turnAt` with it. Also when another report comes from the session later (F8). Kept as an empty file `moved-on` in the report's folder, so it holds over a restart and after that later report is handled. What the session does in the rest of the turn that sent the report, and Codex's waiting, start no turn, so they never set this
 3. **Waiting only on this report**
    - Claude Code: status `shell`, exactly one direct child that sources a shell snapshot, that child is an ancestor of the waiting command, and no scheduled wake is pending on the page (`pendingWakeOf`)
    - Codex: from the rollout's lines since `sentAt` (the last 4 MB): no `task_complete` or `turn_aborted`; the last `<command_sessions>` lists one running command; the last call is one that only waits, or the one that ran this `send`; and no child whose rollout's last turn event is `task_started`
    - Anything else: `checking`, and `by-hand` past 60 s. It turns `ready` later if the other work ends without a new turn
 4. **The pane**: `pane_process` and `focus::close::resolve_process` as #80 uses them, with one change, `waiting: true`: `pane_process` takes Claude Code's `shell` as well as `idle`, and `unique_idle_title` takes the target's title with one braille character and a space in front. Titles of other terminals are checked as before, busy ones too, and so are the process's start (before the send), the tty, the owner, the terminal's id, and, for Codex on a shared server, the tty's access time. A close request's call doesn't pass `waiting`, so #80 is unchanged
 
-The page gives what only it knows for each report (`reports_closable_seen`: root, transcript path and size, jump pid, `inputAt`, whether a wake is pending, the Codex parent). With no bird, or a bird in no watched folder, nothing is given → `by-hand`.
+The page gives what only it knows for each report (`reports_closable_seen`: root, transcript path and size, jump pid, `startedAgainAt`, whether a wake is pending, the Codex parent). With no bird, or a bird in no watched folder, nothing is given → `by-hand`.
 
 #### The press
 
@@ -327,12 +327,15 @@ The page gives what only it knows for each report (`reports_closable_seen`: root
 3. Closed: a waiting command still alive gets the reply above, else the folder is deleted. The report leaves the list, and the window shows the next one with a notice, or closes when it was the last (R21)
 4. Not closed: nothing is written. The window says the pane didn't close and the report is still here; every button works again (F7). This is also what the user sees after cancelling a terminal's own question about closing
 
-While step 2 runs the window says it is closing the pane, and its buttons are disabled as while sending. If the terminal asks and the user answers after the 5 s, the next section takes the report away.
+While step 2 runs the window says it is closing the pane, and its buttons are disabled as while sending. If the terminal asks and the user agrees after the 5 s, the report stays, as in the next section.
 
 #### When the session ends by itself or by hand
 
 - The session's process is kept with the report once known (Claude Code and a Codex process of its own: the nearest process with a terminal above the waiting command; a shared server: the terminal process the pane check found), with its start time
-- Every 3 s, for a report with the flag that isn't `moved-on` and has nothing written: that process gone → the report ends as in step 3 of the press, without the notice that the agent no longer waits (F6, F7). This covers a pane closed by hand, a close confirmed late, and Codex's `send` that lives on
+- Every 3 s, for a report with the flag that isn't `moved-on` and has nothing written: that process gone → the report becomes withdrawn with `sessionClosed: true` in its entry (F6, F7). This covers a pane closed by hand, a session that ended by itself, a close agreed to late, and Codex's `send` that lives on
+  - Open in the window, it stays with its text and media, as a withdrawn report does (R9), with the line `reportSessionClosed` in place of `reportWithdrawn`. Closing it asks nothing, as nothing is written
+  - With the window closed it leaves the list at once, as a withdrawn report does
+  - When it leaves the list, a `send` still alive gets the reply with `sessionClosed`, else the folder is deleted. Not before: the command deletes the folder once answered, and the open report still reads from it
 - The waiting command gone while the process is still there: held for 20 s before the report is marked withdrawn, as Claude Code outlives its pane by up to 13 s. Past it the session is alive and stopped waiting (Esc in Codex), and the report is withdrawn as usual
 - With something written, or `moved-on`, it is withdrawn as today, so nothing written is lost (R9)
 - Not covered: a shared server's terminal closed while Tomarigi isn't running. Its process was never kept, so the report stays until the user ends it, as an ordinary report from there does today
@@ -367,8 +370,8 @@ Words in `scripts/locales/report-closable.mjs`, every locale, after `user-review
 | F2 told before the end | the notice at the top |
 | F3 one press; the read button stays; words apart | "The press"; "The window" |
 | F4 not with anything written; why; back when removed | the line under the buttons; `draft.json` read again at the press |
-| F5 something new takes it away, also in an open window | "Which state a report has", step 2; the list's event; the `moved-on` file |
-| F6 can't be closed from the app; closed by hand; permission | `by-hand`, `permission-ask`, `permission-refused`; "When the session ends by itself or by hand" |
+| F5 something new takes it away, typed or by itself, also in an open window | "Which state a report has", step 2 (`startedAgainAt`, shared with C7); the list's event; the `moved-on` file |
+| F6 can't be closed from the app; permission; closed by hand or ended by itself, the open report stays to be read | `by-hand`, `permission-ask`, `permission-refused`; "When the session ends by itself or by hand" (`sessionClosed`, `reportSessionClosed`) |
 | F7 no other pane; not one started again; failure leaves the report; never "no longer waits" after a close | "The press" 1, 2 and 4; the 20 s hold |
 | F8 no other report lost | refused by the command; left out or `moved-on` in the app; read again at the press |
 | F9 not a subagent's | "Which state a report has", step 1 |
@@ -377,7 +380,7 @@ Words in `scripts/locales/report-closable.mjs`, every locale, after `user-review
 | `--closable` with no path is still the answer | `from_args` |
 | Refused at once: button, field, secret, media, another report | "The command and the reply" |
 | The flag goes with the report | `meta.json`, `moved-on` in the report's folder |
-| Counted from the send; the rest of the turn and the waiting aren't new | step 2 (`inputAt` against `sentAt`) |
+| Counted from the send; the rest of the turn and the waiting aren't new | step 2 (`startedAgainAt` against `sentAt`) |
 | #80's checks but one | step 4, `waiting: true` |
 | Everything checked again right before | "The press" 1 |
 | Ends once the pane is gone, without the waiting command | "The press" 2 and 3 |
@@ -389,8 +392,8 @@ Words in `scripts/locales/report-closable.mjs`, every locale, after `user-review
 
 - report-core: the arguments; `ask_marker` against the page's reader on one table, code included
 - `tests/reports-send.test.ts`: the flag in `meta.json`; refused for each marker, for media not taken and for another waiting report, leaving no folder; the same file sent again isn't refused; a `sessionClosed` reply gets `next`
-- Rust, `report_closable.rs`, on lines and process lists written by hand in the forms above: Claude Code with one command, two, a `Monitor`, `busy`, no snapshot; who sent it; Codex waiting by each kind of call, a second command, one that exited, a child running and ended, a turn ended, an unknown form. The step from what was read to the state, as a table: 60 s, moved on, another report, permission. When a session ends: written or not, moved on, the 20 s hold, `send` alive or gone
+- Rust, `report_closable.rs`, on lines and process lists written by hand in the forms above: Claude Code with one command, two, a `Monitor`, `busy`, no snapshot; who sent it; Codex waiting by each kind of call, a second command, one that exited, a child running and ended, a turn ended, an unknown form. The step from what was read to the state, as a table: 60 s, moved on, another report, permission. When a session ends: written or not, moved on, the 20 s hold; kept while the window is open and gone when it isn't; `send` alive (answered as it leaves the list, not before) or gone
 - `focus/close.rs`: the title with a spinner is taken only with `waiting` and only on the target; the tests of #80 as they are; the tmux test also looks that the pane is gone
-- Page: `AGENTS.md` text isn't input (the transcript reader's tests, and a close request that keeps its line); what is sent for each report
-- Window, on the mock, headless in Chromium and WebKit (`tools/report-closable-check.mjs`): every state, writing and removing it, closing, failed
+- Page: `AGENTS.md` text isn't input (a close request keeps its line); a session woken by another session's message, by a finished background task or by a scheduled wake, that worked and stopped again between two polls, has moved on, for a report and for a close request; what is sent for each report
+- Window, on the mock, headless in Chromium and WebKit (`tools/report-closable-check.mjs`): every state, writing and removing it, closing, failed, and the session closed while its report is open
 - In the app, only on panes made for the check: F11 with Claude Code in Ghostty, Codex with a process of its own and on a shared server, each with a second pane that must stay
