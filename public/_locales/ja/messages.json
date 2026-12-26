@@ -1618,35 +1618,47 @@
   "reportClosable": {
     "message": "このセッションの作業は終わっています。報告を読んだら、セッションを閉じて大丈夫です。"
   },
+  "reportClosableChecking": {
+    "message": "このセッションは、まもなく作業を終えます。報告を読んだら、セッションを閉じて大丈夫です。"
+  },
   "reportClosableByHand": {
-    "message": "このセッションの作業は終わっています。報告を読んだら、セッションのペインを閉じて大丈夫です。"
+    "message": "このセッションの作業は終わっています。Tomarigi からは閉じられないので、報告を読んだら、ターミナルで閉じてください。"
   },
   "reportClosableMovedOn": {
-    "message": "このセッションは、報告を送ったあとに別の作業を始めました。閉じてよいかは『終了リクエスト』で聞けます。"
+    "message": "まだ閉じないでください。報告を送ったあとに、このセッションは別の作業を始めました。閉じてよいかは、『終了リクエスト』で AI に聞けます。"
   },
   "reportSessionClosed": {
-    "message": "このセッションは閉じられました。"
+    "message": "このセッションは閉じられました。報告はこのまま読めます。"
+  },
+  "reportReadKeepSession": {
+    "message": "読んだと伝えて、報告だけ閉じる"
   },
   "reportCloseSession": {
-    "message": "読んだので、セッションを閉じる"
+    "message": "報告とセッションを閉じる"
   },
   "reportAllowTerminal": {
     "message": "許可する"
   },
+  "reportCloseSessionPane": {
+    "message": "ターミナルのこのセッションのペインも閉じます"
+  },
   "reportCloseSessionWritten": {
-    "message": "書いた内容も AI に送るので、セッションはまだ閉じられません。書いた内容を消すと閉じられます"
+    "message": "書いた内容は AI に送られ、セッションは残ります。セッションを閉じるには、書いた内容を消してください"
   },
   "reportCloseSessionChecking": {
-    "message": "セッションが後片付けをしています。終わると閉じられます"
+    "message": "作業が終わると、『報告とセッションを閉じる』を押せるようになります"
   },
   "reportCloseSessionClosing": {
     "message": "セッションを閉じています…"
   },
   "reportCloseSessionFailed": {
-    "message": "セッションを閉じられませんでした。報告はこのまま残っています"
+    "message": "セッションを閉じられませんでした。もう一度押すか、ターミナルで閉じてください"
   },
   "reportCloseSessionPermission": {
-    "message": "ここからセッションを閉じるには、Tomarigi にターミナルを操作する許可が要ります"
+    "message": "Tomarigi にターミナルの操作を許可すると、ここからセッションを閉じられます"
+  },
+  "reportCloseSessionRefused": {
+    "message": "システム設定の『オートメーション』で、Tomarigi にターミナルの操作を許可すると、ここからセッションを閉じられます"
   },
   "reportListSessionClosed": {
     "message": "「$TITLE$」のセッションを閉じました",

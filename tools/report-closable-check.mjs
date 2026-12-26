@@ -67,7 +67,7 @@ for (const engine of ENGINES) {
     {
       const { ctx, page } = await open(browser, "none");
       check(engine, "no flag: nothing said, no press", (await notices(page)).length === 0 && (await page.locator(CLOSE).count()) === 0);
-      check(engine, "no flag: the read button is there", (await page.locator(READ).count()) === 1);
+      check(engine, "no flag: the read button is as always", (await page.locator(READ).textContent()) === "読んだと伝えて閉じる");
       await shoot(page, "none");
       await ctx.close();
     }
@@ -76,7 +76,8 @@ for (const engine of ENGINES) {
       const said = await notices(page);
       check(engine, "ready: said before the report", said.length === 1 && said[0].includes("閉じて大丈夫"), JSON.stringify(said));
       check(engine, "ready: the press and the read button", (await page.locator(CLOSE).isEnabled()) && (await page.locator(READ).isEnabled()));
-      check(engine, "ready: nothing said under them", (await note(page)) === "");
+      check(engine, "ready: each says what it closes", (await page.locator(READ).textContent()).includes("報告だけ") && (await page.locator(CLOSE).textContent()) === "報告とセッションを閉じる");
+      check(engine, "ready: the pane goes too, said under them", (await note(page)).includes("ペインも閉じます"), await note(page));
       await shoot(page, "ready");
       const sideTop = () => page.$eval(".report-read", (r) => r.getBoundingClientRect().height);
       const height = await sideTop();
@@ -87,7 +88,7 @@ for (const engine of ENGINES) {
       check(engine, "written: the read button has the main look", (await mainLook(page)) === "read", await mainLook(page));
       check(engine, "written: one line under them", (await page.$$eval(".report-read p", (ps) => ps.length)) === 1);
       check(engine, "written: the buttons keep their places", (await lefts()) === places, `${places} → ${await lefts()}`);
-      check(engine, "written: the press goes, with why", (await page.locator(CLOSE).isDisabled()) && (await note(page)).includes("書いた内容を消すと"), await note(page));
+      check(engine, "written: the press goes, with why", (await page.locator(CLOSE).isDisabled()) && (await note(page)).includes("書いた内容を消して"), await note(page));
       check(engine, "written: described by why", (await page.locator(CLOSE).getAttribute("aria-describedby")) !== null);
       check(engine, "written: the read button stays", await page.locator(READ).isEnabled());
       check(engine, "written: nothing moves", (await sideTop()) === height, `${height} → ${await sideTop()}`);
@@ -98,6 +99,7 @@ for (const engine of ENGINES) {
       await page.waitForTimeout(100);
       const moved = await notices(page);
       check(engine, "moved on while open: no press, and it says so", (await page.locator(CLOSE).count()) === 0 && moved.length === 1 && moved[0].includes("終了リクエスト"), JSON.stringify(moved));
+      check(engine, "moved on: the read button is as always", (await page.locator(READ).textContent()) === "読んだと伝えて閉じる");
       await shoot(page, "moved-on");
       check(engine, "nothing was sent", sent.length === 0);
       await ctx.close();
@@ -114,19 +116,21 @@ for (const engine of ENGINES) {
     {
       const { ctx, page } = await open(browser, "by-hand");
       const said = await notices(page);
-      check(engine, "by hand: says the pane, no press", said[0]?.includes("ペイン") && (await page.locator(CLOSE).count()) === 0, JSON.stringify(said));
+      check(engine, "by hand: says where to close it, no press", said[0]?.includes("ターミナルで閉じて") && (await page.locator(CLOSE).count()) === 0, JSON.stringify(said));
       await shoot(page, "by-hand");
       await live(page, { withdrawn: true, sessionClosed: true });
       await page.waitForTimeout(100);
       const closed = await notices(page);
-      check(engine, "closed by hand: one line, not that nobody waits", closed.length === 1 && closed[0] === "このセッションは閉じられました。", JSON.stringify(closed));
+      check(engine, "closed by hand: one line, not that nobody waits", closed.length === 1 && closed[0].startsWith("このセッションは閉じられました。"), JSON.stringify(closed));
       check(engine, "closed by hand: the report is still read", (await page.locator(".report-markdown h1").count()) === 1 && (await page.locator(".report-read").count()) === 0);
+      const left = await page.$$eval(".report-side button, .report-side h2", (els) => els.map((el) => el.textContent));
+      check(engine, "closed by hand: only closing is left at the side", left.join() === "閉じる", left.join());
       await shoot(page, "session-closed");
       await ctx.close();
     }
     for (const [state, words] of [["permission-ask", "許可する"], ["permission-refused", "システム設定を開く"]]) {
       const { ctx, page } = await open(browser, state);
-      check(engine, `${state}: its button and why`, (await page.locator(CLOSE).textContent()) === words && (await note(page)).includes("許可"));
+      check(engine, `${state}: its button and why`, (await page.locator(CLOSE).textContent()) === words && (await note(page)).includes("許可") && (await note(page)).includes("オートメーション") === (state === "permission-refused"));
       await shoot(page, state);
       await ctx.close();
     }
@@ -157,6 +161,17 @@ for (const engine of ENGINES) {
       const [read, close] = boxes;
       check(engine, "narrow: apart, within the width", (close.left > read.right || close.top > read.bottom) && boxes.every((b) => b.right <= 420), JSON.stringify(boxes));
       await shoot(page, "narrow");
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(browser, "ready", { extra: "&mockCloseFails=1", viewport: { width: 420, height: 640 } });
+      // Pressed with the line under the buttons behind the band at the window's bottom
+      await page.locator(CLOSE).evaluate((b) => b.scrollIntoView({ block: "nearest" }));
+      await page.click(CLOSE);
+      await page.waitForTimeout(1000);
+      const [line, band] = await page.$$eval(`${NOTE}, .report-compose`, (els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+      check(engine, "narrow, didn't close: the line comes out from under the band", line.bottom <= band.top, `${line.bottom} <= ${band.top}`);
+      if (OUT) await page.screenshot({ path: join(OUT, `${engine}-narrow-failed.png`) });
       await ctx.close();
     }
   } finally {

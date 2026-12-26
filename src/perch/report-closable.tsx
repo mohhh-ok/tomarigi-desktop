@@ -1,13 +1,13 @@
 // What the report window says and offers when the session can already be closed (docs/design/close-requests.md "Reports
 // from a session that can already be closed", "The window")
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { t, type MessageName } from "@/lib/i18n";
 import type { ReportClosable } from "@/lib/reports";
 import { Phrase } from "./phrase";
 
 const SAYS: Record<ReportClosable, MessageName> = {
-  checking: "reportClosable",
+  checking: "reportClosableChecking",
   ready: "reportClosable",
   "permission-ask": "reportClosable",
   "permission-refused": "reportClosable",
@@ -28,12 +28,13 @@ export type CloseSessionState = "closing" | "failed" | null;
 
 export const CLOSE_NOTE_ID = "report-close-session-note";
 
-function noteOf(closable: ReportClosable, unsent: boolean, state: CloseSessionState): MessageName | null {
-  if (closable.startsWith("permission")) return "reportCloseSessionPermission";
+function noteOf(closable: ReportClosable, unsent: boolean, state: CloseSessionState): MessageName {
+  if (closable === "permission-ask") return "reportCloseSessionPermission";
+  if (closable === "permission-refused") return "reportCloseSessionRefused";
   if (state === "closing") return "reportCloseSessionClosing";
   if (unsent) return "reportCloseSessionWritten";
   if (closable === "checking") return "reportCloseSessionChecking";
-  return state === "failed" ? "reportCloseSessionFailed" : null;
+  return state === "failed" ? "reportCloseSessionFailed" : "reportCloseSessionPane";
 }
 
 export interface CloseSessionProps {
@@ -55,11 +56,12 @@ const offersNothing = (closable: ReportClosable) => closable === "by-hand" || cl
 export const closeLeads = ({ closable, unsent }: Pick<CloseSessionProps, "closable" | "unsent">) =>
   closable === "ready" && !unsent;
 
-/** Its line says what becomes of what is written for both buttons, so the read button's own line isn't shown */
-export const saysWritten = (closable: ReportClosable) => closable === "ready" || closable === "checking";
+/** The two buttons that close something stand side by side: each then says what it closes, and one line under them says
+ * what becomes of what is written, in place of the read button's own */
+export const besideClose = (closable: ReportClosable) => closable === "ready" || closable === "checking";
 
 /** The press beside the read button (F3), or what gets the permission it needs */
-export function CloseSessionButton({ id, mock, closable, unsent, busy, state, onPress }: CloseSessionProps) {
+export function CloseSessionButton({ id, mock, closable, unsent, busy, onPress }: CloseSessionProps) {
   const [asking, setAsking] = useState(false);
   if (offersNothing(closable)) return null;
   const ask = () => {
@@ -76,7 +78,7 @@ export function CloseSessionButton({ id, mock, closable, unsent, busy, state, on
       type="button"
       className="report-secondary report-close-session"
       disabled={permission ? asking : closable !== "ready" || unsent || busy}
-      aria-describedby={noteOf(closable, unsent, state) ? CLOSE_NOTE_ID : undefined}
+      aria-describedby={CLOSE_NOTE_ID}
       onClick={permission ? ask : onPress}
     >
       {t(!permission ? "reportCloseSession" : closable === "permission-ask" ? "reportAllowTerminal" : "reportOpenSettings")}
@@ -84,14 +86,20 @@ export function CloseSessionButton({ id, mock, closable, unsent, busy, state, on
   );
 }
 
-/** Why it can't be pressed, or what came of it. Its room is kept while it says nothing, so what is under it doesn't move
- * when the first comment comes */
+/** What a press does, why it can't be pressed, or what came of it */
 export function CloseSessionNote({ closable, unsent, state }: Pick<CloseSessionProps, "closable" | "unsent" | "state">) {
-  if (offersNothing(closable)) return null;
+  const line = useRef<HTMLParagraphElement>(null);
   const note = noteOf(closable, unsent, state);
+  const failed = note === "reportCloseSessionFailed";
+  // In a narrow window the band at the bottom may lie over the line, and the press would look as if it did nothing
+  useEffect(() => {
+    if (failed) line.current?.scrollIntoView({ block: "nearest" });
+  }, [failed]);
+  if (offersNothing(closable)) return null;
   return (
-    <p id={CLOSE_NOTE_ID} className="report-read-written report-close-session-note" role="status" data-shown={note !== null}>
-      {note ? <Phrase text={t(note)} /> : "\u00a0"}
+    <p ref={line} id={CLOSE_NOTE_ID} className="report-read-written report-close-session-note" role="status" data-failed={failed || undefined}>
+      {note === "reportCloseSessionClosing" && <span className="busy-ring" aria-hidden />}
+      <Phrase text={t(note)} />
     </p>
   );
 }

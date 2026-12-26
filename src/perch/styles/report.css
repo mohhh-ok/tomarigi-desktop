@@ -1669,9 +1669,25 @@ body.report-media-dragging {
 
 .report-primary:disabled,
 .report-close-session:disabled,
+.report-close-request:disabled,
 .report-read-button:disabled {
   /* Still readable: the button says why it can't be pressed (attachments copying) */
   opacity: 0.65;
+}
+
+/* With no ground of its own, so it isn't taken for the ordinary button beside it that can be pressed */
+.report-read-buttons .report-close-session:disabled {
+  background: none;
+}
+
+.report-close-session-note .busy-ring {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+/* As a send that didn't go (.report-not-sent) */
+.report-close-session-note[data-failed] {
+  color: #f0a894;
 }
 
 .report-dialog-backdrop {

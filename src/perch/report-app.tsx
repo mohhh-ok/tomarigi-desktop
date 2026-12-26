@@ -72,8 +72,8 @@ import {
   ClosableNotice,
   CloseSessionButton,
   CloseSessionNote,
+  besideClose,
   closeLeads,
-  saysWritten,
   type CloseSessionProps,
 } from "./report-closable";
 import "./styles/report.css";
@@ -1101,7 +1101,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
     state: held.closeSession,
     onPress: () => void closeSession(),
   };
-  const oneNote = !!pressToClose && saysWritten(pressToClose.closable);
+  const paired = !!pressToClose && besideClose(pressToClose.closable);
   // Closed with nothing written: nothing was lost, so it isn't said as an agent that stopped waiting (F6)
   const sessionClosed = withdrawn && !!live.sessionClosed && !written;
   const draggableMedia = hasDraggableMedia(loaded.media);
@@ -1155,10 +1155,10 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                   type="button"
                   className="report-read-button"
                   disabled={!canEndEmpty}
-                  aria-describedby={isUnsent(has) ? (oneNote ? CLOSE_NOTE_ID : "report-read-written") : undefined}
+                  aria-describedby={isUnsent(has) ? (paired ? CLOSE_NOTE_ID : "report-read-written") : undefined}
                   onClick={() => void send({ read: true })}
                 >
-                  {t("reportRead")}
+                  {t(paired ? "reportReadKeepSession" : "reportRead")}
                 </button>
                 {pressToClose && <CloseSessionButton {...pressToClose} />}
               </div>
@@ -1166,7 +1166,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
               {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
               {notSaved?.read ? (
                 notSentLine
-              ) : oneNote ? null : (
+              ) : paired ? null : (
                 <p id="report-read-written" className="report-read-written" data-shown={isUnsent(has)}>
                   {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
                 </p>
@@ -1194,9 +1194,11 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
           {partOver && <NewCommentTarget part={partOver} />}
         </main>
         <aside className={`report-side${listed.length ? "" : " report-side-empty"}`} ref={sideRef}>
-          <h2 className="report-side-heading">
-            <CommentsHeading count={comments.length} />
-          </h2>
+          {!sessionClosed && (
+            <h2 className="report-side-heading">
+              <CommentsHeading count={comments.length} />
+            </h2>
+          )}
           {selectHint && <SelectHint where="list" media={draggableMedia} dragOut={dragOut} buttons={hasButtons} />}
           <ol className="report-comments">
             {listed.map((c) =>
@@ -1293,12 +1295,15 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
             {withdrawn ? (
               <>
                 {endedNotice}
-                <button type="button" className="report-secondary" onClick={() => void discard()}>
+                {/* A session closed with nothing written leaves nothing to copy: closing is the one thing to do */}
+                <button type="button" className={sessionClosed ? "report-primary" : "report-secondary"} onClick={() => void discard()}>
                   {t(inWindow.othersLeft ? "reportCloseThis" : "reportClose")}
                 </button>
-                <button type="button" className="report-primary" onClick={() => void copyAll()}>
-                  {copyLabel(copied, "reportCopyAll")}
-                </button>
+                {!sessionClosed && (
+                  <button type="button" className="report-primary" onClick={() => void copyAll()}>
+                    {copyLabel(copied, "reportCopyAll")}
+                  </button>
+                )}
               </>
             ) : (
               <>

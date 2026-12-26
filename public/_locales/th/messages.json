@@ -1618,35 +1618,47 @@
   "reportClosable": {
     "message": "This session has finished its work. Once you’ve read the report, you can close the session."
   },
+  "reportClosableChecking": {
+    "message": "This session is about to finish its work. Once you’ve read the report, you can close the session."
+  },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Once you’ve read the report, you can close the session from its own pane."
+    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
   },
   "reportClosableMovedOn": {
-    "message": "This session has started on something else since it sent the report. To find out whether it can be closed, press “Ask to close”."
+    "message": "Don’t close this session yet. It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed."
+    "message": "This session has been closed. You can still read the report."
+  },
+  "reportReadKeepSession": {
+    "message": "Tell the AI I’ve read it and close only the report"
   },
   "reportCloseSession": {
-    "message": "I’ve read it — close the session"
+    "message": "Close the report and the session"
   },
   "reportAllowTerminal": {
     "message": "Allow"
   },
+  "reportCloseSessionPane": {
+    "message": "This also closes the session’s pane in the terminal"
+  },
   "reportCloseSessionWritten": {
-    "message": "What you’ve written goes to the AI too, so the session can’t close yet. Delete it to close the session"
+    "message": "What you’ve written goes to the AI, and the session stays open. To close the session, delete what you’ve written"
   },
   "reportCloseSessionChecking": {
-    "message": "You can close the session as soon as it finishes up"
+    "message": "You can press “Close the report and the session” once it finishes"
   },
   "reportCloseSessionClosing": {
     "message": "Closing the session…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. The report is still here"
+    "message": "Couldn’t close the session. Press the button again, or close it in the terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "To close the session from here, Tomarigi needs permission to control the terminal"
+    "message": "Allow Tomarigi to control the terminal, and you can close the session from here"
+  },
+  "reportCloseSessionRefused": {
+    "message": "Allow Tomarigi to control the terminal under “Automation” in System Settings, and you can close the session from here"
   },
   "reportListSessionClosed": {
     "message": "Closed the session of “$TITLE$”",
