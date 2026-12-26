@@ -156,6 +156,12 @@ export function turnAt(ledger: readonly TurnSends[] | undefined, at: number | un
   return ledger.findLast((t) => t.startAt <= at);
 }
 
+/** When the latest turn started, whoever started it; undefined when no start was read */
+export function latestTurnStart(ledger: readonly TurnSends[] | undefined): number | undefined {
+  const at = ledger?.at(-1)?.startAt;
+  return at !== undefined && Number.isFinite(at) ? at : undefined;
+}
+
 /** The sessions messaged in the turn that was running at `at` (turnAt); undefined when the ledger has none */
 export function turnSentToAt(ledger: readonly TurnSends[] | undefined, at: number | undefined): string[] | undefined {
   const turn = turnAt(ledger, at);

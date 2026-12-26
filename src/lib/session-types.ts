@@ -97,7 +97,8 @@ export interface SessionView {
   state: BirdState;
   sinceMs: number; // time since the last write
   // saidAt: its last write, the lines that only end a turn aside (lastSaidAt in lib/transcript.ts)
-  transcript?: { path: string; size: number; modified: number; saidAt: number; inputAt?: number };
+  // turnAt: the start of its latest turn, whoever started it (turnSendsCache in lib/session-store.ts)
+  transcript?: { path: string; size: number; modified: number; saidAt: number; inputAt?: number; turnAt?: number };
   toolName?: string; // tool name while idle on a tool_use
   chicks?: ChickView[]; // subagents (exist only as children of a parent)
   // Snippet of the latest user message (pickSnippet). Always shows "what this session was asked to do"

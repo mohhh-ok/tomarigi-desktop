@@ -38,7 +38,7 @@ import {
   typedCache,
 } from "./session-store";
 import { watchedDeciders } from "./watched-deciders";
-import { firstMessagesTo, rememberTurnSends, sendsLookupAt, turnMessagesAt, turnSentToAt } from "./turn-sends";
+import { firstMessagesTo, latestTurnStart, rememberTurnSends, sendsLookupAt, turnMessagesAt, turnSentToAt } from "./turn-sends";
 import { sessionIdOfViewId, settleLiveness } from "./session-liveness";
 import { feedTurnMessages, feedTyped, turnStartOf, turnTextOf, turnUserMessages } from "./session-tail";
 import { REQUESTS_ENABLED } from "./requests-enabled";
@@ -309,6 +309,7 @@ function buildViews(
         transcript: {
           path: file.path, size: file.size, modified: file.lastModified, saidAt: lastSaidAt(tail, file.lastModified),
           inputAt: turnMessageCache.get(id)?.inputAt,
+          turnAt: latestTurnStart(turnSendsCache.get(id)),
         },
       }),
       toolName: tail.kind === "tool_use" ? tail.toolName : undefined,

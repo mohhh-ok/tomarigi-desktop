@@ -36,6 +36,15 @@ export const NO_WAKE_MS = 5 * 60_000;
 // The reason shown on the line; the full reason is in the conversation
 export const REASON_MAX = 80;
 
+/**
+ * When the session last started on something, whoever or whatever started it; 0 when nothing was read. After its word
+ * that it can be closed, the word no longer holds (C7, F5). turnAt has the turns inputAt doesn't: another session's
+ * message is a meta line
+ */
+export function startedAgainAt(view: Pick<SessionView, "transcript" | "turnFrom" | "typedMessages">): number {
+  return Math.max(view.transcript?.inputAt ?? 0, view.transcript?.turnAt ?? 0, view.turnFrom ?? 0, view.typedMessages?.at(-1)?.at ?? 0);
+}
+
 export type CloseRequestStep =
   | { kind: "none" }
   | { kind: "set-decider"; decider: string }
@@ -72,8 +81,7 @@ export function closeRequestStep(
     return { kind: "none" };
   }
   const answer = r.sentAt ?? r.answeredAt;
-  const input = Math.max(view.transcript?.inputAt ?? 0, view.turnFrom ?? 0, view.typedMessages?.at(-1)?.at ?? 0);
-  if (answer !== undefined && input > answer) return { kind: "remove" };
+  if (answer !== undefined && startedAgainAt(view) > answer) return { kind: "remove" };
   if (r.idleAt === undefined) return working ? { kind: "none" } : { kind: "idle" };
   return lastWrite > r.idleAt ? { kind: "remove" } : { kind: "none" };
 }

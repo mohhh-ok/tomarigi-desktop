@@ -6,6 +6,7 @@ import {
   paneCandidate,
   cutReason,
   missingRemoves,
+  startedAgainAt,
   type MissingTrack,
   NO_ANSWER_QUIET_MS,
   NO_WAKE_MS,
@@ -15,6 +16,8 @@ import {
 import { readCodexTail } from "../src/lib/codex-transcript.ts";
 import { turnMessageCache } from "../src/lib/session-store.ts";
 import { feedTurnMessages } from "../src/lib/session-tail.ts";
+import { readTail } from "../src/lib/transcript.ts";
+import { latestTurnStart, rememberTurnSends } from "../src/lib/turn-sends.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
 import { fileOf } from "./helpers/native-file.ts";
 
@@ -179,6 +182,33 @@ describe("after the answer", () => {
     };
     expect(await read("agents-md", message(T, "Fix the build"), message(T + 5_000, agentsMd))).toBe("idle");
     expect(await read("typed", message(T, "Fix the build"), message(T + 5_000, "One more thing"))).toBe("remove");
+  });
+  // Seen by no poll while it worked: the first poll after the answer finds it stopped again
+  test.each([
+    ["another session's message", { isMeta: true, turnOrigin: "peer", origin: { kind: "peer", name: "other" } }],
+    ["a finished background task", { turnOrigin: "task_notification", origin: { kind: "task-notification" } }],
+    ["a scheduled wake", { turnOrigin: "scheduled" }],
+  ])("woken by %s, worked and stopped again between two polls", async (name, wake) => {
+    const line = (at: number, type: string, extra: object, text: string) => ({
+      type,
+      timestamp: new Date(at).toISOString(),
+      message: { role: type, content: [{ type: "text", text }] },
+      ...extra,
+    });
+    const typed = line(T, "user", { turnOrigin: "human", origin: { kind: "human" } }, "Fix the build");
+    const word = line(T + 2_000, "assistant", {}, "Done.");
+    const woken = [line(T + 5_000, "user", wake, "news"), line(T + 6_000, "assistant", {}, "Handled.")];
+    const seen = async (id: string, lines: object[]) => {
+      const tail = await readTail(fileOf(lines));
+      feedTurnMessages(id, tail.events);
+      const ledgers = new Map();
+      rememberTurnSends(ledgers, id, tail.turnSends!);
+      const transcript = { path: "", size: 1, modified: T, saidAt: T + 6_000, inputAt: turnMessageCache.get(id)?.inputAt, turnAt: latestTurnStart(ledgers.get(id)) };
+      const view = claudeView({ state: "done", transcript });
+      return [startedAgainAt(view), closeRequestStep({ ...answered, sentAt: T + 3_000 }, [view], T + 9_000, noParent).kind];
+    };
+    expect(await seen(`${name} before`, [typed, word])).toEqual([T, "idle"]);
+    expect(await seen(name, [typed, word, ...woken])).toEqual([T + 5_000, "remove"]);
   });
   test("a wake that finished between polls, but not a delayed render of an old write", () => {
     const idle = { ...answered, idleAt: T + 9000 };
