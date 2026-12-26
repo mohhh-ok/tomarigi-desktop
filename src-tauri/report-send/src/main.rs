@@ -8,7 +8,7 @@ mod take;
 use report_core::media::LIMITS;
 use report_core::private_fs::{make_dir, read_json, write_private};
 use report_core::process;
-use report_core::replace::{replace_older, Sender};
+use report_core::replace::{another_waits, replace_older, Sender};
 use report_core::secret_marker;
 use report_core::waiter::Waiter;
 use report_core::{home, now_ms};
@@ -29,6 +29,15 @@ const POLL: Duration = Duration::from_millis(500);
 fn fail(reason: &str, message: &str) -> ! {
     println!("{}", json!({ "status": "error", "reason": reason, "message": message }));
     std::process::exit(1);
+}
+
+/// The report can't be sent as one whose session can already be closed. Said at once rather than beside a report sent
+/// anyway: Claude Code reads the output only when the command ends, after the user's reply
+fn not_closable(why: &str) -> ! {
+    fail(
+        "not-closable",
+        &format!("The report wasn't sent, as it can't say this session can already be closed: {why}. Send it again without --closable."),
+    )
 }
 
 /// What Codex gives as the reason for running the command outside its sandbox: what it does, in words its automatic
@@ -212,7 +221,7 @@ fn main() {
     .ok();
 
     let Some(arg) = std::env::args().nth(1) else {
-        fail("usage", "Usage: send <report.md>, send --closable, or send --not-closable \"<reason>\"")
+        fail("usage", "Usage: send [--closable] <report.md>, send --closable, or send --not-closable \"<reason>\"")
     };
     // For the tests, which write a handler.json as the app would (a debug build only)
     if cfg!(debug_assertions) && arg == "--start-time" {
@@ -273,6 +282,7 @@ fn main() {
         send_answer(&dir, agent, &session, not_yet, in_sandbox);
     }
 
+    let (arg, closable) = report_core::answer::report_from_args(&rest).map_or((arg, false), |(path, c)| (path.to_string(), c));
     let path = std::path::absolute(&arg).unwrap_or_else(|_| PathBuf::from(&arg));
     let meta = fs::metadata(&path).ok().filter(|m| m.is_file());
     let Some(meta) = meta else { fail("not-found", &format!("No file at {arg}.")) };
@@ -283,6 +293,16 @@ fn main() {
     let real_source = real_path(&path);
     let title = title_of(&markdown)
         .unwrap_or_else(|| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| arg.clone()));
+    let sender = Sender { agent, session: &session, real_source: &real_source };
+    if closable {
+        if secret_marker::asks(&markdown) {
+            not_closable("the report has a button, an answer field or a secret field, and nobody would be left to answer the user");
+        }
+        // Where processes can't be seen (Codex's sandbox) a report not yet cleared away counts as waiting
+        if another_waits(&dir, &sender, |m| !can_see || Waiter::of(m).is_some_and(|w| w.alive())) {
+            not_closable("another report from this session is still waiting for the user, who would lose it");
+        }
+    }
 
     // The files are taken into the report's folder before meta.json is written, so the app doesn't show it yet; if the
     // command stops while taking, the folder goes with it (or, killed, the app removes it later). When the reports
@@ -293,11 +313,15 @@ fn main() {
     let report_dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
     let mut not_taken = fill(&folder, &markdown, &report_dir, &home)
         .unwrap_or_else(|e| fail("not-found", &format!("Couldn't copy the report's files: {e}.")));
+    if closable && !not_taken.is_empty() {
+        fs::remove_dir_all(&folder).ok();
+        let files: Vec<String> = not_taken.iter().map(|n| format!("{} ({})", n["src"], n["reason"].as_str().unwrap_or(""))).collect();
+        not_closable(&format!("these files can't go into the report, and nobody would be left to tell the user: {}", files.join(", ")));
+    }
 
     // The same file sent again from the same session replaces the older one; another file waits beside it (R10). A
     // handover send can't write there: the app does it when it takes the report in
     if !handover {
-        let sender = Sender { agent, session: &session, real_source: &real_source };
         replace_older(&dir, &id, &sender, |_| true);
     }
 
@@ -314,6 +338,9 @@ fn main() {
         "sentAt": now_ms(),
         "waiter": Waiter::this_process().to_json(),
     });
+    if closable {
+        meta["closable"] = json!(true);
+    }
     if handover {
         meta["handover"] = json!(true);
         *HANDED.lock().unwrap() = Some(folder.clone());
@@ -338,7 +365,7 @@ fn main() {
         std::thread::sleep(POLL);
         if let Some(result) = read_json(&result_path) {
             let result = with_secrets(with_not_taken(result, &not_taken), secret_marker::reply(&markdown, &reports_folder));
-            let (result, code) = with_close_request(result, agent);
+            let (result, code) = with_next(result, agent);
             println!("{result}");
             fs::remove_dir_all(&reports_folder).ok();
             if handover {
@@ -411,9 +438,18 @@ After answering any comments and the note, follow section 4 of the tomarigi-repo
 this report with, in the foreground, as `send --closable` or `send --not-closable \"<what is still left, in the user's \
 language>\"`. In a subagent, tell the session you belong to instead.";
 
-/// A reply with a close request says what to do next, for an agent that no longer has the skill's text in its
-/// conversation; gives the exit code too
-fn with_close_request(mut result: Value, agent: &str) -> (Value, i32) {
+/// Codex's command, and on a shared app-server its turn too, outlive the closed pane
+/// (docs/design/close-requests.md "Checked before designing such a report")
+const SESSION_CLOSED_NEXT: &str = "The user read the report and closed this session's pane, as the report said it could be closed. \
+Nobody reads this conversation any more. Start nothing: run no command, send no report, and end the turn now with one short line.";
+
+/// A reply with a close request, or one from a session that was closed, says what to do next, for an agent that no
+/// longer has the skill's text in its conversation; gives the exit code too
+fn with_next(mut result: Value, agent: &str) -> (Value, i32) {
+    if result["status"] == "sent" && result["sessionClosed"] == true {
+        result["next"] = json!(SESSION_CLOSED_NEXT);
+        return (result, 0);
+    }
     if result["status"] != "sent" || result["closeRequest"] != true {
         return (result, 0);
     }
@@ -508,13 +544,13 @@ mod tests {
     fn only_a_close_request_has_a_next_step_and_its_own_exit_code() {
         let asked = json!({ "status": "sent", "closeRequest": true, "comments": [], "note": "" });
         for (agent, code) in [("claude", CLOSE_REQUEST_CODE), ("codex", 0)] {
-            let (got, got_code) = with_close_request(asked.clone(), agent);
+            let (got, got_code) = with_next(asked.clone(), agent);
             assert_eq!(got_code, code, "{agent}");
             let next = got["next"].as_str().unwrap();
             assert!(next.contains("send --closable") && next.contains("send --not-closable"), "{next}");
         }
         for other in [json!({ "status": "sent", "read": true }), json!({ "status": "closed" }), json!({ "status": "replaced" })] {
-            assert_eq!(with_close_request(other.clone(), "claude"), (other, 0));
+            assert_eq!(with_next(other.clone(), "claude"), (other, 0));
         }
     }
 

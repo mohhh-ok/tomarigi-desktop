@@ -42,6 +42,13 @@ fn secret_fields_are_the_ones_the_page_shows() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
+#[test]
+fn a_report_asks_the_user_when_the_page_shows_a_control() {
+    for row in table("asks.json").as_array().unwrap() {
+        assert_eq!(report_core::secret_marker::asks(row["markdown"].as_str().unwrap()), row["asks"] == true, "{}", row["name"]);
+    }
+}
+
 fn as_json(s: &Source) -> Value {
     match s {
         Source::Local(path) => serde_json::json!({ "kind": "local", "path": path }),

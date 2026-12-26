@@ -30,12 +30,24 @@ fn clean_reason(raw: &str) -> Option<String> {
 pub fn from_args(args: &[String]) -> Option<Result<Option<String>, &'static str>> {
     match args.first().map(String::as_str) {
         Some("--closable") if args.len() == 1 => Some(Ok(None)),
-        Some("--closable") => Some(Err("`send --closable` takes nothing after it.")),
+        // A report whose session can already be closed (`report_from_args`)
+        Some("--closable") if args.len() == 2 => None,
+        Some("--closable") => Some(Err("`send --closable` takes nothing after it, or the path of one report.")),
         Some("--not-closable") => match clean_reason(&args[1..].join(" ")) {
             Some(reason) => Some(Ok(Some(reason))),
             None => Some(Err("`send --not-closable` needs a reason: send --not-closable \"<why, in one line>\".")),
         },
         _ => None,
+    }
+}
+
+/// The report to send, from arguments that aren't an answer, and whether its session can be closed once it is read
+/// (docs/design/close-requests.md "The command and the reply")
+pub fn report_from_args(args: &[String]) -> Option<(&str, bool)> {
+    match args {
+        [flag, path] if flag == "--closable" => Some((path, true)),
+        [path, ..] => Some((path, false)),
+        [] => None,
     }
 }
 
@@ -85,7 +97,11 @@ mod tests {
     #[test]
     fn arguments() {
         assert_eq!(from_args(&args(&["--closable"])), Some(Ok(None)));
-        assert!(matches!(from_args(&args(&["--closable", "x"])), Some(Err(_))));
+        assert_eq!(from_args(&args(&["--closable", "r.md"])), None, "a report");
+        assert!(matches!(from_args(&args(&["--closable", "r.md", "x"])), Some(Err(_))));
+        assert_eq!(report_from_args(&args(&["--closable", "r.md"])), Some(("r.md", true)));
+        assert_eq!(report_from_args(&args(&["r.md"])), Some(("r.md", false)));
+        assert_eq!(report_from_args(&[]), None);
         assert_eq!(from_args(&args(&["--not-closable", "  a server runs "])), Some(Ok(Some("a server runs".into()))));
         assert_eq!(from_args(&args(&["--not-closable", "two", "words"])), Some(Ok(Some("two words".into()))));
         assert!(matches!(from_args(&args(&["--not-closable", "  "])), Some(Err(_))));

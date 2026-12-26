@@ -34,9 +34,42 @@ pub fn replace_older(reports: &Path, id: &str, sender: &Sender, may_end: impl Fn
     }
 }
 
+/// Whether another report of the same session waits for the user: not the same file's, which a new send replaces, nor one
+/// answered already. `waits` says whether the command of a report still runs
+pub fn another_waits(reports: &Path, sender: &Sender, waits: impl Fn(&Value) -> bool) -> bool {
+    let Ok(names) = fs::read_dir(reports) else { return false };
+    names.flatten().any(|e| {
+        !e.path().join("result.json").exists()
+            && read_json(&e.path().join("meta.json")).is_some_and(|m| {
+                m["agent"] == sender.agent && m["sessionId"] == sender.session && m["realSource"] != sender.real_source && waits(&m)
+            })
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn another_report_waits_only_for_the_same_session_and_another_file() {
+        let sender = Sender { agent: "codex", session: "s", real_source: "/r.md" };
+        let rows = [
+            ("another file", "codex", "s", "/o.md", true, false, true),
+            ("the same file, to be replaced", "codex", "s", "/r.md", true, false, false),
+            ("another session", "codex", "t", "/o.md", true, false, false),
+            ("another agent", "claude", "s", "/o.md", true, false, false),
+            ("its command has gone", "codex", "s", "/o.md", false, false, false),
+            ("answered", "codex", "s", "/o.md", true, true, false),
+        ];
+        for (name, agent, session, src, waits, answered, expected) in rows {
+            let reports = test_dir::TestDir::new("tomarigi-another");
+            put(&reports, "one", json!({ "agent": agent, "sessionId": session, "realSource": src, "waits": waits }));
+            if answered {
+                fs::write(reports.join("one").join("result.json"), "{}").unwrap();
+            }
+            assert_eq!(another_waits(&reports, &sender, |m| m["waits"] == true), expected, "{name}");
+        }
+    }
 
     fn put(reports: &Path, id: &str, meta: Value) {
         fs::create_dir_all(reports.join(id)).unwrap();

@@ -12,6 +12,7 @@ use std::path::Path;
 const MAX_SCAN: usize = 1000;
 const MAX_ATTRIBUTES: usize = 2000;
 pub const MARKER: &str = ":secret[";
+const OPENINGS: [&str; 3] = [MARKER, ":button[", ":input["];
 /// The saved marks, beside `draft.json`; written by the app, read by the command
 pub const MARKS_FILE: &str = "secrets.json";
 
@@ -202,7 +203,7 @@ impl InlineRule for ReportMarkers {
             return None;
         }
         let src = &state.src[state.pos..state.pos_max];
-        let open = [MARKER, ":button[", ":input["].into_iter().find(|m| src.starts_with(m))?;
+        let open = OPENINGS.into_iter().find(|m| src.starts_with(m))?;
         let (label, len) = words_of(&src[open.len()..])?;
         let end = open.len() + len;
         if open != MARKER {
@@ -223,24 +224,34 @@ fn marker_parser() -> MarkdownIt {
     md
 }
 
-/// The report's secret fields in the order the page numbers them. The words of an image are its alt text, laid out as
-/// text, so a marker there is no field
-pub fn markers(markdown: &str) -> Vec<Marker> {
-    if !markdown.contains(MARKER) {
-        return Vec::new();
-    }
+/// Each node of the report in order. The words of an image are its alt text, laid out as text, so a marker there is none
+fn each_node(markdown: &str, mut visit: impl FnMut(&Node)) {
     let root = marker_parser().parse(markdown);
-    let mut out = Vec::new();
     let mut left = vec![&root];
     while let Some(node) = left.pop() {
-        if let Some(m) = node.cast::<Marker>() {
-            out.push(m.clone());
-        }
+        visit(node);
         if node.cast::<Image>().is_none() {
             left.extend(node.children.iter().rev());
         }
     }
+}
+
+/// The report's secret fields in the order the page numbers them
+pub fn markers(markdown: &str) -> Vec<Marker> {
+    let mut out = Vec::new();
+    if markdown.contains(MARKER) {
+        each_node(markdown, |node| out.extend(node.cast::<Marker>().cloned()));
+    }
     out
+}
+
+/// Whether the report has a button, an answer field or a secret field for the user
+pub fn asks(markdown: &str) -> bool {
+    let mut any = false;
+    if OPENINGS.iter().any(|m| markdown.contains(m)) {
+        each_node(markdown, |node| any |= node.cast::<Marker>().is_some() || node.cast::<OtherMarker>().is_some());
+    }
+    any
 }
 
 /// Which fields `marks` (the content of `MARKS_FILE`) says were saved: a mark counts only for the same file and key

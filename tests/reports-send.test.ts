@@ -296,6 +296,70 @@ describe("the report command", () => {
     }
   });
 
+  // docs/design/close-requests.md "The command and the reply"
+  describe("--closable with a report", () => {
+    const closable = (file: string, session = "sess-1") =>
+      Bun.spawn([SEND, "--closable", file], {
+        cwd: work,
+        env: { PATH: "/usr/bin:/bin", HOME: work, TOMARIGI_REPORTS_DIR: dir, TOMARIGI_HANDOVER_DIRS: "", CLAUDE_CODE_SESSION_ID: session },
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+    const sentTitled = (title: string) => () =>
+      reportFolders().find((n) => existsSync(join(dir, n, "meta.json")) && !existsSync(join(dir, n, "result.json")) && metaOf(n).title === title);
+    async function refused(p: ReturnType<typeof closable>, why: string) {
+      expect(await p.exited).toBe(1);
+      const out = JSON.parse(await new Response(p.stdout).text());
+      expect(out).toMatchObject({ status: "error", reason: "not-closable" });
+      expect(out.message).toContain(why);
+      expect(out.message).toContain("Send it again without --closable");
+    }
+
+    test("the flag is kept with the report, and a closed session's reply says to start nothing", async () => {
+      handlerUp();
+      writeFileSync(join(work, "r.md"), "# Last\n");
+      const p = closable("r.md");
+      try {
+        await waitFor(() => sentTitled("Last")() !== undefined);
+        const name = sentTitled("Last")()!;
+        expect(metaOf(name)).toMatchObject({ closable: true, source: "r.md" });
+        writeFileSync(join(dir, name, "result.json"), JSON.stringify({ status: "sent", read: true, sessionClosed: true, comments: [], note: "" }));
+        expect(await p.exited).toBe(0);
+        expect(JSON.parse(await new Response(p.stdout).text()).next).toContain("Start nothing");
+      } finally {
+        if (p.exitCode === null) p.kill();
+      }
+    });
+
+    test("refused for a control in it and for a file it can't take, leaving nothing", async () => {
+      handlerUp();
+      writeFileSync(join(work, "ask.md"), "# Ask\n\nGo on? :button[Yes]\n");
+      await refused(closable("ask.md"), "a button");
+      writeFileSync(join(work, "gone.md"), "# Gone\n\n![gone](gone.png)\n");
+      await refused(closable("gone.md"), '"gone.png" (missing)');
+      expect(reportFolders()).toEqual([]);
+    });
+
+    test("refused while another report of the session waits, but not for the same file or another session", async () => {
+      handlerUp();
+      writeFileSync(join(work, "a.md"), "# First\n");
+      writeFileSync(join(work, "b.md"), "# Second\n");
+      const running = [send("a.md")];
+      try {
+        await waitFor(() => sentTitled("First")() !== undefined);
+        const first = sentTitled("First")()!;
+        await refused(closable("b.md"), "another report");
+        running.push(closable("b.md", "sess-2"));
+        await waitFor(() => sentTitled("Second")() !== undefined);
+        running.push(closable("a.md"));
+        await waitFor(() => reportFolders().some((n) => n !== first && existsSync(join(dir, n, "meta.json")) && metaOf(n).title === "First"));
+      } finally {
+        for (const p of running) p.kill();
+        await Promise.all(running.map((p) => p.exited));
+      }
+    });
+  });
+
   // R23: the one that started the run set TOMARIGI_NO_REPORT, so its reply goes back to it, not to the user
   describe("started with TOMARIGI_NO_REPORT", () => {
     function sendWith(value: string, extra: Record<string, string>) {

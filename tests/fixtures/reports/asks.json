@@ -1,0 +1,15 @@
+[
+  { "name": "plain text", "markdown": "# Done\n\nNothing is left: see [the page](https://a.b).", "asks": false },
+  { "name": "a button", "markdown": "Go on? :button[Yes]{.go}", "asks": true },
+  { "name": "a button in a table cell", "markdown": "| a |\n| --- |\n| :button[Yes] |", "asks": true },
+  { "name": "an answer field", "markdown": ":input[Which day?]", "asks": true },
+  { "name": "a secret field", "markdown": ":secret[k]{file=\"/a\" key=\"K\"}", "asks": true },
+  { "name": "a secret field that can't be read", "markdown": ":secret[k]", "asks": true },
+  { "name": "inline code", "markdown": "Write `:button[Yes]` or `:input[Why?]`", "asks": false },
+  { "name": "a code block", "markdown": "```\n:button[Yes]\n:secret[k]\n```", "asks": false },
+  { "name": "an escaped colon", "markdown": "\\:button[Yes]", "asks": false },
+  { "name": "empty words", "markdown": ":button[ ]", "asks": false },
+  { "name": "inside a link's text", "markdown": "[see :button[x]](https://a.b)", "asks": false },
+  { "name": "an image's words", "markdown": "![:button[x]](a.png)", "asks": false },
+  { "name": "never closed", "markdown": ":button[Yes", "asks": false }
+]

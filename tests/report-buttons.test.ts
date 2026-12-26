@@ -1,6 +1,7 @@
 // Buttons the agent puts in a report (docs/design/reports.md "Buttons the agent puts in a report (R25)"): where the
 // syntax makes a button and where it stays text as written
 import { describe, expect, test } from "bun:test";
+import asks from "./fixtures/reports/asks.json";
 import { renderReport } from "../src/lib/report-markdown.ts";
 import { pressedButtons, pressOf } from "../src/lib/report-buttons.ts";
 import { narrowToQuote, sentResult } from "../src/lib/reports.ts";
@@ -11,6 +12,10 @@ function buttons(html: string): string[] {
 }
 
 const at = (html: string) => [...html.matchAll(/data-button="(\d+)"/g)].map((m) => Number(m[1]));
+
+test.each(asks.map((row) => [row.name, row] as const))("a control for the user, as the command reads it: %s", (_, row) => {
+  expect(/data-(button|field|secret)="/.test(renderReport(row.markdown))).toBe(row.asks);
+});
 
 describe("the syntax", () => {
   const rows: { name: string; markdown: string; words: string[]; has?: string[]; hasNot?: string[] }[] = [
