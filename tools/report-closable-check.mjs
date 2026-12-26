@@ -95,6 +95,17 @@ for (const engine of ENGINES) {
       await shoot(page, "written");
       await typeNote(page, "");
       check(engine, "taken away: the press comes back", await page.locator(CLOSE).isEnabled());
+      const words = await page.locator(".report-markdown p").first().boundingBox();
+      await page.mouse.move(words.x + 2, words.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(words.x + 160, words.y + 10, { steps: 6 });
+      await page.mouse.up();
+      await page.fill(".report-selection-box textarea", "ここは？");
+      await page.waitForTimeout(100);
+      check(engine, "a comment on a part: the press goes, with why", (await page.locator(CLOSE).isDisabled()) && (await note(page)).includes("書いた内容を消して"), await note(page));
+      await page.fill(".report-selection-box textarea", "");
+      await page.waitForTimeout(100);
+      check(engine, "the comment taken away: the press comes back", await page.locator(CLOSE).isEnabled());
       await live(page, { closable: "moved-on" });
       await page.waitForTimeout(100);
       const moved = await notices(page);
