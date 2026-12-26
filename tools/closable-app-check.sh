@@ -52,6 +52,7 @@ case "${1:-}" in
     rsync -a "$page/" "$stage/page/"
     printf '# A finished job\n\nThe job is done, and nothing is left to do.\n\n- One thing was made\n- It was checked\n' >"$stage/report.md"
     rsync -a -e 'ssh -4' "$stage/" "$host:$DIR/"
+    rsync -a --delete -e "ssh -4" "$stage/page/" "$host:$DIR/page/"
     rm -r "$stage"
     ;;
   serve)
@@ -62,6 +63,8 @@ case "${1:-}" in
     mkdir -p "$HOME/.tomarigi/$SUFFIX"
     [ -f "$HOME/.tomarigi/$SUFFIX/settings.json" ] ||
       printf '{"windowMode":"normal","openReportsOnArrival":true,"chirps":false,"readAloud":false}\n' >"$HOME/.tomarigi/$SUFFIX/settings.json"
+    # The page server gives no cache headers, so the webview could show the page of the build before
+    rm -rf "$HOME/Library/Caches/net.mohtech.tomarigi-desktop.$SUFFIX/WebKit"
     exec open -n -g --env TOMARIGI_KEY_BACKEND=webview --env "TOMARIGI_SHOT_ON_FILE=$DIR/shoot" "$APP"
     ;;
   next)
