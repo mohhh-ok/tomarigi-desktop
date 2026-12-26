@@ -74,7 +74,10 @@ case "${1:-}" in
     cp "$DIR/report.md" "$DIR/report-$$.md"
     send="$DIR/send --closable $DIR/report-$$.md"
     wait='Run it in the background (run_in_background), then end your turn.'
-    set -- claude --model haiku --strict-mcp-config --setting-sources project --allowedTools 'Bash,Task' --
+    # Nothing but the command under check runs without asking, and a subagent only where one is under check
+    allowed="Bash($DIR/send:*)"
+    [ "$kind" = claude-chick ] && allowed="$allowed,Task"
+    set -- claude --model haiku --strict-mcp-config --setting-sources project --allowedTools "$allowed" --
     # shellcheck disable=SC2016
     poll='Keep this turn open and poll it until it prints; if it needs to run outside the sandbox, ask for that.'
     case $kind in
