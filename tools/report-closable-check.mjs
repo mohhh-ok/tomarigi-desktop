@@ -109,6 +109,7 @@ for (const engine of ENGINES) {
       await page.fill(".report-selection-box textarea", "");
       await page.waitForTimeout(100);
       check(engine, "the comment taken away: the press comes back", await page.locator(CLOSE).isEnabled());
+      await page.keyboard.press("Escape");
       await live(page, { closable: "moved-on" });
       await page.waitForTimeout(100);
       const moved = await notices(page);
