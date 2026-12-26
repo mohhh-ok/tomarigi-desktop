@@ -1679,7 +1679,7 @@
     "message": "Di Pengaturan Sistem, pada “Privasi & Keamanan” > “Automasi”, izinkan Tomarigi mengontrol terminal. Setelah itu, Anda bisa menutup sesi di sini"
   },
   "reportListSessionClosed": {
-    "message": "Sesi “$TITLE$” sudah ditutup",
+    "message": "Sesi untuk “$TITLE$” sudah ditutup",
     "placeholders": {
       "title": {
         "content": "$1"

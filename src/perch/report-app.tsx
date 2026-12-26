@@ -175,6 +175,8 @@ const MOCK_CLOSE_MS = 600;
 const SAVE_DELAY_MS = 300;
 // How long a deleted comment can be put back
 const UNDO_MS = 6000;
+// How long the press that closes a session is held after another report ended in the window
+const NEXT_PRESS_MS = 1000;
 
 /** The mock kinds that are no longer waited for (R9) */
 export const mockWithdrawn = (kind: Mock) => kind === "withdrawn" || kind === "attachments-withdrawn" || kind === "images-withdrawn" || kind === "buttons-withdrawn" || kind === "secrets-withdrawn";
@@ -370,6 +372,17 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   const [endedText, setEndedText] = useState<EndedNotice | null>(null);
   const endedAt = inWindow.ended?.at;
   useEffect(() => setEndedText(inWindowRef.current.ended ?? null), [endedAt]);
+  // The next report's press lies where the last one's was: a second press meant for that one must not close this
+  // report's session unread
+  const heldFor = () => (endedAt ?? 0) + NEXT_PRESS_MS - Date.now();
+  const [justCame, setJustCame] = useState(() => heldFor() > 0);
+  useLayoutEffect(() => {
+    const left = heldFor();
+    setJustCame(left > 0);
+    if (left <= 0) return;
+    const timer = setTimeout(() => setJustCame(false), left);
+    return () => clearTimeout(timer);
+  }, [endedAt]);
   // The comment shown on both sides: its marked text and its place in the list (R6)
   // The gallery's shot shows its second comment as the shown one
   const [active, setActive] = useState<string | null>(mock === "gallery" ? "g2" : null);
@@ -1097,7 +1110,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
     mock: !!mock,
     closable: live.closable,
     unsent: isUnsent(has),
-    busy: !canEndEmpty,
+    busy: !canEndEmpty || justCame,
     state: held.closeSession,
     onPress: () => void closeSession(),
   };

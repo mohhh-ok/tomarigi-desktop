@@ -23,7 +23,7 @@ async function open(browser, state, { list = false, extra = "", viewport = { wid
   const { ctx, page } = await openMock(browser, {
     origin: ORIGIN,
     dist: DIST,
-    query: `view=report&${list ? "mockList=closable,read" : "mockReport=closable"}&mockClosable=${state}${extra}`,
+    query: `view=report&${list ? `mockList=${list === true ? "closable,read" : list}` : "mockReport=closable"}&mockClosable=${state}${extra}`,
     viewport,
     wait: ".report-markdown h1",
     settle: 200,
@@ -181,6 +181,23 @@ for (const engine of ENGINES) {
       const ended = plain(await page.locator(".report-ended").textContent());
       check(engine, "closed: the next report, and it says the session closed", ended.includes("セッションを閉じました") && (await page.locator(CLOSE).count()) === 0, ended);
       await shoot(page, "next");
+      await ctx.close();
+    }
+    {
+      const { ctx, page } = await open(browser, "ready", { list: "closable,closable,closable", viewport: { width: 1000, height: 2400 } });
+      const rows = () => page.locator(".report-list-row").count();
+      const before = await rows();
+      await page.click(CLOSE);
+      // Where the next report's press comes to lie, pressed again and again
+      const box = await page.locator(CLOSE).boundingBox();
+      for (let i = 0; i < 10; i++) {
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForTimeout(100);
+      }
+      await page.waitForTimeout(800);
+      check(engine, "pressed again and again: only one session closed", before - (await rows()) === 1, `${before} → ${await rows()}`);
+      await page.waitForTimeout(300);
+      check(engine, "then the next report's press works", await page.locator(CLOSE).isEnabled());
       await ctx.close();
     }
     {

@@ -1631,7 +1631,7 @@
     "message": "Sesi ini telah menyelesaikan kerjanya. Tomarigi tidak dapat menutupnya, jadi selepas membaca laporan, tutuplah dalam terminal."
   },
   "reportClosableMovedOn": {
-    "message": "Jangan tutup sesi ini lagi."
+    "message": "Jangan tutup sesi ini dahulu."
   },
   "reportClosableMovedOnDetail": {
     "message": "Selepas menghantar laporan, sesi memulakan kerja lain. Untuk bertanya kepada AI sama ada sesi boleh ditutup, tekan “Minta ditutup”."
@@ -1679,7 +1679,7 @@
     "message": "Dalam Seting Sistem, di “Privasi & Keselamatan” > “Automasi”, benarkan Tomarigi mengawal terminal. Selepas itu, anda boleh menutup sesi di sini"
   },
   "reportListSessionClosed": {
-    "message": "Sesi “$TITLE$” telah ditutup",
+    "message": "Sesi untuk “$TITLE$” telah ditutup",
     "placeholders": {
       "title": {
         "content": "$1"

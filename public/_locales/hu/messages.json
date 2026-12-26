@@ -1637,7 +1637,7 @@
     "message": "A jelentés elküldése után a munkamenet másba kezdett. Ha meg szeretnéd kérdezni az MI-t, hogy bezárható-e, nyomd meg a „Bezárás kérése” gombot."
   },
   "reportSessionClosed": {
-    "message": "Ez a munkamenet be lett zárva. A jelentést továbbra is olvashatod."
+    "message": "Ez a munkamenet bezárult. A jelentést továbbra is olvashatod."
   },
   "reportReadKeepSession": {
     "message": "Szólni az MI-nek, hogy elolvastam, és csak a jelentést bezárni"
@@ -1679,7 +1679,7 @@
     "message": "A Rendszerbeállításokban a(z) „Adatvédelem és biztonság” > „Automatizálás” alatt engedélyezd, hogy a Tomarigi vezérelje a terminált. Utána itt bezárhatod a munkamenetet"
   },
   "reportListSessionClosed": {
-    "message": "A(z) „$TITLE$” munkamenete be lett zárva",
+    "message": "A(z) „$TITLE$” munkamenete bezárult",
     "placeholders": {
       "title": {
         "content": "$1"

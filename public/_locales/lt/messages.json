@@ -1679,7 +1679,7 @@
     "message": "Sistemos nustatymuose, skiltyje „Privacy & Security“ > „Automation“, leiskite Tomarigi valdyti terminalą. Tada galėsite uždaryti sesiją čia"
   },
   "reportListSessionClosed": {
-    "message": "„$TITLE$“ sesija uždaryta",
+    "message": "Ataskaitos „$TITLE$“ sesija uždaryta",
     "placeholders": {
       "title": {
         "content": "$1"

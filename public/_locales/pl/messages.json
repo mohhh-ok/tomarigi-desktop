@@ -1679,7 +1679,7 @@
     "message": "W Ustawieniach systemowych, w „Prywatność i ochrona” > „Automatyzacja”, pozwól Tomarigi sterować terminalem. Potem będzie można zamknąć sesję tutaj"
   },
   "reportListSessionClosed": {
-    "message": "Zamknięto sesję „$TITLE$”",
+    "message": "Zamknięto sesję raportu „$TITLE$”",
     "placeholders": {
       "title": {
         "content": "$1"

@@ -1679,7 +1679,7 @@
     "message": "В Системни настройки, в „Privacy & Security“ > „Automation“, разрешете на Tomarigi да управлява терминала. След това можете да затворите сесията тук"
   },
   "reportListSessionClosed": {
-    "message": "Сесията на „$TITLE$“ е затворена",
+    "message": "Сесията на отчета „$TITLE$“ е затворена",
     "placeholders": {
       "title": {
         "content": "$1"

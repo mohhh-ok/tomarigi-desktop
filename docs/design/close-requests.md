@@ -331,6 +331,8 @@ The page gives what only it knows for each report (`reports_closable_seen`: root
 3. Closed: a waiting command still alive gets the reply above, else the folder is deleted. The report leaves the list, and the window shows the next one with a notice, or closes when it was the last (R21)
 4. Not closed: nothing is written. The window says the pane didn't close and the report is still here; every button works again (F7). This is also what the user sees after cancelling a terminal's own question about closing
 
+The next report's press comes where the last one's was, so it is held for 1 s after any report ended in the window: pressing twice must not close the session of a report not read yet (both reviewers, on the real window).
+
 While step 2 runs the window says it is closing the pane, and its buttons are disabled as while sending. If the terminal asks and the user agrees after the 5 s, the report stays, as in the next section.
 
 In the permission states the button calls `reports_ask_automation(id)`, which has macOS ask for the terminal app the look found; the next look has the new state. Once the user has refused, macOS doesn't ask again, so it opens System Settings instead (`reports_open_automation_settings`, as R22).
