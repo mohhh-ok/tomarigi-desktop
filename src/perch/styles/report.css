@@ -1621,7 +1621,7 @@ body.report-media-dragging {
 }
 
 /* The window's one main action (Send to AI, or Copy all once the AI no longer waits): the settings window's amber. The
-   read button at the end of the report (R26) sends too, so it looks the same, with a class of its own */
+   read button at the end of the report (R26) has it while there is nothing to send, with a class of its own */
 .report-primary,
 .report-read-button,
 .report-code-copy {
@@ -1646,7 +1646,8 @@ body.report-media-dragging {
   background: rgba(217, 176, 106, 0.26);
 }
 
-/* While the session can be closed, closing it is the way on, and the read button steps back to the ordinary look */
+/* While the session can be closed, closing it is the way on, and with something written "Send to AI" is: the read
+   button steps back to the ordinary look (`data-lead`) */
 .report-read-buttons[data-lead="close"] .report-close-session {
   border-color: #8a7550;
   background: rgba(217, 176, 106, 0.18);

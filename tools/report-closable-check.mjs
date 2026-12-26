@@ -17,6 +17,7 @@ const check = lineCheck();
 const CLOSE = ".report-close-session";
 const READ = ".report-read-button";
 const NOTE = ".report-close-session-note";
+const SEND = ".report-send-buttons .report-primary:not(:disabled)";
 
 async function open(browser, state, { list = false, extra = "", viewport = { width: 1000, height: 760 }, locale } = {}) {
   const sent = [];
@@ -38,18 +39,18 @@ const plain = (text) => text.replaceAll("\u200b", "");
 const note = async (page) => plain(await page.$eval(NOTE, (p) => (getComputedStyle(p).visibility === "visible" ? p.textContent : "")));
 const notices = async (page) => (await page.$$eval(".report-notice", (ns) => ns.map((n) => n.textContent))).map(plain);
 const live = (page, entry) => page.evaluate((detail) => window.dispatchEvent(new CustomEvent("mock-live", { detail })), entry);
-// Which of the two has the look of the window's main action, as painted
+// Which of the two, and "Send to AI" when it can be pressed, has the look of the window's main action, as painted
 const mainLook = (page) =>
   page.evaluate(
-    ([read, close]) => {
+    ([read, close, send]) => {
       const color = (s) => {
         const b = document.querySelector(s);
         return b && getComputedStyle(b).color;
       };
       const main = "rgb(232, 194, 126)";
-      return [color(read) === main && "read", color(close) === main && "close"].filter(Boolean).join("+");
+      return [color(read) === main && "read", color(close) === main && "close", color(send) === main && "send"].filter(Boolean).join("+");
     },
-    [READ, CLOSE],
+    [READ, CLOSE, SEND],
   );
 const typeNote = async (page, text) => {
   await page.fill(".report-note-field textarea", text);
@@ -69,6 +70,12 @@ for (const engine of ENGINES) {
       const { ctx, page } = await open(browser, "none");
       check(engine, "no flag: nothing said, no press", (await notices(page)).length === 0 && (await page.locator(CLOSE).count()) === 0);
       check(engine, "no flag: the read button is as always", (await page.locator(READ).textContent()) === "読んだと伝えて閉じる");
+      check(engine, "no flag: the read button has the main look", (await mainLook(page)) === "read", await mainLook(page));
+      await typeNote(page, "待って");
+      check(engine, "no flag, written: only sending has the main look", (await mainLook(page)) === "send", await mainLook(page));
+      await shoot(page, "none-written");
+      await typeNote(page, "");
+      check(engine, "no flag, taken away: the read button has it again", (await mainLook(page)) === "read", await mainLook(page));
       await shoot(page, "none");
       await ctx.close();
     }
@@ -86,7 +93,7 @@ for (const engine of ENGINES) {
       const places = await lefts();
       check(engine, "ready: closing the session has the main look", (await mainLook(page)) === "close", await mainLook(page));
       await typeNote(page, "待って");
-      check(engine, "written: the read button has the main look", (await mainLook(page)) === "read", await mainLook(page));
+      check(engine, "written: only sending has the main look", (await mainLook(page)) === "send", await mainLook(page));
       check(engine, "written: one line under them", (await page.$$eval(".report-read p", (ps) => ps.length)) === 1);
       check(engine, "written: the buttons keep their places", (await lefts()) === places, `${places} → ${await lefts()}`);
       check(engine, "written: the press goes, with why", (await page.locator(CLOSE).isDisabled()) && (await note(page)).includes("書いた内容を消して"), await note(page));
