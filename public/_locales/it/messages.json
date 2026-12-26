@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Approvi il piano?"
   },
+  "bubbleBlockedCall": {
+    "message": "Consentire l’azione bloccata da auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "in osservazione"
   },

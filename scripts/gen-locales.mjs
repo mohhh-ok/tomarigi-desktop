@@ -150,6 +150,7 @@ export const KEYS = [
   "askingBadgeTitle",
   "angerBadgeTitle",
   "bubblePlanApproval",
+  "bubbleBlockedCall",
   "birdWatchingLabel",
   "watchingPeersTitle",
   "byokReplaceButton",

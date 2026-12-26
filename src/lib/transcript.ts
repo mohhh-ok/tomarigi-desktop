@@ -140,6 +140,9 @@ export interface TailEvent {
   // The Claude desktop app's session proposals in this line (docs/design/waiting-question-mark.md "The "?" for sessions waiting on you"): see
   // ProposalTrace
   proposal?: ProposalTrace;
+  // kind === "tool_result" only: auto mode blocked the call, and Claude Code asks the user about it when it is the turn's
+  // last (docs/design/waiting-question-mark.md "A call that auto mode blocked")
+  askedLater?: true;
   // kind === "assistant_text" only: the agent's log says a message came but not what it says (ChatGPT dots). It is a
   // reply for done, not a filler, though it has no text
   textUnknown?: true;
@@ -310,6 +313,7 @@ function eventOf(at: number | null, next: Classified): TailEvent | undefined {
     machine: next.machine,
     ...(next.ask && { ask: next.ask }),
     ...(next.proposal && { proposal: next.proposal }),
+    ...(next.askedLater && { askedLater: next.askedLater }),
   };
 }
 
@@ -469,6 +473,7 @@ interface Classified {
   machine?: boolean;
   ask?: { question?: string };
   proposal?: ProposalTrace;
+  askedLater?: true;
 }
 
 /**
@@ -506,7 +511,7 @@ function classify(entry: TranscriptEntry, includeSidechain: boolean, startSessio
     const blocks = asBlocks(entry.message?.content);
     if (hasToolResult(entry)) {
       const proposal = proposalResultsOf(blocks, startSessionCalls);
-      return proposal ? { kind: "tool_result", proposal } : { kind: "tool_result" };
+      return { kind: "tool_result", ...(proposal && { proposal }), ...(entry.toolDenialAskedLater === true && { askedLater: true as const }) };
     }
     if (entry.isMeta) return null;
     if (blocks.some((b) => b.type === "text" && b.text?.includes(LOCAL_COMMAND_STDOUT_TAG))) {

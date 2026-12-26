@@ -6,12 +6,14 @@ import type { SessionView } from "@/lib/sessions";
 
 /**
  * Text shown in the bubble. Not shown while working.
+ * - Needs reply (a call auto mode blocked): whether to allow it, and what it does
  * - Needs reply (question tool): the question text from the tool input. ExitPlanMode has no question text, so a fixed sentence
  * - Stopped turn (done / dozing): the line summarized with BYOK (docs/design/turn-verdicts.md "Turn verdicts"). If it needs a reply, what is
  *   being asked. Without a summary provider, no bubble
  */
 export function bubbleText(s: SessionView): string | undefined {
   if (s.state === "waiting") {
+    if (s.waitingOn === "blocked_call") return `${t("bubbleBlockedCall")} ${s.question ?? ""}`.trim();
     return s.question ?? (s.toolName === "ExitPlanMode" ? t("bubblePlanApproval") : undefined);
   }
   if (s.state === "done" || s.state === "dozing") return s.summary;

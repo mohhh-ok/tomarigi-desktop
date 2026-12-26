@@ -24,7 +24,8 @@ const DONE_GRACE_MS = 30_000;
  * waiting treats a call to AskUserQuestion/ExitPlanMode as a definite wait for the user's answer, and ones
  * already answered are also emitted as history as-is (no timeout estimation). So does a Claude desktop app turn that
  * ends asking (its wrap_up's ask, TailEvent.ask): that turn's closing text is then not a done. Nor is the closing text
- * of a desktop app turn that leaves a proposal card (pendingProposalsOf): it is a needs reply.
+ * of a desktop app turn that leaves a proposal card (pendingProposalsOf), or of a turn whose last call auto mode blocked and
+ * Claude Code asks about: it is a needs reply.
  */
 export function deriveSessionEvents(
   tail: TailInfo,
@@ -66,8 +67,11 @@ export function deriveSessionEvents(
       if (!next || dotTurnEnd || (next.kind !== "tool_use" && next.kind !== "tool_result")) {
         // A desktop app turn that ends leaving a proposal card waits on the user to start it: a needs reply, like a
         // question tool, not a done (tailWaitOf in lib/bird-state.ts). Whether a card was started later isn't in the
-        // tail; the event stays as history, like an answered question
-        if (turnWaitAt(events, i)?.source === "proposal") {
+        // tail; the event stays as history, like an answered question. So does a blocked call's
+        const askedLater = lastCallAskedLater(events, i);
+        // The text may still be one before another call, and Claude Code asks only about the turn's last
+        if (askedLater && !next && !tail.turnEnded) continue;
+        if (askedLater || turnWaitAt(events, i)?.source === "proposal") {
           result.push(mkSessionEvent(sessionId, project, "waiting", event.at, lastPrompt ?? snippet));
           continue;
         }
@@ -102,6 +106,11 @@ export function deriveSessionEvents(
 function turnWaitAt(events: TailInfo["events"], i: number): ReturnType<typeof tailWaitOf> {
   const upTo = events.slice(0, i + 1);
   return tailWaitOf(upTo, pendingProposalsOf(upTo)?.proposals ?? []);
+}
+
+/** Whether the reply text at i follows a blocked call that Claude Code asks about: no call came after it in the turn */
+function lastCallAskedLater(events: TailInfo["events"], i: number): boolean {
+  return events.slice(0, i).findLast((e) => e.kind !== "assistant_text")?.askedLater === true;
 }
 
 /** Adds the starts and completions seen in the parent tail to backgroundTaskCache and returns that session's ledger */

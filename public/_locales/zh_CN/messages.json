@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "要批准这个计划吗？"
   },
+  "bubbleBlockedCall": {
+    "message": "要允许被 auto mode 拦截的操作吗？"
+  },
   "birdWatchingLabel": {
     "message": "守候中"
   },

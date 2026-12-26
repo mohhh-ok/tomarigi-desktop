@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Aprubahan ang plano?"
   },
+  "bubbleBlockedCall": {
+    "message": "Payagan ang aksyong na-block ng auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "nagbabantay"
   },

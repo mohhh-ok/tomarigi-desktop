@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Duyệt kế hoạch này?"
   },
+  "bubbleBlockedCall": {
+    "message": "Cho phép thao tác bị auto mode chặn?"
+  },
   "birdWatchingLabel": {
     "message": "đang theo dõi"
   },

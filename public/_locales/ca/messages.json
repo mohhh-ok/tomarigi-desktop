@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Aproves el pla?"
   },
+  "bubbleBlockedCall": {
+    "message": "Vols permetre l’acció que auto mode ha bloquejat?"
+  },
   "birdWatchingLabel": {
     "message": "vigilant"
   },

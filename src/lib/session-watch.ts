@@ -1,5 +1,6 @@
 // Watching links between sessions (docs/design/watching.md "Watching")
 import { invoke } from "@tauri-apps/api/core";
+import type { BlockedCalls } from "./blocked-calls";
 import { isChildSession, isPeerActive, peerLookup, sessionStartOf, startedBySession, type FirstPrompt, type PeerMotion } from "./watching";
 import { rememberLatestTurn, type LatestTurn, type TurnRead } from "./watching-turns";
 import type { FoundEntry, LiveSession, PeerLink, SessionView } from "./session-types";
@@ -19,6 +20,7 @@ import {
   startedCardCache,
   toolMarkCache,
   turnSendsCache,
+  blockedCallCache,
 } from "./session-store";
 import { launchedNames, launchLinks, promptRecipients, type LaunchSession } from "./launch-links";
 import { rememberTurnSends, turnSendsOfScan, type TurnSendsScan } from "./turn-sends";
@@ -69,9 +71,16 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
             firstPrompt?: FirstPrompt | null;
             end: number;
             wakeLines?: TranscriptEntry[];
+            blockedCalls?: BlockedCalls;
           } & TurnSendsScan &
             LaunchScan
-        >("scan_peer_names", { path: f.file.path, start, pendingLaunchIds: start === 0 ? [] : pendingLaunchIdsOf(f.id) });
+        >("scan_peer_names", {
+          path: f.file.path,
+          start,
+          pendingLaunchIds: start === 0 ? [] : pendingLaunchIdsOf(f.id),
+          blockedCalls: blockedCallCache.get(f.id),
+        });
+        if (scan.blockedCalls) blockedCallCache.set(f.id, scan.blockedCalls);
         rememberLaunchTraces(f.id, scan);
         if (scan.firstPrompt) firstPromptCache.set(f.id, scan.firstPrompt);
         rememberLatestTurn(latestTurns, f.id, scan);

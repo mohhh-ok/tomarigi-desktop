@@ -374,6 +374,15 @@ export const PRESETS: Preset[] = [
           question: "Should the settings be grouped in the top right, or split into tabs at the bottom?",
         },
         {
+          id: "mock/bubble/blocked-call",
+          project: "shop",
+          slug: "shop",
+          state: "waiting",
+          waitingOn: "blocked_call",
+          sinceMs: 40 * 60_000,
+          question: "Delete the old build folder and everything in it",
+        },
+        {
           id: "mock/bubble/plan",
           project: "blog",
           slug: "blog",

@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Schválit plán?"
   },
+  "bubbleBlockedCall": {
+    "message": "Povolit akci zablokovanou auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "dohlíží"
   },

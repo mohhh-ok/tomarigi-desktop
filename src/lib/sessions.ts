@@ -35,6 +35,7 @@ import {
   snippetCache,
   turnMessageCache,
   turnSendsCache,
+  blockedCallCache,
   typedCache,
 } from "./session-store";
 import { watchedDeciders } from "./watched-deciders";
@@ -47,6 +48,7 @@ import { assignSdkChicks, chickListsOf, isSdkSession } from "./session-chicks";
 import { AGENTS, type AgentKind, type ScanListing } from "./agents";
 import { loadAgentProcesses, type AgentProcessScan } from "./agent-processes";
 import { birdStateOf, STATE_URGENCY } from "./bird-state";
+import { blockedCallAsked } from "./blocked-calls";
 import { pickSnippet } from "./session-snippet";
 import { deriveSessionEvents, updateBackgroundTasks } from "./session-events";
 import { ownWakePending, rootsWithFreshUnlinkedChild, unwakeableForMsOf, updateWakes, wakeSourceOf } from "./session-wake";
@@ -244,7 +246,8 @@ function buildViews(
         ? { backgroundTasks, wakes, chicks: subagentChickViews.filter((c) => !completedChickIds.has(c.id)), now }
         : undefined;
     const wakePending = ownWake !== undefined && ownWakePending(ownWake);
-    const { wait, displayState, heldState } = birdStateOf({ tail, sinceMs, isSdk, live, cards, chickViews, wakePending });
+    const blockedCall = blockedCallAsked(blockedCallCache.get(id), startOfSession(watch, sessionIdOfViewId(id)));
+    const { wait, displayState, heldState } = birdStateOf({ tail, sinceMs, isSdk, live, cards, blockedCall, chickViews, wakePending });
     const waitingOn = wait?.waitingOn;
     const wrapUpAsk = wait?.source === "wrap_up_ask";
     const snippet = pickSnippet(tail) ?? snippetCache.get(id);

@@ -62,7 +62,7 @@ interface PayloadSession {
   needs_reply_source?: "machine" | "verdict";
   /** With needs_reply_source machine: whether the session waits on a question (a question tool) or a permission prompt,
    * when that is known */
-  waiting_on?: WaitingOn;
+  waiting_on?: Exclude<WaitingOn, "blocked_call">;
   seconds_since_last_activity: number;
   line?: string;
   question?: string;
@@ -213,7 +213,7 @@ export function buildConciergePayload(
       state: view.state,
       needs_reply: needsReply,
       ...(source && { needs_reply_source: source }),
-      ...(source === "machine" && view.waitingOn && { waiting_on: view.waitingOn }),
+      ...(source === "machine" && view.waitingOn && { waiting_on: view.waitingOn === "blocked_call" ? "permission" : view.waitingOn }),
       seconds_since_last_activity: Math.round(view.sinceMs / 1000),
       ...(line && { line: clip(line) }),
       ...(view.state === "waiting" && view.question && { question: clip(view.question) }),
@@ -679,7 +679,7 @@ export function conciergeRetryLogLine(c: ConciergeLogContext, retry: ConciergeRe
 /**
  * The app log lines of a request: one per session with the facts it was given, without any text from the sessions, so
  * an advice can be checked against them from the log alone (docs/design/concierge.md "Concierge"). One line each, in a fixed
- * form to grep. source: machine is a question tool, a permission prompt, a wrap_up's ask or a proposal card (waiting_on
+ * form to grep. source: machine is a question tool, a permission prompt, a call auto mode blocked, a wrap_up's ask or a proposal card (waiting_on
  * says which, when known), verdict is the turn verdict asking; verdict is the turn verdict of a stopped turn (asking /
  * not_asking); continuing is the session's continuing (expired when the turn verdict said continuing but it expired,
  * docs/design/turn-verdicts.md "Turn verdicts"; the payload then says false); asked_parent is whether its reply's question

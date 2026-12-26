@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Luluskan rancangan?"
   },
+  "bubbleBlockedCall": {
+    "message": "Benarkan tindakan yang disekat oleh auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "memerhati"
   },

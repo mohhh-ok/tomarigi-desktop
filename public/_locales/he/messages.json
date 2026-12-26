@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "לאשר את התוכנית?"
   },
+  "bubbleBlockedCall": {
+    "message": "לאפשר את הפעולה ש-auto mode חסם?"
+  },
   "birdWatchingLabel": {
     "message": "משגיח"
   },

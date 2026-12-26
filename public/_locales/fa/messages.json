@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "برنامه را تأیید می‌کنید؟"
   },
+  "bubbleBlockedCall": {
+    "message": "اقدامی که auto mode مسدود کرد مجاز شود؟"
+  },
   "birdWatchingLabel": {
     "message": "در حال مراقبت"
   },

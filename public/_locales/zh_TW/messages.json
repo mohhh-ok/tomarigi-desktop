@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "要核准這個計畫嗎？"
   },
+  "bubbleBlockedCall": {
+    "message": "要允許被 auto mode 攔下的操作嗎？"
+  },
   "birdWatchingLabel": {
     "message": "守候中"
   },

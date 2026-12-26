@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "هل توافق على الخطة؟"
   },
+  "bubbleBlockedCall": {
+    "message": "هل تسمح بالإجراء الذي حظره auto mode؟"
+  },
   "birdWatchingLabel": {
     "message": "يراقب"
   },

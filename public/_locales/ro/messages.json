@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Aprobi planul?"
   },
+  "bubbleBlockedCall": {
+    "message": "Permiți acțiunea blocată de auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "supraveghează"
   },

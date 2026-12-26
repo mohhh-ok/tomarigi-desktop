@@ -76,10 +76,11 @@ export type BirdState = "working" | "waiting" | "done" | "dozing";
 
 /**
  * What a waiting session waits on, when known (replyWaitOf and waitingOnOf in lib/bird-state.ts; passed to the concierge
- * as waiting_on): a question (a question tool, an open question, a wrap_up's ask), a permission prompt, or a Claude
- * desktop app proposal card the user hasn't started (docs/design/concierge.md "Concierge")
+ * as waiting_on): a question (a question tool, an open question, a wrap_up's ask), a permission prompt, a call auto
+ * mode blocked that Claude Code asks about once the turn is over (sent as a permission), or a Claude desktop app
+ * proposal card the user hasn't started (docs/design/concierge.md "Concierge")
  */
-export type WaitingOn = "question" | "permission" | "proposal";
+export type WaitingOn = "question" | "permission" | "blocked_call" | "proposal";
 
 export interface SessionView {
   id: string; // <rootId>/<slug>/<file name>

@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Apstiprināt plānu?"
   },
+  "bubbleBlockedCall": {
+    "message": "Atļaut darbību, ko bloķēja auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "vēro"
   },

@@ -45,6 +45,8 @@ export interface TranscriptEntry {
     // SendMessage's result: false when the message wasn't sent (e.g. no session by that name is reachable)
     success?: unknown;
   };
+  // On the denied result of a call auto mode blocked that Claude Code asks the user about once the turn is over
+  toolDenialAskedLater?: unknown;
   // Sender on the isMeta user line that received a cross-session message (kind: "peer" and name)
   // from is the sender's address; for a Claude desktop app session it is its local_… id (docs/design/watching.md "Watching")
   // senderTaskId: the line is a report of the session's own subagent, which Claude Code writes as a "peer" message

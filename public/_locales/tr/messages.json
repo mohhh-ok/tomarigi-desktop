@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Plan onaylansın mı?"
   },
+  "bubbleBlockedCall": {
+    "message": "auto mode tarafından engellenen işleme izin verilsin mi?"
+  },
   "birdWatchingLabel": {
     "message": "izliyor"
   },

@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Схвалити план?"
   },
+  "bubbleBlockedCall": {
+    "message": "Дозволити дію, заблоковану auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "наглядає"
   },

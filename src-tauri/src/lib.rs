@@ -19,6 +19,7 @@
 // - tray: menu bar icon (show/hide, settings, window mode, updates, quit). Shown in the Dock and Cmd+Tab only in standard window mode
 // - updater: checks for, downloads, and installs app updates (docs/design/updates.md "Updates")
 // This file keeps the shared log / path helpers, startup (run), and the command registration
+mod blocked_calls;
 mod close_requests;
 mod concierge_image;
 mod env_file;

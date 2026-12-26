@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Εγκρίνεις το σχέδιο;"
   },
+  "bubbleBlockedCall": {
+    "message": "Να επιτραπεί η ενέργεια που απέκλεισε το auto mode;"
+  },
   "birdWatchingLabel": {
     "message": "παρακολουθεί"
   },

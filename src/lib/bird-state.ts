@@ -2,6 +2,7 @@
 import type { TailEvent, TailInfo, TailKind } from "./transcript";
 import { pendingAskOf, type TurnProposals } from "./transcript-desktop";
 import type { BirdState, ChickView, WaitingOn } from "./session-types";
+import type { BlockedCall } from "./blocked-calls";
 import { extractQuestion } from "./session-snippet";
 import { proposalQuestion } from "./proposals";
 import { CHICK_ABANDONED_MS, CHICK_TOOL_ABANDONED_MS } from "./session-activity";
@@ -218,6 +219,7 @@ export function birdStateOf(input: {
   isSdk: boolean;
   live: { status?: string; waitingFor?: string } | undefined;
   cards: TurnProposals["proposals"];
+  blockedCall?: Pick<BlockedCall, "label">;
   chickViews: ChickView[];
   wakePending?: boolean;
 }): {
@@ -227,9 +229,9 @@ export function birdStateOf(input: {
   displayState: BirdState;
   heldState: "done" | "dozing" | undefined;
 } {
-  const { tail, sinceMs, isSdk, live, cards, chickViews, wakePending = false } = input;
+  const { tail, sinceMs, isSdk, live, cards, blockedCall, chickViews, wakePending = false } = input;
   const tailState = isSdk ? deriveSdkChickState(tail, sinceMs) : deriveState(tail, sinceMs, false);
-  const wait = isSdk ? undefined : replyWaitOf(tail.events, tailState, live, cards);
+  const wait = isSdk ? undefined : replyWaitOf(tail.events, tailState, live, cards, blockedCall);
   const state: BirdState = wait ? "waiting" : tailState;
   const escalated = escalateWithChicks(state, chickViews);
   const heldState = wakePending && (escalated === "done" || escalated === "dozing") ? escalated : undefined;
@@ -240,13 +242,14 @@ export function birdStateOf(input: {
 /**
  * Where a session's wait on the user comes from (docs/design/waiting-question-mark.md "The "?" for sessions waiting on you"):
  * - claude: Claude Code's own waiting status in sessions/<pid>.json (a permission prompt, an open question)
+ * - blocked_call: a call auto mode blocked, which Claude Code asks about once the turn is over (its status stays idle)
  * - question_tool: the transcript ends on a question tool (AskUserQuestion etc.)
  * - proposal: a Claude desktop app turn that ended leaving proposal cards the user hasn't started
  * - wrap_up_ask: a Claude desktop app turn that ended on its wrap_up's ask
  * A parent that takes the session over can answer only wrap_up_ask (parentCanAnswer in lib/turn-verdict.ts): the ask is
  * the session's report. Only the user can start a card, so a card comes before an ask in the same turn
  */
-export type ReplyWaitSource = "claude" | "question_tool" | "proposal" | "wrap_up_ask";
+export type ReplyWaitSource = "claude" | "blocked_call" | "question_tool" | "proposal" | "wrap_up_ask";
 
 /**
  * The wait a transcript's events end on, from the transcript alone (no Claude Code status): the last event is a
@@ -256,7 +259,7 @@ export type ReplyWaitSource = "claude" | "question_tool" | "proposal" | "wrap_up
 export function tailWaitOf(
   events: readonly TailEvent[],
   cards: TurnProposals["proposals"],
-): { source: Exclude<ReplyWaitSource, "claude">; question?: string } | undefined {
+): { source: Exclude<ReplyWaitSource, "claude" | "blocked_call">; question?: string } | undefined {
   const last = events[events.length - 1];
   if (last?.kind === "tool_use" && isWaitingTool(last.toolName)) {
     return { source: "question_tool", question: extractQuestion(last.text) };
@@ -277,13 +280,15 @@ export interface ReplyWait {
  * A session's wait on the user, the one place its state waiting, waitingOn, wrapUpAsk and question come from
  * (lib/sessions.ts). tailState: deriveState's; live: its sessions/<pid>.json; cards: the turn's cards not started. Cards
  * count only once the turn is over (done or dozing, or stopped on its wrap_up's ask). Claude Code's own waiting status
- * comes first: it is what the user sees in the pane now
+ * comes first: it is what the user sees in the pane now. Then a blocked call, counted like the cards only once the turn is
+ * over: only the user can answer it, while a parent may answer a wrap_up's ask
  */
 export function replyWaitOf(
   events: readonly TailEvent[],
   tailState: BirdState,
   live: { status?: string; waitingFor?: string } | undefined,
   cards: TurnProposals["proposals"],
+  blockedCall?: Pick<BlockedCall, "label">,
 ): ReplyWait | undefined {
   const turnOver = tailState === "done" || tailState === "dozing" || (tailState === "waiting" && pendingAskOf(events) !== undefined);
   const tailWait = tailWaitOf(events, turnOver ? cards : []);
@@ -294,6 +299,7 @@ export function replyWaitOf(
       question: tailWait?.source === "proposal" ? undefined : tailWait?.question,
     };
   }
+  if (blockedCall && turnOver) return { source: "blocked_call", waitingOn: "blocked_call", question: blockedCall.label };
   if (!tailWait) return undefined;
   const waitingOn: WaitingOn = tailWait.source === "proposal" ? "proposal" : "question";
   return { ...tailWait, waitingOn };

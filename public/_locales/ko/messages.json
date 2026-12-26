@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "계획을 승인할까요?"
   },
+  "bubbleBlockedCall": {
+    "message": "auto mode가 차단한 작업을 허용할까요?"
+  },
   "birdWatchingLabel": {
     "message": "지켜보는 중"
   },

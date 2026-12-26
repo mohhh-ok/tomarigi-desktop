@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "পরিকল্পনা অনুমোদন করবেন?"
   },
+  "bubbleBlockedCall": {
+    "message": "auto mode যে কাজটি আটকেছে, তার অনুমতি দেবেন?"
+  },
   "birdWatchingLabel": {
     "message": "নজর রাখছে"
   },

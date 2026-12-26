@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Patvirtinti planą?"
   },
+  "bubbleBlockedCall": {
+    "message": "Leisti veiksmą, kurį užblokavo auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "stebi"
   },

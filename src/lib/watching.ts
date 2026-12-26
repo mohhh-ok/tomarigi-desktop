@@ -393,7 +393,7 @@ export function peerHoldChicks(
  * its parent) and a needs reply its parent can answer (a wrap_up's ask; parentCanAnswer in lib/turn-verdict.ts) are
  * silent, so they chirp and stay in the log and feed but aren't read aloud. A needs reply on a question tool is read
  * aloud, since only the user can answer it. A permission prompt makes no event (deriveSessionEvents makes a needs reply
- * only from a tool call in the transcript), so nothing is read for it; the concierge still counts it (docs/design/watching.md
+ * only from what the transcript has), so nothing is read for it; the concierge still counts it (docs/design/watching.md
  * "Watching")
  */
 export function silentForParent<E extends Pick<SessionEvent, "type" | "silent" | "wrapUpAsk">>(event: E, takenOver: boolean): E {

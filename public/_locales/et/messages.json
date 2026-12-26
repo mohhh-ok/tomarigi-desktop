@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Kas kinnitad plaani?"
   },
+  "bubbleBlockedCall": {
+    "message": "Kas lubada toiming, mille auto mode blokeeris?"
+  },
   "birdWatchingLabel": {
     "message": "jälgib"
   },

@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Jóváhagyod a tervet?"
   },
+  "bubbleBlockedCall": {
+    "message": "Engedélyezed az auto mode által letiltott műveletet?"
+  },
   "birdWatchingLabel": {
     "message": "figyel"
   },

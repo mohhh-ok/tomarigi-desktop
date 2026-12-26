@@ -858,6 +858,24 @@ describe("a Claude desktop app session that leaves a proposal card", () => {
   });
 });
 
+test("a session whose blocked call Claude Code asks about needs a reply, though its status is idle", async () => {
+  const name = "blocked-call";
+  const config = path.join(base, name);
+  const proj = path.join(config, "projects", `-tmp-${name}`);
+  fs.mkdirSync(proj, { recursive: true });
+  const id = "77777777-0000-4000-8000-000000000001";
+  const file = path.join(proj, `${id}.jsonl`);
+  fs.writeFileSync(file, line({ timestamp: iso(MIN), type: "assistant", cwd: `/tmp/${name}`, message: { content: [{ type: "text", text: "What's left is to delete it." }] } }));
+  liveOverride.set(config, { sessions: [{ pid: 1, sessionId: id, status: "idle", startedAt: Date.now() - 60 * MIN }], reliable: true });
+  const roots = [rootOf(name, "claude", path.join(config, "projects"))];
+  const scan = async () => (await scanSessions(roots)).views.find((v) => v.id.endsWith(`${id}.jsonl`));
+  expect((await scan())?.state).toBe("done");
+  peerScans.set(file, { names: [], end: 0, blockedCalls: { pending: [{ key: "k", label: "Delete the build", at: iso(2 * MIN) }] } });
+  expect(await scan()).toMatchObject({ state: "waiting", waitingOn: "blocked_call", question: "Delete the build" });
+  peerScans.set(file, { names: [], end: 0, blockedCalls: { pending: [] } });
+  expect((await scan())?.state).toBe("done");
+});
+
 describe("a session started in a terminal by another", () => {
   // docs/design/watching.md "Watching": the parent watches the child from the child's first prompt, before either sends
   // a message. The parent ran a script that opened a pane (its command doesn't show the name); the child's first prompt

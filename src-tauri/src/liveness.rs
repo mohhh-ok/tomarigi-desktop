@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom};
 use std::process::Command;
 
+use crate::blocked_calls::BlockedCalls;
 use crate::{expand, is_host_session_id};
 use crate::fs::io_err;
 
@@ -471,6 +472,16 @@ pub(crate) struct PeerScan {
     /// Timestamps of the session's own lines with a tool call or a tool result: whether it was at work when a session
     /// that names it started
     tool_marks: Vec<String>,
+    /// The calls auto mode blocked that Claude Code asks the user about, up to the end of the part read
+    pub(crate) blocked_calls: BlockedCalls,
+}
+
+/// In the line that ends a turn (is_turn_end)
+pub(crate) const TURN_END: &[u8] = b"\"turn_duration\"";
+
+pub(crate) fn is_turn_end(entry: &serde_json::Value) -> bool {
+    let text = |k: &str| entry.get(k).and_then(|v| v.as_str());
+    text("type") == Some("system") && text("subtype") == Some("turn_duration")
 }
 
 /// What a line has to contain for wake_line_of to keep it, so the scan skips JSON parsing for the rest
@@ -482,7 +493,7 @@ const WAKE_MARKERS: [&[u8]; 8] = [
     b"\"timeoutMs\"",
     b"\"CronDelete\"",
     b"\"TaskStop\"",
-    b"\"turn_duration\"",
+    TURN_END,
 ];
 
 fn may_carry_wake(line: &[u8]) -> bool {
@@ -526,7 +537,7 @@ fn wake_line_of(entry: &serde_json::Value) -> Option<serde_json::Value> {
     let kind = entry.get("type").and_then(|t| t.as_str())?;
     let timestamp = entry.get("timestamp").cloned().unwrap_or(Value::Null);
     match kind {
-        "system" => (entry.get("subtype").and_then(|s| s.as_str()) == Some("turn_duration"))
+        "system" => is_turn_end(entry)
             .then(|| json!({ "type": kind, "subtype": "turn_duration", "timestamp": timestamp })),
         "queue-operation" => {
             let content = short_notification(entry.get("content")?.as_str()?)?;
@@ -582,7 +593,7 @@ pub(crate) struct TurnSends {
 
 /// The tool results a user line gives, by the tool_use id they answer, and whether each failed: an error result, or the
 /// tool saying it didn't succeed (SendMessage's `success: false`). toolResultsOf in lib/transcript-peers.ts is the same rule
-fn tool_results_of(entry: &serde_json::Value) -> Vec<(String, bool)> {
+pub(crate) fn tool_results_of(entry: &serde_json::Value) -> Vec<(String, bool)> {
     let unsuccessful = entry.pointer("/toolUseResult/success").and_then(|s| s.as_bool()) == Some(false);
     let blocks = entry.pointer("/message/content").and_then(|c| c.as_array());
     blocks
@@ -840,19 +851,20 @@ pub(crate) fn read_first_prompt(path: &str) -> Result<Option<FirstPrompt>, Strin
 /// the tail window, the caller remembers end and reads only what was added. Does not read message bodies; returns
 /// only names and times
 /// pending_launch_ids: the ids of launch calls read earlier whose result wasn't read yet (launch_results)
+/// blocked_calls: what the read before returned as such
 #[tauri::command]
-pub(crate) async fn scan_peer_names(path: String, start: u64, pending_launch_ids: Option<Vec<String>>) -> Result<PeerScan, String> {
+pub(crate) async fn scan_peer_names(path: String, start: u64, pending_launch_ids: Option<Vec<String>>, blocked_calls: Option<BlockedCalls>) -> Result<PeerScan, String> {
     // The page asks for every session at once, and a transcript can be 100 MB: one at a time keeps one in memory
     static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
     tauri::async_runtime::spawn_blocking(move || {
         let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
-        scan_transcript_peers(&path, start, pending_launch_ids.as_deref().unwrap_or_default())
+        scan_transcript_peers(&path, start, pending_launch_ids.as_deref().unwrap_or_default(), blocked_calls.unwrap_or_default())
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
-pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: &[String]) -> Result<PeerScan, String> {
+pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: &[String], blocked_calls: BlockedCalls) -> Result<PeerScan, String> {
     let p = expand(path);
     let mut f = std::fs::File::open(&p).map_err(|e| io_err(&p, e))?;
     let len = f.metadata().map_err(|e| io_err(&p, e))?.len();
@@ -863,6 +875,12 @@ pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: 
     let mut buf = Vec::with_capacity((len - start) as usize);
     f.read_to_end(&mut buf).map_err(|e| io_err(&p, e))?;
     let complete = buf.iter().rposition(|&b| b == b'\n').map(|i| i + 1).unwrap_or(0);
+    let mut blocked_calls = if start == 0 { BlockedCalls::default() } else { blocked_calls };
+    blocked_calls.read(
+        &buf[..complete],
+        |entry| !is_foreign_line(entry, &own) && !is_sidechain(entry),
+        |entry| matches!(turn_starter(entry), Some(TurnStarter::Typed)) || typed_midwork(entry),
+    );
     let mut names = Vec::new();
     // Until the first prompt is found, every line at the top is looked at (start 0 only)
     let mut looking_for_first = start == 0;
@@ -1094,6 +1112,7 @@ pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: 
         launch_calls,
         launch_results,
         tool_marks,
+        blocked_calls,
     })
 }
 
@@ -1698,7 +1717,7 @@ mod tests {
     use super::*;
 
     fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String> {
-        scan_transcript_peers(path, start, &[])
+        scan_transcript_peers(path, start, &[], BlockedCalls::default())
     }
 
     /// The traces of a session started in a terminal by another (docs/design/watching.md "Watching"): the Bash calls that
@@ -1734,10 +1753,10 @@ mod tests {
         std::fs::write(&path, lines.join("\n") + "\n" + later + "\n").unwrap();
         let offset = (lines.join("\n").len() + 1) as u64;
         assert_eq!(
-            scan_transcript_peers(p, offset, &["t1".to_string()]).unwrap().launch_results,
+            scan_transcript_peers(p, offset, &["t1".to_string()], BlockedCalls::default()).unwrap().launch_results,
             vec![LaunchResult { id: "t1".into(), failed: false }]
         );
-        assert!(scan_transcript_peers(p, offset, &[]).unwrap().launch_results.is_empty());
+        assert!(scan_transcript_peers(p, offset, &[], BlockedCalls::default()).unwrap().launch_results.is_empty());
     }
 
     /// Not a check: prints scan_peer_names from the top of each path in TOMARIGI_PEER_SCAN_FILES (one per line) as

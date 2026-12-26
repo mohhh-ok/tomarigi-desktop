@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Hyväksytäänkö suunnitelma?"
   },
+  "bubbleBlockedCall": {
+    "message": "Sallitaanko toiminto, jonka auto mode esti?"
+  },
   "birdWatchingLabel": {
     "message": "seuraa"
   },

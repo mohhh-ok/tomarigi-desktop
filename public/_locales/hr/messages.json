@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "Odobriti plan?"
   },
+  "bubbleBlockedCall": {
+    "message": "Dopustiti radnju koju je blokirao auto mode?"
+  },
   "birdWatchingLabel": {
     "message": "prati"
   },

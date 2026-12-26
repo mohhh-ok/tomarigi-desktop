@@ -273,6 +273,9 @@
   "bubblePlanApproval": {
     "message": "क्या योजना मंज़ूर है?"
   },
+  "bubbleBlockedCall": {
+    "message": "auto mode ने जो कार्रवाई रोकी, उसकी अनुमति दें?"
+  },
   "birdWatchingLabel": {
     "message": "निगरानी में"
   },
