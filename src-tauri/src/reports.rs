@@ -1492,7 +1492,7 @@ fn report_page(id: &str) -> String {
 }
 
 /// Floating mode's app is an Accessory app, where macOS makes the green button a full-screen one only for a window that
-/// asks for it (docs/design/reports.md "Filling the screen"). Not for a panel opened by itself, which shows above
+/// asks for it (docs/design/reports.md "Full screen"). Not for a panel opened by itself, which shows above
 /// full-screen apps as `FullScreenAuxiliary`
 fn allow_full_screen(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]

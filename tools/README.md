@@ -436,7 +436,21 @@ before and after, then the app log's window lines. It presses the line itself, n
 doc). `paste` replaces what is on that Mac's clipboard. `SHOT_SUFFIX` and `SHOT_TARGET` are read as by
 `report-app-shot.sh`.
 
+## report-fullscreen-check.sh
+
+Presses the real green button of a report window opened by a click and prints the windows on screen, front to back, after
+each step (docs/design/reports.md "Full screen"). In full screen no other app's window is listed. On the check machine only
+(`report-app-shot.sh`, "Where it runs"), unlocked, with the shot build wrapped and its dev server running (`build`,
+`send-build`, `wrap`, `serve`). `start` writes the shot build's settings file. `SHOT_SUFFIX`, `SHOT_TARGET` and `SHOT_PORT`
+are read as by `report-app-shot.sh`.
+
+```sh
+sh tools/report-fullscreen-check.sh start floating   # or normal
+sh tools/report-fullscreen-check.sh green            # then leave, desktop, line, close, next, quit
+```
+
 ## panel-drag-probe.swift
+
 
 AppKit windows made the ways a report window can be made (an ordinary window; its class changed to an `NSPanel`
 subclass as tauri-nspanel's `to_panel` does; `NonactivatingPanel` added after; the window server's activation;
