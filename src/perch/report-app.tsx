@@ -1168,7 +1168,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                 notSentLine
               ) : paired ? null : (
                 <p id="report-read-written" className="report-read-written" data-shown={isUnsent(has)}>
-                  {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
+                  {t(has.entered && !has.draft ? "reportSecretReadEntered" : live.closable === "by-hand" ? "reportByHandWritten" : "reportReadWritten")}
                 </p>
               )}
             </div>

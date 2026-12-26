@@ -75,7 +75,7 @@ for (const engine of ENGINES) {
     {
       const { ctx, page, sent } = await open(browser, "ready");
       const said = await notices(page);
-      check(engine, "ready: said before the report", said.length === 1 && said[0].includes("最後のボタン"), JSON.stringify(said));
+      check(engine, "ready: said before the report", said.length === 1 && said[0].includes("『報告とセッションを閉じる』"), JSON.stringify(said));
       check(engine, "ready: the press and the read button", (await page.locator(CLOSE).isEnabled()) && (await page.locator(READ).isEnabled()));
       check(engine, "ready: each says what it closes", (await page.locator(READ).textContent()).includes("報告だけ") && (await page.locator(CLOSE).textContent()) === "報告とセッションを閉じる");
       check(engine, "ready: the pane goes too, said under them", (await note(page)).includes("ペインも閉じます"), await note(page));
@@ -113,7 +113,7 @@ for (const engine of ENGINES) {
       await live(page, { closable: "moved-on" });
       await page.waitForTimeout(100);
       const moved = await notices(page);
-      check(engine, "moved on while open: no press, and it says so", (await page.locator(CLOSE).count()) === 0 && moved.length === 1 && moved[0].startsWith("まだ閉じないで") && moved[0].includes("終了リクエスト"), JSON.stringify(moved));
+      check(engine, "moved on while open: no press, and it says so", (await page.locator(CLOSE).count()) === 0 && moved.length === 1 && moved[0].includes("まだ閉じないで") && moved[0].includes("終了リクエスト"), JSON.stringify(moved));
       check(engine, "moved on: the read button closes only the report", (await page.locator(READ).textContent()).includes("報告だけ"));
       await shoot(page, "moved-on");
       check(engine, "nothing was sent", sent.length === 0);
@@ -134,6 +134,10 @@ for (const engine of ENGINES) {
       const said = await notices(page);
       check(engine, "by hand: says where to close it, no press", said[0]?.includes("ターミナルで閉じて") && (await page.locator(CLOSE).count()) === 0, JSON.stringify(said));
       await shoot(page, "by-hand");
+      await typeNote(page, "待って");
+      check(engine, "by hand, written: to wait for the answer first", (await page.locator(".report-read-written").textContent()).includes("返事を待ってから"));
+      await shoot(page, "by-hand-written");
+      await typeNote(page, "");
       await live(page, { withdrawn: true, sessionClosed: true });
       await page.waitForTimeout(100);
       const closed = await notices(page);
@@ -144,11 +148,14 @@ for (const engine of ENGINES) {
       await shoot(page, "session-closed");
       await ctx.close();
     }
-    for (const [state, words] of [["permission-ask", "許可する"], ["permission-refused", "システム設定を開く"]]) {
+    for (const [state, words] of [["permission-ask", "ターミナルの操作を許可する"], ["permission-refused", "システム設定を開く"]]) {
       const { ctx, page } = await open(browser, state);
       check(engine, `${state}: its button and why`, (await page.locator(CLOSE).textContent()) === words && (await note(page)).includes("許可") && (await note(page)).includes("オートメーション") === (state === "permission-refused"));
       check(engine, `${state}: its button has the main look`, (await mainLook(page)) === "close", await mainLook(page));
       await shoot(page, state);
+      await typeNote(page, "待って");
+      check(engine, `${state}, written: one line, about what is written`, (await page.$$eval(".report-read p", (ps) => ps.length)) === 1 && (await note(page)).includes("書いた内容も送ります"), await note(page));
+      await shoot(page, `${state}-written`);
       await ctx.close();
     }
     {
@@ -192,7 +199,7 @@ for (const engine of ENGINES) {
       await ctx.close();
     }
     // English, whose words are longer: for the eye, and nothing wider than its place
-    for (const [state, width] of [["ready", 1000], ["checking", 1000], ["by-hand", 1000], ["moved-on", 1000], ["permission-ask", 1000], ["permission-refused", 1000], ["closed", 1000], ["failed", 1000], ["written", 1000], ["ready", 420]]) {
+    for (const [state, width] of [["ready", 1000], ["checking", 1000], ["by-hand", 1000], ["moved-on", 1000], ["permission-ask", 1000], ["permission-refused", 1000], ["closed", 1000], ["failed", 1000], ["written", 1000], ["ready", 420], ["failed", 420]]) {
       const failed = state === "failed";
       const { ctx, page } = await open(browser, failed || state === "written" ? "ready" : state, { locale: "en-US", extra: failed ? "&mockCloseFails=1" : "", viewport: { width, height: 760 } });
       if (state === "written") await typeNote(page, "wait");

@@ -1684,6 +1684,13 @@ body.report-media-dragging {
   opacity: 0.45;
 }
 
+/* Two lines' room, which it takes with something written, so nothing moves; and clearer than the window's other notes,
+   as it says what the press takes away */
+.report-close-session-note {
+  min-height: 2.8em;
+  color: #b8b1a1;
+}
+
 .report-close-session-note .busy-ring {
   display: inline-block;
   margin-right: 6px;

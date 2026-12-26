@@ -38,10 +38,10 @@ export type CloseSessionState = "closing" | "failed" | null;
 export const CLOSE_NOTE_ID = "report-close-session-note";
 
 function noteOf(closable: ReportClosable, unsent: boolean, state: CloseSessionState): MessageName {
-  if (closable === "permission-ask") return "reportCloseSessionPermission";
-  if (closable === "permission-refused") return "reportCloseSessionRefused";
   if (state === "closing") return "reportCloseSessionClosing";
   if (unsent) return "reportCloseSessionWritten";
+  if (closable === "permission-ask") return "reportCloseSessionPermission";
+  if (closable === "permission-refused") return "reportCloseSessionRefused";
   if (closable === "checking") return "reportCloseSessionChecking";
   return state === "failed" ? "reportCloseSessionFailed" : "reportCloseSessionPane";
 }
@@ -68,9 +68,9 @@ export function leadOf({ closable, unsent }: Pick<CloseSessionProps, "closable" 
   return closable === "checking" ? "none" : "close";
 }
 
-/** The two buttons that close something stand side by side: one line under them says what becomes of what is written, in
- * place of the read button's own */
-export const besideClose = (closable: ReportClosable) => closable === "ready" || closable === "checking";
+/** Another button stands beside the read button: one line under them says what becomes of what is written, in place of
+ * the read button's own */
+export const besideClose = (closable: ReportClosable) => !offersNothing(closable);
 
 /** The press beside the read button (F3), or what gets the permission it needs */
 export function CloseSessionButton({ id, mock, closable, unsent, busy, onPress }: CloseSessionProps) {

@@ -1616,13 +1616,13 @@
     "message": "Написаното също се изпраща"
   },
   "reportClosable": {
-    "message": "This session has finished its work. Once you’ve read the report, you can close the session with the last button."
+    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. Once you’ve read the report, you can close the session."
+    "message": "This session has finished its work. To close it from here, allow control of the terminal at the end of the report."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with the last button in the report."
+    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
   },
   "reportClosableByHand": {
     "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
@@ -1643,13 +1643,16 @@
     "message": "Close the report and the session"
   },
   "reportAllowTerminal": {
-    "message": "Allow"
+    "message": "Allow terminal control"
   },
   "reportCloseSessionPane": {
     "message": "“Close the report and the session” also closes its pane in the terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "Whichever button sends it, the session stays open so the AI can read what you’ve written. To close the session, delete what you’ve written"
+    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+  },
+  "reportByHandWritten": {
+    "message": "“Mark as read and close only the report” also sends what you’ve written. Wait for the AI’s answer before you close the session"
   },
   "reportCloseSessionChecking": {
     "message": "You can press “Close the report and the session” once the session finishes"
@@ -1661,10 +1664,10 @@
     "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Allow” and macOS asks you to confirm. Once you allow it, you can close the session here"
+    "message": "Press “Allow terminal control” and macOS asks you to confirm. After that, you can close the session here"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
   },
   "reportListSessionClosed": {
     "message": "Closed the session for “$TITLE$”",
