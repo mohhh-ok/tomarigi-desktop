@@ -289,7 +289,7 @@ Closing:
 
 #### The command and the reply
 
-- `report_core::answer::from_args`: `--closable` alone stays the answer (C4). `--closable <path>`, exactly two arguments, is a report with the flag; more is `usage`
+- `report_core::answer::from_args`: `--closable` alone stays the answer (C4). `--closable <path>` or `<path> --closable`, exactly two arguments, is a report with the flag; more is `usage`
 - Refused before anything is copied, exit 1, `reason: "not-closable"`, with a `message` saying why and to send it again without `--closable`:
   - the Markdown has a `:button[…]`, `:input[…]` or `:secret[…]` outside code. Buttons and answer fields are read today only by the page (`report-buttons.ts`), but report-core's `secret_marker` already recognizes them to leave them out: `secret_marker::asks` tells, checked with the page's reader on one table (`tests/fixtures/reports/asks.json`)
   - another report of the same agent and session waits: a folder in the reports folder with `meta.json`, no `result.json` and another `realSource`, whose waiter is alive or can't be seen (Codex's sandbox). The same file sent again replaces the older one (R10) and isn't counted
