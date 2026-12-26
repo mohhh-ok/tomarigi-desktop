@@ -1,4 +1,4 @@
-// Script that generates public/_locales/<locale>/messages.json.
+// Script that generates public/_locales/<locale>/messages.json and src/lib/en-messages.json (the English one again).
 // Writing JSON for 43 languages by hand easily leads to accidents where key sets or placeholders drift
 // between locales, so translated strings are gathered by feature group in scripts/locales/*.mjs,
 // and this file only loads each group and merges them into one table.
@@ -48,6 +48,8 @@ import reportSecrets from "./locales/report-secrets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
+// English again, for src/lib/i18n.ts to import: Vite warns on every page load about an import from public/
+export const EN_IMPORT_FILE = path.join(__dirname, "..", "src", "lib", "en-messages.json");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
 const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportsPaste, reportSecrets };
@@ -585,7 +587,7 @@ export function messagesJsonText(json) {
 }
 
 // The only source of truth for strings is scripts/locales/*.mjs. messages.json under public/_locales/
-// is generated for every locale, so don't edit it directly (put edits in the group files and run gen:locales).
+// and src/lib/en-messages.json are generated, so don't edit them directly (put edits in the group files and run gen:locales).
 function main() {
   const locales = Object.keys(TRANSLATIONS);
   for (const locale of locales) {
@@ -594,6 +596,7 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "messages.json"), messagesJsonText(json));
   }
+  fs.writeFileSync(EN_IMPORT_FILE, messagesJsonText(buildMessagesJson("en")));
   console.log(`Generated ${locales.length} locales: ${locales.join(", ")}`);
 }
 

@@ -6,14 +6,14 @@
 // call t() at module evaluation to build their dictionaries. The await of initI18n() must have
 // completed before they are imported (see src/perch/main.tsx).
 
-import en from "../../public/_locales/en/messages.json";
+import en from "./en-messages.json";
 import { isJapaneseLanguage } from "./language";
 
 type MessagePlaceholder = { content: string; description?: string };
 type MessageEntry = { message: string; placeholders?: Record<string, MessagePlaceholder> };
 type MessageDict = Record<string, MessageEntry>;
 
-// Keys are restricted to the key set of the generated en/messages.json (typos in key names are caught at compile time)
+// Keys are restricted to the key set of the generated en-messages.json (typos in key names are caught at compile time)
 export type MessageName = keyof typeof en;
 
 // Dictionary. initI18n() sets it here once loading completes. While initI18n() hasn't been called or all locales failed,

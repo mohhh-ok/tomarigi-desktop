@@ -98,7 +98,7 @@ bun run dev                   # run the dev app (tauri dev; also starts the vite
 bun run build:verify          # verification .app (src-tauri/target/debug/bundle/macos/tomarigi-desktop (verify).app) with a greenish background. Signed with your local Apple Development certificate (scripts/build-verify.sh; override with APPLE_SIGNING_IDENTITY)
 bun run tauri build --debug   # src-tauri/target/debug/bundle/macos/tomarigi-desktop.app
 bun run tauri build           # release build. Put the resulting .app at /Applications/tomarigi-desktop.app
-bun run gen:locales           # scripts/locales/*.mjs → public/_locales/*/messages.json (also runs in bun run build)
+bun run gen:locales           # scripts/locales/*.mjs → public/_locales/*/messages.json and src/lib/en-messages.json (also runs in bun run build)
 bun run verify:locales        # checks that all 43 locales have exactly the same keys
 bun run test                  # tests/ (bun test) and the Rust unit tests (cargo test --lib)
 bun run test:llm:needed       # whether a change can change the LLM regression test's results
@@ -129,7 +129,7 @@ Agents check whatever they can in a headless browser, and launch the verify .app
 
 ### Locales
 
-`public/_locales` is generated. Don't edit it directly; write every locale in scripts/locales/*.mjs and generate.
+`public/_locales` and `src/lib/en-messages.json` (the English one again, for code to import: Vite warns about imports from `public`) are generated. Don't edit them directly; write every locale in scripts/locales/*.mjs and generate.
 
 ### Ports
 

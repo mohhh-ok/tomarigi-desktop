@@ -1,0 +1,1897 @@
+{
+  "extDescription": {
+    "message": "Watch your AI agent sessions with a perch of bird icons. Pop any panel into a floating mini window. Zero permissions, no server."
+  },
+  "birdWorkingLabel": {
+    "message": "pecking away"
+  },
+  "birdDozingLabel": {
+    "message": "dozing off"
+  },
+  "loadingLabel": {
+    "message": "Loading…"
+  },
+  "setupIntro": {
+    "message": "Pick the session-log folder of the AI coding agent you use, and birds will start landing on the perch."
+  },
+  "setupMovedFolderHint": {
+    "message": "If you moved an agent's folder with an environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.), pick the folder with the same name inside it."
+  },
+  "setupPickPrefix": {
+    "message": "In the picker, press "
+  },
+  "setupPickMiddle": {
+    "message": ", then type "
+  },
+  "setupPickSuffix": {
+    "message": " (it's a hidden folder)."
+  },
+  "setupButton": {
+    "message": "Set up the perch"
+  },
+  "duplicateRootMessage": {
+    "message": "That folder is already on the perch"
+  },
+  "saveFailedMessage": {
+    "message": "Couldn't save that"
+  },
+  "reauthFailedMessage": {
+    "message": "Couldn't refresh access"
+  },
+  "emptyNoSessions": {
+    "message": "No birds on the perch right now"
+  },
+  "emptyNeedsReauth": {
+    "message": "Needs re-authorization — reconnect from Watched Folders below"
+  },
+  "emptyNoEvents": {
+    "message": "No activity in the last 30 min"
+  },
+  "summonButton": {
+    "message": "Pop out to a mini window (always on top)"
+  },
+  "pipNote": {
+    "message": "The birds are out in the mini window."
+  },
+  "rootsHeading": {
+    "message": "Watched Folders"
+  },
+  "badgeNeedsReauth": {
+    "message": "Needs re-auth"
+  },
+  "badgeUnreadable": {
+    "message": "Can't read"
+  },
+  "reauthButton": {
+    "message": "Re-authorize"
+  },
+  "editLabelButton": {
+    "message": "Edit label"
+  },
+  "removeButtonAria": {
+    "message": "Remove"
+  },
+  "addRootButton": {
+    "message": "Add folder"
+  },
+  "rootLabelPlaceholder": {
+    "message": "e.g. claude2"
+  },
+  "muteButtonAria": {
+    "message": "Mute"
+  },
+  "unmuteButtonAria": {
+    "message": "Unmute"
+  },
+  "soundSettingsHeading": {
+    "message": "Sound and readout"
+  },
+  "sinceSeconds": {
+    "message": "$COUNT$s",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sinceMinutes": {
+    "message": "$COUNT$m",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sinceHoursMinutes": {
+    "message": "$HOURS$h $MINUTES$m",
+    "placeholders": {
+      "hours": {
+        "content": "$1"
+      },
+      "minutes": {
+        "content": "$2"
+      }
+    }
+  },
+  "eventFeedHeading": {
+    "message": "Recent activity"
+  },
+  "eventStartedLabel": {
+    "message": "started"
+  },
+  "eventDoneLabel": {
+    "message": "done"
+  },
+  "eventClosedLabel": {
+    "message": "closed"
+  },
+  "eventMutedTitle": {
+    "message": "Muted (no sound)"
+  },
+  "byokApiKeyLabel": {
+    "message": "Anthropic API key"
+  },
+  "byokApiKeySetLabel": {
+    "message": "Key saved"
+  },
+  "byokSaveButton": {
+    "message": "Save"
+  },
+  "byokDeleteButton": {
+    "message": "Delete"
+  },
+  "byokTestButton": {
+    "message": "Test connection"
+  },
+  "byokTestingLabel": {
+    "message": "Testing…"
+  },
+  "byokTestResultSuccess": {
+    "message": "Connected successfully"
+  },
+  "byokTestNeedsKey": {
+    "message": "Save a key to test the connection."
+  },
+  "byokTestFailedAuth": {
+    "message": "The key was rejected. Check that it's correct and still valid."
+  },
+  "byokTestFailedRateLimit": {
+    "message": "Too many requests, or no credit left. Wait a moment, or check your plan and balance."
+  },
+  "byokTestFailedServer": {
+    "message": "The service had a problem. Try again in a while."
+  },
+  "byokTestFailedNetwork": {
+    "message": "Can't reach the service. Check your internet connection."
+  },
+  "byokTestFailedMalformed": {
+    "message": "Couldn't read the service's answer. Try again in a while."
+  },
+  "byokNoKeyMessage": {
+    "message": "Enter and save an API key first"
+  },
+  "tabPerchLabel": {
+    "message": "Perch"
+  },
+  "tabGardenLabel": {
+    "message": "Garden"
+  },
+  "tabEventsLabel": {
+    "message": "Activity"
+  },
+  "tabSettingsLabel": {
+    "message": "Settings"
+  },
+  "voiceEnableLabel": {
+    "message": "Read aloud with voice"
+  },
+  "eventWaitingVoice": {
+    "message": "$PROJECT$ is waiting for your reply",
+    "placeholders": {
+      "project": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiApiKeyHeading": {
+    "message": "Anthropic API Key"
+  },
+  "voiceVolumeLabel": {
+    "message": "Volume"
+  },
+  "soundEnableLabel": {
+    "message": "Notify with sound"
+  },
+  "iconSetHeading": {
+    "message": "Icon Sets"
+  },
+  "iconSetBirds": {
+    "message": "Birds"
+  },
+  "iconSetGnome": {
+    "message": "Gnome"
+  },
+  "iconSetCat": {
+    "message": "Cat"
+  },
+  "iconSetRobot": {
+    "message": "Robot"
+  },
+  "iconSetFrog": {
+    "message": "Frog"
+  },
+  "iconSetEmpty": {
+    "message": "No projects yet"
+  },
+  "iconSetUseButton": {
+    "message": "Use $SET$",
+    "placeholders": {
+      "set": {
+        "content": "$1"
+      }
+    }
+  },
+  "copyPathButton": {
+    "message": "Copy path"
+  },
+  "closeButtonAria": {
+    "message": "Close"
+  },
+  "openAiApiKeyHeading": {
+    "message": "OpenAI API Key"
+  },
+  "byokUseForSummaryLabel": {
+    "message": "Use for summaries and the concierge"
+  },
+  "aiApiKeysHeading": {
+    "message": "AI for summaries"
+  },
+  "aiApiKeysDescription": {
+    "message": "Optional. Used for speech bubble summaries, the concierge, and voice summaries of done events. If more than one is set up, choose which one to use."
+  },
+  "rootDefaultBadge": {
+    "message": "Default"
+  },
+  "windowModeHeading": {
+    "message": "Window"
+  },
+  "windowModeFloating": {
+    "message": "Floating (always on top, even over full-screen apps)"
+  },
+  "windowModeNormal": {
+    "message": "Standard window (can be maximized or go full screen)"
+  },
+  "birdWaitingLabel": {
+    "message": "needs reply"
+  },
+  "askingBadgeTitle": {
+    "message": "Waiting for your answer before it can continue"
+  },
+  "angerBadgeTitle": {
+    "message": "A message you sent in this session’s last turn was judged abusive toward the AI"
+  },
+  "bubblePlanApproval": {
+    "message": "Approve the plan?"
+  },
+  "birdWatchingLabel": {
+    "message": "watching"
+  },
+  "watchingPeersTitle": {
+    "message": "Sessions still working"
+  },
+  "byokReplaceButton": {
+    "message": "Replace"
+  },
+  "byokSaveFailedMessage": {
+    "message": "Couldn't save the key. Please try again."
+  },
+  "quotedSnippet": {
+    "message": "“$SNIPPET$”",
+    "placeholders": {
+      "snippet": {
+        "content": "$1"
+      }
+    }
+  },
+  "hideWindowButtonLabel": {
+    "message": "Hide window (bring it back from the menu bar icon)"
+  },
+  "byokStoreUnavailable": {
+    "message": "API keys can't be saved because no keyring (GNOME Keyring or KWallet) is running on this computer. Start one, then reopen tomarigi."
+  },
+  "voiceUnavailable": {
+    "message": "This system has no speech engine, so reading aloud works only through a local speech server."
+  },
+  "voiceVolumeCapped": {
+    "message": "On this computer the system voice can't go above 100%. To make it louder, choose a local speech server."
+  },
+  "conciergeName": {
+    "message": "Concierge"
+  },
+  "conciergeTitle": {
+    "message": "Looks at all your sessions and suggests what to do next. Click to open that session"
+  },
+  "conciergeSettingsNote": {
+    "message": "Looks at all your sessions and tells you which one to handle next. Click it to switch to that session's terminal. Appears while an OpenAI or Anthropic key is saved or Local is set up. Choose its look below."
+  },
+  "conciergeLookOwl": {
+    "message": "Owl"
+  },
+  "conciergeLookPenguin": {
+    "message": "Penguin"
+  },
+  "updatesHeading": {
+    "message": "Updates"
+  },
+  "updatesAutomaticChecks": {
+    "message": "Automatically check for updates"
+  },
+  "updatesCurrentVersion": {
+    "message": "Version $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "updatesCheckButton": {
+    "message": "Check for updates"
+  },
+  "updatesChecking": {
+    "message": "Checking…"
+  },
+  "updatesUpToDate": {
+    "message": "You have the latest version"
+  },
+  "updatesCheckFailed": {
+    "message": "Couldn't check for updates. Check your internet connection and try again"
+  },
+  "updatesInstallButton": {
+    "message": "Update to v$VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "updatesRestartNote": {
+    "message": "tomarigi restarts to finish the update"
+  },
+  "updatesDownloading": {
+    "message": "Downloading…"
+  },
+  "updatesInstalling": {
+    "message": "Installing…"
+  },
+  "updatesInstallFailed": {
+    "message": "The update didn't finish. tomarigi is still on the current version; try again"
+  },
+  "localAiHeading": {
+    "message": "Local"
+  },
+  "localAiDescription": {
+    "message": "Uses a model on an OpenAI-compatible server such as Ollama or LM Studio. No key needed."
+  },
+  "localAiBaseUrlLabel": {
+    "message": "Server URL"
+  },
+  "localAiModelLabel": {
+    "message": "Model"
+  },
+  "localAiModelsLoading": {
+    "message": "Loading models…"
+  },
+  "localAiModelsFailed": {
+    "message": "Couldn't get the model list from this server. Type the model name."
+  },
+  "localAiReloadModels": {
+    "message": "Reload list"
+  },
+  "localAiUrlInvalid": {
+    "message": "Enter a URL that starts with http:// or https://, without ?, #, or a user name and password."
+  },
+  "localAiChangeButton": {
+    "message": "Change"
+  },
+  "localAiTestUnreachable": {
+    "message": "Can't reach the server. Check that it's running and the URL is right."
+  },
+  "cancelButton": {
+    "message": "Cancel"
+  },
+  "localAiNeedsModel": {
+    "message": "Choose or type a model to save and test the connection."
+  },
+  "aiUserMessagesNote": {
+    "message": "Each time the agent finishes a reply, that reply and the messages you sent since its previous reply are sent. They also decide the “?” on birds waiting for your reply and the anger mark for abuse toward the AI."
+  },
+  "retiredKeyNote": {
+    "message": "No longer used. You can delete this saved key."
+  },
+  "gardenArrange": {
+    "message": "Arrange"
+  },
+  "conciergeOnlyHidden": {
+    "message": "$COUNT$ more hidden",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeOnlyWaiting": {
+    "message": " (needs reply: $COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeSummarySuggestions": {
+    "message": "Suggestions"
+  },
+  "conciergeSummaryNow": {
+    "message": "→ now $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeSummaryGone": {
+    "message": "→ gone"
+  },
+  "conciergeSummaryAlsoWatching": {
+    "message": " ($STATE$)",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeSummaryResult": {
+    "message": "partly done"
+  },
+  "conciergeSummaryMore": {
+    "message": "$COUNT$ more",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeSetupNeeds": {
+    "message": "The concierge needs an OpenAI or Anthropic API key, or a local AI."
+  },
+  "conciergeSetupFree": {
+    "message": "Garden, Perch, and Activity work without a key."
+  },
+  "conciergeSetupButton": {
+    "message": "Open AI settings"
+  },
+  "readoutVoiceLabel": {
+    "message": "Readout voice"
+  },
+  "readoutVoiceSystem": {
+    "message": "System voice"
+  },
+  "readoutVoiceLocal": {
+    "message": "Local speech server"
+  },
+  "readoutKindLabel": {
+    "message": "Server type"
+  },
+  "readoutKindOpenAi": {
+    "message": "OpenAI-compatible"
+  },
+  "readoutKindVoicevox": {
+    "message": "VOICEVOX-compatible"
+  },
+  "readoutVoiceNameLabel": {
+    "message": "Voice"
+  },
+  "readoutListFailed": {
+    "message": "Couldn't get the list from this server. Type the name."
+  },
+  "readoutNeedsVoice": {
+    "message": "Choose or type a voice to save and play a sample."
+  },
+  "readoutNeedsModel": {
+    "message": "Choose or type a model to save and play a sample."
+  },
+  "readoutVoicevoxJaOnly": {
+    "message": "VOICEVOX-compatible servers read Japanese only. This app's language follows your system's; while it isn't Japanese, readouts use the system voice."
+  },
+  "readoutFallbackNote": {
+    "message": "When the server doesn't answer within 5 seconds, that readout uses the system voice."
+  },
+  "readoutFallbackNoSystem": {
+    "message": "When the server doesn't answer within 5 seconds, that readout is skipped, since this system has no speech engine."
+  },
+  "readoutTestButton": {
+    "message": "Play a sample"
+  },
+  "readoutTestingLabel": {
+    "message": "Playing…"
+  },
+  "readoutTestOk": {
+    "message": "Played through the server ($SECONDS$ s).",
+    "placeholders": {
+      "seconds": {
+        "content": "$1"
+      }
+    }
+  },
+  "readoutTestSlow": {
+    "message": "That's over 5 seconds, so readouts will use the system voice until the server answers faster."
+  },
+  "readoutTestUnreachable": {
+    "message": "Can't reach the server. Check that it's running and the URL is right."
+  },
+  "readoutTestWrongServer": {
+    "message": "The server at this URL doesn't answer as the chosen type. Check the server type and the URL."
+  },
+  "readoutTestNoVoice": {
+    "message": "The server doesn't have this voice. Choose another one."
+  },
+  "readoutTestTimeout": {
+    "message": "The server didn't answer within 30 seconds."
+  },
+  "readoutTestServerError": {
+    "message": "The server answered with an error."
+  },
+  "readoutTestAudio": {
+    "message": "The audio came but couldn't be played."
+  },
+  "readoutTestSample": {
+    "message": "This is how readouts will sound."
+  },
+  "readoutTestSampleJa": {
+    "message": "読み上げはこの声になります。"
+  },
+  "readoutNeedsReadAloud": {
+    "message": "Turn on \"Read aloud with voice\" above to hear readouts."
+  },
+  "settingsFileHeading": {
+    "message": "Settings file"
+  },
+  "settingsFileDescription": {
+    "message": "Every setting on this screen except API keys is also written in this file. Edit the file and Tomarigi applies the change at once."
+  },
+  "settingsFileCopyPath": {
+    "message": "Copy path"
+  },
+  "settingsFileRevealMac": {
+    "message": "Show in Finder"
+  },
+  "settingsFileRevealWindows": {
+    "message": "Show in Explorer"
+  },
+  "settingsFileRevealLinux": {
+    "message": "Show in file manager"
+  },
+  "settingsFileAgentHeading": {
+    "message": "Ask an AI agent"
+  },
+  "settingsFileAgentHint": {
+    "message": "Copy this, replace ○○ with what you want (e.g. “read aloud with VOICEVOX”), and paste it into your coding agent."
+  },
+  "settingsFileCopyInstructions": {
+    "message": "Copy instructions for an agent"
+  },
+  "settingsFileInstructions": {
+    "message": "Change Tomarigi's settings: ○○. How: $README$",
+    "placeholders": {
+      "readme": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsFileRecentHeading": {
+    "message": "Changes from the settings file (this launch)"
+  },
+  "settingsFileNoteTitle": {
+    "message": "Changed from the settings file"
+  },
+  "settingsFileUnreadableTitle": {
+    "message": "Couldn't read the settings file"
+  },
+  "settingsFileRefusedLine": {
+    "message": "$SETTING$: $VALUE$ can't be used. $REASON$ (kept the previous value, $PREVIOUS$)",
+    "placeholders": {
+      "setting": {
+        "content": "$1"
+      },
+      "value": {
+        "content": "$2"
+      },
+      "reason": {
+        "content": "$3"
+      },
+      "previous": {
+        "content": "$4"
+      }
+    }
+  },
+  "settingsFileUnreadable": {
+    "message": "The settings file isn't valid JSON (line $LINE$, column $COLUMN$). Every setting keeps its value until it is fixed.",
+    "placeholders": {
+      "line": {
+        "content": "$1"
+      },
+      "column": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsFileInvalidKept": {
+    "message": "The settings file couldn't be read, so its text was kept in settings.invalid.json before saving."
+  },
+  "settingsFileIgnoredKeys": {
+    "message": "Keys Tomarigi doesn't know were left as they are and ignored: $KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsFileSecretKeys": {
+    "message": "API keys are never read from the file; paste them in Settings → AI for summaries. Ignored: $KEYS$",
+    "placeholders": {
+      "keys": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsFileMcpRemoved": {
+    "message": "“Let an AI agent change settings” (MCP) has been removed. Settings are now changed through the settings file below."
+  },
+  "settingsFileMcpRemovedWhy": {
+    "message": "It was removed so that nothing inside the app can send instructions to your AI agents."
+  },
+  "settingsFileMcpRemoveHint": {
+    "message": "If you registered Tomarigi with Claude Code, run this once in a terminal to unregister it:"
+  },
+  "settingsFileMcpRemoveOther": {
+    "message": "If you registered it with another agent, remove tomarigi from that agent's MCP settings."
+  },
+  "settingsFileCopyCommand": {
+    "message": "Copy command"
+  },
+  "settingsFileCloseNote": {
+    "message": "Close this note"
+  },
+  "settingsProblemNoServer": {
+    "message": "Set a TTS server (readoutVoice.server) to use the local voice."
+  },
+  "settingsProblemNoKey": {
+    "message": "No API key is saved for this provider. Paste it in Settings → AI for summaries first."
+  },
+  "settingsProblemLocalNotSetUp": {
+    "message": "Local AI isn't set up. Set localAi (baseUrl and model) first."
+  },
+  "settingsProblemVolumeRange": {
+    "message": "Write a whole number from 0 to 100 (percent)."
+  },
+  "settingsProblemVoiceVolumeRange": {
+    "message": "Write a whole number from 0 to 300 (percent)."
+  },
+  "settingsProblemPathNotAbsolute": {
+    "message": "Give the folder as an absolute path without \"..\"."
+  },
+  "settingsProblemNetworkPath": {
+    "message": "Network paths can't be watched. Give a folder on this computer."
+  },
+  "settingsProblemNotReadable": {
+    "message": "That folder doesn't exist or can't be read."
+  },
+  "settingsProblemLabelEmpty": {
+    "message": "A label can't be empty."
+  },
+  "settingsProblemBuiltin": {
+    "message": "The default folders are always watched and can't be removed."
+  },
+  "settingsProblemUnknownOption": {
+    "message": "That isn't one of the choices (see settings.schema.json)."
+  },
+  "settingsProblemWrongType": {
+    "message": "That isn't the kind of value this setting takes (see settings.schema.json)."
+  },
+  "settingsFileNoteDismiss": {
+    "message": "Close"
+  },
+  "settingsFileCopied": {
+    "message": "Copied"
+  },
+  "settingsFileOn": {
+    "message": "On"
+  },
+  "settingsFileOff": {
+    "message": "Off"
+  },
+  "settingsFileNotSet": {
+    "message": "Not set"
+  },
+  "tabRequestsLabel": {
+    "message": "Requests"
+  },
+  "requestStuck": {
+    "message": "stuck"
+  },
+  "requestUnknown": {
+    "message": "unknown"
+  },
+  "requestCalledOff": {
+    "message": "called off"
+  },
+  "requestSessionEnded": {
+    "message": "The session has ended"
+  },
+  "requestSessionEndedShort": {
+    "message": "ended"
+  },
+  "requestMarkedDone": {
+    "message": "You marked it done"
+  },
+  "requestMarkDoneButton": {
+    "message": "Mark done"
+  },
+  "requestRemoveButton": {
+    "message": "Remove from the list"
+  },
+  "requestsEmpty": {
+    "message": "No requests yet. What you type to an agent shows up here."
+  },
+  "requestsSetupNote": {
+    "message": "With an OpenAI or Anthropic API key, or Local AI, your messages are split into separate requests and each one gets its own state. Until then, each message is listed as you typed it."
+  },
+  "aiRequestsNote": {
+    "message": " The Requests tab sends them too, with the requests still open, to list what you asked and where each one stands."
+  },
+  "requestEarlier": {
+    "message": "earlier message"
+  },
+  "requestUnknownReason": {
+    "message": "Asked before the app saw this session, so whether it was finished isn't known"
+  },
+  "requestSessionState": {
+    "message": "session: $STATE$",
+    "placeholders": {
+      "state": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCame": {
+    "message": "$NAME$ sent a report",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestChecking": {
+    "message": "$NAME$ is checking if it can be closed. The answer will show on this line.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestReady": {
+    "message": "$NAME$ can be closed.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosable": {
+    "message": "$NAME$ can be closed. Close it from its pane.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestClosableLink": {
+    "message": "$NAME$ can be closed. Click to go to its pane.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "closeRequestNotYet": {
+    "message": "$NAME$ can't be closed yet. Still left: $REASON$. See its pane for details.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "reason": {
+        "content": "$2"
+      }
+    }
+  },
+  "closeRequestNoAnswer": {
+    "message": "No answer yet from $NAME$ on whether it can be closed",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportBoxConfirm": {
+    "message": "Comment"
+  },
+  "reportBoxCopy": {
+    "message": "Copy"
+  },
+  "reportBoxCopyFailed": {
+    "message": "Couldn't copy"
+  },
+  "reportBoxKeys": {
+    "message": "Enter to confirm (Shift+Enter for a new line)"
+  },
+  "reportBoxLabel": {
+    "message": "Comment on the selected text"
+  },
+  "reportCommentPlaceholder": {
+    "message": "Comment on this part"
+  },
+  "reportCommentsHeading": {
+    "message": "Comments"
+  },
+  "reportCommentsEmpty": {
+    "message": "Drag over text in the report to select it, and a comment field opens right there."
+  },
+  "reportEdit": {
+    "message": "Edit"
+  },
+  "reportDelete": {
+    "message": "Delete"
+  },
+  "reportDeleted": {
+    "message": "Comment deleted"
+  },
+  "reportUndo": {
+    "message": "Undo"
+  },
+  "reportDone": {
+    "message": "Done"
+  },
+  "reportNoteLabel": {
+    "message": "About the whole report"
+  },
+  "reportSend": {
+    "message": "Send to AI"
+  },
+  "reportSendHintEmpty": {
+    "message": "Write a comment or a note on the whole report, or attach a file, to send"
+  },
+  "reportSendHint": {
+    "message": "Sending closes this window and ends the report"
+  },
+  "reportGoToPane": {
+    "message": "Go to pane"
+  },
+  "reportClosePane": {
+    "message": "Close pane"
+  },
+  "reportClosePaneFailed": {
+    "message": "Couldn’t close the pane."
+  },
+  "reportCloseRequest": {
+    "message": "Ask to close"
+  },
+  "reportCloseRequestHint": {
+    "message": "“Ask to close” sends what you wrote and asks the session whether it can be closed."
+  },
+  "reportQuoteShow": {
+    "message": "Show in the report"
+  },
+  "reportCloseAsk": {
+    "message": "Send your comments before closing?"
+  },
+  "reportCloseAskDetail": {
+    "message": "Closing ends this report. The AI won't get what you wrote unless you send it."
+  },
+  "reportDiscard": {
+    "message": "Discard and close"
+  },
+  "reportKeepWriting": {
+    "message": "Keep writing"
+  },
+  "reportWithdrawn": {
+    "message": "The AI is no longer waiting for this report."
+  },
+  "reportWithdrawnDetail": {
+    "message": "Copy what you wrote and paste it into the conversation with the AI."
+  },
+  "reportSendFailed": {
+    "message": "Couldn't send."
+  },
+  "reportSendFailedDetail": {
+    "message": "Your comments and attachments are still here. Press “Send to AI” to try again."
+  },
+  "reportSaveFailed": {
+    "message": "What you wrote isn't saved."
+  },
+  "reportSaveFailedDetail": {
+    "message": "You can still send it to the AI. If you quit Tomarigi before sending, the unsaved part is lost."
+  },
+  "reportCopyAll": {
+    "message": "Copy all"
+  },
+  "reportCopied": {
+    "message": "Copied"
+  },
+  "reportClose": {
+    "message": "Close"
+  },
+  "reportImage": {
+    "message": "[$ALT$]",
+    "placeholders": {
+      "alt": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportMediaWhyMissing": {
+    "message": "Not included: file not found"
+  },
+  "reportMediaWhyNotMedia": {
+    "message": "Not included: not an image, audio or video file this window can show"
+  },
+  "reportMediaWhyTooLargeImage": {
+    "message": "Not included: over 10 MB"
+  },
+  "reportMediaWhyTooLargeMedia": {
+    "message": "Not included: over 200 MB"
+  },
+  "reportMediaWhyTotalImages": {
+    "message": "Not included: the report's images passed 50 MB in all"
+  },
+  "reportMediaWhyTotal": {
+    "message": "Not included: the report's files passed 500 MB in all"
+  },
+  "reportMediaWhyDownloadFailed": {
+    "message": "Not included: download failed"
+  },
+  "reportMediaWhyTimeoutImage": {
+    "message": "Not included: the download took over 15 seconds"
+  },
+  "reportMediaWhyTimeoutMedia": {
+    "message": "Not included: the download took over 120 seconds"
+  },
+  "reportMediaWhyUnsupported": {
+    "message": "Not included: it can't be taken from this kind of address"
+  },
+  "reportMediaWhyOutside": {
+    "message": "Not included: files in this place aren't taken"
+  },
+  "reportMediaWhyRedirect": {
+    "message": "Not included: the address sent it on to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
+  },
+  "reportMediaWhySignIn": {
+    "message": "Not included: it needs a sign-in; open it in your browser, or ask the AI to put it in the report as a file"
+  },
+  "reportMediaWhyPlaceChanged": {
+    "message": "Not included: where it connects changed after it was checked, so it wasn't fetched, to be safe; ask the AI to check this address"
+  },
+  "reportMediaWhyUnreadable": {
+    "message": "Not included: its copy couldn't be read"
+  },
+  "reportMediaWhyUnplayable": {
+    "message": "Not included: this format can't be played here"
+  },
+  "reportRemoteWhyMissing": {
+    "message": "File not found"
+  },
+  "reportRemoteWhyNotMedia": {
+    "message": "Not an image, audio or video file this window can show"
+  },
+  "reportRemoteWhyTooLargeImage": {
+    "message": "Over 10 MB"
+  },
+  "reportRemoteWhyTooLargeMedia": {
+    "message": "Over 200 MB"
+  },
+  "reportRemoteWhyTotalImages": {
+    "message": "The report's images passed 50 MB in all"
+  },
+  "reportRemoteWhyTotal": {
+    "message": "The report's files passed 500 MB in all"
+  },
+  "reportRemoteWhyDownloadFailed": {
+    "message": "Download failed"
+  },
+  "reportRemoteWhyTimeoutImage": {
+    "message": "The download took over 15 seconds"
+  },
+  "reportRemoteWhyTimeoutMedia": {
+    "message": "The download took over 120 seconds"
+  },
+  "reportRemoteWhyUnsupported": {
+    "message": "It can't be taken from this kind of address"
+  },
+  "reportRemoteWhyOutside": {
+    "message": "Files in this place aren't taken"
+  },
+  "reportRemoteWhyRedirect": {
+    "message": "The address sent it on to another site, so it wasn't fetched, to be safe; ask the AI to check the right address"
+  },
+  "reportRemoteWhySignIn": {
+    "message": "It needs a sign-in; open it in your browser, or ask the AI to put it in the report as a file"
+  },
+  "reportRemoteWhyPlaceChanged": {
+    "message": "Where it connects changed after it was checked, so it wasn't fetched, to be safe; ask the AI to check this address"
+  },
+  "reportRemoteWhyUnreadable": {
+    "message": "Its copy couldn't be read"
+  },
+  "reportRemoteWhyUnplayable": {
+    "message": "This format can't be played here"
+  },
+  "reportRemoteLabel": {
+    "message": "Images on the network"
+  },
+  "reportRemoteCount": {
+    "message": "$COUNT$ images on the network",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteExplain": {
+    "message": "Nothing is loaded until you press the button. Pressing it fetches them from the addresses below and shows each in its place in the report."
+  },
+  "reportRemoteHostSep": {
+    "message": ", "
+  },
+  "reportRemoteLocal": {
+    "message": "Connects to a service on your computer:"
+  },
+  "reportRemoteNetwork": {
+    "message": "Connects to a device on your home or office network:"
+  },
+  "reportRemoteUnknown": {
+    "message": "Couldn't look up where these connect; connects only if they are on the internet:"
+  },
+  "reportRemoteShow": {
+    "message": "Show $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteFetching": {
+    "message": "Fetching: $DONE$ of $TOTAL$ done",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteStop": {
+    "message": "Stop"
+  },
+  "reportRemoteStopNote": {
+    "message": "Stopping keeps what is already fetched; the rest can be fetched later with the Show button that comes back here."
+  },
+  "reportRemoteFailed": {
+    "message": "$COUNT$ of $TOTAL$ images on the network couldn't be shown",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportRemoteRetry": {
+    "message": "Try $HOSTS$ again",
+    "placeholders": {
+      "hosts": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportRemoteRetryable": {
+    "message": "Tried again by the button; it may show then"
+  },
+  "reportRemoteAskHow": {
+    "message": "To ask the AI, write what you want in a comment or in \"About the whole report\" (for example: \"Put flow.svg in the report as a file\"), then press Send to AI."
+  },
+  "reportRemoteAddresses": {
+    "message": "Addresses to fetch from"
+  },
+  "reportGone": {
+    "message": "This report is no longer here."
+  },
+  "reportNoteEnterSends": {
+    "message": "Enter sends to the AI (Shift+Enter for a new line)"
+  },
+  "reportListHeading": {
+    "message": "Reports ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListOpen": {
+    "message": "Report list ($COUNT$)",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListWriting": {
+    "message": "Draft not sent"
+  },
+  "reportListWithdrawn": {
+    "message": "The AI is no longer waiting"
+  },
+  "reportSendHintNext": {
+    "message": "Sending ends this report and shows the next one"
+  },
+  "reportCloseThis": {
+    "message": "Close this report"
+  },
+  "reportListSent": {
+    "message": "Sent “$TITLE$” to the AI",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListAskedToClose": {
+    "message": "Sent “$TITLE$” and asked whether the session can be closed",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClosed": {
+    "message": "Closed “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportListClose": {
+    "message": "Close the list"
+  },
+  "reportSessionFrom": {
+    "message": "From $NAME$ · $TIME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportOpenSession": {
+    "message": "Open this session"
+  },
+  "reportSessionEnded": {
+    "message": "The session has ended"
+  },
+  "reportSessionUnknown": {
+    "message": "Can't tell where to open"
+  },
+  "reportWentApp": {
+    "message": "Couldn't get to the session"
+  },
+  "reportWentNone": {
+    "message": "Couldn't open. Try again"
+  },
+  "reportWentPermission": {
+    "message": "Tomarigi needs permission to control the terminal"
+  },
+  "reportOpenSettings": {
+    "message": "Open System Settings"
+  },
+  "reportAttach": {
+    "message": "Attach files"
+  },
+  "reportAttachRemove": {
+    "message": "Remove $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachPickFiles": {
+    "message": "Files…"
+  },
+  "reportAttachPickFolders": {
+    "message": "Folders…"
+  },
+  "reportAttachFiles": {
+    "message": "$COUNT$ files",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachCopying": {
+    "message": "Copying attachments…"
+  },
+  "reportAttachTooLarge": {
+    "message": "Couldn't attach $NAME$: it is over 1 GB",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachTotal": {
+    "message": "Couldn't attach $NAME$: the report's attachments would be over 2 GB in all",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachUnreadable": {
+    "message": "Couldn't attach $NAME$: it can't be read",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachments": {
+    "message": "Attached: $NAMES$",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCopyAllAttachmentsGone": {
+    "message": "The attached files are deleted when this window closes."
+  },
+  "reportAttachDropComment": {
+    "message": "Drop to attach to this comment"
+  },
+  "reportAttachDropNewComment": {
+    "message": "Drop to attach to a new comment here"
+  },
+  "reportQuoteImage": {
+    "message": "Image: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteVideo": {
+    "message": "Video: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportQuoteAudio": {
+    "message": "Audio: $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportAttachDropNote": {
+    "message": "Drop to attach to the note on the whole report"
+  },
+  "reportMediaDragLabel": {
+    "message": "Drag onto a comment to attach"
+  },
+  "reportMediaDragLabelAll": {
+    "message": "Drag onto a comment to attach, or out to another app"
+  },
+  "reportMediaDragLabelOut": {
+    "message": "Drag out to another app"
+  },
+  "reportCommentsMediaDrag": {
+    "message": "Drag an image, audio or video in the report by the tab at its top-left onto a comment or the note to attach it. Drop it on the report's text to make a new comment there."
+  },
+  "reportCommentsMediaDragOut": {
+    "message": "Drag an image, audio or video in the report by the tab at its top-left onto a comment or the note to attach it. Drop it on the report's text to make a new comment there. Drag it out of the window to give it to another app as a file."
+  },
+  "reportAttachNotSent": {
+    "message": "The attached files haven't reached the AI. They are deleted when this window closes."
+  },
+  "reportsSettingsHeading": {
+    "message": "Reports"
+  },
+  "reportsSettingsAbout": {
+    "message": "Read your AI agent's long replies in a report window instead of the conversation. The concierge tells you when one comes, and the comments you add to its lines go back to the agent together."
+  },
+  "reportsSettingsRegisterHint": {
+    "message": "To use it, press “Turn on” on the row of each agent you use. Nothing else in the agent's settings changes."
+  },
+  "reportsSettingsHowToAsk": {
+    "message": "The agent sends long replies as reports on its own. You can also ask for one, for example “send me a report of what you found”."
+  },
+  "reportsSkillMissing": {
+    "message": "Not on yet"
+  },
+  "reportsSkillOurs": {
+    "message": "Ready"
+  },
+  "reportsSkillJustRegistered": {
+    "message": "Turned on. It works in the next conversation you start with the agent."
+  },
+  "reportsSkillOtherBuild": {
+    "message": "Reports are going to another version of Tomarigi installed on this computer. Press “Replace” to have them come to this app."
+  },
+  "reportsSkillBroken": {
+    "message": "The report setup is out of date, so reports don't come. Press “Turn on” to fix it."
+  },
+  "reportsSkillForeign": {
+    "message": "There's a folder here that isn't Tomarigi's, so Tomarigi leaves it alone. To use reports, open it with the button below and rename or move that folder. Then “Turn on” appears here."
+  },
+  "reportsSkillNotInstalled": {
+    "message": "Not installed on this computer"
+  },
+  "reportsSkillRegister": {
+    "message": "Turn on"
+  },
+  "reportsSkillReplace": {
+    "message": "Replace"
+  },
+  "reportsSkillUnregister": {
+    "message": "Turn off"
+  },
+  "reportsSkillFailed": {
+    "message": "Couldn't change it. The reason is in the app log."
+  },
+  "reportsAttachmentsHeading": {
+    "message": "Attached files"
+  },
+  "reportsAttachmentsKept": {
+    "message": "Files you attach to a comment are kept as copies for 7 days so the agent can read them, then deleted. Your original files are never deleted."
+  },
+  "reportsAttachmentsClear": {
+    "message": "Delete kept copies now"
+  },
+  "reportsAttachmentsCleared": {
+    "message": "Deleted the file copies of $COUNT$ reports.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAttachmentsNone": {
+    "message": "There are no copies to delete."
+  },
+  "reportsAutoOpenLabel": {
+    "message": "Open a report's window when it comes"
+  },
+  "reportsAutoOpenNote": {
+    "message": "The report's window opens without pressing the concierge's notice. While it opens, what you are typing keeps going to the app you are in."
+  },
+  "reportsPasteCopy": {
+    "message": "Copy"
+  },
+  "conciergeLookOwn": {
+    "message": "My image"
+  },
+  "conciergeImagePick": {
+    "message": "Choose an image…"
+  },
+  "conciergeImageReplace": {
+    "message": "Choose another image…"
+  },
+  "conciergeImageAdjust": {
+    "message": "Change the part shown"
+  },
+  "conciergeImageDropHint": {
+    "message": "You can also drop an image on this section (PNG, JPEG, GIF, WebP, AVIF, BMP, HEIC)."
+  },
+  "conciergeImageDropHere": {
+    "message": "Drop to use it for the concierge"
+  },
+  "conciergeImageMissing": {
+    "message": "The image can't be found, so the owl is shown. Choose an image again."
+  },
+  "conciergeImageKept": {
+    "message": "The concierge's look hasn't changed ($LOOK$).",
+    "placeholders": {
+      "look": {
+        "content": "$1"
+      }
+    }
+  },
+  "conciergeImageEditorTitle": {
+    "message": "Choose the part to show"
+  },
+  "conciergeImageEditorHelp": {
+    "message": "Drag the square to move it and set its size with the slider. Only what is inside the square is shown."
+  },
+  "conciergeImageEditorSquare": {
+    "message": "Part shown (arrow keys move it, + and - change its size)"
+  },
+  "conciergeImageSize": {
+    "message": "Size"
+  },
+  "conciergeImagePreview": {
+    "message": "How it will look"
+  },
+  "conciergeImageUse": {
+    "message": "Use this image"
+  },
+  "conciergeImageCancel": {
+    "message": "Cancel"
+  },
+  "conciergeImageRefusedKind": {
+    "message": "This file can't be used. Choose a PNG, JPEG, GIF, WebP, AVIF, BMP or HEIC image."
+  },
+  "conciergeImageRefusedSvg": {
+    "message": "SVG images can't be used. Export it as a PNG or similar and choose that."
+  },
+  "conciergeImageRefusedHeic": {
+    "message": "This HEIC image couldn't be read. Export it as a PNG or JPEG and choose that."
+  },
+  "conciergeImageRefusedTooLarge": {
+    "message": "Images over 20 MB can't be used. Choose a smaller one."
+  },
+  "conciergeImageRefusedEmpty": {
+    "message": "The file is empty."
+  },
+  "conciergeImageRefusedUnreadable": {
+    "message": "The file couldn't be read."
+  },
+  "conciergeImageRefusedUndecodable": {
+    "message": "This image couldn't be shown. It may be damaged."
+  },
+  "conciergeImageRefusedTooSmall": {
+    "message": "The image is too small. Choose one at least 16 pixels on each side."
+  },
+  "reportMediaEnlarge": {
+    "message": "Enlarge"
+  },
+  "reportLightboxClose": {
+    "message": "Close"
+  },
+  "reportLightboxActualSize": {
+    "message": "Actual size"
+  },
+  "reportLightboxFit": {
+    "message": "Fit to window"
+  },
+  "reportLightboxPrev": {
+    "message": "Previous"
+  },
+  "reportLightboxNext": {
+    "message": "Next"
+  },
+  "reportLightboxPosition": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportLightboxFailed": {
+    "message": "Couldn't show it enlarged"
+  },
+  "reportSearchLabel": {
+    "message": "Search the report"
+  },
+  "reportSearchCount": {
+    "message": "$CURRENT$ / $TOTAL$",
+    "placeholders": {
+      "current": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSearchNone": {
+    "message": "No results"
+  },
+  "reportSearchPrev": {
+    "message": "Previous match"
+  },
+  "reportSearchNext": {
+    "message": "Next match"
+  },
+  "reportsTextSizeLabel": {
+    "message": "Text size of report windows"
+  },
+  "reportSearchClose": {
+    "message": "Close search"
+  },
+  "reportButtonAdd": {
+    "message": "Press to add this button's words as a comment"
+  },
+  "reportButtonUndo": {
+    "message": "Press again to take it back"
+  },
+  "reportButtonShow": {
+    "message": "You changed this comment: pressing shows it in the list"
+  },
+  "reportCommentFromButton": {
+    "message": "Button"
+  },
+  "reportCommentFromButtonTitle": {
+    "message": "Added by pressing a button in the report"
+  },
+  "reportCommentsButtons": {
+    "message": "Pressing a button in the report adds its words as a comment on the text it stands in. Nothing goes to the AI until you press “Send to AI”."
+  },
+  "dotStatusHeading": {
+    "message": "Show a ChatGPT dot's state more accurately"
+  },
+  "dotStatusAbout": {
+    "message": "Paste the text below into your dot's instructions, and the bird will follow the dot's state more accurately. The dot will then write whether it is working, done or waiting for you to a file in ~/.tomarigi/dots/ on this Mac. When it is done or waiting, the bird's speech bubble shows the dot's own short note. Without the text, the bird shows as before."
+  },
+  "dotStatusCopy": {
+    "message": "Copy the text for the instructions"
+  },
+  "dotStatusPrivacy": {
+    "message": "When you use the concierge, the dot's short note is sent to the AI you set up, as other sessions' replies are."
+  },
+  "reportRowClose": {
+    "message": "Close “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllAsk": {
+    "message": "Close the reports in this window ($COUNT$)?",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllDetail": {
+    "message": "Each AI is told only that its report was closed."
+  },
+  "reportCloseAllDetailOne": {
+    "message": "The AI is told only that the report was closed."
+  },
+  "reportCloseAllDoWritten": {
+    "message": "Delete drafts and close all"
+  },
+  "reportCloseAllDetailWritten": {
+    "message": "What you wrote in $COUNT$ of them isn't sent and will be lost.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportCloseAllCancel": {
+    "message": "Cancel"
+  },
+  "reportCloseAllDo": {
+    "message": "Close all"
+  },
+  "reportWithdrawnCloseAsk": {
+    "message": "Close and lose what you wrote?"
+  },
+  "reportWithdrawnCloseAskDetail": {
+    "message": "The AI is no longer waiting, so what you wrote can't be sent, and closing deletes it. To keep it, choose Keep open, then copy it with Copy all."
+  },
+  "reportWithdrawnCloseDo": {
+    "message": "Delete and close"
+  },
+  "reportKeepOpen": {
+    "message": "Keep open"
+  },
+  "reportRead": {
+    "message": "I've read it — tell the AI and close"
+  },
+  "reportReadWritten": {
+    "message": "Anything you've written is sent too"
+  },
+  "reportsPasteLinesHeading": {
+    "message": "Lines to paste if reports don't show up"
+  },
+  "reportsPasteLinesAbout": {
+    "message": "These lines have your agent read how to send its replies as reports: Claude Code reads the file named after @, and Codex is given the text each time it starts. Copy the lines for the agent you use and paste them at the end of the file shown above them. You paste them once: when Tomarigi is updated, what the agent reads is updated too."
+  },
+  "reportsPasteLinesWhere": {
+    "message": "Paste at the end of:"
+  },
+  "reportsPasteCodexReview": {
+    "message": "After pasting, the next time you start Codex in a terminal, a “Hooks need review” screen appears once. Choose “Review hooks”, select “Tomarigi: load how to send reports” in the list and press t to trust it. The Codex you had open while trusting it doesn't get the instructions for sending reports, so quit it and start Codex again."
+  },
+  "reportsPasteNeedsRegister": {
+    "message": "Press “$BUTTON$” on this agent's row above, and the line to paste appears here.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsPasteOld": {
+    "message": "If you pasted the text itself from here before, delete the part that starts with the heading “## Send replies as reports with the tomarigi-report skill” (or “## 返事を tomarigi-report スキルで報告として送る”), and paste the lines above for the agent you use instead. With both, the agent reads the same text twice."
+  },
+  "reportsPasteOff": {
+    "message": "When you stop using reports, delete the pasted lines too. Left in, Codex shows “Hook failed” every time it starts."
+  },
+  "reportSecretFile": {
+    "message": "File"
+  },
+  "reportSecretKey": {
+    "message": "Key name"
+  },
+  "reportSecretAdd": {
+    "message": "A line with this name will be added to the file."
+  },
+  "reportSecretFill": {
+    "message": "This name is in the file with no value yet. Your value will go there."
+  },
+  "reportSecretReplace": {
+    "message": "The file already has a value under this name. Yours will replace it."
+  },
+  "reportSecretCreate": {
+    "message": "This file doesn’t exist yet. Saving creates it."
+  },
+  "reportSecretNotToAi": {
+    "message": "The value is only written to this file; it isn’t sent to the AI."
+  },
+  "reportSecretOutside": {
+    "message": "This file is outside the folder the AI is working in. Check that it is the right place."
+  },
+  "reportSecretGitCould": {
+    "message": "If you save this and commit, the value is recorded in Git. If you don’t want that, don’t save yet: ask the AI in a comment to keep this file out of Git and send you this field again."
+  },
+  "reportSecretGitUnknown": {
+    "message": "Couldn’t check whether a commit would record this file in Git. If you aren’t sure, ask the AI in a comment to check before you commit."
+  },
+  "reportSecretReaders": {
+    "message": "The value has $CHARS$ in it, so a program that reads the file with $NAMES$ would get a different value.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "chars": {
+        "content": "$2"
+      }
+    }
+  },
+  "reportSecretShMisreads": {
+    "message": "Because of how this file is written (its line endings, or spaces around =), a shell script that reads it with “source” would get a wrong value."
+  },
+  "reportSecretUnsure": {
+    "message": "If you aren’t sure whether your program reads it that way, save it, and ask the AI in a comment to check that the value is read correctly."
+  },
+  "reportSecretPlaceholder": {
+    "message": "Paste the value"
+  },
+  "reportSecretShow": {
+    "message": "Show"
+  },
+  "reportSecretHide": {
+    "message": "Hide"
+  },
+  "reportSecretSave": {
+    "message": "Save"
+  },
+  "reportSecretDoReplace": {
+    "message": "Replace"
+  },
+  "reportSecretSaved": {
+    "message": "Saved. When you press “Send to AI” or “$READ$”, the AI is told that it was saved (the value isn’t sent). If it was wrong, enter it again.",
+    "placeholders": {
+      "read": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretSavedWithdrawn": {
+    "message": "Saved. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the value). If it was wrong, enter it again."
+  },
+  "reportSecretWhyMalformed": {
+    "message": "The AI didn’t say properly which file and name to save to, so this field can’t be used."
+  },
+  "reportSecretWhyHiddenCharacter": {
+    "message": "What the AI wrote here has invisible characters in it, so this field can’t be used."
+  },
+  "reportSecretWhyRelativePath": {
+    "message": "The AI didn’t say which folder the file is in, so this field can’t be used."
+  },
+  "reportSecretWhyBadKey": {
+    "message": "The name the AI gave has characters that can’t be used in one, so this field can’t be used."
+  },
+  "reportSecretTellAi": {
+    "message": "When you send or close this report, the AI is told why, so it can send you a corrected one."
+  },
+  "reportSecretWhyNoHome": {
+    "message": "Your home folder couldn’t be found, so this can’t be saved."
+  },
+  "reportSecretWhyNoFolder": {
+    "message": "The folder for this file doesn’t exist. Create the folder, then come back here to save."
+  },
+  "reportSecretWhyBrokenLink": {
+    "message": "This file is a link, and what it points to doesn’t exist, so this can’t be saved."
+  },
+  "reportSecretWhyNotFile": {
+    "message": "This isn’t an ordinary file (it may be a folder), so this can’t be saved."
+  },
+  "reportSecretWhyStartupFile": {
+    "message": "This is one of your shell’s settings files. What is in it runs as commands, so nothing is saved there."
+  },
+  "reportSecretWhyTooLarge": {
+    "message": "This file is too large (over 1 MB), so this can’t be saved."
+  },
+  "reportSecretWhyCantRead": {
+    "message": "This file can’t be read. Allow Tomarigi to read it, then come back here."
+  },
+  "reportSecretWhyCantWrite": {
+    "message": "You don’t have permission to write to this file or its folder. Change that, then come back here."
+  },
+  "reportSecretWhyOtherUser": {
+    "message": "This file belongs to another user of this computer, so nothing is saved there."
+  },
+  "reportSecretWhyHardLink": {
+    "message": "This file also exists under another name (a hard link). Saving from here would break the link between them, so it can’t be saved. Open the file in an editor and write the value there."
+  },
+  "reportSecretWhyLine": {
+    "message": "Line $LINE$ of this file can’t be read, so this can’t be saved.",
+    "placeholders": {
+      "line": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretLineNotAssignment": {
+    "message": "The line isn’t in the form KEY=value."
+  },
+  "reportSecretLineQuote": {
+    "message": "A quotation mark (' or \") on it has no partner, or has text right after it."
+  },
+  "reportSecretLineBackslash": {
+    "message": "It has a \\ before a quotation mark or at its end, which programs read in different ways."
+  },
+  "reportSecretLineShares": {
+    "message": "“$KEY$=” is inside another key’s value. Put that value in quotation marks.",
+    "placeholders": {
+      "key": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretLineCharacters": {
+    "message": "It has characters that can’t be read as text (UTF-8)."
+  },
+  "reportSecretMendLine": {
+    "message": "Correct the line and come back to this window, and you can save."
+  },
+  "reportSecretChanged": {
+    "message": "The file has changed since you opened this report, so nothing is saved yet. The description above now shows how it is. Read it again, and if it is all right, press the button once more."
+  },
+  "reportSecretChangedReplace": {
+    "message": "The file has changed since you opened this report, so nothing is saved yet. It now has a value under this name; “Replace” overwrites that value with yours."
+  },
+  "reportSecretFailed": {
+    "message": "Couldn’t save. The file is as it was, and your value is still here. Try again. If it keeps failing, write the value into the file in an editor."
+  },
+  "reportSecretLineBreak": {
+    "message": "A value with a line break in it can’t be saved. Copy the value alone and paste it again."
+  },
+  "reportSecretControlCharacter": {
+    "message": "This has an invisible control character in it, so it can’t be saved. Copy the value again."
+  },
+  "reportSecretEndsInBackslash": {
+    "message": "A value ending in \\ can’t be saved, as some programs would read the next line wrongly."
+  },
+  "reportSecretNoCommonForm": {
+    "message": "This value has both ' and $CHARS$ in it. Programs don’t agree on how to read such a value, so it can’t be saved from here. If you can get a new one, get one without these characters. If not, write it into the file in an editor, and ask the AI to check that it is read correctly.",
+    "placeholders": {
+      "chars": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretReplaceAsk": {
+    "message": "Replace what is in the file now?"
+  },
+  "reportSecretReplaceDetail": {
+    "message": "What you entered isn’t saved yet. The file already has a value under each name below, and once replaced, the old value can’t be brought back. The value isn’t sent to the AI. To go on without replacing, go back and empty the field."
+  },
+  "reportSecretGoBack": {
+    "message": "Go back"
+  },
+  "reportSecretReplaceDo": {
+    "message": "Replace and send"
+  },
+  "reportSecretReplaceRead": {
+    "message": "Replace, tell the AI and close"
+  },
+  "reportSecretReplaceCloseRequest": {
+    "message": "Replace and ask to close"
+  },
+  "reportSecretNotSent": {
+    "message": "Not sent yet, because “$LABEL$” couldn’t be saved. The reason is shown at that field. Correct the value, or empty the field, and press the button again.",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSecretSendHintEmpty": {
+    "message": "Enter a value, write a comment or attach a file to send (the value itself isn’t sent to the AI)"
+  },
+  "reportSecretReadEntered": {
+    "message": "Pressing this first saves the value you entered to the file (it isn’t sent to the AI)"
+  },
+  "reportSecretWithdrawnDetail": {
+    "message": "You can still save values to the files. To tell the AI, press “Copy all” and paste what it copies into your conversation with the AI (it doesn’t include the values you entered)."
+  },
+  "reportSecretCloseAsk": {
+    "message": "Close this report?"
+  },
+  "reportSecretCloseDetail": {
+    "message": "Closing ends this report."
+  },
+  "reportSecretCloseEntered": {
+    "message": "Values you entered and haven’t saved will be lost."
+  },
+  "reportSecretCloseSaved": {
+    "message": "Values you saved stay in their files, and the AI is told that they were saved."
+  },
+  "reportSecretWithdrawnSaved": {
+    "message": "Values you saved stay in their files. The AI is no longer waiting, so tell it that they were saved: “Copy all” gives you text to paste."
+  },
+  "reportSecretCopySaved": {
+    "message": "$LABEL$: saved as $KEY$ in $FILE$",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "file": {
+        "content": "$2"
+      },
+      "key": {
+        "content": "$3"
+      }
+    }
+  },
+  "reportSecretCopyMissing": {
+    "message": "$LABEL$: not saved ($KEY$ in $FILE$)",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      },
+      "file": {
+        "content": "$2"
+      },
+      "key": {
+        "content": "$3"
+      }
+    }
+  }
+}
