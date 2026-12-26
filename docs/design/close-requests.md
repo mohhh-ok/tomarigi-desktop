@@ -280,7 +280,10 @@ Codex:
 
 Closing:
 - Ghostty 1.4.0 with its default `confirm-close-surface = true` closed a pane at once, without asking, when told to by its `close` command, both with a plain program and with Claude Code running in it. The terminal's id was gone from the list within half a second. Another version or setting may ask, so the design doesn't count on it
-- The process lives on for a while after its pane: Claude Code was there after 4.5 s and gone by 13 s. So the pane being gone is read from the terminal's list, not from the process
+- The process lives on for a while after its pane, from under 13 s to more than 3 minutes (seen with Claude Code and with Codex; what ends the long ones isn't known). So the pane being gone is read from the terminal's list, not from the process
+- As it exits, Claude Code stops its background commands and writes the notice of it (`queue-operation` lines, `<status>killed</status>`), with no turn after. Counted as a write, it made a report whose session was ended by hand `moved-on`, so the transcript reader leaves it out (`isStoppedNoticeLine`)
+- **The first press on a Codex report can be refused.** Codex has its terminal report focus, so leaving its pane for the report window sends it input, which changes the tty's access time that #80 compares. A press that also takes the focus from that pane comes before the next look and fails with the pane left open; the second press, once a look has passed, closed it
+- Codex starts a shared app-server by itself (`daemon_auto_start`), so a plain `codex` is a conversation on a shared server; `--no-daemon` gives a process of its own
 - Claude Code's `send` ends with it. **Codex's `send` outlives the pane**: with a process of its own it is left without a parent, and on a shared app-server the turn goes on polling too. Neither ends until it is answered
 - On a shared app-server, answered with the reply below once its terminal was closed, the conversation wrote one line and ended its turn 2 s later, with no command run (one run)
 
@@ -300,7 +303,7 @@ Closing:
 
 | `closable` | When | The window |
 |---|---|---|
-| left out | no flag; a subagent sent it; another report from the session was already waiting when it came (F8); for the first moments, before who sent it is known | an ordinary report |
+| left out | no flag; a subagent sent it; another report from the session was already waiting when it came (F8); for the first 30 s at most, before who sent it is known (a session as new as its report has no bird yet) | an ordinary report |
 | `checking` | the session is still in the turn that sent it, or something else still runs, for at most 60 s after the send | says it can be closed; the press is there, disabled, with the reason |
 | `ready` | the session waits only on this report and its pane is found | the press |
 | `permission-ask`, `permission-refused` | as `ready`, but macOS hasn't let the app control the terminal | says so, with the button that asks or opens System Settings |
@@ -333,7 +336,7 @@ In the permission states the button calls `reports_ask_automation(id)`, which ha
 
 #### When the session ends by itself or by hand
 
-- The session's process is kept with the report once known, with its start time (Claude Code: the nearest process with a terminal above the waiting command; Codex: the process the pane check starts from, as what is above the command on a shared server can be another session's)
+- The session's process is kept with the report once known, with its start time (Claude Code: the nearest process with a terminal above the waiting command; Codex: the process the pane check starts from, as what is above the command on a shared server can be another session's). Where the pane check finds none, as with two conversations of one name on a shared server, the process the bird jumps to is kept, and the session has ended when both that process and the bird are gone: that process alone can be another session's
 - Every 3 s, for a report with the flag that isn't `moved-on` and has nothing written: that process gone → the report becomes withdrawn with `sessionClosed: true` in its entry (F6, F7). This covers a pane closed by hand, a session that ended by itself, a close agreed to late, and Codex's `send` that lives on
   - Open in the window, it stays with its text and media, as a withdrawn report does (R9), with the line `reportSessionClosed` in place of `reportWithdrawn`. Closing it asks nothing, as nothing is written
   - With the window closed it leaves the list at once, as a withdrawn report does

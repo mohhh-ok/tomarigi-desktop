@@ -18,6 +18,7 @@ export interface TranscriptEntry {
   message?: { role?: string; content?: unknown };
   cwd?: unknown;
   entrypoint?: unknown; // Internal field on user/assistant/attachment/system lines. See the TailInfo.entrypoint comment
+  operation?: unknown; // On a queue-operation line: enqueue, dequeue, …
   content?: unknown; // Body of a queue-operation line (raw task-notification text, a string). Unused for other types
   // Execution metadata on tool_result entries. Used only for the chick completion signal
   // (collectChickSignals). isAsync:true means "async launch confirmation of the Agent tool", which comes
@@ -104,6 +105,15 @@ export function isOutsideTurnLine(entry: TranscriptEntry): boolean {
  * assistant text (docs/design/bird-states.md "Bird states") */
 export function isTurnEndLine(entry: TranscriptEntry): boolean {
   return entry.type === "system" && entry.subtype === "turn_duration";
+}
+
+/** Whether a queue-operation line only says that a background command was stopped, or takes that notice off the queue
+ * (`afterOne`: the line before it was one). Claude Code writes both as it exits, having stopped its commands, and no turn
+ * follows; in a session that goes on, the turn it starts writes lines of its own */
+export function isStoppedNoticeLine(entry: TranscriptEntry, afterOne: boolean): boolean {
+  if (entry.type !== "queue-operation") return false;
+  if (entry.operation === "dequeue") return afterOne;
+  return entry.operation === "enqueue" && taskNotificationOf(entry.content) !== undefined && String(entry.content).includes("<status>killed</status>");
 }
 
 export const TASK_NOTIFICATION_TAG = "<task-notification>";

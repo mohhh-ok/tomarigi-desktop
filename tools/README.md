@@ -363,8 +363,11 @@ given, and `places` prints its path and the data folder, for the other tools
 A report whose session can already be closed, in the app itself with real Claude Code and Codex sessions
 (docs/design/close-requests.md, F11). On the check machine only (above, "Where it runs"). It **closes panes**: it opens a
 Ghostty of its own and only sessions in that one send to its app, whose data folder is its own (`~/.tomarigi/closable/`).
-Run `panes` before and after every press and compare: only the pane whose tty the app logged may be gone. The sessions are
-real ones of your account; their prompts are small. The app asks for the permission to control Ghostty the first time, which
+Run `panes` before and after every press and compare: only the pane of the report pressed may be gone, and its tty must be
+in `/tmp/tomarigi-desktop/closable/opened`, the list of the panes the script opened. The sessions are
+real ones of your account; their prompts are small. The Codex ones run in a folder Codex already trusts there
+(`CLOSABLE_CODEX_CWD`, by default `~/Dev/tomarigi-desktop`). Codex names a conversation after its prompt, so an earlier
+check's conversation can have the same name, and on a shared server its pane then can't be told: `codex archive <id>` first. The app asks for the permission to control Ghostty the first time, which
 the person at that Mac gives; it is signed with a certificate, so a rebuild doesn't ask again.
 
 ```sh

@@ -7,7 +7,8 @@
 #   closable-app-check.sh serve               the page the debug build loads, on $PORT (leave it running)
 #   closable-app-check.sh app                 starts the app
 #   closable-app-check.sh open <kind>         a Ghostty of its own whose panes run the kind named last:
-#                                             claude, claude-plain, claude-chick, codex, codex-shared, stay
+#                                             claude, claude-plain, claude-chick, codex (a process of its own),
+#                                             codex-daemon (as Codex starts by default), codex-shared, stay
 #   closable-app-check.sh next <kind>         what the next pane runs (split with ⌘D)
 #   closable-app-check.sh codex-server        the app-server codex-shared connects to (leave it running)
 #   closable-app-check.sh panes               every pane of every Ghostty: the app's pid, the tty, what runs there
@@ -18,6 +19,9 @@ DIR=${CLOSABLE_DIR:-/tmp/tomarigi-desktop/closable}
 SUFFIX=closable
 PORT=${SHOT_PORT:-4853}
 CWD=${CLOSABLE_CWD:-$HOME/Dev/tomarigi-desktop-check}
+# Codex's own default when empty. An app-server older than the command may not know the newest one
+CODEX_MODEL=${CLOSABLE_CODEX_MODEL:-}
+CODEX_CWD=${CLOSABLE_CODEX_CWD:-$HOME/Dev/tomarigi-desktop}
 APP=$DIR/tomarigi-$SUFFIX.app
 SOCKET=$DIR/codex.sock
 LOG=$HOME/Library/Logs/tomarigi-desktop/app-log.txt
@@ -70,6 +74,8 @@ case "${1:-}" in
   pane)
     kind=$(cat "$DIR/next")
     echo "$(date +%T) $kind pid=$$ tty=$(tty)" >>"$DIR/opened"
+    # A folder that Codex already trusts there: its question about another one would write into the user's config
+    case $kind in codex*) CWD=$CODEX_CWD ;; esac
     cd "$CWD" || exit 1
     cp "$DIR/report.md" "$DIR/report-$$.md"
     send="$DIR/send --closable $DIR/report-$$.md"
@@ -84,14 +90,15 @@ case "${1:-}" in
       claude) exec "$@" "$(ask "$send" '' "$wait")" ;;
       claude-plain) exec "$@" "$(ask "$DIR/send $DIR/report-$$.md" '' "$wait")" ;;
       claude-chick) exec "$@" "$(ask "$send" 'Do it with one subagent, not yourself: give the subagent all of this. ' "$wait")" ;;
-      codex) exec codex "$(ask "$send" '' "$poll")" ;;
-      codex-shared) exec codex --remote "unix://$SOCKET" "$(ask "$send" '' "$poll")" ;;
+      codex) exec codex --no-daemon ${CODEX_MODEL:+-m "$CODEX_MODEL"} "$(ask "$send" '' "$poll")" ;;
+      codex-shared) exec codex ${CODEX_MODEL:+-m "$CODEX_MODEL"} --remote "unix://$SOCKET" "$(ask "$send" '' "$poll")" ;;
+      codex-daemon) exec codex ${CODEX_MODEL:+-m "$CODEX_MODEL"} "$(ask "$send" "" "$poll")" ;;
       stay) echo "This pane must stay."; exec sleep 86400 ;;
       *) echo "unknown: $kind"; exec sleep 60 ;;
     esac
     ;;
   codex-server)
-    cd "$CWD" && exec codex app-server --listen "unix://$SOCKET"
+    cd "$CODEX_CWD" && exec codex app-server --listen "unix://$SOCKET"
     ;;
   panes)
     # Read from the processes, not asked of Ghostty: from ssh that would bring up a permission dialog
@@ -113,7 +120,7 @@ case "${1:-}" in
     done
     ;;
   *)
-    sed -n '6,18p' "$0" >&2
+    sed -n '6,19p' "$0" >&2
     exit 2
     ;;
 esac

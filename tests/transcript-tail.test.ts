@@ -49,6 +49,19 @@ test("lastSaidAt: the lines that end a turn after long Stop hooks aren't the ses
     { type: "system", subtype: "turn_duration", timestamp: end },
   ];
   expect(lastSaidAt(await readTail(fileOf(ended)), 0)).toBe(Date.parse(reply.timestamp));
+  // What Claude Code writes as it exits, having stopped its background command
+  const killed = {
+    type: "queue-operation",
+    operation: "enqueue",
+    timestamp: "2026-10-22T23:19:00.000Z",
+    content: "<task-notification>\n<task-id>b1</task-id>\n<status>killed</status>\n</task-notification>",
+  };
+  const off = { type: "queue-operation", operation: "dequeue", timestamp: "2026-10-22T23:19:00.005Z" };
+  expect(lastSaidAt(await readTail(fileOf([...ended, killed, off])), 0)).toBe(Date.parse(reply.timestamp));
+  expect(lastSaidAt(await readTail(fileOf([...ended, off])), 0)).toBe(Date.parse(off.timestamp));
+  const done = { ...killed, content: killed.content.replace("killed", "completed") };
+  expect(lastSaidAt(await readTail(fileOf([...ended, done])), 0)).toBe(Date.parse(done.timestamp));
   const woken = { type: "user", timestamp: "2026-10-22T23:20:00.000Z", message: { content: "<task-notification></task-notification>" } };
   expect(lastSaidAt(await readTail(fileOf([...ended, woken])), 0)).toBe(Date.parse(woken.timestamp));
+  expect(lastSaidAt(await readTail(fileOf([...ended, killed, off, woken])), 0)).toBe(Date.parse(woken.timestamp));
 });

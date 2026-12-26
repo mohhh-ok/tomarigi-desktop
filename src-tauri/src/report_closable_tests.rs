@@ -23,7 +23,7 @@ fn pane() -> Pane {
 }
 
 fn found(sender: Sender, waiting: bool, look: Look) -> Found {
-    Found { sender, waiting, look, process: None }
+    Found { sender, waiting, look, process: None, jumped_to: None }
 }
 
 fn told() -> Flagged {
@@ -60,7 +60,8 @@ fn a_session_with_no_bird_is_closed_by_hand() {
     let dir = test_dir::TestDir::new("closable-no-bird");
     let unknown = || Some(found(Sender::Unknown, false, Look::Nothing));
     let mut f = Flagged { told: Told::NoBird, ..Flagged::default() };
-    assert_eq!(f.settle(unknown(), "codex", SENT, SENT + 1, dir.path()), Some(Closable::ByHand));
+    assert_eq!(f.settle(unknown(), "codex", SENT, SENT + 1, dir.path()), None, "it may be a new session's, whose bird comes");
+    assert_eq!(f.settle(unknown(), "codex", SENT, SENT + SENDER_LOOK_MS, dir.path()), Some(Closable::ByHand));
     let mut nothing_told = Flagged::default();
     assert_eq!(nothing_told.settle(unknown(), "codex", SENT, SENT + 1, dir.path()), None);
 }
@@ -120,6 +121,11 @@ fn a_session_has_ended_only_with_nothing_lost() {
     assert!(!known(Sender::Session, true).session_ended(false, gone), "it has moved on");
     assert!(!known(Sender::Subagent, false).session_ended(false, gone));
     assert!(!Flagged::default().session_ended(false, gone), "its process was never known");
+    let by_bird = |told| Flagged { told, jumped_to: Some((8, "1".into())), sender: Sender::Session, ..Flagged::default() };
+    assert!(by_bird(Told::NoBird).session_ended(false, gone), "neither its bird nor the process it jumped to is there");
+    assert!(!by_bird(Told::Bird(seen())).session_ended(false, gone), "the process may have been another session's");
+    assert!(!by_bird(Told::NoBird).session_ended(false, |pid, _| pid == 8));
+    assert!(!by_bird(Told::NoBird).session_ended(true, gone));
 }
 
 #[test]

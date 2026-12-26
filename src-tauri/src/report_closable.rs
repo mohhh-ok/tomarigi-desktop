@@ -78,6 +78,9 @@ pub(crate) struct Flagged {
     waited_at: Option<u64>,
     /// The session's process and its start: gone, the session was closed or ended
     process: Option<(u32, String)>,
+    /// The process the bird jumps to, kept while `process` isn't known: a Codex conversation on a shared server whose
+    /// name can't tell its pane. It can be another session's, so its end counts only once the bird is gone too
+    jumped_to: Option<(u32, String)>,
     pane: Option<Pane>,
     /// The terminal app that macOS hasn't let this app control
     terminal: Option<u32>,
@@ -105,6 +108,7 @@ pub(crate) struct Found {
     waiting: bool,
     look: Look,
     process: Option<(u32, String)>,
+    jumped_to: Option<(u32, String)>,
 }
 
 impl Flagged {
@@ -151,6 +155,9 @@ impl Flagged {
             if self.process.is_none() {
                 self.process = f.process;
             }
+            if f.jumped_to.is_some() {
+                self.jumped_to = f.jumped_to;
+            }
         }
         self.pane = None;
         self.terminal = None;
@@ -158,7 +165,8 @@ impl Flagged {
         if self.sender == Sender::Subagent {
             return None;
         }
-        if self.sender == Sender::Unknown && !self.moved_on && self.told != Told::NoBird && age < SENDER_LOOK_MS {
+        // A session as new as its report has no bird yet either
+        if self.sender == Sender::Unknown && !self.moved_on && age < SENDER_LOOK_MS {
             return None;
         }
         if self.started_again(agent, sent_at) {
@@ -202,7 +210,9 @@ impl Flagged {
     /// Whether the session was closed or ended, with nothing lost by it (F6): never with something written, or for a
     /// session that has moved on, whose report is withdrawn as any other
     pub(crate) fn session_ended(&self, writing: bool, alive: impl Fn(u32, &str) -> bool) -> bool {
-        !writing && self.holds() && self.process.as_ref().is_some_and(|(pid, start)| !alive(*pid, start))
+        let ended = |p: &Option<(u32, String)>| p.as_ref().is_some_and(|(pid, start)| !alive(*pid, start));
+        let by_bird = self.process.is_none() && self.told == Told::NoBird && ended(&self.jumped_to);
+        !writing && self.holds() && (ended(&self.process) || by_bird)
     }
 
     fn holds(&self) -> bool {
@@ -267,13 +277,16 @@ fn wait_until_gone(gone: impl Fn() -> Option<bool>, within: Duration, every: Dur
 
 fn read(job: &Job, expected: Option<&Pane>, current: &dyn Fn() -> bool) -> Found {
     let start = |pid: u32| Some((pid, report_core::process::start_time(pid)?));
-    let mut found = Found { sender: job.flagged.sender, waiting: false, look: Look::Nothing, process: None };
+    let mut found = Found { sender: job.flagged.sender, waiting: false, look: Look::Nothing, process: None, jumped_to: None };
     if job.agent == "claude" && job.flagged.process.is_none() {
         found.process = crate::focus::terminal_up_from(job.waiter).and_then(start);
     }
     let Told::Bird(seen) = &job.flagged.told else { return found };
     if found.sender == Sender::Unknown {
         found.sender = sender_of(job, seen);
+    }
+    if job.flagged.process.is_none() {
+        found.jumped_to = seen.jump_pid.and_then(start);
     }
     let process = || {
         crate::liveness::pane_process(&job.agent, &seen.root, &job.session, seen.jump_pid, &seen.path, true)

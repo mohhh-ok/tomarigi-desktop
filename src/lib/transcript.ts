@@ -1,6 +1,6 @@
 import type { NativeFile } from "./native-fs";
 import { isAbsolutePath } from "./paths";
-import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, isTurnEndLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
+import { asBlocks, COMMAND_NAME_PATTERN, hasToolResult, isForeignLine, isOutsideTurnLine, isStoppedNoticeLine, isTurnEndLine, parseTimestamp, TEXT_FIELD_LIMIT, userTextOf, type Block, type TranscriptEntry } from "./transcript-entry";
 import { collectChickSignals, handBackOf, trackTools } from "./transcript-chicks";
 import { backgroundStartOf, collectWakes } from "./transcript-wakes";
 import { collectPeerNames, firstPromptStarterOf, isFirstPromptCandidate, sentOf, toolResultsOf, turnStarterOf } from "./transcript-peers";
@@ -93,7 +93,7 @@ export interface TailInfo {
   // The last line with a time (lines outside any turn aside, isOutsideTurnLine: away_summary and queueTranscriptOnly) is the one Claude Code writes when a turn is over (`system` /
   // `turn_duration`): the session is done at once rather than working for WRITING_MS after its last write (deriveState
   // in lib/bird-state.ts). Any later line with a time clears it (a queued message, another session's message, the next
-  // prompt may start the next turn). Absent for agents that write no such line, which keep the WRITING_MS rule
+  // prompt may start the next turn), but not the notice of a stopped command (isStoppedNoticeLine). Absent for agents that write no such line, which keep the WRITING_MS rule
   turnEnded?: true;
   // A tool call in the window has no result yet (a tool still running, also when the tail is the result of another call
   // made in parallel). A chick with an open tool is abandoned only after CHICK_TOOL_ABANDONED_MS (deriveState in
@@ -351,6 +351,7 @@ async function readWindow(
   // Sends whose tool result hasn't been read yet, by tool_use id: their result says whether they were sent
   const pendingSends = new Map<string, { turn: TurnSendsRead["turns"][number] | undefined; to: string }>();
   let turnEnded = false;
+  let stoppedNotice = false;
   const openTools = new Set<string>();
   let handBackId: string | undefined;
   const typed: TypedMessage[] = [];
@@ -422,8 +423,9 @@ async function readWindow(
       continuedIn = entry.continuedInSessionId;
     }
     // Any later line with a time (a queued message, another session's message, the next prompt) may start the next
-    // turn; a line outside any turn doesn't count, as for lastEventAt
-    if (at !== null && !isOutsideTurnLine(entry) && !(entry.isSidechain && !includeSidechain)) turnEnded = isTurnEndLine(entry);
+    // turn; a line outside any turn doesn't count, as for lastEventAt, nor does the notice of a stopped command
+    stoppedNotice = isStoppedNoticeLine(entry, stoppedNotice);
+    if (at !== null && !stoppedNotice && !isOutsideTurnLine(entry) && !(entry.isSidechain && !includeSidechain)) turnEnded = isTurnEndLine(entry);
     const typedMessage = at !== null && readTyped ? typedMessageOf(entry, at) : undefined;
     if (typedMessage) typed.push(typedMessage);
     // A line outside any turn gives no state or event (its chick signal and peer name were taken above)
