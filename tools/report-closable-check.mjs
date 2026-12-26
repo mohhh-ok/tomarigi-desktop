@@ -37,6 +37,19 @@ const plain = (text) => text.replaceAll("\u200b", "");
 const note = async (page) => plain(await page.$eval(NOTE, (p) => (getComputedStyle(p).visibility === "visible" ? p.textContent : "")));
 const notices = async (page) => (await page.$$eval(".report-notice", (ns) => ns.map((n) => n.textContent))).map(plain);
 const live = (page, entry) => page.evaluate((detail) => window.dispatchEvent(new CustomEvent("mock-live", { detail })), entry);
+// Which of the two has the look of the window's main action, as painted
+const mainLook = (page) =>
+  page.evaluate(
+    ([read, close]) => {
+      const color = (s) => {
+        const b = document.querySelector(s);
+        return b && getComputedStyle(b).color;
+      };
+      const main = "rgb(232, 194, 126)";
+      return [color(read) === main && "read", color(close) === main && "close"].filter(Boolean).join("+");
+    },
+    [READ, CLOSE],
+  );
 const typeNote = async (page, text) => {
   await page.fill(".report-note-field textarea", text);
   await page.waitForTimeout(100);
@@ -66,7 +79,13 @@ for (const engine of ENGINES) {
       await shoot(page, "ready");
       const sideTop = () => page.$eval(".report-read", (r) => r.getBoundingClientRect().height);
       const height = await sideTop();
+      const lefts = () => page.$$eval(".report-read-buttons button", (bs) => bs.map((b) => b.getBoundingClientRect().left).join());
+      const places = await lefts();
+      check(engine, "ready: closing the session has the main look", (await mainLook(page)) === "close", await mainLook(page));
       await typeNote(page, "待って");
+      check(engine, "written: the read button has the main look", (await mainLook(page)) === "read", await mainLook(page));
+      check(engine, "written: one line under them", (await page.$$eval(".report-read p", (ps) => ps.length)) === 1);
+      check(engine, "written: the buttons keep their places", (await lefts()) === places, `${places} → ${await lefts()}`);
       check(engine, "written: the press goes, with why", (await page.locator(CLOSE).isDisabled()) && (await note(page)).includes("書いた内容を消すと"), await note(page));
       check(engine, "written: described by why", (await page.locator(CLOSE).getAttribute("aria-describedby")) !== null);
       check(engine, "written: the read button stays", await page.locator(READ).isEnabled());

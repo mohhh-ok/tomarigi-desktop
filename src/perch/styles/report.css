@@ -1464,6 +1464,12 @@ body.report-media-dragging {
   text-align: start;
 }
 
+/* Both take the same room whichever has the main look, so neither moves when something is written */
+.report-read-buttons .report-close-session {
+  padding: 7px 16px;
+  font-weight: 600;
+}
+
 .report-read-written {
   margin-top: 6px;
 }
@@ -1638,6 +1644,27 @@ body.report-media-dragging {
 .report-read-button:hover:not(:disabled),
 .report-code-copy:hover {
   background: rgba(217, 176, 106, 0.26);
+}
+
+/* While the session can be closed, closing it is the way on, and the read button steps back to the ordinary look */
+.report-read-buttons[data-lead="close"] .report-close-session {
+  border-color: #8a7550;
+  background: rgba(217, 176, 106, 0.18);
+  color: #e8c27e;
+}
+
+.report-read-buttons[data-lead="close"] .report-close-session:hover:not(:disabled) {
+  background: rgba(217, 176, 106, 0.26);
+}
+
+.report-read-buttons[data-lead="close"] .report-read-button {
+  border-color: #4a463c;
+  background: #26251f;
+  color: #e9e6de;
+}
+
+.report-read-buttons[data-lead="close"] .report-read-button:hover:not(:disabled) {
+  background: #31302a;
 }
 
 .report-primary:disabled,

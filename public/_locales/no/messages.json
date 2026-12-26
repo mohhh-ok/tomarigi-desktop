@@ -1634,7 +1634,7 @@
     "message": "Allow"
   },
   "reportCloseSessionWritten": {
-    "message": "If the session closes, no one will read what you’ve written. Delete it to close the session"
+    "message": "What you’ve written goes to the AI too, so the session can’t close yet. Delete it to close the session"
   },
   "reportCloseSessionChecking": {
     "message": "You can close the session as soon as it finishes up"

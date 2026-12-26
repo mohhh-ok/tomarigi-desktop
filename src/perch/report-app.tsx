@@ -67,7 +67,15 @@ import { useCopyStatus } from "./use-copy-status";
 import { copyStatus, reportCopy, type ReportCopy } from "@/lib/copy-status";
 import { seenLine, type Rect } from "@/lib/report-box";
 import { anyWritten, closeWords, isUnsent, secretsWritten, type EndedNotice, type Written } from "@/lib/report-list";
-import { ClosableNotice, CloseSessionButton, CloseSessionNote, type CloseSessionProps } from "./report-closable";
+import {
+  CLOSE_NOTE_ID,
+  ClosableNotice,
+  CloseSessionButton,
+  CloseSessionNote,
+  closeLeads,
+  saysWritten,
+  type CloseSessionProps,
+} from "./report-closable";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
 
@@ -1093,6 +1101,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
     state: held.closeSession,
     onPress: () => void closeSession(),
   };
+  const oneNote = !!pressToClose && saysWritten(pressToClose.closable);
   // Closed with nothing written: nothing was lost, so it isn't said as an agent that stopped waiting (F6)
   const sessionClosed = withdrawn && !!live.sessionClosed && !written;
   const draggableMedia = hasDraggableMedia(loaded.media);
@@ -1141,12 +1150,12 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
           {/* Outside the article, so quotes, marks, parts and search never take its words (R26) */}
           {!withdrawn && (
             <div className="report-read">
-              <div className="report-read-buttons">
+              <div className="report-read-buttons" data-lead={pressToClose && closeLeads(pressToClose) ? "close" : undefined}>
                 <button
                   type="button"
                   className="report-read-button"
                   disabled={!canEndEmpty}
-                  aria-describedby={isUnsent(has) ? "report-read-written" : undefined}
+                  aria-describedby={isUnsent(has) ? (oneNote ? CLOSE_NOTE_ID : "report-read-written") : undefined}
                   onClick={() => void send({ read: true })}
                 >
                   {t("reportRead")}
@@ -1156,7 +1165,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
               {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
               {notSaved?.read ? (
                 notSentLine
-              ) : (
+              ) : oneNote ? null : (
                 <p id="report-read-written" className="report-read-written" data-shown={isUnsent(has)}>
                   {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
                 </p>

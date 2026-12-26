@@ -26,7 +26,7 @@ export function ClosableNotice({ closable }: { closable: ReportClosable }) {
 
 export type CloseSessionState = "closing" | "failed" | null;
 
-const NOTE_ID = "report-close-session-note";
+export const CLOSE_NOTE_ID = "report-close-session-note";
 
 function noteOf(closable: ReportClosable, unsent: boolean, state: CloseSessionState): MessageName | null {
   if (closable.startsWith("permission")) return "reportCloseSessionPermission";
@@ -50,6 +50,14 @@ export interface CloseSessionProps {
 
 const offersNothing = (closable: ReportClosable) => closable === "by-hand" || closable === "moved-on";
 
+/** Closing the session is what such a report leads to, so its button takes the main look. While what is written keeps it
+ * from being pressed, the read button is the way on */
+export const closeLeads = ({ closable, unsent }: Pick<CloseSessionProps, "closable" | "unsent">) =>
+  closable === "ready" && !unsent;
+
+/** Its line says what becomes of what is written for both buttons, so the read button's own line isn't shown */
+export const saysWritten = (closable: ReportClosable) => closable === "ready" || closable === "checking";
+
 /** The press beside the read button (F3), or what gets the permission it needs */
 export function CloseSessionButton({ id, mock, closable, unsent, busy, state, onPress }: CloseSessionProps) {
   const [asking, setAsking] = useState(false);
@@ -68,7 +76,7 @@ export function CloseSessionButton({ id, mock, closable, unsent, busy, state, on
       type="button"
       className="report-secondary report-close-session"
       disabled={permission ? asking : closable !== "ready" || unsent || busy}
-      aria-describedby={noteOf(closable, unsent, state) ? NOTE_ID : undefined}
+      aria-describedby={noteOf(closable, unsent, state) ? CLOSE_NOTE_ID : undefined}
       onClick={permission ? ask : onPress}
     >
       {t(!permission ? "reportCloseSession" : closable === "permission-ask" ? "reportAllowTerminal" : "reportOpenSettings")}
@@ -82,7 +90,7 @@ export function CloseSessionNote({ closable, unsent, state }: Pick<CloseSessionP
   if (offersNothing(closable)) return null;
   const note = noteOf(closable, unsent, state);
   return (
-    <p id={NOTE_ID} className="report-read-written report-close-session-note" role="status" data-shown={note !== null}>
+    <p id={CLOSE_NOTE_ID} className="report-read-written report-close-session-note" role="status" data-shown={note !== null}>
       {note ? <Phrase text={t(note)} /> : "\u00a0"}
     </p>
   );

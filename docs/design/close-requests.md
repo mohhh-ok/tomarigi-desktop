@@ -345,8 +345,8 @@ In the permission states the button calls `reports_ask_automation(id)`, which ha
 #### The window
 
 - At the top, under the line naming the session (R22) and in the look of the window's notices: `reportClosable`, or `reportClosableMovedOn` when it has moved on (F2, F5). In `by-hand` it says to close it from its pane
-- At the end of the report, in the read button's block (R26): the read button, and beside it `reportCloseSession`, starting from 「読んだので、セッションを閉じる」. It has the secondary look, so the two aren't taken for one another. They wrap one under the other when narrow
-- One line under them, whose room is kept: with something written, why the press is off and what brings it back (F4), beside the read button's own line; in `checking`, that the session is finishing; while closing; and after a close that failed. The button has `aria-describedby` to it
+- At the end of the report, in the read button's block (R26): the read button, and beside it `reportCloseSession`, starting from 「読んだので、セッションを閉じる」. In `ready` with nothing written it has the window's main look (amber) and the read button the ordinary one, as closing the session is what such a report leads to. Otherwise (something written, any other state, no flag) the read button has the main look as always. The two keep their place and size whichever has it. They wrap one under the other when narrow
+- One line under them, whose room is kept: with something written, that it goes to the AI too, that the session can't close for that, and what brings the press back (F4); in `checking`, that the session is finishing; while closing; and after a close that failed. In `ready` and `checking` it stands in for the read button's own line (`reportReadWritten`), and both buttons have `aria-describedby` to it. In the other states the read button's line is there as always
 - "Written" is the window's `isUnsent(has)`, which counts what is typed in a field too
 - `moved-on`, `by-hand`, the permission states and a withdrawn report have no such button
 - The concierge's line for the report and the read-aloud are unchanged

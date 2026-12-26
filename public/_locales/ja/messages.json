@@ -1634,7 +1634,7 @@
     "message": "許可する"
   },
   "reportCloseSessionWritten": {
-    "message": "セッションを閉じると、書いた内容を読む AI がいなくなります。書いた内容を消すと閉じられます"
+    "message": "書いた内容も AI に送るので、セッションはまだ閉じられません。書いた内容を消すと閉じられます"
   },
   "reportCloseSessionChecking": {
     "message": "セッションが後片付けをしています。終わると閉じられます"
