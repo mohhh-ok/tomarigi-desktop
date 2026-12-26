@@ -1162,6 +1162,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                 </button>
                 {pressToClose && <CloseSessionButton {...pressToClose} />}
               </div>
+              {pressToClose && <CloseSessionNote {...pressToClose} />}
               {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
               {notSaved?.read ? (
                 notSentLine
@@ -1170,7 +1171,6 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                   {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
                 </p>
               )}
-              {pressToClose && <CloseSessionNote {...pressToClose} />}
             </div>
           )}
           {box && (
