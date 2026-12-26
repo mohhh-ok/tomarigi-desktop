@@ -100,6 +100,17 @@ mod imp {
         list.iter().map(|t| text(&t)).collect()
     }
 
+    /// As `texts`, but None when the list couldn't be read, so an app with nothing open isn't taken for one that didn't
+    /// answer, nor the other way round
+    pub(crate) fn read_texts(elements: &AnyObject, key: &str) -> Option<Vec<String>> {
+        let list = value(elements, key)?;
+        let error: Option<Obj> = unsafe { msg_send![elements, lastError] };
+        if error.is_some() {
+            return None;
+        }
+        list.downcast_ref::<NSArray>()?.iter().map(|t| text(&t)).collect()
+    }
+
     pub(crate) fn count(elements: &AnyObject) -> usize {
         unsafe { msg_send![elements, count] }
     }
@@ -178,7 +189,7 @@ pub(crate) enum Automation {
 
 const NOT_PERMITTED: i32 = -1743;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
-const WOULD_REQUIRE_CONSENT: i32 = -1744;
+pub(crate) const WOULD_REQUIRE_CONSENT: i32 = -1744;
 
 /// AppleEvents.h: noErr allowed, errAEEventNotPermitted refused
 pub(crate) fn automation_of(status: i32) -> Automation {

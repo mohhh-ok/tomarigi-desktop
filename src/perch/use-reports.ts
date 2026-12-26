@@ -12,6 +12,9 @@ import {
   type ReportEntry,
 } from "@/lib/reports";
 import { goToReport, type GoWays } from "@/lib/report-go";
+import { codexParentOf } from "@/lib/codex-rollout";
+import { changedSeen, closableSeen } from "@/lib/report-closable";
+import type { RootEntry } from "@/lib/settings-store";
 import type { FocusResult } from "@/lib/terminal-focus";
 import { listenHere } from "@/lib/window-events";
 import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen } from "@/lib/settings-store";
@@ -35,6 +38,9 @@ export function useReports(
   sessionsRead: boolean,
   // How a bird is gone to, for the report window's button (R22)
   go: Omit<GoWays, "focusWaiter">,
+  roots: RootEntry[],
+  // A new value on each poll of the sessions
+  poll: unknown,
 ): ReportsApi {
   const seen = useRef(new Set<string>());
   const sessionsRef = useRef(sessions);
@@ -98,6 +104,16 @@ export function useReports(
     const changed = changedOwners(owners.current, reports, sessions, reachOf);
     if (changed) void invoke("reports_set_owners", { owners: changed });
   }, [reports, sessions, mock, go.canFocus]);
+
+  // What the birds say of the sessions that can already be closed. Not before the birds are known: no bird means that
+  // the session can only be closed by hand
+  const seenSent = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (mock !== undefined || !sessionsRead) return;
+    const now = Date.now();
+    const seen = changedSeen(seenSent.current, reports, (r) => closableSeen(r, sessions, roots, now, codexParentOf));
+    if (seen) void invoke("reports_closable_seen", { seen });
+  }, [reports, sessions, sessionsRead, roots, poll, mock]);
 
   // The report window's 「このセッションを開く」 (R22): go as from the bird and tell it what was got
   const reportsRef = useRef(reports);

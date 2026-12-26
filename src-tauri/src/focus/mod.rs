@@ -186,6 +186,11 @@ fn ps_snapshot() -> Option<HashMap<u32, Proc>> {
     out.status.success().then(|| parse_ps(&String::from_utf8_lossy(&out.stdout)))
 }
 
+/// Asks the user, when macOS hasn't yet, whether this app may control the app running as pid; what came of it, for the log
+pub(crate) fn ask_automation(pid: u32) -> String {
+    format!("{:?}", sb::automation(pid))
+}
+
 /// Focuses the terminal pane where pid runs. With fallback_to_app, when no pane is found the owning app is still
 /// brought to the front
 #[cfg_attr(not(target_os = "macos"), allow(unreachable_code))]

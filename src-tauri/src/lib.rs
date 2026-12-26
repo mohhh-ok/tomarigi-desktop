@@ -40,6 +40,7 @@ mod report_handover;
 mod report_secrets;
 mod report_skill;
 mod report_text_size;
+mod report_closable;
 mod report_window_size;
 mod report_windows;
 mod reports;
@@ -449,6 +450,9 @@ pub fn run() {
             reports::reports_open,
             reports::reports_open_link,
             reports::reports_set_owners,
+            reports::reports_closable_seen,
+            reports::reports_close_session,
+            reports::reports_ask_automation,
             reports::reports_go_to_session,
             reports::reports_open_automation_settings,
             reports::reports_went,

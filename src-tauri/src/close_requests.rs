@@ -281,7 +281,7 @@ fn pane_in(
         return None;
     }
     let process = || crate::liveness::pane_process(
-        request["agent"].as_str()?, root, request["decider"].as_str()?, jump_pid, transcript["path"].as_str()?,
+        request["agent"].as_str()?, root, request["decider"].as_str()?, jump_pid, transcript["path"].as_str()?, false,
     );
     let target = process()?;
     crate::focus::close::resolve_process(&target, request["requestedAt"].as_u64()?, expected, || {

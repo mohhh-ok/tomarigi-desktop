@@ -2,6 +2,7 @@
 // folder (`<build folder>/reports/`, report_core::dir_for), and talks to the waiting command (src-tauri/report-send)
 // by files there
 use crate::focus::FocusLevel;
+use crate::report_closable::{self, Closable, Flagged, Told};
 use crate::report_windows::{Closing, Opening, ReportWindows};
 use crate::window_front::{self, Opened};
 use crate::window::{current_mode, WindowMode};
@@ -65,6 +66,15 @@ pub(crate) struct ReportEntry {
     waiter_terminal: bool,
     /// A secret was saved from it: the question on closing says that it stays in the file
     secrets_saved: bool,
+    /// Its session said that it can already be closed (report_closable.rs); left out for an ordinary report
+    #[serde(skip_serializing_if = "Option::is_none")]
+    closable: Option<Closable>,
+    /// It came with the flag, so the main window tells what its birds say of the session (`reports_closable_seen`)
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    flagged: bool,
+    /// Withdrawn because that session was closed or ended, with nothing lost by it
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    session_closed: bool,
 }
 
 struct Known {
@@ -73,9 +83,18 @@ struct Known {
     secrets: Option<Arc<Taken>>,
     /// None when meta.json names none: taken as gone
     waiter: Option<Waiter>,
+    /// The report came with the flag that its session can be closed
+    flagged: Option<Flagged>,
 }
 
 impl Known {
+    /// Withdrawn, the state of a session that can be closed says nothing any more
+    fn withdraw(&mut self, session_closed: bool) {
+        self.entry.withdrawn = true;
+        self.entry.closable = None;
+        self.entry.session_closed = session_closed;
+    }
+
     fn waited_for(&self) -> bool {
         self.waiter.as_ref().is_some_and(Waiter::alive)
     }
@@ -207,13 +226,17 @@ pub(crate) fn mark_quitting() {
 struct Gone {
     id: String,
     delete_folder: bool,
+    /// Its command outlived the session's pane: it is told, and deletes the folder itself
+    tell_closed: bool,
     why: Option<&'static str>,
 }
 
 fn clean_up(dir: &Path, gone: Vec<Gone>) {
     for g in gone {
         crate::report_fetch::stop_and_wait(&g.id);
-        if g.delete_folder {
+        if g.tell_closed {
+            tell_closed(&dir.join(&g.id));
+        } else if g.delete_folder {
             fs::remove_dir_all(dir.join(&g.id)).ok();
         }
         crate::report_attach::remove(&g.id);
@@ -223,6 +246,10 @@ fn clean_up(dir: &Path, gone: Vec<Gone>) {
     }
 }
 
+fn tell_closed(folder: &Path) {
+    write_private(&folder.join("result.json"), &report_closable::closed_reply().to_string()).ok();
+}
+
 fn tick(app: &AppHandle) {
     let dir = reports_dir();
     let now = now_ms();
@@ -230,6 +257,9 @@ fn tick(app: &AppHandle) {
     // The folders of gone commands go before the scan, so it doesn't take them up again
     clean_up(&dir, gone);
     after_handler(&dir, now, check_waiters, |list| emit_list(app, list));
+    if check_waiters {
+        look_at_flagged(app, dir.clone());
+    }
     crate::close_requests::tick(app, &dir);
 }
 
@@ -353,7 +383,7 @@ fn gone_commands(dir: &Path, now: u64, alive: &dyn Fn(&Waiter) -> bool) -> Vec<G
             continue;
         }
         if !Waiter::of(&meta).is_some_and(|w| alive(&w)) {
-            gone.push(Gone { id, delete_folder: true, why: Some("its command is gone") });
+            gone.push(Gone { id, delete_folder: true, tell_closed: false, why: Some("its command is gone") });
         }
     }
     gone
@@ -398,6 +428,7 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
             let waiter_terminal = waiter.as_ref().is_some_and(|w| w.pid > 1 && crate::focus::terminal_up_from(w.pid).is_some());
             let secrets = report_secrets::take_in(&path);
             let secrets_saved = secrets.as_ref().is_some_and(|s| s.any_saved());
+            let flagged = Flagged::of(&meta, &path);
             state.reports.insert(
                 id.clone(),
                 Known {
@@ -417,9 +448,13 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
                         reach: None,
                         waiter_terminal,
                         secrets_saved,
+                        closable: None,
+                        flagged: flagged.is_some(),
+                        session_closed: false,
                     },
                     secrets,
                     waiter,
+                    flagged,
                 },
             );
         }
@@ -428,16 +463,31 @@ fn scan(dir: &Path, state: &mut State, now: u64, check_waiters: bool) -> Vec<Gon
     // While the window is open it holds every report on the list, withdrawn ones too: they go when closed from their row
     let window_open = state.windows.is_open();
     state.reports.retain(|id, known| {
-        let went = !seen.contains(id) || (check_waiters && !known.waited_for());
-        if went && !known.entry.withdrawn {
-            known.entry.withdrawn = true;
-            append_log(&format!("[reports] {id} withdrawn: the agent no longer waits"));
+        if !known.entry.withdrawn {
+            let writing = known.entry.writing;
+            let waited_for = !check_waiters || known.waited_for();
+            // Answered or deleted, it is over whatever its session does
+            let here = seen.contains(id);
+            let flagged = known.flagged.as_mut().filter(|_| here && check_waiters);
+            let (closed, held) = match flagged {
+                Some(f) if f.session_ended(writing, report_core::process::alive) => (true, false),
+                Some(f) if !waited_for => (false, f.hold_withdrawal(writing, now)),
+                _ => (false, false),
+            };
+            if closed {
+                known.withdraw(true);
+                append_log(&format!("[reports] {id} withdrawn: its session, which could be closed, has ended"));
+            } else if !held && (!here || !waited_for) {
+                known.withdraw(false);
+                append_log(&format!("[reports] {id} withdrawn: the agent no longer waits"));
+            }
         }
         if known.entry.withdrawn && !window_open {
             // A command still polling for its result.json (one replaced by a newer send) would wait for ever if its
             // folder went first: it deletes the folder itself once it has read the file
             let delete_folder = !answered.contains(id) || !known.waited_for();
-            gone.push(Gone { id: id.clone(), delete_folder, why: None });
+            let tell_closed = known.entry.session_closed && !answered.contains(id) && known.waited_for();
+            gone.push(Gone { id: id.clone(), delete_folder, tell_closed, why: None });
             return false;
         }
         if known.entry.agent == "claude"
@@ -550,6 +600,208 @@ pub(crate) fn reports_go_to_session<R: tauri::Runtime>(app: AppHandle<R>, id: St
     let sent = app.emit_to("main", "report-go", &id).is_ok();
     append_log(&format!("[reports] {id} go to its session: asked the main window ({sent})"));
     sent
+}
+
+// ---- Reports whose session can already be closed (report_closable.rs) ----
+
+/// One look at a time, on a thread of its own: a terminal that doesn't answer must not hold up the loop
+static LOOKING: AtomicBool = AtomicBool::new(false);
+
+fn look_at_flagged(app: &AppHandle, dir: PathBuf) {
+    let jobs = flagged_jobs(&dir);
+    if jobs.is_empty() || LOOKING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        struct Done;
+        impl Drop for Done {
+            fn drop(&mut self) {
+                LOOKING.store(false, Ordering::SeqCst);
+            }
+        }
+        let _done = Done;
+        for job in jobs {
+            let found = report_closable::look(&job);
+            if let Some(list) = settle(&job, found, now_ms()) {
+                emit_list(&app, list);
+            }
+        }
+    });
+}
+
+/// The waiting reports with the flag. One that came while another report of its session waited is an ordinary one from
+/// then on, and one that another report followed has moved on (F8)
+fn flagged_jobs(dir: &Path) -> Vec<report_closable::Job> {
+    let mut guard = STATE.lock().unwrap();
+    let Some(state) = guard.as_mut() else { return Vec::new() };
+    let waiting: Vec<(String, String, u64, String)> = state
+        .reports
+        .values()
+        .filter(|k| !k.entry.withdrawn)
+        .map(|k| (k.entry.agent.clone(), k.entry.session_id.clone(), k.entry.sent_at, k.entry.id.clone()))
+        .collect();
+    let mut jobs = Vec::new();
+    for known in state.reports.values_mut().filter(|k| !k.entry.withdrawn) {
+        let e = &known.entry;
+        let Some(flagged) = known.flagged.as_mut() else { continue };
+        let others = || waiting.iter().filter(|(a, s, _, id)| *a == e.agent && *s == e.session_id && *id != e.id);
+        let own = (e.sent_at, e.id.clone());
+        if e.session_id.is_empty() || others().any(|(_, _, at, id)| (*at, id.clone()) < own) {
+            known.flagged = None;
+            known.entry.flagged = false;
+            known.entry.closable = None;
+            continue;
+        }
+        let folder = dir.join(&e.id);
+        if others().next().is_some() {
+            flagged.another_came(&folder);
+        }
+        let Some(waiter) = &known.waiter else { continue };
+        jobs.push(report_closable::Job {
+            id: e.id.clone(),
+            folder,
+            agent: e.agent.clone(),
+            session: e.session_id.clone(),
+            source: e.source.clone(),
+            sent_at: e.sent_at,
+            waiter: waiter.pid,
+            from_chick: e.chick_file.is_some(),
+            flagged: flagged.clone(),
+        });
+    }
+    jobs
+}
+
+/// The list when what was found changed the report's state
+fn settle(job: &report_closable::Job, found: report_closable::Found, now: u64) -> Option<Vec<ReportEntry>> {
+    let mut guard = STATE.lock().unwrap();
+    let state = guard.as_mut()?;
+    let known = state.reports.get_mut(&job.id).filter(|k| !k.entry.withdrawn)?;
+    let closable = known.flagged.as_mut()?.settle(Some(found), &job.agent, job.sent_at, now, &job.folder);
+    if known.entry.closable == closable {
+        return None;
+    }
+    append_log(&format!("[reports] {} its session can be closed: {closable:?}", job.id));
+    known.entry.closable = closable;
+    Some(state.list())
+}
+
+/// What the main window's birds say of the sessions of the reports with the flag; null for one with no bird
+#[tauri::command]
+pub(crate) fn reports_closable_seen(app: AppHandle, seen: std::collections::HashMap<String, Option<report_closable::Seen>>) {
+    if let Some(list) = take_seen(&reports_dir(), seen) {
+        emit_list(&app, list);
+    }
+}
+
+fn take_seen(dir: &Path, seen: std::collections::HashMap<String, Option<report_closable::Seen>>) -> Option<Vec<ReportEntry>> {
+    let mut guard = STATE.lock().unwrap();
+    let state = guard.as_mut()?;
+    let mut changed = false;
+    for (id, seen) in seen {
+        let Some(known) = state.reports.get_mut(&id).filter(|k| is_report_id(&id) && !k.entry.withdrawn) else { continue };
+        let Some(flagged) = known.flagged.as_mut() else { continue };
+        flagged.told = seen.map_or(Told::NoBird, Told::Bird);
+        if flagged.told_of_new_work(&known.entry.agent, known.entry.sent_at, &dir.join(&id)) {
+            append_log(&format!("[reports] {id} its session has started on something new"));
+            known.entry.closable = Some(Closable::MovedOn);
+            changed = true;
+        }
+    }
+    changed.then(|| state.list())
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) enum CloseSession {
+    Closed,
+    /// The pane is still there, or something no longer held right before closing: the report stays as it was
+    NotClosed,
+    /// A send or a close beside it ended the report first
+    Ended,
+}
+
+/// 「読んだので、セッションを閉じる」: ends the report once its session's pane is seen to be gone
+#[tauri::command]
+pub(crate) async fn reports_close_session(app: AppHandle, id: String) -> CloseSession {
+    if !is_known(&id) {
+        return CloseSession::NotClosed;
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        close_session(&Folders::of_this_build(), &id, report_closable::close, |ended| after_end(&app, &id, ended))
+    })
+    .await
+    .unwrap_or(CloseSession::NotClosed)
+}
+
+fn close_session(
+    folders: &Folders,
+    id: &str,
+    close: impl FnOnce(&report_closable::Job, &dyn Fn() -> bool) -> bool,
+    done: impl FnOnce(Ending),
+) -> CloseSession {
+    let mut ran = false;
+    let work = || {
+        ran = true;
+        let folder = folders.reports.join(id);
+        let ready = || {
+            flagged_jobs(&folders.reports).into_iter().find(|j| j.id == id).filter(|_| can_close(&folders.reports, id))
+        };
+        let Some(job) = ready() else {
+            append_log(&format!("[reports] {id} its session wasn't closed: no longer ready"));
+            return Ending::Failed;
+        };
+        if !close(&job, &|| ready().is_some()) {
+            append_log(&format!("[reports] {id} its session wasn't closed"));
+            return Ending::Failed;
+        }
+        append_log(&format!("[reports] {id} read, and its session's pane closed"));
+        crate::report_fetch::stop_and_wait(id);
+        if waiter_alive(id) {
+            tell_closed(&folder);
+        } else {
+            fs::remove_dir_all(&folder).ok();
+        }
+        fs::remove_dir_all(folders.attachments.join(id)).ok();
+        Ending::Sent
+    };
+    match end_once(id, work, done) {
+        Ending::Sent if ran => CloseSession::Closed,
+        Ending::Sent | Ending::Closed => CloseSession::Ended,
+        _ => CloseSession::NotClosed,
+    }
+}
+
+/// Whether the report itself can be ended by closing its session: its state is ready, it has no answer yet, nothing is
+/// written, and no other report of the session waits, one not taken up yet too
+fn can_close(dir: &Path, id: &str) -> bool {
+    let ready = STATE.lock().unwrap().as_ref().and_then(|s| s.reports.get(id)).is_some_and(|k| {
+        !k.entry.withdrawn && !k.entry.writing && k.entry.closable == Some(Closable::Ready)
+    });
+    let folder = dir.join(id);
+    let Some(meta) = read_json(&folder.join("meta.json")).filter(|_| ready) else { return false };
+    let sender = report_core::replace::Sender {
+        agent: meta["agent"].as_str().unwrap_or_default(),
+        session: meta["sessionId"].as_str().unwrap_or_default(),
+        real_source: meta["realSource"].as_str().unwrap_or_default(),
+    };
+    !folder.join("result.json").exists()
+        && !draft_writing(&folder)
+        && !report_core::replace::another_waits(dir, &sender, |m| Waiter::of(m).is_none_or(|w| w.alive()))
+}
+
+/// 「許可する」 on a report whose session can be closed: macOS asks whether this app may control the terminal. Blocks until
+/// the user answers; the next look has the new state
+#[tauri::command]
+pub(crate) async fn reports_ask_automation(id: String) {
+    let terminal = {
+        let guard = STATE.lock().unwrap();
+        guard.as_ref().and_then(|s| s.reports.get(&id)).and_then(|k| k.flagged.as_ref()?.terminal())
+    };
+    let Some(pid) = terminal else { return };
+    let answer = tauri::async_runtime::spawn_blocking(move || crate::focus::ask_automation(pid)).await.unwrap_or_default();
+    append_log(&format!("[reports] {id} asked for the permission to control the terminal: {answer}"));
 }
 
 #[derive(Serialize, Clone)]
@@ -969,6 +1221,12 @@ fn waiter_alive(id: &str) -> bool {
         .is_some_and(|k| !k.entry.withdrawn && k.waited_for())
 }
 
+/// Whether the report's command still waits although its session was closed (Codex's does)
+fn outlived_its_session(id: &str) -> bool {
+    let guard = STATE.lock().unwrap();
+    guard.as_ref().and_then(|s| s.reports.get(id)).is_some_and(|k| k.entry.session_closed && k.waited_for())
+}
+
 /// Closes the report window once no report is left on its list (R21: the window holds every report). Looked at and
 /// closed in one turn of the main thread, where windows open too: a window opened between the map's close and the hiding
 /// would find no kept panel, and the two panels would then take each other's place as the kept one
@@ -1029,6 +1287,10 @@ pub(crate) async fn reports_send(app: AppHandle, id: String, mut result: Value) 
     tauri::async_runtime::spawn_blocking(move || {
         let asks_to_close = keep_flag(&mut result, "closeRequest");
         keep_flag(&mut result, "read");
+        // Only the app says that the session was closed
+        if let Some(o) = result.as_object_mut() {
+            o.remove("sessionClosed");
+        }
         let sender = asks_to_close.then(|| sender_of(&id)).flatten();
         let folders = Folders::of_this_build();
         let outcome = send(&folders, &id, result, |ended| after_end(&app, &id, ended));
@@ -1275,6 +1537,8 @@ fn discard(folders: &Folders, id: &str, done: impl FnOnce(Ending)) {
             write_marks(&folders.reports.join(id), id).ok();
             write_private(&folders.reports.join(id).join("result.json"), &json!({ "status": "closed" }).to_string()).ok();
             append_log(&format!("[reports] {id} closed without sending"));
+        } else if outlived_its_session(id) {
+            tell_closed(&folders.reports.join(id));
         } else {
             fs::remove_dir_all(folders.reports.join(id)).ok();
         }
@@ -1294,7 +1558,7 @@ fn mark_withdrawn_in_state(id: &str) -> Option<Vec<ReportEntry>> {
     let mut guard = STATE.lock().unwrap();
     let state = guard.as_mut()?;
     if let Some(k) = state.reports.get_mut(id) {
-        k.entry.withdrawn = true;
+        k.withdraw(false);
     }
     Some(state.list())
 }
@@ -1926,6 +2190,197 @@ mod tests {
         assert!(state.reports.is_empty());
     }
 
+    /// A report with the flag, in `dir` as the command leaves it, from session `s`
+    fn put_closable(dir: &Path, id: &str, waiter: u32, sent_at: u64) {
+        fs::create_dir_all(dir.join(id)).unwrap();
+        let meta = json!({ "agent": "codex", "sessionId": "s", "realSource": format!("/{id}.md"), "title": id, "sentAt": sent_at,
+            "closable": true, "waiter": { "pid": waiter, "startedAt": "" } });
+        fs::write(dir.join(id).join("meta.json"), meta.to_string()).unwrap();
+    }
+
+    const DEAD: u32 = 99_999_999;
+
+    // Its command lives on after the pane (Codex): told only as the report leaves the list, as it deletes the folder the
+    // open report still reads from
+    #[cfg(unix)]
+    #[test]
+    fn a_closed_sessions_report_stays_readable_and_its_command_is_told_at_the_end() {
+        let dir = test_dir::TestDir::new("reports-session-closed");
+        let id = "20991231-000040-0badf00d";
+        put_closable(&dir, id, std::process::id(), 1);
+        let mut state = State::default();
+        scan(&dir, &mut state, 2, true);
+        assert!(!state.reports[id].entry.withdrawn);
+        state.reports.get_mut(id).unwrap().flagged.as_mut().unwrap().set_process(DEAD);
+        state.windows.open(false);
+        assert!(scan(&dir, &mut state, 3, true).is_empty());
+        let e = &state.reports[id].entry;
+        assert!(e.withdrawn && e.session_closed && e.closable.is_none());
+        assert!(!dir.join(id).join("result.json").exists());
+        state.windows.close();
+        let gone = scan(&dir, &mut state, 4, true);
+        clean_up(&dir, gone);
+        assert!(state.reports.is_empty());
+        assert_eq!(read_json(&dir.join(id).join("result.json")), Some(report_closable::closed_reply()));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_closed_sessions_report_is_withdrawn_as_any_other_with_something_written() {
+        let dir = test_dir::TestDir::new("reports-session-closed-written");
+        let id = "20991231-000041-0badf00d";
+        put_closable(&dir, id, DEAD, 1);
+        let mut state = State::default();
+        scan(&dir, &mut state, 2, false);
+        let known = state.reports.get_mut(id).unwrap();
+        known.entry.writing = true;
+        known.flagged.as_mut().unwrap().set_process(DEAD);
+        state.windows.open(false);
+        scan(&dir, &mut state, 3, true);
+        let e = &state.reports[id].entry;
+        assert!(e.withdrawn && !e.session_closed);
+    }
+
+    // The waiting command goes with the pane, before the session's process does
+    #[cfg(unix)]
+    #[test]
+    fn a_report_whose_command_went_first_isnt_withdrawn_while_its_session_goes() {
+        let dir = test_dir::TestDir::new("reports-session-going");
+        let id = "20991231-000042-0badf00d";
+        put_closable(&dir, id, DEAD, 1);
+        let mut state = State::default();
+        state.windows.open(false);
+        scan(&dir, &mut state, 2, false);
+        state.reports.get_mut(id).unwrap().flagged.as_mut().unwrap().set_process(std::process::id());
+        scan(&dir, &mut state, 1_000, true);
+        assert!(!state.reports[id].entry.withdrawn);
+        scan(&dir, &mut state, 1_000 + 20_000, true);
+        let e = &state.reports[id].entry;
+        assert!(e.withdrawn && !e.session_closed, "it lives on without waiting");
+    }
+
+    /// Reports in the global state, for the commands; put back when it goes
+    struct InState(Option<State>);
+    impl InState {
+        fn of(dir: &Path, now: u64) -> InState {
+            let before = STATE.lock().unwrap().take();
+            let mut state = State::default();
+            scan(dir, &mut state, now, false);
+            *STATE.lock().unwrap() = Some(state);
+            InState(before)
+        }
+        fn set(id: &str, f: impl FnOnce(&mut Known)) {
+            f(STATE.lock().unwrap().as_mut().unwrap().reports.get_mut(id).unwrap());
+        }
+        fn closable(id: &str) -> Option<Closable> {
+            STATE.lock().unwrap().as_ref().unwrap().reports[id].entry.closable
+        }
+    }
+    impl Drop for InState {
+        fn drop(&mut self) {
+            *STATE.lock().unwrap_or_else(|e| e.into_inner()) = self.0.take();
+        }
+    }
+
+    #[test]
+    fn only_the_newest_report_of_a_session_can_close_it() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = test_dir::TestDir::new("reports-flagged-jobs");
+        let (first, second) = ("20991231-000043-0badf00d", "20991231-000044-0badf00d");
+        put_closable(&dir, first, std::process::id(), 10);
+        let _state = InState::of(&dir, 11);
+        assert_eq!(flagged_jobs(&dir).len(), 1);
+        assert!(!dir.join(first).join("moved-on").exists());
+        put_closable(&dir, second, std::process::id(), 20);
+        scan(&dir, STATE.lock().unwrap().as_mut().unwrap(), 21, false);
+        // The first has moved on; the second came while the first waited, so it is an ordinary one
+        assert_eq!(flagged_jobs(&dir).into_iter().map(|j| j.id).collect::<Vec<_>>(), [first]);
+        assert!(dir.join(first).join("moved-on").exists());
+        InState::set(second, |k| assert!(k.flagged.is_none()));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_press_ends_the_report_only_when_the_pane_is_gone() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = test_dir::TestDir::new("reports-close-session");
+        let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
+        let id = "20991231-000045-0badf00d";
+        put_closable(&folders.reports, id, std::process::id(), 10);
+        let _state = InState::of(&folders.reports, 11);
+        let press = |closes: bool| {
+            let asked = Mutex::new(false);
+            let ends = Mutex::new(Vec::new());
+            let got = close_session(
+                &folders,
+                id,
+                |job, current| {
+                    *asked.lock().unwrap() = true;
+                    job.id == id && current() && closes
+                },
+                |e| ends.lock().unwrap().push(e),
+            );
+            let asked = *asked.lock().unwrap();
+            (got, asked, ends.into_inner().unwrap())
+        };
+        let refused = (CloseSession::NotClosed, false, vec![Ending::Failed]);
+        assert_eq!(press(true), refused, "not ready");
+        InState::set(id, |k| k.entry.closable = Some(Closable::Ready));
+        assert_eq!(press(false), (CloseSession::NotClosed, true, vec![Ending::Failed]), "the pane didn't close");
+        assert!(is_waiting(id) && !folders.reports.join(id).join("result.json").exists());
+
+        let draft = folders.reports.join(id).join("draft.json");
+        fs::write(&draft, r#"{"comments":[],"note":"wait"}"#).unwrap();
+        assert_eq!(press(true), refused, "something is written");
+        fs::write(&draft, r#"{"comments":[],"note":" "}"#).unwrap();
+
+        // Another report the app hasn't taken up yet
+        let other = "20991231-000046-0badf00d";
+        put_closable(&folders.reports, other, std::process::id(), 20);
+        assert_eq!(press(true), refused, "another report waits");
+        fs::remove_dir_all(folders.reports.join(other)).unwrap();
+
+        assert_eq!(press(true), (CloseSession::Closed, true, vec![Ending::Sent]));
+        assert_eq!(read_json(&folders.reports.join(id).join("result.json")), Some(report_closable::closed_reply()));
+    }
+
+    #[test]
+    fn a_press_whose_command_went_with_the_pane_deletes_the_folder() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = test_dir::TestDir::new("reports-close-session-gone");
+        let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
+        let id = "20991231-000047-0badf00d";
+        put_closable(&folders.reports, id, DEAD, 10);
+        let _state = InState::of(&folders.reports, 11);
+        InState::set(id, |k| k.entry.closable = Some(Closable::Ready));
+        assert_eq!(close_session(&folders, id, |_, _| true, |_| {}), CloseSession::Closed);
+        assert!(!folders.reports.join(id).exists());
+    }
+
+    #[test]
+    fn the_press_goes_as_soon_as_the_page_sees_new_work() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = test_dir::TestDir::new("reports-seen");
+        let id = "20991231-000048-0badf00d";
+        put_closable(&dir, id, std::process::id(), 10);
+        let _state = InState::of(&dir, 11);
+        let seen = |started: u64| {
+            let v = json!({ "root": "/r", "path": "/t", "size": 1, "modified": 1, "jumpPid": null, "startedAgainAt": started,
+                "saidAt": 1, "wakePending": false, "codexChild": false });
+            std::collections::HashMap::from([(id.to_string(), Some(serde_json::from_value(v).unwrap()))])
+        };
+        assert!(take_seen(&dir, seen(20)).is_none(), "who sent it isn't known yet");
+        InState::set(id, |k| {
+            k.flagged.as_mut().unwrap().set_sent_by_the_session();
+            k.entry.closable = Some(Closable::Ready);
+        });
+        assert!(take_seen(&dir, seen(10)).is_none());
+        assert_eq!(InState::closable(id), Some(Closable::Ready));
+        assert!(take_seen(&dir, seen(11)).is_some());
+        assert_eq!(InState::closable(id), Some(Closable::MovedOn));
+        assert!(take_seen(&dir, std::collections::HashMap::from([("../x".to_string(), None)])).is_none());
+    }
+
     #[cfg(unix)]
     #[test]
     fn an_answered_folder_is_left_to_its_waiting_command() {
@@ -2212,8 +2667,11 @@ mod tests {
             reach: None,
             waiter_terminal: false,
             secrets_saved: false,
+            closable: None,
+            flagged: false,
+            session_closed: false,
         };
-        Known { entry, secrets: None, waiter: Some(Waiter { pid, started_at: String::new() }) }
+        Known { entry, secrets: None, waiter: Some(Waiter { pid, started_at: String::new() }), flagged: None }
     }
 
     /// This test's own process is the waiting command, so the agent still waits

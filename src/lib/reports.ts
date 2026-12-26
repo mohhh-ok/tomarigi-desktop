@@ -33,7 +33,16 @@ export interface ReportEntry {
   reach?: ReportReach;
   // A process up the waiting command's chain has a terminal, so its pane can be found with no bird (R22)
   waiterTerminal?: boolean;
+  // It came with the flag that its session can already be closed (docs/design/close-requests.md)
+  flagged?: boolean;
+  // What the window says and offers of that; absent for an ordinary report, whatever flag it came with
+  closable?: ReportClosable;
+  // Withdrawn because that session was closed or ended, with nothing lost by it
+  sessionClosed?: boolean;
 }
+
+/** report_closable.rs `Closable` */
+export type ReportClosable = "checking" | "ready" | "permission-ask" | "permission-refused" | "by-hand" | "moved-on";
 
 export const REPORT_REACHES = ["open", "ended", "unknown"] as const;
 export type ReportReach = (typeof REPORT_REACHES)[number];

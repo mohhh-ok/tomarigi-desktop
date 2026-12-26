@@ -404,7 +404,7 @@ export default function App({
   conciergeReadoutEventRef.current = concierge.readoutEvent;
   // Reports (docs/design/reports.md); the mock seeds `?reports=<n>`
   const mockReportCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("reports") ?? 0);
-  const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef, sessionsRead, { goToSession, canFocus });
+  const reportsApi = useReports(true, mockReportCount, displaySessions, voiceEnabledRef, sessionsRead, { goToSession, canFocus }, roots, sessions);
   // Close requests (docs/design/close-requests.md); the mock seeds `?closeRequests=1`
   const mockCloseCount = source.usesRoots ? undefined : Number(new URLSearchParams(location.search).get("closeRequests") ?? 0);
   const closeLines = useCloseRequests(mockCloseCount, displaySessions, sessions, voiceEnabledRef, sessionsRead || !source.usesRoots, roots);

@@ -123,10 +123,14 @@ pub(crate) async fn live_sessions(config_dir: String) -> LiveScan {
         .unwrap_or(LiveScan { present: true, sessions: Vec::new(), reliable: false })
 }
 
-#[derive(PartialEq)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct PaneProcess {
     pub pid: u32,
     pub conversation: Option<(u32, String)>,
+}
+
+fn stopped(status: Option<&str>, waiting: bool) -> bool {
+    status == Some("idle") || (waiting && status == Some("shell"))
 }
 
 fn thread_title(db: &rusqlite::Connection, session: &str, cwd: &str, path: &str) -> Option<String> {
@@ -155,14 +159,18 @@ fn codex_target(scan: &CodexLiveScan, session: &str, hint: Option<u32>, title: i
     Some(PaneProcess { pid, conversation: Some((holder, title(pid)?)) })
 }
 
-pub(crate) fn pane_process(agent: &str, root: &str, session: &str, hint: Option<u32>, path: &str) -> Option<PaneProcess> {
+/// The process whose pane is a stopped session's. `waiting` also takes a Claude Code session that waits on a background
+/// command (docs/design/close-requests.md "Which state a report has"); which command it is, is the caller's to check
+pub(crate) fn pane_process(
+    agent: &str, root: &str, session: &str, hint: Option<u32>, path: &str, waiting: bool,
+) -> Option<PaneProcess> {
     match agent {
         "claude" => {
             let scan = live_sessions_blocking(root);
             let mut matches = scan.sessions.iter().filter(|s| s.session_id == session);
             let s = matches.next()?;
             if !scan.reliable || matches.next().is_some() || s.proc_started_at.is_none()
-                || s.status.as_deref() != Some("idle") {
+                || !stopped(s.status.as_deref(), waiting) {
                 return None;
             }
             Some(PaneProcess { pid: s.pid, conversation: None })
@@ -1264,6 +1272,25 @@ fn open_files_of(pids: &[u32]) -> Option<Vec<String>> {
 
 #[cfg(windows)]
 fn open_files_of(_pids: &[u32]) -> Option<Vec<String>> {
+    None
+}
+
+/// The file a process writes its standard output to
+#[cfg(target_os = "macos")]
+pub(crate) fn stdout_file(pid: u32) -> Option<String> {
+    let out = lsof_fields(|cmd| {
+        cmd.args(["-F", "n", "-a", "-d", "1", "-p", &pid.to_string()]);
+    })?;
+    out.lines().find_map(|l| l.strip_prefix('n')).map(str::to_string)
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn stdout_file(pid: u32) -> Option<String> {
+    std::fs::read_link(format!("/proc/{pid}/fd/1")).ok()?.to_str().map(str::to_string)
+}
+
+#[cfg(windows)]
+pub(crate) fn stdout_file(_pid: u32) -> Option<String> {
     None
 }
 
@@ -2382,6 +2409,16 @@ mod tests {
         assert!(scan.cwds.is_empty());
         let pids = alive_pids_blocking(&[child.id()]);
         assert!(pids.reliable && pids.alive.is_empty());
+    }
+
+    #[test]
+    fn a_background_command_counts_as_stopped_only_when_waiting_is_asked() {
+        for (status, idle, waiting) in [
+            (Some("idle"), true, true), (Some("shell"), false, true), (Some("busy"), false, false),
+            (Some("waiting"), false, false), (None, false, false),
+        ] {
+            assert_eq!((stopped(status, false), stopped(status, true)), (idle, waiting), "{status:?}");
+        }
     }
 
     #[test]

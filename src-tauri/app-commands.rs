@@ -84,6 +84,9 @@ pub const APP_COMMANDS: &[&str] = &[
     "reports_open",
     "reports_open_link",
     "reports_set_owners",
+    "reports_closable_seen",
+    "reports_close_session",
+    "reports_ask_automation",
     "reports_go_to_session",
     "reports_open_automation_settings",
     "reports_went",
@@ -131,6 +134,10 @@ pub const REPORT_WINDOW_COMMANDS: &[&str] = &[
     "reports_send",
     "reports_discard",
     "reports_discard_all",
+    // The report whose session can already be closed: ends it and closes that session's pane, and asks macOS for the
+    // permission that needs
+    "reports_close_session",
+    "reports_ask_automation",
     "reports_page_ready",
     "reports_remote",
     "reports_fetch",
