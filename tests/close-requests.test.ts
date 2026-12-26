@@ -12,7 +12,11 @@ import {
   sharedLimit,
   type CloseRequest,
 } from "../src/lib/close-requests.ts";
+import { readCodexTail } from "../src/lib/codex-transcript.ts";
+import { turnMessageCache } from "../src/lib/session-store.ts";
+import { feedTurnMessages } from "../src/lib/session-tail.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
+import { fileOf } from "./helpers/native-file.ts";
 
 const claudeId = "11111111-2222-3333-4444-555555555555";
 const codexParent = "01a23a6c-a596-7b30-920b-26e3a0807b58";
@@ -155,6 +159,26 @@ describe("after the answer", () => {
       const view = claudeView({ state, transcript: { path: "", size: 1, modified: T, saidAt: T + 6000, inputAt: T + 4000 } });
       expect(closeRequestStep({ ...answered, sentAt: T + 3000 }, [view], T + 7000, noParent).kind).toBe("remove");
     }
+  });
+  test("Codex writing a changed AGENTS.md into the conversation isn't a new prompt; the user's message is", async () => {
+    const message = (at: number, text: string) => ({
+      timestamp: new Date(at).toISOString(),
+      type: "response_item",
+      payload: { type: "message", role: "user", content: [{ type: "input_text", text }] },
+    });
+    const agentsMd = "# AGENTS.md instructions\n\n<INSTRUCTIONS>\nThese replace all previously provided instructions.\n</INSTRUCTIONS>";
+    const read = async (id: string, ...lines: object[]) => {
+      feedTurnMessages(id, (await readCodexTail(fileOf(lines))).events);
+      const transcript = { path: "", size: 1, modified: T, saidAt: T + 2_000, inputAt: turnMessageCache.get(id)?.inputAt };
+      return closeRequestStep(
+        request({ agent: "codex", sessionId: codexParent, decider: codexParent, state: "closable", sentAt: T + 3_000, answeredAt: T + 3_000 }),
+        [codexView({ state: "done", transcript })],
+        T + 9_000,
+        noParent,
+      ).kind;
+    };
+    expect(await read("agents-md", message(T, "Fix the build"), message(T + 5_000, agentsMd))).toBe("idle");
+    expect(await read("typed", message(T, "Fix the build"), message(T + 5_000, "One more thing"))).toBe("remove");
   });
   test("a wake that finished between polls, but not a delayed render of an old write", () => {
     const idle = { ...answered, idleAt: T + 9000 };

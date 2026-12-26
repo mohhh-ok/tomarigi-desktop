@@ -168,7 +168,12 @@ function extractMessageText(content: unknown, limit: number, fromEnd: boolean): 
 
 export function isMachineContext(text: string): boolean {
   const trimmed = text.trimStart();
-  return trimmed.startsWith("<environment_context>") || trimmed.startsWith("<turn_aborted>");
+  return (
+    trimmed.startsWith("<environment_context>") ||
+    trimmed.startsWith("<turn_aborted>") ||
+    // Written at the start and again whenever the file changes on disk, in the middle of a turn too
+    /^# AGENTS\.md instructions\b/.test(trimmed)
+  );
 }
 
 function parseLine(line: string): CodexEntry | null {

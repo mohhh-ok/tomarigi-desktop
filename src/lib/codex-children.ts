@@ -71,7 +71,7 @@ function collect(state: Evidence, entry: Record<string, unknown>): void {
   if (entry.type === "response_item") {
     if (p.type === "message" && p.role === "user" && Array.isArray(p.content)) {
       const text = p.content.filter(isRecord).map(b => str(b.text)).join("\n").trim();
-      if (!text || isMachineContext(text) || /^# AGENTS\.md instructions\b/.test(text)) return;
+      if (!text || isMachineContext(text)) return;
       if (!state.firstRead) {
         state.parent = replyAddress(text);
         state.firstRead = true;
