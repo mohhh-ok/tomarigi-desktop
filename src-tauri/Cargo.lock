@@ -5100,7 +5100,7 @@ dependencies = [
 
 [[package]]
 name = "tomarigi-desktop"
-version = "0.35.0"
+version = "0.35.1"
 dependencies = [
  "block2",
  "drag",
@@ -5142,7 +5142,7 @@ dependencies = [
 
 [[package]]
 name = "tomarigi-report-core"
-version = "0.35.0"
+version = "0.35.1"
 dependencies = [
  "idna",
  "libc",
@@ -5156,7 +5156,7 @@ dependencies = [
 
 [[package]]
 name = "tomarigi-report-send"
-version = "0.35.0"
+version = "0.35.1"
 dependencies = [
  "ctrlc",
  "serde_json",
