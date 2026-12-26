@@ -10,7 +10,7 @@ const SAYS: Record<ReportClosable, MessageName> = {
   checking: "reportClosableChecking",
   ready: "reportClosable",
   "permission-ask": "reportClosablePermission",
-  "permission-refused": "reportClosablePermission",
+  "permission-refused": "reportClosableRefused",
   "by-hand": "reportClosableByHand",
   "moved-on": "reportClosableMovedOn",
 };
@@ -39,7 +39,10 @@ export const CLOSE_NOTE_ID = "report-close-session-note";
 
 function noteOf(closable: ReportClosable, unsent: boolean, state: CloseSessionState): MessageName {
   if (state === "closing") return "reportCloseSessionClosing";
-  if (unsent) return "reportCloseSessionWritten";
+  if (unsent) {
+    if (closable === "checking") return "reportCloseSessionWrittenChecking";
+    return closable === "ready" ? "reportCloseSessionWritten" : "reportCloseSessionWrittenPermission";
+  }
   if (closable === "permission-ask") return "reportCloseSessionPermission";
   if (closable === "permission-refused") return "reportCloseSessionRefused";
   if (closable === "checking") return "reportCloseSessionChecking";

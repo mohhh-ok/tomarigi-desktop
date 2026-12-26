@@ -124,6 +124,10 @@ for (const engine of ENGINES) {
       check(engine, "checking: the press waits, with why", (await page.locator(CLOSE).isDisabled()) && (await note(page)) !== "", await note(page));
       check(engine, "checking: neither has the main look", (await mainLook(page)) === "", await mainLook(page));
       await shoot(page, "checking");
+      await typeNote(page, "待って");
+      check(engine, "checking, written: to wait too", (await note(page)).includes("作業が終わるのを待って"), await note(page));
+      await shoot(page, "checking-written");
+      await typeNote(page, "");
       await live(page, { closable: "ready" });
       await page.waitForTimeout(100);
       check(engine, "then ready: pressable", await page.locator(CLOSE).isEnabled());
@@ -135,7 +139,7 @@ for (const engine of ENGINES) {
       check(engine, "by hand: says where to close it, no press", said[0]?.includes("ターミナルで閉じて") && (await page.locator(CLOSE).count()) === 0, JSON.stringify(said));
       await shoot(page, "by-hand");
       await typeNote(page, "待って");
-      check(engine, "by hand, written: to wait for the answer first", (await page.locator(".report-read-written").textContent()).includes("返事を待ってから"));
+      check(engine, "by hand, written: to wait for the answer first", (await page.locator(".report-read-written").textContent()).includes("返事を確かめてから"));
       await shoot(page, "by-hand-written");
       await typeNote(page, "");
       await live(page, { withdrawn: true, sessionClosed: true });
@@ -148,13 +152,13 @@ for (const engine of ENGINES) {
       await shoot(page, "session-closed");
       await ctx.close();
     }
-    for (const [state, words] of [["permission-ask", "ターミナルの操作を許可する"], ["permission-refused", "システム設定を開く"]]) {
+    for (const [state, words] of [["permission-ask", "Tomarigi にターミナルの操作を許可する"], ["permission-refused", "システム設定を開く"]]) {
       const { ctx, page } = await open(browser, state);
       check(engine, `${state}: its button and why`, (await page.locator(CLOSE).textContent()) === words && (await note(page)).includes("許可") && (await note(page)).includes("オートメーション") === (state === "permission-refused"));
       check(engine, `${state}: its button has the main look`, (await mainLook(page)) === "close", await mainLook(page));
       await shoot(page, state);
       await typeNote(page, "待って");
-      check(engine, `${state}, written: one line, about what is written`, (await page.$$eval(".report-read p", (ps) => ps.length)) === 1 && (await note(page)).includes("書いた内容も送ります"), await note(page));
+      check(engine, `${state}, written: one line, about what is written`, (await page.$$eval(".report-read p", (ps) => ps.length)) === 1 && (await note(page)).includes("書いた内容を消してから"), await note(page));
       await shoot(page, `${state}-written`);
       await ctx.close();
     }
