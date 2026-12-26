@@ -58,6 +58,8 @@ https://moh-tech.net/tomarigi/desktop/
 - リンクは GitHub だけにする。ダウンロードページは外部の紹介ページと取られうるため（Claude の判断）
 - 主役はコンシェルジュと報告にする（ユーザー発言「こしぇるじゅとtomarigireportが、今の主力」）
 - 画像: `docs/images/gallery-4-concierge-en.webp` と `docs/images/gallery-5-report-en.webp`。タグ: Open Source・Utility（Claude の判断）
+- ほかのチャンネル（2026-12-26 に見た様子）: #built-with-claude・#agent-skills・#mods-and-workflows は紹介を並べる場所で、多くの投稿は返信が 0〜3 件。#projects-discussion は作りかけの物も見せてよい会話の場所。#claude-code-lounge は雑談で、宣伝はしない。日本語のチャンネル（🇯🇵-日本語）もあるが、中は未確認
+- 紹介の投稿だけに頼らず、複数のセッションを動かす人として雑談に参加し、Tomarigi のリンクは聞かれたときに出す（Claude の案。ユーザーは有機的にやる方向を考えている）。書き込みはユーザーが行う。Discord は人のアカウントの自動操作を禁じている
 - 本文は 2,000 字まで。投稿の前に、機能・対応エージェント・Windows と Linux の確認状況を README と照らし直す
 
 題名:
