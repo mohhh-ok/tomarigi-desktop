@@ -875,6 +875,22 @@ Run it with `bun`: it imports the page's `.ts` files (the paste texts and lines)
 `settings-open-check.mjs` checks that the floating window's ⚙ and Cmd+, (Ctrl+, off macOS), and Cmd+, in the settings
 window, ask the app to open the settings window (`open_settings`); it exits 1 when one doesn't.
 
+## waiting-state-probe.ts
+
+Shows what a real Claude Code or Codex session looks like while it waits on a report: its terminal title, its process
+tree and Claude Code's session status, printed whenever they change (docs/design/close-requests.md "Checked before
+designing such a report"). Run it again when a new version of an agent may have changed one of them. The sessions run in
+panes of a private tmux server, and the debug report command writes into a folder given here, so no report reaches a
+running Tomarigi. They are real sessions of your account: keep the prompt small.
+
+```sh
+bun scripts/build-report-send.ts --dev
+bun tools/waiting-state-probe.ts app /tmp/tomarigi-desktop/probe/reports     # keep running: stands in for the app
+bun tools/waiting-state-probe.ts start probe /tmp/tomarigi-desktop/probe/reports "$PWD" claude --model haiku --strict-mcp-config --setting-sources project --allowedTools Bash -- '<run send in the background, then end the turn>'
+bun tools/waiting-state-probe.ts watch probe                                 # keep running: prints the states
+tmux -L probe kill-server                                                    # ends every session of the probe
+```
+
 ## report-trigger-measure.ts
 
 Counts how often an agent sends a report with the `tomarigi-report` skill instead of writing its reply in the
