@@ -52,15 +52,16 @@ https://moh-tech.net/tomarigi/desktop/
 ```
 
 ## Claude の Discord で紹介する（#built-with-claude）
-- 画像を貼れる段階になってから 1 回だけ投稿する（ユーザーの判断。1 回だけは Claude の案）。投稿はユーザーが行う。進み具合は issue で管理する
-- サーバー全体では宣伝が禁止（1 回目は警告、2 回目は追放）。作品の紹介は #built-with-claude だけに出す。画像は Hobbyist の段階から貼れる（参加から 7 日以上と、参加して貯まるポイント）
+- 上の「文面」「画像」「リンク」「タグ」の決まりは X の告知のもので、この投稿には当てない（Claude の判断）
+- 画像を添えて 1 回だけ投稿する（画像を添えるのはユーザーの判断。1 回だけは Claude の案）。投稿はユーザーが行う。進み具合は issue で管理する
+- サーバー全体では宣伝が禁止（1 回目は警告、2 回目は追放）。サーバーには作品を出せるチャンネルがほかにもあるが、この紹介文は #built-with-claude だけに出す（Claude の判断）。画像は Hobbyist の段階から貼れる（参加から 7 日以上と、参加して貯まるポイント）
 - チャンネルの決まり: Claude で作った物か Claude に関わる物、何を作ったか・何をする物か・Claude がどう役に立ったかを書く、無料で試せる（有料の機能はあってよい）、宣伝の言葉は控えめ、ダウンロードする物は安全面の注意と触れるデータ・資格情報を書く、アフィリエイトや作品を紹介する外部ページへのリンクは不可。投稿の直前に、固定された「Rules for Posting in #Built-With-Claude」を読み直す
 - リンクは GitHub だけにする。ダウンロードページは外部の紹介ページと取られうるため（Claude の判断）
 - 主役はコンシェルジュと報告にする（ユーザー発言「こしぇるじゅとtomarigireportが、今の主力」）
 - 画像: `docs/images/gallery-4-concierge-en.webp` と `docs/images/gallery-5-report-en.webp`。タグ: Open Source・Utility（Claude の判断）
 - ほかのチャンネル（2026-12-26 に見た様子）: #built-with-claude・#agent-skills・#mods-and-workflows は紹介を並べる場所で、多くの投稿は返信が 0〜3 件。#projects-discussion は作りかけの物も見せてよい会話の場所。#claude-code-lounge は雑談で、宣伝はしない。日本語のチャンネル（🇯🇵-日本語）もあるが、中は未確認
 - 紹介の投稿だけに頼らず、複数のセッションを動かす人として雑談に参加し、Tomarigi のリンクは聞かれたときに出す（Claude の案。ユーザーは有機的にやる方向を考えている）。書き込みはユーザーが行う。Discord は人のアカウントの自動操作を禁じている
-- 本文は 2,000 字まで。投稿の前に、機能・対応エージェント・Windows と Linux の確認状況を README と照らし直す
+- 本文は 2,000 字まで。投稿の前に、機能・対応エージェント・Windows と Linux の確認状況を README と照らし直す。報告の秘密の値の欄（入れた値を `.env` などに書き込む）を「Data and security」に足すかも決める
 
 題名:
 
