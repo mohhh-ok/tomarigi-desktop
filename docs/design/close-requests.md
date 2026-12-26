@@ -55,6 +55,45 @@ Status: built. Checked on the real app with Claude Code and with Codex, from the
 - Not sent to the concierge's advice request or to the plugins (as the report lines aren't)
 - The button's label and the lines' words are checked by `user-reviewer` before the user sees them; 終了リクエスト is the user's word for the button and the starting point
 
+## Reports from a session that can already be closed
+
+The user: 「tomarigi reportにおくるときに、セッションを閉じていいというフラグをつけるのどうだろう」. Of the choices offered, the user chose that one press on the report ends it and closes the pane (「1回で閉じられるようにする」), over only showing that the session can be closed. Everything else below is Claude's decision.
+
+Status: requirements and basic design only; not built.
+
+### The user's first minutes with such a report
+
+1. A session finishes its work, checks what closing it would lose and does the preparations (C2, C3) before it sends its last report, and sends the report saying it can be closed
+2. The user opens the report and sees that the session can be closed once the report is read
+3. At the end of the report, beside the read button, the user presses the button that closes the session. The report ends and the session's pane closes. Nothing else has to be waited for or pressed
+
+### Requirements for such a report
+
+- F1. A session can say, when it sends a report, that it can be closed once the report is read. It says so only when C2 finds nothing that closing would lose, after C3's preparations, and when the report asks the user nothing, in its text either
+- F2. The report's window tells the user so before they reach the end of the report
+- F3. One press at the end of the report ends the report and closes that session's pane. The read button stays, for a user who wants to keep the session. The two buttons' words make plain which one closes the session
+- F4. With anything written (a comment, an answer, the note, an attachment), the user can't close by F3's press, as no one would be left to answer; the window says why, and "Send to AI" works as always. Removing what was written brings the press back
+- F5. When the session has started on something new since it sent the report (the user typed to it, or it woke by itself), its word no longer holds (as C7): the window, also one already open, takes the press away, says that the session has started on something else, and points to the close request button (C1)
+- F6. When the pane can't be closed from the app (a terminal other than those #80 supports, Windows, or a pane that can't be told for certain), the window still says the session can be closed, offers no press that closes, and says to close it from its pane. When the user then closes it there with nothing written, the report goes too, without the notice that the agent no longer waits. When only the permission to control the terminal is missing, the window offers to give it, as the jump to the session does
+- F7. A press never closes a pane other than that of the session that sent the report, nor a session that has started again. If the pane doesn't close, the report stays open and says so, and the other buttons still work. If it closes, the window never says the agent no longer waits
+- F8. A press never makes another report the user hasn't handled go away. A session with another report waiting can't say it can be closed, and a session that sends another report later has started on something new (F5)
+- F9. Only the session itself can say it can be closed. A report from a subagent never offers the press
+- F10. Works for Claude Code and Codex wherever #80 can close a pane. A report without the flag, and the close request button, are unchanged
+- F11. Pass: on a dev run, a Claude Code session and a Codex session (its own process, and a shared app-server) each send a report with the flag, and one press ends the report and closes that pane and no other. Writing a comment takes the press away, and removing it brings it back. Typing to the session while the report is open takes the press away with the reason. A failed close leaves the report usable. Where panes can't be closed, the window says to close it by hand, and doing so takes the report away. A subagent's report with the flag offers no press. A report without the flag is unchanged
+
+### Basic design of such a report
+
+- The command: `send --closable <path to the report.md>`. `send --closable` with no path stays the answer to a close request
+- The command refuses, at once and with an error the agent reads, when the report has a button, an answer field or a secret field, when some of its media can't be taken, or when the session has another report waiting. Nothing is sent then, and the agent sends it again without the flag. Reason: Claude Code reads the command's output only when it ends, so a notice beside a report that was sent anyway would come after the user's reply
+- The flag is kept with the report and goes when the report goes, so nothing builds up over months of use
+- "Started on something new" (F5) is counted from when the report was sent. The rest of the turn that sent it, such as the line announcing it, isn't something new, and neither is the waiting itself: Codex waits inside its turn and writes to its transcript every 30 s, so a write alone can't be the sign there
+- The checks of #80 against closing a wrong pane stay as they are, except one: a session that waits only on this report counts as stopped. Today's checks refuse it (Claude Code is taken only when its status is `idle`; a Codex conversation on a shared server only when its title shows no busy mark). Any other work, such as another background command, still refuses. What a waiting session's status and title show has to be looked at on the real thing before the detailed design settles how to tell
+- Right before closing, the app itself checks everything again: the flag, nothing new started, nothing written, no other report waiting, the pane
+- The report ends only once the pane is seen to be gone, by a way that doesn't need the waiting command, which goes with the pane. Today's close doesn't look at whether Ghostty closed the pane (it may ask the user first), so that has to be added
+- `SKILL.md` tells the agent, in agent-neutral terms, when to use the flag (F1, F8, F9), and that the session may be closed without the command printing a reply
+- The concierge's line for the report is unchanged
+- The words are in every locale and are checked by `user-reviewer` before the user sees them. The choice the user saw said 「読んだので閉じる」; the read button already says 「読んだと伝えて閉じる」, so the new one has to name the session, starting from 「読んだので、セッションを閉じる」
+
 ## Detailed design
 
 Claude's own decisions; may be changed.
