@@ -59,7 +59,8 @@ for (const engine of ENGINES) {
   const browser = await launch(engine);
   const shoot = async (page, name) => {
     if (!OUT) return;
-    await page.locator(".report-read, .report-actions").first().scrollIntoViewIfNeeded();
+    // To the very end, as whoever presses the buttons there sees it
+    await page.$eval(".report-body", (b) => b.scrollTo(0, b.scrollHeight));
     await page.screenshot({ path: join(OUT, `${engine}-${name}.png`) });
   };
   try {
