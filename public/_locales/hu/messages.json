@@ -1615,6 +1615,47 @@
   "reportReadWritten": {
     "message": "Amit írtál, az is elmegy vele"
   },
+  "reportClosable": {
+    "message": "This session has finished its work. Once you’ve read the report, you can close the session."
+  },
+  "reportClosableByHand": {
+    "message": "This session has finished its work. Once you’ve read the report, you can close the session from its own pane."
+  },
+  "reportClosableMovedOn": {
+    "message": "This session has started on something else since it sent the report. To find out whether it can be closed, press “Ask to close”."
+  },
+  "reportSessionClosed": {
+    "message": "This session has been closed."
+  },
+  "reportCloseSession": {
+    "message": "I’ve read it — close the session"
+  },
+  "reportAllowTerminal": {
+    "message": "Allow"
+  },
+  "reportCloseSessionWritten": {
+    "message": "If the session closes, no one will read what you’ve written. Delete it to close the session"
+  },
+  "reportCloseSessionChecking": {
+    "message": "You can close the session as soon as it finishes up"
+  },
+  "reportCloseSessionClosing": {
+    "message": "Closing the session…"
+  },
+  "reportCloseSessionFailed": {
+    "message": "Couldn’t close the session. The report is still here"
+  },
+  "reportCloseSessionPermission": {
+    "message": "To close the session from here, Tomarigi needs permission to control the terminal"
+  },
+  "reportListSessionClosed": {
+    "message": "Closed the session of “$TITLE$”",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteLinesHeading": {
     "message": "Beillesztendő sorok, ha a jelentések nem jelennek meg"
   },

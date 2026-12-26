@@ -67,6 +67,7 @@ import { useCopyStatus } from "./use-copy-status";
 import { copyStatus, reportCopy, type ReportCopy } from "@/lib/copy-status";
 import { seenLine, type Rect } from "@/lib/report-box";
 import { anyWritten, closeWords, isUnsent, secretsWritten, type EndedNotice, type Written } from "@/lib/report-list";
+import { ClosableNotice, CloseSessionButton, CloseSessionNote, type CloseSessionProps } from "./report-closable";
 import "./styles/report.css";
 import { isNarrow, seenArea } from "./report-narrow";
 
@@ -105,6 +106,7 @@ export type Mock =
   | "buttons-withdrawn"
   | "read"
   | "read-old"
+  | "closable"
   | MockSecretsKind;
 
 /** Each copy's URL on the tomarigi-report scheme: the window reads the report's own folder and nothing else (R13).
@@ -154,6 +156,13 @@ function isWholeArticle(range: Range, article: HTMLElement): boolean {
 
 // reports.rs SendOutcome
 type SendOutcome = "sent" | "withdrawn" | "failed";
+// reports.rs CloseSession
+type CloseSessionOutcome = "closed" | "notClosed" | "ended";
+
+/** What of the report's entry changes while it is shown */
+type Live = Pick<ReportEntry, "closable" | "sessionClosed">;
+const liveOf = ({ closable, sessionClosed }: Live): Live => ({ closable, sessionClosed });
+const MOCK_CLOSE_MS = 600;
 
 const SAVE_DELAY_MS = 300;
 // How long a deleted comment can be put back
@@ -191,6 +200,12 @@ function mockKind(kind: Mock): Loaded {
   if (kind.startsWith("secrets")) {
     const { title, markdown } = mockSecretsReport(kind as MockSecretsKind);
     return { entry: { ...entry, title, secretsSaved: kind === "secrets-withdrawn" }, markdown };
+  }
+  if (kind === "closable") {
+    // `mockClosable`: the state, `closed` for a session closed by hand, `none` for a report without the flag
+    const state = new URLSearchParams(location.search).get("mockClosable") ?? "ready";
+    const live = state === "closed" ? { withdrawn: true, sessionClosed: true } : state === "none" ? {} : { closable: state as ReportEntry["closable"] };
+    return { entry: { ...entry, ...live }, markdown: MOCK_REPORT_MARKDOWN };
   }
   if (kind === "read") return { entry, markdown: MOCK_READ_MARKDOWN };
   if (kind === "read-old") return { entry, markdown: `${MOCK_READ_MARKDOWN}\n:button[よんだ]{.go}\n` };
@@ -258,7 +273,7 @@ function NewCommentTarget({ part }: { part: Element }) {
 /** A report that ended in the window, named by itself: the call may answer after another row is shown */
 export interface Ended {
   id: string;
-  how: "sent" | "closed" | "askedToClose";
+  how: "sent" | "closed" | "askedToClose" | "sessionClosed";
   title: string;
 }
 
@@ -315,6 +330,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   const inWindowRef = useRef(inWindow);
   inWindowRef.current = inWindow;
   const [withdrawn, setWithdrawn] = useState(loaded?.entry.withdrawn ?? false);
+  const [live, setLive] = useState<Live>(loaded ? liveOf(loaded.entry) : {});
   // The media can be dragged out to another app on this platform (issue #47); the mock has it as macOS does, unless
   // `noDragOut` is in its address (Linux)
   const [dragOut, setDragOut] = useState(!!mock && !new URLSearchParams(location.search).has("noDragOut"));
@@ -417,6 +433,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
       const written = inWindowRef.current.failedDraft ?? got.draft;
       if (written) setDraft({ comments: written.comments ?? [], note: written.note ?? "", noteAttachments: written.noteAttachments ?? [] });
       setWithdrawn(got.entry.withdrawn);
+      setLive(liveOf(got.entry));
       setDragOut(!!got.dragOut);
     });
   }, [id, mock]);
@@ -453,11 +470,22 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
     if (mock) {
       // For tools/report-secret-check.mjs
       const gone = () => setWithdrawn(true);
+      // For tools/report-closable-check.mjs: the entry as the app's list would have it
+      const changed = (e: Event) => {
+        const entry = (e as CustomEvent<Live & { withdrawn?: boolean }>).detail;
+        setLive(liveOf(entry));
+        if (entry.withdrawn) setWithdrawn(true);
+      };
       window.addEventListener("mock-withdrawn", gone);
-      return () => window.removeEventListener("mock-withdrawn", gone);
+      window.addEventListener("mock-live", changed);
+      return () => {
+        window.removeEventListener("mock-withdrawn", gone);
+        window.removeEventListener("mock-live", changed);
+      };
     }
     return followCommand<ReportEntry>("reports_list", "reports-changed", (list) => {
       const now = list.find((r) => r.id === id);
+      if (now) setLive(liveOf(now));
       // Off the list while its own send or close runs, or the window's "Close all" (R24), is that ending, not the
       // agent gone (R21: the window shows the next report instead)
       if (now ? now.withdrawn : !finishingRef.current && !inWindowRef.current.endingAll) setWithdrawn(true);
@@ -561,6 +589,31 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
     if (outcome === "failed") open.change(id, { sendFailed: true });
   }, [id, open, loaded, mock, draftRef, beginEnd, endEnd, beforeSend]);
   const goBack = () => open.change(id, { replaceAsk: null });
+
+  // Ends the report and closes its session's pane (docs/design/close-requests.md "The press")
+  const closeSession = useCallback(async () => {
+    if (!loaded || !beginEnd()) return;
+    open.change(id, { closeSession: "closing" });
+    let outcome: CloseSessionOutcome = "notClosed";
+    try {
+      if (mock) {
+        await new Promise((r) => setTimeout(r, MOCK_CLOSE_MS));
+        if (!new URLSearchParams(location.search).has("mockCloseFails")) outcome = "closed";
+      } else {
+        // The app reads the saved draft: what was taken away a moment ago must not hold the press back
+        if (unsaved.current) await invoke("reports_save_draft", { id, draft: unsaved.current });
+        outcome = await invoke<CloseSessionOutcome>("reports_close_session", { id });
+      }
+    } catch {
+      // As a pane that didn't close
+    }
+    if (outcome === "notClosed") {
+      endEnd();
+      return open.change(id, { closeSession: "failed" });
+    }
+    if (mock) endEnd();
+    if (outcome === "closed") inWindowRef.current.onEnded?.({ id, how: "sessionClosed", title: loaded.entry.title });
+  }, [id, open, loaded, mock, beginEnd, endEnd]);
   // To the field that stopped a send, also when it did while another report was shown; once, as after that the report
   // comes back where it was read (R21)
   useEffect(() => {
@@ -1031,6 +1084,17 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   const canSend = !withdrawn && written && !attach.busy && !finishing;
   const canEndEmpty = !withdrawn && !attach.busy && !finishing;
   const selectHint = !withdrawn && showsSelectHint(draft.comments, !!box);
+  const pressToClose: CloseSessionProps | undefined = live.closable && {
+    id,
+    mock: !!mock,
+    closable: live.closable,
+    unsent: isUnsent(has),
+    busy: !canEndEmpty,
+    state: held.closeSession,
+    onPress: () => void closeSession(),
+  };
+  // Closed with nothing written: nothing was lost, so it isn't said as an agent that stopped waiting (F6)
+  const sessionClosed = withdrawn && !!live.sessionClosed && !written;
   const draggableMedia = hasDraggableMedia(loaded.media);
   const hasButtons = html.includes('class="report-button"');
   const notSentLine = notSaved && (
@@ -1047,7 +1111,13 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
       {inWindow.sessionLine}
-      {withdrawn && <Notice role="status" title={t("reportWithdrawn")} detail={t(secrets.looks?.length ? "reportSecretWithdrawnDetail" : "reportWithdrawnDetail")} />}
+      {!withdrawn && live.closable && <ClosableNotice closable={live.closable} />}
+      {sessionClosed && (
+        <div className="report-notice" role="status">
+          <Phrase text={t("reportSessionClosed")} />
+        </div>
+      )}
+      {withdrawn && !sessionClosed && <Notice role="status" title={t("reportWithdrawn")} detail={t(secrets.looks?.length ? "reportSecretWithdrawnDetail" : "reportWithdrawnDetail")} />}
       {sendFailed && !withdrawn && (
         <Notice role="alert" title={t("reportSendFailed")} detail={t("reportSendFailedDetail")} />
       )}
@@ -1071,15 +1141,18 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
           {/* Outside the article, so quotes, marks, parts and search never take its words (R26) */}
           {!withdrawn && (
             <div className="report-read">
-              <button
-                type="button"
-                className="report-read-button"
-                disabled={!canEndEmpty}
-                aria-describedby={isUnsent(has) ? "report-read-written" : undefined}
-                onClick={() => void send({ read: true })}
-              >
-                {t("reportRead")}
-              </button>
+              <div className="report-read-buttons">
+                <button
+                  type="button"
+                  className="report-read-button"
+                  disabled={!canEndEmpty}
+                  aria-describedby={isUnsent(has) ? "report-read-written" : undefined}
+                  onClick={() => void send({ read: true })}
+                >
+                  {t("reportRead")}
+                </button>
+                {pressToClose && <CloseSessionButton {...pressToClose} />}
+              </div>
               {/* Its room is kept while nothing is written, so what is under it doesn't move when the first comment comes */}
               {notSaved?.read ? (
                 notSentLine
@@ -1088,6 +1161,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                   {t(has.entered && !has.draft ? "reportSecretReadEntered" : "reportReadWritten")}
                 </p>
               )}
+              {pressToClose && <CloseSessionNote {...pressToClose} />}
             </div>
           )}
           {box && (

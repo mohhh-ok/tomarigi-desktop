@@ -1450,7 +1450,14 @@ body.report-media-dragging {
   cursor: default;
 }
 
-.report-read-button {
+.report-read-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.report-read-button,
+.report-close-session {
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -1634,6 +1641,7 @@ body.report-media-dragging {
 }
 
 .report-primary:disabled,
+.report-close-session:disabled,
 .report-read-button:disabled {
   /* Still readable: the button says why it can't be pressed (attachments copying) */
   opacity: 0.65;

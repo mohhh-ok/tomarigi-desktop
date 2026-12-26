@@ -36,7 +36,7 @@ const root = ReactDOM.createRoot(document.getElementById("root")!);
 
 if (isReport) {
   // The window's Content Security Policy is already in force (main.tsx, src/lib/report-csp.ts)
-  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "send-failed", "save-failed", "images", "images-withdrawn", "media", "lightbox", "remote", "remote-fetching", "remote-failed", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many", "gallery", "fields", "buttons", "buttons-withdrawn", "read", "read-old", "secrets", "secrets-odd", "secrets-withdrawn"];
+  const MOCKS: Mock[] = ["sample", "draft", "asking", "withdrawn", "send-failed", "save-failed", "images", "images-withdrawn", "media", "lightbox", "remote", "remote-fetching", "remote-failed", "attachments", "attachments-one", "attachments-drop", "attachments-withdrawn", "many", "gallery", "fields", "buttons", "buttons-withdrawn", "read", "read-old", "closable", "secrets", "secrets-odd", "secrets-withdrawn"];
   const mockReport = params.get("mockReport");
   const asMock = (kind: string | null): Mock => (MOCKS.includes(kind as Mock) ? (kind as Mock) : "sample");
   // Several reports in one window (R21, docs/design/reports.md "The sample"): `mockList=<kind>,…`, newest first

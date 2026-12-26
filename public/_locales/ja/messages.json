@@ -1615,6 +1615,47 @@
   "reportReadWritten": {
     "message": "書いた内容も一緒に送ります"
   },
+  "reportClosable": {
+    "message": "このセッションの作業は終わっています。報告を読んだら、セッションを閉じて大丈夫です。"
+  },
+  "reportClosableByHand": {
+    "message": "このセッションの作業は終わっています。報告を読んだら、セッションのペインを閉じて大丈夫です。"
+  },
+  "reportClosableMovedOn": {
+    "message": "このセッションは、報告を送ったあとに別の作業を始めました。閉じてよいかは『終了リクエスト』で聞けます。"
+  },
+  "reportSessionClosed": {
+    "message": "このセッションは閉じられました。"
+  },
+  "reportCloseSession": {
+    "message": "読んだので、セッションを閉じる"
+  },
+  "reportAllowTerminal": {
+    "message": "許可する"
+  },
+  "reportCloseSessionWritten": {
+    "message": "セッションを閉じると、書いた内容を読む AI がいなくなります。書いた内容を消すと閉じられます"
+  },
+  "reportCloseSessionChecking": {
+    "message": "セッションが後片付けをしています。終わると閉じられます"
+  },
+  "reportCloseSessionClosing": {
+    "message": "セッションを閉じています…"
+  },
+  "reportCloseSessionFailed": {
+    "message": "セッションを閉じられませんでした。報告はこのまま残っています"
+  },
+  "reportCloseSessionPermission": {
+    "message": "ここからセッションを閉じるには、Tomarigi にターミナルを操作する許可が要ります"
+  },
+  "reportListSessionClosed": {
+    "message": "「$TITLE$」のセッションを閉じました",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsPasteLinesHeading": {
     "message": "報告が出ないときに貼る行"
   },

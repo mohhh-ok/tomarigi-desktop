@@ -38,11 +38,12 @@ import "./styles/report-list.css";
 // The list beside the report from this width: the report's own 720 px with its side list at the right, plus the list
 const WIDE_WITH_LIST = "(min-width: 960px)";
 const MOCK_ROW_EVERY_MS = 7 * 60_000;
-const ENDED_NOTICE_MS = { sent: 4_000, closed: 4_000, askedToClose: 8_000 } as const satisfies Record<Ended["how"], number>;
+const ENDED_NOTICE_MS = { sent: 4_000, closed: 4_000, askedToClose: 8_000, sessionClosed: 4_000 } as const satisfies Record<Ended["how"], number>;
 const ENDED_WORDS = {
   sent: "reportListSent",
   askedToClose: "reportListAskedToClose",
   closed: "reportListClosed",
+  sessionClosed: "reportListSessionClosed",
 } as const satisfies Record<Ended["how"], string>;
 // How long the result of a press on 「このセッションを開く」 stays (R22)
 const WENT_NOTICE_MS = 8_000;

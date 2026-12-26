@@ -22,6 +22,8 @@ export interface OpenReport {
   /** A send or a close runs */
   ending: boolean;
   sendFailed: boolean;
+  /** The press that closes the session runs, or its pane didn't close */
+  closeSession: "closing" | "failed" | null;
   /** Asked before a send that would replace values in files */
   replaceAsk: { with_: SendWith; looks: SecretLook[] } | null;
   /** The secret field that stopped a send, said by the button that was pressed. `seen`: the page has gone to it */
@@ -36,6 +38,7 @@ const UNTOUCHED: OpenReport = {
   saving: null,
   ending: false,
   sendFailed: false,
+  closeSession: null,
   replaceAsk: null,
   notSaved: null,
 };

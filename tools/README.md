@@ -509,6 +509,20 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright n
 
 Prints one line per check; exits 1 when any fails.
 
+## report-closable-check.mjs
+
+What the report window says and offers when the session can already be closed (docs/design/close-requests.md, "Reports
+from a session that can already be closed") in the mock, in Chromium and WebKit: each state (`mockReport=closable&mockClosable=<state>`,
+`closed` for a session closed by hand, `none` for a report without the flag), something written and taken away, the
+session starting on something else while the report is open, closing, a pane that doesn't close (`mockCloseFails=1`), the
+next report after it, and narrow. `OUT=<folder>` also shoots each. Same `DIST` as `report-window-shot.mjs`:
+
+```sh
+DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright node tools/report-closable-check.mjs
+```
+
+Prints one line per check; exits 1 when any fails.
+
 ## report-read-check.mjs
 
 The read button at the end of every report (docs/design/reports.md R26) in the mock, in Chromium and WebKit: after

@@ -43,6 +43,7 @@ import reportButtons from "./locales/report-buttons.mjs";
 import dotStatus from "./locales/dot-status.mjs";
 import reportClose from "./locales/report-close.mjs";
 import reportRead from "./locales/report-read.mjs";
+import reportClosable from "./locales/report-closable.mjs";
 import reportsPaste from "./locales/reports-paste.mjs";
 import reportSecrets from "./locales/report-secrets.mjs";
 
@@ -52,7 +53,7 @@ const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
 export const EN_IMPORT_FILE = path.join(__dirname, "..", "src", "lib", "en-messages.json");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportsPaste, reportSecrets };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportClosable, reportsPaste, reportSecrets };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -456,6 +457,7 @@ export const KEYS = [
   ...Object.keys(dotStatus),
   ...Object.keys(reportClose),
   ...Object.keys(reportRead),
+  ...Object.keys(reportClosable),
   ...Object.keys(reportsPaste),
   ...Object.keys(reportSecrets),
 ];
@@ -495,6 +497,7 @@ export const PLACEHOLDERS = {
   reportListHeading: { count: "$1" },
   reportListOpen: { count: "$1" },
   reportListSent: { title: "$1" },
+  reportListSessionClosed: { title: "$1" },
   reportListAskedToClose: { title: "$1" },
   reportSessionFrom: { name: "$1", time: "$2" },
   reportListClosed: { title: "$1" },
