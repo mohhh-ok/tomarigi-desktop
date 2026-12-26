@@ -1163,7 +1163,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
           {/* Outside the article, so quotes, marks, parts and search never take its words (R26) */}
           {!withdrawn && (
             <div className="report-read">
-              <div className="report-read-buttons" data-lead={(pressToClose && leadOf(pressToClose)) ?? (written ? "send" : undefined)}>
+              <div className="report-read-buttons" data-lead={pressToClose && leadOf(pressToClose)}>
                 <button
                   type="button"
                   className="report-read-button"

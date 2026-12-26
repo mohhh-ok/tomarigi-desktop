@@ -66,7 +66,7 @@ const offersNothing = (closable: ReportClosable) => closable === "by-hand" || cl
 
 /** Which button has the main look. Closing the session is what such a report leads to, so its button has it, or the one
  * that gets the permission. While that can only be waited for, none has, so the read button isn't pressed for it. With
- * something written, or no such button, it is as in any report: "Send to AI" or the read button */
+ * something written, or no such button, the read button is the way on, as in any report */
 export function leadOf({ closable, unsent }: Pick<CloseSessionProps, "closable" | "unsent">): "close" | "none" | undefined {
   if (unsent || offersNothing(closable)) return undefined;
   return closable === "checking" ? "none" : "close";
