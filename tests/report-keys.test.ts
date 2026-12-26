@@ -1,7 +1,7 @@
 // docs/design/reports.md "Keyboard shortcuts (R20)"
 import { describe, expect, test } from "bun:test";
 import type { HostPlatform } from "../src/lib/host-platform.ts";
-import { escapeTarget, keyEffect, reportKey, type KeyEventLike, type OpenParts, type ReportKeyAction } from "../src/lib/report-keys.ts";
+import { escapeTarget, goesInHistory, keyEffect, reportKey, type KeyEventLike, type OpenParts, type ReportKeyAction } from "../src/lib/report-keys.ts";
 
 const PLATFORMS = ["mac", "windows", "linux"] as const;
 
@@ -142,5 +142,28 @@ describe("what a key does with what is open", () => {
     for (const a of ALL) {
       expect(keyEffect(a, { ...NONE, box: true, search: true })).toBe("run");
     }
+  });
+});
+
+describe("goesInHistory: keys that would take the window back to a page it showed before", () => {
+  test("Backspace outside a field, with Shift too; it erases in a field and ends a composition", () => {
+    for (const p of PLATFORMS) {
+      expect(goesInHistory(ev("Backspace"), p, false)).toBe(true);
+      expect(goesInHistory(ev("Backspace", { shiftKey: true }), p, false)).toBe(true);
+      expect(goesInHistory(ev("Backspace"), p, true)).toBe(false);
+      expect(goesInHistory(ev("Backspace", { isComposing: true }), p, false)).toBe(false);
+      expect(goesInHistory(ev("Backspace", { keyCode: 229 }), p, false)).toBe(false);
+    }
+  });
+  test("Alt with an arrow is history elsewhere, and moves by words on a Mac", () => {
+    for (const key of ["ArrowLeft", "ArrowRight"]) {
+      expect(goesInHistory(ev(key, { altKey: true }), "mac", false)).toBe(false);
+      expect(goesInHistory(ev(key, { altKey: true }), "windows", true)).toBe(true);
+      expect(goesInHistory(ev(key, { altKey: true }), "linux", false)).toBe(true);
+      expect(goesInHistory(ev(key), "windows", false)).toBe(false);
+    }
+  });
+  test("the keyboard's own back and forward keys, also while typing", () => {
+    for (const p of PLATFORMS) expect(goesInHistory(ev("BrowserBack"), p, true)).toBe(true);
   });
 });

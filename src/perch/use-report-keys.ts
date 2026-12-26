@@ -1,7 +1,7 @@
 // docs/design/reports.md "Keyboard shortcuts (R20)"
 import { useEffect, useRef } from "react";
 import { hostPlatform } from "@/lib/host-platform";
-import { escapeTarget, keyEffect, reportKey, type EscTarget, type OpenParts, type ReportKeyAction } from "@/lib/report-keys";
+import { escapeTarget, goesInHistory, keyEffect, reportKey, type EscTarget, type OpenParts, type ReportKeyAction } from "@/lib/report-keys";
 
 function isField(el: Element | null): boolean {
   if (!el) return false;
@@ -88,6 +88,32 @@ export function useReportKeys(handlers: ReportKeyHandlers) {
       window.removeEventListener("keydown", onKey, true);
       window.removeEventListener("compositionstart", onCompositionStart, true);
       window.removeEventListener("compositionend", onCompositionEnd, true);
+    };
+  }, []);
+}
+
+function canTypeIn(el: Element | null): boolean {
+  if (!isField(el)) return false;
+  return !((el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) && (el.readOnly || el.disabled));
+}
+
+/** Nothing the user presses takes the window back to a page it showed before (goesInHistory; the mouse's side buttons) */
+export function useNoHistory() {
+  useEffect(() => {
+    const platform = hostPlatform(navigator);
+    const onKey = (e: KeyboardEvent) => {
+      if (goesInHistory(e, platform, canTypeIn(document.activeElement))) e.preventDefault();
+    };
+    const onMouse = (e: MouseEvent) => {
+      if (e.button === 3 || e.button === 4) e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("mousedown", onMouse, true);
+    window.addEventListener("mouseup", onMouse, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("mousedown", onMouse, true);
+      window.removeEventListener("mouseup", onMouse, true);
     };
   }, []);
 }

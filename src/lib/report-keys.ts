@@ -91,3 +91,15 @@ export function keyEffect(action: ReportKeyAction, open: OpenParts): "run" | "sw
   if ((action === "findNext" || action === "findPrev") && !open.search) return "swallow";
   return "run";
 }
+
+/**
+ * Whether the webview takes the key for going back or forward in its history. A window used again has the pages it
+ * showed before there, a blank one among them ("Opening by itself", Closing it). `typing`: the focus is in a field that
+ * can be typed in, where Backspace erases
+ */
+export function goesInHistory(e: KeyEventLike, platform: HostPlatform, typing: boolean): boolean {
+  if (e.key === "BrowserBack" || e.key === "BrowserForward") return true;
+  if (e.key === "Backspace") return !typing && !e.isComposing && e.keyCode !== 229 && !e.metaKey && !e.ctrlKey && !e.altKey;
+  if (platform === "mac") return false;
+  return (e.key === "ArrowLeft" || e.key === "ArrowRight") && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+}
