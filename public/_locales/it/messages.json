@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Questa sessione ha finito il suo lavoro. Puoi chiuderla con «Chiudi il rapporto e la sessione», alla fine del rapporto."
   },
+  "reportClosableWritten": {
+    "message": "Questa sessione ha finito il suo lavoro. Se elimini ciò che hai scritto, puoi chiuderla con «Chiudi il rapporto e la sessione», alla fine del rapporto."
+  },
   "reportClosablePermission": {
     "message": "Questa sessione ha finito il suo lavoro. Per chiuderla da qui, usa il pulsante alla fine del rapporto per consentire a Tomarigi di controllare il terminale."
   },

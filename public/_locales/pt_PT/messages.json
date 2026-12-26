@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Esta sessão terminou o trabalho. Pode fechá-la com “Fechar o relatório e a sessão”, no fim do relatório."
   },
+  "reportClosableWritten": {
+    "message": "Esta sessão terminou o trabalho. Se apagar o que escreveu, poderá fechá-la com “Fechar o relatório e a sessão”, no fim do relatório."
+  },
   "reportClosablePermission": {
     "message": "Esta sessão terminou o trabalho. Para a fechar a partir daqui, use o botão no fim do relatório para permitir que o Tomarigi controle o terminal."
   },

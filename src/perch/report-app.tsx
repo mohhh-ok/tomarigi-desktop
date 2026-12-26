@@ -1133,7 +1133,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
   return (
     <div className={`report-app${withdrawn ? " report-withdrawn" : ""}`}>
       {inWindow.sessionLine}
-      {!withdrawn && live.closable && <ClosableNotice closable={live.closable} />}
+      {!withdrawn && live.closable && <ClosableNotice closable={live.closable} unsent={isUnsent(has)} />}
       {sessionClosed && (
         <div className="report-notice" role="status">
           <Phrase text={t("reportSessionClosed")} />

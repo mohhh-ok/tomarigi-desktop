@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Diese Sitzung ist mit ihrer Arbeit fertig. Du kannst sie mit „Bericht und Sitzung schließen“ am Ende des Berichts schließen."
   },
+  "reportClosableWritten": {
+    "message": "Diese Sitzung ist mit ihrer Arbeit fertig. Wenn du löschst, was du geschrieben hast, kannst du sie mit „Bericht und Sitzung schließen“ am Ende des Berichts schließen."
+  },
   "reportClosablePermission": {
     "message": "Diese Sitzung ist mit ihrer Arbeit fertig. Um sie von hier aus zu schließen, erlaube Tomarigi mit der Taste am Ende des Berichts, das Terminal zu steuern."
   },

@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "此工作階段的工作已完成。可以用報告最後的「關閉報告和工作階段」來關閉它。"
   },
+  "reportClosableWritten": {
+    "message": "此工作階段的工作已完成。刪除你寫的內容後，可以用報告最後的「關閉報告和工作階段」來關閉它。"
+  },
   "reportClosablePermission": {
     "message": "此工作階段的工作已完成。若要從這裡關閉它，請用報告最後的按鈕允許 Tomarigi 控制終端機。"
   },

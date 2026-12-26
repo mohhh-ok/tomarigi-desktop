@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Aquesta sessió ha acabat la feina. Pots tancar-la amb «Tancar l’informe i la sessió», al final de l’informe."
   },
+  "reportClosableWritten": {
+    "message": "Aquesta sessió ha acabat la feina. Si esborres el que has escrit, podràs tancar-la amb «Tancar l’informe i la sessió», al final de l’informe."
+  },
   "reportClosablePermission": {
     "message": "Aquesta sessió ha acabat la feina. Per tancar-la des d’aquí, fes servir el botó del final de l’informe per permetre que Tomarigi controli el terminal."
   },

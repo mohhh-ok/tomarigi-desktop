@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Táto relácia dokončila prácu. Môžete ju zatvoriť tlačidlom „Zatvoriť správu a reláciu“ na konci správy."
   },
+  "reportClosableWritten": {
+    "message": "Táto relácia dokončila prácu. Keď vymažete, čo ste napísali, môžete ju zatvoriť tlačidlom „Zatvoriť správu a reláciu“ na konci správy."
+  },
   "reportClosablePermission": {
     "message": "Táto relácia dokončila prácu. Ak ju chcete zatvoriť odtiaľto, povoľte Tomarigi ovládať terminál tlačidlom na konci správy."
   },

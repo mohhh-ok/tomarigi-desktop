@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Ez a munkamenet befejezte a munkáját. A jelentés végén lévő „A jelentés és a munkamenet bezárása” gombbal bezárhatod."
   },
+  "reportClosableWritten": {
+    "message": "Ez a munkamenet befejezte a munkáját. Ha törlöd, amit írtál, a jelentés végén lévő „A jelentés és a munkamenet bezárása” gombbal bezárhatod."
+  },
   "reportClosablePermission": {
     "message": "Ez a munkamenet befejezte a munkáját. Ha innen szeretnéd bezárni, a jelentés végén lévő gombbal engedélyezd, hogy a Tomarigi vezérelje a terminált."
   },

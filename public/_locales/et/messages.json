@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "See seanss on oma töö lõpetanud. Saad selle sulgeda nupuga „Sulge aruanne ja seanss” aruande lõpus."
   },
+  "reportClosableWritten": {
+    "message": "See seanss on oma töö lõpetanud. Kui kustutad kirjutatu, saad selle sulgeda nupuga „Sulge aruanne ja seanss” aruande lõpus."
+  },
   "reportClosablePermission": {
     "message": "See seanss on oma töö lõpetanud. Selle siit sulgemiseks luba Tomarigil aruande lõpus oleva nupuga terminali juhtida."
   },

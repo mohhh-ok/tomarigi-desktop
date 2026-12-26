@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Ta seja je končala delo. Zaprete jo lahko z gumbom »Zapri poročilo in sejo« na koncu poročila."
   },
+  "reportClosableWritten": {
+    "message": "Ta seja je končala delo. Ko izbrišete, kar ste napisali, jo lahko zaprete z gumbom »Zapri poročilo in sejo« na koncu poročila."
+  },
   "reportClosablePermission": {
     "message": "Ta seja je končala delo. Če jo želite zapreti od tukaj, z gumbom na koncu poročila dovolite, da Tomarigi upravlja terminal."
   },

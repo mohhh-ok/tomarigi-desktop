@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "此会话的工作已完成。可以用报告末尾的“关闭报告和会话”来关闭它。"
   },
+  "reportClosableWritten": {
+    "message": "此会话的工作已完成。删除你写的内容后，可以用报告末尾的“关闭报告和会话”来关闭它。"
+  },
   "reportClosablePermission": {
     "message": "此会话的工作已完成。若要从这里关闭它，请用报告末尾的按钮允许 Tomarigi 控制终端。"
   },

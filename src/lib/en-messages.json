@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
   },
+  "reportClosableWritten": {
+    "message": "This session has finished its work. Once you delete what you’ve written, you can close it with “Close the report and the session” at the end of the report."
+  },
   "reportClosablePermission": {
     "message": "This session has finished its work. To close it from here, use the button at the end of the report to let Tomarigi control the terminal."
   },

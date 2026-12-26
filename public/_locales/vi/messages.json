@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Phiên này đã làm xong việc. Bạn có thể đóng phiên bằng “Đóng báo cáo và phiên” ở cuối báo cáo."
   },
+  "reportClosableWritten": {
+    "message": "Phiên này đã làm xong việc. Sau khi xóa nội dung bạn đã viết, bạn có thể đóng phiên bằng “Đóng báo cáo và phiên” ở cuối báo cáo."
+  },
   "reportClosablePermission": {
     "message": "Phiên này đã làm xong việc. Để đóng phiên từ đây, hãy dùng nút ở cuối báo cáo để cho phép Tomarigi điều khiển terminal."
   },

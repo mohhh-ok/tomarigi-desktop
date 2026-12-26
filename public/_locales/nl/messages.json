@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Deze sessie is klaar met haar werk. Je kunt haar sluiten met „Het rapport en de sessie sluiten” aan het einde van het rapport."
   },
+  "reportClosableWritten": {
+    "message": "Deze sessie is klaar met haar werk. Als je verwijdert wat je hebt geschreven, kun je haar sluiten met „Het rapport en de sessie sluiten” aan het einde van het rapport."
+  },
   "reportClosablePermission": {
     "message": "Deze sessie is klaar met haar werk. Wil je haar hier sluiten, geef Tomarigi dan met de knop aan het einde van het rapport toestemming om de terminal te bedienen."
   },

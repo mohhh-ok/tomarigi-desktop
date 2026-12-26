@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Sesi ini telah menyelesaikan kerjanya. Anda boleh menutupnya dengan “Tutup laporan dan sesi” di hujung laporan."
   },
+  "reportClosableWritten": {
+    "message": "Sesi ini telah menyelesaikan kerjanya. Selepas memadamkan apa yang anda tulis, anda boleh menutupnya dengan “Tutup laporan dan sesi” di hujung laporan."
+  },
   "reportClosablePermission": {
     "message": "Sesi ini telah menyelesaikan kerjanya. Untuk menutupnya dari sini, gunakan butang di hujung laporan untuk membenarkan Tomarigi mengawal terminal."
   },

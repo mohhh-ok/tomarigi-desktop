@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Denne session er færdig med sit arbejde. Du kan lukke den med »Luk rapporten og sessionen« i slutningen af rapporten."
   },
+  "reportClosableWritten": {
+    "message": "Denne session er færdig med sit arbejde. Når du har slettet det, du har skrevet, kan du lukke den med »Luk rapporten og sessionen« i slutningen af rapporten."
+  },
   "reportClosablePermission": {
     "message": "Denne session er færdig med sit arbejde. Hvis du vil lukke den herfra, skal du bruge knappen i slutningen af rapporten til at lade Tomarigi styre terminalen."
   },

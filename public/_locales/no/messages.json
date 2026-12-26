@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Denne økten er ferdig med arbeidet. Du kan lukke den med «Lukk rapporten og økten» på slutten av rapporten."
   },
+  "reportClosableWritten": {
+    "message": "Denne økten er ferdig med arbeidet. Når du har slettet det du har skrevet, kan du lukke den med «Lukk rapporten og økten» på slutten av rapporten."
+  },
   "reportClosablePermission": {
     "message": "Denne økten er ferdig med arbeidet. Vil du lukke den herfra, bruker du knappen på slutten av rapporten til å la Tomarigi styre terminalen."
   },

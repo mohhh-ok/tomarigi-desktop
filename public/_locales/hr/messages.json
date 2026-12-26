@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Ova je sesija završila posao. Možete je zatvoriti gumbom „Zatvori izvješće i sesiju” na kraju izvješća."
   },
+  "reportClosableWritten": {
+    "message": "Ova je sesija završila posao. Kad izbrišete ono što ste napisali, možete je zatvoriti gumbom „Zatvori izvješće i sesiju” na kraju izvješća."
+  },
   "reportClosablePermission": {
     "message": "Ova je sesija završila posao. Da biste je zatvorili odavde, dopustite Tomarigiju upravljanje terminalom gumbom na kraju izvješća."
   },

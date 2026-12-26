@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Tapos na ang gawain ng session na ito. Maisasara mo ito gamit ang “Isara ang ulat at ang session” sa dulo ng ulat."
   },
+  "reportClosableWritten": {
+    "message": "Tapos na ang gawain ng session na ito. Kapag binura mo ang isinulat mo, maisasara mo ito gamit ang “Isara ang ulat at ang session” sa dulo ng ulat."
+  },
   "reportClosablePermission": {
     "message": "Tapos na ang gawain ng session na ito. Para maisara ito mula rito, gamitin ang button sa dulo ng ulat para payagan ang Tomarigi na kontrolin ang terminal."
   },

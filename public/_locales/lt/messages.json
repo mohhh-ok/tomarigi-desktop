@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Ši sesija baigė darbą. Galite ją uždaryti mygtuku „Uždaryti ataskaitą ir sesiją“ ataskaitos pabaigoje."
   },
+  "reportClosableWritten": {
+    "message": "Ši sesija baigė darbą. Ištrynę, ką parašėte, galėsite ją uždaryti mygtuku „Uždaryti ataskaitą ir sesiją“ ataskaitos pabaigoje."
+  },
   "reportClosablePermission": {
     "message": "Ši sesija baigė darbą. Norėdami uždaryti ją iš čia, mygtuku ataskaitos pabaigoje leiskite Tomarigi valdyti terminalą."
   },

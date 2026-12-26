@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Cette session a terminé son travail. Vous pouvez la fermer avec « Fermer le rapport et la session », à la fin du rapport."
   },
+  "reportClosableWritten": {
+    "message": "Cette session a terminé son travail. Une fois supprimé ce que vous avez écrit, vous pourrez la fermer avec « Fermer le rapport et la session », à la fin du rapport."
+  },
   "reportClosablePermission": {
     "message": "Cette session a terminé son travail. Pour la fermer d’ici, utilisez le bouton à la fin du rapport pour autoriser Tomarigi à contrôler le terminal."
   },

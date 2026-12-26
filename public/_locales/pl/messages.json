@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Ta sesja zakończyła pracę. Można ją zamknąć przyciskiem „Zamknij raport i sesję” na końcu raportu."
   },
+  "reportClosableWritten": {
+    "message": "Ta sesja zakończyła pracę. Po usunięciu tego, co napisano, można ją zamknąć przyciskiem „Zamknij raport i sesję” na końcu raportu."
+  },
   "reportClosablePermission": {
     "message": "Ta sesja zakończyła pracę. Aby zamknąć ją stąd, użyj przycisku na końcu raportu i pozwól Tomarigi sterować terminalem."
   },

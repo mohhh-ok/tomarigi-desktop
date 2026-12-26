@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Tämä istunto on saanut työnsä valmiiksi. Voit sulkea sen raportin lopussa olevalla painikkeella ”Sulje raportti ja istunto”."
   },
+  "reportClosableWritten": {
+    "message": "Tämä istunto on saanut työnsä valmiiksi. Kun poistat kirjoittamasi, voit sulkea sen raportin lopussa olevalla painikkeella ”Sulje raportti ja istunto”."
+  },
   "reportClosablePermission": {
     "message": "Tämä istunto on saanut työnsä valmiiksi. Jos haluat sulkea sen täältä, anna Tomarigin ohjata päätettä raportin lopussa olevalla painikkeella."
   },

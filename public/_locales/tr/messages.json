@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Bu oturum işini bitirdi. Raporun sonundaki “Raporu ve oturumu kapat” düğmesiyle kapatabilirsin."
   },
+  "reportClosableWritten": {
+    "message": "Bu oturum işini bitirdi. Yazdıklarını silersen raporun sonundaki “Raporu ve oturumu kapat” düğmesiyle kapatabilirsin."
+  },
   "reportClosablePermission": {
     "message": "Bu oturum işini bitirdi. Buradan kapatmak için raporun sonundaki düğmeyle Tomarigi’nin terminali denetlemesine izin ver."
   },

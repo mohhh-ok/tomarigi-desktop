@@ -92,10 +92,12 @@ for (const engine of ENGINES) {
       check(engine, "written: the press goes, with why", (await page.locator(CLOSE).isDisabled()) && (await note(page)).includes("書いた内容を消して"), await note(page));
       check(engine, "written: described by why", (await page.locator(CLOSE).getAttribute("aria-describedby")) !== null);
       check(engine, "written: the read button stays", await page.locator(READ).isEnabled());
+      check(engine, "written: the band says what brings the press back", (await notices(page)).join().includes("書いた内容を消すと"), (await notices(page)).join());
       check(engine, "written: nothing moves", (await sideTop()) === height, `${height} → ${await sideTop()}`);
       await shoot(page, "written");
       await typeNote(page, "");
       check(engine, "taken away: the press comes back", await page.locator(CLOSE).isEnabled());
+      check(engine, "taken away: the band as before", (await notices(page)).join() === said.join(), (await notices(page)).join());
       const part = page.locator(".report-markdown p").first();
       await part.scrollIntoViewIfNeeded();
       const words = await part.boundingBox();

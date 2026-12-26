@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Šī sesija ir pabeigusi darbu. To var aizvērt ar “Aizvērt atskaiti un sesiju” atskaites beigās."
   },
+  "reportClosableWritten": {
+    "message": "Šī sesija ir pabeigusi darbu. Kad izdzēsīsiet uzrakstīto, to varēs aizvērt ar “Aizvērt atskaiti un sesiju” atskaites beigās."
+  },
   "reportClosablePermission": {
     "message": "Šī sesija ir pabeigusi darbu. Lai to aizvērtu no šejienes, ar pogu atskaites beigās atļaujiet Tomarigi vadīt termināli."
   },

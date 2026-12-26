@@ -16,7 +16,7 @@ const SAYS: Record<ReportClosable, MessageName> = {
 };
 
 /** Before the report, so it is known before its end is reached (F2) */
-export function ClosableNotice({ closable }: { closable: ReportClosable }) {
+export function ClosableNotice({ closable, unsent }: Pick<CloseSessionProps, "closable" | "unsent">) {
   return (
     <div className="report-notice" role="status">
       {closable === "moved-on" ? (
@@ -27,7 +27,7 @@ export function ClosableNotice({ closable }: { closable: ReportClosable }) {
           <Phrase text={t("reportClosableMovedOnDetail")} />
         </>
       ) : (
-        <Phrase text={t(SAYS[closable])} />
+        <Phrase text={t(closable === "ready" && unsent ? "reportClosableWritten" : SAYS[closable])} />
       )}
     </div>
   );

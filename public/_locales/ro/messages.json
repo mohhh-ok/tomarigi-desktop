@@ -1618,6 +1618,9 @@
   "reportClosable": {
     "message": "Această sesiune și-a terminat treaba. O poți închide cu „Închide raportul și sesiunea”, la sfârșitul raportului."
   },
+  "reportClosableWritten": {
+    "message": "Această sesiune și-a terminat treaba. Dacă ștergi ce ai scris, o poți închide cu „Închide raportul și sesiunea”, la sfârșitul raportului."
+  },
   "reportClosablePermission": {
     "message": "Această sesiune și-a terminat treaba. Ca să o închizi de aici, folosește butonul de la sfârșitul raportului pentru a permite aplicației Tomarigi să controleze terminalul."
   },
