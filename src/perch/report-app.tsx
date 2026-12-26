@@ -1272,6 +1272,7 @@ export function ReportApp({ id, mock, open, inWindow }: { id: string; mock?: Moc
                 <textarea
                   value={draft.note}
                   rows={3}
+                  readOnly={finishing}
                   aria-describedby="report-note-keys"
                   onChange={(e) => {
                     setDeleted(null);

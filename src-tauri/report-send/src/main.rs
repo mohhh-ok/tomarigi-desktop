@@ -443,11 +443,15 @@ language>\"`. In a subagent, tell the session you belong to instead.";
 const SESSION_CLOSED_NEXT: &str = "The user read the report and closed this session's pane, as the report said it could be closed. \
 Nobody reads this conversation any more. Start nothing: run no command, send no report, and end the turn now with one short line.";
 
+/// Closed by hand, or ended by itself: nothing says that the report was read
+const SESSION_ENDED_NEXT: &str = "This session's pane was closed while the report waited, so the user may not have read it. \
+Nobody reads this conversation any more. Start nothing: run no command, send no report, and end the turn now with one short line.";
+
 /// A reply with a close request, or one from a session that was closed, says what to do next, for an agent that no
 /// longer has the skill's text in its conversation; gives the exit code too
 fn with_next(mut result: Value, agent: &str) -> (Value, i32) {
     if result["status"] == "sent" && result["sessionClosed"] == true {
-        result["next"] = json!(SESSION_CLOSED_NEXT);
+        result["next"] = json!(if result["read"] == true { SESSION_CLOSED_NEXT } else { SESSION_ENDED_NEXT });
         return (result, 0);
     }
     if result["status"] != "sent" || result["closeRequest"] != true {
@@ -552,6 +556,15 @@ mod tests {
         for other in [json!({ "status": "sent", "read": true }), json!({ "status": "closed" }), json!({ "status": "replaced" })] {
             assert_eq!(with_next(other.clone(), "claude"), (other, 0));
         }
+    }
+
+    #[test]
+    fn a_closed_session_is_told_to_stop_and_that_the_report_was_read_only_after_the_press() {
+        let next = |reply: Value| with_next(reply, "codex").0["next"].as_str().unwrap().to_string();
+        let pressed = next(json!({ "status": "sent", "read": true, "sessionClosed": true }));
+        let ended = next(json!({ "status": "sent", "sessionClosed": true }));
+        assert!(pressed.contains("The user read the report") && pressed.contains("Start nothing"), "{pressed}");
+        assert!(ended.contains("may not have read") && ended.contains("Start nothing"), "{ended}");
     }
 
     #[test]

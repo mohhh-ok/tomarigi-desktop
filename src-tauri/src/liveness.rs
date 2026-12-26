@@ -178,11 +178,18 @@ pub(crate) fn pane_process(
         "codex" => codex_target(&live_codex_threads_blocking(root), session, hint, |pid| {
             let scan = process_cwds_blocking(&[pid]);
             let (_, cwd) = scan.cwds.iter().find(|(p, _)| *p == pid && scan.reliable)?;
-            let db = crate::session_db::open_read_only(expand(root).join("state_5.sqlite").to_str()?).ok()?;
+            let db = crate::session_db::open_codex_state(root)?;
             thread_title(&db, session, cwd, expand(path).to_str()?)
         }),
         _ => None,
     }
+}
+
+/// Whether a transcript is still as the page read it (its size, and its time in ms)
+pub(crate) fn as_read(path: &std::path::Path, size: u64, modified: u64) -> bool {
+    let Ok(meta) = std::fs::metadata(path) else { return false };
+    let time = meta.modified().ok().and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok());
+    meta.is_file() && meta.len() == size && time.is_some_and(|t| t.as_millis() as u64 == modified)
 }
 
 fn live_sessions_blocking(config_dir: &str) -> LiveScan {

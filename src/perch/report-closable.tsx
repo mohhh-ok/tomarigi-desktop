@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { t, type MessageName } from "@/lib/i18n";
+import type { OpenReport } from "@/lib/open-reports";
 import type { ReportClosable } from "@/lib/reports";
 import { Phrase } from "./phrase";
 
@@ -33,7 +34,7 @@ export function ClosableNotice({ closable, unsent }: Pick<CloseSessionProps, "cl
   );
 }
 
-export type CloseSessionState = "closing" | "failed" | null;
+export type CloseSessionState = OpenReport["closeSession"];
 
 export const CLOSE_NOTE_ID = "report-close-session-note";
 

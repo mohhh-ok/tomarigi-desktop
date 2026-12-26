@@ -15,6 +15,11 @@ pub(crate) fn open_read_only(db_path: &str) -> rusqlite::Result<Connection> {
     Ok(conn)
 }
 
+/// Codex's own state database, in its folder
+pub(crate) fn open_codex_state(root: &str) -> Option<Connection> {
+    open_read_only(expand(root).join("state_5.sqlite").to_str()?).ok()
+}
+
 #[derive(Serialize)]
 pub(crate) struct SessionScan<T> {
     /// Whether the database file exists

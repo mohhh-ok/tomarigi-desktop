@@ -64,6 +64,19 @@ export function jumpPidOf(id: string): number | undefined {
   return scanState.jumpPids.get(id);
 }
 
+/** Where the app looks for the pane of a session's bird; undefined when the bird isn't in a watched folder of its agent */
+export function paneSourceOf(
+  agent: "claude" | "codex",
+  viewId: string,
+  roots: readonly RootEntry[],
+): { root: string; jumpPid: number | null } | undefined {
+  const root = roots.find((r) => r.id === viewId.split("/")[0]);
+  if (!root || root.kind !== agent) return undefined;
+  return agent === "codex"
+    ? { root: codexDirOf(root), jumpPid: jumpPidOf(viewId) ?? null }
+    : { root: configDirOf(root), jumpPid: null };
+}
+
 export function sessionIdOfViewId(id: string): string {
   const file = id.split("/")[2] ?? "";
   return file.endsWith(".jsonl") ? file.slice(0, -".jsonl".length) : file;

@@ -254,9 +254,8 @@ fn eligible(dir: &Path, request: &Value, transcript: &Value) -> bool {
         return false;
     }
     let Some(path) = transcript["path"].as_str() else { return false };
-    let Ok(meta) = fs::metadata(crate::expand(path)) else { return false };
-    let Some(time) = meta.modified().ok().and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok()) else { return false };
-    meta.is_file() && transcript["size"] == meta.len() && transcript["modified"] == time.as_millis() as u64
+    let (Some(size), Some(modified)) = (transcript["size"].as_u64(), transcript["modified"].as_u64()) else { return false };
+    crate::liveness::as_read(&crate::expand(path), size, modified)
 }
 
 #[tauri::command]

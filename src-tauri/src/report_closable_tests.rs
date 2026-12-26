@@ -137,6 +137,14 @@ fn a_press_goes_on_after_input_only_when_it_has_stopped_and_nothing_else_changed
 }
 
 #[test]
+fn a_process_is_the_conversations_own_unless_a_shared_server_runs_it() {
+    let target = |conversation| PaneProcess { pid: 5, conversation };
+    assert!(runs_the_conversation(&target(None)));
+    assert!(runs_the_conversation(&target(Some((5, "one of its own two".into())))));
+    assert!(!runs_the_conversation(&target(Some((9, "on the shared server".into())))));
+}
+
+#[test]
 fn a_session_has_ended_only_with_nothing_lost() {
     let known = |sender, moved_on| Flagged { sender, moved_on, process: Some((9, "1".into())), ..Flagged::default() };
     let gone = |_: u32, _: &str| false;

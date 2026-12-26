@@ -45,7 +45,7 @@ pub fn from_args(args: &[String]) -> Option<Result<Option<String>, &'static str>
 /// (docs/design/close-requests.md "The command and the reply")
 pub fn report_from_args(args: &[String]) -> Option<(&str, bool)> {
     match args {
-        [flag, path] if flag == "--closable" => Some((path, true)),
+        [flag, path] | [path, flag] if flag == "--closable" => Some((path, true)),
         [path, ..] => Some((path, false)),
         [] => None,
     }
@@ -100,6 +100,7 @@ mod tests {
         assert_eq!(from_args(&args(&["--closable", "r.md"])), None, "a report");
         assert!(matches!(from_args(&args(&["--closable", "r.md", "x"])), Some(Err(_))));
         assert_eq!(report_from_args(&args(&["--closable", "r.md"])), Some(("r.md", true)));
+        assert_eq!(report_from_args(&args(&["r.md", "--closable"])), Some(("r.md", true)), "in either order");
         assert_eq!(report_from_args(&args(&["r.md"])), Some(("r.md", false)));
         assert_eq!(report_from_args(&[]), None);
         assert_eq!(from_args(&args(&["--not-closable", "  a server runs "])), Some(Ok(Some("a server runs".into()))));

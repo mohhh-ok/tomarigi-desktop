@@ -59,7 +59,7 @@ import { displayNamesOf, type DisplayName } from "./display-names";
 export type { AskJudgement, BirdState, ChickView, PeerLink, ScanResult, SessionEvent, SessionView } from "./session-types";
 export { codexDirOf, configDirOf, predecessorsOf } from "./session-liveness";
 export { codexThreadIdOf } from "./codex-rollout";
-export { jumpPidOf } from "./session-liveness";
+export { jumpPidOf, paneSourceOf } from "./session-liveness";
 export { loadPersistedEvents, recordTurnVerdict } from "./session-event-log";
 
 export async function scanSessions(roots: RootEntry[]): Promise<ScanResult> {

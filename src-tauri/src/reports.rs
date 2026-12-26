@@ -235,7 +235,7 @@ fn clean_up(dir: &Path, gone: Vec<Gone>) {
     for g in gone {
         crate::report_fetch::stop_and_wait(&g.id);
         if g.tell_closed {
-            tell_closed(&dir.join(&g.id));
+            tell_closed(&dir.join(&g.id), false);
         } else if g.delete_folder {
             fs::remove_dir_all(dir.join(&g.id)).ok();
         }
@@ -246,8 +246,8 @@ fn clean_up(dir: &Path, gone: Vec<Gone>) {
     }
 }
 
-fn tell_closed(folder: &Path) {
-    write_private(&folder.join("result.json"), &report_closable::closed_reply().to_string()).ok();
+fn tell_closed(folder: &Path, pressed: bool) {
+    write_private(&folder.join("result.json"), &report_closable::closed_reply(pressed).to_string()).ok();
 }
 
 fn tick(app: &AppHandle) {
@@ -722,7 +722,7 @@ pub(crate) enum CloseSession {
     Ended,
 }
 
-/// 「読んだので、セッションを閉じる」: ends the report once its session's pane is seen to be gone
+/// 「報告とセッションを閉じる」 (`reportCloseSession`): ends the report once its session's pane is seen to be gone
 #[tauri::command]
 pub(crate) async fn reports_close_session(app: AppHandle, id: String) -> CloseSession {
     if !is_known(&id) {
@@ -758,8 +758,9 @@ fn close_session(
         }
         append_log(&format!("[reports] {id} read, and its session's pane closed"));
         crate::report_fetch::stop_and_wait(id);
-        if waiter_alive(id) {
-            tell_closed(&folder);
+        // A look at the waiting commands may have found the session's process gone while the pane was closing
+        if waiter_alive(id) || outlived_its_session(id) {
+            tell_closed(&folder, true);
         } else {
             fs::remove_dir_all(&folder).ok();
         }
@@ -791,7 +792,7 @@ fn can_close(dir: &Path, id: &str) -> bool {
         && !report_core::replace::another_waits(dir, &sender, |m| Waiter::of(m).is_none_or(|w| w.alive()))
 }
 
-/// 「許可する」 on a report whose session can be closed: macOS asks whether this app may control the terminal. Blocks until
+/// `reportAllowTerminal` on a report whose session can be closed: macOS asks whether this app may control the terminal. Blocks until
 /// the user answers; the next look has the new state
 #[tauri::command]
 pub(crate) async fn reports_ask_automation(id: String) {
@@ -1538,7 +1539,7 @@ fn discard(folders: &Folders, id: &str, done: impl FnOnce(Ending)) {
             write_private(&folders.reports.join(id).join("result.json"), &json!({ "status": "closed" }).to_string()).ok();
             append_log(&format!("[reports] {id} closed without sending"));
         } else if outlived_its_session(id) {
-            tell_closed(&folders.reports.join(id));
+            tell_closed(&folders.reports.join(id), false);
         } else {
             fs::remove_dir_all(folders.reports.join(id)).ok();
         }
@@ -2235,7 +2236,7 @@ mod tests {
         let gone = scan(&dir, &mut state, 4, true);
         clean_up(&dir, gone);
         assert!(state.reports.is_empty());
-        assert_eq!(read_json(&dir.join(id).join("result.json")), Some(report_closable::closed_reply()));
+        assert_eq!(read_json(&dir.join(id).join("result.json")), Some(report_closable::closed_reply(false)));
     }
 
     #[cfg(unix)]
@@ -2355,7 +2356,25 @@ mod tests {
         fs::remove_dir_all(folders.reports.join(other)).unwrap();
 
         assert_eq!(press(true), (CloseSession::Closed, true, vec![Ending::Sent]));
-        assert_eq!(read_json(&folders.reports.join(id).join("result.json")), Some(report_closable::closed_reply()));
+        assert_eq!(read_json(&folders.reports.join(id).join("result.json")), Some(report_closable::closed_reply(true)));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_command_is_told_though_its_session_was_seen_to_end_during_the_press() {
+        let _only = STATE_TESTS.lock().unwrap_or_else(|e| e.into_inner());
+        let dir = test_dir::TestDir::new("reports-close-session-seen");
+        let folders = Folders { reports: dir.join("reports"), attachments: dir.join("attachments") };
+        let id = "20991231-000049-0badf00d";
+        put_closable(&folders.reports, id, std::process::id(), 10);
+        let _state = InState::of(&folders.reports, 11);
+        InState::set(id, |k| k.entry.closable = Some(Closable::Ready));
+        let close = |_: &report_closable::Job, _: &dyn Fn() -> bool| {
+            InState::set(id, |k| k.withdraw(true));
+            true
+        };
+        assert_eq!(close_session(&folders, id, close, |_| {}), CloseSession::Closed);
+        assert_eq!(read_json(&folders.reports.join(id).join("result.json")), Some(report_closable::closed_reply(true)));
     }
 
     #[test]

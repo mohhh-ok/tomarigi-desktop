@@ -40,10 +40,9 @@ case "${1:-}" in
     built=$root/src-tauri/target/debug
     page=${DIST:?the page, a dev-flavoured vite build}
     stage=$(mktemp -d /tmp/tomarigi-desktop/closable-stage.XXXXXX)
-    mkdir -p "$stage/tomarigi-$SUFFIX.app/Contents/MacOS" "$stage/shots"
-    sed -e "s/tomarigi-desktop\.shot</tomarigi-desktop.$SUFFIX</" -e "s/(shot)/($SUFFIX)/" \
-      "$root/tools/report-app-shot.Info.plist" >"$stage/tomarigi-$SUFFIX.app/Contents/Info.plist"
-    cp "$built/tomarigi-desktop" "$stage/tomarigi-$SUFFIX.app/Contents/MacOS/tomarigi-desktop"
+    mkdir -p "$stage/shots"
+    SHOT_SUFFIX=$SUFFIX sh "$root/tools/report-app-shot.sh" wrap "$built/tomarigi-desktop" || exit 1
+    cp -R "$(SHOT_SUFFIX=$SUFFIX sh "$root/tools/report-app-shot.sh" places | head -1)" "$stage/"
     # Signed with a certificate, so that macOS keeps the permission to control the terminal over a rebuild
     codesign --force --timestamp=none -s "$(sh "$root/scripts/signing-identity.sh")" "$stage/tomarigi-$SUFFIX.app" || exit 1
     cp "$built/tomarigi-report-send" "$stage/send"

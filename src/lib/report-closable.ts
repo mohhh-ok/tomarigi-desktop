@@ -1,7 +1,7 @@
 // Reports whose session said that it can already be closed (docs/design/close-requests.md "Reports from a session that
 // can already be closed"): what only the page knows of such a session, for the app (report_closable.rs) to judge with
 import { startedAgainAt } from "./close-requests";
-import { codexDirOf, configDirOf, jumpPidOf } from "./session-liveness";
+import { paneSourceOf } from "./session-liveness";
 import { pendingWakeOf } from "./session-wake";
 import { wakeCache } from "./session-store";
 import { viewOfSession } from "./session-of-view";
@@ -31,20 +31,18 @@ export function closableSeen(
   parentOf: (threadId: string) => string | undefined,
 ): ClosableSeen | null {
   const view = viewOfSession(report.agent, report.sessionId, views);
-  const root = view && roots.find((r) => r.id === view.id.split("/")[0]);
-  if (!view?.transcript || !root || root.kind !== report.agent) return null;
+  const source = view && paneSourceOf(report.agent, view.id, roots);
+  if (!view?.transcript || !source) return null;
   const { path, size, modified, saidAt } = view.transcript;
-  const codex = report.agent === "codex";
   return {
-    root: codex ? codexDirOf(root) : configDirOf(root),
+    ...source,
     path,
     size,
     modified,
-    jumpPid: codex ? (jumpPidOf(view.id) ?? null) : null,
     startedAgainAt: startedAgainAt(view),
     saidAt,
     wakePending: pendingWakeOf(wakeCache.get(view.id) ?? new Map(), now),
-    codexChild: codex && parentOf(report.sessionId) !== undefined,
+    codexChild: report.agent === "codex" && parentOf(report.sessionId) !== undefined,
   };
 }
 

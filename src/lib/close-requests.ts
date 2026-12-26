@@ -147,7 +147,7 @@ export function paneCandidate(r: CloseRequest, views: SessionView[]) {
   const matches = views.filter((view) => viewOfSession(r.agent, r.decider, [view]));
   const [view] = matches;
   if (matches.length !== 1 || !view?.transcript || (view.state !== "done" && view.state !== "dozing")) return;
-  if (view.transcript.saidAt > r.idleAt || (view.transcript.inputAt ?? 0) > (r.sentAt ?? r.answeredAt ?? 0)) return;
+  if (view.transcript.saidAt > r.idleAt || startedAgainAt(view) > (r.sentAt ?? r.answeredAt ?? 0)) return;
   return { id: view.id, transcript: view.transcript };
 }
 

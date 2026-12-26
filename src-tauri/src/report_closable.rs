@@ -243,9 +243,14 @@ impl Flagged {
     }
 }
 
-/// The reply a command that outlived its session gets
-pub(crate) fn closed_reply() -> Value {
-    serde_json::json!({ "status": "sent", "read": true, "sessionClosed": true, "comments": [], "note": "" })
+/// The reply a command that outlived its session gets. `read` only with the user's press: a session ended by itself or by
+/// hand says nothing about its report
+pub(crate) fn closed_reply(pressed: bool) -> Value {
+    let mut reply = serde_json::json!({ "status": "sent", "sessionClosed": true, "comments": [], "note": "" });
+    if pressed {
+        reply["read"] = true.into();
+    }
+    reply
 }
 
 /// Reads everything about the session anew
@@ -312,7 +317,8 @@ fn read(job: &Job, expected: Option<&Pane>, current: &dyn Fn() -> bool) -> Found
         crate::liveness::pane_process(&job.agent, &seen.root, &job.session, seen.jump_pid, &seen.path, true)
     };
     let Some(target) = process() else { return found };
-    if job.agent == "codex" && job.flagged.process.is_none() {
+    let codex_unknown = job.agent == "codex" && job.flagged.process.is_none();
+    if codex_unknown && runs_the_conversation(&target) {
         found.process = start(target.pid);
     }
     found.waiting = waits_only_on_it(job, seen, &target);
@@ -327,7 +333,17 @@ fn read(job: &Job, expected: Option<&Pane>, current: &dyn Fn() -> bool) -> Found
         || expected.is_none() || (process().as_ref() == Some(&target) && waits_only_on_it(job, seen, &target)),
         || expected.is_none() || (unchanged(&job.agent, seen) && current()),
     );
+    // The pane's title has told that the process shows this conversation
+    if codex_unknown && matches!(found.look, Look::Found(_)) {
+        found.process = start(target.pid);
+    }
     found
+}
+
+/// Whether a Codex process is the conversation's own. On a shared server it is the one the bird jumps to, which can be
+/// another session's: taken for this one's, its end would take away a report nobody has read
+fn runs_the_conversation(target: &PaneProcess) -> bool {
+    target.conversation.as_ref().is_none_or(|(holder, _)| *holder == target.pid)
 }
 
 /// Whether the session itself sent the report, or a subagent, which has its session's id and processes (F9)
@@ -338,7 +354,7 @@ fn sender_of(job: &Job, seen: &Seen) -> Sender {
     let sender = match job.agent.as_str() {
         "claude" => crate::liveness::stdout_file(job.waiter)
             .and_then(|out| claude_sender(&task_of(&out)?, &crate::expand(&seen.path))),
-        "codex" => codex_db(&seen.root).and_then(|db| {
+        "codex" => crate::session_db::open_codex_state(&seen.root).and_then(|db| {
             let child: bool = db
                 .query_row("SELECT EXISTS (SELECT 1 FROM thread_spawn_edges WHERE child_thread_id=?1)", [&job.session], |r| r.get(0))
                 .ok()?;
@@ -373,7 +389,7 @@ fn waits_only_on_it(job: &Job, seen: &Seen, target: &PaneProcess) -> bool {
         "claude" => !seen.wake_pending && command_lines().is_some_and(|ps| only_the_send_runs(&ps, target.pid, job.waiter)),
         "codex" => {
             tail(&crate::expand(&seen.path), TAIL_BYTES).is_some_and(|t| codex_waits(&t, job.sent_at, &job.source))
-                && codex_db(&seen.root).is_some_and(|db| no_child_runs(&db, &job.session))
+                && crate::session_db::open_codex_state(&seen.root).is_some_and(|db| no_child_runs(&db, &job.session))
         }
         _ => false,
     }
@@ -416,10 +432,6 @@ fn only_the_send_runs(ps: &str, session: u32, waiter: u32) -> bool {
 }
 
 // ---- Codex ----
-
-fn codex_db(root: &str) -> Option<rusqlite::Connection> {
-    crate::session_db::open_read_only(crate::expand(root).join("state_5.sqlite").to_str()?).ok()
-}
 
 /// Whether the rollout says that Codex waits in the turn that sent the report, on that one command
 fn codex_waits(tail: &Tail, sent_at: u64, source: &str) -> bool {
@@ -536,11 +548,10 @@ fn turn_ended(rollout: &Path) -> bool {
 /// Whether the transcript is as the page read it. Codex writes while it waits, so lines that only wait may have come
 fn unchanged(agent: &str, seen: &Seen) -> bool {
     let path = crate::expand(&seen.path);
-    let Ok(meta) = fs::metadata(&path) else { return false };
-    let time = meta.modified().ok().and_then(|m| m.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_millis() as u64);
-    if meta.len() == seen.size && time == Some(seen.modified) {
+    if crate::liveness::as_read(&path, seen.size, seen.modified) {
         return true;
     }
+    let Ok(meta) = fs::metadata(&path) else { return false };
     agent == "codex" && meta.len() > seen.size && meta.len() - seen.size <= TAIL_BYTES && {
         let mut text = Vec::new();
         let read = fs::File::open(&path)
