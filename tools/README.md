@@ -358,6 +358,25 @@ through Launch Services, so computer use can find it; computer use lists it only
 is turned on in its settings window or file. `wrap [binary]` only makes the wrapped app, from the build or from the binary
 given, and `places` prints its path and the data folder, for the other tools
 
+## closable-app-check.sh
+
+A report whose session can already be closed, in the app itself with real Claude Code and Codex sessions
+(docs/design/close-requests.md, F11). On the check machine only (above, "Where it runs"). It **closes panes**: it opens a
+Ghostty of its own and only sessions in that one send to its app, whose data folder is its own (`~/.tomarigi/closable/`).
+Run `panes` before and after every press and compare: only the pane whose tty the app logged may be gone. The sessions are
+real ones of your account; their prompts are small. The app asks for the permission to control Ghostty the first time, which
+the person at that Mac gives; it is signed with a certificate, so a rebuild doesn't ask again.
+
+```sh
+SHOT_SUFFIX=closable SHOT_PORT=4853 SHOT_TARGET=$PWD/src-tauri/target sh tools/report-app-shot.sh build       # and send-build
+NODE_ENV=development bunx vite build --outDir /tmp/tomarigi-desktop/dist-closable
+DIST=/tmp/tomarigi-desktop/dist-closable sh tools/closable-app-check.sh place <host>
+# there, as /tmp/tomarigi-desktop/closable/check.sh:
+sh check.sh serve &  sh check.sh app
+sh check.sh open claude          # then `next stay` and ⌘D for the pane that must stay
+sh check.sh panes; sh check.sh state; sh check.sh shot ready
+```
+
 ## window-spaces.swift
 
 Where a process's windows are, without computer use (which takes the screen): each window's number, layer, whether it
