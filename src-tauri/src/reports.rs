@@ -1755,6 +1755,18 @@ fn report_page(id: &str) -> String {
     format!("index.html?view=report&id={id}")
 }
 
+/// Floating mode's app is an Accessory app, where macOS makes the green button a full-screen one only for a window that
+/// asks for it (docs/design/reports.md "Full screen"). Not for a panel opened by itself, which shows above
+/// full-screen apps as `FullScreenAuxiliary`
+fn allow_full_screen(win: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    if let Some(ns) = crate::window::ns_window(win) {
+        use objc2_app_kit::NSWindowCollectionBehavior;
+        ns.setCollectionBehavior(ns.collectionBehavior() | NSWindowCollectionBehavior::FullScreenPrimary);
+    }
+    let _ = win;
+}
+
 /// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
 fn show_without_keys(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
@@ -1881,6 +1893,8 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
     }
     if auto {
         make_report_panel(&win);
+    } else {
+        allow_full_screen(&win);
     }
     if maximized {
         win.maximize().ok();

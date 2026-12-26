@@ -32,7 +32,7 @@ import { mockLoaded, mockWithdrawn, ReportApp, type Ended, type Mock } from "./r
 import { ReportList } from "./report-list";
 import { ReportCloseAll } from "./report-close-all";
 import { useAppList } from "./use-app-list";
-import { useReportKeysOver } from "./use-report-keys";
+import { useNoHistory, useReportKeysOver } from "./use-report-keys";
 import "./styles/report-list.css";
 
 // The list beside the report from this width: the report's own 720 px with its side list at the right, plus the list
@@ -381,6 +381,7 @@ export function ReportWindow({
     returnFocus.current = openRef.current;
     setListOpen(false);
   }, []);
+  useNoHistory();
   useReportKeysOver(
     overlay,
     (action) => action === "escape" || action === "close" || action === "closeAll",
