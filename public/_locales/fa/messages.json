@@ -1616,70 +1616,70 @@
     "message": "آنچه نوشته‌اید هم همراهش فرستاده می‌شود"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "کار این نشست تمام شده است. می‌توانید آن را با «بستن گزارش و نشست» در پایان گزارش ببندید."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "کار این نشست تمام شده است. برای بستن آن از همین‌جا، با دکمهٔ پایان گزارش به Tomarigi اجازه دهید پایانه را کنترل کند."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "کار این نشست تمام شده است. برای بستن آن از همین‌جا، در تنظیمات سیستم به Tomarigi اجازه دهید پایانه را کنترل کند. دکمهٔ پایان گزارش تنظیمات سیستم را باز می‌کند."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "کار این نشست رو به پایان است. پس از آن می‌توانید آن را با «بستن گزارش و نشست» در پایان گزارش ببندید."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "کار این نشست تمام شده است. Tomarigi نمی‌تواند آن را ببندد؛ پس از خواندن گزارش، آن را در پایانه ببندید."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "هنوز این نشست را نبندید."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "پس از فرستادن گزارش، نشست کار دیگری را شروع کرده است. برای اینکه از هوش مصنوعی بپرسید می‌شود آن را بست یا نه، «درخواست بستن» را بزنید."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "این نشست بسته شده است. همچنان می‌توانید گزارش را بخوانید."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "به هوش مصنوعی بگو خواندم و فقط گزارش را ببند"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "بستن گزارش و نشست"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "اجازه به Tomarigi برای کنترل پایانه"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "«بستن گزارش و نشست» پنل آن را در پایانه هم می‌بندد"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "«به هوش مصنوعی بگو خواندم و فقط گزارش را ببند» آنچه نوشته‌اید را هم می‌فرستد. برای بستن نشست بدون فرستادن، آنچه نوشته‌اید را پاک کنید"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "«به هوش مصنوعی بگو خواندم و فقط گزارش را ببند» آنچه نوشته‌اید را هم می‌فرستد. برای بستن نشست بدون فرستادن، آنچه نوشته‌اید را پاک کنید و صبر کنید تا کار نشست تمام شود"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "«به هوش مصنوعی بگو خواندم و فقط گزارش را ببند» آنچه نوشته‌اید را هم می‌فرستد. برای بستن نشست بدون فرستادن، آنچه نوشته‌اید را پاک کنید و سپس به Tomarigi اجازه دهید پایانه را کنترل کند"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "«به هوش مصنوعی بگو خواندم و فقط گزارش را ببند» آنچه نوشته‌اید را هم می‌فرستد. پیش از بستن نشست در پایانه، پاسخ هوش مصنوعی را ببینید"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "وقتی کار نشست تمام شود می‌توانید «بستن گزارش و نشست» را بزنید"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "در حال بستن نشست…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "نشست بسته نشد. دوباره «بستن گزارش و نشست» را بزنید یا آن را در پایانه ببندید"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "با زدن «اجازه به Tomarigi برای کنترل پایانه»، ‏macOS از شما تأیید می‌خواهد. پس از آن می‌توانید نشست را همین‌جا ببندید"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "در تنظیمات سیستم، در «Privacy & Security» > «Automation»، به Tomarigi اجازه دهید پایانه را کنترل کند. پس از آن می‌توانید نشست را همین‌جا ببندید"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "نشست «$TITLE$» بسته شد",
     "placeholders": {
       "title": {
         "content": "$1"

@@ -1616,70 +1616,70 @@
     "message": "작성한 내용도 함께 보냅니다"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "이 세션의 작업이 끝났습니다. 보고서 맨 아래의 '보고서와 세션 닫기'를 누르면 닫을 수 있습니다."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "이 세션의 작업이 끝났습니다. 여기에서 닫으려면 보고서 맨 아래의 버튼으로 Tomarigi가 터미널을 제어하도록 허용하세요."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "이 세션의 작업이 끝났습니다. 여기에서 닫으려면 시스템 설정에서 Tomarigi가 터미널을 제어하도록 허용하세요. 시스템 설정은 보고서 맨 아래의 버튼으로 열 수 있습니다."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "이 세션은 곧 작업을 마칩니다. 끝나면 보고서 맨 아래의 '보고서와 세션 닫기'를 눌러 닫을 수 있습니다."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "이 세션의 작업이 끝났습니다. Tomarigi에서는 닫을 수 없으니, 보고서를 읽은 뒤 터미널에서 닫아 주세요."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "이 세션은 아직 닫지 마세요."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "보고서를 보낸 뒤 세션이 다른 작업을 시작했습니다. 닫아도 되는지는 '종료 요청'으로 AI에 물어볼 수 있습니다."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "이 세션은 닫혔습니다. 보고서는 계속 읽을 수 있습니다."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "읽었다고 AI에 알리고 보고서만 닫기"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "보고서와 세션 닫기"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Tomarigi가 터미널을 제어하도록 허용"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "'보고서와 세션 닫기'를 누르면 터미널의 창도 닫힙니다"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "'읽었다고 AI에 알리고 보고서만 닫기'를 누르면 작성한 내용도 보냅니다. 보내지 않고 세션을 닫으려면 작성한 내용을 지우세요"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "'읽었다고 AI에 알리고 보고서만 닫기'를 누르면 작성한 내용도 보냅니다. 보내지 않고 세션을 닫으려면 작성한 내용을 지우고 작업이 끝나기를 기다리세요"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "'읽었다고 AI에 알리고 보고서만 닫기'를 누르면 작성한 내용도 보냅니다. 보내지 않고 세션을 닫으려면 작성한 내용을 지운 다음 Tomarigi가 터미널을 제어하도록 허용하세요"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "'읽었다고 AI에 알리고 보고서만 닫기'를 누르면 작성한 내용도 보냅니다. 세션은 AI의 답변을 확인한 뒤 터미널에서 닫아 주세요"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "작업이 끝나면 '보고서와 세션 닫기'를 누를 수 있습니다"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "세션을 닫는 중…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "세션을 닫지 못했습니다. '보고서와 세션 닫기'를 다시 누르거나 터미널에서 닫아 주세요"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "'Tomarigi가 터미널을 제어하도록 허용'을 누르면 macOS가 확인을 요청합니다. 허용하면 여기에서 세션을 닫을 수 있습니다"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "시스템 설정의 '개인정보 보호 및 보안' > '자동화'에서 Tomarigi가 터미널을 제어하도록 허용하면 여기에서 세션을 닫을 수 있습니다"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "'$TITLE$'의 세션을 닫았습니다",
     "placeholders": {
       "title": {
         "content": "$1"

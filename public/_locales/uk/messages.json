@@ -1616,70 +1616,70 @@
     "message": "Написане теж буде надіслано"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Ця сесія закінчила роботу. Її можна закрити кнопкою «Закрити звіт і сесію» наприкінці звіту."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Ця сесія закінчила роботу. Щоб закрити її звідси, дозвольте Tomarigi керувати терміналом кнопкою наприкінці звіту."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Ця сесія закінчила роботу. Щоб закрити її звідси, дозвольте Tomarigi керувати терміналом у Системних параметрах. Кнопка наприкінці звіту відкриває Системні параметри."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Ця сесія от-от закінчить роботу. Після цього її можна буде закрити кнопкою «Закрити звіт і сесію» наприкінці звіту."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Ця сесія закінчила роботу. Tomarigi не може її закрити, тому, прочитавши звіт, закрийте її в терміналі."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Поки що не закривайте цю сесію."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Після надсилання звіту сесія почала іншу роботу. Щоб запитати ШІ, чи можна її закрити, натисніть «Запитати про закриття»."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Цю сесію закрито. Звіт і далі можна читати."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Повідомити ШІ, що прочитано, і закрити лише звіт"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Закрити звіт і сесію"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Дозволити Tomarigi керувати терміналом"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "«Закрити звіт і сесію» закриває і її панель у терміналі"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "«Повідомити ШІ, що прочитано, і закрити лише звіт» надсилає і написане. Щоб закрити сесію, не надсилаючи, видаліть написане"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "«Повідомити ШІ, що прочитано, і закрити лише звіт» надсилає і написане. Щоб закрити сесію, не надсилаючи, видаліть написане й дочекайтеся, коли сесія закінчить"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "«Повідомити ШІ, що прочитано, і закрити лише звіт» надсилає і написане. Щоб закрити сесію, не надсилаючи, видаліть написане, а потім дозвольте Tomarigi керувати терміналом"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "«Повідомити ШІ, що прочитано, і закрити лише звіт» надсилає і написане. Перегляньте відповідь ШІ, перш ніж закривати сесію в терміналі"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "«Закрити звіт і сесію» можна буде натиснути, коли сесія закінчить"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Сесія закривається…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Не вдалося закрити сесію. Натисніть «Закрити звіт і сесію» ще раз або закрийте її в терміналі"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Коли ви натиснете «Дозволити Tomarigi керувати терміналом», macOS попросить підтвердження. Після цього сесію можна буде закрити тут"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "У Системних параметрах, у розділі «Приватність і безпека» > «Автоматизація», дозвольте Tomarigi керувати терміналом. Після цього сесію можна буде закрити тут"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Сесію звіту «$TITLE$» закрито",
     "placeholders": {
       "title": {
         "content": "$1"

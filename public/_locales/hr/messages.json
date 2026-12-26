@@ -1616,70 +1616,70 @@
     "message": "Ono što ste napisali šalje se također"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Ova je sesija završila posao. Možete je zatvoriti gumbom „Zatvori izvješće i sesiju” na kraju izvješća."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Ova je sesija završila posao. Da biste je zatvorili odavde, dopustite Tomarigiju upravljanje terminalom gumbom na kraju izvješća."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Ova je sesija završila posao. Da biste je zatvorili odavde, dopustite Tomarigiju upravljanje terminalom u Postavkama sustava. Gumb na kraju izvješća otvara Postavke sustava."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Ova sesija uskoro završava posao. Nakon toga možete je zatvoriti gumbom „Zatvori izvješće i sesiju” na kraju izvješća."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Ova je sesija završila posao. Tomarigi je ne može zatvoriti, pa je nakon čitanja izvješća zatvorite u terminalu."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Nemojte još zatvarati ovu sesiju."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Nakon slanja izvješća sesija je započela nešto drugo. Da biste pitali AI može li se zatvoriti, pritisnite „Zatraži zatvaranje”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Ova je sesija zatvorena. Izvješće i dalje možete čitati."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Reci AI-ju da sam pročitao i zatvori samo izvješće"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Zatvori izvješće i sesiju"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Dopusti Tomarigiju upravljanje terminalom"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "„Zatvori izvješće i sesiju” zatvara i njezino okno u terminalu"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "„Reci AI-ju da sam pročitao i zatvori samo izvješće” šalje i ono što ste napisali. Da biste zatvorili sesiju bez slanja, izbrišite ono što ste napisali"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "„Reci AI-ju da sam pročitao i zatvori samo izvješće” šalje i ono što ste napisali. Da biste zatvorili sesiju bez slanja, izbrišite ono što ste napisali i pričekajte da sesija završi"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "„Reci AI-ju da sam pročitao i zatvori samo izvješće” šalje i ono što ste napisali. Da biste zatvorili sesiju bez slanja, izbrišite ono što ste napisali, a zatim dopustite Tomarigiju upravljanje terminalom"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "„Reci AI-ju da sam pročitao i zatvori samo izvješće” šalje i ono što ste napisali. Pogledajte odgovor AI-ja prije nego što zatvorite sesiju u terminalu"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "„Zatvori izvješće i sesiju” možete pritisnuti kad sesija završi"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Zatvaranje sesije…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Sesija se nije mogla zatvoriti. Ponovno pritisnite „Zatvori izvješće i sesiju” ili je zatvorite u terminalu"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Kad pritisnete „Dopusti Tomarigiju upravljanje terminalom”, macOS će zatražiti potvrdu. Nakon toga sesiju možete zatvoriti ovdje"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "U Postavkama sustava, pod „Privatnost i sigurnost” > „Automatizacija”, dopustite Tomarigiju upravljanje terminalom. Nakon toga sesiju možete zatvoriti ovdje"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Sesija za „$TITLE$” je zatvorena",
     "placeholders": {
       "title": {
         "content": "$1"

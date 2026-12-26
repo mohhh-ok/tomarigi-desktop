@@ -1616,70 +1616,70 @@
     "message": "Anche quello che hai scritto viene inviato"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Questa sessione ha finito il suo lavoro. Puoi chiuderla con «Chiudi il rapporto e la sessione», alla fine del rapporto."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Questa sessione ha finito il suo lavoro. Per chiuderla da qui, usa il pulsante alla fine del rapporto per consentire a Tomarigi di controllare il terminale."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Questa sessione ha finito il suo lavoro. Per chiuderla da qui, consenti a Tomarigi di controllare il terminale in Impostazioni di Sistema. Il pulsante alla fine del rapporto apre Impostazioni di Sistema."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Questa sessione sta per finire il suo lavoro. Quando avrà finito, potrai chiuderla con «Chiudi il rapporto e la sessione», alla fine del rapporto."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Questa sessione ha finito il suo lavoro. Tomarigi non può chiuderla: dopo aver letto il rapporto, chiudila nel terminale."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Non chiudere ancora questa sessione."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Dopo l’invio del rapporto, la sessione ha iniziato altro. Per chiedere all’IA se può essere chiusa, premi «Chiedi di chiudere»."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Questa sessione è stata chiusa. Puoi ancora leggere il rapporto."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Dire all’IA che l’ho letto e chiudere solo il rapporto"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Chiudi il rapporto e la sessione"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Consenti a Tomarigi di controllare il terminale"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "«Chiudi il rapporto e la sessione» chiude anche il suo riquadro nel terminale"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "«Dire all’IA che l’ho letto e chiudere solo il rapporto» invia anche ciò che hai scritto. Per chiudere la sessione senza inviarlo, elimina ciò che hai scritto"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "«Dire all’IA che l’ho letto e chiudere solo il rapporto» invia anche ciò che hai scritto. Per chiudere la sessione senza inviarlo, elimina ciò che hai scritto e aspetta che la sessione finisca"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "«Dire all’IA che l’ho letto e chiudere solo il rapporto» invia anche ciò che hai scritto. Per chiudere la sessione senza inviarlo, elimina ciò che hai scritto, poi consenti a Tomarigi di controllare il terminale"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "«Dire all’IA che l’ho letto e chiudere solo il rapporto» invia anche ciò che hai scritto. Leggi la risposta dell’IA prima di chiudere la sessione nel terminale"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Potrai premere «Chiudi il rapporto e la sessione» quando la sessione avrà finito"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Chiusura della sessione…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Impossibile chiudere la sessione. Premi di nuovo «Chiudi il rapporto e la sessione» o chiudila nel terminale"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Quando premi «Consenti a Tomarigi di controllare il terminale», macOS ti chiede conferma. Poi potrai chiudere la sessione qui"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "In Impostazioni di Sistema, in «Privacy e sicurezza» > «Automazione», consenti a Tomarigi di controllare il terminale. Poi potrai chiudere la sessione qui"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "La sessione di «$TITLE$» è stata chiusa",
     "placeholders": {
       "title": {
         "content": "$1"

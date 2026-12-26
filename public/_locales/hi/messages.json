@@ -1616,70 +1616,70 @@
     "message": "आपने जो लिखा वह भी साथ भेजा जाएगा"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "इस सत्र का काम पूरा हो गया है। आप इसे रिपोर्ट के अंत में “रिपोर्ट और सत्र बंद करें” से बंद कर सकते हैं।"
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "इस सत्र का काम पूरा हो गया है। इसे यहीं से बंद करने के लिए, रिपोर्ट के अंत के बटन से Tomarigi को टर्मिनल नियंत्रित करने की अनुमति दें।"
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "इस सत्र का काम पूरा हो गया है। इसे यहीं से बंद करने के लिए, सिस्टम सेटिंग्ज़ में Tomarigi को टर्मिनल नियंत्रित करने की अनुमति दें। रिपोर्ट के अंत का बटन सिस्टम सेटिंग्ज़ खोलता है।"
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "इस सत्र का काम पूरा होने वाला है। उसके बाद आप इसे रिपोर्ट के अंत में “रिपोर्ट और सत्र बंद करें” से बंद कर सकते हैं।"
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "इस सत्र का काम पूरा हो गया है। Tomarigi इसे बंद नहीं कर सकता, इसलिए रिपोर्ट पढ़ने के बाद इसे टर्मिनल में बंद करें।"
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "इस सत्र को अभी बंद न करें।"
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "रिपोर्ट भेजने के बाद सत्र ने दूसरा काम शुरू कर दिया है। इसे बंद किया जा सकता है या नहीं, यह AI से पूछने के लिए “बंद करने का अनुरोध” दबाएँ।"
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "यह सत्र बंद हो गया है। आप रिपोर्ट अब भी पढ़ सकते हैं।"
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "AI को बताएँ कि पढ़ लिया और सिर्फ़ रिपोर्ट बंद करें"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "रिपोर्ट और सत्र बंद करें"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Tomarigi को टर्मिनल नियंत्रित करने दें"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "“रिपोर्ट और सत्र बंद करें” टर्मिनल में इसका पैन भी बंद करता है"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "“AI को बताएँ कि पढ़ लिया और सिर्फ़ रिपोर्ट बंद करें” आपका लिखा भी भेजता है। बिना भेजे सत्र बंद करने के लिए, अपना लिखा हटाएँ"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "“AI को बताएँ कि पढ़ लिया और सिर्फ़ रिपोर्ट बंद करें” आपका लिखा भी भेजता है। बिना भेजे सत्र बंद करने के लिए, अपना लिखा हटाएँ और सत्र का काम पूरा होने का इंतज़ार करें"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "“AI को बताएँ कि पढ़ लिया और सिर्फ़ रिपोर्ट बंद करें” आपका लिखा भी भेजता है। बिना भेजे सत्र बंद करने के लिए, अपना लिखा हटाएँ, फिर Tomarigi को टर्मिनल नियंत्रित करने की अनुमति दें"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "“AI को बताएँ कि पढ़ लिया और सिर्फ़ रिपोर्ट बंद करें” आपका लिखा भी भेजता है। टर्मिनल में सत्र बंद करने से पहले AI का जवाब देख लें"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "सत्र का काम पूरा होने पर आप “रिपोर्ट और सत्र बंद करें” दबा सकते हैं"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "सत्र बंद हो रहा है…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "सत्र बंद नहीं हो सका। “रिपोर्ट और सत्र बंद करें” फिर दबाएँ या इसे टर्मिनल में बंद करें"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "“Tomarigi को टर्मिनल नियंत्रित करने दें” दबाने पर macOS आपसे पुष्टि माँगेगा। उसके बाद आप सत्र यहीं बंद कर सकते हैं"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "सिस्टम सेटिंग्ज़ में “गोपनीयता और सुरक्षा” > “ऑटोमेशन” में Tomarigi को टर्मिनल नियंत्रित करने की अनुमति दें। उसके बाद आप सत्र यहीं बंद कर सकते हैं"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "“$TITLE$” का सत्र बंद हो गया",
     "placeholders": {
       "title": {
         "content": "$1"

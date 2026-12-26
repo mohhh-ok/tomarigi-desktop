@@ -1616,70 +1616,70 @@
     "message": "Kasamang ipapadala ang isinulat mo"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Tapos na ang gawain ng session na ito. Maisasara mo ito gamit ang “Isara ang ulat at ang session” sa dulo ng ulat."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Tapos na ang gawain ng session na ito. Para maisara ito mula rito, gamitin ang button sa dulo ng ulat para payagan ang Tomarigi na kontrolin ang terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Tapos na ang gawain ng session na ito. Para maisara ito mula rito, payagan ang Tomarigi na kontrolin ang terminal sa System Settings. Binubuksan ng button sa dulo ng ulat ang System Settings."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Malapit nang matapos ang gawain ng session na ito. Kapag tapos na, maisasara mo ito gamit ang “Isara ang ulat at ang session” sa dulo ng ulat."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Tapos na ang gawain ng session na ito. Hindi ito maisasara ng Tomarigi, kaya pagkabasa mo ng ulat, isara ito sa terminal."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Huwag munang isara ang session na ito."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Pagkatapos ipadala ang ulat, may sinimulang ibang gawain ang session. Para itanong sa AI kung puwede na itong isara, pindutin ang “Hilinging isara”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Naisara na ang session na ito. Mababasa mo pa rin ang ulat."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Sabihin sa AI na nabasa ko na, at isara lang ang ulat"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Isara ang ulat at ang session"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Payagan ang Tomarigi na kontrolin ang terminal"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "Isinasara rin ng “Isara ang ulat at ang session” ang pane nito sa terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "Ipinapadala rin ng “Sabihin sa AI na nabasa ko na, at isara lang ang ulat” ang isinulat mo. Para maisara ang session nang hindi ito ipinapadala, burahin ang isinulat mo"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "Ipinapadala rin ng “Sabihin sa AI na nabasa ko na, at isara lang ang ulat” ang isinulat mo. Para maisara ang session nang hindi ito ipinapadala, burahin ang isinulat mo at hintaying matapos ang session"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "Ipinapadala rin ng “Sabihin sa AI na nabasa ko na, at isara lang ang ulat” ang isinulat mo. Para maisara ang session nang hindi ito ipinapadala, burahin ang isinulat mo, saka payagan ang Tomarigi na kontrolin ang terminal"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "Ipinapadala rin ng “Sabihin sa AI na nabasa ko na, at isara lang ang ulat” ang isinulat mo. Tingnan ang sagot ng AI bago isara ang session sa terminal"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Mapipindot mo ang “Isara ang ulat at ang session” kapag natapos na ang session"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Isinasara ang session…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Hindi naisara ang session. Pindutin ulit ang “Isara ang ulat at ang session”, o isara ito sa terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Kapag pinindot mo ang “Payagan ang Tomarigi na kontrolin ang terminal”, hihingi ng kumpirmasyon ang macOS. Pagkatapos, maisasara mo na rito ang session"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Sa System Settings, sa “Privacy & Security” > “Automation”, payagan ang Tomarigi na kontrolin ang terminal. Pagkatapos, maisasara mo na rito ang session"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Naisara ang session ng “$TITLE$”",
     "placeholders": {
       "title": {
         "content": "$1"

@@ -1616,70 +1616,70 @@
     "message": "Det du har skrevet, sendes også"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Denne økten er ferdig med arbeidet. Du kan lukke den med «Lukk rapporten og økten» på slutten av rapporten."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Denne økten er ferdig med arbeidet. Vil du lukke den herfra, bruker du knappen på slutten av rapporten til å la Tomarigi styre terminalen."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Denne økten er ferdig med arbeidet. Vil du lukke den herfra, lar du Tomarigi styre terminalen i Systeminnstillinger. Knappen på slutten av rapporten åpner Systeminnstillinger."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Denne økten er snart ferdig med arbeidet. Da kan du lukke den med «Lukk rapporten og økten» på slutten av rapporten."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Denne økten er ferdig med arbeidet. Tomarigi kan ikke lukke den, så lukk den i terminalen når du har lest rapporten."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Ikke lukk denne økten ennå."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Etter at rapporten ble sendt, har økten begynt på noe annet. Trykk på «Be om å lukke» for å spørre KI-en om den kan lukkes."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Denne økten er lukket. Du kan fortsatt lese rapporten."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Si fra til KI-en at jeg har lest, og lukk bare rapporten"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Lukk rapporten og økten"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "La Tomarigi styre terminalen"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "«Lukk rapporten og økten» lukker også ruten dens i terminalen"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "«Si fra til KI-en at jeg har lest, og lukk bare rapporten» sender også det du har skrevet. Vil du lukke økten uten å sende det, sletter du det du har skrevet"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "«Si fra til KI-en at jeg har lest, og lukk bare rapporten» sender også det du har skrevet. Vil du lukke økten uten å sende det, sletter du det du har skrevet og venter til økten er ferdig"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "«Si fra til KI-en at jeg har lest, og lukk bare rapporten» sender også det du har skrevet. Vil du lukke økten uten å sende det, sletter du det du har skrevet og lar deretter Tomarigi styre terminalen"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "«Si fra til KI-en at jeg har lest, og lukk bare rapporten» sender også det du har skrevet. Les svaret fra KI-en før du lukker økten i terminalen"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Du kan trykke på «Lukk rapporten og økten» når økten er ferdig"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Lukker økten …"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Kunne ikke lukke økten. Trykk på «Lukk rapporten og økten» igjen, eller lukk den i terminalen"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Når du trykker på «La Tomarigi styre terminalen», ber macOS deg bekrefte. Deretter kan du lukke økten her"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "La Tomarigi styre terminalen i Systeminnstillinger, under «Personvern og sikkerhet» > «Automatisering». Deretter kan du lukke økten her"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Økten for «$TITLE$» er lukket",
     "placeholders": {
       "title": {
         "content": "$1"

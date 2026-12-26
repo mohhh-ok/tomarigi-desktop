@@ -1616,70 +1616,70 @@
     "message": "To, co jste napsali, se odešle také"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Tato relace dokončila práci. Můžete ji zavřít tlačítkem „Zavřít zprávu a relaci“ na konci zprávy."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Tato relace dokončila práci. Chcete-li ji zavřít odtud, povolte Tomarigi ovládat terminál tlačítkem na konci zprávy."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Tato relace dokončila práci. Chcete-li ji zavřít odtud, povolte Tomarigi ovládat terminál v Nastavení systému. Tlačítko na konci zprávy otevře Nastavení systému."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Tato relace brzy dokončí práci. Potom ji můžete zavřít tlačítkem „Zavřít zprávu a relaci“ na konci zprávy."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Tato relace dokončila práci. Tomarigi ji zavřít nemůže, proto ji po přečtení zprávy zavřete v terminálu."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Tuto relaci zatím nezavírejte."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Po odeslání zprávy začala relace dělat něco jiného. Chcete-li se zeptat AI, zda ji lze zavřít, stiskněte „Požádat o zavření“."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Tato relace byla zavřena. Zprávu si můžete dál číst."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Říct AI, že jsem to přečetl, a zavřít jen zprávu"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Zavřít zprávu a relaci"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Povolit Tomarigi ovládat terminál"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "„Zavřít zprávu a relaci“ zavře i její panel v terminálu"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "„Říct AI, že jsem to přečetl, a zavřít jen zprávu“ odešle i to, co jste napsali. Chcete-li relaci zavřít bez odeslání, smažte, co jste napsali"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "„Říct AI, že jsem to přečetl, a zavřít jen zprávu“ odešle i to, co jste napsali. Chcete-li relaci zavřít bez odeslání, smažte, co jste napsali, a počkejte, až relace skončí"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "„Říct AI, že jsem to přečetl, a zavřít jen zprávu“ odešle i to, co jste napsali. Chcete-li relaci zavřít bez odeslání, smažte, co jste napsali, a potom povolte Tomarigi ovládat terminál"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "„Říct AI, že jsem to přečetl, a zavřít jen zprávu“ odešle i to, co jste napsali. Než relaci zavřete v terminálu, podívejte se na odpověď AI"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "„Zavřít zprávu a relaci“ můžete stisknout, až relace skončí"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Zavírání relace…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Relaci se nepodařilo zavřít. Stiskněte znovu „Zavřít zprávu a relaci“, nebo ji zavřete v terminálu"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Po stisknutí „Povolit Tomarigi ovládat terminál“ vás macOS požádá o potvrzení. Potom můžete relaci zavřít tady"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "V Nastavení systému v části „Soukromí a zabezpečení“ > „Automatizace“ povolte Tomarigi ovládat terminál. Potom můžete relaci zavřít tady"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Relace zprávy „$TITLE$“ byla zavřena",
     "placeholders": {
       "title": {
         "content": "$1"

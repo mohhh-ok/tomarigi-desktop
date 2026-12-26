@@ -1616,70 +1616,70 @@
     "message": "你寫的內容也會一起送出"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "此工作階段的工作已完成。可以用報告最後的「關閉報告和工作階段」來關閉它。"
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "此工作階段的工作已完成。若要從這裡關閉它，請用報告最後的按鈕允許 Tomarigi 控制終端機。"
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "此工作階段的工作已完成。若要從這裡關閉它，請在「系統設定」中允許 Tomarigi 控制終端機。報告最後的按鈕可以打開「系統設定」。"
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "此工作階段即將完成工作。完成後，可以用報告最後的「關閉報告和工作階段」來關閉它。"
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "此工作階段的工作已完成。Tomarigi 無法關閉它，請在讀完報告後到終端機中關閉。"
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "請先不要關閉此工作階段。"
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "送出報告之後，工作階段又開始了別的工作。想知道能否關閉，可以按「請求關閉」詢問 AI。"
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "此工作階段已關閉。報告仍可繼續閱讀。"
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "告訴 AI 已讀，只關閉報告"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "關閉報告和工作階段"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "允許 Tomarigi 控制終端機"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "按下「關閉報告和工作階段」，也會關閉終端機中的窗格"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "按下「告訴 AI 已讀，只關閉報告」，你寫的內容也會一起送出。如果想不送出就關閉工作階段，請刪除你寫的內容"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "按下「告訴 AI 已讀，只關閉報告」，你寫的內容也會一起送出。如果想不送出就關閉工作階段，請刪除你寫的內容，並等待工作結束"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "按下「告訴 AI 已讀，只關閉報告」，你寫的內容也會一起送出。如果想不送出就關閉工作階段，請刪除你寫的內容，然後允許 Tomarigi 控制終端機"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "按下「告訴 AI 已讀，只關閉報告」，你寫的內容也會一起送出。請先查看 AI 的回覆，再到終端機中關閉工作階段"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "工作結束後，就可以按「關閉報告和工作階段」"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "正在關閉工作階段…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "無法關閉工作階段。請再按一次「關閉報告和工作階段」，或在終端機中關閉"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "按下「允許 Tomarigi 控制終端機」後，macOS 會請你確認。允許後，就可以在這裡關閉工作階段"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "在「系統設定」的「隱私權與安全性」 > 「自動化」中允許 Tomarigi 控制終端機後，就可以在這裡關閉工作階段"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "已關閉「$TITLE$」的工作階段",
     "placeholders": {
       "title": {
         "content": "$1"

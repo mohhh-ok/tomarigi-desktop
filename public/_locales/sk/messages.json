@@ -1616,70 +1616,70 @@
     "message": "To, čo ste napísali, sa odošle tiež"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Táto relácia dokončila prácu. Môžete ju zatvoriť tlačidlom „Zatvoriť správu a reláciu“ na konci správy."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Táto relácia dokončila prácu. Ak ju chcete zatvoriť odtiaľto, povoľte Tomarigi ovládať terminál tlačidlom na konci správy."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Táto relácia dokončila prácu. Ak ju chcete zatvoriť odtiaľto, povoľte Tomarigi ovládať terminál v Nastaveniach systému. Tlačidlo na konci správy otvorí Nastavenia systému."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Táto relácia čoskoro dokončí prácu. Potom ju môžete zatvoriť tlačidlom „Zatvoriť správu a reláciu“ na konci správy."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Táto relácia dokončila prácu. Tomarigi ju zatvoriť nemôže, preto ju po prečítaní správy zatvorte v termináli."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Túto reláciu zatiaľ nezatvárajte."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Po odoslaní správy začala relácia robiť niečo iné. Ak sa chcete spýtať AI, či ju možno zatvoriť, stlačte „Požiadať o zatvorenie“."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Táto relácia bola zatvorená. Správu si môžete ďalej čítať."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Povedať AI, že som to prečítal, a zatvoriť iba správu"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Zatvoriť správu a reláciu"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Povoliť Tomarigi ovládať terminál"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "„Zatvoriť správu a reláciu“ zatvorí aj jej panel v termináli"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "„Povedať AI, že som to prečítal, a zatvoriť iba správu“ odošle aj to, čo ste napísali. Ak chcete reláciu zatvoriť bez odoslania, vymažte, čo ste napísali"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "„Povedať AI, že som to prečítal, a zatvoriť iba správu“ odošle aj to, čo ste napísali. Ak chcete reláciu zatvoriť bez odoslania, vymažte, čo ste napísali, a počkajte, kým relácia skončí"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "„Povedať AI, že som to prečítal, a zatvoriť iba správu“ odošle aj to, čo ste napísali. Ak chcete reláciu zatvoriť bez odoslania, vymažte, čo ste napísali, a potom povoľte Tomarigi ovládať terminál"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "„Povedať AI, že som to prečítal, a zatvoriť iba správu“ odošle aj to, čo ste napísali. Skôr ako reláciu zatvoríte v termináli, pozrite si odpoveď AI"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "„Zatvoriť správu a reláciu“ môžete stlačiť, keď relácia skončí"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Zatvára sa relácia…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Reláciu sa nepodarilo zatvoriť. Stlačte znova „Zatvoriť správu a reláciu“ alebo ju zatvorte v termináli"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Po stlačení „Povoliť Tomarigi ovládať terminál“ vás macOS požiada o potvrdenie. Potom môžete reláciu zatvoriť tu"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "V Nastaveniach systému v časti „Súkromie a bezpečnosť“ > „Automatizácia“ povoľte Tomarigi ovládať terminál. Potom môžete reláciu zatvoriť tu"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Relácia správy „$TITLE$“ bola zatvorená",
     "placeholders": {
       "title": {
         "content": "$1"

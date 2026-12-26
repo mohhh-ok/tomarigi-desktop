@@ -1616,70 +1616,70 @@
     "message": "Tas, ko uzrakstījāt, arī tiks nosūtīts"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Šī sesija ir pabeigusi darbu. To var aizvērt ar “Aizvērt atskaiti un sesiju” atskaites beigās."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Šī sesija ir pabeigusi darbu. Lai to aizvērtu no šejienes, ar pogu atskaites beigās atļaujiet Tomarigi vadīt termināli."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Šī sesija ir pabeigusi darbu. Lai to aizvērtu no šejienes, Sistēmas iestatījumos atļaujiet Tomarigi vadīt termināli. Poga atskaites beigās atver Sistēmas iestatījumus."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Šī sesija drīz pabeigs darbu. Pēc tam to varēs aizvērt ar “Aizvērt atskaiti un sesiju” atskaites beigās."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Šī sesija ir pabeigusi darbu. Tomarigi to nevar aizvērt, tāpēc pēc atskaites izlasīšanas aizveriet to terminālī."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Vēl neaizveriet šo sesiju."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Pēc atskaites nosūtīšanas sesija sāka citu darbu. Lai pajautātu MI, vai to var aizvērt, nospiediet “Lūgt aizvērt”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Šī sesija ir aizvērta. Atskaiti joprojām var lasīt."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Pateikt MI, ka izlasīju, un aizvērt tikai atskaiti"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Aizvērt atskaiti un sesiju"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Atļaut Tomarigi vadīt termināli"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "“Aizvērt atskaiti un sesiju” aizver arī tās rūti terminālī"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "“Pateikt MI, ka izlasīju, un aizvērt tikai atskaiti” nosūta arī to, ko uzrakstījāt. Lai aizvērtu sesiju nenosūtot, izdzēsiet uzrakstīto"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "“Pateikt MI, ka izlasīju, un aizvērt tikai atskaiti” nosūta arī to, ko uzrakstījāt. Lai aizvērtu sesiju nenosūtot, izdzēsiet uzrakstīto un pagaidiet, līdz sesija pabeidz darbu"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "“Pateikt MI, ka izlasīju, un aizvērt tikai atskaiti” nosūta arī to, ko uzrakstījāt. Lai aizvērtu sesiju nenosūtot, izdzēsiet uzrakstīto un pēc tam atļaujiet Tomarigi vadīt termināli"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "“Pateikt MI, ka izlasīju, un aizvērt tikai atskaiti” nosūta arī to, ko uzrakstījāt. Pirms aizverat sesiju terminālī, apskatiet MI atbildi"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "“Aizvērt atskaiti un sesiju” varēs nospiest, kad sesija pabeigs darbu"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Aizver sesiju…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Sesiju neizdevās aizvērt. Vēlreiz nospiediet “Aizvērt atskaiti un sesiju” vai aizveriet to terminālī"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Nospiežot “Atļaut Tomarigi vadīt termināli”, macOS lūgs apstiprinājumu. Pēc tam sesiju varēs aizvērt šeit"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Sistēmas iestatījumos sadaļā “Privacy & Security” > “Automation” atļaujiet Tomarigi vadīt termināli. Pēc tam sesiju varēs aizvērt šeit"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Atskaites “$TITLE$” sesija ir aizvērta",
     "placeholders": {
       "title": {
         "content": "$1"

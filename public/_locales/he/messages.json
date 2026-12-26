@@ -1616,70 +1616,70 @@
     "message": "מה שכתבת יישלח יחד איתו"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "הסשן הזה סיים את עבודתו. אפשר לסגור אותו עם ”סגירת הדוח והסשן” שבסוף הדוח."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "הסשן הזה סיים את עבודתו. כדי לסגור אותו מכאן, אפשרו ל־Tomarigi לשלוט במסוף בעזרת הכפתור שבסוף הדוח."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "הסשן הזה סיים את עבודתו. כדי לסגור אותו מכאן, אפשרו ל־Tomarigi לשלוט במסוף בהגדרות המערכת. הכפתור שבסוף הדוח פותח את הגדרות המערכת."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "הסשן הזה עומד לסיים את עבודתו. אחרי שיסיים, אפשר יהיה לסגור אותו עם ”סגירת הדוח והסשן” שבסוף הדוח."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "הסשן הזה סיים את עבודתו. Tomarigi לא יכול לסגור אותו, ולכן אחרי קריאת הדוח סגרו אותו במסוף."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "אל תסגרו עדיין את הסשן הזה."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "אחרי שליחת הדוח הסשן התחיל בעבודה אחרת. כדי לשאול את ה־AI אם אפשר לסגור אותו, לחצו על ”בקשת סגירה”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "הסשן הזה נסגר. עדיין אפשר לקרוא את הדוח."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "לומר ל־AI שקראתי ולסגור רק את הדוח"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "סגירת הדוח והסשן"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "לאפשר ל־Tomarigi לשלוט במסוף"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "”סגירת הדוח והסשן” סוגר גם את החלונית שלו במסוף"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "”לומר ל־AI שקראתי ולסגור רק את הדוח” שולח גם את מה שכתבת. כדי לסגור את הסשן בלי לשלוח, מחקו את מה שכתבתם"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "”לומר ל־AI שקראתי ולסגור רק את הדוח” שולח גם את מה שכתבת. כדי לסגור את הסשן בלי לשלוח, מחקו את מה שכתבתם וחכו שהסשן יסיים"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "”לומר ל־AI שקראתי ולסגור רק את הדוח” שולח גם את מה שכתבת. כדי לסגור את הסשן בלי לשלוח, מחקו את מה שכתבתם ואז אפשרו ל־Tomarigi לשלוט במסוף"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "”לומר ל־AI שקראתי ולסגור רק את הדוח” שולח גם את מה שכתבת. בדקו את התשובה של ה־AI לפני שתסגרו את הסשן במסוף"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "אפשר יהיה ללחוץ על ”סגירת הדוח והסשן” כשהסשן יסיים"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "הסשן נסגר…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "לא ניתן היה לסגור את הסשן. לחצו שוב על ”סגירת הדוח והסשן” או סגרו אותו במסוף"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "כשתלחצו על ”לאפשר ל־Tomarigi לשלוט במסוף”, ‏macOS יבקש אישור. אחר כך אפשר יהיה לסגור את הסשן כאן"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "בהגדרות המערכת, תחת ”פרטיות ואבטחה” > ”פעולות אוטומטיות”, אפשרו ל־Tomarigi לשלוט במסוף. אחר כך אפשר יהיה לסגור את הסשן כאן"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "הסשן של ”$TITLE$” נסגר",
     "placeholders": {
       "title": {
         "content": "$1"

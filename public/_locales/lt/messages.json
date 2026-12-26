@@ -1616,70 +1616,70 @@
     "message": "Tai, ką parašėte, irgi bus išsiųsta"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Ši sesija baigė darbą. Galite ją uždaryti mygtuku „Uždaryti ataskaitą ir sesiją“ ataskaitos pabaigoje."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Ši sesija baigė darbą. Norėdami uždaryti ją iš čia, mygtuku ataskaitos pabaigoje leiskite Tomarigi valdyti terminalą."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Ši sesija baigė darbą. Norėdami uždaryti ją iš čia, Sistemos nustatymuose leiskite Tomarigi valdyti terminalą. Mygtukas ataskaitos pabaigoje atidaro Sistemos nustatymus."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Ši sesija tuoj baigs darbą. Tada galėsite ją uždaryti mygtuku „Uždaryti ataskaitą ir sesiją“ ataskaitos pabaigoje."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Ši sesija baigė darbą. Tomarigi negali jos uždaryti, todėl perskaitę ataskaitą uždarykite ją terminale."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Dar neuždarykite šios sesijos."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Išsiuntusi ataskaitą sesija pradėjo kitą darbą. Norėdami paklausti DI, ar ją galima uždaryti, paspauskite „Prašyti uždaryti“."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Ši sesija uždaryta. Ataskaitą vis dar galite skaityti."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Pranešti DI, kad perskaičiau, ir uždaryti tik ataskaitą"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Uždaryti ataskaitą ir sesiją"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Leisti Tomarigi valdyti terminalą"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "„Uždaryti ataskaitą ir sesiją“ uždaro ir jos sritį terminale"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "„Pranešti DI, kad perskaičiau, ir uždaryti tik ataskaitą“ išsiunčia ir tai, ką parašėte. Norėdami uždaryti sesiją neišsiuntę, ištrinkite, ką parašėte"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "„Pranešti DI, kad perskaičiau, ir uždaryti tik ataskaitą“ išsiunčia ir tai, ką parašėte. Norėdami uždaryti sesiją neišsiuntę, ištrinkite, ką parašėte, ir palaukite, kol sesija baigs"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "„Pranešti DI, kad perskaičiau, ir uždaryti tik ataskaitą“ išsiunčia ir tai, ką parašėte. Norėdami uždaryti sesiją neišsiuntę, ištrinkite, ką parašėte, tada leiskite Tomarigi valdyti terminalą"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "„Pranešti DI, kad perskaičiau, ir uždaryti tik ataskaitą“ išsiunčia ir tai, ką parašėte. Prieš uždarydami sesiją terminale, peržiūrėkite DI atsakymą"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "„Uždaryti ataskaitą ir sesiją“ galėsite paspausti, kai sesija baigs"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Sesija uždaroma…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Sesijos uždaryti nepavyko. Dar kartą paspauskite „Uždaryti ataskaitą ir sesiją“ arba uždarykite ją terminale"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Paspaudus „Leisti Tomarigi valdyti terminalą“, „macOS“ paprašys patvirtinti. Tada galėsite uždaryti sesiją čia"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Sistemos nustatymuose, skiltyje „Privacy & Security“ > „Automation“, leiskite Tomarigi valdyti terminalą. Tada galėsite uždaryti sesiją čia"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "„$TITLE$“ sesija uždaryta",
     "placeholders": {
       "title": {
         "content": "$1"

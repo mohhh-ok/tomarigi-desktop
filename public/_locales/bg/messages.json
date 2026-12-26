@@ -1616,70 +1616,70 @@
     "message": "Написаното също се изпраща"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Тази сесия приключи работата си. Можете да я затворите с „Затвори отчета и сесията“ в края на отчета."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Тази сесия приключи работата си. За да я затворите оттук, разрешете на Tomarigi да управлява терминала с бутона в края на отчета."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Тази сесия приключи работата си. За да я затворите оттук, разрешете на Tomarigi да управлява терминала в Системни настройки. Бутонът в края на отчета отваря Системни настройки."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Тази сесия скоро ще приключи работата си. След това можете да я затворите с „Затвори отчета и сесията“ в края на отчета."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Тази сесия приключи работата си. Tomarigi не може да я затвори, затова след като прочетете отчета, я затворете в терминала."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Все още не затваряйте тази сесия."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "След изпращането на отчета сесията започна нещо друго. За да попитате ИИ дали може да бъде затворена, натиснете „Заявка за затваряне“."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Тази сесия е затворена. Все още можете да четете отчета."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Кажи на ИИ, че съм прочел, и затвори само отчета"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Затвори отчета и сесията"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Разреши на Tomarigi да управлява терминала"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "„Затвори отчета и сесията“ затваря и панела ѝ в терминала"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "„Кажи на ИИ, че съм прочел, и затвори само отчета“ изпраща и написаното. За да затворите сесията, без да го изпращате, изтрийте написаното"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "„Кажи на ИИ, че съм прочел, и затвори само отчета“ изпраща и написаното. За да затворите сесията, без да го изпращате, изтрийте написаното и изчакайте сесията да приключи"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "„Кажи на ИИ, че съм прочел, и затвори само отчета“ изпраща и написаното. За да затворите сесията, без да го изпращате, изтрийте написаното, а след това разрешете на Tomarigi да управлява терминала"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "„Кажи на ИИ, че съм прочел, и затвори само отчета“ изпраща и написаното. Вижте отговора на ИИ, преди да затворите сесията в терминала"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Можете да натиснете „Затвори отчета и сесията“, когато сесията приключи"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Сесията се затваря…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Сесията не можа да бъде затворена. Натиснете отново „Затвори отчета и сесията“ или я затворете в терминала"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Когато натиснете „Разреши на Tomarigi да управлява терминала“, macOS ще поиска потвърждение. След това можете да затворите сесията тук"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "В Системни настройки, в „Privacy & Security“ > „Automation“, разрешете на Tomarigi да управлява терминала. След това можете да затворите сесията тук"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Сесията на „$TITLE$“ е затворена",
     "placeholders": {
       "title": {
         "content": "$1"

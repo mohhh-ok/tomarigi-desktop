@@ -1616,70 +1616,70 @@
     "message": "O que escreveu também é enviado"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Esta sessão terminou o trabalho. Pode fechá-la com “Fechar o relatório e a sessão”, no fim do relatório."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Esta sessão terminou o trabalho. Para a fechar a partir daqui, use o botão no fim do relatório para permitir que o Tomarigi controle o terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Esta sessão terminou o trabalho. Para a fechar a partir daqui, permita que o Tomarigi controle o terminal nas Definições do Sistema. O botão no fim do relatório abre as Definições do Sistema."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Esta sessão está prestes a terminar o trabalho. Quando terminar, poderá fechá-la com “Fechar o relatório e a sessão”, no fim do relatório."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Esta sessão terminou o trabalho. O Tomarigi não a consegue fechar; depois de ler o relatório, feche-a no terminal."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Não feche ainda esta sessão."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Depois de enviar o relatório, a sessão começou outra coisa. Para perguntar à IA se pode ser fechada, prima “Pedir para fechar”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Esta sessão foi fechada. Pode continuar a ler o relatório."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Avisar a IA de que li e fechar só o relatório"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Fechar o relatório e a sessão"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Permitir que o Tomarigi controle o terminal"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "“Fechar o relatório e a sessão” também fecha o painel dela no terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "“Avisar a IA de que li e fechar só o relatório” também envia o que escreveu. Para fechar a sessão sem enviar, apague o que escreveu"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "“Avisar a IA de que li e fechar só o relatório” também envia o que escreveu. Para fechar a sessão sem enviar, apague o que escreveu e espere que a sessão termine"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "“Avisar a IA de que li e fechar só o relatório” também envia o que escreveu. Para fechar a sessão sem enviar, apague o que escreveu e depois permita que o Tomarigi controle o terminal"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "“Avisar a IA de que li e fechar só o relatório” também envia o que escreveu. Veja a resposta da IA antes de fechar a sessão no terminal"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Poderá premir “Fechar o relatório e a sessão” quando a sessão terminar"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "A fechar a sessão…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Não foi possível fechar a sessão. Prima “Fechar o relatório e a sessão” de novo ou feche-a no terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Ao premir “Permitir que o Tomarigi controle o terminal”, o macOS pede-lhe confirmação. Depois disso, poderá fechar a sessão aqui"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Nas Definições do Sistema, em “Privacidade e segurança” > “Automatização”, permita que o Tomarigi controle o terminal. Depois disso, poderá fechar a sessão aqui"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "A sessão de “$TITLE$” foi fechada",
     "placeholders": {
       "title": {
         "content": "$1"

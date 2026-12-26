@@ -1616,70 +1616,70 @@
     "message": "Kar ste napisali, se pošlje zraven"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Ta seja je končala delo. Zaprete jo lahko z gumbom »Zapri poročilo in sejo« na koncu poročila."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Ta seja je končala delo. Če jo želite zapreti od tukaj, z gumbom na koncu poročila dovolite, da Tomarigi upravlja terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Ta seja je končala delo. Če jo želite zapreti od tukaj, v Sistemskih nastavitvah dovolite, da Tomarigi upravlja terminal. Gumb na koncu poročila odpre Sistemske nastavitve."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Ta seja bo kmalu končala delo. Nato jo lahko zaprete z gumbom »Zapri poročilo in sejo« na koncu poročila."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Ta seja je končala delo. Tomarigi je ne more zapreti, zato jo po branju poročila zaprite v terminalu."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Te seje še ne zapirajte."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Po pošiljanju poročila je seja začela nekaj drugega. Če želite UI vprašati, ali jo je mogoče zapreti, pritisnite »Prosi za zaprtje«."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Ta seja je zaprta. Poročilo lahko še vedno berete."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Povej UI, da sem prebral, in zapri samo poročilo"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Zapri poročilo in sejo"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Dovoli, da Tomarigi upravlja terminal"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "»Zapri poročilo in sejo« zapre tudi njeno podokno v terminalu"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "»Povej UI, da sem prebral, in zapri samo poročilo« pošlje tudi, kar ste napisali. Če želite sejo zapreti brez pošiljanja, izbrišite, kar ste napisali"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "»Povej UI, da sem prebral, in zapri samo poročilo« pošlje tudi, kar ste napisali. Če želite sejo zapreti brez pošiljanja, izbrišite, kar ste napisali, in počakajte, da seja konča"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "»Povej UI, da sem prebral, in zapri samo poročilo« pošlje tudi, kar ste napisali. Če želite sejo zapreti brez pošiljanja, izbrišite, kar ste napisali, nato pa dovolite, da Tomarigi upravlja terminal"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "»Povej UI, da sem prebral, in zapri samo poročilo« pošlje tudi, kar ste napisali. Preden sejo zaprete v terminalu, si oglejte odgovor UI"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "»Zapri poročilo in sejo« lahko pritisnete, ko seja konča"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Zapiranje seje…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Seje ni bilo mogoče zapreti. Znova pritisnite »Zapri poročilo in sejo« ali jo zaprite v terminalu"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Ko pritisnete »Dovoli, da Tomarigi upravlja terminal«, vas macOS prosi za potrditev. Nato lahko sejo zaprete tukaj"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "V Sistemskih nastavitvah pod »Zasebnost in varnost« > »Avtomatizacija« dovolite, da Tomarigi upravlja terminal. Nato lahko sejo zaprete tukaj"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Seja za »$TITLE$« je zaprta",
     "placeholders": {
       "title": {
         "content": "$1"

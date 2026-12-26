@@ -1616,70 +1616,70 @@
     "message": "Nội dung bạn đã viết cũng được gửi kèm"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Phiên này đã làm xong việc. Bạn có thể đóng phiên bằng “Đóng báo cáo và phiên” ở cuối báo cáo."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Phiên này đã làm xong việc. Để đóng phiên từ đây, hãy dùng nút ở cuối báo cáo để cho phép Tomarigi điều khiển terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Phiên này đã làm xong việc. Để đóng phiên từ đây, hãy cho phép Tomarigi điều khiển terminal trong Cài đặt hệ thống. Nút ở cuối báo cáo sẽ mở Cài đặt hệ thống."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Phiên này sắp làm xong việc. Khi xong, bạn có thể đóng phiên bằng “Đóng báo cáo và phiên” ở cuối báo cáo."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Phiên này đã làm xong việc. Tomarigi không thể đóng phiên này, nên sau khi đọc báo cáo, hãy đóng trong terminal."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Đừng đóng phiên này vội."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Sau khi gửi báo cáo, phiên đã bắt đầu việc khác. Để hỏi AI xem có thể đóng phiên không, hãy nhấn “Yêu cầu đóng”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Phiên này đã được đóng. Bạn vẫn có thể đọc báo cáo."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Báo AI là đã đọc và chỉ đóng báo cáo"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Đóng báo cáo và phiên"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Cho phép Tomarigi điều khiển terminal"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "“Đóng báo cáo và phiên” cũng đóng ngăn của phiên trong terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "“Báo AI là đã đọc và chỉ đóng báo cáo” cũng gửi nội dung bạn đã viết. Để đóng phiên mà không gửi, hãy xóa nội dung bạn đã viết"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "“Báo AI là đã đọc và chỉ đóng báo cáo” cũng gửi nội dung bạn đã viết. Để đóng phiên mà không gửi, hãy xóa nội dung bạn đã viết và đợi phiên làm xong"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "“Báo AI là đã đọc và chỉ đóng báo cáo” cũng gửi nội dung bạn đã viết. Để đóng phiên mà không gửi, hãy xóa nội dung bạn đã viết, rồi cho phép Tomarigi điều khiển terminal"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "“Báo AI là đã đọc và chỉ đóng báo cáo” cũng gửi nội dung bạn đã viết. Hãy xem câu trả lời của AI trước khi đóng phiên trong terminal"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Bạn có thể nhấn “Đóng báo cáo và phiên” khi phiên làm xong"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Đang đóng phiên…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Không đóng được phiên. Hãy nhấn lại “Đóng báo cáo và phiên” hoặc đóng trong terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Khi bạn nhấn “Cho phép Tomarigi điều khiển terminal”, macOS sẽ hỏi xác nhận. Sau đó, bạn có thể đóng phiên tại đây"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Trong Cài đặt hệ thống, ở “Quyền riêng tư & Bảo mật” > “Tự động hóa”, hãy cho phép Tomarigi điều khiển terminal. Sau đó, bạn có thể đóng phiên tại đây"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Đã đóng phiên của “$TITLE$”",
     "placeholders": {
       "title": {
         "content": "$1"

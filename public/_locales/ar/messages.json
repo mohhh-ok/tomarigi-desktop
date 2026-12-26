@@ -1616,70 +1616,70 @@
     "message": "سيُرسَل ما كتبته معه"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "أنهت هذه الجلسة عملها. يمكنك إغلاقها بزر «إغلاق التقرير والجلسة» في نهاية التقرير."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "أنهت هذه الجلسة عملها. لإغلاقها من هنا، اسمح لـ Tomarigi بالتحكم في الطرفية بالزر الموجود في نهاية التقرير."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "أنهت هذه الجلسة عملها. لإغلاقها من هنا، اسمح لـ Tomarigi بالتحكم في الطرفية من إعدادات النظام. الزر الموجود في نهاية التقرير يفتح إعدادات النظام."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "توشك هذه الجلسة على إنهاء عملها. بعد ذلك يمكنك إغلاقها بزر «إغلاق التقرير والجلسة» في نهاية التقرير."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "أنهت هذه الجلسة عملها. لا يستطيع Tomarigi إغلاقها، لذا أغلقها في الطرفية بعد قراءة التقرير."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "لا تغلق هذه الجلسة بعد."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "بدأت الجلسة عملًا آخر بعد إرسال التقرير. لسؤال الذكاء الاصطناعي عمّا إذا كان يمكن إغلاقها، اضغط «طلب الإغلاق»."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "أُغلقت هذه الجلسة. لا يزال بإمكانك قراءة التقرير."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "إخبار الذكاء الاصطناعي بأنني قرأته وإغلاق التقرير فقط"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "إغلاق التقرير والجلسة"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "السماح لـ Tomarigi بالتحكم في الطرفية"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "يغلق «إغلاق التقرير والجلسة» أيضًا جزأها في الطرفية"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "يرسل «إخبار الذكاء الاصطناعي بأنني قرأته وإغلاق التقرير فقط» ما كتبته أيضًا. لإغلاق الجلسة دون إرساله، احذف ما كتبته"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "يرسل «إخبار الذكاء الاصطناعي بأنني قرأته وإغلاق التقرير فقط» ما كتبته أيضًا. لإغلاق الجلسة دون إرساله، احذف ما كتبته وانتظر حتى تنتهي الجلسة"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "يرسل «إخبار الذكاء الاصطناعي بأنني قرأته وإغلاق التقرير فقط» ما كتبته أيضًا. لإغلاق الجلسة دون إرساله، احذف ما كتبته ثم اسمح لـ Tomarigi بالتحكم في الطرفية"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "يرسل «إخبار الذكاء الاصطناعي بأنني قرأته وإغلاق التقرير فقط» ما كتبته أيضًا. اطّلع على رد الذكاء الاصطناعي قبل إغلاق الجلسة في الطرفية"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "يمكنك الضغط على «إغلاق التقرير والجلسة» عندما تنتهي الجلسة"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "جارٍ إغلاق الجلسة…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "تعذّر إغلاق الجلسة. اضغط «إغلاق التقرير والجلسة» مرة أخرى أو أغلقها في الطرفية"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "عند الضغط على «السماح لـ Tomarigi بالتحكم في الطرفية» يطلب منك macOS التأكيد. بعد ذلك يمكنك إغلاق الجلسة هنا"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "في إعدادات النظام، ضمن «الخصوصية والأمن» > «التحكم التلقائي»، اسمح لـ Tomarigi بالتحكم في الطرفية. بعد ذلك يمكنك إغلاق الجلسة هنا"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "أُغلقت جلسة «$TITLE$»",
     "placeholders": {
       "title": {
         "content": "$1"

@@ -1616,70 +1616,70 @@
     "message": "Kirjutatu saadetakse ka"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "See seanss on oma töö lõpetanud. Saad selle sulgeda nupuga „Sulge aruanne ja seanss” aruande lõpus."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "See seanss on oma töö lõpetanud. Selle siit sulgemiseks luba Tomarigil aruande lõpus oleva nupuga terminali juhtida."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "See seanss on oma töö lõpetanud. Selle siit sulgemiseks luba Tomarigil Süsteemiseadetes terminali juhtida. Aruande lõpus olev nupp avab Süsteemiseaded."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "See seanss lõpetab kohe oma töö. Seejärel saad selle sulgeda nupuga „Sulge aruanne ja seanss” aruande lõpus."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "See seanss on oma töö lõpetanud. Tomarigi ei saa seda sulgeda, seega sulge see pärast aruande lugemist terminalis."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Ära seda seanssi veel sulge."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Pärast aruande saatmist alustas seanss midagi muud. Et küsida tehisarult, kas selle saab sulgeda, vajuta „Palu sulgeda”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "See seanss on suletud. Aruannet saad endiselt lugeda."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Ütle tehisarule, et lugesin, ja sulge ainult aruanne"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Sulge aruanne ja seanss"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Luba Tomarigil terminali juhtida"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "„Sulge aruanne ja seanss” sulgeb ka selle paani terminalis"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "„Ütle tehisarule, et lugesin, ja sulge ainult aruanne” saadab ka kirjutatu. Seansi sulgemiseks ilma saatmata kustuta kirjutatu"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "„Ütle tehisarule, et lugesin, ja sulge ainult aruanne” saadab ka kirjutatu. Seansi sulgemiseks ilma saatmata kustuta kirjutatu ja oota, kuni seanss lõpetab"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "„Ütle tehisarule, et lugesin, ja sulge ainult aruanne” saadab ka kirjutatu. Seansi sulgemiseks ilma saatmata kustuta kirjutatu ja luba seejärel Tomarigil terminali juhtida"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "„Ütle tehisarule, et lugesin, ja sulge ainult aruanne” saadab ka kirjutatu. Vaata tehisaru vastust, enne kui seansi terminalis suled"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Saad vajutada „Sulge aruanne ja seanss”, kui seanss on lõpetanud"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Seansi sulgemine…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Seanssi ei saanud sulgeda. Vajuta uuesti „Sulge aruanne ja seanss” või sulge see terminalis"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Kui vajutad „Luba Tomarigil terminali juhtida”, küsib macOS kinnitust. Seejärel saad seansi siin sulgeda"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Luba Tomarigil Süsteemiseadetes jaotises „Privacy & Security” > „Automation” terminali juhtida. Seejärel saad seansi siin sulgeda"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Aruande „$TITLE$” seanss on suletud",
     "placeholders": {
       "title": {
         "content": "$1"

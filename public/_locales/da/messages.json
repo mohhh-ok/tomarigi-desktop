@@ -1616,70 +1616,70 @@
     "message": "Det, du har skrevet, sendes også"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Denne session er færdig med sit arbejde. Du kan lukke den med »Luk rapporten og sessionen« i slutningen af rapporten."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Denne session er færdig med sit arbejde. Hvis du vil lukke den herfra, skal du bruge knappen i slutningen af rapporten til at lade Tomarigi styre terminalen."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Denne session er færdig med sit arbejde. Hvis du vil lukke den herfra, skal du lade Tomarigi styre terminalen i Systemindstillinger. Knappen i slutningen af rapporten åbner Systemindstillinger."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Denne session er snart færdig med sit arbejde. Derefter kan du lukke den med »Luk rapporten og sessionen« i slutningen af rapporten."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Denne session er færdig med sit arbejde. Tomarigi kan ikke lukke den, så luk den i terminalen, når du har læst rapporten."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Luk ikke denne session endnu."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Efter at rapporten blev sendt, er sessionen begyndt på noget andet. Tryk på »Bed om at lukke« for at spørge AI’en, om den kan lukkes."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Denne session er lukket. Du kan stadig læse rapporten."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Fortæl AI’en, at jeg har læst den, og luk kun rapporten"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Luk rapporten og sessionen"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Lad Tomarigi styre terminalen"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "»Luk rapporten og sessionen« lukker også dens rude i terminalen"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "»Fortæl AI’en, at jeg har læst den, og luk kun rapporten« sender også det, du har skrevet. Hvis du vil lukke sessionen uden at sende det, skal du slette det, du har skrevet"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "»Fortæl AI’en, at jeg har læst den, og luk kun rapporten« sender også det, du har skrevet. Hvis du vil lukke sessionen uden at sende det, skal du slette det, du har skrevet, og vente, til sessionen er færdig"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "»Fortæl AI’en, at jeg har læst den, og luk kun rapporten« sender også det, du har skrevet. Hvis du vil lukke sessionen uden at sende det, skal du slette det, du har skrevet, og derefter lade Tomarigi styre terminalen"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "»Fortæl AI’en, at jeg har læst den, og luk kun rapporten« sender også det, du har skrevet. Læs AI’ens svar, før du lukker sessionen i terminalen"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Du kan trykke på »Luk rapporten og sessionen«, når sessionen er færdig"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Lukker sessionen …"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Sessionen kunne ikke lukkes. Tryk på »Luk rapporten og sessionen« igen, eller luk den i terminalen"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Når du trykker på »Lad Tomarigi styre terminalen«, beder macOS dig bekræfte. Derefter kan du lukke sessionen her"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Lad Tomarigi styre terminalen i Systemindstillinger under »Anonymitet & sikkerhed« > »Automatisering«. Derefter kan du lukke sessionen her"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Sessionen for »$TITLE$« er lukket",
     "placeholders": {
       "title": {
         "content": "$1"

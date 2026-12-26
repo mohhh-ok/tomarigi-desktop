@@ -1616,70 +1616,70 @@
     "message": "Yazdıkların da birlikte gönderilir"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Bu oturum işini bitirdi. Raporun sonundaki “Raporu ve oturumu kapat” düğmesiyle kapatabilirsin."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Bu oturum işini bitirdi. Buradan kapatmak için raporun sonundaki düğmeyle Tomarigi’nin terminali denetlemesine izin ver."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Bu oturum işini bitirdi. Buradan kapatmak için Sistem Ayarları’nda Tomarigi’nin terminali denetlemesine izin ver. Raporun sonundaki düğme Sistem Ayarları’nı açar."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Bu oturum işini bitirmek üzere. Bitince raporun sonundaki “Raporu ve oturumu kapat” düğmesiyle kapatabilirsin."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Bu oturum işini bitirdi. Tomarigi onu kapatamıyor; raporu okuduktan sonra terminalde kapat."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Bu oturumu henüz kapatma."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Raporu gönderdikten sonra oturum başka bir işe başladı. Kapatılıp kapatılamayacağını yapay zekâya sormak için “Kapatmayı sor” düğmesine bas."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Bu oturum kapatıldı. Raporu okumaya devam edebilirsin."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Yapay zekâya okuduğumu söyle ve yalnızca raporu kapat"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Raporu ve oturumu kapat"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Tomarigi’nin terminali denetlemesine izin ver"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "“Raporu ve oturumu kapat” terminaldeki bölmesini de kapatır"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "“Yapay zekâya okuduğumu söyle ve yalnızca raporu kapat” yazdıklarını da gönderir. Göndermeden oturumu kapatmak için yazdıklarını sil"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "“Yapay zekâya okuduğumu söyle ve yalnızca raporu kapat” yazdıklarını da gönderir. Göndermeden oturumu kapatmak için yazdıklarını sil ve oturumun bitmesini bekle"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "“Yapay zekâya okuduğumu söyle ve yalnızca raporu kapat” yazdıklarını da gönderir. Göndermeden oturumu kapatmak için yazdıklarını sil, sonra Tomarigi’nin terminali denetlemesine izin ver"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "“Yapay zekâya okuduğumu söyle ve yalnızca raporu kapat” yazdıklarını da gönderir. Oturumu terminalde kapatmadan önce yapay zekânın yanıtına bak"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Oturum bitince “Raporu ve oturumu kapat” düğmesine basabilirsin"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Oturum kapatılıyor…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Oturum kapatılamadı. “Raporu ve oturumu kapat” düğmesine yeniden bas ya da terminalde kapat"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "“Tomarigi’nin terminali denetlemesine izin ver” düğmesine basınca macOS onayını ister. Ardından oturumu burada kapatabilirsin"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Sistem Ayarları’nda “Gizlilik ve Güvenlik” > “Otomasyon” bölümünde Tomarigi’nin terminali denetlemesine izin ver. Ardından oturumu burada kapatabilirsin"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "“$TITLE$” raporunun oturumu kapatıldı",
     "placeholders": {
       "title": {
         "content": "$1"

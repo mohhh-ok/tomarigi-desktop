@@ -1616,70 +1616,70 @@
     "message": "Ό,τι έγραψες στέλνεται μαζί"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Αυτή η συνεδρία ολοκλήρωσε τη δουλειά της. Μπορείς να την κλείσεις με το «Κλείσιμο της αναφοράς και της συνεδρίας» στο τέλος της αναφοράς."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Αυτή η συνεδρία ολοκλήρωσε τη δουλειά της. Για να την κλείσεις από εδώ, επίτρεψε στο Tomarigi να ελέγχει το τερματικό με το κουμπί στο τέλος της αναφοράς."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Αυτή η συνεδρία ολοκλήρωσε τη δουλειά της. Για να την κλείσεις από εδώ, επίτρεψε στο Tomarigi να ελέγχει το τερματικό στις Ρυθμίσεις συστήματος. Το κουμπί στο τέλος της αναφοράς ανοίγει τις Ρυθμίσεις συστήματος."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Αυτή η συνεδρία ολοκληρώνει σε λίγο τη δουλειά της. Μετά μπορείς να την κλείσεις με το «Κλείσιμο της αναφοράς και της συνεδρίας» στο τέλος της αναφοράς."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Αυτή η συνεδρία ολοκλήρωσε τη δουλειά της. Το Tomarigi δεν μπορεί να την κλείσει, γι’ αυτό κλείσε την στο τερματικό αφού διαβάσεις την αναφορά."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Μην κλείσεις ακόμη αυτή τη συνεδρία."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Μετά την αποστολή της αναφοράς, η συνεδρία ξεκίνησε κάτι άλλο. Για να ρωτήσεις την ΤΝ αν μπορεί να κλείσει, πάτησε «Αίτημα κλεισίματος»."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Αυτή η συνεδρία έκλεισε. Μπορείς ακόμη να διαβάσεις την αναφορά."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Ενημέρωση της ΤΝ ότι το διάβασα και κλείσιμο μόνο της αναφοράς"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Κλείσιμο της αναφοράς και της συνεδρίας"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Να επιτρέπεται στο Tomarigi να ελέγχει το τερματικό"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "Το «Κλείσιμο της αναφοράς και της συνεδρίας» κλείνει και το τμήμα της στο τερματικό"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "Το «Ενημέρωση της ΤΝ ότι το διάβασα και κλείσιμο μόνο της αναφοράς» στέλνει και ό,τι έγραψες. Για να κλείσεις τη συνεδρία χωρίς αποστολή, διάγραψε ό,τι έγραψες"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "Το «Ενημέρωση της ΤΝ ότι το διάβασα και κλείσιμο μόνο της αναφοράς» στέλνει και ό,τι έγραψες. Για να κλείσεις τη συνεδρία χωρίς αποστολή, διάγραψε ό,τι έγραψες και περίμενε να ολοκληρώσει η συνεδρία"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "Το «Ενημέρωση της ΤΝ ότι το διάβασα και κλείσιμο μόνο της αναφοράς» στέλνει και ό,τι έγραψες. Για να κλείσεις τη συνεδρία χωρίς αποστολή, διάγραψε ό,τι έγραψες και μετά επίτρεψε στο Tomarigi να ελέγχει το τερματικό"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "Το «Ενημέρωση της ΤΝ ότι το διάβασα και κλείσιμο μόνο της αναφοράς» στέλνει και ό,τι έγραψες. Δες την απάντηση της ΤΝ προτού κλείσεις τη συνεδρία στο τερματικό"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Μπορείς να πατήσεις «Κλείσιμο της αναφοράς και της συνεδρίας» όταν ολοκληρώσει η συνεδρία"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Κλείσιμο της συνεδρίας…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Δεν ήταν δυνατό το κλείσιμο της συνεδρίας. Πάτησε ξανά «Κλείσιμο της αναφοράς και της συνεδρίας» ή κλείσε την στο τερματικό"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Όταν πατήσεις «Να επιτρέπεται στο Tomarigi να ελέγχει το τερματικό», το macOS ζητά επιβεβαίωση. Μετά μπορείς να κλείσεις τη συνεδρία εδώ"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Στις Ρυθμίσεις συστήματος, στο «Απόρρητο και ασφάλεια» > «Αυτοματοποίηση», επίτρεψε στο Tomarigi να ελέγχει το τερματικό. Μετά μπορείς να κλείσεις τη συνεδρία εδώ"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Η συνεδρία της αναφοράς «$TITLE$» έκλεισε",
     "placeholders": {
       "title": {
         "content": "$1"

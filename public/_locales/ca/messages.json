@@ -1616,70 +1616,70 @@
     "message": "El que has escrit també s’envia"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Aquesta sessió ha acabat la feina. Pots tancar-la amb «Tancar l’informe i la sessió», al final de l’informe."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Aquesta sessió ha acabat la feina. Per tancar-la des d’aquí, fes servir el botó del final de l’informe per permetre que Tomarigi controli el terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Aquesta sessió ha acabat la feina. Per tancar-la des d’aquí, permet que Tomarigi controli el terminal a Configuració del Sistema. El botó del final de l’informe obre Configuració del Sistema."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Aquesta sessió està a punt d’acabar la feina. Quan acabi, podràs tancar-la amb «Tancar l’informe i la sessió», al final de l’informe."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Aquesta sessió ha acabat la feina. Tomarigi no la pot tancar, així que, quan hagis llegit l’informe, tanca-la al terminal."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "No tanquis encara aquesta sessió."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Després d’enviar l’informe, la sessió ha començat una altra cosa. Per preguntar a la IA si es pot tancar, prem «Demana tancar»."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Aquesta sessió s’ha tancat. Encara pots llegir l’informe."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Dir a la IA que ho he llegit i tancar només l’informe"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Tancar l’informe i la sessió"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Permetre que Tomarigi controli el terminal"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "«Tancar l’informe i la sessió» també tanca el seu plafó al terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "«Dir a la IA que ho he llegit i tancar només l’informe» també envia el que has escrit. Per tancar la sessió sense enviar-ho, esborra el que has escrit"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "«Dir a la IA que ho he llegit i tancar només l’informe» també envia el que has escrit. Per tancar la sessió sense enviar-ho, esborra el que has escrit i espera que la sessió acabi"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "«Dir a la IA que ho he llegit i tancar només l’informe» també envia el que has escrit. Per tancar la sessió sense enviar-ho, esborra el que has escrit i després permet que Tomarigi controli el terminal"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "«Dir a la IA que ho he llegit i tancar només l’informe» també envia el que has escrit. Mira la resposta de la IA abans de tancar la sessió al terminal"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Podràs prémer «Tancar l’informe i la sessió» quan la sessió acabi"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "S’està tancant la sessió…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "No s’ha pogut tancar la sessió. Torna a prémer «Tancar l’informe i la sessió» o tanca-la al terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Quan premis «Permetre que Tomarigi controli el terminal», macOS et demanarà confirmació. Després podràs tancar la sessió aquí"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "A Configuració del Sistema, a «Privacitat i seguretat» > «Automatització», permet que Tomarigi controli el terminal. Després podràs tancar la sessió aquí"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "S’ha tancat la sessió de «$TITLE$»",
     "placeholders": {
       "title": {
         "content": "$1"

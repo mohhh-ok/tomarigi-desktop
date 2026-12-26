@@ -1616,70 +1616,70 @@
     "message": "Apa yang anda tulis turut dihantar"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Sesi ini telah menyelesaikan kerjanya. Anda boleh menutupnya dengan “Tutup laporan dan sesi” di hujung laporan."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Sesi ini telah menyelesaikan kerjanya. Untuk menutupnya dari sini, gunakan butang di hujung laporan untuk membenarkan Tomarigi mengawal terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Sesi ini telah menyelesaikan kerjanya. Untuk menutupnya dari sini, benarkan Tomarigi mengawal terminal dalam Seting Sistem. Butang di hujung laporan membuka Seting Sistem."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Sesi ini hampir menyelesaikan kerjanya. Selepas selesai, anda boleh menutupnya dengan “Tutup laporan dan sesi” di hujung laporan."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Sesi ini telah menyelesaikan kerjanya. Tomarigi tidak dapat menutupnya, jadi selepas membaca laporan, tutuplah dalam terminal."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Jangan tutup sesi ini lagi."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Selepas menghantar laporan, sesi memulakan kerja lain. Untuk bertanya kepada AI sama ada sesi boleh ditutup, tekan “Minta ditutup”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Sesi ini telah ditutup. Anda masih boleh membaca laporan."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Beritahu AI bahawa sudah dibaca, kemudian tutup laporan sahaja"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Tutup laporan dan sesi"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Benarkan Tomarigi mengawal terminal"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "“Tutup laporan dan sesi” turut menutup anak tetingkapnya dalam terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "“Beritahu AI bahawa sudah dibaca, kemudian tutup laporan sahaja” turut menghantar apa yang anda tulis. Untuk menutup sesi tanpa menghantarnya, padamkan apa yang anda tulis"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "“Beritahu AI bahawa sudah dibaca, kemudian tutup laporan sahaja” turut menghantar apa yang anda tulis. Untuk menutup sesi tanpa menghantarnya, padamkan apa yang anda tulis dan tunggu sehingga sesi selesai"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "“Beritahu AI bahawa sudah dibaca, kemudian tutup laporan sahaja” turut menghantar apa yang anda tulis. Untuk menutup sesi tanpa menghantarnya, padamkan apa yang anda tulis, kemudian benarkan Tomarigi mengawal terminal"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "“Beritahu AI bahawa sudah dibaca, kemudian tutup laporan sahaja” turut menghantar apa yang anda tulis. Lihat jawapan AI sebelum menutup sesi dalam terminal"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Anda boleh menekan “Tutup laporan dan sesi” selepas sesi selesai"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Menutup sesi…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Sesi tidak dapat ditutup. Tekan “Tutup laporan dan sesi” sekali lagi, atau tutup dalam terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Apabila anda menekan “Benarkan Tomarigi mengawal terminal”, macOS meminta pengesahan. Selepas itu, anda boleh menutup sesi di sini"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Dalam Seting Sistem, di “Privasi & Keselamatan” > “Automasi”, benarkan Tomarigi mengawal terminal. Selepas itu, anda boleh menutup sesi di sini"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Sesi “$TITLE$” telah ditutup",
     "placeholders": {
       "title": {
         "content": "$1"

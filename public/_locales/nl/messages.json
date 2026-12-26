@@ -1616,70 +1616,70 @@
     "message": "Wat je hebt geschreven, wordt meegestuurd"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Deze sessie is klaar met haar werk. Je kunt haar sluiten met „Het rapport en de sessie sluiten” aan het einde van het rapport."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Deze sessie is klaar met haar werk. Wil je haar hier sluiten, geef Tomarigi dan met de knop aan het einde van het rapport toestemming om de terminal te bedienen."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Deze sessie is klaar met haar werk. Wil je haar hier sluiten, geef Tomarigi dan in Systeeminstellingen toestemming om de terminal te bedienen. De knop aan het einde van het rapport opent Systeeminstellingen."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Deze sessie is bijna klaar met haar werk. Daarna kun je haar sluiten met „Het rapport en de sessie sluiten” aan het einde van het rapport."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Deze sessie is klaar met haar werk. Tomarigi kan haar niet sluiten. Sluit haar in de terminal als je het rapport hebt gelezen."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Sluit deze sessie nog niet."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Na het versturen van het rapport is de sessie aan iets anders begonnen. Met „Vragen om te sluiten” vraag je de AI of ze kan worden gesloten."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Deze sessie is gesloten. Je kunt het rapport nog lezen."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "De AI laten weten dat ik het gelezen heb en alleen het rapport sluiten"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Het rapport en de sessie sluiten"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Tomarigi de terminal laten bedienen"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "„Het rapport en de sessie sluiten” sluit ook haar deelvenster in de terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "„De AI laten weten dat ik het gelezen heb en alleen het rapport sluiten” verstuurt ook wat je hebt geschreven. Wil je de sessie sluiten zonder het te versturen, verwijder dan wat je hebt geschreven"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "„De AI laten weten dat ik het gelezen heb en alleen het rapport sluiten” verstuurt ook wat je hebt geschreven. Wil je de sessie sluiten zonder het te versturen, verwijder dan wat je hebt geschreven en wacht tot de sessie klaar is"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "„De AI laten weten dat ik het gelezen heb en alleen het rapport sluiten” verstuurt ook wat je hebt geschreven. Wil je de sessie sluiten zonder het te versturen, verwijder dan wat je hebt geschreven en geef Tomarigi daarna toestemming om de terminal te bedienen"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "„De AI laten weten dat ik het gelezen heb en alleen het rapport sluiten” verstuurt ook wat je hebt geschreven. Bekijk het antwoord van de AI voordat je de sessie in de terminal sluit"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Je kunt op „Het rapport en de sessie sluiten” drukken zodra de sessie klaar is"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Sessie wordt gesloten…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "De sessie kon niet worden gesloten. Druk nog eens op „Het rapport en de sessie sluiten” of sluit haar in de terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Als je op „Tomarigi de terminal laten bedienen” drukt, vraagt macOS om bevestiging. Daarna kun je de sessie hier sluiten"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Geef Tomarigi in Systeeminstellingen, onder „Privacy en beveiliging” > „Automatisering”, toestemming om de terminal te bedienen. Daarna kun je de sessie hier sluiten"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "De sessie van „$TITLE$” is gesloten",
     "placeholders": {
       "title": {
         "content": "$1"

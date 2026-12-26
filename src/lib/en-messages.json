@@ -1619,10 +1619,10 @@
     "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "This session has finished its work. To close it from here, use the button at the end of the report to let Tomarigi control the terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. You can open System Settings with the button at the end of the report."
   },
   "reportClosableChecking": {
     "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."

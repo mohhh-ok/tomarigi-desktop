@@ -1616,70 +1616,70 @@
     "message": "Yang Anda tulis ikut dikirim"
   },
   "reportClosable": {
-    "message": "This session has finished its work. You can close it with “Close the report and the session” at the end of the report."
+    "message": "Sesi ini sudah menyelesaikan pekerjaannya. Anda bisa menutupnya dengan “Tutup laporan dan sesi” di akhir laporan."
   },
   "reportClosablePermission": {
-    "message": "This session has finished its work. To close it from here, let Tomarigi control the terminal, with the button at the end of the report."
+    "message": "Sesi ini sudah menyelesaikan pekerjaannya. Untuk menutupnya dari sini, gunakan tombol di akhir laporan untuk mengizinkan Tomarigi mengontrol terminal."
   },
   "reportClosableRefused": {
-    "message": "This session has finished its work. To close it from here, allow Tomarigi to control the terminal in System Settings. The button at the end of the report opens them."
+    "message": "Sesi ini sudah menyelesaikan pekerjaannya. Untuk menutupnya dari sini, izinkan Tomarigi mengontrol terminal di Pengaturan Sistem. Tombol di akhir laporan membuka Pengaturan Sistem."
   },
   "reportClosableChecking": {
-    "message": "This session is about to finish its work. Once it does, you can close it with “Close the report and the session” at the end of the report."
+    "message": "Sesi ini hampir menyelesaikan pekerjaannya. Setelah selesai, Anda bisa menutupnya dengan “Tutup laporan dan sesi” di akhir laporan."
   },
   "reportClosableByHand": {
-    "message": "This session has finished its work. Tomarigi can’t close it, so once you’ve read the report, close it in the terminal."
+    "message": "Sesi ini sudah menyelesaikan pekerjaannya. Tomarigi tidak bisa menutupnya, jadi setelah membaca laporan, tutuplah di terminal."
   },
   "reportClosableMovedOn": {
-    "message": "Don’t close this session yet."
+    "message": "Jangan tutup sesi ini dulu."
   },
   "reportClosableMovedOnDetail": {
-    "message": "It has started on something else since it sent the report. To ask the AI whether it can be closed, press “Ask to close”."
+    "message": "Setelah mengirim laporan, sesi memulai pekerjaan lain. Untuk menanyakan ke AI apakah sesi bisa ditutup, tekan “Minta ditutup”."
   },
   "reportSessionClosed": {
-    "message": "This session has been closed. You can still read the report."
+    "message": "Sesi ini sudah ditutup. Anda masih bisa membaca laporannya."
   },
   "reportReadKeepSession": {
-    "message": "Mark as read and close only the report"
+    "message": "Beri tahu AI bahwa sudah dibaca, lalu tutup laporan saja"
   },
   "reportCloseSession": {
-    "message": "Close the report and the session"
+    "message": "Tutup laporan dan sesi"
   },
   "reportAllowTerminal": {
-    "message": "Let Tomarigi control the terminal"
+    "message": "Izinkan Tomarigi mengontrol terminal"
   },
   "reportCloseSessionPane": {
-    "message": "“Close the report and the session” also closes its pane in the terminal"
+    "message": "“Tutup laporan dan sesi” juga menutup panelnya di terminal"
   },
   "reportCloseSessionWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written"
+    "message": "“Beri tahu AI bahwa sudah dibaca, lalu tutup laporan saja” juga mengirim yang Anda tulis. Untuk menutup sesi tanpa mengirimnya, hapus yang Anda tulis"
   },
   "reportCloseSessionWrittenChecking": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written and wait until the session finishes"
+    "message": "“Beri tahu AI bahwa sudah dibaca, lalu tutup laporan saja” juga mengirim yang Anda tulis. Untuk menutup sesi tanpa mengirimnya, hapus yang Anda tulis dan tunggu sampai sesi selesai"
   },
   "reportCloseSessionWrittenPermission": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. To close the session without sending it, delete what you’ve written, then allow Tomarigi to control the terminal"
+    "message": "“Beri tahu AI bahwa sudah dibaca, lalu tutup laporan saja” juga mengirim yang Anda tulis. Untuk menutup sesi tanpa mengirimnya, hapus yang Anda tulis, lalu izinkan Tomarigi mengontrol terminal"
   },
   "reportByHandWritten": {
-    "message": "“Mark as read and close only the report” also sends what you’ve written. Check the AI’s answer before you close the session in the terminal"
+    "message": "“Beri tahu AI bahwa sudah dibaca, lalu tutup laporan saja” juga mengirim yang Anda tulis. Lihat jawaban AI sebelum menutup sesi di terminal"
   },
   "reportCloseSessionChecking": {
-    "message": "You can press “Close the report and the session” once the session finishes"
+    "message": "Anda bisa menekan “Tutup laporan dan sesi” setelah sesi selesai"
   },
   "reportCloseSessionClosing": {
-    "message": "Closing the session…"
+    "message": "Menutup sesi…"
   },
   "reportCloseSessionFailed": {
-    "message": "Couldn’t close the session. Press “Close the report and the session” again, or close it in the terminal"
+    "message": "Sesi tidak bisa ditutup. Tekan “Tutup laporan dan sesi” lagi, atau tutup di terminal"
   },
   "reportCloseSessionPermission": {
-    "message": "Press “Let Tomarigi control the terminal” and macOS asks you to confirm. After that, you can close the session here"
+    "message": "Saat Anda menekan “Izinkan Tomarigi mengontrol terminal”, macOS meminta konfirmasi. Setelah itu, Anda bisa menutup sesi di sini"
   },
   "reportCloseSessionRefused": {
-    "message": "In System Settings, under “Privacy & Security” > “Automation”, allow Tomarigi to control the terminal. You can then close the session here"
+    "message": "Di Pengaturan Sistem, pada “Privasi & Keamanan” > “Automasi”, izinkan Tomarigi mengontrol terminal. Setelah itu, Anda bisa menutup sesi di sini"
   },
   "reportListSessionClosed": {
-    "message": "Closed the session for “$TITLE$”",
+    "message": "Sesi “$TITLE$” sudah ditutup",
     "placeholders": {
       "title": {
         "content": "$1"
