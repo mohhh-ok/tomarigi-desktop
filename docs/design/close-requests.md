@@ -80,6 +80,7 @@ Status: built (the section of the same name under "Detailed design"). F11 was go
 - F9. Only the session itself can say it can be closed. A report from a subagent never offers the press
 - F10. Works for Claude Code and Codex wherever #80 can close a pane. A report without the flag, and the close request button, are unchanged
 - F11. Pass: on a dev run, a Claude Code session and a Codex session (its own process, and a shared app-server) each send a report with the flag, and one press ends the report and closes that pane and no other. Writing a comment takes the press away, and removing it brings it back. Typing to the session while the report is open takes the press away with the reason. A failed close leaves the report usable. Where panes can't be closed, the window says to close it by hand, and after doing so the open report can still be read, with one line saying the session was closed. A subagent's report with the flag offers no press. A report without the flag is unchanged
+- F12. A session that sent a report without the flag, and later has nothing left to do or wait for, sends one short report with the flag instead of only writing so in the conversation, whether the last thing went by the user reading the report, a job ending or another session's message. A session that has sent no report doesn't, so users who only get short replies aren't sent closing reports (proposed by Claude, approved by the user: 「直して」). Before, a report was read, a promise to another session was settled later, and the session wrote only in the conversation that nothing was left, so the user never got the word that it had finished. This is a rule in the skill's text, so it can still be missed. The app doesn't guess from the replies that a session can be closed: only the session can tell what closing would lose (Claude's decision)
 
 ### Basic design of such a report
 
@@ -363,6 +364,7 @@ Words in `scripts/locales/report-closable.mjs`, every locale, after `user-review
 #### `SKILL.md` for such a report
 
 - "Send it" gets a paragraph: send with `--closable` only when this is the session's last report, section 4's steps 2 and 3 find nothing left, and the report asks the user nothing, in its text either; not from a subagent, and not while another report waits. The user may then close the session from the report, and the command may never print a reply. On `not-closable`, send again without the flag
+- "Send it" also has a paragraph for F12, and the `read` item of "Read what comes back" points to it when nothing is left
 - "Read what comes back": `sessionClosed`: do nothing more and end the turn
 
 #### Where the way of telling can miss
