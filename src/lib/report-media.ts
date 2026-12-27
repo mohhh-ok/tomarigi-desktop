@@ -66,21 +66,27 @@ export function urlTail(text: string, pos: number): number {
   return url.length > 2 ? url.length : 0;
 }
 
-const URL_HEAD = new RegExp(`^https?://${HOST_CHAR.source}+/`, "i");
-const HIRAGANA = /[\u3040-\u309f]/;
-const NOT_IN_KANA_PATH = /[\s<>"{}|\\^`\u3000-\u303f\uff00-\uffef]/;
-const NOT_ASCII = /[^!-~]/;
+// Hiragana, and 々 (U+3005): what URL_STOP ends a URL at but a path in Japanese has
+const KANA = /[\u3040-\u309f\u3005]/g;
 
-/** Whether `text` is, as a whole, one URL with hiragana in its path, which `urlTail` would cut there: the path ends in
- * `/`, as words right after a URL (`https://a.b/xを開く`) don't (docs/design/reports.md "Plain URLs"). Each step reads
- * the text once, so a long line costs no more than its length */
+/** Whether `text` is, as a whole, one URL with hiragana in its path: read as plain letters there, `urlTail` takes all of
+ * it, and the path ends in `/`, as words right after a URL (`https://a.b/xを開く`) don't (docs/design/reports.md "Plain
+ * URLs") */
 export function isKanaPathUrl(text: string): boolean {
-  const head = URL_HEAD.exec(text)?.[0];
-  if (!head) return false;
-  const rest = text.slice(head.length);
-  const query = rest.search(/[?#]/);
-  const path = query < 0 ? rest : rest.slice(0, query);
-  return path.endsWith("/") && HIRAGANA.test(path) && !NOT_IN_KANA_PATH.test(path) && !rest.includes("://") && (query < 0 || !NOT_ASCII.test(rest.slice(query)));
+  const scheme = /^https?:(?=\/\/)/i.exec(text)?.[0].length;
+  if (!scheme) return false;
+  const query = text.search(/[?#]/);
+  const path = query < 0 ? text : text.slice(0, query);
+  const kana = path.search(KANA);
+  const pathStart = path.indexOf("/", scheme + 2);
+  if (kana < 0 || pathStart < 0 || kana < pathStart || !path.endsWith("/") || text.includes("://", scheme + 2)) return false;
+  return urlTail(path.replace(KANA, "a") + text.slice(path.length), scheme) === text.length - scheme;
+}
+
+/** `url` as a link's `href`, or "" when it can't be one */
+function linkHref(md: MarkdownIt, url: string): string {
+  const href = md.normalizeLink(url);
+  return md.validateLink(href) ? href : "";
 }
 
 /** Makes the two tokens around a link's text what markdown-it's linkify gives them */
@@ -103,8 +109,8 @@ function linkKanaPathLines(md: MarkdownIt) {
     const newline = state.src.indexOf("\n", state.pos);
     const url = state.src.slice(state.pos, newline < 0 ? state.posMax : Math.min(newline, state.posMax)).trimEnd();
     if (!isKanaPathUrl(url)) return false;
-    const href = md.normalizeLink(url);
-    if (!md.validateLink(href)) return false;
+    const href = linkHref(md, url);
+    if (!href) return false;
     if (!silent) {
       const open = state.push("link_open", "a", 1);
       state.push("text", "", 0).content = md.normalizeLinkText(url);
@@ -128,8 +134,8 @@ function linkCodeUrls(md: MarkdownIt) {
       const out: Token[] = [];
       for (const token of block.children) {
         const url = token.type === "code_inline" ? wholeUrl(token.content) : "";
-        const href = url && md.normalizeLink(url);
-        if (!href || !md.validateLink(href)) {
+        const href = url && linkHref(md, url);
+        if (!href) {
           out.push(token);
           continue;
         }

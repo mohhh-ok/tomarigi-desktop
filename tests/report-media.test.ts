@@ -2,7 +2,7 @@
 // way by the command and the window, and how the window lays them out. Where each comes from and what kind it is by
 // its bytes are the command's, tested in Rust on the tables in tests/fixtures/reports/
 import { describe, expect, test } from "bun:test";
-import { isKanaPathUrl, mediaSources,reportMarkdown, urlTail } from "../src/lib/report-media.ts";
+import { isKanaPathUrl, mediaSources, reportMarkdown, urlTail } from "../src/lib/report-media.ts";
 import { mediaWhyKey, renderReport } from "../src/lib/report-markdown.ts";
 import ja from "../public/_locales/ja/messages.json";
 import sourcesTable from "./fixtures/reports/sources.json";
@@ -118,6 +118,9 @@ describe("plain URLs are links (R13, issue #46)", () => {
     ["a list item", `- ${kana}\n- 次`, [kanaLink]],
     ["a table cell", `| a | b |\n|---|---|\n| ${kana} | x |`, [kanaLink]],
     ["with a fragment", `${kana}#a`, [[`${kanaLink[0]}#a`, `${kana}#a`]]],
+    ["々 in the path", "https://example.com/人々の話/", [[`https://example.com/${encodeURIComponent("人々の話")}/`, "https://example.com/人々の話/"]]],
+    ["a full stop after a query, cut as before", `${kana}?a=1.`, [cut]],
+    ["a bracket after a fragment, cut as before", `${kana}#a)`, [cut]],
     ["inline code", `\`${kana}\``, [[kanaLink[0], `<code>${kana}</code>`]]],
     ["a link's own text", `[${kana}](https://a.example)`, [["https://a.example", kana]]],
     ["after other words, cut as before", `見る ${kana}`, [cut]],
