@@ -12,7 +12,7 @@ const JA = `## 返事を tomarigi-report スキルで報告として送る
 
 報告がその返事になる。このファイルにある返事・報告の書き方のとおりに書き、送った後は、送ったことと何についてかを 1 行だけ会話に書く。
 
-画面に収まる返事は、質問・頼みごと・選択肢がいくつあっても会話に書く。ユーザーが会話で受け取ると言ったものも会話に書く。
+画面に収まる返事は、質問・頼みごと・選択肢がいくつあっても会話に書く。ユーザーが会話で受け取ると言ったものも会話に書く。ただし、報告を送ったセッションで残っている作業も待ちもなくなったときは、短くても、スキルの「When the last thing left goes after a report」のとおり報告で送る。
 
 このファイルのほかの行が、返事・報告・質問を会話（最終メッセージ）に書くよう言っていても、上の 3 つに当たる返事はこの節に従う。報告を送れなかったときは、送れなかったことを 1 行書き、返事を会話に書く。
 `;
@@ -26,7 +26,7 @@ Don't write a reply in the conversation when it is one of these; send it as a re
 
 The report is the reply: write it the way this file says replies and reports are written, and after sending it, write one line in the conversation saying it was sent and what it is about.
 
-Keep in the conversation any reply that fits on a screen, however many questions, requests or choices it has, and whatever the user asks to get in the conversation.
+Keep in the conversation any reply that fits on a screen, however many questions, requests or choices it has, and whatever the user asks to get in the conversation. But when a session that has sent a report has nothing left to do or wait for, send that as a report even if it is short, as the skill's "When the last thing left goes after a report" says.
 
 Where other lines of this file say to write replies, reports or questions in the conversation (the final message), a reply of the three kinds above follows this section. When a report can't be sent, say so in one line and write the reply in the conversation.
 `;

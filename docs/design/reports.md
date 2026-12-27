@@ -400,6 +400,7 @@ Decision: the feature is in released builds too (the user: 「ろーかるげん
 - R16. Someone using the app gets a report, not a long message in the conversation, when what their agent (Claude Code or Codex, with the skill registered by the app) is about to tell them is one of these: a long write-up (findings, a triage, a plan), media to show, or something they asked to get as a report. A reply that fits on a screen stays in the conversation however many questions, requests or choices it has (the user, 2026-12-10, after a reply of one text to send and one approval was sent as a report: 「こんなことでtomarigireportつかうなよ」; the user then chose to drop "two or more items to answer or decide" from the cases, which until then sent such a reply whatever its length). It works with nothing the user sets up themselves; what the app installs when the user presses Register may be used (the user asked for this; it is written for the app's users, not for the developer)
   - "Long" is more than fits on about one screen of the conversation; a write-up of a dozen lines or so stays in the conversation, with or without things for the user to answer or decide (Claude's own decision, after a measurement where such a reply, about 1,200 characters of findings, was sent in only 3 or 4 of 8 runs however the description put it, and such a reply reads fine in the conversation)
   - Stays in the conversation: a short answer to what the user just asked, a one-line status, questions, requests or choices in a reply that fits on a screen, a short write-up as above, and replies in the middle of work that the user isn't asked to act on (Claude's own decision, where the line between the two kinds is drawn)
+  - Sent although it fits on a screen: the closing report of a session that has sent a report and now has nothing left (F12 in "Close requests")
   - The user's word wins: when the user says to answer in the conversation (or not to send a report), the agent does so
   - When a report is sent, the conversation gets one line saying it was sent and what it is about, not the report's content again. When it can't be sent (Tomarigi isn't running, the skill isn't registered), the agent says so in a line and writes it in the conversation, as the skill says now (Claude's own decisions)
   - In Codex, a report it decides to send isn't dropped because of its sandbox or the user's approval settings: it reaches the app, or the user is asked in one line whether to send it and why it was stopped (the user: 「codexのきょかもとめないのはなおして」). Where the platform allows, it reaches the app without the user being asked (Claude's own decision: a report written into the user's own folder needs no approval)
@@ -2072,7 +2073,7 @@ ja:
 
 報告がその返事になる。このファイルにある返事・報告の書き方のとおりに書き、送った後は、送ったことと何についてかを 1 行だけ会話に書く。
 
-画面に収まる返事は、質問・頼みごと・選択肢がいくつあっても会話に書く。ユーザーが会話で受け取ると言ったものも会話に書く。
+画面に収まる返事は、質問・頼みごと・選択肢がいくつあっても会話に書く。ユーザーが会話で受け取ると言ったものも会話に書く。ただし、報告を送ったセッションで残っている作業も待ちもなくなったときは、短くても、スキルの「When the last thing left goes after a report」のとおり報告で送る。
 
 このファイルのほかの行が、返事・報告・質問を会話（最終メッセージ）に書くよう言っていても、上の 3 つに当たる返事はこの節に従う。報告を送れなかったときは、送れなかったことを 1 行書き、返事を会話に書く。
 ```
@@ -2089,7 +2090,7 @@ Don't write a reply in the conversation when it is one of these; send it as a re
 
 The report is the reply: write it the way this file says replies and reports are written, and after sending it, write one line in the conversation saying it was sent and what it is about.
 
-Keep in the conversation any reply that fits on a screen, however many questions, requests or choices it has, and whatever the user asks to get in the conversation.
+Keep in the conversation any reply that fits on a screen, however many questions, requests or choices it has, and whatever the user asks to get in the conversation. But when a session that has sent a report has nothing left to do or wait for, send that as a report even if it is short, as the skill's "When the last thing left goes after a report" says.
 
 Where other lines of this file say to write replies, reports or questions in the conversation (the final message), a reply of the three kinds above follows this section. When a report can't be sent, say so in one line and write the reply in the conversation.
 ```
