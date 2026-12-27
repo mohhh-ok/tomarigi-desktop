@@ -277,6 +277,13 @@ for (const engine of ENGINES) {
       b = await load();
       const code = await up.locator('.report-markdown a[href="https://example.com/runs/48/raw"] > code').count();
       check(engine, "inline code that is one URL is a link around the code", code === 1);
+      opened.length = 0;
+      const kana = "https://example.com/posts/55と56の比較/";
+      const kanaLink = up.locator(".report-markdown a", { hasText: "/posts/" });
+      const kanaText = await kanaLink.innerText();
+      await kanaLink.click();
+      await up.waitForTimeout(100);
+      check(engine, "a line that is one URL with hiragana in its path opens it whole", kanaText === kana && opened.join() === encodeURI(kana), `${kanaText} / ${opened.join()}`);
       await ux.close();
     }
 

@@ -218,6 +218,7 @@ The scan takes **2.4 s** cold and 0.3 s warm on 40 sessions; most of it is readi
 - keep the [tail cache](https://example.com/cache) warm across polls
 - leave the 1 MiB read back as it is
 - 計測のログは https://example.com/runs/48を見てください（\`https://example.com/runs/48/raw\` は生のまま）
+- https://example.com/posts/55と56の比較/
 
 ![chart of scan times](chart.png)
 
