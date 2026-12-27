@@ -66,22 +66,40 @@ export function urlTail(text: string, pos: number): number {
   return url.length > 2 ? url.length : 0;
 }
 
-// `https://a.b/xを開く` can't be told from a path in hiragana, but words after a URL don't end in `/`
-const KANA_PATH_URL = /^https?:\/\/[A-Za-z0-9.\-:@[\]%_~!$&'()*+,;=]+\/[^\s<>"{}|\\^`　-〿＀-￯]*[぀-ゟ][^\s<>"{}|\\^`　-〿＀-￯]*\/(?:[?#][!-~]*)?$/i;
+const URL_HEAD = new RegExp(`^https?://${HOST_CHAR.source}+/`, "i");
+const HIRAGANA = /[\u3040-\u309f]/;
+const NOT_IN_KANA_PATH = /[\s<>"{}|\\^`\u3000-\u303f\uff00-\uffef]/;
+const NOT_ASCII = /[^!-~]/;
 
-/** Whether `text` is, as a whole, one URL with hiragana in its path, which `urlTail` would cut there
- * (docs/design/reports.md "Plain URLs") */
+/** Whether `text` is, as a whole, one URL with hiragana in its path, which `urlTail` would cut there: the path ends in
+ * `/`, as words right after a URL (`https://a.b/xを開く`) don't (docs/design/reports.md "Plain URLs"). Each step reads
+ * the text once, so a long line costs no more than its length */
 export function isKanaPathUrl(text: string): boolean {
-  return KANA_PATH_URL.test(text) && text.indexOf("://") === text.lastIndexOf("://");
+  const head = URL_HEAD.exec(text)?.[0];
+  if (!head) return false;
+  const rest = text.slice(head.length);
+  const query = rest.search(/[?#]/);
+  const path = query < 0 ? rest : rest.slice(0, query);
+  return path.endsWith("/") && HIRAGANA.test(path) && !NOT_IN_KANA_PATH.test(path) && !rest.includes("://") && (query < 0 || !NOT_ASCII.test(rest.slice(query)));
+}
+
+/** Makes the two tokens around a link's text what markdown-it's linkify gives them */
+function asAutoLink(open: Token, close: Token, href: string) {
+  open.attrs = [["href", href]];
+  for (const token of [open, close]) {
+    token.markup = "linkify";
+    token.info = "auto";
+  }
 }
 
 // A line that is one URL with hiragana in its path is a link to its end. An inline rule, as linkify's validate isn't
 // told what stands before the URL
 function linkKanaPathLines(md: MarkdownIt) {
   md.inline.ruler.before("text", "kana_path_url", (state, silent) => {
-    if (state.linkLevel > 0) return false;
-    const lineStart = state.src.lastIndexOf("\n", state.pos - 1) + 1;
-    if (state.pos > 0 && state.src.slice(lineStart, state.pos).trim() !== "") return false;
+    if (state.linkLevel > 0 || !/^http/i.test(state.src.slice(state.pos, state.pos + 4))) return false;
+    let before = state.pos;
+    while (before > 0 && state.src[before - 1] === " ") before--;
+    if (before > 0 && state.src[before - 1] !== "\n") return false;
     const newline = state.src.indexOf("\n", state.pos);
     const url = state.src.slice(state.pos, newline < 0 ? state.posMax : Math.min(newline, state.posMax)).trimEnd();
     if (!isKanaPathUrl(url)) return false;
@@ -89,13 +107,8 @@ function linkKanaPathLines(md: MarkdownIt) {
     if (!md.validateLink(href)) return false;
     if (!silent) {
       const open = state.push("link_open", "a", 1);
-      open.attrs = [["href", href]];
-      open.markup = "linkify";
-      open.info = "auto";
       state.push("text", "", 0).content = md.normalizeLinkText(url);
-      const close = state.push("link_close", "a", -1);
-      close.markup = "linkify";
-      close.info = "auto";
+      asAutoLink(open, state.push("link_close", "a", -1), href);
     }
     state.pos += url.length;
     return true;
@@ -121,12 +134,8 @@ function linkCodeUrls(md: MarkdownIt) {
           continue;
         }
         const open = new state.Token("link_open", "a", 1);
-        open.attrs = [["href", href]];
-        open.markup = "linkify";
-        open.info = "auto";
         const close = new state.Token("link_close", "a", -1);
-        close.markup = "linkify";
-        close.info = "auto";
+        asAutoLink(open, close, href);
         out.push(open, token, close);
       }
       block.children = out;

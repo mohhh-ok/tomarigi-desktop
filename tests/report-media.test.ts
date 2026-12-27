@@ -2,7 +2,7 @@
 // way by the command and the window, and how the window lays them out. Where each comes from and what kind it is by
 // its bytes are the command's, tested in Rust on the tables in tests/fixtures/reports/
 import { describe, expect, test } from "bun:test";
-import { mediaSources, reportMarkdown, urlTail } from "../src/lib/report-media.ts";
+import { isKanaPathUrl, mediaSources,reportMarkdown, urlTail } from "../src/lib/report-media.ts";
 import { mediaWhyKey, renderReport } from "../src/lib/report-markdown.ts";
 import ja from "../public/_locales/ja/messages.json";
 import sourcesTable from "./fixtures/reports/sources.json";
@@ -127,6 +127,16 @@ describe("plain URLs are links (R13, issue #46)", () => {
     ["two URLs in one line, cut as before", "https://a.example/xとhttps://b.example/y/", [self("https://a.example/x"), self("https://b.example/y/")]],
   ])("hiragana in the path: %s", (_, markdown, want) => {
     expect(links(markdown)).toEqual(want);
+  });
+
+  test("a long line that is almost such a URL is told quickly", () => {
+    const start = performance.now();
+    for (const tail of ["あ/", "あ", "/", ":http"]) {
+      const line = `https://example.com/${tail.repeat(50_000)}`;
+      expect(isKanaPathUrl(`${line}、`)).toBe(false);
+      md.render(`${line}、`);
+    }
+    expect(performance.now() - start).toBeLessThan(2000);
   });
 
   test("the window lays a plain URL out as a link too", () => {
