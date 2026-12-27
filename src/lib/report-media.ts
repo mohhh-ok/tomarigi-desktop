@@ -66,15 +66,56 @@ export function urlTail(text: string, pos: number): number {
   return url.length > 2 ? url.length : 0;
 }
 
+// `https://a.b/xを開く` can't be told from a path in hiragana, but words after a URL don't end in `/`
+const KANA_PATH_URL = /^https?:\/\/[A-Za-z0-9.\-:@[\]%_~!$&'()*+,;=]+\/[^\s<>"{}|\\^`　-〿＀-￯]*[぀-ゟ][^\s<>"{}|\\^`　-〿＀-￯]*\/(?:[?#][!-~]*)?$/i;
+
+/** Whether `text` is, as a whole, one URL with hiragana in its path, which `urlTail` would cut there
+ * (docs/design/reports.md "Plain URLs") */
+export function isKanaPathUrl(text: string): boolean {
+  return KANA_PATH_URL.test(text) && text.indexOf("://") === text.lastIndexOf("://");
+}
+
+// A line that is one URL with hiragana in its path is a link to its end. An inline rule, as linkify's validate isn't
+// told what stands before the URL
+function linkKanaPathLines(md: MarkdownIt) {
+  md.inline.ruler.before("text", "kana_path_url", (state, silent) => {
+    if (state.linkLevel > 0) return false;
+    const lineStart = state.src.lastIndexOf("\n", state.pos - 1) + 1;
+    if (state.pos > 0 && state.src.slice(lineStart, state.pos).trim() !== "") return false;
+    const newline = state.src.indexOf("\n", state.pos);
+    const url = state.src.slice(state.pos, newline < 0 ? state.posMax : Math.min(newline, state.posMax)).trimEnd();
+    if (!isKanaPathUrl(url)) return false;
+    const href = md.normalizeLink(url);
+    if (!md.validateLink(href)) return false;
+    if (!silent) {
+      const open = state.push("link_open", "a", 1);
+      open.attrs = [["href", href]];
+      open.markup = "linkify";
+      open.info = "auto";
+      state.push("text", "", 0).content = md.normalizeLinkText(url);
+      const close = state.push("link_close", "a", -1);
+      close.markup = "linkify";
+      close.info = "auto";
+    }
+    state.pos += url.length;
+    return true;
+  });
+}
+
 // Inline code that is one URL and nothing else becomes a link around the code (docs/design/reports.md "Plain URLs")
 function linkCodeUrls(md: MarkdownIt) {
+  const wholeUrl = (text: string) => {
+    if (isKanaPathUrl(text)) return text;
+    const match = md.linkify.matchAtStart(text);
+    return match && match.lastIndex === text.length ? match.url : "";
+  };
   md.core.ruler.after("linkify", "code_url", (state) => {
     for (const block of state.tokens) {
       if (block.type !== "inline" || !block.children) continue;
       const out: Token[] = [];
       for (const token of block.children) {
-        const match = token.type === "code_inline" ? md.linkify.matchAtStart(token.content) : null;
-        const href = match && match.lastIndex === token.content.length ? md.normalizeLink(match.url) : "";
+        const url = token.type === "code_inline" ? wholeUrl(token.content) : "";
+        const href = url && md.normalizeLink(url);
         if (!href || !md.validateLink(href)) {
           out.push(token);
           continue;
@@ -106,6 +147,7 @@ export function reportMarkdown(): MarkdownIt {
     .add("https:", { validate: urlTail })
     .add("ftp:", null)
     .add("//", null);
+  linkKanaPathLines(md);
   linkCodeUrls(md);
   reportButtons(md);
   return md;

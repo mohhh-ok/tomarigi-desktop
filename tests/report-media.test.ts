@@ -109,6 +109,26 @@ describe("plain URLs are links (R13, issue #46)", () => {
     expect(links(markdown)).toEqual([]);
   });
 
+  const kana = "https://example.com/posts/55と56の比較/";
+  const kanaLink = [`https://example.com/posts/${encodeURIComponent("55と56の比較")}/`, kana];
+  const cut = self("https://example.com/posts/55");
+  test.each([
+    ["a line of its own", kana, [kanaLink]],
+    ["a line among others", `前の行\n${kana}  \n次の行`, [kanaLink]],
+    ["a list item", `- ${kana}\n- 次`, [kanaLink]],
+    ["a table cell", `| a | b |\n|---|---|\n| ${kana} | x |`, [kanaLink]],
+    ["with a fragment", `${kana}#a`, [[`${kanaLink[0]}#a`, `${kana}#a`]]],
+    ["inline code", `\`${kana}\``, [[kanaLink[0], `<code>${kana}</code>`]]],
+    ["a link's own text", `[${kana}](https://a.example)`, [["https://a.example", kana]]],
+    ["after other words, cut as before", `見る ${kana}`, [cut]],
+    ["before other words, cut as before", `${kana} を見る`, [cut]],
+    ["words right after a path, cut as before", "https://example.com/aを開く", [self("https://example.com/a")]],
+    ["words right after a host, cut as before", "https://example.comのa/", [self("https://example.com")]],
+    ["two URLs in one line, cut as before", "https://a.example/xとhttps://b.example/y/", [self("https://a.example/x"), self("https://b.example/y/")]],
+  ])("hiragana in the path: %s", (_, markdown, want) => {
+    expect(links(markdown)).toEqual(want);
+  });
+
   test("the window lays a plain URL out as a link too", () => {
     expect(renderReport("見る https://example.com/a")).toContain('<a href="https://example.com/a">https://example.com/a</a>');
   });
