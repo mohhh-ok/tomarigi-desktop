@@ -15,16 +15,31 @@
     "message": "پوشه‌ای را انتخاب کنید که دستیار برنامه‌نویسی هوش مصنوعی شما گزارش‌های نشست را در آن نگه می‌دارد، و پرنده‌ها روی جایگاه می‌نشینند."
   },
   "setupMovedFolderHint": {
-    "message": "اگر مکان را با یک متغیر محیطی (CLAUDE_CONFIG_DIR، COPILOT_HOME و غیره) تغییر داده‌اید، پوشه‌ی هم‌نام داخل آن را انتخاب کنید."
+    "message": "اگر مکان یک عامل را با متغیر محیطی (CLAUDE_CONFIG_DIR، COPILOT_HOME و غیره) تغییر داده‌اید، پوشه را اینجا اضافه کنید."
   },
-  "setupPickPrefix": {
-    "message": "در پنجرهٔ انتخاب، "
+  "setupAddPress": {
+    "message": "$BUTTON$ را بزنید",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " را بزنید، سپس "
+  "setupAddGoTo": {
+    "message": "در پنجره‌ای که باز می‌شود، Cmd+Shift+G را بزنید و مسیر پوشهٔ $FOLDER$ در مکان جدید را وارد کنید",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " را تایپ کنید (این یک پوشهٔ مخفی است)."
+  "setupAddPick": {
+    "message": "در پنجره‌ای که باز می‌شود، پوشهٔ $FOLDER$ در مکان جدید را انتخاب کنید",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "برپاسازی جایگاه"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "کپی مسیر"
   },
   "closeButtonAria": {
     "message": "بستن"
@@ -479,7 +491,7 @@
     "message": "صدای سیستم"
   },
   "readoutVoiceLocal": {
-    "message": "سرور گفتار محلی"
+    "message": "سرور گفتار محلی (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "نوع سرور"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "«$BUTTON$» مهارت را حذف می‌کند و دیگر گزارشی نمی‌رسد.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "گزارش‌ها نه به Tomarigi می‌رسند و نه به $APP$. برای دریافت آن‌ها در $APP$، از تنظیمات $APP$ تغییرش دهید.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "اگر خاموش باشد، گزارش فقط نماد Tomarigi را علامت می‌زند. اگر نماد را نمی‌بینید، Tomarigi را دوباره باز کنید تا گزارش‌ها را ببینید."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "این میزکار نماد Tomarigi را نشان نمی‌دهد. اگر خاموش باشد، چیزی رسیدن گزارش را خبر نمی‌دهد."
+    "message": "این میزکار نماد Tomarigi را نشان نمی‌دهد. اگر خاموش باشد، چیزی رسیدن گزارش را خبر نمی‌دهد. برای خواندن آن، Tomarigi را دوباره باز کنید."
   },
   "loginStartLabel": {
     "message": "اجرای Tomarigi هنگام ورود به سیستم"
@@ -2232,7 +2252,12 @@
     "message": "وقتی گزارشی یا پاسخ اینکه آیا نشستی را می‌شود بست برسد، صدایی خبر می‌دهد."
   },
   "foldersAbout": {
-    "message": "Tomarigi سوابق نشست‌ها را اینجا می‌خواند تا هر گزارش را به نام نشستش بنامد و ترمینال آن را پیدا کند. مهارت گزارش هم به پوشه‌های Claude Code اضافه می‌شود."
+    "message": "Tomarigi سوابق نشست‌ها را اینجا می‌خواند تا هر گزارش را به نام نشستش بنامد و ترمینال آن را پیدا کند. اگر جایی را که Claude Code یا Codex آن‌ها را نگه می‌دارد تغییر داده‌اید، آن پوشه را اینجا اضافه کنید. برای Claude Code، سپس در «$SECTION$» هم سطری برای آن مکان می‌آید.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "خروج از Tomarigi"

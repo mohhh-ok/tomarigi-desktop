@@ -15,16 +15,31 @@
     "message": "Vælg den mappe, hvor din AI-kodeagent gemmer sine sessionslogs, så begynder fuglene at lande på pinden."
   },
   "setupMovedFolderHint": {
-    "message": "Hvis du har flyttet placeringen med en miljøvariabel (CLAUDE_CONFIG_DIR, COPILOT_HOME osv.), så vælg mappen med samme navn inde i den."
+    "message": "Tilføj en mappe her, hvis du har flyttet en agents placering med en miljøvariabel (CLAUDE_CONFIG_DIR, COPILOT_HOME osv.)."
   },
-  "setupPickPrefix": {
-    "message": "Tryk på "
+  "setupAddPress": {
+    "message": "Tryk på $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " i vælgeren, og skriv derefter "
+  "setupAddGoTo": {
+    "message": "Tryk på Cmd+Shift+G i vinduet, der åbnes, og indtast stien til mappen $FOLDER$ på den nye placering",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (det er en skjult mappe)."
+  "setupAddPick": {
+    "message": "Vælg mappen $FOLDER$ på den nye placering i vinduet, der åbnes",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Sæt pinden op"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopiér sti"
   },
   "closeButtonAria": {
     "message": "Luk"
@@ -479,7 +491,7 @@
     "message": "Systemstemme"
   },
   "readoutVoiceLocal": {
-    "message": "Lokal taleserver"
+    "message": "Lokal taleserver (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Servertype"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "»$BUTTON$« fjerner færdigheden, og der kommer ikke flere rapporter.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Rapporterne kommer hverken til Tomarigi eller til $APP$. Vil du modtage dem i $APP$, skal du skifte i indstillingerne for $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Når det er slået fra, markerer en rapport kun Tomarigis symbol. Kan du ikke se symbolet, så åbn Tomarigi igen for at se rapporterne."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Dette skrivebord viser ikke Tomarigis symbol. Når det er slået fra, fortæller intet, at der er kommet en rapport."
+    "message": "Dette skrivebord viser ikke Tomarigis symbol. Når det er slået fra, fortæller intet, at der er kommet en rapport. Åbn Tomarigi igen for at læse den."
   },
   "loginStartLabel": {
     "message": "Start Tomarigi ved login"
@@ -2232,7 +2252,12 @@
     "message": "En stemme siger til, når der kommer en rapport eller svaret på, om en session kan lukkes."
   },
   "foldersAbout": {
-    "message": "Tomarigi læser sessionsloggene her for at navngive hver rapport efter dens session og finde dens terminal. Rapportfærdigheden tilføjes også i Claude Codes mapper."
+    "message": "Tomarigi læser sessionsloggene her for at navngive hver rapport efter dens session og finde dens terminal. Har du ændret, hvor Claude Code eller Codex gemmer dem, så tilføj den mappe her. For Claude Code får »$SECTION$« så også en række for den placering.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Slut Tomarigi"

@@ -15,16 +15,31 @@
     "message": "Válaszd ki azt a mappát, ahol az általad használt AI-kódolóügynök tárolja a munkamenet-naplóit, és a madarak elkezdenek leszállni az ülőrúdra."
   },
   "setupMovedFolderHint": {
-    "message": "Ha környezeti változóval (CLAUDE_CONFIG_DIR, COPILOT_HOME stb.) máshová tetted, válaszd az azon belüli, azonos nevű mappát."
+    "message": "Itt adj hozzá mappát, ha egy ügynök helyét környezeti változóval (CLAUDE_CONFIG_DIR, COPILOT_HOME stb.) megváltoztattad."
   },
-  "setupPickPrefix": {
-    "message": "A választóban nyomd meg a "
+  "setupAddPress": {
+    "message": "Nyomd meg: $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " gombot, majd írd be: "
+  "setupAddGoTo": {
+    "message": "A megnyíló ablakban nyomd meg a Cmd+Shift+G billentyűket, és írd be az új helyen lévő $FOLDER$ mappa útvonalát",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (ez egy rejtett mappa)."
+  "setupAddPick": {
+    "message": "A megnyíló ablakban válaszd ki az új helyen lévő $FOLDER$ mappát",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Ülőrúd felállítása"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Útvonal másolása"
   },
   "closeButtonAria": {
     "message": "Bezárás"
@@ -479,7 +491,7 @@
     "message": "Rendszerhang"
   },
   "readoutVoiceLocal": {
-    "message": "Helyi beszédkiszolgáló"
+    "message": "Helyi beszédkiszolgáló (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Kiszolgáló típusa"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "A „$BUTTON$” eltávolítja a képességet, és nem érkezik több jelentés.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "A jelentések sem a Tomarigibe, sem ide nem érkeznek: $APP$. Ha a(z) $APP$ alkalmazásban szeretné fogadni őket, váltson a(z) $APP$ beállításaiban.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Kikapcsolva a jelentés csak a Tomarigi ikonját jelöli meg. Ha nem látja az ikont, nyissa meg újra a Tomarigi alkalmazást a jelentésekhez."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Ez az asztal nem jeleníti meg a Tomarigi ikonját. Kikapcsolva semmi sem jelzi, hogy jelentés érkezett."
+    "message": "Ez az asztal nem jeleníti meg a Tomarigi ikonját. Kikapcsolva semmi sem jelzi, hogy jelentés érkezett. Az elolvasásához nyissa meg újra a Tomarigi alkalmazást."
   },
   "loginStartLabel": {
     "message": "A Tomarigi indítása bejelentkezéskor"
@@ -2232,7 +2252,12 @@
     "message": "Egy hang jelzi, ha jelentés érkezik, vagy válasz arra, hogy egy munkamenet bezárható-e."
   },
   "foldersAbout": {
-    "message": "A Tomarigi itt olvassa a munkamenetek naplóit, hogy a jelentéseket a munkamenetükről nevezze el, és megtalálja a terminált. A Claude Code mappáiba kerül a jelentésküldő képesség is."
+    "message": "A Tomarigi itt olvassa a munkamenetek naplóit, hogy a jelentéseket a munkamenetükről nevezze el, és megtalálja a terminált. Ha megváltoztatta, hová menti őket a Claude Code vagy a Codex, adja hozzá itt azt a mappát. A Claude Code esetén ekkor a „$SECTION$” részben is megjelenik egy sor ahhoz a helyhez.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Kilépés a Tomarigi alkalmazásból"

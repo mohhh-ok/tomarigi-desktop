@@ -15,16 +15,31 @@
     "message": "Escolha a pasta onde o seu agente de programação com IA guarda os registos de sessão e os pássaros começarão a pousar no poleiro."
   },
   "setupMovedFolderHint": {
-    "message": "Se mudou o local com uma variável de ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.), escolha a pasta com o mesmo nome dentro dele."
+    "message": "Adicione uma pasta aqui se mudou o local de um agente com uma variável de ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
-  "setupPickPrefix": {
-    "message": "No seletor, prima "
+  "setupAddPress": {
+    "message": "Prima $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", depois escreva "
+  "setupAddGoTo": {
+    "message": "Na janela que se abre, prima Cmd+Shift+G e introduza o caminho da pasta $FOLDER$ que está dentro do novo local",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (é uma pasta oculta)."
+  "setupAddPick": {
+    "message": "Na janela que se abre, escolha a pasta $FOLDER$ que está dentro do novo local",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Montar o poleiro"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Copiar caminho"
   },
   "closeButtonAria": {
     "message": "Fechar"
@@ -479,7 +491,7 @@
     "message": "Voz do sistema"
   },
   "readoutVoiceLocal": {
-    "message": "Servidor de voz local"
+    "message": "Servidor de voz local (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Tipo de servidor"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” remove a competência, e os relatórios deixam de chegar.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Os relatórios não vão nem para o Tomarigi nem para o $APP$. Para os receber no $APP$, mude nas definições do $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Se desativar, um relatório apenas marca o ícone do Tomarigi. Se não encontrar o ícone, abra novamente o Tomarigi para ver os relatórios."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Este ambiente de trabalho não mostra o ícone do Tomarigi: se desativar, nada avisará que chegou um relatório."
+    "message": "Este ambiente de trabalho não mostra o ícone do Tomarigi: se desativar, nada avisará que chegou um relatório. Abra o Tomarigi de novo para o ler."
   },
   "loginStartLabel": {
     "message": "Abrir o Tomarigi ao iniciar sessão no computador"
@@ -2232,7 +2252,12 @@
     "message": "Uma voz avisa quando chega um relatório ou a resposta sobre se uma sessão pode ser fechada."
   },
   "foldersAbout": {
-    "message": "O Tomarigi lê aqui os registos das sessões para dar a cada relatório o nome da sessão e encontrar o respetivo terminal. Nas pastas do Claude Code é também adicionada a competência de relatórios."
+    "message": "O Tomarigi lê aqui os registos das sessões para dar a cada relatório o nome da sessão e encontrar o respetivo terminal. Se mudou o local onde o Claude Code ou o Codex os guarda, adicione essa pasta aqui. No caso do Claude Code, “$SECTION$” passa a ter também uma linha para esse local.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Sair do Tomarigi"

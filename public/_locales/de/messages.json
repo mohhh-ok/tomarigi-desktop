@@ -15,16 +15,31 @@
     "message": "Wähle den Ordner, in dem dein KI-Coding-Agent seine Sitzungsprotokolle speichert, und Vögel beginnen, sich auf der Sitzstange niederzulassen."
   },
   "setupMovedFolderHint": {
-    "message": "Wenn du den Ort mit einer Umgebungsvariable (CLAUDE_CONFIG_DIR, COPILOT_HOME usw.) geändert hast, wähle darin den Ordner mit demselben Namen."
+    "message": "Füge hier einen Ordner hinzu, wenn du den Ort eines Agenten mit einer Umgebungsvariable (CLAUDE_CONFIG_DIR, COPILOT_HOME usw.) geändert hast."
   },
-  "setupPickPrefix": {
-    "message": "Drücke im Auswahldialog "
+  "setupAddPress": {
+    "message": "$BUTTON$ drücken",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " und gib dann "
+  "setupAddGoTo": {
+    "message": "Im geöffneten Fenster Cmd+Shift+G drücken und den Pfad des Ordners $FOLDER$ am neuen Ort eingeben",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " ein (es ist ein verstecktes Verzeichnis)."
+  "setupAddPick": {
+    "message": "Im geöffneten Fenster den Ordner $FOLDER$ am neuen Ort auswählen",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Sitzstange aufstellen"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Pfad kopieren"
   },
   "closeButtonAria": {
     "message": "Schließen"
@@ -479,7 +491,7 @@
     "message": "Systemstimme"
   },
   "readoutVoiceLocal": {
-    "message": "Lokaler Sprachserver"
+    "message": "Lokaler Sprachserver (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Servertyp"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$“ entfernt den Skill, und es kommen keine Berichte mehr.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Berichte kommen weder in Tomarigi noch in $APP$ an. Um sie in $APP$ zu empfangen, stellen Sie das in den Einstellungen von $APP$ um.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Wenn aus, markiert ein Bericht nur das Symbol von Tomarigi. Siehst du das Symbol nicht, öffne Tomarigi erneut, um die Berichte zu sehen."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Dieser Desktop zeigt kein Symbol von Tomarigi. Ist dies aus, weist nichts auf einen neuen Bericht hin."
+    "message": "Dieser Desktop zeigt kein Symbol von Tomarigi. Ist dies aus, weist nichts auf einen neuen Bericht hin. Öffne Tomarigi erneut, um ihn zu lesen."
   },
   "loginStartLabel": {
     "message": "Tomarigi bei der Anmeldung starten"
@@ -2232,7 +2252,12 @@
     "message": "Eine Stimme sagt dir, wenn ein Bericht kommt oder die Antwort, ob eine Sitzung geschlossen werden kann."
   },
   "foldersAbout": {
-    "message": "Tomarigi liest hier die Sitzungsprotokolle, um jeden Bericht nach seiner Sitzung zu benennen und ihr Terminal zu finden. In die Ordner von Claude Code kommt auch der Skill für Berichte."
+    "message": "Tomarigi liest hier die Sitzungsprotokolle, um jeden Bericht nach seiner Sitzung zu benennen und ihr Terminal zu finden. Wenn du geändert hast, wo Claude Code oder Codex sie ablegt, füge diesen Ordner hier hinzu. Bei Claude Code erscheint dann auch unter „$SECTION$“ eine Zeile für diesen Ort.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Tomarigi beenden"

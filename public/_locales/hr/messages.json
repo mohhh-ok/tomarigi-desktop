@@ -15,16 +15,31 @@
     "message": "Odaberite mapu u koju vaš AI agent za programiranje sprema zapise sesija, i ptice će početi slijetati na sjedalo."
   },
   "setupMovedFolderHint": {
-    "message": "Ako ste promijenili lokaciju varijablom okruženja (CLAUDE_CONFIG_DIR, COPILOT_HOME itd.), odaberite mapu istog naziva unutar nje."
+    "message": "Dodajte mapu ovdje ako ste lokaciju agenta promijenili varijablom okruženja (CLAUDE_CONFIG_DIR, COPILOT_HOME itd.)."
   },
-  "setupPickPrefix": {
-    "message": "U izborniku pritisnite "
+  "setupAddPress": {
+    "message": "Pritisnite $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", zatim upišite "
+  "setupAddGoTo": {
+    "message": "U prozoru koji se otvori pritisnite Cmd+Shift+G i upišite putanju mape $FOLDER$ na novoj lokaciji",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (to je skrivena mapa)."
+  "setupAddPick": {
+    "message": "U prozoru koji se otvori odaberite mapu $FOLDER$ na novoj lokaciji",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Postavi sjedalo"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopiraj putanju"
   },
   "closeButtonAria": {
     "message": "Zatvori"
@@ -479,7 +491,7 @@
     "message": "Glas sustava"
   },
   "readoutVoiceLocal": {
-    "message": "Lokalni poslužitelj za govor"
+    "message": "Lokalni poslužitelj za govor (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Vrsta poslužitelja"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$” uklanja vještinu i izvješća prestaju stizati.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Izvješća ne stižu ni u Tomarigi ni u aplikaciju $APP$. Da biste ih primali u aplikaciji $APP$, promijenite to u njezinim postavkama.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Kad je isključeno, izvješće samo označi ikonu Tomarigi. Ako ne vidite ikonu, ponovno otvorite Tomarigi da biste vidjeli izvješća."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Ova radna površina ne prikazuje ikonu Tomarigi. Kad je isključeno, ništa ne javlja da je stiglo izvješće."
+    "message": "Ova radna površina ne prikazuje ikonu Tomarigi. Kad je isključeno, ništa ne javlja da je stiglo izvješće. Ponovno otvorite Tomarigi da biste ga pročitali."
   },
   "loginStartLabel": {
     "message": "Pokreni Tomarigi pri prijavi"
@@ -2232,7 +2252,12 @@
     "message": "Glas javlja kad stigne izvješće ili odgovor može li se sesija zatvoriti."
   },
   "foldersAbout": {
-    "message": "Tomarigi ovdje čita zapise sesija kako bi izvješće nazvao po njegovoj sesiji i pronašao njezin terminal. U mape Claude Codea dodaje se i vještina za izvješća."
+    "message": "Tomarigi ovdje čita zapise sesija kako bi izvješće nazvao po njegovoj sesiji i pronašao njezin terminal. Ako ste promijenili mjesto na koje ih Claude Code ili Codex sprema, dodajte tu mapu ovdje. Za Claude Code se tada i u odjeljku „$SECTION$” pojavi redak za tu lokaciju.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Zatvori Tomarigi"

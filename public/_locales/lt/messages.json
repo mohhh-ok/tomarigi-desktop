@@ -15,16 +15,31 @@
     "message": "Pasirinkite aplanką, kuriame jūsų DI programavimo agentas saugo sesijų žurnalus, ir paukščiai pradės tūpti ant laktelės."
   },
   "setupMovedFolderHint": {
-    "message": "Jei vietą pakeitėte aplinkos kintamuoju (CLAUDE_CONFIG_DIR, COPILOT_HOME ir pan.), pasirinkite jame esantį tokio paties pavadinimo aplanką."
+    "message": "Pridėkite aplanką čia, jei agento vietą pakeitėte aplinkos kintamuoju (CLAUDE_CONFIG_DIR, COPILOT_HOME ir pan.)."
   },
-  "setupPickPrefix": {
-    "message": "Pasirinkimo lange paspauskite "
+  "setupAddPress": {
+    "message": "Paspauskite $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", tada įveskite "
+  "setupAddGoTo": {
+    "message": "Atsidariusiame lange paspauskite Cmd+Shift+G ir įveskite naujoje vietoje esančio aplanko $FOLDER$ kelią",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (tai paslėptas aplankas)."
+  "setupAddPick": {
+    "message": "Atsidariusiame lange pasirinkite naujoje vietoje esantį aplanką $FOLDER$",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Pastatyti laktelę"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopijuoti kelią"
   },
   "closeButtonAria": {
     "message": "Uždaryti"
@@ -479,7 +491,7 @@
     "message": "Sistemos balsas"
   },
   "readoutVoiceLocal": {
-    "message": "Vietinis kalbos serveris"
+    "message": "Vietinis kalbos serveris (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Serverio tipas"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$“ pašalina įgūdį, ir ataskaitos nebeateina.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Ataskaitos neateina nei į Tomarigi, nei į programą $APP$. Jei norite jas gauti programoje $APP$, perjunkite tai jos nustatymuose.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Išjungus ataskaita tik pažymi „Tomarigi“ piktogramą. Jei piktogramos nematote, dar kartą atverkite „Tomarigi“ ir pamatysite ataskaitas."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Šis darbalaukis nerodo „Tomarigi“ piktogramos. Išjungus niekas nepraneš, kad atėjo ataskaita."
+    "message": "Šis darbalaukis nerodo „Tomarigi“ piktogramos. Išjungus niekas nepraneš, kad atėjo ataskaita. Atverkite „Tomarigi“ dar kartą, kad ją perskaitytumėte."
   },
   "loginStartLabel": {
     "message": "Paleisti „Tomarigi“ prisijungus"
@@ -2232,7 +2252,12 @@
     "message": "Balsas praneša, kai ateina ataskaita arba atsakymas, ar galima uždaryti sesiją."
   },
   "foldersAbout": {
-    "message": "„Tomarigi“ čia skaito sesijų įrašus, kad ataskaitą pavadintų pagal jos sesiją ir rastų jos terminalą. Į „Claude Code“ aplankus pridedamas ir ataskaitų įgūdis."
+    "message": "„Tomarigi“ čia skaito sesijų įrašus, kad ataskaitą pavadintų pagal jos sesiją ir rastų jos terminalą. Jei pakeitėte vietą, kurioje juos saugo „Claude Code“ ar „Codex“, pridėkite tą aplanką čia. „Claude Code“ atveju tada ir skiltyje „$SECTION$“ atsiranda tos vietos eilutė.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Išjungti „Tomarigi“"

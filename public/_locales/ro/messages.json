@@ -15,16 +15,31 @@
     "message": "Alege folderul în care agentul tău de programare AI păstrează jurnalele de sesiune, iar păsările vor începe să aterizeze pe stinghie."
   },
   "setupMovedFolderHint": {
-    "message": "Dacă ai mutat locația cu o variabilă de mediu (CLAUDE_CONFIG_DIR, COPILOT_HOME etc.), alege folderul cu același nume din interiorul ei."
+    "message": "Adaugă aici un folder dacă ai mutat locația unui agent cu o variabilă de mediu (CLAUDE_CONFIG_DIR, COPILOT_HOME etc.)."
   },
-  "setupPickPrefix": {
-    "message": "În selector, apasă "
+  "setupAddPress": {
+    "message": "Apasă $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", apoi tastează "
+  "setupAddGoTo": {
+    "message": "În fereastra care se deschide, apasă Cmd+Shift+G și introdu calea folderului $FOLDER$ din noua locație",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (este un folder ascuns)."
+  "setupAddPick": {
+    "message": "În fereastra care se deschide, alege folderul $FOLDER$ din noua locație",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Instalează stinghia"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Copiază calea"
   },
   "closeButtonAria": {
     "message": "Închide"
@@ -479,7 +491,7 @@
     "message": "Vocea sistemului"
   },
   "readoutVoiceLocal": {
-    "message": "Server de voce local"
+    "message": "Server de voce local (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Tipul serverului"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$” elimină abilitatea, iar rapoartele nu mai vin.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Rapoartele nu ajung nici în Tomarigi, nici în $APP$. Pentru a le primi în $APP$, schimbați în setările $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Când este dezactivat, un raport doar marchează pictograma Tomarigi. Dacă nu vedeți pictograma, deschideți din nou Tomarigi pentru a vedea rapoartele."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Acest desktop nu arată pictograma Tomarigi. Când este dezactivat, nimic nu anunță sosirea unui raport."
+    "message": "Acest desktop nu arată pictograma Tomarigi. Când este dezactivat, nimic nu anunță sosirea unui raport. Deschideți din nou Tomarigi ca să îl citiți."
   },
   "loginStartLabel": {
     "message": "Pornește Tomarigi la autentificare"
@@ -2232,7 +2252,12 @@
     "message": "O voce anunță când sosește un raport sau răspunsul dacă o sesiune poate fi închisă."
   },
   "foldersAbout": {
-    "message": "Tomarigi citește aici jurnalele sesiunilor pentru a denumi fiecare raport după sesiunea lui și a-i găsi terminalul. În folderele Claude Code se adaugă și abilitatea pentru rapoarte."
+    "message": "Tomarigi citește aici jurnalele sesiunilor pentru a denumi fiecare raport după sesiunea lui și a-i găsi terminalul. Dacă ați schimbat locul în care le păstrează Claude Code sau Codex, adăugați aici acel folder. Pentru Claude Code, în „$SECTION$” apare apoi și un rând pentru acea locație.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Închide Tomarigi"

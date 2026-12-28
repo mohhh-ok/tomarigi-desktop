@@ -149,7 +149,7 @@ export default {
   // builds). Readout then works only through a local TTS server. docs/design/platforms.md "Platforms"
   voiceUnavailable: {
     en: "This system has no speech engine, so reading aloud works only through a local speech server.",
-    ja: "このシステムには音声合成の機能が無いため、読み上げはローカルの読み上げサーバーを選んだときだけ使えます。",
+    ja: "このシステムには音声合成の機能が無いため、読み上げは、自分で動かしている読み上げソフト（VOICEVOX など）を選んだときだけ使えます。",
     zh_CN: "此系统没有语音合成功能，因此只有选择本地朗读服务器时才能朗读。",
     zh_TW: "此系統沒有語音合成功能，因此只有選擇本機朗讀伺服器時才能朗讀。",
     ko: "이 시스템에는 음성 합성 기능이 없어 로컬 읽어주기 서버를 선택했을 때만 읽어주기를 사용할 수 있습니다.",
@@ -196,7 +196,7 @@ export default {
   // chosen. docs/design/readout-voice.md "Louder than the system voice allows"
   voiceVolumeCapped: {
     en: "On this computer the system voice can't go above 100%. To make it louder, choose a local speech server.",
-    ja: "このパソコンでは OS の声を 100% より大きくできません。もっと大きくするには、ローカルの読み上げサーバーを選んでください。",
+    ja: "このパソコンでは OS の音声を 100% より大きくできません。もっと大きくするには、自分で動かしている読み上げソフト（VOICEVOX など）を選んでください。",
     zh_CN: "在这台电脑上，系统语音无法超过 100%。如需更大声，请选择本地朗读服务器。",
     zh_TW: "在這台電腦上，系統語音無法超過 100%。如需更大聲，請選擇本機朗讀伺服器。",
     ko: "이 컴퓨터에서는 시스템 음성을 100%보다 크게 할 수 없습니다. 더 크게 하려면 로컬 읽어주기 서버를 선택하세요.",

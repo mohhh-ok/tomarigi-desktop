@@ -15,16 +15,31 @@
     "message": "Izberite mapo, kamor vaš agent UI za programiranje shranjuje dnevnike sej, in ptice bodo začele pristajati na gredi."
   },
   "setupMovedFolderHint": {
-    "message": "Če ste mesto spremenili s spremenljivko okolja (CLAUDE_CONFIG_DIR, COPILOT_HOME ipd.), izberite mapo z istim imenom v njem."
+    "message": "Tukaj dodajte mapo, če ste mesto agenta spremenili s spremenljivko okolja (CLAUDE_CONFIG_DIR, COPILOT_HOME ipd.)."
   },
-  "setupPickPrefix": {
-    "message": "V izbirniku pritisnite "
+  "setupAddPress": {
+    "message": "Pritisnite $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", nato vnesite "
+  "setupAddGoTo": {
+    "message": "V oknu, ki se odpre, pritisnite Cmd+Shift+G in vnesite pot do mape $FOLDER$ na novem mestu",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (to je skrita mapa)."
+  "setupAddPick": {
+    "message": "V oknu, ki se odpre, izberite mapo $FOLDER$ na novem mestu",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Postavi gred"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopiraj pot"
   },
   "closeButtonAria": {
     "message": "Zapri"
@@ -479,7 +491,7 @@
     "message": "Sistemski glas"
   },
   "readoutVoiceLocal": {
-    "message": "Lokalni govorni strežnik"
+    "message": "Lokalni govorni strežnik (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Vrsta strežnika"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "»$BUTTON$« odstrani veščino in poročila ne prihajajo več.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Poročila ne prihajajo ne v Tomarigi ne v aplikacijo $APP$. Če jih želite prejemati v aplikaciji $APP$, to preklopite v njenih nastavitvah.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Ko je izklopljeno, poročilo le označi ikono Tomarigi. Če ikone ne vidite, znova odprite Tomarigi in poročila se prikažejo."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "To namizje ne prikazuje ikone Tomarigi. Ko je izklopljeno, nič ne sporoči, da je prispelo poročilo."
+    "message": "To namizje ne prikazuje ikone Tomarigi. Ko je izklopljeno, nič ne sporoči, da je prispelo poročilo. Znova odprite Tomarigi, da ga preberete."
   },
   "loginStartLabel": {
     "message": "Zaženi Tomarigi ob prijavi"
@@ -2232,7 +2252,12 @@
     "message": "Glas sporoči, ko prispe poročilo ali odgovor, ali se seja lahko zapre."
   },
   "foldersAbout": {
-    "message": "Tomarigi tukaj bere zapise sej, da poročilo poimenuje po seji in najde njen terminal. V mape Claude Code se doda tudi veščina za poročila."
+    "message": "Tomarigi tukaj bere zapise sej, da poročilo poimenuje po seji in najde njen terminal. Če ste spremenili, kam jih shranjuje Claude Code ali Codex, tukaj dodajte to mapo. Za Claude Code se nato tudi v razdelku »$SECTION$« prikaže vrstica za to mesto.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Zapri Tomarigi"

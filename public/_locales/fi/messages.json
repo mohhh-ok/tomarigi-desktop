@@ -15,16 +15,31 @@
     "message": "Valitse kansio, johon käyttämäsi tekoälykoodausagentti tallentaa istuntolokinsa, niin linnut alkavat laskeutua orrelle."
   },
   "setupMovedFolderHint": {
-    "message": "Jos olet vaihtanut sijainnin ympäristömuuttujalla (CLAUDE_CONFIG_DIR, COPILOT_HOME tms.), valitse sen sisältä samanniminen kansio."
+    "message": "Lisää kansio tähän, jos olet vaihtanut agentin sijainnin ympäristömuuttujalla (CLAUDE_CONFIG_DIR, COPILOT_HOME tms.)."
   },
-  "setupPickPrefix": {
-    "message": "Paina valitsimessa "
+  "setupAddPress": {
+    "message": "Paina $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", ja kirjoita sitten "
+  "setupAddGoTo": {
+    "message": "Paina avautuvassa ikkunassa Cmd+Shift+G ja anna uudessa sijainnissa olevan kansion $FOLDER$ polku",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (se on piilotettu kansio)."
+  "setupAddPick": {
+    "message": "Valitse avautuvassa ikkunassa uudessa sijainnissa oleva kansio $FOLDER$",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Pystytä orsi"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopioi polku"
   },
   "closeButtonAria": {
     "message": "Sulje"
@@ -479,7 +491,7 @@
     "message": "Järjestelmän ääni"
   },
   "readoutVoiceLocal": {
-    "message": "Paikallinen puhepalvelin"
+    "message": "Paikallinen puhepalvelin (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Palvelimen tyyppi"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "”$BUTTON$” poistaa taidon, eikä raportteja enää tule.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Raportit eivät tule Tomarigiin eivätkä $APP$-sovellukseen. Jos haluat vastaanottaa ne $APP$-sovelluksessa, vaihda se $APP$-sovelluksen asetuksissa.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Kun tämä on pois, raportti vain merkitsee sovelluksen Tomarigi kuvakkeen. Jos et näe kuvaketta, avaa Tomarigi uudelleen nähdäksesi raportit."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Tämä työpöytä ei näytä sovelluksen Tomarigi kuvaketta. Kun tämä on pois, mikään ei kerro raportin tulosta."
+    "message": "Tämä työpöytä ei näytä sovelluksen Tomarigi kuvaketta. Kun tämä on pois, mikään ei kerro raportin tulosta. Avaa Tomarigi uudelleen, niin voit lukea sen."
   },
   "loginStartLabel": {
     "message": "Käynnistä Tomarigi sisäänkirjautuessa"
@@ -2232,7 +2252,12 @@
     "message": "Ääni kertoo, kun raportti tulee tai kun tulee vastaus, voiko istunnon sulkea."
   },
   "foldersAbout": {
-    "message": "Tomarigi lukee täällä istuntojen lokit nimetäkseen raportit istuntojen mukaan ja löytääkseen niiden päätteet. Myös raporttitaito lisätään Claude Coden kansioihin."
+    "message": "Tomarigi lukee täällä istuntojen lokit nimetäkseen raportit istuntojen mukaan ja löytääkseen niiden päätteet. Jos olet vaihtanut paikan, johon Claude Code tai Codex tallentaa ne, lisää se kansio tähän. Claude Coden kohdalla myös kohtaan ”$SECTION$” tulee silloin rivi tälle sijainnille.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Lopeta Tomarigi"

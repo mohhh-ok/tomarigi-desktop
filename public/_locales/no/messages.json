@@ -15,16 +15,31 @@
     "message": "Velg mappen der AI-kodeagenten din lagrer øktloggene sine, så begynner fuglene å lande på vaglen."
   },
   "setupMovedFolderHint": {
-    "message": "Hvis du har flyttet plasseringen med en miljøvariabel (CLAUDE_CONFIG_DIR, COPILOT_HOME osv.), velg mappen med samme navn inni den."
+    "message": "Legg til en mappe her hvis du har flyttet plasseringen til en agent med en miljøvariabel (CLAUDE_CONFIG_DIR, COPILOT_HOME osv.)."
   },
-  "setupPickPrefix": {
-    "message": "Trykk "
+  "setupAddPress": {
+    "message": "Trykk på $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " i velgeren, og skriv deretter "
+  "setupAddGoTo": {
+    "message": "Trykk Cmd+Shift+G i vinduet som åpnes, og skriv inn banen til mappen $FOLDER$ på den nye plasseringen",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (det er en skjult mappe)."
+  "setupAddPick": {
+    "message": "Velg mappen $FOLDER$ på den nye plasseringen i vinduet som åpnes",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Sett opp vaglen"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopier bane"
   },
   "closeButtonAria": {
     "message": "Lukk"
@@ -479,7 +491,7 @@
     "message": "Systemstemme"
   },
   "readoutVoiceLocal": {
-    "message": "Lokal taletjener"
+    "message": "Lokal taletjener (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Tjenertype"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "«$BUTTON$» fjerner ferdigheten, og det kommer ikke flere rapporter.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Rapportene kommer verken til Tomarigi eller til $APP$. Vil du motta dem i $APP$, bytter du i innstillingene for $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Når det er av, markerer en rapport bare ikonet til Tomarigi. Ser du ikke ikonet, åpner du Tomarigi på nytt for å se rapportene."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Dette skrivebordet viser ikke ikonet til Tomarigi. Når det er av, sier ingenting fra om at en rapport har kommet."
+    "message": "Dette skrivebordet viser ikke ikonet til Tomarigi. Når det er av, sier ingenting fra om at en rapport har kommet. Åpne Tomarigi igjen for å lese den."
   },
   "loginStartLabel": {
     "message": "Start Tomarigi ved innlogging"
@@ -2232,7 +2252,12 @@
     "message": "En stemme sier fra når en rapport kommer, eller svaret på om en økt kan lukkes."
   },
   "foldersAbout": {
-    "message": "Tomarigi leser øktloggene her for å gi hver rapport navn etter økten og finne terminalen dens. Rapportferdigheten legges også til i mappene til Claude Code."
+    "message": "Tomarigi leser øktloggene her for å gi hver rapport navn etter økten og finne terminalen dens. Har du endret hvor Claude Code eller Codex lagrer dem, legger du til den mappen her. For Claude Code får «$SECTION$» da også en rad for den plasseringen.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Avslutt Tomarigi"

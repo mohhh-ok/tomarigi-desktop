@@ -94,7 +94,7 @@ export function ReportsSection({ mock, mockNoIcon }: { mock: string | null; mock
           </h3>
           {/* The rows are read again when the user comes back to the window (useSkillRows) */}
           <Note text={noAgent ? t("reportSetupInstallNote", t(button)) : t("reportSetupSkill", OTHER_APP)} />
-          <SkillRowList skill={skill} place={(path) => t("reportSetupPlace", path)} />
+          <SkillRowList skill={skill} place={(path) => t("reportSetupPlace", path)} tellsOff />
         </li>
         <li>
           <h3>

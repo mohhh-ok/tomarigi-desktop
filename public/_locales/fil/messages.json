@@ -15,16 +15,31 @@
     "message": "Piliin ang folder kung saan itinatago ng ginagamit mong AI coding agent ang mga log ng sesyon, at magsisimulang dumapo ang mga ibon sa tuntungan."
   },
   "setupMovedFolderHint": {
-    "message": "Kung inilipat mo ang lokasyon gamit ang environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, atbp.), piliin ang folder na may parehong pangalan sa loob nito."
+    "message": "Magdagdag ng folder dito kung inilipat mo ang lokasyon ng isang agent gamit ang environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, atbp.)."
   },
-  "setupPickPrefix": {
-    "message": "Sa picker, pindutin ang "
+  "setupAddPress": {
+    "message": "Pindutin ang $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", pagkatapos i-type ang "
+  "setupAddGoTo": {
+    "message": "Sa bubukas na window, pindutin ang Cmd+Shift+G at ilagay ang path ng folder na $FOLDER$ sa loob ng bagong lokasyon",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (nakatagong folder ito)."
+  "setupAddPick": {
+    "message": "Sa bubukas na window, piliin ang folder na $FOLDER$ sa loob ng bagong lokasyon",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Itayo ang tuntungan"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopyahin ang path"
   },
   "closeButtonAria": {
     "message": "Isara"
@@ -479,7 +491,7 @@
     "message": "Boses ng system"
   },
   "readoutVoiceLocal": {
-    "message": "Local na server ng boses"
+    "message": "Local na server ng boses (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Uri ng server"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "Inaalis ng “$BUTTON$” ang skill, at hindi na darating ang mga ulat.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Hindi dumarating ang mga ulat sa Tomarigi o sa $APP$. Para matanggap ang mga ito sa $APP$, palitan ito sa mga setting ng $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Kapag naka-off, minamarkahan lang ng ulat ang icon ng Tomarigi. Kung hindi mo makita ang icon, buksan muli ang Tomarigi para makita ang mga ulat."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Hindi ipinapakita ng desktop na ito ang icon ng Tomarigi. Kapag naka-off, walang magsasabing may dumating na ulat."
+    "message": "Hindi ipinapakita ng desktop na ito ang icon ng Tomarigi. Kapag naka-off, walang magsasabing may dumating na ulat. Buksan muli ang Tomarigi para mabasa ito."
   },
   "loginStartLabel": {
     "message": "Simulan ang Tomarigi pag-log in"
@@ -2232,7 +2252,12 @@
     "message": "May boses na magsasabi kapag dumating ang ulat, o ang sagot kung puwedeng isara ang session."
   },
   "foldersAbout": {
-    "message": "Binabasa ng Tomarigi ang mga tala ng session dito para ipangalan ang bawat ulat sa session nito at mahanap ang terminal nito. Sa mga folder ng Claude Code rin idinaragdag ang skill sa ulat."
+    "message": "Binabasa ng Tomarigi ang mga tala ng session dito para ipangalan ang bawat ulat sa session nito at mahanap ang terminal nito. Kung inilipat mo ang pinaglalagyan ng mga ito ng Claude Code o Codex, idagdag dito ang folder na iyon. Para sa Claude Code, magkakaroon din ng hanay para sa lokasyong iyon sa “$SECTION$”.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Umalis sa Tomarigi"

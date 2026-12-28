@@ -238,8 +238,16 @@ export function useSkillRows(mock: string | null): SkillRows {
   return { rows, otherApp, taken, justRegistered, failed, set };
 }
 
-/** `place`: the words around where the skill goes */
-export function SkillRowList({ skill, place = (path) => path }: { skill: SkillRows; place?: (path: string) => string }) {
+/** `place`: the words around where the skill goes. `tellsOff`: a registered row says what turning it off does */
+export function SkillRowList({
+  skill,
+  place = (path) => path,
+  tellsOff = false,
+}: {
+  skill: SkillRows;
+  place?: (path: string) => string;
+  tellsOff?: boolean;
+}) {
   const { rows, otherApp, taken, justRegistered, failed, set } = skill;
   if (!rows) return null;
   return (
@@ -252,6 +260,10 @@ export function SkillRowList({ skill, place = (path) => path }: { skill: SkillRo
             {stateLines(row, { otherApp, takenFrom: taken[row.id], justRegistered: justRegistered.has(row.id) }).map(([key, ...words]) => (
               <Phrase key={key} className={`report-skill-state ${key === "reportsSkillOffNote" ? "" : stateTone(row)}`} text={t(key, words.map(wordOf))} />
             ))}
+            {/* With the other app here, stateLines says it */}
+            {tellsOff && isRegistered(row) && otherApp === undefined && (
+              <Phrase className="report-skill-state" text={t("reportsSkillOffRemoves", t("reportsSkillUnregister"))} />
+            )}
             {failed === row.id && <span className="report-skill-failed">{t("reportsSkillFailed")}</span>}
           </span>
           {isRegistered(row) && (

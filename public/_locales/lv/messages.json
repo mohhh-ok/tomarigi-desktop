@@ -15,16 +15,31 @@
     "message": "Izvēlieties mapi, kurā jūsu MI programmēšanas aģents glabā sesiju žurnālus, un putni sāks nolaisties uz laktiņas."
   },
   "setupMovedFolderHint": {
-    "message": "Ja atrašanās vietu mainījāt ar vides mainīgo (CLAUDE_CONFIG_DIR, COPILOT_HOME u. c.), izvēlieties tajā esošo mapi ar tādu pašu nosaukumu."
+    "message": "Pievienojiet mapi šeit, ja aģenta atrašanās vietu mainījāt ar vides mainīgo (CLAUDE_CONFIG_DIR, COPILOT_HOME u. c.)."
   },
-  "setupPickPrefix": {
-    "message": "Atlasītājā nospiediet "
+  "setupAddPress": {
+    "message": "Nospiediet $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", tad ierakstiet "
+  "setupAddGoTo": {
+    "message": "Atvērtajā logā nospiediet Cmd+Shift+G un ievadiet jaunajā vietā esošās mapes $FOLDER$ ceļu",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (tā ir slēpta mape)."
+  "setupAddPick": {
+    "message": "Atvērtajā logā izvēlieties jaunajā vietā esošo mapi $FOLDER$",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Uzstādīt laktiņu"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopēt ceļu"
   },
   "closeButtonAria": {
     "message": "Aizvērt"
@@ -479,7 +491,7 @@
     "message": "Sistēmas balss"
   },
   "readoutVoiceLocal": {
-    "message": "Vietējais runas serveris"
+    "message": "Vietējais runas serveris (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Servera veids"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” noņem prasmi, un ziņojumi vairs nepienāk.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Ziņojumi nenonāk ne lietotnē Tomarigi, ne lietotnē $APP$. Lai tos saņemtu lietotnē $APP$, pārslēdziet to šīs lietotnes iestatījumos.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Ja izslēgts, ziņojums tikai atzīmē Tomarigi ikonu. Ja ikonu neredzat, atveriet Tomarigi vēlreiz, lai redzētu ziņojumus."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Šī darbvirsma nerāda Tomarigi ikonu. Ja izslēgts, nekas nepaziņos, ka pienācis ziņojums."
+    "message": "Šī darbvirsma nerāda Tomarigi ikonu. Ja izslēgts, nekas nepaziņos, ka pienācis ziņojums. Atveriet Tomarigi vēlreiz, lai to izlasītu."
   },
   "loginStartLabel": {
     "message": "Palaist Tomarigi pēc pieteikšanās"
@@ -2232,7 +2252,12 @@
     "message": "Balss paziņo, kad pienāk ziņojums vai atbilde, vai sesiju var aizvērt."
   },
   "foldersAbout": {
-    "message": "Tomarigi šeit lasa sesiju ierakstus, lai ziņojumu nosauktu pēc tā sesijas un atrastu tās termināli. Claude Code mapēm tiek pievienota arī ziņojumu prasme."
+    "message": "Tomarigi šeit lasa sesiju ierakstus, lai ziņojumu nosauktu pēc tā sesijas un atrastu tās termināli. Ja mainījāt vietu, kur tos glabā Claude Code vai Codex, pievienojiet šo mapi šeit. Claude Code gadījumā tad arī sadaļā “$SECTION$” parādās rinda šai vietai.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Iziet no Tomarigi"

@@ -15,16 +15,31 @@
     "message": "Vali kaust, kuhu sinu tehisintellekti koodiagent salvestab oma seansside logid, ja linnud hakkavad õrrele istuma."
   },
   "setupMovedFolderHint": {
-    "message": "Kui muutsid asukohta keskkonnamuutujaga (CLAUDE_CONFIG_DIR, COPILOT_HOME jne), vali selle seest samanimeline kaust."
+    "message": "Lisa kaust siia, kui muutsid agendi asukohta keskkonnamuutujaga (CLAUDE_CONFIG_DIR, COPILOT_HOME jne)."
   },
-  "setupPickPrefix": {
-    "message": "Valimisaknas vajuta "
+  "setupAddPress": {
+    "message": "Vajuta $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", seejärel sisesta "
+  "setupAddGoTo": {
+    "message": "Vajuta avanevas aknas Cmd+Shift+G ja sisesta uues asukohas oleva kausta $FOLDER$ tee",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (see on peidetud kaust)."
+  "setupAddPick": {
+    "message": "Vali avanevas aknas uues asukohas olev kaust $FOLDER$",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Sea õrs üles"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopeeri asukoht"
   },
   "closeButtonAria": {
     "message": "Sulge"
@@ -479,7 +491,7 @@
     "message": "Süsteemi hääl"
   },
   "readoutVoiceLocal": {
-    "message": "Kohalik kõneserver"
+    "message": "Kohalik kõneserver (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Serveri tüüp"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$” eemaldab oskuse ja aruandeid enam ei tule.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Aruanded ei jõua ei Tomarigisse ega rakendusse $APP$. Et neid rakenduses $APP$ vastu võtta, muuda seda rakenduse $APP$ seadetes.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Kui see on väljas, märgib aruanne ainult Tomarigi ikooni. Kui sa ikooni ei näe, ava Tomarigi uuesti, et aruandeid näha."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "See töölaud ei näita Tomarigi ikooni. Kui see on väljas, ei anna miski aruande saabumisest teada."
+    "message": "See töölaud ei näita Tomarigi ikooni. Kui see on väljas, ei anna miski aruande saabumisest teada. Selle lugemiseks ava Tomarigi uuesti."
   },
   "loginStartLabel": {
     "message": "Käivita Tomarigi sisselogimisel"
@@ -2232,7 +2252,12 @@
     "message": "Hääl annab teada, kui saabub aruanne või vastus, kas seansi saab sulgeda."
   },
   "foldersAbout": {
-    "message": "Tomarigi loeb siin seansside logisid, et anda aruandele selle seansi nimi ja leida selle terminal. Claude Code'i kaustadesse lisatakse ka aruannete oskus."
+    "message": "Tomarigi loeb siin seansside logisid, et anda aruandele selle seansi nimi ja leida selle terminal. Kui muutsid kohta, kuhu Claude Code või Codex need salvestab, lisa see kaust siia. Claude Code'i puhul ilmub siis ka jaotisse „$SECTION$” selle asukoha rida.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Sulge Tomarigi"

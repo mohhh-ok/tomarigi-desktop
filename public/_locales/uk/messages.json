@@ -15,16 +15,31 @@
     "message": "Виберіть теку, де ваш ШІ-агент для програмування зберігає журнали сесій, і птахи почнуть сідати на сідало."
   },
   "setupMovedFolderHint": {
-    "message": "Якщо ви змінили розташування змінною середовища (CLAUDE_CONFIG_DIR, COPILOT_HOME тощо), виберіть у ньому теку з тією самою назвою."
+    "message": "Додайте тут теку, якщо ви змінили розташування агента змінною середовища (CLAUDE_CONFIG_DIR, COPILOT_HOME тощо)."
   },
-  "setupPickPrefix": {
-    "message": "У вікні вибору натисніть "
+  "setupAddPress": {
+    "message": "Натисніть $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", потім введіть "
+  "setupAddGoTo": {
+    "message": "У вікні, що відкриється, натисніть Cmd+Shift+G і введіть шлях до теки $FOLDER$ у новому розташуванні",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (це прихована тека)."
+  "setupAddPick": {
+    "message": "У вікні, що відкриється, виберіть теку $FOLDER$ у новому розташуванні",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Встановити сідало"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Копіювати шлях"
   },
   "closeButtonAria": {
     "message": "Закрити"
@@ -479,7 +491,7 @@
     "message": "Системний голос"
   },
   "readoutVoiceLocal": {
-    "message": "Локальний сервер озвучення"
+    "message": "Локальний сервер озвучення (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Тип сервера"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "«$BUTTON$» видаляє навичку, і звіти перестають надходити.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Звіти не надходять ні до Tomarigi, ні до $APP$. Щоб отримувати їх у $APP$, перемкніть це в налаштуваннях $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Якщо вимкнути, звіт лише позначить значок Tomarigi. Якщо значка не видно, відкрийте Tomarigi ще раз, щоб побачити звіти."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "На цьому робочому столі значок Tomarigi не показується: якщо вимкнути, ніщо не повідомить про новий звіт."
+    "message": "На цьому робочому столі значок Tomarigi не показується: якщо вимкнути, ніщо не повідомить про новий звіт. Відкрийте Tomarigi ще раз, щоб його прочитати."
   },
   "loginStartLabel": {
     "message": "Запускати Tomarigi під час входу в систему"
@@ -2232,7 +2252,12 @@
     "message": "Голос повідомляє, коли надходить звіт або відповідь, чи можна закрити сесію."
   },
   "foldersAbout": {
-    "message": "Tomarigi читає тут записи сесій, щоб назвати звіт іменем його сесії та знайти її термінал. До папок Claude Code також додається навичка звітів."
+    "message": "Tomarigi читає тут записи сесій, щоб назвати звіт іменем його сесії та знайти її термінал. Якщо ви змінили місце, де їх зберігає Claude Code або Codex, додайте цю теку тут. Для Claude Code у розділі «$SECTION$» тоді з’явиться і рядок для цього місця.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Завершити Tomarigi"

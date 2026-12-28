@@ -15,16 +15,31 @@
     "message": "Chọn thư mục nơi tác nhân lập trình AI bạn dùng lưu nhật ký phiên, và chim sẽ bắt đầu đậu lên cây sào."
   },
   "setupMovedFolderHint": {
-    "message": "Nếu bạn đã đổi vị trí bằng biến môi trường (CLAUDE_CONFIG_DIR, COPILOT_HOME, v.v.), hãy chọn thư mục cùng tên nằm bên trong."
+    "message": "Thêm thư mục ở đây nếu bạn đã đổi vị trí của một tác tử bằng biến môi trường (CLAUDE_CONFIG_DIR, COPILOT_HOME, v.v.)."
   },
-  "setupPickPrefix": {
-    "message": "Trong hộp chọn, nhấn "
+  "setupAddPress": {
+    "message": "Nhấn $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", sau đó nhập "
+  "setupAddGoTo": {
+    "message": "Trong cửa sổ mở ra, nhấn Cmd+Shift+G rồi nhập đường dẫn của thư mục $FOLDER$ trong vị trí mới",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (đây là thư mục ẩn)."
+  "setupAddPick": {
+    "message": "Trong cửa sổ mở ra, chọn thư mục $FOLDER$ trong vị trí mới",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Dựng cây sào"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Sao chép đường dẫn"
   },
   "closeButtonAria": {
     "message": "Đóng"
@@ -479,7 +491,7 @@
     "message": "Giọng của hệ thống"
   },
   "readoutVoiceLocal": {
-    "message": "Máy chủ đọc giọng nói cục bộ"
+    "message": "Máy chủ đọc giọng nói cục bộ (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Loại máy chủ"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” sẽ xóa kỹ năng và báo cáo không đến nữa.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Báo cáo không đến Tomarigi cũng không đến $APP$. Để nhận báo cáo trong $APP$, hãy đổi trong cài đặt của $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Khi tắt, báo cáo chỉ đánh dấu biểu tượng Tomarigi. Nếu không thấy biểu tượng, hãy mở lại Tomarigi để xem báo cáo."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Màn hình này không hiện biểu tượng Tomarigi. Khi tắt, không có gì báo rằng báo cáo đã đến."
+    "message": "Màn hình này không hiện biểu tượng Tomarigi. Khi tắt, không có gì báo rằng báo cáo đã đến. Mở lại Tomarigi để đọc."
   },
   "loginStartLabel": {
     "message": "Khởi động Tomarigi khi đăng nhập"
@@ -2232,7 +2252,12 @@
     "message": "Giọng nói báo khi có báo cáo, hoặc khi có câu trả lời phiên có thể đóng hay không."
   },
   "foldersAbout": {
-    "message": "Tomarigi đọc bản ghi phiên ở đây để đặt tên báo cáo theo phiên và tìm terminal của phiên. Kỹ năng báo cáo cũng được thêm vào thư mục của Claude Code."
+    "message": "Tomarigi đọc bản ghi phiên ở đây để đặt tên báo cáo theo phiên và tìm terminal của phiên. Nếu bạn đã đổi nơi Claude Code hoặc Codex lưu chúng, hãy thêm thư mục đó ở đây. Với Claude Code, “$SECTION$” khi đó cũng có một hàng cho vị trí ấy.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Thoát Tomarigi"

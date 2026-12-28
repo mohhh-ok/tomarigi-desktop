@@ -15,16 +15,31 @@
     "message": "Kullandığınız yapay zekâ kodlama ajanının oturum kayıtlarını tuttuğu klasörü seçin, kuşlar tüneğe konmaya başlasın."
   },
   "setupMovedFolderHint": {
-    "message": "Konumu bir ortam değişkeniyle (CLAUDE_CONFIG_DIR, COPILOT_HOME vb.) değiştirdiyseniz, içindeki aynı adlı klasörü seçin."
+    "message": "Bir ajanın konumunu ortam değişkeniyle (CLAUDE_CONFIG_DIR, COPILOT_HOME vb.) değiştirdiyseniz klasörü buraya ekleyin."
   },
-  "setupPickPrefix": {
-    "message": "Seçicide "
+  "setupAddPress": {
+    "message": "$BUTTON$ düğmesine basın",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " tuşuna basın, ardından "
+  "setupAddGoTo": {
+    "message": "Açılan pencerede Cmd+Shift+G tuşlarına basın ve yeni konumdaki $FOLDER$ klasörünün yolunu girin",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " yazın (gizli bir klasördür)."
+  "setupAddPick": {
+    "message": "Açılan pencerede yeni konumdaki $FOLDER$ klasörünü seçin",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Tüneği kur"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Yolu kopyala"
   },
   "closeButtonAria": {
     "message": "Kapat"
@@ -479,7 +491,7 @@
     "message": "Sistem sesi"
   },
   "readoutVoiceLocal": {
-    "message": "Yerel ses sunucusu"
+    "message": "Yerel ses sunucusu (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Sunucu türü"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” beceriyi kaldırır ve raporlar artık gelmez.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Raporlar ne Tomarigi'ye ne de $APP$ uygulamasına geliyor. Raporları $APP$ uygulamasında almak için $APP$ ayarlarından değiştirin.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Kapatırsanız rapor geldiğinde yalnızca Tomarigi simgesine işaret konur. Simgeyi göremiyorsanız raporları görmek için Tomarigi’yi yeniden açın."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Bu masaüstü Tomarigi simgesini göstermiyor. Kapatırsanız raporun geldiğini hiçbir şey bildirmez."
+    "message": "Bu masaüstü Tomarigi simgesini göstermiyor. Kapatırsanız raporun geldiğini hiçbir şey bildirmez. Okumak için Tomarigi uygulamasını yeniden açın."
   },
   "loginStartLabel": {
     "message": "Oturum açtığımda Tomarigi’yi başlat"
@@ -2232,7 +2252,12 @@
     "message": "Rapor ya da bir oturumun kapatılıp kapatılamayacağının yanıtı geldiğinde bir ses haber verir."
   },
   "foldersAbout": {
-    "message": "Tomarigi, her rapora oturumunun adını vermek ve terminalini bulmak için buradaki oturum kayıtlarını okur. Rapor becerisi de Claude Code klasörlerine eklenir."
+    "message": "Tomarigi, her rapora oturumunun adını vermek ve terminalini bulmak için buradaki oturum kayıtlarını okur. Claude Code veya Codex'in kayıtları tuttuğu yeri değiştirdiyseniz o klasörü buraya ekleyin. Claude Code için “$SECTION$” bölümünde de o konumun satırı görünür.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Tomarigi’den çık"

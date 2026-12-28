@@ -15,16 +15,31 @@
     "message": "Pilih folder tempat ejen pengekodan AI anda menyimpan log sesi, dan burung-burung akan mula hinggap di tempat bertenggek."
   },
   "setupMovedFolderHint": {
-    "message": "Jika anda mengubah lokasi dengan pemboleh ubah persekitaran (CLAUDE_CONFIG_DIR, COPILOT_HOME, dll.), pilih folder yang sama nama di dalamnya."
+    "message": "Tambah folder di sini jika anda mengubah lokasi ejen dengan pemboleh ubah persekitaran (CLAUDE_CONFIG_DIR, COPILOT_HOME, dll.)."
   },
-  "setupPickPrefix": {
-    "message": "Dalam pemilih, tekan "
+  "setupAddPress": {
+    "message": "Tekan $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", kemudian taip "
+  "setupAddGoTo": {
+    "message": "Dalam tetingkap yang terbuka, tekan Cmd+Shift+G dan masukkan laluan folder $FOLDER$ di dalam lokasi baharu",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (ia folder tersembunyi)."
+  "setupAddPick": {
+    "message": "Dalam tetingkap yang terbuka, pilih folder $FOLDER$ di dalam lokasi baharu",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Pasang tempat bertenggek"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Salin laluan"
   },
   "closeButtonAria": {
     "message": "Tutup"
@@ -479,7 +491,7 @@
     "message": "Suara sistem"
   },
   "readoutVoiceLocal": {
-    "message": "Pelayan suara tempatan"
+    "message": "Pelayan suara tempatan (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Jenis pelayan"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” membuang kemahiran itu, dan laporan tidak lagi datang.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Laporan tidak datang ke Tomarigi mahupun ke $APP$. Untuk menerimanya di $APP$, tukar dalam tetapan $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Jika dimatikan, laporan hanya menandakan ikon Tomarigi. Jika ikon tidak kelihatan, buka semula Tomarigi untuk melihat laporan."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Desktop ini tidak memaparkan ikon Tomarigi. Jika dimatikan, tiada apa yang memberitahu bahawa laporan telah tiba."
+    "message": "Desktop ini tidak memaparkan ikon Tomarigi. Jika dimatikan, tiada apa yang memberitahu bahawa laporan telah tiba. Buka Tomarigi sekali lagi untuk membacanya."
   },
   "loginStartLabel": {
     "message": "Mulakan Tomarigi semasa log masuk"
@@ -2232,7 +2252,12 @@
     "message": "Suara memberitahu apabila laporan tiba, atau jawapan sama ada sesi boleh ditutup."
   },
   "foldersAbout": {
-    "message": "Tomarigi membaca rekod sesi di sini untuk menamakan setiap laporan mengikut sesinya dan mencari terminalnya. Kemahiran laporan juga ditambah ke folder Claude Code."
+    "message": "Tomarigi membaca rekod sesi di sini untuk menamakan setiap laporan mengikut sesinya dan mencari terminalnya. Jika anda mengubah tempat Claude Code atau Codex menyimpannya, tambah folder itu di sini. Bagi Claude Code, “$SECTION$” kemudian turut memaparkan baris untuk lokasi itu.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Keluar dari Tomarigi"

@@ -15,16 +15,31 @@
     "message": "בחר את התיקייה שבה סוכן התכנות מבוסס ה-AI שלך שומר את יומני ההפעלה, והציפורים יתחילו לנחות על המוט."
   },
   "setupMovedFolderHint": {
-    "message": "אם שינית את המיקום באמצעות משתנה סביבה (CLAUDE_CONFIG_DIR,‏ COPILOT_HOME וכו'), בחר את התיקייה בעלת אותו שם שבתוכו."
+    "message": "הוסף כאן תיקייה אם שינית את המיקום של סוכן באמצעות משתנה סביבה (CLAUDE_CONFIG_DIR,‏ COPILOT_HOME וכו')."
   },
-  "setupPickPrefix": {
-    "message": "בחלון הבחירה, לחץ "
+  "setupAddPress": {
+    "message": "לחץ על $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", ואז הקלד "
+  "setupAddGoTo": {
+    "message": "בחלון שנפתח, לחץ Cmd+Shift+G והזן את הנתיב של התיקייה $FOLDER$ שבמיקום החדש",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (זו תיקייה מוסתרת)."
+  "setupAddPick": {
+    "message": "בחלון שנפתח, בחר את התיקייה $FOLDER$ שבמיקום החדש",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "התקנת המוט"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "העתקת נתיב"
   },
   "closeButtonAria": {
     "message": "סגירה"
@@ -479,7 +491,7 @@
     "message": "קול המערכת"
   },
   "readoutVoiceLocal": {
-    "message": "שרת הקראה מקומי"
+    "message": "שרת הקראה מקומי (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "סוג השרת"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$” מסיר את המיומנות, והדוחות מפסיקים להגיע.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "הדוחות לא מגיעים אל Tomarigi וגם לא אל $APP$. כדי לקבל אותם ב-$APP$, יש לשנות זאת בהגדרות של $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "אם מכבים, דוח רק מסמן את הסמל של Tomarigi. אם אינכם רואים את הסמל, פתחו שוב את Tomarigi כדי לראות את הדוחות."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "שולחן העבודה הזה לא מציג את הסמל של Tomarigi. אם מכבים, דבר לא יודיע שהגיע דוח."
+    "message": "שולחן העבודה הזה לא מציג את הסמל של Tomarigi. אם מכבים, דבר לא יודיע שהגיע דוח. פתחו שוב את Tomarigi כדי לקרוא אותו."
   },
   "loginStartLabel": {
     "message": "הפעלת Tomarigi בעת הכניסה למחשב"
@@ -2232,7 +2252,12 @@
     "message": "קול מודיע כשמגיע דוח, או תשובה אם אפשר לסגור סשן."
   },
   "foldersAbout": {
-    "message": "Tomarigi קורא כאן את רישומי הסשנים כדי לתת לכל דוח את שם הסשן שלו ולמצוא את הטרמינל שלו. לתיקיות של Claude Code נוספת גם מיומנות הדוחות."
+    "message": "Tomarigi קורא כאן את רישומי הסשנים כדי לתת לכל דוח את שם הסשן שלו ולמצוא את הטרמינל שלו. אם שיניתם את המקום שבו Claude Code או Codex שומרים אותם, הוסיפו כאן את התיקייה הזו. עבור Claude Code תופיע אז גם ב„$SECTION$” שורה למיקום הזה.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "יציאה מ־Tomarigi"

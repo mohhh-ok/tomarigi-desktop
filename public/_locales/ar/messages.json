@@ -15,16 +15,31 @@
     "message": "اختر المجلد الذي يحفظ فيه وكيل البرمجة بالذكاء الاصطناعي الذي تستخدمه سجلات الجلسات، وستبدأ الطيور بالهبوط على المِجثَم."
   },
   "setupMovedFolderHint": {
-    "message": "إذا غيّرت الموقع بمتغير بيئة (CLAUDE_CONFIG_DIR وCOPILOT_HOME وغيرهما)، فاختر المجلد الذي يحمل الاسم نفسه داخله."
+    "message": "أضف مجلدًا هنا إذا غيّرت موقع وكيل بمتغير بيئة (CLAUDE_CONFIG_DIR وCOPILOT_HOME وغيرهما)."
   },
-  "setupPickPrefix": {
-    "message": "في نافذة الاختيار، اضغط "
+  "setupAddPress": {
+    "message": "اضغط $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": "، ثم اكتب "
+  "setupAddGoTo": {
+    "message": "في النافذة التي تُفتح، اضغط Cmd+Shift+G وأدخل مسار المجلد $FOLDER$ داخل الموقع الجديد",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (إنه مجلد مخفي)."
+  "setupAddPick": {
+    "message": "في النافذة التي تُفتح، اختر المجلد $FOLDER$ داخل الموقع الجديد",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "تركيب المِجثَم"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "نسخ المسار"
   },
   "closeButtonAria": {
     "message": "إغلاق"
@@ -479,7 +491,7 @@
     "message": "صوت النظام"
   },
   "readoutVoiceLocal": {
-    "message": "خادم نطق محلي"
+    "message": "خادم نطق محلي (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "نوع الخادم"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "يزيل «$BUTTON$» المهارة، ولا تعود التقارير تصل.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "لا تصل التقارير إلى Tomarigi ولا إلى $APP$. لاستلامها في $APP$، غيّر ذلك من إعدادات $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "عند الإيقاف، لا يضع التقرير سوى علامة على أيقونة Tomarigi. إذا لم تجد الأيقونة، فافتح Tomarigi مرة أخرى لرؤية التقارير."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "لا يعرض سطح المكتب هذا أيقونة Tomarigi، فعند الإيقاف لن ينبهك شيء إلى وصول تقرير."
+    "message": "لا يعرض سطح المكتب هذا أيقونة Tomarigi، فعند الإيقاف لن ينبهك شيء إلى وصول تقرير. افتح Tomarigi مرة أخرى لقراءته."
   },
   "loginStartLabel": {
     "message": "تشغيل Tomarigi عند تسجيل الدخول"
@@ -2232,7 +2252,12 @@
     "message": "يخبرك صوت بوصول تقرير، أو بوصول الرد على إمكانية إغلاق جلسة."
   },
   "foldersAbout": {
-    "message": "يقرأ Tomarigi سجلات الجلسات هنا ليسمّي كل تقرير باسم جلسته ويجد طرفيتها. ومجلدات Claude Code هي أيضًا مكان إضافة مهارة التقارير."
+    "message": "يقرأ Tomarigi سجلات الجلسات هنا ليسمّي كل تقرير باسم جلسته ويجد طرفيتها. إذا غيّرت المكان الذي يحفظها فيه Claude Code أو Codex، فأضف ذلك المجلد هنا. وفي حالة Claude Code يظهر بعدها صف لذلك الموقع في «$SECTION$» أيضًا.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "إنهاء Tomarigi"

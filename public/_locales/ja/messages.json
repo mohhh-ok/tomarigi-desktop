@@ -15,16 +15,31 @@
     "message": "使っている AI コーディングエージェントの記録フォルダを選ぶと、止まり木に鳥がとまります。"
   },
   "setupMovedFolderHint": {
-    "message": "環境変数（CLAUDE_CONFIG_DIR・COPILOT_HOME など）で場所を変えている場合は、その中の同じ名前のフォルダを選んでください。"
+    "message": "環境変数（CLAUDE_CONFIG_DIR・COPILOT_HOME など）で場所を変えているときに、変えた場所を足します。"
   },
-  "setupPickPrefix": {
-    "message": "選択画面で "
+  "setupAddPress": {
+    "message": "$BUTTON$ を押す",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " を押し、 "
+  "setupAddGoTo": {
+    "message": "開いた画面で Cmd+Shift+G を押し、変えた場所の中の $FOLDER$ フォルダのパスを入れる",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": "と入力してください（隠しフォルダのため）。"
+  "setupAddPick": {
+    "message": "開いた画面で、変えた場所の中の $FOLDER$ フォルダを選ぶ",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "止まり木を設置する"
@@ -231,9 +246,6 @@
       }
     }
   },
-  "copyPathButton": {
-    "message": "パスをコピー"
-  },
   "closeButtonAria": {
     "message": "閉じる"
   },
@@ -303,10 +315,10 @@
     "message": "このコンピューターでキーリング（GNOME Keyring または KWallet）が動いていないため、API キーを保存できません。キーリングを起動してから tomarigi を開き直してください。"
   },
   "voiceUnavailable": {
-    "message": "このシステムには音声合成の機能が無いため、読み上げはローカルの読み上げサーバーを選んだときだけ使えます。"
+    "message": "このシステムには音声合成の機能が無いため、読み上げは、自分で動かしている読み上げソフト（VOICEVOX など）を選んだときだけ使えます。"
   },
   "voiceVolumeCapped": {
-    "message": "このパソコンでは OS の声を 100% より大きくできません。もっと大きくするには、ローカルの読み上げサーバーを選んでください。"
+    "message": "このパソコンでは OS の音声を 100% より大きくできません。もっと大きくするには、自分で動かしている読み上げソフト（VOICEVOX など）を選んでください。"
   },
   "conciergeName": {
     "message": "コンシェルジュ"
@@ -479,7 +491,7 @@
     "message": "OS の音声"
   },
   "readoutVoiceLocal": {
-    "message": "ローカルの読み上げサーバー"
+    "message": "自分で動かしている読み上げソフト（VOICEVOX など）"
   },
   "readoutKindLabel": {
     "message": "サーバーの種類"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "「$BUTTON$」を押すと、スキルが消え、報告は届かなくなります。",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "報告は、Tomarigi にも $APP$ にも届きません。$APP$ で受け取るには、$APP$ の設定で切り替えてください。",
     "placeholders": {
@@ -2144,7 +2164,7 @@
     "message": "AI エージェントの長い返事を、ターミナルの代わりに Tomarigi で読めるようにします。コメントを付けて、まとめて返せます。"
   },
   "reportSetupTurnOn": {
-    "message": "使っているエージェントで「$BUTTON$」を押す",
+    "message": "使っているエージェントの「$BUTTON$」を押す",
     "placeholders": {
       "button": {
         "content": "$1"
@@ -2197,7 +2217,7 @@
     "message": "オフにすると、Tomarigi のアイコンに印が付くだけになります。アイコンが見つからないときは、もう一度 Tomarigi を開くと報告が出ます。"
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "お使いの環境では、アイコンが表示されません。オフにすると、報告が届いても画面には何も出ません。"
+    "message": "お使いの環境では、アイコンが表示されません。オフにすると、報告が届いても画面には何も出ません。Tomarigi をもう一度開くと読めます。"
   },
   "loginStartLabel": {
     "message": "ログインしたら Tomarigi を起動する"
@@ -2232,7 +2252,12 @@
     "message": "報告や、セッションを閉じてよいかの答えが届いたことを、声で知らせます。"
   },
   "foldersAbout": {
-    "message": "Tomarigi はここにあるセッションの記録を読んで、報告にセッションの名前を付け、そのターミナルを見つけます。Claude Code のフォルダは、報告のスキルを入れる先でもあります。"
+    "message": "Tomarigi はここにあるセッションの記録を読んで、報告にセッションの名前を付け、そのターミナルを見つけます。Claude Code か Codex の記録の場所を変えているときは、ここに足してください。Claude Code は、足すと「$SECTION$」にもその場所の行が出ます。",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Tomarigi を終了"

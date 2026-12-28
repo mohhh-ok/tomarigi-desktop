@@ -51,8 +51,8 @@ Words (every locale in `scripts/locales/` is rewritten for the changed keys, not
 |---|---|---|
 | `aiUserMessagesNote` (byok) | ターンが終わるたびに、エージェントの最後の応答と、そのターンにあなたが送った発言を送信します。… → エージェントが返事を終えるたびに、その返事と、前の返事のあとにあなたが送った発言を送信します。…（後半はそのまま） | Each time a turn finishes, the agent’s last reply and the messages you sent during that turn are sent. … → Each time the agent finishes a reply, that reply and the messages you sent since its previous reply are sent. … |
 | `conciergeSettingsNote` (concierge) | …押すとそのセッションのペインに飛びます。…見た目を選べます → …押すとそのセッションのターミナルに切り替わります。…見た目は下で選べます。 | …Click it to jump to that session's pane. …Choose its look → …Click it to switch to that session's terminal. …Choose its look below. |
-| `readoutVoiceLocal` (readout-voice) | ローカルの TTS サーバー → ローカルの読み上げサーバー | Local TTS server → Local speech server |
-| `voiceUnavailable` (voice) | …ローカルの TTS サーバーを選んだときだけ… → …ローカルの読み上げサーバーを選んだときだけ… | …through a local TTS server. → …through a local speech server. |
+| `readoutVoiceLocal` (readout-voice) | ローカルの TTS サーバー → 自分で動かしている読み上げソフト（VOICEVOX など） | Local TTS server → Local speech server (Kokoro-FastAPI, VOICEVOX) |
+| `voiceUnavailable` (voice) | …ローカルの TTS サーバーを選んだときだけ… → …自分で動かしている読み上げソフト（VOICEVOX など）を選んだときだけ… | …through a local TTS server. → …through a local speech server. |
 
 - `angerBadgeTitle` (ask) has 「ターン」 too but is the floating window's bird tooltip, not the settings window: left as is (out of scope)
 

@@ -15,16 +15,31 @@
     "message": "वह फ़ोल्डर चुनें जहाँ आपका AI कोडिंग एजेंट अपने सेशन लॉग रखता है, और चिड़ियाँ बसेरे पर आना शुरू कर देंगी।"
   },
   "setupMovedFolderHint": {
-    "message": "अगर आपने किसी एनवायरनमेंट वेरिएबल (CLAUDE_CONFIG_DIR, COPILOT_HOME आदि) से जगह बदली है, तो उसके अंदर उसी नाम का फ़ोल्डर चुनें।"
+    "message": "अगर आपने किसी एजेंट की जगह एनवायरनमेंट वेरिएबल (CLAUDE_CONFIG_DIR, COPILOT_HOME आदि) से बदली है, तो फ़ोल्डर यहाँ जोड़ें।"
   },
-  "setupPickPrefix": {
-    "message": "चयनकर्ता में, "
+  "setupAddPress": {
+    "message": "$BUTTON$ दबाएँ",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " दबाएँ, फिर "
+  "setupAddGoTo": {
+    "message": "खुलने वाली विंडो में Cmd+Shift+G दबाएँ और नई जगह के अंदर के $FOLDER$ फ़ोल्डर का पाथ डालें",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " टाइप करें (यह एक छिपा हुआ फ़ोल्डर है)।"
+  "setupAddPick": {
+    "message": "खुलने वाली विंडो में नई जगह के अंदर का $FOLDER$ फ़ोल्डर चुनें",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "बसेरा लगाएँ"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "पाथ कॉपी करें"
   },
   "closeButtonAria": {
     "message": "बंद करें"
@@ -479,7 +491,7 @@
     "message": "सिस्टम की आवाज़"
   },
   "readoutVoiceLocal": {
-    "message": "लोकल आवाज़ सर्वर"
+    "message": "लोकल आवाज़ सर्वर (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "सर्वर का प्रकार"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” स्किल को हटा देता है और रिपोर्टें आनी बंद हो जाती हैं।",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "रिपोर्टें न Tomarigi में आती हैं, न $APP$ में। इन्हें $APP$ में पाने के लिए $APP$ की सेटिंग में बदलें।",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "बंद होने पर रिपोर्ट आने से केवल Tomarigi के आइकन पर निशान लगता है। आइकन न दिखे तो रिपोर्ट देखने के लिए Tomarigi फिर से खोलें।"
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "यह डेस्कटॉप Tomarigi का आइकन नहीं दिखाता। बंद होने पर रिपोर्ट आने की कोई सूचना नहीं मिलेगी।"
+    "message": "यह डेस्कटॉप Tomarigi का आइकन नहीं दिखाता। बंद होने पर रिपोर्ट आने की कोई सूचना नहीं मिलेगी। पढ़ने के लिए Tomarigi को फिर से खोलें।"
   },
   "loginStartLabel": {
     "message": "लॉग इन करने पर Tomarigi शुरू करें"
@@ -2232,7 +2252,12 @@
     "message": "रिपोर्ट आने पर, या सत्र बंद किया जा सकता है या नहीं इसका जवाब आने पर, आवाज़ बताती है।"
   },
   "foldersAbout": {
-    "message": "Tomarigi यहाँ सत्रों के रिकॉर्ड पढ़ता है ताकि हर रिपोर्ट को उसके सत्र का नाम दे और उसका टर्मिनल ढूँढ सके। रिपोर्ट की स्किल भी Claude Code के फ़ोल्डरों में जुड़ती है।"
+    "message": "Tomarigi यहाँ सत्रों के रिकॉर्ड पढ़ता है ताकि हर रिपोर्ट को उसके सत्र का नाम दे और उसका टर्मिनल ढूँढ सके। अगर आपने वह जगह बदली है जहाँ Claude Code या Codex इन्हें रखता है, तो वह फ़ोल्डर यहाँ जोड़ें। Claude Code के लिए तब “$SECTION$” में भी उस जगह की पंक्ति दिखती है।",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Tomarigi बंद करें"

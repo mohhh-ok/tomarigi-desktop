@@ -15,16 +15,31 @@
     "message": "選擇你使用的 AI 程式設計助理保存工作階段紀錄的資料夾,鳥兒就會開始降落到棲木上。"
   },
   "setupMovedFolderHint": {
-    "message": "如果你用環境變數(CLAUDE_CONFIG_DIR、COPILOT_HOME 等)改了位置,請選擇其中同名的資料夾。"
+    "message": "如果你用環境變數（CLAUDE_CONFIG_DIR、COPILOT_HOME 等）改了代理的位置，請在這裡加入。"
   },
-  "setupPickPrefix": {
-    "message": "在選擇器中按下 "
+  "setupAddPress": {
+    "message": "按 $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ",然後輸入 "
+  "setupAddGoTo": {
+    "message": "在開啟的視窗中按 Cmd+Shift+G，輸入更改後的位置裡 $FOLDER$ 資料夾的路徑",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": "(這是一個隱藏資料夾)。"
+  "setupAddPick": {
+    "message": "在開啟的視窗中，選擇更改後的位置裡的 $FOLDER$ 資料夾",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "架設棲木"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "複製路徑"
   },
   "closeButtonAria": {
     "message": "關閉"
@@ -479,7 +491,7 @@
     "message": "系統語音"
   },
   "readoutVoiceLocal": {
-    "message": "本機朗讀伺服器"
+    "message": "本機朗讀伺服器（Kokoro-FastAPI、VOICEVOX 等）"
   },
   "readoutKindLabel": {
     "message": "伺服器類型"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "按「$BUTTON$」會刪除技能，之後不再收到報告。",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "報告既不會送到 Tomarigi，也不會送到 $APP$。要在 $APP$ 中接收，請在 $APP$ 的設定中切換。",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "關閉後，收到報告時只會在 Tomarigi 的圖示上顯示標記。如果看不到圖示，請再次開啟 Tomarigi 查看報告。"
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "此桌面不會顯示 Tomarigi 的圖示，關閉後收到報告時不會有任何提示。"
+    "message": "此桌面不會顯示 Tomarigi 的圖示，關閉後收到報告時不會有任何提示。再次開啟 Tomarigi 就能閱讀。"
   },
   "loginStartLabel": {
     "message": "登入時啟動 Tomarigi"
@@ -2232,7 +2252,12 @@
     "message": "收到報告，或收到工作階段能否關閉的答覆時，以語音通知你。"
   },
   "foldersAbout": {
-    "message": "Tomarigi 讀取這裡的工作階段記錄，以工作階段名稱標示報告，並找到對應的終端機。Claude Code 的資料夾也是加入報告技能的位置。"
+    "message": "Tomarigi 讀取這裡的工作階段記錄，以工作階段名稱標示報告，並找到對應的終端機。如果你更改了 Claude Code 或 Codex 儲存記錄的位置，請在這裡加入。對於 Claude Code，加入後「$SECTION$」裡也會出現該位置的一列。",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "結束 Tomarigi"

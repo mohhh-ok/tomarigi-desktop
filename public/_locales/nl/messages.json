@@ -15,16 +15,31 @@
     "message": "Kies de map waarin je AI-codeeragent sessielogboeken bewaart, en vogels beginnen op de zitstok te landen."
   },
   "setupMovedFolderHint": {
-    "message": "Heb je de locatie gewijzigd met een omgevingsvariabele (CLAUDE_CONFIG_DIR, COPILOT_HOME enz.), kies dan de map met dezelfde naam daarin."
+    "message": "Voeg hier een map toe als je de locatie van een agent hebt gewijzigd met een omgevingsvariabele (CLAUDE_CONFIG_DIR, COPILOT_HOME enz.)."
   },
-  "setupPickPrefix": {
-    "message": "Druk in de kiezer op "
+  "setupAddPress": {
+    "message": "Druk op $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " en typ dan "
+  "setupAddGoTo": {
+    "message": "Druk in het venster dat opent op Cmd+Shift+G en voer het pad in van de map $FOLDER$ op de nieuwe locatie",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (het is een verborgen map)."
+  "setupAddPick": {
+    "message": "Kies in het venster dat opent de map $FOLDER$ op de nieuwe locatie",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Zitstok plaatsen"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Pad kopiëren"
   },
   "closeButtonAria": {
     "message": "Sluiten"
@@ -479,7 +491,7 @@
     "message": "Systeemstem"
   },
   "readoutVoiceLocal": {
-    "message": "Lokale spraakserver"
+    "message": "Lokale spraakserver (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Servertype"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "‘$BUTTON$’ verwijdert de skill, en er komen geen rapporten meer.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Rapporten komen niet in Tomarigi en ook niet in $APP$. Wil je ze in $APP$ ontvangen, wijzig dat dan in de instellingen van $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Als dit uit staat, krijgt alleen het pictogram van Tomarigi een markering. Zie je het pictogram niet, open Tomarigi dan opnieuw om de rapporten te zien."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Dit bureaublad toont geen pictogram van Tomarigi. Staat dit uit, dan meldt niets dat er een rapport is."
+    "message": "Dit bureaublad toont geen pictogram van Tomarigi. Staat dit uit, dan meldt niets dat er een rapport is. Open Tomarigi opnieuw om het te lezen."
   },
   "loginStartLabel": {
     "message": "Tomarigi starten bij het inloggen"
@@ -2232,7 +2252,12 @@
     "message": "Een stem meldt wanneer er een rapport komt, of het antwoord of een sessie dicht kan."
   },
   "foldersAbout": {
-    "message": "Tomarigi leest hier de sessielogboeken om elk rapport de naam van zijn sessie te geven en de terminal ervan te vinden. In de mappen van Claude Code komt ook de rapportskill."
+    "message": "Tomarigi leest hier de sessielogboeken om elk rapport de naam van zijn sessie te geven en de terminal ervan te vinden. Heb je gewijzigd waar Claude Code of Codex ze bewaart, voeg die map dan hier toe. Voor Claude Code krijgt ‘$SECTION$’ dan ook een regel voor die locatie.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Tomarigi afsluiten"

@@ -53,7 +53,7 @@ export function SettingsApp() {
     runtime.brokenIds,
     params.get("dialog") === "add-folder",
     <p className="settings-note folders-about">
-      <Phrase text={t("foldersAbout")} />
+      <Phrase text={t("foldersAbout", t("reportsSettingsHeading"))} />
     </p>,
   );
 

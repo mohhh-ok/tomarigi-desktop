@@ -15,16 +15,31 @@
     "message": "Elige la carpeta donde tu agente de programación con IA guarda sus registros de sesión y los pájaros empezarán a posarse en la percha."
   },
   "setupMovedFolderHint": {
-    "message": "Si cambiaste la ubicación con una variable de entorno (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.), elige la carpeta con el mismo nombre dentro de ella."
+    "message": "Agrega aquí una carpeta si cambiaste la ubicación de un agente con una variable de entorno (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
-  "setupPickPrefix": {
-    "message": "En el selector, presiona "
+  "setupAddPress": {
+    "message": "Presiona $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", luego escribe "
+  "setupAddGoTo": {
+    "message": "En la ventana que se abre, presiona Cmd+Shift+G y escribe la ruta de la carpeta $FOLDER$ que está dentro de la nueva ubicación",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (es una carpeta oculta)."
+  "setupAddPick": {
+    "message": "En la ventana que se abre, elige la carpeta $FOLDER$ que está dentro de la nueva ubicación",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Instalar la percha"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Copiar ruta"
   },
   "closeButtonAria": {
     "message": "Cerrar"
@@ -479,7 +491,7 @@
     "message": "Voz del sistema"
   },
   "readoutVoiceLocal": {
-    "message": "Servidor de voz local"
+    "message": "Servidor de voz local (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Tipo de servidor"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "«$BUTTON$» elimina la habilidad y los informes dejan de llegar.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Los informes no llegan ni a Tomarigi ni a $APP$. Para recibirlos en $APP$, cámbialo en la configuración de $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Si lo desactivas, un informe solo pone una marca en el ícono de Tomarigi. Si no ves el ícono, abre Tomarigi otra vez para ver los informes."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Este escritorio no muestra el ícono de Tomarigi: si lo desactivas, nada te avisará de que llegó un informe."
+    "message": "Este escritorio no muestra el ícono de Tomarigi: si lo desactivas, nada te avisará de que llegó un informe. Abre Tomarigi de nuevo para leerlo."
   },
   "loginStartLabel": {
     "message": "Abrir Tomarigi al iniciar sesión en la computadora"
@@ -2232,7 +2252,12 @@
     "message": "Una voz te avisa cuando llega un informe o la respuesta sobre si se puede cerrar una sesión."
   },
   "foldersAbout": {
-    "message": "Tomarigi lee aquí los registros de las sesiones para poner a cada informe el nombre de su sesión y encontrar su terminal. En las carpetas de Claude Code también se agrega la habilidad de los informes."
+    "message": "Tomarigi lee aquí los registros de las sesiones para poner a cada informe el nombre de su sesión y encontrar su terminal. Si cambiaste el lugar donde Claude Code o Codex los guarda, agrega aquí esa carpeta. En el caso de Claude Code, «$SECTION$» mostrará también una fila para esa ubicación.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Salir de Tomarigi"

@@ -15,16 +15,31 @@
     "message": "选择你所用 AI 编程助手保存会话记录的文件夹,鸟儿就会开始落到栖木上。"
   },
   "setupMovedFolderHint": {
-    "message": "如果你用环境变量(CLAUDE_CONFIG_DIR、COPILOT_HOME 等)改了位置,请选择其中同名的文件夹。"
+    "message": "如果你用环境变量（CLAUDE_CONFIG_DIR、COPILOT_HOME 等）改了代理的位置，请在这里添加。"
   },
-  "setupPickPrefix": {
-    "message": "在选择器中按 "
+  "setupAddPress": {
+    "message": "按 $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ",然后输入 "
+  "setupAddGoTo": {
+    "message": "在打开的窗口中按 Cmd+Shift+G，输入更改后的位置里 $FOLDER$ 文件夹的路径",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": "(这是一个隐藏文件夹)。"
+  "setupAddPick": {
+    "message": "在打开的窗口中，选择更改后的位置里的 $FOLDER$ 文件夹",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "搭建栖木"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "复制路径"
   },
   "closeButtonAria": {
     "message": "关闭"
@@ -479,7 +491,7 @@
     "message": "系统语音"
   },
   "readoutVoiceLocal": {
-    "message": "本地朗读服务器"
+    "message": "本地朗读服务器（Kokoro-FastAPI、VOICEVOX 等）"
   },
   "readoutKindLabel": {
     "message": "服务器类型"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "按“$BUTTON$”会删除技能，之后不再收到报告。",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "报告既不会送到 Tomarigi，也不会送到 $APP$。要在 $APP$ 中接收，请在 $APP$ 的设置中切换。",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "关闭后，收到报告时只会在 Tomarigi 的图标上显示标记。如果看不到图标，请再次打开 Tomarigi 查看报告。"
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "此桌面不显示 Tomarigi 的图标，关闭后收到报告时不会有任何提示。"
+    "message": "此桌面不显示 Tomarigi 的图标，关闭后收到报告时不会有任何提示。再次打开 Tomarigi 就能阅读。"
   },
   "loginStartLabel": {
     "message": "登录时启动 Tomarigi"
@@ -2232,7 +2252,12 @@
     "message": "收到报告，或收到会话能否关闭的答复时，用语音通知你。"
   },
   "foldersAbout": {
-    "message": "Tomarigi 读取这里的会话记录，用会话名称标注报告，并找到对应的终端。Claude Code 的文件夹也是添加报告技能的位置。"
+    "message": "Tomarigi 读取这里的会话记录，用会话名称标注报告，并找到对应的终端。如果你更改了 Claude Code 或 Codex 保存记录的位置，请在这里添加。对于 Claude Code，添加后“$SECTION$”里也会出现该位置的一行。",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "退出 Tomarigi"

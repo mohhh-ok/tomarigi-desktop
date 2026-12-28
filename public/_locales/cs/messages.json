@@ -15,16 +15,31 @@
     "message": "Vyberte složku, kam váš AI agent pro programování ukládá záznamy relací, a ptáci začnou usedat na bidýlko."
   },
   "setupMovedFolderHint": {
-    "message": "Pokud jste umístění změnili proměnnou prostředí (CLAUDE_CONFIG_DIR, COPILOT_HOME apod.), vyberte v něm složku se stejným názvem."
+    "message": "Přidejte sem složku, pokud jste umístění agenta změnili proměnnou prostředí (CLAUDE_CONFIG_DIR, COPILOT_HOME apod.)."
   },
-  "setupPickPrefix": {
-    "message": "Ve výběru stiskněte "
+  "setupAddPress": {
+    "message": "Stiskněte $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " a poté napište "
+  "setupAddGoTo": {
+    "message": "V okně, které se otevře, stiskněte Cmd+Shift+G a zadejte cestu ke složce $FOLDER$ v novém umístění",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (jde o skrytou složku)."
+  "setupAddPick": {
+    "message": "V okně, které se otevře, vyberte složku $FOLDER$ v novém umístění",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Postavit bidýlko"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopírovat cestu"
   },
   "closeButtonAria": {
     "message": "Zavřít"
@@ -479,7 +491,7 @@
     "message": "Systémový hlas"
   },
   "readoutVoiceLocal": {
-    "message": "Místní řečový server"
+    "message": "Místní řečový server (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Typ serveru"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$“ odebere dovednost a hlášení přestanou chodit.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Zprávy nechodí do Tomarigi ani do aplikace $APP$. Chcete-li je přijímat v aplikaci $APP$, přepněte to v jejím nastavení.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Je-li vypnuto, hlášení jen označí ikonu Tomarigi. Pokud ikonu nevidíte, otevřete Tomarigi znovu a hlášení se zobrazí."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Tato plocha ikonu Tomarigi nezobrazuje. Je-li vypnuto, nic neoznámí, že přišlo hlášení."
+    "message": "Tato plocha ikonu Tomarigi nezobrazuje. Je-li vypnuto, nic neoznámí, že přišlo hlášení. Přečtete si ho, když Tomarigi znovu otevřete."
   },
   "loginStartLabel": {
     "message": "Spouštět Tomarigi po přihlášení"
@@ -2232,7 +2252,12 @@
     "message": "Hlas oznámí, když přijde hlášení nebo odpověď, zda lze relaci zavřít."
   },
   "foldersAbout": {
-    "message": "Tomarigi zde čte záznamy relací, aby hlášení pojmenoval podle relace a našel její terminál. Do složek Claude Code se také přidává dovednost pro hlášení."
+    "message": "Tomarigi zde čte záznamy relací, aby hlášení pojmenoval podle relace a našel její terminál. Pokud jste změnili místo, kam je Claude Code nebo Codex ukládá, přidejte tuto složku sem. U Claude Code se pak i v části „$SECTION$“ objeví řádek pro toto umístění.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Ukončit Tomarigi"

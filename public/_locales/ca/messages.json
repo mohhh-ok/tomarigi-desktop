@@ -15,16 +15,31 @@
     "message": "Tria la carpeta on el teu agent de programació amb IA desa els registres de sessió, i els ocells començaran a posar-se a la perxa."
   },
   "setupMovedFolderHint": {
-    "message": "Si has canviat la ubicació amb una variable d'entorn (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.), tria la carpeta amb el mateix nom que hi ha a dins."
+    "message": "Afegeix aquí una carpeta si has canviat la ubicació d'un agent amb una variable d'entorn (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
-  "setupPickPrefix": {
-    "message": "Al selector, prem "
+  "setupAddPress": {
+    "message": "Prem $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", després escriu "
+  "setupAddGoTo": {
+    "message": "A la finestra que s'obre, prem Cmd+Shift+G i escriu el camí de la carpeta $FOLDER$ que hi ha dins de la nova ubicació",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (és una carpeta oculta)."
+  "setupAddPick": {
+    "message": "A la finestra que s'obre, tria la carpeta $FOLDER$ que hi ha dins de la nova ubicació",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Instal·la la perxa"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Copia el camí"
   },
   "closeButtonAria": {
     "message": "Tanca"
@@ -479,7 +491,7 @@
     "message": "Veu del sistema"
   },
   "readoutVoiceLocal": {
-    "message": "Servidor de veu local"
+    "message": "Servidor de veu local (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Tipus de servidor"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "«$BUTTON$» elimina l'habilitat i els informes deixen d'arribar.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Els informes no arriben ni a Tomarigi ni a $APP$. Per rebre'ls a $APP$, canvia-ho a la configuració de $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Si ho desactiveu, un informe només marca la icona de Tomarigi. Si no veieu la icona, torneu a obrir Tomarigi per veure els informes."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Aquest escriptori no mostra la icona de Tomarigi: si ho desactiveu, res no avisarà que ha arribat un informe."
+    "message": "Aquest escriptori no mostra la icona de Tomarigi: si ho desactiveu, res no avisarà que ha arribat un informe. Torneu a obrir Tomarigi per llegir-lo."
   },
   "loginStartLabel": {
     "message": "Obre Tomarigi en iniciar la sessió a l'ordinador"
@@ -2232,7 +2252,12 @@
     "message": "Una veu avisa quan arriba un informe o la resposta sobre si es pot tancar una sessió."
   },
   "foldersAbout": {
-    "message": "Tomarigi llegeix aquí els registres de les sessions per posar a cada informe el nom de la seva sessió i trobar-ne el terminal. L'habilitat dels informes també s'afegeix a les carpetes de Claude Code."
+    "message": "Tomarigi llegeix aquí els registres de les sessions per posar a cada informe el nom de la seva sessió i trobar-ne el terminal. Si has canviat el lloc on Claude Code o Codex els desa, afegeix aquí aquella carpeta. En el cas de Claude Code, a «$SECTION$» apareix també una fila per a aquella ubicació.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Surt de Tomarigi"

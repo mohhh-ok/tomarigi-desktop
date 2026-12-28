@@ -15,16 +15,31 @@
     "message": "사용하는 AI 코딩 에이전트가 세션 기록을 저장하는 폴더를 선택하면, 새들이 횃대에 앉기 시작합니다."
   },
   "setupMovedFolderHint": {
-    "message": "환경 변수(CLAUDE_CONFIG_DIR, COPILOT_HOME 등)로 위치를 바꿨다면, 그 안에 있는 같은 이름의 폴더를 선택하세요."
+    "message": "환경 변수(CLAUDE_CONFIG_DIR, COPILOT_HOME 등)로 에이전트의 위치를 바꿨다면 여기에 추가하세요."
   },
-  "setupPickPrefix": {
-    "message": "선택 화면에서 "
+  "setupAddPress": {
+    "message": "$BUTTON$ 누르기",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " 를 누른 다음 "
+  "setupAddGoTo": {
+    "message": "열린 화면에서 Cmd+Shift+G를 누르고, 바꾼 위치 안에 있는 $FOLDER$ 폴더의 경로를 입력하기",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " 를 입력하세요(숨김 폴더입니다)."
+  "setupAddPick": {
+    "message": "열린 화면에서, 바꾼 위치 안에 있는 $FOLDER$ 폴더를 선택하기",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "횃대 설치하기"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "경로 복사"
   },
   "closeButtonAria": {
     "message": "닫기"
@@ -479,7 +491,7 @@
     "message": "시스템 음성"
   },
   "readoutVoiceLocal": {
-    "message": "로컬 읽어주기 서버"
+    "message": "로컬 읽어주기 서버 (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "서버 종류"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "‘$BUTTON$’를 누르면 스킬이 삭제되고 보고서가 오지 않습니다.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "보고서가 Tomarigi로도 $APP$ 앱으로도 오지 않아요. $APP$ 앱으로 받으려면 $APP$ 앱의 설정에서 바꿔 주세요.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "끄면 보고서가 와도 Tomarigi 아이콘에 표시만 붙습니다. 아이콘이 보이지 않으면 Tomarigi 앱을 다시 열어 보고서를 확인하세요."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "이 데스크톱에는 Tomarigi 아이콘이 나오지 않습니다. 끄면 보고서가 와도 알려 주는 것이 없습니다."
+    "message": "이 데스크톱에는 Tomarigi 아이콘이 나오지 않습니다. 끄면 보고서가 와도 알려 주는 것이 없습니다. Tomarigi 앱을 다시 열면 읽을 수 있습니다."
   },
   "loginStartLabel": {
     "message": "로그인할 때 Tomarigi 시작"
@@ -2232,7 +2252,12 @@
     "message": "보고서나, 세션을 닫아도 되는지에 대한 답변이 오면 음성으로 알려 줍니다."
   },
   "foldersAbout": {
-    "message": "Tomarigi 앱은 여기 있는 세션 기록을 읽어 보고서에 세션 이름을 붙이고 그 터미널을 찾습니다. Claude Code 폴더는 보고서 스킬을 추가하는 곳이기도 합니다."
+    "message": "Tomarigi 앱은 여기 있는 세션 기록을 읽어 보고서에 세션 이름을 붙이고 그 터미널을 찾습니다. Claude Code나 Codex가 기록을 저장하는 위치를 바꿨다면 여기에 추가하세요. Claude Code는 추가하면 ‘$SECTION$’에도 그 위치의 줄이 나옵니다.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Tomarigi 종료"

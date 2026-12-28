@@ -15,16 +15,31 @@
     "message": "আপনার AI কোডিং এজেন্ট যে ফোল্ডারে সেশন লগ রাখে সেটি বেছে নিন, তাহলে পাখিরা বসার ডালে বসতে শুরু করবে।"
   },
   "setupMovedFolderHint": {
-    "message": "যদি এনভায়রনমেন্ট ভেরিয়েবল (CLAUDE_CONFIG_DIR, COPILOT_HOME ইত্যাদি) দিয়ে জায়গা বদলে থাকেন, তার ভেতরের একই নামের ফোল্ডারটি বেছে নিন।"
+    "message": "এনভায়রনমেন্ট ভেরিয়েবল (CLAUDE_CONFIG_DIR, COPILOT_HOME ইত্যাদি) দিয়ে কোনো এজেন্টের জায়গা বদলে থাকলে ফোল্ডারটি এখানে যোগ করুন।"
   },
-  "setupPickPrefix": {
-    "message": "নির্বাচক উইন্ডোতে "
+  "setupAddPress": {
+    "message": "$BUTTON$ চাপুন",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": " চাপুন, তারপর "
+  "setupAddGoTo": {
+    "message": "যে উইন্ডো খুলবে তাতে Cmd+Shift+G চাপুন এবং নতুন জায়গার ভেতরের $FOLDER$ ফোল্ডারের পাথ লিখুন",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " টাইপ করুন (এটি একটি লুকানো ফোল্ডার)।"
+  "setupAddPick": {
+    "message": "যে উইন্ডো খুলবে তাতে নতুন জায়গার ভেতরের $FOLDER$ ফোল্ডারটি বেছে নিন",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "বসার ডাল স্থাপন করুন"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "পাথ কপি করুন"
   },
   "closeButtonAria": {
     "message": "বন্ধ করুন"
@@ -479,7 +491,7 @@
     "message": "সিস্টেমের কণ্ঠ"
   },
   "readoutVoiceLocal": {
-    "message": "লোকাল কণ্ঠ সার্ভার"
+    "message": "লোকাল কণ্ঠ সার্ভার (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "সার্ভারের ধরন"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” স্কিলটি সরিয়ে দেয়, এবং রিপোর্ট আর আসে না।",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "রিপোর্ট Tomarigi-তেও আসে না, $APP$ অ্যাপেও আসে না। $APP$ অ্যাপে পেতে হলে $APP$ অ্যাপের সেটিংসে বদলে নিন।",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "বন্ধ থাকলে রিপোর্ট এলে শুধু Tomarigi-র আইকনে চিহ্ন পড়ে। আইকন না দেখলে রিপোর্ট দেখতে Tomarigi আবার খুলুন।"
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "এই ডেস্কটপ Tomarigi-র আইকন দেখায় না। বন্ধ থাকলে রিপোর্ট আসার কথা কিছুই জানাবে না।"
+    "message": "এই ডেস্কটপ Tomarigi-র আইকন দেখায় না। বন্ধ থাকলে রিপোর্ট আসার কথা কিছুই জানাবে না। পড়তে Tomarigi আবার খুলুন।"
   },
   "loginStartLabel": {
     "message": "লগ ইন করলে Tomarigi চালু করুন"
@@ -2232,7 +2252,12 @@
     "message": "রিপোর্ট এলে, বা সেশন বন্ধ করা যায় কি না তার উত্তর এলে, একটি কণ্ঠ জানায়।"
   },
   "foldersAbout": {
-    "message": "Tomarigi এখানে সেশনের রেকর্ড পড়ে প্রতিটি রিপোর্টকে তার সেশনের নাম দেয় এবং তার টার্মিনাল খুঁজে পায়। রিপোর্টের স্কিলও Claude Code-এর ফোল্ডারে যোগ হয়।"
+    "message": "Tomarigi এখানে সেশনের রেকর্ড পড়ে প্রতিটি রিপোর্টকে তার সেশনের নাম দেয় এবং তার টার্মিনাল খুঁজে পায়। Claude Code বা Codex যেখানে এগুলো রাখে সেই জায়গা বদলে থাকলে সেই ফোল্ডারটি এখানে যোগ করুন। Claude Code-এর ক্ষেত্রে তখন “$SECTION$”-এও সেই জায়গার একটি সারি দেখা যায়।",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Tomarigi বন্ধ করুন"

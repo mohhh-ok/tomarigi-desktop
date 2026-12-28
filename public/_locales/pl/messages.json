@@ -15,16 +15,31 @@
     "message": "Wybierz folder, w którym Twój agent AI do programowania przechowuje dzienniki sesji, a ptaki zaczną siadać na grzędzie."
   },
   "setupMovedFolderHint": {
-    "message": "Jeśli zmieniono lokalizację zmienną środowiskową (CLAUDE_CONFIG_DIR, COPILOT_HOME itp.), wybierz znajdujący się w niej folder o tej samej nazwie."
+    "message": "Dodaj tu folder, jeśli zmieniono lokalizację agenta zmienną środowiskową (CLAUDE_CONFIG_DIR, COPILOT_HOME itp.)."
   },
-  "setupPickPrefix": {
-    "message": "W oknie wyboru naciśnij "
+  "setupAddPress": {
+    "message": "Naciśnij $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", a następnie wpisz "
+  "setupAddGoTo": {
+    "message": "W oknie, które się otworzy, naciśnij Cmd+Shift+G i wpisz ścieżkę folderu $FOLDER$ w nowej lokalizacji",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (to ukryty folder)."
+  "setupAddPick": {
+    "message": "W oknie, które się otworzy, wybierz folder $FOLDER$ w nowej lokalizacji",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Ustaw grzędę"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Kopiuj ścieżkę"
   },
   "closeButtonAria": {
     "message": "Zamknij"
@@ -479,7 +491,7 @@
     "message": "Głos systemowy"
   },
   "readoutVoiceLocal": {
-    "message": "Lokalny serwer mowy"
+    "message": "Lokalny serwer mowy (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Typ serwera"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$” usuwa umiejętność i raporty przestają przychodzić.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Raporty nie przychodzą ani do Tomarigi, ani do aplikacji $APP$. Aby odbierać je w aplikacji $APP$, zmień to w jej ustawieniach.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Po wyłączeniu raport tylko oznacza ikonę Tomarigi. Jeśli nie widzisz ikony, otwórz Tomarigi ponownie, aby zobaczyć raporty."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Ten pulpit nie pokazuje ikony Tomarigi. Po wyłączeniu nic nie poinformuje o nadejściu raportu."
+    "message": "Ten pulpit nie pokazuje ikony Tomarigi. Po wyłączeniu nic nie poinformuje o nadejściu raportu. Otwórz Tomarigi ponownie, aby go przeczytać."
   },
   "loginStartLabel": {
     "message": "Uruchamiaj Tomarigi po zalogowaniu"
@@ -2232,7 +2252,12 @@
     "message": "Głos informuje, gdy przyjdzie raport lub odpowiedź, czy sesję można zamknąć."
   },
   "foldersAbout": {
-    "message": "Tomarigi czyta tu zapisy sesji, aby nadać raportowi nazwę jego sesji i znaleźć jej terminal. Do folderów Claude Code trafia też umiejętność raportów."
+    "message": "Tomarigi czyta tu zapisy sesji, aby nadać raportowi nazwę jego sesji i znaleźć jej terminal. Jeśli zmieniono miejsce, w którym zapisuje je Claude Code lub Codex, dodaj ten folder tutaj. W przypadku Claude Code w sekcji „$SECTION$” pojawi się też wiersz dla tej lokalizacji.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Zakończ Tomarigi"

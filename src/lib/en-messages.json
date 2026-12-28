@@ -15,16 +15,31 @@
     "message": "Pick the session-log folder of the AI coding agent you use, and birds will start landing on the perch."
   },
   "setupMovedFolderHint": {
-    "message": "If you moved an agent's folder with an environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.), pick the folder with the same name inside it."
+    "message": "Add a folder here if you moved an agent's place with an environment variable (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
-  "setupPickPrefix": {
-    "message": "In the picker, press "
+  "setupAddPress": {
+    "message": "Press $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", then type "
+  "setupAddGoTo": {
+    "message": "In the window that opens, press Cmd+Shift+G and enter the path of the $FOLDER$ folder inside the place you moved it to",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (it's a hidden folder)."
+  "setupAddPick": {
+    "message": "In the window that opens, pick the $FOLDER$ folder inside the place you moved it to",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Set up the perch"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Copy path"
   },
   "closeButtonAria": {
     "message": "Close"
@@ -479,7 +491,7 @@
     "message": "System voice"
   },
   "readoutVoiceLocal": {
-    "message": "Local speech server"
+    "message": "Local speech server (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Server type"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "“$BUTTON$” removes the skill, and reports stop coming.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Reports come to neither Tomarigi nor $APP$. To receive them in $APP$, switch in $APP$'s settings.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "When off, a report only marks Tomarigi's icon. If you can't see the icon, open Tomarigi again to see the reports."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "This desktop shows no icon for Tomarigi, so when this is off nothing tells you that a report has come."
+    "message": "This desktop shows no icon for Tomarigi, so when this is off nothing tells you that a report has come. Open Tomarigi again to read it."
   },
   "loginStartLabel": {
     "message": "Start Tomarigi when you log in"
@@ -2232,7 +2252,12 @@
     "message": "A voice tells you when a report comes, or an answer on whether a session can be closed."
   },
   "foldersAbout": {
-    "message": "Tomarigi reads the session records here to name each report after its session and to find its terminal. Claude Code's folders are also where the report skill goes."
+    "message": "Tomarigi reads the session records here to name each report after its session and to find its terminal. If you moved where Claude Code or Codex keeps them, add that folder here. For Claude Code, “$SECTION$” then has a row for that place too.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Quit Tomarigi"

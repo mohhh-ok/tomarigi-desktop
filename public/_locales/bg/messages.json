@@ -15,16 +15,31 @@
     "message": "Изберете папката, в която вашият ИИ агент за програмиране съхранява дневниците на сесиите, и птиците ще започнат да кацат на кацалката."
   },
   "setupMovedFolderHint": {
-    "message": "Ако сте преместили мястото с променлива на средата (CLAUDE_CONFIG_DIR, COPILOT_HOME и др.), изберете папката със същото име в него."
+    "message": "Добавете папка тук, ако сте преместили мястото на агент с променлива на средата (CLAUDE_CONFIG_DIR, COPILOT_HOME и др.)."
   },
-  "setupPickPrefix": {
-    "message": "В прозореца за избор натиснете "
+  "setupAddPress": {
+    "message": "Натиснете $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", после въведете "
+  "setupAddGoTo": {
+    "message": "В прозореца, който се отваря, натиснете Cmd+Shift+G и въведете пътя до папката $FOLDER$ на новото място",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (това е скрита папка)."
+  "setupAddPick": {
+    "message": "В прозореца, който се отваря, изберете папката $FOLDER$ на новото място",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Постави кацалката"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Копирай пътя"
   },
   "closeButtonAria": {
     "message": "Затваряне"
@@ -479,7 +491,7 @@
     "message": "Системен глас"
   },
   "readoutVoiceLocal": {
-    "message": "Локален гласов сървър"
+    "message": "Локален гласов сървър (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Тип сървър"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "„$BUTTON$“ премахва умението и докладите спират да идват.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Докладите не идват нито в Tomarigi, нито в $APP$. За да ги получавате в $APP$, превключете от настройките на $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Когато е изключено, докладът само отбелязва иконата на Tomarigi. Ако не виждате иконата, отворете Tomarigi отново, за да видите докладите."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Този работен плот не показва иконата на Tomarigi. Когато е изключено, нищо не съобщава, че е дошъл доклад."
+    "message": "Този работен плот не показва иконата на Tomarigi. Когато е изключено, нищо не съобщава, че е дошъл доклад. Отворете Tomarigi отново, за да го прочетете."
   },
   "loginStartLabel": {
     "message": "Стартиране на Tomarigi при вход в системата"
@@ -2232,7 +2252,12 @@
     "message": "Глас съобщава, когато дойде доклад или отговор дали сесия може да бъде затворена."
   },
   "foldersAbout": {
-    "message": "Tomarigi чете тук записите на сесиите, за да именува всеки доклад според сесията му и да намери терминала ѝ. В папките на Claude Code се добавя и умението за доклади."
+    "message": "Tomarigi чете тук записите на сесиите, за да именува всеки доклад според сесията му и да намери терминала ѝ. Ако сте променили къде ги пази Claude Code или Codex, добавете тази папка тук. За Claude Code тогава и в „$SECTION$“ се появява ред за това място.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Изход от Tomarigi"

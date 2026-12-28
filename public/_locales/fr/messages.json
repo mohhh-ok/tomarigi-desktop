@@ -15,16 +15,31 @@
     "message": "Choisissez le dossier où votre agent de codage IA conserve ses journaux de session, et les oiseaux commenceront à se poser sur le perchoir."
   },
   "setupMovedFolderHint": {
-    "message": "Si vous avez déplacé l'emplacement avec une variable d'environnement (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.), choisissez le dossier du même nom à l'intérieur."
+    "message": "Ajoutez un dossier ici si vous avez déplacé l'emplacement d'un agent avec une variable d'environnement (CLAUDE_CONFIG_DIR, COPILOT_HOME, etc.)."
   },
-  "setupPickPrefix": {
-    "message": "Dans le sélecteur, appuyez sur "
+  "setupAddPress": {
+    "message": "Appuyez sur $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", puis saisissez "
+  "setupAddGoTo": {
+    "message": "Dans la fenêtre qui s'ouvre, appuyez sur Cmd+Shift+G et saisissez le chemin du dossier $FOLDER$ situé dans le nouvel emplacement",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (c'est un dossier caché)."
+  "setupAddPick": {
+    "message": "Dans la fenêtre qui s'ouvre, choisissez le dossier $FOLDER$ situé dans le nouvel emplacement",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Installer le perchoir"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Copier le chemin"
   },
   "closeButtonAria": {
     "message": "Fermer"
@@ -479,7 +491,7 @@
     "message": "Voix du système"
   },
   "readoutVoiceLocal": {
-    "message": "Serveur vocal local"
+    "message": "Serveur vocal local (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Type de serveur"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "« $BUTTON$ » supprime la compétence, et les rapports n'arrivent plus.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "Les rapports n'arrivent ni dans Tomarigi ni dans $APP$. Pour les recevoir dans $APP$, changez-le dans les réglages de $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Si vous désactivez cette option, un rapport ne fait que marquer l'icône de Tomarigi. Si vous ne voyez pas l'icône, ouvrez à nouveau Tomarigi pour voir les rapports."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Ce bureau n'affiche pas l'icône de Tomarigi : si vous désactivez cette option, rien ne signalera l'arrivée d'un rapport."
+    "message": "Ce bureau n'affiche pas l'icône de Tomarigi : si vous désactivez cette option, rien ne signalera l'arrivée d'un rapport. Ouvrez de nouveau Tomarigi pour le lire."
   },
   "loginStartLabel": {
     "message": "Lancer Tomarigi à l'ouverture de session"
@@ -2232,7 +2252,12 @@
     "message": "Une voix vous prévient quand arrive un rapport, ou la réponse indiquant si une session peut être fermée."
   },
   "foldersAbout": {
-    "message": "Tomarigi lit ici les journaux des sessions pour donner à chaque rapport le nom de sa session et retrouver son terminal. La compétence des rapports est aussi ajoutée dans les dossiers de Claude Code."
+    "message": "Tomarigi lit ici les journaux des sessions pour donner à chaque rapport le nom de sa session et retrouver son terminal. Si vous avez changé l'endroit où Claude Code ou Codex les enregistre, ajoutez ce dossier ici. Pour Claude Code, « $SECTION$ » affiche alors aussi une ligne pour cet emplacement.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Quitter Tomarigi"

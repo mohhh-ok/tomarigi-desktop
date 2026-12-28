@@ -15,16 +15,31 @@
     "message": "Scegli la cartella in cui il tuo agente di programmazione IA conserva i log delle sessioni, e gli uccellini inizieranno a posarsi sul posatoio."
   },
   "setupMovedFolderHint": {
-    "message": "Se hai cambiato la posizione con una variabile d'ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME, ecc.), scegli la cartella con lo stesso nome al suo interno."
+    "message": "Aggiungi qui una cartella se hai cambiato la posizione di un agente con una variabile d'ambiente (CLAUDE_CONFIG_DIR, COPILOT_HOME, ecc.)."
   },
-  "setupPickPrefix": {
-    "message": "Nel selettore premi "
+  "setupAddPress": {
+    "message": "Premi $BUTTON$",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickMiddle": {
-    "message": ", poi digita "
+  "setupAddGoTo": {
+    "message": "Nella finestra che si apre, premi Cmd+Shift+G e inserisci il percorso della cartella $FOLDER$ che si trova nella nuova posizione",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
-  "setupPickSuffix": {
-    "message": " (è una cartella nascosta)."
+  "setupAddPick": {
+    "message": "Nella finestra che si apre, scegli la cartella $FOLDER$ che si trova nella nuova posizione",
+    "placeholders": {
+      "folder": {
+        "content": "$1"
+      }
+    }
   },
   "setupButton": {
     "message": "Installa il posatoio"
@@ -230,9 +245,6 @@
         "content": "$1"
       }
     }
-  },
-  "copyPathButton": {
-    "message": "Copia percorso"
   },
   "closeButtonAria": {
     "message": "Chiudi"
@@ -479,7 +491,7 @@
     "message": "Voce di sistema"
   },
   "readoutVoiceLocal": {
-    "message": "Server vocale locale"
+    "message": "Server vocale locale (Kokoro-FastAPI, VOICEVOX)"
   },
   "readoutKindLabel": {
     "message": "Tipo di server"
@@ -1382,6 +1394,14 @@
       }
     }
   },
+  "reportsSkillOffRemoves": {
+    "message": "«$BUTTON$» rimuove la skill e i report non arrivano più.",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsSkillNeither": {
     "message": "I report non arrivano né a Tomarigi né a $APP$. Per riceverli in $APP$, cambia nelle impostazioni di $APP$.",
     "placeholders": {
@@ -2197,7 +2217,7 @@
     "message": "Se disattivi, un report segna soltanto l'icona di Tomarigi. Se non vedi l'icona, apri di nuovo Tomarigi per vedere i report."
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "Questo desktop non mostra l'icona di Tomarigi: se disattivi, nulla ti avviserà dell'arrivo di un report."
+    "message": "Questo desktop non mostra l'icona di Tomarigi: se disattivi, nulla ti avviserà dell'arrivo di un report. Apri di nuovo Tomarigi per leggerlo."
   },
   "loginStartLabel": {
     "message": "Avvia Tomarigi all'accesso"
@@ -2232,7 +2252,12 @@
     "message": "Una voce ti avvisa quando arriva un report o la risposta su una sessione da chiudere."
   },
   "foldersAbout": {
-    "message": "Tomarigi legge qui i registri delle sessioni per dare a ogni report il nome della sessione e trovarne il terminale. Nelle cartelle di Claude Code viene aggiunta anche la skill dei report."
+    "message": "Tomarigi legge qui i registri delle sessioni per dare a ogni report il nome della sessione e trovarne il terminale. Se hai cambiato il punto in cui Claude Code o Codex li salva, aggiungi qui quella cartella. Per Claude Code, in «$SECTION$» compare poi anche una riga per quella posizione.",
+    "placeholders": {
+      "section": {
+        "content": "$1"
+      }
+    }
   },
   "quitApp": {
     "message": "Esci da Tomarigi"
