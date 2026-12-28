@@ -21,23 +21,20 @@ export async function scanChickSignals(
 ): Promise<{ signals: Map<string, number>; end: number }> {
   const signals = new Map<string, number>();
   let pos = start;
+  let chunk = CHICK_SIGNAL_CHUNK_BYTES;
   while (pos < file.size) {
-    const text = await file.slice(pos, Math.min(file.size, pos + CHICK_SIGNAL_CHUNK_BYTES)).text();
-    const { lines, end } = completeLines(text, pos);
+    const to = Math.min(file.size, pos + chunk);
+    const { lines, end } = completeLines(await file.slice(pos, to).text(), pos);
     if (end === pos) {
-      // A single line longer than the chunk: read it whole
-      if (pos + CHICK_SIGNAL_CHUNK_BYTES < file.size) {
-        const whole = await file.slice(pos).text();
-        const lineEnd = whole.indexOf("\n");
-        if (lineEnd < 0) break;
-        collectLine(whole.slice(0, lineEnd), signals);
-        pos += new TextEncoder().encode(whole.slice(0, lineEnd + 1)).length;
-        continue;
-      }
-      break;
+      if (to === file.size) break;
+      // A line longer than the chunk. Never the rest of the file at once: a transcript can be gigabytes long, and a
+      // string that long ends WebKit's page process
+      chunk *= 2;
+      continue;
     }
     for (const line of lines) collectLine(line, signals);
     pos = end;
+    chunk = CHICK_SIGNAL_CHUNK_BYTES;
   }
   return { signals, end: pos };
 
