@@ -1350,7 +1350,7 @@
     "message": "Raportit menevät toiseen tälle tietokoneelle asennettuun Tomarigin versioon. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen."
   },
   "reportsSkillOtherApp": {
-    "message": "Raportit menevät nyt $APP$-sovellukseen. Paina ”$BUTTON$”, niin seuraavasta raportista alkaen ne tulevat Tomarigiin eivätkä enää $APP$-sovellukseen. Voit vaihtaa takaisin milloin tahansa $APP$-sovelluksen asetuksissa.",
+    "message": "Raportit menevät nyt $APP$-sovellukseen. Paina ”$BUTTON$”, niin seuraavasta raportista alkaen ne tulevat Tomarigiin eivätkä enää $APP$-sovellukseen. Voit palata vastaanottamaan ne $APP$-sovelluksessa milloin tahansa $APP$-sovelluksen asetuksissa.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Seuraavasta raportista alkaen ne tulevat Tomarigiin. Voit vaihtaa takaisin milloin tahansa $APP$-sovelluksen asetuksissa.",
+    "message": "Seuraavasta raportista alkaen ne tulevat Tomarigiin. Voit palata vastaanottamaan ne $APP$-sovelluksessa milloin tahansa $APP$-sovelluksen asetuksissa.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Raportit tulevat Tomarigiin"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Tästä lähtien aloittamiesi keskustelujen raportit tulevat Tomarigiin."
   },
   "reportsSkillOffNote": {
     "message": "Jos painat ”$BUTTON$”, raportit eivät tule kumpaankaan sovellukseen.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Raportit eivät tule Tomarigiin eivätkä $APP$-sovellukseen.",
+    "message": "Raportit eivät tule Tomarigiin eivätkä $APP$-sovellukseen. Jos haluat vastaanottaa ne $APP$-sovelluksessa, vaihda se $APP$-sovelluksen asetuksissa.",
     "placeholders": {
       "app": {
         "content": "$1"

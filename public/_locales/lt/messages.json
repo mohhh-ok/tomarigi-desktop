@@ -1350,7 +1350,7 @@
     "message": "Ataskaitos keliauja į kitą šiame kompiuteryje įdiegtą Tomarigi versiją. Paspauskite „Pakeisti“, kad jos ateitų į šią programą."
   },
   "reportsSkillOtherApp": {
-    "message": "Ataskaitos dabar keliauja į programą $APP$. Paspauskite „$BUTTON$“ ir nuo kitos ataskaitos jos ateis į Tomarigi, o į programą $APP$ nebeateis. Programos $APP$ nustatymuose tai galite bet kada pakeisti atgal.",
+    "message": "Ataskaitos dabar keliauja į programą $APP$. Paspauskite „$BUTTON$“ ir nuo kitos ataskaitos jos ateis į Tomarigi, o į programą $APP$ nebeateis. Programos $APP$ nustatymuose galite bet kada vėl pasirinkti gauti jas programoje $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Nuo kitos ataskaitos jos ateis į Tomarigi. Programos $APP$ nustatymuose tai galite bet kada pakeisti atgal.",
+    "message": "Nuo kitos ataskaitos jos ateis į Tomarigi. Programos $APP$ nustatymuose galite bet kada vėl pasirinkti gauti jas programoje $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Ataskaitos ateina į Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Pokalbių, kuriuos pradėsite nuo šiol, ataskaitos ateis į Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Paspaudus „$BUTTON$“, ataskaitos neateis nė į vieną iš dviejų programų.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Ataskaitos neateina nei į Tomarigi, nei į programą $APP$.",
+    "message": "Ataskaitos neateina nei į Tomarigi, nei į programą $APP$. Jei norite jas gauti programoje $APP$, perjunkite tai jos nustatymuose.",
     "placeholders": {
       "app": {
         "content": "$1"

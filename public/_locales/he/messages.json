@@ -1350,7 +1350,7 @@
     "message": "הדוחות מגיעים לגרסה אחרת של Tomarigi שמותקנת במחשב הזה. לחץ על „החלפה” כדי שיגיעו לאפליקציה הזו."
   },
   "reportsSkillOtherApp": {
-    "message": "הדוחות מגיעים כעת אל $APP$. לחץ על „$BUTTON$”, והחל מהדוח הבא הם יגיעו אל Tomarigi ולא אל $APP$. אפשר להחזיר בכל עת בהגדרות של $APP$.",
+    "message": "הדוחות מגיעים כעת אל $APP$. לחץ על „$BUTTON$”, והחל מהדוח הבא הם יגיעו אל Tomarigi ולא אל $APP$. אפשר לחזור לקבל אותם ב-$APP$ בכל עת בהגדרות של $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "החל מהדוח הבא הדוחות יגיעו אל Tomarigi. אפשר להחזיר בכל עת בהגדרות של $APP$.",
+    "message": "החל מהדוח הבא הדוחות יגיעו אל Tomarigi. אפשר לחזור לקבל אותם ב-$APP$ בכל עת בהגדרות של $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "הדוחות מגיעים אל Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "דוחות משיחות שיתחילו מעכשיו יגיעו אל Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "לחיצה על „$BUTTON$” תגרום לכך שהדוחות לא יגיעו לאף אחת משתי האפליקציות.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "הדוחות לא מגיעים אל Tomarigi וגם לא אל $APP$.",
+    "message": "הדוחות לא מגיעים אל Tomarigi וגם לא אל $APP$. כדי לקבל אותם ב-$APP$, יש לשנות זאת בהגדרות של $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"

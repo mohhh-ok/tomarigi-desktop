@@ -1350,7 +1350,7 @@
     "message": "Rapporten gaan naar een andere versie van Tomarigi die op deze computer staat. Druk op ‘Vervangen’ om ze in deze app te krijgen."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapporten gaan nu naar $APP$. Druk op ‘$BUTTON$’ en vanaf het volgende rapport komen ze in Tomarigi en niet meer in $APP$. Je kunt dit altijd terugzetten in de instellingen van $APP$.",
+    "message": "Rapporten gaan nu naar $APP$. Druk op ‘$BUTTON$’ en vanaf het volgende rapport komen ze in Tomarigi en niet meer in $APP$. Je kunt ze altijd weer in $APP$ ontvangen via de instellingen van $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Vanaf het volgende rapport komen ze in Tomarigi. Je kunt dit altijd terugzetten in de instellingen van $APP$.",
+    "message": "Vanaf het volgende rapport komen ze in Tomarigi. Je kunt ze altijd weer in $APP$ ontvangen via de instellingen van $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Rapporten komen in Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Rapporten van gesprekken die je vanaf nu begint, komen in Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Als je op ‘$BUTTON$’ drukt, komen rapporten in geen van beide apps.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Rapporten komen niet in Tomarigi en ook niet in $APP$.",
+    "message": "Rapporten komen niet in Tomarigi en ook niet in $APP$. Wil je ze in $APP$ ontvangen, wijzig dat dan in de instellingen van $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"

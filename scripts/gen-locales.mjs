@@ -432,6 +432,7 @@ export const KEYS = [
   "reportsSkillOtherApp",
   "reportsSkillJustReceived",
   "reportsSkillComesHere",
+  "reportsSkillFromNewConversations",
   "reportsSkillOffNote",
   "reportsSkillNeither",
   "reportsSkillBroken",

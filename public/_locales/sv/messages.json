@@ -1350,7 +1350,7 @@
     "message": "Rapporterna går till en annan version av Tomarigi som är installerad på den här datorn. Tryck på ”Ersätt” för att få dem till den här appen."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapporterna går nu till $APP$. Tryck på ”$BUTTON$” så kommer de från och med nästa rapport till Tomarigi och inte längre till $APP$. Du kan när som helst byta tillbaka i inställningarna för $APP$.",
+    "message": "Rapporterna går nu till $APP$. Tryck på ”$BUTTON$” så kommer de från och med nästa rapport till Tomarigi och inte längre till $APP$. Du kan när som helst gå tillbaka till att ta emot dem i $APP$ i inställningarna för $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Från och med nästa rapport kommer de till Tomarigi. Du kan när som helst byta tillbaka i inställningarna för $APP$.",
+    "message": "Från och med nästa rapport kommer de till Tomarigi. Du kan när som helst gå tillbaka till att ta emot dem i $APP$ i inställningarna för $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Rapporterna kommer till Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Rapporter från konversationer du startar från och med nu kommer till Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Om du trycker på ”$BUTTON$” kommer rapporterna inte till någon av de två apparna.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Rapporterna kommer varken till Tomarigi eller till $APP$.",
+    "message": "Rapporterna kommer varken till Tomarigi eller till $APP$. Om du vill ta emot dem i $APP$ byter du i inställningarna för $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"

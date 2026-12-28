@@ -1350,7 +1350,7 @@
     "message": "Poročila gredo v drugo različico Tomarigija, nameščeno v tem računalniku. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo."
   },
   "reportsSkillOtherApp": {
-    "message": "Poročila zdaj gredo v aplikacijo $APP$. Pritisnite »$BUTTON$« in od naslednjega poročila bodo prihajala v Tomarigi, ne več v aplikacijo $APP$. V nastavitvah aplikacije $APP$ lahko to kadar koli vrnete.",
+    "message": "Poročila zdaj gredo v aplikacijo $APP$. Pritisnite »$BUTTON$« in od naslednjega poročila bodo prihajala v Tomarigi, ne več v aplikacijo $APP$. V nastavitvah aplikacije $APP$ se lahko kadar koli vrnete na prejemanje v aplikaciji $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Od naslednjega poročila bodo prihajala v Tomarigi. V nastavitvah aplikacije $APP$ lahko to kadar koli vrnete.",
+    "message": "Od naslednjega poročila bodo prihajala v Tomarigi. V nastavitvah aplikacije $APP$ se lahko kadar koli vrnete na prejemanje v aplikaciji $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Poročila prihajajo v Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Poročila iz pogovorov, ki jih začnete od zdaj naprej, bodo prihajala v Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Če pritisnete »$BUTTON$«, poročila ne bodo prihajala v nobeno od obeh aplikacij.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Poročila ne prihajajo ne v Tomarigi ne v aplikacijo $APP$.",
+    "message": "Poročila ne prihajajo ne v Tomarigi ne v aplikacijo $APP$. Če jih želite prejemati v aplikaciji $APP$, to preklopite v njenih nastavitvah.",
     "placeholders": {
       "app": {
         "content": "$1"

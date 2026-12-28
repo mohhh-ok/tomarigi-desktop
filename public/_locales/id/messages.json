@@ -1350,7 +1350,7 @@
     "message": "Laporan sedang masuk ke versi lain Tomarigi yang terpasang di komputer ini. Tekan “Ganti” agar laporan datang ke aplikasi ini."
   },
   "reportsSkillOtherApp": {
-    "message": "Laporan sekarang masuk ke $APP$. Tekan “$BUTTON$”, dan mulai laporan berikutnya laporan masuk ke Tomarigi, tidak lagi ke $APP$. Anda bisa mengembalikannya kapan saja di pengaturan $APP$.",
+    "message": "Laporan sekarang masuk ke $APP$. Tekan “$BUTTON$”, dan mulai laporan berikutnya laporan masuk ke Tomarigi, tidak lagi ke $APP$. Anda bisa kembali menerimanya di $APP$ kapan saja lewat pengaturan $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Mulai laporan berikutnya, laporan masuk ke Tomarigi. Anda bisa mengembalikannya kapan saja di pengaturan $APP$.",
+    "message": "Mulai laporan berikutnya, laporan masuk ke Tomarigi. Anda bisa kembali menerimanya di $APP$ kapan saja lewat pengaturan $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Laporan masuk ke Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Laporan dari percakapan yang Anda mulai mulai sekarang masuk ke Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Jika Anda menekan “$BUTTON$”, laporan tidak masuk ke kedua aplikasi.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Laporan tidak masuk ke Tomarigi maupun ke $APP$.",
+    "message": "Laporan tidak masuk ke Tomarigi maupun ke $APP$. Untuk menerimanya di $APP$, ubah di pengaturan $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"

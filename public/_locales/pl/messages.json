@@ -1350,7 +1350,7 @@
     "message": "Raporty trafiają do innej wersji Tomarigi zainstalowanej na tym komputerze. Naciśnij „Zastąp”, aby przychodziły do tej aplikacji."
   },
   "reportsSkillOtherApp": {
-    "message": "Raporty trafiają teraz do aplikacji $APP$. Naciśnij „$BUTTON$”, a od następnego raportu będą przychodzić do Tomarigi, a nie do aplikacji $APP$. W ustawieniach aplikacji $APP$ możesz to w każdej chwili cofnąć.",
+    "message": "Raporty trafiają teraz do aplikacji $APP$. Naciśnij „$BUTTON$”, a od następnego raportu będą przychodzić do Tomarigi, a nie do aplikacji $APP$. W ustawieniach aplikacji $APP$ możesz w każdej chwili wrócić do odbierania ich w aplikacji $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Od następnego raportu będą przychodzić do Tomarigi. W ustawieniach aplikacji $APP$ możesz to w każdej chwili cofnąć.",
+    "message": "Od następnego raportu będą przychodzić do Tomarigi. W ustawieniach aplikacji $APP$ możesz w każdej chwili wrócić do odbierania ich w aplikacji $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Raporty przychodzą do Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Raporty z rozmów, które zaczniesz od teraz, będą przychodzić do Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Po naciśnięciu „$BUTTON$” raporty nie będą przychodzić do żadnej z tych dwóch aplikacji.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Raporty nie przychodzą ani do Tomarigi, ani do aplikacji $APP$.",
+    "message": "Raporty nie przychodzą ani do Tomarigi, ani do aplikacji $APP$. Aby odbierać je w aplikacji $APP$, zmień to w jej ustawieniach.",
     "placeholders": {
       "app": {
         "content": "$1"

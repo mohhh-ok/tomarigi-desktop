@@ -176,7 +176,7 @@ export function stateLines(
       if (otherApp === undefined) return [[justRegistered ? "reportsSkillJustRegistered" : "reportsSkillOurs"]];
       const offNote: StateLine = ["reportsSkillOffNote", "reportsSkillUnregister"];
       if (takenFrom !== undefined) return [["reportsSkillJustReceived", takenFrom], offNote];
-      return [["reportsSkillComesHere"], ...(justRegistered ? [["reportsSkillJustRegistered"] satisfies StateLine] : []), offNote];
+      return [[justRegistered ? "reportsSkillFromNewConversations" : "reportsSkillComesHere"], offNote];
     }
     case "other-app":
       return [["reportsSkillOtherApp", row.app ?? "", "reportsSkillReceive"]];

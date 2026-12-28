@@ -1350,7 +1350,7 @@
     "message": "このコンピュータに入っている別の版の Tomarigi に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。"
   },
   "reportsSkillOtherApp": {
-    "message": "今、報告は $APP$ に届いています。「$BUTTON$」を押すと、次の報告からは Tomarigi に届き、$APP$ には届かなくなります。$APP$ の設定から、いつでも戻せます。",
+    "message": "今、報告は $APP$ に届いています。「$BUTTON$」を押すと、次の報告からは Tomarigi に届き、$APP$ には届かなくなります。$APP$ での受け取りには、$APP$ の設定からいつでも戻せます。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "次の報告から Tomarigi に届きます。$APP$ の設定から、いつでも戻せます。",
+    "message": "次の報告から Tomarigi に届きます。$APP$ での受け取りには、$APP$ の設定からいつでも戻せます。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "報告は Tomarigi に届きます"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "これから新しく始める会話の報告は、Tomarigi に届きます。"
   },
   "reportsSkillOffNote": {
     "message": "「$BUTTON$」を押すと、どちらのアプリにも届かなくなります。",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "報告は、Tomarigi にも $APP$ にも届きません。",
+    "message": "報告は、Tomarigi にも $APP$ にも届きません。$APP$ で受け取るには、$APP$ の設定で切り替えてください。",
     "placeholders": {
       "app": {
         "content": "$1"

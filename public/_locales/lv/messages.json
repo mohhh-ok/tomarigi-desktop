@@ -1350,7 +1350,7 @@
     "message": "Ziņojumi nonāk citā šajā datorā instalētā Tomarigi versijā. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē."
   },
   "reportsSkillOtherApp": {
-    "message": "Ziņojumi tagad nonāk lietotnē $APP$. Nospiediet “$BUTTON$”, un, sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi, nevis lietotnē $APP$. Lietotnes $APP$ iestatījumos to jebkurā laikā var mainīt atpakaļ.",
+    "message": "Ziņojumi tagad nonāk lietotnē $APP$. Nospiediet “$BUTTON$”, un, sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi, nevis lietotnē $APP$. Lietotnes $APP$ iestatījumos jebkurā laikā varat atgriezties pie to saņemšanas lietotnē $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi. Lietotnes $APP$ iestatījumos to jebkurā laikā var mainīt atpakaļ.",
+    "message": "Sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi. Lietotnes $APP$ iestatījumos jebkurā laikā varat atgriezties pie to saņemšanas lietotnē $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Ziņojumi nonāk lietotnē Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Ziņojumi no sarunām, ko sāksiet no šī brīža, nonāks lietotnē Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Ja nospiedīsiet “$BUTTON$”, ziņojumi nenonāks nevienā no abām lietotnēm.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Ziņojumi nenonāk ne lietotnē Tomarigi, ne lietotnē $APP$.",
+    "message": "Ziņojumi nenonāk ne lietotnē Tomarigi, ne lietotnē $APP$. Lai tos saņemtu lietotnē $APP$, pārslēdziet to šīs lietotnes iestatījumos.",
     "placeholders": {
       "app": {
         "content": "$1"

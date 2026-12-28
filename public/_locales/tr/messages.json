@@ -1350,7 +1350,7 @@
     "message": "Raporlar bu bilgisayarda kurulu başka bir Tomarigi sürümüne gidiyor. Bu uygulamaya gelmeleri için “Değiştir”e basın."
   },
   "reportsSkillOtherApp": {
-    "message": "Raporlar şu anda $APP$ uygulamasına gidiyor. “$BUTTON$” düğmesine basarsanız bir sonraki rapordan itibaren Tomarigi'ye gelir, $APP$ uygulamasına gitmez. $APP$ ayarlarından istediğiniz zaman geri alabilirsiniz.",
+    "message": "Raporlar şu anda $APP$ uygulamasına gidiyor. “$BUTTON$” düğmesine basarsanız bir sonraki rapordan itibaren Tomarigi'ye gelir, $APP$ uygulamasına gitmez. $APP$ ayarlarından istediğiniz zaman raporları yeniden $APP$ uygulamasında almaya dönebilirsiniz.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Raporlar bir sonrakinden itibaren Tomarigi'ye gelir. $APP$ ayarlarından istediğiniz zaman geri alabilirsiniz.",
+    "message": "Raporlar bir sonrakinden itibaren Tomarigi'ye gelir. $APP$ ayarlarından istediğiniz zaman raporları yeniden $APP$ uygulamasında almaya dönebilirsiniz.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Raporlar Tomarigi'ye geliyor"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Bundan sonra başlattığınız sohbetlerin raporları Tomarigi'ye gelir."
   },
   "reportsSkillOffNote": {
     "message": "“$BUTTON$” düğmesine basarsanız raporlar iki uygulamaya da gelmez.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Raporlar ne Tomarigi'ye ne de $APP$ uygulamasına geliyor.",
+    "message": "Raporlar ne Tomarigi'ye ne de $APP$ uygulamasına geliyor. Raporları $APP$ uygulamasında almak için $APP$ ayarlarından değiştirin.",
     "placeholders": {
       "app": {
         "content": "$1"

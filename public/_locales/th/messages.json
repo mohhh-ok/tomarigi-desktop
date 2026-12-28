@@ -1350,7 +1350,7 @@
     "message": "รายงานกำลังไปที่ Tomarigi อีกเวอร์ชันที่ติดตั้งอยู่ในคอมพิวเตอร์นี้ กด “แทนที่” เพื่อให้รายงานมาที่แอปนี้"
   },
   "reportsSkillOtherApp": {
-    "message": "ตอนนี้รายงานไปที่ $APP$ กด “$BUTTON$” แล้วตั้งแต่ฉบับถัดไปรายงานจะมาที่ Tomarigi และไม่ไปที่ $APP$ อีก เปลี่ยนกลับได้ทุกเมื่อในการตั้งค่าของ $APP$",
+    "message": "ตอนนี้รายงานไปที่ $APP$ กด “$BUTTON$” แล้วตั้งแต่ฉบับถัดไปรายงานจะมาที่ Tomarigi และไม่ไปที่ $APP$ อีก กลับไปรับรายงานใน $APP$ ได้ทุกเมื่อในการตั้งค่าของ $APP$",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "ตั้งแต่ฉบับถัดไป รายงานจะมาที่ Tomarigi เปลี่ยนกลับได้ทุกเมื่อในการตั้งค่าของ $APP$",
+    "message": "ตั้งแต่ฉบับถัดไป รายงานจะมาที่ Tomarigi กลับไปรับรายงานใน $APP$ ได้ทุกเมื่อในการตั้งค่าของ $APP$",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "รายงานมาที่ Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "รายงานของบทสนทนาใหม่ที่คุณเริ่มหลังจากนี้จะมาที่ Tomarigi"
   },
   "reportsSkillOffNote": {
     "message": "หากกด “$BUTTON$” รายงานจะไม่มาที่แอปใดเลยทั้งสองแอป",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "รายงานไม่มาที่ Tomarigi และไม่ไปที่ $APP$",
+    "message": "รายงานไม่มาที่ Tomarigi และไม่ไปที่ $APP$ หากต้องการรับใน $APP$ ให้เปลี่ยนในการตั้งค่าของ $APP$",
     "placeholders": {
       "app": {
         "content": "$1"

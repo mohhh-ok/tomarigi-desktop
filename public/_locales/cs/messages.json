@@ -1350,7 +1350,7 @@
     "message": "Zprávy chodí do jiné verze Tomarigi nainstalované na tomto počítači. Stiskněte „Nahradit“, aby chodily do této aplikace."
   },
   "reportsSkillOtherApp": {
-    "message": "Zprávy teď chodí do aplikace $APP$. Stiskněte „$BUTTON$“ a od příští zprávy budou chodit do Tomarigi, a ne už do aplikace $APP$. V nastavení aplikace $APP$ to můžete kdykoli vrátit.",
+    "message": "Zprávy teď chodí do aplikace $APP$. Stiskněte „$BUTTON$“ a od příští zprávy budou chodit do Tomarigi, a ne už do aplikace $APP$. V nastavení aplikace $APP$ se můžete kdykoli vrátit k jejich přijímání v aplikaci $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Od příští zprávy budou chodit do Tomarigi. V nastavení aplikace $APP$ to můžete kdykoli vrátit.",
+    "message": "Od příští zprávy budou chodit do Tomarigi. V nastavení aplikace $APP$ se můžete kdykoli vrátit k jejich přijímání v aplikaci $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Zprávy chodí do Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Zprávy z konverzací, které začnete od této chvíle, budou chodit do Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Když stisknete „$BUTTON$“, zprávy nebudou chodit ani do jedné z obou aplikací.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Zprávy nechodí do Tomarigi ani do aplikace $APP$.",
+    "message": "Zprávy nechodí do Tomarigi ani do aplikace $APP$. Chcete-li je přijímat v aplikaci $APP$, přepněte to v jejím nastavení.",
     "placeholders": {
       "app": {
         "content": "$1"

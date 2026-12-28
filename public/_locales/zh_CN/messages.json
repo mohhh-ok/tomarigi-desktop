@@ -1350,7 +1350,7 @@
     "message": "报告正送到这台电脑上安装的另一个版本的 Tomarigi。按“替换”后，报告就会送到这个应用。"
   },
   "reportsSkillOtherApp": {
-    "message": "报告现在送到 $APP$。按“$BUTTON$”后，从下一份报告起会送到 Tomarigi，不再送到 $APP$。随时可以在 $APP$ 的设置中改回来。",
+    "message": "报告现在送到 $APP$。按“$BUTTON$”后，从下一份报告起会送到 Tomarigi，不再送到 $APP$。随时可以在 $APP$ 的设置中改回由 $APP$ 接收。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "从下一份报告起会送到 Tomarigi。随时可以在 $APP$ 的设置中改回来。",
+    "message": "从下一份报告起会送到 Tomarigi。随时可以在 $APP$ 的设置中改回由 $APP$ 接收。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "报告会送到 Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "今后新开始的对话，其报告会送到 Tomarigi。"
   },
   "reportsSkillOffNote": {
     "message": "按“$BUTTON$”后，报告不会送到任何一个应用。",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "报告既不会送到 Tomarigi，也不会送到 $APP$。",
+    "message": "报告既不会送到 Tomarigi，也不会送到 $APP$。要在 $APP$ 中接收，请在 $APP$ 的设置中切换。",
     "placeholders": {
       "app": {
         "content": "$1"

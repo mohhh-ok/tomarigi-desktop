@@ -69,7 +69,7 @@ describe("a row's words and button", () => {
     ["ours", undefined, {}, [["reportsSkillOurs"]], null],
     ["ours", undefined, { justRegistered: true }, [["reportsSkillJustRegistered"]], null],
     ["ours", "Hatobumi", {}, [["reportsSkillComesHere"], OFF], null],
-    ["ours", "Hatobumi", { justRegistered: true }, [["reportsSkillComesHere"], ["reportsSkillJustRegistered"], OFF], null],
+    ["ours", "Hatobumi", { justRegistered: true }, [["reportsSkillFromNewConversations"], OFF], null],
     ["ours", "Hatobumi", { justRegistered: true, takenFrom: "Hatobumi" }, [["reportsSkillJustReceived", "Hatobumi"], OFF], null],
     ["missing", undefined, {}, [["reportsSkillMissing"]], "reportsSkillRegister"],
     ["missing", "Hatobumi", {}, [["reportsSkillNeither", "Hatobumi"]], "reportsSkillReceive"],

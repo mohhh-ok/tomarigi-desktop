@@ -1350,7 +1350,7 @@
     "message": "Los informes están llegando a otra versión de Tomarigi instalada en este ordenador. Pulsa «Reemplazar» para que lleguen a esta app."
   },
   "reportsSkillOtherApp": {
-    "message": "Ahora los informes llegan a $APP$. Pulsa «$BUTTON$» y, a partir del próximo, llegarán a Tomarigi y ya no a $APP$. Puedes volver a cambiarlo cuando quieras en los ajustes de $APP$.",
+    "message": "Ahora los informes llegan a $APP$. Pulsa «$BUTTON$» y, a partir del próximo, llegarán a Tomarigi y ya no a $APP$. Puedes volver a recibirlos en $APP$ cuando quieras desde los ajustes de $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "A partir del próximo, los informes llegarán a Tomarigi. Puedes volver a cambiarlo cuando quieras en los ajustes de $APP$.",
+    "message": "A partir del próximo, los informes llegarán a Tomarigi. Puedes volver a recibirlos en $APP$ cuando quieras desde los ajustes de $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Los informes llegan a Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Los informes de las conversaciones que empieces a partir de ahora llegarán a Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Si pulsas «$BUTTON$», los informes no llegarán a ninguna de las dos aplicaciones.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Los informes no llegan ni a Tomarigi ni a $APP$.",
+    "message": "Los informes no llegan ni a Tomarigi ni a $APP$. Para recibirlos en $APP$, cámbialo en los ajustes de $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"

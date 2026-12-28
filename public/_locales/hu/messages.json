@@ -1350,7 +1350,7 @@
     "message": "A jelentések a Tomarigi egy másik, ezen a számítógépen telepített verziójához mennek. Nyomja meg a „Csere” gombot, hogy ebbe az alkalmazásba jöjjenek."
   },
   "reportsSkillOtherApp": {
-    "message": "A jelentések most ide érkeznek: $APP$. Nyomja meg a „$BUTTON$” gombot, és a következő jelentéstől a Tomarigibe érkeznek, ide pedig már nem: $APP$. A(z) $APP$ beállításaiban bármikor visszaválthat.",
+    "message": "A jelentések most ide érkeznek: $APP$. Nyomja meg a „$BUTTON$” gombot, és a következő jelentéstől a Tomarigibe érkeznek, ide pedig már nem: $APP$. A(z) $APP$ beállításaiban bármikor visszaállíthatja, hogy a(z) $APP$ fogadja őket.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "A következő jelentéstől a Tomarigibe érkeznek. A(z) $APP$ beállításaiban bármikor visszaválthat.",
+    "message": "A következő jelentéstől a Tomarigibe érkeznek. A(z) $APP$ beállításaiban bármikor visszaállíthatja, hogy a(z) $APP$ fogadja őket.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "A jelentések a Tomarigibe érkeznek"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "A mostantól indított beszélgetések jelentései a Tomarigibe érkeznek."
   },
   "reportsSkillOffNote": {
     "message": "Ha megnyomja a „$BUTTON$” gombot, a jelentések egyik alkalmazásba sem érkeznek.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "A jelentések sem a Tomarigibe, sem ide nem érkeznek: $APP$.",
+    "message": "A jelentések sem a Tomarigibe, sem ide nem érkeznek: $APP$. Ha a(z) $APP$ alkalmazásban szeretné fogadni őket, váltson a(z) $APP$ beállításaiban.",
     "placeholders": {
       "app": {
         "content": "$1"

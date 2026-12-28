@@ -1350,7 +1350,7 @@
     "message": "Aruanded lähevad selles arvutis olevasse teise Tomarigi versiooni. Vajuta „Asenda”, et need jõuaksid sellesse rakendusse."
   },
   "reportsSkillOtherApp": {
-    "message": "Aruanded lähevad praegu rakendusse $APP$. Vajuta „$BUTTON$” ja alates järgmisest aruandest jõuavad need Tomarigisse, mitte enam rakendusse $APP$. Rakenduse $APP$ seadetes saad selle igal ajal tagasi muuta.",
+    "message": "Aruanded lähevad praegu rakendusse $APP$. Vajuta „$BUTTON$” ja alates järgmisest aruandest jõuavad need Tomarigisse, mitte enam rakendusse $APP$. Rakenduse $APP$ seadetes saad igal ajal naasta nende vastuvõtmise juurde rakenduses $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Alates järgmisest aruandest jõuavad need Tomarigisse. Rakenduse $APP$ seadetes saad selle igal ajal tagasi muuta.",
+    "message": "Alates järgmisest aruandest jõuavad need Tomarigisse. Rakenduse $APP$ seadetes saad igal ajal naasta nende vastuvõtmise juurde rakenduses $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Aruanded jõuavad Tomarigisse"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Nüüdsest alustatud vestluste aruanded jõuavad Tomarigisse."
   },
   "reportsSkillOffNote": {
     "message": "Kui vajutad „$BUTTON$”, ei jõua aruanded kumbagi rakendusse.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Aruanded ei jõua ei Tomarigisse ega rakendusse $APP$.",
+    "message": "Aruanded ei jõua ei Tomarigisse ega rakendusse $APP$. Et neid rakenduses $APP$ vastu võtta, muuda seda rakenduse $APP$ seadetes.",
     "placeholders": {
       "app": {
         "content": "$1"

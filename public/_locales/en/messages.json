@@ -1350,7 +1350,7 @@
     "message": "Reports are going to another version of Tomarigi installed on this computer. Press “Replace” to have them come to this app."
   },
   "reportsSkillOtherApp": {
-    "message": "Reports are going to $APP$ now. Press “$BUTTON$” and, from the next one on, they come to Tomarigi and no longer to $APP$. You can switch back at any time in $APP$'s settings.",
+    "message": "Reports are going to $APP$ now. Press “$BUTTON$” and, from the next one on, they come to Tomarigi and no longer to $APP$. You can go back to receiving them in $APP$ at any time in $APP$'s settings.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "From the next one on, reports come to Tomarigi. You can switch back at any time in $APP$'s settings.",
+    "message": "From the next one on, reports come to Tomarigi. You can go back to receiving them in $APP$ at any time in $APP$'s settings.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Reports come to Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Reports from the conversations you start from now on come to Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "If you press “$BUTTON$”, reports come to neither app.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Reports come to neither Tomarigi nor $APP$.",
+    "message": "Reports come to neither Tomarigi nor $APP$. To receive them in $APP$, switch in $APP$'s settings.",
     "placeholders": {
       "app": {
         "content": "$1"

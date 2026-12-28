@@ -1350,7 +1350,7 @@
     "message": "Izvješća idu u drugu verziju Tomarigija instaliranu na ovom računalu. Pritisnite „Zamijeni” da stižu u ovu aplikaciju."
   },
   "reportsSkillOtherApp": {
-    "message": "Izvješća sada idu u aplikaciju $APP$. Pritisnite „$BUTTON$” i od sljedećeg izvješća stizat će u Tomarigi, a više ne u aplikaciju $APP$. U postavkama aplikacije $APP$ to možete vratiti u bilo kojem trenutku.",
+    "message": "Izvješća sada idu u aplikaciju $APP$. Pritisnite „$BUTTON$” i od sljedećeg izvješća stizat će u Tomarigi, a više ne u aplikaciju $APP$. U postavkama aplikacije $APP$ možete se u bilo kojem trenutku vratiti na primanje u aplikaciji $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Od sljedećeg izvješća stizat će u Tomarigi. U postavkama aplikacije $APP$ to možete vratiti u bilo kojem trenutku.",
+    "message": "Od sljedećeg izvješća stizat će u Tomarigi. U postavkama aplikacije $APP$ možete se u bilo kojem trenutku vratiti na primanje u aplikaciji $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Izvješća stižu u Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Izvješća iz razgovora koje započnete od sada stizat će u Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Ako pritisnete „$BUTTON$”, izvješća neće stizati ni u jednu od dviju aplikacija.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Izvješća ne stižu ni u Tomarigi ni u aplikaciju $APP$.",
+    "message": "Izvješća ne stižu ni u Tomarigi ni u aplikaciju $APP$. Da biste ih primali u aplikaciji $APP$, promijenite to u njezinim postavkama.",
     "placeholders": {
       "app": {
         "content": "$1"

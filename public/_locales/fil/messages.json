@@ -1350,7 +1350,7 @@
     "message": "Napupunta ang mga ulat sa ibang bersyon ng Tomarigi na naka-install sa computer na ito. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito."
   },
   "reportsSkillOtherApp": {
-    "message": "Sa $APP$ napupunta ngayon ang mga ulat. Pindutin ang “$BUTTON$” at simula sa susunod, sa Tomarigi na darating ang mga ito at hindi na sa $APP$. Maibabalik mo ito anumang oras sa mga setting ng $APP$.",
+    "message": "Sa $APP$ napupunta ngayon ang mga ulat. Pindutin ang “$BUTTON$” at simula sa susunod, sa Tomarigi na darating ang mga ito at hindi na sa $APP$. Maaari mong ibalik ang pagtanggap ng mga ito sa $APP$ anumang oras sa mga setting ng $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Simula sa susunod, sa Tomarigi na darating ang mga ulat. Maibabalik mo ito anumang oras sa mga setting ng $APP$.",
+    "message": "Simula sa susunod, sa Tomarigi na darating ang mga ulat. Maaari mong ibalik ang pagtanggap ng mga ito sa $APP$ anumang oras sa mga setting ng $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Sa Tomarigi dumarating ang mga ulat"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Sa Tomarigi darating ang mga ulat ng mga usapang sisimulan mo mula ngayon."
   },
   "reportsSkillOffNote": {
     "message": "Kapag pinindot mo ang “$BUTTON$”, hindi na darating ang mga ulat sa alinman sa dalawang app.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Hindi dumarating ang mga ulat sa Tomarigi o sa $APP$.",
+    "message": "Hindi dumarating ang mga ulat sa Tomarigi o sa $APP$. Para matanggap ang mga ito sa $APP$, palitan ito sa mga setting ng $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"

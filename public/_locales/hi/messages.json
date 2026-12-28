@@ -1350,7 +1350,7 @@
     "message": "रिपोर्टें इस कंप्यूटर पर इंस्टॉल Tomarigi के दूसरे संस्करण में जा रही हैं। उन्हें इस ऐप में पाने के लिए “बदलें” दबाएँ।"
   },
   "reportsSkillOtherApp": {
-    "message": "रिपोर्टें अभी $APP$ में जा रही हैं। “$BUTTON$” दबाने पर अगली रिपोर्ट से वे Tomarigi में आएँगी और $APP$ में नहीं जाएँगी। इसे $APP$ की सेटिंग से कभी भी वापस बदला जा सकता है।",
+    "message": "रिपोर्टें अभी $APP$ में जा रही हैं। “$BUTTON$” दबाने पर अगली रिपोर्ट से वे Tomarigi में आएँगी और $APP$ में नहीं जाएँगी। $APP$ की सेटिंग से आप कभी भी इन्हें फिर से $APP$ में पा सकते हैं।",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "अगली रिपोर्ट से रिपोर्टें Tomarigi में आएँगी। इसे $APP$ की सेटिंग से कभी भी वापस बदला जा सकता है।",
+    "message": "अगली रिपोर्ट से रिपोर्टें Tomarigi में आएँगी। $APP$ की सेटिंग से आप कभी भी इन्हें फिर से $APP$ में पा सकते हैं।",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "रिपोर्टें Tomarigi में आती हैं"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "अब से आप जो नई बातचीत शुरू करेंगे, उनकी रिपोर्टें Tomarigi में आएँगी।"
   },
   "reportsSkillOffNote": {
     "message": "“$BUTTON$” दबाने पर रिपोर्टें दोनों में से किसी भी ऐप में नहीं आएँगी।",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "रिपोर्टें न Tomarigi में आती हैं, न $APP$ में।",
+    "message": "रिपोर्टें न Tomarigi में आती हैं, न $APP$ में। इन्हें $APP$ में पाने के लिए $APP$ की सेटिंग में बदलें।",
     "placeholders": {
       "app": {
         "content": "$1"

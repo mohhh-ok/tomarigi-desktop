@@ -1350,7 +1350,7 @@
     "message": "Báo cáo đang được gửi đến một phiên bản Tomarigi khác cài trên máy tính này. Nhấn “Thay thế” để báo cáo đến ứng dụng này."
   },
   "reportsSkillOtherApp": {
-    "message": "Báo cáo hiện đang được gửi đến $APP$. Nhấn “$BUTTON$” thì từ báo cáo tiếp theo, báo cáo sẽ đến Tomarigi và không đến $APP$ nữa. Bạn có thể đổi lại bất cứ lúc nào trong cài đặt của $APP$.",
+    "message": "Báo cáo hiện đang được gửi đến $APP$. Nhấn “$BUTTON$” thì từ báo cáo tiếp theo, báo cáo sẽ đến Tomarigi và không đến $APP$ nữa. Bạn có thể quay lại nhận báo cáo trong $APP$ bất cứ lúc nào từ cài đặt của $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "Từ báo cáo tiếp theo, báo cáo sẽ đến Tomarigi. Bạn có thể đổi lại bất cứ lúc nào trong cài đặt của $APP$.",
+    "message": "Từ báo cáo tiếp theo, báo cáo sẽ đến Tomarigi. Bạn có thể quay lại nhận báo cáo trong $APP$ bất cứ lúc nào từ cài đặt của $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "Báo cáo đến Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "Báo cáo của những cuộc trò chuyện bạn bắt đầu từ bây giờ sẽ đến Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "Nếu nhấn “$BUTTON$”, báo cáo sẽ không đến ứng dụng nào trong hai ứng dụng.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "Báo cáo không đến Tomarigi cũng không đến $APP$.",
+    "message": "Báo cáo không đến Tomarigi cũng không đến $APP$. Để nhận báo cáo trong $APP$, hãy đổi trong cài đặt của $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"

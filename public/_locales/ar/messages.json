@@ -1350,7 +1350,7 @@
     "message": "تذهب التقارير إلى إصدار آخر من Tomarigi مثبّت على هذا الكمبيوتر. اضغط «استبدال» لتصل إلى هذا التطبيق."
   },
   "reportsSkillOtherApp": {
-    "message": "تصل التقارير الآن إلى $APP$. اضغط «$BUTTON$» لتصل بدءًا من التقرير التالي إلى Tomarigi ولا تصل بعدها إلى $APP$. يمكنك التراجع في أي وقت من إعدادات $APP$.",
+    "message": "تصل التقارير الآن إلى $APP$. اضغط «$BUTTON$» لتصل بدءًا من التقرير التالي إلى Tomarigi ولا تصل بعدها إلى $APP$. يمكنك العودة إلى استلامها في $APP$ في أي وقت من إعدادات $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "بدءًا من التقرير التالي ستصل التقارير إلى Tomarigi. يمكنك التراجع في أي وقت من إعدادات $APP$.",
+    "message": "بدءًا من التقرير التالي ستصل التقارير إلى Tomarigi. يمكنك العودة إلى استلامها في $APP$ في أي وقت من إعدادات $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1370,6 +1370,9 @@
   },
   "reportsSkillComesHere": {
     "message": "تصل التقارير إلى Tomarigi"
+  },
+  "reportsSkillFromNewConversations": {
+    "message": "تقارير المحادثات التي تبدؤها من الآن فصاعدًا تصل إلى Tomarigi."
   },
   "reportsSkillOffNote": {
     "message": "إذا ضغطت «$BUTTON$» فلن تصل التقارير إلى أيّ من التطبيقين.",
@@ -1380,7 +1383,7 @@
     }
   },
   "reportsSkillNeither": {
-    "message": "لا تصل التقارير إلى Tomarigi ولا إلى $APP$.",
+    "message": "لا تصل التقارير إلى Tomarigi ولا إلى $APP$. لاستلامها في $APP$، غيّر ذلك من إعدادات $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
