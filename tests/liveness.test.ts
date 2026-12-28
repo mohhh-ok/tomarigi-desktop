@@ -61,6 +61,7 @@ const statPaths: string[] = [];
 const heldFileCalls: string[][] = [];
 // scan_peer_names answers by transcript path (the Rust command is tested in src-tauri); the rest get no traces
 const peerScans = new Map<string, object>();
+const peerScanCalls: { path: string; start: number; beforeFirstPrompt?: object }[] = [];
 // The desktop app's records, as desktop_started_cards reads them (the Rust command is tested in src-tauri): sessions
 // started from cards (the starter's local id and the task id, and when the record was written), and each session's
 // local id by its transcript id. spawnedUnreadable stands for records that can't be read; cardReads keeps each call
@@ -174,6 +175,7 @@ mock.module("@tauri-apps/api/core", () => coreWith({
         heldFileCalls.push(args.paths as string[]);
         return (args.paths as string[]).map((p) => heldFiles.has(p));
       case "scan_peer_names":
+        peerScanCalls.push({ path: args.path, start: args.start as number, beforeFirstPrompt: args.beforeFirstPrompt as object | undefined });
         return peerScans.get(args.path) ?? { names: [], end: 0 };
       case "desktop_started_cards": {
         const parents = args.parents as { cli: string; host: string | null }[];
@@ -874,6 +876,29 @@ test("a session whose blocked call Claude Code asks about needs a reply, though 
   expect(await scan()).toMatchObject({ state: "waiting", waitingOn: "blocked_call", question: "Delete the build" });
   peerScans.set(file, { names: [], end: 0, blockedCalls: { pending: [] } });
   expect((await scan())?.state).toBe("done");
+});
+
+test("a transcript whose first prompt has not come is read on from where the last read ended, not from the top", async () => {
+  const name = "no-first-prompt";
+  const config = path.join(base, name);
+  const proj = path.join(config, "projects", `-tmp-${name}`);
+  fs.mkdirSync(proj, { recursive: true });
+  const id = "88888888-0000-4000-8000-000000000001";
+  const file = path.join(proj, `${id}.jsonl`);
+  fs.writeFileSync(file, line({ timestamp: iso(MIN), type: "assistant", cwd: `/tmp/${name}`, message: { content: [{ type: "text", text: "Ready." }] } }));
+  liveOverride.set(config, { sessions: [{ pid: 1, sessionId: id, status: "idle", startedAt: Date.now() - 60 * MIN }], reliable: true });
+  const roots = [rootOf(name, "claude", path.join(config, "projects"))];
+  const beforeFirstPrompt = { namedAtLaunch: true, sessionStartAt: null };
+  peerScans.set(file, { names: [], start: 0, end: 700, beforeFirstPrompt });
+  await scanSessions(roots);
+  peerScans.set(file, { names: [], start: 700, end: 900, firstPrompt: { turnOrigin: "human", namedAtLaunch: true, at: iso(0) } });
+  await scanSessions(roots);
+  await scanSessions(roots);
+  expect(peerScanCalls.filter((c) => c.path === file)).toEqual([
+    { path: file, start: 0, beforeFirstPrompt: undefined },
+    { path: file, start: 700, beforeFirstPrompt },
+    { path: file, start: 900, beforeFirstPrompt: undefined },
+  ]);
 });
 
 describe("a session started in a terminal by another", () => {

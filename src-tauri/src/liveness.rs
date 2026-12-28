@@ -6,10 +6,10 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::io::{Read, Seek, SeekFrom};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::process::Command;
 
-use crate::blocked_calls::BlockedCalls;
+use crate::blocked_calls::{BlockedCalls, FirstBlockedTurn};
 use crate::{expand, is_host_session_id};
 use crate::fs::io_err;
 
@@ -432,8 +432,12 @@ fn tool_mark_of(line: &[u8], own: &str) -> Option<String> {
 pub(crate) struct PeerScan {
     /// (peer name, timestamp string of that trace)
     names: Vec<(String, String)>,
-    /// Set when this scan read the first prompt (it starts at the top of the file)
+    /// Set when this scan read the first prompt
     first_prompt: Option<FirstPrompt>,
+    /// Set while the first prompt hasn't come: passed to the next read, which goes on looking for it, so what was read
+    /// isn't read again
+    #[serde(skip_serializing_if = "Option::is_none")]
+    before_first_prompt: Option<BeforeFirstPrompt>,
     /// Who started the last turn after the first prompt in the part read (turn_starter), leaving out turns the session's
     /// own background work starts (continues_own_work): they go on with the turn before. None when the part read has
     /// none, so the previous one stands. A session started by another session whose latest turn the user started isn't
@@ -789,14 +793,23 @@ fn is_foreign_id(session_id: Option<&str>, own: &str) -> bool {
     session_id.is_some_and(|id| id != own)
 }
 
+/// Reads the next line into line, without its newline. Gives how many bytes it took, or None at the end or at a last line
+/// cut off midway. Bytes, not text: a line can hold a character cut in two
+pub(crate) fn next_line(from: &mut impl BufRead, line: &mut Vec<u8>) -> std::io::Result<Option<usize>> {
+    line.clear();
+    let read = from.read_until(b'\n', line)?;
+    Ok((line.pop() == Some(b'\n')).then_some(read))
+}
+
 /// What came before the first prompt, read line by line from the top of a transcript (the session's own lines only)
-#[derive(Default)]
-struct FirstPromptRead {
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct BeforeFirstPrompt {
     named_at_launch: bool,
     session_start_at: Option<String>,
 }
 
-impl FirstPromptRead {
+impl BeforeFirstPrompt {
     /// The first prompt when this line is it: a user line, not meta, not a subagent's, with a timestamp
     fn step(&mut self, entry: &serde_json::Value) -> Option<FirstPrompt> {
         match entry.get("type").and_then(|t| t.as_str()) {
@@ -828,12 +841,11 @@ impl FirstPromptRead {
 /// prompt, so a long transcript isn't read whole
 #[tauri::command(async)]
 pub(crate) fn read_first_prompt(path: &str) -> Result<Option<FirstPrompt>, String> {
-    use std::io::BufRead;
     let p = expand(path);
     let f = std::fs::File::open(&p).map_err(|e| io_err(&p, e))?;
     let own = p.file_stem().and_then(|s| s.to_str()).unwrap_or_default().to_string();
-    let mut first_read = FirstPromptRead::default();
-    for line in std::io::BufReader::new(f).split(b'\n') {
+    let mut first_read = BeforeFirstPrompt::default();
+    for line in BufReader::new(f).split(b'\n') {
         let line = line.map_err(|e| io_err(&p, e))?;
         let Ok(entry) = serde_json::from_slice::<serde_json::Value>(&line) else { continue };
         if is_foreign_line(&entry, &own) {
@@ -851,20 +863,40 @@ pub(crate) fn read_first_prompt(path: &str) -> Result<Option<FirstPrompt>, Strin
 /// the tail window, the caller remembers end and reads only what was added. Does not read message bodies; returns
 /// only names and times
 /// pending_launch_ids: the ids of launch calls read earlier whose result wasn't read yet (launch_results)
-/// blocked_calls: what the read before returned as such
+/// blocked_calls, before_first_prompt: what the read before returned as such
 #[tauri::command]
-pub(crate) async fn scan_peer_names(path: String, start: u64, pending_launch_ids: Option<Vec<String>>, blocked_calls: Option<BlockedCalls>) -> Result<PeerScan, String> {
-    // The page asks for every session at once, and a transcript can be 100 MB: one at a time keeps one in memory
+pub(crate) async fn scan_peer_names(
+    path: String,
+    start: u64,
+    pending_launch_ids: Option<Vec<String>>,
+    blocked_calls: Option<BlockedCalls>,
+    before_first_prompt: Option<BeforeFirstPrompt>,
+) -> Result<PeerScan, String> {
+    // The page asks for every session at once, and each read keeps a disk and a core busy: one at a time
     static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
     tauri::async_runtime::spawn_blocking(move || {
         let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
-        scan_transcript_peers(&path, start, pending_launch_ids.as_deref().unwrap_or_default(), blocked_calls.unwrap_or_default())
+        scan_transcript_peers(
+            &path,
+            start,
+            pending_launch_ids.as_deref().unwrap_or_default(),
+            blocked_calls.unwrap_or_default(),
+            before_first_prompt,
+        )
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
-pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: &[String], blocked_calls: BlockedCalls) -> Result<PeerScan, String> {
+const SCAN_BUFFER_BYTES: usize = 1024 * 1024;
+
+pub(crate) fn scan_transcript_peers(
+    path: &str,
+    start: u64,
+    pending_launch_ids: &[String],
+    blocked_calls: BlockedCalls,
+    before_first_prompt: Option<BeforeFirstPrompt>,
+) -> Result<PeerScan, String> {
     let p = expand(path);
     let mut f = std::fs::File::open(&p).map_err(|e| io_err(&p, e))?;
     let len = f.metadata().map_err(|e| io_err(&p, e))?.len();
@@ -872,20 +904,14 @@ pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: 
     f.seek(SeekFrom::Start(start)).map_err(|e| io_err(&p, e))?;
     // The session's own id is the transcript's file name; only its own lines are read
     let own = p.file_stem().and_then(|s| s.to_str()).unwrap_or_default().to_string();
-    let mut buf = Vec::with_capacity((len - start) as usize);
-    f.read_to_end(&mut buf).map_err(|e| io_err(&p, e))?;
-    let complete = buf.iter().rposition(|&b| b == b'\n').map(|i| i + 1).unwrap_or(0);
     let mut blocked_calls = if start == 0 { BlockedCalls::default() } else { blocked_calls };
-    blocked_calls.read(
-        &buf[..complete],
-        |entry| !is_foreign_line(entry, &own) && !is_sidechain(entry),
-        |entry| matches!(turn_starter(entry), Some(TurnStarter::Typed)) || typed_midwork(entry),
-    );
+    let mut blocked_turn = FirstBlockedTurn::new(start, &blocked_calls);
     let mut names = Vec::new();
-    // Until the first prompt is found, every line at the top is looked at (start 0 only)
-    let mut looking_for_first = start == 0;
+    // Until the first prompt is found, every line is looked at, from the top on
+    let before_first_prompt = if start == 0 { Some(BeforeFirstPrompt::default()) } else { before_first_prompt };
+    let mut looking_for_first = before_first_prompt.is_some();
     let mut first_prompt = None;
-    let mut first_read = FirstPromptRead::default();
+    let mut first_read = before_first_prompt.unwrap_or_default();
     let mut last_turn_starter: Option<TurnStarter> = None;
     let mut turn_peers: Vec<PeerRef> = Vec::new();
     let mut turn_started = false;
@@ -901,7 +927,14 @@ pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: 
     let mut launch_results: Vec<LaunchResult> = Vec::new();
     let mut pending_launches: std::collections::HashSet<String> = pending_launch_ids.iter().cloned().collect();
     let mut tool_marks: Vec<String> = Vec::new();
-    for line in buf[..complete].split(|&b| b == b'\n') {
+    // Line by line: a transcript can be gigabytes long
+    let mut lines = BufReader::with_capacity(SCAN_BUFFER_BYTES, &mut f);
+    let mut line = Vec::new();
+    let mut end = start;
+    while let Some(read) = next_line(&mut lines, &mut line).map_err(|e| io_err(&p, e))? {
+        end += read as u64;
+        let line = line.as_slice();
+        blocked_turn.look(line, end);
         if let Some(at) = tool_mark_of(line, &own) {
             tool_marks.push(at);
         }
@@ -1096,14 +1129,24 @@ pub(crate) fn scan_transcript_peers(path: &str, start: u64, pending_launch_ids: 
             _ => {}
         }
     }
+    f.seek(SeekFrom::Start(blocked_turn.from)).map_err(|e| io_err(&p, e))?;
+    blocked_calls
+        .read(
+            BufReader::with_capacity(SCAN_BUFFER_BYTES, f.take(end - blocked_turn.from)),
+            &blocked_turn,
+            |entry| !is_foreign_line(entry, &own) && !is_sidechain(entry),
+            |entry| matches!(turn_starter(entry), Some(TurnStarter::Typed)) || typed_midwork(entry),
+        )
+        .map_err(|e| io_err(&p, e))?;
     Ok(PeerScan {
         names,
         first_prompt,
+        before_first_prompt: looking_for_first.then_some(first_read),
         last_turn_starter,
         turn_peers,
         turn_started,
         start,
-        end: start + complete as u64,
+        end,
         turn_sends,
         sent_before_turn,
         unsent_before_turn,
@@ -1717,7 +1760,7 @@ mod tests {
     use super::*;
 
     fn scan_peer_names(path: &str, start: u64) -> Result<PeerScan, String> {
-        scan_transcript_peers(path, start, &[], BlockedCalls::default())
+        scan_transcript_peers(path, start, &[], BlockedCalls::default(), None)
     }
 
     /// The traces of a session started in a terminal by another (docs/design/watching.md "Watching"): the Bash calls that
@@ -1753,10 +1796,72 @@ mod tests {
         std::fs::write(&path, lines.join("\n") + "\n" + later + "\n").unwrap();
         let offset = (lines.join("\n").len() + 1) as u64;
         assert_eq!(
-            scan_transcript_peers(p, offset, &["t1".to_string()], BlockedCalls::default()).unwrap().launch_results,
+            scan_transcript_peers(p, offset, &["t1".to_string()], BlockedCalls::default(), None).unwrap().launch_results,
             vec![LaunchResult { id: "t1".into(), failed: false }]
         );
-        assert!(scan_transcript_peers(p, offset, &[], BlockedCalls::default()).unwrap().launch_results.is_empty());
+        assert!(scan_transcript_peers(p, offset, &[], BlockedCalls::default(), None).unwrap().launch_results.is_empty());
+    }
+
+    /// Wherever the file ends at one read (inside a line, inside a character, at a line's end), the next read goes on
+    /// from end, and nothing is lost or read twice: a line half written is left for the next read, and the first prompt
+    /// and what came before it are found across reads without going back to the top
+    #[test]
+    fn scan_peer_names_goes_on_wherever_the_file_ended() {
+        let lines = [
+            r#"{"type":"agent-name","agentName":"巣箱"}"#,
+            r#"{"type":"attachment","timestamp":"T1","attachment":{"hookEvent":"SessionStart"}}"#,
+            r#"{"type":"user","timestamp":"T2","turnOrigin":"human","message":{"content":"どうぞ 🐦"}}"#,
+            r#"{"type":"assistant","timestamp":"T3","message":{"content":[{"type":"tool_use","id":"s","name":"SendMessage","input":{"to":"ひな"}}]}}"#,
+        ];
+        let whole = lines.join("\n") + "\n";
+        let dir = test_dir::TestDir::new("tomarigi-cut");
+        let path = dir.join("own.jsonl");
+        let p = path.to_str().unwrap();
+        std::fs::write(&path, &whole).unwrap();
+        let at_once = scan_peer_names(p, 0).unwrap();
+        assert_eq!(at_once.names, [("ひな".to_string(), "T3".to_string())]);
+        assert_eq!((at_once.end, &at_once.before_first_prompt), (whole.len() as u64, &None));
+        for cut in 0..=whole.len() {
+            std::fs::write(&path, &whole.as_bytes()[..cut]).unwrap();
+            let first = scan_peer_names(p, 0).unwrap();
+            assert_eq!(first.end as usize, whole.as_bytes()[..cut].iter().rposition(|&b| b == b'\n').map_or(0, |i| i + 1), "cut at {cut}");
+            assert_eq!(first.before_first_prompt.is_some(), first.first_prompt.is_none(), "cut at {cut}");
+            std::fs::write(&path, &whole).unwrap();
+            let rest = scan_transcript_peers(p, first.end, &[], first.blocked_calls, first.before_first_prompt).unwrap();
+            assert_eq!(rest.end, at_once.end, "cut at {cut}");
+            assert_eq!(first.first_prompt.or(rest.first_prompt), at_once.first_prompt, "cut at {cut}");
+            assert_eq!([first.names, rest.names].concat(), at_once.names, "cut at {cut}");
+        }
+    }
+
+    /// A file that shrank is read from the top, with nothing kept of what came before the first prompt
+    #[test]
+    fn scan_peer_names_starts_over_when_the_file_shrank() {
+        let dir = test_dir::TestDir::new("tomarigi-shrank");
+        let path = dir.join("own.jsonl");
+        std::fs::write(&path, "{\"type\":\"user\",\"timestamp\":\"T\",\"message\":{\"content\":\"go\"}}\n").unwrap();
+        let before = BeforeFirstPrompt { named_at_launch: true, session_start_at: Some("T0".into()) };
+        let scan = scan_transcript_peers(path.to_str().unwrap(), 9_999, &[], BlockedCalls::default(), Some(before)).unwrap();
+        assert_eq!(scan.start, 0);
+        assert!(!scan.first_prompt.unwrap().named_at_launch);
+    }
+
+    /// Lines longer than the buffer and than 4 MB, and bytes that aren't UTF-8, don't stop the lines after them
+    #[test]
+    fn scan_peer_names_reads_past_a_long_line_and_a_broken_one() {
+        let dir = test_dir::TestDir::new("tomarigi-long");
+        let path = dir.join("own.jsonl");
+        let send = |to: &str, text: &str| {
+            format!(r#"{{"type":"assistant","timestamp":"T","message":{{"content":[{{"type":"tool_use","name":"SendMessage","input":{{"to":"{to}","message":"{text}"}}}}]}}}}"#)
+        };
+        let mut file = send("long", &"あ".repeat(5 * 1024 * 1024 / 3)).into_bytes();
+        file.extend(b"\n{\"SendMessage\":\"\xe3\x81\"}\n");
+        file.extend(send("after", "x").into_bytes());
+        file.push(b'\n');
+        std::fs::write(&path, &file).unwrap();
+        let scan = scan_peer_names(path.to_str().unwrap(), 0).unwrap();
+        assert_eq!(scan.names.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(), ["long", "after"]);
+        assert_eq!(scan.end, file.len() as u64);
     }
 
     /// Not a check: prints scan_peer_names from the top of each path in TOMARIGI_PEER_SCAN_FILES (one per line) as

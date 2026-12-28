@@ -1,10 +1,11 @@
 // Watching links between sessions (docs/design/watching.md "Watching")
 import { invoke } from "@tauri-apps/api/core";
 import type { BlockedCalls } from "./blocked-calls";
-import { isChildSession, isPeerActive, peerLookup, sessionStartOf, startedBySession, type FirstPrompt, type PeerMotion } from "./watching";
+import { isChildSession, isPeerActive, peerLookup, sessionStartOf, startedBySession, type BeforeFirstPrompt, type FirstPrompt, type PeerMotion } from "./watching";
 import { rememberLatestTurn, type LatestTurn, type TurnRead } from "./watching-turns";
 import type { FoundEntry, LiveSession, PeerLink, SessionView } from "./session-types";
 import {
+  beforeFirstPromptCache,
   cardReadSince,
   desktopHostByViewId,
   firstPromptCache,
@@ -72,6 +73,7 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
             end: number;
             wakeLines?: TranscriptEntry[];
             blockedCalls?: BlockedCalls;
+            beforeFirstPrompt?: BeforeFirstPrompt | null;
           } & TurnSendsScan &
             LaunchScan
         >("scan_peer_names", {
@@ -79,16 +81,17 @@ export async function resolveWatchLinks(withTail: FoundEntry[], liveSessions: Li
           start,
           pendingLaunchIds: start === 0 ? [] : pendingLaunchIdsOf(f.id),
           blockedCalls: blockedCallCache.get(f.id),
+          beforeFirstPrompt: beforeFirstPromptCache.get(f.id),
         });
         if (scan.blockedCalls) blockedCallCache.set(f.id, scan.blockedCalls);
         rememberLaunchTraces(f.id, scan);
         if (scan.firstPrompt) firstPromptCache.set(f.id, scan.firstPrompt);
+        if (scan.beforeFirstPrompt) beforeFirstPromptCache.set(f.id, scan.beforeFirstPrompt);
+        else beforeFirstPromptCache.delete(f.id);
         rememberLatestTurn(latestTurns, f.id, scan);
         rememberTurnSends(turnSendsCache, f.id, turnSendsOfScan(scan), { replace: scan.start === 0 });
         rememberWakeLines(f.id, scan.wakeLines ?? []);
-        // The first prompt is read from the top only, so the offset stays at the top until it has come (a session
-        // just started may not have written it yet; the file is still small then)
-        if (firstPromptCache.has(f.id)) peerScanOffset.set(f.id, scan.end);
+        peerScanOffset.set(f.id, scan.end);
         for (const [name, timestamp] of scan.names) {
           const at = Date.parse(timestamp);
           if (Number.isFinite(at)) rememberPeerName(f.id, name, at);

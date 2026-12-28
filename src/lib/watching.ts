@@ -133,6 +133,12 @@ export interface FirstPrompt {
   sendLines?: string[];
 }
 
+/** What scan_peer_names leaves for its next read while the first prompt hasn't come, passed back as it came */
+export interface BeforeFirstPrompt {
+  namedAtLaunch: boolean;
+  sessionStartAt?: string | null;
+}
+
 /** A first prompt at most this long after the SessionStart hook's line was given at launch (`claude "<prompt>"`), not
  * typed: in the transcripts on this machine, prompts given at launch came within 0.1 seconds, typed ones mostly after
  * several (docs/design/watching.md "Watching", "Sessions started by another session") */
