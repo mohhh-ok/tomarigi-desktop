@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Za uporabo pritisnite »Vklopi« v vrstici vsakega agenta, ki ga uporabljate. Nič drugega v nastavitvah agenta se ne spremeni."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Če poročila katerega od agentov še ne prihajajo v Tomarigi, pritisnite gumb v njegovi vrstici. Nič drugega v nastavitvah agenta se ne spremeni."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Dolge odgovore agent sam pošlje kot poročila. Lahko ga tudi prosite, na primer »pošlji mi poročilo o tem, kar si našel«."
   },
@@ -1347,7 +1350,7 @@
     "message": "Poročila gredo v drugo različico Tomarigija, nameščeno v tem računalniku. Pritisnite »Zamenjaj«, da bodo prihajala v to aplikacijo."
   },
   "reportsSkillOtherApp": {
-    "message": "Poročila zdaj gredo v aplikacijo $APP$. Pritisnite »$BUTTON$« in od naslednjega poročila bodo prihajala v Tomarigi. V nastavitvah aplikacije $APP$ lahko to kadar koli vrnete.",
+    "message": "Poročila zdaj gredo v aplikacijo $APP$. Pritisnite »$BUTTON$« in od naslednjega poročila bodo prihajala v Tomarigi, ne več v aplikacijo $APP$. V nastavitvah aplikacije $APP$ lahko to kadar koli vrnete.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Od naslednjega poročila bodo prihajala v Tomarigi. V nastavitvah aplikacije $APP$ lahko to kadar koli vrnete.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Poročila prihajajo v Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "Nastavitev poročil je zastarela, zato ne prihajajo. Za popravilo pritisnite »Vklopi«."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Zgoraj v vrstici $AGENT$ kliknite »$BUTTON$« in tukaj se prikaže vrstica za lepljenje.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

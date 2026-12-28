@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Lai to lietotu, nospiediet “Ieslēgt” katra izmantotā aģenta rindā. Nekas cits aģenta iestatījumos nemainās."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Ja kāda aģenta ziņojumi vēl nenonāk lietotnē Tomarigi, nospiediet pogu tā rindā. Nekas cits aģenta iestatījumos nemainās."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Garās atbildes aģents pats sūta kā ziņojumus. Varat arī palūgt, piemēram, “atsūti ziņojumu par to, ko atradi”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Ziņojumi nonāk citā šajā datorā instalētā Tomarigi versijā. Nospiediet “Aizstāt”, lai tie nonāktu šajā lietotnē."
   },
   "reportsSkillOtherApp": {
-    "message": "Ziņojumi tagad nonāk lietotnē $APP$. Nospiediet “$BUTTON$”, un, sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi. Lietotnes $APP$ iestatījumos to jebkurā laikā var mainīt atpakaļ.",
+    "message": "Ziņojumi tagad nonāk lietotnē $APP$. Nospiediet “$BUTTON$”, un, sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi, nevis lietotnē $APP$. Lietotnes $APP$ iestatījumos to jebkurā laikā var mainīt atpakaļ.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Sākot ar nākamo ziņojumu, tie nonāks lietotnē Tomarigi. Lietotnes $APP$ iestatījumos to jebkurā laikā var mainīt atpakaļ.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Ziņojumi nonāk lietotnē Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "Ziņojumu iestatījums ir novecojis, tāpēc tie nepienāk. Nospiediet “Ieslēgt”, lai to salabotu."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Augšā $AGENT$ rindā nospiediet “$BUTTON$”, un šeit parādīsies ielīmējamā rinda.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

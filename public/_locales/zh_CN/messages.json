@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "要使用它，请在你所用智能体的那一行按“启用”。智能体的其他设置都不会改变。"
   },
+  "reportsSettingsReceiveHint": {
+    "message": "如果某个智能体的报告还没有送到 Tomarigi，按它那一行的按钮即可送到。智能体的其他设置都不会改变。"
+  },
   "reportsSettingsHowToAsk": {
     "message": "长回复会由智能体主动以报告发送。你也可以直接要，例如说“把调查结果写成报告发给我”。"
   },
@@ -1347,7 +1350,7 @@
     "message": "报告正送到这台电脑上安装的另一个版本的 Tomarigi。按“替换”后，报告就会送到这个应用。"
   },
   "reportsSkillOtherApp": {
-    "message": "报告现在送到 $APP$。按“$BUTTON$”后，从下一份报告起会送到 Tomarigi。随时可以在 $APP$ 的设置中改回来。",
+    "message": "报告现在送到 $APP$。按“$BUTTON$”后，从下一份报告起会送到 Tomarigi，不再送到 $APP$。随时可以在 $APP$ 的设置中改回来。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "从下一份报告起会送到 Tomarigi。随时可以在 $APP$ 的设置中改回来。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "报告会送到 Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "报告的设置已过期，所以收不到报告。按“启用”即可修复。"
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "在上方 $AGENT$ 那一行按“$BUTTON$”后，要粘贴的行会显示在这里。",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

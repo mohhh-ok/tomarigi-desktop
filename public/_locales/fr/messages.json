@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Pour l'utiliser, appuyez sur « Activer » dans la ligne de chaque agent que vous utilisez. Rien d'autre ne change dans les réglages de l'agent."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Si les rapports d'un agent n'arrivent pas encore dans Tomarigi, appuyez sur le bouton de sa ligne pour les y recevoir. Rien d'autre ne change dans les réglages de l'agent."
+  },
   "reportsSettingsHowToAsk": {
     "message": "L'agent envoie de lui-même ses longues réponses sous forme de rapports. Vous pouvez aussi en demander un, par exemple « envoie-moi un rapport de ce que tu as trouvé »."
   },
@@ -1347,7 +1350,7 @@
     "message": "Les rapports arrivent dans une autre version de Tomarigi installée sur cet ordinateur. Appuyez sur « Remplacer » pour qu'ils arrivent dans cette app."
   },
   "reportsSkillOtherApp": {
-    "message": "Les rapports arrivent actuellement dans $APP$. Appuyez sur « $BUTTON$ » pour qu'ils arrivent dans Tomarigi dès le prochain. Vous pouvez revenir en arrière à tout moment dans les réglages de $APP$.",
+    "message": "Les rapports arrivent actuellement dans $APP$. Appuyez sur « $BUTTON$ » : dès le prochain, ils arriveront dans Tomarigi et non plus dans $APP$. Vous pouvez revenir en arrière à tout moment dans les réglages de $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Dès le prochain, les rapports arriveront dans Tomarigi. Vous pouvez revenir en arrière à tout moment dans les réglages de $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Les rapports arrivent dans Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "La configuration des rapports est obsolète, donc ils n'arrivent pas. Appuyez sur « Activer » pour corriger."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Cliquez sur « $BUTTON$ » sur la ligne de $AGENT$, plus haut, et la ligne à coller apparaîtra ici.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

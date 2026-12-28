@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "To use it, press “Turn on” on the row of each agent you use. Nothing else in the agent's settings changes."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "For an agent whose reports don't come to Tomarigi yet, press the button on its row and they do. Nothing else in the agent's settings changes."
+  },
   "reportsSettingsHowToAsk": {
     "message": "The agent sends long replies as reports on its own. You can also ask for one, for example “send me a report of what you found”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Reports are going to another version of Tomarigi installed on this computer. Press “Replace” to have them come to this app."
   },
   "reportsSkillOtherApp": {
-    "message": "Reports are going to $APP$ now. Press “$BUTTON$” and they come to Tomarigi, starting with the next one. You can switch back at any time in $APP$'s settings.",
+    "message": "Reports are going to $APP$ now. Press “$BUTTON$” and, from the next one on, they come to Tomarigi and no longer to $APP$. You can switch back at any time in $APP$'s settings.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "From the next one on, reports come to Tomarigi. You can switch back at any time in $APP$'s settings.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Reports come to Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "The report setup is out of date, so reports don't come. Press “Turn on” to fix it."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Press “$BUTTON$” on the $AGENT$ row above, and the line to paste appears here.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

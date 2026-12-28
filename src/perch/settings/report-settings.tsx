@@ -131,7 +131,13 @@ function PasteLines({ rows }: { rows: SkillRow[] }) {
             // no button to name, the heading (not installed) or the row above (something else there) says what to do
             p.button && (
               <p className="settings-note report-paste-needs-register">
-                <Phrase text={t("reportsPasteNeedsRegister", t(p.button))} />
+                <Phrase
+                  text={
+                    p.button === "reportsSkillReceive"
+                      ? t("reportsPasteNeedsReceive", [REPORT_AGENT_NAMES[p.agent], t(p.button)])
+                      : t("reportsPasteNeedsRegister", t(p.button))
+                  }
+                />
               </p>
             )
           )}
@@ -147,13 +153,17 @@ function PasteLines({ rows }: { rows: SkillRow[] }) {
   );
 }
 
-function stateText(row: SkillRow, justRegistered: boolean): string {
+/** `takenFrom`: the other app that got the row's reports until the button was pressed here. `bothApps`: another row or
+ * a press has shown that the other app is on this computer, so "Ready" wouldn't say which of the two gets the reports */
+function stateText(row: SkillRow, justRegistered: boolean, takenFrom: string | undefined, bothApps: boolean): string {
   if (!row.installed) return t("reportsSkillNotInstalled");
   switch (row.state) {
     case "missing":
       return t("reportsSkillMissing");
     case "ours":
-      return justRegistered ? t("reportsSkillJustRegistered") : t("reportsSkillOurs");
+      if (takenFrom !== undefined) return t("reportsSkillJustReceived", takenFrom);
+      if (justRegistered) return t("reportsSkillJustRegistered");
+      return t(bothApps ? "reportsSkillComesHere" : "reportsSkillOurs");
     case "other-app":
       return t("reportsSkillOtherApp", [row.app ?? "", t("reportsSkillReceive")]);
     // A development copy reads the same: either way another Tomarigi gets the reports
@@ -184,6 +194,8 @@ function stateTone(row: SkillRow): string {
 export function ReportSettings({ mock }: { mock: string | null }) {
   const [rows, setRows] = useState<SkillRow[] | null>(null);
   const [justRegistered, setJustRegistered] = useState<Set<string>>(new Set());
+  // The other app's name, by the row taken from it
+  const [taken, setTaken] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState<string | null>(null);
   const [cleared, setCleared] = useState<number | null>(null);
   const [autoOpen, setAutoOpen] = useState(false);
@@ -224,14 +236,17 @@ export function ReportSettings({ mock }: { mock: string | null }) {
         return;
       }
     }
+    setTaken(({ [row.id]: _, ...rest }) => (on && row.state === "other-app" ? { ...rest, [row.id]: row.app ?? "" } : rest));
     setJustRegistered((s) => {
       const next = new Set(s);
-      // Taken from the other app, the skill was there already: the conversations going on have it too
-      if (on && row.state !== "other-app") next.add(row.id);
+      if (on) next.add(row.id);
       else next.delete(row.id);
       return next;
     });
   };
+
+  const receiving = rows?.some((r) => r.installed && r.state === "other-app") ?? false;
+  const bothApps = receiving || Object.keys(taken).length > 0;
 
   const clear = async () => {
     try {
@@ -250,7 +265,7 @@ export function ReportSettings({ mock }: { mock: string | null }) {
         <Phrase text={t("reportsSettingsAbout")} />
       </p>
       <p className="settings-note">
-        <Phrase text={t("reportsSettingsRegisterHint")} />
+        <Phrase text={t(receiving ? "reportsSettingsReceiveHint" : "reportsSettingsRegisterHint")} />
       </p>
       {rows && (
         <ul className="root-list report-skill-list">
@@ -259,7 +274,7 @@ export function ReportSettings({ mock }: { mock: string | null }) {
               <span className="root-label">
                 {REPORT_AGENT_NAMES[row.agent]}
                 <span className="root-path" title={row.path}>{row.path}</span>
-                <Phrase className={`report-skill-state ${stateTone(row)}`} text={stateText(row, justRegistered.has(row.id))} />
+                <Phrase className={`report-skill-state ${stateTone(row)}`} text={stateText(row, justRegistered.has(row.id), taken[row.id], bothApps)} />
                 {failed === row.id && <span className="report-skill-failed">{t("reportsSkillFailed")}</span>}
               </span>
               {isRegistered(row) && (

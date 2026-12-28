@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Druk om het te gebruiken op ‘Inschakelen’ in de rij van elke agent die je gebruikt. Verder verandert er niets aan de instellingen van de agent."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Komen de rapporten van een agent nog niet in Tomarigi, druk dan op de knop in zijn rij. Verder verandert er niets aan de instellingen van de agent."
+  },
   "reportsSettingsHowToAsk": {
     "message": "De agent stuurt lange antwoorden uit zichzelf als rapport. Je kunt er ook om vragen, bijvoorbeeld ‘stuur me een rapport van wat je hebt gevonden’."
   },
@@ -1347,7 +1350,7 @@
     "message": "Rapporten gaan naar een andere versie van Tomarigi die op deze computer staat. Druk op ‘Vervangen’ om ze in deze app te krijgen."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapporten gaan nu naar $APP$. Druk op ‘$BUTTON$’ en ze komen vanaf het volgende rapport in Tomarigi. Je kunt dit altijd terugzetten in de instellingen van $APP$.",
+    "message": "Rapporten gaan nu naar $APP$. Druk op ‘$BUTTON$’ en vanaf het volgende rapport komen ze in Tomarigi en niet meer in $APP$. Je kunt dit altijd terugzetten in de instellingen van $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Vanaf het volgende rapport komen ze in Tomarigi. Je kunt dit altijd terugzetten in de instellingen van $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Rapporten komen in Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "De instelling voor rapporten is verouderd, dus ze komen niet aan. Druk op ‘Inschakelen’ om het te herstellen."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Klik hierboven in de rij van $AGENT$ op ‘$BUTTON$’, dan verschijnt hier de regel om te plakken.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

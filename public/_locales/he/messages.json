@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "כדי להשתמש, לחץ על „הפעלה” בשורה של כל סוכן שאתה משתמש בו. שום דבר אחר בהגדרות הסוכן לא משתנה."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "אם הדוחות של סוכן מסוים עדיין לא מגיעים אל Tomarigi, לחץ על הכפתור בשורה שלו. שום דבר אחר בהגדרות הסוכן לא משתנה."
+  },
   "reportsSettingsHowToAsk": {
     "message": "הסוכן שולח תשובות ארוכות כדוחות מעצמו. אפשר גם לבקש דוח, למשל „שלח לי דוח על מה שמצאת”."
   },
@@ -1347,7 +1350,7 @@
     "message": "הדוחות מגיעים לגרסה אחרת של Tomarigi שמותקנת במחשב הזה. לחץ על „החלפה” כדי שיגיעו לאפליקציה הזו."
   },
   "reportsSkillOtherApp": {
-    "message": "הדוחות מגיעים כעת אל $APP$. לחץ על „$BUTTON$” והם יגיעו אל Tomarigi החל מהדוח הבא. אפשר להחזיר בכל עת בהגדרות של $APP$.",
+    "message": "הדוחות מגיעים כעת אל $APP$. לחץ על „$BUTTON$”, והחל מהדוח הבא הם יגיעו אל Tomarigi ולא אל $APP$. אפשר להחזיר בכל עת בהגדרות של $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "החל מהדוח הבא הדוחות יגיעו אל Tomarigi. אפשר להחזיר בכל עת בהגדרות של $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "הדוחות מגיעים אל Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "הגדרת הדוחות מיושנת, ולכן דוחות לא מגיעים. לחץ על „הפעלה” כדי לתקן."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "לחץ על „$BUTTON$” בשורה של $AGENT$ למעלה, והשורה להדבקה תופיע כאן.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

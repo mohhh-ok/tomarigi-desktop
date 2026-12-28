@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "لاستخدامه، اضغط «تفعيل» في صف كل وكيل تستخدمه. لا يتغير شيء آخر في إعدادات الوكيل."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "إذا كانت تقارير أحد الوكلاء لا تصل بعد إلى Tomarigi، فاضغط الزر في صفه لتصل. لا يتغير شيء آخر في إعدادات الوكيل."
+  },
   "reportsSettingsHowToAsk": {
     "message": "يرسل الوكيل الردود الطويلة كتقارير من تلقاء نفسه. ويمكنك أيضًا أن تطلب تقريرًا، مثل «أرسل لي تقريرًا بما وجدته»."
   },
@@ -1347,7 +1350,7 @@
     "message": "تذهب التقارير إلى إصدار آخر من Tomarigi مثبّت على هذا الكمبيوتر. اضغط «استبدال» لتصل إلى هذا التطبيق."
   },
   "reportsSkillOtherApp": {
-    "message": "تصل التقارير الآن إلى $APP$. اضغط «$BUTTON$» لتصل إلى Tomarigi بدءًا من التقرير التالي. يمكنك التراجع في أي وقت من إعدادات $APP$.",
+    "message": "تصل التقارير الآن إلى $APP$. اضغط «$BUTTON$» لتصل بدءًا من التقرير التالي إلى Tomarigi ولا تصل بعدها إلى $APP$. يمكنك التراجع في أي وقت من إعدادات $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "بدءًا من التقرير التالي ستصل التقارير إلى Tomarigi. يمكنك التراجع في أي وقت من إعدادات $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "تصل التقارير إلى Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "إعداد التقارير قديم، لذلك لا تصل. اضغط «تفعيل» لإصلاحه."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "اضغط «$BUTTON$» في صف $AGENT$ في الأعلى، وسيظهر هنا السطر الذي تلصقه.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

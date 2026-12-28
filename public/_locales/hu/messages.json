@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "A használathoz nyomja meg a „Bekapcsolás” gombot minden használt ügynök sorában. Az ügynök többi beállítása nem változik."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Ha egy ügynök jelentései még nem a Tomarigibe érkeznek, nyomja meg a sorában lévő gombot. Az ügynök többi beállítása nem változik."
+  },
   "reportsSettingsHowToAsk": {
     "message": "A hosszú válaszokat az ügynök magától jelentésként küldi. Kérhet is egyet, például: „küldj jelentést arról, amit találtál”."
   },
@@ -1347,7 +1350,7 @@
     "message": "A jelentések a Tomarigi egy másik, ezen a számítógépen telepített verziójához mennek. Nyomja meg a „Csere” gombot, hogy ebbe az alkalmazásba jöjjenek."
   },
   "reportsSkillOtherApp": {
-    "message": "A jelentések most ide érkeznek: $APP$. Nyomja meg a „$BUTTON$” gombot, és a következő jelentéstől a Tomarigibe érkeznek. A(z) $APP$ beállításaiban bármikor visszaválthat.",
+    "message": "A jelentések most ide érkeznek: $APP$. Nyomja meg a „$BUTTON$” gombot, és a következő jelentéstől a Tomarigibe érkeznek, ide pedig már nem: $APP$. A(z) $APP$ beállításaiban bármikor visszaválthat.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "A következő jelentéstől a Tomarigibe érkeznek. A(z) $APP$ beállításaiban bármikor visszaválthat.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "A jelentések a Tomarigibe érkeznek"
   },
   "reportsSkillBroken": {
     "message": "A jelentések beállítása elavult, ezért nem érkeznek. A javításhoz nyomja meg a „Bekapcsolás” gombot."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Kattintson fent a(z) $AGENT$ sorában a „$BUTTON$” gombra, és itt megjelenik a beillesztendő sor.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

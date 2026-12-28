@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Para usar, clique em “Ativar” na linha de cada agente que você usa. Nada mais muda nas configurações do agente."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Se os relatórios de um agente ainda não vêm para o Tomarigi, clique no botão da linha dele para que venham. Nada mais muda nas configurações do agente."
+  },
   "reportsSettingsHowToAsk": {
     "message": "O agente envia as respostas longas como relatórios por conta própria. Você também pode pedir um, por exemplo “me mande um relatório do que você encontrou”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Os relatórios estão indo para outra versão do Tomarigi instalada neste computador. Clique em “Substituir” para que venham para este app."
   },
   "reportsSkillOtherApp": {
-    "message": "Agora os relatórios vão para o $APP$. Clique em “$BUTTON$” e eles virão para o Tomarigi a partir do próximo. Você pode voltar atrás quando quiser nas configurações do $APP$.",
+    "message": "Agora os relatórios vão para o $APP$. Clique em “$BUTTON$” e, a partir do próximo, eles virão para o Tomarigi e não mais para o $APP$. Você pode voltar atrás quando quiser nas configurações do $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "A partir do próximo, os relatórios virão para o Tomarigi. Você pode voltar atrás quando quiser nas configurações do $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Os relatórios vêm para o Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "A configuração dos relatórios está desatualizada, então eles não chegam. Clique em “Ativar” para corrigir."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Clique em “$BUTTON$” na linha do $AGENT$, acima, e a linha para colar aparecerá aqui.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

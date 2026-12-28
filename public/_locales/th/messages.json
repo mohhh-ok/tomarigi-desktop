@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "หากต้องการใช้ ให้กด “เปิดใช้” ในแถวของเอเจนต์แต่ละตัวที่คุณใช้ การตั้งค่าอื่นของเอเจนต์จะไม่เปลี่ยน"
   },
+  "reportsSettingsReceiveHint": {
+    "message": "หากรายงานของเอเจนต์ใดยังไม่มาที่ Tomarigi ให้กดปุ่มในแถวของเอเจนต์นั้น การตั้งค่าอื่นของเอเจนต์จะไม่เปลี่ยน"
+  },
   "reportsSettingsHowToAsk": {
     "message": "เอเจนต์จะส่งคำตอบยาว ๆ เป็นรายงานเอง คุณขอเองก็ได้ เช่น “ส่งรายงานผลที่ค้นพบมาให้หน่อย”"
   },
@@ -1347,7 +1350,7 @@
     "message": "รายงานกำลังไปที่ Tomarigi อีกเวอร์ชันที่ติดตั้งอยู่ในคอมพิวเตอร์นี้ กด “แทนที่” เพื่อให้รายงานมาที่แอปนี้"
   },
   "reportsSkillOtherApp": {
-    "message": "ตอนนี้รายงานไปที่ $APP$ กด “$BUTTON$” แล้วรายงานจะมาที่ Tomarigi ตั้งแต่ฉบับถัดไป เปลี่ยนกลับได้ทุกเมื่อในการตั้งค่าของ $APP$",
+    "message": "ตอนนี้รายงานไปที่ $APP$ กด “$BUTTON$” แล้วตั้งแต่ฉบับถัดไปรายงานจะมาที่ Tomarigi และไม่ไปที่ $APP$ อีก เปลี่ยนกลับได้ทุกเมื่อในการตั้งค่าของ $APP$",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "ตั้งแต่ฉบับถัดไป รายงานจะมาที่ Tomarigi เปลี่ยนกลับได้ทุกเมื่อในการตั้งค่าของ $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "รายงานมาที่ Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "การตั้งค่ารายงานเก่าแล้ว รายงานจึงไม่มา กด “เปิดใช้” เพื่อแก้"
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "กด “$BUTTON$” ในแถวของ $AGENT$ ด้านบน แล้วบรรทัดที่ต้องวางจะขึ้นที่นี่",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

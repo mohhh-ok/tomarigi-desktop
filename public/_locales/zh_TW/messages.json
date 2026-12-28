@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "要使用它，請在你所用代理的那一列按「啟用」。代理的其他設定都不會改變。"
   },
+  "reportsSettingsReceiveHint": {
+    "message": "如果某個代理的報告還沒有送到 Tomarigi，按它那一列的按鈕即可送到。代理的其他設定都不會改變。"
+  },
   "reportsSettingsHowToAsk": {
     "message": "長回覆會由代理主動以報告傳送。你也可以直接要，例如說「把調查結果寫成報告傳給我」。"
   },
@@ -1347,7 +1350,7 @@
     "message": "報告正送到這台電腦上安裝的另一個版本的 Tomarigi。按「取代」後，報告就會送到這個應用程式。"
   },
   "reportsSkillOtherApp": {
-    "message": "報告現在送到 $APP$。按「$BUTTON$」後，從下一份報告起會送到 Tomarigi。隨時可以在 $APP$ 的設定中改回來。",
+    "message": "報告現在送到 $APP$。按「$BUTTON$」後，從下一份報告起會送到 Tomarigi，不再送到 $APP$。隨時可以在 $APP$ 的設定中改回來。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "從下一份報告起會送到 Tomarigi。隨時可以在 $APP$ 的設定中改回來。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "報告會送到 Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "報告的設定已過期，所以收不到報告。按「啟用」即可修復。"
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "在上方 $AGENT$ 那一列按「$BUTTON$」後，要貼上的行會顯示在這裡。",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

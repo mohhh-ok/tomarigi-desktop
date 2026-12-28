@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Tryk på “Slå til” på rækken for hver agent, du bruger. Intet andet i agentens indstillinger ændres."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Hvis en agents rapporter ikke kommer til Tomarigi endnu, så tryk på knappen på dens række. Intet andet i agentens indstillinger ændres."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Lange svar sender agenten selv som rapporter. Du kan også bede om en, for eksempel “send mig en rapport om det, du fandt”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Rapporterne går til en anden version af Tomarigi, der er installeret på denne computer. Tryk på “Erstat” for at få dem til denne app."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapporterne går nu til $APP$. Tryk på “$BUTTON$”, så kommer de til Tomarigi fra og med den næste rapport. Du kan når som helst skifte tilbage i indstillingerne for $APP$.",
+    "message": "Rapporterne går nu til $APP$. Tryk på “$BUTTON$”, så kommer de fra og med den næste rapport til Tomarigi og ikke længere til $APP$. Du kan når som helst skifte tilbage i indstillingerne for $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Fra og med den næste rapport kommer de til Tomarigi. Du kan når som helst skifte tilbage i indstillingerne for $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Rapporterne kommer til Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "Opsætningen af rapporter er forældet, så de kommer ikke frem. Tryk på “Slå til” for at rette det."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Klik på “$BUTTON$” på rækken for $AGENT$ ovenfor, så vises linjen, du skal indsætte, her.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

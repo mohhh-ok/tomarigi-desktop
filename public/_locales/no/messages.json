@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Trykk på «Slå på» på raden for hver agent du bruker. Ingenting annet i agentens innstillinger endres."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Hvis rapportene fra en agent ikke kommer til Tomarigi ennå, trykk på knappen på raden dens. Ingenting annet i agentens innstillinger endres."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Lange svar sender agenten selv som rapporter. Du kan også be om en, for eksempel «send meg en rapport om det du fant»."
   },
@@ -1347,7 +1350,7 @@
     "message": "Rapportene går til en annen versjon av Tomarigi som er installert på denne datamaskinen. Trykk på «Erstatt» for å få dem til denne appen."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapportene går nå til $APP$. Trykk på «$BUTTON$», så kommer de til Tomarigi fra og med neste rapport. Du kan når som helst bytte tilbake i innstillingene for $APP$.",
+    "message": "Rapportene går nå til $APP$. Trykk på «$BUTTON$», så kommer de fra og med neste rapport til Tomarigi og ikke lenger til $APP$. Du kan når som helst bytte tilbake i innstillingene for $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Fra og med neste rapport kommer de til Tomarigi. Du kan når som helst bytte tilbake i innstillingene for $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Rapportene kommer til Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "Oppsettet for rapporter er utdatert, så de kommer ikke fram. Trykk på «Slå på» for å rette det."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Trykk på «$BUTTON$» på raden for $AGENT$ ovenfor, så vises linjen du skal lime inn her.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

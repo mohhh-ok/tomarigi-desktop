@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Drücken Sie dazu in der Zeile jedes Agenten, den Sie nutzen, auf „Aktivieren“. Sonst ändert sich nichts an den Einstellungen des Agenten."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Wenn die Berichte eines Agenten noch nicht in Tomarigi ankommen, drücken Sie die Schaltfläche in seiner Zeile. Sonst ändert sich nichts an den Einstellungen des Agenten."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Lange Antworten schickt der Agent von sich aus als Berichte. Sie können auch einen anfordern, etwa mit „schick mir einen Bericht über das, was du gefunden hast“."
   },
@@ -1347,7 +1350,7 @@
     "message": "Berichte gehen an eine andere auf diesem Computer installierte Version von Tomarigi. Drücken Sie „Ersetzen“, damit sie in diese App kommen."
   },
   "reportsSkillOtherApp": {
-    "message": "Berichte gehen derzeit an $APP$. Drücken Sie „$BUTTON$“, dann kommen sie ab dem nächsten Bericht in Tomarigi an. In den Einstellungen von $APP$ können Sie das jederzeit rückgängig machen.",
+    "message": "Berichte gehen derzeit an $APP$. Drücken Sie „$BUTTON$“, dann kommen sie ab dem nächsten Bericht in Tomarigi an und nicht mehr in $APP$. In den Einstellungen von $APP$ können Sie das jederzeit rückgängig machen.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Ab dem nächsten Bericht kommen sie in Tomarigi an. In den Einstellungen von $APP$ können Sie das jederzeit rückgängig machen.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Berichte kommen in Tomarigi an"
   },
   "reportsSkillBroken": {
     "message": "Die Einrichtung für Berichte ist veraltet, daher kommen keine an. Drücken Sie „Aktivieren“, um es zu beheben."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Klicken Sie oben in der Zeile von $AGENT$ auf „$BUTTON$“, dann erscheint hier die Zeile zum Einfügen.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

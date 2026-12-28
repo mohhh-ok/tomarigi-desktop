@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Para magamit ito, pindutin ang “I-on” sa hilera ng bawat agent na ginagamit mo. Walang ibang nagbabago sa mga setting ng agent."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Kung hindi pa dumarating sa Tomarigi ang mga ulat ng isang agent, pindutin ang button sa hilera nito. Walang ibang nagbabago sa mga setting ng agent."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Kusang ipinapadala ng agent bilang ulat ang mahahabang sagot. Puwede ka ring humingi, halimbawa “padalhan mo ako ng ulat ng nakita mo”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Napupunta ang mga ulat sa ibang bersyon ng Tomarigi na naka-install sa computer na ito. Pindutin ang “Palitan” para dumating ang mga ito sa app na ito."
   },
   "reportsSkillOtherApp": {
-    "message": "Sa $APP$ napupunta ngayon ang mga ulat. Pindutin ang “$BUTTON$” at sa Tomarigi na darating ang mga ito simula sa susunod. Maibabalik mo ito anumang oras sa mga setting ng $APP$.",
+    "message": "Sa $APP$ napupunta ngayon ang mga ulat. Pindutin ang “$BUTTON$” at simula sa susunod, sa Tomarigi na darating ang mga ito at hindi na sa $APP$. Maibabalik mo ito anumang oras sa mga setting ng $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Simula sa susunod, sa Tomarigi na darating ang mga ulat. Maibabalik mo ito anumang oras sa mga setting ng $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Sa Tomarigi dumarating ang mga ulat"
   },
   "reportsSkillBroken": {
     "message": "Luma na ang setup ng mga ulat, kaya hindi dumarating ang mga ito. Pindutin ang “I-on” para maayos ito."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Pindutin ang “$BUTTON$” sa hilera ng $AGENT$ sa itaas, at lalabas dito ang linyang ipe-paste.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Za korištenje pritisnite „Uključi” u retku svakog agenta kojeg koristite. Ništa se drugo u postavkama agenta ne mijenja."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Ako izvješća nekog agenta još ne stižu u Tomarigi, pritisnite gumb u njegovu retku. Ništa se drugo u postavkama agenta ne mijenja."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Duge odgovore agent sam šalje kao izvješća. Možete ga i zatražiti, na primjer „pošalji mi izvješće o tome što si pronašao”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Izvješća idu u drugu verziju Tomarigija instaliranu na ovom računalu. Pritisnite „Zamijeni” da stižu u ovu aplikaciju."
   },
   "reportsSkillOtherApp": {
-    "message": "Izvješća sada idu u aplikaciju $APP$. Pritisnite „$BUTTON$” i od sljedećeg izvješća stizat će u Tomarigi. U postavkama aplikacije $APP$ to možete vratiti u bilo kojem trenutku.",
+    "message": "Izvješća sada idu u aplikaciju $APP$. Pritisnite „$BUTTON$” i od sljedećeg izvješća stizat će u Tomarigi, a više ne u aplikaciju $APP$. U postavkama aplikacije $APP$ to možete vratiti u bilo kojem trenutku.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Od sljedećeg izvješća stizat će u Tomarigi. U postavkama aplikacije $APP$ to možete vratiti u bilo kojem trenutku.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Izvješća stižu u Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "Postavka izvješća je zastarjela, pa ne stižu. Pritisnite „Uključi” da se to popravi."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Kliknite „$BUTTON$” u retku $AGENT$ gore i ovdje će se pojaviti redak za lijepljenje.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

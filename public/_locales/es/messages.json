@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Para usarlo, pulsa «Activar» en la fila de cada agente que uses. No cambia nada más en la configuración del agente."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Si los informes de un agente aún no llegan a Tomarigi, pulsa el botón de su fila para que lleguen. No cambia nada más en la configuración del agente."
+  },
   "reportsSettingsHowToAsk": {
     "message": "El agente envía por su cuenta las respuestas largas como informes. También puedes pedir uno, por ejemplo «envíame un informe de lo que encontraste»."
   },
@@ -1347,7 +1350,7 @@
     "message": "Los informes están llegando a otra versión de Tomarigi instalada en este ordenador. Pulsa «Reemplazar» para que lleguen a esta app."
   },
   "reportsSkillOtherApp": {
-    "message": "Ahora los informes llegan a $APP$. Pulsa «$BUTTON$» y llegarán a Tomarigi a partir del próximo. Puedes volver a cambiarlo cuando quieras en los ajustes de $APP$.",
+    "message": "Ahora los informes llegan a $APP$. Pulsa «$BUTTON$» y, a partir del próximo, llegarán a Tomarigi y ya no a $APP$. Puedes volver a cambiarlo cuando quieras en los ajustes de $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "A partir del próximo, los informes llegarán a Tomarigi. Puedes volver a cambiarlo cuando quieras en los ajustes de $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Los informes llegan a Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "La configuración de los informes está desactualizada, así que no llegan. Pulsa «Activar» para arreglarlo."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Pulsa «$BUTTON$» en la fila de $AGENT$, más arriba, y aquí aparecerá la línea que debes pegar.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Käytä sitä painamalla ”Ota käyttöön” jokaisen käyttämäsi agentin rivillä. Muut agentin asetukset eivät muutu."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Jos jonkin agentin raportit eivät vielä tule Tomarigiin, paina sen rivillä olevaa painiketta. Muut agentin asetukset eivät muutu."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Agentti lähettää pitkät vastaukset raportteina itse. Voit myös pyytää raporttia, esimerkiksi ”lähetä raportti siitä, mitä löysit”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Raportit menevät toiseen tälle tietokoneelle asennettuun Tomarigin versioon. Paina ”Korvaa”, niin ne tulevat tähän sovellukseen."
   },
   "reportsSkillOtherApp": {
-    "message": "Raportit menevät nyt $APP$-sovellukseen. Paina ”$BUTTON$”, niin ne tulevat Tomarigiin seuraavasta raportista alkaen. Voit vaihtaa takaisin milloin tahansa $APP$-sovelluksen asetuksissa.",
+    "message": "Raportit menevät nyt $APP$-sovellukseen. Paina ”$BUTTON$”, niin seuraavasta raportista alkaen ne tulevat Tomarigiin eivätkä enää $APP$-sovellukseen. Voit vaihtaa takaisin milloin tahansa $APP$-sovelluksen asetuksissa.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Seuraavasta raportista alkaen ne tulevat Tomarigiin. Voit vaihtaa takaisin milloin tahansa $APP$-sovelluksen asetuksissa.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Raportit tulevat Tomarigiin"
   },
   "reportsSkillBroken": {
     "message": "Raporttien asetus on vanhentunut, joten ne eivät tule perille. Korjaa se painamalla ”Ota käyttöön”."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Paina yllä rivillä $AGENT$ ”$BUTTON$”, niin liitettävä rivi näkyy tässä.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

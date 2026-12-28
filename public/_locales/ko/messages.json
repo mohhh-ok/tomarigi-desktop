@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "사용하려면 쓰고 있는 에이전트의 줄에서 ‘사용하기’를 누르세요. 에이전트의 다른 설정은 바뀌지 않아요."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "보고서가 아직 Tomarigi로 오지 않는 에이전트는 그 줄의 버튼을 누르면 오게 돼요. 에이전트의 다른 설정은 바뀌지 않아요."
+  },
   "reportsSettingsHowToAsk": {
     "message": "긴 답은 에이전트가 알아서 보고서로 보내요. ‘조사한 결과를 보고해 줘’처럼 부탁해도 보내요."
   },
@@ -1347,7 +1350,7 @@
     "message": "이 컴퓨터에 설치된 다른 버전의 Tomarigi로 보고서가 가고 있어요. ‘바꾸기’를 누르면 이 앱으로 오게 돼요."
   },
   "reportsSkillOtherApp": {
-    "message": "지금 보고서는 $APP$ 앱으로 가고 있어요. ‘$BUTTON$’를 누르면 다음 보고서부터 Tomarigi로 와요. $APP$ 앱의 설정에서 언제든지 되돌릴 수 있어요.",
+    "message": "지금 보고서는 $APP$ 앱으로 가고 있어요. ‘$BUTTON$’를 누르면 다음 보고서부터 Tomarigi로 오고 $APP$ 앱으로는 가지 않아요. $APP$ 앱의 설정에서 언제든지 되돌릴 수 있어요.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "다음 보고서부터 Tomarigi로 와요. $APP$ 앱의 설정에서 언제든지 되돌릴 수 있어요.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "보고서가 Tomarigi로 와요"
   },
   "reportsSkillBroken": {
     "message": "보고서 설정이 오래되어 보고서가 오지 않아요. ‘사용하기’를 누르면 고쳐져요."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "위의 $AGENT$ 줄에서 ‘$BUTTON$’를 누르면 붙여 넣을 줄이 여기에 나와요.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

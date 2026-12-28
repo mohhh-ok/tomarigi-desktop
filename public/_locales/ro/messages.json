@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Ca să-l folosiți, apăsați „Activează” pe rândul fiecărui agent pe care îl folosiți. Nimic altceva din setările agentului nu se schimbă."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Dacă rapoartele unui agent nu ajung încă în Tomarigi, apăsați butonul de pe rândul lui. Nimic altceva din setările agentului nu se schimbă."
+  },
   "reportsSettingsHowToAsk": {
     "message": "Răspunsurile lungi agentul le trimite singur ca rapoarte. Puteți și cere unul, de exemplu „trimite-mi un raport cu ce ai găsit”."
   },
@@ -1347,7 +1350,7 @@
     "message": "Rapoartele ajung la o altă versiune de Tomarigi instalată pe acest computer. Apăsați „Înlocuiește” ca să vină în această aplicație."
   },
   "reportsSkillOtherApp": {
-    "message": "Rapoartele ajung acum în $APP$. Apăsați „$BUTTON$” și vor ajunge în Tomarigi începând cu următorul raport. Puteți reveni oricând din setările $APP$.",
+    "message": "Rapoartele ajung acum în $APP$. Apăsați „$BUTTON$” și, începând cu următorul raport, vor ajunge în Tomarigi și nu vor mai ajunge în $APP$. Puteți reveni oricând din setările $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "Începând cu următorul raport, vor ajunge în Tomarigi. Puteți reveni oricând din setările $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "Rapoartele ajung în Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "Configurarea rapoartelor este învechită, așa că nu ajung. Apăsați „Activează” ca să reparați."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Apăsați „$BUTTON$” pe rândul $AGENT$, mai sus, și rândul de lipit va apărea aici.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },

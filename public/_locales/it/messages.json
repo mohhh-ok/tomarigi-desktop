@@ -1331,6 +1331,9 @@
   "reportsSettingsRegisterHint": {
     "message": "Per usarlo, premi «Attiva» nella riga di ogni agente che usi. Nient'altro cambia nelle impostazioni dell'agente."
   },
+  "reportsSettingsReceiveHint": {
+    "message": "Se i report di un agente non arrivano ancora a Tomarigi, premi il pulsante nella sua riga per riceverli. Nient'altro cambia nelle impostazioni dell'agente."
+  },
   "reportsSettingsHowToAsk": {
     "message": "L'agente invia da solo le risposte lunghe come report. Puoi anche chiederne uno, ad esempio «mandami un report di quello che hai trovato»."
   },
@@ -1347,7 +1350,7 @@
     "message": "I report arrivano a un'altra versione di Tomarigi installata su questo computer. Premi «Sostituisci» per riceverli in questa app."
   },
   "reportsSkillOtherApp": {
-    "message": "Ora i report arrivano a $APP$. Premi «$BUTTON$» e arriveranno a Tomarigi a partire dal prossimo. Puoi tornare indietro in qualsiasi momento dalle impostazioni di $APP$.",
+    "message": "Ora i report arrivano a $APP$. Premi «$BUTTON$» e, a partire dal prossimo, arriveranno a Tomarigi e non più a $APP$. Puoi tornare indietro in qualsiasi momento dalle impostazioni di $APP$.",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1356,6 +1359,17 @@
         "content": "$2"
       }
     }
+  },
+  "reportsSkillJustReceived": {
+    "message": "A partire dal prossimo, i report arriveranno a Tomarigi. Puoi tornare indietro in qualsiasi momento dalle impostazioni di $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsSkillComesHere": {
+    "message": "I report arrivano a Tomarigi"
   },
   "reportsSkillBroken": {
     "message": "La configurazione dei report non è aggiornata, quindi non arrivano. Premi «Attiva» per sistemarla."
@@ -1723,6 +1737,17 @@
     "placeholders": {
       "button": {
         "content": "$1"
+      }
+    }
+  },
+  "reportsPasteNeedsReceive": {
+    "message": "Premi «$BUTTON$» nella riga di $AGENT$, qui sopra, e la riga da incollare comparirà qui.",
+    "placeholders": {
+      "agent": {
+        "content": "$1"
+      },
+      "button": {
+        "content": "$2"
       }
     }
   },
