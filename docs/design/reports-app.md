@@ -2,9 +2,10 @@
 
 A second app built from this repo, for people who want reports from their agents ("Reports") without the birds. Tomarigi keeps its reports as they are.
 
-Status: requirements and basic design; nothing is built. The app's name isn't decided ("the reports app" here).
+Status: requirements and basic design; nothing is built.
 
 Decided by the user (2026-12-29):
+- Its name is Hatobumi (鳩 + 文, a letter a pigeon carries; "the reports app" below), chosen over Hatobue, Fumibako, Tomarigi Reports, Buncho, Tsubamebin, Karigane and Torifumi. Looked up the same day: no GitHub repository, npm package or App Store app (Japan) of that name, and hatobumi.com and hatobumi.app not registered. Trademarks: only a web search, which found none; J-PlatPat is still to be looked up before the release
 - It is for people who want only the reports (chosen among the reasons for splitting reports from Tomarigi)
 - One repo, two builds, an introduction page for each (「repoはひとつで、紹介ページを分けることを考えてる。ビルドも2つ生成する感じ。どう？」)
 - The shape Claude then proposed and the user approved: the same code, differing in name, icon, identifier and whether the birds are in; one version number, released together; no bird window, the app lives in the menu bar; a report's window opens by itself from the start (the switch is off from the start in Tomarigi); the first launch shows the settings' "Reports"
@@ -59,7 +60,7 @@ Pass/fail, on macOS with released builds (Windows and Linux as far as CI goes, a
 - The app's name in the command's messages and in the skill's text comes from the app that registered it
 - The menu bar menu: the waiting reports (or that none waits), Settings…, Update, Quit. Opening the app again while it runs opens the report window, which has a way to the settings, where Quit is too
 - The report window opens also with nothing waiting, and then says how to ask for a report. The answers to close requests are shown in its list, and an answer opens the window or marks the icon by the same switch as a report
-- Settings: Reports (with opening by itself), General (starting at login, off until the user turns it on), Watched folders (Claude Code's folders decide where the skill goes), Read aloud (a report or an answer has come; off from the start), Updates, Settings file. They aren't shared with Tomarigi
+- Settings: Reports (with opening by itself, and starting at login, off until the user turns it on), Watched folders (Claude Code's folders decide where the skill goes), Read aloud (a report or an answer has come; off from the start), Updates, Settings file. They aren't shared with Tomarigi
 - Stored: what reports store today, in the app's own data folder with the same clean-up. No event history
 
 ## To check before the detailed design
