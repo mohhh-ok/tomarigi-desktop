@@ -199,10 +199,11 @@ fn put_top(app: &AppHandle, menu: &Menu<Wry>, shown: &Shown) -> tauri::Result<us
 
 /// The icon as macOS draws it on the menu bar of now, without the bar behind it (TOMARIGI_SHOT_ON_FILE)
 #[cfg(all(debug_assertions, target_os = "macos"))]
-pub(crate) fn shot_icon(app: &AppHandle, out: String) {
+pub(crate) fn shot_icon(app: &AppHandle, out: &str) {
     use objc2::{msg_send, rc::Retained, runtime::AnyObject};
     use objc2_foundation::{NSData, NSRect};
     let Some(tray) = app.tray_by_id(TRAY) else { return };
+    let out = format!("{out}-icon.tiff");
     let _ = tray.with_inner_tray_icon(move |tray| {
         let Some(item) = tray.ns_status_item() else { return };
         let written = unsafe {

@@ -151,7 +151,7 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     #[cfg(debug_assertions)]
     reports::open_on_file_from_env(app.handle());
     #[cfg(all(debug_assertions, target_os = "macos"))]
-    window_front::shot_on_file_from_env(app.handle());
+    window_front::shot_on_file_from_env(app.handle(), settings_window::LABEL, |_, _| {});
     concierge_image::discard_in(&concierge_image::dir());
     Ok(())
 }
