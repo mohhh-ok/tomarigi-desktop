@@ -6,7 +6,7 @@
 import type { MessageName } from "./i18n";
 import type { TtsKind } from "./readout-voice";
 import type { TtsVoiceOption } from "./tts-server";
-import { AGENTS } from "./agents";
+import { AGENTS, WATCHED_AGENTS } from "./agents";
 import { isRecord, trimmedStr } from "./agent-tail";
 import {
   checkLocalTts,
@@ -117,7 +117,7 @@ export interface FieldCheck<D extends ApplyDeps = ApplyDeps> {
 export type FieldChecks<D extends ApplyDeps = ApplyDeps> = Record<string, FieldCheck<D>>;
 
 const TTS_KINDS: TtsKind[] = ["voicevox", "openai"];
-const AGENT_KINDS = AGENTS.map((a) => a.kind);
+const AGENT_KINDS = WATCHED_AGENTS.map((a) => a.kind);
 
 /** Between the words of a setting's name, and before a list's entry */
 const NAME_SEPARATOR = " › ";

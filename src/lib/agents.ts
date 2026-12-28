@@ -44,6 +44,7 @@ import {
 import type { TailInfo } from "./transcript";
 import { basename, isAbsolutePath, parentDir, pathKey, trimSeparators } from "./paths";
 import { REPORT_AGENT_NAMES } from "./agent-names";
+import { THIS_APP } from "./this-app";
 
 export type AgentKind = "claude" | "codex" | "qwen" | "copilot" | "gemini" | "opencode" | "cursor" | "sakana" | "chatgpt-dot";
 
@@ -906,6 +907,9 @@ const chatgptDots: AgentAdapter = {
 };
 
 export const AGENTS: AgentAdapter[] = [claude, codex, qwen, copilot, gemini, opencode, cursor, sakana, chatgptDots];
+
+/** The agents whose folders this app watches. Only Claude Code and Codex send reports, so Hatobumi needs no others */
+export const WATCHED_AGENTS: AgentAdapter[] = THIS_APP === "hatobumi" ? [claude, codex] : AGENTS;
 
 export function agentOf(kind: AgentKind): AgentAdapter {
   return AGENTS.find((a) => a.kind === kind) ?? claude;

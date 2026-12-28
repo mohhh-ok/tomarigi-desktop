@@ -5,7 +5,7 @@ import { copyText } from "@/lib/clipboard";
 import { SETTINGS_COPIED_MS } from "@/lib/copy-status";
 import { useCopyStatus } from "../use-copy-status";
 import type { RootKind } from "@/lib/settings-store";
-import { AGENTS } from "@/lib/agents";
+import { WATCHED_AGENTS } from "@/lib/agents";
 
 interface RootChoice {
   kind: RootKind;
@@ -16,7 +16,7 @@ interface RootChoice {
 
 // One choice per agent, with its standard folder. The app runs on macOS only, so the shortcut of the macOS folder
 // picker (Go to Folder) is fixed
-const ROOT_CHOICES: RootChoice[] = AGENTS.map((agent) => ({
+const ROOT_CHOICES: RootChoice[] = WATCHED_AGENTS.map((agent) => ({
   kind: agent.kind,
   label: agent.label,
   path: `~/${agent.home}`,

@@ -36,6 +36,7 @@ const SHARED = [
   "lib/readout.ts",
   "lib/settings-file-fields.ts",
   "lib/settings-sync.ts",
+  "lib/this-app.ts",
   "lib/tts-server.ts",
   "lib/window-events.ts",
   "perch/phrase.tsx",

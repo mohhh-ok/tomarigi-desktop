@@ -403,6 +403,10 @@ fn is_appimage() -> bool {
 /// This build's way of registering, and the skill folder it registers
 fn own(app: &AppHandle) -> Option<(Own, PathBuf)> {
     if this_app::get().build == "dev" {
+        // The checkout's skill is Tomarigi's
+        if this_app::is_hatobumi() {
+            return None;
+        }
         let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).parent()?.join("skills").join(SKILL_NAME);
         return Some((Own::Link(checkout.clone()), checkout));
     }

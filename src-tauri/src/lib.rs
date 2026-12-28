@@ -29,6 +29,7 @@ mod focus;
 mod garden_grow;
 mod git_ignored;
 mod go_probe;
+mod hatobumi;
 mod keys;
 mod liveness;
 mod mime;
@@ -53,6 +54,7 @@ mod sakana;
 mod secret_write;
 mod session_db;
 mod settings_file;
+mod settings_hatobumi;
 mod settings_tomarigi;
 mod settings_window;
 mod tray;
@@ -213,7 +215,11 @@ pub fn run() {
             // This callback is called off the main thread. AppKit window operations only work on the main thread
             // (calling them elsewhere crashes)
             let handle = app.clone();
-            app.run_on_main_thread(move || perch_app::opened_again(&handle)).ok();
+            app.run_on_main_thread(move || match this_app::is_hatobumi() {
+                true => hatobumi::opened_again(&handle),
+                false => perch_app::opened_again(&handle),
+            })
+            .ok();
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build());
@@ -222,9 +228,18 @@ pub fn run() {
     // The report window reads the report's own copies through this scheme (docs/design/reports.md "Audio and video")
     let builder = builder.register_asynchronous_uri_scheme_protocol(reports::SCHEME, reports::serve);
     let builder = builder.register_asynchronous_uri_scheme_protocol(concierge_image::SCHEME, concierge_image::serve);
+    // Setting this takes away Tauri's own reload, so only the app that needs a pause in it does
+    #[cfg(target_os = "macos")]
+    let builder = match this_app::is_hatobumi() {
+        true => builder.on_web_content_process_terminate(hatobumi::page_process_ended),
+        false => builder,
+    };
     builder
         .setup(|app| {
-            perch_app::setup(app)?;
+            match this_app::is_hatobumi() {
+                true => hatobumi::setup(app)?,
+                false => perch_app::setup(app)?,
+            }
             append_log("[app] started");
             Ok(())
         })
@@ -296,6 +311,7 @@ pub fn run() {
             settings_file::settings_set,
             settings_file::settings_accept,
             settings_file::settings_file_paths,
+            hatobumi::sessions_page::sessions_polled,
             reports::reports_list,
             close_requests::close_requests_list,
             close_requests::close_requests_pane,
@@ -450,6 +466,35 @@ mod app_commands {
             "reports_focus_waiter",
         ] {
             assert!(!REPORT_WINDOW_COMMANDS.contains(&c), "a report window must not call {c}");
+        }
+    }
+
+    #[test]
+    fn hatobumi_reaches_no_command_of_the_birds_or_the_ai() {
+        for c in HATOBUMI_COMMANDS {
+            assert!(APP_COMMANDS.contains(c), "{c} isn't an app command");
+            assert!(
+                !["key_", "garden_", "concierge_", "window_", "local_ai", "local_chat", "opencode_", "sakana_"].iter().any(|p| c.starts_with(p)),
+                "{c} is Tomarigi's own"
+            );
+        }
+        for c in ["anthropic_messages", "openai_responses", "local_models", "set_window_mode", "hide_window"] {
+            assert!(!HATOBUMI_COMMANDS.contains(&c), "Hatobumi must not call {c}");
+        }
+    }
+
+    // Each app's configuration names its own capability, so neither gets the other's
+    #[test]
+    fn each_app_has_its_own_capability() {
+        let read = |text: &str| serde_json::from_str::<serde_json::Value>(text).unwrap();
+        for (config, capability, set) in [
+            (include_str!("../tauri.conf.json"), include_str!("../capabilities/default.json"), "app-windows"),
+            (include_str!("../tauri.hatobumi.conf.json"), include_str!("../capabilities/hatobumi.json"), "hatobumi-windows"),
+        ] {
+            let (config, capability) = (read(config), read(capability));
+            assert_eq!(config["app"]["security"]["capabilities"], serde_json::json!([capability["identifier"]]));
+            let sets: Vec<_> = capability["permissions"].as_array().unwrap().iter().filter_map(|p| p.as_str()).filter(|p| p.ends_with("-windows")).collect();
+            assert_eq!(sets, [set]);
         }
     }
 

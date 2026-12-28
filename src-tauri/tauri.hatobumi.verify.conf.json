@@ -1,0 +1,7 @@
+{
+  "productName": "Hatobumi (verify)",
+  "identifier": "net.mohtech.hatobumi.verify",
+  "bundle": {
+    "createUpdaterArtifacts": false
+  }
+}

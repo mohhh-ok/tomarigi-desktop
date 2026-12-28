@@ -3,7 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { kvGet, kvPut } from "./kv";
 import { isReadableDir, NativeDirectoryHandle } from "./native-fs";
-import { AGENTS, agentOf, type AgentKind } from "./agents";
+import { WATCHED_AGENTS, agentOf, type AgentKind } from "./agents";
 import { pathKey } from "./paths";
 import { checkNewRoot, MAX_VOLUME, type VolumeKind } from "./settings-checks";
 
@@ -52,7 +52,7 @@ function withHandle(root: Omit<RootEntry, "handle">): RootEntry {
 export async function loadRoots(): Promise<RootEntry[]> {
   // The standard folder of each agent; Rust only resolves them against the home directory
   const defaults = await invoke<DefaultRoot[]>("default_roots", {
-    candidates: AGENTS.map((a) => ({ key: a.kind, kind: a.kind, rel: a.home })),
+    candidates: WATCHED_AGENTS.map((a) => ({ key: a.kind, kind: a.kind, rel: a.home })),
   });
   const labels = ((await kvGet(KEY_DEFAULT_ROOT_LABELS)) as Record<string, string> | undefined) ?? {};
   const builtins = defaults

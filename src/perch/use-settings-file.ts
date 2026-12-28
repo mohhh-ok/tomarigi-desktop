@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listenHere } from "@/lib/window-events";
 import { t } from "@/lib/i18n";
-import { AGENTS } from "@/lib/agents";
+import { WATCHED_AGENTS } from "@/lib/agents";
 import { idbGet, loadVoiceInfo, saveVoiceInfo } from "@/lib/kv";
 import { isReadableDir } from "@/lib/native-fs";
 import { fetchIsVoicevoxEngine, fetchTtsVoices } from "@/lib/tts-server";
@@ -67,7 +67,7 @@ async function fileDocFromStore(): Promise<FileDoc> {
 
 async function applyDeps(): Promise<ApplyDeps> {
   const defaults = await invoke<{ path: string; exists: boolean }[]>("default_roots", {
-    candidates: AGENTS.map((a) => ({ key: a.kind, kind: a.kind, rel: a.home })),
+    candidates: WATCHED_AGENTS.map((a) => ({ key: a.kind, kind: a.kind, rel: a.home })),
   }).catch(() => []);
   return {
     defaultRootPaths: defaults.map((d) => d.path),

@@ -1,0 +1,8 @@
+/* The styles of Hatobumi's pages: Tomarigi's shared ones, in its order (src/perch/perch.css). The report window imports its
+   own */
+@import "../perch/styles/base.css";
+@import "../perch/styles/settings.css";
+@import "../perch/styles/keyframes.css";
+@import "../perch/styles/links.css";
+@import "../perch/styles/phrase.css";
+@import "../perch/styles/settings-window.css";

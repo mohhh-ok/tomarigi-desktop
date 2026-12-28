@@ -48,6 +48,7 @@ import { ConciergeTabView } from "./concierge-tab-view";
 import { loadOpenTab, saveOpenTab } from "@/lib/perch-store";
 import type { RootEntry } from "@/lib/settings-store";
 import { recordJump } from "@/lib/concierge";
+import { scanLogger } from "@/lib/scan-log";
 import { reportLines } from "@/lib/reports";
 import { sharedLimit } from "@/lib/close-requests";
 import { useReports } from "./use-reports";
@@ -180,7 +181,7 @@ export default function App({
   // events that already happened in the past come back in events as is, so this prevents mistaking them
   // for new firings and chirping all at once
   const firstScanRef = useRef(true);
-  const scanSignatureRef = useRef("");
+  const [logScan] = useState(scanLogger);
 
   useEffect(() => {
     void (async () => {
@@ -266,16 +267,7 @@ export default function App({
         }
         // The observed set is replaced even while muted (so missed events don't all chirp at once after
         // unmuting). As with sessionEventCache, remembering only the recent events is enough
-        // Write to the Rust log (~/Library/Logs/tomarigi-desktop/app-log.txt) only when the set of birds or their states change.
-        // This is for checking against the actual transcripts without looking at the screen
-        const signature = views.map((v) => `${v.id}:${v.state}`).join(",");
-        if (signature !== scanSignatureRef.current) {
-          scanSignatureRef.current = signature;
-          const lines = views.map(
-            (v) => `${v.state.padEnd(7)} ${v.project} ${v.id.split("/").slice(1).join("/")}`,
-          );
-          void invoke("log", { line: `[scan] ${views.length} sessions\n${lines.join("\n")}` });
-        }
+        logScan(views);
         seenEventKeysRef.current = new Set(nextEvents.map((e) => e.key));
         firstScanRef.current = false;
         requestJudgements(views);

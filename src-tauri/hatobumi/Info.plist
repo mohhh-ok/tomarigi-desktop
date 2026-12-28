@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Merged over ../Info.plist, which Tauri always takes (bundle.macOS.infoPlist in tauri.hatobumi.conf.json) -->
+<plist version="1.0">
+<dict>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>Hatobumi controls your terminal app (Ghostty, iTerm2, Terminal.app, and others) to take you to the terminal pane where the agent session that sent a report is running, and to close that pane when you ask it to.</string>
+</dict>
+</plist>

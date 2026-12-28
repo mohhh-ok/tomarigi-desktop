@@ -9,8 +9,8 @@ use serde::{Deserialize, Serialize};
 use std::sync::atomic::Ordering;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow, WindowEvent};
 
-use crate::append_log;
-use crate::window::{current_mode, on_any_monitor, WindowMode};
+use crate::{append_log, this_app};
+use crate::window::on_any_monitor;
 use crate::window_front::{focus, focus_later, remember_front_app, Opened};
 use crate::window_store::{self, Settled};
 
@@ -66,7 +66,7 @@ pub(crate) fn open_settings(app: AppHandle, section: Option<String>) {
 
 /// Opens the settings window, or brings it to the front at `section`. Call on the main thread
 pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
-    if current_mode() == WindowMode::Floating {
+    if (crate::report_host::get().in_background)() {
         remember_front_app();
     }
     if let Some(win) = app.get_webview_window(LABEL) {
@@ -80,7 +80,7 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
     }
     let mock = std::env::var("TOMARIGI_MOCK").is_ok_and(|v| v == "1");
     let built = crate::window_front::build(app, LABEL, page_url(section, mock), Opened::ByClick, |b| {
-        b.title("tomarigi")
+        b.title(&this_app::get().app.name.to_lowercase())
             .inner_size(DEFAULT_SIZE.0, DEFAULT_SIZE.1)
             .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
             .resizable(true)

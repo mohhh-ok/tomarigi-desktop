@@ -31,6 +31,10 @@ pub(crate) fn get() -> &'static ThisApp {
     THIS.get().expect("this_app::set comes first in run()")
 }
 
+pub(crate) fn is_hatobumi() -> bool {
+    get().app.receiver == "hatobumi"
+}
+
 /// This build's data folder (`~/.tomarigi/`, `~/.tomarigi/dev/`)
 pub(crate) fn dir() -> PathBuf {
     report_core::apps::dir_for(&crate::home(), &get().identifier).expect("checked by set")

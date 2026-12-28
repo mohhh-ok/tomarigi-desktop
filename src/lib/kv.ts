@@ -1,14 +1,15 @@
 // The app's one key-value store, shared by every window of the app. The settings of the settings file
-// (docs/design/settings-file.md "Settings file") live in Rust, which keeps the values that passed and writes ~/.tomarigi/settings.json;
+// (docs/design/settings-file.md "Settings file") live in Rust, which keeps the values that passed and writes settings.json in the app's folder;
 // every other key (the last section shown, notes closed, the event log, turn verdicts, garden positions, caches) is in
-// the "tomarigi" IndexedDB, store "kv" (the windows load the same origin). Every write goes through kvPut / kvDelete,
+// the IndexedDB named after the app, store "kv" (the windows load the same origin). Every write goes through kvPut / kvDelete,
 // which tell the other windows (lib/settings-sync.ts). Outside the app (the browser mock) everything is in IndexedDB
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { openDB, type IDBPDatabase } from "idb";
 import { notifySettingChanged } from "./settings-sync";
+import { THIS_APP } from "./this-app";
 import { fieldOf, fromFile, toFile, voiceInfoOf, type VoiceInfo } from "./settings-file-fields";
 
-const DB_NAME = "tomarigi";
+const DB_NAME = THIS_APP;
 const STORE = "kv";
 /** The readout voice's label, speaker and credit by server and voice (settings-file-fields.ts VoiceInfo) */
 export const KEY_READOUT_VOICE_INFO = "readoutVoiceInfo";

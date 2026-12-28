@@ -12,14 +12,6 @@ import {
   saveConciergeLook,
   saveMuted,
 } from "@/lib/perch-store";
-import {
-  KEY_VOICE_ENABLED,
-  KEY_VOICE_VOLUME,
-  loadVoiceEnabled,
-  loadVoiceVolume,
-  saveVoiceEnabled,
-  saveVoiceVolume,
-} from "@/lib/settings-store";
 import { DEFAULT_CONCIERGE_LOOK, type ConciergeLook } from "@/lib/concierge-look";
 import {
   anyAiProviderSetUp,
@@ -55,24 +47,12 @@ import {
 import { testJudgeConnection } from "@/lib/judge";
 import { testOpenAiConnection } from "@/lib/openai-judge";
 import { testLocalConnection } from "@/lib/local-judge";
-import {
-  cancelSpeech,
-  initSystemVoiceBoost,
-  setReadoutVoice,
-  setVoiceVolume,
-  testReadoutVoice,
-  type ReadoutTestResult,
-} from "@/lib/readout";
-import {
-  KEY_READOUT_VOICE,
-  loadReadoutVoice,
-  saveReadoutVoice,
-  SYSTEM_VOICE,
-  type LocalTtsConfig,
-  type ReadoutVoice,
-} from "@/lib/readout-voice";
+import { testReadoutVoice } from "@/lib/readout";
+import { saveReadoutVoice, type LocalTtsConfig } from "@/lib/readout-voice";
+import { saveVoiceEnabled } from "@/lib/settings-store";
 import { t } from "@/lib/i18n";
 import { API_KEYS_SETTING, onSettingsChanged } from "@/lib/settings-sync";
+import { useReadoutSettings } from "./use-readout-settings";
 import { listenVoiceMenu, reportVoiceMenu } from "./voice-menu";
 import { DEFAULT_ICON_SET } from "./icon-sets";
 import type { ApiKeyTestState } from "./settings/ai-key-settings";
@@ -86,10 +66,8 @@ export type SettingsRole = "owner" | "settings";
 export function useSettings(role: SettingsRole) {
   const [muted, setMuted] = useState(false);
   const [chirpVolume, setChirpVolumeState] = useState(1);
-  const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [voiceVolume, setVoiceVolumeState] = useState(1);
-  // Whether the system voice can go above 100% here (lib/readout.ts initSystemVoiceBoost); undefined until it answers
-  const [systemVoiceBoost, setSystemVoiceBoost] = useState<boolean | undefined>(undefined);
+  const readout = useReadoutSettings(role === "owner", reportVoiceMenu);
+  const { loadReadout, changeVoiceEnabled } = readout;
   // API keys are a setting shared by the done readout summary (speakDoneEvent) and the connection test, so the name isn't limited to judge
   // false on a computer without a key store (Linux without Secret Service); the settings say keys can't be saved
   const [keyStoreAvailable, setKeyStoreAvailable] = useState(true);
@@ -113,19 +91,11 @@ export function useSettings(role: SettingsRole) {
   const [iconSetAssignments, setIconSetAssignments] = useState<IconSetAssignments>({});
   // The concierge's look (docs/design/concierge.md "Concierge"), the same in every icon set
   const [conciergeLook, setConciergeLook] = useState<ConciergeLook>(DEFAULT_CONCIERGE_LOOK);
-  // System voice or a local TTS server (docs/design/readout-voice.md "Readout voice (local TTS server)")
-  const [readoutVoice, setReadoutVoiceState] = useState<ReadoutVoice>(SYSTEM_VOICE);
-  const readoutVoiceRef = useRef(readoutVoice);
   const mutedRef = useRef(muted);
-  const voiceEnabledRef = useRef(voiceEnabled);
 
   useEffect(() => {
     mutedRef.current = muted;
   }, [muted]);
-
-  useEffect(() => {
-    voiceEnabledRef.current = voiceEnabled;
-  }, [voiceEnabled]);
 
   const loadSound = useCallback(async () => {
     const m = await loadMuted();
@@ -135,31 +105,6 @@ export function useSettings(role: SettingsRole) {
     setChirpVolumeState(cVolume);
     setChirpVolume(cVolume);
   }, []);
-
-  /** "Read aloud", its volume and the voice. Applied to this window's module values too (lib/readout.ts), so a sample
-   * played in the settings window uses them. Only the owner reports to the menu bar item and stops speech */
-  const loadReadout = useCallback(async () => {
-    // The boost answer is set in the same render as the volume, so the slider's top and the 100% note don't flip
-    const boost = initSystemVoiceBoost();
-    const voice = await loadVoiceEnabled();
-    const wasOn = voiceEnabledRef.current;
-    voiceEnabledRef.current = voice;
-    setVoiceEnabled(voice);
-    const volume = await loadVoiceVolume();
-    const readout = await loadReadoutVoice();
-    const systemBoost = await boost;
-    setVoiceVolumeState(volume);
-    setVoiceVolume(volume);
-    readoutVoiceRef.current = readout;
-    setReadoutVoiceState(readout);
-    setReadoutVoice(readout);
-    setSystemVoiceBoost(systemBoost);
-    if (role === "owner") {
-      // Where the system has no speech engine, the menu item's "available" depends on the voice just set
-      reportVoiceMenu(voice);
-      if (wasOn && !voice) cancelSpeech();
-    }
-  }, [role]);
 
   const loadAi = useCallback(async () => {
     const [keyStatus, retired, preferredProvider, keyBackend, local] = await Promise.all([
@@ -245,9 +190,6 @@ export function useSettings(role: SettingsRole) {
         [
           KEY_MUTED,
           KEY_CHIRP_VOLUME,
-          KEY_VOICE_ENABLED,
-          KEY_VOICE_VOLUME,
-          KEY_READOUT_VOICE,
           API_KEYS_SETTING,
           KEY_AI_PROVIDER,
           KEY_LOCAL_AI,
@@ -256,14 +198,13 @@ export function useSettings(role: SettingsRole) {
         ],
         (key) => {
           if (key === KEY_MUTED || key === KEY_CHIRP_VOLUME) void loadSound();
-          else if (key === KEY_VOICE_ENABLED || key === KEY_VOICE_VOLUME || key === KEY_READOUT_VOICE) void loadReadout();
           else if (key === API_KEYS_SETTING || key === KEY_AI_PROVIDER || key === KEY_LOCAL_AI) {
             void loadAi();
             setAiKeyTestState({ anthropic: { phase: "idle" }, openai: { phase: "idle" }, local: { phase: "idle" } });
           } else void loadLooks();
         },
       ),
-    [loadSound, loadReadout, loadAi, loadLooks],
+    [loadSound, loadAi, loadLooks],
   );
 
   const changeMuted = useCallback((next: boolean) => {
@@ -274,31 +215,7 @@ export function useSettings(role: SettingsRole) {
 
   const toggleMuted = useCallback(() => changeMuted(!mutedRef.current), [changeMuted]);
 
-  // From the settings checkbox and from the menu bar menu's "Read aloud" item (voice-menu.ts), so both show the same value.
-  // voiceEnabledRef is set here too: the menu item works while the window is hidden, and the next readout must see the
-  // new value even before React renders again
-  const changeVoiceEnabled = useCallback((next: boolean) => {
-    voiceEnabledRef.current = next;
-    setVoiceEnabled(next);
-    void saveVoiceEnabled(next);
-    if (role === "owner") reportVoiceMenu(next);
-    // OFF is an "I want quiet" action, so speech that is playing or queued stops immediately too (in the floating
-    // window through its reload)
-    if (!next) cancelSpeech();
-  }, [role]);
-
-  const toggleVoiceEnabled = useCallback(() => changeVoiceEnabled(!voiceEnabledRef.current), [changeVoiceEnabled]);
-
   useEffect(() => (role === "owner" ? listenVoiceMenu(changeVoiceEnabled) : undefined), [role, changeVoiceEnabled]);
-
-  // Slider (input shown as 0–100, internal value 0–1). The module variable in lib/readout.ts is read at the
-  // "moment" of speaking, so here it is enough to apply it with setVoiceVolume right along with the state
-  // update (the volume changes from the next utterance)
-  const changeVoiceVolume = useCallback((next: number) => {
-    setVoiceVolumeState(next);
-    setVoiceVolume(next);
-    void saveVoiceVolume(next);
-  }, []);
 
   // Volume for chirps. Like masterGain in lib/chirp.ts it uses a module variable, so changes are applied
   // immediately with setChirpVolume (the preview buttons go through the same path, so a preview right after
@@ -308,43 +225,6 @@ export function useSettings(role: SettingsRole) {
     setChirpVolume(next);
     void saveChirpVolume(next);
   }, []);
-
-  const applyReadoutVoice = useCallback(async (next: ReadoutVoice) => {
-    readoutVoiceRef.current = next;
-    setReadoutVoiceState(next);
-    setReadoutVoice(next);
-    // The menu item's "available" depends on the voice where the system has none
-    if (role === "owner") reportVoiceMenu(voiceEnabledRef.current);
-    await saveReadoutVoice(next);
-  }, [role]);
-
-  /** "System voice" / "Local server". The local config is kept either way */
-  const changeReadoutSource = useCallback(
-    (source: ReadoutVoice["source"]) => {
-      void applyReadoutVoice({ ...readoutVoiceRef.current, source });
-      void invoke("log", { line: `[voice] source=${source}` }).catch(() => {});
-    },
-    [applyReadoutVoice],
-  );
-
-  const saveLocalTts = useCallback(
-    (local: LocalTtsConfig) => {
-      void applyReadoutVoice({ source: "local", local });
-      void invoke("log", { line: `[voice] saved local kind=${local.kind}` }).catch(() => {});
-    },
-    [applyReadoutVoice],
-  );
-
-  const removeLocalTts = useCallback(() => {
-    void applyReadoutVoice({ source: readoutVoiceRef.current.source });
-    void invoke("log", { line: "[voice] deleted local" }).catch(() => {});
-  }, [applyReadoutVoice]);
-
-  const runTtsTest = useCallback(
-    (config: LocalTtsConfig): Promise<ReadoutTestResult> =>
-      testReadoutVoice(config, t(config.kind === "voicevox" ? "readoutTestSampleJa" : "readoutTestSample")),
-    [],
-  );
 
   /** After saving, the draft isn't kept anywhere (no plaintext key left in state) */
   // true if saved. On failure (can't write to the keychain, etc.) it returns false so the settings row shows the failure
@@ -475,15 +355,7 @@ export function useSettings(role: SettingsRole) {
     muted,
     mutedRef,
     chirpVolume,
-    voiceEnabled,
-    voiceEnabledRef,
-    voiceVolume,
-    systemVoiceBoost,
-    readoutVoice,
-    changeReadoutSource,
-    saveLocalTts,
-    removeLocalTts,
-    runTtsTest,
+    ...readout,
     aiKeySet,
     retiredKeys,
     keyStoreAvailable,
@@ -496,9 +368,6 @@ export function useSettings(role: SettingsRole) {
     loadSettings,
     toggleMuted,
     changeMuted,
-    toggleVoiceEnabled,
-    changeVoiceEnabled,
-    changeVoiceVolume,
     changeChirpVolume,
     saveAiKey,
     removeAiKey,

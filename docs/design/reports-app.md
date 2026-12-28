@@ -233,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 3 of "Order of step 2". "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 5 of "Order of step 2" (4 is taken by another change), without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -267,7 +267,7 @@ pub fn dir_for(home: &Path, identifier: &str) -> Option<PathBuf>;
 - `app_of` takes the identifier itself, or it followed by `.` and one name of letters, digits and `-`. Anything else is None, never Tomarigi's. `dir_for` keeps every path Tomarigi's builds have today
 - An identifier not in the table can't be shipped: the command checks its own at compile time (a `const` assertion), and a test reads the identifier of every `tauri*.conf.json`. The app stops at launch with the reason in its output, before it touches a folder
 - `src-tauri/src/this_app.rs` holds the app's own entry, set from the configuration before anything is logged. `log_dir()`, `reports_dir()` (whose fallback to Tomarigi's identifier goes), the settings file and the skill read it
-- The page knows by a constant set when it is built (`VITE_APP`, read only in `src/lib/this-app.ts`), so the other app's pages aren't in the bundle. A test checks that each configuration builds the page and the command with its own identifier
+- The page knows by a constant set when it is built (`VITE_APP`, read in `src/lib/this-app.ts`, and in `src/perch/main.tsx` to pick the boot: the bundler leaves the other one out only when the condition is in the same file), so the other app's pages aren't in the bundle. A test checks that each configuration builds the page and the command with its own identifier
 
 | | Tomarigi (as today) | Hatobumi |
 | --- | --- | --- |
@@ -296,8 +296,8 @@ It keeps running on macOS. Measured on macOS 27.3 with a bare Tauri app whose wi
 
 - Its label is `main`, so what Rust sends to `main` today reaches it: `report-go`, the settings file's edits. Its window is never shown and has `backgroundThrottling: "disabled"`
 - It scans the watched folders with `scanSessions`, as Tomarigi does, makes the sessions with `sessionsForReports`, and runs `useReports` and `useCloseRequests` with a `ReportHost` from `use-report-host.ts`: the same rule for names (A4) and the same guards for closing a pane
-- The scan is set off by an event from the app's loop every 3 s (`sessions-poll`), not by a timer. The page answers each one when its scan ends, and the next isn't sent before that
-- With no answer for 60 s the page is loaded again and the log says so: it may have hung, and nobody would see it
+- The scan is set off by an event from the app's loop every 3 s (`sessions-poll`), not by a timer. The page scans at one unless it is still at the scan before, and answers with which of the two it is, so scans don't pile up
+- With no answer for 60 s, or a scan that takes 20 minutes, the page is loaded again and the log says so: it may have hung, and nobody would see it. A long scan is told from a hung page because the first one can take over a minute (seen in a debug build with long transcripts), and loading the page again throws away what it has read
 - When the page's process ends on macOS, Tauri loads the page again at once unless the app handles it (`on_web_content_process_terminate`), so a page that ends at the same place each time does so without a pause. Hatobumi handles it for this page: loaded again at once the first time, then after 10 s, doubling up to 10 minutes, and at once again after a scan has ended well. The 60 s above grows the same way. Reports open meanwhile, named by the folder
 - On macOS the app holds an activity (`NSProcessInfo.beginActivity`, `UserInitiatedAllowingIdleSystemSleep`) for as long as it runs, so its loop isn't slowed; the Mac still sleeps when idle
 
@@ -343,7 +343,7 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 ### The icon and the menu
 
 - The menu, made again when the list changes: a line with the count (or that no report waits), the waiting reports newest first, at most 10 and then "N more…", which opens the window; Open Hatobumi, Settings…, the update item, Quit Hatobumi. A click on the icon opens the menu, on every platform
-- Two things differ from `menu.png`, for the system's menus have no such parts: a report is one line, "title — session · 0:37", the title cut at 40 characters, in place of the session and time at the right edge; and the mark on the icon is a dot in the icon's own colour, since macOS colours a menu bar icon itself, black or white as the bar needs. An orange dot would take a picture in fixed colours, wrong on one of the two bars. Windows and Linux show the app's icon with an orange dot
+- Two things differ from `menu.png`, for the system's menus have no such parts: a report is one line, "title — session · 0:37", the title cut at 40 characters, in place of the session and time at the right edge (both the user's decision, 2026-12-29); and the mark on the icon is a dot in the icon's own colour, since macOS colours a menu bar icon itself, black or white as the bar needs. An orange dot would take a picture in fixed colours, wrong on one of the two bars. Windows and Linux show the app's icon with an orange dot
 - The icon's tooltip has the count
 - Where no icon shows, nothing depends on it: opening the app reaches the reports, the settings and Quit (A7), and windows open by themselves unless turned off. On Linux the app asks the desktop whether anything shows such icons (`org.kde.StatusNotifierWatcher`, `IsStatusNotifierHostRegistered`); when not, the note under the switch says that with it off nothing tells of a report. macOS doesn't tell an app that its icon is hidden for lack of room, so there the note says what to do: open Hatobumi again
 - The app has no Dock icon, as Tomarigi with the floating window
@@ -423,7 +423,7 @@ One extension serves both apps, as it is. It writes each window's terminals into
 
 - `gen-locales.mjs` makes Hatobumi's words from the same table: "Tomarigi" becomes "Hatobumi", but not in `tomarigi-report`. Checked in all 43 languages: the name stands in the same letters in each message that has it, and both names end in "i", so the endings put on it (Turkish, Hungarian, Finnish, Korean and others) hold
 - Words that name the concierge, a perch or birds are written anew for Hatobumi. Of the messages its pages use today those are `reportsSettingsAbout`, `reportsAutoOpenNote`, `duplicateRootMessage` and `setupIntro`; `reportListAskedToClose` in Japanese and other languages too, though not in English
-- `verify-locales.mjs` checks for Hatobumi, in every language: no "Tomarigi" but where it is meant (the skill, the extension, the other app's row), and each message whose English or Japanese names the concierge, a bird or the perch either written anew or not used by its pages
+- The words written anew are in `scripts/locales-hatobumi.mjs`, only in the languages whose text names those. `tests/hatobumi-border.test.ts` checks, in every language, that no "Tomarigi" is left but where it is meant (the skill, the extension, the other app's row), and that no message its pages use names the concierge, a bird or the perch in English or Japanese
 
 ### Updates and the release (A12)
 

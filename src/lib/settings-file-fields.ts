@@ -3,6 +3,7 @@
 // are while the values live in the file. The keys every app has are here; an app's boot registers its whole table
 // (docs/design/reports-app.md "The settings file without a window mode"). No Tauri imports: lib/kv.ts imports this
 import { pathKey } from "./paths";
+import { REPORTS_OPEN_BY_DEFAULT } from "./this-app";
 import type { LocalTtsConfig, ReadoutVoice, TtsKind } from "./readout-voice";
 
 export interface FileSetting {
@@ -161,7 +162,7 @@ export const SHARED_SETTINGS = {
     fromFile: (value) => (value as FileFolder[]).map((f) => ({ id: folderIdOf(f), kind: f.agent, label: f.label, path: f.path })),
   },
   defaultFolderLabels: recordSetting("defaultRootLabels"),
-  openReportsOnArrival: onOffSetting("reportsAutoOpen", false),
+  openReportsOnArrival: onOffSetting("reportsAutoOpen", REPORTS_OPEN_BY_DEFAULT),
   reportTextSize: {
     storeKey: "reportTextSize",
     toFile: (v) => (isReportTextSize(v) ? v : DEFAULT_REPORT_TEXT_SIZE),

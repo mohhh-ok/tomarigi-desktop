@@ -1,6 +1,7 @@
 // The lines the user pastes so the agent reads R19's text from the skill's folder (R27 in docs/design/reports.md,
 // "The lines shown"): an `@` line for Claude Code's CLAUDE.md, a SessionStart hook for Codex's config.toml
 import { pasteFileName, type PasteLanguage } from "./report-paste-text.ts";
+import { APP_NAME } from "./this-app.ts";
 
 /** `@<skill folder>/reply-as-report.<lang>.md`. Claude Code's docs: forward slashes on Windows, `\` before a space */
 export function claudeLine(skillFolder: string, lang: PasteLanguage): string {
@@ -18,8 +19,8 @@ export function codexCommand(skillFolder: string, lang: PasteLanguage, windows: 
 /** The hook's name: Codex shows `statusMessage` as the hook's title in its review and `/hooks` lists ("Unnamed hook"
  * without one, `hooks_browser_view.rs`) and while it runs */
 export const CODEX_HOOK_NAME: Record<PasteLanguage, string> = {
-  ja: "Tomarigi: 報告の送り方を読み込む",
-  en: "Tomarigi: load how to send reports",
+  ja: `${APP_NAME}: 報告の送り方を読み込む`,
+  en: `${APP_NAME}: load how to send reports`,
 };
 
 /** A SessionStart hook's tables for Codex's config.toml. A resumed or forked session has the text already */

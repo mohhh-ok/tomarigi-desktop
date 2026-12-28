@@ -13,4 +13,6 @@ applyReportCsp(document, location.search, import.meta.env.DEV, (line) => {
 // delays evaluation of the whole app (including the static imports of App/mock/source/perch.css) until after that
 // (this file itself must not statically import the app)
 await initI18n();
-await import("./boot");
+// Read here and not from this-app.ts: the bundler leaves the other boot out only when the condition is in this file
+if (import.meta.env.VITE_APP === "hatobumi") await import("@/hatobumi/boot");
+else await import("./boot");

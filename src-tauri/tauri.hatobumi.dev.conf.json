@@ -1,0 +1,7 @@
+{
+  "productName": "Hatobumi (dev)",
+  "identifier": "net.mohtech.hatobumi.dev",
+  "build": {
+    "beforeDevCommand": "bun scripts/build-report-send.ts --dev --app hatobumi && bun run dev:web:hatobumi"
+  }
+}

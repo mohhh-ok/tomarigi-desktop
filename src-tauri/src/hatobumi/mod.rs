@@ -1,0 +1,57 @@
+// Hatobumi, the app with the reports alone, at launch (docs/design/reports-app.md "Detailed design of the reports app").
+// It has no window of its own but the reports' and the settings': its page is never shown
+pub(crate) mod sessions_page;
+
+use tauri::AppHandle;
+
+use crate::{append_log, report_host, reports, settings_file, settings_hatobumi, updater, window_front};
+
+/// A second launch. On the main thread
+pub(crate) fn opened_again(_app: &AppHandle) {
+    append_log("[app] opened again");
+}
+
+pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+    report_host::set(report_host::ReportHost { sessions_page: sessions_page::LABEL, in_background: || true });
+    #[cfg(target_os = "macos")]
+    {
+        app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+        keep_awake();
+    }
+    settings_file::init(app.handle(), &settings_hatobumi::SETTINGS);
+    updater::start_update_checks(app.handle());
+    window_front::install(app.handle());
+    sessions_page::start(app.handle());
+    reports::start(app.handle());
+    #[cfg(debug_assertions)]
+    reports::open_mock_from_env(app.handle());
+    #[cfg(debug_assertions)]
+    reports::open_on_file_from_env(app.handle());
+    #[cfg(all(debug_assertions, target_os = "macos"))]
+    window_front::shot_on_file_from_env(app.handle());
+    Ok(())
+}
+
+/// macOS replaces its own reload of a page whose process ended by this one, for every window
+#[cfg(target_os = "macos")]
+pub(crate) fn page_process_ended(webview: &tauri::Webview) {
+    use tauri::Manager;
+    if webview.label() == sessions_page::LABEL {
+        sessions_page::process_ended(webview.app_handle());
+    } else if let Err(e) = webview.reload() {
+        append_log(&format!("[window] {} couldn't be loaded again: {e}", webview.label()));
+    }
+}
+
+/// Without a window on screen macOS slows an app down (App Nap), and a command whose app doesn't answer in time takes it
+/// as not running. The Mac itself still sleeps when idle
+#[cfg(target_os = "macos")]
+fn keep_awake() {
+    use objc2_foundation::{ns_string, NSActivityOptions, NSProcessInfo};
+    let activity = NSProcessInfo::processInfo().beginActivityWithOptions_reason(
+        NSActivityOptions::UserInitiatedAllowingIdleSystemSleep,
+        ns_string!("Taking the reports agents send"),
+    );
+    // It ends when it is let go: held for as long as the app runs
+    std::mem::forget(activity);
+}

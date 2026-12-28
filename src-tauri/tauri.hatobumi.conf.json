@@ -1,0 +1,43 @@
+{
+  "productName": "Hatobumi",
+  "mainBinaryName": "hatobumi",
+  "identifier": "net.mohtech.hatobumi",
+  "build": {
+    "beforeDevCommand": "bun run dev:web:hatobumi",
+    "devUrl": "http://localhost:4852",
+    "beforeBuildCommand": "bun run build:hatobumi",
+    "frontendDist": "../dist-hatobumi"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "hatobumi",
+        "visible": false,
+        "skipTaskbar": true,
+        "backgroundThrottling": "disabled"
+      }
+    ],
+    "security": {
+      "capabilities": [
+        "hatobumi"
+      ]
+    }
+  },
+  "bundle": {
+    "macOS": {
+      "infoPlist": "hatobumi/Info.plist",
+      "files": {
+        "Resources/en.lproj/InfoPlist.strings": "hatobumi/locales/en.lproj/InfoPlist.strings",
+        "Resources/ja.lproj/InfoPlist.strings": "hatobumi/locales/ja.lproj/InfoPlist.strings"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/mohhh-ok/tomarigi-desktop/releases/latest/download/latest-hatobumi.json"
+      ]
+    }
+  }
+}

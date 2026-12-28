@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hatobumi settings",
+  "description": "The settings of Hatobumi {{VERSION}}, a desktop app that shows the reports the user's coding agents send. Hatobumi rewrites this schema at every launch. Read README.md beside it first. Change one key, save, and the running app applies it within a second; a key left out keeps its value.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Points editors at this schema. Leave it as is."
+    },
+    "readAloud": {
+      "type": "boolean",
+      "description": "Read aloud that a report has come, and an agent's answer to being asked whether its session can be closed."
+    },
+    "readAloudVolume": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 300,
+      "description": "Volume of the readout, in percent. Above 100 the readout gets louder with a TTS server's voice, and with the system voice on macOS."
+    },
+    "readoutVoice": {
+      "type": "object",
+      "description": "Which voice reads aloud: the system's voice, or a TTS server. The server is kept when source goes back to system.",
+      "properties": {
+        "source": {
+          "enum": [
+            "system",
+            "local"
+          ],
+          "description": "system: the operating system's voice. local: the TTS server in `server`."
+        },
+        "server": {
+          "type": "object",
+          "description": "A TTS server. The app checks that the voice is in the server's list when it can read the list.",
+          "properties": {
+            "kind": {
+              "enum": [
+                "voicevox",
+                "openai"
+              ],
+              "description": "voicevox: a VOICEVOX-compatible engine (VOICEVOX ENGINE, AivisSpeech); reads Japanese only. openai: an OpenAI-compatible speech server (Kokoro-FastAPI, mlx-audio)."
+            },
+            "baseUrl": {
+              "type": "string",
+              "description": "http(s) URL without a query. voicevox: e.g. http://localhost:50021. openai: the base that ends in /v1, e.g. http://localhost:8880/v1."
+            },
+            "voice": {
+              "type": "string",
+              "description": "voicevox: a style id as a string, e.g. \"2\"; list them with `curl <baseUrl>/speakers` (each speaker's styles[].id, named by speaker name and style name). openai: a voice name the server knows (e.g. \"af_heart\" on Kokoro-FastAPI); see the server's documentation, some list them at `<baseUrl>/audio/voices`."
+            },
+            "model": {
+              "type": "string",
+              "description": "openai only, required there: a model; list them with `curl <baseUrl>/models`."
+            }
+          },
+          "required": [
+            "kind",
+            "baseUrl",
+            "voice"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "automaticUpdateChecks": {
+      "type": "boolean",
+      "default": true,
+      "description": "Check for updates at launch and every 6 hours. You can always check manually."
+    },
+    "watchedFolders": {
+      "type": "array",
+      "description": "Folders the user added for Hatobumi to read sessions from, to name each report after its session and to find its terminal, besides the default folder of each agent (always read, not listed here). To add one, append { agent, path, label }; to stop reading it, remove its entry.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "agent": {
+            "enum": [
+              "claude",
+              "codex"
+            ],
+            "description": "Whose sessions the folder holds: claude (Claude Code, like ~/.claude/projects), codex (Codex, like ~/.codex)."
+          },
+          "path": {
+            "type": "string",
+            "description": "Absolute path of a folder on this computer that exists, without \"..\". Not a network path."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The name shown for the folder."
+          },
+          "id": {
+            "type": "string",
+            "description": "Written by Hatobumi. Leave it as is; leave it out when adding a folder."
+          }
+        },
+        "required": [
+          "agent",
+          "path",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "defaultFolderLabels": {
+      "type": "object",
+      "description": "Names shown for the default folders, by agent.",
+      "propertyNames": {
+        "enum": [
+          "claude",
+          "codex"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "openReportsOnArrival": {
+      "type": "boolean",
+      "description": "Open a report's window by itself when an agent sends one, without taking the keyboard from the app in front."
+    },
+    "reportTextSize": {
+      "enum": [
+        80,
+        90,
+        100,
+        110,
+        125,
+        150,
+        175,
+        200
+      ],
+      "description": "The text size of report windows, in percent. Changed by Cmd+plus, Cmd+minus and Cmd+0 (Ctrl elsewhere) in a report window."
+    }
+  }
+}

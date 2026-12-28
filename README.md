@@ -133,7 +133,7 @@ Agents check whatever they can in a headless browser, and launch the verify .app
 
 ### Ports
 
-The dev server port is fixed at 4842 in `vite.config.ts` and `src-tauri/tauri.conf.json`. HMR uses port 4843 only when `TAURI_DEV_HOST` is set (running the dev app on another device).
+The dev server port is fixed at 4842 (4852 for Hatobumi, the second app built from this repo: `bun run dev:hatobumi`) in `vite.config.ts` and `src-tauri/tauri.conf.json`. HMR uses port 4843 only when `TAURI_DEV_HOST` is set (running the dev app on another device).
 
 ### Environment variables at launch
 

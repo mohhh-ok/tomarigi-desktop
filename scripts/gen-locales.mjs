@@ -46,9 +46,13 @@ import reportRead from "./locales/report-read.mjs";
 import reportClosable from "./locales/report-closable.mjs";
 import reportsPaste from "./locales/reports-paste.mjs";
 import reportSecrets from "./locales/report-secrets.mjs";
+import hatobumi from "./locales-hatobumi.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, "..", "public", "_locales");
+// The words of the app with reports only (docs/design/reports-app.md "Languages (A14)"): ignored by git, as they are
+// Tomarigi's but for its name and the messages of locales-hatobumi.mjs
+const HATOBUMI_OUT_DIR = path.join(__dirname, "..", "public-hatobumi", "_locales");
 // English again, for src/lib/i18n.ts to import: Vite warns on every page load about an import from public/
 export const EN_IMPORT_FILE = path.join(__dirname, "..", "src", "lib", "en-messages.json");
 
@@ -562,7 +566,7 @@ export const DEFAULT_LOCALE = "en";
 
 // The locale list is derived assuming meta's extDescription exists for every locale
 // (if the group files are inconsistent, buildMessagesJson throws for the individual locale).
-const LOCALES = Object.keys(MERGED[KEYS[0]]);
+export const LOCALES = Object.keys(MERGED[KEYS[0]]);
 
 // TRANSLATIONS: locale → key → text. Exposes a per-locale view, compatible with the existing API.
 export const TRANSLATIONS = Object.fromEntries(
@@ -598,6 +602,21 @@ export function buildMessagesJson(locale) {
   return out;
 }
 
+/** Hatobumi's. "tomarigi-report" stays, the skill's name in both apps */
+export function buildHatobumiMessagesJson(locale) {
+  return Object.fromEntries(
+    Object.entries(buildMessagesJson(locale)).map(([key, entry]) => {
+      return [key, { ...entry, message: hatobumi[key]?.[locale] ?? entry.message.replace(/tomarigi(?!-report)/gi, "Hatobumi") }];
+    }),
+  );
+}
+
+/** Written only when it differs: a dev server running on the folder reloads the page on a write */
+function write(file, text) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== text) fs.writeFileSync(file, text);
+}
+
 /** The text written to messages.json; tests/locales-generated.test.ts compares the committed files with it */
 export function messagesJsonText(json) {
   return JSON.stringify(json, null, 2) + "\n";
@@ -608,12 +627,10 @@ export function messagesJsonText(json) {
 function main() {
   const locales = Object.keys(TRANSLATIONS);
   for (const locale of locales) {
-    const json = buildMessagesJson(locale);
-    const dir = path.join(OUT_DIR, locale);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, "messages.json"), messagesJsonText(json));
+    write(path.join(OUT_DIR, locale, "messages.json"), messagesJsonText(buildMessagesJson(locale)));
+    write(path.join(HATOBUMI_OUT_DIR, locale, "messages.json"), messagesJsonText(buildHatobumiMessagesJson(locale)));
   }
-  fs.writeFileSync(EN_IMPORT_FILE, messagesJsonText(buildMessagesJson("en")));
+  write(EN_IMPORT_FILE, messagesJsonText(buildMessagesJson("en")));
   console.log(`Generated ${locales.length} locales: ${locales.join(", ")}`);
 }
 
