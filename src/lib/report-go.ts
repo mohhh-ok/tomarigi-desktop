@@ -2,7 +2,7 @@
 // the main window's side, which has the birds, and the report window's reading of the answer
 import { reportReach, type ReportEntry } from "./reports";
 import type { SessionView } from "./session-types";
-import type { FocusLevel, FocusResult } from "./terminal-focus";
+import type { FocusLevel, FocusResult } from "./focus-result";
 
 export type GoLevel = FocusLevel;
 

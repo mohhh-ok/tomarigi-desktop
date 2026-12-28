@@ -4,7 +4,7 @@ import { describe, expect, test } from "bun:test";
 import { afterAnswer, afterTimeLimit, goToReport, wentLine, type GoWays } from "@/lib/report-go";
 import type { ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
-import type { FocusResult } from "@/lib/terminal-focus";
+import type { FocusResult } from "@/lib/focus-result";
 
 const claudeId = "11111111-2222-3333-4444-555555555555";
 const birdId = `root/-w-app/${claudeId}.jsonl`;

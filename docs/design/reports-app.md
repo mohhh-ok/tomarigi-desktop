@@ -165,7 +165,7 @@ What moves. No file of the report code does: a new folder would change paths all
 | What | From | To |
 | --- | --- | --- |
 | `FocusLevel`, `FOCUS_LEVELS`, `FocusResult` | `terminal-focus.ts` | `lib/focus-result.ts` |
-| `KEY_REPORTS_AUTO_OPEN` with its load and save (same key, same default) | `settings-store.ts` | `lib/report-settings.ts` |
+| `KEY_REPORTS_AUTO_OPEN` with its load and save (same key, same default) | `settings-store.ts` | `lib/report-auto-open.ts` |
 | The word for showing a file in the file manager (`REVEAL`) | `settings-file-settings.tsx` | `perch/settings/reveal.ts` |
 | The names "Claude Code" and "Codex" | `agents.ts` | `lib/agent-names.ts`, which `agents.ts` reads |
 | `ReportAgent` | `session-of-view.ts` | `lib/report-host.ts` |

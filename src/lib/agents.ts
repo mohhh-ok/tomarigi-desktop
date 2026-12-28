@@ -43,6 +43,7 @@ import {
 } from "./chatgpt-dots";
 import type { TailInfo } from "./transcript";
 import { basename, isAbsolutePath, parentDir, pathKey, trimSeparators } from "./paths";
+import { REPORT_AGENT_NAMES } from "./agent-names";
 
 export type AgentKind = "claude" | "codex" | "qwen" | "copilot" | "gemini" | "opencode" | "cursor" | "sakana" | "chatgpt-dot";
 
@@ -85,7 +86,7 @@ interface ClaudePrepared {
 
 const claude: AgentAdapter = {
   kind: "claude",
-  label: "Claude Code",
+  label: REPORT_AGENT_NAMES.claude,
   home: ".claude/projects",
   async prepare(roots, listing): Promise<ClaudePrepared> {
     const configDirs = new Set(roots.map(configDirOf));
@@ -207,7 +208,7 @@ interface CodexLock {
 const childrenByRoot = new Map<string, CodexChildren>();
 const codex: AgentAdapter = {
   kind: "codex",
-  label: "Codex",
+  label: REPORT_AGENT_NAMES.codex,
   home: ".codex/sessions",
   // The TUIs (and `codex exec`); the shared `codex app-server` has no tty and isn't one of them
   matchesProcess: (argv) => {

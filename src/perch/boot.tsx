@@ -7,7 +7,7 @@ import "./perch.css";
 import { realSource } from "./source";
 import { getIdentifier } from "@tauri-apps/api/app";
 import { applyBirdColors } from "@/lib/bird-colors";
-import { FOCUS_LEVELS } from "@/lib/terminal-focus";
+import { FOCUS_LEVELS } from "@/lib/focus-result";
 import { REPORT_REACHES } from "@/lib/reports";
 import { type Mock } from "./report-app";
 import { ReportWindow } from "./report-window";

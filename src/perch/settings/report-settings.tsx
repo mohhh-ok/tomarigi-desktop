@@ -8,18 +8,17 @@ import { pasteLanguage } from "@/lib/report-paste-text";
 import { claudeLine, codexHook } from "@/lib/report-paste-lines";
 import { isWindowsPath } from "@/lib/paths";
 import { CodeBlock } from "./copy-button";
-import { agentOf } from "@/lib/agents";
+import { REPORT_AGENT_NAMES } from "@/lib/agent-names";
 import { Phrase } from "../phrase";
-import { REVEAL } from "./settings-file-settings";
+import { REVEAL } from "./reveal";
 import { MdFolderOpen } from "react-icons/md";
-import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen, saveReportsAutoOpen } from "@/lib/settings-store";
+import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen, saveReportsAutoOpen } from "@/lib/report-auto-open";
 import { onSettingsChanged } from "@/lib/settings-sync";
 
 /** Shows what is at the place in the file manager, so the user can move it aside (the browser mock: nothing) */
 const reveal = (path: string) => {
   if (path) void import("@tauri-apps/plugin-opener").then((m) => m.revealItemInDir(path)).catch(() => {});
 };
-import type { AgentKind } from "@/lib/agents";
 
 export type SkillStateName = "missing" | "ours" | "other-build" | "other-checkout" | "broken" | "foreign";
 
@@ -106,7 +105,7 @@ function PasteLines({ rows }: { rows: SkillRow[] }) {
         <div key={p.id} className={p.installed ? "report-paste-item" : "report-paste-item dimmed"} data-agent={p.agent}>
           <p className="report-paste-for">
             <span className="report-paste-agent">
-              {agentOf(p.agent as AgentKind).label}
+              {REPORT_AGENT_NAMES[p.agent]}
               {cjk ? `（${p.folder}）` : ` (${p.folder})`}
             </span>
             {!p.installed && <span className="report-paste-missing">{t("reportsSkillNotInstalled")}</span>}
@@ -244,7 +243,7 @@ export function ReportSettings({ mock }: { mock: string | null }) {
           {rows.map((row) => (
             <li key={row.id} className={row.state === "foreign" && row.installed ? "root-row report-skill-row stacked" : "root-row report-skill-row"}>
               <span className="root-label">
-                {agentOf(row.agent as AgentKind).label}
+                {REPORT_AGENT_NAMES[row.agent]}
                 <span className="root-path" title={row.path}>{row.path}</span>
                 <Phrase className={`report-skill-state ${stateTone(row)}`} text={stateText(row, justRegistered.has(row.id))} />
                 {failed === row.id && <span className="report-skill-failed">{t("reportsSkillFailed")}</span>}
