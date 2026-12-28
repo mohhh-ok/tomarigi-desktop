@@ -58,10 +58,31 @@ Pass/fail, on macOS with released builds (Windows and Linux as far as CI goes, a
 - The parts reports need from the rest go through a narrow border: a session's name, going to and closing its pane, whether it still runs, and telling the user that a report or an answer came. Tomarigi answers the last with the concierge, the reports app with its window and icon. The report code doesn't import birds or the concierge
 - The skill keeps its name, `tomarigi-report`, in both apps, so files users pasted the lines into keep working. The last app registered receives the reports, as for two builds today (RB10); the other's settings row names the app that has it and offers to replace it. The mark in the skill's folder stays one that a Tomarigi from before the split takes as its own kind, since otherwise it couldn't take the reports back (`report_skill.rs`)
 - The app's name in the command's messages and in the skill's text comes from the app that registered it
-- The menu bar menu: the waiting reports (or that none waits), Settings…, Update, Quit. Opening the app again while it runs opens the report window, which has a way to the settings, where Quit is too
+- The menu bar menu: the waiting reports (or that none waits), opening the app, Settings…, Update, Quit. Opening the app again while it runs opens the report window, which has a way to the settings, where Quit is too
 - The report window opens also with nothing waiting, and then says how to ask for a report. The answers to close requests are shown in its list, and an answer opens the window or marks the icon by the same switch as a report
 - Settings: Reports (with opening by itself, and starting at login, off until the user turns it on), Watched folders (Claude Code's folders decide where the skill goes), Read aloud (a report or an answer has come; off from the start), Updates, Settings file. They aren't shared with Tomarigi
 - Stored: what reports store today, in the app's own data folder with the same clean-up. No event history
+
+## Screens
+
+The user approved the three samples below for building (2026-12-29). They are pictures made over Tomarigi's screens, in Japanese; what they show is settled, the exact sizes aren't.
+
+- First launch (`reports-app/first.png`): three numbered steps (turn on for the agent used, start a new session, a request to try with a Copy button), then the two switches (open the window when a report comes; start at login), then a closed part for when no report comes, holding the lines to paste
+- The report window with nothing waiting (`reports-app/empty.png`): how to ask for a report, and a link to the settings; at the left the sessions asked whether they can be closed, each with its answer, showing the terminal, closing the session, and taking the notice away
+- The menu (`reports-app/menu.png`): each waiting report by its title, with its session and time; opening the app, Settings…, Update…, Quit
+
+To put right while building (left from the reviews of the samples; the user was told):
+- "Watched folders" says what the folders are for
+- The × on an answer says that it takes the notice away, not that it closes the session
+- One word for a session throughout (the first launch says 会話, the other window セッション)
+- The request to try doesn't wrap its last two characters, and the first window's end isn't cut off at the default size
+
+## Order of the work
+
+1. The narrow border of "Basic design", inside Tomarigi alone. Nothing a user sees changes
+2. The reports app as a second build: identifier, icon, data folder, window and menu, settings, updates, release
+3. Its introduction page and Tomarigi's link to it, once there is an app to take pictures of
+4. The trademark search, before the first release
 
 ## To check before the detailed design
 
