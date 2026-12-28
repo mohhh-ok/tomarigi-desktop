@@ -2,6 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { autoOpenChoices, autoOpenIds, changedOwners, reportWindowTitle, rowName, type ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
+import { sessionsForReports } from "@/lib/sessions-for-reports";
 import { fromFile, toFile } from "@/lib/settings-file-fields";
 
 const report = (id: string, more: Partial<ReportEntry> = {}): ReportEntry => ({
@@ -81,7 +82,7 @@ describe("autoOpenChoices, the reason logged for each report tried", () => {
 
 // The names alone of what is sent (the reach has its own tests in report-reach.test.ts)
 const changedNames = (sent: Map<string, string>, reports: ReportEntry[], views: SessionView[]) => {
-  const changed = changedOwners(sent, reports, views, () => "open");
+  const changed = changedOwners(sent, reports, sessionsForReports(views, []), () => "open");
   return changed && Object.fromEntries(Object.entries(changed).map(([id, o]) => [id, o.name]));
 };
 

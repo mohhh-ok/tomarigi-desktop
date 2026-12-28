@@ -1,7 +1,9 @@
 // Going to the session's pane from the report window (docs/design/reports.md "Going to the session's pane (R22)")
 import { describe, expect, test } from "bun:test";
 import { changedOwners, reportReach, type ReportEntry } from "@/lib/reports";
+import type { ReportSession } from "@/lib/report-host";
 import type { SessionView } from "@/lib/session-types";
+import { sessionsForReports } from "@/lib/sessions-for-reports";
 
 const claudeId = "11111111-2222-3333-4444-555555555555";
 const parentId = `root/-w-app/${claudeId}.jsonl`;
@@ -27,6 +29,7 @@ const report = (more: Partial<ReportEntry> = {}): ReportEntry => ({
   ...more,
 });
 
+const sessionsOf = (views: SessionView[]) => sessionsForReports(views, []);
 const all = () => true;
 const none = () => false;
 
@@ -45,7 +48,7 @@ describe("whether the button can be pressed", () => {
   ];
   for (const c of cases) {
     test(c.name, () => {
-      const got = reportReach(c.r, c.views, c.can ?? all, new Set(c.seen ?? []));
+      const got = reportReach(c.r, sessionsOf(c.views), c.can ?? all, new Set(c.seen ?? []));
       expect(got.reach).toBe(c.reach as never);
       expect(got.viewId).toBe(c.target);
     });
@@ -53,18 +56,18 @@ describe("whether the button can be pressed", () => {
 });
 
 describe("the names and reach sent for the report window (R3, R21, R22)", () => {
-  const reach = (r: ReportEntry, views: SessionView[]) => reportReach(r, views, all, new Set()).reach;
+  const reach = (r: ReportEntry, sessions: ReportSession[]) => reportReach(r, sessions, all, new Set()).reach;
   test("a name or a reach changed is sent again; the same is not", () => {
     const sent = new Map<string, string>();
     const r = report();
     expect(changedOwners(sent, [r], [], reach)).toEqual({ r1: { name: "app", reach: "unknown" } });
     expect(changedOwners(sent, [r], [], reach)).toBeNull();
-    expect(changedOwners(sent, [r], [parent], reach)).toEqual({ r1: { name: "app", reach: "open" } });
+    expect(changedOwners(sent, [r], sessionsOf([parent]), reach)).toEqual({ r1: { name: "app", reach: "open" } });
   });
   test("a report gone is forgotten; a new one is sent alone", () => {
     const sent = new Map<string, string>();
-    changedOwners(sent, [report()], [parent], reach);
-    expect(changedOwners(sent, [report({ id: "r2" })], [parent], reach)).toEqual({ r2: { name: "app", reach: "open" } });
+    changedOwners(sent, [report()], sessionsOf([parent]), reach);
+    expect(changedOwners(sent, [report({ id: "r2" })], sessionsOf([parent]), reach)).toEqual({ r2: { name: "app", reach: "open" } });
     expect(sent.has("r1")).toBe(false);
   });
 });

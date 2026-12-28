@@ -6,7 +6,7 @@ import { MdDescription as ReportIcon, MdLogout as CloseIcon } from "react-icons/
 import { closeRequestText, type CloseRequestLine } from "@/lib/close-requests";
 import { t } from "@/lib/i18n";
 import { reportOwner, type ReportEntry } from "@/lib/reports";
-import type { SessionView } from "@/lib/sessions";
+import type { ReportSession } from "@/lib/report-host";
 import { PhraseAround } from "./phrase";
 
 const NAME_MARK = "\u0000";
@@ -110,7 +110,7 @@ export function ReportLines({
   reports: ReportEntry[];
   closeLines?: CloseRequestLine[];
   more: number;
-  sessions: SessionView[];
+  sessions: ReportSession[];
   onOpen: (report: ReportEntry) => void;
   onMore?: () => void;
   onJump?: (viewId: string) => void;

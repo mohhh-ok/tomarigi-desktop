@@ -1,12 +1,6 @@
 // Reports whose session said that it can already be closed (docs/design/close-requests.md "Reports from a session that
 // can already be closed"): what only the page knows of such a session, for the app (report_closable.rs) to judge with
-import { startedAgainAt } from "./close-requests";
-import { paneSourceOf } from "./session-liveness";
-import { pendingWakeOf } from "./session-wake";
-import { wakeCache } from "./session-store";
-import { viewOfSession } from "./session-of-view";
-import type { SessionView } from "./session-types";
-import type { RootEntry } from "./settings-store";
+import { sessionOf, type ReportSession } from "./report-host";
 import type { ReportEntry } from "./reports";
 
 /** report_closable.rs `Seen` */
@@ -22,26 +16,25 @@ export interface ClosableSeen {
   codexChild: boolean;
 }
 
-/** What the session's bird says; null with no bird in a watched folder, when the session can only be closed by hand */
+/** What is known of the session; null with none running in a watched folder, when it can only be closed by hand */
 export function closableSeen(
   report: ReportEntry,
-  views: SessionView[],
-  roots: readonly RootEntry[],
+  sessions: ReportSession[],
   now: number,
   parentOf: (threadId: string) => string | undefined,
 ): ClosableSeen | null {
-  const view = viewOfSession(report.agent, report.sessionId, views);
-  const source = view && paneSourceOf(report.agent, view.id, roots);
-  if (!view?.transcript || !source) return null;
-  const { path, size, modified, saidAt } = view.transcript;
+  const session = sessionOf(report.agent, report.sessionId, sessions);
+  const source = session?.pane();
+  if (!session?.transcript || !source) return null;
+  const { path, size, modified, saidAt } = session.transcript;
   return {
     ...source,
     path,
     size,
     modified,
-    startedAgainAt: startedAgainAt(view),
+    startedAgainAt: session.startedAgainAt,
     saidAt,
-    wakePending: pendingWakeOf(wakeCache.get(view.id) ?? new Map(), now),
+    wakePending: session.wakePending(now),
     codexChild: report.agent === "codex" && parentOf(report.sessionId) !== undefined,
   };
 }

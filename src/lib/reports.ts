@@ -1,11 +1,10 @@
 // Reports (docs/design/reports.md): the pure parts the concierge's lines and the report window share
 import { basename } from "./paths";
-import type { SessionView } from "./session-types";
 import type { Attachment, AttachTarget } from "./report-attachments";
 import { secretTargetAt, type ButtonRef } from "./report-buttons";
 import type { MediaRef } from "./report-marks";
 import type { MediaKind } from "./report-media";
-import { viewOfSession, type ReportAgent } from "./session-of-view";
+import { NOTICE_FRESH_MS, sessionOf, type ReportAgent, type ReportSession } from "./report-host";
 
 export type { ReportAgent };
 
@@ -81,8 +80,8 @@ export function autoOpenChoices(
 export const AUTO_OPEN_WAIT_FOR_SESSIONS_MS = 5_000;
 
 /** The report window's title: whose report it is (R3) and its title */
-export function reportWindowTitle(report: ReportEntry, views: SessionView[]): string {
-  return `${reportOwner(report, views).name} — ${report.title}`;
+export function reportWindowTitle(report: ReportEntry, sessions: ReportSession[]): string {
+  return `${reportOwner(report, sessions).name} — ${report.title}`;
 }
 
 export interface ReportOwnerSent {
@@ -98,15 +97,15 @@ export interface ReportOwnerSent {
 export function changedOwners(
   sent: Map<string, string>,
   reports: readonly ReportEntry[],
-  views: SessionView[],
-  reachOf: (report: ReportEntry, views: SessionView[]) => ReportReach,
+  sessions: ReportSession[],
+  reachOf: (report: ReportEntry, sessions: ReportSession[]) => ReportReach,
 ): Record<string, ReportOwnerSent> | null {
   const changed: Record<string, ReportOwnerSent> = {};
   const listed = new Set(reports.map((r) => r.id));
   for (const id of [...sent.keys()]) if (!listed.has(id)) sent.delete(id);
   let any = false;
   for (const r of reports) {
-    const owner = { name: reportOwner(r, views).name, reach: reachOf(r, views) };
+    const owner = { name: reportOwner(r, sessions).name, reach: reachOf(r, sessions) };
     const key = `${owner.reach}\n${owner.name}`;
     if (sent.get(r.id) === key) continue;
     sent.set(r.id, key);
@@ -123,11 +122,11 @@ export function changedOwners(
  */
 export function reportReach(
   report: ReportEntry,
-  views: SessionView[],
+  sessions: ReportSession[],
   canFocus: (viewId: string) => boolean,
   seenBird: ReadonlySet<string>,
 ): { reach: ReportReach; viewId?: string } {
-  const { viewId } = reportOwner(report, views);
+  const { viewId } = reportOwner(report, sessions);
   if (viewId) return canFocus(viewId) ? { reach: "open", viewId } : { reach: "unknown" };
   if (!report.withdrawn && report.waiterTerminal) return { reach: "open" };
   return { reach: seenBird.has(report.id) ? "ended" : "unknown" };
@@ -201,14 +200,22 @@ export function reportLines(reports: ReportEntry[], max: number): { shown: Repor
  * send in it (a chick has its parent's session id, docs/design/reports.md "Checked before designing"), or with no bird,
  * the folder it was sent from
  */
-export function reportOwner(report: ReportEntry, views: SessionView[]): { name: string; viewId?: string } {
-  const view = viewOfSession(report.agent, report.sessionId, views);
-  if (!view) return { name: basename(report.cwd) };
+export function reportOwner(report: ReportEntry, sessions: ReportSession[]): { name: string; viewId?: string } {
+  const session = sessionOf(report.agent, report.sessionId, sessions);
+  if (!session) return { name: basename(report.cwd) };
   if (report.chickFile) {
-    const chick = view.chicks?.find((c) => c.id === `${view.id}/${report.chickFile}`);
+    const chick = session.chicks.find((c) => c.id === `${session.id}/${report.chickFile}`);
     if (chick) return { name: chick.name, viewId: chick.id };
   }
-  return { name: view.project, viewId: view.id };
+  return { name: session.name, viewId: session.id };
+}
+
+/** The reports to tell of now: each once, when it is first seen, if it came just now. `seen` gets every waiting report,
+ * told or not, so one that wasn't told isn't later */
+export function reportsToNotice(seen: Set<string>, reports: readonly ReportEntry[], now: number): ReportEntry[] {
+  const fresh = reports.filter((r) => !r.withdrawn && !seen.has(r.id));
+  for (const r of fresh) seen.add(r.id);
+  return fresh.filter((r) => now - r.sentAt < NOTICE_FRESH_MS);
 }
 
 export const normalize = (s: string) => s.replace(/\s+/g, " ").trim();

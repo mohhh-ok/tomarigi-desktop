@@ -1,30 +1,25 @@
 // Close requests (docs/design/close-requests.md "The steps the page takes"): the list from the app (close_requests.rs),
-// moved on from the birds on every poll, and each answer's line read aloud once
+// moved on from the sessions on every poll, and each answer told once
 import { useEffect, useRef, useState } from "react";
-import { paneCandidate } from "@/lib/close-requests";
-import { paneSourceOf } from "@/lib/sessions";
-import type { RootEntry } from "@/lib/settings-store";
 import { invoke } from "@tauri-apps/api/core";
-import { closeRequestLines, closeRequestStep, missingRemoves, type CloseRequest, type CloseRequestLine, type MissingTrack } from "@/lib/close-requests";
-import { codexParentOf } from "@/lib/codex-rollout";
-import { sessionOfView } from "@/lib/session-of-view";
-import type { SessionView } from "@/lib/sessions";
-import { scanState } from "@/lib/session-store";
-import { deciderKey } from "@/lib/watched-deciders";
-import { speakCloseRequest } from "@/lib/voice";
+import {
+  answersToNotice,
+  closeRequestLines,
+  closeRequestStep,
+  missingRemoves,
+  paneChecks,
+  type CloseRequest,
+  type CloseRequestLine,
+  type MissingTrack,
+} from "@/lib/close-requests";
+import type { ReportHost } from "@/lib/report-host";
 import { mockCloseRequests } from "./mock-reports";
-import { READ_ALOUD_FRESH_MS, useAppList } from "./use-app-list";
+import { useAppList } from "./use-app-list";
 
-export function useCloseRequests(
-  mock: number | undefined,
-  sessions: SessionView[],
-  // A new value on each poll of the sessions (sessions itself also changes when a turn's judgement comes)
-  poll: unknown,
-  voiceEnabledRef: { current: boolean },
-  // The first scan of the sessions has ended, so the birds are known
-  sessionsRead: boolean,
-  roots: RootEntry[],
-): CloseRequestLine[] {
+export function useCloseRequests(mock: number | undefined, host: ReportHost): CloseRequestLine[] {
+  const { sessions, sessionsRead, poll } = host;
+  const hostRef = useRef(host);
+  hostRef.current = host;
   const sessionsRef = useRef(sessions);
   sessionsRef.current = sessions;
   const requests = useAppList<CloseRequest>(
@@ -40,10 +35,7 @@ export function useCloseRequests(
   useEffect(() => {
     if (mock !== undefined || !sessionsRead || pruned.current) return;
     pruned.current = true;
-    const live = sessions.flatMap((v): [string, string][] => {
-      const s = sessionOfView(v);
-      return s ? [[s.agent, s.sessionId]] : [];
-    });
+    const live = sessions.map((s): [string, string] => [s.agent, s.sessionId]);
     void invoke("close_requests_prune", { live });
   }, [mock, sessionsRead, sessions]);
 
@@ -54,10 +46,11 @@ export function useCloseRequests(
     const newPoll = poll !== lastPoll.current;
     lastPoll.current = poll;
     const now = Date.now();
-    scanState.askedDeciders = new Set(requests.map((r) => deciderKey(r.agent, r.decider)));
+    const { askAbout, isWatched, parentOf } = hostRef.current;
+    askAbout(requests.map((r) => ({ agent: r.agent, sessionId: r.decider })));
     for (const r of requests) {
       const args = { agent: r.agent, sessionId: r.sessionId, request: r };
-      const step = closeRequestStep(r, sessions, now, codexParentOf);
+      const step = closeRequestStep(r, sessions, now, parentOf);
       switch (step.kind) {
         case "set-decider":
           void invoke("close_requests_set_decider", { ...args, decider: step.decider });
@@ -72,26 +65,14 @@ export function useCloseRequests(
           void invoke("close_requests_remove", args);
           break;
       }
-      const watched = scanState.watchedDeciders.has(deciderKey(r.agent, r.decider));
+      const watched = isWatched({ agent: r.agent, sessionId: r.decider });
       if (missingRemoves(missing.current, r, step.kind, newPoll, watched)) void invoke("close_requests_remove", args);
     }
   }, [requests, sessions, poll, mock, sessionsRead]);
 
-  const current = requests.filter((r) => mock !== undefined || closeRequestStep(r, sessions, Date.now(), codexParentOf).kind !== "remove");
+  const current = requests.filter((r) => mock !== undefined || closeRequestStep(r, sessions, Date.now(), host.parentOf).kind !== "remove");
   const lines = closeRequestLines(current, sessions);
-  const candidates = current.flatMap((r) => {
-    const view = mock === undefined && paneCandidate(r, sessions);
-    if (!view) return [];
-    const source = paneSourceOf(r.agent, view.id, roots);
-    if (!source) return [];
-    const args = {
-      request: r,
-      root: source.root,
-      transcript: view.transcript,
-      jumpPid: source.jumpPid,
-    };
-    return [{ key: `${r.agent}-${r.sessionId}`, args }];
-  });
+  const candidates = mock === undefined ? paneChecks(current, sessions) : [];
   const snapshot = JSON.stringify(candidates);
   const checks = useRef(new Map<string, Promise<unknown>>());
   const [panes, setPanes] = useState<Record<string, unknown>>({});
@@ -153,14 +134,10 @@ export function useCloseRequests(
     return true;
   });
 
-  // Each answer's line once (C6); checking isn't read, as the user just pressed
-  const read = useRef(new Map<string, number>());
+  const told = useRef(new Map<string, number>());
   useEffect(() => {
-    const now = Date.now();
-    for (const l of lines) {
-      if (l.state === "checking" || read.current.get(l.key) === l.changedAt) continue;
-      read.current.set(l.key, l.changedAt);
-      if (mock === undefined && voiceEnabledRef.current && now - l.changedAt < READ_ALOUD_FRESH_MS) speakCloseRequest(l);
+    for (const l of answersToNotice(told.current, lines, Date.now())) {
+      if (mock === undefined) host.notice.closeAnswered(l);
     }
   });
 

@@ -1,5 +1,5 @@
 // The reports waiting (docs/design/reports.md "The concierge's lines"), from the run handling them (reports.rs).
-// Reads a new report's line aloud once
+// Tells of a new report once
 import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -9,39 +9,28 @@ import {
   reportWindowTitle,
   changedOwners,
   reportReach,
+  reportsToNotice,
   type ReportEntry,
 } from "@/lib/reports";
-import { goToReport, type GoWays } from "@/lib/report-go";
-import { codexParentOf } from "@/lib/codex-rollout";
+import { goToReport } from "@/lib/report-go";
 import { changedSeen, closableSeen } from "@/lib/report-closable";
-import type { RootEntry } from "@/lib/settings-store";
 import type { FocusResult } from "@/lib/focus-result";
+import type { ReportHost, ReportSession } from "@/lib/report-host";
 import { listenHere } from "@/lib/window-events";
 import { KEY_REPORTS_AUTO_OPEN, loadReportsAutoOpen } from "@/lib/report-auto-open";
 import { onSettingsChanged } from "@/lib/settings-sync";
-import type { SessionView } from "@/lib/sessions";
-import { speakReportCame } from "@/lib/voice";
 import { mockReports } from "./mock-reports";
-import { READ_ALOUD_FRESH_MS, useAppList } from "./use-app-list";
+import { useAppList } from "./use-app-list";
 
 export interface ReportsApi {
   reports: ReportEntry[];
   open: (report: ReportEntry) => void;
 }
 
-export function useReports(
-  enabled: boolean,
-  mock: number | undefined,
-  sessions: SessionView[],
-  voiceEnabledRef: { current: boolean },
-  // The first scan of the sessions has ended, so the birds are known
-  sessionsRead: boolean,
-  // How a bird is gone to, for the report window's button (R22)
-  go: Omit<GoWays, "focusWaiter">,
-  roots: RootEntry[],
-  // A new value on each poll of the sessions
-  poll: unknown,
-): ReportsApi {
+export function useReports(enabled: boolean, mock: number | undefined, host: ReportHost): ReportsApi {
+  const { sessions, sessionsRead, poll } = host;
+  const hostRef = useRef(host);
+  hostRef.current = host;
   const seen = useRef(new Set<string>());
   const sessionsRef = useRef(sessions);
   sessionsRef.current = sessions;
@@ -55,15 +44,10 @@ export function useReports(
   );
 
   useEffect(() => {
-    const now = Date.now();
-    for (const r of reports) {
-      if (r.withdrawn || seen.current.has(r.id)) continue;
-      seen.current.add(r.id);
-      if (mock === undefined && voiceEnabledRef.current && now - r.sentAt < READ_ALOUD_FRESH_MS) {
-        speakReportCame(reportOwner(r, sessionsRef.current).name);
-      }
+    for (const r of reportsToNotice(seen.current, reports, Date.now())) {
+      if (mock === undefined) hostRef.current.notice.reportCame(reportOwner(r, sessionsRef.current).name);
     }
-  }, [reports, mock, voiceEnabledRef]);
+  }, [reports, mock]);
 
   // R17: null until the setting is read, so the first list (at launch) is judged with it
   const [autoOpen, setAutoOpen] = useState<boolean | null>(null);
@@ -95,15 +79,13 @@ export function useReports(
   // session can be gone to (R22): sent again when a bird is known later or goes, or a chick is told apart
   const owners = useRef(new Map<string, string>());
   const seenBird = useRef(new Set<string>());
-  const goRef = useRef(go);
-  goRef.current = go;
   useEffect(() => {
     if (mock !== undefined) return;
     for (const r of reports) if (reportOwner(r, sessions).viewId) seenBird.current.add(r.id);
-    const reachOf = (r: ReportEntry, views: SessionView[]) => reportReach(r, views, goRef.current.canFocus, seenBird.current).reach;
+    const reachOf = (r: ReportEntry, among: ReportSession[]) => reportReach(r, among, hostRef.current.canFocus, seenBird.current).reach;
     const changed = changedOwners(owners.current, reports, sessions, reachOf);
     if (changed) void invoke("reports_set_owners", { owners: changed });
-  }, [reports, sessions, mock, go.canFocus]);
+  }, [reports, sessions, mock, host.canFocus]);
 
   // What the birds say of the sessions that can already be closed. Not before the birds are known: no bird means that
   // the session can only be closed by hand
@@ -111,9 +93,9 @@ export function useReports(
   useEffect(() => {
     if (mock !== undefined || !sessionsRead) return;
     const now = Date.now();
-    const seen = changedSeen(seenSent.current, reports, (r) => closableSeen(r, sessions, roots, now, codexParentOf));
+    const seen = changedSeen(seenSent.current, reports, (r) => closableSeen(r, sessions, now, hostRef.current.parentOf));
     if (seen) void invoke("reports_closable_seen", { seen });
-  }, [reports, sessions, sessionsRead, roots, poll, mock]);
+  }, [reports, sessions, sessionsRead, poll, mock]);
 
   // The report window's 「このセッションを開く」 (R22): go as from the bird and tell it what was got
   const reportsRef = useRef(reports);
@@ -124,7 +106,8 @@ export function useReports(
       const id = e.payload;
       const report = reportsRef.current.find((r) => r.id === id);
       const ways = {
-        ...goRef.current,
+        goToSession: hostRef.current.goToSession,
+        canFocus: hostRef.current.canFocus,
         focusWaiter: (rid: string) => invoke<FocusResult>("reports_focus_waiter", { id: rid }),
       };
       void goToReport(report, sessionsRef.current, seenBird.current, ways)

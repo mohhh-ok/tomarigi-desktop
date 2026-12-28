@@ -6,7 +6,6 @@ import {
   paneCandidate,
   cutReason,
   missingRemoves,
-  startedAgainAt,
   type MissingTrack,
   NO_ANSWER_QUIET_MS,
   NO_WAKE_MS,
@@ -19,6 +18,7 @@ import { feedTurnMessages } from "../src/lib/session-tail.ts";
 import { readTail } from "../src/lib/transcript.ts";
 import { latestTurnStart, rememberTurnSends } from "../src/lib/turn-sends.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
+import { sessionsForReports, startedAgainAt } from "../src/lib/sessions-for-reports.ts";
 import { fileOf } from "./helpers/native-file.ts";
 
 const claudeId = "11111111-2222-3333-4444-555555555555";
@@ -55,9 +55,10 @@ const request = (patch: Partial<CloseRequest> = {}): CloseRequest => ({
   ...patch,
 });
 const noParent = () => undefined;
+const sessionsOf = (views: SessionView[]) => sessionsForReports(views, []);
 // The bird as a poll at `now` sees it, its last write at `wroteAt`
 const at = (now: number, wroteAt: number, state: SessionView["state"], view = claudeView) =>
-  [view({ state, sinceMs: now - wroteAt })];
+  sessionsOf([view({ state, sinceMs: now - wroteAt })]);
 
 describe("checking, Claude Code", () => {
   test("idle at the press: stays checking until it writes after the press", () => {
@@ -145,9 +146,9 @@ describe("checking, Codex", () => {
   test("a child's report is decided by its parent", () => {
     const child = request({ agent: "codex", sessionId: codexChild, decider: codexChild });
     const parentOf = (t: string) => (t === codexChild ? codexParent : undefined);
-    expect(closeRequestStep(child, [codexView()], T, parentOf)).toEqual({ kind: "set-decider", decider: codexParent });
+    expect(closeRequestStep(child, sessionsOf([codexView()]), T, parentOf)).toEqual({ kind: "set-decider", decider: codexParent });
     const set = { ...child, decider: codexParent };
-    expect(closeRequestStep(set, [codexView()], T, parentOf).kind).toBe("none");
+    expect(closeRequestStep(set, sessionsOf([codexView()]), T, parentOf).kind).toBe("none");
   });
 });
 
@@ -160,7 +161,7 @@ describe("after the answer", () => {
   test("a new prompt before the first idle poll, even before delivery of the answer", () => {
     for (const state of ["working", "done"] as const) {
       const view = claudeView({ state, transcript: { path: "", size: 1, modified: T, saidAt: T + 6000, inputAt: T + 4000 } });
-      expect(closeRequestStep({ ...answered, sentAt: T + 3000 }, [view], T + 7000, noParent).kind).toBe("remove");
+      expect(closeRequestStep({ ...answered, sentAt: T + 3000 }, sessionsOf([view]), T + 7000, noParent).kind).toBe("remove");
     }
   });
   test("Codex writing a changed AGENTS.md into the conversation isn't a new prompt; the user's message is", async () => {
@@ -175,7 +176,7 @@ describe("after the answer", () => {
       const transcript = { path: "", size: 1, modified: T, saidAt: T + 2_000, inputAt: turnMessageCache.get(id)?.inputAt };
       return closeRequestStep(
         request({ agent: "codex", sessionId: codexParent, decider: codexParent, state: "closable", sentAt: T + 3_000, answeredAt: T + 3_000 }),
-        [codexView({ state: "done", transcript })],
+        sessionsOf([codexView({ state: "done", transcript })]),
         T + 9_000,
         noParent,
       ).kind;
@@ -205,7 +206,7 @@ describe("after the answer", () => {
       rememberTurnSends(ledgers, id, tail.turnSends!);
       const transcript = { path: "", size: 1, modified: T, saidAt: T + 6_000, inputAt: turnMessageCache.get(id)?.inputAt, turnAt: latestTurnStart(ledgers.get(id)) };
       const view = claudeView({ state: "done", transcript });
-      return [startedAgainAt(view), closeRequestStep({ ...answered, sentAt: T + 3_000 }, [view], T + 9_000, noParent).kind];
+      return [startedAgainAt(view), closeRequestStep({ ...answered, sentAt: T + 3_000 }, sessionsOf([view]), T + 9_000, noParent).kind];
     };
     expect(await seen(`${name} before`, [typed, word])).toEqual([T, "idle"]);
     expect(await seen(name, [typed, word, ...woken])).toEqual([T + 5_000, "remove"]);
@@ -214,19 +215,19 @@ describe("after the answer", () => {
     const idle = { ...answered, idleAt: T + 9000 };
     for (const delta of [8000, 10000]) {
       const view = claudeView({ state: "done", transcript: { path: "", size: 1, modified: T, saidAt: T + delta } });
-      expect(closeRequestStep(idle, [view], T + 12000, noParent).kind).toBe(delta > 9000 ? "remove" : "none");
+      expect(closeRequestStep(idle, sessionsOf([view]), T + 12000, noParent).kind).toBe(delta > 9000 ? "remove" : "none");
     }
   });
   test("only one stopped decider with a current positive answer can be closed", () => {
     const r = { ...answered, idleAt: T + 9000 };
     const view = claudeView({ state: "done", transcript: { path: "s", size: 1, modified: T, saidAt: T + 6000 } });
-    expect(paneCandidate(r, [view])?.id).toBe(view.id);
-    expect(paneCandidate(r, [view, view])).toBeUndefined();
+    expect(paneCandidate(r, sessionsOf([view]))?.id).toBe(view.id);
+    expect(paneCandidate(r, sessionsOf([view, view]))).toBeUndefined();
     expect(paneCandidate(r, [])).toBeUndefined();
-    expect(paneCandidate(r, [{ ...view, state: "working" }])).toBeUndefined();
-    expect(paneCandidate(r, [{ ...view, state: "waiting" }])).toBeUndefined();
-    expect(paneCandidate(answered, [view])).toBeUndefined();
-    expect(paneCandidate({ ...r, state: "not-yet" }, [view])).toBeUndefined();
+    expect(paneCandidate(r, sessionsOf([{ ...view, state: "working" }]))).toBeUndefined();
+    expect(paneCandidate(r, sessionsOf([{ ...view, state: "waiting" }]))).toBeUndefined();
+    expect(paneCandidate(answered, sessionsOf([view]))).toBeUndefined();
+    expect(paneCandidate({ ...r, state: "not-yet" }, sessionsOf([view]))).toBeUndefined();
   });
   test("working again after it was idle: removed", () => {
     const idle = { ...answered, idleAt: T + 9_000 };
@@ -246,7 +247,7 @@ describe("the lines", () => {
         request({ requestedAt: 1, state: "not-yet", reason: long, answeredAt: 5 }),
         request({ sessionId: "other", decider: "other", cwd: "/w/elsewhere", requestedAt: 2 }),
       ],
-      [claudeView()],
+      sessionsOf([claudeView()]),
     );
     expect(lines.map((l) => [l.name, l.state, l.viewId])).toEqual([
       ["app", "not-yet", claudeView().id],

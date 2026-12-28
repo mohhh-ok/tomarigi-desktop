@@ -4,6 +4,7 @@ import { mockIPC } from "@tauri-apps/api/mocks";
 import { initI18n } from "../src/lib/i18n";
 import { scanState } from "../src/lib/session-store";
 import { useCloseRequests } from "../src/perch/use-close-requests";
+import { useReportHost } from "../src/perch/use-report-host";
 import { ReportLines } from "../src/perch/report-lines";
 import { NativeDirectoryHandle } from "../src/lib/native-fs";
 import type { SessionView } from "../src/lib/session-types";
@@ -57,8 +58,12 @@ async function check() {
   function Check() {
     const [poll, setPoll] = useState(0);
     window.poll = () => setPoll((n) => n + 1);
-    const lines = useCloseRequests(undefined, sessions, poll, { current: false }, true, roots);
-    return <ReportLines reports={[]} more={0} sessions={sessions} closeLines={lines} onOpen={() => {}} onJump={() => {}} />;
+    const host = useReportHost({
+      views: sessions, roots, poll, sessionsRead: true, voiceEnabledRef: { current: false },
+      canFocus: () => true, goToSession: async () => ({ level: "none", detail: "" }),
+    });
+    const lines = useCloseRequests(undefined, host);
+    return <ReportLines reports={[]} more={0} sessions={host.sessions} closeLines={lines} onOpen={() => {}} onJump={() => {}} />;
   }
   createRoot(document.getElementById("root")!).render(<Check />);
 }

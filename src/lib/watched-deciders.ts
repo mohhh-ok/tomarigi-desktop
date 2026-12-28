@@ -2,7 +2,7 @@
 // the page asks about have their transcript in a watched folder. Such a session with no bird has no process the app
 // can find, so its request goes even when this run never saw its bird
 import { codexSessionsDir, codexThreadIdOf, findCodexRollout, rememberCodexParent } from "./codex-rollout";
-import type { ReportAgent } from "./session-of-view";
+import type { ReportAgent } from "./report-host";
 import { sessionIdOfViewId } from "./session-liveness";
 import type { RootEntry } from "./settings-store";
 import { readCodexTailCached } from "./session-tail";

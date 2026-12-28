@@ -14,6 +14,7 @@ import {
   type ReportEntry,
 } from "../src/lib/reports.ts";
 import type { SessionView } from "../src/lib/session-types.ts";
+import { sessionsForReports } from "../src/lib/sessions-for-reports.ts";
 import { renderReport } from "../src/lib/report-markdown.ts";
 import { boxPlace, copyPlace, seenLine } from "../src/lib/report-box.ts";
 
@@ -26,6 +27,8 @@ const view = (id: string, project: string, patch: Partial<SessionView> = {}): Se
   ...patch,
 });
 
+const sessionsOf = (views: SessionView[]) => sessionsForReports(views, []);
+
 describe("whose report it is", () => {
   const claudeId = "11111111-2222-3333-4444-555555555555";
   const parent = view(`root/-w-app/${claudeId}.jsonl`, "app", {
@@ -37,25 +40,25 @@ describe("whose report it is", () => {
   });
   const base = { ...report("x", 1), cwd: "/w/somewhere" };
   test("the bird of its session", () => {
-    expect(reportOwner({ ...base, sessionId: claudeId }, [codex, parent])).toEqual({ name: "app", viewId: parent.id });
+    expect(reportOwner({ ...base, sessionId: claudeId }, sessionsOf([codex, parent]))).toEqual({ name: "app", viewId: parent.id });
   });
   test("a chick found in the session's subagents", () => {
-    expect(reportOwner({ ...base, sessionId: claudeId, chickFile: "agent-abc.jsonl" }, [parent])).toEqual({
+    expect(reportOwner({ ...base, sessionId: claudeId, chickFile: "agent-abc.jsonl" }, sessionsOf([parent]))).toEqual({
       name: "measure scan",
       viewId: `${parent.id}/agent-abc.jsonl`,
     });
   });
   test("a chick not on screen: the parent", () => {
-    expect(reportOwner({ ...base, sessionId: claudeId, chickFile: "agent-zzz.jsonl" }, [parent]).name).toBe("app");
+    expect(reportOwner({ ...base, sessionId: claudeId, chickFile: "agent-zzz.jsonl" }, sessionsOf([parent])).name).toBe("app");
   });
   test("Codex, by the thread id in the rollout's name", () => {
-    expect(reportOwner({ ...base, agent: "codex", sessionId: codexThread }, [parent, codex]).name).toBe("tool");
+    expect(reportOwner({ ...base, agent: "codex", sessionId: codexThread }, sessionsOf([parent, codex])).name).toBe("tool");
   });
   test("a Claude Code id doesn't match a Codex bird", () => {
-    expect(reportOwner({ ...base, agent: "claude", sessionId: codexThread }, [codex]).name).toBe("somewhere");
+    expect(reportOwner({ ...base, agent: "claude", sessionId: codexThread }, sessionsOf([codex])).name).toBe("somewhere");
   });
   test("no bird: the folder it was sent from", () => {
-    expect(reportOwner({ ...base, sessionId: "nobody" }, [parent])).toEqual({ name: "somewhere" });
+    expect(reportOwner({ ...base, sessionId: "nobody" }, sessionsOf([parent]))).toEqual({ name: "somewhere" });
   });
 });
 

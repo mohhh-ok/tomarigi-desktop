@@ -131,8 +131,8 @@ export interface ReportHost {
   parentOf(threadId: string): string | undefined;  // a Codex child's parent
   askAbout(sessions: AgentSession[]): void;        // the deciding sessions to look for in the watched folders
   isWatched(session: AgentSession): boolean;       // found there by the last scan
-  canGo(key: string): boolean;                     // going to the pane
-  goTo(key: string): Promise<FocusResult>;
+  canFocus(id: string): boolean;                   // going to the pane
+  goToSession(id: string): Promise<FocusResult>;
   notice: {                                        // telling that something came
     reportCame(name: string): void;
     closeAnswered(line: CloseRequestLine): void;
@@ -140,23 +140,23 @@ export interface ReportHost {
 }
 
 export interface ReportSession {
-  key: string;                // the host's own id: the report code only hands it back
+  id: string;                 // the host's own: the report code only hands it back
   agent: ReportAgent;
   sessionId: string;
   name: string;
-  chicks: { key: string; name: string }[];
+  chicks: { id: string; name: string }[];
   state: "working" | "waiting" | "stopped";
   sinceMs: number;            // since its last write, at the scan
-  transcript?: { path: string; size: number; modified: number; saidAt: number };
+  transcript?: { path: string; size: number; modified: number; saidAt: number; inputAt?: number; turnAt?: number };
   startedAgainAt: number;
-  pane?: { root: string; jumpPid: number | null };  // closing the pane: where Rust looks for it
+  pane(): { root: string; jumpPid: number | null } | undefined;  // closing the pane: where Rust looks for it
   wakePending(now: number): boolean;
 }
 ```
 
-- Closing a pane needs more than a key, since Rust checks right before closing that the session is as the page saw it: `transcript` and `pane` are what `close_requests_pane` and `reports_closable_seen` take today, unchanged
-- Tomarigi's side is `src/lib/sessions-for-reports.ts` (pure: birds in, `ReportSession`s out, in the same order) and `src/perch/use-report-host.ts`, which puts the host together from what `App.tsx` has. `goTo` is `App.tsx`'s `goToSession`, so a jump still counts for the concierge. `notice` reads aloud when "Read aloud" is on, as today
-- What decides when to notice stays in the report code: once per report and per answer, not one older than `READ_ALOUD_FRESH_MS`, not in the mock. One counts as noticed also with reading aloud off, as today, so turning it on reads nothing old
+- Closing a pane needs more than a key, since Rust checks right before closing that the session is as the page saw it: `transcript` and `pane` are what `close_requests_pane` and `reports_closable_seen` take today, unchanged. `pane` and `wakePending` are asked when used, since the scan changes the pids and the wakes in place
+- Tomarigi's side is `src/lib/sessions-for-reports.ts` (pure: birds in, `ReportSession`s out, in the same order) and `src/perch/use-report-host.ts`, which puts the host together from what `App.tsx` has. `goToSession` is `App.tsx`'s, so a jump still counts for the concierge. `notice` reads aloud when "Read aloud" is on, as today
+- What decides when to notice stays in the report code: once per report and per answer, not one older than `NOTICE_FRESH_MS`, not in the mock (`reportsToNotice`, `answersToNotice`). One counts as noticed also with reading aloud off, as today, so turning it on reads nothing old
 - `useReports(enabled, mock, host)` and `useCloseRequests(mock, host)` replace their eight and six arguments. Their effects keep their conditions and order
 - The concierge's lines (`report-lines.tsx`) are Tomarigi's answer to "a report came", not report code: the reports app shows the same things in its window and menu. The file stays where it is and may import both sides
 
@@ -196,6 +196,7 @@ pub(crate) struct ReportHost {
 
 `tests/report-border.test.ts`, over the sources' text, type-only imports included:
 - The page: everything reached from the report code, through any number of files, is report code or on a list of shared files written out in the test (those that know nothing of birds). A new import fails until someone adds it there on purpose
+- One tie of the page is left, the same as Rust's `settings_file` → `window`: `settings-file-fields.ts`, the table `kv.ts` reads for every setting, imports the concierge's look, the window mode and the readout voice for their fields. The test names these three imports and doesn't follow them. They go with the reports app's settings (step 2)
 - Rust: every `crate::` module the report code names is report code or on a list of shared modules, and the shared ones name no others either, with `settings_file` → `window` as the one exception, written with its reason
 - The lists can't go stale: a name on them that nothing reaches fails
 - The reading itself is tested: a type-only import, an `export … from` and a dynamic `import()` in a made-up text are all found, and the graph from `App.tsx` has the birds in it
@@ -213,7 +214,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 | --- | --- |
 | Basic design: the report code doesn't import birds or the concierge | "The test that keeps the border" |
 | Basic design: a session's name | `ReportSession.name` and `chicks`, made by Tomarigi from the bird, so the rule stays one (A4) |
-| Basic design: going to its pane | `canGo`, `goTo`; with no session known, `reports_focus_waiter` as today |
+| Basic design: going to its pane | `canFocus`, `goToSession`; with no session known, `reports_focus_waiter` as today |
 | Basic design: closing its pane | `transcript`, `pane`, `startedAgainAt`, `wakePending`, handed to the same commands |
 | Basic design: whether it still runs | being in `sessions`, with `sessionsRead` and `poll`; `state` for whether it works; `parentOf`, `askAbout`, `isWatched` for a session that answers for another or has no bird; in Rust the waiting command's process, as today |
 | Basic design: telling that a report or an answer came | `notice`, and the concierge's lines from the lists the hooks return |

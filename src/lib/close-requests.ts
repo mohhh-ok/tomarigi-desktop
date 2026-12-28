@@ -3,8 +3,7 @@
 import { cutAt, graphemes } from "./clamp-text";
 import { t } from "./i18n";
 import { basename } from "./paths";
-import { viewOfSession, type ReportAgent } from "./session-of-view";
-import type { SessionView } from "./session-types";
+import { NOTICE_FRESH_MS, sessionOf, type ReportAgent, type ReportSession } from "./report-host";
 
 export type CloseRequestState = "checking" | "closable" | "not-yet" | "no-answer";
 
@@ -36,15 +35,6 @@ export const NO_WAKE_MS = 5 * 60_000;
 // The reason shown on the line; the full reason is in the conversation
 export const REASON_MAX = 80;
 
-/**
- * When the session last started on something, whoever or whatever started it; 0 when nothing was read. After its word
- * that it can be closed, the word no longer holds (C7, F5). turnAt has the turns inputAt doesn't: another session's
- * message is a meta line
- */
-export function startedAgainAt(view: Pick<SessionView, "transcript" | "turnFrom" | "typedMessages">): number {
-  return Math.max(view.transcript?.inputAt ?? 0, view.transcript?.turnAt ?? 0, view.turnFrom ?? 0, view.typedMessages?.at(-1)?.at ?? 0);
-}
-
 export type CloseRequestStep =
   | { kind: "none" }
   | { kind: "set-decider"; decider: string }
@@ -61,7 +51,7 @@ export type CloseRequestStep =
  */
 export function closeRequestStep(
   r: CloseRequest,
-  views: SessionView[],
+  sessions: ReportSession[],
   now: number,
   parentOf: (threadId: string) => string | undefined,
 ): CloseRequestStep {
@@ -69,10 +59,10 @@ export function closeRequestStep(
     const parent = parentOf(r.sessionId);
     if (parent && parent !== r.sessionId) return { kind: "set-decider", decider: parent };
   }
-  const view = viewOfSession(r.agent, r.decider, views);
-  if (!view) return { kind: "missing" };
-  const working = view.state === "working";
-  const lastWrite = view.transcript?.saidAt ?? now - view.sinceMs;
+  const session = sessionOf(r.agent, r.decider, sessions);
+  if (!session) return { kind: "missing" };
+  const working = session.state === "working";
+  const lastWrite = session.transcript?.saidAt ?? now - session.sinceMs;
   if (r.state === "checking") {
     if (working) return { kind: "none" };
     const wrote = lastWrite > r.requestedAt;
@@ -81,7 +71,7 @@ export function closeRequestStep(
     return { kind: "none" };
   }
   const answer = r.sentAt ?? r.answeredAt;
-  if (answer !== undefined && startedAgainAt(view) > answer) return { kind: "remove" };
+  if (answer !== undefined && session.startedAgainAt > answer) return { kind: "remove" };
   if (r.idleAt === undefined) return working ? { kind: "none" } : { kind: "idle" };
   return lastWrite > r.idleAt ? { kind: "remove" } : { kind: "none" };
 }
@@ -142,13 +132,37 @@ export interface CloseRequestLine {
   changedAt: number;
 }
 
-export function paneCandidate(r: CloseRequest, views: SessionView[]) {
+export function paneCandidate(r: CloseRequest, sessions: ReportSession[]) {
   if (r.state !== "closable" || !r.idleAt) return;
-  const matches = views.filter((view) => viewOfSession(r.agent, r.decider, [view]));
-  const [view] = matches;
-  if (matches.length !== 1 || !view?.transcript || (view.state !== "done" && view.state !== "dozing")) return;
-  if (view.transcript.saidAt > r.idleAt || startedAgainAt(view) > (r.sentAt ?? r.answeredAt ?? 0)) return;
-  return { id: view.id, transcript: view.transcript };
+  const matches = sessions.filter((s) => sessionOf(r.agent, r.decider, [s]));
+  const [session] = matches;
+  if (matches.length !== 1 || !session?.transcript || session.state !== "stopped") return;
+  if (session.transcript.saidAt > r.idleAt || session.startedAgainAt > (r.sentAt ?? r.answeredAt ?? 0)) return;
+  return { id: session.id, transcript: session.transcript, pane: session.pane };
+}
+
+/** The panes to look for, by their line's key, with what `close_requests_pane` checks right before it closes one */
+export function paneChecks(requests: CloseRequest[], sessions: ReportSession[]) {
+  return requests.flatMap((r) => {
+    const candidate = paneCandidate(r, sessions);
+    const source = candidate?.pane();
+    if (!candidate || !source) return [];
+    const args = {
+      request: r,
+      root: source.root,
+      transcript: candidate.transcript,
+      jumpPid: source.jumpPid,
+    };
+    return [{ key: `${r.agent}-${r.sessionId}`, args }];
+  });
+}
+
+/** The lines to tell of now: each answer once, if it came just now. `told` (line key → its changedAt) gets every
+ * answer, told or not, so one that wasn't told isn't later. Checking isn't told, as the user just pressed */
+export function answersToNotice(told: Map<string, number>, lines: readonly CloseRequestLine[], now: number): CloseRequestLine[] {
+  const answered = lines.filter((l) => l.state !== "checking" && told.get(l.key) !== l.changedAt);
+  for (const l of answered) told.set(l.key, l.changedAt);
+  return answered.filter((l) => now - l.changedAt < NOTICE_FRESH_MS);
 }
 
 // The lines' order: what the user can act on now first, so a closable session isn't left under the Garden's 「ほか N 件」
@@ -156,7 +170,7 @@ const STATE_ORDER: Record<CloseRequestState, number> = { closable: 0, "not-yet":
 
 /** One line per request, closable first, then not yet, no answer and checking, the newest first within each, named
  * by the deciding session's bird (or the folder it was sent from) */
-export function closeRequestLines(requests: CloseRequest[], views: SessionView[]): CloseRequestLine[] {
+export function closeRequestLines(requests: CloseRequest[], sessions: ReportSession[]): CloseRequestLine[] {
   return [...requests]
     .sort(
       (a, b) =>
@@ -164,12 +178,12 @@ export function closeRequestLines(requests: CloseRequest[], views: SessionView[]
         (b.answeredAt ?? b.requestedAt) - (a.answeredAt ?? a.requestedAt),
     )
     .map((r) => {
-      const view = viewOfSession(r.agent, r.decider, views);
+      const session = sessionOf(r.agent, r.decider, sessions);
       return {
         key: `${r.agent}-${r.sessionId}`,
         state: r.state,
-        name: view?.project ?? (r.cwd ? basename(r.cwd) : r.decider.slice(0, 8)),
-        ...(view && { viewId: view.id }),
+        name: session?.name ?? (r.cwd ? basename(r.cwd) : r.decider.slice(0, 8)),
+        ...(session && { viewId: session.id }),
         ...(r.state === "not-yet" && r.reason !== undefined && { reason: cutReason(r.reason) }),
         changedAt: r.answeredAt ?? r.requestedAt,
       };

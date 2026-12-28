@@ -4,11 +4,13 @@ import { describe, expect, test } from "bun:test";
 import { afterAnswer, afterTimeLimit, goToReport, wentLine, type GoWays } from "@/lib/report-go";
 import type { ReportEntry } from "@/lib/reports";
 import type { SessionView } from "@/lib/session-types";
+import { sessionsForReports } from "@/lib/sessions-for-reports";
 import type { FocusResult } from "@/lib/focus-result";
 
 const claudeId = "11111111-2222-3333-4444-555555555555";
 const birdId = `root/-w-app/${claudeId}.jsonl`;
 const bird = { id: birdId, project: "app", slug: "s", state: "working", sinceMs: 0 } as SessionView;
+const sessions = sessionsForReports([bird], []);
 const report = (more: Partial<ReportEntry> = {}): ReportEntry => ({
   id: "r1",
   agent: "claude",
@@ -40,12 +42,12 @@ function ways(level: FocusResult["level"]) {
 describe("the main window going to a report's session", () => {
   test("with its bird: the bird's way, which records the jump, and what it got", async () => {
     const { w, calls } = ways("pane");
-    expect(await goToReport(report(), [bird], new Set(), w)).toBe("pane");
+    expect(await goToReport(report(), sessions, new Set(), w)).toBe("pane");
     expect(calls).toEqual([`bird ${birdId}`]);
   });
   test("a withdrawn report whose session still runs goes too", async () => {
     const { w, calls } = ways("app");
-    expect(await goToReport(report({ withdrawn: true }), [bird], new Set(), w)).toBe("app");
+    expect(await goToReport(report({ withdrawn: true }), sessions, new Set(), w)).toBe("app");
     expect(calls).toEqual([`bird ${birdId}`]);
   });
   test("no bird, waiting under a terminal: the waiting command's way, no bird's jump", async () => {
@@ -56,7 +58,7 @@ describe("the main window going to a report's session", () => {
   test("nowhere to go, or not on the list: nothing done", async () => {
     const { w, calls } = ways("pane");
     expect(await goToReport(report({ withdrawn: true }), [], new Set(["r1"]), w)).toBe("none");
-    expect(await goToReport(undefined, [bird], new Set(), w)).toBe("none");
+    expect(await goToReport(undefined, sessions, new Set(), w)).toBe("none");
     expect(calls).toEqual([]);
   });
 });

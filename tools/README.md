@@ -618,6 +618,25 @@ DIST=/tmp/tomarigi-desktop/dist-dev PLAYWRIGHT=/tmp/pw/node_modules/playwright S
   SHOTS='least-ended 420x360 mockList=sample,gallery,withdrawn&mockReach=ended' node tools/report-query-shot.mjs
 ```
 
+## mock-shots.mjs
+
+Whether a change that must not alter what is seen altered it: shoots one fixed list of the mock's screens (the
+concierge's report and close request lines in the Garden and the Concierge tab, the settings' "Reports", the report
+window) in Japanese and English in WebKit, and compares two runs pixel by pixel. The clock stands still, `Math.random`
+gives one sequence and motion is off. Shoot the build from before twice first: a shot that differs between those two
+tells nothing about the change.
+
+```sh
+NODE_ENV=development bunx vite build --outDir /tmp/tomarigi-desktop/dist-before   # and again after the change
+export PLAYWRIGHT=/tmp/pw/node_modules/playwright
+DIST=/tmp/tomarigi-desktop/dist-before node tools/mock-shots.mjs shoot /tmp/tomarigi-desktop/shots-before
+DIST=/tmp/tomarigi-desktop/dist-after node tools/mock-shots.mjs shoot /tmp/tomarigi-desktop/shots-after
+node tools/mock-shots.mjs compare /tmp/tomarigi-desktop/shots-before /tmp/tomarigi-desktop/shots-after
+```
+
+`ONLY=<part of a name>` shoots only the scenes whose name has it. rc 1 when a shot differs, couldn't be made, or is in
+one of the two only, or when its page threw other errors (`page-errors.json`).
+
 ## report-lines-shots.sh
 
 The concierge's report lines in every state a UI check looks at, through `concierge-tab-shot.mjs`: the Garden and the

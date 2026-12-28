@@ -7,8 +7,7 @@ import type { Attachment } from "@/lib/report-attachments";
 import type { ShownMedia } from "@/lib/report-markdown";
 import type { MediaFailure } from "@/lib/report-media";
 import type { Progress, RemoteItem } from "@/lib/report-remote";
-import { sessionIdOfViewId } from "@/lib/session-liveness";
-import type { SessionView } from "@/lib/sessions";
+import type { ReportSession } from "@/lib/report-host";
 import buildTimeEn from "./mock-assets/gallery-build-time-en.png?inline";
 import buildTimeJa from "./mock-assets/gallery-build-time-ja.png?inline";
 
@@ -48,14 +47,14 @@ export function mockMediaAttachment(file: string, alt: string, _soFar: number): 
   return { id: name, name, bytes: copy.bytes, type: copy.type, reportMedia: { src: copy.src } };
 }
 
-export function mockReports(n: number, sessions: SessionView[]): ReportEntry[] {
+export function mockReports(n: number, sessions: ReportSession[]): ReportEntry[] {
   const now = Date.now();
   return Array.from({ length: n }, (_, i) => {
-    const view = sessions.length > 0 ? sessions[i % sessions.length] : undefined;
+    const session = sessions.length > 0 ? sessions[i % sessions.length] : undefined;
     return {
       id: `mock-${i + 1}`,
       agent: "claude",
-      sessionId: view ? sessionIdOfViewId(view.id) : `mock-session-${i + 1}`,
+      sessionId: session ? session.sessionId : `mock-session-${i + 1}`,
       cwd: `/work/project-${i + 1}`,
       source: `report-${i + 1}.md`,
       title: MOCK_TITLES[i % MOCK_TITLES.length],
@@ -67,7 +66,7 @@ export function mockReports(n: number, sessions: SessionView[]): ReportEntry[] {
 
 /** Close requests for the mock (`?mock=1&closeRequests=1`, docs/design/close-requests.md): one in each state, from the
  * last birds on screen, so the report lines' birds (the first) differ */
-export function mockCloseRequests(sessions: SessionView[]): CloseRequest[] {
+export function mockCloseRequests(sessions: ReportSession[]): CloseRequest[] {
   const now = Date.now();
   const states: { state: CloseRequestState; reason?: string }[] = [
     { state: "checking" },
@@ -82,8 +81,8 @@ export function mockCloseRequests(sessions: SessionView[]): CloseRequest[] {
     { state: "no-answer" },
   ];
   return states.map(({ state, reason }, i) => {
-    const view = sessions.length > 0 ? sessions[(sessions.length - 1 - i + sessions.length * 4) % sessions.length] : undefined;
-    const sessionId = view ? sessionIdOfViewId(view.id) : `mock-close-${i + 1}`;
+    const session = sessions.length > 0 ? sessions[(sessions.length - 1 - i + sessions.length * 4) % sessions.length] : undefined;
+    const sessionId = session ? session.sessionId : `mock-close-${i + 1}`;
     return {
       v: 1 as const,
       agent: "claude" as const,
