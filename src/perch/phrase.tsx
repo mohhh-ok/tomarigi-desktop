@@ -1,9 +1,9 @@
 // The one part that draws a text broken only between phrases (docs/design/concierge.md "Concierge"): the Concierge tab's
 // bubble and the Requests tab draw their texts through it, so a text added later can't miss the attribute
-import type { Ref } from "react";
+import type { ClipboardEvent, Ref } from "react";
 import { uiLanguage } from "@/lib/i18n";
 import { splitAround } from "@/lib/message-mark";
-import { hasPhrases, NO_BREAK_SPACE, phraseBreaks } from "@/lib/phrase-break";
+import { hasPhrases, NO_BREAK_SPACE, PHRASE_BREAK, phraseBreaks } from "@/lib/phrase-break";
 
 /** `text` after `prefix` (「: 」, a space) as drawn: a Japanese or Chinese text with U+200B between its phrases and U+00A0
     for a space inside one next to a kana or kanji, so a line breaks only between phrases in WebKit too
@@ -33,6 +33,14 @@ export function Phrase({
       {drawn(text, prefix)}
     </span>
   );
+}
+
+/** `onCopy` of a part whose text is there to be selected and copied by hand: without the characters it is drawn with */
+export function copyAsWritten(e: ClipboardEvent) {
+  const selected = e.currentTarget.ownerDocument.getSelection()?.toString();
+  if (!selected) return;
+  e.clipboardData.setData("text/plain", selected.replaceAll(PHRASE_BREAK, "").replaceAll(NO_BREAK_SPACE, " "));
+  e.preventDefault();
 }
 
 const CJK_EDGE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;

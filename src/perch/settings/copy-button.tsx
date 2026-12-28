@@ -1,12 +1,11 @@
 // A text in a box with a button that copies it: the settings file's path and instruction, the reports section's text to
 // paste (R19), and the request to try, in the settings and in the report window with no report
-import type { ClipboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { MdCheckCircle, MdContentCopy } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { copyText } from "@/lib/clipboard";
 import { reportCopy, type ReportCopy } from "@/lib/copy-status";
-import { NO_BREAK_SPACE, PHRASE_BREAK } from "@/lib/phrase-break";
-import { Phrase } from "../phrase";
+import { copyAsWritten, Phrase } from "../phrase";
 import { useCopyStatus } from "../use-copy-status";
 import "../styles/copy-button.css";
 
@@ -66,14 +65,6 @@ export function CodeBlock({ text, label, main, lines = false }: { text: string; 
       )}
     </CopyBox>
   );
-}
-
-// Selected and copied by hand, without the characters that `Phrase` draws it with
-function copyAsWritten(e: ClipboardEvent) {
-  const selected = e.currentTarget.ownerDocument.getSelection()?.toString();
-  if (!selected) return;
-  e.clipboardData.setData("text/plain", selected.replaceAll(PHRASE_BREAK, "").replaceAll(NO_BREAK_SPACE, " "));
-  e.preventDefault();
 }
 
 /** What to say to an agent */
