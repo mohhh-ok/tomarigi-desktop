@@ -1,7 +1,7 @@
 {
   "name": "tomarigi-desktop",
   "private": true,
-  "version": "0.35.3",
+  "version": "0.35.4",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -22,7 +22,7 @@
   "dependencies": {
     "@tauri-apps/api": "2.12.5",
     "@tauri-apps/plugin-opener": "^2",
-    "budoux": "0.10.5",
+    "budoux": "0.11.0",
     "idb": "^8.0.4",
     "markdown-it": "15",
     "motion": "^15.0.3",
@@ -32,13 +32,13 @@
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.6",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "typescript-6": "npm:typescript@6.0.3",
-    "vite": "^8.4.4",
+    "vite": "^8.4.6",
     "zod": "^4.6.7"
   },
   "overrides": {

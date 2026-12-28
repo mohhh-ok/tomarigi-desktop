@@ -3,7 +3,7 @@
   "publisher": "mohtech",
   "displayName": "Tomarigi",
   "description": "Lets Tomarigi jump to the integrated terminal where an AI coding agent runs",
-  "version": "0.35.3",
+  "version": "0.35.4",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -34,10 +34,10 @@
     "@types/node": "^26",
     "@types/vscode": "~1.90.0",
     "@types/mocha": "^10",
-    "@vscode/test-electron": "^3.1.0",
+    "@vscode/test-electron": "^4.0.0",
     "@vscode/vsce": "^4.1.1",
     "mocha": "^12",
-    "typescript": "~7.0.2"
+    "typescript": "~7.1.2"
   },
   "overrides": {
     "glob": "^14.0.6",
