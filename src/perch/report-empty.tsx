@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n";
 import { splitAround } from "@/lib/message-mark";
 import { notReadyLine, type NotReady } from "@/lib/report-skill";
 import { Phrase } from "./phrase";
-import { CopyButton } from "./settings/copy-button";
+import { CopyRequest } from "./settings/copy-button";
 import "./styles/report-empty.css";
 
 const LINK = "\uE000";
@@ -38,7 +38,6 @@ export function ReportEmpty({ notReady, onOpenReportsSettings }: { notReady: Not
 }
 
 function HowToAsk({ onOpenReportsSettings }: { onOpenReportsSettings: () => void }) {
-  const request = t("reportEmptyRequest");
   const { before, after } = splitAround(t("reportEmptyNotComing", LINK), LINK);
   return (
     <main className="report-empty">
@@ -49,12 +48,7 @@ function HowToAsk({ onOpenReportsSettings }: { onOpenReportsSettings: () => void
         <p>
           <Phrase text={t("reportEmptyHow")} />
         </p>
-        <div className="report-empty-request">
-          <span className="report-empty-words">
-            <Phrase text={request} />
-          </span>
-          <CopyButton text={request} label={t("reportBoxCopy")} />
-        </div>
+        <CopyRequest text={t("reportEmptyRequest")} />
         <p className="report-empty-note">
           {before && <Phrase text={before} />}
           <button type="button" className="report-empty-link" onClick={onOpenReportsSettings}>

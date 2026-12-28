@@ -7,7 +7,7 @@ import { t, uiLanguage } from "@/lib/i18n";
 import { registerButton } from "@/lib/report-skill";
 import { AttachmentsClear, AutoOpenSwitch, PasteLines, SkillRowList, useSkillRows } from "@/perch/report-setup";
 import { Phrase } from "@/perch/phrase";
-import { CopyButton } from "@/perch/settings/copy-button";
+import { CopyRequest } from "@/perch/settings/copy-button";
 
 /** The other app, whose name the skill and the editor extension have. A message can't hold it: there it becomes this
  * app's (scripts/gen-locales.mjs) */
@@ -105,12 +105,7 @@ export function ReportsSection({ mock, mockNoIcon }: { mock: string | null; mock
           <h3>
             <Phrase text={t("reportSetupTry")} />
           </h3>
-          <div className="setup-request">
-            <span>
-              <Phrase text={t("reportEmptyRequest")} />
-            </span>
-            <CopyButton text={t("reportEmptyRequest")} label={t("reportBoxCopy")} />
-          </div>
+          <CopyRequest text={t("reportEmptyRequest")} />
           <Note text={t("reportSetupDone")} />
         </li>
       </ol>

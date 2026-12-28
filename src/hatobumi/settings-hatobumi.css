@@ -53,23 +53,12 @@
   line-height: 22px;
 }
 
-.setup-request {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.setup-steps .copy-request {
   margin-top: 8px;
   padding: 8px 12px;
-  border-radius: 8px;
   background: #26262c;
   font-size: 13px;
   line-height: 1.5;
-}
-
-/* The last line isn't left with a word or two of the request */
-.setup-request > span {
-  flex: 1;
-  min-width: 0;
-  text-wrap: balance;
 }
 
 .setup-block {

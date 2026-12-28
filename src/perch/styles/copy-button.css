@@ -1,0 +1,52 @@
+/* settings/copy-button.tsx. The label and "Copied" lie over each other, so the button is as wide as the wider one whatever
+   it says, and the text beside it keeps its lines */
+.copy-says {
+  display: grid;
+  justify-items: center;
+}
+
+.copy-says > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.copy-says > .unsaid {
+  visibility: hidden;
+}
+
+.copy-failed {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #e8c27e;
+}
+
+.copy-request + .copy-failed:not(:empty) {
+  margin: 6px 0 0;
+}
+
+/* These boxes keep their own distance to what follows them, so this one comes up into it */
+.settings-file-path + .copy-failed:not(:empty),
+.settings-file-code + .copy-failed:not(:empty) {
+  margin: -6px 0 12px;
+}
+
+/* What to say to an agent */
+.copy-request {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 8px;
+}
+
+/* The last line isn't left with a word or two of the request */
+.copy-request-words {
+  flex: 1;
+  min-width: 0;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  text-wrap: balance;
+}

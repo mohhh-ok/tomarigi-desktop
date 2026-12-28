@@ -6,7 +6,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { MdFolderOpen } from "react-icons/md";
 import { t } from "@/lib/i18n";
 import { THIS_APP } from "@/lib/this-app";
-import { CodeBlock, CopyButton } from "./copy-button";
+import { CodeBlock, CopyBox } from "./copy-button";
 import { REVEAL } from "./reveal";
 import type { FileNoteLine } from "../use-settings-file";
 
@@ -43,16 +43,20 @@ export function SettingsFileSettings({
       <p className="settings-note">{t("settingsFileDescription")}</p>
       {paths && (
         <>
-          <div className="settings-file-path">
-            <code>{paths.settings}</code>
-            <div className="settings-file-path-actions">
-              <CopyButton text={paths.settings} label={t("settingsFileCopyPath")} />
-              <button className="small settings-file-copy" onClick={() => onReveal(paths.settingsAbsolute)}>
-                <MdFolderOpen size={14} aria-hidden="true" />
-                {t(REVEAL)}
-              </button>
-            </div>
-          </div>
+          <CopyBox text={paths.settings} label={t("settingsFileCopyPath")}>
+            {(copy) => (
+              <div className="settings-file-path">
+                <code>{paths.settings}</code>
+                <div className="settings-file-path-actions">
+                  {copy}
+                  <button className="small settings-file-copy" onClick={() => onReveal(paths.settingsAbsolute)}>
+                    <MdFolderOpen size={14} aria-hidden="true" />
+                    {t(REVEAL)}
+                  </button>
+                </div>
+              </div>
+            )}
+          </CopyBox>
           <h3>{t("settingsFileAgentHeading")}</h3>
           <p className="settings-note">{t("settingsFileAgentHint")}</p>
           <CodeBlock text={t("settingsFileInstructions", paths.readme)} label={t("settingsFileCopyInstructions")} main />

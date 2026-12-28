@@ -27,26 +27,13 @@
   margin: 0;
 }
 
-.report-empty-request {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.report-empty .copy-request {
   margin: 14px 0 0;
   padding: 10px 14px;
-  border-radius: 8px;
   background: #26241e;
 }
 
-/* The last line isn't left with a word or two of the request */
-.report-empty-words {
-  flex: 1;
-  min-width: 0;
-  user-select: text;
-  cursor: text;
-  text-wrap: balance;
-}
-
-.report-empty-request > button {
+.report-empty .copy-request > button {
   display: inline-flex;
   align-items: center;
   flex: none;
@@ -62,7 +49,7 @@
   cursor: pointer;
 }
 
-.report-empty-request > button:hover {
+.report-empty .copy-request > button:hover {
   background: #39331f;
 }
 
