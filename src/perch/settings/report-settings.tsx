@@ -226,7 +226,8 @@ export function ReportSettings({ mock }: { mock: string | null }) {
     }
     setJustRegistered((s) => {
       const next = new Set(s);
-      if (on) next.add(row.id);
+      // Taken from the other app, the skill was there already: the conversations going on have it too
+      if (on && row.state !== "other-app") next.add(row.id);
       else next.delete(row.id);
       return next;
     });
