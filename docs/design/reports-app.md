@@ -376,7 +376,7 @@ Starting at login isn't in the file: the system holds it, and a copy could say o
 
 ### Starting at login (A8)
 
-- `tauri-plugin-autostart`, with the entry named `Hatobumi`: a LaunchAgent on macOS, the user's `Run` key on Windows (which the uninstaller removes, as it is named like the product), `~/.config/autostart` on Linux, where an AppImage is registered by its own path
+- `tauri-plugin-autostart`, with the entry named `Hatobumi`: a LaunchAgent on macOS, the user's `Run` key on Windows (which the uninstaller removes, as it is named like the product), or the machine's when it is turned on while the app runs as administrator, `~/.config/autostart` on Linux, where an AppImage is registered by its own path
 - The entry starts the app with `--at-login`: no window opens then, and waiting reports are noticed as usual. Started any other way the window opens
 - The switch shows what the system has, read when the section shows. At each launch an entry that is on is written again for the app that runs, if the program it names is gone (the app was moved). While that program is there it stays, so another copy opened once doesn't take it. An app that runs from a disk image or from where macOS keeps a quarantined app (`/Volumes`, `AppTranslocation`) never takes it
 - Known limit: on macOS an entry turned off in System Settings still counts as on, since the plugin only looks for the file. The note under the switch says where macOS lists it

@@ -75,8 +75,11 @@ fn entry_program() -> Option<PathBuf> {
 
 #[cfg(target_os = "windows")]
 fn entry_program() -> Option<PathBuf> {
-    let run = windows_registry::CURRENT_USER.open(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run").ok()?;
-    in_command_line(&run.get_string(this_app::get().app.name).ok()?)
+    // Turned on while run as administrator, it is the machine's
+    [windows_registry::CURRENT_USER, windows_registry::LOCAL_MACHINE].into_iter().find_map(|root| {
+        let run = root.open(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Run").ok()?;
+        in_command_line(&run.get_string(this_app::get().app.name).ok()?)
+    })
 }
 
 #[cfg(any(target_os = "macos", test))]
