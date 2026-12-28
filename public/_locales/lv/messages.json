@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Atvērt iestatījumus"
+  },
+  "reportSetupHeading": {
+    "message": "Sagatavošanās ziņojumu saņemšanai"
+  },
+  "reportSetupAbout": {
+    "message": "Lasiet MI aģentu garās atbildes lietotnē Tomarigi, nevis terminālī, un nosūtiet visus komentārus atpakaļ uzreiz."
+  },
+  "reportSetupTurnOn": {
+    "message": "Pie izmantotā aģenta nospiediet “$BUTTON$”",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Tiek pievienota prasme “tomarigi-report”, kas sūta ziņojumus. Citi iestatījumi nemainās. Tā ir kopīga ar $APP$, tā paša autora lietotni, kas nav jāinstalē.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Sāciet jaunu sesiju ar šo aģentu"
+  },
+  "reportSetupTry": {
+    "message": "Pamēģiniet palūgt šādi"
+  },
+  "reportSetupPlace": {
+    "message": "Pievieno šeit: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Ja izslēgts, ziņojums tikai atzīmē Tomarigi ikonu. Ja ikonu neredzat, atveriet Tomarigi vēlreiz, lai redzētu ziņojumus."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Šī darbvirsma nerāda Tomarigi ikonu. Ja izslēgts, nekas nepaziņos, ka pienācis ziņojums."
+  },
+  "loginStartLabel": {
+    "message": "Palaist Tomarigi pēc pieteikšanās"
+  },
+  "loginStartNote": {
+    "message": "Kamēr Tomarigi nedarbojas, ziņojumus saņemt nevar."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi ir arī macOS sistēmas iestatījumu pieteikšanās vienumos. Ja to tur izslēgsiet, tas nesāksies, pat ja šeit ir ieslēgts."
+  },
+  "reportSetupNotComing": {
+    "message": "Ja palūdzāt, bet ziņojums nepienāk"
+  },
+  "reportSetupExtension": {
+    "message": "Lai rādītu sesijas termināli VS Code vai Cursor, instalējiet paplašinājumu"
+  },
+  "reportSetupExtensionName": {
+    "message": "Paplašinājuma nosaukums ir $APP$, un tas darbojas arī ar Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Pirmoreiz rādot termināli, macOS vienreiz katrai termināļa lietotnei jautā, vai Tomarigi drīkst to vadīt. Atļaujiet."
+  },
+  "readAloudHeading": {
+    "message": "Lasīšana balsī"
+  },
+  "readAloudAbout": {
+    "message": "Balss paziņo, kad pienāk ziņojums vai atbilde, vai sesiju var aizvērt."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi šeit lasa sesiju ierakstus, lai ziņojumu nosauktu pēc tā sesijas un atrastu tās termināli. Claude Code mapēm tiek pievienota arī ziņojumu prasme."
+  },
+  "quitApp": {
+    "message": "Iziet no Tomarigi"
   }
 }

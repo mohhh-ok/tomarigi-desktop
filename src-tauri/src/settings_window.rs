@@ -16,6 +16,8 @@ use crate::window_store::{self, Settled};
 
 pub(crate) const LABEL: &str = "settings";
 const DEFAULT_SIZE: (f64, f64) = (760.0, 560.0);
+/// Hatobumi's first launch shows "Reports" in it, whose end isn't to be cut off (docs/design/reports-app.md "Settings")
+const HATOBUMI_SIZE: (f64, f64) = (760.0, 720.0);
 const MIN_SIZE: (f64, f64) = (560.0, 420.0);
 const SAVE_SETTLE_MS: u64 = 400;
 
@@ -79,9 +81,10 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
         return;
     }
     let mock = std::env::var("TOMARIGI_MOCK").is_ok_and(|v| v == "1");
+    let size = first_size(app);
     let built = crate::window_front::build(app, LABEL, page_url(section, mock), Opened::ByClick, |b| {
         b.title(&this_app::get().app.name.to_lowercase())
-            .inner_size(DEFAULT_SIZE.0, DEFAULT_SIZE.1)
+            .inner_size(size.0, size.1)
             .min_inner_size(MIN_SIZE.0, MIN_SIZE.1)
             .resizable(true)
             .visible(false)
@@ -104,6 +107,20 @@ pub(crate) fn open(app: &AppHandle, section: Option<&str>) {
     focus(&win);
     focus_later(app, LABEL);
     append_log("[settings-window] opened");
+}
+
+/// Before one is saved: Hatobumi's is less tall where the screen has less room
+fn first_size(app: &AppHandle) -> (f64, f64) {
+    if !this_app::is_hatobumi() {
+        return DEFAULT_SIZE;
+    }
+    let room = app.primary_monitor().ok().flatten().map(|m| m.work_area().size.to_logical::<f64>(m.scale_factor()).height);
+    (HATOBUMI_SIZE.0, fitting(HATOBUMI_SIZE.1, room))
+}
+
+fn fitting(height: f64, room: Option<f64>) -> f64 {
+    const TITLE_BAR: f64 = 32.0;
+    room.map_or(height, |r| height.min(r - TITLE_BAR)).max(MIN_SIZE.1)
 }
 
 fn schedule_save(app: &AppHandle) {
@@ -226,6 +243,14 @@ pub(crate) fn start_self_test(app: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_first_height_fits_the_screen() {
+        assert_eq!(fitting(720.0, None), 720.0);
+        assert_eq!(fitting(720.0, Some(1000.0)), 720.0);
+        assert_eq!(fitting(720.0, Some(640.0)), 608.0);
+        assert_eq!(fitting(720.0, Some(300.0)), MIN_SIZE.1);
+    }
 
     #[test]
     fn the_url_names_the_view_and_a_valid_section_only() {

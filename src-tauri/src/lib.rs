@@ -225,6 +225,10 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build());
     #[cfg(target_os = "macos")]
     let builder = builder.plugin(tauri_nspanel::init());
+    let builder = match this_app::is_hatobumi() {
+        true => builder.plugin(hatobumi::login::plugin()),
+        false => builder,
+    };
     // The report window reads the report's own copies through this scheme (docs/design/reports.md "Audio and video")
     let builder = builder.register_asynchronous_uri_scheme_protocol(reports::SCHEME, reports::serve);
     let builder = builder.register_asynchronous_uri_scheme_protocol(concierge_image::SCHEME, concierge_image::serve);
@@ -317,6 +321,10 @@ pub fn run() {
             hatobumi::answers::reports_answers_seen,
             hatobumi::answers::reports_answer_press,
             hatobumi::answers::reports_open_settings,
+            hatobumi::login::login_start,
+            hatobumi::login::login_start_set,
+            hatobumi::menu::icon_shows,
+            hatobumi::quit,
             reports::reports_list,
             close_requests::close_requests_list,
             close_requests::close_requests_pane,

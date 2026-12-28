@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "打开设置"
+  },
+  "reportSetupHeading": {
+    "message": "准备接收报告"
+  },
+  "reportSetupAbout": {
+    "message": "在 Tomarigi 中而不是终端里阅读 AI 代理的长回复，还可以添加评论并一次发回。"
+  },
+  "reportSetupTurnOn": {
+    "message": "为你使用的代理按“$BUTTON$”",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "这会添加用于发送报告的技能“tomarigi-report”，不会更改其他设置。该技能与同一作者的应用 $APP$ 共用，但无需安装 $APP$。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "用该代理开始一个新会话"
+  },
+  "reportSetupTry": {
+    "message": "试着这样请求"
+  },
+  "reportSetupPlace": {
+    "message": "添加到：$PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "关闭后，收到报告时只会在 Tomarigi 的图标上显示标记。如果看不到图标，请再次打开 Tomarigi 查看报告。"
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "此桌面不显示 Tomarigi 的图标，关闭后收到报告时不会有任何提示。"
+  },
+  "loginStartLabel": {
+    "message": "登录时启动 Tomarigi"
+  },
+  "loginStartNote": {
+    "message": "Tomarigi 未运行时无法接收报告。"
+  },
+  "loginStartMac": {
+    "message": "Tomarigi 也会出现在 macOS“系统设置”的“登录项”中。如果在那里关闭，即使这里仍显示为开启，也不会启动。"
+  },
+  "reportSetupNotComing": {
+    "message": "请求后仍未收到报告时"
+  },
+  "reportSetupExtension": {
+    "message": "要显示 VS Code 或 Cursor 中的终端，请安装扩展"
+  },
+  "reportSetupExtensionName": {
+    "message": "该扩展名为 $APP$，也可用于 Tomarigi。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "首次显示终端时，macOS 会针对每个终端应用询问一次是否允许控制，请允许。"
+  },
+  "readAloudHeading": {
+    "message": "朗读"
+  },
+  "readAloudAbout": {
+    "message": "收到报告，或收到会话能否关闭的答复时，用语音通知你。"
+  },
+  "foldersAbout": {
+    "message": "Tomarigi 读取这里的会话记录，用会话名称标注报告，并找到对应的终端。Claude Code 的文件夹也是添加报告技能的位置。"
+  },
+  "quitApp": {
+    "message": "退出 Tomarigi"
   }
 }

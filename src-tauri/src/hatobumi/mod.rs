@@ -2,12 +2,13 @@
 // It has no window of its own but the reports' and the settings': its page is never shown
 pub(crate) mod answers;
 mod arrivals;
-mod menu;
+pub(crate) mod login;
+pub(crate) mod menu;
 pub(crate) mod sessions_page;
 
 use tauri::AppHandle;
 
-use crate::{append_log, report_host, reports, settings_file, settings_hatobumi, updater, window_front};
+use crate::{append_log, report_host, reports, settings_file, settings_hatobumi, settings_window, updater, window_front};
 
 /// Opened while it runs: a second launch, or on macOS its icon in Finder, which starts no second one
 pub(crate) fn opened_again(app: &AppHandle) {
@@ -34,13 +35,19 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
         app.set_activation_policy(tauri::ActivationPolicy::Accessory);
         keep_awake();
     }
-    settings_file::init(app.handle(), &settings_hatobumi::SETTINGS);
+    let launch = settings_file::init(app.handle(), &settings_hatobumi::SETTINGS);
     updater::start_update_checks(app.handle());
     window_front::install(app.handle());
     menu::setup(app)?;
     sessions_page::start(app.handle());
     reports::start(app.handle());
     arrivals::start(app.handle());
+    login::refresh(app.handle());
+    if launch.first {
+        settings_window::open(app.handle(), Some("reports"));
+    } else if !login::started_at_login() {
+        open(app.handle());
+    }
     #[cfg(debug_assertions)]
     reports::open_mock_from_env(app.handle());
     #[cfg(debug_assertions)]
@@ -48,6 +55,12 @@ pub(crate) fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Erro
     #[cfg(all(debug_assertions, target_os = "macos"))]
     window_front::shot_on_file_from_env(app.handle());
     Ok(())
+}
+
+/// "Quit Hatobumi" in the settings, for when no icon shows
+#[tauri::command]
+pub(crate) fn quit(app: AppHandle) {
+    app.exit(0);
 }
 
 /// macOS replaces its own reload of a page whose process ended by this one, for every window

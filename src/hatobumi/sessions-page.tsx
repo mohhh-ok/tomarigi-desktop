@@ -12,6 +12,7 @@ import { listenHere } from "@/lib/window-events";
 import { useCloseRequests } from "@/perch/use-close-requests";
 import { useReadoutSettings } from "@/perch/use-readout-settings";
 import { useTellAnswers } from "@/perch/use-report-answers";
+import { usePublishSettingsRuntime } from "@/perch/settings-runtime";
 import { useReportHost } from "@/perch/use-report-host";
 import { useReports } from "@/perch/use-reports";
 import { useRoots, type RootsSource } from "@/perch/use-roots";
@@ -31,6 +32,8 @@ export function SessionsPage() {
   const [ready, setReady] = useState(false);
   const [views, setViews] = useState<SessionView[]>([]);
   const [sessionsRead, setSessionsRead] = useState(false);
+  const [brokenIds, setBrokenIds] = useState<string[]>([]);
+  usePublishSettingsRuntime({ running: [], brokenIds, settingsFile: settingsFile.recent });
   const [logScan] = useState(scanLogger);
 
   useEffect(() => {
@@ -56,6 +59,7 @@ export function SessionsPage() {
       const found = await scanSessions(foldersRef.current);
       logScan(found.views);
       setViews(found.views);
+      setBrokenIds(found.brokenIds);
       setSessionsRead(true);
       return "read";
     } catch (e) {

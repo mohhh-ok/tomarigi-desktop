@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Open the settings"
+  },
+  "reportSetupHeading": {
+    "message": "Get ready to receive reports"
+  },
+  "reportSetupAbout": {
+    "message": "Read your AI agents' long replies in Tomarigi instead of the terminal, and send your comments back all at once."
+  },
+  "reportSetupTurnOn": {
+    "message": "Press “$BUTTON$” for the agent you use",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "This adds “tomarigi-report”, the skill that sends reports. No other setting changes. The skill is shared with $APP$, an app by the same author, which you don't need to install.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Start a new session with that agent"
+  },
+  "reportSetupTry": {
+    "message": "Try asking this"
+  },
+  "reportSetupPlace": {
+    "message": "Goes in: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "When off, a report only marks Tomarigi's icon. If you can't see the icon, open Tomarigi again to see the reports."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "This desktop shows no icon for Tomarigi, so when this is off nothing tells you that a report has come."
+  },
+  "loginStartLabel": {
+    "message": "Start Tomarigi when you log in"
+  },
+  "loginStartNote": {
+    "message": "Reports can't be received while Tomarigi isn't running."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi is also listed under Login Items in macOS System Settings. If you turn it off there, it won't start, though this still shows as on."
+  },
+  "reportSetupNotComing": {
+    "message": "If you ask and no report comes"
+  },
+  "reportSetupExtension": {
+    "message": "To show a session's terminal in VS Code or Cursor, install the extension"
+  },
+  "reportSetupExtensionName": {
+    "message": "The extension is named $APP$ and works with Tomarigi too.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "The first time you show a terminal, macOS asks once for each terminal app whether Tomarigi may control it. Allow it."
+  },
+  "readAloudHeading": {
+    "message": "Read aloud"
+  },
+  "readAloudAbout": {
+    "message": "A voice tells you when a report comes, or an answer on whether a session can be closed."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi reads the session records here to name each report after its session and to find its terminal. Claude Code's folders are also where the report skill goes."
+  },
+  "quitApp": {
+    "message": "Quit Tomarigi"
   }
 }

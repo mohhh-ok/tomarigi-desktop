@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import type { IconSetAssignments, IconSetId } from "@/lib/icon-set-store";
+import type { RunningProject } from "../settings-runtime";
 import { ICON_SET_IDS, ICON_SET_LABEL, ICON_SETS, resolveIconSet } from "../icon-sets";
 
 // One row shown in IconSetSettings (issue #14). running=false is a row "not running now but with a saved
@@ -8,6 +9,17 @@ export interface IconSetRow {
   slug: string;
   label: string;
   running: boolean;
+}
+
+/** Rows of the icon set settings: the running projects, then the projects with only a saved assignment left, each
+ * group by label */
+export function iconSetRowsOf(running: readonly RunningProject[], assignments: IconSetAssignments): IconSetRow[] {
+  const seen = new Set(running.map((r) => r.slug));
+  const savedOnly = Object.entries(assignments)
+    .filter(([slug]) => !seen.has(slug))
+    .map(([slug, a]) => ({ slug, label: a.label, running: false }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  return [...running.map((r) => ({ ...r, running: true })), ...savedOnly];
 }
 
 /**

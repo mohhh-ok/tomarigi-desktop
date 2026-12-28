@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Ava seaded"
+  },
+  "reportSetupHeading": {
+    "message": "Valmistu aruandeid vastu võtma"
+  },
+  "reportSetupAbout": {
+    "message": "Loe oma tehisintellekti agentide pikki vastuseid Tomarigis, mitte terminalis, ja saada kõik kommentaarid korraga tagasi."
+  },
+  "reportSetupTurnOn": {
+    "message": "Vajuta kasutatava agendi juures „$BUTTON$”",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "See lisab oskuse „tomarigi-report”, mis saadab aruandeid. Ükski muu seade ei muutu. Oskus on ühine sama autori rakendusega $APP$, mida pole vaja paigaldada.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Alusta selle agendiga uut seanssi"
+  },
+  "reportSetupTry": {
+    "message": "Proovi paluda nii"
+  },
+  "reportSetupPlace": {
+    "message": "Lisatakse siia: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Kui see on väljas, märgib aruanne ainult Tomarigi ikooni. Kui sa ikooni ei näe, ava Tomarigi uuesti, et aruandeid näha."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "See töölaud ei näita Tomarigi ikooni. Kui see on väljas, ei anna miski aruande saabumisest teada."
+  },
+  "loginStartLabel": {
+    "message": "Käivita Tomarigi sisselogimisel"
+  },
+  "loginStartNote": {
+    "message": "Kui Tomarigi ei tööta, ei saa aruandeid vastu võtta."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi on ka macOS-i süsteemisätete sisselogimisüksuste seas. Kui lülitad selle seal välja, ei käivitu see isegi siis, kui siin on see sees."
+  },
+  "reportSetupNotComing": {
+    "message": "Kui palud, aga aruannet ei tule"
+  },
+  "reportSetupExtension": {
+    "message": "Seansi terminali näitamiseks VS Code'is või Cursoris paigalda laiendus"
+  },
+  "reportSetupExtensionName": {
+    "message": "Laienduse nimi on $APP$ ja see töötab ka Tomarigiga.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Kui näitad terminali esimest korda, küsib macOS iga terminalirakenduse kohta ühe korra, kas Tomarigi tohib seda juhtida. Luba see."
+  },
+  "readAloudHeading": {
+    "message": "Ettelugemine"
+  },
+  "readAloudAbout": {
+    "message": "Hääl annab teada, kui saabub aruanne või vastus, kas seansi saab sulgeda."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi loeb siin seansside logisid, et anda aruandele selle seansi nimi ja leida selle terminal. Claude Code'i kaustadesse lisatakse ka aruannete oskus."
+  },
+  "quitApp": {
+    "message": "Sulge Tomarigi"
   }
 }

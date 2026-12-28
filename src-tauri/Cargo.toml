@@ -43,6 +43,8 @@ serde_json = "1"
 memchr = "2"
 rfd = { version = "0.16", default-features = false, features = ["tokio"] }
 tauri-plugin-single-instance = "2"
+# Hatobumi's start at login (hatobumi/login.rs)
+tauri-plugin-autostart = "~2.7"
 # Calls the TypeSafe API (typesafe_systemone in keys.rs; requests from WKWebView are blocked by CORS)
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
 # Already in the app through tauri and reqwest: the time limits and the four-at-a-time of a report's fetch (report_fetch.rs)
@@ -153,3 +155,5 @@ rfd = { version = "0.16", default-features = false, features = ["tokio", "gtk3"]
 gtk = "0.18"
 # X11 (EWMH): the terminal window by _NET_WM_PID and _NET_ACTIVE_WINDOW (focus/x11.rs), and the mouse buttons (fade.rs)
 x11rb = "0.14"
+# Whether anything on the desktop shows tray icons (hatobumi/menu.rs); keyring already links it
+zbus = "5"

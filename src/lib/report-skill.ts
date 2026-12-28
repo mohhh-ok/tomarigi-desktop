@@ -28,7 +28,7 @@ export function isRegistered(row: Pick<SkillRow, "installed" | "state">): boolea
 
 /** The button that turns the row's skill on, named by the row and by the note in place of its line to paste (R27);
  * none where it is on already, the agent isn't installed, or something not Tomarigi's is at the place. `otherApp`: see
- * otherAppSeen (perch/settings/report-settings.tsx) */
+ * otherAppSeen (perch/report-setup.tsx) */
 export function registerButton(row: Pick<SkillRow, "installed" | "state">, otherApp?: string): RegisterButton | null {
   if (!row.installed || isRegistered(row) || row.state === "foreign") return null;
   if (row.state === "other-app" || (row.state === "missing" && otherApp !== undefined)) return "reportsSkillReceive";

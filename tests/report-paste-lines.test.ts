@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { claudeLine, codexCommand, codexHook } from "../src/lib/report-paste-lines";
 import { registerButton } from "../src/lib/report-skill";
-import { pasteLines, mockSkillRows, stateLines } from "../src/perch/settings/report-settings";
+import { pasteLines, mockSkillRows, stateLines } from "../src/perch/report-setup";
 
 describe("claudeLine", () => {
   test("names the text's file in the root's own skill folder", () => {

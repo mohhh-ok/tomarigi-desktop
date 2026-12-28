@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "সেটিংস খুলুন"
+  },
+  "reportSetupHeading": {
+    "message": "রিপোর্ট পাওয়ার প্রস্তুতি"
+  },
+  "reportSetupAbout": {
+    "message": "আপনার AI এজেন্টের দীর্ঘ উত্তর টার্মিনালের বদলে Tomarigi-তে পড়ুন এবং মন্তব্যগুলো একসঙ্গে ফেরত পাঠান।"
+  },
+  "reportSetupTurnOn": {
+    "message": "আপনি যে এজেন্ট ব্যবহার করেন তার জন্য “$BUTTON$” চাপুন",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "এতে “tomarigi-report” যোগ হয়, যে স্কিল রিপোর্ট পাঠায়। অন্য কোনো সেটিং বদলায় না। স্কিলটি একই নির্মাতার অ্যাপ $APP$-এর সঙ্গে ভাগ করা, সেটি ইনস্টল করার দরকার নেই।",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "সেই এজেন্টের সঙ্গে নতুন সেশন শুরু করুন"
+  },
+  "reportSetupTry": {
+    "message": "পরীক্ষা করতে এটি বলুন"
+  },
+  "reportSetupPlace": {
+    "message": "যোগ হয় এখানে: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "বন্ধ থাকলে রিপোর্ট এলে শুধু Tomarigi-র আইকনে চিহ্ন পড়ে। আইকন না দেখলে রিপোর্ট দেখতে Tomarigi আবার খুলুন।"
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "এই ডেস্কটপ Tomarigi-র আইকন দেখায় না। বন্ধ থাকলে রিপোর্ট আসার কথা কিছুই জানাবে না।"
+  },
+  "loginStartLabel": {
+    "message": "লগ ইন করলে Tomarigi চালু করুন"
+  },
+  "loginStartNote": {
+    "message": "Tomarigi না চললে রিপোর্ট পাওয়া যায় না।"
+  },
+  "loginStartMac": {
+    "message": "Tomarigi macOS-এর সিস্টেম সেটিংসের লগইন আইটেমেও দেখা যায়। সেখানে বন্ধ করলে এখানে চালু দেখালেও এটি চালু হবে না।"
+  },
+  "reportSetupNotComing": {
+    "message": "বলার পরেও রিপোর্ট না এলে"
+  },
+  "reportSetupExtension": {
+    "message": "VS Code বা Cursor-এ সেশনের টার্মিনাল দেখাতে এক্সটেনশন ইনস্টল করুন"
+  },
+  "reportSetupExtensionName": {
+    "message": "এক্সটেনশনটির নাম $APP$, এটি Tomarigi-র সঙ্গেও কাজ করে।",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "প্রথমবার টার্মিনাল দেখালে macOS প্রতিটি টার্মিনাল অ্যাপের জন্য একবার জিজ্ঞাসা করে Tomarigi সেটি নিয়ন্ত্রণ করতে পারে কি না। অনুমতি দিন।"
+  },
+  "readAloudHeading": {
+    "message": "জোরে পড়া"
+  },
+  "readAloudAbout": {
+    "message": "রিপোর্ট এলে, বা সেশন বন্ধ করা যায় কি না তার উত্তর এলে, একটি কণ্ঠ জানায়।"
+  },
+  "foldersAbout": {
+    "message": "Tomarigi এখানে সেশনের রেকর্ড পড়ে প্রতিটি রিপোর্টকে তার সেশনের নাম দেয় এবং তার টার্মিনাল খুঁজে পায়। রিপোর্টের স্কিলও Claude Code-এর ফোল্ডারে যোগ হয়।"
+  },
+  "quitApp": {
+    "message": "Tomarigi বন্ধ করুন"
   }
 }

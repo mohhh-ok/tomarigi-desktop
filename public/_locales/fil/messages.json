@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Buksan ang mga setting"
+  },
+  "reportSetupHeading": {
+    "message": "Maghanda sa pagtanggap ng mga ulat"
+  },
+  "reportSetupAbout": {
+    "message": "Basahin ang mahahabang sagot ng iyong mga AI agent sa Tomarigi sa halip na sa terminal, at ibalik nang sabay-sabay ang mga komento mo."
+  },
+  "reportSetupTurnOn": {
+    "message": "Pindutin ang “$BUTTON$” para sa agent na ginagamit mo",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Idinaragdag nito ang “tomarigi-report”, ang skill na nagpapadala ng mga ulat. Walang ibang setting na nagbabago. Kabahagi ito ng $APP$, isang app ng parehong gumawa na hindi mo kailangang i-install.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Magsimula ng bagong session sa agent na iyon"
+  },
+  "reportSetupTry": {
+    "message": "Subukang hilingin ito"
+  },
+  "reportSetupPlace": {
+    "message": "Idinaragdag sa: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Kapag naka-off, minamarkahan lang ng ulat ang icon ng Tomarigi. Kung hindi mo makita ang icon, buksan muli ang Tomarigi para makita ang mga ulat."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Hindi ipinapakita ng desktop na ito ang icon ng Tomarigi. Kapag naka-off, walang magsasabing may dumating na ulat."
+  },
+  "loginStartLabel": {
+    "message": "Simulan ang Tomarigi pag-log in"
+  },
+  "loginStartNote": {
+    "message": "Habang hindi tumatakbo ang Tomarigi, hindi makakatanggap ng mga ulat."
+  },
+  "loginStartMac": {
+    "message": "Nakalista rin ang Tomarigi sa Login Items sa System Settings ng macOS. Kung i-off mo ito roon, hindi ito magsisimula kahit naka-on pa rin dito."
+  },
+  "reportSetupNotComing": {
+    "message": "Kung humiling ka at walang dumating na ulat"
+  },
+  "reportSetupExtension": {
+    "message": "Para ipakita ang terminal ng session sa VS Code o Cursor, i-install ang extension"
+  },
+  "reportSetupExtensionName": {
+    "message": "$APP$ ang pangalan ng extension at gumagana rin ito sa Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Sa unang pagpapakita mo ng terminal, isang beses magtatanong ang macOS sa bawat terminal app kung puwede itong kontrolin ng Tomarigi. Payagan ito."
+  },
+  "readAloudHeading": {
+    "message": "Pagbasa nang malakas"
+  },
+  "readAloudAbout": {
+    "message": "May boses na magsasabi kapag dumating ang ulat, o ang sagot kung puwedeng isara ang session."
+  },
+  "foldersAbout": {
+    "message": "Binabasa ng Tomarigi ang mga tala ng session dito para ipangalan ang bawat ulat sa session nito at mahanap ang terminal nito. Sa mga folder ng Claude Code rin idinaragdag ang skill sa ulat."
+  },
+  "quitApp": {
+    "message": "Umalis sa Tomarigi"
   }
 }

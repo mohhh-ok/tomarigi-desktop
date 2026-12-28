@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Відкрити налаштування"
+  },
+  "reportSetupHeading": {
+    "message": "Підготовка до отримання звітів"
+  },
+  "reportSetupAbout": {
+    "message": "Читайте довгі відповіді ШІ-агентів у Tomarigi, а не в терміналі, і надсилайте коментарі назад усі разом."
+  },
+  "reportSetupTurnOn": {
+    "message": "Натисніть «$BUTTON$» біля агента, яким користуєтеся",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Буде додано навичку «tomarigi-report», яка надсилає звіти. Інші налаштування не змінюються. Навичка спільна з $APP$, застосунком того самого автора, який не потрібно встановлювати.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Почніть нову сесію з цим агентом"
+  },
+  "reportSetupTry": {
+    "message": "Спробуйте попросити так"
+  },
+  "reportSetupPlace": {
+    "message": "Куди додається: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Якщо вимкнути, звіт лише позначить значок Tomarigi. Якщо значка не видно, відкрийте Tomarigi ще раз, щоб побачити звіти."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "На цьому робочому столі значок Tomarigi не показується: якщо вимкнути, ніщо не повідомить про новий звіт."
+  },
+  "loginStartLabel": {
+    "message": "Запускати Tomarigi під час входу в систему"
+  },
+  "loginStartNote": {
+    "message": "Поки Tomarigi не запущено, звіти не надходять."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi є і в списку елементів входу в Системних параметрах macOS. Якщо вимкнути його там, він не запуститься, навіть якщо тут увімкнено."
+  },
+  "reportSetupNotComing": {
+    "message": "Якщо попросили, а звіт не надходить"
+  },
+  "reportSetupExtension": {
+    "message": "Щоб показувати термінал сесії у VS Code або Cursor, установіть розширення"
+  },
+  "reportSetupExtensionName": {
+    "message": "Розширення називається $APP$ і працює також із Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Коли ви вперше показуєте термінал, macOS один раз для кожного застосунку термінала питає, чи може Tomarigi ним керувати. Дозвольте."
+  },
+  "readAloudHeading": {
+    "message": "Читання вголос"
+  },
+  "readAloudAbout": {
+    "message": "Голос повідомляє, коли надходить звіт або відповідь, чи можна закрити сесію."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi читає тут записи сесій, щоб назвати звіт іменем його сесії та знайти її термінал. До папок Claude Code також додається навичка звітів."
+  },
+  "quitApp": {
+    "message": "Завершити Tomarigi"
   }
 }

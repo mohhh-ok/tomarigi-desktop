@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Buka pengaturan"
+  },
+  "reportSetupHeading": {
+    "message": "Bersiap menerima laporan"
+  },
+  "reportSetupAbout": {
+    "message": "Baca jawaban panjang agen AI Anda di Tomarigi, bukan di terminal, lalu kirim balik semua komentar sekaligus."
+  },
+  "reportSetupTurnOn": {
+    "message": "Tekan “$BUTTON$” untuk agen yang Anda gunakan",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Ini menambahkan “tomarigi-report”, skill yang mengirim laporan. Pengaturan lain tidak berubah. Skill ini dipakai bersama $APP$, aplikasi dari pembuat yang sama yang tidak perlu Anda pasang.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Mulai sesi baru dengan agen itu"
+  },
+  "reportSetupTry": {
+    "message": "Coba minta ini"
+  },
+  "reportSetupPlace": {
+    "message": "Ditambahkan di: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Jika dimatikan, laporan hanya menandai ikon Tomarigi. Jika ikon tidak terlihat, buka lagi Tomarigi untuk melihat laporan."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Desktop ini tidak menampilkan ikon Tomarigi. Jika dimatikan, tidak ada yang memberi tahu bahwa laporan datang."
+  },
+  "loginStartLabel": {
+    "message": "Jalankan Tomarigi saat masuk ke komputer"
+  },
+  "loginStartNote": {
+    "message": "Selama Tomarigi tidak berjalan, laporan tidak dapat diterima."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi juga tercantum di Item Masuk pada Pengaturan Sistem macOS. Jika dimatikan di sana, Tomarigi tidak akan berjalan meskipun di sini masih aktif."
+  },
+  "reportSetupNotComing": {
+    "message": "Jika sudah diminta tetapi laporan tidak datang"
+  },
+  "reportSetupExtension": {
+    "message": "Untuk menampilkan terminal sesi di VS Code atau Cursor, pasang ekstensinya"
+  },
+  "reportSetupExtensionName": {
+    "message": "Ekstensi ini bernama $APP$ dan juga berfungsi dengan Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Saat pertama kali menampilkan terminal, macOS bertanya satu kali untuk tiap aplikasi terminal apakah Tomarigi boleh mengendalikannya. Izinkan."
+  },
+  "readAloudHeading": {
+    "message": "Bacakan"
+  },
+  "readAloudAbout": {
+    "message": "Suara memberi tahu saat laporan datang, atau jawaban apakah sesi bisa ditutup."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi membaca catatan sesi di sini untuk menamai tiap laporan sesuai sesinya dan menemukan terminalnya. Skill laporan juga ditambahkan ke folder Claude Code."
+  },
+  "quitApp": {
+    "message": "Keluar dari Tomarigi"
   }
 }

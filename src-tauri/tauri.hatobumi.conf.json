@@ -25,6 +25,13 @@
     }
   },
   "bundle": {
+    "icon": [
+      "icons/hatobumi/32x32.png",
+      "icons/hatobumi/128x128.png",
+      "icons/hatobumi/128x128@2x.png",
+      "icons/hatobumi/icon.icns",
+      "icons/hatobumi/icon.ico"
+    ],
     "macOS": {
       "infoPlist": "hatobumi/Info.plist",
       "files": {

@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "設定を開く"
+  },
+  "reportSetupHeading": {
+    "message": "報告を受け取る準備"
+  },
+  "reportSetupAbout": {
+    "message": "AI エージェントの長い返事を、ターミナルの代わりに Tomarigi で読めるようにします。コメントを付けて、まとめて返せます。"
+  },
+  "reportSetupTurnOn": {
+    "message": "使っているエージェントで「$BUTTON$」を押す",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "報告を送るためのスキル「tomarigi-report」を追加します。ほかの設定は変えません。同じ作者のアプリ $APP$ と共通のスキルですが、$APP$ を入れる必要はありません。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "そのエージェントで、新しいセッションを始める"
+  },
+  "reportSetupTry": {
+    "message": "試しに、こう頼む"
+  },
+  "reportSetupPlace": {
+    "message": "追加先: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "オフにすると、Tomarigi のアイコンに印が付くだけになります。アイコンが見つからないときは、もう一度 Tomarigi を開くと報告が出ます。"
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "このデスクトップには Tomarigi のアイコンが出ません。オフにすると、報告が届いても知らせる物がありません。"
+  },
+  "loginStartLabel": {
+    "message": "ログインしたら Tomarigi を起動する"
+  },
+  "loginStartNote": {
+    "message": "Tomarigi が動いていない間は、報告を受け取れません。"
+  },
+  "loginStartMac": {
+    "message": "macOS の「システム設定」の「ログイン項目」にも Tomarigi が出ます。そちらでオフにすると、ここがオンのままでも起動しません。"
+  },
+  "reportSetupNotComing": {
+    "message": "頼んでも報告が届かないとき"
+  },
+  "reportSetupExtension": {
+    "message": "VS Code と Cursor のターミナルを表示するには、拡張機能を入れてください"
+  },
+  "reportSetupExtensionName": {
+    "message": "拡張機能の名前は $APP$ ですが、Tomarigi でも使えます。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "初めてターミナルを表示するとき、操作してよいかを macOS がターミナルのアプリごとに 1 回聞きます。許可してください。"
+  },
+  "readAloudHeading": {
+    "message": "読み上げ"
+  },
+  "readAloudAbout": {
+    "message": "報告や、セッションを閉じてよいかの答えが届いたことを、声で知らせます。"
+  },
+  "foldersAbout": {
+    "message": "Tomarigi はここにあるセッションの記録を読んで、報告にセッションの名前を付け、そのターミナルを見つけます。Claude Code のフォルダは、報告のスキルを入れる先でもあります。"
+  },
+  "quitApp": {
+    "message": "Tomarigi を終了"
   }
 }

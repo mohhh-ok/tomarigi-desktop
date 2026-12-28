@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Avaa asetukset"
+  },
+  "reportSetupHeading": {
+    "message": "Valmistaudu vastaanottamaan raportteja"
+  },
+  "reportSetupAbout": {
+    "message": "Lue tekoälyagenttiesi pitkät vastaukset Tomarigissa päätteen sijaan ja lähetä kommenttisi takaisin yhdellä kertaa."
+  },
+  "reportSetupTurnOn": {
+    "message": "Paina käyttämäsi agentin kohdalla ”$BUTTON$”",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Tämä lisää taidon ”tomarigi-report”, joka lähettää raportit. Mikään muu asetus ei muutu. Taito on yhteinen saman tekijän sovelluksen $APP$ kanssa, eikä sitä tarvitse asentaa.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Aloita uusi istunto kyseisellä agentilla"
+  },
+  "reportSetupTry": {
+    "message": "Kokeile pyytää näin"
+  },
+  "reportSetupPlace": {
+    "message": "Lisätään tänne: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Kun tämä on pois, raportti vain merkitsee sovelluksen Tomarigi kuvakkeen. Jos et näe kuvaketta, avaa Tomarigi uudelleen nähdäksesi raportit."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Tämä työpöytä ei näytä sovelluksen Tomarigi kuvaketta. Kun tämä on pois, mikään ei kerro raportin tulosta."
+  },
+  "loginStartLabel": {
+    "message": "Käynnistä Tomarigi sisäänkirjautuessa"
+  },
+  "loginStartNote": {
+    "message": "Kun Tomarigi ei ole käynnissä, raportteja ei voi vastaanottaa."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi näkyy myös macOS:n Järjestelmäasetusten sisäänkirjautumiskohteissa. Jos poistat sen käytöstä siellä, se ei käynnisty, vaikka se olisi täällä päällä."
+  },
+  "reportSetupNotComing": {
+    "message": "Jos pyydät eikä raporttia tule"
+  },
+  "reportSetupExtension": {
+    "message": "Asenna laajennus, jos haluat näyttää istunnon päätteen VS Codessa tai Cursorissa"
+  },
+  "reportSetupExtensionName": {
+    "message": "Laajennuksen nimi on $APP$, ja se toimii myös sovelluksen Tomarigi kanssa.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Kun näytät päätteen ensimmäisen kerran, macOS kysyy kerran kustakin pääteohjelmasta, saako Tomarigi ohjata sitä. Salli se."
+  },
+  "readAloudHeading": {
+    "message": "Ääneen lukeminen"
+  },
+  "readAloudAbout": {
+    "message": "Ääni kertoo, kun raportti tulee tai kun tulee vastaus, voiko istunnon sulkea."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi lukee täällä istuntojen lokit nimetäkseen raportit istuntojen mukaan ja löytääkseen niiden päätteet. Myös raporttitaito lisätään Claude Coden kansioihin."
+  },
+  "quitApp": {
+    "message": "Lopeta Tomarigi"
   }
 }

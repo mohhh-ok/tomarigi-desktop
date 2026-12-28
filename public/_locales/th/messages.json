@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "เปิดการตั้งค่า"
+  },
+  "reportSetupHeading": {
+    "message": "เตรียมรับรายงาน"
+  },
+  "reportSetupAbout": {
+    "message": "อ่านคำตอบยาวๆ ของเอเจนต์ AI ใน Tomarigi แทนเทอร์มินัล และส่งความคิดเห็นกลับได้พร้อมกัน"
+  },
+  "reportSetupTurnOn": {
+    "message": "กด “$BUTTON$” ของเอเจนต์ที่คุณใช้",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "การกดนี้จะเพิ่ม “tomarigi-report” ซึ่งเป็นสกิลที่ใช้ส่งรายงาน โดยไม่เปลี่ยนการตั้งค่าอื่น สกิลนี้ใช้ร่วมกับ $APP$ แอปของผู้สร้างคนเดียวกัน ซึ่งไม่จำเป็นต้องติดตั้ง",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "เริ่มเซสชันใหม่กับเอเจนต์นั้น"
+  },
+  "reportSetupTry": {
+    "message": "ลองขอแบบนี้"
+  },
+  "reportSetupPlace": {
+    "message": "เพิ่มที่: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "หากปิด เมื่อรายงานมาถึงจะมีเพียงเครื่องหมายบนไอคอน Tomarigi หากไม่เห็นไอคอน ให้เปิด Tomarigi อีกครั้งเพื่อดูรายงาน"
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "เดสก์ท็อปนี้ไม่แสดงไอคอน Tomarigi หากปิด จะไม่มีอะไรแจ้งว่ารายงานมาถึง"
+  },
+  "loginStartLabel": {
+    "message": "เปิด Tomarigi เมื่อเข้าสู่ระบบ"
+  },
+  "loginStartNote": {
+    "message": "ระหว่างที่ Tomarigi ไม่ทำงาน จะรับรายงานไม่ได้"
+  },
+  "loginStartMac": {
+    "message": "Tomarigi จะอยู่ในรายการเข้าสู่ระบบในการตั้งค่าระบบของ macOS ด้วย หากปิดที่นั่น แอปจะไม่เปิด แม้ที่นี่ยังเปิดอยู่"
+  },
+  "reportSetupNotComing": {
+    "message": "เมื่อขอแล้วแต่รายงานไม่มา"
+  },
+  "reportSetupExtension": {
+    "message": "หากต้องการแสดงเทอร์มินัลของเซสชันใน VS Code หรือ Cursor ให้ติดตั้งส่วนขยาย"
+  },
+  "reportSetupExtensionName": {
+    "message": "ส่วนขยายนี้ชื่อ $APP$ และใช้กับ Tomarigi ได้ด้วย",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "ครั้งแรกที่แสดงเทอร์มินัล macOS จะถามหนึ่งครั้งต่อแอปเทอร์มินัลว่าให้ Tomarigi ควบคุมได้หรือไม่ โปรดอนุญาต"
+  },
+  "readAloudHeading": {
+    "message": "อ่านออกเสียง"
+  },
+  "readAloudAbout": {
+    "message": "มีเสียงบอกเมื่อรายงานมาถึง หรือเมื่อได้คำตอบว่าปิดเซสชันได้หรือไม่"
+  },
+  "foldersAbout": {
+    "message": "Tomarigi อ่านบันทึกเซสชันที่นี่เพื่อตั้งชื่อรายงานตามเซสชันและหาเทอร์มินัลของเซสชันนั้น โฟลเดอร์ของ Claude Code ยังเป็นที่เพิ่มสกิลรายงานด้วย"
+  },
+  "quitApp": {
+    "message": "ออกจาก Tomarigi"
   }
 }

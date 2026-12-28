@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Otvoriť nastavenia"
+  },
+  "reportSetupHeading": {
+    "message": "Príprava na príjem hlásení"
+  },
+  "reportSetupAbout": {
+    "message": "Čítajte dlhé odpovede agentov AI v Tomarigi namiesto v termináli a posielajte komentáre späť naraz."
+  },
+  "reportSetupTurnOn": {
+    "message": "Pri agentovi, ktorého používate, stlačte „$BUTTON$“",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Pridá sa „tomarigi-report“, zručnosť, ktorá posiela hlásenia. Žiadne iné nastavenie sa nezmení. Je spoločná s $APP$, aplikáciou toho istého autora, ktorú nemusíte inštalovať.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Spustite s týmto agentom novú reláciu"
+  },
+  "reportSetupTry": {
+    "message": "Skúste požiadať takto"
+  },
+  "reportSetupPlace": {
+    "message": "Umiestnenie: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Ak je vypnuté, hlásenie len označí ikonu Tomarigi. Ak ikonu nevidíte, otvorte Tomarigi znova a hlásenia sa zobrazia."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Táto plocha ikonu Tomarigi nezobrazuje. Ak je vypnuté, nič neoznámi, že prišlo hlásenie."
+  },
+  "loginStartLabel": {
+    "message": "Spúšťať Tomarigi po prihlásení"
+  },
+  "loginStartNote": {
+    "message": "Keď Tomarigi nebeží, nemožno prijímať hlásenia."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi je aj v položkách prihlásenia v Systémových nastaveniach macOS. Ak ho vypnete tam, nespustí sa, aj keď je tu zapnuté."
+  },
+  "reportSetupNotComing": {
+    "message": "Keď požiadate a hlásenie nepríde"
+  },
+  "reportSetupExtension": {
+    "message": "Ak chcete zobraziť terminál relácie vo VS Code alebo Cursore, nainštalujte rozšírenie"
+  },
+  "reportSetupExtensionName": {
+    "message": "Rozšírenie sa volá $APP$ a funguje aj s Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Pri prvom zobrazení terminálu sa macOS raz pre každú terminálovú aplikáciu opýta, či ju Tomarigi smie ovládať. Povoľte to."
+  },
+  "readAloudHeading": {
+    "message": "Čítanie nahlas"
+  },
+  "readAloudAbout": {
+    "message": "Hlas oznámi, keď príde hlásenie alebo odpoveď, či možno reláciu zatvoriť."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi tu číta záznamy relácií, aby hlásenie pomenoval podľa relácie a našiel jej terminál. Do priečinkov Claude Code sa pridáva aj zručnosť na hlásenia."
+  },
+  "quitApp": {
+    "message": "Ukončiť Tomarigi"
   }
 }

@@ -233,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 7 of "Order of step 2", without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 8 of "Order of step 2". The dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -285,7 +285,7 @@ Configuration: `tauri.hatobumi.conf.json` is merged over `tauri.conf.json` (JSON
 
 ### The files
 
-- `src/hatobumi/`: `boot.tsx`, `sessions-page.tsx` (never shown), `settings-app.tsx`, `reports-section.tsx` (the first launch's section). `src/perch/main.tsx` starts this boot or Tomarigi's. The report window is the same component in both; what only Hatobumi's has is in `perch/report-empty.tsx`, `perch/report-answers.tsx`, `perch/use-report-answers.ts` and `lib/report-answers.ts`
+- `src/hatobumi/`: `boot.tsx`, `sessions-page.tsx` (never shown), `settings-app.tsx`, `reports-section.tsx` (the first launch's section). Both apps' settings windows are made of `perch/settings-frame.tsx`, `perch/settings-sections.ts`, `perch/report-setup.tsx` and the sections in `perch/settings/`; each names its own sections. `src/perch/main.tsx` starts this boot or Tomarigi's. The report window is the same component in both; what only Hatobumi's has is in `perch/report-empty.tsx`, `perch/report-answers.tsx`, `perch/use-report-answers.ts` and `lib/report-answers.ts`
 - `src-tauri/src/hatobumi/`: `mod.rs` (the setup), `menu.rs` (icon and menu), `arrivals.rs` (noticing), `answers.rs` (the answers to close requests), `login.rs` (starting at login). What `lib.rs` does for Tomarigi's window at setup moves to `perch_app.rs`, unchanged; `run()` picks one of the two by `this_app`
 - The commands stay one list in one binary. What a page of Hatobumi may call is the capability `hatobumi`: files, sessions, focus, reports, close requests, settings, updates, and the system's and the local server's voice. Not the AI keys, the AI calls, the icon sets or the floating window's
 - `tests/hatobumi-border.test.ts`: from Hatobumi's boot no bird, garden, bubble, tab, concierge, summary, AI key or judge file is reached. Parted for it: `voice.ts` (the voice itself is `lib/readout.ts`, a report's and an answer's words `lib/report-readout.ts`; the sessions' and the concierge's stay), `chirp.ts` (the AudioContext is `lib/audio-context.ts`), `settings-store.ts` (the chirps', the concierge's and the tab's are `lib/perch-store.ts`), `judge.ts` (two types, `lib/http-reply.ts`), `source.ts` (`use-roots.ts` needs two fields of it) and `settings-file.ts` (below). The scan (`sessions.ts`) is reached, as the sessions' names come from it (A4)
@@ -348,15 +348,16 @@ Rust does it, in `arrivals.rs`; the page only makes it better.
 - The icon's tooltip has the count
 - Where no icon shows, nothing depends on it: opening the app reaches the reports, the settings and Quit (A7), and windows open by themselves unless turned off. On Linux the app asks the desktop whether anything shows such icons (`org.kde.StatusNotifierWatcher`, `IsStatusNotifierHostRegistered`); when not, the note under the switch says that with it off nothing tells of a report. macOS doesn't tell an app that its icon is hidden for lack of room, so there the note says what to do: open Hatobumi again
 - The app has no Dock icon, as Tomarigi with the floating window
+- The app icon (Finder, the notes macOS shows, the taskbar) is the menu bar's envelope on a gold tile, with no bird. `src-tauri/icons/hatobumi/` is made from `src-tauri/app-icon-hatobumi.svg` with `bunx tauri icon src-tauri/app-icon-hatobumi.svg -o <temp dir>`, copying only the files `tauri.hatobumi.conf.json` names
 
 ### Settings
 
 A window of its own as today, 760 × 720 at first (less on a smaller screen), so the end of the first launch's section isn't cut off. Sections: Reports, Read aloud, Watched folders, Settings file, Updates; under them "Quit Hatobumi" (A7).
 
 - It opens by itself on "Reports" when `settings.json` wasn't there at launch, only then
-- Reports, as `first.png`: the three steps, the two switches, then closed "When no report comes" with the lines to paste, and the attachments' deletion under it (RB12). With no agent installed, step 1 says which agents it works with; a row gets its button when its agent is there, looked at again when the window gets the focus, as today
+- Reports, as `first.png`: the three steps, the two switches, then closed "When no report comes" with the lines to paste, and the attachments' deletion under it (RB12). Step 1 names the button its rows have, which is another one while the other app receives the reports. With no agent installed, step 1 says which agents it works with; a row gets its button when its agent is there, looked at again when the window gets the focus, as today
 - The switches: opening by itself (on from the start in Hatobumi, so `report-auto-open.ts` takes its default from `this-app.ts`), and starting at login
-- Going to a pane: a line in the same section says that VS Code and Cursor need the extension, with a link, and that macOS asks once for each terminal app (A2)
+- Going to a pane: lines at the end of the same section say that VS Code and Cursor need the extension, with a link, and that macOS asks once for each terminal app (A2)
 - Read aloud: the switch, the volume and the voice (the system's or a local server's). No AI key anywhere
 - Watched folders: Claude Code's and Codex's only, also when adding one. A line above says what they are for: Hatobumi reads the sessions there to name each report after its session and to find its terminal, and Claude Code's folders are also where the skill is put
 - One word for a session in every text: セッション in Japanese, "session" in English, and the word each language already uses in the report window. The first launch's step 2 changes to it
@@ -418,7 +419,7 @@ The mark, `tomarigi-app.json`:
 
 ### The editor extension
 
-One extension serves both apps, as it is. It writes each window's terminals into `~/.tomarigi/vscode/` and answers the address opened; neither names the app that asks. So Hatobumi reads that folder too, the only thing it reads of Tomarigi's, and the extension makes it when Tomarigi was never there. A second extension would make people with both apps install two for one job. Its name and description say that it is for Tomarigi and Hatobumi from the next version; its ID stays. Hatobumi's texts call it "the extension shared with Tomarigi", so its name surprises nobody.
+One extension serves both apps, as it is. It writes each window's terminals into `~/.tomarigi/vscode/` and answers the address opened; neither names the app that asks. So Hatobumi reads that folder too, the only thing it reads of Tomarigi's, and the extension makes it when Tomarigi was never there. A second extension would make people with both apps install two for one job. Its name and description say that it is for Tomarigi and Hatobumi from the next version; its ID stays. Hatobumi's settings say that it is named Tomarigi and works with Hatobumi too, so its name surprises nobody.
 
 ### Languages (A14)
 

@@ -2132,9 +2132,89 @@
     }
   },
   "reportNotReadyNoAgent": {
-    "message": "이 컴퓨터에서 Claude Code나 Codex를 찾을 수 없어요. 둘 중 하나를 설치하면 보고서를 받을 수 있습니다."
+    "message": "이 컴퓨터에서 Claude Code나 Codex를 찾을 수 없습니다. 둘 중 하나를 설치하면 보고서를 받을 수 있습니다."
   },
   "reportNotReadyOpen": {
     "message": "설정 열기"
+  },
+  "reportSetupHeading": {
+    "message": "보고서를 받을 준비"
+  },
+  "reportSetupAbout": {
+    "message": "AI 에이전트의 긴 답변을 터미널 대신 Tomarigi에서 읽고, 댓글을 달아 한꺼번에 돌려보낼 수 있습니다."
+  },
+  "reportSetupTurnOn": {
+    "message": "사용하는 에이전트에서 '$BUTTON$' 누르기",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "보고서를 보내는 스킬 'tomarigi-report'를 추가합니다. 다른 설정은 바꾸지 않습니다. 같은 제작자의 앱 $APP$ 앱과 함께 쓰는 스킬이지만, 그 앱을 설치할 필요는 없습니다.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "그 에이전트에서 새 세션 시작하기"
+  },
+  "reportSetupTry": {
+    "message": "시험 삼아 이렇게 부탁하기"
+  },
+  "reportSetupPlace": {
+    "message": "추가 위치: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "끄면 보고서가 와도 Tomarigi 아이콘에 표시만 붙습니다. 아이콘이 보이지 않으면 Tomarigi 앱을 다시 열어 보고서를 확인하세요."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "이 데스크톱에는 Tomarigi 아이콘이 나오지 않습니다. 끄면 보고서가 와도 알려 주는 것이 없습니다."
+  },
+  "loginStartLabel": {
+    "message": "로그인할 때 Tomarigi 시작"
+  },
+  "loginStartNote": {
+    "message": "Tomarigi 앱이 실행 중이 아니면 보고서를 받을 수 없습니다."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi 앱은 macOS '시스템 설정'의 '로그인 항목'에도 나옵니다. 그곳에서 끄면 여기가 켜져 있어도 시작되지 않습니다."
+  },
+  "reportSetupNotComing": {
+    "message": "부탁해도 보고서가 오지 않을 때"
+  },
+  "reportSetupExtension": {
+    "message": "VS Code나 Cursor의 터미널을 표시하려면 확장 프로그램을 설치하세요"
+  },
+  "reportSetupExtensionName": {
+    "message": "확장 프로그램 이름은 $APP$ 이지만 Tomarigi 앱에서도 쓸 수 있습니다.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "터미널을 처음 표시할 때 macOS가 터미널 앱마다 한 번씩 제어를 허용할지 묻습니다. 허용해 주세요."
+  },
+  "readAloudHeading": {
+    "message": "소리 내어 읽기"
+  },
+  "readAloudAbout": {
+    "message": "보고서나, 세션을 닫아도 되는지에 대한 답변이 오면 음성으로 알려 줍니다."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi 앱은 여기 있는 세션 기록을 읽어 보고서에 세션 이름을 붙이고 그 터미널을 찾습니다. Claude Code 폴더는 보고서 스킬을 추가하는 곳이기도 합니다."
+  },
+  "quitApp": {
+    "message": "Tomarigi 종료"
   }
 }

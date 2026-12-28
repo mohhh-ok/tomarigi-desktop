@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Odpri nastavitve"
+  },
+  "reportSetupHeading": {
+    "message": "Priprava na prejemanje poročil"
+  },
+  "reportSetupAbout": {
+    "message": "Dolge odgovore agentov UI berite v Tomarigi namesto v terminalu in vse komentarje vrnite naenkrat."
+  },
+  "reportSetupTurnOn": {
+    "message": "Pri agentu, ki ga uporabljate, pritisnite »$BUTTON$«",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Doda se »tomarigi-report«, veščina, ki pošilja poročila. Nobena druga nastavitev se ne spremeni. Skupna je z $APP$, aplikacijo istega avtorja, ki je ni treba namestiti.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "S tem agentom začnite novo sejo"
+  },
+  "reportSetupTry": {
+    "message": "Poskusite prositi tako"
+  },
+  "reportSetupPlace": {
+    "message": "Doda se v: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Ko je izklopljeno, poročilo le označi ikono Tomarigi. Če ikone ne vidite, znova odprite Tomarigi in poročila se prikažejo."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "To namizje ne prikazuje ikone Tomarigi. Ko je izklopljeno, nič ne sporoči, da je prispelo poročilo."
+  },
+  "loginStartLabel": {
+    "message": "Zaženi Tomarigi ob prijavi"
+  },
+  "loginStartNote": {
+    "message": "Dokler Tomarigi ne teče, poročil ni mogoče prejemati."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi je tudi med prijavnimi predmeti v Sistemskih nastavitvah macOS. Če ga izklopite tam, se ne zažene, čeprav je tukaj vklopljen."
+  },
+  "reportSetupNotComing": {
+    "message": "Če prosite, pa poročila ni"
+  },
+  "reportSetupExtension": {
+    "message": "Za prikaz terminala seje v VS Code ali Cursorju namestite razširitev"
+  },
+  "reportSetupExtensionName": {
+    "message": "Razširitev se imenuje $APP$ in deluje tudi s Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Ko prvič prikažete terminal, macOS enkrat za vsako terminalsko aplikacijo vpraša, ali jo sme Tomarigi upravljati. Dovolite."
+  },
+  "readAloudHeading": {
+    "message": "Glasno branje"
+  },
+  "readAloudAbout": {
+    "message": "Glas sporoči, ko prispe poročilo ali odgovor, ali se seja lahko zapre."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi tukaj bere zapise sej, da poročilo poimenuje po seji in najde njen terminal. V mape Claude Code se doda tudi veščina za poročila."
+  },
+  "quitApp": {
+    "message": "Zapri Tomarigi"
   }
 }

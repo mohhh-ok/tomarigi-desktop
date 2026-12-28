@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Åpne innstillingene"
+  },
+  "reportSetupHeading": {
+    "message": "Gjør deg klar til å motta rapporter"
+  },
+  "reportSetupAbout": {
+    "message": "Les de lange svarene fra AI-agentene dine i Tomarigi i stedet for i terminalen, og send alle kommentarene tilbake på én gang."
+  },
+  "reportSetupTurnOn": {
+    "message": "Trykk på «$BUTTON$» for agenten du bruker",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Dette legger til «tomarigi-report», ferdigheten som sender rapporter. Ingen andre innstillinger endres. Den deles med $APP$, en app fra samme utvikler som du ikke trenger å installere.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Start en ny økt med den agenten"
+  },
+  "reportSetupTry": {
+    "message": "Prøv å be om dette"
+  },
+  "reportSetupPlace": {
+    "message": "Legges til i: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Når det er av, markerer en rapport bare ikonet til Tomarigi. Ser du ikke ikonet, åpner du Tomarigi på nytt for å se rapportene."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Dette skrivebordet viser ikke ikonet til Tomarigi. Når det er av, sier ingenting fra om at en rapport har kommet."
+  },
+  "loginStartLabel": {
+    "message": "Start Tomarigi ved innlogging"
+  },
+  "loginStartNote": {
+    "message": "Når Tomarigi ikke kjører, kan ikke rapporter mottas."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi står også under påloggingsobjekter i Systeminnstillinger i macOS. Slår du det av der, starter det ikke, selv om det er på her."
+  },
+  "reportSetupNotComing": {
+    "message": "Hvis du ber og ingen rapport kommer"
+  },
+  "reportSetupExtension": {
+    "message": "Installer utvidelsen for å vise terminalen til en økt i VS Code eller Cursor"
+  },
+  "reportSetupExtensionName": {
+    "message": "Utvidelsen heter $APP$ og fungerer også med Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Første gang du viser en terminal, spør macOS én gang per terminalapp om Tomarigi kan styre den. Tillat det."
+  },
+  "readAloudHeading": {
+    "message": "Opplesing"
+  },
+  "readAloudAbout": {
+    "message": "En stemme sier fra når en rapport kommer, eller svaret på om en økt kan lukkes."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi leser øktloggene her for å gi hver rapport navn etter økten og finne terminalen dens. Rapportferdigheten legges også til i mappene til Claude Code."
+  },
+  "quitApp": {
+    "message": "Avslutt Tomarigi"
   }
 }

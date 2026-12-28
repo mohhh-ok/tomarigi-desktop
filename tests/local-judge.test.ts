@@ -5,9 +5,9 @@ import {
   LOCAL_NO_MATCHING_JSON,
   localChatBody,
   parseLocalChatReply,
-  pickLocalModel,
   stripThinking,
 } from "../src/lib/local-judge";
+import { pickLocalModel } from "../src/lib/pick-model";
 import { isValidBaseUrl } from "../src/lib/settings-checks";
 import { anyAiProviderSetUp, resolveAiProvider } from "../src/lib/api-keys";
 import { askConcierge, buildConciergePayload } from "../src/lib/concierge";

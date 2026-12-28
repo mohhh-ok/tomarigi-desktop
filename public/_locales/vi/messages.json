@@ -2107,7 +2107,7 @@
     "message": "Chưa sẵn sàng nhận báo cáo"
   },
   "reportNotReadyTurnOn": {
-    "message": "Để nhận báo cáo, vào “$SECTION$” trong cài đặt và nhấn “$BUTTON$” cho tác nhân bạn dùng.",
+    "message": "Để nhận báo cáo, vào “$SECTION$” trong cài đặt và nhấn “$BUTTON$” cho tác tử bạn dùng.",
     "placeholders": {
       "section": {
         "content": "$1"
@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Mở cài đặt"
+  },
+  "reportSetupHeading": {
+    "message": "Chuẩn bị nhận báo cáo"
+  },
+  "reportSetupAbout": {
+    "message": "Đọc các câu trả lời dài của tác tử AI trong Tomarigi thay vì trong terminal, và gửi lại mọi nhận xét cùng lúc."
+  },
+  "reportSetupTurnOn": {
+    "message": "Nhấn “$BUTTON$” cho tác tử bạn dùng",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Thao tác này thêm “tomarigi-report”, kỹ năng gửi báo cáo. Không cài đặt nào khác thay đổi. Kỹ năng này dùng chung với $APP$, một ứng dụng của cùng tác giả mà bạn không cần cài.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Bắt đầu một phiên mới với tác tử đó"
+  },
+  "reportSetupTry": {
+    "message": "Thử nhờ như sau"
+  },
+  "reportSetupPlace": {
+    "message": "Thêm vào: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Khi tắt, báo cáo chỉ đánh dấu biểu tượng Tomarigi. Nếu không thấy biểu tượng, hãy mở lại Tomarigi để xem báo cáo."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Màn hình này không hiện biểu tượng Tomarigi. Khi tắt, không có gì báo rằng báo cáo đã đến."
+  },
+  "loginStartLabel": {
+    "message": "Khởi động Tomarigi khi đăng nhập"
+  },
+  "loginStartNote": {
+    "message": "Khi Tomarigi không chạy thì không nhận được báo cáo."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi cũng có trong Mục đăng nhập ở Cài đặt hệ thống của macOS. Nếu tắt ở đó, ứng dụng sẽ không khởi động dù ở đây vẫn bật."
+  },
+  "reportSetupNotComing": {
+    "message": "Khi đã nhờ mà báo cáo không đến"
+  },
+  "reportSetupExtension": {
+    "message": "Để hiện terminal của phiên trong VS Code hoặc Cursor, hãy cài tiện ích mở rộng"
+  },
+  "reportSetupExtensionName": {
+    "message": "Tiện ích này có tên $APP$ và cũng dùng được với Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Lần đầu hiện terminal, macOS hỏi một lần cho mỗi ứng dụng terminal xem Tomarigi có được điều khiển không. Hãy cho phép."
+  },
+  "readAloudHeading": {
+    "message": "Đọc thành tiếng"
+  },
+  "readAloudAbout": {
+    "message": "Giọng nói báo khi có báo cáo, hoặc khi có câu trả lời phiên có thể đóng hay không."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi đọc bản ghi phiên ở đây để đặt tên báo cáo theo phiên và tìm terminal của phiên. Kỹ năng báo cáo cũng được thêm vào thư mục của Claude Code."
+  },
+  "quitApp": {
+    "message": "Thoát Tomarigi"
   }
 }

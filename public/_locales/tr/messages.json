@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Ayarları aç"
+  },
+  "reportSetupHeading": {
+    "message": "Rapor almaya hazırlanın"
+  },
+  "reportSetupAbout": {
+    "message": "Yapay zekâ ajanlarınızın uzun yanıtlarını terminal yerine Tomarigi’de okuyun ve yorumlarınızı topluca geri gönderin."
+  },
+  "reportSetupTurnOn": {
+    "message": "Kullandığınız ajanda “$BUTTON$” düğmesine basın",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Bu, raporları gönderen “tomarigi-report” becerisini ekler. Başka hiçbir ayar değişmez. Beceri, aynı geliştiricinin $APP$ uygulamasıyla ortaktır; o uygulamayı yüklemeniz gerekmez.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "O ajanla yeni bir oturum başlatın"
+  },
+  "reportSetupTry": {
+    "message": "Denemek için şunu isteyin"
+  },
+  "reportSetupPlace": {
+    "message": "Eklendiği yer: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Kapatırsanız rapor geldiğinde yalnızca Tomarigi simgesine işaret konur. Simgeyi göremiyorsanız raporları görmek için Tomarigi’yi yeniden açın."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Bu masaüstü Tomarigi simgesini göstermiyor. Kapatırsanız raporun geldiğini hiçbir şey bildirmez."
+  },
+  "loginStartLabel": {
+    "message": "Oturum açtığımda Tomarigi’yi başlat"
+  },
+  "loginStartNote": {
+    "message": "Tomarigi çalışmıyorken rapor alınamaz."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi, macOS Sistem Ayarları’ndaki giriş öğelerinde de görünür. Orada kapatırsanız burada açık görünse bile başlamaz."
+  },
+  "reportSetupNotComing": {
+    "message": "İstediğiniz hâlde rapor gelmiyorsa"
+  },
+  "reportSetupExtension": {
+    "message": "VS Code veya Cursor’daki oturumun terminalini göstermek için uzantıyı yükleyin"
+  },
+  "reportSetupExtensionName": {
+    "message": "Uzantının adı $APP$; Tomarigi ile de çalışır.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Bir terminali ilk kez gösterdiğinizde macOS, her terminal uygulaması için bir kez Tomarigi’nin onu denetleyip denetleyemeyeceğini sorar. İzin verin."
+  },
+  "readAloudHeading": {
+    "message": "Sesli okuma"
+  },
+  "readAloudAbout": {
+    "message": "Rapor ya da bir oturumun kapatılıp kapatılamayacağının yanıtı geldiğinde bir ses haber verir."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi, her rapora oturumunun adını vermek ve terminalini bulmak için buradaki oturum kayıtlarını okur. Rapor becerisi de Claude Code klasörlerine eklenir."
+  },
+  "quitApp": {
+    "message": "Tomarigi’den çık"
   }
 }

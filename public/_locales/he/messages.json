@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "פתיחת ההגדרות"
+  },
+  "reportSetupHeading": {
+    "message": "הכנה לקבלת דוחות"
+  },
+  "reportSetupAbout": {
+    "message": "קראו את התשובות הארוכות של סוכני ה־AI ב־Tomarigi במקום בטרמינל, והחזירו את ההערות שלכם בבת אחת."
+  },
+  "reportSetupTurnOn": {
+    "message": "לחצו על ”$BUTTON$” ליד הסוכן שבו אתם משתמשים",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "פעולה זו מוסיפה את ”tomarigi-report”, המיומנות ששולחת דוחות. שום הגדרה אחרת לא משתנה. המיומנות משותפת עם $APP$, אפליקציה של אותו יוצר שאין צורך להתקין.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "התחילו סשן חדש עם הסוכן הזה"
+  },
+  "reportSetupTry": {
+    "message": "נסו לבקש כך"
+  },
+  "reportSetupPlace": {
+    "message": "מיקום ההוספה: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "אם מכבים, דוח רק מסמן את הסמל של Tomarigi. אם אינכם רואים את הסמל, פתחו שוב את Tomarigi כדי לראות את הדוחות."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "שולחן העבודה הזה לא מציג את הסמל של Tomarigi. אם מכבים, דבר לא יודיע שהגיע דוח."
+  },
+  "loginStartLabel": {
+    "message": "הפעלת Tomarigi בעת הכניסה למחשב"
+  },
+  "loginStartNote": {
+    "message": "כש־Tomarigi לא פועל, אי אפשר לקבל דוחות."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi מופיע גם בפריטי ההתחברות בהגדרות המערכת של macOS. אם תכבו אותו שם, הוא לא יופעל גם אם כאן הוא עדיין פעיל."
+  },
+  "reportSetupNotComing": {
+    "message": "אם ביקשתם ולא הגיע דוח"
+  },
+  "reportSetupExtension": {
+    "message": "כדי להציג טרמינל של סשן ב־VS Code או ב־Cursor, התקינו את התוסף"
+  },
+  "reportSetupExtensionName": {
+    "message": "שם התוסף הוא $APP$ והוא פועל גם עם Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "בפעם הראשונה שמציגים טרמינל, macOS שואלת פעם אחת לכל אפליקציית טרמינל אם Tomarigi רשאי לשלוט בה. אשרו."
+  },
+  "readAloudHeading": {
+    "message": "הקראה"
+  },
+  "readAloudAbout": {
+    "message": "קול מודיע כשמגיע דוח, או תשובה אם אפשר לסגור סשן."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi קורא כאן את רישומי הסשנים כדי לתת לכל דוח את שם הסשן שלו ולמצוא את הטרמינל שלו. לתיקיות של Claude Code נוספת גם מיומנות הדוחות."
+  },
+  "quitApp": {
+    "message": "יציאה מ־Tomarigi"
   }
 }

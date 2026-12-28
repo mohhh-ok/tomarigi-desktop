@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { t, uiLanguage } from "@/lib/i18n";
 import { primeAudio } from "@/lib/audio-context";
-import { pickLocalModel } from "@/lib/local-judge";
+import { pickLocalModel } from "@/lib/pick-model";
 import { checkLocalTts, isValidBaseUrl, TTS_TEST_FAILURE_MESSAGE } from "@/lib/settings-checks";
 import {
   baseUrlForKind,

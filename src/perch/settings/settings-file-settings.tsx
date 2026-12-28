@@ -1,50 +1,45 @@
 // "Settings file" on the settings screen (docs/design/settings-file.md "Settings file", Detailed design (g)): where the file is, a
 // button that shows it in the file manager, the instruction to paste into an AI agent, and what this launch took from
-// the file. While it applies, the note that the MCP server was removed, with the command that unregisters it
-import { MdClose, MdFolderOpen } from "react-icons/md";
+// the file
+import { useEffect, useState, type ReactNode } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { MdFolderOpen } from "react-icons/md";
 import { t } from "@/lib/i18n";
+import { THIS_APP } from "@/lib/this-app";
 import { CodeBlock, CopyButton } from "./copy-button";
 import { REVEAL } from "./reveal";
 import type { FileNoteLine } from "../use-settings-file";
 
-export interface SettingsFilePaths {
+interface SettingsFilePaths {
   settings: string;
   settingsAbsolute: string;
   readme: string;
   log: string;
 }
 
-const REMOVE_COMMAND = "claude mcp remove --scope user tomarigi";
 const clock = (at: number) => new Date(at).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
 export function SettingsFileSettings({
-  paths,
   recent,
-  mcpNote,
-  onCloseMcpNote,
-  onReveal,
+  note,
 }: {
-  paths: SettingsFilePaths | null;
   recent: FileNoteLine[];
-  mcpNote: boolean;
-  onCloseMcpNote: () => void;
-  onReveal: (path: string) => void;
+  // Over the section's words
+  note?: ReactNode;
 }) {
+  const [paths, setPaths] = useState<SettingsFilePaths | null>(null);
+  useEffect(() => {
+    // Outside the app (the browser mock) the everyday build's paths, so the section can be looked at
+    void invoke<SettingsFilePaths | null>("settings_file_paths").then(setPaths, () =>
+      setPaths({ settings: `~/.${THIS_APP}/settings.json`, settingsAbsolute: "", readme: `~/.${THIS_APP}/README.md`, log: "" }),
+    );
+  }, []);
+  const onReveal = (path: string) =>
+    void import("@tauri-apps/plugin-opener").then((m) => m.revealItemInDir(path)).catch(() => {});
   return (
     <section className="settings-file">
       <h2>{t("settingsFileHeading")}</h2>
-      {mcpNote && (
-        <div className="settings-file-mcp" role="status">
-          <button className="settings-file-mcp-close" onClick={onCloseMcpNote} aria-label={t("settingsFileCloseNote")} title={t("settingsFileCloseNote")}>
-            <MdClose size={16} />
-          </button>
-          <p className="settings-file-mcp-title">{t("settingsFileMcpRemoved")}</p>
-          <p className="settings-note">{t("settingsFileMcpRemovedWhy")}</p>
-          <p className="settings-note">{t("settingsFileMcpRemoveHint")}</p>
-          <CodeBlock text={REMOVE_COMMAND} label={t("settingsFileCopyCommand")} />
-          <p className="settings-note">{t("settingsFileMcpRemoveOther")}</p>
-        </div>
-      )}
+      {note}
       <p className="settings-note">{t("settingsFileDescription")}</p>
       {paths && (
         <>

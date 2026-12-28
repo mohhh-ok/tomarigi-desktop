@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Beállítások megnyitása"
+  },
+  "reportSetupHeading": {
+    "message": "Felkészülés a jelentések fogadására"
+  },
+  "reportSetupAbout": {
+    "message": "Olvassa az AI-ügynökök hosszú válaszait a Tomarigi alkalmazásban a terminál helyett, és küldje vissza egyszerre a megjegyzéseit."
+  },
+  "reportSetupTurnOn": {
+    "message": "Nyomja meg a „$BUTTON$” gombot a használt ügynöknél",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Ez hozzáadja a „tomarigi-report” képességet, amely a jelentéseket küldi. Más beállítás nem változik. A képesség közös a $APP$ alkalmazással, amelyet ugyanaz a szerző készített, és nem kell telepíteni.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Indítson új munkamenetet ezzel az ügynökkel"
+  },
+  "reportSetupTry": {
+    "message": "Próbaképp kérje ezt"
+  },
+  "reportSetupPlace": {
+    "message": "Ide kerül: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Kikapcsolva a jelentés csak a Tomarigi ikonját jelöli meg. Ha nem látja az ikont, nyissa meg újra a Tomarigi alkalmazást a jelentésekhez."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Ez az asztal nem jeleníti meg a Tomarigi ikonját. Kikapcsolva semmi sem jelzi, hogy jelentés érkezett."
+  },
+  "loginStartLabel": {
+    "message": "A Tomarigi indítása bejelentkezéskor"
+  },
+  "loginStartNote": {
+    "message": "Amíg a Tomarigi nem fut, nem fogadhat jelentéseket."
+  },
+  "loginStartMac": {
+    "message": "A Tomarigi a macOS Rendszerbeállításainak bejelentkezési elemei között is szerepel. Ha ott kikapcsolja, nem indul el akkor sem, ha itt be van kapcsolva."
+  },
+  "reportSetupNotComing": {
+    "message": "Ha kérte, de nem érkezik jelentés"
+  },
+  "reportSetupExtension": {
+    "message": "Egy munkamenet termináljának megjelenítéséhez a VS Code-ban vagy a Cursorban telepítse a bővítményt"
+  },
+  "reportSetupExtensionName": {
+    "message": "A bővítmény neve $APP$, és a Tomarigi alkalmazással is működik.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Amikor először jelenít meg egy terminált, a macOS terminálalkalmazásonként egyszer megkérdezi, hogy a Tomarigi vezérelheti-e. Engedélyezze."
+  },
+  "readAloudHeading": {
+    "message": "Felolvasás"
+  },
+  "readAloudAbout": {
+    "message": "Egy hang jelzi, ha jelentés érkezik, vagy válasz arra, hogy egy munkamenet bezárható-e."
+  },
+  "foldersAbout": {
+    "message": "A Tomarigi itt olvassa a munkamenetek naplóit, hogy a jelentéseket a munkamenetükről nevezze el, és megtalálja a terminált. A Claude Code mappáiba kerül a jelentésküldő képesség is."
+  },
+  "quitApp": {
+    "message": "Kilépés a Tomarigi alkalmazásból"
   }
 }

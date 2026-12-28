@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Abrir as definições"
+  },
+  "reportSetupHeading": {
+    "message": "Prepare-se para receber relatórios"
+  },
+  "reportSetupAbout": {
+    "message": "Leia as respostas longas dos seus agentes de IA no Tomarigi em vez do terminal e devolva os seus comentários de uma só vez."
+  },
+  "reportSetupTurnOn": {
+    "message": "Prima “$BUTTON$” no agente que utiliza",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Isto adiciona “tomarigi-report”, a competência que envia relatórios. Nenhuma outra definição muda. É partilhada com o $APP$, uma aplicação do mesmo autor que não precisa de instalar.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Inicie uma nova sessão com esse agente"
+  },
+  "reportSetupTry": {
+    "message": "Experimente pedir isto"
+  },
+  "reportSetupPlace": {
+    "message": "Adicionada em: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Se desativar, um relatório apenas marca o ícone do Tomarigi. Se não encontrar o ícone, abra novamente o Tomarigi para ver os relatórios."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Este ambiente de trabalho não mostra o ícone do Tomarigi: se desativar, nada avisará que chegou um relatório."
+  },
+  "loginStartLabel": {
+    "message": "Abrir o Tomarigi ao iniciar sessão no computador"
+  },
+  "loginStartNote": {
+    "message": "Enquanto o Tomarigi não estiver em execução, não é possível receber relatórios."
+  },
+  "loginStartMac": {
+    "message": "O Tomarigi também aparece em Elementos de início de sessão nas Definições do Sistema do macOS. Se o desativar aí, não abrirá, mesmo que aqui continue ativado."
+  },
+  "reportSetupNotComing": {
+    "message": "Se pedir e não chegar nenhum relatório"
+  },
+  "reportSetupExtension": {
+    "message": "Para mostrar o terminal de uma sessão no VS Code ou no Cursor, instale a extensão"
+  },
+  "reportSetupExtensionName": {
+    "message": "A extensão chama-se $APP$ e também funciona com o Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Na primeira vez que mostrar um terminal, o macOS pergunta uma vez por cada aplicação de terminal se o Tomarigi a pode controlar. Permita."
+  },
+  "readAloudHeading": {
+    "message": "Leitura em voz alta"
+  },
+  "readAloudAbout": {
+    "message": "Uma voz avisa quando chega um relatório ou a resposta sobre se uma sessão pode ser fechada."
+  },
+  "foldersAbout": {
+    "message": "O Tomarigi lê aqui os registos das sessões para dar a cada relatório o nome da sessão e encontrar o respetivo terminal. Nas pastas do Claude Code é também adicionada a competência de relatórios."
+  },
+  "quitApp": {
+    "message": "Sair do Tomarigi"
   }
 }

@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "باز کردن تنظیمات"
+  },
+  "reportSetupHeading": {
+    "message": "آماده‌سازی برای دریافت گزارش"
+  },
+  "reportSetupAbout": {
+    "message": "پاسخ‌های بلند عامل‌های هوش مصنوعی را به‌جای ترمینال در Tomarigi بخوانید و نظرهایتان را یک‌جا برگردانید."
+  },
+  "reportSetupTurnOn": {
+    "message": "برای عاملی که استفاده می‌کنید «$BUTTON$» را بزنید",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "این کار مهارت «tomarigi-report» را اضافه می‌کند که گزارش می‌فرستد. هیچ تنظیم دیگری تغییر نمی‌کند. این مهارت با $APP$، برنامه‌ای از همین سازنده، مشترک است و نیازی به نصب آن نیست.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "با آن عامل یک نشست تازه شروع کنید"
+  },
+  "reportSetupTry": {
+    "message": "برای امتحان این را بخواهید"
+  },
+  "reportSetupPlace": {
+    "message": "محل افزودن: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "اگر خاموش باشد، گزارش فقط نماد Tomarigi را علامت می‌زند. اگر نماد را نمی‌بینید، Tomarigi را دوباره باز کنید تا گزارش‌ها را ببینید."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "این میزکار نماد Tomarigi را نشان نمی‌دهد. اگر خاموش باشد، چیزی رسیدن گزارش را خبر نمی‌دهد."
+  },
+  "loginStartLabel": {
+    "message": "اجرای Tomarigi هنگام ورود به سیستم"
+  },
+  "loginStartNote": {
+    "message": "وقتی Tomarigi اجرا نمی‌شود، نمی‌توان گزارش دریافت کرد."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi در موارد ورود در تنظیمات سیستم macOS هم دیده می‌شود. اگر آنجا خاموشش کنید، حتی اگر اینجا روشن باشد اجرا نمی‌شود."
+  },
+  "reportSetupNotComing": {
+    "message": "اگر خواستید و گزارشی نرسید"
+  },
+  "reportSetupExtension": {
+    "message": "برای نمایش ترمینال یک نشست در VS Code یا Cursor، افزونه را نصب کنید"
+  },
+  "reportSetupExtensionName": {
+    "message": "نام افزونه $APP$ است و با Tomarigi هم کار می‌کند.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "بار اول که ترمینالی را نمایش می‌دهید، macOS برای هر برنامهٔ ترمینال یک بار می‌پرسد که آیا Tomarigi می‌تواند آن را کنترل کند. اجازه دهید."
+  },
+  "readAloudHeading": {
+    "message": "خواندن با صدا"
+  },
+  "readAloudAbout": {
+    "message": "وقتی گزارشی یا پاسخ اینکه آیا نشستی را می‌شود بست برسد، صدایی خبر می‌دهد."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi سوابق نشست‌ها را اینجا می‌خواند تا هر گزارش را به نام نشستش بنامد و ترمینال آن را پیدا کند. مهارت گزارش هم به پوشه‌های Claude Code اضافه می‌شود."
+  },
+  "quitApp": {
+    "message": "خروج از Tomarigi"
   }
 }

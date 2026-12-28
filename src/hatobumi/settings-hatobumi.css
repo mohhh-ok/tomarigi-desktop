@@ -1,0 +1,108 @@
+/* What only Hatobumi's settings have (settings-app.tsx, reports-section.tsx) */
+
+/* Every section's heading at the same height, without the line some have above them */
+.settings-content .settings-panel > :first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.settings-content .settings-panel > :first-child > h2 {
+  margin-top: 14px;
+}
+
+.settings-nav-quit {
+  margin-top: auto;
+}
+
+/* "Reports": numbered steps, then blocks parted by a line */
+.setup-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.setup-steps > li {
+  position: relative;
+  counter-increment: step;
+  margin-top: 16px;
+  padding-inline-start: 32px;
+}
+
+.setup-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #3a3226;
+  color: #e8c27e;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.report-setup .setup-steps h3 {
+  margin: 0;
+  color: #e9e6de;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.setup-request {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #26262c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* The last line isn't left with a word or two of the request */
+.setup-request > span {
+  flex: 1;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.setup-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #2a2922;
+}
+
+.setup-block > .report-auto-open {
+  margin-top: 0;
+}
+
+.setup-switch {
+  margin-top: 16px;
+}
+
+/* Under the switch's words, past its box */
+.setup-switch-notes {
+  padding-inline-start: 22px;
+}
+
+.setup-block > summary {
+  color: #d1cdc3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setup-block a {
+  color: #d9b06a;
+}
+
+.folders-about,
+.read-aloud-about {
+  margin: 0 0 14px;
+}

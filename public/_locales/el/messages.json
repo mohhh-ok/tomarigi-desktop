@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Άνοιγμα ρυθμίσεων"
+  },
+  "reportSetupHeading": {
+    "message": "Προετοιμασία για λήψη αναφορών"
+  },
+  "reportSetupAbout": {
+    "message": "Διαβάστε τις μεγάλες απαντήσεις των πρακτόρων AI στο Tomarigi αντί για το τερματικό και στείλτε πίσω όλα τα σχόλιά σας μαζί."
+  },
+  "reportSetupTurnOn": {
+    "message": "Πατήστε «$BUTTON$» στον πράκτορα που χρησιμοποιείτε",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Προστίθεται το «tomarigi-report», η δεξιότητα που στέλνει αναφορές. Καμία άλλη ρύθμιση δεν αλλάζει. Είναι κοινή με το $APP$, εφαρμογή του ίδιου δημιουργού που δεν χρειάζεται να εγκαταστήσετε.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Ξεκινήστε νέα συνεδρία με αυτόν τον πράκτορα"
+  },
+  "reportSetupTry": {
+    "message": "Δοκιμάστε να ζητήσετε αυτό"
+  },
+  "reportSetupPlace": {
+    "message": "Προστίθεται στο: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Όταν είναι ανενεργό, μια αναφορά βάζει μόνο σημάδι στο εικονίδιο του Tomarigi. Αν δεν βλέπετε το εικονίδιο, ανοίξτε ξανά το Tomarigi για να δείτε τις αναφορές."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Αυτή η επιφάνεια εργασίας δεν δείχνει το εικονίδιο του Tomarigi. Όταν είναι ανενεργό, τίποτα δεν ειδοποιεί ότι ήρθε αναφορά."
+  },
+  "loginStartLabel": {
+    "message": "Εκκίνηση του Tomarigi κατά τη σύνδεση"
+  },
+  "loginStartNote": {
+    "message": "Όσο το Tomarigi δεν εκτελείται, δεν μπορεί να λάβει αναφορές."
+  },
+  "loginStartMac": {
+    "message": "Το Tomarigi εμφανίζεται και στα στοιχεία σύνδεσης στις Ρυθμίσεις συστήματος του macOS. Αν το απενεργοποιήσετε εκεί, δεν θα ξεκινά, ακόμη κι αν εδώ είναι ενεργό."
+  },
+  "reportSetupNotComing": {
+    "message": "Αν ζητήσετε και δεν έρθει αναφορά"
+  },
+  "reportSetupExtension": {
+    "message": "Για να εμφανίζεται το τερματικό μιας συνεδρίας στο VS Code ή στο Cursor, εγκαταστήστε την επέκταση"
+  },
+  "reportSetupExtensionName": {
+    "message": "Η επέκταση ονομάζεται $APP$ και λειτουργεί και με το Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Την πρώτη φορά που εμφανίζετε ένα τερματικό, το macOS ρωτά μία φορά για κάθε εφαρμογή τερματικού αν το Tomarigi μπορεί να την ελέγχει. Επιτρέψτε το."
+  },
+  "readAloudHeading": {
+    "message": "Ανάγνωση"
+  },
+  "readAloudAbout": {
+    "message": "Μια φωνή σας ενημερώνει όταν έρχεται αναφορά ή η απάντηση για το αν μια συνεδρία μπορεί να κλείσει."
+  },
+  "foldersAbout": {
+    "message": "Το Tomarigi διαβάζει εδώ τα αρχεία των συνεδριών για να ονομάζει κάθε αναφορά με βάση τη συνεδρία της και να βρίσκει το τερματικό της. Στους φακέλους του Claude Code προστίθεται και η δεξιότητα αναφορών."
+  },
+  "quitApp": {
+    "message": "Τερματισμός του Tomarigi"
   }
 }

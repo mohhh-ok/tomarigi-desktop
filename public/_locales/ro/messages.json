@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Deschide setările"
+  },
+  "reportSetupHeading": {
+    "message": "Pregătirea pentru primirea rapoartelor"
+  },
+  "reportSetupAbout": {
+    "message": "Citiți răspunsurile lungi ale agenților AI în Tomarigi, nu în terminal, și trimiteți înapoi toate comentariile odată."
+  },
+  "reportSetupTurnOn": {
+    "message": "Apăsați „$BUTTON$” la agentul pe care îl folosiți",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Se adaugă „tomarigi-report”, abilitatea care trimite rapoarte. Nicio altă setare nu se schimbă. Este comună cu $APP$, o aplicație a aceluiași autor pe care nu trebuie să o instalați.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Începeți o sesiune nouă cu acel agent"
+  },
+  "reportSetupTry": {
+    "message": "Încercați să cereți asta"
+  },
+  "reportSetupPlace": {
+    "message": "Se adaugă în: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Când este dezactivat, un raport doar marchează pictograma Tomarigi. Dacă nu vedeți pictograma, deschideți din nou Tomarigi pentru a vedea rapoartele."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Acest desktop nu arată pictograma Tomarigi. Când este dezactivat, nimic nu anunță sosirea unui raport."
+  },
+  "loginStartLabel": {
+    "message": "Pornește Tomarigi la autentificare"
+  },
+  "loginStartNote": {
+    "message": "Cât timp Tomarigi nu rulează, nu poate primi rapoarte."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi apare și la articolele de login din Configurări sistem în macOS. Dacă îl dezactivați acolo, nu va porni, chiar dacă aici este activat."
+  },
+  "reportSetupNotComing": {
+    "message": "Dacă cereți și nu sosește niciun raport"
+  },
+  "reportSetupExtension": {
+    "message": "Pentru a afișa terminalul unei sesiuni în VS Code sau Cursor, instalați extensia"
+  },
+  "reportSetupExtensionName": {
+    "message": "Extensia se numește $APP$ și funcționează și cu Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Prima dată când afișați un terminal, macOS întreabă o dată pentru fiecare aplicație de terminal dacă Tomarigi o poate controla. Permiteți."
+  },
+  "readAloudHeading": {
+    "message": "Citire cu voce tare"
+  },
+  "readAloudAbout": {
+    "message": "O voce anunță când sosește un raport sau răspunsul dacă o sesiune poate fi închisă."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi citește aici jurnalele sesiunilor pentru a denumi fiecare raport după sesiunea lui și a-i găsi terminalul. În folderele Claude Code se adaugă și abilitatea pentru rapoarte."
+  },
+  "quitApp": {
+    "message": "Închide Tomarigi"
   }
 }

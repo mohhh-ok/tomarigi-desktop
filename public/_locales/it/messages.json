@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Apri le impostazioni"
+  },
+  "reportSetupHeading": {
+    "message": "Prepararsi a ricevere i report"
+  },
+  "reportSetupAbout": {
+    "message": "Leggi le risposte lunghe dei tuoi agenti IA in Tomarigi invece che nel terminale e rimanda i commenti tutti insieme."
+  },
+  "reportSetupTurnOn": {
+    "message": "Premi «$BUTTON$» per l'agente che usi",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Aggiunge «tomarigi-report», la skill che invia i report. Nessun'altra impostazione cambia. È condivisa con $APP$, un'app dello stesso autore che non serve installare.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Avvia una nuova sessione con quell'agente"
+  },
+  "reportSetupTry": {
+    "message": "Prova a chiedere questo"
+  },
+  "reportSetupPlace": {
+    "message": "Aggiunta in: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Se disattivi, un report segna soltanto l'icona di Tomarigi. Se non vedi l'icona, apri di nuovo Tomarigi per vedere i report."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Questo desktop non mostra l'icona di Tomarigi: se disattivi, nulla ti avviserà dell'arrivo di un report."
+  },
+  "loginStartLabel": {
+    "message": "Avvia Tomarigi all'accesso"
+  },
+  "loginStartNote": {
+    "message": "Quando Tomarigi non è in esecuzione, non può ricevere report."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi compare anche tra gli elementi login nelle Impostazioni di Sistema di macOS. Se lo disattivi lì, non si avvia anche se qui risulta attivo."
+  },
+  "reportSetupNotComing": {
+    "message": "Se chiedi e non arriva nessun report"
+  },
+  "reportSetupExtension": {
+    "message": "Per mostrare il terminale di una sessione in VS Code o Cursor, installa l'estensione"
+  },
+  "reportSetupExtensionName": {
+    "message": "L'estensione si chiama $APP$ e funziona anche con Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "La prima volta che mostri un terminale, macOS chiede una volta per ogni app terminale se Tomarigi può controllarla. Consenti."
+  },
+  "readAloudHeading": {
+    "message": "Lettura ad alta voce"
+  },
+  "readAloudAbout": {
+    "message": "Una voce ti avvisa quando arriva un report o la risposta su una sessione da chiudere."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi legge qui i registri delle sessioni per dare a ogni report il nome della sessione e trovarne il terminale. Nelle cartelle di Claude Code viene aggiunta anche la skill dei report."
+  },
+  "quitApp": {
+    "message": "Esci da Tomarigi"
   }
 }

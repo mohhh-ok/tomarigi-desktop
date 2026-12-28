@@ -10,7 +10,8 @@ import {
   type RetiredKeyProvider,
 } from "@/lib/api-keys";
 import type { JudgeErrorKind } from "@/lib/judge";
-import { fetchLocalModels, pickLocalModel } from "@/lib/local-judge";
+import { fetchLocalModels } from "@/lib/local-judge";
+import { pickLocalModel } from "@/lib/pick-model";
 import { AI_TEST_FAILURE_MESSAGE, checkLocalAi, isValidBaseUrl } from "@/lib/settings-checks";
 import { BusyButton } from "./busy-button";
 import { CancelEditButton, CardNote } from "./card-parts";

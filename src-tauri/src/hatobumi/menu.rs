@@ -8,8 +8,7 @@ use tauri::{AppHandle, Manager, Wry};
 
 use super::answers::Line;
 use crate::reports::Waiting;
-use crate::updater::{check_now, install_now, update_status, UpdateStatus};
-use crate::{append_log, reports, tray};
+use crate::{append_log, reports, settings_window, tray};
 
 const TRAY: &str = "main";
 /// Before a report's id, in its item's id
@@ -123,7 +122,7 @@ fn icon(marked: bool) -> tauri::Result<Image<'static>> {
     #[cfg(target_os = "macos")]
     let plain = Image::from_bytes(include_bytes!("../../icons/hatobumi/tray.png"))?;
     #[cfg(not(target_os = "macos"))]
-    let plain = Image::from_bytes(include_bytes!("../../icons/32x32.png"))?;
+    let plain = Image::from_bytes(include_bytes!("../../icons/hatobumi/32x32.png"))?;
     Ok(if marked { with_dot(&plain) } else { plain })
 }
 
@@ -138,6 +137,7 @@ pub(super) fn setup(app: &tauri::App) -> tauri::Result<()> {
         app,
         &[
             &item("open", if ja { "Hatobumi を開く" } else { "Open Hatobumi" })?,
+            &item("settings", if ja { "設定…" } else { "Settings…" })?,
             &tray::update_item(app, "…")?,
             &PredefinedMenuItem::separator(app)?,
             &item("quit", if ja { "Hatobumi を終了" } else { "Quit Hatobumi" })?,
@@ -154,7 +154,8 @@ pub(super) fn setup(app: &tauri::App) -> tauri::Result<()> {
         .on_menu_event(|app, event| match event.id().as_ref() {
             "open" | "more" => super::open(app),
             "answer" => reports::open_any(app, false),
-            "update" => on_update_item(app),
+            "settings" => settings_window::open(app, None),
+            "update" => tray::on_update_item(app),
             "quit" => app.exit(0),
             id => {
                 if let Some(id) = id.strip_prefix(REPORT) {
@@ -242,11 +243,23 @@ fn put(app: &AppHandle, next: Shown) -> tauri::Result<()> {
     Ok(())
 }
 
-fn on_update_item(app: &AppHandle) {
-    match update_status(app.clone()) {
-        UpdateStatus::Available { .. } | UpdateStatus::InstallFailed { .. } => install_now(app),
-        _ => check_now(app),
-    }
+/// Whether the desktop shows icons like this one, so that the settings can say so. null where it can't be asked: macOS
+/// and Windows always have a place for it, though it may be hidden there
+#[tauri::command]
+pub(crate) async fn icon_shows() -> Option<bool> {
+    #[cfg(target_os = "linux")]
+    return Some(tauri::async_runtime::spawn_blocking(watched).await.unwrap_or(false));
+    #[cfg(not(target_os = "linux"))]
+    None
+}
+
+#[cfg(target_os = "linux")]
+fn watched() -> bool {
+    let asked = zbus::blocking::Connection::session().and_then(|bus| {
+        let name = "org.kde.StatusNotifierWatcher";
+        zbus::blocking::Proxy::new(&bus, name, "/StatusNotifierWatcher", name)?.get_property::<bool>("IsStatusNotifierHostRegistered")
+    });
+    asked.unwrap_or(false)
 }
 
 #[cfg(test)]

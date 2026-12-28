@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Отвори настройките"
+  },
+  "reportSetupHeading": {
+    "message": "Подготовка за получаване на доклади"
+  },
+  "reportSetupAbout": {
+    "message": "Четете дългите отговори на AI агентите в Tomarigi вместо в терминала и връщайте всички коментари наведнъж."
+  },
+  "reportSetupTurnOn": {
+    "message": "Натиснете „$BUTTON$“ при агента, който използвате",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Така се добавя „tomarigi-report“, умението, което изпраща доклади. Никоя друга настройка не се променя. То е общо с $APP$, приложение на същия автор, което не е нужно да инсталирате.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Започнете нова сесия с този агент"
+  },
+  "reportSetupTry": {
+    "message": "Опитайте да помолите така"
+  },
+  "reportSetupPlace": {
+    "message": "Добавя се в: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Когато е изключено, докладът само отбелязва иконата на Tomarigi. Ако не виждате иконата, отворете Tomarigi отново, за да видите докладите."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Този работен плот не показва иконата на Tomarigi. Когато е изключено, нищо не съобщава, че е дошъл доклад."
+  },
+  "loginStartLabel": {
+    "message": "Стартиране на Tomarigi при вход в системата"
+  },
+  "loginStartNote": {
+    "message": "Докато Tomarigi не работи, не може да получава доклади."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi е и сред обектите за вход в Системни настройки на macOS. Ако го изключите там, няма да се стартира, дори тук да е включено."
+  },
+  "reportSetupNotComing": {
+    "message": "Ако помолите и не дойде доклад"
+  },
+  "reportSetupExtension": {
+    "message": "За да показвате терминала на сесия във VS Code или Cursor, инсталирайте разширението"
+  },
+  "reportSetupExtensionName": {
+    "message": "Разширението се казва $APP$ и работи и с Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Първия път, когато показвате терминал, macOS пита веднъж за всяко терминално приложение дали Tomarigi може да го управлява. Разрешете."
+  },
+  "readAloudHeading": {
+    "message": "Четене на глас"
+  },
+  "readAloudAbout": {
+    "message": "Глас съобщава, когато дойде доклад или отговор дали сесия може да бъде затворена."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi чете тук записите на сесиите, за да именува всеки доклад според сесията му и да намери терминала ѝ. В папките на Claude Code се добавя и умението за доклади."
+  },
+  "quitApp": {
+    "message": "Изход от Tomarigi"
   }
 }

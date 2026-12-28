@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Atverti nustatymus"
+  },
+  "reportSetupHeading": {
+    "message": "Pasiruošimas gauti ataskaitas"
+  },
+  "reportSetupAbout": {
+    "message": "Skaitykite ilgus DI agentų atsakymus „Tomarigi“ programoje, o ne terminale, ir grąžinkite visus komentarus iš karto."
+  },
+  "reportSetupTurnOn": {
+    "message": "Prie naudojamo agento paspauskite „$BUTTON$“",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Pridedamas „tomarigi-report“ – įgūdis, siunčiantis ataskaitas. Jokie kiti nustatymai nesikeičia. Jis bendras su $APP$, to paties autoriaus programa, kurios diegti nereikia.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Su tuo agentu pradėkite naują sesiją"
+  },
+  "reportSetupTry": {
+    "message": "Pabandykite paprašyti taip"
+  },
+  "reportSetupPlace": {
+    "message": "Pridedama į: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Išjungus ataskaita tik pažymi „Tomarigi“ piktogramą. Jei piktogramos nematote, dar kartą atverkite „Tomarigi“ ir pamatysite ataskaitas."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Šis darbalaukis nerodo „Tomarigi“ piktogramos. Išjungus niekas nepraneš, kad atėjo ataskaita."
+  },
+  "loginStartLabel": {
+    "message": "Paleisti „Tomarigi“ prisijungus"
+  },
+  "loginStartNote": {
+    "message": "Kol „Tomarigi“ neveikia, ataskaitų gauti negalima."
+  },
+  "loginStartMac": {
+    "message": "„Tomarigi“ yra ir „macOS“ sistemos nustatymų prisijungimo elementuose. Jei ten išjungsite, programa nepasileis, net jei čia įjungta."
+  },
+  "reportSetupNotComing": {
+    "message": "Jei paprašėte, bet ataskaita neateina"
+  },
+  "reportSetupExtension": {
+    "message": "Kad sesijos terminalas būtų rodomas „VS Code“ arba „Cursor“, įdiekite plėtinį"
+  },
+  "reportSetupExtensionName": {
+    "message": "Plėtinys vadinasi $APP$ ir veikia taip pat su „Tomarigi“.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Pirmą kartą rodant terminalą, „macOS“ po kartą kiekvienai terminalo programai klausia, ar „Tomarigi“ gali ją valdyti. Leiskite."
+  },
+  "readAloudHeading": {
+    "message": "Skaitymas balsu"
+  },
+  "readAloudAbout": {
+    "message": "Balsas praneša, kai ateina ataskaita arba atsakymas, ar galima uždaryti sesiją."
+  },
+  "foldersAbout": {
+    "message": "„Tomarigi“ čia skaito sesijų įrašus, kad ataskaitą pavadintų pagal jos sesiją ir rastų jos terminalą. Į „Claude Code“ aplankus pridedamas ir ataskaitų įgūdis."
+  },
+  "quitApp": {
+    "message": "Išjungti „Tomarigi“"
   }
 }

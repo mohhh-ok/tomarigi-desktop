@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "فتح الإعدادات"
+  },
+  "reportSetupHeading": {
+    "message": "الاستعداد لاستقبال التقارير"
+  },
+  "reportSetupAbout": {
+    "message": "اقرأ الردود الطويلة لوكلاء الذكاء الاصطناعي في Tomarigi بدلاً من الطرفية، وأعد تعليقاتك دفعة واحدة."
+  },
+  "reportSetupTurnOn": {
+    "message": "اضغط «$BUTTON$» للوكيل الذي تستخدمه",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "يضيف هذا المهارة «tomarigi-report» التي ترسل التقارير. لا يتغير أي إعداد آخر. المهارة مشتركة مع $APP$، وهو تطبيق للمطوّر نفسه ولا يلزم تثبيته.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "ابدأ جلسة جديدة مع هذا الوكيل"
+  },
+  "reportSetupTry": {
+    "message": "جرّب أن تطلب هذا"
+  },
+  "reportSetupPlace": {
+    "message": "مكان الإضافة: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "عند الإيقاف، لا يضع التقرير سوى علامة على أيقونة Tomarigi. إذا لم تجد الأيقونة، فافتح Tomarigi مرة أخرى لرؤية التقارير."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "لا يعرض سطح المكتب هذا أيقونة Tomarigi، فعند الإيقاف لن ينبهك شيء إلى وصول تقرير."
+  },
+  "loginStartLabel": {
+    "message": "تشغيل Tomarigi عند تسجيل الدخول"
+  },
+  "loginStartNote": {
+    "message": "لا يمكن استقبال التقارير ما دام Tomarigi لا يعمل."
+  },
+  "loginStartMac": {
+    "message": "يظهر Tomarigi أيضًا ضمن عناصر تسجيل الدخول في إعدادات النظام في macOS. إذا أوقفته هناك فلن يبدأ، حتى لو بقي مفعّلاً هنا."
+  },
+  "reportSetupNotComing": {
+    "message": "إذا طلبت ولم يصل أي تقرير"
+  },
+  "reportSetupExtension": {
+    "message": "لإظهار طرفية جلسة في VS Code أو Cursor، ثبّت الإضافة"
+  },
+  "reportSetupExtensionName": {
+    "message": "اسم الإضافة $APP$ وتعمل مع Tomarigi أيضًا.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "عند إظهار طرفية لأول مرة، يسأل macOS مرة واحدة لكل تطبيق طرفية عما إذا كان يمكن لـ Tomarigi التحكم فيه. اسمح بذلك."
+  },
+  "readAloudHeading": {
+    "message": "القراءة بصوت عالٍ"
+  },
+  "readAloudAbout": {
+    "message": "يخبرك صوت بوصول تقرير، أو بوصول الرد على إمكانية إغلاق جلسة."
+  },
+  "foldersAbout": {
+    "message": "يقرأ Tomarigi سجلات الجلسات هنا ليسمّي كل تقرير باسم جلسته ويجد طرفيتها. ومجلدات Claude Code هي أيضًا مكان إضافة مهارة التقارير."
+  },
+  "quitApp": {
+    "message": "إنهاء Tomarigi"
   }
 }

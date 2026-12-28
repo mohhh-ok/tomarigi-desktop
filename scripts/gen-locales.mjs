@@ -47,6 +47,7 @@ import reportClosable from "./locales/report-closable.mjs";
 import reportsPaste from "./locales/reports-paste.mjs";
 import reportSecrets from "./locales/report-secrets.mjs";
 import reportAnswers from "./locales/report-answers.mjs";
+import reportSetup from "./locales/report-setup.mjs";
 import hatobumi from "./locales-hatobumi.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -58,7 +59,7 @@ const HATOBUMI_OUT_DIR = path.join(__dirname, "..", "public-hatobumi", "_locales
 export const EN_IMPORT_FILE = path.join(__dirname, "..", "src", "lib", "en-messages.json");
 
 // Merge the groups into one table. The same key appearing in two groups is an accident, so fail.
-const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportClosable, reportsPaste, reportSecrets, reportAnswers };
+const GROUPS = { bird, event, perch, time, setup, root, sound, byok, voice, meta, iconset, desktop, window, ask, concierge, update, localAi, readoutVoice, settingsFile, requests, reports, closeRequests, reportAttachments, reportsSettings, conciergeImage, reportLightbox, reportSearch, reportButtons, dotStatus, reportClose, reportRead, reportClosable, reportsPaste, reportSecrets, reportAnswers, reportSetup };
 
 const MERGED = {};
 for (const [groupName, table] of Object.entries(GROUPS)) {
@@ -496,6 +497,26 @@ export const KEYS = [
   "reportNotReadyElsewhere",
   "reportNotReadyNoAgent",
   "reportNotReadyOpen",
+  "reportSetupHeading",
+  "reportSetupAbout",
+  "reportSetupTurnOn",
+  "reportSetupSkill",
+  "reportSetupSession",
+  "reportSetupTry",
+  "reportSetupPlace",
+  "reportsAutoOpenOff",
+  "reportsAutoOpenOffNoIcon",
+  "loginStartLabel",
+  "loginStartNote",
+  "loginStartMac",
+  "reportSetupNotComing",
+  "reportSetupExtension",
+  "reportSetupExtensionName",
+  "reportSetupMacAsks",
+  "readAloudHeading",
+  "readAloudAbout",
+  "foldersAbout",
+  "quitApp",
 ];
 
 // Consistency check between KEYS and the group files (error immediately if a key is missing on either side).
@@ -587,6 +608,10 @@ export const PLACEHOLDERS = {
   reportEmptySettings: { section: "$1" },
   reportListOpenAnswers: { count: "$1", answers: "$2" },
   reportNotReadyTurnOn: { section: "$1", button: "$2" },
+  reportSetupTurnOn: { button: "$1" },
+  reportSetupExtensionName: { app: "$1" },
+  reportSetupSkill: { app: "$1" },
+  reportSetupPlace: { path: "$1" },
   reportNotReadyElsewhere: { app: "$1", section: "$2", button: "$3" },
 };
 

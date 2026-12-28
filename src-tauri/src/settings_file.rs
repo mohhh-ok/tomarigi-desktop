@@ -404,6 +404,8 @@ fn resolve_paths(app: &AppHandle, home: &Path) -> Paths {
 
 /// The settings as they are at launch, before the page has checked the file
 pub(crate) struct Launch {
+    /// No settings file was there: the app starts for the first time
+    pub(crate) first: bool,
     in_file: Option<Map<String, Value>>,
     applied: Map<String, Value>,
 }
@@ -434,7 +436,7 @@ pub(crate) fn init(app: &AppHandle, settings: &'static SettingsApp) -> Launch {
     let applied = std::fs::read_to_string(&paths.applied).ok().and_then(|t| parse(&t).ok()).unwrap_or_default();
     let in_file = std::fs::read_to_string(&paths.settings).ok().and_then(|t| parse(&t).ok());
     append_log(&format!("[settings-file] at {}", display_path(&home, &paths.settings)));
-    let launch = Launch { in_file, applied };
+    let launch = Launch { first: !paths.settings.exists(), in_file, applied };
     let mut state = State { fields: settings.fields, applied: launch.applied.clone(), ..State::default() };
     state.load_update_preference(launch.in_file.as_ref());
     *SHARED.lock().unwrap() = Some(Shared { app: settings, paths, home, state });

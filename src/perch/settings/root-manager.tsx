@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { t } from "@/lib/i18n";
 import type { RootEntry } from "@/lib/settings-store";
 import { CancelEditButton } from "./card-parts";
@@ -10,6 +10,7 @@ export interface Editing {
 }
 
 export function RootManager({
+  about,
   roots,
   perms,
   brokenIds,
@@ -22,6 +23,8 @@ export function RootManager({
   onCommitEdit,
   onCancelEdit,
 }: {
+  // Under the heading
+  about?: ReactNode;
   roots: RootEntry[];
   perms: Record<string, PermissionState>;
   brokenIds: string[];
@@ -39,6 +42,7 @@ export function RootManager({
   return (
     <section className="roots">
       <h2>{t("rootsHeading")}</h2>
+      {about}
       <ul className="root-list">
         {roots.map((root) => {
           const perm = perms[root.id];

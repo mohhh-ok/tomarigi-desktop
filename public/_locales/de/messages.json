@@ -2136,5 +2136,85 @@
   },
   "reportNotReadyOpen": {
     "message": "Einstellungen öffnen"
+  },
+  "reportSetupHeading": {
+    "message": "Berichte empfangen: Vorbereitung"
+  },
+  "reportSetupAbout": {
+    "message": "Lies die langen Antworten deiner KI-Agenten in Tomarigi statt im Terminal und schicke deine Kommentare gesammelt zurück."
+  },
+  "reportSetupTurnOn": {
+    "message": "Drücke beim Agenten, den du nutzt, auf „$BUTTON$“",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSkill": {
+    "message": "Das fügt „tomarigi-report“ hinzu, den Skill, der Berichte sendet. Sonst ändert sich keine Einstellung. Er wird mit $APP$ geteilt, einer App desselben Autors, die du nicht installieren musst.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupSession": {
+    "message": "Starte mit diesem Agenten eine neue Sitzung"
+  },
+  "reportSetupTry": {
+    "message": "Bitte zum Ausprobieren um Folgendes"
+  },
+  "reportSetupPlace": {
+    "message": "Ort: $PATH$",
+    "placeholders": {
+      "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportsAutoOpenOff": {
+    "message": "Wenn aus, markiert ein Bericht nur das Symbol von Tomarigi. Siehst du das Symbol nicht, öffne Tomarigi erneut, um die Berichte zu sehen."
+  },
+  "reportsAutoOpenOffNoIcon": {
+    "message": "Dieser Desktop zeigt kein Symbol von Tomarigi. Ist dies aus, weist nichts auf einen neuen Bericht hin."
+  },
+  "loginStartLabel": {
+    "message": "Tomarigi bei der Anmeldung starten"
+  },
+  "loginStartNote": {
+    "message": "Solange Tomarigi nicht läuft, können keine Berichte empfangen werden."
+  },
+  "loginStartMac": {
+    "message": "Tomarigi steht auch in den macOS-Systemeinstellungen unter „Anmeldeobjekte“. Schaltest du es dort aus, startet es nicht, auch wenn es hier noch eingeschaltet ist."
+  },
+  "reportSetupNotComing": {
+    "message": "Wenn trotz Bitte kein Bericht kommt"
+  },
+  "reportSetupExtension": {
+    "message": "Installiere die Erweiterung, um das Terminal einer Sitzung in VS Code oder Cursor anzuzeigen"
+  },
+  "reportSetupExtensionName": {
+    "message": "Die Erweiterung heißt $APP$ und funktioniert auch mit Tomarigi.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupMacAsks": {
+    "message": "Wenn du zum ersten Mal ein Terminal anzeigst, fragt macOS einmal pro Terminal-App, ob Tomarigi sie steuern darf. Erlaube es."
+  },
+  "readAloudHeading": {
+    "message": "Vorlesen"
+  },
+  "readAloudAbout": {
+    "message": "Eine Stimme sagt dir, wenn ein Bericht kommt oder die Antwort, ob eine Sitzung geschlossen werden kann."
+  },
+  "foldersAbout": {
+    "message": "Tomarigi liest hier die Sitzungsprotokolle, um jeden Bericht nach seiner Sitzung zu benennen und ihr Terminal zu finden. In die Ordner von Claude Code kommt auch der Skill für Berichte."
+  },
+  "quitApp": {
+    "message": "Tomarigi beenden"
   }
 }

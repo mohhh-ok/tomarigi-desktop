@@ -2,9 +2,7 @@
 // (docs/design/settings-window.md "Settings window", "One owner of the running state"). The floating window sends it to the settings
 // window when it changes and when the settings page asks on load
 import { useEffect, useRef, useState } from "react";
-import type { IconSetAssignments } from "@/lib/icon-set-store";
 import type { SessionView } from "@/lib/sessions";
-import type { IconSetRow } from "./settings/icon-set-settings";
 import type { FileNoteLine } from "./use-settings-file";
 
 const RUNTIME_EVENT = "settings-runtime";
@@ -38,17 +36,6 @@ export function runningProjects(sessions: readonly SessionView[]): RunningProjec
     running.push({ slug: s.slug, label: s.projectBase ?? s.project });
   }
   return running.sort((a, b) => a.label.localeCompare(b.label));
-}
-
-/** Rows of the icon set settings: the running projects, then the projects with only a saved assignment left, each
- * group by label */
-export function iconSetRowsOf(running: readonly RunningProject[], assignments: IconSetAssignments): IconSetRow[] {
-  const seen = new Set(running.map((r) => r.slug));
-  const savedOnly = Object.entries(assignments)
-    .filter(([slug]) => !seen.has(slug))
-    .map(([slug, a]) => ({ slug, label: a.label, running: false }))
-    .sort((a, b) => a.label.localeCompare(b.label));
-  return [...running.map((r) => ({ ...r, running: true })), ...savedOnly];
 }
 
 /** The floating window: sends the runtime to the settings window when it changes and when asked */
