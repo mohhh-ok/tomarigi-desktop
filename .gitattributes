@@ -1,0 +1,2 @@
+# Git for Windows checks text out as CRLF by default, and the build reads some of these files for exact lines
+* text=auto eol=lf
