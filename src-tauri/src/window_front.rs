@@ -499,7 +499,8 @@ fn app_modal_open() -> bool {
 }
 
 /// TOMARIGI_SHOT_ON_FILE=<path> (debug builds only): each time a file is put at that path it is taken away, and what
-/// each report window's web view shows is written to `<the path the file holds>-<window>.tiff`. `screencapture` from
+/// the web view of each report window and of the settings shows is written to `<the path the file holds>-<window>.tiff`,
+/// and Hatobumi's menu bar icon to `…-icon.tiff`. `screencapture` from
 /// `ssh` isn't allowed on the check machine; an app may always draw its own web view (tools/README.md "report-app-shot.sh")
 #[cfg(all(debug_assertions, target_os = "macos"))]
 pub(crate) fn shot_on_file_from_env(app: &AppHandle) {
@@ -507,9 +508,12 @@ pub(crate) fn shot_on_file_from_env(app: &AppHandle) {
     // Seen between being made and being written, the file is still empty
     crate::on_file_from_env("TOMARIGI_SHOT_ON_FILE", |out| !out.trim().is_empty(), move |out| {
         for (label, win) in app.webview_windows() {
-            if is_report(&label) {
+            if is_report(&label) || label == crate::settings_window::LABEL {
                 shot_page(&win, format!("{}-{label}.tiff", out.trim()));
             }
+        }
+        if crate::this_app::is_hatobumi() {
+            crate::hatobumi::menu::shot_icon(&app, format!("{}-icon.tiff", out.trim()));
         }
     });
 }

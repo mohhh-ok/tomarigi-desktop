@@ -298,8 +298,8 @@ mock's shots.
 
 A debug build (the verify .app too) started with `TOMARIGI_SHOT_ON_FILE=<path>` draws its own report windows, which
 needs no permission: put a file at that path that holds where to write (`<out>`; make it elsewhere and `mv` it there), and
-each report window's page goes to `<out>-<window>.tiff` (`sips -s format png` turns it into a PNG). The page only, without
-the title bar.
+the page of each report window and of the settings goes to `<out>-<window>.tiff` (`sips -s format png` turns it into a
+PNG), and Hatobumi's menu bar icon as it is drawn then to `<out>-icon.tiff`. The page only, without the title bar.
 
 Before putting a window up, sending a press or a key, or writing the clipboard there, see whether someone is at work on the
 M2 (`ps` for other checks and agents, `window-spaces.swift <pid> order` for the windows), and wait when so. An app copied

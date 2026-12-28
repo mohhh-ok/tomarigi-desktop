@@ -145,7 +145,7 @@ pub(super) fn setup(app: &tauri::App) -> tauri::Result<()> {
     )?;
     let shown = shown_of(&[], &[], &Local::now(), ja);
     let top = put_top(app.handle(), &menu, &shown)?;
-    TrayIconBuilder::with_id(TRAY)
+    let tray = TrayIconBuilder::with_id(TRAY)
         .icon(icon(false)?)
         .icon_as_template(true)
         .tooltip(tooltip(&shown))
@@ -162,8 +162,15 @@ pub(super) fn setup(app: &tauri::App) -> tauri::Result<()> {
                     reports::open_waiting(app, id, false);
                 }
             }
-        })
-        .build(app)?;
+        });
+    // Whether a press sent by a check came here at all, when no menu opens
+    #[cfg(debug_assertions)]
+    let tray = tray.on_tray_icon_event(|_, event| {
+        if let tauri::tray::TrayIconEvent::Click { button_state, position, .. } = event {
+            append_log(&format!("[menu] icon pressed: {button_state:?} at {position:?}"));
+        }
+    });
+    tray.build(app)?;
     app.manage(ReportsMenu { menu, shown: Mutex::new((shown, top)) });
     Ok(())
 }
@@ -188,6 +195,30 @@ fn put_top(app: &AppHandle, menu: &Menu<Wry>, shown: &Shown) -> tauri::Result<us
     items.push(Box::new(PredefinedMenuItem::separator(app)?));
     menu.insert_items(&items.iter().map(|i| i.as_ref()).collect::<Vec<_>>(), 0)?;
     Ok(items.len())
+}
+
+/// The icon as macOS draws it on the menu bar of now, without the bar behind it (TOMARIGI_SHOT_ON_FILE)
+#[cfg(all(debug_assertions, target_os = "macos"))]
+pub(crate) fn shot_icon(app: &AppHandle, out: String) {
+    use objc2::{msg_send, rc::Retained, runtime::AnyObject};
+    use objc2_foundation::{NSData, NSRect};
+    let Some(tray) = app.tray_by_id(TRAY) else { return };
+    let _ = tray.with_inner_tray_icon(move |tray| {
+        let Some(item) = tray.ns_status_item() else { return };
+        let written = unsafe {
+            let button: Option<Retained<AnyObject>> = msg_send![&*item, button];
+            button.is_some_and(|button| {
+                let bounds: NSRect = msg_send![&*button, bounds];
+                let rep: Option<Retained<AnyObject>> = msg_send![&*button, bitmapImageRepForCachingDisplayInRect: bounds];
+                rep.is_some_and(|rep| {
+                    let _: () = msg_send![&*button, cacheDisplayInRect: bounds, toBitmapImageRep: &*rep];
+                    let data: Option<Retained<NSData>> = msg_send![&*rep, TIFFRepresentation];
+                    data.is_some_and(|d| std::fs::write(&out, d.to_vec()).is_ok())
+                })
+            })
+        };
+        append_log(&format!("[menu] shot of the icon written={written}"));
+    });
 }
 
 /// No list of windows has the icon, and other apps' icons move it, so a check from a shell reads here where to press

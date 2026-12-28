@@ -97,6 +97,9 @@ run)
     ;;
   esac
   drive "$@"
+  # macOS goes on holding the modifiers of a key sent this way, and a press with one is another press: with ⌘ held an
+  # icon on the menu bar is moved, not opened. The ⌘ key alone, let go, ends it, and does nothing in any app
+  if [ "${1:-}" = key ] && [ -n "${3:-}" ]; then drive key 55 >/dev/null; fi
   ;;
 menu-icon)
   pid=${2:-}
@@ -115,7 +118,8 @@ menu-icon)
     tries=$((tries + 1))
     sleep 0.2
   done
-  opened=$("$TARGET" above | grep -vxF -- "$before" || true)
+  # The tooltip its own icon shows under the pointer is nothing to close either, and Esc would go to the app in front
+  opened=$("$TARGET" above | grep -vxF -- "$before" | grep -v "^a window of .* pid=$pid (" || true)
   # With nothing opened there is nothing to close, and Esc would go to whatever app is in front
   [ -n "$opened" ] || fail "pressed x=${at% *} y=${at#* }: pid $pid's menu isn't open, and nothing else opened"
   echo "ui-drive: pressed x=${at% *} y=${at#* }, and this opened instead of pid $pid's menu:" >&2

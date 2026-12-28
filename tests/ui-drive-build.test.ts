@@ -57,7 +57,7 @@ test("the named process's own is sent as it was asked", () => {
   expect(run("run", "--on", "42", "drag", "1", "2", "3", "4", "20").rc).toBe(0);
   expect(run("run", "--on", "42", "key", "13", "cmd+shift").rc).toBe(0);
   expect(run("run", "pos").rc).toBe(0);
-  expect(sent()).toEqual(["drag 1 2 3 4 20", "key 13 cmd+shift", "pos"]);
+  expect(sent()).toEqual(["drag 1 2 3 4 20", "key 13 cmd+shift", "key 55", "pos"]);
 });
 
 test("one while another is being sent isn't sent; a run that was killed doesn't hold it", () => {
@@ -89,6 +89,12 @@ test("another app's menu opened by that press is named and closed with Esc alone
   expect(r.rc).toBe(1);
   expect(r.err).toContain("a menu of Other");
   expect(sent()).toEqual(["click 950 15", "key 53"]);
+});
+
+test("its own icon's tooltip is nothing another app opened", () => {
+  target('menu) exit 1;; above) echo "the bar"; echo "a window of Hatobumi pid=42 (window 9, layer 103)";;');
+  expect(menuIcon().rc).toBe(1);
+  expect(sent()).toEqual(["click 950 15"]);
 });
 
 test("with nothing opened no Esc is sent, which the app in front would take", () => {
