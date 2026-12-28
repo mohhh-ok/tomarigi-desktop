@@ -15,13 +15,11 @@ use std::collections::{BTreeMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 
 use report_core::SKILL_NAME;
-// The app's identifier, set when reports start (setup); the reports folder is this build's
-static IDENTIFIER: OnceLock<String> = OnceLock::new();
 const HANDLER_EVERY_MS: u64 = 2_000;
 const WAITER_EVERY_MS: u64 = 3_000;
 // A chick's Bash call reaches its transcript once the background command has returned; looked for this long
@@ -134,10 +132,7 @@ fn draft_writing(folder: &Path) -> bool {
     read_json(&folder.join("draft.json")).is_some_and(|d| draft_has_writing(&d))
 }
 
-pub(crate) fn reports_dir() -> PathBuf {
-    let fallback = if cfg!(debug_assertions) { report_core::DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
-    report_core::reports_dir(&crate::home(), IDENTIFIER.get().map(String::as_str).unwrap_or(fallback))
-}
+pub(crate) use crate::this_app::reports_dir;
 
 /// A report id as the command makes it (`YYYYMMDD-HHMMSS-<8 hex>`): anything else the page sends is refused before
 /// it names a folder (RB6)
@@ -204,7 +199,6 @@ pub(crate) fn window_capability() -> tauri::ipc::CapabilityBuilder {
 }
 
 pub(crate) fn start(app: &AppHandle) {
-    IDENTIFIER.set(app.config().identifier.clone()).ok();
     STATE.lock().unwrap().get_or_insert_with(State::default);
     if let Err(e) = app.add_capability(window_capability()) {
         append_log(&format!("[reports] couldn't add the window's capability: {e}"));
@@ -346,8 +340,7 @@ static HANDOVER_LOGGED: Mutex<Option<HashSet<PathBuf>>> = Mutex::new(None);
 /// Takes in the reports the command handed over from Codex's sandbox, at once, before the reports folder's scan
 /// (docs/design/reports.md "Sending from inside Codex's sandbox (the handover folder)")
 fn take_in_handovers(dir: &Path, now: u64) {
-    let fallback = if cfg!(debug_assertions) { report_core::DEV_IDENTIFIER } else { report_core::APP_IDENTIFIER };
-    let identifier = IDENTIFIER.get().map(String::as_str).unwrap_or(fallback);
+    let identifier = &crate::this_app::get().identifier;
     let folders = {
         let mut logged = HANDOVER_LOGGED.lock().unwrap_or_else(|e| e.into_inner());
         crate::report_handover::folders(identifier, logged.get_or_insert_with(HashSet::new))

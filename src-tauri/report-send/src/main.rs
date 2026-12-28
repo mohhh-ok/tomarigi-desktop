@@ -1,5 +1,5 @@
 // The report command (docs/design/reports.md "The command", "In every build"): copies a Markdown report into the reports
-// folder of the Tomarigi build it was built for, with its images, audio and video, and waits for the user's comments,
+// folder of the app's build it was built for, with its images, audio and video, and waits for the user's comments,
 // which it prints as one line of JSON. Run by an agent through the skill's `send` script
 mod places;
 mod print_text;
@@ -8,6 +8,7 @@ mod take;
 use report_core::media::LIMITS;
 use report_core::private_fs::{make_dir, read_json, write_private};
 use report_core::process;
+use report_core::apps::{app_of, App};
 use report_core::replace::{another_waits, replace_older, Sender};
 use report_core::secret_marker;
 use report_core::waiter::Waiter;
@@ -23,6 +24,12 @@ const IDENTIFIER: &str = match option_env!("TOMARIGI_IDENTIFIER") {
     Some(id) => id,
     None => report_core::APP_IDENTIFIER,
 };
+/// The app and the build (`dev`, …) it sends to. A build for an identifier no app has stops here
+const THIS: (&App, &str) = match app_of(IDENTIFIER) {
+    Some(this) => this,
+    None => panic!("TOMARIGI_IDENTIFIER is of no app in report-core/src/apps.rs"),
+};
+const APP_NAME: &str = THIS.0.name;
 const MAX_BYTES: u64 = 1024 * 1024;
 const POLL: Duration = Duration::from_millis(500);
 
@@ -42,24 +49,27 @@ fn not_closable(why: &str) -> ! {
 
 /// What Codex gives as the reason for running the command outside its sandbox: what it does, in words its automatic
 /// review weighs (a file in the user's own folder, nothing leaving the computer), the same in `SKILL.md`
-pub const JUSTIFICATION: &str = "Writes this report into the Tomarigi app's folder in the user's home on this computer (readable only by this user), where the Tomarigi desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace.";
+fn justification() -> String {
+    format!("Writes this report into the {APP_NAME} app's folder in the user's home on this computer (readable only by this user), where the {APP_NAME} desktop app the user installed shows it. Nothing is sent over the network and nothing leaves this computer; it runs outside the sandbox only because that folder is outside the workspace.")
+}
 
 /// Neither the reports folder nor a handover folder could be written. In Codex's sandbox (Codex sets `CODEX_SANDBOX`
 /// for the commands it runs there; on Linux and Windows, unchecked, any Codex run) the agent is told to run the command again
-/// outside it; else it is said as it is, never as Tomarigi being down
+/// outside it; else it is said as it is, never as the app being down
 fn fail_write(reports: &str, handover: &str, in_sandbox: bool) -> ! {
     if in_sandbox {
         fail(
             "sandboxed",
             &format!(
-                "Codex ran this inside its sandbox, which can't write Tomarigi's reports folder here. Run the same command again outside the sandbox, with sandbox_permissions: \"require_escalated\" and justification: \"{JUSTIFICATION}\""
+                "Codex ran this inside its sandbox, which can't write {APP_NAME}'s reports folder here. Run the same command again outside the sandbox, with sandbox_permissions: \"require_escalated\" and justification: \"{}\"",
+                justification()
             ),
         )
     }
     fail(
         "cant-write",
         &format!(
-            "Couldn't write the report into Tomarigi's reports folder ({reports}) or a handover folder ({handover}). Tell the user so in one line, and write the reply in the conversation."
+            "Couldn't write the report into {APP_NAME}'s reports folder ({reports}) or a handover folder ({handover}). Tell the user so in one line, and write the reply in the conversation."
         ),
     )
 }
@@ -92,7 +102,7 @@ fn open_folder(dir: &Path, id: &str, in_sandbox: bool) -> (PathBuf, bool) {
     }
 }
 
-/// Tomarigi is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
+/// The app is up when handler.json is fresh and, where processes can be seen, its process is the one that wrote it
 pub fn app_is_up(handler: Option<&Value>, now: u64, can_see: bool) -> bool {
     let Some(h) = handler else { return false };
     let (Some(pid), Some(at)) = (h["pid"].as_u64(), h["at"].as_u64()) else { return false };
@@ -258,22 +268,22 @@ fn main() {
     let Some(home) = home() else {
         fail(
             "not-running",
-            "HOME isn't set, so Tomarigi's reports folder can't be found. Tell the user, and show the report in the conversation instead.",
+            &format!("HOME isn't set, so {APP_NAME}'s reports folder can't be found. Tell the user, and show the report in the conversation instead."),
         )
     };
-    let dir = report_core::reports_dir(&home, IDENTIFIER);
+    let dir = report_core::apps::reports_dir(&home, IDENTIFIER).expect("checked when it was built");
     let can_see = process::start_time(std::process::id()).is_some();
     if !app_is_up(read_json(&dir.join("handler.json")).as_ref(), now_ms(), can_see) {
-        let start = if IDENTIFIER == report_core::DEV_IDENTIFIER { "start `bun run dev`" } else { "start Tomarigi" };
+        let start = if THIS.1 == "dev" { "start `bun run dev`".to_string() } else { format!("start {APP_NAME}") };
         if answer.is_some() {
             fail(
                 "not-running",
-                &format!("Tomarigi isn't running, so it didn't get the answer. Tell the user so in one line (they can {start}); your answer in the conversation stands."),
+                &format!("{APP_NAME} isn't running, so it didn't get the answer. Tell the user so in one line (they can {start}); your answer in the conversation stands."),
             );
         }
         fail(
             "not-running",
-            &format!("Tomarigi isn't running to show the report. Tell the user to {start}, and show the report in the conversation instead."),
+            &format!("{APP_NAME} isn't running to show the report. Tell the user to {start}, and show the report in the conversation instead."),
         );
     }
     let in_sandbox = agent == "codex"

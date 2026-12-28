@@ -234,7 +234,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Nothing of it is built. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 of "Order of step 2". "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 

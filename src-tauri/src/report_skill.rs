@@ -4,7 +4,7 @@
 // AppImage (no link without developer mode there; a new mount path on every launch here)
 use crate::private_fs::remove_entry;
 use crate::settings_file::display_path;
-use crate::{append_log, expand, home};
+use crate::{append_log, expand, home, this_app};
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::fs;
@@ -18,7 +18,6 @@ const MARK: &str = "tomarigi-app.json";
 // R19's text, which the lines the user pasted point at (R27; `pasteFileName` in src/lib/report-paste-text.ts), so a
 // copy refreshed at launch carries the new text
 const TEXT_FILES: [&str; 2] = ["reply-as-report.ja.md", "reply-as-report.en.md"];
-use report_core::DEV_IDENTIFIER;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum SkillState {
@@ -105,8 +104,7 @@ pub(crate) fn skill_state(path: &Path, own: &Own) -> SkillState {
 /// The program a copy carries: the app's own `externalBin`, beside the app's executable
 fn program_path() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    let name = if cfg!(windows) { "tomarigi-report-send.exe" } else { "tomarigi-report-send" };
-    Some(exe.parent()?.join(name))
+    Some(exe.parent()?.join(format!("{}{}", this_app::get().app.program, std::env::consts::EXE_SUFFIX)))
 }
 
 fn copy_program_name() -> &'static str {
@@ -368,15 +366,14 @@ fn is_appimage() -> bool {
 
 /// This build's way of registering, and the skill folder it registers
 fn own(app: &AppHandle) -> Option<(Own, PathBuf)> {
-    let identifier = app.config().identifier.clone();
-    if identifier == DEV_IDENTIFIER {
+    if this_app::get().build == "dev" {
         let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).parent()?.join("skills").join(SKILL_NAME);
         return Some((Own::Link(checkout.clone()), checkout));
     }
     let skill = app.path().resource_dir().ok()?.join("skills").join(SKILL_NAME);
     if cfg!(windows) || is_appimage() {
         let version = app.package_info().version.to_string();
-        return Some((Own::Copy { identifier, version }, skill));
+        return Some((Own::Copy { identifier: this_app::get().identifier.clone(), version }, skill));
     }
     Some((Own::Link(skill.clone()), skill))
 }
@@ -388,7 +385,7 @@ fn own(app: &AppHandle) -> Option<(Own, PathBuf)> {
 /// (RB10). Only the run handling the reports calls it
 pub(crate) fn at_launch(app: &AppHandle) {
     let Some((own, skill)) = own(app) else { return };
-    let dev = app.config().identifier == DEV_IDENTIFIER;
+    let dev = this_app::get().build == "dev";
     for folder in folders_now() {
         clean_leftovers(&folder.skills);
         let path = folder.skills.join(SKILL_NAME);

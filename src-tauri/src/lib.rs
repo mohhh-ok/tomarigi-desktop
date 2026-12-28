@@ -55,6 +55,7 @@ mod settings_file;
 mod settings_window;
 mod tray;
 mod system_voice;
+mod this_app;
 mod tts;
 mod updater;
 mod window;
@@ -76,19 +77,20 @@ use window::{
 };
 
 /// A folder of this user on every OS, since another user could plant a folder or a link in a shared /tmp:
-/// ~/Library/Logs/tomarigi-desktop on macOS, `$XDG_STATE_HOME` (or ~/.local/state)/tomarigi-desktop on Linux, the user's
-/// temp folder on Windows
+/// `~/Library/Logs/<app>` on macOS, `$XDG_STATE_HOME` (or ~/.local/state)`/<app>` on Linux, in the user's temp folder on
+/// Windows
 pub(crate) fn log_dir() -> PathBuf {
+    let name = this_app::get().app.log_folder;
     #[cfg(windows)]
-    return std::env::temp_dir().join("tomarigi-desktop");
+    return std::env::temp_dir().join(name);
     #[cfg(target_os = "linux")]
     return std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .unwrap_or_else(|| home().join(".local/state"))
-        .join("tomarigi-desktop");
+        .join(name);
     #[cfg(target_os = "macos")]
-    home().join("Library/Logs/tomarigi-desktop")
+    home().join("Library/Logs").join(name)
 }
 
 /// The app log's size limit: past it the file becomes app-log.1.txt, so about twice this is kept (docs/design/other.md)
@@ -199,6 +201,11 @@ async fn tokio_sleep(ms: u64) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let context = context();
+    if let Err(e) = this_app::set(&context.config().identifier) {
+        eprintln!("{e}");
+        std::process::exit(1);
+    }
     // Linux: on a Wayland session the app runs through Xwayland. Pure Wayland has no always-on-top, no global cursor
     // position, no window position restore, and no way to focus another app's window (docs/design/platforms.md "Platforms").
     // Set before GTK starts; a GDK_BACKEND the user set is kept
@@ -493,7 +500,7 @@ pub fn run() {
             concierge_image::concierge_image_commit,
             concierge_image::concierge_image_discard
         ])
-        .build(context())
+        .build(context)
         .expect("error while running tauri application")
         .run(|_, event| match event {
             tauri::RunEvent::Exit => settings_file::flush(),

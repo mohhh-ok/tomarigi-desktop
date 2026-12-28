@@ -1,6 +1,7 @@
 // What the report command (tomarigi-report-send) and the app must agree on: the kinds of files, the limits, the sources
 // in the Markdown, the folders and how a process is told apart (docs/design/reports.md "In every build")
 pub mod answer;
+pub mod apps;
 pub mod classify;
 pub mod handover;
 pub mod media;
@@ -10,7 +11,7 @@ pub mod secret_marker;
 pub mod sources;
 pub mod waiter;
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const SKILL_NAME: &str = "tomarigi-report";
@@ -92,26 +93,6 @@ mod random_part_tests {
         let now = std::time::SystemTime::now();
         assert_ne!(super::random_part(now), super::random_part(now));
     }
-}
-
-/// A build's data folder: `~/.tomarigi` for the everyday build, `~/.tomarigi/<suffix>` for `<identifier>.<suffix>`
-pub fn dir_for(home: &Path, identifier: &str) -> PathBuf {
-    let base = home.join(".tomarigi");
-    match identifier.strip_prefix(APP_IDENTIFIER) {
-        Some("") | None => base,
-        Some(rest) => base.join(rest.trim_start_matches('.')),
-    }
-}
-
-/// The reports folder of the build with that identifier. `TOMARIGI_REPORTS_DIR` points a debug build elsewhere (the
-/// tests); a released build always uses its own folder
-pub fn reports_dir(home: &Path, identifier: &str) -> PathBuf {
-    if cfg!(debug_assertions) {
-        if let Some(dir) = std::env::var_os("TOMARIGI_REPORTS_DIR") {
-            return PathBuf::from(dir);
-        }
-    }
-    dir_for(home, identifier).join("reports")
 }
 
 /// Set by whatever starts an agent run whose reply it takes back, so no report from that run reaches the user

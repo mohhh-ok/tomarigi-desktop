@@ -16,6 +16,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::append_log;
 use crate::private_fs;
+use crate::this_app;
 use crate::window::WindowMode;
 
 /// The settings the file holds, by their file key. src/lib/settings-file.ts has the same list (a unit test there reads
@@ -70,12 +71,6 @@ impl Paths {
             applied,
         }
     }
-}
-
-/// The folder of a build, from its identifier: the everyday build `~/.tomarigi/`, `.dev` → `~/.tomarigi/dev/`,
-/// `.verify` → `~/.tomarigi/verify/`, any other suffix → `~/.tomarigi/<suffix>/`
-pub(crate) fn dir_for(home: &Path, identifier: &str) -> PathBuf {
-    report_core::dir_for(home, identifier)
 }
 
 /// `~/…` with forward slashes, as users and agents are told the path
@@ -405,7 +400,7 @@ fn fill_template(text: &str, home: &Path, paths: &Paths) -> String {
 }
 
 fn resolve_paths(app: &AppHandle, home: &Path) -> Paths {
-    let config = app.path().app_config_dir().unwrap_or_else(|_| home.join(".tomarigi"));
+    let config = app.path().app_config_dir().unwrap_or_else(|_| home.join(this_app::get().app.folder));
     // Debug builds only: another file for a check, with its copy of the applied values beside it
     #[cfg(debug_assertions)]
     if let Some(path) = std::env::var_os("TOMARIGI_SETTINGS_FILE").map(PathBuf::from) {
@@ -413,7 +408,7 @@ fn resolve_paths(app: &AppHandle, home: &Path) -> Paths {
         let applied = path.with_extension("applied.json");
         return Paths::in_dir(&dir, path, applied);
     }
-    let dir = dir_for(home, &app.config().identifier);
+    let dir = this_app::dir();
     Paths::in_dir(&dir, dir.join("settings.json"), config.join("settings-applied.json"))
 }
 
@@ -651,12 +646,8 @@ mod tests {
     }
 
     #[test]
-    fn the_folder_comes_from_the_identifier() {
-        let home = Path::new("/h");
-        assert_eq!(dir_for(home, "net.mohtech.tomarigi-desktop"), Path::new("/h/.tomarigi"));
-        assert_eq!(dir_for(home, "net.mohtech.tomarigi-desktop.dev"), Path::new("/h/.tomarigi/dev"));
-        assert_eq!(dir_for(home, "net.mohtech.tomarigi-desktop.verify"), Path::new("/h/.tomarigi/verify"));
-        assert_eq!(display_path(home, Path::new("/h/.tomarigi/settings.json")), "~/.tomarigi/settings.json");
+    fn a_path_is_told_from_the_home() {
+        assert_eq!(display_path(Path::new("/h"), Path::new("/h/.tomarigi/settings.json")), "~/.tomarigi/settings.json");
     }
 
     #[test]
