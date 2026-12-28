@@ -1,23 +1,9 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
 import { APP_WIDE_EVENTS, listenAll, listenHere } from "../src/lib/window-events.ts";
+import { RUST_SRC, SRC, textsUnder } from "./helpers/files.ts";
 
-const ROOT = join(import.meta.dir, "..");
-
-function files(dir: string, ext: RegExp): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return files(path, ext);
-    return ext.test(name) ? [path] : [];
-  });
-}
-
-const pages = files(join(ROOT, "src"), /\.(ts|tsx)$/).map((path) => ({
-  path: relative(ROOT, path),
-  text: readFileSync(path, "utf8"),
-}));
-const rust = files(join(ROOT, "src-tauri", "src"), /\.rs$/).map((path) => readFileSync(path, "utf8")).join("\n");
+const pages = textsUnder(SRC, /\.tsx?$/);
+const rust = textsUnder(RUST_SRC, /\.rs$/).map((f) => f.text).join("\n");
 
 /** A name given as a "literal", or as an UPPER_CASE constant declared with a literal in the same file */
 function nameIn(arg: string, text: string): string | undefined {
@@ -44,7 +30,7 @@ const sentToAll = new Set([
 describe("each window gets only the events sent to it (two report windows: closing one closed the other)", () => {
   test("no page listens with @tauri-apps/api/event's listen or once, which hand it every window's events", () => {
     const offenders = pages
-      .filter(({ path }) => path !== join("src", "lib", "window-events.ts"))
+      .filter(({ path }) => path !== "lib/window-events.ts")
       .filter(({ text }) => /\{[^}]*\b(listen|once)\b[^}]*\}\s*(from\s*"@tauri-apps\/api\/event"|=\s*await import\("@tauri-apps\/api\/event"\))/.test(text)
         || /import\("@tauri-apps\/api\/event"\)[\s\S]{0,80}\{[^}]*\b(listen|once)\b/.test(text))
       .map(({ path }) => path);

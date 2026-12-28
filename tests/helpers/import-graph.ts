@@ -1,9 +1,8 @@
 // The files of src/ and what each imports, type-only imports too, read from the text: a bundler's graph drops the types,
 // and a type of another part ties a file to that part as much as a value does
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
-
-export const SRC = resolve(import.meta.dir, "..", "..", "src");
+import { filesUnder, SRC } from "./files";
 
 const IMPORTS = [
   /^\s*(?:import|export)\b[^;"'`]*?\bfrom\s*["']([^"']+)["']/gm,
@@ -27,10 +26,7 @@ export function resolveImport(from: string, spec: string): string | undefined {
 }
 
 export function sourceFiles(): string[] {
-  return readdirSync(SRC, { recursive: true, encoding: "utf8" })
-    .map((f) => f.replaceAll("\\", "/"))
-    .filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".d.ts"))
-    .sort();
+  return filesUnder(SRC, /\.tsx?$/).filter((f) => !f.endsWith(".d.ts"));
 }
 
 export function importsOf(file: string): string[] {

@@ -1,24 +1,18 @@
 // The modules of src-tauri/src/ and which of them each names, read from the text, tests in the files included
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
-
-const SRC = resolve(import.meta.dir, "..", "..", "src-tauri", "src");
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { filesUnder, RUST_SRC, textsUnder } from "./files";
 
 /** A folder is one module, with all its files */
 export function rustModules(): string[] {
-  return readdirSync(SRC)
-    .filter((f) => !["lib.rs", "main.rs"].includes(f) && (f.endsWith(".rs") || statSync(join(SRC, f)).isDirectory()))
-    .map((f) => f.replace(/\.rs$/, ""))
-    .sort();
+  const names = filesUnder(RUST_SRC, /\.rs$/).map((f) => f.split("/")[0].replace(/\.rs$/, ""));
+  return [...new Set(names)].filter((name) => !["lib", "main"].includes(name)).sort();
 }
 
 function textOf(module: string): string {
-  const file = join(SRC, `${module}.rs`);
+  const file = join(RUST_SRC, `${module}.rs`);
   if (existsSync(file)) return readFileSync(file, "utf8");
-  return readdirSync(join(SRC, module), { recursive: true, encoding: "utf8" })
-    .filter((f) => f.endsWith(".rs"))
-    .map((f) => readFileSync(join(SRC, module, f), "utf8"))
-    .join("\n");
+  return textsUnder(join(RUST_SRC, module), /\.rs$/).map((f) => f.text).join("\n");
 }
 
 /** What follows `crate::`, also in a `{…}` list */

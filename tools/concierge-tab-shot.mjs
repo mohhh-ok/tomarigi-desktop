@@ -23,7 +23,7 @@
 // same to <OUT>/<NAME>-<width>-lines.txt
 import { join } from "node:path";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
+import { addPngReader, launch, mockSite, openMock } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("concierge-shot");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/concierge-tab-shot";
@@ -42,15 +42,17 @@ const DPR = Number(process.env.DPR ?? 2);
 const browser = await launch(ENGINE);
 try {
   for (const w of WIDTHS) {
-    const ctx = await browser.newContext({
+    const { ctx, page } = await openMock(browser, {
+      origin: ORIGIN,
+      dist: DIST,
+      query: QUERY,
       viewport: { width: w, height: HEIGHT },
-      deviceScaleFactor: DPR,
+      scale: DPR,
       locale: LANG === "en" ? "en-US" : "ja-JP",
+      wait: process.env.WAIT ?? ".garden-concierge-only .speech-bubble-below",
+      settle: 0,
     });
-    const page = await ctx.newPage();
-    await routeMock(page, ORIGIN, DIST);
-    await page.goto(`${ORIGIN}${mockPath(QUERY)}`);
-    await page.waitForSelector(process.env.WAIT ?? ".garden-concierge-only .speech-bubble-below", { timeout: 15000 });
+    await addPngReader(page);
     if (process.env.CLICK) await page.click(process.env.CLICK);
     if (process.env.CSS) await page.addStyleTag({ content: process.env.CSS });
     if (process.env.REST === "1") await page.evaluate(() => (document.documentElement.dataset.fade = "rest"));
@@ -75,7 +77,7 @@ try {
       async ([b64, S]) => {
         const dots = [...document.querySelectorAll(".concierge-status-lines .concierge-status-dot[data-child]")].map((e) => e.getBoundingClientRect());
         if (!dots.length) return null;
-        const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+        const bmp = await window.__png.bitmap(b64);
         const side = 14 * S;
         const k = Math.round(32 / S);
         const c = new OffscreenCanvas(dots.length * (side * k + 8), side * k);
@@ -134,8 +136,8 @@ try {
  * Shots of the page with parts of the bubble's ink taken away, for measuring that ink by what differs between them: one
  * shot per mode, with `data-<attr>` on <html> set to the mode. In the modes of `noText`, the text and underlines in
  * `scope` are transparent; in those of `noDot`, the state lines' dots in it are hidden. A mode in
- * neither shows everything. Also puts the page-side helpers in `window.__ink`: `pixels` (a shot's base64 PNG to its
- * ImageData) and `diff` (the sum of the RGB differences of two ImageData at a byte index)
+ * neither shows everything. Also puts `window.__ink.diff` in the page: the sum of the RGB differences of two ImageData
+ * at a byte index
  */
 async function inkShots(page, attr, { scope, noText, noDot }, modes) {
   const at = (ms) => `html:is(${ms.map((m) => `[data-${attr}="${m}"]`).join(", ")}) ${scope}`;
@@ -145,13 +147,6 @@ ${at(noDot)} .concierge-status-dot { visibility: hidden !important; }`,
   });
   await page.evaluate(() => {
     window.__ink = {
-      pixels: async (b64) => {
-        const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
-        const c = new OffscreenCanvas(bmp.width, bmp.height);
-        const g = c.getContext("2d");
-        g.drawImage(bmp, 0, 0);
-        return g.getImageData(0, 0, bmp.width, bmp.height);
-      },
       diff: (a, b, i) =>
         Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]),
     };
@@ -184,7 +179,8 @@ async function measurePadding(page) {
   const shots = await inkShots(page, "pad", { scope: BODY, noText: ["base"], noDot: ["base"] }, ["base", "ink"]);
   return page.evaluate(
     async ([g, shots, S, MIN]) => {
-      const { pixels, diff } = window.__ink;
+      const { pixels } = window.__png;
+      const { diff } = window.__ink;
       const a = await pixels(shots.base);
       const b = await pixels(shots.ink);
       const x0 = Math.round(g.box.left * S), x1 = Math.round(g.box.right * S);
@@ -322,7 +318,8 @@ async function measureInk(page) {
   );
   return page.evaluate(
     async ([geometry, shots, S, MIN]) => {
-      const { pixels, diff } = window.__ink;
+      const { pixels } = window.__png;
+      const { diff } = window.__ink;
       const base = await pixels(shots.base);
       const dotImg = await pixels(shots.dot);
       const textImg = await pixels(shots.text);

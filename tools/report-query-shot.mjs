@@ -5,7 +5,7 @@
 // the app's WebView is WebKit), DPR, WAIT (ms after the report shows, default 800: a mock press answers after 300)
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
+import { launch, mockSite, shootMocks } from "./mock-browser.mjs";
 
 const { DIST, ORIGIN } = mockSite("report-query-shot", { dev: true });
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/report-query-shots";
@@ -19,38 +19,31 @@ const shots = (process.env.SHOTS ?? "")
   .map((l) => {
     const [name, size, query = ""] = l.split(/\s+/);
     const [width, height] = size.split("x").map(Number);
-    return { name, width, height, query };
+    return {
+      name,
+      path: join(OUT, `${LANG}-${name}.png`),
+      origin: ORIGIN,
+      dist: DIST,
+      query: `view=report&${query}`,
+      viewport: { width, height },
+      scale: DPR,
+      locale: LANG === "en" ? "en-US" : "ja-JP",
+      wait: ".report-markdown h1",
+      settle: WAIT,
+    };
   });
 if (!shots.length) throw new Error("SHOTS=<name> <WxH> <query>, one per line, is required");
 mkdirSync(OUT, { recursive: true });
 
 const browser = await launch(process.env.ENGINE ?? "webkit");
-const failed = [];
+let failed;
 try {
-  for (const s of shots) {
-    const ctx = await browser.newContext({
-      viewport: { width: s.width, height: s.height },
-      deviceScaleFactor: DPR,
-      locale: LANG === "en" ? "en-US" : "ja-JP",
-    });
-    const page = await ctx.newPage();
-    await routeMock(page, ORIGIN, DIST);
-    const file = join(OUT, `${LANG}-${s.name}.png`);
-    try {
-      await page.goto(`${ORIGIN}${mockPath(`view=report&${s.query}`)}`);
-      await page.waitForSelector(".report-markdown h1", { timeout: 15000 });
-      await page.waitForTimeout(WAIT);
-      await page.screenshot({ path: file });
-      console.log(file);
-    } catch (e) {
-      failed.push(`${s.name}: ${e.message}`);
-    }
-    await ctx.close();
-  }
+  failed = await shootMocks(browser, shots);
 } finally {
   await browser.close();
 }
+for (const { name, path } of shots) if (!failed.some((f) => f.name === name)) console.log(path);
 if (failed.length) {
-  console.error(failed.join("\n"));
+  console.error(failed.map((f) => `${f.name}: ${f.message}`).join("\n"));
   process.exit(1);
 }

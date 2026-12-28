@@ -29,6 +29,7 @@ keep their own copy of the database's names. `bun` has to be on the PATH. The re
 (`checkTable`: a row per check, a scene that throws is a failed row and the others still run) and opening the mock's
 report page (`openMock`) are there too, with, for the tools that print a line per check, that line (`lineCheck`:
 `OK|NG <engine>: <what>`, the count of NG in `check.failed`) and the results the mock logs as sent (`recordSent`).
+Shooting a list of the mock's pages (`shootMocks`) and reading a shot's pixels (`addPngReader`) are there as well.
 
 ## chatgpt-dot-replay.ts
 

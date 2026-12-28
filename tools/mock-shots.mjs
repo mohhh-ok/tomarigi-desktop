@@ -5,7 +5,7 @@
 //   node tools/mock-shots.mjs compare <a> <b>      (rc 1 when a shot differs or is in one of them only)
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
+import { addPngReader, launch, mockSite, shootMocks } from "./mock-browser.mjs";
 
 const NOW = new Date("2026-01-15T10:00:00Z");
 const LANGS = { ja: "ja-JP", en: "en-US" };
@@ -31,43 +31,47 @@ async function shoot(out) {
   const scenes = SCENES.filter(([name]) => name.includes(process.env.ONLY ?? ""));
   if (!scenes.length) throw new Error(`ONLY=${process.env.ONLY} names no scene`);
   mkdirSync(out, { recursive: true });
-  const browser = await launch("webkit");
-  const failed = [];
   // Kept and compared, not failed on: outside the app some pages always fail to reach Tauri
   const pageErrors = {};
+  const shots = Object.entries(LANGS).flatMap(([lang, locale]) =>
+    scenes.map(([name, [width, height], query, wait]) => {
+      const file = `${lang}-${name}.png`;
+      const before = async (page) => {
+        pageErrors[file] = [];
+        page.on("pageerror", (e) => pageErrors[file].push(e.message));
+        await page.clock.setFixedTime(NOW);
+        await page.addInitScript(() => {
+          let seed = 1;
+          Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        });
+      };
+      return {
+        name: file,
+        path: join(out, file),
+        origin: ORIGIN,
+        dist: DIST,
+        query,
+        viewport: { width, height },
+        locale,
+        context: { timezoneId: "UTC", reducedMotion: "reduce" },
+        before,
+        wait,
+        // Past the poll (3 s), so the lines made from the birds of a later scan are what is shot
+        settle: 4_000,
+      };
+    }),
+  );
+  const browser = await launch("webkit");
+  let failed;
   try {
-    for (const [lang, locale] of Object.entries(LANGS)) {
-      for (const [name, [width, height], query, wait] of scenes) {
-        const ctx = await browser.newContext({ viewport: { width, height }, locale, timezoneId: "UTC", reducedMotion: "reduce" });
-        const page = await ctx.newPage();
-        const errors = [];
-        page.on("pageerror", (e) => errors.push(e.message));
-        try {
-          await page.clock.setFixedTime(NOW);
-          await page.addInitScript(() => {
-            let seed = 1;
-            Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-          });
-          await routeMock(page, ORIGIN, DIST);
-          await page.goto(`${ORIGIN}${mockPath(query)}`);
-          await page.waitForSelector(wait, { timeout: 10_000 });
-          // Past the poll (3 s), so the lines made from the birds of a later scan are what is shot
-          await page.waitForTimeout(4_000);
-          await page.screenshot({ path: join(out, `${lang}-${name}.png`), animations: "disabled", caret: "hide" });
-          pageErrors[`${lang}-${name}.png`] = [...new Set(errors)].sort();
-        } catch (e) {
-          failed.push(`${lang}-${name}: ${String(e.message).split("\n")[0]}`);
-        } finally {
-          await ctx.close();
-        }
-      }
-    }
+    failed = await shootMocks(browser, shots, { animations: "disabled", caret: "hide" });
   } finally {
     await browser.close();
   }
+  for (const [file, errors] of Object.entries(pageErrors)) pageErrors[file] = [...new Set(errors)].sort();
   writeFileSync(join(out, "page-errors.json"), JSON.stringify(pageErrors, null, 2));
-  console.log(`${scenes.length * 2 - failed.length} shots in ${out}`);
-  if (failed.length) throw new Error(`not shot:\n${failed.join("\n")}`);
+  console.log(`${shots.length - failed.length} shots in ${out}`);
+  if (failed.length) throw new Error(`not shot:\n${failed.map((f) => `${f.name}: ${f.message}`).join("\n")}`);
 }
 
 /** The pixels that differ, drawn on a canvas: the PNG's bytes can differ with the same picture */
@@ -75,35 +79,26 @@ async function compare(a, b) {
   const names = (dir) => readdirSync(dir).filter((f) => f.endsWith(".png"));
   const all = [...new Set([...names(a), ...names(b)])].sort();
   if (!all.length) throw new Error(`no shots in ${a} and ${b}`);
-  const url = (dir, f) => `data:image/png;base64,${readFileSync(join(dir, f)).toString("base64")}`;
+  const png = (dir, f) => readFileSync(join(dir, f)).toString("base64");
   const errors = (dir) => JSON.parse(readFileSync(join(dir, "page-errors.json"), "utf8"));
   const [errorsA, errorsB] = [errors(a), errors(b)];
   const browser = await launch("webkit");
   let differ = 0;
   try {
     const page = await browser.newPage();
+    await addPngReader(page);
     for (const f of all) {
       let said;
       if (!names(a).includes(f) || !names(b).includes(f)) said = "in one of them only";
       else {
-        const pixels = await page.evaluate(async (urls) => {
-          const [x, y] = await Promise.all(
-            urls.map(async (u) => {
-              const img = new Image();
-              img.src = u;
-              await img.decode();
-              const c = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
-              const g = c.getContext("2d");
-              g.drawImage(img, 0, 0);
-              return g.getImageData(0, 0, c.width, c.height);
-            }),
-          );
+        const pixels = await page.evaluate(async (pngs) => {
+          const [x, y] = await Promise.all(pngs.map(window.__png.pixels));
           if (x.width !== y.width || x.height !== y.height) return -1;
           let n = 0;
           for (let i = 0; i < x.data.length; i += 4)
             if (x.data[i] !== y.data[i] || x.data[i + 1] !== y.data[i + 1] || x.data[i + 2] !== y.data[i + 2] || x.data[i + 3] !== y.data[i + 3]) n++;
           return n;
-        }, [url(a, f), url(b, f)]);
+        }, [png(a, f), png(b, f)]);
         said = pixels === 0 ? undefined : pixels < 0 ? "another size" : `${pixels} pixels differ`;
         if (!said && JSON.stringify(errorsA[f]) !== JSON.stringify(errorsB[f])) said = `other page errors: ${errorsB[f]}`;
       }

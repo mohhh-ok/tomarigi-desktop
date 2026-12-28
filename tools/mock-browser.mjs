@@ -116,23 +116,64 @@ export const recordSent = (sent) => (page) =>
 /**
  * Opens the mock's page at `query` (after mockPath's own) in a new context, routed by routeMock, once `wait` (a
  * selector; null waits for nothing) is there, and `settle` ms after. `before(page)` runs before the page loads (the
- * tool's own routes, init scripts). Gives the context, the page and its console's lines
+ * tool's own routes, init scripts). `context`: more of Playwright's newContext options. Gives the context, the page and
+ * its console's lines
  */
 export async function openMock(
   browser,
-  { origin, dist, query, viewport, scale = 1, locale = "ja-JP", before, wait = ".report-markdown", settle = 300 },
+  { origin, dist, query, viewport, scale = 1, locale = "ja-JP", context, before, wait = ".report-markdown", settle = 300 },
 ) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale });
-  const page = await ctx.newPage();
-  const logs = [];
-  page.on("console", (m) => logs.push(m.text()));
-  await routeMock(page, origin, dist);
-  if (before) await before(page);
-  await page.goto(`${origin}${mockPath(query)}`);
-  if (wait) await page.waitForSelector(wait);
-  if (settle) await page.waitForTimeout(settle);
-  return { ctx, page, logs };
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, locale, ...context });
+  try {
+    const page = await ctx.newPage();
+    const logs = [];
+    page.on("console", (m) => logs.push(m.text()));
+    await routeMock(page, origin, dist);
+    if (before) await before(page);
+    await page.goto(`${origin}${mockPath(query)}`);
+    if (wait) await page.waitForSelector(wait);
+    if (settle) await page.waitForTimeout(settle);
+    return { ctx, page, logs };
+  } catch (e) {
+    await ctx.close();
+    throw e;
+  }
 }
+
+/**
+ * Shoots a list of the mock's pages, each `{ name, path }` with openMock's options, into `path`. One that can't be made
+ * doesn't stop the others: gives those, `{ name, message }`. `screenshot`: more of Playwright's screenshot options
+ */
+export async function shootMocks(browser, shots, screenshot) {
+  const failed = [];
+  for (const { name, path, ...open } of shots) {
+    try {
+      const { ctx, page } = await openMock(browser, open);
+      try {
+        await page.screenshot({ path, ...screenshot });
+      } finally {
+        await ctx.close();
+      }
+    } catch (e) {
+      failed.push({ name, message: String(e.message).split("\n")[0] });
+    }
+  }
+  return failed;
+}
+
+/** Puts `window.__png` in the page, for a tool that looks at a shot's pixels: `bitmap` and `pixels` (ImageData) of a
+ * PNG given in base64 */
+export const addPngReader = (page) =>
+  page.evaluate(() => {
+    const bitmap = async (b64) => createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    const pixels = async (b64) => {
+      const bmp = await bitmap(b64);
+      const g = new OffscreenCanvas(bmp.width, bmp.height).getContext("2d");
+      g.drawImage(bmp, 0, 0);
+      return g.getImageData(0, 0, bmp.width, bmp.height);
+    };
+    window.__png = { bitmap, pixels };
+  });
 
 /**
  * Saves the Garden's positions as a drag does, with the app's saveGardenPositions (src/lib/garden-layout.ts), in the

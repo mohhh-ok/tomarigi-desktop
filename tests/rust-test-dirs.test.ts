@@ -1,20 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { TAURI, textsUnder } from "./helpers/files.ts";
 
 // A Rust test's temp folder is made with test_dir::TestDir (README "Development"): a folder of its own each run, deleted
 // when the test ends. A folder made under std::env::temp_dir() by hand stays behind and is shared by runs
 
-const TAURI = join(import.meta.dir, "..", "src-tauri");
 const SKIP = new Set(["target", "vendor", "test-dir", "node_modules"]);
-
-function rustFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    if (statSync(path).isDirectory()) return SKIP.has(name) ? [] : rustFiles(path);
-    return name.endsWith(".rs") ? [path] : [];
-  });
-}
 
 /** Where the block that starts at or after `from` ends (past its closing brace), skipping strings, chars and comments */
 function blockEnd(text: string, from: number): number {
@@ -64,7 +54,7 @@ const ALLOWED: Record<string, string> = {
 };
 
 describe("Rust tests make their temp folders with test_dir::TestDir", () => {
-  const files = rustFiles(TAURI).map((path) => ({ name: relative(TAURI, path), text: readFileSync(path, "utf8") }));
+  const files = textsUnder(TAURI, /\.rs$/, SKIP).map(({ path, text }) => ({ name: path, text }));
 
   test("no test code calls std::env::temp_dir()", () => {
     const offenders = files
