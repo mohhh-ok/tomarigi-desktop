@@ -26,7 +26,7 @@ import { OpenReports } from "@/lib/open-reports";
 import { listenHere } from "@/lib/window-events";
 import { answered as isAnswered, answerMark, type AnswerLine } from "@/lib/report-answers";
 import { APP_NAME, THIS_APP } from "@/lib/this-app";
-import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, type GoLevel, type GoState } from "@/lib/report-go";
+import { afterAnswer, afterTimeLimit, GO_ANSWER_MS, WENT_NOTICE_MS, type GoLevel, type GoState } from "@/lib/report-go";
 import type { ReportReach } from "@/lib/reports";
 import type { NotReady } from "@/lib/report-skill";
 import { PermissionBand, ReportSessionLine } from "./report-session-line";
@@ -52,8 +52,6 @@ const ENDED_WORDS = {
   closed: "reportListClosed",
   sessionClosed: "reportListSessionClosed",
 } as const satisfies Record<Ended["how"], string>;
-// How long the result of a press on 「このセッションを開く」 stays (R22)
-const WENT_NOTICE_MS = 8_000;
 const MOCK_ANSWER_MS = 300;
 
 /** The mock's flags for R22: each row's reach (`mockReach`, by row; `none` for not sent yet), the answer to a press

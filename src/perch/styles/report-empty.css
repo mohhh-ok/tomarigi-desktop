@@ -82,12 +82,6 @@
   background: #f0d198;
 }
 
-.report-empty-failed:not(:empty) {
-  margin-top: 6px;
-  font-size: 13px;
-  color: #e8c27e;
-}
-
 .report-empty .report-empty-note {
   margin-top: 14px;
   font-size: 13px;

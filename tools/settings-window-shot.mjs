@@ -14,7 +14,7 @@ import { launch, mockPath, mockSite, routeMock } from "./mock-browser.mjs";
 import { pasteLanguage } from "../src/lib/report-paste-text.ts";
 import { claudeLine, codexHook } from "../src/lib/report-paste-lines.ts";
 import { dotStatusPasteText } from "../src/lib/dot-status-paste-text.ts";
-import { SETTINGS_COPIED_MS } from "../src/lib/copy-status.ts";
+import { COPIED_MS } from "../src/lib/copy-status.ts";
 
 const { DIST, ORIGIN } = mockSite("settings-shot");
 const OUT = process.env.OUT ?? "/tmp/tomarigi-desktop/settings-shots";
@@ -172,9 +172,9 @@ try {
           await page.screenshot({ path: after });
           console.log(after);
           // And back to its label once its time has passed (counted from the press, 150 ms ago)
-          await page.waitForTimeout(SETTINGS_COPIED_MS);
+          await page.waitForTimeout(COPIED_MS);
           const back = await codex.locator(".settings-file-copy").innerText();
-          if (/Copied|コピーしました/.test(back)) failures.push(`${lang} ${w}x${h}: the button still says "${back}" after ${SETTINGS_COPIED_MS} ms`);
+          if (/Copied|コピーしました/.test(back)) failures.push(`${lang} ${w}x${h}: the button still says "${back}" after ${COPIED_MS} ms`);
           // The lines under the blocks: the earlier text, and turning reports off (an element shot of the block,
           // taller than the scrolling pane, comes out blank)
           await block.locator(".settings-note").last().scrollIntoViewIfNeeded();

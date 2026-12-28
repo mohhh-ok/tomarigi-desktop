@@ -9,6 +9,9 @@ export type GoLevel = FocusLevel;
 /** The report window takes no answer within this as nothing done, so the button doesn't wait for ever */
 export const GO_ANSWER_MS = 5_000;
 
+/** How long the report window says what a press on a button that goes to a session got (R22) */
+export const WENT_NOTICE_MS = 8_000;
+
 export interface GoWays extends Pick<ReportHost, "goToSession" | "canFocus"> {
   // With no session known: the pane of the waiting command's terminal (reports_focus_waiter)
   focusWaiter: (id: string) => Promise<FocusResult>;

@@ -4,12 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { CloseRequestLine } from "@/lib/close-requests";
 import { answerLines, type AnswerFailure, type AnswerLine, type AnswerPress } from "@/lib/report-answers";
+import { WENT_NOTICE_MS } from "@/lib/report-go";
 import type { ReportHost } from "@/lib/report-host";
 import { listenHere } from "@/lib/window-events";
 import { useAppList } from "./use-app-list";
-
-// As a report's (WENT_NOTICE_MS in report-window.tsx)
-const FAILED_MS = 8_000;
 
 /** The page with the sessions: tells the app at each scan and each change, and does what is pressed in the window */
 export function useTellAnswers(lines: CloseRequestLine[], host: ReportHost) {
@@ -40,7 +38,7 @@ export function useTellAnswers(lines: CloseRequestLine[], host: ReportHost) {
         if (level === "pane") return;
         fail(key, level);
         // The permission's says what to do, so it stays until the next press
-        if (level !== "permission") setTimeout(() => fail(key), FAILED_MS);
+        if (level !== "permission") setTimeout(() => fail(key), WENT_NOTICE_MS);
       });
     });
     return () => void off.then((f) => f());

@@ -1,7 +1,7 @@
 // What a Copy button says after a press, and when it goes back to its label (copyStatus): the report window's ("Copy
 // all" and the one by a selection, through reportCopy) and the settings window's
 import { expect, test } from "bun:test";
-import { COPIED_MS, COPY_FAILED_MS, copyStatus, reportCopy, SETTINGS_COPIED_MS } from "../src/lib/copy-status.ts";
+import { COPIED_MS, COPY_FAILED_MS, copyStatus, reportCopy } from "../src/lib/copy-status.ts";
 import { fakeTimers } from "./helpers/fake-timers.ts";
 
 function setUp<T>() {
@@ -28,10 +28,10 @@ test("a failure stays longer than a copy", () => {
   expect(COPY_FAILED_MS).toBeGreaterThan(COPIED_MS);
 });
 
-test("the settings window's copy goes back after its own time", () => {
+test("what is said goes back to nothing once its time is over", () => {
   const { clock, status, now } = setUp<string>();
-  status.show("claude", SETTINGS_COPIED_MS);
-  clock.advance(SETTINGS_COPIED_MS - 1);
+  status.show("claude", COPIED_MS);
+  clock.advance(COPIED_MS - 1);
   expect(now()).toBe("claude");
   clock.advance(1);
   expect(now()).toBe(null);
@@ -60,12 +60,12 @@ test("a copy after a failure goes back after the copy's time", () => {
 
 test("another item copied before the first went back: the second is said, for its own time", () => {
   const { clock, seen, status } = setUp<string>();
-  status.show("claude", SETTINGS_COPIED_MS);
+  status.show("claude", COPIED_MS);
   clock.advance(1000);
-  status.show("codex", SETTINGS_COPIED_MS);
+  status.show("codex", COPIED_MS);
   clock.advance(1000);
   expect(seen).toEqual(["claude", "codex"]);
-  clock.advance(SETTINGS_COPIED_MS - 1000);
+  clock.advance(COPIED_MS - 1000);
   expect(seen).toEqual(["claude", "codex", null]);
 });
 

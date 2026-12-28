@@ -8,10 +8,8 @@ export type ReportCopy = "copied" | "failed";
 export const COPIED_MS = 3000;
 // A failure stays longer: it asks the user to do something
 export const COPY_FAILED_MS = 5000;
-/** The settings window's copy buttons say only a copy (a failure is logged), for this long */
-export const SETTINGS_COPIED_MS = 1500;
 
-/** What the report window's Copy buttons say after a press, and for how long */
+/** What a Copy button says after a press, and for how long */
 export function reportCopy(copied: boolean): [ReportCopy, number] {
   return copied ? ["copied", COPIED_MS] : ["failed", COPY_FAILED_MS];
 }

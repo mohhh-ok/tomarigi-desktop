@@ -8,6 +8,7 @@
 //       writes that app's file into <out dir> for the release (a draft too): latest.json or latest-hatobumi.json
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import type { AppId } from "../src/lib/this-app.ts";
 
 export type ReleaseAsset = { name: string; apiUrl: string };
 export type UpdaterPlatform = { signature: string; url: string };
@@ -18,21 +19,19 @@ export type LatestJson = {
   platforms: Record<string, UpdaterPlatform>;
 };
 
-export type AppName = "tomarigi" | "hatobumi";
-
 const confOf = (file: string) => {
   const conf = JSON.parse(readFileSync(join(import.meta.dir, "..", "src-tauri", file), "utf8"));
   return { productName: conf.productName as string, file: basename(conf.plugins.updater.endpoints[0]) };
 };
 
 /** What each app's bundles are named after, and the update file it reads */
-export const APPS: Record<AppName, { productName: string; file: string }> = {
+export const APPS: Record<AppId, { productName: string; file: string }> = {
   tomarigi: confOf("tauri.conf.json"),
   hatobumi: confOf("tauri.hatobumi.conf.json"),
 };
 
 const appOf = (fileName: string) =>
-  (Object.keys(APPS) as AppName[]).find((app) => fileName.startsWith(`${APPS[app].productName}_`));
+  (Object.keys(APPS) as AppId[]).find((app) => fileName.startsWith(`${APPS[app].productName}_`));
 
 type Bundle = { os: "darwin" | "windows" | "linux"; bundle: string; suffix: string; priority: number };
 
@@ -70,7 +69,7 @@ function archOf(fileName: string, suffix: string): string {
  * instead of going missing
  */
 export function buildLatestJson(input: {
-  app: AppName;
+  app: AppId;
   version: string;
   notes?: string;
   pubDate: string;
@@ -115,7 +114,7 @@ export function buildLatestJson(input: {
 
 /** The addresses in an update file that aren't a bundle of that app. The key is the same for both apps, so an app would
  * install the other one from such a file */
-export function notOfApp(latest: LatestJson, assets: ReleaseAsset[], app: AppName): string[] {
+export function notOfApp(latest: LatestJson, assets: ReleaseAsset[], app: AppId): string[] {
   return Object.values(latest.platforms)
     .map((p) => p.url)
     .filter((url) => appOf(assets.find((a) => a.apiUrl === url)?.name ?? "") !== app);
@@ -132,7 +131,7 @@ function gh(args: string[]): string {
 
 if (import.meta.main) {
   const [tag, outDir, option, name] = process.argv.slice(2);
-  const app = (Object.keys(APPS) as AppName[]).find((a) => a === name);
+  const app = (Object.keys(APPS) as AppId[]).find((a) => a === name);
   if (!tag || !outDir || option !== "--app" || !app) {
     console.error("usage: bun scripts/updater-json.ts <tag> <out dir> --app tomarigi|hatobumi");
     process.exit(2);
