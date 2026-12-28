@@ -1,5 +1,5 @@
-import { completeLines } from "./complete-lines";
 import type { NativeFile } from "./native-fs";
+import { readNextLines } from "./read-lines";
 import type { TailKind, TranscriptReadOptions } from "./transcript";
 import { asBlocks, isForeignLine, parseTimestamp, taskNotificationOf, TASK_NOTIFICATION_TAG, type TranscriptEntry } from "./transcript-entry";
 // What a parent's and a chick's transcript lines say about a chick's end (TailInfo.chickSignals, toolOpen, handedBack;
@@ -21,20 +21,11 @@ export async function scanChickSignals(
 ): Promise<{ signals: Map<string, number>; end: number }> {
   const signals = new Map<string, number>();
   let pos = start;
-  let chunk = CHICK_SIGNAL_CHUNK_BYTES;
   while (pos < file.size) {
-    const to = Math.min(file.size, pos + chunk);
-    const { lines, end } = completeLines(await file.slice(pos, to).text(), pos);
-    if (end === pos) {
-      if (to === file.size) break;
-      // A line longer than the chunk. Never the rest of the file at once: a transcript can be gigabytes long, and a
-      // string that long ends WebKit's page process
-      chunk *= 2;
-      continue;
-    }
+    const { lines, end } = await readNextLines(file, pos, CHICK_SIGNAL_CHUNK_BYTES);
+    if (end === pos) break;
     for (const line of lines) collectLine(line, signals);
     pos = end;
-    chunk = CHICK_SIGNAL_CHUNK_BYTES;
   }
   return { signals, end: pos };
 

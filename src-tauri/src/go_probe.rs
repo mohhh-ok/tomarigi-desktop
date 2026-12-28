@@ -20,7 +20,7 @@ pub(crate) fn start(app: &AppHandle) {
         let ask = |step: &str| {
             let visible = handle.get_webview_window("main").and_then(|w| w.is_visible().ok()).unwrap_or(false);
             append_log(&format!("[go-probe] {step}: asked (mode={:?} main_visible={visible})", current_mode()));
-            handle.emit_to("main", "report-go", format!("probe-{step}")).ok();
+            handle.emit_to(crate::report_host::get().sessions_page, "report-go", format!("probe-{step}")).ok();
         };
         let hide = |h: &AppHandle| {
             h.get_webview_window("main").map(|w| w.hide());

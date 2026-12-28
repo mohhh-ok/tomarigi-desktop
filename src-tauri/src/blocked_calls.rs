@@ -2,9 +2,10 @@
 // input box), read from the transcript (docs/design/waiting-question-mark.md "A call that auto mode blocked"). Claude
 // Code's own status says idle while it asks, so nothing else tells that the session waits
 
-use crate::liveness::{is_turn_end, tool_results_of, TURN_END};
+use crate::liveness::{is_turn_end, next_line, tool_results_of, TURN_END};
 use memchr::memmem;
 use serde::{Deserialize, Serialize};
+use std::io::BufRead;
 
 /// On the denied result of a call Claude Code asks the user about later. A block it doesn't ask about has no such field
 const ASKED_LATER: &[u8] = b"\"toolDenialAskedLater\":true";
@@ -46,26 +47,58 @@ pub(crate) struct BlockedCalls {
     last_blocked: Option<Call>,
 }
 
+/// Where the lines BlockedCalls::read has to parse begin. Nothing before the turn of the first block asked about changes
+/// its result, and that turn is only known once the block is reached, so the part is looked through first
+pub(crate) struct FirstBlockedTurn {
+    /// Position in the file
+    pub(crate) from: u64,
+    /// A turn ended in the part before from
+    after_turn_end: bool,
+    found: bool,
+}
+
+impl FirstBlockedTurn {
+    pub(crate) fn new(start: u64, left: &BlockedCalls) -> Self {
+        Self { from: start, after_turn_end: false, found: !left.pending.is_empty() || left.last_blocked.is_some() }
+    }
+
+    /// Every line of the part in order. next: the position after the line
+    pub(crate) fn look(&mut self, line: &[u8], next: u64) {
+        if self.found {
+            return;
+        }
+        let block = memmem::find(line, ASKED_LATER);
+        if memmem::rfind(&line[..block.unwrap_or(line.len())], TURN_END).is_some() {
+            self.from = next;
+            self.after_turn_end = true;
+        }
+        self.found = block.is_some();
+    }
+}
+
 impl BlockedCalls {
-    /// Goes on with the lines of the part read. typed: whether a line is a message the user typed
-    pub(crate) fn read(&mut self, part: &[u8], is_own: impl Fn(&serde_json::Value) -> bool, typed: impl Fn(&serde_json::Value) -> bool) {
-        // Nothing before the turn of the first block asked about changes the result, so it isn't parsed
-        let waiting = !self.pending.is_empty() || self.last_blocked.is_some();
-        let first_block = if waiting { 0 } else { memmem::find(part, ASKED_LATER).unwrap_or(part.len()) };
-        let from = memmem::rfind(&part[..first_block], TURN_END).unwrap_or(0);
-        if from > 0 {
+    /// Goes on with the lines of the part read, given from turn.from on. typed: whether a line is a message the user typed
+    pub(crate) fn read(
+        &mut self,
+        mut lines: impl BufRead,
+        turn: &FirstBlockedTurn,
+        is_own: impl Fn(&serde_json::Value) -> bool,
+        typed: impl Fn(&serde_json::Value) -> bool,
+    ) -> std::io::Result<()> {
+        if turn.after_turn_end {
             self.open.clear();
         }
-        // from is inside the turn end's own line, so the first piece is its cut end
-        for line in part[from..].split(|&b| b == b'\n').skip(usize::from(from > 0)) {
+        let mut line = Vec::new();
+        while next_line(&mut lines, &mut line)?.is_some() {
             if line.starts_with(REQUEST_COPY) {
                 continue;
             }
-            let Ok(entry) = serde_json::from_slice::<serde_json::Value>(line) else { continue };
+            let Ok(entry) = serde_json::from_slice::<serde_json::Value>(&line) else { continue };
             if is_own(&entry) {
                 self.step(&entry, typed(&entry));
             }
         }
+        Ok(())
     }
 
     fn step(&mut self, entry: &serde_json::Value, typed: bool) {
@@ -157,7 +190,14 @@ mod tests {
 
     fn read(state: &mut BlockedCalls, lines: &[String]) {
         let part = lines.join("\n") + "\n";
-        state.read(part.as_bytes(), |e| e.get("isSidechain").is_none(), |e| e["turnOrigin"] == "human");
+        let mut turn = FirstBlockedTurn::new(0, state);
+        let mut at = 0;
+        for line in part.split_inclusive('\n') {
+            at += line.len();
+            turn.look(line.as_bytes(), at as u64);
+        }
+        let from = &part.as_bytes()[turn.from as usize..];
+        state.read(from, &turn, |e| e.get("isSidechain").is_none(), |e| e["turnOrigin"] == "human").unwrap();
     }
     fn labels(state: &BlockedCalls) -> Vec<&str> {
         state.pending.iter().map(|p| p.label.as_str()).collect()
@@ -238,7 +278,7 @@ mod tests {
     fn print_blocked_calls() {
         for path in std::env::var("TOMARIGI_BLOCKED_FILES").unwrap_or_default().lines().filter(|l| !l.is_empty()) {
             let started = std::time::Instant::now();
-            let Ok(scan) = crate::liveness::scan_transcript_peers(path, 0, &[], BlockedCalls::default()) else { continue };
+            let Ok(scan) = crate::liveness::scan_transcript_peers(path, 0, &[], BlockedCalls::default(), None) else { continue };
             println!("BLOCKED\t{path}\t{}\t{}", started.elapsed().as_millis(), serde_json::to_string(&scan.blocked_calls.pending).unwrap());
         }
     }

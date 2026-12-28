@@ -2,7 +2,7 @@
 
 A second app built from this repo, for people who want reports from their agents ("Reports") without the birds. Tomarigi keeps its reports as they are.
 
-Status: step 1 of "Order of the work" is built ("Detailed design of the border"). Step 2 is designed ("Detailed design of the reports app"), not built.
+Status: step 1 of "Order of the work" is built ("Detailed design of the border"). Step 2 is being built ("Detailed design of the reports app").
 
 Decided by the user (2026-12-29):
 - Its name is Hatobumi (鳩 + 文, a letter a pigeon carries; "the reports app" below), chosen over Hatobue, Fumibako, Tomarigi Reports, Buncho, Tsubamebin, Karigane and Torifumi. Looked up the same day: no GitHub repository, npm package or App Store app (Japan) of that name, and hatobumi.com and hatobumi.app not registered. Trademarks: only a web search, which found none; J-PlatPat is still to be looked up before the release
@@ -95,7 +95,7 @@ Where each was answered: the last four rows of "Where each point is met" in "Det
 
 ## Detailed design of the border
 
-Claude's own decisions; may be changed. Only step 1 of "Order of the work": Tomarigi alone, nothing a user sees changes. "The report code" below is every file named for reports (`report-*`, `reports`, `use-report*`, `open-reports`, `mock-reports`, `mock-secrets`, `mock-attachments`) or close requests (`close-requests`, `use-close-requests`), and `settings/report-settings.tsx`, but not `report-lines.tsx` (below); in Rust `report_*`, `reports`, `close_requests`, `secret_write`, `env_file` and `git_ignored`.
+Claude's own decisions; may be changed. Only step 1 of "Order of the work": Tomarigi alone, nothing a user sees changes. "The report code" below is every file named for reports (`report-*`, `reports`, `use-report*`, `open-reports`, `mock-reports`, `mock-secrets`, `mock-attachments`) or close requests (`close-requests`, `use-close-requests`), and `settings/report-settings.tsx`, but not `report-lines.tsx` (Tomarigi's) nor `use-report-host.ts` (each app's side of the border), as below; in Rust `report_*`, `reports`, `close_requests` and `secret_write*`.
 
 ### Checked before designing the border
 
@@ -233,7 +233,7 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 
 ## Detailed design of the reports app
 
-Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 5 of "Order of step 2" (4 is taken by another change), without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Built so far: 1 to 5 of "Order of step 2", without the settings screen's words, which come with it in 8, and the dev run doesn't register the skill until 9 makes its text. "Tomarigi" below is today's app, "Hatobumi" the reports app.
 
 ### Found before designing it
 
@@ -311,11 +311,7 @@ A transcript can be gigabytes long, and at launch some reads start from its top.
 | A chick's signals, from the top (`scanChickSignals`) | 4 MB, widened only for a line longer than that |
 | Codex's launches, from the top (`codex-children.ts`) | 1 MB, widened the same way |
 | ChatGPT dots' logs (`agents.ts`, `chatgpt-dots.ts`) | 8 MB |
-| Names, turns and launches, from the top (`scan_transcript_peers`, in Rust) | all that is left of the file, in the app's memory, one file at a time. While a session's first prompt isn't found, again from the top at every scan |
-
-The last one has no limit, in Tomarigi too. It is changed for both apps in a commit of its own, before the second build:
-- It reads line by line through a buffer, so it holds a line and not the file. What it returns stays the same: its tests stay as they are
-- A session whose first prompt isn't found is read again only when its file has changed
+| Names, turns and launches, from the top (`scan_transcript_peers`, in Rust) | one line, one file at a time. While a session's first prompt hasn't come, only what was added is read |
 
 A single line is still read whole whatever its length, as it can't be understood in parts.
 

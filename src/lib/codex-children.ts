@@ -1,8 +1,8 @@
 import { isMachineContext } from "./codex-transcript";
 import { isRecord, parseObject, parseTime, str } from "./agent-tail";
-import { completeLines } from "./complete-lines";
 import { LAUNCH_WINDOW_MS, codexLaunchCount } from "./launch-links";
 import type { NativeFile } from "./native-fs";
+import { readNextLines } from "./read-lines";
 
 type Rollout = Pick<NativeFile, "size" | "lastModified" | "slice">;
 type Launch = { start: number; end: number };
@@ -138,20 +138,14 @@ export function matchedToLaunches(candidates: Map<string, Candidate>): string[] 
 async function read(file: Rollout, state: Evidence, full: boolean): Promise<void> {
   let chunk = 256 * 1024;
   while (state.offset < file.size && (full || !state.firstRead)) {
-    const end = Math.min(file.size, state.offset + chunk);
-    const text = await file.slice(state.offset, end).text();
-    const complete = completeLines(text, state.offset);
-    if (complete.end === state.offset) {
-      if (end === file.size) return;
-      chunk *= 2;
-      continue;
-    }
-    for (const line of complete.lines) {
+    const { lines, end } = await readNextLines(file, state.offset, chunk);
+    if (end === state.offset) return;
+    for (const line of lines) {
       if (!line.includes('"session_meta"') && !line.includes('"event_msg"') && !line.includes('"response_item"')) continue;
       const entry = parseObject(line);
       if (entry) collect(state, entry);
     }
-    state.offset = complete.end;
+    state.offset = end;
     chunk = 1024 * 1024;
   }
 }
