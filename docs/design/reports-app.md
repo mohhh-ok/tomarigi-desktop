@@ -505,11 +505,12 @@ With Hatobumi's verify build, after commits 6 and 8:
 
 ### To put right after the first release
 
-None changes what the apps do, but for the first:
+None changes what the apps do, but for the first and the German texts:
 - In a narrow case the settings and the report window with no report name a different button for the same row
 - What depends on a skill's state and on `is_hatobumi()` is spread over branches: one table of each
 - The tests in `reports.rs` go into a file of their own
 - `settings_file::SettingsApp` needs a name that says what it holds
+- In German the settings file section says both "du" and "Sie": Hatobumi's own texts and those it shares with Tomarigi
 - The two settings folders' READMEs (`settings-file/`) are copies of each other for the most part
 
 ## Not in it
