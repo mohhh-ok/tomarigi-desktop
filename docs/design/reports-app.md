@@ -2,7 +2,7 @@
 
 A second app built from this repo, for people who want reports from their agents ("Reports") without the birds. Tomarigi keeps its reports as they are.
 
-Status: requirements, basic design, and the detailed design of the first step ("Detailed design of the border"); nothing is built.
+Status: step 1 of "Order of the work" is built ("Detailed design of the border"). Step 2 is designed ("Detailed design of the reports app"), not built.
 
 Decided by the user (2026-12-29):
 - Its name is Hatobumi (鳩 + 文, a letter a pigeon carries; "the reports app" below), chosen over Hatobue, Fumibako, Tomarigi Reports, Buncho, Tsubamebin, Karigane and Torifumi. Looked up the same day: no GitHub repository, npm package or App Store app (Japan) of that name, and hatobumi.com and hatobumi.app not registered. Trademarks: only a web search, which found none; J-PlatPat is still to be looked up before the release
@@ -86,7 +86,9 @@ To put right while building (left from the reviews of the samples; the user was 
 
 ## To check before the detailed design
 
-- Naming, opening by itself and going to the pane run in the floating window's page today. Whether a page whose window is never shown keeps running on each platform, or that work moves elsewhere: answered as far as documents go in "Whether a page whose window is never shown keeps running"; what is left is to be tried on machines
+Where each was answered: the last four rows of "Where each point is met" in "Detailed design of the reports app".
+
+- Naming, opening by itself and going to the pane run in the floating window's page today. Whether a page whose window is never shown keeps running on each platform, or that work moves elsewhere: answered in "Whether a page whose window is never shown keeps running" and, measured on macOS, in "The page that isn't shown"
 - Which permissions macOS asks for in the first minutes (reading the agents' folders, controlling the terminal)
 - The editor extension that takes the user to a pane is Tomarigi's by name and by its folder: whether one extension serves both apps
 - How much longer a release takes with two apps signed and notarized
@@ -107,7 +109,7 @@ It can't be relied on for a poll by a timer. Events are safer, and what a user w
 
 | | What is known | From |
 | --- | --- | --- |
-| macOS, measured | The floating window's page, 2 s after being hidden, answered an event in 1 to 4 ms in both window modes. Hidden for long, or never shown, wasn't measured | docs/design/reports.md "Going to the session's pane (R22)", Tests |
+| macOS, measured | The floating window's page, 2 s after being hidden, answered an event in 1 to 4 ms in both window modes. Never shown, for 15 minutes: "The page that isn't shown" | docs/design/reports.md "Going to the session's pane (R22)", Tests |
 | macOS, documented | A web view "that's not in a window" is suspended unless the policy is `none` (macOS 14 and later; `backgroundThrottling: "disabled"` in Tauri). Apple doesn't say whether a hidden window counts. A WebKit fault let `none` suspend all the same; fixed in its sources in March 2024, in which macOS isn't said | Apple's `WKPreferences.InactiveSchedulingPolicy`, WebKit bug 270609, `tauri-utils` |
 | macOS, reported | One user of Tauri: a window hidden to the tray was suspended until the policy was `none`; timers then still ran only about every 2 s | tauri issue 5250 |
 | Windows | Chrome runs a hidden page's timers once a second, and once a minute after 5 minutes hidden (chained timers, a silent page). Whether WebView2 does the same isn't said; of a view that isn't visible it says that some tasks run less often. Tauri has no setting for it there | Chrome 88's article on timer throttling, WebView2's `IsVisible`, `tauri-utils` |
@@ -117,7 +119,7 @@ What follows:
 - The work stays in a page and isn't moved to Rust: a report's name, and whether a session works, come from the scan of the transcripts (`sessions.ts` and what it uses), all in TypeScript. Moving it means a second copy of its rules, or rewriting Tomarigi's scan
 - The hooks don't care which page runs them, nor what sets off the next poll: both come through the border. So step 2 can run them in a page of the reports app that is never shown, with the policy `none` on macOS and the poll set off by an event from the app's own loop (Rust's thread) in place of `setInterval`
 - In step 2, noticing a report mustn't wait for that page: Rust opens the window, or marks the icon, when the page hasn't answered within the wait there is today (`AUTO_OPEN_WAIT_FOR_SESSIONS_MS`, 5 s), named by the folder until the page names it. Not in step 1, since it changes how Tomarigi opens a report
-- To be tried on machines before step 2's own detailed design, with a page never shown and left for over 10 minutes: whether an event is answered, and how often a timer fires, on macOS 14 or later and before it, on Windows, and on Linux (X11 and Wayland)
+- Not tried: macOS before 27, Windows, and Linux (X11 and Wayland). Step 2 is designed so that a report is noticed there even if the page stops
 
 ### The border on the page
 
@@ -229,6 +231,275 @@ Each is a commit that works by itself, with the typecheck and the tests of what 
 - The existing tests of the pure rules (`report-reach`, `report-go`, `report-closable`, `close-requests`, `reports`) keep their cases and expected values, with the birds passed through `sessions-for-reports.ts`: they then test both sides together
 - The mock's shots before and after, compared pixel by pixel with a fixed clock: the report window, the concierge's report and close request lines in the Garden and in the Concierge tab, the settings' "Reports", in Japanese and English
 - The mock doesn't run what calls the app (naming, opening by itself, going to the pane, closing it). Their rules are in the tests; the wiring is checked once with a real report in the shot build on the check machine (docs/design/reports.md "Checked in the app (M2, `tools/report-app-shot.sh run` and `send`)")
+
+## Detailed design of the reports app
+
+Step 2 of "Order of the work". Claude's own decisions; may be changed. Nothing of it is built. "Tomarigi" below is today's app, "Hatobumi" the reports app.
+
+### Found before designing it
+
+What would have broken with the two apps side by side:
+- `report_core::dir_for` gives an identifier it doesn't know Tomarigi's own folder, so Hatobumi would have written its settings and reports into Tomarigi's
+- On Linux a `.deb` puts every program in `/usr/bin` under its own file name (tauri-bundler's `debian.rs`). Both packages would own `/usr/bin/tomarigi-report-send` and `/usr/bin/tomarigi-desktop`, so the second couldn't be installed; and the skill's `send` falls back to `/usr/bin/tomarigi-report-send`, so Hatobumi's skill would have sent to Tomarigi
+- `updater-json.ts` puts every signed bundle of a release into one `latest.json`. With two apps' bundles there, one app's entry would replace the other's
+- On Windows and in an AppImage the skill is a copy, which stays when its app is removed. It then looks registered, though reports go nowhere (A10)
+- The command says that the app isn't running when `handler.json` is older than 10 s. An app with no window on screen is what macOS slows down (App Nap), and a slow loop would refuse reports
+- The unbundled dev builds of every identifier share one WebKit storage on macOS (`keys.rs`), so the store's name has to differ too
+
+### Which app this is
+
+One table in `report-core`, read by the app and by the command:
+
+```rust
+pub struct App {
+    pub identifier: &'static str,  // net.mohtech.tomarigi-desktop | net.mohtech.hatobumi
+    pub name: &'static str,        // as told to the user: Tomarigi | Hatobumi
+    pub folder: &'static str,      // under the home: .tomarigi | .hatobumi
+    pub receiver: &'static str,    // in the skill's mark: tomarigi | hatobumi
+    pub program: &'static str,     // tomarigi-report-send | hatobumi-report-send
+    pub log_folder: &'static str,  // tomarigi-desktop | hatobumi
+}
+pub const APPS: [App; 2];
+/// The app and what follows its identifier: "" for the everyday build, "dev", "verify", …
+pub fn app_of(identifier: &str) -> Option<(&'static App, &str)>;
+pub fn dir_for(home: &Path, identifier: &str) -> Option<PathBuf>;
+```
+
+- `app_of` takes the identifier itself, or it followed by `.` and one name of letters, digits and `-`. Anything else is None, never Tomarigi's. `dir_for` keeps every path Tomarigi's builds have today
+- An identifier not in the table can't be shipped: the command checks its own at compile time (a `const` assertion), and a test reads the identifier of every `tauri*.conf.json`. The app stops at launch with the reason in its output, before it touches a folder
+- `src-tauri/src/this_app.rs` holds the app's own entry, set from the configuration before anything is logged. `log_dir()`, `reports_dir()` (whose fallback to Tomarigi's identifier goes), the settings file and the skill read it
+- The page knows by a constant set when it is built (`VITE_APP`, read only in `src/lib/this-app.ts`), so the other app's pages aren't in the bundle. A test checks that each configuration builds the page and the command with its own identifier
+
+| | Tomarigi (as today) | Hatobumi |
+| --- | --- | --- |
+| Identifier | `net.mohtech.tomarigi-desktop` | `net.mohtech.hatobumi`, with `.dev` and `.verify` |
+| `productName`, main program | `tomarigi-desktop` | `Hatobumi`, `hatobumi` (`mainBinaryName`) |
+| Data | `~/.tomarigi/` | `~/.hatobumi/` |
+| Log | `…/Logs/tomarigi-desktop/` | `…/Logs/hatobumi/`, the same on Linux and Windows |
+| Page's store | IndexedDB `tomarigi` | IndexedDB `hatobumi` |
+| Update file | `latest.json` | `latest-hatobumi.json` |
+| Dev page's port | 4842 | 4852 |
+
+The installer's folder, its uninstall entry and the package's name follow `productName`, the single instance and the web view's folder the identifier, so they are apart with nothing more done. The handover folder (`tomarigi-reports/<identifier>/`) is too.
+
+Configuration: `tauri.hatobumi.conf.json` is merged over `tauri.conf.json` (JSON Merge Patch: an array replaces the whole array), then `tauri.hatobumi.bundle.conf.json`, or the `.dev` / `.verify` one. It has the names, `app.windows` (the page of "The page that isn't shown" alone), its icons, its own `InfoPlist.strings` (what macOS shows when the app asks to control the terminal, naming Hatobumi and no bird), its update file, and `security.capabilities: ["hatobumi"]`. Tomarigi's gets `["default"]`, so neither app takes the other's list.
+
+### The files
+
+- `src/hatobumi/`: `boot.tsx`, `sessions-page.tsx` (never shown), `settings-app.tsx`, `reports-section.tsx` (the first launch's section). `src/perch/main.tsx` starts this boot or Tomarigi's. The report window is the same component in both
+- `src-tauri/src/hatobumi/`: `mod.rs` (the setup), `menu.rs` (icon and menu), `arrivals.rs` (noticing), `login.rs` (starting at login). What `lib.rs` does for Tomarigi's window at setup moves to `perch_app.rs`, unchanged; `run()` picks one of the two by `this_app`
+- The commands stay one list in one binary. What a page of Hatobumi may call is the capability `hatobumi`: files, sessions, focus, reports, close requests, settings, updates, and the system's and the local server's voice. Not the AI keys, the AI calls, the icon sets or the floating window's
+- `tests/hatobumi-border.test.ts`: from Hatobumi's boot no bird, garden, bubble, tab, concierge, summary, AI key or judge file is reached. Three files have to be parted for it: `voice.ts` (the readout of a report and of an answer goes to `lib/report-readout.ts`; the concierge's stays), `source.ts` (`use-roots.ts` needs two fields of it) and `settings-file.ts` (below). The scan (`sessions.ts`) is reached, as the sessions' names come from it (A4)
+
+### The page that isn't shown
+
+It keeps running on macOS. Measured on macOS 27.3 with a bare Tauri app whose windows were never shown, for 15 minutes: every one of the 20 events a minute was answered, at most 191 ms late, with the policy `none` and with the default one, and with and without the activity below. The app's own loop was at most 10 ms late. A 3 s `setInterval` in the page fired about every 4 s. Not measured: longer than 15 minutes, a locked screen, after sleep, macOS before 27, Windows and Linux. So events set the page to work, and no report waits for it.
+
+- Its label is `main`, so what Rust sends to `main` today reaches it: `report-go`, the settings file's edits. Its window is never shown and has `backgroundThrottling: "disabled"`
+- It scans the watched folders with `scanSessions`, as Tomarigi does, makes the sessions with `sessionsForReports`, and runs `useReports` and `useCloseRequests` with a `ReportHost` from `use-report-host.ts`: the same rule for names (A4) and the same guards for closing a pane
+- The scan is set off by an event from the app's loop every 3 s (`sessions-poll`), not by a timer. The page answers each one when its scan ends, and the next isn't sent before that
+- With no answer for 60 s the page is loaded again and the log says so: it may have hung, and nobody would see it
+- When the page's process ends on macOS, Tauri loads the page again at once unless the app handles it (`on_web_content_process_terminate`), so a page that ends at the same place each time does so without a pause. Hatobumi handles it for this page: loaded again at once the first time, then after 10 s, doubling up to 10 minutes, and at once again after a scan has ended well. The 60 s above grows the same way. Reports open meanwhile, named by the folder
+- On macOS the app holds an activity (`NSProcessInfo.beginActivity`, `UserInitiatedAllowingIdleSystemSleep`) for as long as it runs, so its loop isn't slowed; the Mac still sleeps when idle
+
+#### Reading large transcripts
+
+A transcript can be gigabytes long, and at launch some reads start from its top. What the scan holds at once of one file:
+
+| Read | At once |
+| --- | --- |
+| The end of a transcript (`transcript.ts`, `codex-transcript.ts`, `agent-tail.ts`), and what was added since the last scan (`session-tail.ts`) | about 2 MB at most |
+| A chick's signals, from the top (`scanChickSignals`) | 4 MB, widened only for a line longer than that |
+| Codex's launches, from the top (`codex-children.ts`) | 1 MB, widened the same way |
+| ChatGPT dots' logs (`agents.ts`, `chatgpt-dots.ts`) | 8 MB |
+| Names, turns and launches, from the top (`scan_transcript_peers`, in Rust) | all that is left of the file, in the app's memory, one file at a time. While a session's first prompt isn't found, again from the top at every scan |
+
+The last one has no limit, in Tomarigi too. It is changed for both apps in a commit of its own, before the second build:
+- It reads line by line through a buffer, so it holds a line and not the file. What it returns stays the same: its tests stay as they are
+- A session whose first prompt isn't found is read again only when its file has changed
+
+A single line is still read whole whatever its length, as it can't be understood in parts.
+
+### Noticing a report or an answer (A3, A5)
+
+Rust does it, in `arrivals.rs`; the page only makes it better.
+
+- When a report joins the list or an answer lands on a request, the icon is marked at once
+- With "open the window when a report comes" on, the page is given `AUTO_OPEN_WAIT_FOR_SESSIONS_MS` (5 s) to ask for the window with the session's name, by the rules it has today (`autoOpenChoices`). If the report is then still waiting, not withdrawn and never opened, Rust opens the window itself, with the folder's name in the title until the page names it. A page that asks later finds the window open, which does nothing, as today
+- An answer opens the window by the same switch and the same way. "No answer" is found by the page from the session's state, so without the page it isn't noticed; the request then stays shown as being checked
+- The window opens as Tomarigi's does by itself: it takes neither the front nor the keys. If it is already open, only its list changes
+- The mark stays while a waiting report has never been opened, or an answer hasn't been on screen in the window. It is counted from the list each time, not kept
+- The page reads aloud when that is on, as in Tomarigi
+
+### The report window in Hatobumi
+
+- Opening the app (its icon in Finder or the start menu, a second launch, "Open Hatobumi" in the menu) opens the window with the newest waiting report, or with nothing waiting. On macOS this is `RunEvent::Reopen`, since opening a running app there starts no second one; elsewhere the single-instance callback (A7)
+- With nothing waiting it shows `empty.png`: how to ask, the request to try with Copy, and the link to the settings' "Reports"
+- Under the list are the sessions asked whether they can be closed, each with its answer, "Show the terminal", "Close the session", and × , whose name and tooltip say that it takes the notice away and leaves the session running. In a narrow window they are in the list's drawer
+- These rows' states are worked out by the page that isn't shown, which has the transcripts. It hands Rust the lines (`reports_answers_set`), the window reads them (`reports_answers`, `reports-answers-changed`), and a press goes back as an event (`reports_answer_press`: go, close or take away, for one line on the list), as `report-go` does today. So the window can't name a pane or a file, and closing still passes `close_requests_pane`'s checks
+- At the bottom left "Settings" always shows, also with reports waiting (`reports_open_settings`)
+- When the last report ends, the window closes as in Tomarigi, unless an answer is still shown in it
+- In Tomarigi's window none of this shows: the concierge has it
+
+### The icon and the menu
+
+- The menu, made again when the list changes: a line with the count (or that no report waits), the waiting reports newest first, at most 10 and then "N more…", which opens the window; Open Hatobumi, Settings…, the update item, Quit Hatobumi. A click on the icon opens the menu, on every platform
+- Two things differ from `menu.png`, for the system's menus have no such parts: a report is one line, "title — session · 0:37", the title cut at 40 characters, in place of the session and time at the right edge; and the mark on the icon is a dot in the icon's own colour, since macOS colours a menu bar icon itself, black or white as the bar needs. An orange dot would take a picture in fixed colours, wrong on one of the two bars. Windows and Linux show the app's icon with an orange dot
+- The icon's tooltip has the count
+- Where no icon shows, nothing depends on it: opening the app reaches the reports, the settings and Quit (A7), and windows open by themselves unless turned off. On Linux the app asks the desktop whether anything shows such icons (`org.kde.StatusNotifierWatcher`, `IsStatusNotifierHostRegistered`); when not, the note under the switch says that with it off nothing tells of a report. macOS doesn't tell an app that its icon is hidden for lack of room, so there the note says what to do: open Hatobumi again
+- The app has no Dock icon, as Tomarigi with the floating window
+
+### Settings
+
+A window of its own as today, 760 × 720 at first (less on a smaller screen), so the end of the first launch's section isn't cut off. Sections: Reports, Read aloud, Watched folders, Settings file, Updates; under them "Quit Hatobumi" (A7).
+
+- It opens by itself on "Reports" when `settings.json` wasn't there at launch, only then
+- Reports, as `first.png`: the three steps, the two switches, then closed "When no report comes" with the lines to paste, and the attachments' deletion under it (RB12). With no agent installed, step 1 says which agents it works with; a row gets its button when its agent is there, looked at again when the window gets the focus, as today
+- The switches: opening by itself (on from the start in Hatobumi, so `report-auto-open.ts` takes its default from `this-app.ts`), and starting at login
+- Going to a pane: a line in the same section says that VS Code and Cursor need the extension, with a link, and that macOS asks once for each terminal app (A2)
+- Read aloud: the switch, the volume and the voice (the system's or a local server's). No AI key anywhere
+- Watched folders: Claude Code's and Codex's only, also when adding one. A line above says what they are for: Hatobumi reads the sessions there to name each report after its session and to find its terminal, and Claude Code's folders are also where the skill is put
+- One word for a session in every text: セッション in Japanese, "session" in English, and the word each language already uses in the report window. The first launch's step 2 changes to it
+- The request to try is laid out so that its last line isn't a scrap (`text-wrap: balance` with the phrase breaks the app has), checked in every language at the window's smallest and first sizes
+
+### The settings file without a window mode
+
+`~/.hatobumi/settings.json`, with a README and a schema of its own (`src-tauri/settings-file/hatobumi/`). Its keys: `readAloud`, `readAloudVolume`, `readoutVoice`, `watchedFolders`, `defaultFolderLabels`, `openReportsOnArrival`, `reportTextSize`, `automaticUpdateChecks`. Any other key, `windowMode` too, is what an unknown key is today: left in the file and named as ignored.
+
+This takes away the two ties step 1 left:
+- Rust: `settings_file::init` is given what the app has: its keys, its README and schema, the default of each switch, and `accepted(app, field, value)`, called when an edit passed. Tomarigi gives one that switches the window mode, and reads the mode to start in from the document `init` returns. `settings_file` no longer names `window`, and removing the old MCP token moves to Tomarigi's setup, so Hatobumi never touches the Keychain
+- Page: `settings-file-fields.ts` keeps the shared keys and the conversions; Tomarigi's own (chirps, AI, window mode, concierge, icon sets) go to `settings-fields-tomarigi.ts`, and each app's boot registers its table before the store is first read. `kv.ts` stops with an error when none is. `readout-voice.ts` knows nothing of birds and joins the test's shared files
+- `LEFT` and `LEFT_MODULES` in `tests/report-border.test.ts` are then empty and go
+
+Starting at login isn't in the file: the system holds it, and a copy could say otherwise. The section "Settings file" says so in Hatobumi.
+
+### Starting at login (A8)
+
+- `tauri-plugin-autostart`, with the entry named `Hatobumi`: a LaunchAgent on macOS, the user's `Run` key on Windows (which the uninstaller removes, as it is named like the product), `~/.config/autostart` on Linux, where an AppImage is registered by its own path
+- The entry starts the app with `--at-login`: no window opens then, and waiting reports are noticed as usual. Started any other way the window opens
+- The switch shows what the system has, read when the section shows. At each launch an entry that is on but names another path (the app was moved) is written again
+- Known limit: on macOS an entry turned off in System Settings still counts as on, since the plugin only looks for the file. The note under the switch says where macOS lists it
+- Shown in the everyday build only: a dev or verify build would leave an entry for a file that goes away
+
+### Which app receives (A9, A10)
+
+The skill keeps its name and its place, so there is one receiver for each agent folder: the last one registered. Nothing registers, replaces or repairs another app's skill but a press on its button; at launch an app only refreshes its own copy, as today.
+
+The mark, `tomarigi-app.json`:
+
+```json
+{ "app": "net.mohtech.tomarigi-desktop", "receiver": "hatobumi", "program": "<the app that made this copy>" }
+```
+
+- `app` stays Tomarigi's identifier in Hatobumi's too: that is what a Tomarigi from before the split looks at. It then takes Hatobumi's for another build of its own, offers "Replace" and can take the reports back. Its words, "another version of Tomarigi", can't be changed any more
+- `receiver` is new. Without it the mark is Tomarigi's
+- `program` is new and in copies only (Windows, AppImage: the AppImage file). When that file is gone, the copy is broken, as a link to a removed app is. A copy from before the split has none and shows as registered until it is replaced; one press on "Replace" works all the same
+
+| At the skill's place | State | The row says | Button |
+| --- | --- | --- | --- |
+| nothing | `missing` | not added | Turn on |
+| this build's | `ours` | reports come here | Turn off |
+| the other app's | `other-app`, with its name | reports go to Tomarigi (or Hatobumi) | Replace |
+| another build of this app | `other-build`, `other-checkout` | as today | Replace |
+| a link or a copy whose app is gone | `broken` | the app that received them is gone, so reports go nowhere | Turn on |
+| something else | `foreign` | as today | none |
+
+- The new state is in Tomarigi too: the one change a Tomarigi user can see, and only with Hatobumi installed
+- `receiver` is looked at before "a checkout of this repo", so a Tomarigi dev run doesn't take the skill back from Hatobumi at launch
+- A report already waiting stays: its command runs from the app or the copy it started in, and waits in that app's folder. Replacing a copy that is in use moves it aside, as today
+- A folder of Claude Code that only one of the apps watches shows only in that one. Both start with the same standard folders
+
+### What the agent says (A11)
+
+- The command takes the name in its messages, and in the reason Codex shows when it asks to run it outside the sandbox, from `app_of` its own identifier
+- The skill's text is made for Hatobumi from the one in `skills/tomarigi-report/` by `scripts/build-skill.ts` when it is built, into a folder git ignores: the name, the folders of `allowed-tools`, the program's name in `send`, and the two sentences about the concierge. It fails when a sentence it replaces isn't there any more, or when "Tomarigi" is left anywhere but in the skill's name and in `TOMARIGI_NO_REPORT`, which stays one switch for both. Tomarigi's own text doesn't change
+- The lines to paste name the skill's folder, not an app, so lines pasted for one app work for the other. The title of the Codex hook names the app it was copied from
+
+### The editor extension
+
+One extension serves both apps, as it is. It writes each window's terminals into `~/.tomarigi/vscode/` and answers the address opened; neither names the app that asks. So Hatobumi reads that folder too, the only thing it reads of Tomarigi's, and the extension makes it when Tomarigi was never there. A second extension would make people with both apps install two for one job. Its name and description say that it is for Tomarigi and Hatobumi from the next version; its ID stays. Hatobumi's texts call it "the extension shared with Tomarigi", so its name surprises nobody.
+
+### Languages (A14)
+
+- `gen-locales.mjs` makes Hatobumi's words from the same table: "Tomarigi" becomes "Hatobumi", but not in `tomarigi-report`. Checked in all 43 languages: the name stands in the same letters in each message that has it, and both names end in "i", so the endings put on it (Turkish, Hungarian, Finnish, Korean and others) hold
+- Words that name the concierge, a perch or birds are written anew for Hatobumi. Of the messages its pages use today those are `reportsSettingsAbout`, `reportsAutoOpenNote`, `duplicateRootMessage` and `setupIntro`; `reportListAskedToClose` in Japanese and other languages too, though not in English
+- `verify-locales.mjs` checks for Hatobumi, in every language: no "Tomarigi" but where it is meant (the skill, the extension, the other app's row), and each message whose English or Japanese names the concierge, a bird or the perch either written anew or not used by its pages
+
+### Updates and the release (A12)
+
+- `updater-json.ts <tag> <out> --app <name>` takes the bundles whose file name starts with that app's `productName` and `_`, and writes that app's file. A bundle that belongs to neither app, or a missing platform of either, stops the release. A Tomarigi from before the split reads only `latest.json`, in which nothing changes
+- Both files are signed with the same key, which doesn't tell the apps apart; so the script also checks that each address in a file is of its own app
+- `release.yml`: the macOS, Windows and Linux jobs run once for each app (`matrix`), at the same time. Each app has its own fixed names (`Hatobumi-macOS.dmg`, `Hatobumi-Windows-setup.exe`, `Hatobumi-Linux.deb`, `Hatobumi-Linux.AppImage`), and the checks of the bundle and the binary take the app's names. Both apps share one Rust cache, saved by Tomarigi's jobs, since only the app crate differs. The draft is published only with both apps' files on it
+- How much longer: next to nothing in time, for a second macOS job beside the first does the same work in the same 8.5 to 19 minutes (docs/release.md "How long the macOS job takes"). In one job after the other it would add 7 to 12: the app crate for both architectures (4m17s to 9m05s), the command (about 1 minute) and the signing and notarizing (about 2). Runner minutes double for the three platforms. `release.yml` run by hand shows it before the first release
+
+### Permissions in the first minutes
+
+From the code, to be seen on a machine:
+- Reading `~/.claude`, `~/.codex` and `~/.agents`, and writing the skill there: folders macOS doesn't guard, so nothing is asked
+- Controlling the terminal: asked for each terminal app at the first press that goes to a pane or closes one, never when a report comes
+- Starting at login: nothing is asked; macOS tells the user that an item was added
+- A report that shows a file from the desktop, documents or downloads folder: the command copies it, so macOS asks for the terminal the agent runs in, as today
+
+### Order of step 2
+
+Each is a commit that works by itself, and Tomarigi's tests and shots stay as they are throughout:
+1. `report-core`'s table and `dir_for`, `this_app.rs`, and the command's name from the table
+2. The settings file's ties taken away, on both sides
+3. The mark with `receiver` and `program`, and the row's new state in Tomarigi
+4. `scan_transcript_peers` line by line ("Reading large transcripts")
+5. The second build: configuration, capability, `perch_app.rs` moved out, the page that isn't shown with its loop, and the words
+6. Noticing, the icon and the menu, and opening the app again
+7. The report window with nothing waiting, and the answers in it
+8. The settings, the first launch, starting at login, and the icons
+9. The skill's text, the bundles, the updates and the release
+
+3 goes out with a Tomarigi release before Hatobumi's first if there is one, so fewer people see "another version of Tomarigi".
+
+### Where each point is met
+
+| Point | Where |
+| --- | --- |
+| A1 no birds, no AI key | "The files": the test on what Hatobumi's boot reaches, and the capability without the AI commands; "Settings" |
+| A2 everything the report window does; what needs more set up is said | the same window and Rust; "The page that isn't shown"; "The editor extension"; the line on panes in "Settings". The page's part is step 3 |
+| A3 noticed with no bird window | "Noticing a report or an answer"; "The icon and the menu" |
+| A4 the same names | `scanSessions` and `sessionsForReports` unchanged; the folder's name until then, as today |
+| A5 the answer to a close request | "Noticing a report or an answer"; the rows in "The report window in Hatobumi" |
+| A6 opening with nothing waiting | "The report window in Hatobumi" |
+| A7 without the icon | opening the app again; "Settings" in the window and "Quit Hatobumi" in the settings |
+| A8 after a restart | "Starting at login" |
+| A9 one receiver, seen and changed in both | "Which app receives"; the table's `other-app` |
+| A10 the receiver removed | `broken`, for links and, by `program`, for copies |
+| A11 the name of the app that receives | "What the agent says"; `InfoPlist.strings` |
+| A12 each its own updates | "Updates and the release" |
+| A13 Tomarigi's users notice nothing | the table in "Which app this is" (its column is today's); `app` in the mark; the tests and shots after each commit |
+| A14 platforms and languages | "Found before designing it" (Linux, Windows); "Languages"; the matrix |
+| A15 its own page | step 3; the fixed download names are there from step 2 |
+| Screens, first launch | "Settings" |
+| Screens, nothing waiting | "The report window in Hatobumi" |
+| Screens, the menu | "The icon and the menu", with the two differences |
+| To put right: what the folders are for | "Settings", Watched folders |
+| To put right: the × on an answer | "The report window in Hatobumi" |
+| To put right: one word for a session | "Settings" |
+| To put right: the request's last characters, the first window's end | "Settings": its first size, and the request's layout |
+| To check: a page never shown | "The page that isn't shown"; Windows and Linux are left to CI and to what doesn't need the page |
+| To check: permissions | "Permissions in the first minutes"; on the check machine |
+| To check: the extension | "The editor extension" |
+| To check: how much longer a release takes | "Updates and the release" |
+
+### To try on the check machine
+
+Without Hatobumi, each only when the machine's user agrees to it: the first brings up macOS's questions, the second needs the screen unlocked afterwards, and the third adds a login item. No decision above waits for them:
+1. Tomarigi's shot build under a suffix never used there, so macOS has no permission kept for it: launched, a report sent and opened. Which questions macOS shows before anything is pressed. The questions are only looked at, not answered
+2. The probe of a page never shown, for an hour with the screen locked, then after the Mac slept and woke
+3. A LaunchAgent made by hand for the probe with `--at-login`: under what name the system lists it, what is said when it is added, and whether the file stays when it is turned off there. Removed after
+
+With Hatobumi's verify build, after commits 6 and 8:
+1. A report with the page stopped on purpose: the window opens within about 5 s with the folder's name, without taking the keys
+2. With opening by itself off: the mark on a light and a dark menu bar, and the report from the menu
+3. Opening the app from Finder while it runs, with and without a report waiting; Quit from the settings
+4. An answer to a close request with the window closed: going to the pane, closing it, taking the notice away
+5. Beside a Tomarigi from before the split: each takes the skill from the other, both restarted, then the receiving one removed
+6. Log out and in with starting at login on: no window, and a report arrives
 
 ## Not in it
 
