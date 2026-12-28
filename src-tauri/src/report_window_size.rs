@@ -55,7 +55,7 @@ pub(crate) fn resized(win: &WebviewWindow) {
     }
     let (Ok(size), Ok(scale)) = (win.inner_size(), win.scale_factor()) else { return };
     let size = size.to_logical::<f64>(scale);
-    let maximized = win.is_maximized().unwrap_or(false) || crate::window::is_or_goes_fullscreen(win);
+    let maximized = win.is_maximized().unwrap_or(false) || crate::native_window::is_or_goes_fullscreen(win);
     let seen = ReportSize { width: size.width, height: size.height, maximized };
     SETTLED.after(SAVE_SETTLE_MS, win.app_handle(), move |app| {
         let before = left(app);

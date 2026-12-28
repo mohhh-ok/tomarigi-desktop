@@ -3,9 +3,9 @@
 // by files there
 use crate::focus::FocusLevel;
 use crate::report_closable::{self, Closable, Flagged, Told};
+use crate::report_host;
 use crate::report_windows::{Closing, Opening, ReportWindows};
 use crate::window_front::{self, Opened};
-use crate::window::{current_mode, WindowMode};
 use crate::report_secrets::{self, Taken};
 use crate::report_window_size::{self, ReportSize};
 use crate::{append_log, now_ms, private_fs};
@@ -597,7 +597,7 @@ pub(crate) fn reports_go_to_session<R: tauri::Runtime>(app: AppHandle<R>, id: St
     if !is_known(&id) {
         return false;
     }
-    let sent = app.emit_to("main", "report-go", &id).is_ok();
+    let sent = app.emit_to(report_host::get().sessions_page, "report-go", &id).is_ok();
     append_log(&format!("[reports] {id} go to its session: asked the main window ({sent})"));
     sent
 }
@@ -856,52 +856,6 @@ pub(crate) fn open_on_file_from_env(app: &AppHandle) {
             }
             None => append_log("[reports] TOMARIGI_OPEN_ON_FILE: no report"),
         }
-    });
-}
-
-/// TOMARIGI_GO_PROBE=1 (debug builds only, the shot build): whether the main window's page answers `report-go` while
-/// the floating window is shown, hidden, and in the standard window mode shown and hidden (R22's check). Sends an id
-/// no report has, so nothing is focused: the page answers `none` and `reports_went` logs it
-pub(crate) fn start_go_probe(app: &AppHandle) {
-    if !(cfg!(debug_assertions) && std::env::var("TOMARIGI_GO_PROBE").is_ok_and(|v| v == "1")) {
-        return;
-    }
-    use crate::window::{show_window, switch_mode, WindowMode};
-    let handle = app.clone();
-    std::thread::spawn(move || {
-        let on_main = |f: fn(&AppHandle)| {
-            let h = handle.clone();
-            handle.run_on_main_thread(move || f(&h)).ok();
-        };
-        let ask = |step: &str| {
-            let visible = handle.get_webview_window("main").and_then(|w| w.is_visible().ok()).unwrap_or(false);
-            append_log(&format!("[go-probe] {step}: asked (mode={:?} main_visible={visible})", current_mode()));
-            handle.emit_to("main", "report-go", format!("probe-{step}")).ok();
-        };
-        let hide = |h: &AppHandle| {
-            h.get_webview_window("main").map(|w| w.hide());
-        };
-        let wait = |ms| std::thread::sleep(Duration::from_millis(ms));
-        wait(8000);
-        ask("floating-shown");
-        wait(2000);
-        on_main(hide);
-        wait(2000);
-        ask("floating-hidden");
-        wait(2000);
-        on_main(|h| switch_mode(h, WindowMode::Normal));
-        on_main(show_window);
-        wait(3000);
-        ask("standard-shown");
-        wait(2000);
-        on_main(hide);
-        wait(2000);
-        ask("standard-hidden");
-        wait(2000);
-        on_main(|h| switch_mode(h, WindowMode::Floating));
-        on_main(show_window);
-        wait(2000);
-        append_log("[go-probe] done");
     });
 }
 
@@ -1729,7 +1683,7 @@ fn show_kept(
         // tao sets the size and maximizes in later turns, but asks at once whether the window is maximized already: a
         // window kept maximized said yes and was then only given its size, so the size is also set here and now
         #[cfg(target_os = "macos")]
-        if let Some(ns) = crate::window::ns_window(&win) {
+        if let Some(ns) = crate::native_window::ns_window(&win) {
             ns.setContentSize(objc2_foundation::NSSize::new(w, h));
         }
         win.set_size(tauri::LogicalSize::new(w, h)).ok();
@@ -1761,7 +1715,7 @@ fn report_page(id: &str) -> String {
 /// full-screen apps as `FullScreenAuxiliary`
 fn allow_full_screen(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
-    if let Some(ns) = crate::window::ns_window(win) {
+    if let Some(ns) = crate::native_window::ns_window(win) {
         use objc2_app_kit::NSWindowCollectionBehavior;
         ns.setCollectionBehavior(ns.collectionBehavior() | NSWindowCollectionBehavior::FullScreenPrimary);
     }
@@ -1771,7 +1725,7 @@ fn allow_full_screen(win: &tauri::WebviewWindow) {
 /// Shows a window opened by itself above the other apps' windows without taking the keyboard (R17)
 fn show_without_keys(win: &tauri::WebviewWindow) {
     #[cfg(target_os = "macos")]
-    if let Some(ns) = crate::window::ns_window(win) {
+    if let Some(ns) = crate::native_window::ns_window(win) {
         use objc2_app_kit::NSWindowCollectionBehavior;
         // Above a full-screen app's window too
         ns.setCollectionBehavior(ns.collectionBehavior() | NSWindowCollectionBehavior::FullScreenAuxiliary);
@@ -1819,7 +1773,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         // Not built yet (two opens in one moment): the first one's window shows its own report
         let Some(w) = app.get_webview_window(&label) else { return };
         w.emit_to(w.label(), "report-show", id).ok();
-        if current_mode() == WindowMode::Floating {
+        if (report_host::get().in_background)() {
             window_front::remember_front_app();
         }
         w.unminimize().ok();
@@ -1850,7 +1804,7 @@ fn open_window(app: &AppHandle, id: &str, title: &str, auto: bool) {
         append_log(&format!("[reports] open {id}: gone, or the window is being built"));
         return;
     };
-    if !auto && current_mode() == WindowMode::Floating {
+    if !auto && (report_host::get().in_background)() {
         window_front::remember_front_app();
     }
     let opened =

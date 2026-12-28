@@ -28,16 +28,19 @@ mod fs;
 mod focus;
 mod garden_grow;
 mod git_ignored;
+mod go_probe;
 mod keys;
 mod liveness;
 mod mime;
 mod mouse;
+mod native_window;
 mod opencode;
 mod private_fs;
 mod report_attach;
 mod report_drag_out;
 mod report_fetch;
 mod report_handover;
+mod report_host;
 mod report_secrets;
 mod report_skill;
 mod report_text_size;
@@ -220,6 +223,10 @@ pub fn run() {
     let builder = builder.register_asynchronous_uri_scheme_protocol(concierge_image::SCHEME, concierge_image::serve);
     builder
         .setup(|app| {
+            report_host::set(report_host::ReportHost {
+                sessions_page: "main",
+                in_background: || current_mode() == WindowMode::Floating,
+            });
             // Decide the BYOK key store from the identifier (docs/design/byok-api-keys.md "BYOK API keys")
             init_key_store(&app.config().identifier);
             import_key_from_stdin(app.handle());
@@ -360,7 +367,7 @@ pub fn run() {
             }
             settings_window::start_self_test(app.handle());
             reports::start(app.handle());
-            reports::start_go_probe(app.handle());
+            go_probe::start(app.handle());
             #[cfg(debug_assertions)]
             reports::open_mock_from_env(app.handle());
             #[cfg(debug_assertions)]

@@ -462,7 +462,7 @@ fn tell_webkit_key(win: &WebviewWindow) {
 
 #[cfg(target_os = "macos")]
 pub(crate) fn is_key(win: &WebviewWindow) -> bool {
-    crate::window::ns_window(win).is_some_and(|n| n.isKeyWindow())
+    crate::native_window::ns_window(win).is_some_and(|n| n.isKeyWindow())
 }
 
 /// What a report window is checked after
@@ -589,12 +589,12 @@ fn key_anew(key: &objc2_app_kit::NSWindow, other: &objc2_app_kit::NSWindow) {
 /// `take_astray_key` is left for those
 #[cfg(target_os = "macos")]
 fn key_anew_once_brought(app: &AppHandle, win: &WebviewWindow) {
-    let floating = crate::window::current_mode() == crate::window::WindowMode::Floating;
-    if !floating || !app_is_active() || !is_key(win) || crate::mouse::left_button_held() {
+    let in_background = (crate::report_host::get().in_background)();
+    if !in_background || !app_is_active() || !is_key(win) || crate::mouse::left_button_held() {
         return;
     }
     let main = app.get_webview_window("main").filter(|m| m.label() != win.label());
-    if let (Some(key), Some(main)) = (crate::window::ns_window(win), main.as_ref().and_then(crate::window::ns_window)) {
+    if let (Some(key), Some(main)) = (crate::native_window::ns_window(win), main.as_ref().and_then(crate::native_window::ns_window)) {
         key_anew(key, main);
     }
 }
@@ -613,7 +613,7 @@ fn take_astray_key(
         return None;
     }
     let ((key_label, key), (to_label, to)) = (key?, to?);
-    let (key, to) = (crate::window::ns_window(key)?, crate::window::ns_window(to)?);
+    let (key, to) = (crate::native_window::ns_window(key)?, crate::native_window::ns_window(to)?);
     key_anew(key, to);
     append_log(&format!("[window] a key came for {to_label} while {key_label} is key, {key_label} made key again"));
     Some(key.retain())
@@ -816,7 +816,7 @@ static EVERY_SPACE: Mutex<EverySpace> = Mutex::new(EverySpace(std::collections::
 /// Space in view instead of taking the user to the Space it is on
 pub(crate) fn on_every_space_briefly(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
-    if let Some(ns) = crate::window::ns_window(win) {
+    if let Some(ns) = crate::native_window::ns_window(win) {
         use objc2_app_kit::NSWindowCollectionBehavior as B;
         ns.setCollectionBehavior(ns.collectionBehavior() | B::CanJoinAllSpaces);
         let label = win.label().to_string();
@@ -826,7 +826,7 @@ pub(crate) fn on_every_space_briefly(win: &WebviewWindow) {
                 return;
             }
             let Some(win) = app.get_webview_window(&label) else { return };
-            if let Some(ns) = crate::window::ns_window(&win) {
+            if let Some(ns) = crate::native_window::ns_window(&win) {
                 ns.setCollectionBehavior(ns.collectionBehavior() & !B::CanJoinAllSpaces);
             }
             key_anew_once_brought(app, &win);
@@ -839,7 +839,7 @@ pub(crate) fn on_every_space_briefly(win: &WebviewWindow) {
 /// view when the app brings it forward
 fn to_space_in_view(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
-    if is_report(win.label()) && crate::window::ns_window(win).is_some_and(|n| n.isVisible() && !n.isOnActiveSpace()) {
+    if is_report(win.label()) && crate::native_window::ns_window(win).is_some_and(|n| n.isVisible() && !n.isOnActiveSpace()) {
         on_every_space_briefly(win);
         append_log(&format!("[window] {} brought to the Space in view", win.label()));
     }
@@ -863,7 +863,7 @@ fn lower_report_windows(app: &AppHandle) {
         // Only on the Space in view: while the Space changes the window list still has the windows of the Space being
         // left, and a window lowered then would be kept as behind another Space's window
         .filter_map(|(l, w)| {
-            let n = crate::window::ns_window(&w).filter(|n| n.isVisible() && n.isOnActiveSpace())?.windowNumber() as i64;
+            let n = crate::native_window::ns_window(&w).filter(|n| n.isVisible() && n.isOnActiveSpace())?.windowNumber() as i64;
             Some((l, w, n))
         })
         .collect();
@@ -875,7 +875,7 @@ fn lower_report_windows(app: &AppHandle) {
     let screens = with_desktop(&screens(), &order);
     for (n, behind) in windows_to_lower(&order, &screens, &numbers, front) {
         let Some((label, w, _)) = reports.iter().find(|r| r.2 == n) else { continue };
-        if let Some(ns) = crate::window::ns_window(w) {
+        if let Some(ns) = crate::native_window::ns_window(w) {
             ns.setLevel(-1);
             LOWERED.lock().unwrap().get_or_insert_with(HashMap::new).insert(label.clone(), behind);
             append_log(&format!("[window] {label} lowered behind {}'s window {}", behind.pid, behind.number));
@@ -898,7 +898,7 @@ fn restore_after_space_changed(app: &AppHandle) {
             forget_lowered(&label);
             continue;
         };
-        let Some(ns) = crate::window::ns_window(&w) else { continue };
+        let Some(ns) = crate::native_window::ns_window(&w) else { continue };
         if !ns.isVisible() {
             // orderBack would put a closed window on screen again
             level_normal(&w);
@@ -920,7 +920,7 @@ fn forget_lowered(label: &str) -> bool {
 pub(crate) fn level_normal(win: &WebviewWindow) {
     #[cfg(target_os = "macos")]
     if forget_lowered(win.label()) {
-        if let Some(ns) = crate::window::ns_window(win) {
+        if let Some(ns) = crate::native_window::ns_window(win) {
             ns.setLevel(0);
             append_log(&format!("[window] {} level back to normal", win.label()));
         }

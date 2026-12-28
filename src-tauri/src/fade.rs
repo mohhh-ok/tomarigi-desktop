@@ -5,7 +5,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 use crate::append_log;
 use crate::window::{current_mode, WindowMode};
 #[cfg(target_os = "macos")]
-use crate::window::{find_backdrop, ns_window};
+use crate::{native_window::ns_window, window::find_backdrop};
 
 // ---- Fade until hovered (docs/design/fade-until-hovered.md "Fade until hovered") ----
 // At rest the floating window's Garden shows only the birds, the window handles ("Tomarigi" in the header, and the

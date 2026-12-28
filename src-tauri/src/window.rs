@@ -5,6 +5,9 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 use crate::append_log;
 use crate::garden_grow;
+#[cfg(target_os = "macos")]
+use crate::native_window::ns_window;
+use crate::native_window::{in_fullscreen_transition, is_or_goes_fullscreen};
 use crate::tray::ModeMenu;
 use crate::window_store::{self, Settled};
 
@@ -170,12 +173,6 @@ pub(crate) fn make_floating_panel(win: &WebviewWindow) {
     panel.set_has_shadow(true);
     // Match the frosted glass corners to the rounded corners of .page (border-radius 12px in src/perch/styles/base.css)
     set_backdrop(win, 12.0);
-}
-
-#[cfg(target_os = "macos")]
-pub(crate) fn ns_window(win: &WebviewWindow) -> Option<&objc2_app_kit::NSWindow> {
-    let ptr = win.ns_window().ok()? as *const objc2_app_kit::NSWindow;
-    unsafe { ptr.as_ref() }
 }
 
 /// Make the window itself transparent. The content's .page paints a translucent color, and set_backdrop's frosted
@@ -404,24 +401,6 @@ struct SwitchProgress {
     exited_fullscreen: bool,
     undecorated: bool,
     settled: bool,
-}
-
-/// In full screen, or on the way in or out, where tao's is_fullscreen can still be false (observed)
-pub(crate) fn is_or_goes_fullscreen(win: &WebviewWindow) -> bool {
-    win.is_fullscreen().unwrap_or(false) || in_fullscreen_transition(win)
-}
-
-/// Whether AppKit is midway through entering or leaving full screen. Switching to NSPanel midway runs tao's
-/// windowDidResize with the content view detached, and it crashes on the contentView unwrap (observed). tao's
-/// is_fullscreen becomes false as soon as the exit is requested, so look at AppKit's styleMask
-fn in_fullscreen_transition(win: &WebviewWindow) -> bool {
-    #[cfg(target_os = "macos")]
-    if let Some(ns) = ns_window(win) {
-        use objc2_app_kit::NSWindowStyleMask;
-        return ns.styleMask().contains(NSWindowStyleMask::FullScreen) || ns.contentView().is_none();
-    }
-    let _ = win;
-    false
 }
 
 fn retry_switch(app: &AppHandle, mode: WindowMode, progress: SwitchProgress) {

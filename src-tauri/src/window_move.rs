@@ -107,7 +107,7 @@ mod mac {
 
     fn move_to(app: &AppHandle, origin: Point, mouse: Point) {
         let Some(win) = app.get_webview_window("main") else { return };
-        let Some(ns) = crate::window::ns_window(&win) else { return };
+        let Some(ns) = crate::native_window::ns_window(&win) else { return };
         let height = ns.frame().size.height;
         let origin = match visible_top_at(mouse) {
             Some(top) => limit_top(origin, height, top),
@@ -124,7 +124,7 @@ mod mac {
             match ev.kind {
                 MouseKind::LeftDown => {
                     let grab = handle.get_webview_window("main").filter(|win| ev.is_in(win)).and_then(|win| {
-                        let o = crate::window::ns_window(&win)?.frame().origin;
+                        let o = crate::native_window::ns_window(&win)?.frame().origin;
                         Some(Grab { mouse: mouse_location(), origin: Point { x: o.x, y: o.y } })
                     });
                     step(MoveEvent::Down(grab));

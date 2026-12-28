@@ -2,6 +2,7 @@
 // (docs/design/reports-app.md "The test that keeps the border")
 import { describe, expect, test } from "bun:test";
 import { importsIn, importsOf, reachedFrom, sourceFiles } from "./helpers/import-graph";
+import { cratePaths, modulesNamedBy, rustModules } from "./helpers/rust-graph";
 
 /** report-lines.tsx is the concierge's lines: Tomarigi's side */
 const isReportFile = (file: string) =>
@@ -68,6 +69,59 @@ describe("the page", () => {
     expect(reports).toContain("perch/use-reports.ts");
     expect(reports).toContain("perch/use-close-requests.ts");
     expect(reports).toContain("perch/report-window.tsx");
+  });
+});
+
+const isReportModule = (name: string) => /^(reports|report_\w+|close_requests|secret_write\w*)$/.test(name);
+
+/** Modules outside the report code that it may reach: the agents' processes and terminals, and what any window or file
+ * of the app uses */
+const SHARED_MODULES = [
+  "blocked_calls",
+  "env_file",
+  "focus",
+  "fs",
+  "git_ignored",
+  "keys",
+  "liveness",
+  "mime",
+  "mouse",
+  "native_window",
+  "private_fs",
+  "session_db",
+  "settings_file",
+  "window_front",
+  "window_store",
+  "xconn",
+];
+
+/** Not followed. An edit of the settings file's window mode is applied from there; the reports app's own settings
+ * (step 2) decide what a settings file without one is */
+const LEFT_MODULES: Record<string, string[]> = { settings_file: ["window"] };
+
+describe("the app's side", () => {
+  const reports = rustModules().filter(isReportModule);
+  const named = (name: string) => modulesNamedBy(name).filter((to) => !LEFT_MODULES[name]?.includes(to));
+  const outside = [...reachedFrom(reports, named)].filter(([name]) => !isReportModule(name));
+
+  test("the report code reaches only itself and the shared modules", () => {
+    expect(outside.filter(([name]) => !SHARED_MODULES.includes(name)).map(([name, by]) => `${name} (from ${by})`)).toEqual([]);
+  });
+
+  test("every shared module is still reached, and every tie left on purpose still there", () => {
+    const reached = new Set(outside.map(([name]) => name));
+    expect(SHARED_MODULES.filter((name) => !reached.has(name))).toEqual([]);
+    for (const [name, left] of Object.entries(LEFT_MODULES)) expect(modulesNamedBy(name), name).toEqual(expect.arrayContaining(left));
+  });
+
+  test("the report code is found by its names", () => {
+    for (const name of ["reports", "report_host", "report_closable", "close_requests"]) expect(reports).toContain(name);
+  });
+
+  test("the names are read from paths and lists, not from comments", () => {
+    const text = "use crate::{append_log, window::{a, b}, fade};\nlet m = crate::tray::x();\n// crate::garden_grow";
+    expect(cratePaths(text).sort()).toEqual(["append_log", "fade", "tray", "window"]);
+    expect(modulesNamedBy("fade")).toContain("window");
   });
 });
 
