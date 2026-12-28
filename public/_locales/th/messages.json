@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "ยังไม่มีคำตอบว่าปิดได้หรือไม่"
+    "message": "ยังไม่มีคำตอบว่าปิดได้หรือไม่ โปรดตรวจดูในเทอร์มินัล"
   },
   "reportAnswerGo": {
     "message": "แสดงเทอร์มินัล"
@@ -2169,6 +2169,26 @@
     "message": "เพิ่มที่: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "ปกติจะไม่แสดงหน้าต่าง มีเพียงไอคอนในแถบเมนู"
+  },
+  "reportSetupIconTray": {
+    "message": "ปกติจะไม่แสดงหน้าต่าง มีเพียงไอคอนในถาดระบบ"
+  },
+  "reportSetupDone": {
+    "message": "เมื่อหน้าต่างรายงานเปิดขึ้นหลังจากนั้นสักครู่ ก็พร้อมใช้งานแล้ว"
+  },
+  "reportSetupInstall": {
+    "message": "ติดตั้ง Claude Code หรือ Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "ไม่พบทั้งสองอย่างในคอมพิวเตอร์นี้ ติดตั้งอย่างใดอย่างหนึ่ง เปิดใช้หนึ่งครั้ง แล้วกลับมาที่หน้าต่างนี้ “$BUTTON$” จะปรากฏที่นี่",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

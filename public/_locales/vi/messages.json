@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Chưa có câu trả lời có thể đóng hay không"
+    "message": "Chưa có câu trả lời có thể đóng hay không. Hãy kiểm tra trong terminal của phiên."
   },
   "reportAnswerGo": {
     "message": "Hiện terminal"
@@ -2169,6 +2169,26 @@
     "message": "Thêm vào: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Bình thường không có cửa sổ nào hiện ra, chỉ có biểu tượng trên thanh menu."
+  },
+  "reportSetupIconTray": {
+    "message": "Bình thường không có cửa sổ nào hiện ra, chỉ có biểu tượng trong khay hệ thống."
+  },
+  "reportSetupDone": {
+    "message": "Khi cửa sổ báo cáo mở ra sau một lúc là mọi thứ đã sẵn sàng."
+  },
+  "reportSetupInstall": {
+    "message": "Cài Claude Code hoặc Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Không tìm thấy cái nào trên máy tính này. Hãy cài một cái, chạy một lần rồi quay lại cửa sổ này: “$BUTTON$” sẽ hiện ở đây.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

@@ -86,13 +86,14 @@ export function ReportsSection({ mock, mockNoIcon }: { mock: string | null; mock
     <section className="report-settings report-setup">
       <h2>{t("reportSetupHeading")}</h2>
       <Note text={t("reportSetupAbout")} />
+      {iconShows && <Note text={t(isMac ? "reportSetupIconMac" : "reportSetupIconTray")} />}
       <ol className="setup-steps">
         <li>
           <h3>
-            <Phrase text={t("reportSetupTurnOn", t(button))} />
+            <Phrase text={noAgent ? t("reportSetupInstall") : t("reportSetupTurnOn", t(button))} />
           </h3>
-          <Note text={t("reportSetupSkill", OTHER_APP)} />
-          {noAgent && <Note text={t("reportNotReadyNoAgent")} />}
+          {/* The rows are read again when the user comes back to the window (useSkillRows) */}
+          <Note text={noAgent ? t("reportSetupInstallNote", t(button)) : t("reportSetupSkill", OTHER_APP)} />
           <SkillRowList skill={skill} place={(path) => t("reportSetupPlace", path)} />
         </li>
         <li>
@@ -110,6 +111,7 @@ export function ReportsSection({ mock, mockNoIcon }: { mock: string | null; mock
             </span>
             <CopyButton text={t("reportEmptyRequest")} label={t("reportBoxCopy")} />
           </div>
+          <Note text={t("reportSetupDone")} />
         </li>
       </ol>
       <div className="setup-block">

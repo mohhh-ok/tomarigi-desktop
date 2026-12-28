@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Pole veel vastust, kas selle saab sulgeda"
+    "message": "Pole veel vastust, kas selle saab sulgeda. Vaata selle terminalist."
   },
   "reportAnswerGo": {
     "message": "Näita terminali"
@@ -2169,6 +2169,26 @@
     "message": "Lisatakse siia: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Tavaliselt akent näha pole, ainult ikoon menüüribal."
+  },
+  "reportSetupIconTray": {
+    "message": "Tavaliselt akent näha pole, ainult ikoon teavitusalal."
+  },
+  "reportSetupDone": {
+    "message": "Kui mõne aja pärast avaneb aruande aken, on kõik valmis."
+  },
+  "reportSetupInstall": {
+    "message": "Paigalda Claude Code või Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Sellest arvutist ei leitud kumbagi. Paigalda üks, käivita see korra ja tule tagasi sellesse aknasse: siia ilmub „$BUTTON$”.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

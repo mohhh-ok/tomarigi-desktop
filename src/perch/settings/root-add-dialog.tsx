@@ -6,6 +6,7 @@ import { SETTINGS_COPIED_MS } from "@/lib/copy-status";
 import { useCopyStatus } from "../use-copy-status";
 import type { RootKind } from "@/lib/settings-store";
 import { WATCHED_AGENTS } from "@/lib/agents";
+import { THIS_APP } from "@/lib/this-app";
 
 interface RootChoice {
   kind: RootKind;
@@ -74,12 +75,14 @@ export function RootAddDialog({
         <div className="root-add-choices">
           {/* For people who moved an agent's folder with an environment variable (docs/design/watched-folders.md "Watched folders") */}
           <p className="root-add-hint root-add-moved">{t("setupMovedFolderHint")}</p>
-          {ROOT_CHOICES.map((choice, index) => (
-            <div key={choice.kind} className="root-add-choice">
-              <button autoFocus={index === 0} onClick={() => onChoose(choice.kind)}>
+          {ROOT_CHOICES.map((choice, index) => {
+            const pick = (
+              <button key="pick" autoFocus={index === 0} onClick={() => onChoose(choice.kind)}>
                 ＋ {choice.label}
               </button>
-              <span className="root-add-hint">
+            );
+            const hint = (
+              <span key="hint" className="root-add-hint">
                 {t("setupPickPrefix")}
                 <kbd>{choice.shortcut}</kbd>
                 {t("setupPickMiddle")}
@@ -99,8 +102,14 @@ export function RootAddDialog({
                 </button>
                 {t("setupPickSuffix")}
               </span>
-            </div>
-          ))}
+            );
+            // In Hatobumi the path to copy comes before the button that covers it with the picker
+            return (
+              <div key={choice.kind} className="root-add-choice">
+                {THIS_APP === "hatobumi" ? [hint, pick] : [pick, hint]}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

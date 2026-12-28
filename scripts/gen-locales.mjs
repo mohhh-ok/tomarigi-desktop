@@ -504,6 +504,11 @@ export const KEYS = [
   "reportSetupSession",
   "reportSetupTry",
   "reportSetupPlace",
+  "reportSetupIconMac",
+  "reportSetupIconTray",
+  "reportSetupDone",
+  "reportSetupInstall",
+  "reportSetupInstallNote",
   "reportsAutoOpenOff",
   "reportsAutoOpenOffNoIcon",
   "loginStartLabel",
@@ -609,6 +614,7 @@ export const PLACEHOLDERS = {
   reportListOpenAnswers: { count: "$1", answers: "$2" },
   reportNotReadyTurnOn: { section: "$1", button: "$2" },
   reportSetupTurnOn: { button: "$1" },
+  reportSetupInstallNote: { button: "$1" },
   reportSetupExtensionName: { app: "$1" },
   reportSetupSkill: { app: "$1" },
   reportSetupPlace: { path: "$1" },
@@ -660,7 +666,7 @@ export function buildMessagesJson(locale) {
 export function buildHatobumiMessagesJson(locale) {
   return Object.fromEntries(
     Object.entries(buildMessagesJson(locale)).map(([key, entry]) => {
-      return [key, { ...entry, message: hatobumi[key]?.[locale] ?? entry.message.replace(/tomarigi(?!-report)/gi, "Hatobumi") }];
+      return [key, { ...entry, message: (hatobumi[key]?.[locale] ?? entry.message).replace(/tomarigi(?!-report)/gi, "Hatobumi") }];
     }),
   );
 }

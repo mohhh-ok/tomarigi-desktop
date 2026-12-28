@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Intet svar endnu om den kan lukkes"
+    "message": "Intet svar endnu om den kan lukkes. Tjek i dens terminal."
   },
   "reportAnswerGo": {
     "message": "Vis terminalen"
@@ -2169,6 +2169,26 @@
     "message": "Tilføjes i: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Til daglig vises intet vindue, kun symbolet i menulinjen."
+  },
+  "reportSetupIconTray": {
+    "message": "Til daglig vises intet vindue, kun symbolet i systembakken."
+  },
+  "reportSetupDone": {
+    "message": "Når vinduet med rapporten åbner efter lidt tid, er alt klar."
+  },
+  "reportSetupInstall": {
+    "message": "Installer Claude Code eller Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Ingen af dem blev fundet på denne computer. Installer en af dem, start den én gang, og gå tilbage til dette vindue: Så vises »$BUTTON$« her.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

@@ -1350,7 +1350,7 @@
     "message": "このコンピュータに入っている別の版の Tomarigi に、報告が届いています。「置き換える」を押すと、このアプリに届くようになります。"
   },
   "reportsSkillOtherApp": {
-    "message": "今、報告は $APP$ に届いています。「$BUTTON$」を押すと、次の報告からは Tomarigi に届き、$APP$ には届かなくなります。$APP$ での受け取りには、$APP$ の設定からいつでも戻せます。",
+    "message": "今、報告は $APP$ に届いています。「$BUTTON$」を押すと、次の報告からは Tomarigi に届き、$APP$ には届かなくなります。$APP$ の設定で、いつでも $APP$ に戻せます。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -1361,7 +1361,7 @@
     }
   },
   "reportsSkillJustReceived": {
-    "message": "次の報告から Tomarigi に届きます。$APP$ での受け取りには、$APP$ の設定からいつでも戻せます。",
+    "message": "次の報告から Tomarigi に届きます。$APP$ の設定で、いつでも $APP$ に戻せます。",
     "placeholders": {
       "app": {
         "content": "$1"
@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "閉じてよいかの返事がまだありません"
+    "message": "閉じてよいかの返事がまだありません。ターミナルで確かめてください。"
   },
   "reportAnswerGo": {
     "message": "ターミナルを表示"
@@ -2173,11 +2173,31 @@
       }
     }
   },
+  "reportSetupIconMac": {
+    "message": "ふだんは窓を出さず、メニューバーのアイコンだけが出ています。"
+  },
+  "reportSetupIconTray": {
+    "message": "ふだんは窓を出さず、システムトレイのアイコンだけが出ています。"
+  },
+  "reportSetupDone": {
+    "message": "しばらくして報告の窓が開けば、準備は終わりです。"
+  },
+  "reportSetupInstall": {
+    "message": "Claude Code か Codex を入れる"
+  },
+  "reportSetupInstallNote": {
+    "message": "このコンピュータには、どちらも見つかりません。どちらかを入れて一度起動し、この画面に戻ると、ここに「$BUTTON$」が出ます。",
+    "placeholders": {
+      "button": {
+        "content": "$1"
+      }
+    }
+  },
   "reportsAutoOpenOff": {
     "message": "オフにすると、Tomarigi のアイコンに印が付くだけになります。アイコンが見つからないときは、もう一度 Tomarigi を開くと報告が出ます。"
   },
   "reportsAutoOpenOffNoIcon": {
-    "message": "このデスクトップには Tomarigi のアイコンが出ません。オフにすると、報告が届いても知らせる物がありません。"
+    "message": "お使いの環境では、アイコンが表示されません。オフにすると、報告が届いても画面には何も出ません。"
   },
   "loginStartLabel": {
     "message": "ログインしたら Tomarigi を起動する"

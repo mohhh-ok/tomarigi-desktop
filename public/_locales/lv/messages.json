@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Vēl nav atbildes, vai to var aizvērt"
+    "message": "Vēl nav atbildes, vai to var aizvērt. Pārbaudiet tās terminālī."
   },
   "reportAnswerGo": {
     "message": "Rādīt termināli"
@@ -2169,6 +2169,26 @@
     "message": "Pievieno šeit: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Parasti nav redzams neviens logs, tikai ikona izvēļņu joslā."
+  },
+  "reportSetupIconTray": {
+    "message": "Parasti nav redzams neviens logs, tikai ikona paziņojumu apgabalā."
+  },
+  "reportSetupDone": {
+    "message": "Kad pēc brīža atveras ziņojuma logs, viss ir gatavs."
+  },
+  "reportSetupInstall": {
+    "message": "Instalējiet Claude Code vai Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Šajā datorā nav atrasts neviens no tiem. Instalējiet vienu, vienreiz to palaidiet un atgriezieties šajā logā: šeit parādīsies “$BUTTON$”.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

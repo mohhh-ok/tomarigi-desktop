@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "अभी जवाब नहीं आया कि क्या बंद किया जा सकता है"
+    "message": "अभी जवाब नहीं आया कि क्या बंद किया जा सकता है। उसके टर्मिनल में देखें।"
   },
   "reportAnswerGo": {
     "message": "टर्मिनल दिखाएँ"
@@ -2169,6 +2169,26 @@
     "message": "यहाँ जुड़ता है: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "आम तौर पर कोई विंडो नहीं दिखती, केवल मेन्यू बार में आइकन दिखता है।"
+  },
+  "reportSetupIconTray": {
+    "message": "आम तौर पर कोई विंडो नहीं दिखती, केवल सिस्टम ट्रे में आइकन दिखता है।"
+  },
+  "reportSetupDone": {
+    "message": "थोड़ी देर बाद रिपोर्ट की विंडो खुल जाए तो सब तैयार है।"
+  },
+  "reportSetupInstall": {
+    "message": "Claude Code या Codex इंस्टॉल करें"
+  },
+  "reportSetupInstallNote": {
+    "message": "इस कंप्यूटर पर दोनों में से कोई नहीं मिला। एक इंस्टॉल करें, उसे एक बार चलाएँ और इस विंडो पर लौटें: “$BUTTON$” यहाँ दिखेगा।",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

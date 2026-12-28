@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Dar nėra atsakymo, ar galima uždaryti"
+    "message": "Dar nėra atsakymo, ar galima uždaryti. Patikrinkite jos terminale."
   },
   "reportAnswerGo": {
     "message": "Rodyti terminalą"
@@ -2169,6 +2169,26 @@
     "message": "Pridedama į: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Įprastai lango nematyti, tik piktograma meniu juostoje."
+  },
+  "reportSetupIconTray": {
+    "message": "Įprastai lango nematyti, tik piktograma pranešimų srityje."
+  },
+  "reportSetupDone": {
+    "message": "Kai po kurio laiko atsivers ataskaitos langas, viskas bus paruošta."
+  },
+  "reportSetupInstall": {
+    "message": "Įdiekite „Claude Code“ arba „Codex“"
+  },
+  "reportSetupInstallNote": {
+    "message": "Šiame kompiuteryje nerasta nė vieno. Įdiekite vieną, kartą jį paleiskite ir grįžkite į šį langą: čia atsiras „$BUTTON$“.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

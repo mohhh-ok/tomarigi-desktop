@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "বন্ধ করা যায় কি না, এখনও উত্তর আসেনি"
+    "message": "বন্ধ করা যায় কি না, এখনও উত্তর আসেনি। এর টার্মিনালে দেখে নিন।"
   },
   "reportAnswerGo": {
     "message": "টার্মিনাল দেখান"
@@ -2169,6 +2169,26 @@
     "message": "যোগ হয় এখানে: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "সাধারণত কোনো উইন্ডো দেখা যায় না, শুধু মেনু বারে আইকন থাকে।"
+  },
+  "reportSetupIconTray": {
+    "message": "সাধারণত কোনো উইন্ডো দেখা যায় না, শুধু সিস্টেম ট্রেতে আইকন থাকে।"
+  },
+  "reportSetupDone": {
+    "message": "কিছুক্ষণ পরে রিপোর্টের উইন্ডো খুললে সব প্রস্তুত।"
+  },
+  "reportSetupInstall": {
+    "message": "Claude Code বা Codex ইনস্টল করুন"
+  },
+  "reportSetupInstallNote": {
+    "message": "এই কম্পিউটারে কোনোটিই পাওয়া যায়নি। একটি ইনস্টল করে একবার চালান, তারপর এই উইন্ডোতে ফিরুন: “$BUTTON$” এখানে দেখা যাবে।",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

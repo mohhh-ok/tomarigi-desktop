@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Još nema odgovora može li se zatvoriti"
+    "message": "Još nema odgovora može li se zatvoriti. Provjerite u njezinu terminalu."
   },
   "reportAnswerGo": {
     "message": "Prikaži terminal"
@@ -2169,6 +2169,26 @@
     "message": "Dodaje se u: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Obično se ne vidi nikakav prozor, samo ikona u traci izbornika."
+  },
+  "reportSetupIconTray": {
+    "message": "Obično se ne vidi nikakav prozor, samo ikona u području obavijesti."
+  },
+  "reportSetupDone": {
+    "message": "Kad se nakon nekog vremena otvori prozor izvješća, sve je spremno."
+  },
+  "reportSetupInstall": {
+    "message": "Instalirajte Claude Code ili Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Na ovom računalu nije pronađen nijedan. Instalirajte jedan, pokrenite ga jednom i vratite se u ovaj prozor: ovdje će se pojaviti „$BUTTON$”.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

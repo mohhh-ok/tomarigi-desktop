@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Még nincs válasz, hogy bezárható-e"
+    "message": "Még nincs válasz, hogy bezárható-e. Nézze meg a termináljában."
   },
   "reportAnswerGo": {
     "message": "Terminál megjelenítése"
@@ -2169,6 +2169,26 @@
     "message": "Ide kerül: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Általában nem látszik ablak, csak az ikon a menüsoron."
+  },
+  "reportSetupIconTray": {
+    "message": "Általában nem látszik ablak, csak az ikon az értesítési területen."
+  },
+  "reportSetupDone": {
+    "message": "Ha kis idő múlva megnyílik a jelentés ablaka, minden készen áll."
+  },
+  "reportSetupInstall": {
+    "message": "Telepítse a Claude Code-ot vagy a Codexet"
+  },
+  "reportSetupInstallNote": {
+    "message": "Ezen a számítógépen egyik sem található. Telepítse az egyiket, indítsa el egyszer, majd térjen vissza ehhez az ablakhoz: itt megjelenik a „$BUTTON$” gomb.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

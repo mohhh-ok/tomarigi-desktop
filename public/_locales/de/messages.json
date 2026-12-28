@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Noch keine Antwort, ob sie geschlossen werden kann"
+    "message": "Noch keine Antwort, ob sie geschlossen werden kann. Sieh in ihrem Terminal nach."
   },
   "reportAnswerGo": {
     "message": "Terminal anzeigen"
@@ -2169,6 +2169,26 @@
     "message": "Ort: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Im Alltag ist kein Fenster zu sehen, nur das Symbol in der Menüleiste."
+  },
+  "reportSetupIconTray": {
+    "message": "Im Alltag ist kein Fenster zu sehen, nur das Symbol im Infobereich."
+  },
+  "reportSetupDone": {
+    "message": "Wenn sich nach einer Weile das Fenster mit dem Bericht öffnet, ist alles bereit."
+  },
+  "reportSetupInstall": {
+    "message": "Claude Code oder Codex installieren"
+  },
+  "reportSetupInstallNote": {
+    "message": "Auf diesem Computer wurde keines von beiden gefunden. Installiere eines, starte es einmal und kehre zu diesem Fenster zurück: Dann erscheint hier „$BUTTON$“.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

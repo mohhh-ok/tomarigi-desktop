@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Ei vielä vastausta, voiko sen sulkea"
+    "message": "Ei vielä vastausta, voiko sen sulkea. Tarkista sen päätteestä."
   },
   "reportAnswerGo": {
     "message": "Näytä pääte"
@@ -2169,6 +2169,26 @@
     "message": "Lisätään tänne: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Yleensä ikkunaa ei näy, vain kuvake valikkorivillä."
+  },
+  "reportSetupIconTray": {
+    "message": "Yleensä ikkunaa ei näy, vain kuvake ilmoitusalueella."
+  },
+  "reportSetupDone": {
+    "message": "Kun raportin ikkuna avautuu hetken päästä, kaikki on valmista."
+  },
+  "reportSetupInstall": {
+    "message": "Asenna Claude Code tai Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Kumpaakaan ei löytynyt tästä tietokoneesta. Asenna toinen, käynnistä se kerran ja palaa tähän ikkunaan: ”$BUTTON$” tulee näkyviin tähän.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

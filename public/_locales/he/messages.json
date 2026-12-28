@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "עדיין אין תשובה אם אפשר לסגור"
+    "message": "עדיין אין תשובה אם אפשר לסגור. בדקו בטרמינל שלה."
   },
   "reportAnswerGo": {
     "message": "הצגת המסוף"
@@ -2169,6 +2169,26 @@
     "message": "מיקום ההוספה: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "ביום־יום לא מוצג חלון, רק הסמל בשורת התפריטים."
+  },
+  "reportSetupIconTray": {
+    "message": "ביום־יום לא מוצג חלון, רק הסמל במגש המערכת."
+  },
+  "reportSetupDone": {
+    "message": "כשחלון הדוח ייפתח כעבור זמן מה, הכול מוכן."
+  },
+  "reportSetupInstall": {
+    "message": "התקינו את Claude Code או Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "אף אחד מהם לא נמצא במחשב הזה. התקינו אחד, הפעילו אותו פעם אחת וחזרו לחלון הזה: ”$BUTTON$” יופיע כאן.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

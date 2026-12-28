@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "لا جواب بعد عمّا إذا كان يمكن إغلاقها"
+    "message": "لا جواب بعد عمّا إذا كان يمكن إغلاقها. تحقق في الطرفية الخاصة بها."
   },
   "reportAnswerGo": {
     "message": "إظهار الطرفية"
@@ -2169,6 +2169,26 @@
     "message": "مكان الإضافة: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "في الأحوال العادية لا تظهر أي نافذة، بل الأيقونة فقط في شريط القوائم."
+  },
+  "reportSetupIconTray": {
+    "message": "في الأحوال العادية لا تظهر أي نافذة، بل الأيقونة فقط في علبة النظام."
+  },
+  "reportSetupDone": {
+    "message": "عندما تُفتح نافذة التقرير بعد قليل، يكون كل شيء جاهزًا."
+  },
+  "reportSetupInstall": {
+    "message": "ثبّت Claude Code أو Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "لم يُعثر على أي منهما على هذا الكمبيوتر. ثبّت أحدهما وشغّله مرة واحدة ثم عد إلى هذه النافذة، وسيظهر هنا «$BUTTON$».",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

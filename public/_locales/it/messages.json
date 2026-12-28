@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Nessuna risposta ancora sulla chiusura"
+    "message": "Nessuna risposta ancora sulla chiusura. Controlla nel suo terminale."
   },
   "reportAnswerGo": {
     "message": "Mostra il terminale"
@@ -2169,6 +2169,26 @@
     "message": "Aggiunta in: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Di solito non mostra finestre, solo la sua icona nella barra dei menu."
+  },
+  "reportSetupIconTray": {
+    "message": "Di solito non mostra finestre, solo la sua icona nell'area di notifica."
+  },
+  "reportSetupDone": {
+    "message": "Quando dopo un po' si apre la finestra del report, è tutto pronto."
+  },
+  "reportSetupInstall": {
+    "message": "Installa Claude Code o Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Su questo computer non è stato trovato nessuno dei due. Installane uno, avvialo una volta e torna a questa finestra: qui comparirà «$BUTTON$».",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

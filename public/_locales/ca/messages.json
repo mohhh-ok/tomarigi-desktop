@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Encara no ha respost si es pot tancar"
+    "message": "Encara no ha respost si es pot tancar. Comproveu-ho al seu terminal."
   },
   "reportAnswerGo": {
     "message": "Mostra el terminal"
@@ -2169,6 +2169,26 @@
     "message": "S'afegeix a: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Normalment no es veu cap finestra, només la icona a la barra de menús."
+  },
+  "reportSetupIconTray": {
+    "message": "Normalment no es veu cap finestra, només la icona a la safata del sistema."
+  },
+  "reportSetupDone": {
+    "message": "Quan al cap d'una estona s'obri la finestra de l'informe, tot està a punt."
+  },
+  "reportSetupInstall": {
+    "message": "Instal·leu Claude Code o Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "No s'ha trobat cap dels dos en aquest ordinador. Instal·leu-ne un, obriu-lo una vegada i torneu a aquesta finestra: aquí apareixerà «$BUTTON$».",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

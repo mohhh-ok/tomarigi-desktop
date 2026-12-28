@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "닫아도 되는지 아직 답이 없어요"
+    "message": "닫아도 되는지 아직 답이 없어요. 터미널에서 확인하세요."
   },
   "reportAnswerGo": {
     "message": "터미널 보기"
@@ -2169,6 +2169,26 @@
     "message": "추가 위치: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "평소에는 창을 띄우지 않고 메뉴 막대에 아이콘만 나옵니다."
+  },
+  "reportSetupIconTray": {
+    "message": "평소에는 창을 띄우지 않고 시스템 트레이에 아이콘만 나옵니다."
+  },
+  "reportSetupDone": {
+    "message": "잠시 뒤 보고서 창이 열리면 준비가 끝난 것입니다."
+  },
+  "reportSetupInstall": {
+    "message": "Claude Code나 Codex 설치하기"
+  },
+  "reportSetupInstallNote": {
+    "message": "이 컴퓨터에서 둘 다 찾을 수 없습니다. 하나를 설치해 한 번 실행한 뒤 이 창으로 돌아오면 여기에 '$BUTTON$' 버튼이 나옵니다.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

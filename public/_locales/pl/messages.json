@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Brak jeszcze odpowiedzi, czy można ją zamknąć"
+    "message": "Brak jeszcze odpowiedzi, czy można ją zamknąć. Sprawdź w jej terminalu."
   },
   "reportAnswerGo": {
     "message": "Pokaż terminal"
@@ -2169,6 +2169,26 @@
     "message": "Miejsce: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Na co dzień nie widać okna, tylko ikonę na pasku menu."
+  },
+  "reportSetupIconTray": {
+    "message": "Na co dzień nie widać okna, tylko ikonę w zasobniku systemowym."
+  },
+  "reportSetupDone": {
+    "message": "Gdy po chwili otworzy się okno raportu, wszystko jest gotowe."
+  },
+  "reportSetupInstall": {
+    "message": "Zainstaluj Claude Code lub Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Na tym komputerze nie znaleziono żadnego z nich. Zainstaluj jeden, uruchom go raz i wróć do tego okna: pojawi się tu „$BUTTON$”.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

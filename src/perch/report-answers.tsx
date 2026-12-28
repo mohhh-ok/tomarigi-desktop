@@ -2,7 +2,7 @@
 // in Hatobumi"): the sessions asked whether they can be closed, and "Settings"
 import { useEffect, useRef } from "react";
 import type { IconType } from "react-icons";
-import { MdCheckCircle, MdHelpOutline, MdHourglassEmpty, MdPending, MdSettings } from "react-icons/md";
+import { MdCheckCircle, MdError, MdHelpOutline, MdHourglassEmpty, MdSettings } from "react-icons/md";
 import { t, uiLanguage } from "@/lib/i18n";
 import type { CloseRequestState } from "@/lib/close-requests";
 import { answered, answerMark, answerText, failureText, type AnswerLine, type AnswerPress } from "@/lib/report-answers";
@@ -12,7 +12,7 @@ import "./styles/report-answers.css";
 
 const ICONS: Record<CloseRequestState, IconType> = {
   closable: MdCheckCircle,
-  "not-yet": MdPending,
+  "not-yet": MdError,
   "no-answer": MdHelpOutline,
   checking: MdHourglassEmpty,
 };

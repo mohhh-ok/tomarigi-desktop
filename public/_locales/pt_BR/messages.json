@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Ainda não respondeu se pode ser fechada"
+    "message": "Ainda não respondeu se pode ser fechada. Confira no terminal dela."
   },
   "reportAnswerGo": {
     "message": "Mostrar o terminal"
@@ -2169,6 +2169,26 @@
     "message": "Adicionada em: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "No dia a dia ele não mostra janela, só o ícone na barra de menus."
+  },
+  "reportSetupIconTray": {
+    "message": "No dia a dia ele não mostra janela, só o ícone na bandeja do sistema."
+  },
+  "reportSetupDone": {
+    "message": "Quando a janela do relatório abrir, depois de um tempo, está tudo pronto."
+  },
+  "reportSetupInstall": {
+    "message": "Instale o Claude Code ou o Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Nenhum dos dois foi encontrado neste computador. Instale um, abra-o uma vez e volte a esta janela: “$BUTTON$” aparecerá aqui.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "No answer yet on whether it can be closed"
+    "message": "No answer yet on whether it can be closed. Check in its terminal."
   },
   "reportAnswerGo": {
     "message": "Show the terminal"
@@ -2169,6 +2169,26 @@
     "message": "Goes in: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Day to day it shows no window, only its icon in the menu bar."
+  },
+  "reportSetupIconTray": {
+    "message": "Day to day it shows no window, only its icon in the system tray."
+  },
+  "reportSetupDone": {
+    "message": "When the report's window opens after a while, you are all set."
+  },
+  "reportSetupInstall": {
+    "message": "Install Claude Code or Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Neither was found on this computer. Install one, start it once, and come back to this window: “$BUTTON$” then appears here.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

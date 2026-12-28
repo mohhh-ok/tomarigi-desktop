@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Belum ada jawaban apakah bisa ditutup"
+    "message": "Belum ada jawaban apakah bisa ditutup. Periksa di terminalnya."
   },
   "reportAnswerGo": {
     "message": "Tampilkan terminal"
@@ -2169,6 +2169,26 @@
     "message": "Ditambahkan di: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Sehari-hari tidak ada jendela yang tampil, hanya ikonnya di bilah menu."
+  },
+  "reportSetupIconTray": {
+    "message": "Sehari-hari tidak ada jendela yang tampil, hanya ikonnya di baki sistem."
+  },
+  "reportSetupDone": {
+    "message": "Jika jendela laporan terbuka setelah beberapa saat, semuanya sudah siap."
+  },
+  "reportSetupInstall": {
+    "message": "Pasang Claude Code atau Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Keduanya tidak ditemukan di komputer ini. Pasang salah satunya, jalankan sekali, lalu kembali ke jendela ini: “$BUTTON$” akan muncul di sini.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

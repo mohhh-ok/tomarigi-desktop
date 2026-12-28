@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Wala pang sagot kung puwede nang isara"
+    "message": "Wala pang sagot kung puwede nang isara. Tingnan sa terminal nito."
   },
   "reportAnswerGo": {
     "message": "Ipakita ang terminal"
@@ -2169,6 +2169,26 @@
     "message": "Idinaragdag sa: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Karaniwang walang nakikitang window, ang icon lang nito sa menu bar."
+  },
+  "reportSetupIconTray": {
+    "message": "Karaniwang walang nakikitang window, ang icon lang nito sa system tray."
+  },
+  "reportSetupDone": {
+    "message": "Kapag bumukas ang window ng ulat pagkaraan ng ilang sandali, handa na ang lahat."
+  },
+  "reportSetupInstall": {
+    "message": "I-install ang Claude Code o Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Walang nakita sa dalawa sa computer na ito. Mag-install ng isa, buksan ito nang isang beses, at bumalik sa window na ito: lalabas dito ang “$BUTTON$”.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

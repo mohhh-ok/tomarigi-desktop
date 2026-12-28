@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Niciun răspuns încă dacă poate fi închisă"
+    "message": "Niciun răspuns încă dacă poate fi închisă. Verificați în terminalul ei."
   },
   "reportAnswerGo": {
     "message": "Arată terminalul"
@@ -2169,6 +2169,26 @@
     "message": "Se adaugă în: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "De obicei nu apare nicio fereastră, doar pictograma din bara de meniu."
+  },
+  "reportSetupIconTray": {
+    "message": "De obicei nu apare nicio fereastră, doar pictograma din zona de notificare."
+  },
+  "reportSetupDone": {
+    "message": "Când, după un timp, se deschide fereastra raportului, totul este gata."
+  },
+  "reportSetupInstall": {
+    "message": "Instalați Claude Code sau Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Niciunul nu a fost găsit pe acest computer. Instalați unul, porniți-l o dată și reveniți la această fereastră: „$BUTTON$” va apărea aici.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

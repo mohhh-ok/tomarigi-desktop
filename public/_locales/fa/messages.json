@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "هنوز پاسخی نیامده که آیا می‌شود بست"
+    "message": "هنوز پاسخی نیامده که آیا می‌شود بست. در ترمینال آن بررسی کنید."
   },
   "reportAnswerGo": {
     "message": "نمایش پایانه"
@@ -2169,6 +2169,26 @@
     "message": "محل افزودن: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "در حالت عادی پنجره‌ای دیده نمی‌شود و فقط نماد آن در نوار منو هست."
+  },
+  "reportSetupIconTray": {
+    "message": "در حالت عادی پنجره‌ای دیده نمی‌شود و فقط نماد آن در سینی سیستم هست."
+  },
+  "reportSetupDone": {
+    "message": "وقتی پس از مدتی پنجرهٔ گزارش باز شد، همه چیز آماده است."
+  },
+  "reportSetupInstall": {
+    "message": "Claude Code یا Codex را نصب کنید"
+  },
+  "reportSetupInstallNote": {
+    "message": "هیچ‌کدام در این رایانه پیدا نشد. یکی را نصب کنید، یک بار اجرا کنید و به این پنجره برگردید تا «$BUTTON$» اینجا ظاهر شود.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

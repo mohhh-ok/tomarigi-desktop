@@ -375,7 +375,7 @@ export default {
   },
   reportsSkillOtherApp: {
     en: "Reports are going to $APP$ now. Press “$BUTTON$” and, from the next one on, they come to Tomarigi and no longer to $APP$. You can go back to receiving them in $APP$ at any time in $APP$'s settings.",
-    ja: "今、報告は $APP$ に届いています。「$BUTTON$」を押すと、次の報告からは Tomarigi に届き、$APP$ には届かなくなります。$APP$ での受け取りには、$APP$ の設定からいつでも戻せます。",
+    ja: "今、報告は $APP$ に届いています。「$BUTTON$」を押すと、次の報告からは Tomarigi に届き、$APP$ には届かなくなります。$APP$ の設定で、いつでも $APP$ に戻せます。",
     zh_CN: "报告现在送到 $APP$。按“$BUTTON$”后，从下一份报告起会送到 Tomarigi，不再送到 $APP$。随时可以在 $APP$ 的设置中改回由 $APP$ 接收。",
     zh_TW: "報告現在送到 $APP$。按「$BUTTON$」後，從下一份報告起會送到 Tomarigi，不再送到 $APP$。隨時可以在 $APP$ 的設定中改回由 $APP$ 接收。",
     ko: "지금 보고서는 $APP$ 앱으로 가고 있어요. ‘$BUTTON$’를 누르면 다음 보고서부터 Tomarigi로 오고 $APP$ 앱으로는 가지 않아요. $APP$ 앱의 설정에서 언제든지 다시 $APP$ 앱으로 받을 수 있어요.",
@@ -420,7 +420,7 @@ export default {
   },
   reportsSkillJustReceived: {
     en: "From the next one on, reports come to Tomarigi. You can go back to receiving them in $APP$ at any time in $APP$'s settings.",
-    ja: "次の報告から Tomarigi に届きます。$APP$ での受け取りには、$APP$ の設定からいつでも戻せます。",
+    ja: "次の報告から Tomarigi に届きます。$APP$ の設定で、いつでも $APP$ に戻せます。",
     zh_CN: "从下一份报告起会送到 Tomarigi。随时可以在 $APP$ 的设置中改回由 $APP$ 接收。",
     zh_TW: "從下一份報告起會送到 Tomarigi。隨時可以在 $APP$ 的設定中改回由 $APP$ 接收。",
     ko: "다음 보고서부터 Tomarigi로 와요. $APP$ 앱의 설정에서 언제든지 다시 $APP$ 앱으로 받을 수 있어요.",

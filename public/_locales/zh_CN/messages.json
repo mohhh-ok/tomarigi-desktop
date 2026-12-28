@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "还没有答复能否关闭"
+    "message": "还没有答复能否关闭。请在终端中确认。"
   },
   "reportAnswerGo": {
     "message": "显示终端"
@@ -2169,6 +2169,26 @@
     "message": "添加到：$PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "平时不显示窗口，只在菜单栏显示图标。"
+  },
+  "reportSetupIconTray": {
+    "message": "平时不显示窗口，只在系统托盘显示图标。"
+  },
+  "reportSetupDone": {
+    "message": "过一会儿报告窗口打开，就准备好了。"
+  },
+  "reportSetupInstall": {
+    "message": "安装 Claude Code 或 Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "在这台电脑上两个都没有找到。安装其中一个并启动一次，再回到此窗口，这里就会出现“$BUTTON$”。",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

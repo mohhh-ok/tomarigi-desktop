@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "還沒有答覆能否關閉"
+    "message": "還沒有答覆能否關閉。請在終端機中確認。"
   },
   "reportAnswerGo": {
     "message": "顯示終端機"
@@ -2169,6 +2169,26 @@
     "message": "加入位置：$PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "平時不顯示視窗，只在選單列顯示圖示。"
+  },
+  "reportSetupIconTray": {
+    "message": "平時不顯示視窗，只在系統匣顯示圖示。"
+  },
+  "reportSetupDone": {
+    "message": "過一會兒報告視窗開啟，就準備好了。"
+  },
+  "reportSetupInstall": {
+    "message": "安裝 Claude Code 或 Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "在這台電腦上兩個都找不到。安裝其中一個並啟動一次，再回到此視窗，這裡就會出現「$BUTTON$」。",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

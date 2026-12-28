@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Поки немає відповіді, чи можна закрити"
+    "message": "Поки немає відповіді, чи можна закрити. Перевірте в її терміналі."
   },
   "reportAnswerGo": {
     "message": "Показати термінал"
@@ -2169,6 +2169,26 @@
     "message": "Куди додається: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Зазвичай вікна немає, видно лише значок у смузі меню."
+  },
+  "reportSetupIconTray": {
+    "message": "Зазвичай вікна немає, видно лише значок в області сповіщень."
+  },
+  "reportSetupDone": {
+    "message": "Коли за якийсь час відкриється вікно звіту, усе готово."
+  },
+  "reportSetupInstall": {
+    "message": "Установіть Claude Code або Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "На цьому комп’ютері не знайдено жодного з них. Установіть один, запустіть його один раз і поверніться до цього вікна: тут з’явиться «$BUTTON$».",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

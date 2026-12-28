@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Inget svar än om den kan stängas"
+    "message": "Inget svar än om den kan stängas. Kontrollera i dess terminal."
   },
   "reportAnswerGo": {
     "message": "Visa terminalen"
@@ -2169,6 +2169,26 @@
     "message": "Läggs till i: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Till vardags visas inget fönster, bara ikonen i menyraden."
+  },
+  "reportSetupIconTray": {
+    "message": "Till vardags visas inget fönster, bara ikonen i systemfältet."
+  },
+  "reportSetupDone": {
+    "message": "När rapportens fönster öppnas efter en stund är allt klart."
+  },
+  "reportSetupInstall": {
+    "message": "Installera Claude Code eller Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Ingen av dem hittades på den här datorn. Installera en, starta den en gång och gå tillbaka till det här fönstret: då visas ”$BUTTON$” här.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

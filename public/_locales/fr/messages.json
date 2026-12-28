@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Pas encore de réponse sur sa fermeture"
+    "message": "Pas encore de réponse sur sa fermeture. Vérifiez dans son terminal."
   },
   "reportAnswerGo": {
     "message": "Afficher le terminal"
@@ -2169,6 +2169,26 @@
     "message": "Ajoutée dans : $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Au quotidien, aucune fenêtre n'est affichée, seulement l'icône dans la barre des menus."
+  },
+  "reportSetupIconTray": {
+    "message": "Au quotidien, aucune fenêtre n'est affichée, seulement l'icône dans la zone de notification."
+  },
+  "reportSetupDone": {
+    "message": "Quand la fenêtre du rapport s'ouvre au bout d'un moment, tout est prêt."
+  },
+  "reportSetupInstall": {
+    "message": "Installez Claude Code ou Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Aucun des deux n'a été trouvé sur cet ordinateur. Installez-en un, lancez-le une fois et revenez à cette fenêtre : « $BUTTON$ » apparaîtra ici.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

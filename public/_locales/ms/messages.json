@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Belum ada jawapan sama ada boleh ditutup"
+    "message": "Belum ada jawapan sama ada boleh ditutup. Semak dalam terminalnya."
   },
   "reportAnswerGo": {
     "message": "Tunjukkan terminal"
@@ -2169,6 +2169,26 @@
     "message": "Ditambah di: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Biasanya tiada tetingkap dipaparkan, hanya ikonnya pada bar menu."
+  },
+  "reportSetupIconTray": {
+    "message": "Biasanya tiada tetingkap dipaparkan, hanya ikonnya dalam dulang sistem."
+  },
+  "reportSetupDone": {
+    "message": "Apabila tetingkap laporan terbuka selepas seketika, semuanya sudah sedia."
+  },
+  "reportSetupInstall": {
+    "message": "Pasang Claude Code atau Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Kedua-duanya tidak ditemui pada komputer ini. Pasang salah satu, mulakannya sekali dan kembali ke tetingkap ini: “$BUTTON$” akan muncul di sini.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

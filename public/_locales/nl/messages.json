@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Nog geen antwoord of ze kan worden gesloten"
+    "message": "Nog geen antwoord of ze kan worden gesloten. Kijk in de terminal ervan."
   },
   "reportAnswerGo": {
     "message": "Terminal tonen"
@@ -2169,6 +2169,26 @@
     "message": "Komt in: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Normaal is er geen venster te zien, alleen het pictogram in de menubalk."
+  },
+  "reportSetupIconTray": {
+    "message": "Normaal is er geen venster te zien, alleen het pictogram in het systeemvak."
+  },
+  "reportSetupDone": {
+    "message": "Als na een tijdje het venster met het rapport opent, is alles klaar."
+  },
+  "reportSetupInstall": {
+    "message": "Installeer Claude Code of Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "Geen van beide is op deze computer gevonden. Installeer er een, start die één keer en kom terug naar dit venster: dan verschijnt hier ‘$BUTTON$’.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

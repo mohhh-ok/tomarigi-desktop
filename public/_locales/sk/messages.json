@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Zatiaľ bez odpovede, či ju možno zatvoriť"
+    "message": "Zatiaľ bez odpovede, či ju možno zatvoriť. Pozrite sa do jej terminálu."
   },
   "reportAnswerGo": {
     "message": "Zobraziť terminál"
@@ -2169,6 +2169,26 @@
     "message": "Umiestnenie: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Bežne nevidno žiadne okno, len ikonu v lište ponúk."
+  },
+  "reportSetupIconTray": {
+    "message": "Bežne nevidno žiadne okno, len ikonu v oblasti oznámení."
+  },
+  "reportSetupDone": {
+    "message": "Keď sa po chvíli otvorí okno s hlásením, všetko je pripravené."
+  },
+  "reportSetupInstall": {
+    "message": "Nainštalujte Claude Code alebo Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "V tomto počítači sa nenašiel ani jeden. Nainštalujte jeden z nich, raz ho spustite a vráťte sa do tohto okna: zobrazí sa tu „$BUTTON$“.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Kapatılıp kapatılamayacağına henüz yanıt yok"
+    "message": "Kapatılıp kapatılamayacağına henüz yanıt yok. Terminalinden kontrol edin."
   },
   "reportAnswerGo": {
     "message": "Terminali göster"
@@ -2169,6 +2169,26 @@
     "message": "Eklendiği yer: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Normalde pencere görünmez, yalnızca menü çubuğundaki simgesi görünür."
+  },
+  "reportSetupIconTray": {
+    "message": "Normalde pencere görünmez, yalnızca sistem tepsisindeki simgesi görünür."
+  },
+  "reportSetupDone": {
+    "message": "Bir süre sonra rapor penceresi açılırsa her şey hazırdır."
+  },
+  "reportSetupInstall": {
+    "message": "Claude Code veya Codex yükleyin"
+  },
+  "reportSetupInstallNote": {
+    "message": "Bu bilgisayarda ikisi de bulunamadı. Birini yükleyip bir kez başlatın ve bu pencereye dönün: “$BUTTON$” burada görünür.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }

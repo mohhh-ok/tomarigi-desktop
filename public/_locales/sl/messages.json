@@ -2047,7 +2047,7 @@
     }
   },
   "reportAnswerNone": {
-    "message": "Še ni odgovora, ali jo je mogoče zapreti"
+    "message": "Še ni odgovora, ali jo je mogoče zapreti. Preverite v njenem terminalu."
   },
   "reportAnswerGo": {
     "message": "Pokaži terminal"
@@ -2169,6 +2169,26 @@
     "message": "Doda se v: $PATH$",
     "placeholders": {
       "path": {
+        "content": "$1"
+      }
+    }
+  },
+  "reportSetupIconMac": {
+    "message": "Običajno ni videti nobenega okna, le ikona v menijski vrstici."
+  },
+  "reportSetupIconTray": {
+    "message": "Običajno ni videti nobenega okna, le ikona v območju za obvestila."
+  },
+  "reportSetupDone": {
+    "message": "Ko se čez čas odpre okno s poročilom, je vse pripravljeno."
+  },
+  "reportSetupInstall": {
+    "message": "Namestite Claude Code ali Codex"
+  },
+  "reportSetupInstallNote": {
+    "message": "V tem računalniku ni bilo mogoče najti nobenega. Namestite enega, enkrat ga zaženite in se vrnite v to okno: tukaj se prikaže »$BUTTON$«.",
+    "placeholders": {
+      "button": {
         "content": "$1"
       }
     }
